@@ -266,3 +266,69 @@ The x86 Release build succeeded. Post-link Ghidra inspection confirms the restor
 An isolated native fixture compiled the complete `SetPracticeData` method body against a synthetic catalog and controls. The preceding implementation reproduced lookup of ID 1 from an input ID 257. The corrected method passed **12 cases**, covering IDs below, at and above the byte boundary, other full-width IDs, zero/current mastery-level costs, first and higher skill levels, and the unchanged unsupported-mode path. The catalog traps an invalid lookup before dereferencing it; no game executable was launched.
 
 All **42 original client UI resources** match. Both installed EXEs match the statically reviewed image by SHA-256, previous EXEs are backed up, matching debug symbols are retained, and unrelated modules remain unchanged. The preceding Guide and mastery-array source changes are retained. In-game testing confirmed reverse-return destination icons, the Avatar subcategory background, and mastery level-up confirmation.
+
+## Grab pet searches from the wrong object and cannot release an expired pickup lock
+
+**Symptom:** an enabled grab pet does not collect nearby drops.
+
+A bounded numeric-only observation confirmed an enabled cash pet with all pickup filters selected and no active request. The reference-data ID did not resolve to a world object; the live COS ID did. The pickup loop and target search ran repeatedly without selecting a target. No names, actual object IDs, positions, text or packet contents were logged.
+
+Original `CDropItemManager::UpdatePetPickup` (**0x008AFB50**) loads the live COS ID from **SCOSInfo +4** at **0x008AFC69**, then passes it to `GetGidObject` at **0x008AFC70**. The source passed `dwRefId` at +0 instead, usually losing the existing pet object and searching from its fallback position. **Change:** look up `dwCosId`. Preserve the original missing-object fallback; an existing object with active-state bit **0x400** skips pickup, matching **0x008AFC7E–0x008AFC8B**.
+
+Two timer reconstructions also differed. Original **0x008AFBCE–0x008AFBF4** processes a nonnegative generic countdown using the elapsed milliseconds, clears its associated value when it expires, and restores the -1 sentinel. Original **0x008AFC1F–0x008AFC40** subtracts elapsed milliseconds from the pickup cooldown, or zeroes it and clears request-state bit 2 at expiry. The source subtracted one per frame and never cleared the expired pickup-lock bit, which could permanently block further target searches. **Change:** restore those original elapsed-time and expiry transitions.
+
+The pickup filters, target-distance calculation, request opcode/fields, successful-send marking and acknowledgement handling are unchanged. This corrects the observed lookup defect and the proven timer differences; it does not bypass ownership, range, inventory or server validation.
+
+## Attached-effect callback uses a virtual-table address as an object
+
+**Symptom:** a client crash was reported after a sequence of Roc Zoe kills. The matching dump returns into `CCompoundObj::ProcessAttachedCallbacks` from an invalid indirect call while rendering an attached effect. The count/species describes the reported reproduction; the defect is in the shared attached-effect path.
+
+The saved receiver equals the `CEFEffect` interface virtual table. Its first entry resolves to `CEFEffect::Update`, but the next indirection treats that function's first four instruction bytes as another function address. Comparing the retained image bytes with the dump proves that the invalid call target is this misinterpreted prologue, rather than a valid code address.
+
+Original callback polling (**0x00C2A700**, **0x00C2A74F–0x00C2A76D**) loads the stored callback object from the list node, loads its virtual table once, and calls the update slot with the object as receiver. It tests **AL**, matching `IEasyFxEffect::Update`'s byte return, and reads the current effect tick for each entry. Original cleanup (**0x00C2A670**) calls virtual slot +8 on each stored object, and original region shifting (**0x00C2A980**) calls slot +0x18 on that same object.
+
+The source instead converted each object's `vptr` member into an `IAttachmentCallback*`, adding an extra indirection in polling, cleanup and region shifts. It also declared the update result as an int and read the tick outside the loop. **Change:** use the stored interface object directly in all three paths, declare the poll result as char, and obtain the tick per entry. The callback view's comment now distinguishes the object from its virtual table. List ordering, false-result removal, render/release/translate slot numbers, and borrowed ownership remain the same; callbacks are not deleted by the list.
+
+### Grab-pet and attached-effect verification
+
+An isolated native fixture compiled the complete pet pickup-update method against synthetic COS/object registries, positions, request gates and a non-networking message sink. It reproduced the preceding wrong-ID lookup and passed **20 cases** after correction: live-object and missing-object positioning, suppressed pets, pickup/type/player-state gates, pending requests, elapsed cooldown boundaries, generic timer sentinels, target/request rejection, filter forwarding, and the unchanged nine-byte pickup command with request flags. No live object identifiers or packet contents were captured by this fixture.
+
+A separate native fixture detected the preceding vtable-as-object receiver before dispatch and passed **14 cases** using the corrected callback method bodies. Cases cover empty/null entries, mixed completion results, secondary-base interface pointers, per-entry ticks, borrowed ownership, release/clear behavior, region-shift forwarding order, and a false AL result with nonzero upper EAX bits. No game executable was launched by either fixture.
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms the restored pet ID/timer paths in `UpdatePetPickup` (**0x499c80**), direct object receivers and byte-result handling in `ProcessAttachedCallbacks` (**0x5ddc20**), and direct receivers in `DrainAttachedCallbacks` (**0x5ddcc0**) and `OnRegionShift` (**0x5ddfa0**).
+
+All **42 original client UI resources** match. Both installed EXEs match the statically reviewed image by SHA-256, previous EXEs are backed up, matching debug symbols are retained, and unrelated modules remain unchanged. The earlier client fixes are retained. Automatic pet collection was subsequently observed at runtime, including additions to existing stacks while every inventory slot remained occupied. The attached-effect correction has original-binary evidence, matching-dump analysis, and targeted regression coverage; these checks do not constitute a complete stress test of every effect.
+
+
+## Auto-potion shortcut choices appear in reverse order
+
+**Symptom:** The quickslot choices in the auto-potion window are displayed in reverse order, and the displayed choices no longer match their selected shortcut index.
+
+**Original evidence:** `CIFAutoPotionSlot::OnCreate` (`0x741F20`) and `CIFAutoPotion::OnCreate` (`0x741980`) populate ascending bar and slot choices. `CIFComboBox::OpenDropDown` (`0x633590`, especially `0x6336E4..0x6337CA`) traverses the stored combo entries backwards and inserts each visible row at index zero. The reconstructed code traversed forwards while still inserting at zero, reversing the visible order.
+
+**Change:** Restore the reverse traversal in the shared combo-box drop-down builder. Keep the stored item order, selection indices, notification messages, potion configuration, and shortcut encoding unchanged. This covers the HP, MP, and abnormal-status shortcut selectors and other users of the same combo control.
+
+## Item skill tooltip throws on an empty reference list
+
+**Symptom:** Opening an item tooltip can terminate the client with an uncaught `std::out_of_range` exception.
+
+**Dump evidence:** Matching local debug symbols identify `CIFSlotWithHelp::AppendItemSkillHelp` and the checked `front()` access on `SItemReferenceEntry`. The special-item reference vector was empty. This is separate from the attached-effect callback crash.
+
+**Original evidence:** The original tooltip at `0x67A480` also requires the first reference entry and reads its linked skill ID at `+0x1C`. `CItemData::CollectReferences` (`0x974FA0`) produces those entries. Its reconstructed implementation only handled companion objects, leaving the other indexed item types empty. Ghidra confirms the missing five-object branch (`0x97559E..0x975632`), the single skill / charged-item PSU1 branch (`0x9753A6..0x97551A`), and the socket-stone skill branch (`0x975558..0x975597`). The type tests and stream-map/key helpers were separately checked in the original binary.
+
+**Change:** Restore the missing reference producers using the existing typed object and skill lookups. Preserve companion parsing, five-code order and zero entries for unknown objects, the last matching PSU1 map key for charged items, and socket-skill termination at the first empty parameter. The tooltip keeps the original first-entry contract; it is not replaced with a blanket exception catch or an empty tooltip.
+
+## Grab-pet inventory capacity review
+
+The original pickup driver (`0x8AFB50`) does not reject a request solely because every inventory slot is occupied. Such a guard would also prevent valid additions to an existing stack and gold pickup. The original command-result handler (`0x872590`) and pickup-result helper (`0x8AF960`) were inspected separately. The latter narrows the error to a byte before comparing it with wider error constants; those wider branches are unreachable in the reference binary as well. This review does not change that original behavior or add a new capacity policy. Runtime observation is kept separate from this static finding.
+
+
+### Combo, item-reference, and capacity verification
+
+- Both newly reported dumps match the same retained client symbols and the same checked first-entry access in `CIFSlotWithHelp::AppendItemSkillHelp`; they are the same item-reference failure.
+- A native fixture reproduces reversed quickslot choices with the previous drop-down loop. The corrected loop passes six cases: empty, single-entry, shortcut-bar, numbered-slot, inserted-entry, and removed-entry lists.
+- A separate fixture reproduces the previous missing skill reference. The exact restored collector passes 23 cases covering all restored branches, companion parsing, charged-item PSU1 selection, unknown-object preservation, socket-skill termination, type exclusions, and append semantics.
+- The existing 20 pet-pickup and 14 attached-effect callback regression cases also pass with these changes retained.
+- A bounded numeric-only live observation confirms that, while all pet inventory slots remained occupied, the quantity stored in existing slots increased. This supports valid stack merging rather than an inventory-capacity overflow. The observer detached automatically; no character names, text, packet payloads, or environment identifiers were recorded.
+- The client build succeeded. Ghidra verification of the linked combo enumeration and item-reference collector passed against the original implementation. All 42 original UI resources and both copied executable hashes were verified, with the previous executable and matching debug symbols retained.
+- In-game retesting confirmed the corrected auto-potion quickslot choices and item skill tooltips.
