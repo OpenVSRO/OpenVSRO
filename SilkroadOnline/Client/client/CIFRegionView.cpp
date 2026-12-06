@@ -208,10 +208,10 @@ char CIFRegionView::UpdateRegionTitle(WORD wRegionId)
     {
         const DWORD dwFortressId = it->second;
         const LWString strGuild = g_GlobalDataManager.GetFortressGuildName(dwFortressId);
-        const LWString strUnused = g_GlobalDataManager.GetStringB70(dwFortressId);   // read and dropped
+        const LWString strAdditionalText = g_GlobalDataManager.GetStringB70(dwFortressId);
         LWString strText;
         FormatWString(&strText, g_TextStringManager.GetText(L"UIIT_MSG_FORTRESS_TOWN_GUILD_NAME")->c_str(),
-                      strGuild.c_str());
+                      strGuild.c_str(), strAdditionalText.c_str());
         m_resource.FindValueByKey(CONTROL_LINE2, true)->SetText(strText.c_str());
     }
 
