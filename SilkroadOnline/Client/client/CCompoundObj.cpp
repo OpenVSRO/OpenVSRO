@@ -1446,7 +1446,7 @@ void CCompoundObj::SetIndexedNodeWeight(unsigned int index, float weight)
         BSAssertDialog(0, s_szCompoundFile, "index < 38");
 }
 
-// slot 17 (0xC2CB00). Require a non-empty name + skeleton, find the socket, return its transform +0x40.
+// slot 17 (0xC2CB00). Require a non-empty name + skeleton, find the socket, return the second matrix of its pose buffer.
 void* CCompoundObj::FindNodeTransform(const LString& name)
 {
     if (name.empty() || !m_pSkeleton)
@@ -1454,7 +1454,7 @@ void* CCompoundObj::FindNodeTransform(const LString& name)
     CRTSocket* socket = NULL;
     if (!m_pSkeleton->FindBranchContainingSocket(name, &socket) || !socket)
         return NULL;
-    return reinterpret_cast<char*>(socket) + 0x40;
+    return &socket->m_pPose[1];   // 0xC2CB80 reads socket +0x80 before adding 0x40
 }
 
 // slot 31 (0xC30AD0). Resolve the socket; insert a zero-current target/speed/stop=0 record, or update the
