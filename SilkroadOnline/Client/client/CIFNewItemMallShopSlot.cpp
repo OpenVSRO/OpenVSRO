@@ -53,7 +53,6 @@ namespace
     const char* const s_szScrollBar    = "interface\\mall\\mall_scroll_bar.ddj";
     const char* const s_szNoPicture    = "";      // 0xE16204
     const char* const s_szMenuBar      = "interface\\mall\\mall_menu_bar.ddj";
-    const char* const s_szTabPicture   = "interface\\mall\\mall_item_tab.ddj";
 
     // The menu rows with their own pages (SMallItemMenuListRecord::strColumn4StrID).
     const wchar_t* const s_szBasketMenu   = L"UIIT_STT_SILKMALL_SHOPPING_BASKET_LIST";   // off_DC8C68
@@ -333,10 +332,8 @@ void CIFNewItemMallShopSlot::ClearVisibleItems()
         m_pSelectedSubSlot->SetHighlighted(0);
     if ( m_pSelectedMainTab )
     {
-        // BUG(CL-2156): the original calls CIFNewItemMallShopMainSlot::SetSelected(0) on the panel
-        // itself, not on m_pSelectedMainTab: the panel gets the plain tab picture (and its byte +0x37C,
-        // the main tab map's allocator padding, is cleared); the opened tab stays lit.
-        SetPrimaryTextureName(LString(s_szTabPicture), 0, 0);
+        // 0x7E28B5..0x7E28C3: the receiver is the selected main tab at this +0x9D4.
+        m_pSelectedMainTab->SetSelected(0);
     }
 }
 
