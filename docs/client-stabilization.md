@@ -183,7 +183,7 @@ NPC dialogue uses `CIFTextBox`, whose wrapped rows are stored by `CIFListCtrl`. 
 
 The port's append path in `CIFListCtrl::InsertItem` rewrote 0xFF to the row count, erasing those boundaries. Original **0x0063A395** instead uses `MOVZX ECX, byte ptr [EAX+1]`, then **0x0063A399** compares that zero-extended value with **0xFFFFFFFF**. That condition cannot be true for a byte. Consequently, the original retains the marker when copying the row into its list; simplifying this comparison to `BYTE == 0xFF` changed its behavior.
 
-**Change:** remove the unreachable marker rewrite and preserve the original byte on append. Hover and pressed-state grouping can again stop between independent answers while retaining all wrapped lines of one answer. The item-count updates, return expression, indexed-insertion path, mouse hit testing and NPC action dispatch are retained. Appended boundary rows consequently return 0xFF as in the original, instead of the row index produced by the incorrect rewrite. Static verification of the rebuilt append function passed; runtime retesting remains pending.
+**Change:** remove the unreachable marker rewrite and preserve the original byte on append. Hover and pressed-state grouping can again stop between independent answers while retaining all wrapped lines of one answer. The item-count updates, return expression, indexed-insertion path, mouse hit testing and NPC action dispatch are retained. Appended boundary rows consequently return 0xFF as in the original, instead of the row index produced by the incorrect rewrite. Static verification of the rebuilt append function passed; in-game testing confirmed independent answer highlighting.
 
 ### NPC hover build verification
 
@@ -191,4 +191,78 @@ The final x86 Release build succeeded. Ghidra analysis of rebuilt `CIFListCtrl::
 
 An isolated native fixture compiled from the exact list functions reproduced the previous implementation's all-options highlight and passed **13 cases** with the correction. These cover three independent answers, both lines of wrapped answers, hover clearing, pressed state, invalid row bounds and preservation of a caller-provided marker. No game executable was launched by this check.
 
-All **42 original client UI resources** match. Both installed EXEs have the same hash as the statically reviewed image, the previous EXEs are backed up, matching debug symbols are retained, and unrelated modules are unchanged. NPC dialogue hover awaits in-game confirmation.
+All **42 original client UI resources** match. Both installed EXEs have the same hash as the statically reviewed image, the previous EXEs are backed up, matching debug symbols are retained, and unrelated modules are unchanged. In-game testing confirmed independent NPC answer highlighting.
+
+## First-entry Guide can hang while normalizing markup
+
+**Symptom:** entering the world with a newly created Chinese character leaves the client unresponsive without an access violation.
+
+Three bounded numeric thread samples place the main thread in `CPMLParser::NormalizeMarkupWhitespace`, reached through `CIFGGMenu::SelectEventGuide` and the controller-flags Guide notification. A targeted probe confirms that the token cursor equals the line length while the remembered separator is still LF. Only numeric cursor, length and delimiter values were retained; no character names, text contents or network packets were collected.
+
+The original normalizer at **0x009B3B60** initializes its delimiter set with **NUL, CR, TAB and LF**. Instructions **0x009B3C07–0x009B3C1E** install the initial NUL entry and count 1 before adding the other three delimiters. The delimiter constructor (**0x004E8CA0**) itself starts empty. Original `CStringProcessW::ReadToken` (**0x00B9D580**, matching branch at **0x00B9D5DC**) updates the remembered delimiter when NUL is encountered at the end of a line.
+
+The reconstructed normalizer registered only CR, TAB and LF. Once one of these had been read, the final token reached the end without replacing that remembered delimiter. The normalizer consequently repeated the same exhausted line forever. This is a shared markup-parser defect reached by the observed Guide topic; it is not evidence that every Chinese character or only Chinese characters trigger it.
+
+**Change:** add NUL as the first delimiter, restoring the original four-entry set. The tokenizer, Guide selection, text data, packet handling and loop policy are unchanged. No timeout or arbitrary loop limit is added.
+
+### Guide markup hang verification
+
+An isolated native fixture compiled the exact normalizer, tokenizer and line-reader method bodies with standard wide-string storage. The previous implementation reproduced the exhausted-line hang; the corrected implementation passed **12 cases**, covering TAB, CR, LF, CRLF, repeated and mixed delimiters, trailing delimiters, unchanged plain markup, empty/blank input, and non-ASCII text. The fixture launched no game executable.
+
+The x86 Release build succeeded. Post-link Ghidra inspection of `CPMLParser::NormalizeMarkupWhitespace` (**0x9590f0**) confirms the restored NUL/CR/TAB/LF delimiter set. All **42 original client UI resources** match. Both installed EXEs match the statically reviewed image by SHA-256, previous EXEs are backed up, matching debug symbols are retained, and unrelated modules remain unchanged. The regression fixture reproduces the reported Guide hang and verifies termination after the correction.
+
+## Switching mastery tabs passes a cached pointer array to CRT free
+
+**Symptom:** switching Chinese mastery/category tabs can crash the client during skill-board cleanup.
+
+Both supplied dumps match the preceding release's PDB signature. They report an access violation inside heap deallocation. Their retained frame-pointer chains reach the same return address in `CIFSkillBoard::ClearSkillGroups`, immediately after its CRT `free(m_ppGroups)` call. Other stack candidates support the mastery/category click path, but are treated as candidates rather than a fully unwound stack.
+
+Original `CIFSkillBoard::PopulateSkillGroups` (**0x0069D7B0**, allocation call **0x0069D80D**) obtains its pointer array from the CRT allocation entry **0x00B42753**. Original `ClearSkillGroups` (**0x0069BC20**, free call **0x0069BC88**) returns it through **0x00B4388E**, which reaches CRT `free` and `HeapFree`. Original `CIFSkill::RebuildMasteryCategories` (**0x006AACF0**, allocation call **0x006AB0EC**) uses the same CRT allocation entry for the category pointer array. Its original destructor (**0x006AA920**, free call **0x006AA99D**) uses the same CRT-free entry.
+
+The source used unqualified `operator new(byteCount)` inside both window member functions. Because `CObjChild` defines an inherited class-specific allocation operator, C++ name lookup selects the window cache instead of global CRT allocation. Post-link Ghidra inspection confirms the preceding release calls `CMemPoolManager::Alloc` for these arrays, while the skill-board cleanup still calls CRT `free`. Passing an interior cached-pool pointer to `free` explains the reported heap access violations. The analogous category array also has a CRT-free destructor path.
+
+**Change:** express both allocations as arrays of pointers (`new CIFSkillGroup*[nGroups]` and `new CIFSelectableArea*[m_byCategoryCount]`). Pointer element types select global array allocation and cannot inherit the window object's allocation operator. The original CRT-free paths are retained for these trivial pointer arrays with this toolchain, as in the reference binary. Actual window objects continue using the existing cache allocator. Window destruction timing, mastery selection, skills, packets and UI layout are unchanged. The reference's separate category-rebuild cleanup quirks are outside this allocator correction.
+
+### Mastery pointer-array verification
+
+An isolated native fixture compiled both actual allocation expressions inside classes inheriting a tracked class-specific allocation operator. The preceding expressions both selected the window cache. The corrected expressions passed **17 cases**, including zero and nonzero group/category counts, **200 repeated array allocation/free cycles**, and a check that a real window-object allocation still selects the inherited cache. The baseline was detected before attempting its invalid CRT free; the fixture did not launch a game executable.
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms CRT array allocation in `PopulateSkillGroups` (**0x69c3b0**) and `RebuildMasteryCategories` (**0x6983c0**), with retained CRT frees in `ClearSkillGroups` (**0x69bc60**) and the skill-window destructor (**0x697970**). The prior Guide normalizer's NUL/CR/TAB/LF delimiter set remains present in the rebuilt image (**0x959110**).
+
+All **42 original client UI resources** match. Both installed EXEs match the statically reviewed image by SHA-256, previous EXEs are backed up, matching debug symbols are retained, and unrelated modules remain unchanged. The allocation fixture verifies corrected ownership across repeated mastery-array cycles.
+
+## Reverse-return destinations render as white squares
+
+**Symptom:** opening the reverse-return map displays white squares instead of destination icons.
+
+The original `CNIFWorldMap::LoadDestinationMarkers` (**0x006192F0**) assigns the static texture name at **0x00D99A2C** to every marker before acquiring its normal, focus and pressed textures. Instructions **0x00619389–0x00619395** copy the 40-byte string to the marker's string at **+0x40**. Ghidra static string inspection identifies it as `interface\worldmap\map\xy_returnicon.ddj`.
+
+The source omitted that assignment. The destination records initially have an empty texture string, so the subsequent acquisitions cannot provide the intended textures and the draw receives a null texture. **Change:** restore the original assignment before all three acquisitions. The focus/press filename construction, marker positions, animation frames, hit testing and teleport requests are unchanged.
+
+## Item Mall subcategory changes replace the panel background
+
+**Symptom:** changing an Avatar subcategory gives the category panel a stretched tab-shaped background.
+
+In original `CIFNewItemMallShopSlot::ClearVisibleItems` (**0x007E2810**), **0x007E28B5** loads the selected main-tab pointer from **this +0x9D4** into EBP; **0x007E28C1** moves that pointer into ECX before calling **0x007DFD80**, `CIFNewItemMallShopMainSlot::SetSelected(0)`. The source's preceding comment incorrectly claimed that the original receiver was the whole panel and directly assigned the main-tab picture to that panel.
+
+**Change:** call `m_pSelectedMainTab->SetSelected(0)` on the original receiver. Remove the now-unused panel-side tab texture constant. The selected category resets normally while the host panel retains its background. Subcategory selection, item contents, preview rendering and purchase packets are unchanged.
+
+## Mastery level-up confirmation truncates its mastery ID
+
+**Symptom:** opening a mastery level-up confirmation can crash the client in `CIFSkillPracticeBox::SetPracticeData`, independently of the preceding mastery-tab pointer-array defect.
+
+The new dump matches the preceding release's PDB signature. Its access violation reads address **0x20** in `WideToLString`, reached through `CTextStringManager::GetText`; a supporting stack candidate resolves to `SetPracticeData` while loading the mastery name. The rebuilt pre-fix code at **0x006A0D07** uses `MOVZX EAX,BL` before the mastery lookup at **0x006A0D11**, reducing the target ID to eight bits. A failed lookup is then used as a mastery record, producing an invalid string reference.
+
+Ghidra analysis of original `SetPracticeData` (**0x007063D0**) shows the target ID loaded as a DWORD into EBP at **0x00706412**. The mastery branch passes that full value with **PUSH EBP** at **0x00706697** to `FindMasteryData` (**0x00937010**, call **0x007066A3**). Only the separate mastery-level argument is byte-sized; there is no corresponding byte conversion of the mastery ID.
+
+**Change:** remove the `(BYTE)` conversion from the mastery-record lookup. The full DWORD target ID is preserved. Skill-mode lookup, text formatting, cost calculation, mastery-level handling, confirmation requests and missing-record policy remain unchanged. No null-record workaround is added in place of correcting the key.
+
+This correction is separate from the mastery-tab pointer-array ownership fix.
+
+### Destination icons, mall selection and mastery-confirmation verification
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms the restored destination texture initialization in `LoadDestinationMarkers` (**0x984c40**), the selected-main-tab receiver in `ClearVisibleItems` (**0x73d0f0**), and the full-width mastery lookup in `SetPracticeData` (**0x6a0a80**).
+
+An isolated native fixture compiled the complete `SetPracticeData` method body against a synthetic catalog and controls. The preceding implementation reproduced lookup of ID 1 from an input ID 257. The corrected method passed **12 cases**, covering IDs below, at and above the byte boundary, other full-width IDs, zero/current mastery-level costs, first and higher skill levels, and the unchanged unsupported-mode path. The catalog traps an invalid lookup before dereferencing it; no game executable was launched.
+
+All **42 original client UI resources** match. Both installed EXEs match the statically reviewed image by SHA-256, previous EXEs are backed up, matching debug symbols are retained, and unrelated modules remain unchanged. The preceding Guide and mastery-array source changes are retained. In-game testing confirmed reverse-return destination icons, the Avatar subcategory background, and mastery level-up confirmation.
