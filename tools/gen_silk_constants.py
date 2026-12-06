@@ -1,4 +1,4 @@
-"""Extract the silk data hash key of the billing calls from SR_GameServer.exe.
+r"""Extract the silk data hash key of the billing calls from SR_GameServer.exe.
 
 CCgiCallForMuiltiFarmMgr::GetSilkData (SilkroadOnline/Server/ServerCommon/CgiCallForMuiltiFarmMgr.cpp)
 checks the answer of billing_silkdatacall.asp with an MD5 over "<JID>.<silk>.<gift>.<point>.<key>".
@@ -19,7 +19,7 @@ import os
 import struct
 import sys
 
-EXPECTED_SHA256 = '0efe7eafe6e0b8ae3284c377b59211f3a8864713d8674d274105739baac35e35'
+EXPECTED_SHA256 = '5ea573a1332706df218ae6fcc8573db747389460698962856f21ad8d8e0e22b5'
 SILK_KEY_PUSH_VA = 0x6A19CE
 
 
