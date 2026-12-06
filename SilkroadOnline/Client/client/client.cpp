@@ -248,14 +248,10 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 
     srand(timeGetTime());
 
-    // The shipped client is patched here (0x8329DA: the developer-mode test jumps straight past the
-    // check), so it starts without the launcher. Kept switched off for that reason.
-    static const bool kLauncherCheck = false;
-    if ( kLauncherCheck && !g_bDevMode && !CheckLauncherHandshake(lpCmdLine) )
-    {
-        MessageBoxA(NULL, "Please Execute the \"Silkroad.exe.\"", "ERROR", MB_OK);
-        return 0;
-    }
+    // The reference still calls the handshake at 0x8329E1 outside developer mode.
+    // Its jump at 0x8329EB bypasses only failure handling, not the launcher-close notification.
+    if ( !g_bDevMode )
+        CheckLauncherHandshake(lpCmdLine);
 
     g_Game.Startup();
     MsgHooker_Startup();
