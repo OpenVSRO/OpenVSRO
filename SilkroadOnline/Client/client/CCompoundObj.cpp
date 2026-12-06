@@ -96,7 +96,7 @@ C_ASSERT(offsetof(SCompoundOperationEntryView, operationIndex) == 0x0C);
 
 struct IAttachmentCallback
 {
-    virtual int  Poll(DWORD tick) = 0;                // +0x00
+    virtual char Poll(DWORD tick) = 0;                // +0x00
     virtual void OnReady() = 0;                       // +0x04
     virtual void Cancel() = 0;                        // +0x08
     virtual void Vf0C() = 0;
@@ -1345,11 +1345,10 @@ void CCompoundObj::AddAttachmentCallback(SCompoundCallbackView* callback)
 // erase the node (without deleting the pointee) on false.
 void CCompoundObj::ProcessAttachedCallbacks()
 {
-    DWORD tick = g_GlobalObj.GetEffectTime()   /* 0xBC1100 */;
     for (LList<SCompoundCallbackView*>::Type::iterator it = m_callbacks.begin(); it != m_callbacks.end(); )
     {
-        IAttachmentCallback* cb = reinterpret_cast<IAttachmentCallback*>((*it)->vptr);
-        if (cb->Poll(tick))
+        IAttachmentCallback* cb = reinterpret_cast<IAttachmentCallback*>(*it);
+        if (cb->Poll(g_GlobalObj.GetEffectTime()))   // 0xC2A75D..0xC2A76D: tick per entry, byte result
         {
             cb->OnReady();
             ++it;
@@ -1365,7 +1364,7 @@ void CCompoundObj::ProcessAttachedCallbacks()
 void CCompoundObj::DrainAttachedCallbacks()
 {
     for (LList<SCompoundCallbackView*>::Type::iterator it = m_callbacks.begin(); it != m_callbacks.end(); ++it)
-        reinterpret_cast<IAttachmentCallback*>((*it)->vptr)->Cancel();
+        reinterpret_cast<IAttachmentCallback*>(*it)->Cancel();
     m_callbacks.clear();
 }
 
@@ -1418,7 +1417,7 @@ void CCompoundObj::OnRegionShift(const D3DXVECTOR3* pOffset)
     if (m_pModDriver)
         m_pModDriver->OnRegionShift(pOffset);
     for (LList<SCompoundCallbackView*>::Type::iterator c = m_callbacks.begin(); c != m_callbacks.end(); ++c)
-        reinterpret_cast<IAttachmentCallback*>((*c)->vptr)->OnRegionShift(pOffset);
+        reinterpret_cast<IAttachmentCallback*>(*c)->OnRegionShift(pOffset);
     for (LMap<DWORD, CRTModParticle*>::Type::iterator p = m_paletteModifiers.begin(); p != m_paletteModifiers.end(); ++p)
         p->second->Reserved13(reinterpret_cast<int>(pOffset));   // slot 13: forwarded to every entry's runtime
 }
