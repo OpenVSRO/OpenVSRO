@@ -34,7 +34,7 @@ struct SIFListItem
     };
 
     BYTE           byType;      // +0x00 TYPE_TEXT / TYPE_IMAGE
-    BYTE           byId;        // +0x01 ID_GROUP_START, or the row index an append gave it
+    BYTE           byId;        // +0x01 ID_GROUP_START, or a caller-provided continuation marker
     BYTE           pad02[2];    // +0x02
     DWORD          dw04;        // +0x04 (0; not read by the list control)
     DWORD          dw08;        // +0x08 (0; not read by the list control)
