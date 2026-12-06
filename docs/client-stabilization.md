@@ -170,3 +170,25 @@ The final x86 Release build succeeded. Ghidra analysis of the rebuilt `ConvertEu
 A small independent executable compiled from the exact source math passed **five numerical cases**: the effect asset's 270-degree Y rotation, a 90-degree Y rotation, the unchanged X and Z signs, and mixed X/Y/Z composition. This test did not launch a game binary. Using the actual 20 game-option slots from the static layout, **four category cases** reproduced the old lower-slot placement and confirmed the restored upper-slot order; for the four-option category, the first visible row changes from Y=434 to Y=178 in layout coordinates.
 
 All **42 original client UI resources** match. Both installed EXEs have the same hash as the statically reviewed image, the previous EXEs are backed up, matching debug symbols are retained, and unrelated modules are unchanged. Visual confirmation of the sword glow and Options subtabs remains pending.
+
+## Runtime follow-up: rare weapon glow and Options layout
+
+The tester confirmed that the rare sword glow and Options subtab layout are now correct.
+
+## Hovering one NPC answer highlights every answer
+
+**Reported symptom:** moving the pointer over any answer highlights all options in an NPC conversation, including teleporters and potion merchants.
+
+NPC dialogue uses `CIFTextBox`, whose wrapped rows are stored by `CIFListCtrl`. The first row of each independent answer carries **0xFF** in `SIFListItem::byId`; continuation rows carry zero. Original `CIFListCtrl::SetItemGroupState` (**0x0063A100**, marker checks at **0x0063A15E** and **0x0063A1D3**) changes the group containing the hovered row and stops before the next 0xFF marker. The original text-wrapper function at **0x0064E930** was also inspected.
+
+The port's append path in `CIFListCtrl::InsertItem` rewrote 0xFF to the row count, erasing those boundaries. Original **0x0063A395** instead uses `MOVZX ECX, byte ptr [EAX+1]`, then **0x0063A399** compares that zero-extended value with **0xFFFFFFFF**. That condition cannot be true for a byte. Consequently, the original retains the marker when copying the row into its list; simplifying this comparison to `BYTE == 0xFF` changed its behavior.
+
+**Change:** remove the unreachable marker rewrite and preserve the original byte on append. Hover and pressed-state grouping can again stop between independent answers while retaining all wrapped lines of one answer. The item-count updates, return expression, indexed-insertion path, mouse hit testing and NPC action dispatch are retained. Appended boundary rows consequently return 0xFF as in the original, instead of the row index produced by the incorrect rewrite. Static verification of the rebuilt append function passed; runtime retesting remains pending.
+
+### NPC hover build verification
+
+The final x86 Release build succeeded. Ghidra analysis of rebuilt `CIFListCtrl::InsertItem` (**0x779B50**) confirms that appending copies the row without replacing its 0xFF marker. Rebuilt `SetItemGroupState` (**0x77A040**) still uses those markers to find the start and end of the hovered group; `ClearHover` (**0x77A190**) resets that group.
+
+An isolated native fixture compiled from the exact list functions reproduced the previous implementation's all-options highlight and passed **13 cases** with the correction. These cover three independent answers, both lines of wrapped answers, hover clearing, pressed state, invalid row bounds and preservation of a caller-provided marker. No game executable was launched by this check.
+
+All **42 original client UI resources** match. Both installed EXEs have the same hash as the statically reviewed image, the previous EXEs are backed up, matching debug symbols are retained, and unrelated modules are unchanged. NPC dialogue hover awaits in-game confirmation.
