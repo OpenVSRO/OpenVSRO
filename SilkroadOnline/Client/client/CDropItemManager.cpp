@@ -226,13 +226,22 @@ bool CDropItemManager::UpdatePetPickup(int nDtMs)
     {
         SCOSInfo* pCos = it->second;
 
-        // Generic retry timer: count down while armed, disarm at zero.
-        if (pCos->dwField163CC)
+        // 0x8AFBCE..0x8AFBF4: an armed timer consumes elapsed milliseconds and returns to -1.
+        if ((int)pCos->dwField163D0 >= 0)
         {
-            if ((int)pCos->dwField163D0 <= 0)
-                pCos->dwField163CC = 0;
+            if (pCos->dwField163CC)
+            {
+                pCos->dwField163D0 -= (DWORD)nDtMs;
+                if ((int)pCos->dwField163D0 <= 0)
+                {
+                    pCos->dwField163CC = 0;
+                    pCos->dwField163D0 = (DWORD)-1;
+                }
+            }
             else
-                pCos->dwField163D0 -= 1;
+            {
+                pCos->dwField163D0 = (DWORD)-1;
+            }
         }
 
         // Pets with the auto-pickup bit set drive the pickup request below.
@@ -244,8 +253,13 @@ bool CDropItemManager::UpdatePetPickup(int nDtMs)
         // Pickup lock countdown while a request is in flight (flag 0x2).
         if (pCos->dwField163B4 & 0x2)
         {
-            if ((int)pCos->dwField163C8 > 0)
-                pCos->dwField163C8 -= 1;
+            if (pCos->dwField163C8 > (DWORD)nDtMs)
+                pCos->dwField163C8 -= (DWORD)nDtMs;
+            else
+            {
+                pCos->dwField163C8 = 0;
+                pCos->dwField163B4 &= ~0x2;   // 0x8AFC2D..0x8AFC36: release the expired pickup lock
+            }
         }
 
         bLast = ((g_pLocalPlayer->m_wActiveStates & 0x2) == 0) && ((pCos->dwField163B4 & 0x3) == 0);
@@ -256,9 +270,12 @@ bool CDropItemManager::UpdatePetPickup(int nDtMs)
         // own last-seen region/pos (CICCos::Despawn).
         WORD  wRegion;
         const float* pSearchPos;
-        CICharactor* pCosObj = static_cast<CICharactor*>(CIGIDObject::GetGidObject(pCos->dwRefId));   // COS game-object id
-        if (pCosObj && !(pCosObj->m_wActiveStates & 0x400))
+        // 0x8AFC69..0x8AFC70 uses SCOSInfo +4: the live COS ID, not its reference-data ID.
+        CICharactor* pCosObj = static_cast<CICharactor*>(CIGIDObject::GetGidObject(pCos->dwCosId));
+        if (pCosObj)
         {
+            if (pCosObj->m_wActiveStates & 0x400)
+                continue;   // 0x8AFC7E..0x8AFC8B: a suppressed live COS does not use the fallback
             wRegion = pCosObj->m_movement.serverPos.place.wRegionID;
             pSearchPos = &pCosObj->m_movement.serverPos.place.x;
         }
