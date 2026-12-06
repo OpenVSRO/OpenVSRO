@@ -36,7 +36,7 @@ Direct client builds now declare the existing object-directory prerequisites, as
 
 The release configuration is x86 MSVC 2005 SP1 with /O2 /GL /MT /EHa. The existing billing signing configuration is embedded in the GameServer, and the AgentServer is built with AGENT_XTRAP_DETECTION_OFF=1. The Windows modules include the eight server EXEs, the launcher, the client and GFXFileManager.dll. The Rust certification component is outside this Windows build.
 
-Only the launcher and client EXEs are selected for the client test update. The reference game executables are inspected statically and are not executed by the build process. Character-selection rendering and world-placement investigation remains deferred until the new baseline is tested.
+Only the launcher and client EXEs are selected for the client test update. The reference game executables are inspected statically and are not executed by the build process. Character-selection rendering and world-placement investigation resumed after the user tested this baseline.
 
 ## Completed static validation
 
@@ -47,4 +47,41 @@ Only the launcher and client EXEs are selected for the client test update. The r
 - The GameServer contains the billing signing constant and no billing-signing-key.txt dependency.
 - The AgentServer was built with AGENT_XTRAP_DETECTION_OFF=1.
 - The two updated client EXEs were copied with hash verification; previous copies were retained.
-- Runtime validation remains pending the user's client test. Rendering and world-placement investigation has not resumed.
+- Launcher shutdown and English UI text were confirmed by the user. Subsequent rendering and world-entry findings are recorded below.
+
+## Fortress region title: missing format argument during world entry
+
+**Symptoms:** a client access violation during world entry with an existing character; a separate report of incomplete entry with no HP/MP display for a newly created character.
+
+The matching client PDB resolves the supplied dump's exception to `_woutput_s_l`, in the wide-string formatting implementation. A bounded stack scan identifies return addresses in `FormatWString`, `CIFRegionView::UpdateRegionTitle`, and the spawn-position/world-entry path. Because the release build omits frame pointers, this scan is supporting evidence, not a fully unwound call stack.
+
+The reference client's `CIFRegionView::UpdateRegionTitle` starts at **0x00665D00**. Ghidra disassembly shows calls to **0x00939F70** (fortress guild name) and **0x0093A250** (additional fortress text). At **0x00666185–0x00666190**, the original pushes the second string, the guild string, the format string, and the output object before calling `FormatWString` (**0x00653A20**); `ADD ESP,0x10` removes all four arguments.
+
+The reconstructed source fetched the second string but discarded it and supplied only the guild name to the variadic formatter. The archive's `UIIT_MSG_FORTRESS_TOWN_GUILD_NAME` template contains **two `%s` placeholders in both the English and reference-language columns**. Reading a nonexistent second argument can interpret an unrelated stack value as a string pointer, matching the formatting access violation.
+
+**Change:** retain the second string and pass its `c_str()` after the guild string, restoring the original argument order and lifetime. No packet layout, runtime language setting, or text template is changed. The region-title update can run while spawn-position handling is still in progress, so a formatting failure there can interrupt world-entry completion. The reported missing HP/MP remains subject to a fresh runtime test; this change does not establish that every incomplete-entry symptom has the same cause.
+
+## Character textures: sampler calls reconstructed as texture-stage calls
+
+**Symptoms:** a flat blue character body or intermittently missing character textures in character selection and the race-selection scene, while scenery and effects can remain textured.
+
+A read-only numeric inspection found 477 texture primitives in the ready state, all with device-texture pointers and dimensions; the sampled source UV coordinates were finite and generally nonzero. A bounded Frida observer then recorded skinned draws with a non-null material texture, shader key 1000, and stage-0 `COLORARG1 = CURRENT`, `COLORARG2 = CURRENT`. The texture was bound but the colour operation did not sample it. The last setter was traced to `UiRenderStateCallback`; no character names, packet contents, or environment identities were recorded.
+
+Ghidra analysis of the reference callback at **0x0084C700** proves that its four state calls use device vtable offset **0x114**, or slot **69**, which is `IDirect3DDevice9::SetSamplerState`. They update sampler 0, states 1 and 2 (`ADDRESSU` and `ADDRESSV`), first to 3 (`CLAMP`) and then to 1 (`WRAP`). The original cache locations **0x01112C54** and **0x01112C58** are in the sampler-state cache. In contrast, `SetTextureStageState` uses offset **0x10C**, slot **67**.
+
+The source incorrectly called `SetTextureStageState` four times with the same numeric arguments interpreted as colour-operation and colour-argument enums. That corrupted stage 0 at the end of the world's render-phase callback. Subsequent character passes bind their texture and change the colour operation, but can inherit the corrupted colour arguments. Other material modifiers can later reset them, explaining why some models or effects still show textures.
+
+**Change:** restore all four original `SetSamplerState` calls and their order, including the clamp-to-wrap sequence. No extra texture reset is added to the character renderer. The fix removes the demonstrated state corruption at its source and matches the original client's D3D method and cache selection.
+
+Both fixes are rebuilt together in the x86 release client. Runtime confirmation of the resulting character appearance and world-entry completion remains pending the user's next test.
+
+## Rendering and world-entry release validation
+
+- The updated x86 release client builds successfully with the existing English UI option.
+- Post-link Ghidra inspection confirms all four sampler calls use device offset `0x114` and the sampler cache. The fortress formatter receives both string pointers; the optimized build passes the output object in a register and the three remaining arguments on the stack.
+- All 42 reference client UI resources match byte for byte. The existing PK2 and launcher-version constants remain present.
+- The final client was copied into the build output and the selected test installation; both copies match the linked image by SHA-256. Previous EXEs and the new matching debug symbols were retained locally.
+- The launcher, server modules, and file-manager DLL were not changed by these two fixes.
+- No game executable was launched by the build or validation process. Visual rendering, existing-character entry, and new-character HP/MP display await the user's runtime retest.
+
+Client SHA-256: 103C1247441DA81A0AB13CBA09DEDF6ABAE62198C40B62B409C1103DC979B9B6.
