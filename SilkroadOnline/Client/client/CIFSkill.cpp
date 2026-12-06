@@ -118,7 +118,7 @@ CIFSkill::~CIFSkill()
     m_selectedMasteries.clear();
     if ( m_ppCategoryTabs )
     {
-        free(m_ppCategoryTabs);     // operator new is malloc in this CRT
+        free(m_ppCategoryTabs);     // the reference pointer-array allocation uses the CRT heap
         m_ppCategoryTabs = NULL;
     }
     for ( MasteryManagerMap::iterator it = m_masteryManagers.begin(); it != m_masteryManagers.end(); ++it )
@@ -356,7 +356,8 @@ void CIFSkill::RebuildMasteryCategories()
                 CGWnd::DestroyWnd(m_ppCategoryTabs[i]);
         }
     }
-    m_ppCategoryTabs = static_cast<CIFSelectableArea**>(operator new(m_byCategoryCount * sizeof(CIFSelectableArea*)));
+    // 0x6AB0EC: pointer arrays use the global CRT and retain the reference CRT free path.
+    m_ppCategoryTabs = new CIFSelectableArea*[m_byCategoryCount];
 
     // The category tabs (the categories are 0 .. count-1), category 0 selected.
     for ( int i = 0; i < m_byCategoryCount; ++i )

@@ -98,7 +98,7 @@ CIFSkillBoard::~CIFSkillBoard()
 {
     if ( m_ppGroups )
     {
-        free(m_ppGroups);       // operator new is malloc in this CRT
+        free(m_ppGroups);       // the reference pointer-array allocation uses the CRT heap
         m_ppGroups = NULL;
     }
 }
@@ -210,7 +210,7 @@ void CIFSkillBoard::ClearSkillGroups()
             if ( m_ppGroups[i] )
                 CGWnd::DestroyWnd(m_ppGroups[i]);
         }
-        free(m_ppGroups);       // operator new is malloc in this CRT
+        free(m_ppGroups);       // the reference pointer-array allocation uses the CRT heap
     }
     m_ppGroups = NULL;
 }
@@ -308,7 +308,8 @@ void CIFSkillBoard::PopulateSkillGroups(DWORD dwMasteryId, int nMode)
     RefreshMasteryControls();
     const int nGroups = g_GlobalDataManager.FindMasteryData(m_dwMasteryId)->GetData()->nGroupNum;
     m_pGroupList->ClearItems();
-    m_ppGroups = static_cast<CIFSkillGroup**>(operator new(nGroups * sizeof(CIFSkillGroup*)));
+    // 0x69D80D: allocate the pointer array through the global CRT, not CObjChild::operator new.
+    m_ppGroups = new CIFSkillGroup*[nGroups];
     for ( int i = 0; i < nGroups; ++i )
     {
         RECT rcGroup = { 0, 0, GROUP_WIDTH, GROUP_HEIGHT };
