@@ -1,0 +1,50 @@
+# Client stabilization
+
+## Scope and baseline
+
+These changes start from commit 140bd52d on the fix/client-stabilization branch. All Windows modules were rebuilt from a clean source export before applying the client changes. This document contains no character names, hostnames, network addresses, user identities or machine-specific paths.
+
+Reference client SHA-256: 65393EEB227EACD497396F819C9495707513324182D4D42E462E836C8EF9B73E.
+
+Reference launcher SHA-256: 8D417DE7CE0BCF7B9E275D02818DADD09832BA37ECA5445358281072696F087D.
+
+## Launcher version and PK2 configuration
+
+The launcher's empty SV.T key decodes the version incorrectly and leads to version/patch rejection. Static Ghidra inspection of the reference launcher at 0x004378C0 identifies the 16-byte constant at 0x00493B9C as SILKROADVERSION followed by a zero byte. The existing algorithm uses its first eight bytes as the Blowfish key. The source now provides that reference constant as its fallback, while retaining generated-constant overrides.
+
+The launcher PK2 fallback is 169841, matching the selected client archive and the existing client's own pack configuration. This default is limited to the launcher build; non-launcher builds retain their previous fallback. This is profile configuration, not a claim that every reference archive uses this password.
+
+## Launcher shutdown handshake
+
+The reconstructed client skipped CheckLauncherHandshake entirely. In the reference WinMain, 0x008329E1 still calls 0x00830C30 outside developer mode; the patched jump at 0x008329EB bypasses only the failure handling. The skipped call removed the WM_DESTROY notification that closes the launcher.
+
+The client now calls the handshake outside developer mode and ignores its result, matching the reference's patched failure policy. Direct startup remains permitted. The launcher continues to close through the client notification rather than an arbitrary launcher-side shutdown.
+
+## English UI text
+
+The selected archive contains English text in column 8 and Vietnamese text in column 9 (zero-based). The reference language-column helper at 0x008C5370 maps English ID 4 to column 8. CLIENT_UI_LANGUAGE=4 adds a client-only compiler definition that selects English while CGame::Startup loads the text tables and their font.
+
+This option affects only text selection. It does not overwrite m_settings.dwLanguage. The reference WinMain assignment of runtime language 5 at 0x00832A68 is retained. The existing runtime language-dependent packet behavior is unchanged; English UI text does not select a different network protocol. Without the option, text-table selection follows the existing startup configuration.
+
+Changing this compiler option requires rebuilding the affected client objects; nmake does not track changed compiler definitions automatically.
+
+## UI resources and build configuration
+
+The client uses the 42 UI resource entries extracted from the supplied reference client; the launcher uses its 60 UI resource entries. The application manifests are generated locally. Resource hashes are checked after linking. The UI resources and archives are not added to source control.
+
+Direct client builds now declare the existing object-directory prerequisites, as client_lib already does. This fixes compiler error C1083 when a clean build has no client object directories. It changes build ordering only, with no application behavior change.
+
+The release configuration is x86 MSVC 2005 SP1 with /O2 /GL /MT /EHa. The existing billing signing configuration is embedded in the GameServer, and the AgentServer is built with AGENT_XTRAP_DETECTION_OFF=1. The Windows modules include the eight server EXEs, the launcher, the client and GFXFileManager.dll. The Rust certification component is outside this Windows build.
+
+Only the launcher and client EXEs are selected for the client test update. The reference game executables are inspected statically and are not executed by the build process. Character-selection rendering and world-placement investigation remains deferred until the new baseline is tested.
+
+## Completed static validation
+
+- The clean baseline and the updated client builds completed successfully.
+- All ten EXEs and GFXFileManager.dll have valid x86 PE headers and resources.
+- All 42 client and 60 launcher reference UI resources match byte for byte.
+- PK2 and SV.T constants are present in both client executables.
+- The GameServer contains the billing signing constant and no billing-signing-key.txt dependency.
+- The AgentServer was built with AGENT_XTRAP_DETECTION_OFF=1.
+- The two updated client EXEs were copied with hash verification; previous copies were retained.
+- Runtime validation remains pending the user's client test. Rendering and world-placement investigation has not resumed.
