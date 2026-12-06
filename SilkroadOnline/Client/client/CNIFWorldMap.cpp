@@ -1815,6 +1815,8 @@ void CNIFWorldMap::LoadDestinationMarkers()
     for ( LList<SMapMarker*>::Type::iterator it = m_listDestinationMarkers.begin(); it != m_listDestinationMarkers.end(); ++it )
     {
         SMapMarker* pMarker = *it;
+        // 0x619389..0x619395: initialize the shared reverse-return icon before loading its variants.
+        pMarker->strTexture.assign("interface\\worldmap\\map\\xy_returnicon.ddj");
         pMarker->pTexNormal = AcquireCachedTextureByName(LString(pMarker->strTexture.c_str()));
         pMarker->apTexAlt[0] = AcquireCachedTextureByName(MakeVariantName(pMarker->strTexture, "_focus"));
         pMarker->apTexAlt[1] = AcquireCachedTextureByName(MakeVariantName(pMarker->strTexture, "_press"));
