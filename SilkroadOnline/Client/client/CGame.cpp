@@ -660,11 +660,17 @@ char CGame::Startup()
     CreateEngineDC();
     LoadStartupOptions();
 
+    // Localize text and its font without changing the reference's runtime language setting.
+    DWORD dwTextLanguage = m_settings.dwLanguage;
+#if defined(CLIENT_UI_LANGUAGE_OVERRIDE)
+    dwTextLanguage = CLIENT_UI_LANGUAGE_OVERRIDE;
+#endif
+
     char szPath[512];
     for ( size_t i = 0; i < sizeof(kTextTables) / sizeof(kTextTables[0]); ++i )
     {
         sprintf_s(szPath, sizeof(szPath), kTextTables[i].pszFormat, m_settings.strMediaPath.c_str());
-        g_TextStringManager.LoadTextStrings(szPath, m_settings.dwLanguage, m_pMediaFM, -1,
+        g_TextStringManager.LoadTextStrings(szPath, dwTextLanguage, m_pMediaFM, -1,
                                   kTextTables[i].bFlag);
     }
 
