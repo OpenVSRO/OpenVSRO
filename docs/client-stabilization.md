@@ -132,3 +132,11 @@ Ghidra analysis of original `CCompoundObj::FindNodeTransform` at **0x00C2CB00** 
 Original `SWorld::PositionToBlockKey` at **0x009F6980** adds the region's X coordinate multiplied by 1920 to the relative X position, converts that sum to a full-width signed integer through **0x009F69D8**, and divides it by 320 at **0x009F69DD–0x009F69EE**. There is no intervening signed 16-bit conversion. The source inserted a `(short)` cast before division. Coordinates outside the signed 16-bit range therefore selected another terrain block.
 
 **Change:** remove that extra narrowing conversion, retaining the original integer division and packed block-key layout. `FindShadowNeighbourhood` uses this key to acquire the terrain needed by `GatherProjectedTriangles`; selecting an absent block leaves the projected click marker without geometry. This shared lookup also serves other terrain projections. The change follows the original coordinate calculation for all regions and adds no country-specific rule. Runtime confirmation of the reported European case remains pending.
+
+### Guide, attachment and ground-marker build verification
+
+Ghidra analysis of the final x86 Release image confirms both Guide assignments to object **+0x10** and **+0x2C** in `CGameGuideData::Read` (**0x004D5740**), the socket **+0x80** pointer load followed by **+0x40** in `CCompoundObj::FindNodeTransform` (**0x005DE0B0**), and full-width integer division without signed 16-bit narrowing in `SWorld::PositionToBlockKey` (**0x009004F0**).
+
+The original clamped terrain-key helper at **0x009F6830** also uses full-width coordinates before division; the source's clamped helper already matches that behavior and required no change. This supports consistency between the corrected projected-terrain lookup and the terrain-cache coordinate calculation.
+
+The build succeeded. All **42 original client UI resources** match, the release-copy hash matches the statically reviewed EXE, matching debug symbols are retained, and the previous EXE is backed up. Unrelated release modules remain unchanged. The verified EXE was copied to both release and test-client destinations after the client was closed; both destination hashes match. Visual confirmation of the Guide, weapon glow, fire imbue and European ground marker remains pending.
