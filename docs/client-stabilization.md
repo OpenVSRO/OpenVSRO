@@ -85,3 +85,26 @@ Both fixes are rebuilt together in the x86 release client. Runtime confirmation 
 - No game executable was launched by the build or validation process. Visual rendering, existing-character entry, and new-character HP/MP display await the user's runtime retest.
 
 Client SHA-256: 103C1247441DA81A0AB13CBA09DEDF6ABAE62198C40B62B409C1103DC979B9B6.
+
+## Companion references: guide crash while initializing the inventory
+
+**Symptom:** an access violation during world entry while the initial inventory refresh asks the Guide system to classify a companion-summon item.
+
+The new dump matches the deployed client and its retained PDB. Its fault is in `CollectItemConditions`, at a read of address `0x8`. Supporting stack return addresses identify `CIFInventory::RefreshSlot`, `RefreshInventory`, `CGInterface::InitializeGameWindows`, and the loading-progress path. Unlike the earlier region-title failure, this crash is reached later in entry, during inventory UI initialization.
+
+The companion-reference vector exists but is empty. The level-based selection therefore keeps reference ID 0, and a failed character lookup is followed by the record accessor's `+8` adjustment. Ghidra confirms the reference accessor at **0x00971210** also performs that adjustment. Adding a different missing-record policy would not restore the missing reference data.
+
+The root implementation gap is `CItemData::CollectReferences`: the source contained only a documented deferred stub returning 0. The reference **0x00974FA0** supplies the entries consumed by `BuildSpecialItemIndex` (**0x0093A830**), `AttachSpecialItemReferences` (**0x00941140**), and the guide collector (**0x00979360**).
+
+**Change:** restore the original companion-item (`TypeID 3/3/3/2`) branch. With an empty second parameter, it resolves the first parameter as an unsuffixed object code and appends a level-0 reference. Otherwise it reads the comma-terminated level tokens, narrows each level to a byte, builds the original **`%s_%d`** object code (Ghidra string inspection at **0x00DA214C**), and appends each successfully resolved level/object-ID pair in source order. The original handling of a final unterminated token is preserved. Unused fields in companion entries are zero-initialized; the original consumers read only the required level and reference ID.
+
+This change restores companion reference construction. Other previously deferred reference kinds are outside this crash fix. The Guide classification, character lookup, packets, and inventory refresh order are unchanged.
+
+## Companion-reference release validation
+
+- A standalone x86 test compiled the exact restored method body against a synthetic in-memory catalog. All seven cases passed: unsuffixed reference, ordered levels with a missing lookup, byte narrowing, final unterminated token, empty leading token, append behavior, and unrelated item type. This test did not launch a game executable.
+- The complete release client rebuilt successfully. Post-link Ghidra inspection confirms the restored object-code lookup and vector insertion paths in the linked collector, alongside the special-item index and reference attachment routines.
+- All 42 reference client UI resources and the expected PK2/version constants were verified. The linked EXE and both deployed copies match by SHA-256; the preceding client and the new matching debug symbols were retained locally.
+- Existing rendering, region-title, launcher, and English UI fixes remain in the release. Client runtime confirmation remains pending the user's next entry test.
+
+Client SHA-256: DFB31E0FFBBCB0AFBAA5390C8D4114C9A5A07DE13ADAC4EE3E02C9CCE2185D35.
