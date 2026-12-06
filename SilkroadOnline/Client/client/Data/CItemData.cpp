@@ -11,6 +11,7 @@
 #include "client/TypeID.h"                      // STypeID::IsArmor (0x56FA30)
 #include "client/CICUser.h"                     // GetEquipSlotFromTypeId (0x9DB5E0)
 #include "client/Data/SpecialItemSet.h"         // GetSpecialItemSet / RegisterSpecialItem
+#include "client/Data/CSkillData.h"
 #include "client/CGlobalDataManager.h"          // g_GlobalDataManager.GetItemData (0x93F5F0)
 
 #include "client/SRefSetItemGroup.h"             // SRefSetItemGroup::PackArmorSetKey (0x666470)
@@ -245,7 +246,7 @@ DWORD CItemData::Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators)
     return m_record.dwID;
 }
 
-// 0x974FA0, companion-item branch 0x975037..0x975302. Other reference kinds remain deferred.
+// 0x974FA0: companion objects, five-object lists, item skills, and socket-stone skills.
 int CItemData::CollectReferences(LVector<SItemReferenceEntry>::Type* pOutRefs)
 {
     if (m_record.IsTypeId_3_3_3_2())
@@ -282,6 +283,62 @@ int CItemData::CollectReferences(LVector<SItemReferenceEntry>::Type* pOutRefs)
                     SItemReferenceEntry entry = {0};
                     entry.byReqLevel = byLevel;
                     entry.dwRefObjId = pObject->dwID;
+                    pOutRefs->push_back(entry);
+                }
+            }
+        }
+    }
+    else if (!m_record.Bionic() && m_record.GetTID1() == 3 && m_record.GetTID2() == 3)
+    {
+        const BYTE byTID3 = m_record.GetTID3();
+        const BYTE byTID4 = m_record.GetTID4();
+        if (byTID3 == 11 && (byTID4 == 3 || byTID4 == 4))
+        {
+            // 0x97559E..0x975632: five object codes, preserving zero for an unknown code.
+            SItemReferenceEntry entry = {0};
+            for (int i = 0; i < 5; ++i)
+            {
+                const SObjectDefinition* pObject =
+                    g_GlobalDataManager.FindObjectRecordByCodeName(m_record.astrParam[i]);
+                entry.adwRefObjIds[i] = pObject ? pObject->dwID : 0;
+            }
+            pOutRefs->push_back(entry);
+        }
+        else if ((byTID3 == 1 && byTID4 == 10)
+                 || (byTID3 == 13 && byTID4 >= 1 && byTID4 <= 3)
+                 || (m_record.IsTypeId_3_3_13_15() && (m_record.adwParamType[5] & 2)))
+        {
+            // 0x9753A6..0x97551A: normal items use Param1; charged items use the last PSU1 key.
+            LWString strSkillCode;
+            if (m_record.IsTypeId_3_3_13_15() && (m_record.adwParamType[5] & 2))
+            {
+                for (SItemExtraData::DataStreamMap::iterator it = m_pExtra->m_mapAll.begin();
+                     it != m_pExtra->m_mapAll.end(); ++it)
+                {
+                    if (it->second->m_dw04 == 'PSU1')
+                        strSkillCode = MultiToLWString(it->first);
+                }
+            }
+            else
+            {
+                strSkillCode = m_record.astrParam[0];
+            }
+            const SSkillRecord* pSkill = g_GlobalDataManager.FindSkillRecordByCodeName(strSkillCode);
+            SItemReferenceEntry entry = {0};
+            entry.dwLinkedId = pSkill->dwID;
+            pOutRefs->push_back(entry);
+        }
+        else if (byTID3 == 11 && byTID4 == 8)
+        {
+            // 0x975558..0x975597: Param3..Param7, stop at the first empty code, skip unknown skills.
+            for (int i = 2; i < 7 && !m_record.astrParam[i].empty(); ++i)
+            {
+                const SSkillRecord* pSkill =
+                    g_GlobalDataManager.FindSkillRecordByCodeName(m_record.astrParam[i]);
+                if (pSkill)
+                {
+                    SItemReferenceEntry entry = {0};
+                    entry.dwLinkedId = pSkill->dwID;
                     pOutRefs->push_back(entry);
                 }
             }

@@ -123,7 +123,7 @@ public:
     DWORD Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators);
 
     // 0x974FA0: collect the ref-object ids this item points at (by type). Caller
-    // BuildItemReferenceLists 0x93A830. See CItemData.cpp for the defer note.
+    // BuildSpecialItemIndex 0x93A830; all indexed reference kinds are collected here.
     int CollectReferences(LVector<SItemReferenceEntry>::Type* pOutRefs);
 
 public:
