@@ -17,3 +17,6 @@ JMX_CommonServers/GatewayServer/CertifyConstants.inl
 SilkroadOnline/Server/ServerCommon/CgiSilkConstants.inl
 # generated from the original binary by tools/gen_launcher_constants.py (pack file key)
 SilkroadOnline/Client/Launcher/LauncherConstants.inl
+# Python bytecode cache of tools/
+tools/__pycache__/
+__pycache__/
