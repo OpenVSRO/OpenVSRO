@@ -79,12 +79,13 @@ static void __cdecl ConvertAxisRotation(const Vector4* pInput, Matrix* pOutput, 
     pOutput->SetRotationAxis(&vAxis, DegreesToRadians(pInput->w));
 }
 
-// 0xC92030 ("RotVector"): the rotation by the Euler angles xyz (degrees), x first, then y, then z.
+// 0xC92030 ("RotVector"): x, then y, then z (degrees). The original Y helper has
+// _13 = sin and _31 = -sin, opposite to D3DXMatrixRotationY; X and Z use the D3DX signs.
 static void __cdecl ConvertEulerRotation(const Vector* pInput, Matrix* pOutput, SEESourceRecord* /*pSource*/)
 {
     Matrix matRotation;
     D3DXMatrixRotationX(pOutput, DegreesToRadians(pInput->x));
-    D3DXMatrixRotationY(&matRotation, DegreesToRadians(pInput->y));
+    Matrix44_RotationY(reinterpret_cast<Matrix44*>(&matRotation), DegreesToRadians(pInput->y));
     *pOutput *= matRotation;
     D3DXMatrixRotationZ(&matRotation, DegreesToRadians(pInput->z));
     *pOutput *= matRotation;

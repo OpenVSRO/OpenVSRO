@@ -540,7 +540,7 @@ void CNIFOption::OnGameCategoryChanged()
 // 0x5FEB50
 void CNIFOption::AddGraphicsOptionSlot(CNIFVideoOptionSlot* pSlot)
 {
-    m_listVideoSlots.push_back(pSlot);
+    m_listVideoSlots.push_front(pSlot);
     m_vecVideoSlots.clear();
     for ( LList<CNIFVideoOptionSlot*>::Type::iterator it = m_listVideoSlots.begin(); it != m_listVideoSlots.end(); ++it )
         m_vecVideoSlots.push_back(*it);
@@ -549,7 +549,7 @@ void CNIFOption::AddGraphicsOptionSlot(CNIFVideoOptionSlot* pSlot)
 // 0x5FEC80
 void CNIFOption::AddHotkeyOptionSlot(CNIFKeyOptionSlot* pSlot)
 {
-    m_listKeySlots.push_back(pSlot);
+    m_listKeySlots.push_front(pSlot);
     m_vecKeySlots.clear();
     for ( LList<CNIFKeyOptionSlot*>::Type::iterator it = m_listKeySlots.begin(); it != m_listKeySlots.end(); ++it )
         m_vecKeySlots.push_back(*it);
@@ -558,7 +558,7 @@ void CNIFOption::AddHotkeyOptionSlot(CNIFKeyOptionSlot* pSlot)
 // 0x5FED90
 void CNIFOption::AddGameOptionSlot(CNIFGameOptionSlot* pSlot)
 {
-    m_listGameSlots.push_back(pSlot);
+    m_listGameSlots.push_front(pSlot);
     m_vecGameSlots.clear();
     for ( LList<CNIFGameOptionSlot*>::Type::iterator it = m_listGameSlots.begin(); it != m_listGameSlots.end(); ++it )
         m_vecGameSlots.push_back(*it);
