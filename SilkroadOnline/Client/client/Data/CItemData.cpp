@@ -1,5 +1,6 @@
 #include "client/Data/CItemData.h"
 
+#include <stdio.h>                          // _snwprintf
 #include <stdlib.h>                         // free, wcstol
 #include <string.h>                         // memset
 
@@ -244,14 +245,48 @@ DWORD CItemData::Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators)
     return m_record.dwID;
 }
 
-// 0x974FA0: CollectReferences. DEFERRED. The only available analysis (CItemData_portanalysis.md
-// section 4.3) is explicitly approximate ("decompile is heavy") and its four type branches depend on
-// several foreign predicates and on walking the unported expression-object trees of m_pExtra, none
-// of whose signatures or payload layout are recoverable without the raw function asm (not in the
-// md). Porting it from the approximate description would be invention, not a faithful port. Left as
-// a documented defer per PORTING_RULES "the body bytes are genuinely absent" clause; wire up once
-// the expression-object family and the 0x925F90 / 0x9461A0 / 0x56FD60 / 0x591EC0 helpers are dumped.
-int CItemData::CollectReferences(LVector<SItemReferenceEntry>::Type* /*pOutRefs*/)
+// 0x974FA0, companion-item branch 0x975037..0x975302. Other reference kinds remain deferred.
+int CItemData::CollectReferences(LVector<SItemReferenceEntry>::Type* pOutRefs)
 {
+    if (m_record.IsTypeId_3_3_3_2())
+    {
+        if (m_record.astrParam[1].empty())
+        {
+            // 0x9752D9: a single unsuffixed object code, available at every level.
+            const SObjectDefinition* pObject =
+                g_GlobalDataManager.FindObjectRecordByCodeName(m_record.astrParam[0]);
+            SItemReferenceEntry entry = {0};
+            entry.dwRefObjId = pObject->dwID;
+            pOutRefs->push_back(entry);
+        }
+        else
+        {
+            LWString strLevels = m_record.astrParam[1];
+            while (!strLevels.empty())
+            {
+                const size_t nComma = strLevels.find(L',');
+                // 0x9750B6 / 0x97525C: the original consumes only comma-terminated,
+                // nonempty tokens; a final unterminated token is discarded.
+                if (nComma == LWString::npos || nComma == 0)
+                    break;
+                const BYTE byLevel = static_cast<BYTE>(_wtoi(strLevels.substr(0, nComma + 1).c_str()));
+                strLevels = strLevels.substr(nComma + 1);
+
+                // 0x975191..0x9751EB: the original format at 0xDA214C is L"%s_%d".
+                wchar_t szCode[256];
+                _snwprintf(szCode, 256, L"%s_%d", m_record.astrParam[0].c_str(), static_cast<int>(byLevel));
+                const SObjectDefinition* pObject =
+                    g_GlobalDataManager.FindObjectRecordByCodeName(LWString(szCode));
+                if (pObject)
+                {
+                    SItemReferenceEntry entry = {0};
+                    entry.byReqLevel = byLevel;
+                    entry.dwRefObjId = pObject->dwID;
+                    pOutRefs->push_back(entry);
+                }
+            }
+        }
+    }
+    // The existing callers consume the output vector, not this legacy return value.
     return 0;
 }
