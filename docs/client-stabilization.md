@@ -140,3 +140,33 @@ Ghidra analysis of the final x86 Release image confirms both Guide assignments t
 The original clamped terrain-key helper at **0x009F6830** also uses full-width coordinates before division; the source's clamped helper already matches that behavior and required no change. This supports consistency between the corrected projected-terrain lookup and the terrain-cache coordinate calculation.
 
 The build succeeded. All **42 original client UI resources** match, the release-copy hash matches the statically reviewed EXE, matching debug symbols are retained, and the previous EXE is backed up. Unrelated release modules remain unchanged. The verified EXE was copied to both release and test-client destinations after the client was closed; both destination hashes match. Visual confirmation of the Guide, weapon glow, fire imbue and European ground marker remains pending.
+
+## Runtime follow-up: Guide, fire imbue and ground marker
+
+The tester confirmed that the Guide text, fire imbue attachment and ground click marker now behave correctly. The Chinese degree-eight sword's Seal of Moon particle effect remains visibly offset; the prior named-socket correction is retained, and this remaining equipment-effect path is being investigated separately. Other swords may also be affected, but that broader scope has not been confirmed in-game.
+
+## Options rows appear at the bottom with an empty area above
+
+**Reported symptom:** a large empty area above the settings on each subtab.
+
+The original layout loader binds named controls in reverse file order. Ghidra analysis of original `CNIFOption::AddGraphicsOptionSlot` (**0x005FEB50**), `AddHotkeyOptionSlot` (**0x005FEC80**) and `AddGameOptionSlot` (**0x005FED90**) shows each new slot inserted before the list's first node, then the display vector rebuilt from that list. For example, **0x005FEB59–0x005FEB73** loads the list head, then its first node, and allocates an insertion before that node; **0x005FEB83–0x005FEB89** links the new node there. The source instead appended each slot, reversing the visible order. Categories with fewer options consequently filled the bottom slots first and left the upper slots empty.
+
+**Change:** use `push_front` in all three registration functions, restoring the original row order. The layout file, panel positions, row spacing and tab sizes are unchanged. Static verification of the rebuilt registration functions passed; visual retesting remains pending.
+
+## Rare sword particle effect rotates to the wrong side of the weapon
+
+**Reported symptom:** the Chinese degree-eight sword's Seal of Moon glow remains displaced beyond the blade after the named-socket repair. The same defect may affect other swords using this effect.
+
+The equipment-effect creation, attachment selection, socket pose, effect placement, scale conversion and BAN position-command paths were compared with the original. The remaining proven difference is `ConvertEulerRotation` (**0x00C92030**, the EasyFx `RotVector` parameter). Its original Y step calls **0x0043CDA0**, which writes **_13 = sin(angle)** and **_31 = -sin(angle)**. The source called `D3DXMatrixRotationY`, which uses the opposite sine signs. Original X (**0x009ECC10**) and Z (**0x00A4D820**) use the D3DX signs and are retained.
+
+The item-effect table selects `system/system_raretype_a_step2.efp` at the weapon's `ai_end` socket. Read-only inspection of that asset finds two `SetRotation` records with Euler values **(0, 270, 0)** and option **2**, inherited by its BAN-driven particle elements. The incorrect Y convention therefore reverses the relevant orientation, providing a concrete explanation for the shape appearing on the wrong side of the blade rather than requiring an item-specific position offset.
+
+**Change:** use the existing `Matrix44_RotationY` helper in the EasyFx Euler conversion, matching the original helper's entries and preserving the original X/Y/Z composition order. The effect files, item tables, socket selection, scale and translations are unchanged. Static verification of the rebuilt function passed; visual retesting remains pending.
+
+### Rare weapon effect and Options verification
+
+The final x86 Release build succeeded. Ghidra analysis of the rebuilt `ConvertEulerRotation` (**0x00A54FA0**) confirms the restored Y sine signs in the inlined matrix calculation; the retained `Matrix44_RotationY` (**0x0095E340**) independently matches the original helper. The rebuilt graphics (**0x009E4D20**), hotkey (**0x009E4DD0**) and game (**0x009E4E80**) slot-registration functions all insert before the first list node.
+
+A small independent executable compiled from the exact source math passed **five numerical cases**: the effect asset's 270-degree Y rotation, a 90-degree Y rotation, the unchanged X and Z signs, and mixed X/Y/Z composition. This test did not launch a game binary. Using the actual 20 game-option slots from the static layout, **four category cases** reproduced the old lower-slot placement and confirmed the restored upper-slot order; for the four-option category, the first visible row changes from Y=434 to Y=178 in layout coordinates.
+
+All **42 original client UI resources** match. Both installed EXEs have the same hash as the statically reviewed image, the previous EXEs are backed up, matching debug symbols are retained, and unrelated modules are unchanged. Visual confirmation of the sword glow and Options subtabs remains pending.
