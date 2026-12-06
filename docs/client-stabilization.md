@@ -108,3 +108,27 @@ This change restores companion reference construction. Other previously deferred
 - Existing rendering, region-title, launcher, and English UI fixes remain in the release. Client runtime confirmation remains pending the user's next entry test.
 
 Client SHA-256: DFB31E0FFBBCB0AFBAA5390C8D4114C9A5A07DE13ADAC4EE3E02C9CCE2185D35.
+
+## Guide content and title keys discarded by the table reader
+
+**Reported symptom:** an empty Guide on first entry, clarified as the pop-up presentation rather than manual use of the menu.
+
+The original `CGameGuideData::Read` at **0x00978020** discards the code-name token, then copies the content and title tokens into its record. Instructions **0x009780CF–0x009780D2** assign the token to object **+0x10**; **0x009780F1–0x009780F4** assign the next token to object **+0x2C**. These are `m_Data.strColumn6` and `m_Data.strTitleStrID`. The source instead erased the temporary after each token, leaving both keys empty.
+
+**Change:** retain those two keys with the original wide-string assignment semantics. Menu entries, country-specific content selection, and Guide content presentation can now use their original text IDs. The first code-name token is still discarded. The exact pop-up appearance awaits runtime confirmation.
+
+## Named effect attachment returned socket storage instead of the animated matrix
+
+**Reported symptoms:** a Chinese sword's Seal of Moon glow is offset from the weapon; the third fire imbue effect appears near the feet instead of the hand.
+
+Ghidra analysis of original `CCompoundObj::FindNodeTransform` at **0x00C2CB00** proves that **0x00C2CB80** loads the pointer stored at socket **+0x80**, followed by **0x00C2CB89** adding **0x40**. This returns the second 64-byte matrix in the socket's allocated pose buffer. The source returned `socket + 0x40`, which points inside transform storage in the socket object, not at a matrix.
+
+**Change:** return `&socket->m_pPose[1]` after the existing successful named-socket lookup. Named skill/equipment-effect placement callers now receive the animated matrix used by the original. No hand, weapon, scale, or position offset is hardcoded. Ghidra comparisons also cover the original particle attachment and skill-placement helpers; runtime testing will determine whether this shared defect explains both reported placements completely.
+
+## Ground click marker can lose its terrain geometry
+
+**Reported symptom:** the ground click circle is missing with a European character on grass outside a town, while it has appeared with a Chinese character.
+
+Original `SWorld::PositionToBlockKey` at **0x009F6980** adds the region's X coordinate multiplied by 1920 to the relative X position, converts that sum to a full-width signed integer through **0x009F69D8**, and divides it by 320 at **0x009F69DD–0x009F69EE**. There is no intervening signed 16-bit conversion. The source inserted a `(short)` cast before division. Coordinates outside the signed 16-bit range therefore selected another terrain block.
+
+**Change:** remove that extra narrowing conversion, retaining the original integer division and packed block-key layout. `FindShadowNeighbourhood` uses this key to acquire the terrain needed by `GatherProjectedTriangles`; selecting an absent block leaves the projected click marker without geometry. This shared lookup also serves other terrain projections. The change follows the original coordinate calculation for all regions and adds no country-specific rule. Runtime confirmation of the reported European case remains pending.
