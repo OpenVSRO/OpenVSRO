@@ -332,3 +332,127 @@ The original pickup driver (`0x8AFB50`) does not reject a request solely because
 - A bounded numeric-only live observation confirms that, while all pet inventory slots remained occupied, the quantity stored in existing slots increased. This supports valid stack merging rather than an inventory-capacity overflow. The observer detached automatically; no character names, text, packet payloads, or environment identifiers were recorded.
 - The client build succeeded. Ghidra verification of the linked combo enumeration and item-reference collector passed against the original implementation. All 42 original UI resources and both copied executable hashes were verified, with the previous executable and matching debug symbols retained.
 - In-game retesting confirmed the corrected auto-potion quickslot choices and item skill tooltips.
+
+
+## Global-chat window fails while loading its layout
+
+**Symptom:** Opening the global-chat input window can throw `std::out_of_range` before a message is sent. Matching dump symbols identify `CIFWholeChat::OnCreate` and `CInterfaceResource::CreateControlsFromLayout`.
+
+**Original evidence:** `CIFWholeChat::OnCreate` (`0x7EF6F0`) passes the string at `0xDCDC3C` to `CInterfaceResource::SetResourceNameAndHash` (`0x8B50A0`), then creates the `Create` section. Ghidra inspection of the original string confirms the layout identifier `resinfo\ifwholechat.txt`. The reconstructed C++ literal used a single source backslash before `i`; the unrecognized escape removed that separator from the compiled identifier.
+
+**Change:** Escape the backslash in the source literal so the compiled identifier matches the original byte for byte. Window layout logic, inventory-slot handling, text filtering, message formatting, and packet sending are unchanged.
+
+## Re-entry crash in the original WAV copy path — behavior preserved
+
+**Finding:** The second dump is a separate access violation in the memory-copy routine, called by `CWaveFile::ReadFromData` during `CPrimSound::FillBufferWithSound`. Numeric stack-object inspection confirms that the requested copy uses the whole archive-file length even though its source points inside that file at the audio payload. The copy extends beyond the source allocation.
+
+**Original evidence:** `CWaveFile::OpenFromArchive` (`0xC66770`) stores the whole file length at `+0x30`, the data pointer at `+0x84`, and the data-chunk length at `+0x8C`. `GetSize` (`0xC66040`) returns `+0x30`. `ReadFromData` (`0xC66260`) caps its copy by that same whole-file length and copies from `+0x84`; it does not cap by `+0x8C`. The reconstructed code has the same behavior. The original sound-buffer creation and refill paths were inspected as well.
+
+**Decision:** Preserve this original defect as explicitly requested. No WAV parser, copy bound, playback size, padding, or sound-buffer behavior is changed. This review diagnoses the re-entry crash; the global-chat layout correction is not a fix for it.
+
+
+### Global-chat layout verification
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms that the global-chat creation path uses the original layout identifier. The compiled malformed identifier is absent, all 42 original client UI resources match, and both installed EXEs match the reviewed image by SHA-256. Previous EXEs and matching debug symbols are retained.
+
+The WAV reader, archive loader, and sound-buffer creation paths were statically reviewed again. Their source hashes are unchanged, and the WAV copy instructions match the preceding build after code-address normalization; the original whole-file copy limit and playback sizing are deliberately preserved. This build is ready for an in-game global-chat retest, and it intentionally does not resolve the diagnosed audio overread. No game executable was launched by the build or static checks.
+
+
+## Active-buff tooltip appears to the right of its icon
+
+**Symptom:** Hovering an active buff places its tooltip too far to the right, because placement uses the full buff panel instead of the hovered icon.
+
+**Original evidence:** `CIFStateSlot::ShowTooltip` (`0x806640`) delegates local buff tooltips to `CIFMagicStateBoard::ShowStateTooltip` (`0x8051A0`). That function retains the hovered icon returned by `BuildHoveredStateTooltip` in EDI, stores it as the tooltip target, and calls `CGWnd::GetRect` (`0xB8F420`) with `ECX = EDI` at `0x8051F8..0x8051FA`. It separately reads the anchor mode from the board at `0x8051FF`. The reconstructed code instead called `GetRect` on the board itself.
+
+**Change:** Obtain the rectangle from `pHovered` before calling `PositionNear`. Keep the board's anchor mode, tooltip contents, resizing, visibility, target pointer, and draw ordering unchanged. The shared `CIFHelperBubbleWindow::PositionNear` implementation (`0x776C00`), its spacing and screen-edge rules are unchanged. No compensating pixel offset is introduced. Original audio behavior, including the previously documented defect, is preserved.
+
+
+### Active-buff tooltip verification
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms that the hovered icon supplies the placement rectangle and the buff board still supplies the anchor mode. The shared tooltip-positioning instructions match the preceding build after code-address normalization. The original WAV-copy instructions also remain unchanged, and the preceding global-chat layout correction is retained.
+
+All 42 original client UI resources match, both installed EXEs match the reviewed image by SHA-256, and the previous EXEs and matching debug symbols are retained. The corrected tooltip is ready for in-game retesting. No game executable was launched by the build or static checks.
+
+
+## Thief/hunter NPC spawn leaves one byte unread and triggers a fatal assert
+
+**Symptom:** A reproduced job-NPC spawn terminates the client in `AssertFailHandler`. A nearby mastery-tab interaction initially obscured the trigger. The initial dump was empty; a subsequent bounded numeric observation and valid matching dump identify the reproduced failure.
+
+**Evidence:** The observed spawn handler ran immediately before the failure. The matching dump returns through `CGame::PumpClientMessages` to `BSAssertDialog` with assert line 186: opcode `0x3015`, 51 bytes read, 52 bytes written. `AssertFailHandler` deliberately writes to address zero, so that final access violation is the consequence of the unread-message assertion, not a mastery-array or sound-copy failure. Only protocol bookkeeping integers and code addresses were retained for this diagnosis; no spawn payload or character text was recorded.
+
+**Original comparison:** Ghidra inspection of the original thief predicate (`0x779DD0`) and hunter predicate (`0x779E20`) requires bionic TypeID `1/2/1/2` and `1/2/1/3`. Both compare the TypeID3 mask with `0x80`, meaning TypeID3 1. `CICMonster::ReadSpawnData` (`0x9D3850`) uses these same tests before reading one disguise-selection byte and calling `BuildJobDisguise` (`0x9D3470`). The shared helpers' selection and disguise consumers (`0x9D3160`, `0x9D3470`) were checked as well.
+
+**Change:** Correct the two reconstructed job-monster predicates from TypeID3 3 to TypeID3 1. The wrong tests skipped the disguise byte on job monsters, shifting the final spawn-type read and leaving one byte unread. Restore the original classification for all existing consumers, including disguise equipment selection. Keep the spawn parser's field order, ordinary-monster handling, final spawn-type read, packet-length assertion, and original invalid-data behavior. Do not discard the remaining byte or weaken the assertion. The previously documented original WAV defect remains unchanged.
+
+
+### Job-monster spawn verification
+
+A native fixture reproduces the preceding one-byte unread result with the exact old predicates and the disguise-read branch. The corrected predicates agree with the original bit masks for all 65,536 packed type words (131,072 predicate comparisons). Six synthetic stream-boundary cases cover thief and hunter records with and without the cash bit, ordinary monsters, and exclusion of the transport/COS type previously accepted incorrectly. The actual final spawn-type reader is retained in the fixture; no real packet payload or game executable is used.
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms the restored job-monster tests in spawn, disguise, and selection consumers. Only four executable-section bytes differ from the preceding image, all inside the two corrected predicates; executable bytes outside those helpers match. The preceding buff-tooltip and global-chat corrections remain in the image. Source checks preserve the original message-length assertion, spawn dispatcher, mastery code, and previously documented WAV behavior.
+
+All 42 original client UI resources match, both installed EXEs match the reviewed image by SHA-256, and the previous EXEs and matching debug symbols are retained. The corrected thief/hunter spawn path is ready for in-game retesting. No packet remainder is discarded to conceal the failure.
+
+
+## Exchange completion updates the wrong inventory items
+
+**Symptom:** After a completed player exchange, inventory contents remain stale or incorrect until a teleport reloads them.
+
+**Original evidence:** The completion handler for opcode `0x3087`, `CNetProcessIn::OnExchangeCompleted` (`0x88BB50`), first calls `CIFExchange::GetItem(false, index)` at `0x88BBC7..0x88BBCD` and inserts each valid received item through `CIFInventory::RefreshSlot(-1, item)` (`0x6B7770`). Its second loop calls `GetItem(true, index)` at `0x88BC54..0x88BC5B` to subtract the given stack quantity or clear the source inventory slot, update shortcuts, and remove collected letters. The reconstructed handler reversed both selectors.
+
+Ghidra confirms the physical list mapping independently: `GetItem` (`0x7B2320`) selects `+0x838` for false and `+0x1DF8` for true, with item stride `0x1D0`. `SetSlotItem` (`0x7B3AD0`), the two list-clear functions (`0x7B3380`, `0x7B3400`), and the list-update handler (`0x8806B0`, opcode `0x308C`) agree with those offsets. In the list-update handler, the local offer uses true. The existing member/parameter labels in the reconstructed exchange window are misleading; the fix follows original code and offsets rather than renaming or reversing the shared helpers.
+
+**Change:** Restore only the two completion-handler selectors: false for received items and true for given items. Preserve insertion-before-removal order, first-free-slot selection, partial-stack subtraction, shortcut and letter updates, completion notifications, and window closure. No extra refresh, packet change, server change, full-inventory workaround, or original-behavior change is introduced. Previously documented original defects remain unchanged.
+
+
+### Exchange completion verification
+
+A native fixture executes the actual inventory-mutation loops against synthetic item and UI stand-ins. Eight cases cover receiving only, giving only, partial-stack giving, two-way exchange, full-stack giving, all twelve exchange slots, no item transfer, and receipt of a stack when another stack already exists. It checks final inventory contents and quantities, shortcut updates, and letter additions/removals. The previous selectors reproduce incorrect results in seven cases; all eight pass with the original selectors restored. No real item data, packet payload, player text, or game executable is used by this fixture.
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms false for the incoming list and true for the outgoing list, and retains the original item-update order. Executable-section bytes outside the completion handler match the preceding image, preserving the shared inventory refresh, exchange-list helpers, prior client fixes, and original defects.
+
+All 42 original client UI resources match. Both installed EXEs match the reviewed image by SHA-256; previous EXEs and matching debug symbols are retained. The corrected exchange is ready for an in-game retest, including both sides of a transfer and partial-stack quantities. No game executable was launched by the build or static checks.
+
+
+## Action-window icons have empty tooltips
+
+**Symptom:** Several action-window icons, including Exchange, have no tooltip, while actions such as Sit Down still show one.
+
+**Original evidence:** `CActionWndData::Read` (`0x976E60`) reads the display-name token and then the column-4 UIIT key into a temporary wide string. At `0x976EF8..0x976F04`, it calls the wide-string assignment routine (`0x46ED50`) with the temporary as source, position zero and count -1, and with `ECX = this + 0x0C`. This is `m_Data.strUIITStrID`, not the temporary. It then reads the icon token. `CIFAction::OnCreate` (`0x6A4870`) looks up that retained key to set each slot's tooltip, excluding the existing special-case action. `RefreshActionCaptions` (`0x6A4320`) separately replaces the Sit Down, pickup, training-camp and party-match captions, explaining why those can still have text even when the initial parser is wrong.
+
+**Change:** Assign the UIIT key to its original record field instead of erasing the temporary. Correct the misleading parser comments that described the reconstruction error as an original defect. Keep all seven column reads, IDs, icon conversion, slot mapping, localization and special-case tooltip rules unchanged.
+
+**Hover timing review:** Original `CGWnd::SetHoverWindow` (`0xB9DBB0`) immediately sends hover-leave `0x400A` and hover-enter `0x4009` when the hovered window changes. `CIFWnd::OnWndMessage` (`0x652FB0`) invokes the tooltip handler directly for hover-enter. These paths agree with the reconstruction and contain no added tooltip-delay timer. No timing, GPU setting or global rendering behavior is changed. Perceived frame/render lag remains unconfirmed.
+
+
+### Action tooltip verification
+
+Three synthetic rows exercise the actual seven-column parser with short and long tooltip keys, enabled and disabled records, and different slot groups. The fixture checks the return ID, enable flag, tooltip key, icon, slot group, slot index, and total column reads. All three rows fail with the preceding parser and pass after the original assignment is restored. No real account data or game executable is used.
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms the retained key assignment with destination `this + 0x0C`, and the existing action-slot setup and immediate hover notifications. All 42 original client UI resources match, unrelated release modules remain unchanged, and the previous EXEs and matching symbols are retained. The Build-folder EXE matches the reviewed image by SHA-256. The correction is included in the subsequently deployed combined portrait build described below; in-game verification remains pending.
+
+## Exchange portrait investigation (initial narrowing)
+
+The portrait drawing and setup paths (`0x7B21B0`, `0x7B2A20`), appearance-copy wrapper and loader (`0xA61C30`, `0xA619E0`), animation refresh, and preview camera (`0x4FFC50`) were compared with the original. The original framing constants were read through Ghidra: focus height 9, distance 40, field of view 30, and head-framing constants 17, 0.5 and 25. No portrait rotation or framing change is justified by those comparisons.
+
+A bounded read-only observation retained numeric state only. The stored preview models have identity world rotation, and neither stored skeleton has an active bone-scale flag. The exchange panel was hidden during the observation, so no portrait render pass was captured. The subsequent visible reproduction described below isolated a render-state error. No corrective yaw, guessed offset, or bone-scaling change is applied.
+
+
+## Exchange portraits show rear surfaces over the face
+
+**Symptom:** An exchange portrait appears to have its head facing backward, and another portrait shows stray hair or equipment in front of the face.
+
+**Numeric evidence:** A foreground reproduction confirms that both models have identity world rotation, no active bone scaling, and head/neck CPU pose matrices consistent with the original local-parent and inverse-bind products. During 111 exchange drawing cycles, all 4,172 observed indexed draw calls had depth testing enabled but depth writes disabled. Thus rear surfaces can overwrite nearer surfaces; rotating the model or changing a head offset would conceal the cause.
+
+**Original comparison:** In `RenderModelPreview` (`0x4FFC50`), immediately after the renderer queue is consumed, the original disables lighting (render state `0x89`), depth testing (`7`), and fog (`0x1C`). Instructions `0x4FFFD9..0x4FFFE2` pass zero and state `0x1C` to `CRStateMgr::SetRenderState` (`0x471360`). The reconstructed code instead passes `0x0E`, `D3DRS_ZWRITEENABLE`. Static Ghidra inspection of the observed build confirms this wrong `0x0E` at `0xAA4E2C`. This leaves depth writes disabled for subsequent portrait draws.
+
+**Change:** Restore only `D3DRS_FOGENABLE` in place of `D3DRS_ZWRITEENABLE` at that cleanup call. Preserve the incoming depth-write state as the original does. Do not add a compensating depth-write setter, alter yaw, change the skeleton or equipment, or modify framing, camera constants, draw ordering, culling or blending. Original behavior and previously documented original defects remain unchanged. The action-tooltip key correction is included in the same build.
+
+
+### Portrait depth-state verification
+
+The x86 Release build succeeded. Post-link Ghidra inspection confirms the cleanup call uses fog state `0x1C`, with no depth-write-disable call in the preview helper. Exactly one executable-section byte differs from the preceding action-tooltip build: the state identifier changes from `0x0E` to `0x1C`. All executable bytes outside the preview helper match, including animation, bone poses, material handling, message assertions, and the original audio behavior.
+
+The final image also retains the action-parser assignment to object `+0x0C` and the corrected exchange-completion list selectors. All 42 original client UI resources match, unrelated release modules remain unchanged, and both installed EXEs match the reviewed image by SHA-256. Previous EXEs and matching debug symbols are retained, including the different preceding Build and test-client versions.
+
+The combined portrait and tooltip build is ready for an in-game retest after restarting the client. No game executable was launched by the build or verification. The bounded numeric observers have detached.
