@@ -12,14 +12,17 @@ class IFile;
 
 typedef LMap<LString, IFileManager*>::Type GFXFileManagerMap;
 
-// Key of the client's pack files, handed to GFXFileManager.dll. Not part of the sources: generated
-// from the user's own Silkroad.exe by tools/gen_launcher_constants.py (LAUNCHER_CONSTANTS, set by
-// the Makefile when the file exists).
+// Key handed to GFXFileManager.dll. Generated constants may override the launcher default;
+// non-launcher builds retain the empty fallback.
 #ifdef LAUNCHER_CONSTANTS
 #include "Launcher/LauncherConstants.inl"
 #endif
 #ifndef LAUNCHER_PACK_KEY
+#ifdef AUTOFILEMANAGER_LAUNCHER
+#define LAUNCHER_PACK_KEY "169841"
+#else
 #define LAUNCHER_PACK_KEY ""
+#endif
 #endif
 
 // 0x4215e0: callback handed to the DLL with every container (a shared "return 1" function).

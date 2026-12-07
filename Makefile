@@ -1519,8 +1519,13 @@ $(BIN)\GatewayServer.exe: $(BIN) $(LIBS) $(OBJ)\GatewayServer $(GATEWAY_OBJS) \
 # std::allocator_nonthread (BSLib/PoolStl.h). Both pools: BSLib/PoolAlloc.h.
 # DirectX: the DirectX 9.0 SDK (December 2002) headers (ThirdParty\DirectX\DX90\README.txt).
 CL_DEFS = /wd4503 /DSRO_CLIENT /IJMX_Library\BSLib\ClientStl /IThirdParty\DirectX\DX90\Include
+# Optional UI text language only (4 = English). The runtime/protocol language is unchanged.
+!IFDEF CLIENT_UI_LANGUAGE
+CL_DEFS = $(CL_DEFS) /DCLIENT_UI_LANGUAGE_OVERRIDE=$(CLIENT_UI_LANGUAGE)
+!ENDIF
 CL_APP_INC = /ISilkroadOnline\Client /ISilkroadOnline
 CL_OBJ = $(OBJ)\cl
+CL_BUILD_DIRS = $(CL_OBJ)\JMX_Library\BSLib $(CL_OBJ)\Common\Framework $(CL_OBJ)\JMX_Library\BSLib\thread $(CL_OBJ)\JMX_Library\BSLib\file $(CL_OBJ)\JMX_Library\BSNet $(CL_OBJ)\JMX_Library\BSNet\security $(CL_OBJ)\JMX_Library\NavMesh_new $(CL_OBJ)\JMX_Library\GFXFileManager $(CL_OBJ)\SilkroadOnline\Client\client $(CL_OBJ)\SilkroadOnline\Client\client\Data $(CL_OBJ)\JMX_Library\BSLib\Util $(CL_OBJ)\JMX_Library\gfx\gfxmainframe $(CL_OBJ)\JMX_Library\EngineCommon $(CL_OBJ)\SilkroadOnline\Client\Landscape\MapEngine $(CL_OBJ)\ThirdParty\libogg-1.1.3\src $(CL_OBJ)\ThirdParty\libvorbis-1.2.0\lib $(CL_OBJ)\ThirdParty\jpeg-6b
 CL_OBJS = \
 	$(CL_OBJ)\SilkroadOnline\Client\client\CDungeonObj.obj \
 	$(CL_OBJ)\SilkroadOnline\Client\client\CRTDunBlock.obj \
@@ -3004,7 +3009,7 @@ $(CL_OBJ)\client.res: $(CLIENT_RES)
 $(CL_OBJ)\client_min.res: SilkroadOnline\Client\client\client_min.rc
 	rc /fo$@ SilkroadOnline\Client\client\client_min.rc
 
-$(BIN)\sro_client.exe: $(BIN) $(LN_OBJ)\ThirdParty\zlib-1.1.4 $(CL_OBJS) $(LN_ZLIB_OBJS) $(CL_RES)
+$(BIN)\sro_client.exe: $(BIN) $(CL_BUILD_DIRS) $(LN_OBJ)\ThirdParty\zlib-1.1.4 $(CL_OBJS) $(LN_ZLIB_OBJS) $(CL_RES)
 !IFNDEF DXSDK_LIB
 	@echo nmake client needs DXSDK_LIB=^<DirectX 9 SDK Lib folder^> (see the Makefile) && exit 1
 !ENDIF

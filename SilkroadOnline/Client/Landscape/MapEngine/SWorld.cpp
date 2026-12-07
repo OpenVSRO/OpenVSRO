@@ -5409,10 +5409,10 @@ DWORD* SWorld::PositionToClampedBlockKey(DWORD* pdwKey, const D3DXVECTOR3* pPosi
     return pdwKey;
 }
 
-// 0x9F6980: the x is cut to 16 bits before the division (as in the original).
+// 0x9F6980: convert both absolute terrain coordinates to full-width integers before division.
 DWORD* SWorld::PositionToBlockKey(DWORD* pdwKey, const D3DXVECTOR3* pPosition)
 {
-    int nBlockX = (short)(int)(1920.0 * (double)LOBYTE(m_wCurrentRegion) + pPosition->x) / 320;
+    int nBlockX = (int)(1920.0 * (double)LOBYTE(m_wCurrentRegion) + pPosition->x) / 320;
     int nBlockZ = (int)((double)HIBYTE(m_wCurrentRegion) * 1920.0 + pPosition->z) / 320;
     *pdwKey = ((nBlockX & 0xFFF) | (nBlockZ << 12)) << 8;
     return pdwKey;

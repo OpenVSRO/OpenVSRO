@@ -519,10 +519,11 @@ int __cdecl UiRenderStateCallback(int nPhase)
         g_pCamera->SetTransform(D3DTS_WORLD, &g_matIdentity);
         g_RStateMgr.SetRenderState(D3DRS_ZENABLE, FALSE);
         g_RStateMgr.SetRenderState(D3DRS_FOGENABLE, FALSE);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TFACTOR);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_DISABLE);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_CURRENT);
+        // 0x84C700 calls device slot 69 (+0x114): sampler addressing, not texture-stage blending.
+        g_RStateMgr.SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+        g_RStateMgr.SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        g_RStateMgr.SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+        g_RStateMgr.SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
     }
     else if ( nPhase == 2 )
     {

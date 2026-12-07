@@ -221,7 +221,7 @@ void CIFSkillPracticeBox::SetPracticeData(int nMode, DWORD dwTargetId, BYTE byMa
     else if ( nMode == MODE_MASTERY )
     {
         m_dwTargetId = dwTargetId;
-        SMasteryRecord* pMastery = g_GlobalDataManager.FindMasteryData((BYTE)dwTargetId)->GetData();
+        SMasteryRecord* pMastery = g_GlobalDataManager.FindMasteryData(dwTargetId)->GetData();
         m_pMasteryName->SetText(Text(pMastery->strNameCode));
         LWString strDescription;
         strDescription.assign(*g_TextStringManager.GetText(pMastery->strDescriptionID), 0, LWString::npos);

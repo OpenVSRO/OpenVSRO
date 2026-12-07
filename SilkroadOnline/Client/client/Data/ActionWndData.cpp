@@ -19,9 +19,7 @@ SActionWndRecord* CActionWndData::GetData()
     return &m_Data;
 }
 
-// 0x976E60. BUG(CL-015): the name (column 3) and the UIIT text key (column 4) are read into the
-// temporary, which is then emptied; m_Data.strUIITStrID stays empty although CIFAction looks the
-// slot text up with it.
+// 0x976E60: discard the display name, retain the UIIT key, then read the icon and slot.
 DWORD CActionWndData::Read(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators)
 {
     LWString strToken;
@@ -29,7 +27,7 @@ DWORD CActionWndData::Read(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparat
     m_Data.dwEnable = pLine->ReadInt(NULL, true);
     pLine->ReadToken(&strToken, pSeparators, true, false);
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    strToken.erase(0, LWString::npos);
+    m_Data.strUIITStrID.assign(strToken, 0, LWString::npos);
     pLine->ReadToken(&strToken, pSeparators, true, false);
     WideToMulti(strToken.c_str(), &m_Data.strIconPath);
     m_Data.dwSlotTab = pLine->ReadInt(NULL, true);

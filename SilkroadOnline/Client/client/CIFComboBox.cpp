@@ -194,7 +194,8 @@ void CIFComboBox::OpenDropDown()
     pList->SetLayoutValue1(m_layoutValue1);
     pList->m_nMaxVisibleRows = m_nVisibleRows;
 
-    for ( LList<SIFComboItem*>::Type::iterator it = m_listItems.begin(); it != m_listItems.end(); ++it )
+    // 0x6336E4..0x6337CA walks the source list backwards, inserting each row at zero.
+    for ( LList<SIFComboItem*>::Type::reverse_iterator it = m_listItems.rbegin(); it != m_listItems.rend(); ++it )
     {
         LWString strText;
         (*it)->font.GetText(&strText);

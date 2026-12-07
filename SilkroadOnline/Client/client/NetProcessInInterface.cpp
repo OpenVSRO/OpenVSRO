@@ -5613,7 +5613,7 @@ void CNetProcessIn::OnExchangeCompleted(CMsgStreamBuffer* /*pMsg*/)
     // The partner's items come into the inventory (a free slot each) with their letters.
     for ( int i = 0; i < EXCHANGE_SLOT_COUNT; ++i )
     {
-        CSOItem* pOffered = pExchange->GetItem(true, i);
+        CSOItem* pOffered = pExchange->GetItem(false, i);
         if ( !pOffered->m_bValid )
             continue;
         CSOItem item(*pOffered);
@@ -5626,7 +5626,7 @@ void CNetProcessIn::OnExchangeCompleted(CMsgStreamBuffer* /*pMsg*/)
     // slot; the shortcuts follow and the letters go.
     for ( int i = 0; i < EXCHANGE_SLOT_COUNT; ++i )
     {
-        CSOItem* pGiven = pExchange->GetItem(false, i);
+        CSOItem* pGiven = pExchange->GetItem(true, i);
         if ( !pGiven->m_bValid )
             continue;
         const int nSlot = (int)pGiven->GetSlot();

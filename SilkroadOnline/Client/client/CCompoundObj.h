@@ -56,6 +56,7 @@ C_ASSERT(sizeof(SCompoundMaterial) == 0x44);
 
 // Borrowed attachment callback (foreign; only the vptr is read here). Virtuals: +0 Poll(DWORD tick),
 // +4 OnReady(), +8 Cancel(), +0x18 OnRegionShift(const D3DXVECTOR3*).
+// Borrowed polymorphic interface object: vptr is its virtual table, not a second object pointer.
 struct SCompoundCallbackView { void** vptr; };
 
 // --------------------------------------------------------------------------------------------------

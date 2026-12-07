@@ -34,7 +34,7 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [CL-012](CL-012.md) | sro_client CLDibMem | minor | The destructor clears the handles before releasing them |
 | [CL-013](CL-013.md) | sro_client CArrayList | crash | Remove has no range check |
 | [CL-014](CL-014.md) | sro_client CItemReuseDelayManager | minor | The delay rate divides by a zero total time |
-| [CL-015](CL-015.md) | sro_client CActionWndData / CGameGuideData | minor | Read drops the text columns; the windows look up an empty text key |
+| [CL-015](CL-015.md) | sro_client CActionWndData / CGameGuideData | reclassified | Original record assignments were misread as erased temporaries; reconstruction corrections restore them |
 | [CL-0930](CL-0930.md) | sro_client CLDDRAW | minor | ReleaseDirectDraw clears the DirectDraw pointer before releasing it (leak; unreachable) |
 | [CL-0931](CL-0931.md) | sro_client CLDDRAW | minor | Lock passes sizeof(DDSURFACEDESC) as the DDSURFACEDESC2 size (lock fails; unreachable) |
 | [CL-0960](CL-0960.md) | sro_client CMsgStreamBuffer | crash | Data constructor accepts a negative size; copy mode turns it into a huge `memcpy` |

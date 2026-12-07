@@ -468,7 +468,7 @@ void CIFMagicStateBoard::ShowStateTooltip()
     pBubble->m_pTargetWnd = pHovered;
     pBubble->ResizeToText();
     RECT rc;
-    GetRect(&rc);
+    pHovered->GetRect(&rc);   // 0x8051F8: anchor to the hovered icon, not the whole board
     pBubble->PositionNear(&rc, m_dwTooltipAnchor);
     pBubble->RequestTailReorder();
 }

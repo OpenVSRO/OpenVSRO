@@ -24,9 +24,9 @@
 #include "Launcher/ToolBarManager.h"
 
 // Key of SV.T (the version file of Media.pk2): a 16-byte string whose first 8 bytes are the
-// Blowfish key. Not part of the sources; the build supplies it.
+// Blowfish key. Reference constant at 0x493B9C; generated constants may override it.
 #ifndef LAUNCHER_VERSION_KEY
-#define LAUNCHER_VERSION_KEY ""
+#define LAUNCHER_VERSION_KEY "SILKROADVERSION"
 #endif
 
 BYTE g_byContentID;

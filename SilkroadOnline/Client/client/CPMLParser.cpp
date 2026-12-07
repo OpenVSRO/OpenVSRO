@@ -228,7 +228,8 @@ void CPMLParser::NormalizeMarkupWhitespace(LWString* pstrText)
     reader.Attach(const_cast<wchar_t*>(pstrText->c_str()), (int)pstrText->size());
 
     STRING_SEPARATORS_W separators;
-    separators.AddSeparator(L'\r').AddSeparator(L'\t').AddSeparator(L'\n');
+    // 0x9B3C07..0x9B3C1E: NUL is the first delimiter, so EOF clears chLast.
+    separators.AddSeparator(L'\0').AddSeparator(L'\r').AddSeparator(L'\t').AddSeparator(L'\n');
 
     LWString strResult;
     LWString strPiece;
