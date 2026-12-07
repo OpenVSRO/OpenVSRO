@@ -29,7 +29,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\ifwholechat.txt";
+    const char* const s_szLayout = "resinfo\\ifwholechat.txt";
 
     // The title line and the drag area over the frame's head.
     const int   HEADER_LEFT          = 10;
