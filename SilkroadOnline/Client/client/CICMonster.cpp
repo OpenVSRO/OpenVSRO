@@ -53,7 +53,7 @@ template <> BOOL CClassLink<CICMonster>::ms_bAutoLink = TRUE;
 
 // --- foreign functions (thiscall members modelled as typed pointers; the first parameter is ECX) ------
 // CGlobalDataManager members (unported).
-// The job-monster record types (free; receiver = the record): type 1/2/3/2 and 1/2/3/3.
+// The job-monster record types (free; receiver = the record): type 1/2/1/2 and 1/2/1/3.
 
 namespace
 {
@@ -92,17 +92,17 @@ namespace
         GEAR_CLASS_3    = 3,    // weapon kinds 3, 5 .. 9
     };
 
-    // The record types of the trader-job monsters: bionic, TypeID 1/2/3 with TID4 2 (thief side) or
+    // The record types of the trader-job monsters: bionic, TypeID 1/2/1 with TID4 2 (thief side) or
     // 3 (hunter side). Inlined in the original (same tests as 0x779DD0 / 0x779E20).
     bool IsThiefJobRecord(const SObjectDefinition* pRecord)
     {
         return pRecord->Bionic() && pRecord->GetTID1() == 1 && pRecord->GetTID2() == 2
-            && pRecord->GetTID3() == 3 && pRecord->GetTID4() == 2;
+            && pRecord->GetTID3() == 1 && pRecord->GetTID4() == 2;
     }
     bool IsHunterJobRecord(const SObjectDefinition* pRecord)
     {
         return pRecord->Bionic() && pRecord->GetTID1() == 1 && pRecord->GetTID2() == 2
-            && pRecord->GetTID3() == 3 && pRecord->GetTID4() == 3;
+            && pRecord->GetTID3() == 1 && pRecord->GetTID4() == 3;
     }
 
 
