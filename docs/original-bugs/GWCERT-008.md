@@ -1,7 +1,7 @@
 # GWCERT-008: Yahoo age check takes its last field from the wrong string
 
 - Original: `Certify_YahooAgeCheck` (0x414da0), GatewayServer
-- Rewrite: `Certify_YahooAgeCheck` in `JMX_CommonServers/GatewayServer/CertifyDB.cpp`
+- Rewrite: `Certify_YahooAgeCheck` in `30-CommonServers/Certification/CertifyDB.cpp`
 - Severity: minor
 
 ## What the original does

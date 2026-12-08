@@ -1,0 +1,156 @@
+#include "QNO_EU_CONS_4.h"
+
+#include "QuestTemplates.h"
+
+#include <string>
+
+#include "SR_GameServer/Object/GObj.h"
+#include "QuestGameServer.h"
+#include "NormalEvent.h"       // g_pEventGameServer
+#include "QuestScriptUtil.h"   // QuestScript::ShowMenu / GetMenuContext
+
+// QNO_EU_CONS_4.cpp: the quest object of QNO_EU_CONS_4 and its slots (C137).
+
+// sub_8A8B10 (the dynamic initializer): CBasicQuest::ctor with the code name, then the
+// vftable of the class.
+CQNO_EU_CONS_4 g_QNO_EU_CONS_4("QNO_EU_CONS_4");
+
+// vf55 (0x8A8B80). The stores in the binary's order; the reward (slot 95 with 0).
+int CQNO_EU_CONS_4::SetupConfig()
+{
+    m_pCondition->m_dwFlags |= 2;
+    m_by2D = 1;
+    m_pCondition->m_dwFlags |= 1;
+    m_pCondition->m_dwPartyLevel = 5;
+    m_pCondition->m_nMinLevel = 1;
+    m_pCondition->m_dwFlags |= 0x10000;
+    m_by2E = 1;
+    m_pNPCList->m_dwFlags |= 1;
+    m_pNPCList->m_nCount = 1;
+    m_pNPCList->m_apszNPC[0] = "NPC_EU_SPECIAL";
+    m_vecMissionNPC.push_back(std::string("NPC_EU_SPECIAL"));
+    m_vecNPC2.push_back(std::string("NPC_EU_SPECIAL"));
+    m_dw484 = 1;
+    sQuestMission6* pMission = new sQuestMission6;
+    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dw04 = m_dwID;
+    pMission->m_by08 = 0;
+    pMission->m_dw09 = QUEST_MISSION_DIALOG;
+    pMission->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_SPECIAL";
+    pMission->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_CONS_4";
+    pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_CONS_4_05";
+    m_vecMission.push_back(pMission);
+    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_SPECIAL_QS";
+    m_pszTalkProgress = "SN_TALK_QNO_EU_CONS_4_01";
+    m_pszTalkAccept = "SN_TALK_QNO_EU_CONS_4_02";
+    m_pszTalkNoReward = "SN_TALK_QNO_EU_CONS_4_03";
+    m_pszTalkCannot = "SN_TALK_QNO_EU_CONS_4_04";
+    m_pszTalkReward = "SN_TALK_QNO_EU_CONS_4_06";
+    m_pszChatDeliver = "SN_TALK_QNO_EU_CONS_4_07";
+    return LoadReward(m_dwID, 0) != 0;
+}
+
+// vf22 (0x8A8DB0, from the asm; pNPC, event, the answer kind, player). One NPC (handler 0). Kind
+// 0: status 4 m_pszTalkProgress with accept / deny (page 1); running (1 / 7 / 8): a party
+// quest (m_by2E 1) whose party condition (slot 90) fails shows m_pszTalkCannot (page 0); else
+// the reward key bit 1 set, pay step 1, saved, the reward window m_pszTalkReward (page 3);
+// status 2: the reward window (page 3). Kind 1: the spots (the menu stays). Kind 2, status 4:
+// page 1 (page 2 first): the deny shows m_pszTalkNoReward; the accept starts the quest when
+// PrepareQuestData gives 1 (slot 61, m_pszTalkAccept), then m_pszChatDeliver as an event
+// message either way; page 2 closes the menu and updates the spots. Kind 2, another status:
+// pages 0 / 2 close the menu and update the spots first; page 3 pays (pay step 1, saved, slot 65
+// with 1; the logs of QuestScript::PayAndTakeItems); then the menu closed, COMMON_END after a
+// pay (m_dw48C) and the spots. The binary keeps the pay flag in the player argument's slot. It
+// returns void: eax is the last call's result here (0 otherwise).
+int CQNO_EU_CONS_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
+{
+    if (!m_bReady)
+        return 0;
+    sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
+    sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
+    DWORD dwHandler = m_adwNPCHandler01[0];
+    if (nKind == 0)
+    {
+        if (pPlayer->GetQuestStatus(m_dwID) == 4)
+        {
+            pMenu->m_dwPage = 1;
+            return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkProgress, &m_apszAnswer[1], 2, dwHandler);
+        }
+        if (QuestScript::IsInProgress(pPlayer, m_dwID))
+        {
+            if (m_by2E == 1 && !CheckParty(pPlayer))
+            {
+                pMenu->m_dwPage = 0;
+                return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkCannot, &m_apszAnswer[0], 1,
+                                             dwHandler);
+            }
+            if (!(pData->m_byRewardKey & 1))
+                pData->m_byRewardKey |= 1;
+            pData->m_byPayStep = 1;
+            pPlayer->SaveQuestNow(m_dwID);
+            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+            pMenu->m_dwPage = 3;
+            return nResult;
+        }
+        if (pPlayer->GetQuestStatus(m_dwID) != 2)
+            return 0;
+        pMenu->m_dwPage = 3;
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+    }
+    if (nKind == 1)
+        return UpdateSpots(pPlayer, pNPC);
+    if (nKind != 2)
+        return 0;
+    if (pPlayer->GetQuestStatus(m_dwID) == 4)
+    {
+        if (pMenu->m_dwPage == 1)
+        {
+            DWORD dwResponse = pMenu->m_dwResponse;
+            pMenu->m_dwPage = 2;
+            if (dwResponse != 5)
+                return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1,
+                                             dwHandler);
+            if (pPlayer->PrepareQuestData(m_dwID, 0, 0) == 1)
+            {
+                StartQuest(pPlayer);
+                QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
+            }
+            return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+        }
+        if (pMenu->m_dwPage != 2)
+            return 0;
+        pPlayer->TerminateMenu();
+        return UpdateSpots(pPlayer, pNPC);
+    }
+    BOOL bPaid = FALSE;
+    DWORD dwPage = pMenu->m_dwPage;
+    if (dwPage == 0 || dwPage == 2)
+    {
+        pPlayer->TerminateMenu();
+        UpdateSpots(pPlayer, pNPC);
+    }
+    else if (dwPage == 3)
+    {
+        sBasicQuestData* pPay = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
+        if (!pPay)
+        {
+            // BUG(GS-2464): the code name is passed for the %d.
+            g_pEventGameServer->Log(0x2000000, "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
+        }
+        else
+        {
+            pPay->m_byPayStep = 1;
+            pPlayer->SaveQuestNow(m_dwID);
+            if (PayQuest(pPlayer, pNPC, 1))
+                bPaid = TRUE;
+            else
+                g_pEventGameServer->Log(0x2000000, "fail pay quest : %s[%d] -> %s", m_strCodeName.c_str(),
+                                        m_dwID, pPlayer->GetCharName());
+        }
+    }
+    pPlayer->TerminateMenu();
+    if (bPaid && m_dw48C)
+        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+    return UpdateSpots(pPlayer, pNPC);
+}

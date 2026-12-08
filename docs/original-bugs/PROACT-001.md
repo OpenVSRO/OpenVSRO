@@ -2,8 +2,8 @@
 
 - Original: `CProactorIOCP::CompletionWorkerLoop` 0x4972f0, `CPeerProcessIOCP::CompletionWorkerLoop`
   0x49c7f0 (GatewayServer)
-- Rewrite: `CProactorIOCP::Run` in `JMX_Library/BSNet/Proactor.cpp`, `CPeerProcessIOCP::Run` in
-  `JMX_Library/BSNet/PeerProcess.cpp`
+- Rewrite: `CProactorIOCP::Run` in `10-Library/BSNet/Socket/Proactor.cpp`, `CPeerProcessIOCP::Run` in
+  `10-Library/BSNet/Session/PeerProcess.cpp`
 - Severity: crash
 
 ## What the original does

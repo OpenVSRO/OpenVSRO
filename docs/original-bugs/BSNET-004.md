@@ -1,7 +1,7 @@
 # BSNET-004: constructor reads an uninitialised pointer
 
 - Original: `CMsg::InitFields` (the constructor) 0x47f7b0 (GatewayServer)
-- Rewrite: `CMsg::CMsg` in `JMX_Library/BSNet/Msg.cpp` (not reproduced, see below)
+- Rewrite: `CMsg::CMsg` in `10-Library/BSNet/Msg/Msg.cpp` (not reproduced, see below)
 - Severity: minor
 
 ## What the original does

@@ -1,7 +1,7 @@
 # SRVFW-001: crash-dump error file written through an invalid FILE*
 
 - Original: `CrashDump_TopLevelExceptionFilter`, GatewayServer 0x452fd0
-- Rewrite: `CrashDump_TopLevelExceptionFilter` in `JMX_ServerFramework/ServerFramework/CrashDump.cpp`
+- Rewrite: `CrashDump_TopLevelExceptionFilter` in `20-Framework/ServerFramework/CrashDump.cpp`
 - Severity: crash
 
 ## What the original does

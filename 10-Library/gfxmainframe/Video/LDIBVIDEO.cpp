@@ -1,0 +1,11 @@
+#include "LDIBVIDEO.h"
+
+// 0xBAD170
+CLDIBVIDEO::CLDIBVIDEO()
+{
+}
+
+// 0xBAD190
+CLDIBVIDEO::~CLDIBVIDEO()
+{
+}

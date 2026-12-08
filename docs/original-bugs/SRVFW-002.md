@@ -1,7 +1,7 @@
 # SRVFW-002: massive message reads and writes cross only one part
 
 - Original: `CMassiveMsg::Write` 0x41f5d0, `CMassiveMsg::Read` 0x41f6a0 (GatewayServer)
-- Rewrite: `CMassiveMsg::Write` / `Read` in `Common/Framework/MassiveMsg.cpp`
+- Rewrite: `CMassiveMsg::Write` / `Read` in `20-Framework/ClientNet/MassiveMsg.cpp`
 - Severity: wrong
 
 ## What the original does

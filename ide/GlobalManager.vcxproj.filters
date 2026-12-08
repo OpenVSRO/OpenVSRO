@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of GlobalManager.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Billing">
+      <UniqueIdentifier>{902CD90B-E668-50AA-BA14-533DF22C4A26}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ServiceManager">
+      <UniqueIdentifier>{AA4BAD98-9C15-5031-BC03-ECF936994A0F}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\CASChat.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ContentUser.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManager.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManagerDB.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManagerJobs.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManagerMainProcess.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManagerSlave.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\IPCountryTable.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\PunishmentMgr.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\UserValidationHistory.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\WinMain.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\Billing\BaseBillingMgr.cpp"><Filter>Billing</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\Billing\IOCP.cpp"><Filter>Billing</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\Billing\StandardBillingMgr.cpp"><Filter>Billing</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\Billing\ThreadEx.cpp"><Filter>Billing</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerAccount.cpp"><Filter>ServiceManager</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerControl.cpp"><Filter>ServiceManager</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerJobs.cpp"><Filter>ServiceManager</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerLog.cpp"><Filter>ServiceManager</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerPatch.cpp"><Filter>ServiceManager</Filter></ClCompile>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerProcess.cpp"><Filter>ServiceManager</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\CASChat.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\ContentUser.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManager.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerDB.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerJobs.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerMainFwd.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerMainProcess.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerSlave.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\IPCountryTable.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\PunishmentMgr.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\UserValidationHistory.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\BaseBillingMgr.h"><Filter>Billing</Filter></ClInclude>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\IBillingMgr.h"><Filter>Billing</Filter></ClInclude>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\IOCP.h"><Filter>Billing</Filter></ClInclude>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\StandardBillingMgr.h"><Filter>Billing</Filter></ClInclude>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\ThreadEx.h"><Filter>Billing</Filter></ClInclude>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\ServiceManager\GlobalManagerSvcFwd.h"><Filter>ServiceManager</Filter></ClInclude>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerJobs.h"><Filter>ServiceManager</Filter></ClInclude>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerProcess.h"><Filter>ServiceManager</Filter></ClInclude>
+  </ItemGroup>
+</Project>

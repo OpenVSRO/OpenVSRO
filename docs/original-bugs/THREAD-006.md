@@ -2,7 +2,7 @@
 
 - Original: `CTask::dtor` 0x495b40 and `CTaskManager_ForEachProactor_CallVf07` 0x496d20,
   GatewayServer
-- Rewrite: `CTask::~CTask` and `CTaskManager::StopAllQueues` in `JMX_Library/BSLib/thread/Task.cpp`
+- Rewrite: `CTask::~CTask` and `CTaskManager::StopAllQueues` in `10-Library/BSLib/thread/Task.cpp`
 - Severity: minor
 
 ## What the original does

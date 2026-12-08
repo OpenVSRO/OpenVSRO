@@ -1,7 +1,7 @@
 # FWAPP-013: service name copied with a 256-character limit into 64 bytes
 
 - Original: `ServerApp_Startup` (0x41d280), GatewayServer
-- Rewrite: `ServerApp_Startup` in `JMX_ServerFramework/ServerFramework/ServerApp.cpp`
+- Rewrite: `ServerApp_Startup` in `20-Framework/ServerFramework/ServerApp.cpp`
 - Severity: minor
 
 ## What the original does

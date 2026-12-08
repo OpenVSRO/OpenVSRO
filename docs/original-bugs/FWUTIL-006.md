@@ -2,7 +2,7 @@
 
 - Original: the component getters of the BSLib date/time class (0x4673e0 ... 0x467440, year,
   month, day, hour, minute, second, day of week), GatewayServer
-- Rewrite: `CDateTime::GetYear` ... `CDateTime::GetDayOfWeek` in `JMX_Library/BSLib/Util/TimeSpan.cpp`
+- Rewrite: `CDateTime::GetYear` ... `CDateTime::GetDayOfWeek` in `10-Library/BSLib/Util/TimeSpan.cpp`
 - Severity: crash
 
 ## What the original does

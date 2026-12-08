@@ -2,7 +2,7 @@
 
 - Original: `CServerArchitectureView::RebuildTopology` 0x4561f0 (GatewayServer)
 - Rewrite: `CServerArchitectureView::RebuildTopology` in
-  `JMX_ServerFramework/ServerFramework/ServerArchitectureView.cpp`
+  `20-Framework/ServerFramework/UI/ServerArchitectureView.cpp`
 - Severity: wrong
 
 ## What the original does

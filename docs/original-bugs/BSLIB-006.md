@@ -1,7 +1,7 @@
 # BSLIB-006: long assert messages break into the debugger silently
 
 - Original: `Dbg_AssertDialog`, GatewayServer 0x475620
-- Rewrite: `BSAssertDialog` in `JMX_Library/BSLib/BSDebug.cpp`
+- Rewrite: `BSAssertDialog` in `10-Library/BSLib/BSDebug.cpp`
 - Severity: wrong
 
 ## What the original does

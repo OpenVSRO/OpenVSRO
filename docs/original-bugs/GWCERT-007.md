@@ -1,7 +1,7 @@
 # GWCERT-007: privileged address range up to 255.255.255.255 never ends
 
 - Original: `IpRange_AddToSet` (0x40ff30), GatewayServer
-- Rewrite: `CPrivilegedIPManager::AddRange` in `JMX_CommonServers/GatewayServer/PrivilegedIPManager.cpp`
+- Rewrite: `CPrivilegedIPManager::AddRange` in `30-CommonServers/Certification/PrivilegedIPManager.cpp`
 - Severity: minor (configuration dependent hang)
 
 ## What the original does

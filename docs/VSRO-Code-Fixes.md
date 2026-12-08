@@ -28,11 +28,11 @@ The new image replaced AgentServer on the Main test host after a verified backup
 
 The rebuilt ShardManager stopped in `RegisterRefTables()` with `0xC0000005` and an attempt to execute address `0x00000000`. The GameServer hit the same registration path with `0xC0000096` at the `g_GameServer` data address. An earlier build reached CRT `terminate()` with `0x40000015`.
 
-The repair removed the by-value sample record from `CTableKeeper::RegisterTable()` and obtained the table name from `T::s_TableInfo`. Registration no longer had to construct and destroy a temporary database record for error reporting. The shared files were `SilkroadOnline/Server/ServerCommon/TableKeeper.h` and `ShardDB.cpp` in commit `acf3ed03`. The current fork still has the by-value signature, so this historical workaround is distinct from the current Open Market branch.
+The repair removed the by-value sample record from `CTableKeeper::RegisterTable()` and obtained the table name from `T::s_TableInfo`. Registration no longer had to construct and destroy a temporary database record for error reporting. The shared files were `40-ContentsServers/ServerCommon/RefData/TableKeeper.h` and `ShardDB.cpp` in commit `acf3ed03`. The current fork still has the by-value signature, so this historical workaround is distinct from the current Open Market branch.
 
 ### Billing manager during world initialization
 
-ShardManager logged `local overlap job exception!! : CServerProcessOverlap`. A first-chance `0xC0000005` dump identified the billing URL assignment in `CMainProcess::InitGameWorld()`. The older repair created the manager before assigning the URL and started the worker only when `BILLING_SERVER_URL` was configured. This kept optional billing configuration from dereferencing a missing manager. `SilkroadOnline/Server/SR_ShardManager/MainProcess.cpp` changed in `acf3ed03`.
+ShardManager logged `local overlap job exception!! : CServerProcessOverlap`. A first-chance `0xC0000005` dump identified the billing URL assignment in `CMainProcess::InitGameWorld()`. The older repair created the manager before assigning the URL and started the worker only when `BILLING_SERVER_URL` was configured. This kept optional billing configuration from dereferencing a missing manager. `40-ContentsServers/SR_ShardManager/MainProcess.cpp` changed in `acf3ed03`.
 
 The current fork has a separate manager creation path in `SR_ShardManager/CgiCallForMuiltiFarmMgr.cpp`. Its world initializer still sets up the worker unconditionally after checking the manager pointer. Earlier guild-data dumps identified a separate missing manager in an older build. `g_GuildManager` was already created by the supplied newer source.
 
@@ -42,7 +42,7 @@ The current fork has a separate manager creation path in `SR_ShardManager/CgiCal
 
 Startup logged `Failed to Create Siege Fortress Instance`, `Initialize Siege Fortress Manager Failed`, and `Failed To Init Local Data`. The enabled dungeon, world, gate parameters, and teleports were present in SQL. The world-configuration container kept one row per group, and the readers used incorrect name, value, and type offsets.
 
-The repair retained all rows per group in a multimap, selected typed `RefGameWorldConfig` records by group, name, and type, and freed the rows during teardown. This preserved all four gate parameters and their links. `ServerCommon/ReferenceData.h`, `ServerCommon/ReferenceData.cpp`, and `SR_GameServer/GameTime.cpp` changed in `acf3ed03`. The current fork uses a multimap and corrected field offsets in a separate implementation.
+The repair retained all rows per group in a multimap, selected typed `RefGameWorldConfig` records by group, name, and type, and freed the rows during teardown. This preserved all four gate parameters and their links. `ServerCommon/RefData/ReferenceData.h`, `ServerCommon/RefData/ReferenceData.cpp`, and `SR_GameServer/GameTime.cpp` changed in `acf3ed03`. The current fork uses a multimap and corrected field offsets in a separate implementation.
 
 ### First game update divided by zero
 
@@ -52,7 +52,7 @@ The current fork uses 100 samples for each monitor. Ghidra read the original ini
 
 ### Lua shutdown ownership
 
-A shutdown `0xC0000005` occurred in `lua_close()` below `CNormalEvent::~CNormalEvent()`. The older fix cleared aliases to a closing Lua state, made repeated `Close()` calls safe, and closed a distinct main state during destruction. This avoided closing the same Lua state twice. `JMX_Library/BSLib/thread/ScriptState.cpp` and `ScriptState.h` changed in `acf3ed03`. The current fork retains direct `lua_close()` calls in these routines. The historical ownership fix remains on the older branch.
+A shutdown `0xC0000005` occurred in `lua_close()` below `CNormalEvent::~CNormalEvent()`. The older fix cleared aliases to a closing Lua state, made repeated `Close()` calls safe, and closed a distinct main state during destruction. This avoided closing the same Lua state twice. `10-Library/BSLib/thread/ScriptState.cpp` and `ScriptState.h` changed in `acf3ed03`. The current fork retains direct `lua_close()` calls in these routines. The historical ownership fix remains on the older branch.
 
 ### Client session handoff
 
@@ -66,7 +66,7 @@ The earlier server logged `Failed to getting silk data: received md5 string is i
 
 Ghidra confirmed the original Silk lookup at `0x006A1750`. It requests `billing_silkdatacall.asp` with the JID, verifies the MD5 of the dot-separated JID, Silk, gift Silk, mileage, and embedded signing key, and rejects a mismatched signature. The static key argument is passed at `0x006A19CE`. Earlier read-only checks matched the key reference to the IIS configuration and verified a live signed response.
 
-The initial repair in `acf3ed03` loaded a protected `billing-signing-key.txt` and improved the rejection messages. The build-time integration in `bfd61feb` embedded the key and removed the runtime text-file path. For the current fork, the local build supplies the repository's `CGI_SILK_CONSTANTS` include from the billing ASP configuration, verifies the key in the built GameServer, and removes the temporary header. `SilkroadOnline/Server/ServerCommon/CgiCallForMuiltiFarmMgr.cpp` contains the signature verification.
+The initial repair in `acf3ed03` loaded a protected `billing-signing-key.txt` and improved the rejection messages. The build-time integration in `bfd61feb` embedded the key and removed the runtime text-file path. For the current fork, the local build supplies the repository's `CGI_SILK_CONSTANTS` include from the billing ASP configuration, verifies the key in the built GameServer, and removes the temporary header. `40-ContentsServers/ServerCommon/CgiCallForMuiltiFarmMgr.cpp` contains the signature verification.
 
 ### NPC observer lookup when buying an item
 

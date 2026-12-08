@@ -1,7 +1,7 @@
 # FILE-004: lower-casing reads past a trailing DBCS lead byte
 
 - Original: `String_ToLowerMbcsSafe`, GatewayServer 0x43e3a0
-- Rewrite: `StringToLowerMbcs` in `JMX_Library/BSLib/file/IFile.cpp`
+- Rewrite: `StringToLowerMbcs` in `10-Library/BSLib/file/IFile.cpp`
 - Severity: minor
 
 ## What the original does

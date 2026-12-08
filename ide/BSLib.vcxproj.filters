@@ -1,0 +1,86 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of BSLib.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="DB">
+      <UniqueIdentifier>{189E70F3-8A01-5A4B-BA5E-79828FA0BE06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="file">
+      <UniqueIdentifier>{3769AD28-DFF1-5FBA-BCF2-EAE7B79311D6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="NewSchedule">
+      <UniqueIdentifier>{C0E12B3F-F847-55BB-9876-AD98B4E4C1E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="thread">
+      <UniqueIdentifier>{55FCE614-3560-5943-96BB-415D3247CE4E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Util">
+      <UniqueIdentifier>{95D104DD-F2D6-5FC4-BF28-B68EE7905741}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\BSLib\BSDebug.cpp" />
+    <ClCompile Include="..\10-Library\BSLib\PoolSpinLock.cpp" />
+    <ClCompile Include="..\10-Library\BSLib\DB\Database.cpp"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\DB\DBQuery.cpp"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\file\FileLegacy.cpp"><Filter>file</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\file\FileMem.cpp"><Filter>file</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\file\FileMM.cpp"><Filter>file</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\file\FileSystem.cpp"><Filter>file</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\file\IFile.cpp"><Filter>file</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\NewSchedule\Schedule.cpp"><Filter>NewSchedule</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\NewSchedule\ScheduleExecutor.cpp"><Filter>NewSchedule</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\NewSchedule\ScheduleManager.cpp"><Filter>NewSchedule</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\thread\ScriptState.cpp"><Filter>thread</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\thread\ServiceObject.cpp"><Filter>thread</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\thread\SimpleThread.cpp"><Filter>thread</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\thread\SynchObject.cpp"><Filter>thread</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\thread\System.cpp"><Filter>thread</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\thread\Task.cpp"><Filter>thread</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\thread\ThreadManager.cpp"><Filter>thread</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\Util\DateTimeUtil.cpp"><Filter>Util</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\Util\FStream.cpp"><Filter>Util</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\Util\Registry.cpp"><Filter>Util</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\Util\StringUtil.cpp"><Filter>Util</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSLib\Util\TimeSpan.cpp"><Filter>Util</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\BSLib\allocator.h" />
+    <ClInclude Include="..\10-Library\BSLib\allocator_nonthread.h" />
+    <ClInclude Include="..\10-Library\BSLib\BSAlloc.h" />
+    <ClInclude Include="..\10-Library\BSLib\BSDebug.h" />
+    <ClInclude Include="..\10-Library\BSLib\ChunkAllocator.h" />
+    <ClInclude Include="..\10-Library\BSLib\IDPool.h" />
+    <ClInclude Include="..\10-Library\BSLib\PoolAlloc.h" />
+    <ClInclude Include="..\10-Library\BSLib\PoolAllocator.h" />
+    <ClInclude Include="..\10-Library\BSLib\PoolSpinLock.h" />
+    <ClInclude Include="..\10-Library\BSLib\PoolStl.h" />
+    <ClInclude Include="..\10-Library\BSLib\Que.h" />
+    <ClInclude Include="..\10-Library\BSLib\SingletonT.h" />
+    <ClInclude Include="..\10-Library\BSLib\DB\CustomAllocator.h"><Filter>DB</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\DB\Database.h"><Filter>DB</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\DB\DBQuery.h"><Filter>DB</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\file\FileLegacy.h"><Filter>file</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\file\FileMem.h"><Filter>file</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\file\FileMM.h"><Filter>file</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\file\FileSystem.h"><Filter>file</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\file\IFile.h"><Filter>file</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\NewSchedule\Schedule.h"><Filter>NewSchedule</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\NewSchedule\ScheduleExecutor.h"><Filter>NewSchedule</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\NewSchedule\ScheduleManager.h"><Filter>NewSchedule</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\thread\EventHandler.h"><Filter>thread</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\thread\ScriptState.h"><Filter>thread</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\thread\ServiceObject.h"><Filter>thread</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\thread\SimpleThread.h"><Filter>thread</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\thread\SynchObject.h"><Filter>thread</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\thread\System.h"><Filter>thread</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\thread\Task.h"><Filter>thread</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\thread\ThreadManager.h"><Filter>thread</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\Util\DateTimeUtil.h"><Filter>Util</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\Util\FStream.h"><Filter>Util</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\Util\Registry.h"><Filter>Util</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\Util\StringUtil.h"><Filter>Util</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSLib\Util\TimeSpan.h"><Filter>Util</Filter></ClInclude>
+  </ItemGroup>
+</Project>

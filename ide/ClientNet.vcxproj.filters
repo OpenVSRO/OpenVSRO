@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of ClientNet.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\20-Framework\ClientNet\ClientNetBase.cpp" />
+    <ClCompile Include="..\20-Framework\ClientNet\FileTransMgrFM.cpp" />
+    <ClCompile Include="..\20-Framework\ClientNet\MassiveMsg.cpp" />
+    <ClCompile Include="..\20-Framework\ClientNet\PeerTable.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\20-Framework\ClientNet\ClientNetBase.h" />
+    <ClInclude Include="..\20-Framework\ClientNet\ClientNetBase.inl" />
+    <ClInclude Include="..\20-Framework\ClientNet\ClientNetDataBase.h" />
+    <ClInclude Include="..\20-Framework\ClientNet\ClientProcessBase.h" />
+    <ClInclude Include="..\20-Framework\ClientNet\ClientProcessBase.inl" />
+    <ClInclude Include="..\20-Framework\ClientNet\ED_Action.h" />
+    <ClInclude Include="..\20-Framework\ClientNet\ED_POS.h" />
+    <ClInclude Include="..\20-Framework\ClientNet\FileTransMgrFM.h" />
+    <ClInclude Include="..\20-Framework\ClientNet\MassiveMsg.h" />
+    <ClInclude Include="..\20-Framework\ClientNet\PeerTable.h" />
+  </ItemGroup>
+</Project>

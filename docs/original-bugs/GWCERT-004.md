@@ -3,7 +3,7 @@
 - Original: `CIBUVProcess::Initialize` (0x4196b0), `IBUV_GenerateAndQueueImage` (0x419a30),
   GatewayServer
 - Rewrite: `CIBUVProcess::Initialize` / `GenerateAndQueueImage` in
-  `JMX_CommonServers/GatewayServer/IBUVProcess.cpp`
+  `30-CommonServers/Certification/IBUVProcess.cpp`
 - Severity: minor
 
 ## What the original does

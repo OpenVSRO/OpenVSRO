@@ -1,7 +1,7 @@
 # FWAPP-006: 0x6009 message leaked when the target queue refuses it
 
 - Original: `CServerProcessBase::RegisterObjAndSendMsg6009` (0x445410), GatewayServer
-- Rewrite: `CServerProcessBase::SendOverlapJob` in `JMX_ServerFramework/ServerFramework/ServerProcess.cpp`
+- Rewrite: `CServerProcessBase::SendOverlapJob` in `20-Framework/ServerFramework/ServerProcess.cpp`
 - Severity: minor
 
 ## What the original does

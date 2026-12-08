@@ -1,7 +1,7 @@
 # FWAPP-012: file transfer error log passes a std::string object for "%s"
 
 - Original: `ServerProcess_SendFileTo` (0x45a260), GatewayServer
-- Rewrite: `ServerProcess_SendFileTo` in `JMX_ServerFramework/ServerFramework/ServerApp.cpp`
+- Rewrite: `ServerProcess_SendFileTo` in `20-Framework/ServerFramework/ServerApp.cpp`
 - Severity: crash
 
 ## What the original does

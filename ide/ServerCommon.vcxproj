@@ -1,0 +1,105 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- ServerCommon: "nmake shard" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{40F7B7B8-7102-52E2-B684-9E16DAB504D8}</ProjectGuid>
+    <ProjectName>ServerCommon</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) shard</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean shard</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\SR_ShardManager.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)40-ContentsServers</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 shard</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean shard</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\SR_ShardManager.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)40-ContentsServers</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\CgiCallForMuiltiFarmMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\GameWorldCommon.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\GMLevelManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\PoolObject.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\ShardDB.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\ShardInfo.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\ShopApp.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\StringUtil.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\Community\GuildCommon.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\Community\PartyInfo.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\Community\TrainingCampCommon.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\InstanceRecords.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefDataDrop.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefDataGacha.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefDataMisc.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefDataObj.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefDataQuest.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefDataShop.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefDataTeleport.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\ReferenceData.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefInstanceGenerator.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefItemDrop.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\RefRecords.cpp" />
+    <ClCompile Include="..\40-ContentsServers\ServerCommon\RefData\TableKeeper.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\ByteStream.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\CgiCallForMuiltiFarmMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\GameWorldCommon.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\GMLevelManager.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\PoolObject.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\ShardDB.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\ShardInfo.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\ShopApp.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\StringUtil.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\Community\GuildCommon.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\Community\PartyInfo.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\Community\TrainingCampCommon.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\GameReferenceData.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\InstanceRecords.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RecordT.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RefDataDrop.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RefDataMisc.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RefDataObj.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RefDataQuest.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RefDataShop.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RefDataTeleport.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\ReferenceData.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RefInstanceGenerator.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\RefRecords.h" />
+    <ClInclude Include="..\40-ContentsServers\ServerCommon\RefData\TableKeeper.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

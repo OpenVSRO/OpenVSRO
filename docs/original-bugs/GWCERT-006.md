@@ -1,7 +1,7 @@
 # GWCERT-006: Yahoo login check reads up to 1024 bytes into a 256-byte buffer
 
 - Original: `Certify_YahooKorea` (0x414a90), GatewayServer
-- Rewrite: `Certify_YahooKorea` in `JMX_CommonServers/GatewayServer/CertifyDB.cpp` (the stack
+- Rewrite: `Certify_YahooKorea` in `30-CommonServers/Certification/CertifyDB.cpp` (the stack
   frame is kept as one buffer with the original offsets)
 - Severity: minor
 

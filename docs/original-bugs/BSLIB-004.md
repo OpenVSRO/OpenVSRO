@@ -1,7 +1,7 @@
 # BSLIB-004: minidump file handle not checked
 
 - Original: `Dbg_WriteMiniDump`, GatewayServer 0x474fa0
-- Rewrite: `BSDebugWriteMiniDump` in `JMX_Library/BSLib/BSDebug.cpp`
+- Rewrite: `BSDebugWriteMiniDump` in `10-Library/BSLib/BSDebug.cpp`
 - Severity: minor
 
 ## What the original does

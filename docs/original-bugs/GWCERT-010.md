@@ -1,7 +1,7 @@
 # GWCERT-010: captcha image record is lost when drawing fails
 
 - Original: `IBUV_GenerateAndQueueImage` (0x419a30), GatewayServer
-- Rewrite: `CIBUVProcess::GenerateAndQueueImage` in `JMX_CommonServers/GatewayServer/IBUVProcess.cpp`
+- Rewrite: `CIBUVProcess::GenerateAndQueueImage` in `30-CommonServers/Certification/IBUVProcess.cpp`
 - Severity: minor
 
 ## What the original does

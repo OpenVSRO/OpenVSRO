@@ -1,0 +1,142 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of SR_ShardManager.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="AdminQuery">
+      <UniqueIdentifier>{90ABF082-188E-5531-BE30-6D354909335E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="BattleArena">
+      <UniqueIdentifier>{A5526A6E-1041-5BA6-9FEF-944BBC7A31CF}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Community">
+      <UniqueIdentifier>{D2A1BD2C-7BE4-578F-ACC5-3C64764C82ED}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GameWorld">
+      <UniqueIdentifier>{4696A841-4A2F-5B41-9E05-684A85F32471}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Guild">
+      <UniqueIdentifier>{5FA1C2C0-FC25-58CD-929A-67347C0D719A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Schedule">
+      <UniqueIdentifier>{1A64294B-677F-56F3-9218-2AE5DF568B78}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ServerEvent">
+      <UniqueIdentifier>{60C7A229-EAB0-53EA-B2C3-4BC21E064D2B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="SiegeFortress">
+      <UniqueIdentifier>{2250A6AB-587C-5BA5-9C99-D54ED8109EDA}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\CgiCallForMuiltiFarmMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Character.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ClientManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ClientManagerWorld1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\MainProcess.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\MainProcessEvent.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\MainProcessRelay.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\MainProcessServer.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\MainProcessUser.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\MainProcessWorld1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\MultifarmBillingChecker.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\OverlappedJobMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\PackedDateTime.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ShardData.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ShardDBQueries.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ShardLogJobs.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ShardManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Transaction.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\User.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\UserCharacter.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\WinMain.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AdminQueryJobs.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQBase.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQCharDataQueries.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQCharDataSelector.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQDBLoaders.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQLogSelector.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQScheduleJobs.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQServerEvent.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQSiegeJobs.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQStatementJobs.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\CharDataEditor.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\OneByOneProcessor.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\OneByOneProcessorMain.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\ShardMaintainer.cpp"><Filter>AdminQuery</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\BattleArena\BattleArena.cpp"><Filter>BattleArena</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\BattleArena\FlagWorld.cpp"><Filter>BattleArena</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Community\AssociationReputation.cpp"><Filter>Community</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Community\CallUserMgr.cpp"><Filter>Community</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Community\Messenger.cpp"><Filter>Community</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Community\PartyManager.cpp"><Filter>Community</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Community\TrainingCamp.cpp"><Filter>Community</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Community\Vote.cpp"><Filter>Community</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\GameWorld\Climate.cpp"><Filter>GameWorld</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\GameWorld\GameWorld.cpp"><Filter>GameWorld</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Guild\CrestUploader.cpp"><Filter>Guild</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Guild\Guild.cpp"><Filter>Guild</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Guild\GuildCommonShard.cpp"><Filter>Guild</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Guild\GuildSiegeAuthority.cpp"><Filter>Guild</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Schedule\ShardSchedule.cpp"><Filter>Schedule</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Schedule\ShardScheduleJob.cpp"><Filter>Schedule</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Schedule\ShardScheduleParam.cpp"><Filter>Schedule</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\Schedule\ShardTempleGate.cpp"><Filter>Schedule</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ServerEvent\ServerEvent.cpp"><Filter>ServerEvent</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ServerEvent\ServerEventMgr.cpp"><Filter>ServerEvent</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\ServerEvent\ServerEventProcessing.cpp"><Filter>ServerEvent</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\SiegeFortress\SiegeDataUpdaterWorld1.cpp"><Filter>SiegeFortress</Filter></ClCompile>
+    <ClCompile Include="..\40-ContentsServers\SR_ShardManager\SiegeFortress\SiegeFortress.cpp"><Filter>SiegeFortress</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\CgiCallForMuiltiFarmMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ClientManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ClientManagerWorld1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\GMLevelManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\MainProcess.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\MainProcessWorld1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\MultifarmBillingChecker.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\OverlappedJobMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\PackedDateTime.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ShardData.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ShardDBQueries.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ShardExtern.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ShardLogJobs.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ShardManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Transaction.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\User.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AdminQueryJobs.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQBase.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQCharDataSelector.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQDBLoaders.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQLogSelector.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQScheduleJobs.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQServerEvent.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQSiegeJobs.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\AQStatementJobs.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\CharDataEditor.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\OneByOneProcessor.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\AdminQuery\ShardMaintainer.h"><Filter>AdminQuery</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\BattleArena\BattleArena.h"><Filter>BattleArena</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\BattleArena\FlagWorld.h"><Filter>BattleArena</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Community\AssociationReputation.h"><Filter>Community</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Community\CallUserMgr.h"><Filter>Community</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Community\Messenger.h"><Filter>Community</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Community\PartyManager.h"><Filter>Community</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Community\SocialExtern.h"><Filter>Community</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Community\TrainingCamp.h"><Filter>Community</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Community\Vote.h"><Filter>Community</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\GameWorld\Climate.h"><Filter>GameWorld</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\GameWorld\GameWorld.h"><Filter>GameWorld</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Guild\CrestUploader.h"><Filter>Guild</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Guild\Guild.h"><Filter>Guild</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Guild\GuildExtern.h"><Filter>Guild</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Guild\GuildSiegeAuthority.h"><Filter>Guild</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Schedule\ShardSchedule.h"><Filter>Schedule</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Schedule\ShardScheduleJob.h"><Filter>Schedule</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\Schedule\ShardTempleGate.h"><Filter>Schedule</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ServerEvent\ServerEvent.h"><Filter>ServerEvent</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\ServerEvent\ServerEventMgr.h"><Filter>ServerEvent</Filter></ClInclude>
+    <ClInclude Include="..\40-ContentsServers\SR_ShardManager\SiegeFortress\SiegeFortress.h"><Filter>SiegeFortress</Filter></ClInclude>
+  </ItemGroup>
+</Project>

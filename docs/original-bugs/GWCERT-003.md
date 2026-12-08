@@ -3,7 +3,7 @@
 - Original: `CIBUVProcess::Initialize` (0x4196b0), `IBUVImage_ResetAndGenerateCode` (0x419250),
   `IBUV_CreateImage` (0x419a90), GatewayServer
 - Rewrite: `CIBUVProcess::Initialize`, `IBUVData::ResetAndGenerateCode`,
-  `CIBUVProcess::CreateImage` in `JMX_CommonServers/GatewayServer/IBUVProcess.cpp`
+  `CIBUVProcess::CreateImage` in `30-CommonServers/Certification/IBUVProcess.cpp`
 - Severity: high (captcha predictable)
 
 ## What the original does

@@ -1,63 +1,72 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<!-- The Solution Explorer folders of GFXFileManager.vcxproj: the source tree, one folder per
-     directory. Written by tools\gen_ide_projects.py. -->
+<!-- The Solution Explorer folders of GFXFileManager.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="GFXFileManager">
-      <UniqueIdentifier>{7AEF53D2-CD7D-5C8D-99BA-59B2954AEF79}</UniqueIdentifier>
+    <Filter Include="Dialog">
+      <UniqueIdentifier>{D7CB61FC-ADAC-5A5B-8F35-796F6C48CFB7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Pack">
+      <UniqueIdentifier>{0AE8D207-9A4E-5E97-BBA8-7A1A8E80EC2D}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\CAlloc.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\CAutoSavePath.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\CBlowFish.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\CFMFile.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\CPageCache.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\CPFileManager.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\CWFileManager.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\CWin32ListCtrl.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\FileDialog.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\FM_FILE_DIALOG.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\FMExePath.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\FMInfo.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\GFXFileManager.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\IFileManager.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\ILinkedList.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\ILinkedNode.cpp"><Filter>GFXFileManager</Filter></ClCompile>
-    <ClCompile Include="..\JMX_Library\gfx\GFXFileManager\PackPath.cpp"><Filter>GFXFileManager</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\GFXFileManager\AutoFileManager.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\CAutoSavePath.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\CFMFile.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\CWFileManager.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\FMExePath.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\FMInfo.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\GFXFileManager.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\IFileManager.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\ILinkedList.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\ILinkedNode.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\JArchiveFm.cpp" />
+    <ClCompile Include="..\10-Library\GFXFileManager\Dialog\CWin32ListCtrl.cpp"><Filter>Dialog</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\GFXFileManager\Dialog\FileDialog.cpp"><Filter>Dialog</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\GFXFileManager\Dialog\FM_FILE_DIALOG.cpp"><Filter>Dialog</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\GFXFileManager\Pack\CAlloc.cpp"><Filter>Pack</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\GFXFileManager\Pack\CBlowFish.cpp"><Filter>Pack</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\GFXFileManager\Pack\CPageCache.cpp"><Filter>Pack</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\GFXFileManager\Pack\CPFileManager.cpp"><Filter>Pack</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\GFXFileManager\Pack\PackPath.cpp"><Filter>Pack</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\CAlloc.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\CAutoSavePath.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\CBlowFish.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\CFMFile.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\CPageCache.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\CPFileManager.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\CWFileManager.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\CWin32ListCtrl.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FileDialog.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FM_FILE_DIALOG.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FM_FIND_DATA.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FM_FIND_HANDLE.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FMExePath.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\FMInfo.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\ILinkedList.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\ILinkedNode.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\PackPath.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\resource.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SAllocExtent.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SCachePage.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SFindPattern.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SFMInfo.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SListCellStyle.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SLockEnumContext.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SOpenFile.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SOpenFileW.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SPackHeader.h"><Filter>GFXFileManager</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\gfx\GFXFileManager\SPackObj.h"><Filter>GFXFileManager</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\AutoFileManager.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\CAutoSavePath.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\CFMFile.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\CWFileManager.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\FileManager.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\FM_FIND_DATA.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\FM_FIND_HANDLE.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\FMExePath.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\FMInfo.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\GFXFileManager.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\ILinkedList.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\ILinkedNode.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\JArchiveFm.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\resource.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\SFindPattern.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\SFMInfo.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\SLockEnumContext.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\SOpenFile.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\SOpenFileW.h" />
+    <ClInclude Include="..\10-Library\GFXFileManager\Dialog\CWin32ListCtrl.h"><Filter>Dialog</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Dialog\FileDialog.h"><Filter>Dialog</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Dialog\FM_FILE_DIALOG.h"><Filter>Dialog</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Dialog\SListCellStyle.h"><Filter>Dialog</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\CAlloc.h"><Filter>Pack</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\CBlowFish.h"><Filter>Pack</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\CPageCache.h"><Filter>Pack</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\CPFileManager.h"><Filter>Pack</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\PackPath.h"><Filter>Pack</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\SAllocExtent.h"><Filter>Pack</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\SCachePage.h"><Filter>Pack</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\SPackHeader.h"><Filter>Pack</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\GFXFileManager\Pack\SPackObj.h"><Filter>Pack</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\JMX_Library\gfx\GFXFileManager\GFXFileManager.def"><Filter>GFXFileManager</Filter></None>
-    <None Include="..\JMX_Library\gfx\GFXFileManager\GFXFileManager.rc"><Filter>GFXFileManager</Filter></None>
+    <None Include="..\10-Library\GFXFileManager\GFXFileManager.def" />
+    <None Include="..\10-Library\GFXFileManager\GFXFileManager.rc" />
   </ItemGroup>
 </Project>

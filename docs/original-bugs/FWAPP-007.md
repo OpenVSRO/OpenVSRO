@@ -1,7 +1,7 @@
 # FWAPP-007: massive relay leaves its job registered when the copy fails
 
 - Original: `ServerFramework::RelayMassiveMsgToBody_6008` (0x4450e0), GatewayServer
-- Rewrite: `RelayMassiveMsgToBody_6008` in `JMX_ServerFramework/ServerFramework/ServerProcess.cpp`
+- Rewrite: `RelayMassiveMsgToBody_6008` in `20-Framework/ServerFramework/ServerProcess.cpp`
 - Severity: minor
 
 ## What the original does

@@ -8,10 +8,11 @@
 # these exes are the same for every setup.
 #
 # The client links the DirectX 9 libraries of the DirectX 9.0 SDK (December 2002), the SDK the
-# headers in ThirdParty/DirectX/DX90 come from (its static d3dx9.lib is the D3DX the original
-# client has built in). The SDK license does not allow the libraries in the repository, so the
-# dxsdk job downloads dx9sdk.exe from the Internet Archive (pinned by SHA-256, see
-# ThirdParty/DirectX/DX90/README.txt), extracts only the five libraries with 7-Zip and caches them.
+# headers in 10-Library/ThirdParty/DirectX/DX90 come from (its static d3dx9.lib is the D3DX the
+# original client has built in). The SDK license does not allow the libraries in the repository,
+# so the dxsdk job downloads dx9sdk.exe from the Internet Archive (pinned by SHA-256, see
+# 10-Library/ThirdParty/DirectX/DX90/README.txt), extracts only the five libraries with 7-Zip and
+# caches them.
 #
 # What the runners do not have: the original resources (CLIENT_RES / LAUNCHER_RES), so the client
 # and the launcher get the minimal resources.
@@ -153,7 +154,7 @@ jobs:
             echo
             echo "No key is compiled in. Before starting the servers, put the keys of your setup into"
             echo "Server.cfg: \`SilkDataHashKey\` in the \`SR_GameServer\` block and \`CertifyUserKey\` in the"
-            echo "\`GatewayServer\` block (tools/gen_silk_constants.py and tools/gen_certify_constants.py"
+            echo "\`GatewayServer\` block (50-Tools/gen_silk_constants.py and 50-Tools/gen_certify_constants.py"
             echo "write them from your own original exes; docs/INSTALL.md, step 7)."
             echo
             echo "sro_client.exe and Silkroad.exe carry only the minimal resources (the original dialogs,"

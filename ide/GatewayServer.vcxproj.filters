@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of GatewayServer.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\30-CommonServers\GatewayServer\ArticleManager.cpp" />
+    <ClCompile Include="..\30-CommonServers\GatewayServer\GatewayMainProcess.cpp" />
+    <ClCompile Include="..\30-CommonServers\GatewayServer\GatewayMainProcessCert.cpp" />
+    <ClCompile Include="..\30-CommonServers\GatewayServer\GatewayServer.cpp" />
+    <ClCompile Include="..\30-CommonServers\GatewayServer\ShardConditionManager.cpp" />
+    <ClCompile Include="..\30-CommonServers\GatewayServer\WinMain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\30-CommonServers\GatewayServer\ArticleManager.h" />
+    <ClInclude Include="..\30-CommonServers\GatewayServer\GatewayMainProcess.h" />
+    <ClInclude Include="..\30-CommonServers\GatewayServer\GatewayServer.h" />
+    <ClInclude Include="..\30-CommonServers\GatewayServer\ShardConditionManager.h" />
+  </ItemGroup>
+</Project>

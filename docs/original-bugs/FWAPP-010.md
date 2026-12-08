@@ -1,7 +1,7 @@
 # FWAPP-010: server window pointer left dangling when the window cannot be created
 
 - Original: `ServerApp_RunWindowMode` (0x453630), GatewayServer
-- Rewrite: `ServerApp_RunWindowMode` in `JMX_ServerFramework/ServerFramework/ServerApp.cpp`
+- Rewrite: `ServerApp_RunWindowMode` in `20-Framework/ServerFramework/ServerApp.cpp`
 - Severity: minor
 
 ## What the original does

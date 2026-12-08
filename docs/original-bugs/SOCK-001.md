@@ -1,7 +1,7 @@
 # SOCK-001: mswsock.dll is freed after taking function pointers from it
 
 - Original: `Winsock_LoadAcceptExFuncs` 0x494050 (GatewayServer)
-- Rewrite: `Winsock_LoadAcceptExFuncs` in `JMX_Library/BSNet/SockSystem.cpp`
+- Rewrite: `Winsock_LoadAcceptExFuncs` in `10-Library/BSNet/Socket/SockSystem.cpp`
 - Severity: minor
 
 ## What the original does

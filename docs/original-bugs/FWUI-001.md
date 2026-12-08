@@ -5,7 +5,7 @@
   `CServerMoniterView::OnRButtonContextMenu` 0x46b100 (GatewayServer)
 - Rewrite: `CServerFrameWindow::OnNotify`, `CServerArchitectureView::OnRButtonUp`,
   `CWin32Control_PopupMenu::TrackAtCursor`, `CServerMoniterView::OnRButtonUp` in
-  `JMX_ServerFramework/ServerFramework/`
+  `20-Framework/ServerFramework/`
 - Severity: none (not a bug)
 
 ## What the original does

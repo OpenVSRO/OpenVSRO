@@ -1,7 +1,7 @@
 # SRVFW-003: peeking the massive opcode can consume a byte
 
 - Original: `CMsg_PeekHeaderWords`, GatewayServer 0x41fcc0
-- Rewrite: `GetMassiveOpcode` in `Common/Framework/MassiveMsg.cpp`
+- Rewrite: `GetMassiveOpcode` in `20-Framework/ClientNet/MassiveMsg.cpp`
 - Severity: minor
 
 ## What the original does

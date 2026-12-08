@@ -3,7 +3,7 @@
 - Original: `MoniterView_GetTypeNameByHiByte` 0x469a10, `CServerMoniterView::DrawLegend`
   0x46ab30 (GatewayServer)
 - Rewrite: `MoniterView_GetTypeNameByHiByte`, `CServerMoniterView::DrawLegend` in
-  `JMX_ServerFramework/ServerFramework/ServerMoniterView.cpp`
+  `20-Framework/ServerFramework/UI/ServerMoniterView.cpp`
 - Severity: crash
 
 ## What the original does

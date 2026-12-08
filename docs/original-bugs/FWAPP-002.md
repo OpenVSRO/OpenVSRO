@@ -1,7 +1,7 @@
 # FWAPP-002: crash dump error file written next to the module directory
 
 - Original: `CrashDump_TopLevelExceptionFilter` (0x452fd0), GatewayServer
-- Rewrite: `CrashDump_TopLevelExceptionFilter` in `JMX_ServerFramework/ServerFramework/CrashDump.cpp`
+- Rewrite: `CrashDump_TopLevelExceptionFilter` in `20-Framework/ServerFramework/CrashDump.cpp`
 - Severity: minor
 
 ## What the original does

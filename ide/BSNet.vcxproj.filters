@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of BSNet.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Msg">
+      <UniqueIdentifier>{83408C5E-29D8-51CB-B115-8029950BCA36}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="security">
+      <UniqueIdentifier>{DE225E20-D8DC-529D-8DE8-472341CBECBD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Session">
+      <UniqueIdentifier>{FF261834-ABF8-5B79-B68E-4B0CE6C957E6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Socket">
+      <UniqueIdentifier>{095E1F17-AEDC-5FED-828A-DDF253517375}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\BSNet\FileTransfer.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Maintainer.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\NetEngine.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\NetEngineGlobals.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\NetEngineLog.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Msg\Msg.cpp"><Filter>Msg</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Msg\MsgPool.cpp"><Filter>Msg</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\security\BlowFish.cpp"><Filter>security</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\security\KeyExchange.cpp"><Filter>security</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\security\MD5.cpp"><Filter>security</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\security\Security.cpp"><Filter>security</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\security\SecurityConstants.cpp"><Filter>security</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Session\KeepAlive.cpp"><Filter>Session</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Session\PeerProcess.cpp"><Filter>Session</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Session\Session.cpp"><Filter>Session</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Session\SessionTable.cpp"><Filter>Session</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Socket\BaseSocket.cpp"><Filter>Socket</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Socket\Proactor.cpp"><Filter>Socket</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockDatagram.cpp"><Filter>Socket</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockListener.cpp"><Filter>Socket</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockPool.cpp"><Filter>Socket</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockStream.cpp"><Filter>Socket</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockSystem.cpp"><Filter>Socket</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\BSNet\Socket\UdpPing.cpp"><Filter>Socket</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\BSNet\CClassLink.h" />
+    <ClInclude Include="..\10-Library\BSNet\CClassLinkTraits.h" />
+    <ClInclude Include="..\10-Library\BSNet\IBSNet.h" />
+    <ClInclude Include="..\10-Library\BSNet\Maintainer.h" />
+    <ClInclude Include="..\10-Library\BSNet\NetEngine.h" />
+    <ClInclude Include="..\10-Library\BSNet\NetEngineLog.h" />
+    <ClInclude Include="..\10-Library\BSNet\ScheduledCallbacker.h" />
+    <ClInclude Include="..\10-Library\BSNet\Msg\Msg.h"><Filter>Msg</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Msg\MsgPool.h"><Filter>Msg</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Msg\QueMT.h"><Filter>Msg</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\security\BlowFish.h"><Filter>security</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\security\KeyExchange.h"><Filter>security</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\security\MD5.h"><Filter>security</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\security\Security.h"><Filter>security</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\security\SecurityConstants.h"><Filter>security</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\security\SecurityConstantsVSRO.inl"><Filter>security</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Session\KeepAlive.h"><Filter>Session</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Session\PeerProcess.h"><Filter>Session</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Session\Session.h"><Filter>Session</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Session\SessionTable.h"><Filter>Session</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Socket\BaseSocket.h"><Filter>Socket</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Socket\Proactor.h"><Filter>Socket</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockDatagram.h"><Filter>Socket</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockListener.h"><Filter>Socket</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockPool.h"><Filter>Socket</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockStream.h"><Filter>Socket</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockSystem.h"><Filter>Socket</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\BSNet\Socket\UdpPing.h"><Filter>Socket</Filter></ClInclude>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,108 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- BSNet: "nmake all" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{2F7656E3-6687-5D45-9442-D95CAF70F5B2}</ProjectGuid>
+    <ProjectName>BSNet</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) all</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean all</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\lib\BSLib.lib</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 all</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean all</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\lib\BSLib.lib</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\BSNet\FileTransfer.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Maintainer.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\NetEngine.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\NetEngineGlobals.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\NetEngineLog.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Msg\Msg.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Msg\MsgPool.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\security\BlowFish.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\security\KeyExchange.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\security\MD5.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\security\Security.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\security\SecurityConstants.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Session\KeepAlive.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Session\PeerProcess.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Session\Session.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Session\SessionTable.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Socket\BaseSocket.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Socket\Proactor.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockDatagram.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockListener.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockPool.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockStream.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Socket\SockSystem.cpp" />
+    <ClCompile Include="..\10-Library\BSNet\Socket\UdpPing.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\BSNet\CClassLink.h" />
+    <ClInclude Include="..\10-Library\BSNet\CClassLinkTraits.h" />
+    <ClInclude Include="..\10-Library\BSNet\IBSNet.h" />
+    <ClInclude Include="..\10-Library\BSNet\Maintainer.h" />
+    <ClInclude Include="..\10-Library\BSNet\NetEngine.h" />
+    <ClInclude Include="..\10-Library\BSNet\NetEngineLog.h" />
+    <ClInclude Include="..\10-Library\BSNet\ScheduledCallbacker.h" />
+    <ClInclude Include="..\10-Library\BSNet\Msg\Msg.h" />
+    <ClInclude Include="..\10-Library\BSNet\Msg\MsgPool.h" />
+    <ClInclude Include="..\10-Library\BSNet\Msg\QueMT.h" />
+    <ClInclude Include="..\10-Library\BSNet\security\BlowFish.h" />
+    <ClInclude Include="..\10-Library\BSNet\security\KeyExchange.h" />
+    <ClInclude Include="..\10-Library\BSNet\security\MD5.h" />
+    <ClInclude Include="..\10-Library\BSNet\security\Security.h" />
+    <ClInclude Include="..\10-Library\BSNet\security\SecurityConstants.h" />
+    <ClInclude Include="..\10-Library\BSNet\security\SecurityConstantsVSRO.inl" />
+    <ClInclude Include="..\10-Library\BSNet\Session\KeepAlive.h" />
+    <ClInclude Include="..\10-Library\BSNet\Session\PeerProcess.h" />
+    <ClInclude Include="..\10-Library\BSNet\Session\Session.h" />
+    <ClInclude Include="..\10-Library\BSNet\Session\SessionTable.h" />
+    <ClInclude Include="..\10-Library\BSNet\Socket\BaseSocket.h" />
+    <ClInclude Include="..\10-Library\BSNet\Socket\Proactor.h" />
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockDatagram.h" />
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockListener.h" />
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockPool.h" />
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockStream.h" />
+    <ClInclude Include="..\10-Library\BSNet\Socket\SockSystem.h" />
+    <ClInclude Include="..\10-Library\BSNet\Socket\UdpPing.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

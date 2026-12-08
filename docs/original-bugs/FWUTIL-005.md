@@ -2,7 +2,7 @@
 
 - Original: `MonitorGraph_StartUpdateThread` (0x446820) and
   `MonitorGraph_StopUpdateThreadAndFreeCounters` (0x446870), GatewayServer
-- Rewrite: same names in `JMX_ServerFramework/ServerFramework/MonitorGraph.cpp`
+- Rewrite: same names in `20-Framework/ServerFramework/UI/MonitorGraph.cpp`
 - Severity: minor
 
 ## What the original does

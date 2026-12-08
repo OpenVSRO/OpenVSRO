@@ -1,7 +1,7 @@
 # GWCERT-005: Yahoo certification logs passwords in clear text
 
 - Original: `Certify_YahooKorea` (0x414a90), `Certify_YahooKoreaUDB` (0x415010), GatewayServer
-- Rewrite: same names in `JMX_CommonServers/GatewayServer/CertifyDB.cpp`
+- Rewrite: same names in `30-CommonServers/Certification/CertifyDB.cpp`
 - Severity: medium (credential disclosure)
 
 ## What the original does

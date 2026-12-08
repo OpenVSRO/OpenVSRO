@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of CertificationServer.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Config">
+      <UniqueIdentifier>{DA228C78-21F8-5DE1-902B-A83AB7B3C6CC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{F1A28D25-93B3-547F-BA71-6D292A9B94A7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="tests">
+      <UniqueIdentifier>{4F0F9316-DA29-5E3F-816C-0F62E76C4AE9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\50-Tools\CertificationServer\Cargo.toml" />
+    <None Include="..\50-Tools\CertificationServer\README.md" />
+    <None Include="..\50-Tools\CertificationServer\Config\Certification.example.xml"><Filter>Config</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\billing.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\cert_server.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\config.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\constants.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\db.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\lib.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\logging.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\main.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\massive.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\packet.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\security.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\src\topology.rs"><Filter>src</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\tests\loopback.rs"><Filter>tests</Filter></None>
+    <None Include="..\50-Tools\CertificationServer\tests\original_binaries.rs"><Filter>tests</Filter></None>
+  </ItemGroup>
+</Project>

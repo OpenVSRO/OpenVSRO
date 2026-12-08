@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- DownloadServer: "nmake download" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{D95D79BF-E292-5784-9C10-ED08353F6F12}</ProjectGuid>
+    <ProjectName>DownloadServer</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) download</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean download</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\DownloadServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <LocalDebuggerCommand>$(RepoRoot)build\bin\DownloadServer.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 download</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean download</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\DownloadServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\DownloadServer.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\30-CommonServers\DownloadServer\DownloadServer.cpp" />
+    <ClCompile Include="..\30-CommonServers\DownloadServer\DownloadServerMainProcess.cpp" />
+    <ClCompile Include="..\30-CommonServers\DownloadServer\WinMain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\30-CommonServers\DownloadServer\DownloadServer.h" />
+    <ClInclude Include="..\30-CommonServers\DownloadServer\DownloadServerMainProcess.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,7 +1,7 @@
 # THREAD-002: Stop dereferences a NULL job
 
 - Original: `ThreadControl_StopWorker`, GatewayServer 0x49cd00
-- Rewrite: `CThreadControl::Stop` in `JMX_Library/BSLib/thread/ThreadManager.cpp`
+- Rewrite: `CThreadControl::Stop` in `10-Library/BSLib/thread/ThreadManager.cpp`
 - Severity: minor
 
 ## What the original does

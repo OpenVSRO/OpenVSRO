@@ -1,7 +1,7 @@
 # THREAD-003: random ideal processor can divide by zero
 
 - Original: `CThreadManager::CreateThreadsWithAffinity`, GatewayServer 0x49a890
-- Rewrite: `CThreadManager::CreateThreads` in `JMX_Library/BSLib/thread/ThreadManager.cpp`
+- Rewrite: `CThreadManager::CreateThreads` in `10-Library/BSLib/thread/ThreadManager.cpp`
 - Severity: minor
 
 ## What the original does

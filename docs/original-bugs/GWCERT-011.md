@@ -3,7 +3,7 @@
 - Original: `CaptchaMap_IncrementOrInsert` (0x417ce0), `STL_tree_IsKeyAbsent_LoginMap` (0x417d60),
   GatewayServer
 - Rewrite: `CIBUVIPBlockMgr::AddFailure` / `IsBlocked` in
-  `JMX_CommonServers/GatewayServer/IBUVProcess.cpp`
+  `30-CommonServers/Certification/IBUVProcess.cpp`
 - Severity: medium
 
 ## What the original does

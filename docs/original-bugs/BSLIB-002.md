@@ -1,7 +1,7 @@
 # BSLIB-002: undecorated symbol name thrown away
 
 - Original: `Dbg_FormatStackFrame`, GatewayServer 0x4753b0
-- Rewrite: `FormatStackFrame` in `JMX_Library/BSLib/BSDebug.cpp`
+- Rewrite: `FormatStackFrame` in `10-Library/BSLib/BSDebug.cpp`
 - Severity: minor
 
 ## What the original does

@@ -3,7 +3,7 @@
 - Original: `CServerMoniterView::DestroyGdiAndGraphs` 0x46a1d0 (vtable slot 2),
   `CServerFrameWindow::OnDestroyCleanup` 0x45c4f0 (GatewayServer)
 - Rewrite: `CServerMoniterView::Destroy`, `CServerFrameWindow::Destroy` in
-  `JMX_ServerFramework/ServerFramework/`
+  `20-Framework/ServerFramework/`
 - Severity: crash
 
 ## What the original does

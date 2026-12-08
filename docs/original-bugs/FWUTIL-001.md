@@ -1,7 +1,7 @@
 # FWUTIL-001: Server.cfg certification addresses copied with a 256-character limit into 16 bytes
 
 - Original: `ServerConfig_Load` (0x41d910), GatewayServer
-- Rewrite: `ServerConfig_Load` / `ReadOption` in `JMX_ServerFramework/ServerFramework/ServerConfig.cpp`
+- Rewrite: `ServerConfig_Load` / `ReadOption` in `20-Framework/ServerFramework/ServerConfig.cpp`
 - Severity: crash
 
 ## What the original does

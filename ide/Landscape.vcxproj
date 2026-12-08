@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Landscape: "nmake client" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{502946BE-EE52-5B83-B0A4-1CB8A861B47F}</ProjectGuid>
+    <ProjectName>Landscape</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) client</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean client</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\sro_client.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);SRO_CLIENT;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)10-Library\BSLib\ClientStl;$(RepoRoot)10-Library\ThirdParty\DirectX\DX90\Include;$(RepoRoot)60-Client;$(RepoRoot)10-Library\ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 client</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean client</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\sro_client.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);SRO_CLIENT;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)10-Library\BSLib\ClientStl;$(RepoRoot)10-Library\ThirdParty\DirectX\DX90\Include;$(RepoRoot)60-Client;$(RepoRoot)10-Library\ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\SIsBig.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\SMapDungeon.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\SWorld.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\SWorldSlotArray.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Block\SBlockCache.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Block\SBlockCacheHandle.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Decal\SDecalProjector.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Environment\SAtmosphere.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentRecord.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\MapObject\ModelResourceCache.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectFade.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectRecord.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Region\SRegionCache.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Region\SRegionCacheHandle.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Shadow\SShadowBatchList.cpp" />
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Terrain\STerrainHeightPlane.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\CAvlTree.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\fast_multi_map.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\fast_set.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\IMAP.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SIfoHeader.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SIsBig.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SLOD.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SMapDungeon.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SNamedHashMap.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SWorld.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SWorldSlotArray.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockCache.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockCacheHandle.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockDetailEntry.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockGridVertex.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockMapData.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Decal\SDecalObj2.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Decal\SDecalProjector.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Decal\SDecalVertex.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SAtmosphere.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentGroup.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentInfo.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentObjectEntry.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentRecord.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SSkyTriangle.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SSkyVertex.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\ModelResourceCache.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectFade.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectRecord.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectSource.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SModelNameEntry.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SObjectString.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SObjExtInfo.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SRefCache.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SRefCacheEx.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Region\SRegionCache.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Region\SRegionCacheHandle.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Region\SRegionCell.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Shadow\SShadowBatchList.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Shadow\SShadowSlot.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Shadow\SShadowTriangleBatch.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\SCellTexCoordVertex.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\SMapVertex.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STerrainHeightPlane.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STerrainQuad.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STerrainTileBatch.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STile2DInfo.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STile2DObject.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STileAtlasLayout.h" />
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STileTexCoordVertex.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,7 +1,7 @@
 # BSNET-003: string reads do nothing in pop-back mode
 
 - Original: `CMsg::ReadString` 0x40b730, `CMsg_ReadWString` 0x40b430 (GatewayServer)
-- Rewrite: `CMsg::operator>>(std::string&)` / `(std::wstring&)` in `JMX_Library/BSNet/Msg.cpp`
+- Rewrite: `CMsg::operator>>(std::string&)` / `(std::wstring&)` in `10-Library/BSNet/Msg/Msg.cpp`
 - Severity: wrong
 
 ## What the original does

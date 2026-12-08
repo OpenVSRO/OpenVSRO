@@ -1,7 +1,7 @@
 # FWDATA-003: a duplicate address group leaks its address set
 
 - Original: `CertData_BuildPrivilegedIPMaps` 0x44c570 (GatewayServer)
-- Rewrite: `CertData_BuildPrivilegedIPMaps` in `JMX_ServerFramework/ServerFramework/CertData.cpp`
+- Rewrite: `CertData_BuildPrivilegedIPMaps` in `20-Framework/ServerFramework/Cert/CertData.cpp`
 - Severity: minor
 
 ## What the original does

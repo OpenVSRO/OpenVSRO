@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of AgentServer.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\30-CommonServers\AgentServer\AgentMainProcess.cpp" />
+    <ClCompile Include="..\30-CommonServers\AgentServer\AgentServer.cpp" />
+    <ClCompile Include="..\30-CommonServers\AgentServer\Token.cpp" />
+    <ClCompile Include="..\30-CommonServers\AgentServer\User.cpp" />
+    <ClCompile Include="..\30-CommonServers\AgentServer\WinMain.cpp" />
+    <ClCompile Include="..\30-CommonServers\AgentServer\XTrap.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\30-CommonServers\AgentServer\AgentMainProcess.h" />
+    <ClInclude Include="..\30-CommonServers\AgentServer\AgentServer.h" />
+    <ClInclude Include="..\30-CommonServers\AgentServer\Token.h" />
+    <ClInclude Include="..\30-CommonServers\AgentServer\User.h" />
+    <ClInclude Include="..\30-CommonServers\AgentServer\XTrap.h" />
+  </ItemGroup>
+</Project>

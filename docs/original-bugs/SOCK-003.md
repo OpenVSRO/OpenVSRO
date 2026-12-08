@@ -1,7 +1,7 @@
 # SOCK-003: a message rejected by the send queue limit is never released
 
 - Original: `CSockStream::SendQueuedWithLimit` 0x46f240 (GatewayServer)
-- Rewrite: `CSockStream::SendQueuedWithLimit` in `JMX_Library/BSNet/SockStream.cpp`
+- Rewrite: `CSockStream::SendQueuedWithLimit` in `10-Library/BSNet/Socket/SockStream.cpp`
 - Severity: wrong
 
 ## What the original does

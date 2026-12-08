@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of gfxmainframe.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Log">
+      <UniqueIdentifier>{DFBE3E2D-D5C2-547C-8697-1CAD0D55D42C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="String">
+      <UniqueIdentifier>{4FA0265A-D69A-563D-ACF0-D5B713E9BF4C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Tga">
+      <UniqueIdentifier>{5E76E8F7-711B-5BE5-9003-B5840B1D1804}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Time">
+      <UniqueIdentifier>{3DD3A7EF-9DB1-578D-BA83-FC0E4721DDF7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Video">
+      <UniqueIdentifier>{942E01C1-0ED6-5BD0-8D90-FBD037683EA6}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\gfxmainframe\ArrayList.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Log\LogViewer.cpp"><Filter>Log</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Log\LogViewerMgr.cpp"><Filter>Log</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\String\RegistryString.cpp"><Filter>String</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\String\StringLineReaderW.cpp"><Filter>String</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\String\StringProcessW.cpp"><Filter>String</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Tga\Tga.cpp"><Filter>Tga</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\ETime.cpp"><Filter>Time</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\ETimeHighPerformance.cpp"><Filter>Time</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\FrameTime.cpp"><Filter>Time</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\FrameTimeSmoother.cpp"><Filter>Time</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\TimeSleep.cpp"><Filter>Time</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LBaseVideo.cpp"><Filter>Video</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LDDRAW.cpp"><Filter>Video</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LDibMem.cpp"><Filter>Video</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LDIBVIDEO.cpp"><Filter>Video</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LVIDEO.cpp"><Filter>Video</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\gfxmainframe\ArrayList.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Log\LogViewer.h"><Filter>Log</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Log\LogViewerMgr.h"><Filter>Log</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\String\RegistryString.h"><Filter>String</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\String\StringLineReaderW.h"><Filter>String</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\String\StringProcessW.h"><Filter>String</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\String\StringSeparatorsW.h"><Filter>String</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Tga\Tga.h"><Filter>Tga</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Tga\TgaColor.h"><Filter>Tga</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Tga\TgaHeader.h"><Filter>Tga</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\ETime.h"><Filter>Time</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\ETimeHighPerformance.h"><Filter>Time</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\FrameTime.h"><Filter>Time</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\FrameTimeSmoother.h"><Filter>Time</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\TimeSleep.h"><Filter>Time</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LBaseVideo.h"><Filter>Video</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LDDRAW.h"><Filter>Video</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LDibMem.h"><Filter>Video</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LDIBVIDEO.h"><Filter>Video</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LVIDEO.h"><Filter>Video</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\VideoFont.h"><Filter>Video</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\VideoFontResource.h"><Filter>Video</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\VideoLock.h"><Filter>Video</Filter></ClInclude>
+  </ItemGroup>
+</Project>

@@ -2,7 +2,7 @@
 
 - Original: `CServerArchitectureView::Destroy` 0x455940 (GatewayServer)
 - Rewrite: `CServerArchitectureView::Destroy` in
-  `JMX_ServerFramework/ServerFramework/ServerArchitectureView.cpp`
+  `20-Framework/ServerFramework/UI/ServerArchitectureView.cpp`
 - Severity: minor
 
 ## What the original does

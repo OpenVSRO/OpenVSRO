@@ -1,7 +1,7 @@
 # FILE-001: CFileMem::Open replaces the buffer on every open
 
 - Original: `CFileMem::Open`, GatewayServer 0x489750
-- Rewrite: `CFileMem::Open` in `JMX_Library/BSLib/file/FileMem.cpp`
+- Rewrite: `CFileMem::Open` in `10-Library/BSLib/file/FileMem.cpp`
 - Severity: minor
 
 ## What the original does

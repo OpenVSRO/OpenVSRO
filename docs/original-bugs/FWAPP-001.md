@@ -1,7 +1,7 @@
 # FWAPP-001: message handler table one entry short, shared with the timer handle
 
 - Original: `CServerProcessBase::InitDispatcher` (0x444250), `RegisterHandler` (0x444470), GatewayServer
-- Rewrite: `CServerProcessBase::Initialize` / `m_aHandler` in `JMX_ServerFramework/ServerFramework/ServerProcess.cpp`
+- Rewrite: `CServerProcessBase::Initialize` / `m_aHandler` in `20-Framework/ServerFramework/ServerProcess.cpp`
 - Severity: minor
 
 ## What the original does

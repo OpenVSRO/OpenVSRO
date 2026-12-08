@@ -1,7 +1,7 @@
 # SOCK-010: handshake state byte is never initialised
 
 - Original: CSockStream constructor and `ResetState` (GatewayServer, see the C_sockets ledger)
-- Rewrite: `CSockStream::m_bHandshakeState` in `JMX_Library/BSNet/SockStream.h`
+- Rewrite: `CSockStream::m_bHandshakeState` in `10-Library/BSNet/Socket/SockStream.h`
 - Severity: wrong
 
 ## What the original does

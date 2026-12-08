@@ -1,7 +1,7 @@
 # SOCK-004: a failed TransmitFile disconnect is never detected
 
 - Original: `Socket_DisconnectReuse` 0x46e2e0 (GatewayServer)
-- Rewrite: `CSockStream::DisconnectReuse` in `JMX_Library/BSNet/SockStream.cpp`
+- Rewrite: `CSockStream::DisconnectReuse` in `10-Library/BSNet/Socket/SockStream.cpp`
 - Severity: wrong
 
 ## What the original does

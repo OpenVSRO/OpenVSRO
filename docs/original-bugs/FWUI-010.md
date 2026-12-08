@@ -3,7 +3,7 @@
 - Original: `CWin32PropertyDialog::ApplyPendingControlTexts` 0x4662b0 (vtable slot 2),
   `CWin32PropertyDialog::dtor` 0x465eb0 (GatewayServer)
 - Rewrite: `CWin32PropertyDialog::OnInitDialog`, `CWin32PropertyDialog::~CWin32PropertyDialog` in
-  `JMX_ServerFramework/ServerFramework/Win32Dialog.cpp`
+  `20-Framework/ServerFramework/UI/Win32Dialog.cpp`
 - Severity: crash
 
 ## What the original does

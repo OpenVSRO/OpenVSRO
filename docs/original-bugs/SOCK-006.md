@@ -1,7 +1,7 @@
 # SOCK-006: UDP ping packets carry four uninitialised bytes
 
 - Original: `UdpPing_SendReq` 0x47d7e0, `CUdpPingServer::SendAck` 0x47d840 (GatewayServer)
-- Rewrite: `UdpPing_SendReq` / `UdpPing_SendAck` in `JMX_Library/BSNet/UdpPing.cpp`
+- Rewrite: `UdpPing_SendReq` / `UdpPing_SendAck` in `10-Library/BSNet/Socket/UdpPing.cpp`
 - Severity: minor
 
 ## What the original does

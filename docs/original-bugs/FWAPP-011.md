@@ -1,7 +1,7 @@
 # FWAPP-011: patch file path formatted without its module directory
 
 - Original: `PatchFile_BuildFullPath` (0x427530, not referenced), GatewayServer
-- Rewrite: `PatchFile_BuildFullPath` in `JMX_ServerFramework/ServerFramework/ServerApp.cpp`
+- Rewrite: `PatchFile_BuildFullPath` in `20-Framework/ServerFramework/ServerApp.cpp`
 - Severity: minor
 
 ## What the original does

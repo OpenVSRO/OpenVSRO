@@ -3,7 +3,7 @@
 - Original: `CMsg::ReadByte` 0x40a3a0, `ReadWord` 0x40a470, `ReadDword` 0x40a3f0,
   `ReadQword` 0x4731b0, `Read12Bytes` 0x473690, `ReadBlock20` 0x4735b0 and the pop-back
   readers 0x40a9c0, 0x40ab50, 0x40aa80, 0x473530, 0x4736e0, 0x473610 (GatewayServer)
-- Rewrite: `CMsg::Read<T>` / `CMsg::PopBack<T>` in `JMX_Library/BSNet/Msg.h` (`BS_CRASH()`)
+- Rewrite: `CMsg::Read<T>` / `CMsg::PopBack<T>` in `10-Library/BSNet/Msg/Msg.h` (`BS_CRASH()`)
 - Severity: crash
 
 ## What the original does

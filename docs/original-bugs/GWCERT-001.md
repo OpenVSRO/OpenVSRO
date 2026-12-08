@@ -1,7 +1,7 @@
 # GWCERT-001: certification handler table has invalid entries for divisions 0 and 27
 
 - Original: `UserCertifier_GetHandler` (0x4144f0) and its table at 0x4F8224, GatewayServer
-- Rewrite: `UserCertifier_GetHandler` / `s_apfnCertifyHandler` in `JMX_CommonServers/GatewayServer/CertifyDB.cpp`
+- Rewrite: `UserCertifier_GetHandler` / `s_apfnCertifyHandler` in `30-CommonServers/Certification/CertifyDB.cpp`
 - Severity: minor (configuration dependent crash)
 
 ## What the original does

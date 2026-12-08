@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of ThirdParty.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="DirectX">
+      <UniqueIdentifier>{46C9BC7E-E06C-5530-BA8C-5D6A60293F00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="jpeg-6b">
+      <UniqueIdentifier>{5C017EF0-9A93-50F4-9EAC-C9EDDBB55B80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libogg-1.1.3">
+      <UniqueIdentifier>{58727E1D-E559-5C5E-95AF-0B733F89221C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libvorbis-1.2.0">
+      <UniqueIdentifier>{D8C7A230-0459-5BE5-B5AA-41EB74E27299}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="lua-5.1">
+      <UniqueIdentifier>{87A72035-6738-558B-9126-D2BD42496BC6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="zlib-1.1.4">
+      <UniqueIdentifier>{92CD26A2-EF57-50FC-B61A-6967A125C080}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\DX90">
+      <UniqueIdentifier>{64B46055-0754-5A75-85FB-E3FC89DEF4B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libogg-1.1.3\include">
+      <UniqueIdentifier>{25EA4E29-D54C-5915-BB7B-DF5CFF5D6827}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libogg-1.1.3\src">
+      <UniqueIdentifier>{24997A2F-6FFD-58B7-8907-FC897308C54E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libvorbis-1.2.0\include">
+      <UniqueIdentifier>{9B621AD6-6DF8-5BCF-A780-A21CAF978A9E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libvorbis-1.2.0\lib">
+      <UniqueIdentifier>{6956B342-735B-5F86-8B2E-E78A2DD9D913}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="lua-5.1\src">
+      <UniqueIdentifier>{18B2ABA0-B4A6-5CF7-87B7-A92597D76FD0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="DirectX\DX90\Include">
+      <UniqueIdentifier>{49ADDA1D-D355-5B71-AEF9-A1F0198A97F1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libogg-1.1.3\include\ogg">
+      <UniqueIdentifier>{2B849381-7FAC-5286-818E-173026888BC0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="libvorbis-1.2.0\include\vorbis">
+      <UniqueIdentifier>{57D352A9-3A6E-5434-A204-BA7F4770D8B9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcapimin.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcapistd.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jccoefct.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jccolor.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcdctmgr.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jchuff.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcinit.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcmainct.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcmarker.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcmaster.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcomapi.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcparam.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcphuff.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcprepct.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcsample.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jctrans.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdapimin.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdapistd.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdatadst.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdatasrc.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdcoefct.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdcolor.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jddctmgr.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdhuff.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdinput.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdmainct.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdmarker.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdmaster.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdmerge.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdphuff.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdpostct.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdsample.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdtrans.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jerror.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jfdctflt.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jfdctfst.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jfdctint.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jidctflt.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jidctfst.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jidctint.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jidctred.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jmemmgr.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jmemnobs.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jquant1.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jquant2.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jutils.c"><Filter>jpeg-6b</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libogg-1.1.3\src\bitwise.c"><Filter>libogg-1.1.3\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libogg-1.1.3\src\framing.c"><Filter>libogg-1.1.3\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\analysis.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\bitrate.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\block.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\codebook.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\envelope.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\floor0.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\floor1.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\info.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lookup.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lpc.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lsp.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\mapping0.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\mdct.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\psy.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\registry.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\res0.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\sharedbook.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\smallft.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\synthesis.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\vorbisfile.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\window.c"><Filter>libvorbis-1.2.0\lib</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lapi.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lauxlib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lbaselib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lcode.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ldblib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ldebug.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ldo.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ldump.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lfunc.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lgc.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\linit.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\liolib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\llex.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lmathlib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lmem.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\loadlib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lobject.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lopcodes.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\loslib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lparser.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lstate.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lstring.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lstrlib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ltable.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ltablib.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ltm.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lua.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\luac.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lundump.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lvm.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lzio.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\print.c"><Filter>lua-5.1\src</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\adler32.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\compress.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\crc32.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\deflate.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\gzio.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\infblock.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\infcodes.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\inffast.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\inflate.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\inftrees.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\infutil.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\trees.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\uncompr.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\zutil.c"><Filter>zlib-1.1.4</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3d9.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3d9caps.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3d9types.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9anim.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9core.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9effect.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9math.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9math.inl"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9mesh.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9shader.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9shape.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9tex.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\ddraw.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\dsound.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\dxfile.h"><Filter>DirectX\DX90\Include</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jchuff.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jconfig.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jdct.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jdhuff.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jerror.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jinclude.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jmemsys.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jmorecfg.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jpegint.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jpeglib.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jversion.h"><Filter>jpeg-6b</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libogg-1.1.3\include\ogg\ogg.h"><Filter>libogg-1.1.3\include\ogg</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libogg-1.1.3\include\ogg\os_types.h"><Filter>libogg-1.1.3\include\ogg</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\include\vorbis\codec.h"><Filter>libvorbis-1.2.0\include\vorbis</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\include\vorbis\vorbisfile.h"><Filter>libvorbis-1.2.0\include\vorbis</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\backends.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\bitrate.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\codebook.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\codec_internal.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\envelope.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\highlevel.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lookup.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lookup_data.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lpc.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lsp.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\masking.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\mdct.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\misc.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\os.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\psy.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\registry.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\scales.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\smallft.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\window.h"><Filter>libvorbis-1.2.0\lib</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lapi.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lauxlib.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lcode.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\ldebug.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\ldo.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lfunc.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lgc.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\llex.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\llimits.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lmem.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lobject.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lopcodes.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lparser.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lstate.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lstring.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\ltable.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\ltm.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lua.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\luaconf.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lualib.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lundump.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lvm.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lzio.h"><Filter>lua-5.1\src</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\deflate.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\infblock.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\infcodes.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\inffast.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\inffixed.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\inftrees.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\infutil.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\trees.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\zconf.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\zlib.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\zutil.h"><Filter>zlib-1.1.4</Filter></ClInclude>
+  </ItemGroup>
+</Project>

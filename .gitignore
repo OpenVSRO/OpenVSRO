@@ -1,7 +1,7 @@
 # portable toolchain is downloaded by toolchain/fetch_msvc8.ps1, never committed
 toolchain/msvc8sp1/
 toolchain/_dl/
-# junction to the DirectX SDK and the machine specific variables, both from tools/setup.ps1
+# junction to the DirectX SDK and the machine specific variables, both from 50-Tools/setup.ps1
 toolchain/dxsdk
 toolchain/local.cmd
 # build outputs
@@ -17,7 +17,7 @@ build/
 .idea/
 *.vcxproj.user
 *.sln.docstates
-# generated from the original binary by tools/gen_security_constants.py
-JMX_Library/BSNet/security/SecurityConstants.inl
-# Python bytecode cache of tools/
+# generated from the original binary by 50-Tools/gen_security_constants.py
+10-Library/BSNet/security/SecurityConstants.inl
+# Python bytecode cache of 50-Tools/
 __pycache__/

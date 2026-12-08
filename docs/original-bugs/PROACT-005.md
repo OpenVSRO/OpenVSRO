@@ -1,7 +1,7 @@
 # PROACT-005: stopping the overlapped peer process does not drain its send queue
 
 - Original: `CPeerProcessOverlapped::Stop_DrainSendQueue` 0x49c380 (GatewayServer)
-- Rewrite: `CPeerProcessOverlapped::SignalStop` in `JMX_Library/BSNet/PeerProcess.cpp`
+- Rewrite: `CPeerProcessOverlapped::SignalStop` in `10-Library/BSNet/Session/PeerProcess.cpp`
 - Severity: minor
 
 ## What the original does

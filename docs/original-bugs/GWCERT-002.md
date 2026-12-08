@@ -4,8 +4,8 @@
   `CUserCertifier_OverlapJob::ForwardLoginToAgentServer` (0x40d710),
   `CGatewayMainProcess::OnMsg_6323_CaptchaAnswer` (0x406910), GatewayServer
 - Rewrite: `CUserCertifier_OverlapJob::OnFail` / `OnComplete` in
-  `JMX_CommonServers/GatewayServer/UserCertifier.cpp`, `CGatewayMainProcess::OnMsg_6323` in
-  `JMX_CommonServers/GatewayServer/GatewayMainProcessCert.cpp`
+  `30-CommonServers/Certification/UserCertifier.cpp`, `CGatewayMainProcess::OnMsg_6323` in
+  `30-CommonServers/GatewayServer/GatewayMainProcessCert.cpp`
 - Severity: medium (memory growth)
 
 ## What the original does

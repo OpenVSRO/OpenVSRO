@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- gfxmainframe: "nmake client" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{6D5E5371-38CC-592B-B06E-6DDD48B8BB95}</ProjectGuid>
+    <ProjectName>gfxmainframe</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) client</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean client</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\sro_client.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);SRO_CLIENT;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)10-Library\BSLib\ClientStl;$(RepoRoot)10-Library\ThirdParty\DirectX\DX90\Include;$(RepoRoot)60-Client;$(RepoRoot)10-Library\ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 client</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean client</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\sro_client.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);SRO_CLIENT;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)10-Library\BSLib\ClientStl;$(RepoRoot)10-Library\ThirdParty\DirectX\DX90\Include;$(RepoRoot)60-Client;$(RepoRoot)10-Library\ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\gfxmainframe\ArrayList.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Log\LogViewer.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Log\LogViewerMgr.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\String\RegistryString.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\String\StringLineReaderW.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\String\StringProcessW.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Tga\Tga.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\ETime.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\ETimeHighPerformance.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\FrameTime.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\FrameTimeSmoother.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Time\TimeSleep.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LBaseVideo.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LDDRAW.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LDibMem.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LDIBVIDEO.cpp" />
+    <ClCompile Include="..\10-Library\gfxmainframe\Video\LVIDEO.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\gfxmainframe\ArrayList.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Log\LogViewer.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Log\LogViewerMgr.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\String\RegistryString.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\String\StringLineReaderW.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\String\StringProcessW.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\String\StringSeparatorsW.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Tga\Tga.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Tga\TgaColor.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Tga\TgaHeader.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\ETime.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\ETimeHighPerformance.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\FrameTime.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\FrameTimeSmoother.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Time\TimeSleep.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LBaseVideo.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LDDRAW.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LDibMem.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LDIBVIDEO.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\LVIDEO.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\VideoFont.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\VideoFontResource.h" />
+    <ClInclude Include="..\10-Library\gfxmainframe\Video\VideoLock.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -2,7 +2,7 @@
 
 - Original: `WorkerThreads_ApplyFn49AC20` / `ThreadControl_StopWorker_wrap`, GatewayServer 0x49ad80
   / 0x49ac20
-- Rewrite: `CThreadManager::StopThreads` in `JMX_Library/BSLib/thread/ThreadManager.cpp`
+- Rewrite: `CThreadManager::StopThreads` in `10-Library/BSLib/thread/ThreadManager.cpp`
 - Severity: minor
 
 ## What the original does

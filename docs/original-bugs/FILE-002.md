@@ -1,7 +1,7 @@
 # FILE-002: CFileMM opens files for reading with OPEN_ALWAYS
 
 - Original: `CFileMM::Open`, GatewayServer 0x48a130
-- Rewrite: `CFileMM::Open` in `JMX_Library/BSLib/file/FileMM.cpp`
+- Rewrite: `CFileMM::Open` in `10-Library/BSLib/file/FileMM.cpp`
 - Severity: minor
 
 ## What the original does

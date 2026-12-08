@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of MachineManager.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\30-CommonServers\MachineManager\MachineManager.cpp" />
+    <ClCompile Include="..\30-CommonServers\MachineManager\MachineManagerMainProcess.cpp" />
+    <ClCompile Include="..\30-CommonServers\MachineManager\PerfCounter.cpp" />
+    <ClCompile Include="..\30-CommonServers\MachineManager\WinMain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\30-CommonServers\MachineManager\MachineManager.h" />
+    <ClInclude Include="..\30-CommonServers\MachineManager\MachineManagerMainProcess.h" />
+    <ClInclude Include="..\30-CommonServers\MachineManager\PerfCounter.h" />
+  </ItemGroup>
+</Project>

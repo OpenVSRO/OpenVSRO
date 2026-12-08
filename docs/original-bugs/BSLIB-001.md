@@ -1,7 +1,7 @@
 # BSLIB-001: symbol search path built from the wrong condition
 
 - Original: `Dbg_BuildSymbolSearchPath`, GatewayServer 0x474920 (same code in every module)
-- Rewrite: `BuildSymbolSearchPath` in `JMX_Library/BSLib/BSDebug.cpp`
+- Rewrite: `BuildSymbolSearchPath` in `10-Library/BSLib/BSDebug.cpp`
 - Severity: minor
 
 ## What the original does

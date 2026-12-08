@@ -1,7 +1,7 @@
 # THREAD-005: task destructor does not stop its threads
 
 - Original: `CTask::dtor`, GatewayServer 0x495b40 (calls `CTask_StopWorkerThreadsLocked` 0x495c40)
-- Rewrite: `CTask::~CTask` in `JMX_Library/BSLib/thread/Task.cpp`
+- Rewrite: `CTask::~CTask` in `10-Library/BSLib/thread/Task.cpp`
 - Severity: major
 
 ## What the original does

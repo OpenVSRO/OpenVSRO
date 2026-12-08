@@ -1,0 +1,452 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- SR_GameServer: "nmake gameserver" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{F468163B-C98B-5772-B728-9AA68ECCB7C7}</ProjectGuid>
+    <ProjectName>SR_GameServer</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) gameserver</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean gameserver</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\SR_GameServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SR_GAMESERVER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)40-ContentsServers</NMakeIncludeSearchPath>
+    <LocalDebuggerCommand>$(RepoRoot)build\bin\SR_GameServer.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 gameserver</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean gameserver</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\SR_GameServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SR_GAMESERVER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)40-ContentsServers</NMakeIncludeSearchPath>
+    <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\SR_GameServer.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AgentMsg.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\CallUserMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\CmdDispatcher.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\CmdSrcNet.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\DisplayWindow.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Formulae.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Game.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameServer.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameServer_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameTime.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GMsgFilterRule.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\InstanceCOS.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Lobby.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\MainProcess.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\OpcodeFilterMap.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\OverlappedJobMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\RefBlock.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\RocTopManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\ServiceCondition.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\sTargetHitResult.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TradeMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Transaction.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\UserMsgDumpMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\ZoeZoeRnd.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AIFactoryObj.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AIHive.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AIMsg.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AINavDataManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AINest.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AISkill.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AISquad.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AISquadManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AIState.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AIState_BATTLE.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AIState_PICKITEM.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AIStateManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AITactics.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AITactics_ExtRoutine.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\AITimeManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AI\GameAI.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncJobMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_BindOptionWithItem.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_CharDataLoader.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_CollectionBook.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_GDBSelector.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_ItemQuotation.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_ItemXChanger.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_LogWriter.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_MutatedItem.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_OpenMarket.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_QuestDataManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_Siege.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_SkillManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_Storage.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_TimedJob.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_TimedJobForPet.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_Trijob.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_WhisperBlockingJob.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaContextController.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaInfo.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaInfoFlag.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaInfoOccupy.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaInfoPoint.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\BuffCharacterStatus.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\CollectionBook.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\GCharAbnormalStatusMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\GCharAutoCommandActor.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\GParamKeeper.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\ParamKeeper.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\PCClientConfig.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\PCData.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Char\PotionRecovery.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Community\AssociationReputationMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Community\TrainingCamp.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Community\Vote.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Enchant\Bless_AvatarItemWithNPC.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant_EnchantAvatarItem.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant_Reinforce.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant_SocketMaker.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant_SocketStoneInserter.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Event\ED_Job.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Event\EDA_ShowMsg.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Event\EventArg.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Event\EventDaemon_Action.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Event\EventDaemonMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Event\EventHandlers.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Event\GEventDaemon.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\DataDrivenGameWorld.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\DataDrivenWCC_NormalizeA.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\DataDrivenWorldContextController.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\FlagWorldContextController.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\GameWorld.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\GameWorld_Normalize_A.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\GameWorldContextEX.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\InstanceWorldContextController.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\MsgBlockTerrain.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\Positioner.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\PublicInstance.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\Region.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\RgnTerrain.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\WorldLayerObjContainer.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\GameWorld\WorldMap.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Guild\Guild.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Guild\GuildMgrCommon.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\GItem.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\GItemCOSSummoner.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\GItemEquip.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\GItemExpendable.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\GItemMonsterCapsule.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\GItemStorage.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\GPackageItem.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\InstanceItem.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\MakeStuff.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\MakeStuff_ResolveEquip.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\SocketOptionOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Item\UsedItemLimit.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Messenger\Messenger.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Messenger\MessengerMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Messenger\WhisperManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObj.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjChar.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjChar_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjCOS.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjCOS_Mercenary.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjCOS_Pet.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjEventHandler.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjIDAllocator.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjIDAllocator_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjMob.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjMoverByCmd.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjMoverByDest.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjNPC.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjNPCNPC.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_COSManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_MsgHandler.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_MsgHandler_SpecialCommand.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_QuestManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_StorageManipulator.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjPCTokenMap.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjRelationMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Object\GObjStruct.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Party\Party.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\ServerEvent\ServerEvent_Middleman.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Shop\BoxOffice.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Shop\BuyBackItem.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Shop\FleaMarket.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Shop\FMarketManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Shop\OpenMarketAgent.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Shop\OpenMarketMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Shop\ShopAppFactory.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Shop\Silkmall.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\GameWorld_Siege.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\GObjSiegeObject.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\GObjSiegeStruct.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\SiegeFortress.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\SiegeFortressCommon.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\SiegeFortressMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\SiegeWorldContextController.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Skill\GSkillObject.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Skill\SkillGlobal.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GAvatarInventoryOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GChestOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GCOSInventoryOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GGuildChestOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GMagicCubeStorageOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GNPCInventoryOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GPCInventoryOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GStorage.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Storage\GStorageOP.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Temple\GameSJ_TempleOfAnubisAndIsisGate.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Temple\GameSJ_TempleOfHaroerisGate.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Temple\GameSJ_TempleOfSelkisAndNeithGate.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TimedJob\CoolTime.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_CharParamKeeper.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_CompositeItemKeeper.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_CompositeItemKeeperForPet.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_CoolTimeKeeper.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_PenaltyKeeper.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_PremiumKeeper.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_SkillKeeperForPet.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\TriangleJobs\TrijobMgr.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerAction.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerCommon.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerCondition.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerCondition_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerEvent.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerEvent_WORLD_ENTRANCE.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_GameServer\Trigger\TriggeredActor.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AgentMsg.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\CallUserMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\CmdSrcNet.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\DisplayWindow.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Formulae.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Game.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameExtern.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameServer.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameServerExtern.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameSingleton.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameTime.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GMsgFilterRule.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\InstanceCOS.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Lobby.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\MainProcess.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\OverlappedJobMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\RefBlock.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\RefClassFactory.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\ServiceCondition.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\sTargetHitResult.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\TradeMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Transaction.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\UserMsgDumpMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\ZoeZoeRnd.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AIFactoryObj.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AIHive.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AIMsg.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AINavDataManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AINest.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AISkill.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AISquad.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AISquadManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AIState.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AIState_BATTLE.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AIState_PICKITEM.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AIStateManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AITactics.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AITactics_ExtRoutine.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\AITimeManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\GameAI.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AI\InstancePool.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncJob.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncJobMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_BindOptionWithItem.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_CharDataLoader.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_CollectionBook.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_GDBSelector.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_ItemQuotation.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_ItemXChanger.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_LogWriter.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_MutatedItem.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_OpenMarket.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_QuestDataManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_Siege.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_SkillManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_Storage.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_TimedJob.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_Trijob.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\AsyncQuery\AsyncQuery_WhisperBlockingJob.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArena.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaContextController.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaInfo.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaInfoFlag.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaInfoOccupy.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\BattleArena\BattleArenaInfoPoint.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Char\BuffCharacterStatus.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Char\CollectionBook.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Char\GCharAbnormalStatusMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Char\GCharAutoCommandActor.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Char\GParamKeeper.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Char\ParamKeeper.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Char\PCClientConfig.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Char\PotionRecovery.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Community\AssociationReputationMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Community\TrainingCamp.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Community\Vote.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Enchant\Bless_AvatarItemWithNPC.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant_EnchantAvatarItem.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant_Reinforce.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant_SocketMaker.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Enchant\Enchant_SocketStoneInserter.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Event\ED_Job.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Event\EDA_ShowMsg.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Event\EventArg.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Event\EventDaemon_Action.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Event\EventHandlers.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Event\GameEventArg.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Event\GEventDaemon.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\DataDrivenGameWorld.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\FlagWorldContextController.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\GameWorld.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\GameWorld_Normalize_A.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\GameWorldContextEX.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\GameWorldExtern.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\InstanceWorldContextController.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\MapFind.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\MsgBlockTerrain.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\Positioner.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\PublicInstance.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\Region.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\RgnTerrain.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\WorldContextController.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\WorldLayerObjContainer.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\GameWorld\WorldMap.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Guild\Guild.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\GItem.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\GItemCOSSummoner.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\GItemEquip.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\GItemExpendable.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\GItemMonsterCapsule.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\GItemStorage.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\GPackageItem.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\InstanceItem.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\MakeStuff.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\MakeStuff_ResolveEquip.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\SocketOptionOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Item\UsedItemLimit.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Messenger\Messenger.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Messenger\MessengerMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Messenger\WhisperManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObj.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjChar.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjCOS.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjCOS_Mercenary.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjCOS_Pet.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjEventHandler.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjExtern.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjFactory.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjIDAllocator.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjMob.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjMoverByCmd.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjMoverByDest.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjNPC.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjNPCNPC.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_Calls.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_COSManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_MsgHandler.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_MsgHandler_SpecialCommand.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_Party.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_QuestManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPC_Teleport.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPCProvidedA.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPCProvidedB.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPCState.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPCTokenMap.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjPoolT.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjRelationMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Object\GObjStruct.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Party\Party.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\ServerEvent\ServerEvent_Middleman.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Shop\BoxOffice.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Shop\BuyBackItem.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Shop\FleaMarket.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Shop\FMarketManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Shop\OpenMarketAgent.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Shop\OpenMarketMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Shop\ShopAppFactory.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Shop\Silkmall.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\GameWorld_Siege.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\GObjSiegeBase.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\GObjSiegeObject.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\GObjSiegeStruct.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\SiegeFortressCommon.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\SiegeFortressMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\SiegeFortress\SiegeWorldContextController.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Skill\GSkillObject.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Skill\SkillData.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Skill\SkillGlobal.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GAvatarInventoryOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GChestOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GCOSInventoryOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GGuildChestOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GMagicCubeStorageOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GNPCInventoryOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GPCInventoryOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GStorage.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GStorageOP.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Storage\GStorageOPPool.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Temple\GameSJ_TempleOfSelkisAndNeithGate.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_CharParamKeeper.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_CompositeItemKeeper.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_CompositeItemKeeperForPet.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_CoolTimeKeeper.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_PenaltyKeeper.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\TimedJob\TJ_PremiumKeeper.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\TriangleJobs\TrijobMgr.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerAction.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerCommon.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerCondition_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerEvent.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Trigger\GameTriggerEvent_WORLD_ENTRANCE.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_GameServer\Trigger\TriggeredActor.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

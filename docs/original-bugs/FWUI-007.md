@@ -1,7 +1,7 @@
 # FWUI-007: colour codes below '0' read before the colour table
 
 - Original: `Gdi_TextOutColoredf` 0x464340 (GatewayServer)
-- Rewrite: `Gdi_TextOutColoredf` in `JMX_ServerFramework/ServerFramework/GdiUtil.cpp`
+- Rewrite: `Gdi_TextOutColoredf` in `20-Framework/ServerFramework/UI/GdiUtil.cpp`
 - Severity: minor
 
 ## What the original does

@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of Certification.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\30-CommonServers\Certification\CertifyDB.cpp" />
+    <ClCompile Include="..\30-CommonServers\Certification\IBUVProcess.cpp" />
+    <ClCompile Include="..\30-CommonServers\Certification\PrivilegedIPManager.cpp" />
+    <ClCompile Include="..\30-CommonServers\Certification\UserCertifier.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\30-CommonServers\Certification\CertifierFwd.h" />
+    <ClInclude Include="..\30-CommonServers\Certification\CertifyDB.h" />
+    <ClInclude Include="..\30-CommonServers\Certification\CertifyParam.h" />
+    <ClInclude Include="..\30-CommonServers\Certification\IBUVProcess.h" />
+    <ClInclude Include="..\30-CommonServers\Certification\PrivilegedIPManager.h" />
+    <ClInclude Include="..\30-CommonServers\Certification\UserCertifier.h" />
+  </ItemGroup>
+</Project>

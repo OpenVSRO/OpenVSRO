@@ -1,7 +1,7 @@
 # FWUTIL-002: Server.cfg tokenizer copies tokens without a size limit
 
 - Original: `Cfg_ReadNextToken` (0x453d40) called by `ServerConfig_Load` (0x41d910), GatewayServer
-- Rewrite: `Cfg_ReadNextToken` in `JMX_ServerFramework/ServerFramework/ServerConfig.cpp`
+- Rewrite: `Cfg_ReadNextToken` in `20-Framework/ServerFramework/ServerConfig.cpp`
 - Severity: crash
 
 ## What the original does

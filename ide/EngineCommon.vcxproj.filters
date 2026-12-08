@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of EngineCommon.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\EngineCommon\AllocPool.cpp" />
+    <ClCompile Include="..\10-Library\EngineCommon\EngineMath.cpp" />
+    <ClCompile Include="..\10-Library\EngineCommon\MemPoolManager.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\EngineCommon\AllocPool.h" />
+    <ClInclude Include="..\10-Library\EngineCommon\AllocPoolAlign16.h" />
+    <ClInclude Include="..\10-Library\EngineCommon\EngineMath.h" />
+    <ClInclude Include="..\10-Library\EngineCommon\InstPool.h" />
+    <ClInclude Include="..\10-Library\EngineCommon\MemPool.h" />
+    <ClInclude Include="..\10-Library\EngineCommon\MemPoolManager.h" />
+  </ItemGroup>
+</Project>

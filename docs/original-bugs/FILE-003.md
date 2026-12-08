@@ -1,7 +1,7 @@
 # FILE-003: IFile::Read logs the block limit as the requested size
 
 - Original: `IFile::Read`, GatewayServer 0x4892b0
-- Rewrite: `IFile::Read` in `JMX_Library/BSLib/file/IFile.cpp`
+- Rewrite: `IFile::Read` in `10-Library/BSLib/file/IFile.cpp`
 - Severity: cosmetic
 
 ## What the original does

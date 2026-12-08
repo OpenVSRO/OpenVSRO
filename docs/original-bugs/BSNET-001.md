@@ -3,7 +3,7 @@
 - Original: `CMsg::WriteString` 0x40b6b0, `CMsg::WriteString_2` 0x443d70,
   `CMsg_WriteWStringClamped` 0x41b690 (GatewayServer)
 - Rewrite: `CMsg::operator<<` for `const char*`, `std::string`, `const wchar_t*` in
-  `JMX_Library/BSNet/Msg.cpp`
+  `10-Library/BSNet/Msg/Msg.cpp`
 - Severity: wrong
 
 ## What the original does

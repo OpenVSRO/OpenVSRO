@@ -1,7 +1,7 @@
 # SOCK-002: socket buffer size helper halves the size after every success
 
 - Original: `Socket_SetBufferSizeFallback` 0x494340 (GatewayServer; no callers)
-- Rewrite: `Socket_SetBufferSizeFallback` in `JMX_Library/BSNet/SockSystem.cpp`
+- Rewrite: `Socket_SetBufferSizeFallback` in `10-Library/BSNet/Socket/SockSystem.cpp`
 - Severity: minor
 
 ## What the original does

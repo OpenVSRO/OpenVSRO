@@ -2,7 +2,7 @@
 
 - Original: `CFileSystem::PurgeUnusedFileEntries` (0x48aec0) and `CFileSystem::RegisterOpenFile`
   (0x48ad60), GatewayServer
-- Rewrite: same names in `JMX_Library/BSLib/file/FileSystem.cpp`
+- Rewrite: same names in `10-Library/BSLib/file/FileSystem.cpp`
 - Severity: minor
 
 ## What the original does

@@ -1,7 +1,7 @@
 # FWUTIL-007: local smalldatetime ignores daylight saving time
 
 - Original: `GetLocalTimeAsSmallDateTime` (0x47b660), GatewayServer
-- Rewrite: `GetLocalTimeAsSmallDateTime` in `JMX_Library/BSLib/Util/DateTimeUtil.cpp`
+- Rewrite: `GetLocalTimeAsSmallDateTime` in `10-Library/BSLib/Util/DateTimeUtil.cpp`
 - Severity: wrong
 
 ## What the original does

@@ -3,7 +3,7 @@
 - Original: `CSimpleThread::InitThunk`, GatewayServer 0x49ca70 (thread start through
   `CThread_CreateSuspended` 0x49cf20)
 - Rewrite: `CSimpleThread::CSimpleThread` / `CSimpleThread::Create` in
-  `JMX_Library/BSLib/thread/SimpleThread.cpp`
+  `10-Library/BSLib/thread/SimpleThread.cpp`
 - Severity: minor (environment dependent)
 
 ## What the original does

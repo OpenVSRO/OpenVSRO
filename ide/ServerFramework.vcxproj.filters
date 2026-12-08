@@ -1,0 +1,74 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of ServerFramework.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Cert">
+      <UniqueIdentifier>{CA29382F-33DE-506D-B468-D0869374A80A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="FileTransfer">
+      <UniqueIdentifier>{29604E91-DE47-556B-8D50-29543051B8A9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{19735BEB-8BA1-5ADC-91D2-E2AC9892AA5A}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\20-Framework\ServerFramework\CrashDump.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\LogQueue.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\ModuleVersion.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\NTService.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\OverlapJob.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\ServerApp.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\ServerBody.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\ServerConfig.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\ServerFramework.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\ServerProcess.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\ServerProcessMain.cpp" />
+    <ClCompile Include="..\20-Framework\ServerFramework\Cert\CertArch.cpp"><Filter>Cert</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\Cert\CertData.cpp"><Filter>Cert</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\FileTransfer\FileTransMgr.cpp"><Filter>FileTransfer</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\FileTransfer\SimpleFTP.cpp"><Filter>FileTransfer</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\GdiUtil.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\MonitorGraph.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\ServerArchitectureView.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\ServerFrameWindow.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\ServerMoniterView.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\Win32Control.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\Win32Dialog.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\Win32PopupMenu.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\Win32SizeRuler.cpp"><Filter>UI</Filter></ClCompile>
+    <ClCompile Include="..\20-Framework\ServerFramework\UI\WindowBase.cpp"><Filter>UI</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\20-Framework\ServerFramework\CrashDump.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\LogQueue.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\ModuleVersion.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\NTService.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\OverlapJob.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\ServerApp.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\ServerBody.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\ServerConfig.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\ServerDataExtern.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\ServerFramework.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\ServerProcess.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\ServerProcessMain.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\Trigger.h" />
+    <ClInclude Include="..\20-Framework\ServerFramework\Cert\CertArch.h"><Filter>Cert</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\Cert\CertData.h"><Filter>Cert</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\FileTransfer\FileTransMgr.h"><Filter>FileTransfer</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\FileTransfer\SimpleFTP.h"><Filter>FileTransfer</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\GdiUtil.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\MonitorGraph.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\ServerArchitectureView.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\ServerChildWindowBase.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\ServerFrameWindow.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\ServerMoniterView.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\ServerUiExtern.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\Win32Control.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\Win32Dialog.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\Win32PopupMenu.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\Win32SizeRuler.h"><Filter>UI</Filter></ClInclude>
+    <ClInclude Include="..\20-Framework\ServerFramework\UI\WindowBase.h"><Filter>UI</Filter></ClInclude>
+  </ItemGroup>
+</Project>

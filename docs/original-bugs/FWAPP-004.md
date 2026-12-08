@@ -1,7 +1,7 @@
 # FWAPP-004: overlap job pools and ID pool used from several threads without a lock
 
 - Original: `IdPool_PopFront` (0x448f40), `COverlapJob::ReleaseId` (0x448250), `RelayMsgPool_Acquire` (0x449180), `COverlapJob_*::ReturnToPool` (0x43ef70, 0x4483b0), GatewayServer
-- Rewrite: `g_OverlapJobIDPool`, `g_OverlapJobInitLocalDataPool`, `g_OverlapJobRelayMsgPool` in `JMX_ServerFramework/ServerFramework/OverlapJob.cpp`
+- Rewrite: `g_OverlapJobIDPool`, `g_OverlapJobInitLocalDataPool`, `g_OverlapJobRelayMsgPool` in `20-Framework/ServerFramework/OverlapJob.cpp`
 - Severity: crash
 
 ## What the original does

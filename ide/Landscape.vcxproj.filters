@@ -1,0 +1,101 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of Landscape.vcxproj: its folders on disk, one per
+     directory. Written by 50-Tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="MapEngine">
+      <UniqueIdentifier>{19F2F78F-6424-579B-B9B1-B24080AE2C53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapEngine\Block">
+      <UniqueIdentifier>{F7C8121D-D1DD-5BFF-B945-47B8412A1A42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapEngine\Decal">
+      <UniqueIdentifier>{A64DAD96-70E2-51C4-9523-33726E52E195}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapEngine\Environment">
+      <UniqueIdentifier>{9E7FB939-808D-5A4F-849D-0C3086D85C79}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapEngine\MapObject">
+      <UniqueIdentifier>{C3D2003D-B70B-51A5-99B6-D73B94B2C1B4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapEngine\Region">
+      <UniqueIdentifier>{E1E7EE5D-871A-5863-8836-91414205149E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapEngine\Shadow">
+      <UniqueIdentifier>{1AFEAC77-1378-5534-83D9-8E892F93DC5F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapEngine\Terrain">
+      <UniqueIdentifier>{C6A1D7F0-19C3-5B6C-ACDD-D9E807CFE75C}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\SIsBig.cpp"><Filter>MapEngine</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\SMapDungeon.cpp"><Filter>MapEngine</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\SWorld.cpp"><Filter>MapEngine</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\SWorldSlotArray.cpp"><Filter>MapEngine</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Block\SBlockCache.cpp"><Filter>MapEngine\Block</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Block\SBlockCacheHandle.cpp"><Filter>MapEngine\Block</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Decal\SDecalProjector.cpp"><Filter>MapEngine\Decal</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Environment\SAtmosphere.cpp"><Filter>MapEngine\Environment</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentRecord.cpp"><Filter>MapEngine\Environment</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\MapObject\ModelResourceCache.cpp"><Filter>MapEngine\MapObject</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectFade.cpp"><Filter>MapEngine\MapObject</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectRecord.cpp"><Filter>MapEngine\MapObject</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Region\SRegionCache.cpp"><Filter>MapEngine\Region</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Region\SRegionCacheHandle.cpp"><Filter>MapEngine\Region</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Shadow\SShadowBatchList.cpp"><Filter>MapEngine\Shadow</Filter></ClCompile>
+    <ClCompile Include="..\60-Client\Landscape\MapEngine\Terrain\STerrainHeightPlane.cpp"><Filter>MapEngine\Terrain</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\CAvlTree.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\fast_multi_map.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\fast_set.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\IMAP.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SIfoHeader.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SIsBig.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SLOD.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SMapDungeon.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SNamedHashMap.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SWorld.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\SWorldSlotArray.h"><Filter>MapEngine</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockCache.h"><Filter>MapEngine\Block</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockCacheHandle.h"><Filter>MapEngine\Block</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockDetailEntry.h"><Filter>MapEngine\Block</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockGridVertex.h"><Filter>MapEngine\Block</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Block\SBlockMapData.h"><Filter>MapEngine\Block</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Decal\SDecalObj2.h"><Filter>MapEngine\Decal</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Decal\SDecalProjector.h"><Filter>MapEngine\Decal</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Decal\SDecalVertex.h"><Filter>MapEngine\Decal</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SAtmosphere.h"><Filter>MapEngine\Environment</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentGroup.h"><Filter>MapEngine\Environment</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentInfo.h"><Filter>MapEngine\Environment</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentObjectEntry.h"><Filter>MapEngine\Environment</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SEnvironmentRecord.h"><Filter>MapEngine\Environment</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SSkyTriangle.h"><Filter>MapEngine\Environment</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Environment\SSkyVertex.h"><Filter>MapEngine\Environment</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\ModelResourceCache.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectFade.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectRecord.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SMapObjectSource.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SModelNameEntry.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SObjectString.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SObjExtInfo.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SRefCache.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\MapObject\SRefCacheEx.h"><Filter>MapEngine\MapObject</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Region\SRegionCache.h"><Filter>MapEngine\Region</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Region\SRegionCacheHandle.h"><Filter>MapEngine\Region</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Region\SRegionCell.h"><Filter>MapEngine\Region</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Shadow\SShadowBatchList.h"><Filter>MapEngine\Shadow</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Shadow\SShadowSlot.h"><Filter>MapEngine\Shadow</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Shadow\SShadowTriangleBatch.h"><Filter>MapEngine\Shadow</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\SCellTexCoordVertex.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\SMapVertex.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STerrainHeightPlane.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STerrainQuad.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STerrainTileBatch.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STile2DInfo.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STile2DObject.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STileAtlasLayout.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+    <ClInclude Include="..\60-Client\Landscape\MapEngine\Terrain\STileTexCoordVertex.h"><Filter>MapEngine\Terrain</Filter></ClInclude>
+  </ItemGroup>
+</Project>

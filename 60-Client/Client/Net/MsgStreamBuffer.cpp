@@ -1,0 +1,300 @@
+#include "MsgStreamBuffer.h"
+
+#include <string.h>
+
+#include "BSLib/BSDebug.h"          // BSAssertDialog
+#include "EngineCommon/AllocPool.h" // CAllocPool::DumpMemory (static)
+#include "Client/CGFXMainFrame.h"          // g_pMainFrame: the current process for the check assert
+#include "Client/CProcess.h"
+#include "Client/Interface/SGWndRuntimeClass.h"
+
+// The MSG001 pool instance (0xEECD98). The stream nodes are its objects.
+CMemPool<0x4d53473030310000ui64, CMsgStreamBuffer::SMsgStreamNode, 20, 1> g_poolMsgStreamNode;
+
+namespace
+{
+    // The assert source path and the two diagnostic format strings, with their exact original bytes
+    // (0xD82494 / 0xD83150). The ASCII prefix fixes the vararg order; the trailing bytes are the
+    // original Korean message (CP949), kept verbatim rather than translated.
+    const char g_szAssertFile[] = "d:\\vss-od\\silkroad\\client\\client\\MsgStreamBuffer.h";
+    // 0xD82494: "MSGID:0x%X,R(%d),W(%d),T(%d) " + "\xB3\xD6..\xD4".
+    const char g_szFmtOverflow[] = "MSGID:0x%X,R(%d),W(%d),T(%d) "
+        "\xB3\xD6\xC0\xBA\xB0\xCD\x20\xBA\xB8\xB4\xD9\x20\xB8\xB9\xC0\xCC\x20\xC0\xD0\xC0\xBB\xB6\xF3\xB0\xED\xC7\xD4";
+    // 0xD83150: "(%s) MSGID:0x%X,R(%d),W(%d),(" + "\xB4\xFA..\xBD)".
+    const char g_szFmtCheck[] = "(%s) MSGID:0x%X,R(%d),W(%d),("
+        "\xB4\xFA\xBB\xAF\xC0\xBD\x29";
+}
+
+
+CMsgStreamBuffer::SMsgStreamNode* CMsgStreamBuffer::AllocNode()
+{
+    SMsgStreamNode* p = static_cast<SMsgStreamNode*>(g_poolMsgStreamNode.Alloc());
+    if (p)
+    {
+        p->pNext = 0;
+        p->pData = p->abData;
+    }
+    return p;
+}
+
+// 0x508F90
+CMsgStreamBuffer::CMsgStreamBuffer()
+{
+    m_nMode = 0;
+    m_wMsgID = 0;
+    SMsgStreamNode* node = AllocNode();
+    m_pHead = node;
+    m_pCur = node;
+    m_nWritten = 0;
+    m_nRead = 0;
+}
+
+// 0x53CEA0
+CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID)
+{
+    m_nMode = 0;
+    m_wMsgID = wMsgID;
+    SMsgStreamNode* node = AllocNode();
+    m_pHead = node;
+    m_pCur = node;
+    m_nWritten = 0;
+    m_nRead = 0;
+}
+
+// 0x833030
+CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID, const void* pData, int nSize, int bCopy)
+{
+    m_wMsgID = wMsgID;
+    m_nMode = bCopy ? 0 : 2;
+    m_nRead = 0;
+    m_nWritten = nSize;
+
+    SMsgStreamNode* node = AllocNode();
+    m_pHead = node;
+    m_pCur = node;
+
+    const char* src = static_cast<const char*>(pData);
+    int remaining = nSize;    // BUG(CL-0960): a negative nSize is accepted; in copy mode the memcpy
+                              // size becomes a huge unsigned value.
+    for (;;)
+    {
+        if (bCopy)
+        {
+            size_t chunk = remaining <= 4096 ? remaining : 4096;
+            memcpy(m_pCur->abData, src, chunk);
+        }
+        else
+        {
+            m_pCur->pData = const_cast<char*>(src);     // borrow the source slice
+        }
+        if (remaining <= 4096)
+            break;                // BUG(CL-0961): an exact multiple leaves NO trailing node, unlike WriteBytes.
+        src += 4096;
+        remaining -= 4096;
+        SMsgStreamNode* next = AllocNode();
+        m_pCur->pNext = next;
+        m_pCur = next;
+    }
+    m_pCur = m_pHead;
+}
+
+// 0x5097A0 (scalar deleting destructor 0x509870)
+CMsgStreamBuffer::~CMsgStreamBuffer()
+{
+    CheckFullyRead();
+    m_pCur = m_pHead;
+    while (m_pCur)
+    {
+        SMsgStreamNode* n = m_pCur;
+        m_pCur = n->pNext;
+        g_poolMsgStreamNode.FreeRaw(n);
+    }
+    // BUG(CL-0962): m_pHead is left pointing at the freed first node.
+}
+
+// 0x4F7220
+int CMsgStreamBuffer::ReadBytes(void* pDest, int nSize)
+{
+    // BUG(CL-0963): a negative nSize, or a signed overflow of nSize + m_nRead, bypasses this bound.
+    if (nSize + m_nRead > m_nWritten)
+    {
+        DumpContents();
+        if (!BSAssertDialog(247, g_szAssertFile, g_szFmtOverflow, m_wMsgID, m_nRead, m_nWritten, nSize))
+            __debugbreak();
+        return 0;
+    }
+    if (nSize > 0)
+    {
+        int remaining = nSize;
+        do
+        {
+            size_t chunk = remaining;
+            int off = m_nRead % 4096;
+            SMsgStreamNode* cur = m_pCur;
+            void* data = cur->pData;
+            if (remaining >= 4096 - off)
+            {
+                chunk = 4096 - off;
+                m_pCur = cur->pNext;
+            }
+            if (pDest)
+            {
+                memcpy(pDest, static_cast<char*>(data) + off, chunk);
+                pDest = static_cast<char*>(pDest) + chunk;
+            }
+            m_nRead += chunk;
+            remaining -= chunk;
+        }
+        while (remaining > 0);
+        return nSize;
+    }
+    return nSize;
+}
+
+// 0x508FE0
+void* CMsgStreamBuffer::WriteBytes(const void* pSrc, int nSize)
+{
+    void* result = const_cast<void*>(pSrc);
+    const char* in = static_cast<const char*>(pSrc);
+    if (nSize > 0)      // BUG(CL-0964): a negative nSize is ignored silently; no W-overflow check.
+    {
+        do
+        {
+            size_t chunk = nSize;
+            int off = m_nWritten % 4096;
+            SMsgStreamNode* cur = m_pCur;
+            void* data = cur->pData;
+            if (nSize >= 4096 - off)   // BUG(CL-0965): writing exactly 4096 allocates an extra node.
+            {
+                chunk = 4096 - off;
+                SMsgStreamNode* next = cur->pNext;
+                if (!next)
+                {
+                    next = AllocNode();
+                    cur->pNext = next;
+                }
+                m_pCur = next;
+            }
+            result = const_cast<char*>(in);
+            if (in)
+            {
+                result = memcpy(static_cast<char*>(data) + off, in, chunk);
+                in += chunk;
+            }
+            m_nWritten += chunk;
+            nSize -= chunk;
+        }
+        while (nSize > 0);
+    }
+    return result;
+}
+
+// 0x833380
+void* CMsgStreamBuffer::AppendRemaining(CMsgStreamBuffer* pSrc)
+{
+    void* result = 0;
+    char buf[4096];
+    for (int i = pSrc->m_nWritten - pSrc->m_nRead; i > 0; )
+    {
+        int chunk = 4096;
+        if (i <= 4096)
+            chunk = i;
+        pSrc->ReadBytes(buf, chunk);
+        result = WriteBytes(buf, chunk);
+        i -= chunk;
+    }
+    return result;
+}
+
+// 0x4F7180
+int CMsgStreamBuffer::DumpContents()
+{
+    int remaining = m_nWritten;
+    int saved = m_nRead;
+    int result = m_nRead;
+    m_nRead = 0;
+    m_pCur = m_pHead;
+    for (; remaining > 0; )
+    {
+        int chunk = remaining;
+        if (remaining >= 16)
+            chunk = 16;
+        BYTE line[16];
+        ReadBytes(line, chunk);
+        char text[800];
+        CAllocPool::DumpMemory(text, 0x320, 0, line, chunk, 0);
+        result = 0;
+        BSDebugOutput(text);
+        remaining -= chunk;
+    }
+    m_nRead = saved;   // BUG(CL-0966): only R is restored; m_pCur is left at the dump's last node.
+    return result;
+}
+
+// 0x5061C0
+int CMsgStreamBuffer::CheckFullyRead()
+{
+    int result = m_nRead;
+    if (m_nRead != m_nWritten)
+    {
+        DumpContents();
+        // The class name of the current process (main frame +0x24, its slot 0 runtime-class record).
+        const SGWndRuntimeClass* pClass =
+            static_cast<const SGWndRuntimeClass*>(g_pMainFrame->m_pProcess->GetClassMetadataAddress());
+        result = BSAssertDialog(186, g_szAssertFile, g_szFmtCheck, pClass->pszName,
+                                m_wMsgID, m_nRead, m_nWritten);
+        if (!static_cast<BYTE>(result))
+            __debugbreak();
+        m_nRead = m_nWritten;
+    }
+    return result;
+}
+
+// 0x4F7A70
+CMsgStreamBuffer& CMsgStreamBuffer::operator>>(LString& str)
+{
+    short nLength;
+    ReadBytes(&nLength, 2);
+    // The original grows with append(n, 0) or shrinks with erase(n): resize.
+    str.resize(nLength);
+    ReadBytes(&str[0], nLength);
+    return *this;
+}
+
+// 0x5B5E50
+CMsgStreamBuffer& CMsgStreamBuffer::operator>>(LWString& str)
+{
+    short nLength;
+    ReadBytes(&nLength, 2);
+    // The original grows with append(n, 0) or shrinks with erase(n): resize.
+    str.resize(nLength);
+    ReadBytes(&str[0], 2 * nLength);
+    return *this;
+}
+
+// 0x53D8C0
+CMsgStreamBuffer& CMsgStreamBuffer::operator<<(const LString& str)
+{
+    short nLength = (short)str.size();
+    WriteBytes(&nLength, 2);
+    WriteBytes(str.c_str(), nLength);
+    return *this;
+}
+
+// 0x53D880
+CMsgStreamBuffer& CMsgStreamBuffer::WriteString(const char* psz)
+{
+    short nLength = (short)lstrlenA(psz);
+    WriteBytes(&nLength, 2);
+    WriteBytes(psz, nLength);
+    return *this;
+}
+
+// 0x8631E0
+CMsgStreamBuffer& CMsgStreamBuffer::WriteWideString(const wchar_t* psz)
+{
+    WORD wLength = (WORD)wcslen(psz);
+    WriteBytes(&wLength, 2);
+    WriteBytes(psz, 2 * (short)wLength);
+    return *this;
+}

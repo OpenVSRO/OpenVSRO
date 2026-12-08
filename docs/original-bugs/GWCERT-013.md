@@ -1,7 +1,7 @@
 # GWCERT-013: "#$" accounts of the Yahoo certification put the password into the SQL text
 
 - Original: `Certify_YahooKoreaUDB` (0x415010), GatewayServer
-- Rewrite: `Certify_YahooKoreaUDB` in `JMX_CommonServers/GatewayServer/CertifyDB.cpp`
+- Rewrite: `Certify_YahooKoreaUDB` in `30-CommonServers/Certification/CertifyDB.cpp`
 - Severity: high (SQL injection)
 
 ## What the original does

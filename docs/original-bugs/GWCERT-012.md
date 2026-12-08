@@ -5,7 +5,7 @@
   `DB_CertifyUser_WithBlockGuide` (0x416010), `Certify_CertifyUserWithKey` (0x414710),
   `DB_CertifyUser` (0x4161d0), `Certify_YahooKoreaUDB` (0x415010), `Certify_JoymaxCGI` (0x415360),
   GatewayServer
-- Rewrite: same names in `JMX_CommonServers/GatewayServer/CertifyDB.cpp`
+- Rewrite: same names in `30-CommonServers/Certification/CertifyDB.cpp`
 - Severity: minor
 
 ## What the original does

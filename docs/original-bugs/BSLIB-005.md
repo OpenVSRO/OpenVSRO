@@ -1,7 +1,7 @@
 # BSLIB-005: dbghelp.dll reloaded after every failure
 
 - Original: `Dbg_LoadDbgHelp`, GatewayServer 0x474d10
-- Rewrite: `BSDebugLoadDbgHelp` in `JMX_Library/BSLib/BSDebug.cpp`
+- Rewrite: `BSDebugLoadDbgHelp` in `10-Library/BSLib/BSDebug.cpp`
 - Severity: minor
 
 ## What the original does

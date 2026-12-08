@@ -61,7 +61,7 @@ very long paths.
 ## 3. The DirectX SDK (client only)
 
 Needed only for `nmake client`: the client links `d3d9.lib`, `d3dx9.lib`, `dsound.lib`,
-`ddraw.lib` and `dxguid.lib`. The **headers** are already in `ThirdParty\DirectX`, so only the
+`ddraw.lib` and `dxguid.lib`. The **headers** are already in `10-Library\ThirdParty\DirectX`, so only the
 libraries come from the SDK. Server builds do not need it at all.
 
 Use the **August 2009** SDK — the same vintage as the original client:
@@ -95,13 +95,13 @@ The setup script finds it there by itself. If you installed it somewhere else, p
 ## 4. Run the setup script
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\setup.ps1
+powershell -ExecutionPolicy Bypass -File 50-Tools\setup.ps1
 ```
 
 With your own binaries — one or more folders, searched for all four files:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\setup.ps1 -Originals "D:\vSRO\server,D:\vSRO\client\bin"
+powershell -ExecutionPolicy Bypass -File 50-Tools\setup.ps1 -Originals "D:\vSRO\server,D:\vSRO\client\bin"
 ```
 
 What it does:
@@ -169,16 +169,31 @@ nmake gameserver
 
 ## 6. Build in an IDE
 
-`OpenVSRO.sln` holds one project per nmake target:
+`OpenVSRO.sln` is laid out like the original `SRO_Server` solution: one project per library, per
+server and per part of a server, in the original's numbered solution folders. The repository is
+laid out the same way: every solution folder is a folder at its top, and every project the folder
+of its name below it (`10-Library\BSLib`, `40-ContentsServers\SR_Quest`, `60-Client\Client`). The
+original's folder names have a space (`30-Common Servers`, `40-Contents Servers`); ours do not, so
+no path needs quotes.
 
-| Project | Target |
+| Solution folder | Projects (nmake target) |
 |---|---|
-| `Libraries` | `all` |
-| `Servers` | `servers` |
-| `GameServer` | `gameserver` |
-| `GFXFileManager` | `gfxfilemanager` |
-| `Launcher` | `launcher` |
-| `Client` | `client` |
+| `10-Library` | `BSLib` (`all`), `StringChecker`, `BSNet`, `EngineCommon`, `NavMesh_New`, `GFXFileManager` (`gfxfilemanager`), `gfxmainframe`, `ThirdParty` |
+| `20-Framework` | `ClientNet`, `ServerFramework` |
+| `30-CommonServers` | `AgentServer` (`agent`), `Certification`, `DownloadServer` (`download`), `FarmManager` (`farm`), `GatewayServer` (`gateway`), `GlobalManager` (`global`), `MachineManager` (`machine`) |
+| `40-ContentsServers` | `SR_GameServer` (`gameserver`), `SR_Quest`, `SR_ShardManager` (`shard`), `ServerCommon` |
+| `50-Tools` | `CertificationServer` (Rust, `cargo build`), and the scripts of `50-Tools\` |
+| `60-Client` | `Client` (`client`), `Landscape`, `Launcher` (`launcher`) |
+| `99-Test` | the toolchain smoke test |
+
+The projects with a target in the table build with the solution. The others are parts of
+another project's target (`SR_Quest` of `gameserver`, `Certification` of `gateway`, `BSNet` of
+`all` ...): they are there for their source folders, and run that target when you build them on
+their own. `ThirdParty` (zlib, Lua, libjpeg, Ogg Vorbis, the DirectX 9.0 headers) is compiled
+into several targets and builds nothing on its own. Every exe and dll project depends on `BSLib`, so `Build Solution` runs `nmake all` —
+every server library, and `build\bin` — once, before the targets that use them run side by side.
+The original's `ServerFrameworkRes`, its DataLoader, MD5Maker and ServiceMgr tools and its
+"Job Defines" headers have no project, because none of them is in the repository.
 
 They are **Makefile projects**: the IDE never compiles anything itself, it runs `build.cmd`, which
 uses the 2005 toolchain. The IDE's own compiler is irrelevant to the result — it is used only for
@@ -204,16 +219,32 @@ The two trees are separate, so switching configuration does not invalidate the o
 
 ### Regenerating the project files
 
-`ide\*.vcxproj` lists every source file, and `ide\*.vcxproj.filters` puts it in a folder that
-mirrors the source tree. A directory that holds no files of its own is not a folder — its
-subdirectories are (`JMX_CommonServers` → `AgentServer`, `DownloadServer`, ...). Both files are
-generated:
+`ide\*.vcxproj` lists every source file, and `ide\*.vcxproj.filters` puts it in the folder it
+has on disk: every project is the folder `<solution folder>\<project>`, and its Solution Explorer
+folders are that folder's subdirectories — the filters only mirror the disk, they group nothing on
+their own. The features are real directories: `SR_GameServer\AI`, `SR_ShardManager\AdminQuery`,
+`ServerCommon\RefData`, `BSNet\Socket`, `ServerFramework\UI`, `Client\Guild`,
+`Client\Interface\Controls`, `Launcher\Dialogs` ...; only a project's core (its main process, its
+`WinMain`, the game loop) stays at its top, and the small single-purpose libraries and servers
+(`BSLib`, `EngineCommon`, `NavMesh_New`, `AgentServer`, `GatewayServer` ...) are their core.
+
+A new file goes into the directory of its feature. A file of the same directory is included by its
+name; any other by its path below an include root — `10-Library`, `20-Framework`,
+`30-CommonServers`, plus `40-ContentsServers` for the contents servers and `60-Client` for the
+client and the launcher (`"Client/Guild/SGuildInfo.h"`, `"BSNet/Msg/Msg.h"`,
+`"SR_ShardManager/Guild/Guild.h"`, `"ClientNet/MassiveMsg.h"`). A new project is a new folder
+below its solution folder and a new line in `PROJECTS` of `50-Tools\gen_ide_projects.py`. A new
+directory needs its inference rules
+in the `Makefile`: copy the rules of its parent directory. Where the object folder mirrors the
+source folder (`build\obj\gs`, `build\obj\cl`, `build\obj\ln`), the copy gets the new subfolder and
+the folder lists get the new object folder; the servers' flat object folders (`build\obj\BSNet`,
+`build\obj\SR_ShardManager` ...) stay as they are. Both IDE files are generated:
 
 ```
-py tools\gen_ide_projects.py
+py 50-Tools\gen_ide_projects.py
 ```
 
-Run it after adding or removing source files, or just let Visual Studio add the file — with real
+Run it after adding, removing or moving source files, or just let Visual Studio add the file — with real
 file lists (instead of the `**\*.cpp` wildcards this used to have) it can do that itself, and it
 no longer warns about "Wildcards and/or some other MSBuild constructs" on every load. Adding a
 file to a project is only for navigation; what actually gets compiled is the object list in the
@@ -226,9 +257,10 @@ file to a project is only for navigation; what actually gets compiled is the obj
 2. `File > Open > Project/Solution` → `OpenVSRO.sln`.
 3. Pick `Debug | Win32` or `Release | Win32` in the toolbar (see the table above), then
    `Build > Build Solution`, or right-click a single project → `Build`.
-4. Solution Explorer shows each project as its source folders (`GatewayServer`, `ServerCommon`,
-   `SR_GameServer`, `client` ...) — the same tree Rider shows. `Ctrl+,` searches all of them.
-5. To debug a server, right-click it → `Set as Startup Project` and press `F5`. The debugger
+4. Solution Explorer shows the numbered solution folders, and in each project its folders on
+   disk — the same tree Rider shows. `Ctrl+,` searches all of them.
+5. `SR_GameServer` is the startup project of a fresh checkout. To debug another server,
+   right-click it → `Set as Startup Project` and press `F5`. The debugger
    command of every exe project is already set to that configuration's output, so there is
    nothing to configure. The PDBs next to the exes are real: breakpoints and call stacks work.
 
@@ -284,7 +316,7 @@ empty.
 
 | `Server.cfg` block / line | Must match | Without it |
 |---|---|---|
-| `SR_GameServer` / `SilkDataHashKey` | the billing side (`SilkHashKey` of `tools\CertificationServer`'s `Certification.xml`) | every silk answer is refused: *Failed to getting silk data: received md5 string is invalid* |
+| `SR_GameServer` / `SilkDataHashKey` | the billing side (`SilkHashKey` of `50-Tools\CertificationServer`'s `Certification.xml`) | every silk answer is refused: *Failed to getting silk data: received md5 string is invalid* |
 | `GatewayServer` / `CertifyUserKey` | the `_CertifyUser` procedure of the account database | `_CertifyUser` gets an empty publisher key and refuses the logins |
 
 ```
@@ -300,8 +332,8 @@ Two generators read the key out of your own copy of the original exe and write t
 the key:
 
 ```bat
-py tools\gen_silk_constants.py "D:\vSRO\server\SR_GameServer.exe"
-py tools\gen_certify_constants.py "D:\vSRO\server\GatewayServer.exe" "D:\OpenVSRO\server\Server.cfg"
+py 50-Tools\gen_silk_constants.py "D:\vSRO\server\SR_GameServer.exe"
+py 50-Tools\gen_certify_constants.py "D:\vSRO\server\GatewayServer.exe" "D:\OpenVSRO\server\Server.cfg"
 ```
 
 The scripts accept any build: they find the value by structure (a string, the instruction that
@@ -311,13 +343,13 @@ writes nothing, instead of a wrong key. The original servers ignore the two extr
 `Server.cfg` serves both.
 
 The launcher's pack file key is built in (`169841`, the same key `sro_client` uses for the same
-pack files). `tools\gen_security_constants.py` only regenerates the security tables that are
+pack files). `50-Tools\gen_security_constants.py` only regenerates the security tables that are
 already built in (`nmake SECURITY_CONSTANTS=1`, for another client version).
 
 ### Resources
 
 The repository keeps no `.rc` for the client or the launcher, because their dialogs, bitmaps and
-icons are original data. `tools\copy_pe_resources.py` lifts them out of your own exe at build
+icons are original data. `50-Tools\copy_pe_resources.py` lifts them out of your own exe at build
 time:
 
 ```bat
@@ -325,7 +357,7 @@ nmake client   CLIENT_RES="D:\vSRO\client\bin\sro_client.exe"
 nmake launcher LAUNCHER_RES="D:\vSRO\client\bin\silkroad.exe"
 ```
 
-`tools\setup.ps1 -Originals ...` puts both into `toolchain\local.cmd`, so plain `build.cmd client`
+`50-Tools\setup.ps1 -Originals ...` puts both into `toolchain\local.cmd`, so plain `build.cmd client`
 picks them up. Without them the exes link against a minimal resource script and their dialogs
 cannot open.
 
@@ -335,7 +367,7 @@ cannot open.
 
 | Message | Cause |
 |---|---|
-| `'cl' is not recognized` | the toolchain is missing or `env.cmd` was not called — run `tools\setup.ps1`, or use `build.cmd` |
+| `'cl' is not recognized` | the toolchain is missing or `env.cmd` was not called — run `50-Tools\setup.ps1`, or use `build.cmd` |
 | `nmake client needs DXSDK_LIB=<DirectX 9 SDK Lib folder>` | the setup script found no SDK: install the August 2009 SDK or pass `-DxSdk` |
 | `the silk data key ... was not found` (or another generator's "not found") | the file is not the module the script reads (e.g. GatewayServer.exe given to the silk script), or a build whose code has a different shape |
 | `LNK1104: cannot open file 'd3d9.lib'` | `DXSDK_LIB` points at a folder without the x86 libraries — it must be the SDK's `Lib\x86` |

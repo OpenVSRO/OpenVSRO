@@ -1,7 +1,7 @@
 # GWCERT-009: Joymax login fail notice repeats the login request when parsing fails
 
 - Original: `Certify_JoymaxCGI` (0x415360), GatewayServer
-- Rewrite: `Certify_JoymaxCGI` in `JMX_CommonServers/GatewayServer/CertifyDB.cpp`
+- Rewrite: `Certify_JoymaxCGI` in `30-CommonServers/Certification/CertifyDB.cpp`
 - Severity: minor
 
 ## What the original does

@@ -9,15 +9,22 @@ installed on Windows.
 
 ## Layout
 
+The top folders are the numbered solution folders of the original `SRO_Server` solution, and
+every project is the folder of its name below them: `OpenVSRO.sln` shows the same tree as the
+disk.
+
 | Path | Content |
 |---|---|
-| `toolchain/` | Fetch script, environment script and smoke test for the portable compiler |
-| `JMX_Library/` | Shared libraries, laid out like the original `D:\WORK2005\JMX_Library` tree (BSLib, BSNet) |
-| `JMX_ServerFramework/` | Server framework, laid out like `D:\WORK2005\JMX_ServerFramework` (server application base, processes, overlap jobs, server data, config, monitor GUI, NT service) |
-| `JMX_CommonServers/` | Server applications: GatewayServer, DownloadServer, MachineManager, FarmManager (`nmake gateway download machine farm`). FarmManager is built on the older 2007 framework, see [its README](JMX_CommonServers/FarmManager/README.md) |
+| `10-Library/` | Shared libraries: BSLib, BSNet, StringChecker, the game server's EngineCommon and NavMesh_New, the pack file manager GFXFileManager, the client's gfxmainframe, and `ThirdParty/` (zlib, Lua, libjpeg, Ogg Vorbis, the DirectX 9.0 headers) |
+| `20-Framework/` | Server framework `ServerFramework` (server application base, processes, overlap jobs, server data, config, monitor GUI, NT service) and the client network base `ClientNet` |
+| `30-CommonServers/` | Server applications: AgentServer, Certification (part of GatewayServer), DownloadServer, FarmManager, GatewayServer, GlobalManager, MachineManager. FarmManager is built on the older 2007 framework, see [its README](30-CommonServers/FarmManager/README.md) |
+| `40-ContentsServers/` | SR_GameServer, SR_Quest (part of SR_GameServer), SR_ShardManager and their shared ServerCommon |
+| `50-Tools/` | The Rust CertificationServer, the setup script, the project file and constant generators and the analysis scripts |
+| `60-Client/` | The game client (Client, Landscape) and the launcher |
+| `99-Test/` | Smoke test: `hello.cpp` must report `_MSC_FULL_VER=140050727` |
+| `toolchain/` | Fetch script and environment script for the portable compiler |
 | `docs/address-map.tsv` | Original function address and IDA name for every ported function |
 | `docs/original-bugs/` | Bugs found in the originals; reproduced on purpose and marked `BUG(<ID>)` in the code |
-| `toolchain/test/` | Smoke test: `hello.cpp` must report `_MSC_FULL_VER=140050727` |
 
 ## Build
 
@@ -42,16 +49,17 @@ SR_GameServer (plus `/LARGEADDRESSAWARE`), system libraries in the original impo
 empty `/MT` manifest embedded with `mt.exe` as the only resource. See the Makefile comments.
 
 The original source paths survive in assert strings (`D:\WORK2005\JMX_Library\BSLib\...`,
-`D:\WORK2005\JMX_ServerFramework\ServerFramework\...`, `D:\WORK2005\JMX_CommonServers\<Server>\...`);
-the repo follows that layout. Where a file name is not recorded (the network library is only known
-from the `IBSNet` interface), the name is a guess.
+`D:\WORK2005\JMX_ServerFramework\ServerFramework\...`, `D:\WORK2005\JMX_CommonServers\<Server>\...`).
+The repo is laid out like the original solution instead, so `D:\WORK2005\JMX_Library\BSLib\...`
+is `10-Library\BSLib\...` here. Where a file name is not recorded (the network library is only
+known from the `IBSNet` interface), the name is a guess.
 
 ## Toolchain
 
 ```bat
 powershell -ExecutionPolicy Bypass -File toolchain\fetch_msvc8.ps1   :: ~20 s, ~300 MB in toolchain\msvc8sp1
 toolchain\env.cmd                                                   :: per shell: PATH/INCLUDE/LIB
-cl /nologo /O2 /MT /EHsc toolchain\test\hello.cpp
+cl /nologo /O2 /MT /EHsc 99-Test\hello.cpp
 ```
 
 Origin and checks (the toolchain is a community redistribution, not an official download):

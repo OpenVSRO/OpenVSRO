@@ -2,7 +2,7 @@
 
 - Original: `CServerArchitectureView::DrawLinks` 0x455fc0 (GatewayServer)
 - Rewrite: `CServerArchitectureView::DrawLinks` in
-  `JMX_ServerFramework/ServerFramework/ServerArchitectureView.cpp`
+  `20-Framework/ServerFramework/UI/ServerArchitectureView.cpp`
 - Severity: wrong
 
 ## What the original does

@@ -1,7 +1,7 @@
 # FWAPP-005: lost session walks the overlap job map without its lock
 
 - Original: `CServerProcessMain::OnSessionLost_impl` (0x43faa0), GatewayServer
-- Rewrite: `CServerProcessMain::OnSessionLost` in `JMX_ServerFramework/ServerFramework/ServerProcessMain.cpp`
+- Rewrite: `CServerProcessMain::OnSessionLost` in `20-Framework/ServerFramework/ServerProcessMain.cpp`
 - Severity: crash
 
 ## What the original does

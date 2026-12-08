@@ -2,7 +2,7 @@
 
 - Original: `ServerBody_BroadcastToNotifySetsAndFree` 0x427740 (GatewayServer)
 - Rewrite: `ServerBody_BroadcastToNotifySetsAndFree` in
-  `JMX_ServerFramework/ServerFramework/ServerBody.cpp`
+  `20-Framework/ServerFramework/ServerBody.cpp`
 - Severity: minor
 
 ## What the original does

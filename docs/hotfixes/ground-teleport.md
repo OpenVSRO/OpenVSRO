@@ -12,7 +12,7 @@ The reference executable for this repair is the original `SR_GameServer.exe`, SH
 
 `RefTeleportLinkedEvent::str20` is a `std::string` at record offset `0x20`. The old code treated offset `0x24` as the string-object base. With the original compiler's string layout, that applies the four-byte internal buffer offset twice: the stored `TELEPORT` value was observed as `PORT`, making the type comparison return without teleporting or sending an error.
 
-`GObjPC.cpp` now includes `ServerCommon/RefDataTeleport.h` and reads `reinterpret_cast<const RefTeleportLinkedEvent*>(pTarget)->str20`. `RefDataTeleport.h` adds `C_ASSERT(FIELD_OFFSET(RefTeleportLinkedEvent, str20) == 0x20)` so an incompatible record layout fails compilation.
+`GObjPC.cpp` now includes `ServerCommon/RefData/RefDataTeleport.h` and reads `reinterpret_cast<const RefTeleportLinkedEvent*>(pTarget)->str20`. `RefDataTeleport.h` adds `C_ASSERT(FIELD_OFFSET(RefTeleportLinkedEvent, str20) == 0x20)` so an incompatible record layout fails compilation.
 
 Ghidra evidence in the original `CGObjPC::UseTeleport()` at `0x004EF480`: instruction `0x004EF69B` reads the string capacity at record `+0x38`; `0x004EF6A1` / `0x004EF6A6` select the pointer or inline text at record `+0x24`. These accesses correspond to a string object at `+0x20`.
 
@@ -32,10 +32,10 @@ The shared automatic ground-teleport path is corrected for zones with valid refe
 
 ## Changed source files
 
-- `SilkroadOnline/Server/SR_GameServer/GObjPC.cpp`
-- `SilkroadOnline/Server/SR_GameServer/GObjPC.h`
-- `SilkroadOnline/Server/SR_GameServer/GObjPCTokenMap.cpp`
-- `SilkroadOnline/Server/ServerCommon/RefDataTeleport.h`
+- `40-ContentsServers/SR_GameServer/Object/GObjPC.cpp`
+- `40-ContentsServers/SR_GameServer/Object/GObjPC.h`
+- `40-ContentsServers/SR_GameServer/Object/GObjPCTokenMap.cpp`
+- `40-ContentsServers/ServerCommon/RefData/RefDataTeleport.h`
 
 ## Validation
 

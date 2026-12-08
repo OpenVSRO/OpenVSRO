@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- GlobalManager: "nmake global" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7EDF410A-CBAC-5891-8BE7-472A3627064B}</ProjectGuid>
+    <ProjectName>GlobalManager</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) global</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean global</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\GlobalManager.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <LocalDebuggerCommand>$(RepoRoot)build\bin\GlobalManager.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 global</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean global</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\GlobalManager.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\GlobalManager.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\30-CommonServers\GlobalManager\CASChat.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ContentUser.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManager.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManagerDB.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManagerJobs.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManagerMainProcess.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\GlobalManagerSlave.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\IPCountryTable.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\PunishmentMgr.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\UserValidationHistory.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\WinMain.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\Billing\BaseBillingMgr.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\Billing\IOCP.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\Billing\StandardBillingMgr.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\Billing\ThreadEx.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerAccount.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerControl.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerJobs.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerLog.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerPatch.cpp" />
+    <ClCompile Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerProcess.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\30-CommonServers\GlobalManager\CASChat.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\ContentUser.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManager.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerDB.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerJobs.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerMainFwd.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerMainProcess.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\GlobalManagerSlave.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\IPCountryTable.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\PunishmentMgr.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\UserValidationHistory.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\BaseBillingMgr.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\IBillingMgr.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\IOCP.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\StandardBillingMgr.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\Billing\ThreadEx.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\ServiceManager\GlobalManagerSvcFwd.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerJobs.h" />
+    <ClInclude Include="..\30-CommonServers\GlobalManager\ServiceManager\ServiceManagerProcess.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

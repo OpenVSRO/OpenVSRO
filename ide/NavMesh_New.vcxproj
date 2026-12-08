@@ -1,0 +1,79 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- NavMesh_New: "nmake gameserver" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{5367FBB3-59CB-57AE-9DA2-46186D4E51A8}</ProjectGuid>
+    <ProjectName>NavMesh_New</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) gameserver</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean gameserver</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\SR_GameServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SR_GAMESERVER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)40-ContentsServers</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 gameserver</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean gameserver</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\SR_GameServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SR_GAMESERVER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)40-ContentsServers</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\NavMesh_New\IRegionManager.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\MapLoader.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RegionID.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RegionManagerBody.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RTNavCellTri.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RTNavEdge.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RTNavEdgeGlobal.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RTNavMesh.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RTNavMeshDungeon.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RTNavMeshObj.cpp" />
+    <ClCompile Include="..\10-Library\NavMesh_New\RTNavMeshTerrain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\NavMesh_New\CNavTextReader.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\MapLoader.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RegionID.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RegionManagerBody.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RTNavCellTri.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RTNavEdge.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RTNavEdgeGlobal.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RTNavMesh.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RTNavMeshDungeon.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RTNavMeshObj.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\RTNavMeshTerrain.h" />
+    <ClInclude Include="..\10-Library\NavMesh_New\SEventObjMarker.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

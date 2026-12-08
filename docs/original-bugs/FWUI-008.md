@@ -2,7 +2,7 @@
 
 - Original: `CServerMoniterView::SampleAndLogGraphs` 0x46a520 (GatewayServer)
 - Rewrite: `CServerMoniterView::SampleAndLogGraphs` in
-  `JMX_ServerFramework/ServerFramework/ServerMoniterView.cpp`
+  `20-Framework/ServerFramework/UI/ServerMoniterView.cpp`
 - Severity: minor
 
 ## What the original does

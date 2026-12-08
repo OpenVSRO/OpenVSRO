@@ -1,7 +1,7 @@
 # FWAPP-003: private address test compares bit subsets instead of prefixes
 
 - Original: `Net_IsPrivateIPv4` (0x41d630), used by `Net_GetPublicIPv4Address` (0x41d670), GatewayServer
-- Rewrite: `Net_IsPrivateIPv4` in `JMX_ServerFramework/ServerFramework/ServerApp.cpp`
+- Rewrite: `Net_IsPrivateIPv4` in `20-Framework/ServerFramework/ServerApp.cpp`
 - Severity: minor
 
 ## What the original does

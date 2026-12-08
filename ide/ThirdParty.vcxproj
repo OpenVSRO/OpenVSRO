@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- ThirdParty: sources the nmake targets compile, nothing of its own to build, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{70F19503-7174-53E4-9991-D7A3772C823F}</ProjectGuid>
+    <ProjectName>ThirdParty</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>echo ThirdParty is compiled by the targets that use it (gameserver, client, launcher)</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>echo ThirdParty is compiled by the targets that use it (gameserver, client, launcher)</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>echo ThirdParty is compiled by the targets that use it (gameserver, client, launcher)</NMakeCleanCommandLine>
+    <NMakeOutput></NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>echo ThirdParty is compiled by the targets that use it (gameserver, client, launcher)</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>echo ThirdParty is compiled by the targets that use it (gameserver, client, launcher)</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>echo ThirdParty is compiled by the targets that use it (gameserver, client, launcher)</NMakeCleanCommandLine>
+    <NMakeOutput></NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcapimin.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcapistd.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jccoefct.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jccolor.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcdctmgr.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jchuff.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcinit.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcmainct.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcmarker.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcmaster.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcomapi.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcparam.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcphuff.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcprepct.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jcsample.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jctrans.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdapimin.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdapistd.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdatadst.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdatasrc.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdcoefct.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdcolor.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jddctmgr.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdhuff.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdinput.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdmainct.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdmarker.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdmaster.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdmerge.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdphuff.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdpostct.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdsample.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jdtrans.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jerror.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jfdctflt.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jfdctfst.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jfdctint.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jidctflt.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jidctfst.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jidctint.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jidctred.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jmemmgr.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jmemnobs.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jquant1.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jquant2.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\jpeg-6b\jutils.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libogg-1.1.3\src\bitwise.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libogg-1.1.3\src\framing.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\analysis.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\bitrate.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\block.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\codebook.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\envelope.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\floor0.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\floor1.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\info.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lookup.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lpc.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lsp.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\mapping0.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\mdct.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\psy.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\registry.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\res0.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\sharedbook.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\smallft.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\synthesis.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\vorbisfile.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\window.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lapi.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lauxlib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lbaselib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lcode.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ldblib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ldebug.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ldo.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ldump.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lfunc.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lgc.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\linit.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\liolib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\llex.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lmathlib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lmem.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\loadlib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lobject.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lopcodes.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\loslib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lparser.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lstate.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lstring.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lstrlib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ltable.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ltablib.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\ltm.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lua.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\luac.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lundump.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lvm.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\lzio.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\lua-5.1\src\print.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\adler32.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\compress.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\crc32.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\deflate.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\gzio.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\infblock.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\infcodes.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\inffast.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\inflate.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\inftrees.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\infutil.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\trees.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\uncompr.c" />
+    <ClCompile Include="..\10-Library\ThirdParty\zlib-1.1.4\zutil.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3d9.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3d9caps.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3d9types.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9anim.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9core.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9effect.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9math.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9math.inl" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9mesh.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9shader.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9shape.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\d3dx9tex.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\ddraw.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\dsound.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\DirectX\DX90\Include\dxfile.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jchuff.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jconfig.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jdct.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jdhuff.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jerror.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jinclude.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jmemsys.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jmorecfg.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jpegint.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jpeglib.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\jpeg-6b\jversion.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libogg-1.1.3\include\ogg\ogg.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libogg-1.1.3\include\ogg\os_types.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\include\vorbis\codec.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\include\vorbis\vorbisfile.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\backends.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\bitrate.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\codebook.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\codec_internal.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\envelope.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\highlevel.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lookup.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lookup_data.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lpc.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\lsp.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\masking.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\mdct.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\misc.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\os.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\psy.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\registry.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\scales.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\smallft.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\libvorbis-1.2.0\lib\window.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lapi.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lauxlib.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lcode.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\ldebug.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\ldo.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lfunc.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lgc.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\llex.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\llimits.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lmem.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lobject.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lopcodes.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lparser.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lstate.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lstring.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\ltable.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\ltm.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lua.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\luaconf.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lualib.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lundump.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lvm.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\lua-5.1\src\lzio.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\deflate.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\infblock.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\infcodes.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\inffast.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\inffixed.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\inftrees.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\infutil.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\trees.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\zconf.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\zlib.h" />
+    <ClInclude Include="..\10-Library\ThirdParty\zlib-1.1.4\zutil.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

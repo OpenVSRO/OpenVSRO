@@ -1,7 +1,7 @@
 # FWAPP-015: quit request never reaches the console and service loops
 
 - Original: `ServerApp_PostQuit` (0x41d8b0), `ServerApp_RunConsoleMode` (0x4539c0), `NTService_ServiceMainLoop` (0x453f60), GatewayServer
-- Rewrite: `ServerApp_PostQuit` (ServerFramework.cpp), `ServerApp_RunConsoleMode` (ServerApp.cpp), `NTService_ServiceMain` (NTService.cpp) in `JMX_ServerFramework/ServerFramework`
+- Rewrite: `ServerApp_PostQuit` (ServerFramework.cpp), `ServerApp_RunConsoleMode` (ServerApp.cpp), `NTService_ServiceMain` (NTService.cpp) in `20-Framework/ServerFramework`
 - Severity: minor
 
 ## What the original does

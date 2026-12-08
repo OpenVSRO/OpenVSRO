@@ -1,7 +1,7 @@
 # FWUTIL-004: net engine counters are registered with a sample limit of 0
 
 - Original: `MonitorGraph_RegisterNetEngineCounter` (0x446d10), GatewayServer
-- Rewrite: `MonitorGraph_RegisterNetEngineCounter` in `JMX_ServerFramework/ServerFramework/MonitorGraph.cpp`
+- Rewrite: `MonitorGraph_RegisterNetEngineCounter` in `20-Framework/ServerFramework/UI/MonitorGraph.cpp`
 - Severity: wrong
 
 ## What the original does

@@ -1,7 +1,7 @@
 # SOCK-009: removing a UDP ping target is inverted
 
 - Original: `CUdpPingClient::RemoveTarget` 0x47e130 (GatewayServer)
-- Rewrite: `CUdpPingClient::RemoveTarget` in `JMX_Library/BSNet/UdpPing.cpp`
+- Rewrite: `CUdpPingClient::RemoveTarget` in `10-Library/BSNet/Socket/UdpPing.cpp`
 - Severity: wrong
 
 ## What the original does

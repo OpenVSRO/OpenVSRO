@@ -1,7 +1,7 @@
 # FWDATA-001: the second route map is freed only when it is already empty
 
 - Original: `ServerApp_FreeCertArchData` 0x422980 (GatewayServer)
-- Rewrite: `ServerApp_FreeCertArchData` in `JMX_ServerFramework/ServerFramework/CertArch.cpp`
+- Rewrite: `ServerApp_FreeCertArchData` in `20-Framework/ServerFramework/Cert/CertArch.cpp`
 - Severity: minor
 
 ## What the original does

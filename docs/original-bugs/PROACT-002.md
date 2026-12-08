@@ -2,7 +2,7 @@
 
 - Original: `CProactorEvent_ClearHandleSlot` 0x497a30 (GatewayServer), used by
   `CProactorEvent::CloseSlotAndNotify` 0x497d30
-- Rewrite: `CProactorEvent::ClearSlot` in `JMX_Library/BSNet/Proactor.cpp`
+- Rewrite: `CProactorEvent::ClearSlot` in `10-Library/BSNet/Socket/Proactor.cpp`
 - Severity: wrong
 
 ## What the original does

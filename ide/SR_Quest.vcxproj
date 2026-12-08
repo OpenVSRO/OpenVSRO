@@ -1,0 +1,410 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- SR_Quest: "nmake gameserver" of the repository Makefile, driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{E999A2B1-820E-51A2-ABE3-20682BB5D392}</ProjectGuid>
+    <ProjectName>SR_Quest</ProjectName>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="OpenVSRO.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) gameserver</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean gameserver</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\SR_GameServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SR_GAMESERVER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)40-ContentsServers</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
+    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 gameserver</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean gameserver</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\SR_GameServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SR_GAMESERVER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)40-ContentsServers</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\BasicQuest.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\MissionBase.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\NormalEvent.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_10.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_12.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_6.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_7.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_8.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_9.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_CHINS_COURAGE_BOX.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_CHINS_HERO_BOX.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_CHINS_TRIAL_BOX.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEV_WINTER_EVENT_2009.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QEVENT_GUIDE.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_GORIA_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_GORIA_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_THIEF_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_THIEF_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_THIEF_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_TREASURE_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_TREASURE_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_WAREHOUSE_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_WAREHOUSE_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_WAREHOUSE_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CA_WAREHOUSE_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_BIGMAN_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_EUROPE_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_1_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_1_3_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_1_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_2_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_2_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_2_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_LOTTERY_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_LOTTERY_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_POTION_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_POTION_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_POTION_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_PRIEST_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_SHAMAN_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_CH_SHAMAN_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_ADVENTURER_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_11.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_3_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_6.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_7.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_11.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_11_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_12.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_14.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_14_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_15.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_17.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_17_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_21.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_8.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_9.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_FERRY2_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_GENERAL_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_1_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_1_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_1_3_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_1_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_2_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_2_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_2_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_2_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_IVY_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_IVY_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_WITCH_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_EU_WITCH_1_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_KT_ACCESSORY_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_KT_SMITH_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_ARCHEMY_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_ARCHEMY_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_ARCHEMY_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_ARCHEMY_8.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_FLYSHIP1_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_FLYSHIP1_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_FLYSHIP2_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_6.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_ECT_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_ECT_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_ECT_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_7.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_SLAVE1_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_RM_SLAVE2_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_10.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_16.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_6.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_FINDTHIEF_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_FINDTHIEF_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_GENERALORDER_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_ORNAMENT_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_STONEBOARD_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TQ_STONEBOARD_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_AM_SPECIAL_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_CH_SPECIAL2_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_RM_SPECIAL_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_TK_SPECIAL_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_WC_SPECIAL2_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_ACCESSORY_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_ARMOR_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_POTION_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_POTION_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_PRIEST1_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_PRIEST3_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_SMITH_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_SOLDIER_EA2_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_SOLDIER_SO_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_WAREHOUSE_W_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QNO_WC_WAREHOUSE_W_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_ALL_POTION_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_ALL_POTION_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_ALL_POTION_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_CA_EXINVENTORY_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_CH_EXINVENTORY_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_EU_EXINVENTORY_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_KT_EXINVENTORY_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_RM_EXINVENTORY_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QSP_WC_EXINVENTORY_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_7.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_1.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_3.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_4.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_5.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_6.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_7_2.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QuestBase.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QuestGameServer.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\QuestManager.cpp" />
+    <ClCompile Include="..\40-ContentsServers\SR_Quest\SummonScrollEvent.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\BasicQuest.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\IQuest.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\MissionBase.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\NormalEvent.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QArchemy.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QArchemy.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_0.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_10.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_12.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_6.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_7.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_8.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_ALL_BASIC_9.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_CH_EVENT_KISAENG_070919.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_CH_EVENT_KISAENG_081201.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_CHINS_COURAGE_BOX.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_CHINS_HERO_BOX.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_CHINS_TRIAL_BOX.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_PANDORA_BOX_100LV.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_WINTER_EVENT_2009.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEV_WINTER_EVENT_2009_Event.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEVChinsBox.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEVChinsBox.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QEVENT_GUIDE.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QHwan131.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QHwan131.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QHwan141.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QHwan141.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QHwan16.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QHwan16.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QHwan2x.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QHwan2x.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QMeetrocEct.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QMeetrocEct.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_GORIA_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_GORIA_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_THIEF_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_THIEF_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_THIEF_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_TREASURE_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_TREASURE_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_WAREHOUSE_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_WAREHOUSE_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_WAREHOUSE_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CA_WAREHOUSE_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_BIGMAN_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_EUROPE_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_1_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_1_3_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_1_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_2_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_2_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_HWAN_2_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_LOTTERY_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_LOTTERY_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_POTION_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_POTION_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_POTION_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_PRIEST_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_SHAMAN_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_CH_SHAMAN_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_ADVENTURER_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_11.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_3_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_6.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_CONS_7.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_11.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_11_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_12.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_14.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_14_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_15.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_17.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_17_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_21.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_8.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_EASTEU_9.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_FERRY2_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_GENERAL_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_1_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_1_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_1_3_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_1_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_2_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_2_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_2_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_HWAN_2_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_IVY_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_IVY_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_WITCH_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_EU_WITCH_1_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_KT_ACCESSORY_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_KT_SMITH_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_ARCHEMY_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_ARCHEMY_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_ARCHEMY_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_ARCHEMY_8.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_FLYSHIP1_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_FLYSHIP1_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_FLYSHIP2_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_6.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_ECT_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_ECT_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_MEETROC_ECT_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_OLDWOMAN_7.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_SLAVE1_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_RM_SLAVE2_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_10.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_16.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_BAEKRYOUNG_6.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_FINDTHIEF_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_FINDTHIEF_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_GENERALORDER_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_ORNAMENT_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_STONEBOARD_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TQ_STONEBOARD_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_AM_SPECIAL_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_CH_SPECIAL2_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_RM_SPECIAL_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_TK_SPECIAL_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_TRADE_WC_SPECIAL2_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_ACCESSORY_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_ARMOR_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_POTION_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_POTION_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_PRIEST1_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_PRIEST3_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_SMITH_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_SOLDIER_EA2_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_SOLDIER_SO_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_WAREHOUSE_W_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QNO_WC_WAREHOUSE_W_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QPotion5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QPotion5.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_ALL_POTION_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_ALL_POTION_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_ALL_POTION_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_CA_EXINVENTORY_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_CH_EXINVENTORY_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_EU_EXINVENTORY_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_KT_EXINVENTORY_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_RM_EXINVENTORY_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QSP_WC_EXINVENTORY_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTradeSpecial.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTradeSpecial.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_CH_7.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_1.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_6.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTUTORIAL2_EU_7_2.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTutorial2Step3.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTutorial2Step3.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTutorial2Step4.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTutorial2Step4.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTutorial2Step5.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTutorial2Step5.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTutorial2Step6.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QTutorial2Step6.inl" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QuestBase.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QuestGameServer.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QuestManager.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QuestScriptLua.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QuestScriptObjects.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QuestScriptUtil.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\QuestTemplates.h" />
+    <ClInclude Include="..\40-ContentsServers\SR_Quest\SummonScrollEvent.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

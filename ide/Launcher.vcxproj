@@ -2,7 +2,7 @@
 <!-- Launcher: "nmake launcher" of the repository Makefile, driven from the IDE.
      ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
      build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
-     Written by tools\gen_ide_projects.py; run it again after adding or removing files. -->
+     Written by 50-Tools\gen_ide_projects.py; run it again after adding, removing or moving files. -->
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Release|Win32">
@@ -36,7 +36,7 @@
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\Silkroad.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);AUTOFILEMANAGER_LAUNCHER;BS_LINKS_MFC;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline;$(RepoRoot)ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)60-Client;$(RepoRoot)10-Library\ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\bin\Silkroad.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
@@ -49,106 +49,86 @@
     <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\fast\bin\Silkroad.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);AUTOFILEMANAGER_LAUNCHER;BS_LINKS_MFC;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline;$(RepoRoot)ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)60-Client;$(RepoRoot)10-Library\ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\Silkroad.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <ItemGroup>
-    <ClCompile Include="..\Common\Framework\ClientNetBase.cpp" />
-    <ClCompile Include="..\Common\Framework\FileTransMgrFM.cpp" />
-    <ClCompile Include="..\Common\Framework\MassiveMsg.cpp" />
-    <ClCompile Include="..\Common\Framework\PeerTable.cpp" />
-    <ClCompile Include="..\JMX_Library\GFXFileManager\AutoFileManager.cpp" />
-    <ClCompile Include="..\JMX_Library\GFXFileManager\JArchiveFm.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\Agreement.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ArticleManager.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ArticleWindow.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\BitmapCheckButton.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\BSClientApp.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\BSClientDlg.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ClientNet.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ClientNetData.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ClientProcess.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ConfigWindow.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DialogUtil.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DIB.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DivisionInfoButton.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DivisionManager.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DivisionWindow.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DlgHoverButton.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DlgSelectHomePage.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DownloadMgr.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DownloadWindow.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\DXVersion.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\FStream.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\HTMLDrawer.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ImageResource.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ImgComboBox.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ImgScrollBar.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ImgStaticWnd.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\LauncherConfig.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\MemDC.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\MStream.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\Progress.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\TextParser.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\TextStringManager.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ToolBarButton.cpp" />
-    <ClCompile Include="..\SilkroadOnline\Client\Launcher\ToolBarManager.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\ArticleManager.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\BSClientApp.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\BSClientDlg.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\DXVersion.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\FStream.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\ImageResource.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\LauncherConfig.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\MStream.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\TextParser.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\TextStringManager.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\BitmapCheckButton.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\DialogUtil.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\DIB.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\DlgHoverButton.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\HTMLDrawer.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\ImgComboBox.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\ImgScrollBar.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\ImgStaticWnd.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\MemDC.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\Progress.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\ToolBarButton.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Controls\ToolBarManager.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Dialogs\Agreement.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Dialogs\ArticleWindow.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Dialogs\ConfigWindow.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Dialogs\DlgSelectHomePage.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Dialogs\DownloadWindow.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Division\DivisionInfoButton.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Division\DivisionManager.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Division\DivisionWindow.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Net\ClientNet.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Net\ClientNetData.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Net\ClientProcess.cpp" />
+    <ClCompile Include="..\60-Client\Launcher\Net\DownloadMgr.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\Common\Framework\ClientNetBase.h" />
-    <ClInclude Include="..\Common\Framework\ClientNetBase.inl" />
-    <ClInclude Include="..\Common\Framework\ClientNetDataBase.h" />
-    <ClInclude Include="..\Common\Framework\ClientProcessBase.h" />
-    <ClInclude Include="..\Common\Framework\ClientProcessBase.inl" />
-    <ClInclude Include="..\Common\Framework\ED_Action.h" />
-    <ClInclude Include="..\Common\Framework\ED_POS.h" />
-    <ClInclude Include="..\Common\Framework\FileTransMgrFM.h" />
-    <ClInclude Include="..\Common\Framework\MassiveMsg.h" />
-    <ClInclude Include="..\Common\Framework\PeerTable.h" />
-    <ClInclude Include="..\JMX_Library\GFXFileManager\AutoFileManager.h" />
-    <ClInclude Include="..\JMX_Library\GFXFileManager\FileManager.h" />
-    <ClInclude Include="..\JMX_Library\GFXFileManager\GFXFileManager.h" />
-    <ClInclude Include="..\JMX_Library\GFXFileManager\JArchiveFm.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\Agreement.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ArticleManager.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ArticleWindow.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\BitmapCheckButton.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\BSClientApp.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\BSClientDlg.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ClientNet.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ClientNetData.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ClientProcess.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ConfigWindow.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DialogUtil.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DIB.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DivisionInfo.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DivisionInfoButton.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DivisionManager.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DivisionStatus.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DivisionWindow.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DlgHoverButton.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DlgSelectHomePage.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DownloadMgr.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DownloadWindow.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\DXVersion.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\FStream.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\HTMLDrawer.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ImageResource.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ImgComboBox.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ImgScrollBar.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ImgStaticWnd.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\LauncherConfig.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\MemDC.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\MStream.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\Progress.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\resource.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\StdAfx.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\TextParser.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\TextStringManager.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ToolBarButton.h" />
-    <ClInclude Include="..\SilkroadOnline\Client\Launcher\ToolBarManager.h" />
+    <ClInclude Include="..\60-Client\Launcher\ArticleManager.h" />
+    <ClInclude Include="..\60-Client\Launcher\BSClientApp.h" />
+    <ClInclude Include="..\60-Client\Launcher\BSClientDlg.h" />
+    <ClInclude Include="..\60-Client\Launcher\DXVersion.h" />
+    <ClInclude Include="..\60-Client\Launcher\FStream.h" />
+    <ClInclude Include="..\60-Client\Launcher\ImageResource.h" />
+    <ClInclude Include="..\60-Client\Launcher\LauncherConfig.h" />
+    <ClInclude Include="..\60-Client\Launcher\MStream.h" />
+    <ClInclude Include="..\60-Client\Launcher\resource.h" />
+    <ClInclude Include="..\60-Client\Launcher\StdAfx.h" />
+    <ClInclude Include="..\60-Client\Launcher\TextParser.h" />
+    <ClInclude Include="..\60-Client\Launcher\TextStringManager.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\BitmapCheckButton.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\DialogUtil.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\DIB.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\DlgHoverButton.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\HTMLDrawer.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\ImgComboBox.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\ImgScrollBar.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\ImgStaticWnd.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\MemDC.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\Progress.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\ToolBarButton.h" />
+    <ClInclude Include="..\60-Client\Launcher\Controls\ToolBarManager.h" />
+    <ClInclude Include="..\60-Client\Launcher\Dialogs\Agreement.h" />
+    <ClInclude Include="..\60-Client\Launcher\Dialogs\ArticleWindow.h" />
+    <ClInclude Include="..\60-Client\Launcher\Dialogs\ConfigWindow.h" />
+    <ClInclude Include="..\60-Client\Launcher\Dialogs\DlgSelectHomePage.h" />
+    <ClInclude Include="..\60-Client\Launcher\Dialogs\DownloadWindow.h" />
+    <ClInclude Include="..\60-Client\Launcher\Division\DivisionInfo.h" />
+    <ClInclude Include="..\60-Client\Launcher\Division\DivisionInfoButton.h" />
+    <ClInclude Include="..\60-Client\Launcher\Division\DivisionManager.h" />
+    <ClInclude Include="..\60-Client\Launcher\Division\DivisionStatus.h" />
+    <ClInclude Include="..\60-Client\Launcher\Division\DivisionWindow.h" />
+    <ClInclude Include="..\60-Client\Launcher\Net\ClientNet.h" />
+    <ClInclude Include="..\60-Client\Launcher\Net\ClientNetData.h" />
+    <ClInclude Include="..\60-Client\Launcher\Net\ClientProcess.h" />
+    <ClInclude Include="..\60-Client\Launcher\Net\DownloadMgr.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

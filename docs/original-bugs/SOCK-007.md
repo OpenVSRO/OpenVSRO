@@ -1,7 +1,7 @@
 # SOCK-007: UDP ping host names that do not resolve crash the process
 
 - Original: `CUdpPingServer::Open` 0x47db30, `SockAddr_FromHostPort` 0x47d910 (GatewayServer)
-- Rewrite: `UdpPing_ResolveHost` in `JMX_Library/BSNet/UdpPing.cpp`
+- Rewrite: `UdpPing_ResolveHost` in `10-Library/BSNet/Socket/UdpPing.cpp`
 - Severity: crash
 
 ## What the original does

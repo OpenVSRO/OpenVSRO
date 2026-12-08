@@ -1,7 +1,7 @@
 # SOCK-008: UDP ping receive errors are only reported when formatting fails
 
 - Original: `CUdpPingServer::OnRecv` 0x47dcb0, `CUdpPingClient::OnRecv` 0x47e3e0 (GatewayServer)
-- Rewrite: `UdpPing_ReportRecvError` in `JMX_Library/BSNet/UdpPing.cpp`
+- Rewrite: `UdpPing_ReportRecvError` in `10-Library/BSNet/Socket/UdpPing.cpp`
 - Severity: minor
 
 ## What the original does

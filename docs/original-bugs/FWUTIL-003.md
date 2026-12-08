@@ -1,7 +1,7 @@
 # FWUTIL-003: Server.cfg text buffer is never freed
 
 - Original: `ServerConfig_Load` (0x41d910), GatewayServer
-- Rewrite: `ServerConfig_Load` in `JMX_ServerFramework/ServerFramework/ServerConfig.cpp`
+- Rewrite: `ServerConfig_Load` in `20-Framework/ServerFramework/ServerConfig.cpp`
 - Severity: minor
 
 ## What the original does

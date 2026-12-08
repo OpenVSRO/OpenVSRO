@@ -2,7 +2,7 @@
 
 - Original: `SockDatagram_DispatchRecvMsg` 0x4744d0, `SockDatagram_OnRecvComplete` 0x4741f0
   (GatewayServer)
-- Rewrite: `CSockDatagram::DispatchRecvMsg` in `JMX_Library/BSNet/SockDatagram.cpp`
+- Rewrite: `CSockDatagram::DispatchRecvMsg` in `10-Library/BSNet/Socket/SockDatagram.cpp`
 - Severity: minor
 
 ## What the original does

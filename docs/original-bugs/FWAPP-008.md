@@ -1,7 +1,7 @@
 # FWAPP-008: lost-session log indexes the error name table without bounds
 
 - Original: `CServerProcessMain::OnSessionLost_impl` (0x43faa0), table 0x4F8720, GatewayServer
-- Rewrite: `CServerProcessMain::OnSessionLost` / `g_apszNetEngineError` in `JMX_ServerFramework/ServerFramework/ServerProcessMain.cpp`
+- Rewrite: `CServerProcessMain::OnSessionLost` / `g_apszNetEngineError` in `20-Framework/ServerFramework/ServerProcessMain.cpp`
 - Severity: minor
 
 ## What the original does

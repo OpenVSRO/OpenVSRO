@@ -3,7 +3,7 @@
 - Original: `CMoniterGraphData::Init` 0x469b70, `CServerMoniterView::ctor` 0x469e50
   (GatewayServer)
 - Rewrite: `CMoniterGraphData::Init`, `CServerMoniterView::CServerMoniterView` in
-  `JMX_ServerFramework/ServerFramework/ServerMoniterView.cpp`
+  `20-Framework/ServerFramework/UI/ServerMoniterView.cpp`
 - Severity: crash
 
 ## What the original does

@@ -1,7 +1,7 @@
 # FWAPP-009: body state observer left pointing to the deleted trigger
 
 - Original: `CServerProcessMain::ctor` (0x43f050) / `dtor` (0x43f170), GatewayServer
-- Rewrite: `CServerProcessMain::~CServerProcessMain` in `JMX_ServerFramework/ServerFramework/ServerProcessMain.cpp`
+- Rewrite: `CServerProcessMain::~CServerProcessMain` in `20-Framework/ServerFramework/ServerProcessMain.cpp`
 - Severity: minor
 
 ## What the original does

@@ -1,4 +1,4 @@
 * text=auto
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
-ThirdParty/DirectX/** -text
+10-Library/ThirdParty/DirectX/** -text

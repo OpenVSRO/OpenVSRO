@@ -1,7 +1,7 @@
 # BSLIB-003: call stack cut at 520 characters
 
 - Original: `Dbg_WalkStack`, GatewayServer 0x4751a0
-- Rewrite: `WalkStack` in `JMX_Library/BSLib/BSDebug.cpp`
+- Rewrite: `WalkStack` in `10-Library/BSLib/BSDebug.cpp`
 - Severity: minor
 
 ## What the original does

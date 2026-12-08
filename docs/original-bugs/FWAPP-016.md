@@ -1,7 +1,7 @@
 # FWAPP-016: service uninstall leaks handles and always reports failure
 
 - Original: `NTService_HandleCommandLine` (0x454190, not referenced), GatewayServer
-- Rewrite: `UninstallService` / `NTService_HandleCommandLine` in `JMX_ServerFramework/ServerFramework/NTService.cpp`
+- Rewrite: `UninstallService` / `NTService_HandleCommandLine` in `20-Framework/ServerFramework/NTService.cpp`
 - Severity: minor
 
 ## What the original does
