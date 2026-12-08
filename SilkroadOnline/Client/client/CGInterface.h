@@ -326,9 +326,12 @@ public:
     void  AddFortressGuild(DWORD dwFortressId, SFortressGuildInfo* pGuild);
     // 0x789290 (index lib): fortress dwFortressId loses its owner guild (the record released).
     void  RemoveFortressGuild(DWORD dwFortressId);
-    // 0x789300: the emblem of the guild wGuildId (nSide 0 the guild's, 1 its union's) as the texture
-    // handle a model's guild flag takes (CGame); 0 when the guild is not known.
-    CFTPRuntimeTexture* GetGuildEmblem(int nSide, WORD wGuildId);
+    // 0x789300: the emblem of the guild dwGuildId (nSide 0 the guild's, 1 its union's) as the texture
+    // handle a model's guild flag takes (CGame); 0 when the guild is not known. The original keys the
+    // DWORD guild map with the full 32-bit argument: CNIFWorldMap::LoadGuildMarks (0x622750) passes
+    // the DWORD fortress id without narrowing (CGame::BindControl, 0x4FF8C0, is not indexed in the
+    // reference corpus, so its argument width is not verified there).
+    CFTPRuntimeTexture* GetGuildEmblem(int nSide, DWORD dwGuildId);
 
     // 0x778650: select pTarget (NULL: clear the selection id only); the selection decal follows it.
     void  SetSelectedTarget(CIGIDObject* pTarget);

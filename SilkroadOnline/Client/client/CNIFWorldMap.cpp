@@ -3028,9 +3028,8 @@ void CNIFWorldMap::LoadGuildMarks()
     for ( LMap<DWORD, SSiegeFortressReward*>::Type::iterator it = g_GlobalDataManager.m_mapSiegeFortressReward.begin();
           it != g_GlobalDataManager.m_mapSiegeFortressReward.end(); ++it )
     {
-        const WORD wFortressId = (WORD)it->first;
-        CFTPRuntimeTexture* const pGuildEmblem = g_pCGInterface->GetGuildEmblem(0, wFortressId);
-        CFTPRuntimeTexture* const pUnionEmblem = g_pCGInterface->GetGuildEmblem(1, wFortressId);
+        CFTPRuntimeTexture* const pGuildEmblem = g_pCGInterface->GetGuildEmblem(0, it->first);
+        CFTPRuntimeTexture* const pUnionEmblem = g_pCGInterface->GetGuildEmblem(1, it->first);
         if ( !pGuildEmblem && !pUnionEmblem )
             continue;
         SGuildMarkGroup* pGroup = new SGuildMarkGroup;

@@ -870,11 +870,11 @@ void CGInterface::RemoveFortressGuild(DWORD dwFortressId)
 }
 
 // 0x789300
-CFTPRuntimeTexture* CGInterface::GetGuildEmblem(int nSide, WORD wGuildId)
+CFTPRuntimeTexture* CGInterface::GetGuildEmblem(int nSide, DWORD dwGuildId)
 {
-    if ( !wGuildId )
+    if ( !dwGuildId )
         return NULL;
-    LMap<DWORD, SGuildRecord*>::Type::iterator it = m_mapGuilds.find(wGuildId);
+    LMap<DWORD, SGuildRecord*>::Type::iterator it = m_mapGuilds.find(dwGuildId);
     if ( it == m_mapGuilds.end() )
         return NULL;
     if ( nSide == 0 )
