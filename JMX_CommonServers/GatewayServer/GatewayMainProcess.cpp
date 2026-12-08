@@ -76,6 +76,23 @@ static void FailLogin(CERTIFY_PARAM* pParam, BYTE byCode)
     CertParam_Release(&pParam);
 }
 
+static bool RelayCaptchaBypass(CGatewayMainProcess* pProcess, CERTIFY_PARAM* pParam)
+{
+    LogPrintf(0x2000001, "IBUV disabled; skipping CAPTCHA for account %s",
+              pParam->strID.c_str());
+    CMsg* pRelay = g_pBSNet->AllocMsg(FALSE);
+    pRelay->SetOpcode(GATEWAY_MSG_VALIDATION_OK_REQ);
+    *pRelay << pParam->strID.c_str();
+    if (RelayMsgToBody_6008(pProcess, pRelay, g_pSelfBody->pDivision->wGlobalManagerID,
+                            0, 0, (DWORD)pParam))
+        return true;
+
+    LogPrintf(0x2000000, "Failed to relay CAPTCHA bypass validation for account %s",
+              pParam->strID.c_str());
+    FailLogin(pParam, 6);
+    return false;
+}
+
 // ---------------------------------------------------------------------------------------------
 // CGatewayMainProcess
 
@@ -395,7 +412,10 @@ void CGatewayMainProcess::OnMsg_A200(CMsg* pMsg, DWORD, DWORD dwContext, CMassiv
         return;
     if (byResult == 1)
     {
-        RequestIBUVImage(pParam);
+        if (GatewayServer_IsIBUVEnabled())
+            RequestIBUVImage(pParam);
+        else
+            RelayCaptchaBypass(this, pParam);
         return;
     }
 
@@ -483,6 +503,12 @@ void CGatewayMainProcess::OnMsg_A111(CMsg* pMsg, DWORD, DWORD dwContext, CMassiv
     }
     else if (byKind == 1)
     {
+        if (!GatewayServer_IsIBUVEnabled())
+        {
+            RelayCaptchaBypass(this, pParam);
+            return;
+        }
+
         CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
         pReply->SetOpcode(GATEWAY_MSG_IBUV_ANSWER_ACK);
         BYTE byResult = 2;

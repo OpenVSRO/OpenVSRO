@@ -1,11 +1,9 @@
 """Copy the resources of a PE file into a .res file that link.exe takes as an input.
 
-Usage: python -I tools/copy_pe_resources.py <input.exe> <output.res>
+Usage: python -I tools/copy_pe_resources.py [--require-dialog ID] <input.exe> <output.res>
 
-Used by "nmake launcher LAUNCHER_RES=<Silkroad.exe>": the repository keeps no launcher .rc (no
-original data is stored here), so the dialogs, bitmaps, icons and string tables come from the
-user's own copy of the launcher at build time. RT_MANIFEST is left out (the build embeds its own
-manifest with mt.exe).
+Legacy Makefile resource extraction helper. Normal builds pass the validated .res files prepared
+by Build.ps1; the repository keeps no original launcher data or .rc file.
 """
 import struct
 import sys
@@ -91,13 +89,32 @@ def write_res(path, resources):
     open(path, 'wb').write(res)
 
 
+def require_dialog(resources, dialog_id, path):
+    if not any(rtype == 5 and rname == dialog_id for rtype, rname, _, _ in resources):
+        raise SystemExit('dialog resource %d is missing from %s; provide the original executable'
+                         % (dialog_id, path))
+
+
 def main():
-    if len(sys.argv) != 3:
+    required_dialog = None
+    if len(sys.argv) == 5 and sys.argv[1] == '--require-dialog':
+        try:
+            required_dialog = int(sys.argv[2], 0)
+        except ValueError:
+            raise SystemExit('dialog ID must be an integer')
+        input_path, output_path = sys.argv[3:5]
+    elif len(sys.argv) == 3:
+        input_path, output_path = sys.argv[1:3]
+    else:
         raise SystemExit(__doc__)
-    resources = [r for r in read_pe_resources(open(sys.argv[1], 'rb').read()) if r[0] != RT_MANIFEST]
-    write_res(sys.argv[2], resources)
-    print('%d resources -> %s' % (len(resources), sys.argv[2]))
+    resources = [r for r in read_pe_resources(open(input_path, 'rb').read())
+                 if r[0] != RT_MANIFEST]
+    if required_dialog is not None:
+        require_dialog(resources, required_dialog, input_path)
+    write_res(output_path, resources)
+    print('%d resources -> %s' % (len(resources), output_path))
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

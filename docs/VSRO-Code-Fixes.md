@@ -16,7 +16,7 @@ Ghidra read the supplied reference `AgentServer.exe` in place, SHA-256 `F20F725E
 
 The existing Makefile option `AGENT_XTRAP_DETECTION_OFF=1` selects the supplied reference's behavior. It suppresses detection logging, collection, and the resulting disconnects, as well as the reference's disabled suspect-report logging calls. XTrap DLL initialization, session initialization, challenge transmission, and response processing remain present. This is a compile-time option; there is no runtime configuration switch for it.
 
-Build this variant from a clean object directory with `nmake agent AGENT_XTRAP_DETECTION_OFF=1`. Reusing AgentServer objects compiled with different preprocessor options can retain the previous behavior. The repository's default build setting remains unchanged, so maintainers can choose the required variant explicitly.
+Build this variant from a clean object directory with `powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1 -Target agent -AgentXtrapDetectionOff -Clean`. Reusing AgentServer objects compiled with different preprocessor options can retain the previous behavior. The repository's default build setting remains unchanged, so maintainers can choose the required variant explicitly.
 
 A clean Windows x86 build from source revision `35e6c2ad` produced AgentServer SHA-256 `B6497226B33F62BF281E128098D6F118698B68ADA57CC868481FC42CE05185BF`. The build log records `/DAGENT_XTRAP_DETECTION_OFF` on all AgentServer application sources. Ghidra identified the rebuilt challenge routine at `0x0040C880` and verified that challenge sending remains while the detection-result branch and collected-user disconnect loop are absent. The seven other released modules retained their verified hashes.
 

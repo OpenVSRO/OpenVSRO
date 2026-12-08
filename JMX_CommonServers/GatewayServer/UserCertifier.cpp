@@ -226,7 +226,8 @@ BYTE CUserCertifier_OverlapJob::CheckAgentLogin(const BYTE** ppbyContent)
         if (!PrivIPMap_ContainsIP(m_pCertParam->b41, dwIgnore))
             return 5;
     }
-    if ((m_pCertParam->b41 != 3 || m_pCertParam->b40 != 3)
+    if (GatewayServer_IsPrivilegedIPManagerEnabled()
+        && (m_pCertParam->b41 != 3 || m_pCertParam->b40 != 3)
         && !IsPrivilegedIP(m_pCertParam->dw258))
     {
         std::string strIP;

@@ -77,6 +77,10 @@ enum { SERVER_CONFIG_TOKEN_SIZE = 1024 };
 // otherwise (also when parsing stops early).
 bool ServerConfig_Load();
 
+// Parses an optional boolean value from Server.cfg. A missing value uses bDefaultValue;
+// invalid values return false without changing the output.
+bool ServerConfig_ParseBoolValue(const char* pszValue, BOOL bDefaultValue, BOOL* pbValue);
+
 #ifdef JMX_FRAMEWORK_2011
 // ServerConfig_FindExtraValue (AgentServer 0x40d840): value of the key in
 // g_ServerGlobals.mapExtra (the unknown keys of the module's Server.cfg block), NULL without one.

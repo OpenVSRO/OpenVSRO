@@ -1,11 +1,4 @@
-# nmake build for the static libraries and the server exes. Run toolchain\env.cmd first.
-#
-#   nmake            build all libraries (the base build and the module builds)
-#   nmake servers    build all server exes (gateway download machine farm agent global shard)
-#   nmake gameserver build SR_GameServer.exe (not in "servers" yet, see the SR_GameServer block)
-#   nmake client_lib build the ported sro_client files into build\lib\sro_client.lib (no exe yet)
-#   nmake gfxfilemanager  build GFXFileManager.dll (the pack file manager DLL)
-#   nmake clean
+# Internal NMAKE rules invoked by Build.ps1.
 
 # The inference rules are batch rules (::) and /MP compiles each batch on all cores. /Z7 (debug
 # info in each .obj, no shared PDB): /MP with /Zi deadlocks on mspdbsrv; the code is the same.
@@ -227,7 +220,7 @@ MACHINE_SYSLIBS = kernel32.lib user32.lib pdh.lib iphlpapi.lib ws2_32.lib gdi32.
 FARM_OBJS = \
 	$(OBJ)\FarmManager\FarmManager.obj \
 	$(OBJ)\FarmManager\FarmManagerMainProcess.obj
-FARM_DEFS = /DJMX_FRAMEWORK_2007 \
+FARM_DEFS = /DJMX_FRAMEWORK_2008 \
             /DSERVER_MODULE_NAME=\"FarmManager\" \
             /DSERVER_CONFIG_MODULE_NAME=\"FarmManager\"
 FARM_SYSLIBS = kernel32.lib ws2_32.lib iphlpapi.lib user32.lib gdi32.lib advapi32.lib \
@@ -362,6 +355,7 @@ AGENT_OBJS = \
 AGENT_SYSLIBS = $(DOWNLOAD_SYSLIBS)
 # The XTrap detection as in the user's patched AgentServer.exe (see AgentServer\README.md):
 # "nmake agent AGENT_XTRAP_DETECTION_OFF=1" after deleting build\obj\AgentServer.
+# This only disables detection handling; runtime XTrap enablement is controlled by Server.cfg.
 AGENT_APP_DEFS =
 !IFDEF AGENT_XTRAP_DETECTION_OFF
 AGENT_APP_DEFS = /DAGENT_XTRAP_DETECTION_OFF
@@ -2858,8 +2852,12 @@ LN_OBJS = \
 LN_SYSLIBS = kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib \
              comctl32.lib ws2_32.lib wininet.lib winmm.lib version.lib shlwapi.lib iphlpapi.lib
 LN_RES =
+!IFDEF OPENVSRO_LAUNCHER_RES_FILE
+LN_RES = $(LN_OBJ)\Launcher.res
+!ELSE
 !IFDEF LAUNCHER_RES
 LN_RES = $(LN_OBJ)\Launcher.res
+!ENDIF
 !ENDIF
 
 launcher: $(BIN)\Silkroad.exe
@@ -2910,8 +2908,13 @@ $(LN_LIBDIR)\BSNet.lib: $(LN_OBJ)\BSNet $(LN_LIBDIR) $(LN_BSNET_OBJS)
 {ThirdParty\zlib-1.1.4}.c{$(LN_OBJ)\ThirdParty\zlib-1.1.4}.obj::
 	cl $(CFLAGS) /wd4131 /wd4244 /wd4996 /Fo$(LN_OBJ)\ThirdParty\zlib-1.1.4\ /Fd$(LN_OBJ)\ThirdParty\zlib-1.1.4\ $<
 
-$(LN_OBJ)\Launcher.res: $(LAUNCHER_RES)
-	python -I tools\copy_pe_resources.py "$(LAUNCHER_RES)" $@
+!IFDEF OPENVSRO_LAUNCHER_RES_FILE
+$(LN_OBJ)\Launcher.res: $(OPENVSRO_LAUNCHER_RES_FILE)
+	copy /b /y "$(OPENVSRO_LAUNCHER_RES_FILE)" $@
+!ELSE
+$(LN_OBJ)\Launcher.res: $(LAUNCHER_RES) tools\copy_pe_resources.py
+	python -I tools\copy_pe_resources.py --require-dialog 102 "$(LAUNCHER_RES)" $@
+!ENDIF
 
 $(BIN)\Silkroad.exe: $(BIN) $(LN_OBJ)\SilkroadOnline\Client\Launcher $(LN_OBJ)\Common\Framework \
                      $(LN_OBJ)\JMX_Library\GFXFileManager $(LN_OBJ)\ThirdParty\zlib-1.1.4 $(LN_LIBS) \
@@ -2985,16 +2988,25 @@ CL_SYSLIBS = kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib ole32.li
 CL_DXLIBS = "$(DXSDK_LIB)\d3d9.lib" "$(DXSDK_LIB)\d3dx9.lib" "$(DXSDK_LIB)\dsound.lib" \
             "$(DXSDK_LIB)\dxguid.lib" "$(DXSDK_LIB)\ddraw.lib"
 
+!IFDEF OPENVSRO_CLIENT_RES_FILE
+CL_RES = $(CL_OBJ)\client.res
+!ELSE
 !IFDEF CLIENT_RES
 CL_RES = $(CL_OBJ)\client.res
 !ELSE
 CL_RES = $(CL_OBJ)\client_min.res
 !ENDIF
+!ENDIF
 
 client: $(BIN)\sro_client.exe
 
-$(CL_OBJ)\client.res: $(CLIENT_RES)
-	python -I tools\copy_pe_resources.py "$(CLIENT_RES)" $@
+!IFDEF OPENVSRO_CLIENT_RES_FILE
+$(CL_OBJ)\client.res: $(OPENVSRO_CLIENT_RES_FILE)
+	copy /b /y "$(OPENVSRO_CLIENT_RES_FILE)" $@
+!ELSE
+$(CL_OBJ)\client.res: $(CLIENT_RES) tools\copy_pe_resources.py
+	python -I tools\copy_pe_resources.py --require-dialog 164 "$(CLIENT_RES)" $@
+!ENDIF
 
 $(CL_OBJ)\client_min.res: SilkroadOnline\Client\client\client_min.rc
 	rc /fo$@ SilkroadOnline\Client\client\client_min.rc

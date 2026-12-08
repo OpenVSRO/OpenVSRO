@@ -4,7 +4,7 @@ Read this first, then `docs/PORTING_RULES.md`. The per-class analyses referenced
 
 ## How this work runs (operator flow)
 - The main/operator session does NOT write port code. It spawns **Opus subagent "batch-porter" forks** (one at a time — the Makefile, `docs/address-map.tsv`, and this repo are shared) and **Sonnet "batch-analyzer" forks** (read-only, run in parallel). Analysis is read-only on PRIVATE i64 copies, never the master DB and never the VSRO_Client / VSRO_TestIn / .NET exes / IDA master DBs.
-- **NO BUILD during porting** — write correct code; the user calls when to batch-build (`cmd //c "call toolchain\env.cmd && nmake client_lib FAST=1"`). A build is currently OVERDUE (~800 new address-map rows since the last build); run one early to validate before stacking the giants.
+- **NO BUILD during porting** — write correct code; the user calls when to batch-build (`powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1 -Target client_lib -Fast`). A build is currently OVERDUE (~800 new address-map rows since the last build); run one early to validate before stacking the giants.
 - Per class: one file per class, C_ASSERT(sizeof)+offsets, real library types (PoolStl LVector/LList/LMap/LHashMap/LString/LWString, CMemPool, CJArchiveFm), no raw offset math, no `j_` thunks; gate with `python -I tools/check_reinvention.py <files>` → must print `check_reinvention: clean`; `git add` each file then title-only commit `git -c user.name=ScaryDeveloper -c user.email=4everscream@gmail.com commit -q -m "[client] port <Class>"` (no body, no Co-Authored-By). `git commit -a` drops new files — always `git add` first.
 - Address-map rows: APPEND-only, REAL TABS `sro_client<TAB>0x<addr><TAB><idaname><TAB>Class::Method`.
 
@@ -16,7 +16,7 @@ Read this first, then `docs/PORTING_RULES.md`. The per-class analyses referenced
 - **The entire giant/UI tier is now ANALYZED** (sizeof + base chain + vtable + method groups pinned; many method BODIES remain follow-up). See `vsro-client-giant-tier` memory for the full base-chain table and sizeofs.
 
 ## Do this next, in order
-1. **Build** the accumulated code (`nmake client_lib FAST=1`), fix fallout. Overdue.
+1. **Build** the accumulated code (`powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1 -Target client_lib -Fast`), fix fallout. Overdue.
 2. **Port the entity base chain** (the critical-path unblocker for the whole character hierarchy): fix CObjChild (its `+0x14` is an `LList<STimerEntry>` timer table — the current port mislabels it) + add the timer API; define `CClassLink<T>` (0x10) template; port CIEntity (0x54) → CIObject (0xDC) → CIGIDObject (0x254). Then **CICharactor (0x78C)** and its 12 descendants (CICUser/CICPlayer/CICNonuser/CICNPC/CICMonster/…) unblock. New structs to define: SAbnormalState, SInterpVec3, SInterpVec2, SMovementCtl, STimerEntry (0x14), SEntityEvent (0x10).
 3. **Port the UI window base chains**, then the panels on top:
    - CIF: CIFWnd (0x36C) → CIFTileWnd (0x7B0) → CIFFrame (1968) → CIFMainFrame (0x7BC) → all CIF* panels.

@@ -81,10 +81,14 @@ void CGatewayMainProcess::OnMsg_6102(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
     else
     {
-        CIBUVIPBlockMgr* pBlockMgr = CSingletonT<CIBUVIPBlockMgr>::GetInstance();
-        if (!pBlockMgr)
-            BSAssertFail();
-        if (pBlockMgr->IsBlocked(ulIP))
+        CIBUVIPBlockMgr* pBlockMgr = NULL;
+        if (GatewayServer_IsIBUVEnabled())
+        {
+            pBlockMgr = CSingletonT<CIBUVIPBlockMgr>::GetInstance();
+            if (!pBlockMgr)
+                BSAssertFail();
+        }
+        if (pBlockMgr && pBlockMgr->IsBlocked(ulIP))
         {
             WriteByte(pReply, 2);
             WriteByte(pReply, 6);
@@ -240,6 +244,13 @@ void CGatewayMainProcess::OnMsg_A321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // session stays open.
 void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
+    if (!GatewayServer_IsIBUVEnabled())
+    {
+        pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
+        return;
+    }
+
     std::string strAnswer;
     *pMsg >> strAnswer;
     CIBUVTemporalCertParamMgr* pMgr = CSingletonT<CIBUVTemporalCertParamMgr>::GetInstance();

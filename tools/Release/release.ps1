@@ -61,21 +61,25 @@ Write-Host "release $Version from private $($Head.Substring(0, 8))$(if ($Dirty) 
 
 # build
 if (-not $NoBuild) {
-    $Targets = 'servers gameserver'
-    if ($Clean) { $Targets = "clean $Targets" }
-    Write-Host "nmake $Targets"
+    Write-Host 'Build.ps1 -Target release'
     if (-not $DryRun) {
-        & cmd /c "cd /d `"$Root`" && call toolchain\env.cmd && nmake /nologo $Targets"
-        if ($LASTEXITCODE) { throw 'build failed' }
+        & (Join-Path $Root 'Build.ps1') -Target release -NoOriginals -Clean:$Clean
     }
 }
 
 # assets: exe + manifest zip only (never PDBs)
 $Assets = @()
 if (-not $NoAssets) {
-    $Bin = Join-Path $Root 'build\bin'
-    $Exes = @(Get-ChildItem $Bin -Filter *.exe)
-    if (-not $Exes) { throw 'build\bin has no exe; drop -NoBuild' }
+    $Bin = Join-Path $Root 'dist_out\server'
+    $ReleaseExeNames = @(
+        'AgentServer.exe', 'DownloadServer.exe', 'FarmManager.exe', 'GatewayServer.exe',
+        'GlobalManager.exe', 'MachineManager.exe', 'SR_GameServer.exe', 'SR_ShardManager.exe'
+    )
+    $Exes = @($ReleaseExeNames | ForEach-Object {
+        $path = Join-Path $Bin $_
+        if (Test-Path -LiteralPath $path) { Get-Item -LiteralPath $path }
+    })
+    if (-not $Exes) { throw 'dist_out\server has no exe; drop -NoBuild' }
     $HeadTime = [DateTimeOffset]::FromUnixTimeSeconds([long](Git log -1 --format=%ct)).LocalDateTime
     $Old = $Exes | Where-Object { $_.LastWriteTime -lt $HeadTime }
     if ($Old -and $NoBuild) { Write-Warning "older than HEAD: $($Old.Name -join ', ') (drop -NoBuild)" }

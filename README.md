@@ -14,7 +14,7 @@ installed on Windows.
 | `toolchain/` | Fetch script, environment script and smoke test for the portable compiler |
 | `JMX_Library/` | Shared libraries, laid out like the original `D:\WORK2005\JMX_Library` tree (BSLib, BSNet) |
 | `JMX_ServerFramework/` | Server framework, laid out like `D:\WORK2005\JMX_ServerFramework` (server application base, processes, overlap jobs, server data, config, monitor GUI, NT service) |
-| `JMX_CommonServers/` | Server applications: GatewayServer, DownloadServer, MachineManager, FarmManager (`nmake gateway download machine farm`). FarmManager is built on the older 2007 framework, see [its README](JMX_CommonServers/FarmManager/README.md) |
+| `JMX_CommonServers/` | Server applications: GatewayServer, DownloadServer, MachineManager, FarmManager. FarmManager is built on the older 2007 framework, see [its README](JMX_CommonServers/FarmManager/README.md) |
 | `docs/address-map.tsv` | Original function address and IDA name for every ported function |
 | `docs/original-bugs/` | Bugs found in the originals; reproduced on purpose and marked `BUG(<ID>)` in the code |
 | `toolchain/test/` | Smoke test: `hello.cpp` must report `_MSC_FULL_VER=140050727` |
@@ -25,15 +25,14 @@ A step by step setup -- the portable compiler, the DirectX SDK, the server keys 
 and the command line, Visual Studio, Rider and CLion builds -- is in
 [docs/INSTALL.md](docs/INSTALL.md).
 
-```bat
-toolchain\env.cmd
-nmake
-nmake servers
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1
 ```
 
-`nmake` builds the libraries (the base build and the per-module builds), `nmake servers` the
-server exes (`gateway download machine farm agent global shard`), `nmake gameserver`
-SR_GameServer.exe.
+`Build.ps1` is the only supported build entry point. It prepares the compiler and other
+prerequisites, asks for a folder of original executables when needed, and offers an interactive
+menu. For automated or scripted builds, pass `-Target`, for example
+`powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1 -Target servers`.
 
 Compiler and linker options follow the original binaries (PE headers, Rich headers, code
 patterns): `/O2 /GL /EHa /GS /MT`, link `/LTCG /DEBUG /INCREMENTAL:NO /RELEASE`, `/OPT:NOREF
@@ -48,13 +47,12 @@ from the `IBSNet` interface), the name is a guess.
 
 ## Toolchain
 
-```bat
-powershell -ExecutionPolicy Bypass -File toolchain\fetch_msvc8.ps1   :: ~20 s, ~300 MB in toolchain\msvc8sp1
-toolchain\env.cmd                                                   :: per shell: PATH/INCLUDE/LIB
-cl /nologo /O2 /MT /EHsc toolchain\test\hello.cpp
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1 -Target setup
 ```
 
-Origin and checks (the toolchain is a community redistribution, not an official download):
+The toolchain is downloaded and verified by `Build.ps1` (a community redistribution, not an
+official Microsoft download):
 
 - Archive `archaic-msvc/msvc800_sp1` pinned by SHA-256 (same pin as `jaenster/setup-msvc`).
 - `cl.exe` reports `14.00.50727.762`; the original EXEs' Rich headers say build 50727.

@@ -207,7 +207,8 @@ static void DispatchProtected(CAgentMainProcess* pProcess, CMsg* pMsg, int nInde
     try
     {
         DWORD dwTick = GetTickCount();
-        if (dwTick - g_dwXTrapLastBroadcastTick > XTRAP_BROADCAST_PERIOD)
+        if (XTrap_IsEnabled()
+            && dwTick - g_dwXTrapLastBroadcastTick > XTRAP_BROADCAST_PERIOD)
         {
             g_dwXTrapLastBroadcastTick = dwTick;
             XTrap_BroadcastStep1();
@@ -607,12 +608,13 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         pUser->byLoginResult = 0;
         pUser->wMacHigh = mac.wHigh;
         pUser->ResetTrafficCounter();
-        if (!g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
-                                      pUser->abXTrapSession))
+        if (XTrap_IsEnabled()
+            && !g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
+                                         pUser->abXTrapSession))
         {
             pUser->dwXTrapTick = GetTickCount();
         }
-        else
+        else if (XTrap_IsEnabled())
         {
             // "[For Xtrap] SessionInit failed user : %s " (Korean, code page 949)
             LogPrintf(0x2000000, "[For Xtrap] SessionInit \xbd\xc7\xc6\xd0 \xc0\xaf\xc0\xfa : %s ",
@@ -1065,6 +1067,12 @@ void CAgentMainProcess::OnMsg_220F(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // XTrap_CS_Step3. Other types are logged ("wrong packet sent!!").
 void CAgentMainProcess::OnMsg_2113(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
+    if (!XTrap_IsEnabled())
+    {
+        pMsg->SkipRemaining();
+        return;
+    }
+
     sUser* pUser = g_UserManager.Find(pMsg->m_dwSessionID);
     AGENT_XTRAP_PACKET answer;
     answer.abData[0] = 0;

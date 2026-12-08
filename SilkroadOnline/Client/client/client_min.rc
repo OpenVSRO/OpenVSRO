@@ -1,8 +1,8 @@
 // Minimal resources of sro_client.exe, written for this repository (no original data): the two
 // strings WinMain needs to register and create the game window (client.cpp: IDS_APP_TITLE 103,
 // IDC_CLIENT 109). The original exe also carries icons, cursors (CControler), the D3D framework's
-// menu / accelerators / device dialog and dialog 0xA4; "nmake client CLIENT_RES=<your sro_client.exe>"
-// links those instead of this file (tools\copy_pe_resources.py).
+// menu / accelerators / device dialog and dialog 0xA4; Build.ps1 uses the minimal resource set
+// when original inputs are unavailable.
 
 STRINGTABLE
 BEGIN

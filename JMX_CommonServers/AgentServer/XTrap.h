@@ -66,6 +66,9 @@ DWORD XTrap_LoadDll();
 // XTrap runs).
 DWORD XTrap_Initialize();
 
+void XTrap_SetEnabled(BOOL bEnabled);
+BOOL XTrap_IsEnabled();
+
 // sub_404820: true (and the user's tick restarted) when the user's last challenge is more than
 // XTRAP_STEP_INTERVAL ago; false for NULL.
 int XTrap_IsStepDue(sUser* pUser);

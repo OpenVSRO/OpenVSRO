@@ -37,6 +37,19 @@ CERTIFIER_PROCESS_POOL g_CertifierProcessPool;
 DOWNLOAD_SERVER_LIST g_DownloadServerList;
 std::list<FARM_MANAGER_ADDR> g_listFarmManagerAddr;
 
+static BOOL s_bIBUVEnabled = TRUE;
+static BOOL s_bPrivilegedIPManagerEnabled = TRUE;
+
+bool GatewayServer_IsIBUVEnabled()
+{
+    return s_bIBUVEnabled != FALSE;
+}
+
+bool GatewayServer_IsPrivilegedIPManagerEnabled()
+{
+    return s_bPrivilegedIPManagerEnabled != FALSE;
+}
+
 // CSingletonT<CIBUVProcess>::GetInstance with a check (AssertFail_wrap 0x407970,
 // AssertFail_wrap_2 0x407990).
 template <class T>
@@ -211,12 +224,35 @@ void CGatewayServer::SetDefaultEngineConfig()
 
 bool CGatewayServer::RegisterMainProcessTask()
 {
+    if (!ServerConfig_ParseBoolValue(ServerConfig_FindExtraValue("EnableIBUVProcess"), TRUE,
+                                     &s_bIBUVEnabled))
+    {
+        LogPrintf(0x2000001, "Invalid boolean value for Server.cfg key EnableIBUVProcess");
+        return false;
+    }
+    if (!ServerConfig_ParseBoolValue(ServerConfig_FindExtraValue("EnablePrivilegedIPManager"),
+                                     TRUE, &s_bPrivilegedIPManagerEnabled))
+    {
+        LogPrintf(0x2000001,
+                  "Invalid boolean value for Server.cfg key EnablePrivilegedIPManager");
+        return false;
+    }
+
     BSInstallSETranslator();
-    return g_pBSNet->RegisterProactor(SERVER_TASK_MAIN, NULL,
-                                      &CGatewayMainProcess::classCGatewayMainProcess, NULL)
-        && g_pBSNet->StartProactorWorkers(SERVER_TASK_MAIN, 1, 0, 0, 0, NULL)
-        && UserCertifier_InitProcessOverlapPool()
-        && g_pBSNet->RegisterProactor(GATEWAY_TASK_IBUV, NULL, &CIBUVProcess::classCIBUVProcess, NULL)
+    if (!g_pBSNet->RegisterProactor(SERVER_TASK_MAIN, NULL,
+                                    &CGatewayMainProcess::classCGatewayMainProcess, NULL)
+        || !g_pBSNet->StartProactorWorkers(SERVER_TASK_MAIN, 1, 0, 0, 0, NULL)
+        || !UserCertifier_InitProcessOverlapPool())
+        return false;
+
+    if (!s_bIBUVEnabled)
+    {
+        LogPrintf(0x2000001, "IBUV process disabled by Server.cfg; CAPTCHA challenges are skipped");
+        return true;
+    }
+
+    return g_pBSNet->RegisterProactor(GATEWAY_TASK_IBUV, NULL,
+                                      &CIBUVProcess::classCIBUVProcess, NULL)
         && g_pBSNet->StartProactorWorkers(GATEWAY_TASK_IBUV, 1, 0, 0, 0, NULL) != FALSE;
 }
 
@@ -378,11 +414,13 @@ bool CGatewayServer::OnLocalDataInitialized()
     query.m_pBuffer = abIPRange;
     query.m_nBufferSize = 8;
     query.m_nRowSize = 8;
-    if (query.ExecuteFormat("select * from _PrivilegedIP") < 0)
+    if (s_bPrivilegedIPManagerEnabled && query.ExecuteFormat("select * from _PrivilegedIP") < 0)
     {
         LogPrintf(0x2000001, "cannot load _PrivilegedIP Table");
         return FailLoadModuleVersions(pModules, pFiles);
     }
+    if (!s_bPrivilegedIPManagerEnabled)
+        LogPrintf(0x2000001, "Privileged IP manager disabled by Server.cfg");
 
     ShardService_BuildMap();
     DownloadServerList_Build();
@@ -395,6 +433,12 @@ bool CGatewayServer::OnLocalDataInitialized()
                                   NewStatCounter(1));
     MonitorGraph_AddCounterLocked(GATEWAY_COUNTER_CERTIFY_TIME, "Certify Elapsed Time Avg",
                                   NewStatCounter(2));
+
+    if (!s_bIBUVEnabled)
+    {
+        SetServerState(4);
+        return true;
+    }
 
     LogPrintf(0, "IBUV Initialization Start Now!");
     DWORD dwReserveCount;

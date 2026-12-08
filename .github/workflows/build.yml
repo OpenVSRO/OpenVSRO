@@ -40,11 +40,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: toolchain/msvc8sp1
-          key: msvc8sp1-${{ hashFiles('toolchain/fetch_msvc8.ps1') }}
+          key: msvc8sp1-${{ hashFiles('Build.ps1') }}
       - name: Fetch the VC++ 2005 SP1 toolchain (pinned, cross-checked)
         if: steps.cache.outputs.cache-hit != 'true'
         shell: pwsh
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File toolchain/fetch_msvc8.ps1
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1 -Target setup -NoOriginals
 
   dxsdk:
     runs-on: windows-2022
@@ -81,29 +81,29 @@ jobs:
         include:
           - target: servers
             files: |
-              build/bin/GatewayServer.exe
-              build/bin/DownloadServer.exe
-              build/bin/MachineManager.exe
-              build/bin/FarmManager.exe
-              build/bin/AgentServer.exe
-              build/bin/GlobalManager.exe
-              build/bin/SR_ShardManager.exe
+              build/server/bin/GatewayServer.exe
+              build/server/bin/DownloadServer.exe
+              build/server/bin/MachineManager.exe
+              build/server/bin/FarmManager.exe
+              build/server/bin/AgentServer.exe
+              build/server/bin/GlobalManager.exe
+              build/server/bin/SR_ShardManager.exe
           - target: gameserver
-            files: build/bin/SR_GameServer.exe
+            files: build/server/bin/SR_GameServer.exe
           - target: gfxfilemanager
-            files: build/bin/GFXFileManager.dll
+            files: build/client/bin/GFXFileManager.dll
           - target: launcher
-            files: build/bin/Silkroad.exe
+            files: build/client/bin/Silkroad.exe
           - target: client
             dxsdk: true
-            files: build/bin/sro_client.exe
+            files: build/client/bin/sro_client.exe
     name: build (${{ matrix.target }})
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
         with:
           path: toolchain/msvc8sp1
-          key: msvc8sp1-${{ hashFiles('toolchain/fetch_msvc8.ps1') }}
+          key: msvc8sp1-${{ hashFiles('Build.ps1') }}
           fail-on-cache-miss: true
       - if: matrix.dxsdk
         uses: actions/cache/restore@v4
@@ -111,11 +111,13 @@ jobs:
           path: dxsdk
           key: ${{ env.DXSDK_CACHE }}
           fail-on-cache-miss: true
-      - name: nmake ${{ matrix.target }}
-        shell: cmd
+      - name: Build ${{ matrix.target }}
+        shell: pwsh
         run: |
-          if "${{ matrix.dxsdk }}"=="true" set "DXSDK_LIB=%GITHUB_WORKSPACE%\dxsdk"
-          build.cmd ${{ matrix.target }}
+          if ('${{ matrix.dxsdk }}' -eq 'true') {
+            $env:DXSDK_LIB = Join-Path $PWD 'dxsdk'
+          }
+          & .\Build.ps1 -Target '${{ matrix.target }}' -NoOriginals
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}-${{ github.sha }}
