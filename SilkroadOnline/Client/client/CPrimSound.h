@@ -66,6 +66,11 @@ public:
     // the sound-buffer array (Release each interface, free the arrays).
     virtual void ClearElements();
 
+    // primary vtable slot 1 — overrides CPrim::OnQueryName: the original puts the OnCreateFromArchive body
+    // (0xC1EE40) itself in this slot too (one function overriding CPrim slot 1 and IPrimSound slot 1), so
+    // CResourceMgr::LoadPrimitive (kind 5) loads the sound. The names differ here, so this forwards.
+    virtual int OnQueryName(void* pName, int nContext);
+
     // ---- IPrimSound overrides (secondary vtable 0x00E0CA88) --------------------------------------------
 
     // slot 1 body (0xC1EE40; thunk 0xC1EF00, retn 8): acquire the sound device, store the base prim name,

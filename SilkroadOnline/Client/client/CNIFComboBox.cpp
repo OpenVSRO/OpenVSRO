@@ -209,7 +209,8 @@ void CNIFComboBox::OpenDropDown()
     pList->SetLayoutValue1(m_layoutValue1);
     pList->m_nMaxVisibleRows = m_nVisibleRows;
 
-    for ( LList<SNIFComboItem*>::Type::iterator it = m_listItems.begin(); it != m_listItems.end(); ++it )
+    // 0x4870B3..0x4871E7 walks the entries backwards, inserting each row at zero.
+    for ( LList<SNIFComboItem*>::Type::reverse_iterator it = m_listItems.rbegin(); it != m_listItems.rend(); ++it )
     {
         LWString strText;
         (*it)->font.GetText(&strText);
