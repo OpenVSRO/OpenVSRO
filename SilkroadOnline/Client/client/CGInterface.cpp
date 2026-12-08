@@ -3419,6 +3419,19 @@ void CGInterface::HandleEscape()
         pWnd->CloseWindow();
         return;
     }
+    if ( CIFWnd* pWnd = m_windows.FindValueByKey(WND_HONOR_RANK, true) )
+    {
+        pWnd->CloseWindow();
+        return;
+    }
+    if ( CIFWnd* pWnd = m_windows.FindValueByKey(CONTROL_QUEST_INFO, true) )
+    {
+        if ( pWnd->IsVisible() )
+        {
+            pWnd->CloseWindow();
+            return;
+        }
+    }
     if ( m_pWnd30->IsVisible() )
     {
         static_cast<CIFWnd*>(m_pWnd30)->CloseWindow();

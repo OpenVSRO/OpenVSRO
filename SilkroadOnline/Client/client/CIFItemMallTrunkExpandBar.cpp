@@ -16,7 +16,7 @@ SGWndRuntimeClass g_CIFItemMallTrunkExpandBarRuntimeClass("CIFItemMallTrunkExpan
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\ifitemmalltrunkexpbar.txt";
+    const char* const s_szLayout = "resinfo\\ifitemmalltrunkexpbar.txt";
 
     enum
     {

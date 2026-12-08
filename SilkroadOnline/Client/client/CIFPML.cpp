@@ -100,7 +100,7 @@ int CIFPML::DispatchEnabledPhases()
     if ( m_pLayer )
     {
         int nScrollY = 0;
-        if ( m_bScrollable && m_pScrollBar )
+        if ( m_pScrollBar )
             nScrollY = m_pScrollBar->m_nPos;
         m_pLayer->Draw(nScrollY);
     }
@@ -162,7 +162,10 @@ void CIFPML::UpdateScrollRange()
         if ( nRange < 0 )
             nRange = 0;
     }
-    pBar->Initialize((short)(rcWindow.bottom - kScrollTrackInset), 0, nRange, 1);
+    if ( pBar->m_wTrackLength > 0 )
+        pBar->SetRange(0, nRange, 1);
+    else
+        pBar->Initialize((short)(rcWindow.bottom - kScrollTrackInset), 0, nRange, 1);
 }
 
 // slot 1 of CLinkedScroll (0x649D90)
@@ -292,7 +295,7 @@ char CIFPML::SetText(const wchar_t* pszText)
         return 0;
     RebuildLayout();
     m_pDocument->ClearTags();
-    if ( m_bScrollable )
+    if ( m_bScrollable || m_pScrollBar )
         UpdateScrollRange();
     return 1;
 }

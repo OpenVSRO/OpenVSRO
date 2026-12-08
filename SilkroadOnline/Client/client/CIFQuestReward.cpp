@@ -107,7 +107,7 @@ char CIFQuestReward::OnCreate(int /*nParam*/)
     m_pScroll = static_cast<CIFVerticalScroll*>(m_resource.FindValueByKey(CONTROL_SCROLL, true));
     m_pScroll->SetPrimaryTextureName(LString(""), 0, 0);
     m_pScroll->SetTrackImages(LString(s_szScrollUp), LString(s_szScrollDown), LString(s_szScrollButton));
-    m_pScroll->Initialize(SCROLL_TRACK_LENGTH, 0, 0, 0);
+    m_pScroll->Initialize(SCROLL_TRACK_LENGTH, 0, 0, 1);
     m_pScroll->SetPrimaryTextureName(LString(s_szScrollLine), 0, 0);
     m_pText->SetQuotedMarkupUnescaping(1);
     m_bOpen = 1;
@@ -165,8 +165,9 @@ void CIFQuestReward::SetQuest(DWORD dwQuestId, BYTE byMode)
     CQuestData* pQuest = g_GlobalDataManager.FindQuest(dwQuestId);
     m_dwQuestId = dwQuestId;
     m_pTitle->SetText(g_TextStringManager.GetText(pQuest->m_str2)->c_str());
-    m_pText->SetText(g_TextStringManager.GetText(pQuest->m_str3)->c_str());
     m_pText->SetScrollBar(m_pScroll);
+    m_pText->SetText(g_TextStringManager.GetText(pQuest->m_str3)->c_str());
+    m_pScroll->SetPos(0);
     m_byMode = byMode;
     if ( byMode == MODE_GIVE_UP || byMode == MODE_GIVE_UP_7 || byMode == MODE_GIVE_UP_8 )
         m_pAction->SetText(g_TextStringManager.GetText(L"UIIT_STT_QUEST_GIVEUP")->c_str());

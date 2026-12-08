@@ -206,12 +206,14 @@ static void DispatchProtected(CAgentMainProcess* pProcess, CMsg* pMsg, int nInde
 {
     try
     {
+#ifndef AGENT_XTRAP_DETECTION_OFF
         DWORD dwTick = GetTickCount();
         if (dwTick - g_dwXTrapLastBroadcastTick > XTRAP_BROADCAST_PERIOD)
         {
             g_dwXTrapLastBroadcastTick = dwTick;
             XTrap_BroadcastStep1();
         }
+#endif
         if (!nIndex)
             BSAssertFail();
         pMsg->m_pOwner = (void*)(INT_PTR)nIndex;
@@ -607,12 +609,14 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         pUser->byLoginResult = 0;
         pUser->wMacHigh = mac.wHigh;
         pUser->ResetTrafficCounter();
-        if (!g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
+#ifndef AGENT_XTRAP_DETECTION_OFF
+        if (g_pfnXTrap_S_SessionInit &&
+            !g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
                                       pUser->abXTrapSession))
         {
             pUser->dwXTrapTick = GetTickCount();
         }
-        else
+        else if (g_pfnXTrap_S_SessionInit)
         {
             // "[For Xtrap] SessionInit failed user : %s " (Korean, code page 949)
             LogPrintf(0x2000000, "[For Xtrap] SessionInit \xbd\xc7\xc6\xd0 \xc0\xaf\xc0\xfa : %s ",
@@ -620,6 +624,7 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             LogPrintf(0x2000001, "[For Xtrap] SessionInit \xbd\xc7\xc6\xd0 \xc0\xaf\xc0\xfa : %s ",
                       pUser->strID.c_str());
         }
+#endif
         if (!g_UserManager.Register(pUser))
         {
             pUser->Release();
@@ -1081,6 +1086,8 @@ void CAgentMainProcess::OnMsg_2113(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         return;
     }
     *pMsg >> answer;
-    if (answer.abData[0] == 2)
+#ifndef AGENT_XTRAP_DETECTION_OFF
+    if (answer.abData[0] == 2 && g_pfnXTrap_CS_Step3)
         g_pfnXTrap_CS_Step3(pUser->abXTrapSession, answer.abData + 1);
+#endif
 }

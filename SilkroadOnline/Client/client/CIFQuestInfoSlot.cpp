@@ -12,7 +12,7 @@ SGWndRuntimeClass g_CIFQuestInfoSlotRuntimeClass("CIFQuestInfoSlot", CIFQuestInf
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\ifquestinfoslot.txt";
+    const char* const s_szLayout = "resinfo\\ifquestinfoslot.txt";
 }
 
 // 0x731C00

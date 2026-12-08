@@ -126,6 +126,7 @@ namespace
     const DWORD kColorUnusedSocket   = 0xFFC8C8C8;
     const DWORD kColorRequirement    = 0xFFEFDAA4;    // the next-level requirement lines
     const DWORD kColorUnmet          = 0xFFFF4A4A;    // a requirement the player does not meet
+    const DWORD kColorEquipmentClass = 0xFFEFDAA4;    // matches kItemTypeLineColor (item type & mounting part)
 
     const DWORD kPetInventoryBuffCode = 0x42435331;   // passed to SItemExtraData::FindStream (unused there)
 }
@@ -958,7 +959,7 @@ void CIFSlotWithHelp::AppendEquipmentClass(CIFHelperBubbleWindow* pBubble)
     BYTE byClass = (BYTE)((byDegree - 1) / 3 + 1);
     wchar_t szLine[256];
     swprintf_s(szLine, 256, Text(L"UIIT_TOOLTIP_EQUIPMENT_CLASS"), byClass);
-    pBubble->AddTextLine(LWString(szLine), 0, kColorWhite, 0, 1);
+    pBubble->AddTextLine(LWString(szLine), 0, kColorEquipmentClass, 0, 1);
 }
 
 // 0x66F210

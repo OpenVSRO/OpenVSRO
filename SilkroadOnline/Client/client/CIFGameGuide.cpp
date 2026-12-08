@@ -112,7 +112,7 @@ char CIFGameGuide::OnCreate(int nParam)
     static_cast<CIFPML*>(m_pContent)->SetQuotedMarkupUnescaping(1);
     m_pScroll = static_cast<CIFVerticalScroll*>(m_resource.FindValueByKey(CONTROL_SCROLL, true));
     m_pScroll->SetPrimaryTextureName(LString(""), 0, 0);
-    m_pScroll->Initialize(CREATE_TRACK_LENGTH, 0, 0, 0);
+    m_pScroll->Initialize(START_TRACK_LENGTH, 0, 0, 1);
     m_pScroll->SetTrackImages(LString(s_szScrollUp), LString(s_szScrollDown), LString(s_szScrollThumb));
 
     CIFTextBox* pText1 = static_cast<CIFTextBox*>(m_resource.FindValueByKey(CONTROL_START_TEXT1, true));
@@ -193,7 +193,7 @@ void CIFGameGuide::SetSidePanelState(DWORD dwEvent, BYTE bShow)
 void CIFGameGuide::ShowStartPage(BYTE bShow)
 {
     m_pContent->SetText(NULL);
-    m_pScroll->Initialize(START_TRACK_LENGTH, 0, 0, 0);
+    m_pScroll->Initialize(START_TRACK_LENGTH, 0, 0, 1);
     if ( bShow && m_pMenu->GetSelectedCategory() == CIFGGMenu::CATEGORY_EVENT )
     {
         m_resource.FindValueByKey(CONTROL_START_ICON, true)->SetVisible(0);
@@ -210,9 +210,9 @@ void CIFGameGuide::ShowStartPage(BYTE bShow)
 // 0x765690
 void CIFGameGuide::SetGuideContent(const wchar_t* pszText)
 {
+    static_cast<CIFPML*>(m_pContent)->SetScrollBar(m_pScroll);     // CLinkedScroll slot 0
     m_pContent->SetText(pszText);
     m_pScroll->SetPos(0);
-    static_cast<CIFPML*>(m_pContent)->SetScrollBar(m_pScroll);     // CLinkedScroll slot 0
 }
 
 // 0x7656E0
