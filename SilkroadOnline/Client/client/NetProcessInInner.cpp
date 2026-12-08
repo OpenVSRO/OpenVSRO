@@ -1244,8 +1244,9 @@ void CNetProcessIn::OnItemUseResult(CMsgStreamBuffer* pMsg)
                     BSDebugOutput("Recovery Structure Casting Start");
                     CIFWnd* pGauge = g_pCGInterface->m_windows.FindValueByKey(CONTROL_DELAY_GAUGE_BOARD, true);
                     // The skill of the kit's first special reference is looked up (loaded on demand);
-                    // the result is not used.
-                    g_GlobalDataManager.FindSkillDataOnDemand(pRecord->pSpecialItemRefs->begin()->dwLinkedId)->GetRecord();
+                    // the result is not used. 0x87A7B0 (case 10): begin() dereferenced through the
+                    // checked iterator (an empty list throws std::out_of_range); at(0) reproduces it.
+                    g_GlobalDataManager.FindSkillDataOnDemand(pRecord->pSpecialItemRefs->at(0).dwLinkedId)->GetRecord();
                     static_cast<CIFDelayGaugeBoard*>(pGauge)->AddDelay(DELAY_GAUGE_RECOVERY, pUsed->GetRefItemId(), 0, 0);
                     CIFInventory* pInventoryNow = g_pCGInterface->GetMainPopup()->GetInventory();
                     CNIFUnderMenuBar* pUnderBar =

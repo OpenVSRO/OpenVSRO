@@ -184,7 +184,9 @@ void CIFDelayInfo::SetupByType(BYTE byKind, DWORD dwArg, DWORD dwSeconds)
         SItemRecord* pItem = g_GlobalDataManager.GetItemData(dwArg);
         m_pCaption->SetText(g_TextStringManager.GetText(pItem->strNameStrID)->c_str());
         // The duration: the third param of the skill the item's first reference links.
-        CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(pItem->pSpecialItemRefs->front().dwLinkedId);
+        // 0x7B1BF0 (case 4): the original dereferences begin() through the checked iterator; an
+        // empty list throws std::out_of_range. at(0) reproduces that throw deterministically.
+        CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(pItem->pSpecialItemRefs->at(0).dwLinkedId);
         SetDuration(pSkill->GetRecord()->anParam[2]);
         break;
     }

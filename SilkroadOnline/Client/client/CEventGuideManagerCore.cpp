@@ -79,11 +79,16 @@ static void CollectItemConditions(DWORD dwItemRefId, LVector<int>::Type& out)
             // The COS the item refers to (its reference list, SItemRecord::pSpecialItemRefs): without
             // a second parameter string the first entry; else the entry of the character level (the
             // last one whose level is reached, the first one at any rate).
+            // 0x9793F8..0x979419: with an empty astrParam[1] the original dereferences begin() through
+            // the checked iterator (FUN_00573B50/FUN_00573520): an empty list throws
+            // std::out_of_range("invalid vector<T> subscript"), it is NOT tolerated. In builds without
+            // _SECURE_SCL_THROWS, front() on an empty list is undefined behaviour; at(0) reproduces the
+            // original's deterministic std::out_of_range with any STL configuration.
             LVector<SItemReferenceEntry>::Type& refs = *pItem->pSpecialItemRefs;
             DWORD dwRepRef = 0;
             if (pItem->astrParam[1].empty())
             {
-                dwRepRef = refs.front().dwRefObjId;
+                dwRepRef = refs.at(0).dwRefObjId;
             }
             else
             {

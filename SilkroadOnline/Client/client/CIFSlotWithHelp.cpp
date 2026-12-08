@@ -4165,11 +4165,12 @@ int CIFSlotWithHelp::GetPreviewReinforcementLevel()
 }
 
 // 0x67A480: the effect lines of the skill an item casts (the first entry of its special-item
-// references, SItemRecord +0x548).
+// references, SItemRecord +0x548). The original dereferences begin() through the checked iterator
+// (FUN_00572180 on empty): an empty list throws std::out_of_range; at(0) reproduces that.
 void CIFSlotWithHelp::AppendItemSkillHelp(CIFHelperBubbleWindow* pBubble)
 {
     const SItemRecord* pRecord   = g_GlobalDataManager.GetItemData(m_pItem->GetRefItemId());
-    const DWORD        dwSkillId = pRecord->pSpecialItemRefs->front().dwLinkedId;
+    const DWORD        dwSkillId = pRecord->pSpecialItemRefs->at(0).dwLinkedId;
     CSkillData*        pSkill    = g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId);
 
     SSkillTooltipInfo info;
