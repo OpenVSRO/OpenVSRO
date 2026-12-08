@@ -114,6 +114,12 @@ void CPrimSound::ClearElements()
 // IPrimSound overrides
 // ------------------------------------------------------------------------------------------------
 
+// Primary vtable slot 1 (0xC1EE40 as well): the name and the load context (the sound descriptor).
+int CPrimSound::OnQueryName(void* pName, int nContext)
+{
+    return OnCreateFromArchive(static_cast<const LString*>(pName), reinterpret_cast<const void*>(nContext));
+}
+
 // 0xC1EE40 (secondary vtable slot 1; thunk 0xC1EF00)
 int CPrimSound::OnCreateFromArchive(const LString* pName, const void* pDesc)
 {

@@ -1686,7 +1686,7 @@ void CIDecoSkill::UpdateAttachedEffectTransform(SActiveEffect* pEffect)
             D3DXMatrixIdentity(&matRotation);
             switch (pPhase->byRotationTurns)
             {
-            case 0: D3DXMatrixRotationY(&matRotation, pPhase->fRotation); break;   // 0x43CDA0
+            case 0: Matrix44_RotationY(reinterpret_cast<Matrix44*>(&matRotation), pPhase->fRotation); break;   // 0x43CDA0
             case 1: D3DXMatrixRotationX(&matRotation, pPhase->fRotation); break;   // 0x9ECC10
             case 2: D3DXMatrixRotationZ(&matRotation, pPhase->fRotation); break;   // 0xA4D820
             }

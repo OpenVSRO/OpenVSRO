@@ -19736,7 +19736,7 @@ sro_client	0x4e8560	sub_4E8560	CharacterVisualChange::Condition::EvaluateSeconda
 sro_client	0xbc4960	sub_BC4960	CSubPrim::CSubPrim
 sro_client	0xbc4980	sub_BC4980	CSubPrim::~CSubPrim
 sro_client	0xbc4f10	sub_BC4F10	CSubPrim::scalar deleting destructor
-sro_client	0xbc4950	sub_BC4950	CSubPrim::OnNoOp
+sro_client	0xbc4950	sub_BC4950	CSubPrim::Release
 sro_client	0xb6d785	sub_B6D785	DNameNode::DNameNode
 sro_client	0xbc7f80	sub_BC7F80	IResObject::IResObject
 sro_client	0xbca590	sub_BCA590	IResObject::~IResObject
@@ -19777,7 +19777,7 @@ sro_client	0xc41380	sub_C41380	IObjRenderer::~IObjRenderer scalar deleting destr
 sro_client	0xc02090	sub_C02090	IVertexBuffer::IVertexBuffer
 sro_client	0xc02640	sub_C02640	IVertexBuffer::~IVertexBuffer
 sro_client	0xc027d0	sub_C027D0	IVertexBuffer::~IVertexBuffer scalar deleting destructor (vslot 0)
-sro_client	0xc020b0	nullsub_3773	IVertexBuffer::ReservedSlot1 (vslot 1)
+sro_client	0xc020b0	nullsub_3773	IVertexBuffer::Release (vslot 1)
 sro_client	0xc020c0	sub_C020C0	IVertexBuffer::InitializeDescriptor (vslot 2)
 sro_client	0xba3bf0	sub_BA3BF0	CMsgHandler::CMsgHandler
 sro_client	0x97f9f0	sub_97F9F0	CMallItemData::CMallItemData
@@ -21209,7 +21209,7 @@ sro_client	0x9c4a10	sub_9C4A10	CIObject::CreateObject
 sro_client	0x9c4040	sub_9C4040	CIObject::DestroyObject
 sro_client	0x9c4180	sub_9C4180	CIObject::Update (vslot 9)
 sro_client	0x9c4aa0	sub_9C4AA0	CIObject::Render (vslot 10)
-sro_client	0x9c4230	sub_9C4230	CIObject::SetModelOption (vslot 14)
+sro_client	0x9c4230	sub_9C4230	CIObject::OnRegionShift (vslot 14)
 sro_client	0x4df110	nullsub_1123	CIObject::OnTransformChanged (vslot 15)
 sro_client	0x4df120	sub_4DF120	CIObject::RefreshModel (vslot 16)
 sro_client	0x4df130	sub_4DF130	CIObject::GetLodDistance (vslot 17)
@@ -23134,7 +23134,7 @@ sro_client	0x4b5e00	sub_4B5E00	CFileMem::~CFileMem
 sro_client	0x4b5e20	sub_4B5E20	CFileMem::~CFileMem
 sro_client	0x4b5e80	sub_4B5E80	CFileMem::Close
 sro_client	0x4b5eb0	sub_4B5EB0	CFileMem::Flush
-sro_client	0x4b5f90	sub_4B5F90	CFileMem::WriteAt
+sro_client	0x4b5f90	sub_4B5F90	CFileMem::ReadAt
 sro_client	0x4b60a0	sub_4B60A0	CFileLegacy::~CFileLegacy
 sro_client	0x4b60c0	sub_4B60C0	CFileLegacy::~CFileLegacy
 sro_client	0x4b6480	sub_4B6480	CFileLegacy::SeekTo
@@ -36876,3 +36876,4 @@ GFXFileManager	0x10001bee	sub_10001BEE	UnregisterFMInfo
 GFXFileManager	0x1000bcc4	sub_1000BCC4	InitExePath
 GFXFileManager	0x10011cf0	sub_10011CF0	CBlowFish::~CBlowFish (body)
 GFXFileManager	0x1000f3e1	??1?$call@IV?$function@$$A6AXABI@Z@tr1@std@@@Concurrency@@UAE@XZ	CWFileManager::~CWFileManager (body)
+sro_client	0x4b5fe0	sub_4B5FE0	CFileMem::WriteAt
