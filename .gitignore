@@ -1,11 +1,14 @@
-# portable toolchain is downloaded by toolchain/fetch_msvc8.ps1, never committed
+# portable toolchain is downloaded and verified by Build.ps1, never committed
 toolchain/msvc8sp1/
-toolchain/_dl/
-# junction to the DirectX SDK and the machine specific variables, both from tools/setup.ps1
+toolchain/_downloads/
+toolchain/mingw-gcc/
+toolchain/python/
+# optional local DirectX SDK junction
 toolchain/dxsdk
-toolchain/local.cmd
 # build outputs
 build/
+/dist/
+/dist_out/
 *.obj
 *.exe
 *.pdb

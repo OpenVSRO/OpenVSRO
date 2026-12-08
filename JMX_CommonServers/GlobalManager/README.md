@@ -52,7 +52,7 @@ AgentServer with a few older blocks in the BSLib database layer. The differences
 shared sources under `#ifdef JMX_FRAMEWORK_2011` and `JMX_FRAMEWORK_2011_01` (see
 `JMX_ServerFramework\FRAMEWORK_2011.md`, "January 2011 (GlobalManager)"); the libraries are built a
 third time with `GLOBAL_DEFS` into `build\lib\global` (`GLOBAL_LIBS`), and everything of this
-folder is compiled with the same defines. `nmake global` builds
+folder is compiled with the same defines. `Build.ps1 -Target global` builds
 `build\bin\GlobalManager.exe` (GUI subsystem; ADVAPI32, GDI32, KERNEL32, ODBC32, USER32, WS2_32,
 iphlpapi and ole32 like the original).
 

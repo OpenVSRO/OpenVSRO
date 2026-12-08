@@ -1,5 +1,6 @@
 #include "PrivilegedIPManager.h"
 
+#include "GatewayServer.h"
 #include "ServerFramework/ServerDataExtern.h"
 
 CPrivilegedIPManager g_PrivilegedIPManager;
@@ -34,5 +35,6 @@ BOOL CPrivilegedIPManager::Contains(DWORD dwIP)
 
 BOOL IsPrivilegedIP(DWORD dwIP)
 {
-    return g_PrivilegedIPManager.Contains(dwIP);
+    return GatewayServer_IsPrivilegedIPManagerEnabled()
+        && g_PrivilegedIPManager.Contains(dwIP);
 }

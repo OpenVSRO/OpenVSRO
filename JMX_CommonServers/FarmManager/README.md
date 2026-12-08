@@ -32,7 +32,7 @@ the sources compile exactly as before, so the other servers do not see these blo
 Two of the differences change class layouts (`CServerProcessMain` loses a virtual slot,
 `CServerArchitectureView` is 4 bytes shorter), and the others are spread over BSLib, BSNet and the
 framework. So that no object of the FarmManager link mixes the 2007 and 2008 versions of a class,
-`nmake farm` builds all three libraries a second time from the same sources:
+`Build.ps1 -Target farm` builds all three libraries a second time from the same sources:
 
 - `FARM_DEFS` = `/DJMX_FRAMEWORK_2007 /DSERVER_MODULE_NAME="FarmManager"
   /DSERVER_CONFIG_MODULE_NAME="FarmManager"`;

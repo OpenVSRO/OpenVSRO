@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings every ide\*.vcxproj shares. The build itself is the repository's nmake build:
-     these are Makefile ("NMake") projects, so the IDE only runs build.cmd and uses the values
-     below for navigation and IntelliSense. -->
+<!-- Shared IDE settings. The Makefile projects call the unified PowerShell build entry point;
+     the IDE compiler is used only for navigation and IntelliSense. -->
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</RepoRoot>
-    <OpenVsroBuild>"$(RepoRoot)build.cmd"</OpenVsroBuild>
+    <OpenVsroBuild>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(RepoRoot)Build.ps1" -Target</OpenVsroBuild>
     <!-- CFLAGS of the Makefile, without the code generation switches. -->
     <OpenVsroDefines>WIN32;NDEBUG;_WINDOWS;_WIN32_WINNT=0x0500;WIN32_LEAN_AND_MEAN;_SECURE_SCL_THROWS=1;_CRT_SECURE_NO_DEPRECATE</OpenVsroDefines>
     <OpenVsroIncludes>$(RepoRoot);$(RepoRoot)JMX_Library;$(RepoRoot)JMX_ServerFramework;$(RepoRoot)JMX_CommonServers;$(RepoRoot)toolchain\msvc8sp1\VC\include;$(RepoRoot)toolchain\msvc8sp1\VC\atlmfc\include;$(RepoRoot)toolchain\msvc8sp1\VC\PlatformSDK\Include</OpenVsroIncludes>

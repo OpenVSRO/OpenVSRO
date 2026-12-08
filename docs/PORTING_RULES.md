@@ -6,7 +6,7 @@ Every porter/cleanup fork reads this before writing code. It consolidates the ru
 Not 100% byte-identical. The bar is, in order:
 1. **Works as expected** — behaviour-equivalent to the original binary. Reproduce the intended logic faithfully; do not redesign or add features.
 2. **Readable** — idiomatic C++: real library types, named structs/fields, semantic names.
-3. **Compiles clean** on the repo VC2005 SP1 toolchain (`cmd //c "call toolchain\env.cmd && nmake client_lib FAST=1"`).
+3. **Compiles clean** on the repo VC2005 SP1 toolchain (`powershell -NoProfile -ExecutionPolicy Bypass -File Build.ps1 -Target client_lib -Fast`).
 
 Original **bugs/quirks** are catalogued in `docs/original-bugs/` (ID-tagged, e.g. `BUG(CL-0983)`), fixed LAST. If you spot one, add a `// BUG(ID)` comment and keep going — do not go out of your way to bit-reproduce it.
 

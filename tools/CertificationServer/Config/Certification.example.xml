@@ -24,7 +24,8 @@
 
     <!-- extension: the silk data hash key is read from your SR_GameServer.exe at start-up
          (relative paths are relative to this file). -->
-    <SilkHashKeySource>..\..\SR_GameServer.exe</SilkHashKeySource>
+    <SilkHashKeySource>..\SR_GameServer.exe</SilkHashKeySource>
+    <SilkHashKey>Your_SilkData_Hash_Key_Here</SilkHashKey>
   </Billing>
 
   <!-- extension: name of this server's row in table Module (default Certification) -->
@@ -33,7 +34,7 @@
   <!-- extension: handshake security. "None" (default) is what Replace.Certification sends.
        "Basic" turns on Blowfish and the count/CRC bytes like a JMX server module; it needs the
        CRC seed table from GatewayServer.exe or a SecurityConstants.inl. -->
-  <Security Mode="None" ConstantsSource="..\..\GatewayServer.exe"/>
+  <Security Mode="None" ConstantsSource="..\GatewayServer.exe"/>
 
   <!-- extension: listen address override. Default: PrivateIP of the certification body's
        machine and its BindPort, from the certification tables. -->

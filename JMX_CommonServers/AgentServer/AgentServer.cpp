@@ -78,6 +78,15 @@ void CAgentServer::SetDefaultEngineConfig()
 
 bool CAgentServer::RegisterMainProcessTask()
 {
+    BOOL bXTrapEnabled;
+    if (!ServerConfig_ParseBoolValue(ServerConfig_FindExtraValue("EnableXTrap"), TRUE,
+                                     &bXTrapEnabled))
+    {
+        LogPrintf(0x2000001, "Invalid boolean value for Server.cfg key EnableXTrap");
+        return false;
+    }
+    XTrap_SetEnabled(bXTrapEnabled);
+
     BSInstallSETranslator();
     return g_pBSNet->RegisterProactor(SERVER_TASK_MAIN, NULL,
                                       &CAgentMainProcess::classCAgentMainProcess, NULL)
@@ -98,6 +107,11 @@ bool CAgentServer::OnLocalDataInitialized()
     MonitorGraph_AddCounterLocked(AGENT_COUNTER_MSG_SENT_BYTES, "MsgSentBytes",
                                   NewCounter(CAgentServer::ReadMsgSentCounter, 1));
     g_UserManager.LoadTrafficFilterConfig();
+    if (!XTrap_IsEnabled())
+    {
+        LogPrintf(0x2000001, "XTrap disabled by Server.cfg");
+        return true;
+    }
     if (XTrap_Initialize())
     {
         LogPrintf(0x2000000, "###   XTrap Initialized Deactivated   ###");

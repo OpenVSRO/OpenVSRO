@@ -27,6 +27,18 @@ BYTE g_abXTrapMap[XTRAP_MAP_COUNT][XTRAP_MAP_SIZE];
 
 DWORD g_dwXTrapLastBroadcastTick;
 
+static BOOL s_bXTrapEnabled = TRUE;
+
+void XTrap_SetEnabled(BOOL bEnabled)
+{
+    s_bXTrapEnabled = bEnabled;
+}
+
+BOOL XTrap_IsEnabled()
+{
+    return s_bXTrapEnabled;
+}
+
 // BUG(AS-004): XTrap_S_SetActiveCode (and XTrap_S_SaveLog) are not among the checked procedures,
 // although XTrap_Initialize calls XTrap_S_SetActiveCode.
 DWORD XTrap_LoadDll()
@@ -114,6 +126,9 @@ int XTrap_IsStepDue(sUser* pUser)
 // e.g. the traffic filter, 0x620D, 0x6905).
 void XTrap_BroadcastStep1()
 {
+    if (!XTrap_IsEnabled())
+        return;
+
     BYTE abChallenge[1 + XTRAP_PACKET_SIZE];
     abChallenge[0] = 0;
     memset(abChallenge + 1, 0, XTRAP_PACKET_SIZE);

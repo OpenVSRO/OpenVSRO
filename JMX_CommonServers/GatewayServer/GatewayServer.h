@@ -45,11 +45,11 @@ public:
     // SetDefaultAppParams (0x403c20): engine flags 0x13, 100 pending accepts, security mode 3.
     virtual void SetDefaultEngineConfig();                                  // 3
     // CreateProcesses (0x403c80): structured exceptions become C++ exceptions, then the main
-    // process (CGatewayMainProcess), the certifier processes and the IBUV process.
+    // process (CGatewayMainProcess), the certifier processes and optionally the IBUV process.
     virtual bool RegisterMainProcessTask();                                 // 7
     // InitDBAndModuleVersions (0x403da0): client versions of Server.cfg, databases, module
-    // versions, privileged addresses, shards, download servers, notices, monitor graphs, the
-    // IBUV process; state 4.
+    // versions, optional privileged addresses, shards, download servers, notices, monitor graphs
+    // and optionally the IBUV process; state 4.
     virtual bool OnLocalDataInitialized();                                  // 11
     // vf12 (0x404d20): frees the gateway data and closes the databases. False.
     virtual bool OnShutdown();                                              // 12
@@ -89,6 +89,9 @@ extern SYSTEMTIME g_stGatewayLocalDataTime;
 // 0x4F9C94 / 0x4F9C98: sessions created / lost since the graph last read them.
 extern DWORD g_dwGatewaySessionCreated;
 extern DWORD g_dwGatewaySessionLost;
+
+bool GatewayServer_IsIBUVEnabled();
+bool GatewayServer_IsPrivilegedIPManagerEnabled();
 
 // The certifier processes (0x53ADA8): task ID -> task, the round-robin cursor and the
 // certification time statistics (sum and count, read and reset by the monitor graph).

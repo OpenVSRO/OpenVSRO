@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Libraries: "nmake all" of the repository Makefile, driven from the IDE.
-     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
-     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first. -->
+<!-- Libraries: the unified Build.ps1 entry point drives the repository Makefile. -->
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Release|Win32">
@@ -24,10 +22,10 @@
     <Import Project="OpenVSRO.props" />
   </ImportGroup>
   <PropertyGroup>
-    <OutDir>$(RepoRoot)build\bin\</OutDir>
+    <OutDir>$(RepoRoot)build\lib\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\</IntDir>
     <NMakeBuildCommandLine>$(OpenVsroBuild) all</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean all</NMakeReBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) all -Clean</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\lib\BSLib.lib</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>

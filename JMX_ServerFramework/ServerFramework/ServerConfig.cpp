@@ -1,6 +1,7 @@
 #include "ServerConfig.h"
 
 #include <stdlib.h>
+#include <string.h>
 #include <strsafe.h>
 
 #include "BSLib/BSDebug.h"
@@ -186,6 +187,31 @@ const char* ServerConfig_FindExtraValue(const char* pszKey)
     return it->second.c_str();
 }
 #endif
+
+bool ServerConfig_ParseBoolValue(const char* pszValue, BOOL bDefaultValue, BOOL* pbValue)
+{
+    if (!pbValue)
+        return false;
+    if (!pszValue)
+    {
+        *pbValue = bDefaultValue;
+        return true;
+    }
+
+    if (!_stricmp(pszValue, "1") || !_stricmp(pszValue, "true")
+        || !_stricmp(pszValue, "yes") || !_stricmp(pszValue, "on"))
+    {
+        *pbValue = TRUE;
+        return true;
+    }
+    if (!_stricmp(pszValue, "0") || !_stricmp(pszValue, "false")
+        || !_stricmp(pszValue, "no") || !_stricmp(pszValue, "off"))
+    {
+        *pbValue = FALSE;
+        return true;
+    }
+    return false;
+}
 
 bool ServerConfig_Load()
 {
