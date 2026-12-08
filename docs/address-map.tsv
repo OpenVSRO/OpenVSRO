@@ -36660,7 +36660,7 @@ sro_client	0x81e2f0	sub_81E2F0	CInterfaceNetSender::SendStallBuy
 sro_client	0x825f50	sub_825F50	CInterfaceNetSender::SendItemMoveByKinds
 sro_client	0xbf8970	WriteMaterialRecord	operator<<(CJArchiveFm&, const SPrimMtrlData&)
 sro_client	0xbf88a0	sub_BF88A0	operator<<(CJArchiveFm&, const SPrimMtrlTexture&)
-sro_client	0xb3f380	sub_B3F380	AppendSystemInfo (stand-in, CSysInfo unported)
+sro_client	0xb3f380	sub_B3F380	AppendSystemInfo
 sro_client	0xb78ee0	sub_B78EE0	XTrap_C_KeepAlive (stand-in)
 sro_client	0xb78fd0	sub_B78FD0	XTrap_CS_Step2 (stand-in)
 GFXFileManager	0x1000baf0	sub_1000BAF0	CPFileManager::CPFileManager

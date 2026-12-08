@@ -15,6 +15,7 @@
 #include "SGWndRuntimeClass.h"
 #include "SLogEntry.h"
 #include "CGame.h"                              // g_Game (the main frame object, its settings)
+#include "CSysInfo.h"                           // AppendSystemInfo (0xB3F380) of the crash report
 #include "XTrapClient.h"                         // XTrap_C_KeepAlive (0xB78EE0)
 #include "CPSTitle.h"                            // the server list screen: WndProc hands it the server-status message
 #include "StringConvert.h"                      // WideToLString
@@ -22,49 +23,12 @@
 #include <stdlib.h>                             // srand, rand, atol, __argv
 #include <string.h>                             // strlen, strcpy_s, strcat_s
 #include <wchar.h>                              // wcslen, wcscpy_s
-#include <string>
 
 // --- system information of the crash report -------------------------------------------------------------
-// 0xB3F380: append the "OS : ..", "CPU : .." and "Memory : .." lines to *pOut. The original fills a
-// CSysInfo object (0xB40AE0 .. 0xB41EF0, a third-party system-information class: OS name and build, CPU
-// name, memory totals) and formats three of its values.
-// TODO(port): 0xB3F380 body not recovered (CSysInfo unported); the lines come from GetVersionEx, the
-// registry CPU name and GlobalMemoryStatusEx instead.
-static void AppendSystemInfo(std::string* pOut)
-{
-    char szLine[1024];
-
-    OSVERSIONINFOA osvi;
-    memset(&osvi, 0, sizeof(osvi));
-    osvi.dwOSVersionInfoSize = sizeof(osvi);
-    GetVersionExA(&osvi);
-    char szOs[256];
-    sprintf_s(szOs, 256, "Windows %lu.%lu %s", osvi.dwMajorVersion, osvi.dwMinorVersion, osvi.szCSDVersion);
-    sprintf_s(szLine, 1024, "OS : %s (build %d)\r\n", szOs, (int)osvi.dwBuildNumber);
-    pOut->append(szLine);
-
-    char szCpu[256] = "";
-    HKEY hKey;
-    if ( RegOpenKeyExA(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", 0, KEY_READ,
-                       &hKey) == ERROR_SUCCESS )
-    {
-        DWORD dwSize = sizeof(szCpu) - 1;
-        RegQueryValueExA(hKey, "ProcessorNameString", NULL, NULL, reinterpret_cast<BYTE*>(szCpu), &dwSize);
-        RegCloseKey(hKey);
-    }
-    sprintf_s(szLine, 1024, "CPU : %s\r\n", szCpu);
-    pOut->append(szLine);
-
-    MEMORYSTATUSEX status;
-    memset(&status, 0, sizeof(status));
-    status.dwLength = sizeof(status);
-    GlobalMemoryStatusEx(&status);
-    sprintf_s(szLine, 1024, "Memory : Physical(%.1fMB), Page(%.1fMB), Virtual(%.1fMB)\r\n",
-              (double)status.ullTotalPhys / 1024.0 / 1024.0,
-              (double)status.ullTotalPageFile / 1024.0 / 1024.0,
-              (double)status.ullTotalVirtual / 1024.0 / 1024.0);
-    pOut->append(szLine);
-}
+// 0xB3F380 AppendSystemInfo: append the "OS : ..", "CPU : .." and "Memory : .." lines to an LString.
+// It fills a CSysInfo object (0xB40AE0 .. 0xB41EF0, the system-information class: OS name and build,
+// CPU name, memory totals), formats three of its values and destroys the object. The port is in
+// CSysInfo.cpp.
 
 // --- resources (the wizard's resource.h ids) ------------------------------------------------------------
 enum
@@ -427,8 +391,8 @@ LONG WINAPI TopLevelExceptionFilter(EXCEPTION_POINTERS* pExceptionInfo)
 
     // 3. the information block: system, graphics card and driver, build stamp
     DWORD dwInfoOffset = SetFilePointer(hFile, 0, NULL, FILE_CURRENT);
-    std::string strSystem;
-    AppendSystemInfo(&strSystem);   // 0xB3F380
+    LString strSystem;
+    AppendSystemInfo(strSystem);   // 0xB3F380
     LString strInfo(strSystem.c_str());
     if ( g_pCamera )
     {
