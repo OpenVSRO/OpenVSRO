@@ -102,9 +102,9 @@ public:
     int SendRegistration(DWORD dwJID);
     // sub_669DD0 (player in eax, NPC in edi, manager pushed; CGObjChar::
     // WriteAvailableInteractions): for "NPC_BATTLE_ARENA_MANAGER" (code name substring) and a
-    // player while the shard has the battle arena: 0x8000 for a JID that is not registered,
-    // else the WORDs +0x10E | +0x10C. 0 otherwise (ax; the 0x8000 / 0 paths keep the upper
-    // half of eax).
+    // player while the shard has the battle arena: 0x8000 for a JID that is registered (offer
+    // cancel), else the WORDs +0x10E | +0x10C. 0 otherwise (ax; the 0x8000 / 0 paths keep the
+    // upper half of eax).
     WORD GetNPCFlags(CGObjChar* pPC, CGObjChar* pNPC);
     // sub_667620 (row in al, column in dl, manager in ecx; sub_6685E0): the BYTE of the
     // table +00 and the DWORD of the table +0x68 (3 columns a row) are reset (0 / -1). The

@@ -140,8 +140,8 @@ void CNIFCheckBox::SetCheckMarkTexture(LString strName)
     m_pCheckMark->SetExtentAlias(size.cx, size.cy);
 }
 
-// secondary slot 14 (0x482DC0)
-void CNIFCheckBox::ReplacePrimaryTextureName(LString nameByValue, int /*option1*/, int /*option2*/)
+// secondary slot 13 (0x482DC0)
+void CNIFCheckBox::SetPrimaryTextureName(LString nameByValue, int /*option1*/, int /*option2*/)
 {
     if ( nameByValue.size() < kMinNameLength )
         return;

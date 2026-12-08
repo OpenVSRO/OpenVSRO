@@ -25141,7 +25141,7 @@ sro_client	0x482b70	sub_482B70	CNIFCheckBox::DispatchInputTree
 sro_client	0x482bd0	sub_482BD0	CNIFCheckBox::SetCheckMarkTexture
 sro_client	0x482d00	sub_482D00	CNIFCheckBox::SetEnabled
 sro_client	0x482d50	sub_482D50	CNIFCheckBox::SetExtentAlias
-sro_client	0x482dc0	sub_482DC0	CNIFCheckBox::ReplacePrimaryTextureName
+sro_client	0x482dc0	sub_482DC0	CNIFCheckBox::SetPrimaryTextureName
 sro_client	0x483020	sub_483020	CNIFCheckBox::`scalar deleting destructor' (CNIFTextBoard thunk)
 sro_client	0x47f830	sub_47F830	CNIFBothSidesGauge::GetClassMetadataAddress
 sro_client	0x47f840	sub_47F840	CNIFBothSidesGauge::GetClassMetadataValue

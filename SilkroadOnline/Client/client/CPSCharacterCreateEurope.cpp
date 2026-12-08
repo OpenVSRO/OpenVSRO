@@ -776,8 +776,10 @@ char CPSCharacterCreateEurope::OnCreate(int nParam)
     FindControl(CONTROL_CREATE_DIALOG)->GetSize(&sizeDialog);
     FindControl(CONTROL_CREATE_DIALOG)->MoveTo((GetCurrentDisplayConfig()->nScreenWidth - sizeDialog.cx) >> 1,
                                                (GetCurrentDisplayConfig()->nScreenHeight - sizeDialog.cy) >> 1);
-    FindControl(CONTROL_LOG)->MoveTo(rcBottom.left + 26, rcBottom.top + 29);
-    FindControl(CONTROL_LOG)->SetExtentAlias(GetCurrentDisplayConfig()->nScreenWidth - 26, 100);
+    const int nLogLeft = rcBottom.left + 26;
+    const int nLogWidth = xButtons - nLogLeft;
+    FindControl(CONTROL_LOG)->MoveTo(nLogLeft, rcBottom.top + 29);
+    FindControl(CONTROL_LOG)->SetExtentAlias(nLogWidth > 0 ? nLogWidth : 0, 100);
     static_cast<CIFListCtrl*>(FindControl(CONTROL_LOG))->SetRowHeight(15);
     static_cast<CIFListCtrl*>(FindControl(CONTROL_DESCRIPTION_TEXT))->SetRowHeight(15);
     FindControl(CONTROL_PANEL_3)->SetVisible(0);

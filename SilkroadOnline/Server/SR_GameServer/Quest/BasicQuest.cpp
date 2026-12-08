@@ -35,6 +35,7 @@
 #include "BSLib/thread/ScriptState.h"              // g_QuestScriptState
 #include "BSLib/Util/TimeSpan.h"                   // CDateTime
 #include "SR_GameServer/Quest/QuestScriptObjects.h"  // the registry objects (C141)
+#include "SR_GameServer/GameTime.h"                // g_bWinterEvent2009
 #include "SR_GameServer/Quest/QEV_WINTER_EVENT_2009.h"  // CQuestAType, CEventAType, g_GetHaveQuestID
 
 // 0xD6A9F0: the global event handlers (GameServer_2.cpp).
@@ -234,9 +235,9 @@ Quest::CGameServer* g_pQuestListGameServer = NULL;
 // sub_9155B0. The two tests read the settings the server's slots 38 / 39 return.
 void QuestScripts_RegisterEvents(Quest::CGameServer* pServer)
 {
-    // Slot 38 returns &g_fExpRatio (0xC82518); +0x4C of it is g_bWinterEvent2009 (0xC82564).
-    // The settings are separate globals (GameTime.h), not one struct: read by offset.
-    const BYTE* pSettings = (const BYTE*)pServer->GetExpRatio();
+    // In the original binary, slot 38 returned &g_fExpRatio (0xC82518) and +0x4C was
+    // g_bWinterEvent2009 (0xC82564). Here the settings are separate globals (GameTime.h),
+    // so read g_bWinterEvent2009 directly instead of offsetting from &g_fExpRatio.
     g_vecBasicQuest.push_back(&g_QEV_GUILD_SUPPORT);
     g_vecBasicQuest.push_back(&g_QEV_PANDORA_BOX_100LV);
     g_vecBasicQuest.push_back(&g_QEV_CHINS_COURAGE_BOX);
@@ -245,7 +246,7 @@ void QuestScripts_RegisterEvents(Quest::CGameServer* pServer)
     g_vecBasicQuest.push_back(&g_QEV_CHINS_HERO_BOX);
     if (pServer->GetShardInfo()->bFlagEvent == 1)
         g_vecBasicQuest.push_back(&g_QEV_CH_EVENT_KISAENG_081201);
-    if (*(const int*)(pSettings + 0x4C) == 1)
+    if (g_bWinterEvent2009 == 1)
         g_vecBasicQuest.push_back(&g_QEV_WINTER_EVENT_2009);
 }
 

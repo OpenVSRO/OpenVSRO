@@ -93,6 +93,9 @@ namespace
 
     // The input prefix of each board.
     const wchar_t* const s_aszTabPrefix[CIFChatViewer::TAB_COUNT] = { L"", L"#", L"@", L"%", L"&" };
+    // Map tab index (0=All, 1=Party, 2=Guild, 3=Ally, 4=Academy) to m_apTabPages[] index
+    // (controls 20, 22, 21, 23, 31: slots 1 and 2 are swapped relative to tab buttons).
+    const int s_anPageOfTab[CIFChatViewer::TAB_COUNT] = { 0, 2, 1, 3, 4 };
 
     const wchar_t* Text(const wchar_t* pszKey)
     {
@@ -1061,9 +1064,9 @@ void CIFChatViewer::SetCollapsed(BYTE bCollapsed)
         m_ppTabButtons[i]->SetVisible(bCollapsed == 0);
     for ( int i = 0; i < TAB_COUNT; ++i )
         m_apTabPages[i]->SetVisible(0);
-    // BUG(CL-2149): the page of the current tab by its index (SelectChatTab swaps tabs 1 and 2).
+    // Map tab index to m_apTabPages[] (tabs 1 and 2 are swapped: controls 20, 22, 21, 23, 31).
     if ( !bCollapsed && m_nCurrentTab >= 0 && m_nCurrentTab < TAB_COUNT )
-        m_apTabPages[m_nCurrentTab]->SetVisible(1);
+        m_apTabPages[s_anPageOfTab[m_nCurrentTab]]->SetVisible(1);
     m_bCollapsed = bCollapsed;
 }
 
@@ -1173,7 +1176,6 @@ void CIFChatViewer::SelectChatTab(int nTab)
 
     // The page under the tab button (tab 1 shows page 2 and tab 2 page 1: the pages are stored in
     // control order 20, 22, 21, 23, 31).
-    static const int s_anPageOfTab[TAB_COUNT] = { 0, 2, 1, 3, 4 };
     if ( !m_bCollapsed )
         m_apTabPages[s_anPageOfTab[nTab]]->SetVisible(1);
     if ( m_nHeightMode )

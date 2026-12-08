@@ -1378,8 +1378,10 @@ char CPSCharacterSelect::OnCreate(int nParam)
     FindControl(CONTROL_REMAIN_WINDOW)->GetSize(&sizeRemain);
     FindControl(CONTROL_REMAIN_WINDOW)->MoveTo((GetCurrentDisplayConfig()->nScreenWidth - sizeRemain.cx) >> 1,
                                                rcBottom.top - 102);
-    FindControl(CONTROL_LOG)->MoveTo(rcBottom.left + 26, rcBottom.top + 29);
-    FindControl(CONTROL_LOG)->SetExtentAlias(GetCurrentDisplayConfig()->nScreenWidth - 26, 100);
+    const int nLogLeft = rcBottom.left + 26;
+    const int nLogWidth = (xButtons - 104) - nLogLeft;
+    FindControl(CONTROL_LOG)->MoveTo(nLogLeft, rcBottom.top + 29);
+    FindControl(CONTROL_LOG)->SetExtentAlias(nLogWidth > 0 ? nLogWidth : 0, 100);
     FindControl(CONTROL_UNITY_BUTTON)->MoveTo(GetCurrentDisplayConfig()->nScreenWidth - 701, 36);
 
     // The dialogs centred on the selected display configuration.

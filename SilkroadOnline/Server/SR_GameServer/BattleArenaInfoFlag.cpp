@@ -1238,7 +1238,7 @@ WORD CBattleArenaManager::GetNPCFlags(CGObjChar* pPC, CGObjChar* pNPC)
     if (!strstr(GObj_Cast(pNPC)->GetCodeName(), "NPC_BATTLE_ARENA_MANAGER"))
         return 0;
     DWORD dwJID = GObj_Cast(pPC)->GetJID();
-    if (m_mapRegistered.find(dwJID) == m_mapRegistered.end())
+    if (m_mapRegistered.find(dwJID) != m_mapRegistered.end())
         return 0x8000;
     return (WORD)(m_w10E | m_w10C);
 }

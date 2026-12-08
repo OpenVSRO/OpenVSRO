@@ -18,7 +18,7 @@ struct SGWndRuntimeClass;
 //   0 0x482930 GetClassMetadataAddress   1 0x482940 GetClassMetadataValue   2 0x482A50 ~CNIFCheckBox
 //  10 0x482AA0 OnCreate   13 0x482B60 DispatchEnabledPhases   17 0x482B70 DispatchInputTree
 //  21 0x482D50 SetExtentAlias
-// Secondary (CNIFTextBoard): 0 0x483020 dtor thunk, 14 0x482DC0 ReplacePrimaryTextureName.
+// Secondary (CNIFTextBoard): 0 0x483020 dtor thunk, 13 0x482DC0 SetPrimaryTextureName.
 class CNIFCheckBox : public CNIFWnd
 {
 public:
@@ -42,9 +42,9 @@ public:
     virtual int SetExtentAlias(int cx, int cy);
 
     // --- CNIFTextBoard slot override (secondary vtable) ---
-    // slot 14 (0x482DC0): a name "<prefix>_<anything>" (longer than 4 characters) gives the box
+    // slot 13 (0x482DC0): a name "<prefix>_<anything>" (longer than 4 characters) gives the box
     // picture "<prefix>_off.ddj" and the check mark "<prefix>_on.ddj"; a shorter name is ignored.
-    virtual void ReplacePrimaryTextureName(LString nameByValue, int option1, int option2);
+    virtual void SetPrimaryTextureName(LString nameByValue, int option1, int option2);
 
 public:
     // (inlined into 0x482950): CNIFWnd() (0x46C3D0), checked, enabled, no check mark yet.

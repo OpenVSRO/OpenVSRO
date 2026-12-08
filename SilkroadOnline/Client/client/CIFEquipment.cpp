@@ -362,7 +362,7 @@ int CIFEquipment::DispatchEnabledPhases()
         g_GlobalObj.GetRenderer()->ResetQueue();
         g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
         g_RStateMgr.SetRenderState(D3DRS_ZENABLE, FALSE);
-        g_RStateMgr.SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+        g_RStateMgr.SetRenderState(D3DRS_FOGENABLE, FALSE);
         g_RStateMgr.SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
         g_RStateMgr.SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
         RestoreFullViewport();

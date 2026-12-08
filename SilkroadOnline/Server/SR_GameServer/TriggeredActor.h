@@ -761,8 +761,8 @@ public:
     BOOL IsParticipant(DWORD dwJID);
     // sub_645790 (NPC in ecx, player in edx, manager pushed; CGObjChar::WriteAvailableInteractions):
     // the flag of the event NPC "NPC_CH_EVENT_KISAENG1" (code name substring) for a player while
-    // the shard's flag event (sShardInfo +0x98) runs: 1 when the player's JID is in the
-    // participant list, else 2; 0 otherwise.
+    // the shard's flag event (sShardInfo +0x98) runs: 1 when the player's JID is not in the
+    // participant list (offer join), else 2 (offer cancel); 0 otherwise.
     BYTE GetKisaengFlag(CGObjChar* pNPC, CGObjChar* pPC);
     // sub_645E20 (manager in ecx unused, value pushed; sub_645E80): 0x74B0 to the shard manager
     // with BYTE 2 and the value (the packet is not checked for NULL). TRUE.

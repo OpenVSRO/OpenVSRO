@@ -664,7 +664,7 @@ BYTE CFlagWorldManager::GetKisaengFlag(CGObjChar* pNPC, CGObjChar* pPC)
         return 0;
     DWORD dwJID = GObj_Cast(pPC)->GetJID();
     if (std::find(m_listParticipant.begin(), m_listParticipant.end(), dwJID)
-        != m_listParticipant.end())
+        == m_listParticipant.end())
     {
         return 1;
     }
