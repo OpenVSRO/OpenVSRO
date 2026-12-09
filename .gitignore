@@ -22,3 +22,7 @@ build/
 JMX_Library/BSNet/security/SecurityConstants.inl
 # Python bytecode cache of tools/
 __pycache__/
+# OpenSMC build outputs, local configs, and binary resources
+OpenSMC/bin/
+OpenSMC/obj/
+OpenSMC/res/
