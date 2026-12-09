@@ -3765,7 +3765,7 @@ void CGInterface::SendChatMessage(BYTE byChatType, const LWString& strMessage, c
     if ( chat.strMessage.size() > kMaxChatLength )
     {
         chat.strMessage.erase(kMaxChatLength);
-        chat.strMessage[kMaxChatLength - 1] = L' ';   // the 100th character is cleared, the size stays 100
+        chat.strMessage[kMaxChatLength - 1] = L'\0';   // the 100th character is cleared, the size stays 100
     }
 
     switch ( byChatType )
