@@ -165,6 +165,16 @@ void CIFPML::UpdateScrollRange()
     pBar->Initialize((short)(rcWindow.bottom - kScrollTrackInset), 0, nRange, 1);
 }
 
+// slot 0 of CLinkedScroll (0x649D50)
+int CIFPML::SetScrollBar(CIFScrollBar* pScrollBar)
+{
+    int nResult = CLinkedScroll::SetScrollBar(pScrollBar);
+    m_bScrollable = (m_pScrollBar != NULL) ? 1 : 0;
+    if ( m_bScrollable )
+        UpdateScrollRange();
+    return nResult;
+}
+
 // slot 1 of CLinkedScroll (0x649D90)
 void CIFPML::OnScrollPos(int /*nPos*/)
 {
