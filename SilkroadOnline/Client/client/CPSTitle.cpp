@@ -516,7 +516,7 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
         case LOGIN_WRONG_PASSWORD:
         {
             wchar_t szText[128];
-            swprintf_s(szText, 128, GetUiText(L"UIIT_STT_GLOBAL_PASSWORD_INPUT_ERROR"), wResultLow, wResultHigh);
+            swprintf_s(szText, 128, GetUiText(L"UIIT_STT_GLOBAL_PASSWORD_INPUT_ERROR"), wResultHigh, wResultLow);
             ShowErrorMessage(szText, GetLogTextColor());
             break;
         }
@@ -668,8 +668,7 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
         if ( dwDetail == CONFIRM_CODE_WRONG )
         {
             wchar_t szText[128];
-            swprintf_s(szText, 128, GetUiText(L"UIIT_STT_GLOBAL_AUTHENTICATION_INPUT_ERROR"), wResultLow,
-                       wResultHigh);
+            swprintf_s(szText, 128, GetUiText(L"UIIT_STT_GLOBAL_AUTHENTICATION_INPUT_ERROR"), wResultHigh, wResultLow);
             ShowErrorMessage(szText, GetLogTextColor());
         }
         m_bLoginPending = 0;
