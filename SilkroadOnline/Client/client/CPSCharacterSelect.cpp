@@ -1215,11 +1215,10 @@ void CPSCharacterSelect::SortCharacters()
         SCharacterInfo* pInfo = *it;
         char szKey[128];
         sprintf_s(szKey, 128, "%03d %020I64d", pInfo->m_entry.byLevel, pInfo->m_entry.nExp);
-        // BUG(CL-2037): a second character with the same level and experience is not inserted.
-        m_mapSortKeys.insert(LMap<LString, SCharacterInfo*>::Type::value_type(LString(szKey), pInfo));
+        m_mapSortKeys.insert(LMultiMap<LString, SCharacterInfo*>::Type::value_type(LString(szKey), pInfo));
     }
     m_vecSorted.clear();
-    for ( LMap<LString, SCharacterInfo*>::Type::reverse_iterator it = m_mapSortKeys.rbegin();
+    for ( LMultiMap<LString, SCharacterInfo*>::Type::reverse_iterator it = m_mapSortKeys.rbegin();
           it != m_mapSortKeys.rend(); ++it )
     {
         m_vecSorted.push_back(it->second);   // (a no-op debug print "%s Lev:%d" follows in the original)

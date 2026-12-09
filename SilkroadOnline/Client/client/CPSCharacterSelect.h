@@ -280,7 +280,7 @@ public:
     BYTE                            m_bySelectAction;       // +0x12F SELECT_*
     LVector<SCharacterInfo*>::Type  m_vecSorted;            // +0x130 the shown order (SortCharacters)
     LVector<SCharacterInfo*>::Type  m_vecCharacters;        // +0x140 the list order (owning)
-    LMap<LString, SCharacterInfo*>::Type m_mapSortKeys;     // +0x150 "level experience" -> character
+    LMultiMap<LString, SCharacterInfo*>::Type m_mapSortKeys; // +0x150 "level experience" -> character
     int                             m_nRenameReason;        // +0x15C RENAME_*
     CCObjAnimation                  m_aIdols[IDOL_COUNT];   // +0x160 Europe, China, lizard
     CCObjAnimation                  m_box;                  // +0x1F0
