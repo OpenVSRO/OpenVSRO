@@ -102,10 +102,11 @@ public:
     virtual BYTE           GetSecurityLevel() const = 0;                                    // +0x78
     virtual const void*    GetUnknown7C() const = 0;                                        // +0x7C
     virtual BYTE           GetShardServiceType(WORD wShardID) const = 0;                    // +0x80
-    virtual DWORD          GetShardUserCount(WORD wShardID) const = 0;                      // +0x84
+    virtual void           SetShardServiceType(WORD wShardID, BYTE byType) = 0;             // +0x84
     virtual void           CollectCordsForBody(WORD wBodyID, ServerCordList* pOutList) const = 0; // +0x88
 
     // Appended OpenSMC helpers (after +0x88, safe for original plugins)
+    virtual DWORD          GetShardUserCount(WORD wShardID) const = 0;                      // OpenSMC helper
     virtual BYTE           GetDivisionID() const = 0;                                       // +0x8C
     virtual bool           IsDivisionOnline(BYTE byID) const = 0;                           // +0x90
     virtual bool           IsShardOnline(WORD wShardID) const = 0;                          // +0x94

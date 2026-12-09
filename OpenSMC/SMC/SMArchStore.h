@@ -54,10 +54,11 @@ public:
     virtual BYTE           GetSecurityLevel() const { return m_bySecurity; }
     virtual const void*    GetUnknown7C() const     { return NULL; }
     virtual BYTE           GetShardServiceType(WORD wShardID) const;
-    virtual DWORD          GetShardUserCount(WORD wShardID) const;
+    virtual void           SetShardServiceType(WORD wShardID, BYTE byType);
     virtual void           CollectCordsForBody(WORD wBodyID, ServerCordList* pOutList) const;
 
     // Appended OpenSMC helpers (+0x8C .. +0x9C)
+    virtual DWORD          GetShardUserCount(WORD wShardID) const;
     virtual BYTE           GetDivisionID() const { return m_byDivisionID; }
     virtual bool           IsDivisionOnline(BYTE byID) const;
     virtual bool           IsShardOnline(WORD wShardID) const;

@@ -475,7 +475,12 @@ CERT_SHARD* CSMArchStore::FindShard(WORD wShardID) const
 BYTE CSMArchStore::GetShardServiceType(WORD wShardID) const
 {
     std::map<WORD, BYTE>::const_iterator it = m_mapShardServiceType.find(wShardID);
-    return (it != m_mapShardServiceType.end()) ? it->second : 0xFF;
+    return (it != m_mapShardServiceType.end()) ? it->second : 1;
+}
+
+void CSMArchStore::SetShardServiceType(WORD wShardID, BYTE byType)
+{
+    m_mapShardServiceType[wShardID] = byType;
 }
 
 DWORD CSMArchStore::GetShardUserCount(WORD wShardID) const
