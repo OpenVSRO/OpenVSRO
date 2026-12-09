@@ -144,12 +144,12 @@ namespace
         return NULL;
     }
 
-    // The system message pszMessageKey formatted with the member title pszTitleKey (NULL: an empty line).
-    void ShowMemberMessage(const wchar_t* pszMessageKey, const wchar_t* pszTitleKey)
+    // The system message pszMessageKey formatted with the member title pszTitleKey and name (NULL: an empty line).
+    void ShowMemberMessage(const wchar_t* pszMessageKey, const wchar_t* pszTitleKey, const wchar_t* pszMemberName)
     {
         LWString strText;
         if ( pszTitleKey )
-            FormatWString(&strText, Text(pszMessageKey), Text(pszTitleKey));
+            FormatWString(&strText, Text(pszMessageKey), Text(pszTitleKey), pszMemberName);
         g_pCGInterface->ShowSystemMessageByType(MESSAGE_TYPE_ERROR, strText.c_str());
     }
 }
@@ -394,7 +394,7 @@ void CIFApprenticeShip::OnMemberUpdate(DWORD dwMemberId, BYTE byUpdateType, CMsg
             {
                 const wchar_t* pszTitle = pMember->byValue44 == MEMBER_GUARDIAN
                                         ? s_szTitleGuardian : AssistantOrStudentTitle(pMember->byValue44);
-                ShowMemberMessage(L"UIIT_MSG_TC_DISCONNECT2", pszTitle);
+                ShowMemberMessage(L"UIIT_MSG_TC_DISCONNECT2", pszTitle, pMember->strName.c_str());
             }
             if ( pMember->byValue44 == MEMBER_GUARDIAN )
                 m_bGuardianConnectShown = 0;
@@ -423,13 +423,14 @@ void CIFApprenticeShip::OnMemberUpdate(DWORD dwMemberId, BYTE byUpdateType, CMsg
                     if ( !pShown || pShown->dwMemberId != dwMemberId || pSlot->IsOnline() )
                         continue;
                     // The title of the row's member: any other kind gives an empty line.
-                    ShowMemberMessage(L"UIIT_MSG_TC_CONNECT2", AssistantOrStudentTitle(pShown->byValue44));
+                    ShowMemberMessage(L"UIIT_MSG_TC_CONNECT2", AssistantOrStudentTitle(pShown->byValue44),
+                                      pMember->strName.c_str());
                 }
                 return;
             }
             // The master: announced once per connection.
             if ( !m_bGuardianConnectShown )
-                ShowMemberMessage(L"UIIT_MSG_TC_CONNECT2", s_szTitleGuardian);
+                ShowMemberMessage(L"UIIT_MSG_TC_CONNECT2", s_szTitleGuardian, pMember->strName.c_str());
             m_bGuardianConnectShown = 1;
         }
         break;
