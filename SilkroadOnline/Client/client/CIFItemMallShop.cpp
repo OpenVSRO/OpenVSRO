@@ -263,7 +263,7 @@ void CIFItemMallShop::CreateTabs(BYTE byCount)
 {
     ReleaseTabArray();
     m_byTabCount = byCount;
-    m_ppTabs = static_cast<CIFSelectableArea**>(operator new(sizeof(CIFSelectableArea*) * byCount));
+    m_ppTabs = static_cast<CIFSelectableArea**>(::operator new(sizeof(CIFSelectableArea*) * byCount));
     for ( int i = 0; i < byCount; ++i )
     {
         RECT rcTab = { kTabFirstX + kTabStepX * i, kTabY, kTabWidth, kTabHeight };
@@ -288,7 +288,7 @@ void __cdecl CIFItemMallShop::CreateLabeledTabs(BYTE byCount, ...)
     va_start(args, byCount);
     ReleaseTabArray();
     m_byTabCount = byCount;
-    m_ppTabs = static_cast<CIFSelectableArea**>(operator new(sizeof(CIFSelectableArea*) * byCount));
+    m_ppTabs = static_cast<CIFSelectableArea**>(::operator new(sizeof(CIFSelectableArea*) * byCount));
     for ( int i = 0; i < byCount; ++i )
     {
         RECT rcTab = { kTabFirstX + kTabStepX * i, kTabY, kTabWidth, kTabHeight };

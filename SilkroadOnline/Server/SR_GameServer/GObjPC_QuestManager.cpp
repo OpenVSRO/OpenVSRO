@@ -24,6 +24,7 @@
 #include "SR_GameServer/Object/GObjPC_MsgHandler.h"
 #include "SR_GameServer/GObjPCProvidedA.h"
 #include "BSLib/DB/Database.h"
+#include "BSLib/StlInternals.h"
 
 // ---------------------------------------------------------------------------------------------
 // Defined in part 57 (at the end of this file).
@@ -716,7 +717,7 @@ namespace
 // What a vector find leaves in eax when the value is not there: the end pointer.
 inline int VectorEndEax(std::vector<DWORD>& vec)
 {
-    return (int)(INT_PTR)vec.end()._Myptr;
+    return (int)(INT_PTR)StlEndPointer(vec);
 }
 
 // sub_570CB0 / sub_570F10 / sub_571170: 1 when the player has the quest. Else a new _CHARQUEST
@@ -906,7 +907,7 @@ BOOL QuestMgr_SaveQuestNow(DWORD dwQuestID, CGObjPC_QuestManager* pMgr)
 // node, the last data, or the last push's.
 int QuestMgr_FillQuestIDVectors(CGObjPC_QuestManager* pMgr)
 {
-    int nEax = (int)(INT_PTR)pMgr->m_listQuest.end()._Mynode();
+    int nEax = (int)(INT_PTR)StlNodePointer(pMgr->m_listQuest.end());
     for (CGObjPC_QuestManager::QuestList::iterator it = pMgr->m_listQuest.begin();
          it != pMgr->m_listQuest.end(); ++it)
     {

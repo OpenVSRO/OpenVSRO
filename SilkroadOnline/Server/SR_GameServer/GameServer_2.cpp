@@ -9,6 +9,7 @@
 #include "SR_GameServer/GameExtern.h"
 #include "SR_GameServer/QuestGameServer.h"
 #include "SR_GameServer/Quest/NormalEvent.h"
+#include "BSLib/StlInternals.h"
 
 // ---------------------------------------------------------------------------------------------
 // Defined elsewhere
@@ -27,7 +28,7 @@ namespace
 template <class V>
 inline int VectorEnd(V& vec)
 {
-    return (int)(INT_PTR)vec.end()._Myptr;
+    return (int)(INT_PTR)StlEndPointer(vec);
 }
 
 }  // namespace

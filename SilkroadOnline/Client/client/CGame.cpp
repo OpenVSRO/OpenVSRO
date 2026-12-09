@@ -1208,7 +1208,7 @@ void CGame::LoadRegionCodes()
     if ( hFile == INVALID_HANDLE_VALUE && !BSAssertDialog(2918, kGameSourceFile, "hf != INVALID_HANDLE_VALUE") )
         __debugbreak();
     DWORD dwSize = m_pMediaFM->GetFileSize(hFile, NULL);
-    char* pszText = static_cast<char*>(operator new(dwSize + 1));
+    char* pszText = static_cast<char*>(::operator new(dwSize + 1));
     pszText[dwSize] = 0;
     DWORD dwRead;
     m_pMediaFM->Read(hFile, pszText, dwSize, &dwRead);

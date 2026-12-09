@@ -4,7 +4,7 @@
 #include "SR_GameServer/ShopAppFactory.h"        // CGShopFactory
 #include "SR_GameServer/UsedItemLimit.h"         // CUsedObjectLimit (service objects)
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <string>
 #include <vector>
 

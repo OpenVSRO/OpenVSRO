@@ -21,6 +21,7 @@
 #include "client/Data/LevelData.h"   // SLevelRecord
 #include "client/CICPlayer.h"        // g_pLocalPlayer (OnCosHungerChanged)
 #include "client/CIFCOS.h"           // the COS window and its info page (OnCosHungerChanged)
+#include "BSLib/StlInternals.h"       // StlCheckNotEnd
 
 namespace
 {
@@ -237,9 +238,11 @@ void CCOSDataMgr::DeleteCos(DWORD dwCosId)
             g_poolCosInfo.Delete(it->second);
         BSDebugOutput("g_sPoolSCOSInfo Free (DelMyCos)");
     }
-    // BUG(CL-0988): the erase runs unconditionally, so an absent id reaches erase(end()). Under the
-    // repo's MSVC8 _SECURE_SCL=1 STL that throws std::out_of_range, which the caller 0x8116F0 relies on
-    // (it calls DeleteCos after FindCos returned NULL). Preserved, not fixed.
+    // BUG(CL-0988): the erase runs unconditionally, so an absent id reaches erase(end()). The
+    // original's checked iterators (VC++ 2005, _SECURE_SCL_THROWS=1) throw std::out_of_range there,
+    // which the caller 0x8116F0 relies on (it calls DeleteCos after FindCos returned NULL); the
+    // current library does not check it, StlCheckNotEnd throws. Preserved, not fixed.
+    StlCheckNotEnd(m_mapCos, it);
     m_mapCos.erase(it);
 }
 

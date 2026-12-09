@@ -124,8 +124,8 @@ char CIFAlchemyBox::OnCreate(int /*nParam*/)
     m_pReinforce = static_cast<CIFAlchemyReinforce*>(m_resource.FindValueByKey(CONTROL_REINFORCE, true));
     m_pProcess   = static_cast<CIFAlchemyProcess*>(m_resource.FindValueByKey(CONTROL_PROCESS, true));
 
-    m_ppTabs     = static_cast<CIFSelectableArea**>(operator new(TAB_COUNT * sizeof(CIFSelectableArea*)));
-    m_ppTabLamps = static_cast<CIFSelectableArea**>(operator new(TAB_COUNT * sizeof(CIFSelectableArea*)));
+    m_ppTabs     = static_cast<CIFSelectableArea**>(::operator new(TAB_COUNT * sizeof(CIFSelectableArea*)));
+    m_ppTabLamps = static_cast<CIFSelectableArea**>(::operator new(TAB_COUNT * sizeof(CIFSelectableArea*)));
 
     for ( int i = 0; i < TAB_COUNT; ++i )
     {

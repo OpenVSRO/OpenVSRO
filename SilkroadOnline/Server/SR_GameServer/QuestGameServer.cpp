@@ -38,6 +38,7 @@
 #include "ServerCommon/RefDataObj.h"
 #include "BSLib/DB/Database.h"
 #include "SR_GameServer/EventArg.h"
+#include "BSLib/StlInternals.h"
 
 // ---------------------------------------------------------------------------------------------
 // Defined elsewhere
@@ -288,7 +289,7 @@ BOOL SpotMgr_UnregisterSpot(DWORD dwSpotID, CGObjPC_SpotManager* pMgr)
         CGObjPC_SpotManager::SpotList::iterator itNext = list.erase(it);
         return (BOOL)(INT_PTR)&itNext;
     }
-    return (BOOL)(INT_PTR)list.end()._Mynode();
+    return (BOOL)(INT_PTR)StlNodePointer(list.end());
 }
 
 // sub_579950 (__stdcall manager, quest ID): every spot of the quest removed (0x30D7 each).
@@ -337,7 +338,7 @@ int SpotManager_Clear(CGObjPC_SpotManager* pMgr)
     }
     pMgr->m_listSpot.clear();
     pMgr->m_pOwner = NULL;
-    return (int)(INT_PTR)pMgr->m_listSpot.end()._Mynode();
+    return (int)(INT_PTR)StlNodePointer(pMgr->m_listSpot.end());
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -414,9 +415,9 @@ int Quest::CGameServer::AddTimer(DWORD dwQuestID, DWORD dwInterval)
     pTimer->m_dwLastTick = GetTick();
     int nEax;
     if (m_listTimer.empty())
-        nEax = (int)(INT_PTR)m_listTimer.end()._Mynode();
+        nEax = (int)(INT_PTR)StlNodePointer(m_listTimer.end());
     else
-        nEax = (int)(INT_PTR)(--m_listTimer.end())._Mynode();
+        nEax = (int)(INT_PTR)StlNodePointer(--m_listTimer.end());
     m_listTimer.push_back(pTimer);
     return nEax;
 }
@@ -426,7 +427,7 @@ int Quest::CGameServer::ClearTimers()
     for (TimerList::iterator it = m_listTimer.begin(); it != m_listTimer.end(); ++it)
         Timer_Delete(&*it);
     m_listTimer.clear();
-    return (int)(INT_PTR)m_listTimer.end()._Mynode();
+    return (int)(INT_PTR)StlNodePointer(m_listTimer.end());
 }
 
 int Quest::CGameServer::Rand()
@@ -723,7 +724,7 @@ int Quest::CGameServer::LeaveWorld(std::vector<CGObjChar*>* pvecObj, DWORD dwArg
             BSAssertFail();
         GetSingleton_CGameWorldMgr()->LeaveWorld(pObj);
     }
-    return (int)(INT_PTR)pvecObj->end()._Myptr;
+    return (int)(INT_PTR)StlEndPointer(*pvecObj);
 }
 
 CGObjChar* Quest::CGameServer::CreateNPCByCodeName(const std::string& strCodeName,

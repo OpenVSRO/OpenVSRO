@@ -52,7 +52,7 @@ CGFXMainFrame::CGFXMainFrame()   // : CObjChild(), CMsgHandler(); both font list
     // m_FrameTimer, m_RenderTimer (CETime ctor 0xBA9CC0) and m_Camera (0xBAE0A0) are constructed here.
     g_pMainFrame = this;
 
-    void* pBlock = operator new(sizeof(CControler));   // plain operator new (malloc), not the factory
+    void* pBlock = ::operator new(sizeof(CControler));   // plain operator new (malloc), not the factory
     g_pControler = pBlock ? new (pBlock) CControler() : NULL;
 
     m_hWnd = NULL;
