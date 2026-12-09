@@ -345,7 +345,7 @@ char CIFOption_Input::OnCreate(int nParam)
     m_pKeyList->SetAlwaysShowScrollBar(0);
     m_pKeyList->SetVisibleItemCount(KEY_LIST_VISIBLE_ROWS);
 
-    m_ppKeySlots = static_cast<CIFKeyOptionSlot**>(operator new(KEY_BINDING_COUNT * sizeof(CIFKeyOptionSlot*)));
+    m_ppKeySlots = static_cast<CIFKeyOptionSlot**>(::operator new(KEY_BINDING_COUNT * sizeof(CIFKeyOptionSlot*)));
     for ( int i = 0; i < KEY_BINDING_COUNT; ++i )
     {
         const RECT rcRow = { 0, 0, KEY_ROW_WIDTH, KEY_ROW_HEIGHT };

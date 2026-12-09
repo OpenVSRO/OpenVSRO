@@ -135,7 +135,7 @@ char CIFItemMallInventory::OnCreate(int /*nParam*/)
     m_pInventory = g_pCGInterface->GetMainPopup()->GetInventory();
 
     // operator new (malloc in this CRT); freed with free in the destructor.
-    m_ppExpandBars = static_cast<CIFItemMallTrunkExpandBar**>(operator new(EXPAND_BAR_COUNT * sizeof(CIFItemMallTrunkExpandBar*)));
+    m_ppExpandBars = static_cast<CIFItemMallTrunkExpandBar**>(::operator new(EXPAND_BAR_COUNT * sizeof(CIFItemMallTrunkExpandBar*)));
     for ( int i = 0; i < EXPAND_BAR_COUNT; ++i )
     {
         m_ppExpandBars[i] = static_cast<CIFItemMallTrunkExpandBar*>(m_resource.FindValueByKey(CONTROL_EXPAND_BAR + i, true));

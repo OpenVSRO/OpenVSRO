@@ -16,7 +16,7 @@
 #include "SR_GameServer/GameTriggerCommon.h"   // GameTriggerEventMap, GameTriggerVariableMap
 #include "SR_GameServer/TriggeredActor.h"      // CTriggeredActorMgr
 #include "SR_GameServer/GameWorld.h"           // CGameWorld_Chins
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <string>
 #include "BSLib/SingletonT.h"
 

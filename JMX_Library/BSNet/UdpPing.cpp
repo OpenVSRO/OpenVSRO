@@ -3,6 +3,7 @@
 #include <process.h>
 #include <string.h>
 #include <strsafe.h>
+#include "BSLib/StlInternals.h"       // StlCheckNotEnd
 
 namespace
 {
@@ -250,9 +251,13 @@ void CUdpPingClient::RemoveTarget(WORD wID)
 {
     TargetMap::iterator it = m_mapTargets.find(wID);
     // BUG(SOCK-009): inverted test: an existing target is kept, a missing one is erased
-    // (end()), which throws std::out_of_range("invalid map/set<T> iterator").
+    // (end()), which throws std::out_of_range("invalid map/set<T> iterator") (the original's
+    // checked iterators; StlCheckNotEnd with the current library).
     if (it == m_mapTargets.end())
+    {
+        StlCheckNotEnd(m_mapTargets, it);
         m_mapTargets.erase(it);
+    }
 }
 
 void CUdpPingClient::SendPing(UDPPING_TARGET* pTarget)

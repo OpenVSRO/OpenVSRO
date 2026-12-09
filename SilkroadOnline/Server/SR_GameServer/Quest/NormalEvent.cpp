@@ -27,6 +27,7 @@
 #include "SR_GameServer/GObjPC_COSManager.h"       // RefDataMap238_Find (C130)
 #include "SR_GameServer/MapFind.h"                 // MapFindValue (C130)
 #include "SR_GameServer/QuestManager.h"            // g_vecEventObject (C130)
+#include "BSLib/StlInternals.h"
 
 namespace
 {
@@ -35,7 +36,7 @@ namespace
 template <class V>
 inline int VectorEndPtr(V& vec)
 {
-    return (int)(INT_PTR)vec.end()._Myptr;
+    return (int)(INT_PTR)StlEndPointer(vec);
 }
 
 // 0x559C70 (ReturnConst_0_6, folded: xor eax, eax / ret): LuaHisilkroadUpdate and LuaChkRevItem.
@@ -605,7 +606,7 @@ int CNormalEvent::OnEvent60(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     sEventReward::ItemMap::iterator it = m_Reward.m_mapItem.find((DWORD)nKind);
     if (it == m_Reward.m_mapItem.end())
-        return (int)(INT_PTR)it._Mynode();
+        return (int)(INT_PTR)StlNodePointer(it);
     sEventRewardItem* pItem = it->second;
     if (pItem && m_Reward.m_byType == 1)
         pItem->m_bSelected = 1;

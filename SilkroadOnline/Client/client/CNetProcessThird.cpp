@@ -2609,7 +2609,7 @@ void CNetProcessThird::OnServerEventMission(CMsgStreamBuffer* pMsg)
                 swprintf_s(szReward, _countof(szReward), L"%s", strReward.c_str());
                 swprintf_s(szText, _countof(szText), g_TextStringManager.GetText(L"UIIT_MSG_SERVER_EVENT_CLEAR")->c_str(),
                            MissionName(dwMissionId), dwSeconds / 60, szReward);
-                SOwnedTimerData* pData = static_cast<SOwnedTimerData*>(operator new(sizeof(SOwnedTimerData)));
+                SOwnedTimerData* pData = static_cast<SOwnedTimerData*>(::operator new(sizeof(SOwnedTimerData)));
                 pData->dwMissionId = dwMissionId;
                 pData->dwStateKey = dwStateKey;
                 pData->dwRewardType = SERVER_EVENT_REWARD_EXP;

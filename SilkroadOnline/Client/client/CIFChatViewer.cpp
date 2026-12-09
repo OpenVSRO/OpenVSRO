@@ -366,7 +366,7 @@ char CIFChatViewer::OnCreate(int /*nParam*/)
         L"UIIT_CTL_CHAT_ALL", L"UIIT_CTL_CHATMENU_PARTY", L"UIIT_CTL_CHATMENU_GUILD",
         L"UIIT_CTL_CHATMENU_ALLY", L"UIIT_CTL_CHATMENU_TRAININGCAMP",
     };
-    m_ppTabButtons = static_cast<CIFSelectableArea**>(operator new(TAB_COUNT * sizeof(CIFSelectableArea*)));
+    m_ppTabButtons = static_cast<CIFSelectableArea**>(::operator new(TAB_COUNT * sizeof(CIFSelectableArea*)));
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         m_abyLineSeq[i] = 1;

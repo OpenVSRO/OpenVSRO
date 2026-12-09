@@ -16,6 +16,7 @@
 #include "CGInterface.h"
 #include "GlobalEffectManager.h"                // g_GlobalEffectManager (0x0110AF80): FindCharLodData
 #include "SSpawnPositionBlock.h"                // the 14-byte position block of the spawn packet
+#include "BSLib/StlInternals.h"       // StlCheckNotEnd
 
 // 0x00EC4ADC: the auto-link flag of the list is 1 in the client, so every object links itself in its constructor.
 template <> BOOL CClassLink<CIGIDObject>::ms_bAutoLink = TRUE;
@@ -168,7 +169,9 @@ void CIGIDObject::UnregisterGid()
     if (it == g_sHashGID.end())
         if (!BSAssertDialog(282, s_szGIDObjectFile, "it != g_sHashGID.end()"))
             __debugbreak();
-    // BUG(CL-1012): a continued assertion erases end().
+    // BUG(CL-1012): a continued assertion erases end() (the original's checked iterator throws
+    // std::out_of_range; StlCheckNotEnd with the current library).
+    StlCheckNotEnd(g_sHashGID, it);
     g_sHashGID.erase(it);
     m_dwGID = 0;
 }
@@ -196,7 +199,9 @@ CIGIDObject* CIGIDObject::GetGidObjectChecked(DWORD dwGID, const char* pszFile, 
     if (it == g_sHashGID.end())
         if (!BSAssertDialog(115, s_szGIDObjectFile, "it != g_sGID.end() %s(%d) - %d", pszFile, nLine, dwGID))
             __debugbreak();
-    // BUG(CL-1012): a continued assertion dereferences end().
+    // BUG(CL-1012): a continued assertion dereferences end() (the original's checked iterator
+    // throws std::out_of_range; StlCheckNotEnd with the current library).
+    StlCheckNotEnd(g_sHashGID, it);
     return it->second;
 }
 

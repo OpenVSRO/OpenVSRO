@@ -8,6 +8,7 @@
 #include "SR_GameServer/GObjPC.h"
 #include "SR_GameServer/QuestManager.h"
 #include "JMX_Library/BSLib/thread/EventHandler.h"
+#include "BSLib/StlInternals.h"
 
 // The pools, in the order of their dynamic initializers (0xACBE20, 0xACBE40, 0xACBE60).
 CChunkAllocatorST<sEventHandler> sEventHandler::s_Pool(NULL, 0, 500, "sEventHandler");
@@ -128,7 +129,7 @@ int CEventHandlerList::RaiseAll(CGObj* pObj, int nEvent, DWORD dwFilterID, DWORD
 // list's head node (eax before the walk), 0 once the handler was found but failed the check.
 int CEventHandlerList::RaiseOne(CGObj* pObj, sEventHandler* pTarget, DWORD dwArg2, DWORD dwArg3)
 {
-    int nEax = (int)(INT_PTR)m_listHandler.end()._Mynode();
+    int nEax = (int)(INT_PTR)StlNodePointer(m_listHandler.end());
     for (std::list<sEventHandler*>::iterator it = m_listHandler.begin();
          it != m_listHandler.end(); ++it)
     {
@@ -274,7 +275,7 @@ int GObjEventHandlerList_Unregister(CGObjEventHandler* pList, DWORD dwHandler)
         return 0;
     CGObjEventHandler::HandlerSet::iterator it = pList->m_setHandler.find(pHandler);
     if (it == pList->m_setHandler.end())
-        return (int)(INT_PTR)it._Mynode();
+        return (int)(INT_PTR)StlNodePointer(it);
     pHandler = *it;
     CEventHandlerList* pEventList = pList->GetList(pHandler->m_dwEvent);
     if (!pEventList)
@@ -323,7 +324,7 @@ void* GObjEventHandlerList_RaiseEventSingle(CGObjEventHandler* pList, DWORD dwHa
         return NULL;
     CGObjEventHandler::HandlerSet::iterator it = pList->m_setHandler.find(pHandler);
     if (it == pList->m_setHandler.end())
-        return it._Mynode();
+        return StlNodePointer(it);
     CEventHandlerList* pEventList = pList->GetList((*it)->m_dwEvent);
     if (!pEventList)
         return NULL;

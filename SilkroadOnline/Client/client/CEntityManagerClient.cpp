@@ -75,7 +75,7 @@ int CEntityManagerClient::CollectActiveEntityIds()
         if ( nCount >= m_nIdCapacity )
         {
             m_nIdCapacity *= 2;
-            DWORD* pGrown = static_cast<DWORD*>(operator new(m_nIdCapacity * sizeof(DWORD)));
+            DWORD* pGrown = static_cast<DWORD*>(::operator new(m_nIdCapacity * sizeof(DWORD)));
             memcpy(pGrown, m_pIdBuffer, nCount * sizeof(DWORD));
             free(m_pIdBuffer);   // operator new is malloc in this CRT
             m_pIdBuffer = pGrown;

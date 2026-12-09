@@ -148,7 +148,7 @@ char CIFFriend::OnCreate(int nParam)
     m_resource.CreateControlsFromLayout(LString("FriendList"), this);
     m_resource.CreateControlsFromLayout(LString("CommandButton"), this);
     m_pCountLabel = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_COUNT, true));
-    m_apSortButtons = static_cast<CIFWnd**>(operator new(SORT_BUTTON_COUNT * sizeof(CIFWnd*)));
+    m_apSortButtons = static_cast<CIFWnd**>(::operator new(SORT_BUTTON_COUNT * sizeof(CIFWnd*)));
     m_apSortButtons[0] = m_resource.FindValueByKey(CONTROL_SORT_BUTTON, true);
     m_apSortButtons[0]->FontTexture().AddMaskSlot(BUTTON_MASK_SLOT, BUTTON_MASK);
     m_pList = static_cast<CIFScrollManager*>(m_resource.FindValueByKey(CONTROL_LIST, true));
@@ -157,7 +157,7 @@ char CIFFriend::OnCreate(int nParam)
     m_pList->SetVisibleItemCount(VISIBLE_ROWS);
     m_pList->SetTopOffset(0);
     m_pList->ConfigureMargins(0, 0);
-    m_apCommandButtons = static_cast<CIFWnd**>(operator new(COMMAND_BUTTON_COUNT * sizeof(CIFWnd*)));
+    m_apCommandButtons = static_cast<CIFWnd**>(::operator new(COMMAND_BUTTON_COUNT * sizeof(CIFWnd*)));
     for ( int i = 0; i < COMMAND_BUTTON_COUNT; ++i )
     {
         m_apCommandButtons[i] = m_resource.FindValueByKey(CONTROL_FIRST_COMMAND + i, true);

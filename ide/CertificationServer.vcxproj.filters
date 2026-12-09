@@ -21,6 +21,7 @@
     <None Include="..\tools\CertificationServer\src\cert_server.rs"><Filter>src</Filter></None>
     <None Include="..\tools\CertificationServer\src\config.rs"><Filter>src</Filter></None>
     <None Include="..\tools\CertificationServer\src\constants.rs"><Filter>src</Filter></None>
+    <None Include="..\tools\CertificationServer\src\crash_report.rs"><Filter>src</Filter></None>
     <None Include="..\tools\CertificationServer\src\db.rs"><Filter>src</Filter></None>
     <None Include="..\tools\CertificationServer\src\lib.rs"><Filter>src</Filter></None>
     <None Include="..\tools\CertificationServer\src\logging.rs"><Filter>src</Filter></None>
@@ -29,6 +30,7 @@
     <None Include="..\tools\CertificationServer\src\packet.rs"><Filter>src</Filter></None>
     <None Include="..\tools\CertificationServer\src\security.rs"><Filter>src</Filter></None>
     <None Include="..\tools\CertificationServer\src\topology.rs"><Filter>src</Filter></None>
+    <None Include="..\tools\CertificationServer\tests\crash_report.rs"><Filter>tests</Filter></None>
     <None Include="..\tools\CertificationServer\tests\loopback.rs"><Filter>tests</Filter></None>
     <None Include="..\tools\CertificationServer\tests\original_binaries.rs"><Filter>tests</Filter></None>
   </ItemGroup>

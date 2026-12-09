@@ -48,7 +48,7 @@ CEntityManager::CEntityManager()   // : CObjChild(), m_mapActive(), m_mapDeferre
     m_nIdCapacity = kInitialIdCapacity;
     m_bLocked = 1;
     m_byUnknown3D = 0;
-    m_pIdBuffer = static_cast<DWORD*>(operator new(kInitialIdCapacity * sizeof(DWORD)));
+    m_pIdBuffer = static_cast<DWORD*>(::operator new(kInitialIdCapacity * sizeof(DWORD)));
 }
 
 // 0xBA3940
@@ -165,7 +165,7 @@ int CEntityManager::CollectActiveEntityIds()
         if ( nCount >= m_nIdCapacity )
         {
             m_nIdCapacity *= 2;
-            DWORD* pGrown = static_cast<DWORD*>(operator new(m_nIdCapacity * sizeof(DWORD)));
+            DWORD* pGrown = static_cast<DWORD*>(::operator new(m_nIdCapacity * sizeof(DWORD)));
             memcpy(pGrown, m_pIdBuffer, nCount * sizeof(DWORD));
             free(m_pIdBuffer);
             m_pIdBuffer = pGrown;
