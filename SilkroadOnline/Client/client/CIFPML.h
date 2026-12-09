@@ -23,7 +23,7 @@ class CPMLLayer;
 //  10 0x64C270 OnCreate   13 0x649AE0 DispatchEnabledPhases   36 0x649CB0 OnMouseWheel   45 0x64B720 SetText
 //  new: 49 0x649B50 SetFormattedText
 // Secondary (CTextBoard) 0xD9D9A4: only slot 0 0x64A180 (dtor thunk).
-// CLinkedScroll 0xD9D990: 0 SetScrollBar (inherited), 1 0x649D90 OnScrollPos (empty), 2 0x649DA0
+// CLinkedScroll 0xD9D990: 0 0x649D50 SetScrollBar, 1 0x649D90 OnScrollPos (empty), 2 0x649DA0
 //   GetContentExtent, 3 0x649DD0 GetVisibleExtent.
 class CIFPML : public CIFWnd, public CLinkedScroll
 {
@@ -52,6 +52,8 @@ public:
     virtual char SetFormattedText(const wchar_t* pszFormat, ...);
 
     // --- CLinkedScroll slot overrides ---
+    // slot 0 (0x649D50): links the scroll bar, sets m_bScrollable, and updates the scroll range.
+    virtual int SetScrollBar(CIFScrollBar* pScrollBar);
     // slot 1 (0x649D90): nothing (the bar's position is read when drawing).
     virtual void OnScrollPos(int nPos);
     // slot 2 (0x649DA0): the layer's height; 0 without a layer.
