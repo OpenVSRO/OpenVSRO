@@ -1,0 +1,33 @@
+#include <windows.h>
+
+// Resources of the framework server window (ServerFrameworkRes.dll): menu 101
+// (IDR_SERVER_FRAME_MENU) and the architecture view state icons 102..113
+// (IDI_ARCH_STATE0..8 at 0x66..0x71 without 0x6D/0x6E, IDI_ARCH_OVERLAY at 0x6F).
+// The File popup's third item is the popup the frame window appends its
+// "MainView" submenu to (GetSubMenu(GetSubMenu(hMenu, 0), 2)).
+// The .ico files are the original icons extracted from the Joymax
+// ServerFrameworkRes.dll (86x build, sha256 4390a1998033bde4...).
+
+101 MENU DISCARDABLE
+BEGIN
+    POPUP "&File"
+    BEGIN
+        MENUITEM "&Exit", 40065
+        MENUITEM "&Dump", 40068
+        POPUP "&View"
+        BEGIN
+            MENUITEM "&About", 40067
+        END
+    END
+END
+
+102 ICON "state3.ico"
+103 ICON "state8.ico"
+104 ICON "state6.ico"
+105 ICON "state1.ico"
+106 ICON "state5.ico"
+107 ICON "state2.ico"
+108 ICON "state4.ico"
+111 ICON "overlay.ico"
+112 ICON "state0.ico"
+113 ICON "state7.ico"
