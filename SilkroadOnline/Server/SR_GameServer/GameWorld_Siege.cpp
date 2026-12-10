@@ -119,6 +119,12 @@ float CGameWorld_Siege::GetEntryUntouchableTime()
     return 11.0f;
 }
 
+// CGameWorld_Siege::vf31 (0x5ECFD0)
+int CGameWorld_Siege::Slot31()
+{
+    return 1;
+}
+
 // CGameWorld_Siege::vf32
 int CGameWorld_Siege::Slot32()
 {
@@ -308,6 +314,12 @@ int CGameWorld_Siege::GetFortressGatePos(WORD* pwWorld, WORD* pwRegion, Vector3*
 int CGameWorld_Siege::Slot44()
 {
     return Slot45() == 0;
+}
+
+// CGameWorld_Siege::vf45 (0x601C80)
+DWORD CGameWorld_Siege::Slot45()
+{
+    return m_dw8C;
 }
 
 // CGameWorld_Siege::vf55
