@@ -43,6 +43,9 @@ public:
     virtual void Update();                                                          // 16
     // CGameWorld_Siege::vf28 (0x600C50): 11.0.
     virtual float GetEntryUntouchableTime();                                        // 28
+    // CGameWorld_Siege::vf31 (0x5ECFD0): 1, the siege-world test (CGameWorldMgr::IsSiegeWorld);
+    // every other world class keeps the base's 0 (0x559C70).
+    virtual int Slot31();                                                           // 31
     // CGameWorld_Siege::vf32 (0x6019F0): the FortressID of the fortress (record asserted), 0
     // without a fortress.
     virtual int Slot32();                                                           // 32
@@ -73,6 +76,8 @@ public:
     virtual int GetFortressGatePos(WORD* pwWorld, WORD* pwRegion, Vector3* pPos);   // 43
     // CGameWorld_Siege::vf44 (0x601C50): slot 45 is 0.
     virtual int Slot44();                                                           // 44
+    // CGameWorld_Siege::vf45 (0x601C80): the DWORD +0x8C (the base's slot 45 asserts).
+    virtual DWORD Slot45();                                                         // 45
 
     // Slots 55 .. 58 (the kinds 2 .. 5 of slot 10): 55 / 56 / 58 call slot 61 with 0 / 2 / 1;
     // 57 sets the DWORD +0x8C to 180 and timer 5 and sends 0x385F {10, FortressID} to layer 1
