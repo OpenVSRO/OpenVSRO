@@ -293,7 +293,7 @@ BYTE CGuildCommon::GetMemberSiegeAuthority(DWORD dwCharID)
 {
     GuildMember* pMember = FindMember(dwCharID);
     if (!pMember)
-        BSAssertFail();
+        return 0xFF;
     return pMember->GetSiegeAuthority();
 }
 

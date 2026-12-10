@@ -71,32 +71,32 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [NET-003](NET-003.md) | NetEngine | wrong | `Connect` and `AddKeepAliveTarget` resolve the bind address but never use it |
 | [NET-007](NET-007.md) | NetEngine | wrong | Failed socket attachment now rolls back the session slot and ID before notifying the caller |
 | [NET-008](NET-008.md) | NetEngine | wrong | Resumed transfers now set and validate the per-context file position |
-| [NET-011](NET-011.md) | NetEngine | wrong | Accepted sessions are announced before the peer address is stored |
-| [NET-012](NET-012.md) | NetEngine | minor | Keep-alive reconnects block with the lock held, stalling session closes |
-| [SEC-001](SEC-001.md) | Security | wrong | Blowfish encryption does not pad buffers shorter than 7 bytes and reads 8 source bytes |
-| [THREAD-005](THREAD-005.md) | Threads | crash | Task destructor clears its thread manager first, so worker threads are never stopped |
-| [SOCK-005](SOCK-005.md) | Sockets | crash | A datagram without a message task is released twice (unreachable today) |
-| [AS-002](AS-002.md) | AgentServer | wrong | A session ID 0 stops the 0x220A multi-session relay |
-| [AS-005](AS-005.md) | AgentServer | minor | 0x6103 compares the token with an unset address when the peer address is unknown |
-| [SM-002](SM-002.md) | SR_ShardManager DB records | minor | A blank CHAR column is stored as one blank instead of an empty string |
-| [SM-003](SM-003.md) | SR_ShardManager DB records | minor | COS owner changes are never marked for the database update |
-| [SM-004](SM-004.md) | SR_ShardManager DB records | minor | Resetting a server event reward does not mark RewardID for the update |
-| [SM-009](SM-009.md) | SR_ShardManager reference data | minor | Siege rows out of service are loaded |
-| [SM-011](SM-011.md) | SR_ShardManager reference data | major | A _RefRentItem row out of service stops the build |
-| [SM-020](SM-020.md) | SR_ShardManager reference data | minor | The silk price check of the package items never fails |
-| [SM-030](SM-030.md) | SR_ShardManager reference data | minor | A rejected _RefDropItemGroup row is kept in group 0 |
-| [SM-031](SM-031.md) | SR_ShardManager reference data | major | A _RefMonster_AssignedItemRndDrop row out of service fails the reference build |
-| [SM-033](SM-033.md) | SR_ShardManager reference data | wrong | A customizing drop of group 16 is written over the monster's Except columns |
-| [SM-083](SM-083.md) | SR_ShardManager shard DB | minor | The mixed-case table names of the SQL keyword check never match |
-| [SM-101](SM-101.md) | SR_ShardManager climate | minor | Rain and snow amounts wrap instead of being held at 255 |
-| [SM-102](SM-102.md) | SR_ShardManager game worlds | minor | A reused game world layer keeps the old create parameter list |
-| [SM-111](SM-111.md) | SR_ShardManager association reputation | minor | Unknown temple codes count as Anubis |
-| [SM-112](SM-112.md) | SR_ShardManager association reputation | minor | A Haroeris draw has no winner |
-| [SM-114](SM-114.md) | SR_ShardManager guild siege authority | minor | The missing member check of the siege authority never fires |
-| [SM-132](SM-132.md) | SR_ShardManager schedules | minor | DeleteInstance destroys the running job copy as IScheduleJob |
+| [NET-011](NET-011.md) | NetEngine | wrong | Accepted peer addresses are validated and stored before session announcement |
+| [NET-012](NET-012.md) | NetEngine | minor | Keep-alive reconnects run outside the keep-alive lock, then update matching entries |
+| [SEC-001](SEC-001.md) | Security | wrong | Blowfish encryption now pads short and partial 8-byte blocks without out-of-range reads |
+| [THREAD-005](THREAD-005.md) | Threads | crash | Task teardown now stops and joins workers before deleting jobs and thread managers |
+| [SOCK-005](SOCK-005.md) | Sockets | crash | Datagrams without a message task now use single-owner receive cleanup |
+| [AS-002](AS-002.md) | AgentServer | wrong | 0x220A now advances past zero session IDs and relays all remaining entries |
+| [AS-005](AS-005.md) | AgentServer | minor | 0x6103 now rejects peer-address lookup failure without comparing against an unset address |
+| [SM-002](SM-002.md) | SR_ShardManager DB records | minor | CHAR trimming now clears the first blank character, producing an empty string |
+| [SM-003](SM-003.md) | SR_ShardManager DB records | minor | COS owner changes now mark database update group 3 |
+| [SM-004](SM-004.md) | SR_ShardManager DB records | minor | Server event RewardID reset now marks update group 2 |
+| [SM-009](SM-009.md) | SR_ShardManager reference data | minor | Siege guard, forge, summon, and reward rows now skip Service 0 |
+| [SM-011](SM-011.md) | SR_ShardManager reference data | major | Out-of-service _RefRentItem rows are now freed and skipped |
+| [SM-020](SM-020.md) | SR_ShardManager reference data | minor | Package-item currency validation now rejects kind 2 mixed with another kind |
+| [SM-030](SM-030.md) | SR_ShardManager reference data | minor | Rejected _RefDropItemGroup rows are now freed instead of entering group 0 |
+| [SM-031](SM-031.md) | SR_ShardManager reference data | major | Rejected _RefMonster_AssignedItemRndDrop rows are now freed and skipped |
+| [SM-033](SM-033.md) | SR_ShardManager reference data | wrong | Customizing drop group 16 is now rejected before monster vector/Except overlap |
+| [SM-083](SM-083.md) | SR_ShardManager shard DB | minor | SQL keyword table-name entries are now normalized to lowercase |
+| [SM-101](SM-101.md) | SR_ShardManager climate | minor | Rain and snow rolls now clamp to 255 before BYTE storage |
+| [SM-102](SM-102.md) | SR_ShardManager game worlds | minor | Reused game-world layers now replace or clear the create parameter list |
+| [SM-111](SM-111.md) | SR_ShardManager association reputation | minor | Unknown temple codes now return -1 instead of Anubis |
+| [SM-112](SM-112.md) | SR_ShardManager association reputation | minor | Haroeris equal-score draws now use ASSOC_WINNER_DRAW |
+| [SM-114](SM-114.md) | SR_ShardManager guild siege authority | minor | Missing siege-authority members now return 0xFF and fail the check |
+| [SM-132](SM-132.md) | SR_ShardManager schedules | minor | Schedule running copies now delete through a virtual base destructor |
 | [SM-137](SM-137.md) | SR_ShardManager server events | minor | The delayed job heap is ordered by the delay, not by the due time |
 | [SM-139](SM-139.md) | SR_ShardManager server events | major | A recycled CServerEvent cannot be attached again |
-| [SM-145](SM-145.md) | SR_ShardManager schedules | minor | The running copy of a schedule job is never freed |
+| [SM-145](SM-145.md) | SR_ShardManager schedules | minor | Running schedule copies are now deleted through their owning prototype |
 | [SM-161](SM-161.md) | SR_ShardManager flag world | minor | Flag world level request keeps the JID of a participant who went offline |
 | [SM-163](SM-163.md) | SR_ShardManager battle arena | minor | Party arena layer opened before the party members are looked up |
 | [SM-164](SM-164.md) | SR_ShardManager battle arena | minor | Random arena team keeps the level of the removed member |

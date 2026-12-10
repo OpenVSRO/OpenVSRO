@@ -70,9 +70,7 @@ WORD CGuild::SetMemberSiegeAuthority(DWORD dwCharID, BYTE byAuthority)
         return GUILD_ERR_FAILED_WORLD1;
 
     BYTE byCurrent = GetMemberSiegeAuthority(dwCharID);
-    // BUG(SM-114): the byte is compared with -1 after zero extension, so a missing member is
-    // never reported here (the lookup below answers it).
-    if ((int)byCurrent == -1)
+    if (byCurrent == 0xFF)
         return GUILD_ERR_SIEGE_AUTH_NOT_MEMBER;
 
     if (byAuthority == GUILD_SIEGE_AUTH_NONE)

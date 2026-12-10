@@ -21,5 +21,10 @@ before the task manager, which hides the problem.
 
 ## Fix
 
-Call `StopThreads()` before clearing the thread manager pointer, and delete the job only after the
-threads are joined.
+The rewrite signals the queue/job, calls `StopThreads()` while the thread manager pointer is
+still valid, joins and deletes worker controls, and only then clears the pointer and deletes the
+job. `RemoveAndDeleteTask` removes a task from the map before deleting it, and subsystem
+shutdown deletes the task manager before the thread manager. This prevents worker callbacks and
+task-map users from observing a deleted task or a destroyed thread manager.
+
+Native Windows build and thread-shutdown runtime verification remain pending.

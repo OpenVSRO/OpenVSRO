@@ -14,14 +14,12 @@ CTask::CTask()
 
 CTask::~CTask()
 {
-    // BUG(THREAD-005): the thread manager is cleared before StopThreads, so StopThreads does
-    // nothing and the job below is deleted while its worker threads may still run.
-    m_pThreadManager = NULL;
     if (m_pQueue)       // a task whose queue was never created
         m_pQueue->Stop();
     if (m_desc.pJob)
         m_desc.pJob->SignalStop();
     StopThreads();
+    m_pThreadManager = NULL;
     if (m_desc.pJob)
     {
         delete m_desc.pJob;
@@ -165,13 +163,16 @@ BOOL CTaskManager::AddTask(DWORD dwID, CTask* pTask)
 
 BOOL CTaskManager::RemoveAndDeleteTask(DWORD dwID)
 {
-    CSingleLockBS lock(&m_cs, TRUE);
-    TaskMap::iterator it = m_mapTasks.find(dwID);
-    if (it == m_mapTasks.end())
-        return FALSE;
-    // The task (and its job) is deleted while the map lock is held.
-    if (it->second)
-        delete it->second;
-    m_mapTasks.erase(it);
+    CTask* pTask = NULL;
+    {
+        CSingleLockBS lock(&m_cs, TRUE);
+        TaskMap::iterator it = m_mapTasks.find(dwID);
+        if (it == m_mapTasks.end())
+            return FALSE;
+        pTask = it->second;
+        m_mapTasks.erase(it);
+    }
+    if (pTask)
+        delete pTask;
     return TRUE;
 }

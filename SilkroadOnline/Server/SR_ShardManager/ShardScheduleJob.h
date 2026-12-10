@@ -68,7 +68,7 @@ public:
 
     // Slots 3, 4, 6 and 7 of every job class share one function each (0x664980, 0x6649b0 and
     // 0x664720 for both slot 6 and 7); IShard_ScheduleJob's own entries are pure.
-    // BUG(SM-132): deletes the copy through IScheduleJob, whose destructor is not virtual.
+    // Deletes the running copy; derived destructors run through the virtual base destructor.
     virtual void DeleteInstance();                                              // 3  0x664980
     virtual BOOL CanBegin() { return TRUE; }                                    // 4  0x6649b0
     virtual BOOL OnTick(CDateTime& /*now*/) { return TRUE; }                    // 6  0x664720

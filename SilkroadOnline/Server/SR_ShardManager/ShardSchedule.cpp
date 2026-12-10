@@ -357,9 +357,12 @@ BOOL CShard_ScheduleExecutor::EndScheduleJob(sScheduleInfo& info, DWORD dw1, DWO
     }
     pJob->OnEndParam(dw1, dw2);
     EndJob(info.dwScheduleID, info);
-    // BUG(SM-145): the running copy deletes its own m_pInstance, which is NULL (the prototype
-    // holds the copy), so the copy is never freed.
-    pJob->DeleteInstance();
+    NewSchedule::IScheduleJob* pPrototype =
+        FindRegisteredJob(info.strDefine);
+    if (pPrototype)
+        pPrototype->DeleteInstance();
+    else
+        pJob->DeleteInstance();
     return TRUE;
 }
 

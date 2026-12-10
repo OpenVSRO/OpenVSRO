@@ -19,5 +19,9 @@ not reachable in the current code.
 
 ## Fix
 
-Let only one of the two functions release the message (clear `+0x94` in `DispatchRecvMsg`, or
-do not release there).
+`DispatchRecvMsg` no longer releases a received message on the missing-task path. Ownership stays
+with `OnRecvComplete`, which jumps to its existing `failed` cleanup, releases `m_pRecvMsg` once,
+and clears the receive field. This preserves the dispatcher/task ownership contract and avoids a
+double pool release even if the inner guard is reached.
+
+Native Windows build and datagram runtime verification remain pending.

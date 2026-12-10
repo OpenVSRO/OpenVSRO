@@ -172,6 +172,84 @@ assessment, not a production-readiness certification.
   before updating transfer progress. Out-of-range positions fail explicitly,
   and offset validation no longer relies on a potentially narrowing signed
   cast. Native Windows build and transfer runtime verification remain pending.
+- NET-011 now calls `AcceptPeer` before creating an accepted session. IPv4
+  peer-name validation and AcceptEx remote-address validation happen before
+  session registration or its connected event, and recycled sockets start with
+  a zeroed peer address. Native Windows build and listener runtime verification
+  remain pending.
+ - NET-012 snapshots disconnected keep-alive targets and performs blocking
+   reconnect attempts outside the keep-alive lock. Results are stored under the
+   lock only when the matching target still exists and remains disconnected.
+   Native Windows build and maintainer-runtime verification remain pending.
+ - SEC-001's Blowfish tail-block test now uses the aligned length, preventing
+   unsigned underflow for buffers shorter than 7 bytes and zero-padding partial
+   blocks in both in-place and copy modes. Native cipher/runtime verification
+   remains pending.
+ - SOCK-005 removes the datagram dispatcher's double release; the receive
+   completion retains sole ownership and performs the existing one-time cleanup
+   on missing-task errors. Native datagram/runtime verification remains pending.
+ - THREAD-005 now stops task threads before clearing the thread-manager pointer,
+   removes tasks from the task map before deletion, and shuts down task
+   management before destroying the thread manager. Native thread-shutdown
+   runtime verification remains pending.
+ - AS-002 now advances the AgentServer 0x220A backward target-session pointer
+   after every entry, including invalid session ID 0, so remaining relay
+   targets are not skipped. Native AgentServer relay verification remains
+   pending.
+ - AS-005 is already corrected: the Agent login handler initializes and
+   validates the peer-address lookup before token consumption or IP protection,
+   discarding the token and disconnecting on lookup failure. Native login
+   verification remains pending.
+ - SM-002's shared database CHAR trim now scans from the last payload byte
+   through index 0, so fixed-width blank values become empty strings for both
+   records and stream records. Native SQL Server/ShardManager verification
+   remains pending.
+ - SM-003's COS owner initialization and copy paths now use update group 3,
+   matching `_CHARCOS.OwnerCharID` metadata and marking owner-only changes.
+   Native SQL Server/ShardManager verification remains pending.
+ - SM-004's server-event reward reset now initializes `RewardID` with update
+   group 2, matching `_ServerEventReward` metadata. Native SQL Server/
+   ShardManager verification remains pending.
+ - SM-009 now rejects out-of-service siege guards, item-forge rows, summoned
+   monsters, and fortress rewards in their shared reference readers/loaders.
+   Native SQL Server/reference-build verification remains pending.
+ - SM-011 now frees and skips `_RefRentItem` rows whose Service column is 0
+   instead of returning a failed table-build result. Native SQL Server/
+   reference-build verification remains pending.
+ - SM-020 now detects package-item currency masks that mix kind 2 with any
+   other currency kind, instead of testing two impossible all-currencies
+   predicates. Native package-item/reference-build verification remains pending.
+ - SM-030 now frees `_RefDropItemGroup` rows rejected by the reader instead of
+   inserting them under group 0. Native reference-build and drop-runtime
+   verification remain pending.
+ - SM-031 now frees `_RefMonster_AssignedItemRndDrop` rows whose reader result
+   is 0 instead of looking up monster 0 and failing the reference build.
+   Native reference-build and random-drop runtime verification remain pending.
+ - SM-033 now treats customizing drop groups 0–15 as valid and rejects 16
+   before indexing the monster's vector array, preventing writes into
+   `Except[0]`/`Except[1]`. Native reference-build/drop runtime verification
+   remains pending.
+ - SM-083 now lowercases the formerly mixed-case SQL keyword table names, so
+   they match the lower-cased text used by `CheckSqlInjection`. Native input-
+   validation and SQL integration verification remain pending.
+ - SM-101 now computes climate rain/snow roll totals as integers and clamps
+   them to 255 before BYTE assignment, preventing 250 + variance wraparound.
+   Native weather/runtime verification remains pending.
+ - SM-102 now copies game-world create parameters and replaces the destination
+   parameter vector unconditionally, clearing stale values for empty sources.
+   Native game-world reuse/runtime verification remains pending.
+ - SM-111 now returns -1 for unknown temple reputation codes, so add/get
+   helpers cannot accidentally route them to Anubis. Native association-
+   reputation/runtime verification remains pending.
+ - SM-112 now records a Haroeris equal-score result as `ASSOC_WINNER_DRAW`
+   (3), matching Anubis draw handling. Native gate/runtime verification remains
+   pending.
+ - SM-114 now makes the shared guild siege-authority lookup return 0xFF for
+   missing members, and the ShardManager setter compares it directly before
+   authority checks. Native guild/runtime verification remains pending.
+ - SM-132/SM-145 now give schedule jobs a virtual base destructor and delete
+   running copies through the registered prototype that owns the copy pointer.
+   Native schedule/destructor runtime verification remains pending.
 - The server-side GS-870 event-job cleanup now deletes known action types
   through their concrete classes without changing the `ED_Action` vtable.
   Failed event-job reads also clear prior actions and destroy the current

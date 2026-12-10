@@ -141,20 +141,21 @@ bool CClimate::RollWeather()
     {
         m_byTargetWeather = CLIMATE_SNOW;
         m_byStepFunc = CLIMATE_SNOW;
-        // BUG(SM-101): the sum wraps in a BYTE, so the clamp to 255 never applies.
-        byAmount = (BYTE)(m_pRef->Snowfall + abs(rand()) % (m_pRef->SnowfallVariance + 1));
-        m_byTargetAmount = byAmount;
-        if (byAmount >= 0xFF)
-            byAmount = 0xFF;
+        int nAmount = (int)m_pRef->Snowfall +
+                      abs(rand()) % ((int)m_pRef->SnowfallVariance + 1);
+        if (nAmount > 0xFF)
+            nAmount = 0xFF;
+        byAmount = (BYTE)nAmount;
     }
     else if (nRoll <= byProbSnowOrRain)
     {
         m_byTargetWeather = CLIMATE_RAIN;
         m_byStepFunc = CLIMATE_RAIN;
-        byAmount = (BYTE)(m_pRef->Rainfall + abs(rand()) % (m_pRef->RainfallVariance + 1));
-        m_byTargetAmount = byAmount;
-        if (byAmount >= 0xFF)
-            byAmount = 0xFF;
+        int nAmount = (int)m_pRef->Rainfall +
+                      abs(rand()) % ((int)m_pRef->RainfallVariance + 1);
+        if (nAmount > 0xFF)
+            nAmount = 0xFF;
+        byAmount = (BYTE)nAmount;
     }
     else
     {

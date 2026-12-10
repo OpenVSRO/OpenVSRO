@@ -342,8 +342,6 @@ int CSockDatagram::DispatchRecvMsg(CMsg* pMsg)
 {
     if (!m_pTask)
     {
-        // BUG(SOCK-005): releases the message that the caller releases again on this error.
-        ReleaseMsgToEngine(pMsg);
         return SOCK_ERR_NO_HANDLER;
     }
     m_pTask->m_pQueue->Push(pMsg);

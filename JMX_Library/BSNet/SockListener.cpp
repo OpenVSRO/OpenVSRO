@@ -76,14 +76,14 @@ int CSockListener::CreateSessionForAccepted(CSockStream* pSock)
 {
     if (!pSock)
         return SOCK_ERR_ACCEPT;
-    // BUG(NET-011): the session (and its connect event, and its first receive) exists before
-    // AcceptPeer stores the peer address and checks the connect time.
+    if (pSock->AcceptPeer(m_hSocket))
+        return SOCK_ERR_ACCEPT;
     if (!NetEngine_Cast(g_pNetEngine)->CreateNewSession(pSock,
                                     NetEngine_GetAcceptSessionParam(g_pNetEngine)))
     {
         return SOCK_ERR_ACCEPT;
     }
-    return pSock->AcceptPeer(m_hSocket) ? SOCK_ERR_ACCEPT : 0;
+    return 0;
 }
 
 int CSockListener::OnIOCompletion(DWORD, LPOVERLAPPED pOverlapped)

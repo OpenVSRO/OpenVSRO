@@ -31,15 +31,15 @@ void CSystem::ReleaseSubsystems()
         m_pSockSystem->Cleanup();
     if (m_pTaskManager)
         m_pTaskManager->StopAllQueues();
-    if (m_pThreadManager)
-    {
-        delete m_pThreadManager;
-        m_pThreadManager = NULL;
-    }
     if (m_pTaskManager)
     {
         delete m_pTaskManager;
         m_pTaskManager = NULL;
+    }
+    if (m_pThreadManager)
+    {
+        delete m_pThreadManager;
+        m_pThreadManager = NULL;
     }
     if (m_pSockSystem)
     {

@@ -21,7 +21,7 @@ class IScheduleJob
 {
 public:
     IScheduleJob() : m_pInstance(NULL) {}                                       // 0x6642c0
-    // ~IScheduleJob 0x664540: the members only.
+    virtual ~IScheduleJob() {}                                                  // 0
 
     virtual void SetDefineName(std::string strDefine);                          // 0  0x664330
     virtual BOOL SetScheduleInfo(const sScheduleInfo& info);                    // 1  0x6c7510

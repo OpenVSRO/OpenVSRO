@@ -56,7 +56,7 @@ public:
     // the failures, which LoadAssociations reads through; here a failure (asserted) gives 0.
     static int SelectAssociation(const std::string& strTemple, const std::string& strCode);
 
-    // AssocRep_TempleIndexFromCode (0x434b70).
+    // AssocRep_TempleIndexFromCode (0x434b70). Returns -1 for unknown temple codes.
     static int TempleIndexFromCode(const std::string& strCode);
     // AssocRep_AddTempleCount1 / 2 (0x434af0 / 0x434b10, CMainProcess::OnMsg_74DB).
     void AddHunterPoint(const std::string& strCode, int nPoint);

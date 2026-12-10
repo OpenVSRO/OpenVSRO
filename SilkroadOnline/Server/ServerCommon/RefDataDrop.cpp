@@ -408,8 +408,12 @@ DWORD CRefRow::Read(RefDropItemGroupRow& r)
 static int RefDrop_LoadDropItemGroup(CReferenceData* pData, CRefRow& row, unsigned int)
 {
     RefDropItemGroupRow* pRow = new RefDropItemGroupRow;
-    // BUG(SM-030): the result is not checked; a rejected row goes into group 0.
     DWORD dwID = row.Read(*pRow);
+    if (!dwID)
+    {
+        delete pRow;
+        return 1;
+    }
     if (!CReferenceData::GetInstance()->FindRefObj(pRow->RefItemID))
     {
         delete pRow;
@@ -607,7 +611,11 @@ static int RefDrop_LoadMonsterAssignedItemRndDrop(CReferenceData* pData, CRefRow
 {
     RefMonsterAssignedItemRndDropRow* pRow = new RefMonsterAssignedItemRndDropRow;
     DWORD dwMonsterID = RefMonsterAssignedItemRndDrop_Read(row, *pRow);
-    // BUG(SM-031): a rejected row (0) is looked up as monster 0 and fails the whole build.
+    if (!dwMonsterID)
+    {
+        delete pRow;
+        return 1;
+    }
     RefObjCommonRow* pMonster = CReferenceData::GetInstance()->FindRefObj(dwMonsterID);
     if (!pMonster)
     {
@@ -630,14 +638,14 @@ int CRefInstanceGenerator::BuildMonsterAssignedItemRndDrop(RefTableEntry* pTable
 // ---------------------------------------------------------------------------------------------
 // _RefCustomizingReservedItemDropForMonster
 
-// RefCustomizingReservedItemDrop::Read (0x492a10): the object; -1 for a group above 16 (with
+// RefCustomizingReservedItemDrop::Read (0x492a10): the object; -1 for a group above 15 (with
 // a message box, the five values are then not read).
 static DWORD RefCustomizingReservedItemDrop_Read(CRefRow& row,
                                                  RefCustomizingReservedItemDropRow& r)
 {
     RefCustomizingReservedItemDropEntry& e = r.Entry;
     row >> r.RefCommonID >> e.b00 >> e.dw04 >> e.GroupID;
-    if (e.GroupID > 16)
+    if (e.GroupID >= REF_CUSTOMIZING_DROP_GROUP_COUNT)
     {
         BSMessageBoxPrintf("error data that is a CustomizingReservedItemDrop Group value. "
                            "[RefCommonID: %d, GroupID: %d]", r.RefCommonID, e.GroupID);
@@ -657,10 +665,9 @@ static int RefDrop_LoadCustomizingReservedItemDrop(CReferenceData*, CRefRow& row
     DWORD dwRefObjID = RefCustomizingReservedItemDrop_Read(row, *pRow);
     RefObjCommonRow* pRefObj = CReferenceData::GetInstance()->FindRefObj(dwRefObjID);
     const RefCustomizingReservedItemDropEntry& e = pRow->Entry;
-    if (pRefObj && e.b00 < 9 && (int)e.dw04 <= 4 && e.GroupID <= 16 && e.GroupID != 0xFF)
+    if (pRefObj && e.b00 < 9 && (int)e.dw04 <= 4 &&
+        e.GroupID < REF_CUSTOMIZING_DROP_GROUP_COUNT && e.GroupID != 0xFF)
     {
-        // BUG(SM-033): group 16 is one past the 16 vectors of the monster; its entries go into
-        // the memory of Except[0..1].
         RefObjChar* pChar = static_cast<RefObjChar*>(pRefObj);
         pChar->m_avecCustomizingReservedItemDrop[e.GroupID].push_back(e);
         delete pRow;

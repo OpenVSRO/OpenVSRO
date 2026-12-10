@@ -313,13 +313,25 @@ int CSockStream::AcceptPeer(SOCKET hListen)
     if (hListen == INVALID_SOCKET)
         return SOCK_ERR_FAILED;
 
+    memset(&m_PeerAddr, 0, sizeof(m_PeerAddr));
+
     if (g_nNetIoModel == 1)
     {
-        m_hSocket = accept(hListen, NULL, NULL);
-        if (m_hSocket == INVALID_SOCKET)
+        SOCKET hAccepted = accept(hListen, NULL, NULL);
+        if (hAccepted == INVALID_SOCKET)
             return SOCK_ERR_FAILED;
+        SOCKET hPlaceholder = m_hSocket;
+        m_hSocket = hAccepted;
+        if (hPlaceholder != INVALID_SOCKET && hPlaceholder != hAccepted)
+            closesocket(hPlaceholder);
         int nLen = sizeof(m_PeerAddr);
-        getpeername(m_hSocket, (sockaddr*)&m_PeerAddr, &nLen);
+        if (getpeername(m_hSocket, (sockaddr*)&m_PeerAddr, &nLen) != 0 ||
+            nLen < (int)sizeof(sockaddr_in) ||
+            m_PeerAddr.sin_family != AF_INET)
+        {
+            memset(&m_PeerAddr, 0, sizeof(m_PeerAddr));
+            return SOCK_ERR_FAILED;
+        }
     }
     else if (g_nNetIoModel == 0)
     {
@@ -339,7 +351,12 @@ int CSockStream::AcceptPeer(SOCKET hListen)
         int nRemoteLen = 0;
         g_pfnGetAcceptExSockaddrs(m_ovRecv.pBuffer, 0, 32, 32, &pLocal, &nLocalLen, &pRemote,
                                   &nRemoteLen);
-        memcpy(&m_PeerAddr, pRemote, sizeof(m_PeerAddr));
+        if (!pRemote || nRemoteLen < (int)sizeof(sockaddr_in))
+            return SOCK_ERR_FAILED;
+        sockaddr_in* pRemoteAddr = (sockaddr_in*)pRemote;
+        if (pRemoteAddr->sin_family != AF_INET)
+            return SOCK_ERR_FAILED;
+        memcpy(&m_PeerAddr, pRemoteAddr, sizeof(m_PeerAddr));
     }
 
     if (NetEngine_GetSocketConfig(g_pNetEngine, 0)->dw4 == 1)

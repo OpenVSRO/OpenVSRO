@@ -1113,8 +1113,6 @@ void CAgentMainProcess::OnMsg_2209(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x220A {data, n * DWORD session, WORD n, WORD opcode}: the message itself, cut to the data and
 // given the opcode, goes to each session (the list is walked from its end).
-// BUG(AS-002): a session ID 0 does not advance the list: every following entry is that 0 again
-// (logged), the remaining sessions get nothing.
 void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
     WORD wRealMsgID =
@@ -1136,11 +1134,13 @@ void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             LogPrintf(0x2000000,
                       "there is invalid session id at relay msg (multi list) : real_msg_id[0x%X]",
                       wRealMsgID);
-            continue;
         }
-        g_pBSNet->SendMsg(*pdwSession, pMsg);
-        ++g_dwAgentMsgSentCount;
-        g_dwAgentMsgSentBytes += (WORD)((*pMsg->m_pSize & MSG_SIZE_MASK) + MSG_HEADER_SIZE);
+        else
+        {
+            g_pBSNet->SendMsg(*pdwSession, pMsg);
+            ++g_dwAgentMsgSentCount;
+            g_dwAgentMsgSentBytes += (WORD)((*pMsg->m_pSize & MSG_SIZE_MASK) + MSG_HEADER_SIZE);
+        }
         --pdwSession;
     }
 }

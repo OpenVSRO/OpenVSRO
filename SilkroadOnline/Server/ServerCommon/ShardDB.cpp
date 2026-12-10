@@ -28,10 +28,9 @@ static const char* const s_apszSqlKeyword[] =
     "_itempool", "_itemquotation", "_items", "_latestitemserial", "_memo", "_staticavatar",
     "_exploitlog", "_timedjob", "_trijobrewards", "_user", "_ref", "tab_ref", "sysobjects",
     "xp_cmdshell", "xp_", "_gacha", "_siege",
-    // BUG(SM-083): the input is lower-cased, these mixed-case entries never match.
-    "_BindingOptionWithItem", "_OpenMarket", "_ShopItemStockQuantity", "_TempChest",
-    "_ChestInfo", "_InventoryForMagicCube", "_RentItemInfo", "_KeepDelCharName",
-    "_TradeBagInventory", "_EquipInvCos", "_SupportGoldConfig",
+    "_bindingoptionwithitem", "_openmarket", "_shopitemstockquantity", "_tempchest",
+    "_chestinfo", "_inventoryformagiccube", "_rentiteminfo", "_keepdelcharname",
+    "_tradebaginventory", "_equipinvcos", "_supportgoldconfig",
 };
 
 

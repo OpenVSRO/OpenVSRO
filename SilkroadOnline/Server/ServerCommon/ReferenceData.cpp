@@ -451,13 +451,13 @@ int RefRec_Read(const CRefSiegeFortress& rec, RefSiegeFortress& r)
 int RefRec_Read(const CRefSiegeFortressGuard& rec, RefSiegeFortressGuardData& r)
 {
     r = rec.Columns();
-    return r.FortressID;
+    return r.Service ? r.FortressID : 0;
 }
 
 int RefRec_Read(const CRefSiegeFortressItemForge& rec, RefSiegeFortressItemForgeData& r)
 {
     r = rec.Columns();
-    return r.FortressID;
+    return r.Service ? r.FortressID : 0;
 }
 
 int RefRec_Read(const CRefSiegeFortressBattleRank& rec, RefSiegeFortressBattleRank& r)
@@ -476,12 +476,13 @@ int RefRec_Read(const CRefSiegeStructUpgrade& rec, RefSiegeStructUpgrade& r)
 int RefRec_Read(const CRefSiegeLvlSummonMonster& rec, RefSiegeLvlSummonMonsterData& r)
 {
     r = rec.Columns();
-    return r.RefOrgObjID;
+    return r.Service ? r.RefOrgObjID : 0;
 }
 
-void RefRec_Read(const CRefSiegeFortressRewards& rec, RefSiegeFortressRewardsData& r)
+int RefRec_Read(const CRefSiegeFortressRewards& rec, RefSiegeFortressRewardsData& r)
 {
     r = rec.Columns();
+    return r.Service ? r.FortressID : 0;
 }
 
 int RefRec_Read(const CRefSiegeBlessBuff& rec, RefSiegeBlessBuffData& r)
@@ -594,7 +595,6 @@ int CRefInstanceGenerator::LoadSiegeByFortress(CDBRecord* pRecord)
 {
     CReferenceData* pData = this;
     T* pRow = new T;
-    // BUG(SM-009): the Service column is not looked at.
     int nFortressID = RefRec_Read(*static_cast<TRec*>(pRecord), *pRow);
     if (nFortressID)
         (pData->*pMap).insert(std::make_pair(nFortressID, pRow));
@@ -610,13 +610,12 @@ int CRefInstanceGenerator::LoadSiegeLvlSummonMonster(CDBRecord* pRecord)
 {
     CReferenceData* pData = this;
     RefSiegeLvlSummonMonsterData* pRow = new RefSiegeLvlSummonMonsterData;
-    // BUG(SM-009): the Service column is not looked at.
     DWORD dwOrgObjID = (DWORD)RefRec_Read(*static_cast<CRefSiegeLvlSummonMonster*>(pRecord),
                                           *pRow);
     if (!dwOrgObjID)
     {
-        BSAssertFail();
-        return 0;
+        delete pRow;
+        return 1;
     }
     CReferenceData::RefSiegeLvlSummonMonsterMap& map = pData->m_mapSiegeLvlSummonMonster;
     CReferenceData::RefSiegeLvlSummonMonsterMap::iterator it = map.find(dwOrgObjID);
@@ -646,9 +645,10 @@ int CRefInstanceGenerator::LoadSiegeFortressRewards(CDBRecord* pRecord)
 {
     CReferenceData* pData = this;
     RefSiegeFortressRewardsData* pRow = new RefSiegeFortressRewardsData;
-    // BUG(SM-009): the Service column is not looked at.
-    RefRec_Read(*static_cast<CRefSiegeFortressRewards*>(pRecord), *pRow);
-    pData->m_mmapSiegeFortressRewards.insert(std::make_pair(pRow->FortressID, pRow));
+    if (RefRec_Read(*static_cast<CRefSiegeFortressRewards*>(pRecord), *pRow))
+        pData->m_mmapSiegeFortressRewards.insert(std::make_pair(pRow->FortressID, pRow));
+    else
+        delete pRow;
     return 1;
 }
 
@@ -881,9 +881,11 @@ int CRefInstanceGenerator::LoadRentItem(CDBRecord* pRecord)
     CRefRow row(static_cast<CDBRecStream*>(pRecord));
     std::string strKey;
     RefRentItem* pRow = new RefRentItem;
-    // BUG(SM-011): a row out of service is not freed and fails the whole build.
     if (!row.Read(*pRow, strKey))
-        return 0;
+    {
+        delete pRow;
+        return 1;
+    }
     pData->m_hashRentItem.insert(std::make_pair(strKey, pRow));
     return 1;
 }

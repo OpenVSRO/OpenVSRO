@@ -273,8 +273,8 @@ public:
 public:
     // Former free functions (R4b, CGuildCommon placeholders): the address of each body,
     // "rewrite helper" where the original has no function of its own.
-    // Guild_GetMemberSiegeAuthority (game server 0x5D12B0, SR_ShardManager 0x440e70): asserts when
-    // the member is missing.
+    // Guild_GetMemberSiegeAuthority (game server 0x5D12B0, SR_ShardManager 0x440e70): returns
+    // 0xFF when the member is missing.
     BYTE GetMemberSiegeAuthority(DWORD dwCharID);           // 0x440E70
     // CGuildCommon::CountMembersWithSiegeAuthority (game server 0x5D12D0, SR_ShardManager 0x440e90)
     DWORD CountMembersWithSiegeAuthority(BYTE byAuthority); // 0x440E90

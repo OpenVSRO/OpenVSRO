@@ -234,15 +234,18 @@ BOOL RefPrice::AllCurrenciesOfKind(int nKind, DWORD dwMask, const int* pTable)
 // RefPrice::HasOnlyAllowedCurrencies (0x49f7e0).
 BOOL RefPrice::HasOnlyAllowedCurrencies(DWORD dwMask, const int* pTable)
 {
-    for (int nKind = 0; nKind < 5; ++nKind)
+    BOOL bHasKind2 = FALSE;
+    BOOL bHasOtherKind = FALSE;
+    for (int i = 0; i < REF_PRICE_CURRENCY_COUNT; ++i)
     {
-        // BUG(SM-020): the prices cannot all be of kind 2 and of another kind at once, so the
-        // check never fails.
-        if (nKind != 2 && RefPrice::AllCurrenciesOfKind(2, dwMask, pTable) &&
-            RefPrice::AllCurrenciesOfKind(nKind, dwMask, pTable))
-            return FALSE;
+        if (!((1 << i) & dwMask))
+            continue;
+        if (pTable[i] == 2)
+            bHasKind2 = TRUE;
+        else
+            bHasOtherKind = TRUE;
     }
-    return TRUE;
+    return !(bHasKind2 && bHasOtherKind);
 }
 
 // RefPrice::GetSilkCost (0x49f780): the amount of the first silk price, 0 without one.

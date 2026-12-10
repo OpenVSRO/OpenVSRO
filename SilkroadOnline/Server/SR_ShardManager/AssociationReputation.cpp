@@ -97,8 +97,9 @@ int CAssociationReputationMgr::TempleIndexFromCode(const std::string& strCode)
 {
     if (strCode.compare("TEMPLE_ANUBIS") == 0)
         return ASSOC_TEMPLE_ANUBIS;
-    // BUG(SM-111): every code that is not TEMPLE_HAROERIS gives the Anubis index.
-    return strCode.compare("TEMPLE_HAROERIS") == 0 ? ASSOC_TEMPLE_HAROERIS : ASSOC_TEMPLE_ANUBIS;
+    if (strCode.compare("TEMPLE_HAROERIS") == 0)
+        return ASSOC_TEMPLE_HAROERIS;
+    return -1;
 }
 
 void CAssociationReputationMgr::AddHunterPoint(const std::string& strCode, int nPoint)
@@ -240,7 +241,7 @@ BOOL CAssociationReputationMgr::DecideTempleWinner(int nTemple)
         else if (m_Haroeris.nHunter < m_Haroeris.nRobber)
             m_nHaroerisWinner = ASSOC_WINNER_ROBBER;
         else
-            m_nHaroerisWinner = ASSOC_WINNER_NONE;     // BUG(SM-112): a draw is 0, not 3
+            m_nHaroerisWinner = ASSOC_WINNER_DRAW;
     }
     else
     {

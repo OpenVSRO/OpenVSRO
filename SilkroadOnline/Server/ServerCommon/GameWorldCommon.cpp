@@ -28,14 +28,7 @@ void sGameWorldCreateParam::CopyTo(sGameWorldCreateParam& dst) const
     dst.m_dwDuration = m_dwDuration;
     dst.m_dwEmptyRemainTime = m_dwEmptyRemainTime;
     dst.m_b24 = m_b24;
-    // BUG(SM-102): nothing is copied for an empty vector, dst keeps its old values.
-    size_t nCount = m_vecParam.size();
-    if (nCount)
-    {
-        dst.m_vecParam.resize(nCount);
-        for (size_t i = 0; i < nCount; ++i)
-            dst.m_vecParam.at(i) = m_vecParam.at(i);
-    }
+    dst.m_vecParam.assign(m_vecParam.begin(), m_vecParam.end());
 }
 
 void sGameWorldCreateParam::ReadFromMsg(CMsg* pMsg)

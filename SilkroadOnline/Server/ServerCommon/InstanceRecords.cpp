@@ -288,8 +288,6 @@ const char* CInstancePC::GetNickName()
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceCOS (_CHARCOS): ctor 0x52f8b0, dtor 0x52f920, slots 2 / 3 0x522a70 / 0x522a90, table description 0x633260.
-// BUG(SM-003): the OwnerCharID setter marks no update group (group 3 is never dirty).
-
 static const DBRecordColumnDef s_aColumnsCInstanceCOS[] =
 {
     { "ID", 0, FIELD_OFFSET(CInstanceCOS, ID), 0 },
@@ -313,7 +311,7 @@ SR_IMPLEMENT_RECORD(CInstanceCOS, CInstanceChar, "_CHARCOS", 0x5, s_aColumnsCIns
 void CInstanceCOS::InitData()
 {
     SR_SET_COLUMN(ID, 0, 0);
-    SR_SET_COLUMN(OwnerCharID, 0, 0);  // BUG(SM-003): no update group
+    SR_SET_COLUMN(OwnerCharID, 0, 3);
     SR_SET_COLUMN(RefCharID, 0, 5);
     SR_SET_COLUMN(HP, 0, 2);
     SR_SET_COLUMN(MP, 0, 2);
@@ -332,8 +330,7 @@ void CInstanceCOS::CopyTo(CDBRecord* pDest)
 {
     CInstanceCOS* p = static_cast<CInstanceCOS*>(pDest);
     SR_COPY_COLUMN(p, ID, 0);
-    // BUG(SM-003): OwnerCharID changes mark no update group.
-    SR_COPY_COLUMN(p, OwnerCharID, 0);
+    SR_COPY_COLUMN(p, OwnerCharID, 3);
     SR_COPY_COLUMN(p, RefCharID, 5);
     SR_COPY_COLUMN(p, HP, 2);
     SR_COPY_COLUMN(p, MP, 2);
@@ -2593,7 +2590,6 @@ void CInstanceServerEvent::InitData()
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceServerEventReward (_ServerEventReward): ctor 0x531980, dtor 0x5319e0, slots 2 / 3 0x525b00 / 0x525b20, table description 0x64a7c0.
-// BUG(SM-004): InitData resets RewardID without marking its update group.
 
 static const DBRecordColumnDef s_aColumnsCInstanceServerEventReward[] =
 {
@@ -2608,7 +2604,7 @@ SR_IMPLEMENT_RECORD(CInstanceServerEventReward, CDBRecord, "_ServerEventReward",
 void CInstanceServerEventReward::InitData()
 {
     SR_SET_COLUMN(ServerEventID, 0, 0);
-    SR_SET_COLUMN(RewardID, 0, 0);  // BUG(SM-004): no update group
+    SR_SET_COLUMN(RewardID, 0, 2);
     SR_SET_COLUMN(RemainRewardTime, 0, 2);
     ClearAllDirty();
 }
