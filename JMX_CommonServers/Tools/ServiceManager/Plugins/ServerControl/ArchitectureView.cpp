@@ -1686,11 +1686,17 @@ void CArchitectureView::SortFigureBodies(ARCH_FIGURE* pFigure)
 
 // 0x10008380: the division's servers (not GlobalManager and FarmManager), then the agent
 // servers, four seconds later the rest of the shards.
-void CArchitectureView::ShutdownAllServers()
+bool CArchitectureView::ShutdownAllServers(bool bConfirm)
 {
-    if (MessageBoxA(m_hWnd, "shutdown all server process\n\nare you sure?", "warnning",
+    if (!g_pSMArch->HasPermission("ServerProcess_Launch_Shutdown"))
+    {
+        SMLog(SM_LOG_WARNING, "permission denied");
+        return false;
+    }
+    if (bConfirm &&
+        MessageBoxA(m_hWnd, "shutdown all server process\n\nare you sure?", "warnning",
                     MB_YESNO | MB_ICONQUESTION) != IDYES)
-        return;
+        return false;
     for (ArchFigureList::iterator it = m_listFigure.begin(); it != m_listFigure.end(); ++it)
     {
         ARCH_FIGURE* pFigure = *it;
@@ -1732,15 +1738,22 @@ void CArchitectureView::ShutdownAllServers()
                 ShutdownServer(pBody, FALSE);
         }
     }
+    return true;
 }
 
 // 0x10008660: every body of the division and shard figures but GlobalManager and FarmManager;
 // a shard's game servers wait for its manager as in LaunchShard.
-void CArchitectureView::LaunchAllServers()
+bool CArchitectureView::LaunchAllServers(bool bConfirm)
 {
-    if (MessageBoxA(m_hWnd, "launch all server process\n\nare you sure?", "warnning",
+    if (!g_pSMArch->HasPermission("ServerProcess_Launch_Shutdown"))
+    {
+        SMLog(SM_LOG_WARNING, "permission denied");
+        return false;
+    }
+    if (bConfirm &&
+        MessageBoxA(m_hWnd, "launch all server process\n\nare you sure?", "warnning",
                     MB_YESNO | MB_ICONQUESTION) != IDYES)
-        return;
+        return false;
     for (ArchFigureList::iterator it = m_listFigure.begin(); it != m_listFigure.end(); ++it)
     {
         ARCH_FIGURE* pFigure = *it;
@@ -1760,13 +1773,14 @@ void CArchitectureView::LaunchAllServers()
             }
             SERVER_BODY* pManager = g_pSMArch->FindServerBody(pBody->pShard->wManagerID);
             if (!pManager)
-                return;
+                return false;
             if ((pManager->nState >= SC_BODY_STATE_STANDBY ||
                  !IsGameServerModule(pBody->pModule->szName)) &&
                 LaunchServer(pBody) == 1 && pBody->wID == pManager->wID)
                 m_mapPendingLaunch.insert(std::make_pair(pBody->wID, pFigure));
         }
     }
+    return true;
 }
 
 // 0x10008840: 0x7011 for every shard that is not hidden.

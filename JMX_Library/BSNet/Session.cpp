@@ -98,6 +98,9 @@ void CSession::PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam)
 // Session_BindAndPostConnect (0x4923b0).
 BOOL CSession::Bind(CSockStream* pSock, DWORD dwID, DWORD dwTaskID)
 {
+    if (!pSock)
+        return FALSE;
+
     CSingleLockBS lock(&m_cs, TRUE);
     m_pSocket = pSock;
     m_dwID = dwID;
@@ -105,25 +108,37 @@ BOOL CSession::Bind(CSockStream* pSock, DWORD dwID, DWORD dwTaskID)
     if (!AttachTask(dwTaskID))
         return FALSE;
 
-    CServiceObject* pProactor = CSession::FindTask(NETENGINE_TASK_IO)->GetJob();
-    m_Link.Link();
-    PostEvent(SESSION_EVENT_CONNECTED, dwID, m_pSocket->m_nRole);
-    // BUG(NET-007): when the socket cannot be attached the caller reports failure, but the
-    // session stays linked and in its slot and the connect event was already posted.
-    if (!m_pSocket->AttachToProactor(static_cast<CServiceObjectSock*>(pProactor),
+    CTask* pIoTask = CSession::FindTask(NETENGINE_TASK_IO);
+    CServiceObject* pProactor = pIoTask ? pIoTask->GetJob() : NULL;
+    if (!pProactor ||
+        !m_pSocket->AttachToProactor(static_cast<CServiceObjectSock*>(pProactor),
                                      (HANDLE)m_pSocket->m_hSocket))
     {
         return FALSE;
     }
+
+    m_Link.Link();
+    PostEvent(SESSION_EVENT_CONNECTED, dwID, m_pSocket->m_nRole);
     return TRUE;
+}
+
+// SessionTable_CreateNewSession: undo a failed bind while leaving socket disposal to its owner.
+void CSession::RollbackBind()
+{
+    CSingleLockBS lock(&m_cs, TRUE);
+    if (m_pSocket)
+    {
+        m_pSocket->m_pSession = NULL;
+        m_pSocket->SetTask(NULL);
+    }
+    m_Link.Unlink();
+    ResetIoFields();
 }
 
 // Session_AttachProactor (0x492530).
 BOOL CSession::AttachTask(DWORD dwTaskID)
 {
-    if (!(dwTaskID & NETENGINE_TASK_MASK))
-        return FALSE;
-    CTask* pTask = CSystem::GetInstance()->m_pTaskManager->FindTask(dwTaskID);
+    CTask* pTask = CSession::FindTask(dwTaskID);
     if (!pTask)
         return FALSE;
     m_pSocket->SetTask(pTask);

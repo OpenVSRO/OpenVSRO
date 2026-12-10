@@ -20,7 +20,9 @@ The wide-string version has the same mistake with `2 * len`.
 A string that should have been truncated near the end of the buffer throws instead; the
 caller usually does not catch `int`, so the message is lost or the thread unwinds.
 
-## Fix
+## Rewrite fix
 
-Clamp against `capacity - writePos - 2` (and divide by 2 for wide strings), or reject the
-string cleanly.
+All narrow-string writers now clamp to the remaining capacity after reserving the 2-byte length
+prefix; the wide-string writer also accounts for 2 bytes per character. If the prefix itself
+does not fit, writing fails through the existing message-write error path. Native build and
+runtime verification are pending.

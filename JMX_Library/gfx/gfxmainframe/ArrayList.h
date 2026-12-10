@@ -30,7 +30,7 @@ public:
     // 0xBAFA30: E_FAIL without an entry size, E_OUTOFMEMORY when new returns NULL; the
     // array starts with 16 entries and doubles.
     HRESULT Add(void* pEntry);
-    // 0xBAFAF0 (no caller): no range check; the entries after it move down.
+    // 0xBAFAF0 (no caller): removes a valid entry and moves following entries down.
     void Remove(UINT Entry);
     // 0xBAFB20: the entry's address (AL_VALUE) or the stored pointer (AL_REFERENCE); no check.
     void* GetPtr(UINT Entry);

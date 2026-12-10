@@ -5,6 +5,8 @@
 #include "Token.h"
 #include "User.h"
 #include "XTrap.h"
+#include "../ServerSecurity/AgentLoginOwnership.h"
+#include "../ServerSecurity/PacketLayout.h"
 #include "BSLib/thread/Task.h"
 #include "ServerFramework/CertArch.h"
 #include "ServerFramework/ServerApp.h"
@@ -53,6 +55,18 @@ static void SendLogoutToGlobalManager(CAgentMainProcess* pProcess, sUser* pUser,
         // "Big trouble.." (Korean, code page 949)
         LogPrintf(0x1000000, "\xc5\xab\xc0\xcf\xb3\xb5\xb3\xd7..");
     }
+}
+
+static void SendLogoutJIDToGlobalManager(CAgentMainProcess* pProcess, DWORD dwJID)
+{
+    CMassiveMsg* pLogout = CMassiveMsg::Alloc(MASSIVE_MODE_WRITE);
+    pLogout->SetOpcode(AGENT_MSG_USER_LOGOUT);
+    DWORD dwCount = 1;
+    pLogout->Write(&dwCount, 2);
+    pLogout->Write(&dwJID, 4);
+    if (!RelayMassiveMsgToBody_6008(pLogout, pProcess, GlobalManagerID(), 0, 0))
+        LogPrintf(0x1000000, "[SessionValidation] Failed to clear pending GlobalManager JID %u",
+                  dwJID);
 }
 
 // 0xA103 {2, byError} to a client session.
@@ -196,6 +210,7 @@ BOOL CAgentMainProcess::Initialize(void* pOwner, void* pParam)
 {
     if (!CServerProcessMain::Initialize(pOwner, pParam))
         return FALSE;
+    AgentConnectionProtection_Initialize();
     RegisterTimer(AGENT_TOKEN_TIMER_ID, AGENT_TOKEN_TIMER_PERIOD,
                   static_cast<PFN_PROCESS_TIMER>(&CAgentMainProcess::OnTimer));
     return TRUE;
@@ -390,6 +405,50 @@ void CAgentMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwCont
         CServerProcessBase::OnUnhandledMsg(pMsg, dwRelayID, dwContext, pMassive);
         return;
     }
+    if (pMsg)
+    {
+        bool bInvalidBlacklistPolicy = false;
+        WORD wOpcode = pMsg->GetOpcode();
+        if (wOpcode == MASSIVE_MSG_OPCODE)
+        {
+            CMassiveMsg* pPending = NULL;
+            MassiveMsgSessionMap::iterator it = m_mapMassive.find(dwSessionID);
+            if (it != m_mapMassive.end())
+                pPending = it->second;
+            wOpcode = GetMassiveOpcode(pMsg, pPending);
+        }
+        if (AgentOpcodeBlacklist_IsBlocked(wOpcode, &bInvalidBlacklistPolicy))
+        {
+            LogPrintf(0x2000001,
+                      bInvalidBlacklistPolicy
+                          ? "[OpcodeBlacklist] Invalid policy; disconnecting session %u for "
+                            "opcode 0x%04X"
+                          : "[OpcodeBlacklist] Disconnecting session %u for configured opcode "
+                            "0x%04X",
+                      dwSessionID, wOpcode);
+            pMsg->SkipRemaining();
+            g_pBSNet->DisconnectSession(dwSessionID, 1);
+            return;
+        }
+    }
+    bool bRateStateCapacityExceeded = false;
+    if (pMsg && !AgentOpcodeRateLimit_Allow(dwSessionID, pMsg->GetOpcode(),
+                                            &bRateStateCapacityExceeded))
+    {
+        if (bRateStateCapacityExceeded)
+            LogPrintf(0x2000001,
+                      "[OpcodeRateLimit] State capacity reached; denying session %u opcode "
+                      "0x%04X",
+                      dwSessionID, pMsg->GetOpcode());
+        else
+            LogPrintf(0x2000001,
+                      "[OpcodeRateLimit] Denying session %u opcode 0x%04X "
+                      "(rate exceeded or invalid policy)",
+                      dwSessionID, pMsg->GetOpcode());
+        pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(dwSessionID, 1);
+        return;
+    }
     if (!g_UserManager.CheckTraffic(pUser))
     {
         LogPrintf(0x2000001, "[TrafficFilter] Heavy traffic is occured by [%s]. disconnected.",
@@ -479,6 +538,8 @@ void CAgentMainProcess::OnCordClosed(SERVER_CORD* pCord, SERVER_BODY* pPeer)
         mapUser.erase(it++);
         g_pBSNet->DisconnectSession(pUser->dwSessionID, 1);
         pLogout->Write(&pUser->dwJID, 4);
+        AgentConnectionProtection_OnSessionClosed(pUser->dwSessionID);
+        AgentOpcodeRateLimit_RemoveSession(pUser->dwSessionID);
         pUser->Release();
         ++dwCount;
     }
@@ -497,6 +558,8 @@ void CAgentMainProcess::OnCordClosed(SERVER_CORD* pCord, SERVER_BODY* pPeer)
 
 void CAgentMainProcess::OnSessionClosed(DWORD dwSessionID)
 {
+    AgentConnectionProtection_OnSessionClosed(dwSessionID);
+    AgentOpcodeRateLimit_RemoveSession(dwSessionID);
     sUser* pUser = g_UserManager.Find(dwSessionID);
     if (!pUser)
         return;
@@ -512,6 +575,25 @@ void CAgentMainProcess::OnSessionClosed(DWORD dwSessionID)
         m_mapMassive.erase(it);
     }
     g_UserManager.Unregister(pUser->dwSessionID);
+}
+
+void CAgentMainProcess::OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+                                         CMassiveMsg* pMassive)
+{
+    WORD wReadPos = pMsg->m_wReadPos;
+    DWORD dwSessionID = 0;
+    DWORD dwRole = 1;
+    *pMsg >> dwSessionID >> dwRole;
+    pMsg->m_wReadPos = wReadPos;
+    CServerProcessMain::OnSessionCreated(pMsg, dwRelayID, dwContext, pMassive);
+    if (!dwRole && !AgentConnectionProtection_OnSessionCreated(dwSessionID))
+    {
+        LogPrintf(0x2000001,
+                  "[ConnectionProtection] Rejecting Agent session %u by configured admission "
+                  "policy",
+                  dwSessionID);
+        g_pBSNet->DisconnectSession(dwSessionID, 1);
+    }
 }
 
 bool CAgentMainProcess::OnTimer(BYTE byTimerID)
@@ -558,6 +640,33 @@ void CAgentMainProcess::OnMsg_6203(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveM
 // to the GlobalManager (0x6201); its answer (0xA201) continues it.
 void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
+    bool bRateStateCapacityExceeded = false;
+    if (!AgentOpcodeRateLimit_Allow(pMsg->m_dwSessionID, AGENT_MSG_LOGIN_REQ,
+                                    &bRateStateCapacityExceeded))
+    {
+        LogPrintf(0x2000001,
+                  bRateStateCapacityExceeded
+                      ? "[OpcodeRateLimit] State capacity reached for login session %u"
+                      : "[OpcodeRateLimit] Denying login session %u (rate exceeded or invalid "
+                        "policy)",
+                  pMsg->m_dwSessionID);
+        pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
+        return;
+    }
+
+    if (!ServerSecurity_HasLengthPrefixedLayout(
+            pMsg->m_pData + pMsg->m_wReadPos, pMsg->GetUnreadSize(), sizeof(DWORD), 2,
+            sizeof(BYTE) + sizeof(AGENT_MAC_ADDRESS)))
+    {
+        LogPrintf(0x2000001,
+                  "[PacketValidation] Malformed Agent login packet in session %u; disconnecting",
+                  pMsg->m_dwSessionID);
+        pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
+        return;
+    }
+
     std::string strID;
     std::string strPassword;
     DWORD dwTokenID;
@@ -574,11 +683,26 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
         return;
     }
-    // BUG(AS-005): the result is not checked; without the peer address the token is compared
-    // with an uninitialised value.
-    DWORD dwIP;
-    u_short wPort;
-    g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, NULL, &dwIP, &wPort);
+    DWORD dwIP = 0;
+    u_short wPort = 0;
+    if (g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, NULL, &dwIP, &wPort) != 1)
+    {
+        g_TokenManager.Discard(dwTokenID);
+        SendLoginFailure(pMsg->m_dwSessionID, 3);
+        g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
+        return;
+    }
+    bRateStateCapacityExceeded = false;
+    if (!AgentLoginIPRateLimit_Allow(dwIP, &bRateStateCapacityExceeded))
+    {
+        LogPrintf(0x2000001,
+                  "[LoginProtection] Agent login denied for session %u, IP %u "
+                  "(rate policy or state capacity)",
+                  pMsg->m_dwSessionID, dwIP);
+        SendLoginFailure(pMsg->m_dwSessionID, 3);
+        g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
+        return;
+    }
     CMsg* pReply = g_pBSNet->AllocMsg(TRUE);
     pReply->SetOpcode(AGENT_MSG_LOGIN_ACK);
     WORD w50;
@@ -673,6 +797,25 @@ void CAgentMainProcess::OnMsg_A201(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveM
     sUser* pUser = g_UserManager.Find(dwContext);
     if (!pUser)
         return;
+    DWORD dwCleanupJID = 0;
+    if (!AgentSecurity_ValidateLoginResponse(dwContext, pUser->dwSessionID, pUser->dwJID,
+                                             dwJID, &dwCleanupJID))
+    {
+        LogPrintf(0x2000001,
+                  "[SessionValidation] GlobalManager login response owner mismatch for session "
+                  "%u (expected JID %u, received %u)",
+                  dwContext, pUser->dwJID, dwJID);
+        pMsg->SkipRemaining();
+        if (dwCleanupJID)
+            SendLogoutJIDToGlobalManager(this, dwCleanupJID);
+        if (pUser->dwSessionID == dwContext)
+        {
+            SendLoginFailure(dwContext, 3);
+            g_pBSNet->DisconnectSession(dwContext, 1);
+            g_UserManager.Unregister(dwContext);
+        }
+        return;
+    }
     if (byResult == 2)
     {
         BYTE byError;
@@ -836,9 +979,15 @@ void CAgentMainProcess::OnMsg_A208(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveM
     BYTE byResult;
     *pMsg >> byResult;
     AGENT_MOVE_REQUEST* pRequest = (AGENT_MOVE_REQUEST*)dwContext;
+    if (!pRequest)
+    {
+        LogPrintf(0x2000001, "[SessionValidation] Missing move request context");
+        return;
+    }
     sUser* pUser = g_UserManager.Find(pRequest->dwUserSession);
     CMsg* pReply;
-    if (!pUser)
+    if (!pUser || pUser->dwSessionID != pRequest->dwUserSession
+        || pUser->dwJID != pRequest->dwJID)
     {
         pReply = NewMoveFailure(pRequest->dwJID, 1);
     }

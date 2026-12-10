@@ -19,6 +19,20 @@ installed on Windows.
 | `docs/original-bugs/` | Bugs found in the originals; reproduced on purpose and marked `BUG(<ID>)` in the code |
 | `toolchain/test/` | Smoke test: `hello.cpp` must report `_MSC_FULL_VER=140050727` |
 
+## Native platform audit
+
+The feature and architecture audit is documented in:
+
+- [Feature catalog](docs/FEATURE_CATALOG.md) and
+  [dependency matrix](docs/FEATURE_DEPENDENCY_MATRIX.md)
+- [Server architecture](docs/SERVER_ARCHITECTURE.md) and
+  [client architecture](docs/CLIENT_ARCHITECTURE.md)
+- [Packet protocol matrix](docs/PACKET_PROTOCOL_MATRIX.md) and
+  [database dependency matrix](docs/DATABASE_DEPENDENCY_MATRIX.md)
+- [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md),
+  [testing matrix](docs/TESTING_MATRIX.md), and
+  [implementation status](docs/IMPLEMENTATION_STATUS.md)
+
 ## Build
 
 A step by step setup -- the portable compiler, the DirectX SDK, the server keys in `Server.cfg`,

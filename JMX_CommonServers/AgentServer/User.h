@@ -89,6 +89,19 @@ sUser* UserPool_Alloc();
 
 typedef std::map<DWORD, sUser*> AgentUserMap;
 
+// Per-opcode policies use Server.cfg keys opcode_rate_limit_<four lowercase hex digits>
+// with values "max_packets,window_ms", and opcode_blacklist_<four lowercase hex digits>
+// with values 0 or 1. No policy exists unless the key is configured.
+bool AgentOpcodeRateLimit_Allow(DWORD dwSessionID, WORD wOpcode, bool* pbCapacityExceeded);
+bool AgentOpcodeBlacklist_IsBlocked(WORD wOpcode, bool* pbInvalidPolicy);
+bool AgentLoginIPRateLimit_Allow(DWORD dwIP, bool* pbCapacityExceeded);
+void AgentOpcodeRateLimit_RemoveSession(DWORD dwSessionID);
+void AgentOpcodeRateLimit_Reset();
+void AgentConnectionProtection_Initialize();
+bool AgentConnectionProtection_OnSessionCreated(DWORD dwSessionID);
+void AgentConnectionProtection_OnSessionClosed(DWORD dwSessionID);
+void AgentConnectionProtection_Reset();
+
 // CUserManager (0x56B36C): the users by session ID and the traffic filter settings.
 class CUserManager
 {

@@ -29,15 +29,13 @@ void CArticleManager::ClearArticles()
     m_listArticle.clear();
 }
 
-// BUG(GW-006): the count is a BYTE; with more than 255 articles of the type it wraps while all of
-// them are written.
 void CArticleManager::WriteArticles(CMassiveMsg* pMsg, BYTE byType)
 {
     BYTE byCount = 0;
     std::list<ARTICLE*>::iterator it;
     for (it = m_listArticle.begin(); it != m_listArticle.end(); ++it)
     {
-        if ((*it)->byType == byType)
+        if ((*it)->byType == byType && byCount < 0xFF)
             ++byCount;
     }
     pMsg->Write(&byCount, 1);
@@ -46,6 +44,9 @@ void CArticleManager::WriteArticles(CMassiveMsg* pMsg, BYTE byType)
         ARTICLE* pArticle = *it;
         if (pArticle->byType != byType)
             continue;
+        if (!byCount)
+            break;
+        --byCount;
         DWORD dwLen = (WORD)lstrlenA(pArticle->szTitle);
         pMsg->Write(&dwLen, 2);
         if ((WORD)dwLen)

@@ -1,8 +1,8 @@
 // FMExePath.cpp: the host program's path and the last name that could not be opened (FMExePath.h).
 
-#include <stdlib.h>
 #include <string.h>
 
+#include "BSLib/BSDebug.h"
 #include "FMExePath.h"
 
 // 0x1003B658
@@ -16,27 +16,32 @@ char g_szLastName[MAX_PATH];
 void InitExePath()
 {
     char szFullPath[MAX_PATH];
-    char szDrive[4];
-    char szDir[256];
-    char szFileName[256];
-    char szExt[256];
+    DWORD nLength = GetModuleFileNameA(NULL, szFullPath, sizeof(szFullPath));
+    if (nLength == 0 || nLength >= sizeof(szFullPath))
+    {
+        g_szExeDir[0] = '\0';
+        g_szExeName[0] = '\0';
+        BSAssertFail();
+        return;
+    }
 
-    // The command line without its leading quote; the arguments stay in the text.
-    // BUG(GFX-001): the whole command line goes into the MAX_PATH buffer: a command line of
-    // 260+ characters overruns it (the original then dies on its /GS check, 0xC0000409).
-    const char* pszCommandLine = GetCommandLineA();
-    if (*pszCommandLine == '"')
-        strcpy(szFullPath, pszCommandLine + 1);
-    else
-        strcpy(szFullPath, pszCommandLine);
+    char* pszName = szFullPath + nLength;
+    while (pszName > szFullPath && pszName[-1] != '\\' && pszName[-1] != '/')
+        --pszName;
 
-    _splitpath(szFullPath, szDrive, szDir, szFileName, szExt);
+    size_t nDirLength = (size_t)(pszName - szFullPath);
+    size_t nNameLength = (size_t)(nLength - nDirLength);
+    if (nNameLength == 0 || nDirLength >= sizeof(g_szExeDir)
+        || nNameLength >= sizeof(g_szExeName))
+    {
+        g_szExeDir[0] = '\0';
+        g_szExeName[0] = '\0';
+        BSAssertFail();
+        return;
+    }
 
-    // A quoted path without arguments leaves the closing quote at the end of the extension.
-    size_t nExtLen = strlen(szExt);
-    if (nExtLen != 0 && szExt[nExtLen - 1] == '"')
-        szExt[nExtLen - 1] = '\0';
-
-    _makepath(g_szExeDir, szDrive, szDir, "", "");
-    _makepath(g_szExeName, "", "", szFileName, szExt);
+    memcpy(g_szExeDir, szFullPath, nDirLength);
+    g_szExeDir[nDirLength] = '\0';
+    memcpy(g_szExeName, pszName, nNameLength);
+    g_szExeName[nNameLength] = '\0';
 }

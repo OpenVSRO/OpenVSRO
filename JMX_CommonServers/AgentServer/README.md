@@ -26,6 +26,31 @@ the client passes through it on the way to and from the shard's game server.
   `traffic_filter_activity service_on`, `traffic_filter_packet_count`,
   `traffic_filter_check_perid`, default 100 packets / 60000 ms) closes users that send too much.
 
+## Optional native security limits
+
+The following `Server.cfg` keys are opt-in. Omit a key to preserve the original behavior.
+Rate values use `max_packets,window_ms`, both positive decimal integers:
+
+- `opcode_rate_limit_<4-hex-opcode>` limits authenticated client relay traffic by session and
+  opcode; the handled `0x6103` login request is also covered. Exceeding a configured limit logs
+  and disconnects that client session. It does not send a new protocol response.
+- `opcode_blacklist_<4-hex-opcode>=1` denies that opcode on the authenticated Agent client relay
+  fallback path. Values must be `0` or `1`; invalid values fail closed for that opcode. Omit the
+  key or use `0` to preserve the original behavior.
+- `agent_login_rate_limit_per_ip` limits Agent login attempts by peer IP.
+- `agent_connection_rate_limit_per_ip` limits newly accepted client connections by peer IP.
+- `agent_max_connections_per_ip` limits concurrent client sessions per peer IP.
+
+The per-IP connection rules apply only to client-role sessions, not Agent server cords. Session/IP
+counts are removed when the client session closes. Invalid configured values fail closed and are
+logged; unavailable peer addresses are denied when a per-IP connection rule is configured.
+Rate limits use fixed windows, so up to nearly twice the budget can be admitted close to a window
+boundary. Each rate limiter has a bounded 65,536-key table and denies new keys when full until
+expired entries are pruned. Concurrent-session accounting is also capped at 65,536 sessions and
+rejects new tracked sessions when full. These policies are read by native server code; restart
+AgentServer after changing them. The GameServer also verifies that a relayed character JID belongs
+to the Agent server session that sent the request.
+
 Security mode 2. Monitor graphs: UserCount, TokenCount, MsgSentCount, MsgSentBytes.
 
 ## 2011 framework

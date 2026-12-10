@@ -19,4 +19,9 @@ is not used by the login hand-over, so only the failure case matters.
 
 ## Fix
 
-Read `field[field.size() - 1]`.
+The final value is now read from the last character of the fourth field, and the irrelevant
+comparison against the following field's length has been removed.
+
+## Status
+
+Source fix applied. Yahoo-service integration verification remains pending.

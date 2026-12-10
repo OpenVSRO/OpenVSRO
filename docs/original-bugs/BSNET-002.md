@@ -12,11 +12,18 @@ The fixed-size readers check that enough bytes are left and, if not, write 2000 
 The access violation is not caught anywhere in the message path. `ReadBytes` and the string
 readers throw `(int)0` instead.
 
-## Effect
+## Original effect
 
 A packet that is shorter than its handler expects takes the whole server process down.
 
-## Fix
+## Rewrite handling
 
-Report the error to the caller (exception or failed state on the message) and drop the
-session that sent it.
+The Gateway rewrite runs queued handlers through `CServerProcessBase::Run` and its
+`DispatchProtected` boundary. That boundary catches the short-read fault/exception, disconnects
+the message's session when it has one, skips the unread payload, and releases the message.
+AgentServer also documents its handler-failure path as closing the message's session. Thus the
+shared reader's legacy failure mechanism does not escape the protected server dispatch and take
+down those processes.
+
+This is source-traced handling, not a native malformed-packet runtime test. Callers outside the
+protected server dispatch must still validate their own reads.

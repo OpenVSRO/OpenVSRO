@@ -241,6 +241,8 @@ DWORD CNetEngine::ConnectSockAddr(const sockaddr* pTo, const sockaddr* pBind, DW
             if (!dwTaskID)
                 dwTaskID = m_Config.aSocket[SOCK_ROLE_CONNECTED].dwSessionParam;
             dwSessionID = m_SessionTable.CreateNewSession(pSock, dwTaskID);
+            if (!dwSessionID)
+                pSock->ReleaseToConnectPool(this);
         }
     }
 

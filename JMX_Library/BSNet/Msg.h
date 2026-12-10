@@ -116,8 +116,8 @@ public:
     // pSrc as read. Throws (int)0 when this message has no room.
     void CopyPayloadFrom(CMsg* pSrc, int nMode);
 
-    // BUG(BSNET-002): a short packet crashes the process here and in PopBack (2011: throws
-    // CMsgException).
+    // A short packet fails here and in PopBack (2008: access violation; 2011: CMsgException).
+    // The queued server-process dispatch boundary handles the failure per message.
     template <typename T> CMsg& Read(T& v)
     {
         if (m_bReadForward)
@@ -180,25 +180,26 @@ public:
     template <typename A>
     CMsg& operator<<(const std::basic_string<char, std::char_traits<char>, A>& s)
     {
-        WORD wLen = (WORD)s.size();
-        if (wLen + m_wWritePos >= m_nCapacity)
-            wLen = (WORD)(m_nCapacity - m_wWritePos - 1);
+        int nAvailable = m_nCapacity - m_wWritePos;
+        if (nAvailable < 2)
+            throw 0;
+        std::size_t nLen = s.size();
+        const std::size_t nMaxLen = (std::size_t)(nAvailable - 2);
+        if (nLen > nMaxLen)
+            nLen = nMaxLen;
+        WORD wLen = (WORD)nLen;
         WriteBytes(&wLen, 2);
         if (wLen)
             WriteBytes(s.data(), wLen);
         return *this;
     }
 
-    // BUG(BSNET-003): as operator>>(std::string&).
     template <typename A>
     CMsg& operator>>(std::basic_string<char, std::char_traits<char>, A>& s)
     {
         WORD wLen = 0;
         if (!m_bReadForward)
-        {
-            BSAssertFail();
-            return *this;
-        }
+            MSG_READ_FAILED();
         ReadBytes(&wLen, 2);
         if (!wLen)
         {

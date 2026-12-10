@@ -8,12 +8,10 @@
 
 #include "BSLib/PoolStl.h"          // LString, LWString
 
-// 0x4FC870: converts psz into *pstrOut (resized to the converted length first). Returns the
-// length. BUG(CL-006): when the conversion fails (WideCharToMultiByte returns 0) the length is
-// -1 and the resize asks for 0xFFFFFFFF characters (length_error).
+// 0x4FC870: converts psz into *pstrOut. Returns the converted length, or 0 and an empty output
+// when conversion fails.
 int WideToMulti(LPCWSTR psz, LString* pstrOut);
-// 0x4FC700: the ANSI twin of WideToMulti: converts psz into *pstrOut (resized first). Returns the
-// length. BUG(CL-006) here too: a failed conversion asks for 0xFFFFFFFF characters.
+// 0x4FC700: the ANSI twin of WideToMulti.
 int MultiToWide(LPCSTR psz, LWString* pstrOut);
 // 0x4FC780
 LWString MultiToLWString(LPCSTR psz);
@@ -23,10 +21,9 @@ LWString MultiToLWString(const LString& str);
 LString WideToLString(LPCWSTR psz);
 // 0x4FC950
 LString WideToLString(const LWString& str);
-// 0x4FC9D0: the UTF-8 twin of WideToMulti (code page 65001): converts psz into *pstrOut (resized
-// first, the second call has room for the characters only). Returns the length. BUG(CL-006) here too.
+// 0x4FC9D0: the UTF-8 twin of WideToMulti (code page 65001).
 int WideToUtf8(LPCWSTR psz, LString* pstrOut);
-// 0x4FCB20: the UTF-8 twin of MultiToWide: converts psz into *pstrOut. Returns the length.
+// 0x4FCB20: the UTF-8 twin of MultiToWide.
 int Utf8ToWide(LPCSTR psz, LWString* pstrOut);
 // 0x4FCB90: the UTF-8 text psz converted (code page 65001); the length comes from a first counting
 // call.

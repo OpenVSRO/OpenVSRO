@@ -78,6 +78,7 @@ public:
 
     LRESULT OnEraseBkgnd(WPARAM wParam, LPARAM lParam);    // 0x10011320 WM_ERASEBKGND
     LRESULT OnSize(WPARAM wParam, LPARAM lParam);          // 0x100112D0 WM_SIZE
+    LRESULT OnCommand(WPARAM wParam, LPARAM lParam);       // control center buttons
     // 0x10011410 WM_TIMER (0x101, 5 s): pings every running body (0x7005) and asks the
     // machine managers for their machine's figures (0x7009).
     LRESULT OnTimer(WPARAM wParam, LPARAM lParam);

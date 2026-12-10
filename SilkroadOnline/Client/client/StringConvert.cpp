@@ -1,17 +1,55 @@
 #include "client/StringConvert.h"
 
-// 0x4FC700. As WideToMulti: the second call has room for nLen characters only (the string keeps
-// its own terminator).
+#include <vector>
+
+namespace
+{
+
+int WideToString(UINT codePage, LPCWSTR psz, LString* pstrOut)
+{
+    pstrOut->clear();
+    if (!psz)
+        return 0;
+
+    int nRequired = WideCharToMultiByte(codePage, 0, psz, -1, NULL, 0, NULL, NULL);
+    if (nRequired <= 0)
+        return 0;
+
+    std::vector<char> converted((size_t)nRequired);
+    if (WideCharToMultiByte(codePage, 0, psz, -1, &converted[0], nRequired, NULL, NULL)
+        != nRequired)
+        return 0;
+
+    const int nLength = nRequired - 1;
+    pstrOut->assign(&converted[0], nLength);
+    return nLength;
+}
+
+int StringToWide(UINT codePage, LPCSTR psz, LWString* pstrOut)
+{
+    pstrOut->clear();
+    if (!psz)
+        return 0;
+
+    int nRequired = MultiByteToWideChar(codePage, 0, psz, -1, NULL, 0);
+    if (nRequired <= 0)
+        return 0;
+
+    std::vector<wchar_t> converted((size_t)nRequired);
+    if (MultiByteToWideChar(codePage, 0, psz, -1, &converted[0], nRequired) != nRequired)
+        return 0;
+
+    const int nLength = nRequired - 1;
+    pstrOut->assign(&converted[0], nLength);
+    return nLength;
+}
+
+} // namespace
+
+// 0x4FC700
 int MultiToWide(LPCSTR psz, LWString* pstrOut)
 {
-    unsigned int nLen = MultiByteToWideChar(CP_ACP, 0, psz, -1, NULL, 0) - 1;
-    unsigned int nSize = pstrOut->size();
-    if (nLen > nSize)
-        pstrOut->append(nLen - nSize, 0);
-    else
-        pstrOut->erase(nLen);
-    MultiByteToWideChar(CP_ACP, 0, psz, -1, const_cast<wchar_t*>(pstrOut->c_str()), nLen);
-    return nLen;
+    return StringToWide(CP_ACP, psz, pstrOut);
 }
 
 // 0x4FC780
@@ -30,44 +68,22 @@ LWString MultiToLWString(const LString& str)
     return strOut;
 }
 
-// 0x4FC870. The second call converts into the string's buffer with room for nLen bytes, so the
-// terminator does not fit (the string keeps its own).
+// 0x4FC870
 int WideToMulti(LPCWSTR psz, LString* pstrOut)
 {
-    unsigned int nLen = WideCharToMultiByte(CP_ACP, 0, psz, -1, NULL, 0, NULL, NULL) - 1;
-    unsigned int nSize = pstrOut->size();
-    if (nLen > nSize)
-        pstrOut->append(nLen - nSize, 0);
-    else
-        pstrOut->erase(nLen);
-    WideCharToMultiByte(CP_ACP, 0, psz, -1, const_cast<char*>(pstrOut->c_str()), nLen, NULL, NULL);
-    return nLen;
+    return WideToString(CP_ACP, psz, pstrOut);
 }
 
 // 0x4FC9D0. As WideToMulti, code page 65001.
 int WideToUtf8(LPCWSTR psz, LString* pstrOut)
 {
-    unsigned int nLen = WideCharToMultiByte(CP_UTF8, 0, psz, -1, NULL, 0, NULL, NULL) - 1;
-    unsigned int nSize = pstrOut->size();
-    if (nLen > nSize)
-        pstrOut->append(nLen - nSize, 0);
-    else
-        pstrOut->erase(nLen);
-    WideCharToMultiByte(CP_UTF8, 0, psz, -1, const_cast<char*>(pstrOut->c_str()), nLen, NULL, NULL);
-    return nLen;
+    return WideToString(CP_UTF8, psz, pstrOut);
 }
 
 // 0x4FCB20. As MultiToWide, code page 65001.
 int Utf8ToWide(LPCSTR psz, LWString* pstrOut)
 {
-    unsigned int nLen = MultiByteToWideChar(CP_UTF8, 0, psz, -1, NULL, 0) - 1;
-    unsigned int nSize = pstrOut->size();
-    if (nLen > nSize)
-        pstrOut->append(nLen - nSize, 0);
-    else
-        pstrOut->erase(nLen);
-    MultiByteToWideChar(CP_UTF8, 0, psz, -1, const_cast<wchar_t*>(pstrOut->c_str()), nLen);
-    return nLen;
+    return StringToWide(CP_UTF8, psz, pstrOut);
 }
 
 // 0x4FC8E0
@@ -90,8 +106,6 @@ LString WideToLString(const LWString& str)
 LWString Utf8ToLWString(LPCSTR psz)
 {
     LWString str;
-    const int nLen = MultiByteToWideChar(CP_UTF8, 0, psz, -1, NULL, 0) - 1;
-    str.resize(nLen);
-    MultiByteToWideChar(CP_UTF8, 0, psz, -1, &str[0], nLen);
+    StringToWide(CP_UTF8, psz, &str);
     return str;
 }

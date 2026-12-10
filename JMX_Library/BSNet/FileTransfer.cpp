@@ -63,16 +63,18 @@ BOOL CSession::OpenTransferFile(DWORD dwSize, int nFileType, std::string& strPat
     if (!m_pFile)
         return FALSE;
     m_dwTransferred = 0;
-    if ((int)dwOffset > 0)
+    if (dwOffset > 0)
     {
         if (dwOffset >= m_pFile->GetSize())
         {
             CloseTransferFile();
             return FALSE;
         }
-        // BUG(NET-008): IFile::Seek only checks the context; the file position stays at 0
-        // while the transfer count starts at dwOffset.
-        m_pFile->Seek(m_dwID);
+        if (m_pFile->SetPosition(m_dwID, dwOffset))
+        {
+            CloseTransferFile();
+            return FALSE;
+        }
         m_dwTransferred = dwOffset;
     }
     return TRUE;

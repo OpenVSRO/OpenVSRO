@@ -5993,8 +5993,7 @@ void CGObjPC::OnCampReqB471(CMsg* pMsg)
     }
     if (wResult != 1)
     {
-        // BUG(GS-850): the refusal of the check is answered with the create opcode 0xB470.
-        SendRefused(this, pMsg, MSG_CAMP_CREATE_ACK, wResult);
+        SendRefused(this, pMsg, MSG_CAMP_B471_ACK, wResult);
         return;
     }
     AssertCampManager();
@@ -6116,8 +6115,7 @@ void CGObjPC::OnCampLeaveReq(CMsg* pMsg)
     }
     if (!pMember->IsPastFirstDay())
     {
-        // BUG(GS-851): this refusal is answered with the kick opcode 0xB473.
-        SendError(MSG_CAMP_KICK_ACK, CAMP_ERROR_LEAVE);
+        SendError(MSG_CAMP_LEAVE_ACK, CAMP_ERROR_LEAVE);
         return;
     }
     GetSingleton_CTrainingCampManager();

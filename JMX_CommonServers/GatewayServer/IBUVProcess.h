@@ -149,11 +149,10 @@ public:
     // 0x417c30
     virtual ~CIBUVIPBlockMgr();                                 // 0
 
-    // 0x417cd0
-    void SetFailureIPTolerance(DWORD dwTolerance)
-    {
-        m_dwFailureIPTolerance = dwTolerance;
-    }
+    // Atomically configures failure tolerance and expiration; zero duration retains the original
+    // restriction-until-restart behavior.
+    void ConfigureFailureIPPolicy(DWORD dwTolerance, DWORD dwDurationMs);
+    bool IsFailureIPPolicyEnabled();
     // CaptchaMap_IncrementOrInsert (0x417ce0)
     void AddFailure(DWORD dwIP);
     // STL_tree_IsKeyAbsent_LoginMap (0x417d60): more failures than tolerated.
@@ -161,7 +160,7 @@ public:
 
 public:
     DWORD                   m_dwFailureIPTolerance;     // +4
-    std::map<DWORD, DWORD>  m_mapFailure;               // +8   address -> failed captchas
+    std::map<DWORD, DWORD>  m_mapFailure;               // +8   retained for original ABI layout
 };
 
 C_ASSERT(FIELD_OFFSET(CIBUVIPBlockMgr, m_mapFailure) == 0x8);
@@ -182,6 +181,8 @@ public:
     sCertifyParam* FindBySession(DWORD dwSessionID);
     // 0x41b9a0
     void Remove(DWORD dwSessionID);
+    // Releases and removes every pending captcha record at GatewayServer shutdown.
+    void Clear();
 
 public:
     std::map<DWORD, sCertifyParam*> m_mapParam;         // +4

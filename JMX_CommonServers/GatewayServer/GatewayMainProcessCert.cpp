@@ -3,6 +3,8 @@
 // GlobalManager, the captcha messages and the row triggers of the start-up queries.
 
 #include "GatewayMainProcess.h"
+#include "../ServerSecurity/PacketLayout.h"
+#include "../ServerSecurity/PeerAddressPolicy.h"
 
 #include <string.h>
 
@@ -52,6 +54,47 @@ void CGatewayMainProcess::OnMsg_6102(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         return;
     }
 
+    if (!ServerSecurity_HasLengthPrefixedLayout(
+            pMsg->m_pData + pMsg->m_wReadPos, pMsg->GetUnreadSize(), sizeof(BYTE), 2,
+            sizeof(WORD)))
+    {
+        LogPrintf(0x2000001,
+                  "[PacketValidation] Malformed Gateway login packet in session %u; "
+                  "disconnecting",
+                  pMsg->m_dwSessionID);
+        pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
+        return;
+    }
+
+    ULONG ulIP = 0;
+    const bool bAddress =
+        g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, NULL, &ulIP, NULL) == 1
+        && ulIP != 0;
+    if (!ServerSecurity_PeerAddressSatisfiesPolicy(GatewaySecurity_RequiresLoginIP(),
+                                                    bAddress))
+    {
+        LogPrintf(0x2000001,
+                  "[LoginProtection] Cannot identify Gateway peer address required by the "
+                  "configured per-IP login policy; disconnecting session %u",
+                  pMsg->m_dwSessionID);
+        pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
+        return;
+    }
+    bool bCapacityExceeded = false;
+    if (!GatewaySecurity_AllowLogin(pMsg->m_dwSessionID, ulIP, bAddress,
+                                    &bCapacityExceeded))
+    {
+        LogPrintf(0x2000001,
+                  "[LoginProtection] Gateway login denied for session %u (rate policy or state "
+                  "capacity)",
+                  pMsg->m_dwSessionID);
+        pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
+        return;
+    }
+
     BYTE byContentID = 0;
     std::string strID;
     std::string strPassword;
@@ -70,11 +113,10 @@ void CGatewayMainProcess::OnMsg_6102(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     std::map<WORD, CERT_SHARD*>::iterator itShard = g_mapCertShard.find(wShardID);
     CERT_SHARD* pShard = itShard != g_mapCertShard.end() ? itShard->second : NULL;
     sShardCondition* pCondition = ShardMap_Find(wShardID);
-    ULONG ulIP = 0;
     CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
     pReply->SetOpcode(GATEWAY_MSG_LOGIN_ACK);
     if (!pShard || pShard->byContentID != byContentID || !pCondition
-        || !g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, NULL, &ulIP, NULL))
+        || !bAddress)
     {
         WriteByte(pReply, 2);
         WriteByte(pReply, 7);
@@ -191,6 +233,11 @@ void CGatewayMainProcess::OnMsg_A321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     if (!pParam)
     {
         LogPrintf(0x2000001, "Invalid CertParam Pointer in OnFRAMEWORKMSG_IBUV_GENERATE_ACK");
+        return;
+    }
+    if (g_pBSNet->GetSessionSocketState(pParam->dwSessionID) == -1)
+    {
+        pParam->Release();
         return;
     }
     if (byResult == 1)

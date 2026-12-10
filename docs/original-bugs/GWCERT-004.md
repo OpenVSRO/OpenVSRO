@@ -22,4 +22,12 @@ on demand, so captchas still work, but the start-up log claims a reserve that do
 
 ## Fix
 
-Enable the process before the loop and use `m_dwQueueReserveCount` as the count.
+Initialization now generates up to `m_dwQueueReserveCount` images through an internal helper
+while the worker remains disabled, then publishes the prepared queue and enables the process.
+This avoids racing the worker's queue operations during startup; the log reports the actual
+prepared count. A negative `IBUVQueueReserveCount` is rejected before conversion to `DWORD` to
+avoid turning a misconfiguration into a multi-billion-image startup loop.
+
+## Status
+
+Source fix applied. Native Windows Gateway startup/runtime verification remains pending.

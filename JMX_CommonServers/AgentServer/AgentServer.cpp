@@ -111,6 +111,7 @@ bool CAgentServer::OnLocalDataInitialized()
 bool CAgentServer::OnShutdown()
 {
     g_UserManager.RemoveAll();
+    AgentConnectionProtection_Reset();
     g_TokenManager.RemoveAll();
     return true;
 }

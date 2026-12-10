@@ -31,6 +31,9 @@ public:
     // 0x4F24E0 (also from LoadEventActionScript): the name emptied and the actions freed.
     void Clear();
 
+private:
+    static void DeleteAction(ED_Action* pAction);
+
 public:
     LString                     m_strName;  // +04
     BYTE                        m_by20;     // +20

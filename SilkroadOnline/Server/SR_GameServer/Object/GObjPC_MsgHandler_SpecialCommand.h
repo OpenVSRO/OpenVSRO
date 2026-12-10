@@ -53,6 +53,9 @@ public:
     // sub_523530 (job in eax): the name is emptied and the actions are freed.
     void Clear();
 
+private:
+    static void DeleteAction(ED_Action* pAction);
+
 public:
     std::string                 m_strName;  // +04
     BYTE                        m_by20;     // +20

@@ -74,6 +74,8 @@ public:
     // unknown IDs.
     bool Consume(DWORD dwTokenID, DWORD dwClientIP, const char* pszID, const char* pszPassword,
                  DWORD* pdwJID, BYTE* pbySecPrimary, BYTE* pbySecContent);
+    // Discards a token when a login attempt cannot be bound to a peer address.
+    bool Discard(DWORD dwTokenID);
     // sub_409C90: deletes every token.
     void RemoveAll();
     // sub_409F60: deletes (and logs) the tokens older than AGENT_TOKEN_TIMEOUT.

@@ -1,8 +1,9 @@
 # Bugs found in the original binaries
 
-The rewrite reproduces the original behaviour, bugs included, so it can replace the original
-executables one to one. Every bug found while porting is written down here so it can be fixed
-later in a separate pass. In the code each one is marked with `// BUG(<ID>)`.
+The rewrite began as a behavior-preserving port, and this catalog records issues discovered
+during that work. Some listed issues have since been fixed in the rewrite; consult each record
+and the implementation status before assuming the behavior is still present. Bug comments in
+source identify relevant paths where they remain useful.
 
 One file per bug: where it is (module, address, rewrite file), what the original does, what
 that causes, and a suggested fix. Severity is a rough guess: **crash** (can take the process
@@ -10,30 +11,30 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 
 | ID | Area | Severity | Summary |
 |---|---|---|---|
-| [BSNET-001](BSNET-001.md) | CMsg | wrong | String writes clamp without the 2-byte length prefix and throw instead of truncating |
-| [BSNET-002](BSNET-002.md) | CMsg | crash | Reading past the end of a received packet crashes the process on purpose |
-| [BSNET-003](BSNET-003.md) | CMsg | wrong | String reads in pop-back mode return without reading and leave the output unchanged |
+| [BSNET-001](BSNET-001.md) | CMsg | wrong | Original string writers omitted the 2-byte length prefix when clamping; rewrite accounts for it |
+| [BSNET-002](BSNET-002.md) | CMsg | crash | Original short-read process crash; rewrite's protected dispatch drops the session |
+| [BSNET-003](BSNET-003.md) | CMsg | wrong | Original pop-back string reads returned without reading; rewrite now fails explicitly |
 | [BSNET-004](BSNET-004.md) | CMsg | minor | Constructor copies an uninitialised pointer into the WSABUF (overwritten right after) |
 | [CL-001](CL-001.md) | sro_client LogViewer | minor | Saved log lines are cut at 49 characters (EM_GETLINE size word written as the text "1") |
-| [CL-002](CL-002.md) | sro_client LogViewer | crash | Closing a log window reads the viewer after its own WM_DESTROY handler deleted it |
-| [CL-003](CL-003.md) | sro_client LogViewer | crash | CloseAll advances the map iterator of the entry the close just erased |
+| [CL-002](CL-002.md) | sro_client LogViewer | crash | Original close used the deleted viewer; rewrite snapshots HWND before DestroyWindow |
+| [CL-003](CL-003.md) | sro_client LogViewer | crash | Original CloseAll incremented an erased node; rewrite advances before close |
 | [CL-004](CL-004.md) | sro_client text parser | minor | Wide sign test looks at the low byte only |
 | [CL-005](CL-005.md) | sro_client text parser | wrong | ReadDouble exponent and validity flag handling |
-| [CL-006](CL-006.md) | sro_client string conversion | crash | Wide to ANSI conversion of an unconvertible string |
+| [CL-006](CL-006.md) | sro_client string conversion | crash | Original failed conversion underflowed the output size; rewrite returns empty on failure |
 | [CL-007](CL-007.md) | sro_client CTga | minor | Loading into a filled image leaks the old pixels |
 | [CL-008](CL-008.md) | sro_client CTga | wrong | TGA row order bit and run-length packets crossing a row |
 | [CL-009](CL-009.md) | sro_client CTga | wrong | Save writes 4 * width bytes per row whatever the bit depth |
 | [CL-010](CL-010.md) | sro_client CLDibMem | minor | Create leaks the window DC on its failure paths |
-| [CL-011](CL-011.md) | sro_client CLDibMem | crash | FadeOut with 0 steps divides by zero |
+| [CL-011](CL-011.md) | sro_client CLDibMem | crash | Original zero-step division; rewrite now normalizes non-positive step counts |
 | [CL-012](CL-012.md) | sro_client CLDibMem | minor | The destructor clears the handles before releasing them |
-| [CL-013](CL-013.md) | sro_client CArrayList | crash | Remove has no range check |
+| [CL-013](CL-013.md) | sro_client CArrayList | crash | Original Remove lacked a range check; rewrite rejects invalid indices |
 | [CL-014](CL-014.md) | sro_client CItemReuseDelayManager | minor | The delay rate divides by a zero total time |
 | [CL-0930](CL-0930.md) | sro_client CLDDRAW | minor | ReleaseDirectDraw clears the DirectDraw pointer before releasing it (leak; unreachable) |
 | [CL-0931](CL-0931.md) | sro_client CLDDRAW | minor | Lock passes sizeof(DDSURFACEDESC) as the DDSURFACEDESC2 size (lock fails; unreachable) |
-| [CL-0960](CL-0960.md) | sro_client CMsgStreamBuffer | crash | Data constructor accepts a negative size; copy mode turns it into a huge `memcpy` |
+| [CL-0960](CL-0960.md) | sro_client CMsgStreamBuffer | crash | Original negative-size `memcpy`; rewrite clamps negative constructor sizes to zero |
 | [CL-0961](CL-0961.md) | sro_client CMsgStreamBuffer | minor | Data constructor leaves no trailing node on an exact 4096 multiple, unlike WriteBytes |
 | [CL-0962](CL-0962.md) | sro_client CMsgStreamBuffer | minor | Destructor frees the chain but leaves `m_pHead` dangling |
-| [CL-0963](CL-0963.md) | sro_client CMsgStreamBuffer | wrong | ReadBytes signed bound check is bypassed by a negative size or overflow |
+| [CL-0963](CL-0963.md) | sro_client CMsgStreamBuffer | wrong | Original read bound check allowed negative/overflow sizes; rewrite uses safe bounds and validates nodes |
 | [CL-0964](CL-0964.md) | sro_client CMsgStreamBuffer | minor | WriteBytes ignores a negative size silently and never bounds W |
 | [CL-0965](CL-0965.md) | sro_client CMsgStreamBuffer | minor | WriteBytes allocates a spare empty node when a write fills exactly 4096 bytes |
 | [CL-0966](CL-0966.md) | sro_client CMsgStreamBuffer | wrong | DumpContents restores the read offset but leaves the current node stale |
@@ -46,30 +47,30 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [FWAPP-003](FWAPP-003.md) | Server app | wrong | Private-address test compares bit subsets instead of prefixes |
 | [FWAPP-011](FWAPP-011.md) | Server app | wrong | The patch-file directory is formatted but never appended |
 | [FWUTIL-007](FWUTIL-007.md) | Date/time | wrong | Local smalldatetime ignores daylight saving time |
-| [GFX-001](GFX-001.md) | GFXFileManager | crash | `InitExePath` copies the whole command line into a MAX_PATH buffer; long command lines crash the host |
-| [GFX-002](GFX-002.md) | GFXFileManager | crash | A full shared container table leaves `m_pInfo` NULL; the first file open writes through it |
-| [GFX-003](GFX-003.md) | GFXFileManager | minor | The shared open-file counter drifts (`OpenFindData` does not count; slots are not reset) |
-| [GFX-004](GFX-004.md) | GFXFileManager | wrong | `OpenFindData` leaves an uninitialised open-file entry behind when it refuses a record |
-| [GFX-005](GFX-005.md) | GFXFileManager | minor | `OpenFile` reports an unknown access mode as a missing folder |
-| [GFX-006](GFX-006.md) | GFXFileManager | crash | `GetFileName` picks the name by the current lock state; garbage or freed name pointer |
-| [GFX-007](GFX-007.md) | GFXFileManager | minor | The page cache holds one page more than its limit |
-| [GFX-008](GFX-008.md) | GFXFileManager | wrong | Plain file system find: a name of 91+ characters overwrites the attributes, times and size |
-| [GFX-009](GFX-009.md) | GFXFileManager | minor | `ImportFile` leaks the source file handle when the target exists and overwrite is off |
-| [GFX-010](GFX-010.md) | GFXFileManager | wrong | Import/ExportDirectory with overwrite copy into `<name>\<name>` when the directory exists |
-| [GFX-011](GFX-011.md) | GFXFileManager | minor | The file dialog shows files below 25 bytes as 0 KB |
-| [GFX-012](GFX-012.md) | GFXFileManager | minor | RemoveDirectory and SetCurrentDirectory error texts state the opposite of the failed check |
-| [GFX-013](GFX-013.md) | GFXFileManager | minor | A `MakeDirectoryPath` error text is cut short |
-| [GW-002](GW-002.md) | Gateway | wrong | One shard without an AgentServer ends the shard map build |
-| [GW-006](GW-006.md) | Gateway | minor | Notice count of 0xA104 wraps at 256 |
-| [GWCERT-004](GWCERT-004.md) | Gateway cert | minor | The reserve captcha images of the start-up are never made |
-| [GWCERT-008](GWCERT-008.md) | Gateway cert | wrong | Yahoo age check takes its last field from the wrong string |
-| [GWCERT-009](GWCERT-009.md) | Gateway cert | wrong | Joymax login-fail notice repeats the login request when parsing fails |
+| [GFX-001](GFX-001.md) | GFXFileManager | crash | Original command-line overflow; rewrite uses the bounded host executable path |
+| [GFX-002](GFX-002.md) | GFXFileManager | crash | Original full-table NULL dereference; rewrite rejects registration and fails opens safely |
+| [GFX-003](GFX-003.md) | GFXFileManager | minor | Original shared counter drift; rewrite resets slots and counts OpenFindData |
+| [GFX-004](GFX-004.md) | GFXFileManager | wrong | Original refused OpenFindData left an entry; rewrite validates before allocating |
+| [GFX-005](GFX-005.md) | GFXFileManager | minor | `OpenFile` now reports unsupported access modes distinctly |
+| [GFX-006](GFX-006.md) | GFXFileManager | crash | `GetFileName` uses per-open lock state and bounded output; unlock is refused while cached-name handles remain open |
+| [GFX-007](GFX-007.md) | GFXFileManager | minor | The page cache now recycles at its configured limit |
+| [GFX-008](GFX-008.md) | GFXFileManager | wrong | Plain file-system enumeration skips names too long for `FM_FIND_DATA::szName` without overwriting metadata |
+| [GFX-009](GFX-009.md) | GFXFileManager | minor | `ImportFile` closes the source handle when overwrite is off and the target exists |
+| [GFX-010](GFX-010.md) | GFXFileManager | wrong | Import/ExportDirectory now return to the parent after an existing-target probe |
+| [GFX-011](GFX-011.md) | GFXFileManager | minor | The file dialog rounds non-empty sub-1-KB files up to at least 1 KB |
+| [GFX-012](GFX-012.md) | GFXFileManager | minor | Read-only and locked-state error texts now describe the actual conditions |
+| [GFX-013](GFX-013.md) | GFXFileManager | minor | `MakeDirectoryPath` now displays the complete error text |
+| [GW-002](GW-002.md) | Gateway | wrong | Shards without an AgentServer are skipped without truncating the map build |
+| [GW-006](GW-006.md) | Gateway | minor | 0xA104 article count is capped consistently at 255 |
+| [GWCERT-004](GWCERT-004.md) | Gateway cert | minor | Startup prepares the configured captcha image reserve before enabling the worker |
+| [GWCERT-008](GWCERT-008.md) | Gateway cert | wrong | Yahoo age check reads the last value from its own field |
+| [GWCERT-009](GWCERT-009.md) | Gateway cert | wrong | Joymax login-fail notice is sent only after its JID and URL are valid |
 | [GWCERT-011](GWCERT-011.md) | Gateway cert | wrong | Captcha failure counts per address never reset |
-| [GWCERT-012](GWCERT-012.md) | Gateway cert | minor | Handlers read the result row when the query returned none |
+| [GWCERT-012](GWCERT-012.md) | Gateway cert | minor | Certification handlers reject no-row query results before reading data |
 | [MM-003](MM-003.md) | MachineManager | wrong | WM_CLOSE to a windowless module goes to MachineManager's own queue; the module is always killed after the timeout |
 | [NET-003](NET-003.md) | NetEngine | wrong | `Connect` and `AddKeepAliveTarget` resolve the bind address but never use it |
-| [NET-007](NET-007.md) | NetEngine | wrong | A session whose socket cannot be attached stays registered after its connect event |
-| [NET-008](NET-008.md) | NetEngine | wrong | A file transfer offset only moves the byte counter, not the file position |
+| [NET-007](NET-007.md) | NetEngine | wrong | Failed socket attachment now rolls back the session slot and ID before notifying the caller |
+| [NET-008](NET-008.md) | NetEngine | wrong | Resumed transfers now set and validate the per-context file position |
 | [NET-011](NET-011.md) | NetEngine | wrong | Accepted sessions are announced before the peer address is stored |
 | [NET-012](NET-012.md) | NetEngine | minor | Keep-alive reconnects block with the lock held, stalling session closes |
 | [SEC-001](SEC-001.md) | Security | wrong | Blowfish encryption does not pad buffers shorter than 7 bytes and reads 8 source bytes |
@@ -216,12 +217,12 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [GS-832](GS-832.md) | SR_GameServer stall | minor | A blocked stall visit is answered with 0xB0B1 instead of 0xB0B3 |
 | [GS-833](GS-833.md) | SR_GameServer party | minor | A party invite refused by the party manager is answered with 0xB060 instead of 0xB062 |
 | [GS-834](GS-834.md) | SR_GameServer guild | minor | Guild disband answers its first 3 refusals with the kick answer 0xB0F4 |
-| [GS-850](GS-850.md) | SR_GameServer training camp | minor | Camp request 0xB471 answers the refusals of its check with 0xB470 |
-| [GS-851](GS-851.md) | SR_GameServer training camp | minor | The camp leave refusal 0x6821 is answered with 0xB473 |
-| [GS-853](GS-853.md) | SR_GameServer GM command | minor | GM KillMob on an unknown or non-monster target leaks the answer packet and returns without a log |
-| [GS-854](GS-854.md) | SR_GameServer GM command | minor | The GM Invisible / Invincible log names the mode twice |
-| [GS-870](GS-870.md) | SR_GameServer event daemon | minor | ED_Job frees its actions through a base without a virtual destructor; EDA_ShowMsg texts leak |
-| [GS-872](GS-872.md) | SR_GameServer event daemon | minor | EDA_SpawnGObj writes the field at +0x270 as a BYTE but reads it as a DWORD |
+| [GS-850](GS-850.md) | SR_GameServer training camp | minor | Original wrong refusal opcode; rewrite now answers with 0xB471 |
+| [GS-851](GS-851.md) | SR_GameServer training camp | minor | Original wrong refusal opcode; rewrite now answers with 0xB474 |
+| [GS-853](GS-853.md) | SR_GameServer GM command | minor | Original GM KillMob leak on unknown/non-monster target; rewrite fix is documented |
+| [GS-854](GS-854.md) | SR_GameServer GM command | minor | Original duplicate-mode log; rewrite now records the previous mode |
+| [GS-870](GS-870.md) | SR_GameServer event daemon | minor | Original ED_Job action leak; server rewrite uses type-aware deletion |
+| [GS-872](GS-872.md) | SR_GameServer event daemon | minor | Original one-byte/DWORD mismatch; server rewrite now writes a DWORD |
 | [GS-873](GS-873.md) | SR_GameServer storage | wrong | The cart range check of a specialty pick-up measures a zero vector and never fails |
 | [GS-874](GS-874.md) | SR_GameServer storage | wrong | A dead or other-world party member can stay the receiver of a shared pick-up when last in the rotation |
 | [GS-877](GS-877.md) | SR_GameServer storage | wrong | A failed 0x20 / 0x21 post rolls back the chest gold instead of the guild chest gold |

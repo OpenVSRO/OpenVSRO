@@ -100,20 +100,23 @@ BOOL CWFileManager::GetConfig(int nKey, int* pnValue)
 // 0x1000BDEA
 BOOL CWFileManager::CreateContainer(const char* pszName, const char* pszKey)
 {
+    CloseContainer();
     m_pInfo = RegisterFMInfo(pszName);
-    return TRUE;
+    return m_pInfo != NULL;
 }
 
 // 0x1000BE04
 BOOL CWFileManager::OpenContainer(const char* pszName, const char* pszKey, BYTE nMode)
 {
+    CloseContainer();
     m_pInfo = RegisterFMInfo(pszName);
-    return TRUE;
+    return m_pInfo != NULL;
 }
 
 // 0x1000BE1E
 BOOL CWFileManager::CloseContainer()
 {
+    CloseAllFiles();
     UnregisterFMInfo(m_pInfo);
     m_pInfo = NULL;
     return TRUE;
@@ -162,6 +165,9 @@ BOOL CWFileManager::OpenArchive(CJArchiveFm* pArchive, const char* pszName, DWOR
 // 0x1000F96C
 HANDLE CWFileManager::Open(const char* pszName, DWORD dwAccess, DWORD dwSize)
 {
+    if (!m_pInfo)
+        return INVALID_HANDLE_VALUE;
+
     char szFileName[CW_PATH_BUFFER_SIZE];
     strcpy(szFileName, m_szCwd);
     strcat(szFileName, pszName);
@@ -282,7 +288,8 @@ BOOL CWFileManager::Close(HANDLE hFile)
 
     HANDLE hWin32File = it->second.hFile;
     m_openFiles.erase(it);
-    --m_pInfo->nOpenFiles;
+    if (m_pInfo)
+        --m_pInfo->nOpenFiles;
     return CloseHandle(hWin32File);
 }
 
@@ -298,7 +305,8 @@ BOOL CWFileManager::Read(HANDLE hFile, void* pBuffer, DWORD dwSize, DWORD* pdwRe
     }
 
     BOOL bResult = ReadFile(it->second.hFile, pBuffer, dwSize, pdwRead, NULL);
-    m_pInfo->qwBytesTransferred += *pdwRead;
+    if (m_pInfo)
+        m_pInfo->qwBytesTransferred += *pdwRead;
     return bResult;
 }
 
@@ -314,7 +322,8 @@ BOOL CWFileManager::Write(HANDLE hFile, const void* pBuffer, DWORD dwSize, DWORD
     }
 
     BOOL bResult = WriteFile(it->second.hFile, pBuffer, dwSize, pdwWritten, NULL);
-    m_pInfo->qwBytesTransferred += *pdwWritten;
+    if (m_pInfo)
+        m_pInfo->qwBytesTransferred += *pdwWritten;
     return bResult;
 }
 
@@ -408,11 +417,11 @@ BOOL CWFileManager::GetRootDirectory(char* pszOut)
 }
 
 // 0x1000C05A
-void CWFileManager::ConvertFindData(FM_FIND_DATA* pData)
+BOOL CWFileManager::ConvertFindData(FM_FIND_DATA* pData)
 {
-    // BUG(GFX-008): forward byte copy in the original: a name of 91+ characters runs on into
-    // findData itself (its first fields, read below, are then overwritten) - kept as is.
-    memmove(pData->szName, pData->findData.cFileName, strlen(pData->findData.cFileName) + 1);
+    size_t cchName = strlen(pData->findData.cFileName);
+    if (cchName >= sizeof(pData->szName))
+        return FALSE;
 
     pData->qwDataPos = 0;
     pData->qwEntryPos = 0;
@@ -421,6 +430,8 @@ void CWFileManager::ConvertFindData(FM_FIND_DATA* pData)
     pData->ftModify = pData->findData.ftLastWriteTime;
     pData->byType = (pData->findData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
                         ? PACK_OBJ_DIRECTORY : PACK_OBJ_FILE;
+    memcpy(pData->szName, pData->findData.cFileName, cchName + 1);
+    return TRUE;
 }
 
 // 0x1000C0C6
@@ -429,14 +440,16 @@ FM_FIND_HANDLE* CWFileManager::FindFirstFile(FM_FIND_HANDLE* pHandle, const char
 {
     ::SetCurrentDirectoryA(m_szCwd);
     pHandle->hFind = ::FindFirstFileA(pszPattern, &pData->findData);
-    if (pHandle->hFind == INVALID_HANDLE_VALUE)
+    pHandle->bFound = 0;
+    while (pHandle->hFind != INVALID_HANDLE_VALUE)
     {
-        pHandle->bFound = 0;
-    }
-    else
-    {
-        pHandle->bFound = 1;
-        ConvertFindData(pData);
+        if (ConvertFindData(pData))
+        {
+            pHandle->bFound = 1;
+            break;
+        }
+        if (!::FindNextFileA(pHandle->hFind, &pData->findData))
+            break;
     }
     return pHandle;
 }
@@ -444,10 +457,13 @@ FM_FIND_HANDLE* CWFileManager::FindFirstFile(FM_FIND_HANDLE* pHandle, const char
 // 0x1000C12C
 BOOL CWFileManager::FindNextFile(FM_FIND_HANDLE* pHandle, FM_FIND_DATA* pData)
 {
-    if (::FindNextFileA(pHandle->hFind, &pData->findData))
+    while (::FindNextFileA(pHandle->hFind, &pData->findData))
     {
-        ConvertFindData(pData);
-        return TRUE;
+        if (ConvertFindData(pData))
+        {
+            pHandle->bFound = 1;
+            return TRUE;
+        }
     }
 
     pHandle->bFound = 0;

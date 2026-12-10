@@ -138,3 +138,12 @@ bool ClientVersion_IsBelowRequired(CERT_MODULE* pModule, DWORD dwVersion);
 // String_ReplaceQuotesWithSpace (0x4074b0): replaces ' and " (single-byte characters, walked
 // with CharNextA) with spaces.
 void String_ReplaceQuotesWithSpace(std::string* pstr);
+
+// Native opt-in connection/login protections; kept outside ABI-sensitive process objects.
+void GatewaySecurity_Initialize();
+bool GatewaySecurity_AllowLogin(DWORD dwSessionID, DWORD dwIP, bool bPeerAddressAvailable,
+                                bool* pbCapacityExceeded);
+bool GatewaySecurity_RequiresLoginIP();
+void GatewaySecurity_OnSessionCreated(DWORD dwSessionID);
+void GatewaySecurity_OnSessionLost(DWORD dwSessionID);
+void GatewaySecurity_Shutdown();

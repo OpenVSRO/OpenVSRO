@@ -16,12 +16,13 @@ enum
     FM_INFO_MAX = 500,
 };
 
-// 0x1003D000: ++ by RegisterFMInfo, -- by UnregisterFMInfo; never read by the DLL.
+// 0x1003D000: count of successfully registered records; never read by the DLL.
 extern DWORD    g_nFMInfoCount;
 // 0x1003D008
 extern SFMInfo  g_FMInfo[FM_INFO_MAX];
 
-// 0x10001B61: the first free entry (bUsed 0) set up for pszContainerName; NULL when all are used.
+// 0x10001B61: the first free entry (bUsed 0) set up for pszContainerName; NULL when the name is
+// invalid or all entries are used.
 SFMInfo* RegisterFMInfo(const char* pszContainerName);
-// 0x10001BEE: pInfo->bUsed = 0 (pInfo may be NULL).
+// 0x10001BEE: releases a registered record; a NULL or already released record is ignored.
 void UnregisterFMInfo(SFMInfo* pInfo);

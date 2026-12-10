@@ -8,9 +8,9 @@
 
 struct SFMInfo
 {
-    BYTE        bUsed;              // +000 entry in use (UnregisterFMInfo clears only this)
+    BYTE        bUsed;              // +000 entry in use
     DWORD       nIndex;             // +004 own index in g_FMInfo
-    DWORD       nOpenFiles;         // +008 ++ on every open file, -- on Close
+    DWORD       nOpenFiles;         // +008 reset on registration, ++ on open, -- on Close
     char        szName[260];        // +00C the container name (CreateContainer / OpenContainer)
     DWORD       adwReserved[2];     // +110 zeroed by RegisterFMInfo, never read
     // +118 zeroed by RegisterFMInfo; CWFileManager::Read / Write 0x1000DAFA / 0x1000DBC4 add the

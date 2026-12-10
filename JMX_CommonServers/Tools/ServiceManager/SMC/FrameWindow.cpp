@@ -256,8 +256,7 @@ LRESULT CFrameWindow::OnNotify(WPARAM wParam, LPARAM lParam)
         Gdi_DrawRectFillOutline(pDraw->nmcd.hdc, &rc, RGB(255, 255, 255), RGB(255, 255, 255));
     if (pDraw->iSubItem == 1)
     {
-        // BUG(SMC-004): the log text is the format string.
-        Gdi_TextOutColoredf(pDraw->nmcd.hdc, rc.left, rc.top, 0, szText);
+        Gdi_TextOutColoredf(pDraw->nmcd.hdc, rc.left, rc.top, 0, "%s", szText);
     }
     else
     {

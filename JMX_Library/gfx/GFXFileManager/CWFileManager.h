@@ -139,9 +139,8 @@ public:
     virtual BOOL UnlockDirectory();                                             // 54
 
 private:
-    // 0x1000C05A (cdecl): pData->findData converted into the FM_FIND_DATA fields (name, times,
-    // size, type 1 for FILE_ATTRIBUTE_DIRECTORY else 2; positions 0).
-    static void ConvertFindData(FM_FIND_DATA* pData);
+    // 0x1000C05A (cdecl): converts a plain find record; false for names that do not fit szName.
+    static BOOL ConvertFindData(FM_FIND_DATA* pData);
     // 0x1000E322: every directory of pszFile's path created below m_szRoot.
     BOOL CreateParentDirectories(const char* pszFile);
     // 0x1000F8D1: the next free id (1..0x7FFFFFFE, skipping ids in use), inserted into

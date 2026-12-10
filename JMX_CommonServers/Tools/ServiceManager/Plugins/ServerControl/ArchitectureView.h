@@ -162,8 +162,8 @@ public:
     void LaunchShard(ARCH_FIGURE* pFigure);                                     // 0x100073B0
     int LaunchServer(SERVER_BODY* pBody);                                       // 0x10007DD0
     void ShutdownServer(SERVER_BODY* pBody, BOOL bSaveUserData);                // 0x10007F70
-    void ShutdownAllServers();                                                  // 0x10008380
-    void LaunchAllServers();                                                    // 0x10008660
+    bool ShutdownAllServers(bool bConfirm = true);                              // 0x10008380
+    bool LaunchAllServers(bool bConfirm = true);                                // 0x10008660
     void SetAllShardServiceType(BYTE byType);                                   // 0x10008840
     void OperateService(ARCH_FIGURE* pFigure, BOOL bStart, BOOL bNoConfirm);    // 0x10008940
     void StartAllService();                                                     // 0x10008BF0

@@ -37,6 +37,8 @@
 #include "SR_GameServer/Guild.h"
 #include "SR_GameServer/MainProcess.h"
 #include "SR_GameServer/EventArg.h"
+#include "ServerSecurity/GMEventJobPacket.h"
+#include "ServerSecurity/GMCommandPacketValidation.h"
 
 // GObjPC_GMCommand.cpp: the GM commands of a player (part 43, request 0x7010, answer 0xB010).
 // The GM commands the shard manager passes on (0x780B) are CGame::OnGMCommand (GameGM.cpp).
@@ -287,8 +289,22 @@ void GMSetBodyMode(CGObjPC* pPC, CMsg* pAck, WORD wCommand, char* pszLog, const 
         pPC->SetBodyMode(byMode, 0xFF, 0.0f, 0);
         pPC->m_COSManager.SetBodyModeAll(byMode);
         WriteResult(pAck, 1, wCommand);
-        // BUG(GS-854): the log names the mode twice ("Invisible: To Invisible").
-        if (GMFormat(pszLog, *pcchLog, "%s: To %s", strMode.c_str(), strMode.c_str()))
+        char szPreviousMode[32];
+        const char* pszPreviousMode;
+        if (byCurrent == 0)
+            pszPreviousMode = "Normal";
+        else if (byCurrent == 3)
+            pszPreviousMode = "Invincible";
+        else if (byCurrent == 4)
+            pszPreviousMode = "Invisible";
+        else
+        {
+            if (GMFormat(szPreviousMode, sizeof(szPreviousMode), "Mode %u",
+                         (unsigned int)byCurrent))
+                BSAssertFail();
+            pszPreviousMode = szPreviousMode;
+        }
+        if (GMFormat(pszLog, *pcchLog, "%s: To %s", pszPreviousMode, strMode.c_str()))
             BSAssertFail();
     }
 }
@@ -559,10 +575,32 @@ const DWORD ED_JOB_VERSION = 100;
 
 void CGObjPC::OnGMCommandReq(CMsg* pMsg)
 {
+    if (pMsg->GetUnreadSize() < sizeof(WORD))
+    {
+        NetEngineLog(0x2000001, "[GMCommand] Rejected request with missing command ID");
+        pMsg->SkipRemaining();
+        return;
+    }
     WORD wCommand = pMsg->ReadForwardOnly<WORD>();
     if (!vf397(wCommand))
     {
         SendError(MSG_GM_COMMAND_ACK, GM_ERROR_NOT_ALLOWED);
+        pMsg->SkipRemaining();
+        return;
+    }
+    if (!ServerSecurity_GMCommandHasMinimumPayload(wCommand, pMsg->GetUnreadSize()))
+    {
+        NetEngineLog(0x2000001, "[GMCommand] Rejected short payload for command %u", wCommand);
+        SendError(MSG_GM_COMMAND_ACK, GM_ERROR_STATE);
+        pMsg->SkipRemaining();
+        return;
+    }
+    if (wCommand == 38
+        && !ServerSecurity_GMCommandHasLeadingStringAndTrailingBytes(
+            pMsg->PtrAt(pMsg->GetReadPos()), pMsg->GetUnreadSize(), 1))
+    {
+        NetEngineLog(0x2000001, "[GMCommand] Rejected malformed rent-item payload");
+        SendError(MSG_GM_COMMAND_ACK, GM_ERROR_STATE);
         pMsg->SkipRemaining();
         return;
     }
@@ -817,6 +855,11 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
             DWORD dwWorldLayer = MAKELONG(1, 1);
             if (pMsg->m_wWritePos - pMsg->m_wReadPos)
             {
+                if (pMsg->GetUnreadSize() < 16)
+                {
+                    WriteResult(pAck, 2, GM_ERROR_STATE);
+                    break;
+                }
                 *pMsg >> place.wRegionID;
                 pMsg->Read(*(GM_POS*)&place.x);
                 *pMsg >> *(WORD*)&dwWorldLayer;
@@ -898,10 +941,13 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         // GM.
         DWORD dwGameID = pMsg->ReadForwardOnly<DWORD>();
         CGObj* pObj = CGame::FindObjectByID(dwGameID);
-        // BUG(GS-853): an unknown object or one that is not a monster leaves the handler
-        // without releasing the answer packet.
         if (!pObj || !pObj->IsMonster())
-            return;
+        {
+            WriteResult(pAck, 2, GM_ERROR_STATE);
+            if (GMFormat(szLog, GM_LOG_SIZE, "KillMob rejected: invalid monster ID %u", dwGameID))
+                BSAssertFail();
+            break;
+        }
         CGObjChar* pMob = (CGObjChar*)pObj;
         WriteResult(pAck, 1, wCommand);
         std::string strCodeName(pMob->GetCodeName() ? pMob->GetCodeName() : "Unknown");
@@ -915,14 +961,24 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
     case 21:
     {
         // A job of the event daemon from the request.
-        ED_Job* pJob = new ED_Job;
+        ED_Job* pJob = NULL;
         BOOL bRegistered = FALSE;
-        if (pJob->Read(pMsg))
+        if (ServerSecurity_ValidateEventJobPacket(
+                pMsg->PtrAt(pMsg->GetReadPos()), pMsg->GetUnreadSize()))
         {
-            GOBJ_POSITION pos;
-            DWORD dwWorldLayer = *(const DWORD*)GetWorldID(&pos);
-            bRegistered = GetSingleton_CEventDaemonMgr()->CheckEventJobValidityWrap(pJob,
-                                                                                   dwWorldLayer);
+            pJob = new ED_Job;
+            if (pJob->Read(pMsg))
+            {
+                GOBJ_POSITION pos;
+                DWORD dwWorldLayer = *(const DWORD*)GetWorldID(&pos);
+                bRegistered = GetSingleton_CEventDaemonMgr()->CheckEventJobValidityWrap(
+                    pJob, dwWorldLayer);
+            }
+        }
+        else
+        {
+            NetEngineLog(0x2000001, "[GMCommand] Rejected malformed event job payload");
+            pMsg->SkipRemaining();
         }
         if (bRegistered)
         {
@@ -964,6 +1020,14 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
     {
         // The jobs 10, 11, 12 and 21 of the siege fortress manager.
         BYTE byKind = pMsg->ReadForwardOnly<BYTE>();
+        if (!ServerSecurity_GMSiegeJobHasMinimumPayload(byKind, pMsg->GetUnreadSize()))
+        {
+            NetEngineLog(0x2000001, "[GMCommand] Rejected short siege job payload, kind %u",
+                         byKind);
+            pMsg->SkipRemaining();
+            WriteResult(pAck, 2, wCommand);
+            break;
+        }
         WriteResult(pAck, RunSiegeGMJob(pMsg, byKind) ? 1 : 2, wCommand);
         break;
     }
@@ -1040,6 +1104,11 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         if (byMode >= 4)
         {
             pMsg->SkipRemaining();
+            WriteResult(pAck, 2, wCommand);
+            break;
+        }
+        if ((byKind == 6 || byKind == 7) && !pMsg->GetUnreadSize())
+        {
             WriteResult(pAck, 2, wCommand);
             break;
         }
@@ -1165,8 +1234,7 @@ BOOL ED_Job::Read(CMsg* pMsg)
     if (!m_vecAction.empty())
         BSAssertFail();
     int nCount = pMsg->ReadForwardOnly<BYTE>();
-    m_vecAction.resize(nCount);
-    for (unsigned int i = 0; (int)i < nCount; ++i)
+    for (int i = 0; i < nCount; ++i)
     {
         BYTE byType = pMsg->ReadForwardOnly<BYTE>();
         ED_Action* pAction;
@@ -1182,19 +1250,19 @@ BOOL ED_Job::Read(CMsg* pMsg)
         }
         else
         {
-            BSAssertFail();
+            pMsg->SkipRemaining();
+            Clear();
             return FALSE;
         }
 
         if (!pAction->Read(pMsg))
         {
-            pMsg->m_wReadPos = pMsg->m_wWritePos;
-            // BUG(GS-870): as Clear.
-            delete pAction;
+            pMsg->SkipRemaining();
+            DeleteAction(pAction);
             Clear();
             return FALSE;
         }
-        m_vecAction[i] = pAction;
+        m_vecAction.push_back(pAction);
     }
     return TRUE;
 }

@@ -21,4 +21,11 @@ leftover zero can certify the account with a random JID and security groups.
 
 ## Fix
 
-Treat result 1 as a failure, or clear the row before the query.
+Certification queries that consume a result row now require `ExecuteFormat` to return exactly
+zero before reading the row; no-row and query-error results return a certification error. The
+optional security-group query retains its conservative 3/3 group fallback when no row is returned.
+The block-guide query also treats no row as failure.
+
+## Status
+
+Source fix applied. SQL Server integration verification remains pending.

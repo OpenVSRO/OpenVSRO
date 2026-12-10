@@ -29,7 +29,7 @@ rand = "0.8"
 sentry = { version = "=0.37.0", default-features = false, features = ["backtrace", "panic", "reqwest", "native-tls"] }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Console"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Console", "Win32_System_Threading"] }
 # Pinned below the versions that moved to windows-link (raw-dylib): those need dlltool.exe on
 # PATH, which the rustup x86_64-pc-windows-gnu toolchain does not provide. Not used directly.
 mio = "=1.0.4"

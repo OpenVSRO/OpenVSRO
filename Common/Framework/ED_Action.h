@@ -18,8 +18,8 @@ enum
     ED_ACTION_SHOW_MSG      = 1,
 };
 
-// The common part of the actions. No virtual destructor in either binary: ED_Job frees its actions
-// through this type (the derived members are not destroyed).
+// The common part of the actions. The original ABI has no virtual destructor; ED_Job owners must
+// destroy each supported action through its concrete type.
 struct ED_Action
 {
 public:

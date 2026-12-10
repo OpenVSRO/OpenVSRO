@@ -14,6 +14,7 @@ the output string keeps its previous content and the read cursor does not move.
 
 A handler that reads a string from such a message continues with stale data.
 
-## Fix
+## Rewrite fix
 
-Either support pop-back reads for strings or fail the message explicitly.
+Pop-back string reads now use the existing explicit read-failure path rather than returning
+success with stale output. Native build and runtime verification are pending.

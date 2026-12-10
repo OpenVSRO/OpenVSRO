@@ -92,7 +92,13 @@ DWORD CSessionTable::CreateNewSession(CSockStream* pSock, DWORD dwTaskID)
     m_vecSessions[dwID] = pSession;
 
     if (!pSession->Bind(pSock, dwID, dwTaskID))
+    {
+        pSession->RollbackBind();
+        m_vecSessions[dwID] = NULL;
+        m_IDPool.Free(dwID);
+        m_SessionPool.Free(pSession);
         return 0;
+    }
     return dwID;
 }
 

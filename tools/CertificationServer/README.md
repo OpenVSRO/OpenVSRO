@@ -44,6 +44,46 @@ The server listens on the `PrivateIP` of the certification body's machine and on
 `BindPort` (both from the certification tables), like the original. Start it before the
 GlobalManager. Press ESC or Ctrl+C to stop it.
 
+### SMC control center
+
+The existing SMC ServerControl tab can start this executable as a child process, collect its
+stdout/stderr in the shared SMC log, request a graceful stop, and restart only a process started by
+that SMC instance. For an owned process it displays PID, uptime, exit status, executable path,
+configuration argument and working directory. It reports Certification as ready only when the live
+topology reports the Certification body as operating or standby; a successful `CreateProcess` call
+alone is not readiness. Start All waits for this topology state and checks that configured
+MachineManagers are operating before dispatching the existing dependency-aware server launch
+sequence. Stop All reuses the existing ServerControl shutdown order and requests the Certification
+stop only after dependent server bodies have gone offline.
+
+The SMC verifies that the configured executable and configuration paths exist, but it does not yet
+run `--check` before startup. The existing SMC topology protocol does not expose remote module PIDs,
+uptime, executable/configuration paths, startup arguments, or log streams; remote configuration
+editing and aggregation of module-owned log files are therefore unavailable. Start All/Stop All
+also reuse the existing ServerControl scope and do not start or stop GlobalManager, FarmManager, or
+MachineManager. An offline remote MachineManager must be started by its own deployment procedure
+before Start All can proceed. A Certification process started outside the current SMC is not
+terminated by it, and an external instance still starting before topology publication cannot
+always be distinguished from an absent instance.
+
+Configure paths in the SMC's existing `ServiceManager.cfg` using its native brace-delimited
+settings syntax:
+
+```
+CertificationServer
+{
+    Executable "..\..\..\..\tools\CertificationServer\target\release\CertificationServer.exe"
+    Configuration "..\..\..\..\tools\CertificationServer\Config\Certification.xml"
+}
+```
+
+Paths are relative to the SMC executable directory. If omitted, SMC checks for the executable in
+its directory and the repository's `tools\CertificationServer\target\release` and `target\debug`
+locations, and checks for `Config\Certification.xml` or `Certification.xml` beside the executable,
+in the crate directory for `target\release`/`target\debug`, or beside the SMC. Configure explicit
+paths for deployed installations. A Certification process not started by the current SMC is shown
+from topology state but is never terminated by SMC.
+
 ## Configuration
 
 | Element | Meaning |

@@ -18,4 +18,9 @@ address) a second time instead of a fail notice.
 
 ## Fix
 
-Skip the notice when the jid cannot be parsed.
+The server now sends `LoginFail.cgi` only after successfully parsing the JID and formatting its
+URL. Malformed responses and URL-format failures no longer reuse the `checkUser.cgi` URL.
+
+## Status
+
+Source fix applied. Joymax portal integration verification remains pending.

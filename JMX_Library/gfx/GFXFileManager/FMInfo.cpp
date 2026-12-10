@@ -17,11 +17,12 @@ SFMInfo g_FMInfo[FM_INFO_MAX] = { 0 };
 // 0x10001B61
 SFMInfo* RegisterFMInfo(const char* pszContainerName)
 {
-    // Counted also when the table is full.
-    ++g_nFMInfoCount;
+    if (!pszContainerName)
+        return NULL;
+    size_t nNameLength = strlen(pszContainerName);
+    if (nNameLength >= sizeof(g_FMInfo[0].szName))
+        return NULL;
 
-    // BUG(GFX-002): a full table returns NULL; the callers keep it unchecked as m_pInfo and the
-    // first file open dereferences it. Entries of a process that died are never freed.
     int nIndex = 0;
     while (g_FMInfo[nIndex].bUsed)
     {
@@ -32,21 +33,26 @@ SFMInfo* RegisterFMInfo(const char* pszContainerName)
 
     SFMInfo* pInfo = &g_FMInfo[nIndex];
     pInfo->nIndex = nIndex;
-    pInfo->bUsed = 1;
+    pInfo->nOpenFiles = 0;
+    pInfo->szName[0] = '\0';
     pInfo->adwReserved[0] = 0;
     pInfo->adwReserved[1] = 0;
     pInfo->qwBytesTransferred = 0;
-    // BUG(GFX-003): nOpenFiles keeps the value of the previous user of the entry.
-    strcpy(pInfo->szName, pszContainerName);
+    memcpy(pInfo->szName, pszContainerName, nNameLength + 1);
     GetLocalTime(&pInfo->stOpened);
     pInfo->dwProcessId = GetCurrentProcessId();
+    pInfo->bUsed = 1;
+    ++g_nFMInfoCount;
     return pInfo;
 }
 
 // 0x10001BEE
 void UnregisterFMInfo(SFMInfo* pInfo)
 {
-    --g_nFMInfoCount;
-    if (pInfo != NULL)
-        pInfo->bUsed = 0;
+    if (!pInfo || !pInfo->bUsed)
+        return;
+
+    pInfo->bUsed = 0;
+    if (g_nFMInfoCount)
+        --g_nFMInfoCount;
 }

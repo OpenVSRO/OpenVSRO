@@ -11,7 +11,7 @@
 // DBCS lead byte and copied together with the following byte unchanged.
 void StringToLowerMbcs(const char* pszSrc, std::string& strDst);
 
-// Error codes returned by the Open functions.
+// Errors returned by file operations.
 enum
 {
     FILE_ERR_ALREADY_OPENED_BY_USER = -1,   // the context already has the file open
@@ -25,6 +25,7 @@ enum
     FILE_ERR_TYPE_MISMATCH          = -14,  // cached file has a different implementation
     FILE_ERR_NO_HANDLE              = -18,  // no file handle could be assigned
     FILE_ERR_CREATE_OBJECT          = -19,  // unknown file type
+    FILE_ERR_INVALID_POSITION       = -20,  // requested position is beyond the file size
 };
 
 // Implementations returned by GetType() (CFileSystem::OpenFile's nType).
@@ -65,6 +66,9 @@ public:
     int Write(DWORD dwContext, const void* pBuffer, int nSize);
     // Only checks that the context has the file open: 0 or FILE_ERR_UNKNOWN_USER.
     int Seek(DWORD dwContext);
+    // Sets a context's position within the file; fails for an unknown context or a position
+    // beyond the file size.
+    int SetPosition(DWORD dwContext, DWORD dwPosition);
     // Position of the context, 0 if it has not opened the file.
     DWORD GetPosition(DWORD dwContext);
     // Number of contexts that have the file open.

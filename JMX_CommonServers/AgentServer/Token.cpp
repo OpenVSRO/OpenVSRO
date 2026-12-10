@@ -84,6 +84,17 @@ bool CTokenManager::Consume(DWORD dwTokenID, DWORD dwClientIP, const char* pszID
     return bResult;
 }
 
+bool CTokenManager::Discard(DWORD dwTokenID)
+{
+    AgentTokenMap::iterator it = m_mapToken.find(dwTokenID);
+    if (it == m_mapToken.end())
+        return false;
+    CToken* pToken = it->second;
+    m_mapToken.erase(it);
+    delete pToken;
+    return true;
+}
+
 void CTokenManager::RemoveAll()
 {
     for (AgentTokenMap::iterator it = m_mapToken.begin(); it != m_mapToken.end(); ++it)

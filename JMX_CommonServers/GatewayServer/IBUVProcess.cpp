@@ -6,6 +6,7 @@
 
 #include "BSNet/IBSNet.h"
 #include "Common/Framework/MassiveMsg.h"
+#include "../ServerSecurity/CaptchaFailureTracker.h"
 #include "ServerFramework/ServerDataExtern.h"
 
 using namespace ServerFramework;
@@ -13,6 +14,45 @@ using namespace ServerFramework;
 CChunkAllocatorST<IBUVData> g_IBUVDataPool;
 CIBUVIPBlockMgr g_IBUVIPBlockMgr;
 CIBUVTemporalCertParamMgr g_IBUVTemporalCertParamMgr;
+
+namespace
+{
+
+CCaptchaFailureTracker g_CaptchaFailureTracker;
+CRITICAL_SECTION g_CaptchaFailureTrackerLock;
+DWORD g_dwFailureIPBlockDurationMs;
+bool g_bLoggedFailureIPBlockCapacity;
+
+class CScopedCriticalSection
+{
+public:
+    explicit CScopedCriticalSection(CRITICAL_SECTION* pSection)
+        : m_pSection(pSection)
+    {
+        EnterCriticalSection(m_pSection);
+    }
+
+    ~CScopedCriticalSection()
+    {
+        LeaveCriticalSection(m_pSection);
+    }
+
+private:
+    CRITICAL_SECTION* m_pSection;
+};
+
+void LogFailureIPBlockCapacity()
+{
+    if (!g_bLoggedFailureIPBlockCapacity)
+    {
+        LogPrintf(0x2000001,
+                  "[ConnectionProtection] Temporary captcha restriction tracking capacity "
+                  "reached");
+        g_bLoggedFailureIPBlockCapacity = true;
+    }
+}
+
+}  // namespace
 
 // The singletons: the original constructors assert that no instance was registered before;
 // CSingletonT registers the instance before the derived constructor runs.
@@ -125,8 +165,23 @@ CIBUVProcess::~CIBUVProcess()
     }
 }
 
-// BUG(GWCERT-004): the 20000 images made here are never made (the process is enabled only
-// afterwards), and the configured reserve count does not take part.
+static IBUVData* GenerateImageData(CIBUVProcess& process)
+{
+    IBUVData* pData = IBUVData::Alloc();
+    if (!pData)
+    {
+        BSAssertFail();
+        return NULL;
+    }
+    pData->ResetAndGenerateCode();
+    if (!process.CreateImage(pData))
+    {
+        pData->Release();
+        return NULL;
+    }
+    return pData;
+}
+
 bool CIBUVProcess::Initialize(const char* pszCharSet, CTask* pOwnerTask,
                               DWORD dwQueueReserveCount, float fQueuePrepareRatio,
                               int nStringSize)
@@ -189,10 +244,18 @@ bool CIBUVProcess::Initialize(const char* pszCharSet, CTask* pOwnerTask,
         LogPrintf(0x2000001, "IBUV: CharSet(%s)", pszCharSet);
         wcscpy_s(m_szCharSet, 0xFF, szCharSet);
     }
-    for (int i = 20000; i; --i)
-        GenerateAndQueueImage();
-    LogPrintf(0x2000001, "IBUV: Preserved image created : (dwImageCount)");
+    std::deque<IBUVData*> deqPrepared;
+    for (DWORD i = 0; i < m_dwQueueReserveCount; ++i)
+    {
+        IBUVData* pData = GenerateImageData(*this);
+        if (!pData)
+            break;
+        deqPrepared.push_back(pData);
+    }
+    m_deqImage.swap(deqPrepared);
     m_bEnabled = TRUE;
+    LogPrintf(0x2000001, "IBUV: Preserved images created : %u",
+              (unsigned)m_deqImage.size());
     return true;
 
 fail:
@@ -261,18 +324,9 @@ BOOL CIBUVProcess::GenerateAndQueueImage()
 {
     if (!m_bEnabled)
         return FALSE;
-    IBUVData* pData = IBUVData::Alloc();
+    IBUVData* pData = GenerateImageData(*this);
     if (!pData)
-    {
-        BSAssertFail();
         return FALSE;
-    }
-    pData->ResetAndGenerateCode();
-    if (!CreateImage(pData))
-    {
-        pData->Release();       // the record goes back to the pool
-        return FALSE;
-    }
     m_deqImage.push_back(pData);
     return TRUE;
 }
@@ -324,9 +378,9 @@ void CIBUVProcess::OnMsg_6321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
     DWORD dwContext;
     *pMsg >> dwContext;
-    if (!m_deqImage.size())
+    if (!m_bEnabled || !m_deqImage.size())
     {
-        if (!GenerateAndQueueImage())
+        if (!m_bEnabled || !GenerateAndQueueImage())
         {
             LogPrintf(0x2000001, "IBUV: Failed to get Image!!!!");
             CMsg* pAck = g_pBSNet->AllocMsg(FALSE);
@@ -357,33 +411,51 @@ void CIBUVProcess::OnMsg_6321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 CIBUVIPBlockMgr::CIBUVIPBlockMgr()
 {
     m_dwFailureIPTolerance = 0;
+    InitializeCriticalSection(&g_CaptchaFailureTrackerLock);
 }
 
 CIBUVIPBlockMgr::~CIBUVIPBlockMgr()
 {
+    DeleteCriticalSection(&g_CaptchaFailureTrackerLock);
     m_mapFailure.clear();
+}
+
+void CIBUVIPBlockMgr::ConfigureFailureIPPolicy(DWORD dwTolerance, DWORD dwDurationMs)
+{
+    CScopedCriticalSection lock(&g_CaptchaFailureTrackerLock);
+    m_dwFailureIPTolerance = dwTolerance;
+    g_dwFailureIPBlockDurationMs = dwDurationMs;
+    g_CaptchaFailureTracker.Clear();
+    g_bLoggedFailureIPBlockCapacity = false;
+}
+
+bool CIBUVIPBlockMgr::IsFailureIPPolicyEnabled()
+{
+    CScopedCriticalSection lock(&g_CaptchaFailureTrackerLock);
+    return m_dwFailureIPTolerance != 0;
 }
 
 void CIBUVIPBlockMgr::AddFailure(DWORD dwIP)
 {
+    CScopedCriticalSection lock(&g_CaptchaFailureTrackerLock);
     if (!m_dwFailureIPTolerance)
         return;
-    std::map<DWORD, DWORD>::iterator it = m_mapFailure.find(dwIP);
-    if (it == m_mapFailure.end())
-        m_mapFailure.insert(std::make_pair(dwIP, (DWORD)1));
-    else
-        ++m_mapFailure[dwIP];
+    bool bCapacityExceeded = g_CaptchaFailureTracker.AddFailure(
+        dwIP, GetTickCount(), m_dwFailureIPTolerance, g_dwFailureIPBlockDurationMs);
+    if (bCapacityExceeded)
+        LogFailureIPBlockCapacity();
+    else if (!g_CaptchaFailureTracker.IsCapacityExceeded())
+        g_bLoggedFailureIPBlockCapacity = false;
 }
 
-// BUG(GWCERT-011): the counts are never reset, so an address stays blocked until the restart.
 bool CIBUVIPBlockMgr::IsBlocked(DWORD dwIP)
 {
-    if (!m_dwFailureIPTolerance)
-        return false;
-    std::map<DWORD, DWORD>::iterator it = m_mapFailure.find(dwIP);
-    if (it == m_mapFailure.end())
-        return false;
-    return m_dwFailureIPTolerance < it->second;
+    CScopedCriticalSection lock(&g_CaptchaFailureTrackerLock);
+    bool bBlocked = g_CaptchaFailureTracker.IsBlocked(
+        dwIP, GetTickCount(), m_dwFailureIPTolerance, g_dwFailureIPBlockDurationMs);
+    if (!g_CaptchaFailureTracker.IsCapacityExceeded())
+        g_bLoggedFailureIPBlockCapacity = false;
+    return bBlocked;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -430,4 +502,15 @@ void CIBUVTemporalCertParamMgr::Remove(DWORD dwSessionID)
     std::map<DWORD, sCertifyParam*>::iterator it = m_mapParam.find(dwSessionID);
     if (it != m_mapParam.end())
         m_mapParam.erase(it);
+}
+
+void CIBUVTemporalCertParamMgr::Clear()
+{
+    for (std::map<DWORD, sCertifyParam*>::iterator it = m_mapParam.begin();
+         it != m_mapParam.end(); ++it)
+    {
+        if (it->second)
+            it->second->Release();
+    }
+    m_mapParam.clear();
 }

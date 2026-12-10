@@ -71,10 +71,16 @@ BOOL CPFileManager::GetConfig(int nKey, int* pnValue)
 BOOL CPFileManager::CreateContainer(const char* pszName, const char* pszKey)
 {
     CloseContainer();
+    m_pInfo = RegisterFMInfo(pszName);
+    if (!m_pInfo)
+        return FALSE;
+
     m_hFile = ::CreateFileA(pszName, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
                             FILE_FLAG_RANDOM_ACCESS | FILE_ATTRIBUTE_ARCHIVE, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
     {
+        UnregisterFMInfo(m_pInfo);
+        m_pInfo = NULL;
         // "The pack file cannot be created."
         const char* pszText = "\xc6\xd1 \xc6\xc4\xc0\xcf\xc0\xbb \xb8\xb8\xb5\xe9\xbc\xf6 \xbe\xf8\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
@@ -82,7 +88,6 @@ BOOL CPFileManager::CreateContainer(const char* pszName, const char* pszKey)
         return FALSE;
     }
     WriteNewHeader(pszKey);
-    m_pInfo = RegisterFMInfo(pszName);
     m_bWritable = 1;
     m_bWriteFileOpen = 0;
     return TRUE;
@@ -92,6 +97,10 @@ BOOL CPFileManager::CreateContainer(const char* pszName, const char* pszKey)
 BOOL CPFileManager::OpenContainer(const char* pszName, const char* pszKey, BYTE nMode)
 {
     CloseContainer();
+    m_pInfo = RegisterFMInfo(pszName);
+    if (!m_pInfo)
+        return FALSE;
+
     if (nMode)
         m_hFile = ::CreateFileA(pszName, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
                                 FILE_FLAG_RANDOM_ACCESS | FILE_ATTRIBUTE_ARCHIVE, NULL);
@@ -100,13 +109,14 @@ BOOL CPFileManager::OpenContainer(const char* pszName, const char* pszKey, BYTE 
                                 FILE_FLAG_RANDOM_ACCESS | FILE_ATTRIBUTE_ARCHIVE, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
     {
+        UnregisterFMInfo(m_pInfo);
+        m_pInfo = NULL;
         // "The pack file cannot be opened." (the box caption is the container name)
         const char* pszText = "\xc6\xd1 \xc6\xc4\xc0\xcf\xc0\xbb \xbf\xad\xbc\xf6 \xbe\xf8\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
             MessageBoxA(m_hWnd, pszText, pszName, 0);
         return FALSE;
     }
-    m_pInfo = RegisterFMInfo(pszName);
     if (!ReadHeader(pszKey))
     {
         CloseContainer();
@@ -241,9 +251,9 @@ BOOL CPFileManager::RemoveDirectory(const char* pszName)
 {
     if (!m_bWritable)
     {
-        // BUG(GFX-012): the text states the opposite of the failed check.
-        // "Opened in write mode... RemoveDirectory is not possible." (sic: shown for read mode)
-        const char* pszText = "\xbe\xb2\xb1\xe2 \xb8\xf0\xb5\xe5\xb7\xce \xbf\xc0\xc7\xc2 \xc7\xcf\xb8\xe9 RemoveDirectory \xc7\xd2\xbc\xf6 \xbe\xf8\xb4\xd9.";
+        const char* pszText =
+            "RemoveDirectory\xb4\xc2 \xbe\xb2\xb1\xe2 \xb8\xf0\xb5\xe5\xb7\xce \xbf\xad\xb8\xb0 "
+            "\xc6\xd1\xbf\xa1\xbc\xad\xb8\xb8 \xb0\xa1\xb4\xc9\xc7\xd5\xb4\xcf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
             MessageBoxA(m_hWnd, pszText, "", 0);
         return FALSE;
@@ -305,9 +315,9 @@ BOOL CPFileManager::SetCurrentDirectory(const char* pszName)
 {
     if (m_bLocked)
     {
-        // BUG(GFX-012): the text states the opposite of the failed check.
-        // "Folder LOCK is not set but SetCurrentDirectory was tried." (sic: shown while locked)
-        const char* pszText = "\xc6\xfa\xb4\xf5 LOCK \xc0\xcc \xb0\xc9\xb7\xc1 \xc0\xd6\xc1\xf6 \xbe\xca\xb4\xc2\xb5\xa5 SetCurrentDirectory \xbd\xc3\xb5\xb5 \xc7\xdf\xb4\xd9.";
+        const char* pszText =
+            "\xc6\xfa\xb4\xf5 LOCK\xc0\xcc \xbc\xb3\xc1\xa4\xb5\xc8 \xb5\xbf\xbe\xc8 "
+            "SetCurrentDirectory\xb8\xa6 \xc7\xd2 \xbc\xf6 \xbe\xf8\xbd\xc0\xb4\xcf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
             MessageBoxA(m_hWnd, pszText, "", 0);
         return FALSE;
@@ -484,8 +494,11 @@ BOOL CPFileManager::MakeDirectoryPath(const char* pszPath)
             }
             if (findData.byType != PACK_OBJ_FILE)
             {
-                // BUG(GFX-013): "Of the same name ... did." - the original text is cut.
-                pszText = "\xb0\xb0\xc0\xba \xc0\xcc\xb8\xa7\xc0\xc7  \xc7\xdf\xb4\xd9.";
+                // "An entry with the same name cannot be used as a folder."
+                pszText =
+                    "\xb0\xb0\xc0\xba \xc0\xcc\xb8\xa7\xc0\xc7 \xc7\xd7\xb8\xf1\xc0\xbb "
+                    "\xc6\xfa\xb4\xf5\xb7\xce \xbb\xe7\xbf\xeb\xc7\xd2 \xbc\xf6 \xbe\xf8\xbd\xc0"
+                    "\xb4\xcf\xb4\xd9.";
                 break;
             }
             // A file stands where the directory goes: deleted first.
@@ -1281,6 +1294,13 @@ static const char s_szFilesNotAFile[] =
 // 0x10032A70: "the folder does not exist."
 static const char s_szFilesNoFolder[] =
     "\xC6\xFA\xB4\xF5\xB0\xA1 \xC1\xB8\xC0\xE7 \xC7\xCF\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9.";
+static const char s_szFilesNameBufferTooSmall[] =
+    "\xC6\xC4\xC0\xCF \xC0\xCC\xB8\xA7\xC0\xBB \xC0\xFA\xC0\xE5\xC7\xD2 \xC3\xE2\xB7\xC2 "
+    "\xB9\xF6\xC6\xDB\xB0\xA1 \xBA\xCE\xC1\xB7\xC7\xD5\xB4\xCF\xB4\xD9.";
+// "Unsupported file access mode."
+static const char s_szFilesInvalidAccess[] =
+    "\xC1\xF6\xBF\xF8\xC7\xCF\xC1\xF6 \xBE\xCA\xB4\xc2 \xC6\xC4\xC0\xCF \xC1\xA2\xB1\xD9 "
+    "\xB8\xF0\xB5\xE5\xC0\xD4\xB4\xCF\xB4\xD9.";
 // 0x10032A8C: "the file name is too long."
 static const char s_szFilesNameTooLong[] =
     "\xC6\xC4\xC0\xCF \xC0\xCC\xB8\xA7\xC0\xCC \xB3\xCA\xB9\xAB \xB1\xE6\xB4\xD9.";
@@ -1325,9 +1345,9 @@ int CPFileManager::GetOpenFileCount()
 // 0x1000B260
 HANDLE CPFileManager::OpenFindData(FM_FIND_DATA* pData)
 {
-    // BUG(GFX-004): the id is taken (inserted into m_openFiles) before the type is checked, so
-    // a refused record leaves an unused entry behind.
-    int nId = NewFileId();
+    if (!m_pInfo || m_hFile == INVALID_HANDLE_VALUE)
+        return INVALID_HANDLE_VALUE;
+
     if (pData->byType != PACK_OBJ_FILE)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesNotAFile, "false"))
@@ -1335,14 +1355,17 @@ HANDLE CPFileManager::OpenFindData(FM_FIND_DATA* pData)
         return INVALID_HANDLE_VALUE;
     }
 
-    // BUG(GFX-003): m_pInfo->nOpenFiles is not counted (Close decrements it); qwDirPos unset.
+    int nId = NewFileId();
     SOpenFile& file = m_openFiles[nId];
     file.bWrite = 0;
+    file.qwDirPos = m_qwCurDirPos;
     file.qwEntryPos = pData->qwEntryPos;
     file.qwDataPos = pData->qwDataPos;
     file.dwSize = pData->dwSize;
     file.qwCursor = pData->qwDataPos;
     file.dwCapacity = pData->dwSize;
+    file.bOpenedLocked = 0;
+    ++m_pInfo->nOpenFiles;
     return FilesIdToHandle(nId);
 }
 
@@ -1501,7 +1524,8 @@ BOOL CPFileManager::Close(HANDLE hFile)
         m_cache.FlushDirty();
     }
     m_openFiles.erase(it);
-    --m_pInfo->nOpenFiles;
+    if (m_pInfo)
+        --m_pInfo->nOpenFiles;
     return TRUE;
 }
 
@@ -1593,11 +1617,25 @@ BOOL CPFileManager::GetFileName(HANDLE hFile, char* pszOut, DWORD cchOut)
     }
 
     SOpenFile& file = it->second;
-    if (m_bLocked)
+    if (!pszOut || !cchOut)
     {
-        // BUG(GFX-006): the lock state of now, not of the open: a file opened outside this lock
-        // has no valid pszLockName (uninitialised, or a key of an earlier lock cache).
-        strcpy(pszOut, file.pszLockName);
+        if (m_pfnCallback == NULL ||
+            !m_pfnCallback(1, s_szFilesNameBufferTooSmall, "false"))
+            MessageBoxA(m_hWnd, s_szFilesNameBufferTooSmall, s_szFilesNoCaption, 0);
+        return FALSE;
+    }
+
+    if (file.bOpenedLocked)
+    {
+        const char* pszName = file.pszLockName;
+        if (!pszName || strlen(pszName) >= cchOut)
+        {
+            if (m_pfnCallback == NULL ||
+                !m_pfnCallback(1, s_szFilesNameBufferTooSmall, "false"))
+                MessageBoxA(m_hWnd, s_szFilesNameBufferTooSmall, s_szFilesNoCaption, 0);
+            return FALSE;
+        }
+        strcpy(pszOut, pszName);
     }
     else
     {
@@ -1609,8 +1647,21 @@ BOOL CPFileManager::GetFileName(HANDLE hFile, char* pszOut, DWORD cchOut)
 
         CAutoSavePath savePath(&m_qwCurDirPos);
         m_qwCurDirPos = file.qwDirPos;
-        GetDirectoryPath(cchOut, pszOut);
-        strcat(pszOut, obj.szName);
+        char szPath[MAX_PATH];
+        DWORD cchPath = GetDirectoryPath(sizeof(szPath), szPath);
+        size_t cchName = 0;
+        while (cchName < sizeof(obj.szName) && obj.szName[cchName] != '\0')
+            ++cchName;
+        if (!cchPath || cchName == sizeof(obj.szName) ||
+            (size_t)cchPath + cchName >= cchOut)
+        {
+            if (m_pfnCallback == NULL ||
+                !m_pfnCallback(1, s_szFilesNameBufferTooSmall, "false"))
+                MessageBoxA(m_hWnd, s_szFilesNameBufferTooSmall, s_szFilesNoCaption, 0);
+            return FALSE;
+        }
+        memcpy(pszOut, szPath, cchPath);
+        memcpy(pszOut + cchPath, obj.szName, cchName + 1);
     }
     return TRUE;
 }
@@ -1727,6 +1778,16 @@ DWORD CPFileManager::Seek(HANDLE hFile, LONG lDistance, DWORD dwMoveMethod)
 // 0x1000B30B
 HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD dwSize)
 {
+    if (!m_pInfo || m_hFile == INVALID_HANDLE_VALUE)
+        return INVALID_HANDLE_VALUE;
+
+    if (dwAccess != GENERIC_READ && dwAccess != GENERIC_WRITE)
+    {
+        if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesInvalidAccess, "false"))
+            MessageBoxA(m_hWnd, s_szFilesInvalidAccess, s_szFilesNoCaption, 0);
+        return INVALID_HANDLE_VALUE;
+    }
+
     if (m_bLocked)
     {
         // Locked: read only, the name resolved through the cache of LockDirectory.
@@ -1753,6 +1814,7 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
         file.dwSize = obj.dwSize;
         file.qwCursor = obj.qwPos;
         file.dwCapacity = obj.dwSize;
+        file.bOpenedLocked = 1;
         file.pszLockName = itLock->first.c_str();
         ++m_pInfo->nOpenFiles;
         return FilesIdToHandle(nId);
@@ -1792,17 +1854,11 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
         file.dwSize = findData.dwSize;
         file.qwCursor = findData.qwDataPos;
         file.dwCapacity = findData.dwSize;
+        file.bOpenedLocked = 0;
         ++m_pInfo->nOpenFiles;
         return FilesIdToHandle(nId);
     }
 
-    if (dwAccess != GENERIC_WRITE)
-    {
-        // BUG(GFX-005): an unknown access mode reports the "folder does not exist" text.
-        if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesNoFolder, "false"))
-            MessageBoxA(m_hWnd, s_szFilesNoFolder, s_szFilesNoCaption, 0);
-        return INVALID_HANDLE_VALUE;
-    }
     if (!m_bWritable)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesPackReadOnly, "false"))
@@ -1854,6 +1910,7 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
     file.dwSize = 0;
     file.qwCursor = obj.qwPos;
     file.dwCapacity = dwSize;
+    file.bOpenedLocked = 0;
     ++m_pInfo->nOpenFiles;
     m_bWriteFileOpen = 1;
     return FilesIdToHandle(nId);
@@ -1892,6 +1949,10 @@ static const char s_szLockAlreadySet[] =
 static const char s_szLockWritable[] =
     "\xBE\xB2\xB1\xE2 \xB8\xF0\xB5\xE5\xB7\xCE \xBF\xC0\xC7\xC2 \xC7\xCF\xB8\xE9 LOCK \xC7\xD2"
     "\xBC\xF6 \xBE\xF8\xB4\xD9.";
+static const char s_szLockFilesOpen[] =
+    "\xC0\xE1\xB1\xDD \xBB\xF3\xC5\xC2\xBF\xA1\xBC\xAD \xBF\xAC \xC6\xC4\xC0\xCF\xC0\xBB "
+    "\xB4\xDD\xC0\xBA \xC8\xC4 \xC0\xE1\xB1\xDD\xC0\xBB \xC7\xD8\xC1\xA6\xC7\xCF\xBD\xCA\xBD\xC3"
+    "\xBF\xC0.";
 
 // Callback events of the import / export progress (PFN_FM_CALLBACK nType).
 enum
@@ -1962,14 +2023,23 @@ BOOL CPFileManager::ImportDirectory(const char* pszSrcDir, const char* pszDstDir
     SetCallback(&CPFileManager::SilentCallback);
     if (!bContentsOnly)
     {
-        // BUG(GFX-010): an existing directory is entered by the test itself; with bOverwrite the
-        // original then creates and enters pszName once more below it.
-        if (SetCurrentDirectory(pszName) && !bOverwrite)
+        const BOOL bTargetExists = SetCurrentDirectory(pszName);
+        if (bTargetExists)
         {
-            m_pfnCallback = pfnSaved;
-            return FALSE;
+            if (!bOverwrite)
+            {
+                SetCurrentDirectory("..");
+                m_pfnCallback = pfnSaved;
+                return FALSE;
+            }
+            if (!SetCurrentDirectory(".."))
+            {
+                m_pfnCallback = pfnSaved;
+                return FALSE;
+            }
         }
-        CreateDirectory(pszName);
+        else
+            CreateDirectory(pszName);
     }
     m_pfnCallback = pfnSaved;
 
@@ -2035,9 +2105,11 @@ BOOL CPFileManager::ImportFile(const char* pszSrcDir, const char* pszDstDir,
 
     if (findHandle.bFound)
     {
-        // BUG(GFX-009): the original returns here without closing hSrc.
         if (!bOverwrite)
+        {
+            ::CloseHandle(hSrc);
             return FALSE;
+        }
 
         BOOL bRemoved = TRUE;
         if (findData.byType == PACK_OBJ_DIRECTORY)
@@ -2109,11 +2181,23 @@ BOOL CPFileManager::ExportDirectory(const char* pszSrcDir, const char* pszDstDir
     strcat(szDstPath, pszName);
     strcat(szDstPath, "\\");
 
-    // BUG(GFX-010): an existing directory is entered by the test itself; with bOverwrite the
-    // original then creates and enters pszName once more below it.
-    if (!::SetCurrentDirectoryA(pszDstDir) || (::SetCurrentDirectoryA(pszName) && !bOverwrite))
+    if (!::SetCurrentDirectoryA(pszDstDir))
         return FALSE;
-    ::CreateDirectoryA(pszName, NULL);
+    const BOOL bTargetExists = ::SetCurrentDirectoryA(pszName);
+    if (bTargetExists)
+    {
+        if (!bOverwrite)
+        {
+            ::SetCurrentDirectoryA("..");
+            return FALSE;
+        }
+        if (!::SetCurrentDirectoryA(".."))
+            return FALSE;
+    }
+    else
+    {
+        ::CreateDirectoryA(pszName, NULL);
+    }
     if (!::SetCurrentDirectoryA(pszName))
         return FALSE;
 
@@ -2216,6 +2300,18 @@ BOOL CPFileManager::UnlockDirectory()
         if (m_pfnCallback == NULL || !m_pfnCallback(TRANSFER_CB_ERROR, s_szLockNotSet, "false"))
             MessageBoxA(m_hWnd, s_szLockNotSet, "", 0);
         return FALSE;
+    }
+
+    for (stdext::hash_map<int, SOpenFile>::const_iterator it = m_openFiles.begin();
+         it != m_openFiles.end(); ++it)
+    {
+        if (it->second.bOpenedLocked)
+        {
+            if (m_pfnCallback == NULL ||
+                !m_pfnCallback(TRANSFER_CB_ERROR, s_szLockFilesOpen, "false"))
+                MessageBoxA(m_hWnd, s_szLockFilesOpen, "", 0);
+            return FALSE;
+        }
     }
 
     m_bLocked = 0;

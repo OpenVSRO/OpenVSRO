@@ -231,10 +231,12 @@ BOOL CLDibMem::Unlock(SVideoLock* pLock)
     return TRUE;
 }
 
-// 0xBACBF0 (eax is left from the last timeGetTime; no caller). BUG(CL-011): nSteps 0 divides by
-// zero in the first frame.
+// 0xBACBF0 (eax is left from the last timeGetTime; no caller).
 void CLDibMem::FadeOut(HDC hDC, int nSteps)
 {
+    if (nSteps <= 0)
+        nSteps = 1;
+
     DWORD dwTime = timeGetTime();
     PALETTEENTRY aEntries[256];
     for (int i = nSteps; i >= 0; --i)

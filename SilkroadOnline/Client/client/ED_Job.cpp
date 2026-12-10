@@ -2,8 +2,29 @@
 #include "EDA_ShowMsg.h"
 #include "EDA_SpawnGObj.h"
 #include "BSNet/Msg.h"
+#include "BSLib/BSDebug.h"
+#include <new>
 
 // The event daemon's job (ED_Job.cpp of the original; the game server keeps its own copy).
+
+void ED_Job::DeleteAction(ED_Action* pAction)
+{
+    if (!pAction)
+        return;
+    switch (pAction->m_nType)
+    {
+    case ED_ACTION_SPAWN_GOBJ:
+        delete static_cast<EDA_SpawnGObj*>(pAction);
+        break;
+    case ED_ACTION_SHOW_MSG:
+        delete static_cast<EDA_ShowMsg*>(pAction);
+        break;
+    default:
+        BSAssertFail();
+        ::operator delete(pAction);
+        break;
+    }
+}
 
 // 0x4F29F0
 ED_Job::ED_Job()
@@ -23,10 +44,8 @@ ED_Job::~ED_Job()
 void ED_Job::Clear()
 {
     m_strName.clear();
-    // BUG(CL-1975): the actions are freed without their destructors (the texts of an EDA_ShowMsg
-    // leak); ED_Action has no virtual destructor.
     for (unsigned int i = 0; i < m_vecAction.size(); ++i)
-        delete m_vecAction[i];
+        DeleteAction(m_vecAction[i]);
     m_vecAction.clear();
 }
 
@@ -69,8 +88,7 @@ BOOL ED_Job::Read(CMsg* pMsg)
     *pMsg >> m_dw28;
     *pMsg >> m_dw2C;
     int nCount = pMsg->ReadForwardOnly<BYTE>();
-    m_vecAction.resize(nCount);
-    for (unsigned int i = 0; (int)i < nCount; ++i)
+    for (int i = 0; i < nCount; ++i)
     {
         BYTE byType = pMsg->ReadForwardOnly<BYTE>();
         ED_Action* pAction;
@@ -93,12 +111,11 @@ BOOL ED_Job::Read(CMsg* pMsg)
         if (!pAction->Read(pMsg))
         {
             pMsg->SkipRemaining();
-            // BUG(CL-1975): as Clear.
-            delete pAction;
+            DeleteAction(pAction);
             Clear();
             return FALSE;
         }
-        m_vecAction[i] = pAction;
+        m_vecAction.push_back(pAction);
     }
     return TRUE;
 }

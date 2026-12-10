@@ -2,6 +2,7 @@
 
 #include "BSNet/IBSNet.h"
 #include "BSNet/Msg.h"
+#include "BSNet/NetEngineLog.h"
 #include "SR_GameServer/GameServerExtern.h"
 
 // ---------------------------------------------------------------------------------------------
@@ -21,6 +22,16 @@ void CCmdDispatcher::Dispatch(CMsg* pMsg)
     CCmdSrcNet* pSource = Find(dwJID);
     if (pSource)
     {
+        if (!pMsg->m_dwSessionID
+            || pSource->m_Info.dwAgentServerSession != pMsg->m_dwSessionID)
+        {
+            NetEngineLog(0x2000001,
+                         "[SessionValidation] Agent session %u attempted to dispatch JID %u "
+                         "owned by Agent session %u",
+                         pMsg->m_dwSessionID, dwJID, pSource->m_Info.dwAgentServerSession);
+            pMsg->m_wReadPos = pMsg->m_wWritePos;
+            return;
+        }
         BOOL bPushed = pSource->PushCmd(pMsg);
         if (bPushed == TRUE)
         {

@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <tlhelp32.h>
 
 #include "MachineManager.h"
 #include "PerfCounter.h"
@@ -30,31 +31,120 @@ bool CMachineManagerMainProcess::BuildModuleExePath(char* pszPath, const char* p
 }
 
 // BUG(MM-003): without a window WM_CLOSE goes to the calling thread's own queue; such a module
-// is always terminated after the timeout.
-// Without a window the process is found by its exe name "<pszName>.exe".
+// is always terminated after the timeout. The image path is checked before any process is
+// signalled or terminated so a same-named unrelated process is never selected.
+static bool IsExpectedModuleImage(DWORD dwProcessID, const char* pszExpectedPath)
+{
+    HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, dwProcessID);
+    if (hSnapshot == INVALID_HANDLE_VALUE)
+        return false;
+    MODULEENTRY32A module;
+    memset(&module, 0, sizeof(module));
+    module.dwSize = sizeof(module);
+    bool matches = false;
+    if (Module32FirstA(hSnapshot, &module))
+    {
+        char fullPath[MAX_PATH];
+        const DWORD length = GetFullPathNameA(module.szExePath, MAX_PATH, fullPath, NULL);
+        matches = length && length < MAX_PATH && lstrcmpiA(fullPath, pszExpectedPath) == 0;
+    }
+    CloseHandle(hSnapshot);
+    return matches;
+}
+
+static DWORD FindModuleProcessByPath(const char* pszExpectedPath)
+{
+    const char* pszBaseName = strrchr(pszExpectedPath, '\\');
+    pszBaseName = pszBaseName ? pszBaseName + 1 : pszExpectedPath;
+    HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (hSnapshot == INVALID_HANDLE_VALUE)
+        return 0;
+    PROCESSENTRY32A process;
+    memset(&process, 0, sizeof(process));
+    process.dwSize = sizeof(process);
+    DWORD dwProcessID = 0;
+    if (Process32FirstA(hSnapshot, &process))
+    {
+        do
+        {
+            if (process.th32ProcessID != GetCurrentProcessId() &&
+                lstrcmpiA(process.szExeFile, pszBaseName) == 0 &&
+                IsExpectedModuleImage(process.th32ProcessID, pszExpectedPath))
+            {
+                if (dwProcessID)
+                {
+                    dwProcessID = 0;
+                    break;
+                }
+                dwProcessID = process.th32ProcessID;
+            }
+        } while (Process32NextA(hSnapshot, &process));
+    }
+    CloseHandle(hSnapshot);
+    return dwProcessID;
+}
+
 bool CMachineManagerMainProcess::CloseOrTerminateProcess(const char* pszName)
 {
-    DWORD dwProcessID;
+    char szPath[MAX_PATH];
+    char szExpectedPath[MAX_PATH];
+    if (!BuildModuleExePath(szPath, pszName))
+        return false;
+    const DWORD pathLength = GetFullPathNameA(szPath, MAX_PATH, szExpectedPath, NULL);
+    if (!pathLength || pathLength >= MAX_PATH)
+        return false;
+    const DWORD dwProcessID = FindModuleProcessByPath(szExpectedPath);
+    if (!dwProcessID)
+    {
+        LogPrintf(0x2000000,
+                  "refuse to stop module process: no unique process matches configured path %s",
+                  szExpectedPath);
+        return false;
+    }
+
+    HANDLE hProcess = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_INFORMATION | PROCESS_TERMINATE,
+                                  FALSE, dwProcessID);
+    if (!hProcess)
+    {
+        LogPrintf(0x2000000, "cannot open expected module process %s", pszName);
+        return false;
+    }
+    if (!IsExpectedModuleImage(dwProcessID, szExpectedPath))
+    {
+        LogPrintf(0x2000000, "refuse to signal changed module process image : %s", pszName);
+        CloseHandle(hProcess);
+        return false;
+    }
     HWND hWnd = FindWindowA(pszName, pszName);
     if (hWnd)
     {
-        GetWindowThreadProcessId(hWnd, &dwProcessID);
+        DWORD windowProcessID = 0;
+        GetWindowThreadProcessId(hWnd, &windowProcessID);
+        if (windowProcessID != dwProcessID)
+            hWnd = NULL;
     }
-    else
-    {
-        dwProcessID = FindOtherProcessByExeName(pszName);
-        if (!dwProcessID)
-            return false;
-    }
-    HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, dwProcessID);
-    PostMessageA(hWnd, WM_CLOSE, 0, 0);
+    if (hWnd)
+        PostMessageA(hWnd, WM_CLOSE, 0, 0);
     DWORD dwTimeout = 15000;
     if (CMachineManager::FindShutdownProcessTimeoutConfig())
         dwTimeout = atol(CMachineManager::FindShutdownProcessTimeoutConfig());
-    if (WaitForSingleObject(hProcess, dwTimeout) == WAIT_TIMEOUT)
+    DWORD waitResult = WaitForSingleObject(hProcess, dwTimeout);
+    if (waitResult == WAIT_TIMEOUT)
     {
-        TerminateProcess(hProcess, (UINT)-1);
+        if (!TerminateProcess(hProcess, (UINT)-1) ||
+            WaitForSingleObject(hProcess, 5000) != WAIT_OBJECT_0)
+        {
+            LogPrintf(0x2000000, "failed to stop expected module process : %s", pszName);
+            CloseHandle(hProcess);
+            return false;
+        }
         LogPrintf(0x1000000, "terminate server process abnormaly : %s", pszName);
+    }
+    else if (waitResult != WAIT_OBJECT_0)
+    {
+        LogPrintf(0x2000000, "cannot wait for expected module process : %s", pszName);
+        CloseHandle(hProcess);
+        return false;
     }
     CloseHandle(hProcess);
     return true;
@@ -113,11 +203,22 @@ void CMachineManagerMainProcess::OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD, 
         {
             const char* pszName = pModule->szName;
             if (SingleInstance_Exists(pszName))
-                CMachineManagerMainProcess::CloseOrTerminateProcess(pszName);
+            {
+                if (!CMachineManagerMainProcess::CloseOrTerminateProcess(pszName))
+                {
+                    WriteResult(pReply, 2, MACHINE_ERROR_PROCESS);
+                    SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);
+                    return;
+                }
+            }
             char szPath[MAX_PATH];
-            // the start is tried with whatever the path holds
             if (!CMachineManagerMainProcess::BuildModuleExePath(szPath, pszName))
-                LogPrintf(0x1000000, "GetProcessName() Failed!");
+            {
+                LogPrintf(0x2000000, "cannot build process path for module : %s", pszName);
+                WriteResult(pReply, 2, MACHINE_ERROR_PROCESS);
+                SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);
+                return;
+            }
             STARTUPINFOA si;
             memset(&si, 0, sizeof(si));
             PROCESS_INFORMATION pi;
@@ -166,9 +267,13 @@ void CMachineManagerMainProcess::OnMsg_6302(CMsg* pMsg, DWORD dwRelayID, DWORD, 
         }
         else
         {
-            CMachineManagerMainProcess::CloseOrTerminateProcess(pModule->szName);
-            BYTE byResult = 1;
-            pReply->WriteBytes(&byResult, 1);
+            if (CMachineManagerMainProcess::CloseOrTerminateProcess(pModule->szName))
+            {
+                BYTE byResult = 1;
+                pReply->WriteBytes(&byResult, 1);
+            }
+            else
+                WriteResult(pReply, 2, MACHINE_ERROR_PROCESS);
         }
     }
     SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);

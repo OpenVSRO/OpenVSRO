@@ -135,13 +135,16 @@ void CMsg::CopyPayloadFrom(CMsg* pSrc, int nMode)
     WriteBytes(pPayload, wLen);
 }
 
-// BUG(BSNET-001): the three string writers clamp without counting the 2-byte length word, so a
-// string near the end of the buffer makes WriteBytes throw instead of being truncated.
 CMsg& CMsg::operator<<(const char* psz)
 {
-    WORD wLen = psz ? (WORD)lstrlenA(psz) : 0;
-    if (wLen + m_wWritePos >= m_nCapacity)
-        wLen = (WORD)(m_nCapacity - m_wWritePos - 1);
+    int nLen = psz ? lstrlenA(psz) : 0;
+    int nAvailable = m_nCapacity - m_wWritePos;
+    if (nAvailable < 2)
+        throw 0;
+    int nMaxLen = nAvailable - 2;
+    if (nLen > nMaxLen)
+        nLen = nMaxLen;
+    WORD wLen = (WORD)nLen;
     WriteBytes(&wLen, 2);
     if (wLen)
         WriteBytes(psz, wLen);
@@ -150,9 +153,14 @@ CMsg& CMsg::operator<<(const char* psz)
 
 CMsg& CMsg::operator<<(const wchar_t* psz)
 {
-    WORD wLen = psz ? (WORD)lstrlenW(psz) : 0;
-    if (m_wWritePos + 2 * wLen >= m_nCapacity)
-        wLen = (WORD)((unsigned)(m_nCapacity - m_wWritePos - 1) >> 1);
+    int nLen = psz ? lstrlenW(psz) : 0;
+    int nAvailable = m_nCapacity - m_wWritePos;
+    if (nAvailable < 2)
+        throw 0;
+    int nMaxLen = (nAvailable - 2) / 2;
+    if (nLen > nMaxLen)
+        nLen = nMaxLen;
+    WORD wLen = (WORD)nLen;
     WriteBytes(&wLen, 2);
     if (wLen)
         WriteBytes(psz, 2 * wLen);
@@ -161,24 +169,25 @@ CMsg& CMsg::operator<<(const wchar_t* psz)
 
 CMsg& CMsg::operator<<(const std::string& s)
 {
-    WORD wLen = (WORD)s.size();
-    if (wLen + m_wWritePos >= m_nCapacity)
-        wLen = (WORD)(m_nCapacity - m_wWritePos - 1);
+    int nAvailable = m_nCapacity - m_wWritePos;
+    if (nAvailable < 2)
+        throw 0;
+    std::size_t nLen = s.size();
+    const std::size_t nMaxLen = (std::size_t)(nAvailable - 2);
+    if (nLen > nMaxLen)
+        nLen = nMaxLen;
+    WORD wLen = (WORD)nLen;
     WriteBytes(&wLen, 2);
     if (wLen)
         WriteBytes(s.data(), wLen);
     return *this;
 }
 
-// BUG(BSNET-003): in pop-back mode both string readers return without reading.
 CMsg& CMsg::operator>>(std::string& s)
 {
     WORD wLen = 0;
     if (!m_bReadForward)
-    {
-        BSAssertFail();
-        return *this;
-    }
+        MSG_READ_FAILED();
     ReadBytes(&wLen, 2);
     if (!wLen)
     {
@@ -196,10 +205,7 @@ CMsg& CMsg::operator>>(std::wstring& s)
 {
     WORD wLen = 0;
     if (!m_bReadForward)
-    {
-        BSAssertFail();
-        return *this;
-    }
+        MSG_READ_FAILED();
     ReadBytes(&wLen, 2);
     if (!wLen)
     {

@@ -15,9 +15,8 @@ struct SOpenFile
     BYTE                bWrite;         // +04 opened with GENERIC_WRITE
     unsigned __int64    qwEntryPos;     // +05 position of the file's SPackObj
     unsigned __int64    qwDataPos;      // +0D position of the file data
-    // +15: never written by OpenFile (0x1000B30B writes +0D..+14 and +16..); NewFileId copies an
-    // uninitialised stack block over the value, so the byte is undefined. Nothing reads it.
-    BYTE                byReserved15;   // +15
+    // +15: whether pszLockName refers to an active lock-cache entry.
+    BYTE                bOpenedLocked;  // +15
     DWORD               dwSize;         // +16 current size (write: grows with Write)
     unsigned __int64    qwCursor;       // +1A absolute file offset of the next read / write
     // Read: the size; write: the dwSize argument of Open (the space reserved by AllocateSpace;

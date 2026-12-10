@@ -65,7 +65,8 @@ public:
     }
 
     // 0x4F7220: read nSize bytes into pDest (NULL skips them), advancing R across nodes. Returns
-    // nSize on the accepted path, 0 after an overflow assert. A non-positive size returns it unchanged.
+    // nSize on the accepted path; invalid ranges and negative sizes assert and return 0.
+    // A zero-size read returns 0.
     int ReadBytes(void* pDest, int nSize);
     // 0x508FE0: write nSize bytes from pSrc (NULL reserves without copying), growing the chain and
     // advancing the current node. Returns a pointer/scratch residue (no bytes-written contract).

@@ -64,6 +64,8 @@ CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID)
 // 0x833030
 CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID, const void* pData, int nSize, int bCopy)
 {
+    if (nSize < 0)
+        nSize = 0;
     m_wMsgID = wMsgID;
     m_nMode = bCopy ? 0 : 2;
     m_nRead = 0;
@@ -74,8 +76,7 @@ CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID, const void* pData, int nSize, in
     m_pCur = node;
 
     const char* src = static_cast<const char*>(pData);
-    int remaining = nSize;    // BUG(CL-0960): a negative nSize is accepted; in copy mode the memcpy
-                              // size becomes a huge unsigned value.
+    int remaining = nSize;
     for (;;)
     {
         if (bCopy)
@@ -115,16 +116,38 @@ CMsgStreamBuffer::~CMsgStreamBuffer()
 // 0x4F7220
 int CMsgStreamBuffer::ReadBytes(void* pDest, int nSize)
 {
-    // BUG(CL-0963): a negative nSize, or a signed overflow of nSize + m_nRead, bypasses this bound.
-    if (nSize + m_nRead > m_nWritten)
+    if (nSize < 0 || m_nRead < 0 || m_nWritten < m_nRead
+        || nSize > m_nWritten - m_nRead)
     {
-        DumpContents();
         if (!BSAssertDialog(247, g_szAssertFile, g_szFmtOverflow, m_wMsgID, m_nRead, m_nWritten, nSize))
             __debugbreak();
         return 0;
     }
     if (nSize > 0)
     {
+        int toValidate = nSize;
+        int offset = m_nRead % 4096;
+        SMsgStreamNode* node = m_pCur;
+        while (toValidate > 0)
+        {
+            if (!node || !node->pData)
+            {
+                if (!BSAssertDialog(247, g_szAssertFile, g_szFmtOverflow, m_wMsgID,
+                                    m_nRead, m_nWritten, nSize))
+                    __debugbreak();
+                return 0;
+            }
+            int chunk = 4096 - offset;
+            if (chunk > toValidate)
+                chunk = toValidate;
+            toValidate -= chunk;
+            if (toValidate > 0)
+            {
+                node = node->pNext;
+                offset = 0;
+            }
+        }
+
         int remaining = nSize;
         do
         {

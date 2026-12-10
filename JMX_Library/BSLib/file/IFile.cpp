@@ -246,3 +246,23 @@ int IFile::Seek(DWORD dwContext)
     }
     return 0;
 }
+
+int IFile::SetPosition(DWORD dwContext, DWORD dwPosition)
+{
+    CSingleLockBS lock(&m_cs, TRUE);
+
+    DWORD* pdwPos = FindPosition(dwContext);
+    if (!pdwPos)
+    {
+        NetEngineLog(0x2000000, "IFile::SetPosition() - User Context \xBE\xF2\xB1\xE2 \xBD\xC7\xC6\xD0!");
+        return FILE_ERR_UNKNOWN_USER;
+    }
+    if (dwPosition > m_dwSize)
+    {
+        NetEngineLog(0x2000000, "IFile::SetPosition() - Position %u exceeds file size %u",
+                     dwPosition, m_dwSize);
+        return FILE_ERR_INVALID_POSITION;
+    }
+    *pdwPos = dwPosition;
+    return 0;
+}

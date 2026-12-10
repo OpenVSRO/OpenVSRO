@@ -1,5 +1,9 @@
 #include "GatewayMainProcess.h"
 
+#include <errno.h>
+#include <map>
+#include <stdlib.h>
+
 #include "ArticleManager.h"
 #include "CertifierFwd.h"
 #include "IBUVProcess.h"
@@ -7,10 +11,262 @@
 #include "ShardConditionManager.h"
 #include "ServerFramework/CertArch.h"
 #include "ServerFramework/ModuleVersion.h"
+#include "ServerFramework/ServerConfig.h"
 #include "ServerFramework/ServerApp.h"
 #include "ServerFramework/ServerDataExtern.h"
+#include "../ServerSecurity/FixedWindowRateLimiter.h"
+#include "../ServerSecurity/GatewayLoginRateLimit.h"
+#include "../ServerSecurity/PeerAddressPolicy.h"
+#include "../ServerSecurity/PerIPConnectionLimit.h"
 
 using namespace ServerFramework;
+
+namespace
+{
+
+enum GATEWAY_POLICY_STATE
+{
+    GATEWAY_POLICY_UNCHECKED = 0,
+    GATEWAY_POLICY_DISABLED,
+    GATEWAY_POLICY_ENABLED,
+    GATEWAY_POLICY_INVALID,
+};
+
+struct GATEWAY_RATE_POLICY
+{
+    unsigned int dwMaxPackets;
+    unsigned int dwWindowMs;
+    GATEWAY_POLICY_STATE state;
+};
+
+struct GATEWAY_LIMIT_POLICY
+{
+    unsigned int dwLimit;
+    GATEWAY_POLICY_STATE state;
+};
+
+GATEWAY_RATE_POLICY g_LoginIPRatePolicy = { 0, 0, GATEWAY_POLICY_UNCHECKED };
+GATEWAY_RATE_POLICY g_LoginSessionRatePolicy = { 0, 0, GATEWAY_POLICY_UNCHECKED };
+GATEWAY_RATE_POLICY g_ConnectionIPRatePolicy = { 0, 0, GATEWAY_POLICY_UNCHECKED };
+GATEWAY_LIMIT_POLICY g_ConnectionsPerIPPolicy = { 0, GATEWAY_POLICY_UNCHECKED };
+
+CFixedWindowRateLimiter g_GatewayLoginIPRateLimiter;
+CFixedWindowRateLimiter g_GatewayLoginSessionRateLimiter;
+CFixedWindowRateLimiter g_GatewayConnectionIPRateLimiter;
+CPerIPConnectionLimit g_GatewayConnectionLimit;
+CRITICAL_SECTION g_GatewaySecurityLock;
+bool g_bGatewaySecurityLockInitialized = false;
+bool g_bGatewaySecurityShuttingDown = false;
+
+class CScopedGatewaySecurityLock
+{
+public:
+    CScopedGatewaySecurityLock()
+    {
+        EnterCriticalSection(&g_GatewaySecurityLock);
+    }
+
+    ~CScopedGatewaySecurityLock()
+    {
+        LeaveCriticalSection(&g_GatewaySecurityLock);
+    }
+};
+
+void LoadRatePolicy(const char* pszKey, GATEWAY_RATE_POLICY* pPolicy)
+{
+    const char* pszValue = ServerConfig_FindExtraValue(pszKey);
+    if (!pszValue)
+    {
+        pPolicy->state = GATEWAY_POLICY_DISABLED;
+        return;
+    }
+    if (!CFixedWindowRateLimiter::ParsePolicy(pszValue, &pPolicy->dwMaxPackets,
+                                               &pPolicy->dwWindowMs))
+    {
+        pPolicy->state = GATEWAY_POLICY_INVALID;
+        LogPrintf(0x2000001, "[SecurityConfig] Invalid %s; expected max_packets,window_ms",
+                  pszKey);
+        return;
+    }
+    pPolicy->state = GATEWAY_POLICY_ENABLED;
+}
+
+void LoadLimitPolicy(const char* pszKey, GATEWAY_LIMIT_POLICY* pPolicy)
+{
+    const char* pszValue = ServerConfig_FindExtraValue(pszKey);
+    if (!pszValue)
+    {
+        pPolicy->state = GATEWAY_POLICY_DISABLED;
+        return;
+    }
+
+    char* pszEnd = NULL;
+    errno = 0;
+    unsigned long ulLimit = strtoul(pszValue, &pszEnd, 10);
+    if (errno == ERANGE || pszEnd == pszValue || *pszEnd || !ulLimit
+        || ulLimit > 0x7FFFFFFFUL)
+    {
+        pPolicy->state = GATEWAY_POLICY_INVALID;
+        LogPrintf(0x2000001, "[SecurityConfig] Invalid %s; expected a positive integer", pszKey);
+        return;
+    }
+    pPolicy->dwLimit = (unsigned int)ulLimit;
+    pPolicy->state = GATEWAY_POLICY_ENABLED;
+}
+
+bool AllowRatePolicy(const GATEWAY_RATE_POLICY& policy, CFixedWindowRateLimiter* pLimiter,
+                     DWORD dwKey, DWORD dwScope, bool* pbCapacityExceeded)
+{
+    if (pbCapacityExceeded)
+        *pbCapacityExceeded = false;
+    if (policy.state == GATEWAY_POLICY_DISABLED)
+        return true;
+    if (policy.state != GATEWAY_POLICY_ENABLED)
+        return false;
+    return pLimiter->Allow(dwKey, dwScope, (unsigned int)GetTickCount(),
+                           policy.dwMaxPackets, policy.dwWindowMs, pbCapacityExceeded);
+}
+
+bool NeedsConnectionAddress()
+{
+    return g_ConnectionIPRatePolicy.state != GATEWAY_POLICY_DISABLED
+        || g_ConnectionsPerIPPolicy.state != GATEWAY_POLICY_DISABLED;
+}
+
+}  // namespace
+
+void GatewaySecurity_Initialize()
+{
+    if (!g_bGatewaySecurityLockInitialized)
+    {
+        InitializeCriticalSection(&g_GatewaySecurityLock);
+        g_bGatewaySecurityLockInitialized = true;
+    }
+    CScopedGatewaySecurityLock lock;
+    g_bGatewaySecurityShuttingDown = false;
+    g_GatewayLoginIPRateLimiter.Clear();
+    g_GatewayLoginSessionRateLimiter.Clear();
+    g_GatewayConnectionIPRateLimiter.Clear();
+    g_GatewayConnectionLimit.Clear();
+    LoadRatePolicy("gateway_login_rate_limit_per_ip", &g_LoginIPRatePolicy);
+    LoadRatePolicy("gateway_login_rate_limit_per_session", &g_LoginSessionRatePolicy);
+    LoadRatePolicy("gateway_connection_rate_limit_per_ip", &g_ConnectionIPRatePolicy);
+    LoadLimitPolicy("gateway_max_connections_per_ip", &g_ConnectionsPerIPPolicy);
+}
+
+bool GatewaySecurity_AllowLogin(DWORD dwSessionID, DWORD dwIP, bool bPeerAddressAvailable,
+                                bool* pbCapacityExceeded)
+{
+    if (!g_bGatewaySecurityLockInitialized)
+        return false;
+    CScopedGatewaySecurityLock lock;
+    if (g_bGatewaySecurityShuttingDown)
+        return false;
+    return ServerSecurity_GatewayLoginRateLimitAllows(
+        &g_GatewayLoginSessionRateLimiter,
+        g_LoginSessionRatePolicy.state != GATEWAY_POLICY_INVALID,
+        g_LoginSessionRatePolicy.state == GATEWAY_POLICY_ENABLED,
+        dwSessionID, g_LoginSessionRatePolicy.dwMaxPackets,
+        g_LoginSessionRatePolicy.dwWindowMs, &g_GatewayLoginIPRateLimiter,
+        g_LoginIPRatePolicy.state != GATEWAY_POLICY_INVALID,
+        g_LoginIPRatePolicy.state == GATEWAY_POLICY_ENABLED,
+        bPeerAddressAvailable, dwIP, static_cast<unsigned int>(GetTickCount()),
+        g_LoginIPRatePolicy.dwMaxPackets, g_LoginIPRatePolicy.dwWindowMs,
+        pbCapacityExceeded);
+}
+
+bool GatewaySecurity_RequiresLoginIP()
+{
+    if (!g_bGatewaySecurityLockInitialized)
+        return true;
+    CScopedGatewaySecurityLock lock;
+    CIBUVIPBlockMgr* pBlockMgr = CSingletonT<CIBUVIPBlockMgr>::GetInstance();
+    return g_LoginIPRatePolicy.state != GATEWAY_POLICY_DISABLED
+        || (pBlockMgr && pBlockMgr->IsFailureIPPolicyEnabled());
+}
+
+void GatewaySecurity_OnSessionCreated(DWORD dwSessionID)
+{
+    if (!NeedsConnectionAddress())
+        return;
+
+    DWORD dwIP = 0;
+    if (!dwSessionID || g_pBSNet->GetSessionPeerAddress(dwSessionID, NULL, &dwIP, NULL) != 1
+        || !dwIP)
+    {
+        LogPrintf(0x2000001,
+                  "[ConnectionProtection] Cannot identify new Gateway session %u; disconnecting",
+                  dwSessionID);
+        g_pBSNet->DisconnectSession(dwSessionID, 1);
+        return;
+    }
+
+    bool bCapacityExceeded = false;
+    bool bRateAllowed = false;
+    bool bConnectionAllowed = false;
+    {
+        if (!g_bGatewaySecurityLockInitialized)
+        {
+            LogPrintf(0x2000001,
+                      "[ConnectionProtection] Gateway security state is not initialized; "
+                      "disconnecting session %u",
+                      dwSessionID);
+            g_pBSNet->DisconnectSession(dwSessionID, 1);
+            return;
+        }
+        CScopedGatewaySecurityLock lock;
+        bRateAllowed = !g_bGatewaySecurityShuttingDown &&
+                       AllowRatePolicy(g_ConnectionIPRatePolicy,
+                                       &g_GatewayConnectionIPRateLimiter,
+                                       dwIP, 0, &bCapacityExceeded);
+        if (bRateAllowed && g_ConnectionsPerIPPolicy.state == GATEWAY_POLICY_ENABLED)
+            bConnectionAllowed = g_GatewayConnectionLimit.Register(
+                (unsigned int)dwSessionID, (unsigned int)dwIP,
+                (unsigned int)g_ConnectionsPerIPPolicy.dwLimit, &bCapacityExceeded);
+        else
+            bConnectionAllowed = bRateAllowed &&
+                                 g_ConnectionsPerIPPolicy.state != GATEWAY_POLICY_INVALID;
+    }
+    if (!bRateAllowed)
+    {
+        LogPrintf(0x2000001,
+                  "[ConnectionProtection] Gateway IP %u denied (rate policy or state capacity)",
+                  dwIP);
+        g_pBSNet->DisconnectSession(dwSessionID, 1);
+        return;
+    }
+    if (!bConnectionAllowed)
+    {
+        LogPrintf(0x2000001,
+                  "[ConnectionProtection] Gateway session %u/IP %u denied by concurrent "
+                  "limit %u%s",
+                  dwSessionID, dwIP, g_ConnectionsPerIPPolicy.dwLimit,
+                  bCapacityExceeded ? " (tracking capacity)" : "");
+        g_pBSNet->DisconnectSession(dwSessionID, 1);
+        return;
+    }
+}
+
+void GatewaySecurity_OnSessionLost(DWORD dwSessionID)
+{
+    if (!g_bGatewaySecurityLockInitialized)
+        return;
+    CScopedGatewaySecurityLock lock;
+    g_GatewayLoginSessionRateLimiter.RemoveSession(dwSessionID);
+    g_GatewayConnectionLimit.Remove((unsigned int)dwSessionID);
+}
+
+void GatewaySecurity_Shutdown()
+{
+    if (!g_bGatewaySecurityLockInitialized)
+        return;
+    CScopedGatewaySecurityLock lock;
+    g_bGatewaySecurityShuttingDown = true;
+    g_GatewayLoginIPRateLimiter.Clear();
+    g_GatewayLoginSessionRateLimiter.Clear();
+    g_GatewayConnectionIPRateLimiter.Clear();
+    g_GatewayConnectionLimit.Clear();
+}
 
 BS_IMPLEMENT_DYNCREATE(CGatewayMainProcess, &CServerProcessMain::classCServerProcessMain)
 
@@ -92,6 +348,7 @@ BOOL CGatewayMainProcess::Initialize(void* pOwner, void* pParam)
 {
     if (CServerProcessBase::Initialize(pOwner, pParam) != TRUE)
         return FALSE;
+    GatewaySecurity_Initialize();
     {
         std::string strHost("");
         m_UdpPing.Open(strHost);
@@ -167,20 +424,38 @@ void CGatewayMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
 void CGatewayMainProcess::OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                                            CMassiveMsg* pMassive)
 {
+    WORD wReadPos = pMsg->m_wReadPos;
+    DWORD dwSessionID = 0;
+    DWORD dwRole = 1;
+    *pMsg >> dwSessionID >> dwRole;
+    pMsg->m_wReadPos = wReadPos;
     CServerProcessMain::OnSessionCreated(pMsg, dwRelayID, dwContext, pMassive);
     ++g_dwGatewaySessionCreated;
+    if (!dwRole)
+        GatewaySecurity_OnSessionCreated(dwSessionID);
 }
 
 void CGatewayMainProcess::OnSessionLost(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                                         CMassiveMsg* pMassive)
 {
+    WORD wReadPos = pMsg->m_wReadPos;
+    DWORD dwSessionID = 0;
+    DWORD dwReason = 0;
+    *pMsg >> dwSessionID >> dwReason;
+    pMsg->m_wReadPos = wReadPos;
+    (void)dwReason;
     CServerProcessMain::OnSessionLost(pMsg, dwRelayID, dwContext, pMassive);
     ++g_dwGatewaySessionLost;
-    DWORD dwSessionID = pMsg->m_dwSessionID;
     CIBUVTemporalCertParamMgr* pMgr = CSingletonT<CIBUVTemporalCertParamMgr>::GetInstance();
     if (!pMgr)
         BSAssertFail();
-    CSingletonT<CIBUVTemporalCertParamMgr>::GetInstance()->Remove(dwSessionID);
+    sCertifyParam* pPending = pMgr->FindBySession(dwSessionID);
+    if (pPending)
+    {
+        pMgr->Remove(dwSessionID);
+        pPending->Release();
+    }
+    GatewaySecurity_OnSessionLost(dwSessionID);
 }
 
 void CGatewayMainProcess::OnServerBodyStateChanged(SERVER_BODY* pBody, int)

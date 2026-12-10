@@ -118,6 +118,9 @@ public:
     virtual void OnRelayFailed(WORD wOpcode, DWORD dwContext);                  // 17
     // vf42 (0x403e80): the cord to a body is gone: its users are dropped and state 4 is set.
     virtual void OnCordClosed(SERVER_CORD* pCord, SERVER_BODY* pPeer);         // 42
+    // Enforces the optional per-IP connection policy after the framework accepts a session.
+    virtual void OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+                                  ServerFramework::CMassiveMsg* pMassive);     // 30
     // vf44 (0x402db0): a client session was lost: logout at the GlobalManager and the game
     // server.
     virtual void OnSessionClosed(DWORD dwSessionID);                           // 44

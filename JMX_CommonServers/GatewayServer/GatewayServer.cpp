@@ -1,5 +1,6 @@
 #include "GatewayServer.h"
 
+#include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -9,6 +10,7 @@
 #include "BSLib/DB/DBQuery.h"
 #include "GatewayMainProcess.h"
 #include "ShardConditionManager.h"
+#include "../ServerSecurity/UnsignedConfig.h"
 #include "ServerFramework/CertArch.h"
 #include "ServerFramework/ModuleVersion.h"
 #include "ServerFramework/ServerConfig.h"
@@ -398,7 +400,15 @@ bool CGatewayServer::OnLocalDataInitialized()
     DWORD dwReserveCount;
     const char* pszValue = ServerConfig_FindExtraValue("IBUVQueueReserveCount");
     if (pszValue)
-        dwReserveCount = atol(pszValue);
+    {
+        long nReserveCount = atol(pszValue);
+        if (nReserveCount < 0)
+        {
+            LogPrintf(0x2000001, "IBUVQueueReserveCount cannot be negative");
+            return false;
+        }
+        dwReserveCount = (DWORD)nReserveCount;
+    }
     else
         dwReserveCount = 20000;
     float fPrepareRatio;
@@ -443,13 +453,40 @@ bool CGatewayServer::OnLocalDataInitialized()
         BSAssertFail();
         return false;
     }
-    DWORD dwTolerance;
+    DWORD dwTolerance = 0;
     pszValue = ServerConfig_FindExtraValue("IBUVFailureIPTolerance");
     if (pszValue)
-        dwTolerance = atol(pszValue);
-    else
-        dwTolerance = 0;
-    GetSingletonChecked<CIBUVIPBlockMgr>()->SetFailureIPTolerance(dwTolerance);
+    {
+        unsigned int dwParsedTolerance = 0;
+        if (!ServerSecurity_ParseUnsignedConfig(pszValue, 0x7FFFFFFFUL, true,
+                                                &dwParsedTolerance))
+        {
+            LogPrintf(0x2000001,
+                      "[SecurityConfig] Invalid IBUVFailureIPTolerance; expected a non-negative "
+                      "integer");
+            return false;
+        }
+        dwTolerance = (DWORD)dwParsedTolerance;
+    }
+    DWORD dwBlockDuration = 0;
+    pszValue = ServerConfig_FindExtraValue("IBUVFailureIPBlockDurationMs");
+    if (pszValue)
+    {
+        unsigned int dwParsedDuration = 0;
+        if (!ServerSecurity_ParseUnsignedConfig(pszValue, 0x7FFFFFFFUL, true,
+                                                &dwParsedDuration))
+        {
+            LogPrintf(0x2000001,
+                      "[SecurityConfig] Invalid IBUVFailureIPBlockDurationMs; restrictions "
+                      "remain until restart");
+        }
+        else
+        {
+            dwBlockDuration = (DWORD)dwParsedDuration;
+        }
+    }
+    GetSingletonChecked<CIBUVIPBlockMgr>()->ConfigureFailureIPPolicy(dwTolerance,
+                                                                     dwBlockDuration);
     LogPrintf(0, "IBUV Process Initialization Successfully Finished!");
     SetServerState(4);
     return true;
@@ -457,6 +494,14 @@ bool CGatewayServer::OnLocalDataInitialized()
 
 bool CGatewayServer::OnShutdown()
 {
+    GatewaySecurity_Shutdown();
+    CIBUVIPBlockMgr* pBlockMgr = CSingletonT<CIBUVIPBlockMgr>::GetInstance();
+    if (pBlockMgr)
+        pBlockMgr->ConfigureFailureIPPolicy(0, 0);
+    CIBUVTemporalCertParamMgr* pCertParams =
+        CSingletonT<CIBUVTemporalCertParamMgr>::GetInstance();
+    if (pCertParams)
+        pCertParams->Clear();
     ShardServiceMap_DestroyAll();
     DownloadServerList_Clear();
     ModuleVersion_FreeAllData();

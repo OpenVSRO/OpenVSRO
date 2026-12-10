@@ -52,8 +52,16 @@ fn esc_pressed() -> bool {
         fn _kbhit() -> i32;
         fn _getch() -> i32;
     }
+    use windows_sys::Win32::System::Console::{
+        GetConsoleMode, GetStdHandle, STD_INPUT_HANDLE,
+    };
     // SAFETY: CRT console functions without arguments.
     unsafe {
+        let input = GetStdHandle(STD_INPUT_HANDLE);
+        let mut mode = 0u32;
+        if input.is_null() || GetConsoleMode(input, &mut mode) == 0 {
+            return false;
+        }
         while _kbhit() != 0 {
             if _getch() == 27 {
                 return true;
@@ -66,19 +74,6 @@ fn esc_pressed() -> bool {
 #[cfg(not(windows))]
 fn esc_pressed() -> bool {
     false
-}
-
-async fn wait_for_exit() {
-    let esc = tokio::task::spawn_blocking(|| loop {
-        if esc_pressed() {
-            return;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(50));
-    });
-    tokio::select! {
-        _ = tokio::signal::ctrl_c() => {}
-        _ = esc => {}
-    }
 }
 
 fn silk_key(cfg: &certification_server::config::BillingConfig) -> Option<String> {
@@ -95,14 +90,102 @@ fn silk_key(cfg: &certification_server::config::BillingConfig) -> Option<String>
     }
 }
 
+#[cfg(windows)]
+struct StopEvent(usize);
+
+#[cfg(windows)]
+impl Drop for StopEvent {
+    fn drop(&mut self) {
+        use windows_sys::Win32::Foundation::CloseHandle;
+        // SAFETY: this is the handle returned by OpenEventW below.
+        unsafe {
+            CloseHandle(self.0 as _);
+        }
+    }
+}
+
+#[cfg(windows)]
+fn open_stop_event(name: &str) -> Result<StopEvent, String> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::System::Threading::{OpenEventW, SYNCHRONIZE};
+
+    let wide: Vec<u16> = std::ffi::OsStr::new(name).encode_wide().chain(Some(0)).collect();
+    // SAFETY: wide is NUL-terminated and remains alive for the call.
+    let handle = unsafe { OpenEventW(SYNCHRONIZE, 0, wide.as_ptr()) };
+    if handle.is_null() {
+        return Err(format!(
+            "OpenEventW failed for SMC stop event (error {})",
+            std::io::Error::last_os_error()
+        ));
+    }
+    Ok(StopEvent(handle as usize))
+}
+
+#[cfg(not(windows))]
+struct StopEvent;
+
+#[cfg(not(windows))]
+fn open_stop_event(_name: &str) -> Result<StopEvent, String> {
+    Err("--control-event is supported only on Windows".into())
+}
+
+async fn wait_for_exit_with_control(stop_event: Option<usize>) {
+    let esc = tokio::task::spawn_blocking(move || loop {
+        if esc_pressed() {
+            return;
+        }
+        #[cfg(windows)]
+        if let Some(raw_handle) = stop_event {
+            use windows_sys::Win32::System::Threading::{WaitForSingleObject, WAIT_OBJECT_0};
+            // SAFETY: the owner keeps the opened event handle alive until this task returns.
+            if unsafe { WaitForSingleObject(raw_handle as _, 0) } == WAIT_OBJECT_0 {
+                return;
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    });
+    tokio::select! {
+        _ = tokio::signal::ctrl_c() => {}
+        _ = esc => {}
+    }
+}
+
 async fn run() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "-h" || a == "--help" || a == "/?") {
-        println!("usage: CertificationServer.exe [Certification.xml] [--check]");
+        println!("usage: CertificationServer.exe [Certification.xml] [--check] \
+                 [--control-event NAME]");
         return 0;
     }
-    let check = args.iter().any(|a| a == "--check");
-    let path_arg = args.iter().find(|a| !a.starts_with("--")).map(String::as_str);
+    let mut check = false;
+    let mut path_arg = None;
+    let mut control_event_name = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--check" => check = true,
+            "--control-event" => {
+                i += 1;
+                if i >= args.len() || args[i].starts_with("--") {
+                    eprintln!("--control-event requires an event name");
+                    return 1;
+                }
+                control_event_name = Some(args[i].as_str());
+            }
+            arg if arg.starts_with("--") => {
+                eprintln!("unknown option: {}", arg);
+                return 1;
+            }
+            arg => {
+                if path_arg.is_some() {
+                    eprintln!("only one configuration path may be specified");
+                    return 1;
+                }
+                path_arg = Some(arg);
+            }
+        }
+        i += 1;
+    }
     logging::init(&exe_dir(), logging::Level::Trace);
 
     let Some(path) = find_config(path_arg) else {
@@ -189,6 +272,17 @@ async fn run() -> i32 {
         return 0;
     }
 
+    let stop_event = match control_event_name {
+        Some(name) => match open_stop_event(name) {
+            Ok(event) => Some(event),
+            Err(e) => {
+                fatal!(LOG, "{}", e);
+                return 1;
+            }
+        },
+        None => None,
+    };
+
     let shard_db = Some(ShardDb::new(cs.clone()));
     let ctx = Arc::new(ServerContext::new(topo, cfg.security_mode, crc_table, shard_db));
     let listener = match tokio::net::TcpListener::bind((listen_ip.as_str(), listen_port)).await {
@@ -227,7 +321,7 @@ async fn run() -> i32 {
 
     info!(LOG, "Certification server started on {}:{}", listen_ip, listen_port);
     info!(LOG, "Press ESC to exit...");
-    wait_for_exit().await;
+    wait_for_exit_with_control(stop_event.as_ref().map(|event| event.0)).await;
     if let Ok(mut t) = ctx.topology.lock() {
         let id = t.cert_body().map(|b| b.id);
         if let Some(b) = t.bodies.iter_mut().find(|b| Some(b.id) == id) {

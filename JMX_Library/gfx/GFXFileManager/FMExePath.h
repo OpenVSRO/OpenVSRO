@@ -18,6 +18,6 @@ extern char g_szExeDir[FM_EXE_PATH_SIZE];
 // 0x1003B868: the last name OpenFile / CW Open could not open (caption of several message boxes).
 extern char g_szLastName[MAX_PATH];
 
-// 0x1000BCC4: splits GetCommandLineA (first argument, quotes removed) into g_szExeDir /
-// g_szExeName. Called by both manager constructors.
+// 0x1000BCC4: splits the host executable path into g_szExeDir / g_szExeName. Called by both
+// manager constructors.
 void InitExePath();
