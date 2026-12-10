@@ -83,10 +83,12 @@ BOOL CGObjMoverByDest::GetStep(float fElapsed, Vector3* pStep)
     if (m_bMoving != 1)
         return FALSE;
     if (HasArrived() == 1)
-    {
-        m_pOwner->StopMove(m_pOwner->GetMoveAngle(), 0);
-        return FALSE;
-    }
+{
+    // Notify clients that destination-based movement has ended. Without this,
+    // clients keep predicting movement until a later position correction.
+    m_pOwner->StopMove(m_pOwner->GetMoveAngle(), 1);
+    return FALSE;
+}
 
     // BUG(GS-391): the bits of the step pointer are passed as the elapsed time of Turn.
     Turn(*(float*)&pStep);
