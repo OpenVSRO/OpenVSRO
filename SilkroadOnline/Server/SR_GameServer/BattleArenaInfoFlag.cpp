@@ -1524,14 +1524,17 @@ void CBattleArenaManager::OnJoinCheckReq(CMsg* pMsg)
 }
 
 // sub_6685E0. The table entry is [kind][type] (sub_667620 resets the same slot).
+// The first WORD read is the world (+0x2C), the second the layer (+0x2E): sub_662300 gets the
+// first read in ecx. Reading them the other way round keyed the arena layer | world << 16, so
+// every FindArena of the join (world | layer << 16) missed.
 void CBattleArenaManager::CreateArena(CMsg* pMsg)
 {
-    WORD w2E;
     WORD w2C;
+    WORD w2E;
     BYTE byKind;
     BYTE byType;
-    *pMsg >> w2E;
     *pMsg >> w2C;
+    *pMsg >> w2E;
     *pMsg >> byKind;
     *pMsg >> byType;
     CBattleArenaInfo* pArena;
