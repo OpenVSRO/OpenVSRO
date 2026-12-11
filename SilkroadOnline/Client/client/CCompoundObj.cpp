@@ -1010,34 +1010,47 @@ int CCompoundObj::CountGeometryVertices()
     return total;
 }
 
-// 0xC299A0 (nonvirtual). Ungated geometry intersection: first hit wins.
-int CCompoundObj::IntersectGeometry(DWORD a, DWORD b, DWORD c, DWORD d)
+namespace
 {
-    for (LMap<DWORD, CRTGeometry*>::Type::iterator it = m_geometry.begin(); it != m_geometry.end(); ++it)
+    // The geometry map is ordered by key, not by distance from the camera focus.
+    int FindClosestGeometryHit(const LMap<DWORD, CRTGeometry*>::Type& geometry,
+                               const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd,
+                               SSegmentHit* pHit, int mode, bool requireSerializedMesh)
     {
-        if (it->second->IntersectSegment(reinterpret_cast<const D3DXVECTOR3*>(a), reinterpret_cast<const D3DXVECTOR3*>(b),
-                                         reinterpret_cast<SSegmentHit*>(c), (int)d) == 1)
-            return 1;
+        bool found = false;
+        for (LMap<DWORD, CRTGeometry*>::Type::const_iterator it = geometry.begin(); it != geometry.end(); ++it)
+        {
+            CRTGeometry* pGeometry = it->second;
+            if (!pGeometry || !pGeometry->m_resource ||
+                (requireSerializedMesh && !pGeometry->m_resource->m_bHasSerializedMesh))
+                continue;
+            SSegmentHit candidate;
+            const D3DXVECTOR3* pLimit = found ? &pHit->point : pEnd;
+            if (pGeometry->IntersectSegment(pStart, pLimit, &candidate, mode) &&
+                (!found || candidate.distance < pHit->distance))
+            {
+                *pHit = candidate;
+                found = true;
+            }
+        }
+        return found;
     }
-    return 0;
 }
 
-// slot 40 (0xC29A40). Gated geometry intersection: require the geometry resource's auxiliary handle
-// (+0x310) then the intersection helper with d=1.
+// 0xC299A0 (nonvirtual). Dungeon geometry.
+int CCompoundObj::IntersectGeometry(DWORD a, DWORD b, DWORD c, DWORD d)
+{
+    return FindClosestGeometryHit(m_geometry, reinterpret_cast<const D3DXVECTOR3*>(a),
+                                  reinterpret_cast<const D3DXVECTOR3*>(b), reinterpret_cast<SSegmentHit*>(c),
+                                  (int)d, false);
+}
+
+// Slot 40 (0xC29A40). Outdoor objects require a serialized mesh.
 int CCompoundObj::TestGeometryIntersection(int a, int b, int c)
 {
-    for (LMap<DWORD, CRTGeometry*>::Type::iterator it = m_geometry.begin(); it != m_geometry.end(); ++it)
-    {
-        SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(it->second);
-        if (!gv->resource)
-            continue;
-        if (!gv->resource->m_bHasSerializedMesh)
-            continue;
-        if (it->second->IntersectSegment(reinterpret_cast<const D3DXVECTOR3*>(a), reinterpret_cast<const D3DXVECTOR3*>(b),
-                                         reinterpret_cast<SSegmentHit*>(c), 1) == 1)
-            return 1;
-    }
-    return 0;
+    return FindClosestGeometryHit(m_geometry, reinterpret_cast<const D3DXVECTOR3*>(a),
+                                  reinterpret_cast<const D3DXVECTOR3*>(b), reinterpret_cast<SSegmentHit*>(c),
+                                  1, true);
 }
 
 // 0xC29E20 (nonvirtual). BUG(CL-bounds-overwrite): ComputeTransformedBounds re-initializes *outBounds

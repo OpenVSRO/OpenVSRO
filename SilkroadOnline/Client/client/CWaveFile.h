@@ -20,7 +20,7 @@ public:
     ~CWaveFile();
 
     // 0xC66770 (the client's open): read strFileName from file manager 2 into m_pResourceBuffer and walk
-    // its RIFF/WAVE chunks: "fmt " gives m_pwfx (a copy, 18 bytes), "data" m_pbData / m_ulDataSize. The
+    // its RIFF/WAVE chunks: "fmt " gives m_pwfx, "data" m_pbData / m_ulDataSize. The
     // second argument is not read. S_OK, or E_FAIL for a missing / malformed file.
     HRESULT OpenFromArchive(const LString& strFileName, WAVEFORMATEX* pwfx, DWORD dwFlags);
 
@@ -30,7 +30,7 @@ public:
     HRESULT ResetFile();
     // 0xC66100: up to dwSizeToRead bytes of samples into pBuffer; *pdwSizeRead the count read.
     HRESULT Read(BYTE* pBuffer, DWORD dwSizeToRead, DWORD* pdwSizeRead);
-    // 0xC66260: copy min(dwSizeToRead, m_dwSize) bytes from m_pbData.
+    // 0xC66260: copy up to dwSizeToRead bytes from the sample data.
     HRESULT ReadFromData(BYTE* pBuffer, DWORD dwSizeToRead, DWORD* pdwSizeRead);
     // 0xC66290
     HRESULT Close();
@@ -42,7 +42,7 @@ public:
     HMMIO         m_hmmio;                // +0x04
     MMCKINFO      m_ck;                   // +0x08  the "data" chunk (cksize: the samples left)
     MMCKINFO      m_ckRiff;               // +0x1C
-    DWORD         m_dwSize;               // +0x30  OpenFromArchive: the file size
+    DWORD         m_dwSize;               // +0x30  OpenFromArchive: size of the sample data
     MMIOINFO      m_mmioinfoOut;          // +0x34
     DWORD         m_dwFlags;              // +0x7C  WAVEFILE_READ / WAVEFILE_WRITE
     BOOL          m_bIsReadingFromMemory; // +0x80
@@ -50,6 +50,9 @@ public:
     BYTE*         m_pbDataCur;            // +0x88
     ULONG         m_ulDataSize;           // +0x8C
     BYTE*         m_pResourceBuffer;      // +0x90  owned file image
+
+private:
+    bool ReadArchiveFormat(DWORD dwFileSize);
 };
 
 C_ASSERT(offsetof(CWaveFile, m_ck) == 0x08);

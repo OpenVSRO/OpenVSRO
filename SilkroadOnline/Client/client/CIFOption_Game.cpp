@@ -33,7 +33,6 @@ namespace
     const char* const s_szRowFrame      = "interface\\option\\opt_key02.ddj";
 
     const int   KEY_ESCAPE              = 27;
-    const BYTE  BEGINNER_MARK_MAX_LEVEL = 19;
     const RECT  kRowRect                = { 0, 0, 156, 28 };
     const int   LIST_MARGIN_X           = 5;
     const int   LIST_MARGIN_Y           = 6;
@@ -216,7 +215,8 @@ void CIFOption_Game::LoadSettings()
     m_ppViewSlots[VIEW_MONSTER_NAMES]->SetChecked(options.bShowMonsterNames ? 1 : 0);
     m_ppViewSlots[VIEW_NPC_NAMES]->SetChecked(options.bShowNpcNames ? 1 : 0);
     m_ppViewSlots[VIEW_GUILD_NAMES]->SetChecked(options.bShowGuildNames ? 1 : 0);
-    m_ppViewSlots[VIEW_BEGINNER_MARK]->SetChecked(g_pLocalPlayer->HasNameFlag() ? 1 : 0);
+    m_ppViewSlots[VIEW_BEGINNER_MARK]->SetChecked(g_pLocalPlayer && g_pLocalPlayer->HasNameFlag());
+    m_ppViewSlots[VIEW_BEGINNER_MARK]->SetOptionEnabled(SGameOptions::CanEnableBeginnerMark());
     m_ppViewSlots[VIEW_SIEGE_ICONS]->SetChecked(options.bShowSiegeIcons ? 1 : 0);
     m_ppGameSlots[GAME_HIDE_PICK_PETS]->SetChecked(options.bHidePickPets ? 1 : 0);
     m_ppGameSlots[GAME_CAUTION_HP]->SetChecked(options.byOption12 ? 1 : 0);
@@ -278,7 +278,7 @@ void CIFOption_Game::ResetDefaults()
 {
     for ( int i = VIEW_OWN_NAME; i <= VIEW_GUILD_NAMES; ++i )
         m_ppViewSlots[i]->SetChecked(1);
-    const BYTE bBeginner = g_pLocalPlayer->GetMaxLevel() > BEGINNER_MARK_MAX_LEVEL ? 0 : 1;
+    const BYTE bBeginner = SGameOptions::CanEnableBeginnerMark();
     m_ppViewSlots[VIEW_BEGINNER_MARK]->SetChecked(bBeginner);
     m_ppViewSlots[VIEW_BEGINNER_MARK]->SetOptionEnabled(bBeginner);
     m_ppViewSlots[VIEW_SIEGE_ICONS]->SetChecked(1);

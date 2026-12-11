@@ -219,7 +219,8 @@ BOOL CStreamingMusicPlayer::SignalWorker()
 // 0xBB67E0
 BOOL CStreamingMusicPlayer::SetVolume(LONG lVolume)
 {
-    InterlockedExchange(&m_lVolume, lVolume);
+    if ( InterlockedExchange(&m_lVolume, lVolume) == lVolume )
+        return TRUE;
     return SignalWorker();
 }
 

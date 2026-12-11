@@ -65,10 +65,10 @@ namespace
     const WORD OPCODE_MY_CHARACTER_DATA   = 0x34A5;     // "SR_MYCHARACTER_DATA"
     const WORD OPCODE_RESET_CLIENT        = 0x34B5;     // "SR_RESET_CLIENT"
     const WORD OPCODE_TELEPORT_ACK        = 0xB05A;     // "SR_TELEPORT_ACK"
-    // The empty game-ready messages sent when the loading screen closes.
+    // Requests sent when the loading screen closes.
     const WORD OPCODE_GAME_READY          = 0x3012;
     const WORD OPCODE_GAME_READY_LANG4    = 0x3014;     // instead of 0x3012 for language 4
-    const WORD OPCODE_GAME_READY_2        = 0x750E;
+    const WORD OPCODE_OPEN_MARKET_SELECT  = 0x750E;
     const DWORD LANGUAGE_4                = 4;
 
     const UINT  MSG_SHADOW_TARGETS        = 0x805;      // DispatchInputTree
@@ -239,7 +239,21 @@ int CPSMission::GetClassMetadataValue()
 // slot 5 (0x84AC30)
 void CPSMission::OnTimer(DWORD dwTimerId)
 {
-    CPSilkroad::OnTimer(dwTimerId);
+    if ( dwTimerId != TIMER_WELCOME_RETRY )
+    {
+        CPSilkroad::OnTimer(dwTimerId);
+        return;
+    }
+
+    if ( m_bLoading || m_bWaitMyCharData || !g_pLocalPlayer || (g_GlobalDataManager.GetShownGuideMask() & 1) )
+    {
+        KillTimer(dwTimerId);
+        return;
+    }
+
+    if ( s_pCurrentTimer->dwFireCount >= WELCOME_MAX_RETRIES )
+        KillTimer(dwTimerId);
+    g_GlobalDataManager.RequestActionGuide1();
 }
 
 // 0x84AB20
@@ -260,6 +274,7 @@ void CPSMission::ResetSoundAndMarkLoaded()
 // slot 11 (0x84AB70)
 char CPSMission::OnDestroy()
 {
+    KillTimer(TIMER_WELCOME_RETRY);
     if ( m_pNetProcessSecond )
         delete m_pNetProcessSecond;   // scalar deleting destructor (slot 2), flags 1
     if ( m_pNetProcessThird )
@@ -347,6 +362,7 @@ void CPSMission::UpdateWorldTimeOfDay(int /*nUnused*/)
 // 0x84B6E0
 void CPSMission::ShowRegionLoadingScreen(WORD wRegionId)
 {
+    KillTimer(TIMER_WELCOME_RETRY);
     if ( g_pCGInterface )
         g_pCGInterface->SetFocusWindow();
     g_distanceToCameraIndex.Clear();
@@ -469,7 +485,12 @@ void CPSMission::UpdateLoadingProgress()
     }
 
     SendEmptyMessage(g_Game.m_settings.dwLanguage == LANGUAGE_4 ? OPCODE_GAME_READY_LANG4 : OPCODE_GAME_READY);
-    SendEmptyMessage(OPCODE_GAME_READY_2);
+
+    // GameServer drops guide requests while the market query is pending.
+    // A one-time guide already confirmed in the character data returns zero.
+    if ( g_GlobalDataManager.RequestActionGuide1() )
+        AddTimer(TIMER_WELCOME_RETRY, WELCOME_RETRY_MS);
+    SendEmptyMessage(OPCODE_OPEN_MARKET_SELECT);
 
     m_bLoading = 0;
     g_pLocalPlayer->AddTimer(PLAYER_TIMER_13, PLAYER_TIMER_13_MS);

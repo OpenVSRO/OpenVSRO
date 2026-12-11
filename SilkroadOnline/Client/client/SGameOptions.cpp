@@ -28,10 +28,15 @@ SGameOptions::SGameOptions()
     byOption1C = 0;
 }
 
+bool SGameOptions::CanEnableBeginnerMark()
+{
+    return g_pLocalPlayer && g_pLocalPlayer->GetMaxLevel() <= 19;
+}
+
 // 0x5016D0
 void SGameOptions::SetBeginnerMark(BYTE bOn)
 {
-    if ( g_pLocalPlayer->HasNameFlag() == bOn )
+    if ( !g_pLocalPlayer || g_pLocalPlayer->HasNameFlag() == bOn || (bOn && !CanEnableBeginnerMark()) )
         return;
     BYTE byEffects = g_pLocalPlayer->GetNameEffects();
     if ( bOn )

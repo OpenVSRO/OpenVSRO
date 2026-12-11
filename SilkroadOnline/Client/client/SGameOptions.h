@@ -15,6 +15,7 @@ struct SGameOptions
     // beginner mark switch bOn differs from the local player's name flag, bit 0 of the player's name
     // effects is set / cleared and the effects are sent (CGInterface::SendNameEffects).
     void SetBeginnerMark(BYTE bOn);
+    static bool CanEnableBeginnerMark();
 
     BYTE abOption00[9];       // +0x00 .. +0x08 default 1
     BYTE bWindowed;           // +0x09 default 0; set: CGame::ApplyWindowMode uses the windowed layout

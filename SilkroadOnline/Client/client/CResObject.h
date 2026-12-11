@@ -119,8 +119,7 @@ public:
     PrimGroup* AssignMeshToGroup(int nKind, const LString& strGroup, CPrimMesh* pMesh);
     // 0xBD8C60: drop the group named strName (bReleaseMeshes 1: its meshes leave the object too).
     void RemoveMeshGroup(const LString& strName, BOOL bReleaseMeshes);
-    // 0xBD3C50: the first mesh (in list order, with serialized data) whose bounds the segment pStart..pEnd
-    // crosses and whose triangles it hits; the hit into pHit. TRUE on a hit.
+    // 0xBD3C50: return the nearest hit from pStart across all serialized meshes.
     BOOL IntersectSegment(const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd, SSegmentHit* pHit);
     // 0xBD2CD0 (CCompoundObj::RefreshResourceAnimations): recompute m_dwMeshKinds from the meshes, as
     // LoadMesh adds them: PASS_LIGHTMAP for a lightmap mesh, PASS_MESH for any other one unless it is a

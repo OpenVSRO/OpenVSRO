@@ -26,7 +26,7 @@ struct SObjectDefinition;
 //
 // Vtable (slot: address name), inherited slots in brackets:
 //   0 0x84B240 GetClassMetadataAddress      1 0x84B250 GetClassMetadataValue    2 0x84B260 ~CPSMission
-//  [3, 4 CObjChild]                         5 0x84AC30 OnTimer (CPSilkroad's)   6 0x84CAB0 ReturnZeroForArgument
+//  [3, 4 CObjChild]                         5 0x84AC30 OnTimer                 6 0x84CAB0 ReturnZeroForArgument
 //  [7..9 CGWndBase]                        10 0x84C8D0 OnCreate                11 0x84AB70 OnDestroy
 //  12 0x84C300 UpdateChildrenAndOrder      13 0x84AC70 DispatchEnabledPhases
 //  [14..16 CGWnd]                          17 0x84AC40 DispatchInputTree
@@ -42,7 +42,7 @@ public:
     // frees through MemCacheFree.
     virtual ~CPSMission();
 
-    // slot 5 (0x84AC30, a jump): CPSilkroad::OnTimer (which skips its distance timer on this class).
+    // slot 5 (0x84AC30): retry the welcome guide and forward other timers to CPSilkroad.
     virtual void OnTimer(DWORD dwTimerId);
     // slot 6 (0x84CAB0): the game server's messages (pMsg is a CMsgStreamBuffer). Returns the
     // dispatch result; 0 when the character data arrives unexpectedly (the client restarts), 1 for a
@@ -110,6 +110,9 @@ public:
 
         TIMER_MISSION           = 1,    // started by the constructor (no handler of its own)
         MISSION_TIMER_MS        = 2000,
+        TIMER_WELCOME_RETRY     = 2,
+        WELCOME_RETRY_MS        = 3000,
+        WELCOME_MAX_RETRIES     = 2,
 
         // Control ids of the loading screen.
         CONTROL_LOADING_PICTURE = 1,    // the layout's picture (FindValueByKey)

@@ -1,4 +1,5 @@
 #include "CIFSystemWnd.h"
+#include "CGame.h"
 #include "CGInterface.h"                        // g_pCGInterface, CenterNifWnd
 #include "CNInterfaceResource.h"                // g_NInterfaceResource
 #include "CNIFWnd.h"
@@ -206,6 +207,8 @@ void CIFSystemWnd::ToggleOptionWnd(char bShow)
 {
     if ( !bShow )
     {
+        if ( g_NInterfaceResource.GetInterface(NIF_OPTION) )
+            g_Game.ApplyAudioOptions(&g_Game.m_audioOptions);
         g_NInterfaceResource.RemoveInterface(NIF_OPTION);
         return;
     }

@@ -143,6 +143,7 @@
 #include "NavPlaceMath.h"                       // the free navigation helpers (0x9EC850 .. 0x9ED850)
 #include "NearestItemSearch.h"                  // FindNearestItemId (0x9E18F0)
 #include "CCObjAnimation.h"                     // ScreenToWorldRay (0xA5ADE0)
+#include <algorithm>
 #include <math.h>                               // sin
 #include "CNIFBlockWnd.h"                       // the chat block list (LeaveGame)
 #include "CIFConsole.h"                         // g_Game.m_pConsole
@@ -6955,7 +6956,8 @@ namespace
     const int   WND_STALL_NETWORK_150      = 150;   // m_windows key (CloseInterfaceWindows)
     const int   WND_OPEN_MARKET_190        = 190;
     const int   WND_OPEN_MARKET_197        = 197;
-    const float CAMERA_NEAR_CLEARANCE      = 5.0f;  // UpdateCameraCollision
+    const float CAMERA_NEAR_CLEARANCE      = 5.0f;  // desired gap between the eye and the wall
+    const float CAMERA_MIN_EYE_DISTANCE    = 0.01f; // keep the view direction defined at close range
 }
 
 
@@ -7151,7 +7153,6 @@ void CGInterface::InitializeGameWindows()
         }
         m_bEventGatesCreated = 1;
     }
-    g_GlobalDataManager.RequestActionGuide1();
     g_GlobalDataManager.RequestActionGuide4();
     if ( !g_charDependentData.HasTrainingCamp() && g_pLocalPlayer->m_byLevel < BEGINNER_GUIDE_MAX_LEVEL )
         g_pCGInterface->ShowBeginnerGuideIcon();
@@ -7267,12 +7268,15 @@ void CGInterface::UpdateCameraCollision(BYTE /*bUnused*/)
     D3DXVECTOR3 vBack = camera.vEye - camera.vLookAt;
     D3DXVec3Normalize(&vBack, &vBack);   // Vector3::Normalize 0x410CD0
     const D3DXVECTOR3 vFar = camera.vLookAt + vBack * m_fCameraZoom;
-    const D3DXVECTOR3 vNear = camera.vLookAt + vBack * CAMERA_NEAR_CLEARANCE;
+    // Starting at the clearance distance skips a wall when the player stands next to it.
     D3DXVECTOR3 vHit;
-    if ( g_World.IntersectVisibleWorld(&vNear, &vFar, &vHit, 1) )
+    if ( g_World.IntersectVisibleWorld(&camera.vLookAt, &vFar, &vHit, 1) )
     {
         const D3DXVECTOR3 vToHit = camera.vLookAt - vHit;
-        const float fDistance = D3DXVec3Length(&vToHit) - CAMERA_NEAR_CLEARANCE;   // Vector3::Length 0x4109F0
+        // Reduce the gap near the focus so the eye never moves behind the player.
+        const float fHitDistance = D3DXVec3Length(&vToHit);
+        const float fGap = (std::min)(CAMERA_NEAR_CLEARANCE, fHitDistance * 0.5f);
+        const float fDistance = (std::max)(CAMERA_MIN_EYE_DISTANCE, fHitDistance - fGap);
         camera.fDistance = fDistance;
         m_by3F4 = 1;
         m_f3F8 = fDistance;

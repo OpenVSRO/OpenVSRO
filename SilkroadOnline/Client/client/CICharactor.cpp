@@ -26,6 +26,7 @@
 #include "SSkillEffectDef.h"
 #include "CICMonster.h"                         // CICMonster rarity (SetName)
 #include "CICUser.h"                            // the user fields CICharactor reads after IsKindOf(CICUser)
+#include "SGuildRecord.h"
 #include "CCharacterDependentData.h"
 #include "CICPlayer.h"                          // g_pLocalPlayer and its members
 #include "SNavCellView.h"
@@ -1913,11 +1914,9 @@ BOOL CICharactor::ShouldDrawName()
             return g_Game.m_gameOptions.bShowOwnName != 0;
         if (g_Game.m_gameOptions.bShowPlayerNames)
             return TRUE;
-        bool bSameGuild = false;
-        if (g_pLocalPlayer)
-            bSameGuild = g_pLocalPlayer->m_pGuild == AsUser(this)->m_pGuild;
-        if (g_Game.m_gameOptions.bShowGuildNames && bSameGuild)
-            return TRUE;
+        const SGuildRecord* pGuild = AsUser(this)->m_pGuild;
+        return g_Game.m_gameOptions.bShowGuildNames && g_pLocalPlayer &&
+               pGuild && pGuild->dwGuildId && pGuild == g_pLocalPlayer->m_pGuild;
     }
     return FALSE;
 }

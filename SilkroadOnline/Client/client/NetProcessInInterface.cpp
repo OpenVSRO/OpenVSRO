@@ -2588,6 +2588,9 @@ void CNetProcessIn::OnControllerFlags(CMsgStreamBuffer* pMsg)
     DWORD dwFlagsHigh = 0;
     *pMsg >> dwFlagsLow;
     *pMsg >> dwFlagsHigh;
+    // A late reply to the first welcome request can arrive after a retry.
+    if ( dwFlagsLow == 1 && dwFlagsHigh == 0 && (g_GlobalDataManager.GetShownGuideMask() & 1) )
+        return;
     g_GlobalDataManager.AddShownGuideMask(dwFlagsLow, dwFlagsHigh);
     if ( !g_pLocalPlayer )
         return;
