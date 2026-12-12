@@ -20,7 +20,7 @@ data is ever copied in.
 
 | | Why | Where |
 |---|---|---|
-| **Windows 10/11, x64** | the build is x86, the tools are Windows only | — |
+| **Windows 10/11, x64** | the build is x86 by default (the servers also as 64-bit programs), the tools are Windows only | — |
 | **Git** | clone the repository | <https://git-scm.com/download/win> |
 | **Python 3.8+ on `PATH` as `python`** | `build.cmd` runs `tools\gen_ninja.py` and the resource copier, and the key generators are Python | <https://www.python.org/downloads/windows/> — tick *Add python.exe to PATH* |
 | **Visual Studio 2026** (any edition, or the *Build Tools for Visual Studio 2026*) | the compiler: MSVC v145 (`cl 19.5x`), x86 | <https://visualstudio.microsoft.com/downloads/> — see [below](#visual-studio-2026) |
@@ -432,7 +432,7 @@ it stops. The VC++ 2005 build does the same.
 `build.cmd ARCH=x64 servers gameserver gfxfilemanager` builds the servers and GFXFileManager.dll
 as 64-bit programs, below `build\x64`. The packets are the same, so 32-bit and 64-bit servers work
 in one farm, with the same databases, data folders and client. The client and the launcher stay
-32-bit.
+32-bit (a 64-bit client is a [trial](MODERNIZE.md#64-bit-client-a-trial)).
 
 - Put the 64-bit `GFXFileManager.dll` next to 64-bit servers. A DLL of the other kind is refused
   with a line in the log.

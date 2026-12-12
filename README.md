@@ -30,6 +30,9 @@ and the command line, Visual Studio, Rider and CLion builds -- is in
 build.cmd
 build.cmd servers
 build.cmd FAST=1 gameserver
+build.cmd ARCH=x64 servers gameserver gfxfilemanager
+build.cmd NO_UI=1 servers gameserver gfxfilemanager
+build.cmd tests gamemath
 ```
 
 `build.cmd` builds the libraries (the base build and the per-module builds), `build.cmd servers`
@@ -43,6 +46,11 @@ exactly what it affects, the targets compile in parallel and a build with nothin
 fraction of a second. `tools\gen_ninja.py` also writes `compile_commands.json` next to the build
 file for clangd / editors.
 
+`ARCH=x64` builds 64-bit servers, `NO_UI=1` servers without any window code and `tests gamemath` the
+tests that need no database. Each combination has its own folder below `build`. The options and
+what was tested with each are in [docs/MODERNIZE.md](docs/MODERNIZE.md), the way to Linux in
+[docs/LINUX.md](docs/LINUX.md).
+
 Compiler and linker options follow the original binaries (PE headers, Rich headers, code
 patterns): `/O2 /GL /EHa /GS /MT`, link `/LTCG /DEBUG /INCREMENTAL:NO /RELEASE`, `/OPT:NOREF
 /OPT:NOICF` for the 2007-project servers and `/OPT:REF /OPT:ICF` for SR_ShardManager and
@@ -50,7 +58,8 @@ SR_GameServer (plus `/LARGEADDRESSAWARE`), system libraries in the original impo
 manifest embedded with `mt.exe` (without UAC settings, like the originals'). See the comments in
 `targets.py`.
 
-The class layouts of the originals are recorded next to the classes as `C_ASSERT`s. The few sizes
+The class layouts of the originals are recorded next to the classes as `C_ASSERT`s, which x86
+builds check. The few sizes
 and offsets that depend on the compiler's C++ library or MFC name both values:
 `BS_LAYOUT(<VC++ 2005>, <Visual Studio 2026>)`. The build uses the checked-iterator mode of the
 originals (`_ITERATOR_DEBUG_LEVEL=1`, VC++ 2005's `_SECURE_SCL=1`), which also gives the originals'
