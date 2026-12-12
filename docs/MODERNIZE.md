@@ -299,15 +299,56 @@ git merge origin/master
 
 Upstream code is x86 code. After a merge:
 
-1. `build.cmd FAST=1 ...` and `build.cmd ARCH=x64 FAST=1 ...`. In the x64 build warnings C4302,
-   C4311 and C4312 (a pointer cut to 32 bits) have to stay at zero in the servers.
-2. A new `C_ASSERT` with an iterator in the structure needs `BS_LAYOUT`. A structure that goes into
+1. `build.cmd FAST=1 ...`, `build.cmd TOOLSET=vc80 FAST=1 ...` and `build.cmd ARCH=x64 FAST=1 ...`.
+   New code has to compile with both compilers. In the x64 build warnings C4302, C4311 and C4312 (a
+   pointer cut to 32 bits) have to stay at zero in the servers.
+2. New code that includes `<hash_map>` or `<hash_set>` takes `BSLib/StdextHash.h` instead, the
+   current library has neither. Read every new loop over such a container: its order differs between
+   the compilers, see [Hash containers](#hash-containers).
+3. A new `C_ASSERT` with an iterator in the structure needs `BS_LAYOUT`. A structure that goes into
    a message, a file or a database row takes `BS_WIRE_ASSERT`.
-3. The x64 build does not notice new code that uses a fixed offset, `*(DWORD*)((BYTE*)p + 0x1C)`.
+4. The x64 build does not notice new code that uses a fixed offset, `*(DWORD*)((BYTE*)p + 0x1C)`.
    Search the merge for it and use the member.
-4. `check_packets.py`, then the farm tests.
-5. Files that were added or removed: `python tools\gen_ide_projects.py`.
+5. `build.cmd NO_UI=1 servers gameserver gfxfilemanager`, then
+   `python -I tools\check_imports.py build\noui\bin`. New window code in a server shows up here.
+6. `check_packets.py`, then the farm tests.
+7. Files that were added or removed: `python tools\gen_ide_projects.py`.
+
+A push to `modernize` runs the builds, `check_imports.py` and `check_packets.py` in CI. It does not
+fail on the warnings of step 1; look for them in the log of the x64 build.
 
 Conflicts are likely in `targets.py`, `ServerApp.cpp`, `MachineManagerMainProcess.cpp` and in
 message handlers, whose context parameter is now `DWORD_PTR`. For a handler take upstream's body
 and keep the type.
+
+### When upstream takes pull request 22
+
+This branch contains Wegs96's pull request 22 (`ba77caef`), merged in `a795989e`. On 12 December
+2026 it was still open upstream. What a later merge does depends on how upstream takes it. Both
+cases were simulated with `git merge-tree`, with the conflicts of the pull request solved as in
+`a795989e`:
+
+| Upstream takes it as | Conflicts here |
+|---|---|
+| a merge commit | 1, `QuestGameServer.cpp` |
+| a squash or rebase | 56 for the squash: git does not see that the changes are already here |
+
+For a squash, `<squash>` being its commit on `origin/master`:
+
+```bat
+git merge <squash>~1
+git diff a795989e <squash>
+git merge -s ours <squash>
+git merge origin/master
+```
+
+The first line brings everything before the squash. `-s ours` records the squash as merged and
+changes no file, so anything in it that this branch does not have is lost. The `git diff` shows that
+part, next to what the first line has merged already; carry it over by hand. The last line merges the
+rest as usual. After a rebase do the same with the first and last commit of the pull request:
+`<first>~1` in the first line, `<last>` in the other two.
+
+Do not merge a squash the plain way. Apart from the conflicts, git then deletes three files without
+asking: the pull request drops VC++ 2005, this branch brought them back. They are
+`toolchain\fetch_msvc8.ps1`, `JMX_Library\BSLib\allocator.h` and
+`JMX_Library\BSLib\ClientStl\xmemory`. The steps above and a merge commit keep them.
