@@ -65,10 +65,29 @@ could matter.
 ### Hash containers
 
 The current library has no `stdext::hash_map`. `StdextHash.h` provides the same interface over
-`std::unordered_map`, so a loop over a container visits the elements in another order. The
-compiler marked 82 such loops. Those in the servers were read one by one: they clean up, send the
-same message to everybody, pick at random or take any of equal elements. None depends on the
-order. The loops in the client were listed but not read one by one.
+`std::unordered_map`; only its VC++ 2005 branch still includes `<hash_map>` and `<hash_set>`.
+Servers, client and service manager all use this header.
+
+A loop over such a container visits the elements in another order than before. The compiler marked
+82 places, all were read one by one.
+
+- **Servers, libraries, service manager (43):** they clean up, send the same message to everybody,
+  pick at random or take any of equal elements. None depends on the order.
+- **Client (39):**
+  - Cleanup, counting, searching for one unique value, recolouring every guild name, or filling a
+    sorted map whose keys are unique code names: the order has no effect.
+  - The guide of the world map (`CNIFWorldMapGuide::BuildGuideIndexes`) keeps the first entry of
+    equal keys, and `FindMapIdByGuideName` returns the first area with a name. The order would
+    count if `worldmapguidedata.txt` had such duplicates with different values. The file of the
+    1.188 client has none (45 areas, 365 monsters).
+  - The large map objects of a region are queued for drawing in hash order
+    (`SWorld::RenderVisibleObjects`). The depth buffer decides what is in front. The fog models,
+    which do change the models after them, are queued by name and never come from this container.
+    Where two transparent large objects of one region overlap, the blending order can differ from
+    the original's, which was arbitrary too.
+  - Only lists for the eye change their order: the command and waypoint completion of the GM
+    console (F1, waypoints), its waypoint list and file, and the window statistics in the debug
+    output.
 
 ## 64-bit servers
 
@@ -247,13 +266,13 @@ answers for all items and monsters.
   not installed; CI uses the runner's. It was not started against a patch server.
 - **Service manager.** It builds. `tests\service_manager.py` talks to the servers in its place; the
   program itself was not clicked through.
-- **Hash loops in the client** were listed, not read one by one.
 - **Load and time.** The longest run was some hours with a handful of clients. Nothing was tested
   with many players or over days.
 - **Fortress war, job caravans, guild functions and quests** have no scripted test. Their code was
   compiled and read, not played.
 - **64-bit client.** It is a trial: chat by keyboard, NPCs, fights, skills, teleporting, sound and
-  long sessions were not tested. The places that keep pointers in 32-bit members are still there.
+  long sessions were not tested. The places that keep pointers in 32-bit members are still there;
+  the zero for C4302, C4311 and C4312 holds for the servers and `GFXFileManager.dll`.
 
 ## Bugs fixed on the way
 
