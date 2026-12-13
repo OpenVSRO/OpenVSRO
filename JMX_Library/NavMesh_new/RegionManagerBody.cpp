@@ -976,11 +976,12 @@ BOOL CRegionManagerBody::LoadEventZones(IFileManager* pFileManager, BOOL bNoZone
     }
     ar.m_hFile = INVALID_HANDLE_VALUE;
 
-    // Validate all definitions before publishing pointers into the zone map.
+    // Validate all definitions before publishing pointers into the zone map. An ID may occur more
+    // than once (three IDs of the client's objectstring.ifo do); the rows are published in file
+    // order, so the last one stays, as in the original.
     reader.Attach(pszText + 12, (int)nSize - 12);
     int nExpected = NavLine_ReadCount(reader.NextNonEmptyLine());
-    ZoneDefMap pending;
-    std::vector<DWORD> ids;
+    std::vector<std::pair<DWORD, SNavEventZoneDef> > pending;
     for (CStringProcess* pLine = reader.NextNonEmptyLine(); pLine;
          pLine = reader.NextNonEmptyLine())
     {
@@ -991,7 +992,6 @@ BOOL CRegionManagerBody::LoadEventZones(IFileManager* pFileManager, BOOL bNoZone
         if (sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%x %x %d %d %x %x %x %x", &dwID, &def.dw1C,
                      &nRegionX, &nRegionZ, (DWORD*)&def.fX, (DWORD*)&def.fY, (DWORD*)&def.fZ,
                      (DWORD*)&def.fRadius) != 8
-            || pending.find(dwID) != pending.end()
             || !NavLine_ReadQuoted(pLine, &strToken, &separators) || strToken.empty())
         {
             ::operator delete(pszText);
@@ -1000,16 +1000,15 @@ BOOL CRegionManagerBody::LoadEventZones(IFileManager* pFileManager, BOOL bNoZone
         def.wRegionID = MAKEWORD((BYTE)nRegionX, (BYTE)nRegionZ);
         def.strName.assign(strToken.c_str());
         _strlwr_s(&def.strName[0], def.strName.size() + 1);
-        pending[dwID] = def;
-        ids.push_back(dwID);
+        pending.push_back(std::make_pair(dwID, def));
     }
     ::operator delete(pszText);
-    if (nExpected < 0 || ids.size() != (size_t)nExpected)
+    if (nExpected < 0 || pending.size() != (size_t)nExpected)
         return FALSE;
-    for (size_t i = 0; i < ids.size(); ++i)
+    for (size_t i = 0; i < pending.size(); ++i)
     {
-        DWORD dwID = ids[i];
-        const SNavEventZoneDef& def = pending.find(dwID)->second;
+        DWORD dwID = pending[i].first;
+        const SNavEventZoneDef& def = pending[i].second;
         SNavEventZoneDef& rDef = m_mapZoneDef[dwID];
         rDef.strName.assign(def.strName, 0, std::string::npos);
         rDef.dw1C = def.dw1C;
