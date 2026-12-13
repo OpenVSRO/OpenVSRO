@@ -27,6 +27,17 @@ void CCertificationMainProcess::InitMsgHandlers()
                   static_cast<PFN_PROCESS_TIMER>(&CCertificationMainProcess::OnStatusPollTimer));
 }
 
+// The architecture view draws the state of the body again, if there is a window.
+static void NotifyBodyChanged(SERVER_BODY* pBody)
+{
+#ifndef OPENVSRO_NO_UI
+    if (g_hServerArchView)
+        PostMessageA(g_hServerArchView, WM_SERVER_BODY_CHANGED, 0, (LPARAM)pBody);
+#else
+    (void)pBody;
+#endif
+}
+
 void CCertificationMainProcess::OnCordEstablished(SERVER_CORD* pCord, SERVER_BODY* pPeer)
 {
     if (pPeer)
@@ -38,8 +49,7 @@ void CCertificationMainProcess::OnCordEstablished(SERVER_CORD* pCord, SERVER_BOD
     if (pPeer && pPeer->nState == 0)
     {
         pPeer->nState = 3;
-        if (g_hServerArchView)
-            PostMessageA(g_hServerArchView, WM_SERVER_BODY_CHANGED, 0, (LPARAM)pPeer);
+        NotifyBodyChanged(pPeer);
     }
 }
 
@@ -110,8 +120,7 @@ void CCertificationMainProcess::OnMsg_2005(CMsg* pMsg, DWORD dwRelayID, DWORD_PT
         if (pBody->nState == 0 && nBefore == 3)
         {
             pBody->nState = 3;
-            if (g_hServerArchView)
-                PostMessageA(g_hServerArchView, WM_SERVER_BODY_CHANGED, 0, (LPARAM)pBody);
+            NotifyBodyChanged(pBody);
             continue;
         }
         if (pBody->nState != 0)
@@ -132,8 +141,7 @@ void CCertificationMainProcess::OnMsg_2005(CMsg* pMsg, DWORD dwRelayID, DWORD_PT
         if (bCordUp)
         {
             pBody->nState = 3;
-            if (g_hServerArchView)
-                PostMessageA(g_hServerArchView, WM_SERVER_BODY_CHANGED, 0, (LPARAM)pBody);
+            NotifyBodyChanged(pBody);
         }
     }
 }
