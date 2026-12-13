@@ -768,7 +768,7 @@ void CGEffSoundBody::SetEnvironmentVolume(LONG lVolume)
         }
         pSound->SetAttenuation(lVolume);
         if ( !it->nMinInterval && lPrevious == VOLUME_MUTE )
-            pSound->Play(0, 0, 0, NULL);
+            pSound->Play(0, 0, DSBPLAY_LOOPING, NULL);
     }
 }
 
@@ -776,6 +776,9 @@ void CGEffSoundBody::SetEnvironmentVolume(LONG lVolume)
 // plays the area music (the original still reads the NULL playlist).
 void CGEffSoundBody::SetMusicVolume(LONG lVolume)
 {
+    // The music player may have been created since the settings were loaded.
+    if ( lVolume != VOLUME_MUTE )
+        SetStreamingMusicVolume(lVolume);
     if ( m_lMusicVolume == lVolume )
         return;
     if ( lVolume == VOLUME_MUTE )
@@ -818,7 +821,6 @@ void CGEffSoundBody::SetMusicVolume(LONG lVolume)
         }
     }
     m_lMusicVolume = lVolume;
-    SetStreamingMusicVolume(lVolume);
     if ( pMusic )
         PlayMusicIfChanged(*pMusic);
 }

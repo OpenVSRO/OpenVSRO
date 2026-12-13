@@ -1,0 +1,14 @@
+# /claim and /unclaim on issues (the shared workflow in OpenVSRO/.github, CONTRIBUTING.md there).
+name: claim
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  claim:
+    if: ${{ !github.event.issue.pull_request }}
+    uses: OpenVSRO/.github/.github/workflows/claim.yml@main

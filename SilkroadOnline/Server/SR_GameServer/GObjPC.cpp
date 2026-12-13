@@ -8352,7 +8352,8 @@ int CGObjPC::ShowRewardWindow(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWOR
 // 358 (0x4ECBC0): the requests 0x7034 / 0x7045 / 0x7046 are refused (0xB034 0x181D, 0xB045
 // 0x6006, 0xB046 0x1C0B), 0x7074 goes to the auto command actor, 0x70C5 (kinds 2 / 8) answers
 // 0xB0C5 with 0x3009 / 0x4414, 0x7155 (1) ends the make-stuff state (logged 0x8B, state 15),
-// 0x7158 is the client configuration. Other requests are ignored.
+// 0x7158 is the client configuration, 0x70EA the event guide (not in the original, see the case).
+// Other requests are ignored.
 void CGObjPC::OnCmd(CMsg* pMsg)
 {
     switch (*pMsg->m_pOpcode)
@@ -8418,6 +8419,17 @@ void CGObjPC::OnCmd(CMsg* pMsg)
         break;
     case 0x7158:
         OnClientConfigRequest(pMsg);
+        break;
+    case 0x70EA:
+        // Not in the original (fix): while a database job holds the player (slot 342, state
+        // byte 4; PumpCmds 0x4A8AD0 sends every request here then) the event guide request was
+        // dropped. The client sends it right after the open market select 0x750E, whose job
+        // holds the player, so a new character's welcome guide bit could stay unstored and the
+        // welcome guide ran again at the next login (PR #32: F1 slots 1-4 reset). The request
+        // only ORs bits into the QEVENT_GUIDE quest data, so it is handled during the job too;
+        // a filtered request (state byte 4 clear) is still ignored.
+        if (m_pLifeState[4] == 1)
+            OnEventGuideReq(pMsg);
         break;
     }
 }

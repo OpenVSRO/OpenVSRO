@@ -83,7 +83,6 @@ namespace
     const int   kDefaultVolume = 50;
     const LONG  kMutedVolume = -10000;
     const int   kVolumeTrackLength = 452;
-    const BYTE  kBeginnerMarkMaxLevel = 19;    // the beginner mark is on by default up to this level
 
     // pRoot's child nId1, then that one's child nId2 (both CNIFWnd::FindChildById).
     template <class T>
@@ -1114,7 +1113,8 @@ void CNIFOption::LoadGameSettings()
     m_aViewOption[2].bChecked = options.bShowMonsterNames;
     m_aViewOption[3].bChecked = options.bShowNpcNames;
     m_aViewOption[4].bChecked = options.bShowGuildNames;
-    m_aViewOption[VIEW_BEGINNER_MARK].bChecked = g_pLocalPlayer->HasNameFlag();
+    m_aViewOption[VIEW_BEGINNER_MARK].bChecked = g_pLocalPlayer && g_pLocalPlayer->HasNameFlag();
+    m_aViewOption[VIEW_BEGINNER_MARK].bEnabled = SGameOptions::CanEnableBeginnerMark();
     m_aViewOption[6].bChecked = options.bShowSiegeIcons;
     m_aViewOption[7].bChecked = options.bShowOwnBars;
     m_aViewOption[8].bChecked = options.bShowCosBars;
@@ -1179,7 +1179,7 @@ void CNIFOption::ResetGameOptions()
 {
     for ( int i = 0; i <= 4; ++i )
         m_aViewOption[i].bChecked = 1;
-    const BYTE bBeginner = g_pLocalPlayer->GetMaxLevel() > kBeginnerMarkMaxLevel ? 0 : 1;
+    const BYTE bBeginner = SGameOptions::CanEnableBeginnerMark();
     m_aViewOption[VIEW_BEGINNER_MARK].bChecked = bBeginner;
     m_aViewOption[VIEW_BEGINNER_MARK].bEnabled = bBeginner;
     m_aGameOption[6].bChecked = 0;

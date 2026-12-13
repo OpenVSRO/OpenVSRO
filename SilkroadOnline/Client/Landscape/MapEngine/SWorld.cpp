@@ -4195,10 +4195,8 @@ namespace
 
 // slot 30 (0xA142B0; the last argument is not read): the point of the visible world the segment
 // pStart -> pEnd hits nearest to pStart, into *pHit. In a dungeon the current dungeon block's own test
-// (CRTDunBlock slot 10). In the field, the nearest (at most 10) visible blocks whose horizon quads were
-// drawn and whose box the segment crosses: their cell's map objects (each tested once per call: the
-// segment taken into the model's frame, CCompoundObj::TestGeometryIntersection), their plain water
-// (type 1) and their 16x16 terrain cells, two triangles each. False when nothing is hit.
+// (CRTDunBlock slot 10). Outdoors, check map objects independently of terrain height,
+// then test water and terrain in the nearest visible blocks. Keep the closest hit.
 bool SWorld::IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd, D3DXVECTOR3* pHit,
                                    int /*nUnused*/)
 {
@@ -4215,10 +4213,17 @@ bool SWorld::IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3*
 
     ++m_dwIntersectStamp;
     float fBestDistanceSq = kNoIntersection;
-    for ( int nBlock = 0; nBlock < m_nSortedBlocks && nBlock < kIntersectBlockCount; ++nBlock )
+
+    // A building can extend above the terrain box of any cell it occupies. The same
+    // gate in Jangan spans cells with very different height limits. Use the segment's
+    // XZ extent for object candidates, even if the ground is outside the view frustum.
+    for ( int i = 0; i < m_nVisibleBlocks; ++i )
     {
-        SBlockCache* pBlock = m_ppSortedBlocks[nBlock];
-        if ( !pBlock->bHorizonTested || !reinterpret_cast<const SCompoundBounds*>(pBlock->GetWorldAabb())->IntersectsSegment(pStart, pEnd) )
+        SBlockCache* pBlock = m_ppVisibleBlocks[i];
+        if ( (pStart->x < pBlock->vWorldMin.x && pEnd->x < pBlock->vWorldMin.x) ||
+             (pStart->x > pBlock->vWorldMax.x && pEnd->x > pBlock->vWorldMax.x) ||
+             (pStart->z < pBlock->vWorldMin.z && pEnd->z < pBlock->vWorldMin.z) ||
+             (pStart->z > pBlock->vWorldMax.z && pEnd->z > pBlock->vWorldMax.z) )
             continue;
 
         // The map objects of the block's cell (the cell's other blocks share them: the stamp).
@@ -4261,6 +4266,13 @@ bool SWorld::IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3*
                 *pHit = vHit;
             }
         }
+    }
+
+    for ( int nBlock = 0; nBlock < m_nSortedBlocks && nBlock < kIntersectBlockCount; ++nBlock )
+    {
+        SBlockCache* pBlock = m_ppSortedBlocks[nBlock];
+        if ( !pBlock->bHorizonTested || !reinterpret_cast<const SCompoundBounds*>(pBlock->GetWorldAabb())->IntersectsSegment(pStart, pEnd) )
+            continue;
 
         D3DXVECTOR3 aQuad[4];
         D3DXVECTOR3 vHit;
