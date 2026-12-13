@@ -3,9 +3,10 @@
     python tests/run_servers.py --bin build/bin --run <folder> [options]
 
 --run is a server folder: server.cfg, the data folder and the DLLs the servers load at run time.
-The exes (and GFXFileManager.dll) of --bin are copied into it. The certification server and the
-databases are not part of the repository (docs/INSTALL.md); with --cert the runner starts
-Replace.Certification.exe of that folder too.
+The exes (and GFXFileManager.dll) of --bin are copied into it. The databases are not part of the
+repository (docs/INSTALL.md). The certification server is the framework module
+CertificationServer.exe, started first like any other server; it reads its Certification block
+(the DB connection strings and the billing pages) from the Server.cfg in --run.
 
 What it does: start, wait until every server reports "ready", put the farm into service
 (service_manager.py), play (world_client.py), ask every server for its commands, stop, and check
@@ -37,11 +38,11 @@ import sys
 import threading
 import time
 
-ORDER = ['GlobalManager', 'MachineManager', 'DownloadServer', 'GatewayServer', 'FarmManager',
-         'AgentServer', 'SR_ShardManager', 'SR_GameServer']
+ORDER = ['CertificationServer', 'GlobalManager', 'MachineManager', 'DownloadServer',
+         'GatewayServer', 'FarmManager', 'AgentServer', 'SR_ShardManager', 'SR_GameServer']
 HERE = os.path.dirname(os.path.abspath(__file__))
 CREATE_NEW_CONSOLE, DETACHED_PROCESS = 0x10, 8
-BODY = dict(zip(ORDER, 'global machine download gateway farm agent shard game'.split()))
+BODY = dict(zip(ORDER, 'cert global machine download gateway farm agent shard game'.split()))
 # SERVER_BODY::nState: 4 ready (waits for the service manager), 5 in service.
 READY = re.compile('state [45] ')
 
@@ -234,7 +235,6 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--bin', required=True)
     ap.add_argument('--run', required=True)
-    ap.add_argument('--cert')
     ap.add_argument('--servers', default=','.join(ORDER))
     ap.add_argument('--replace', action='append', default=[], metavar='NAME=FOLDER')
     ap.add_argument('--ui', choices=['console', 'window'], default='console')
@@ -269,17 +269,8 @@ def main():
         return ok
 
     dumps = set(glob.glob(os.path.join(args.run, '*.dmp')))
-    job, servers, cert = make_job(), [], None
+    job, servers = make_job(), []
     try:
-        if args.cert:
-            si = subprocess.STARTUPINFO()
-            si.dwFlags, si.wShowWindow = 1, 7
-            cert = subprocess.Popen([os.path.join(args.cert, 'Replace.Certification.exe')],
-                                    cwd=args.cert, startupinfo=si,
-                                    creationflags=CREATE_NEW_CONSOLE)
-            k.AssignProcessToJobObject(job, W.HANDLE(int(cert._handle)))
-            time.sleep(3)
-            step(cert.poll() is None, 'certification server runs')
         for name in names:
             src = folders[name]
             shutil.copy2(os.path.join(src, name + '.exe'), args.run)
@@ -383,7 +374,7 @@ def main():
         for f in new:
             print('note   dump file ' + os.path.basename(f))
     finally:
-        for p in [s.p for s in servers if isinstance(s, Server)] + ([cert] if cert else []):
+        for p in [s.p for s in servers if isinstance(s, Server)]:
             if p.poll() is None:
                 p.kill()
     print('%d failed' % len(failed))

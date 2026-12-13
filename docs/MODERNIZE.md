@@ -154,7 +154,7 @@ Without a database (`build.cmd tests gamemath`, also in CI):
 With a farm ([INSTALL.md](INSTALL.md) describes the setup):
 
 ```bat
-python tests\run_servers.py --bin build\x64\bin --run <server folder> --cert <certification folder> --gateway <ip>:15779 --manager <ip>:15880
+python tests\run_servers.py --bin build\x64\bin --run <server folder> --gateway <ip>:15779 --manager <ip>:15880
 ```
 
 It starts the certification server and the eight servers, puts the farm into service, plays with a
