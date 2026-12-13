@@ -119,7 +119,6 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [GS-491](GS-491.md) | SR_GameServer characters | wrong | The turn-based party share stalls on a member that is not on this game server |
 | [GS-510](GS-510.md) | SR_GameServer automatic commands | minor | The second handler call of Update tests only kind > 5, so kind 0 would call the request time (latent) |
 | [GS-511](GS-511.md) | SR_GameServer automatic commands | wrong | A skill range of exactly 10 is not added to the command ranges |
-| [GS-514](GS-514.md) | SR_GameServer character messages | wrong | The move answer compares the direction with the destination position |
 | [GS-515](GS-515.md) | SR_GameServer character messages | wrong | The alliance chat text is not cut to 128 characters |
 | [GS-516](GS-516.md) | SR_GameServer character messages | wrong | "@ResetQuestData" only calls the GM check; nothing is reset |
 | [GS-550](GS-550.md) | SR_GameServer storage | wrong | FindItemByDBID returns the last item of the range when nothing matches |

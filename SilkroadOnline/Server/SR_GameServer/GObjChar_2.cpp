@@ -15,7 +15,6 @@
 #include "SR_GameServer/FleaMarket.h"
 #include "SR_GameServer/GameExtern.h"
 #include "EngineCommon/EngineMath.h"
-#include "NavMesh_new/RegionID.h"
 #include "SR_GameServer/GObjRelationMgr.h"
 #include "SR_GameServer/GameServerExtern.h"
 #include "SR_GameServer/GameWorldExtern.h"
@@ -195,21 +194,14 @@ int CGObjChar::OnMoveRequest(CMsg* pMsg)
     CMsg* pAnswer = GameMsg_Alloc(0xB021);
     pAnswer->WriteBytes(&m_dwGameID, 4);
     m_Move.Write(pAnswer, FALSE);
+    // Not in the original (fix): the source position always goes with the answer. For a move by
+    // destination the original (0x4B1109) left it out when the normalized destination coordinates
+    // themselves (not the offset to them) were within pi / 4 of the direction, more or less at
+    // random; comparing the offset instead never sends it, because StartMove has already turned
+    // the direction to the destination. Without the source the clients keep moving from their
+    // own estimate and drift from the server's position (PR #27). The clients read the source
+    // for every move type (0x8A5750).
     BYTE bySource = 1;
-    if (m_Move.byType != GOBJ_MOVE_BY_CMD)
-    {
-        Vector3 vDest;
-        vDest.x = (float)m_Move.x;
-        vDest.y = (float)m_Move.y;
-        vDest.z = (float)m_Move.z;
-        const GOBJ_PLACE& place = GetPlace();
-        Vector3 offset;
-        RegionID::GetOffset(&offset, &vDest, &place.pos, &place.wRegionID, &m_Move.wRegionID);
-        float length = offset.Length();
-        float dot = m_vDir.y * offset.y + m_vDir.x * offset.x + m_vDir.z * offset.z;
-        if (length == 0.0f || dot >= length * cos(EngineAngle::QuarterPi))
-            bySource = 0;
-    }
     pAnswer->WriteBytes(&bySource, 1);
     if (bySource)
     {
