@@ -1979,7 +1979,7 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
         if (pLog->m_abyStorageOpFromTo[2] <= 1)
             dwPacked = MakeLong((WORD)pJob->GetData2(), 0);
         else
-            dwPacked = MakeLong((WORD)GObj_Cast(pItem)->IsElixir(),
+            dwPacked = MakeLong((WORD)pJob->GetData2(),
                                 (WORD)(((const RefObjItem*)pRefObj)->Params[2].Param / 1000));
         if ((int)pLog->m_abyStorageOpFromTo[2] > (int)pLog->m_dw64)
             pLog->m_abyStorageOpFromTo[3] = (BYTE)(pLog->m_abyStorageOpFromTo[2] - (BYTE)pLog->m_dw64);

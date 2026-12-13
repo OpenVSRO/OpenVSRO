@@ -113,6 +113,9 @@ extern CQSP_ALL_POTION_2 g_QSP_ALL_POTION_2;
 // when the player has no such item or a deletion fails (asserted).
 BOOL QSP_DeleteItemCount(int nCount, IGObj* pObj, const char* pszCodeName);
 
+BOOL QSP_ExchangePotionStack(IGObj* pPlayer, const char* pszInput, int nInput,
+                             const char* pszOutput, int nOutput, const char* pszRentCodeName);
+
 // sub_88E5A0 (count in ebx, player in edi, code name and rent code name pushed; C137,
 // QSP_ALL_POTION_2.cpp): nCount of the item given (with the binding option of the rent code name when it
 // is one); 1, else logged " don`t have QuestItem! ..." and 0.

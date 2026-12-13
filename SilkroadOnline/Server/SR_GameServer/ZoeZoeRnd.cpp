@@ -2516,7 +2516,7 @@ DWORD SkillArea_CollectChain(CGObjChar* pCaster, CGObjChar* pTarget, const RefSk
     {
         if (dwFlags & SKILL_AREA_CASTER)
             g_vecSkillChain.push_back(pCaster);
-        BYTE* pParty = static_cast<CGObjPC*>(pCaster)->GetParty();
+        BYTE* pParty = pCasterObj->IsPC() ? static_cast<CGObjPC*>(pCaster)->GetParty() : NULL;
         if (pParty)
         {
             PartyMemberList& members = ((CParty*)pParty)->m_listMember;
@@ -5616,7 +5616,6 @@ BOOL CGCharSkillBlock::IsPartyMember(CGObjChar* pChar)
     CGObjChar* pOwner = m_pOwner;
     if (!GObj_Cast(pOwner)->IsPC() || !pChar || !GObj_Cast(pChar)->IsPC())
         return FALSE;
-    // pChar need not be a player: no party then (GetParty).
     if (!static_cast<CGObjPC*>(pOwner)->GetParty() || !static_cast<CGObjPC*>(pChar)->GetParty())
         return FALSE;
     DWORD dwPartyID = static_cast<CGObjPC*>(GObj_Cast(pOwner))->GetPartyID();
@@ -6345,9 +6344,7 @@ void CGCharSkillBlock::SendCastStart(Skill::sSkillActorData* pParams, WORD wStat
     {
         if (!pParams->pMoveResult)
             BSAssertFail();
-        Skill::sMoveResult* pPlace = pParams->pMoveResult;
-        pMsg->WriteBytes(&pPlace->wRegionID, 2);
-        pMsg->WriteBytes(&pPlace->nX, 12);
+        pParams->pMoveResult->Write(pMsg);
     }
     if (pTargets->byFlag & 0x40)
     {

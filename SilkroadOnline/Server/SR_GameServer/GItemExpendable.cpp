@@ -3092,7 +3092,6 @@ WORD CGItemExpendable::UseDataStreams(CGObjPC* pPC, int* pnMinutes)
         case DATA_STREAM_UIL1:
         case DATA_STREAM_UQL1:
             // The low byte of UsedObjectLimit::m_nValue2 (+0x2C).
-            // BUG(GS-473): a BFI1 tag is a BUFF_ITEM of 0x2C bytes; the byte is read past it.
             pItem->NotifyTimedJob(pPC, 0x79, dwTag,
                                   (BYTE)((const UsedObjectLimit*)pStream)->m_nValue2,
                                  dwID);

@@ -1099,8 +1099,8 @@ int CFormulae::CalcSkillExp(CGObjChar* pReceiver, CGObjChar* pSource, float fDam
     // The level data is used without the NULL check of CalcPCExp.
     CReferenceData* pRef = GetSingleton_CGameReferenceData();
     const BYTE* pLevelData = pRef->GetLevelData(GObj_Cast(pReceiver)->GetLevel());
-    float fRate = (float)(pSource->vf359() * 100.0);
-    float fResult = (float)((double)(DWORD)pSource->GetRefObjDword250() * fRate
+    double dRate = pSource->vf359() * 100.0;
+    float fResult = (float)((double)(DWORD)pSource->GetRefObjDword250() * dRate
                             / (double)(DWORD)((const RefLevelData*)pLevelData)->GUST_Mob_Exp
                             * fDamage * fLevelRate * fSpRate * fBonus);
     if (!(fResult < 1.0))

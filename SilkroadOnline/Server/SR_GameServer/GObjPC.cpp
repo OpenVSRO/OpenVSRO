@@ -1882,7 +1882,7 @@ void SendTeleportError(CGObjPC* pPC, CMsg* pMsg, WORD wError)
     pPC->SendError(MSG_TELEPORT_ANSWER, wError);
 }
 
-// The end of a teleport: the log, the event of the request and the answer 1.
+// Spawn and return jump straight to the event at 0x4F2CAE, skipping the log at 0x4F2C9A.
 void SendTeleportDone(CGObjPC* pPC, BYTE byKind, DWORD_PTR dwTargetID)
 {
     if (byKind == TELEPORT_KIND_TOWN || byKind == TELEPORT_KIND_LINK)
@@ -8814,8 +8814,8 @@ int CGObjPC::InquireSameItem(DWORD dwArg1, DWORD_PTR dwArg2, DWORD dwArg3, DWORD
     }
 }
 
-// 138 (0x4ED880): the empty slots of the inventory from slot 13 (kind 0) or of the pet (2);
-// 0x1843 for another kind (kind 3 asserted) or without a usable pet, 0x1807 when there is none.
+// 138 (0x4ED880): the empty slots of the inventory from slot 13 (kind 0) or the cart (2).
+// An unavailable cart returns zero with result 1. Other kinds give 0x1843 and full storage 0x1807.
 BYTE CGObjPC::FindEmptySlotNum(DWORD dwArg1, DWORD_PTR dwArg2)
 {
     WORD* pwResult = (WORD*)dwArg2;

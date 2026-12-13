@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QNO_TQ_BAEKRYOUNG_16.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "SR_GameServer/Quest/QuestTemplates.h"
 
@@ -251,13 +252,13 @@ void CloseScriptInstanceQuest(IGObj* pPlayer, sBasicQuestData* pData, DWORD dwQu
 //   NPC_CH_QT_FLAMEMASTER_COS (kind 2, angle 0, radius 5, the player its owner) spawned at the
 //   player; a spawn the player cannot take as its COS (slot 121 with 0) or a failed spawn: 2.
 //   Else the COS is kept, the quest data (when there) gets m_bStarted 2 and the remaining time
-//   30, the time limit 30 (slot 113), the sweep time += 60 s past now, _EventTimeStatus goes on,
+//   30, the time limit 30 (slot 113), the sweep time 60 s past now, _EventTimeStatus goes on,
 //   _NextEventTime 20 min on, the player gets "_18" and step 3.
 // Step 3: the COS within 100 of one of the four gates (region 0x8005; IsInRange, slot 20):
 //   _EventTimeStatus 5, _NextEventTime 0, step 4. Else at _NextEventTime by _EventTimeStatus: 1 /
 //   2 the player gets "_16" / "_17", 5 min on; 3 every user clears the state 13 and leaves (the
-//   player gets "_19" and RaiseEvent quest, 8 per user), the world is closed (slot 30), the
-//   status goes on and the handler unlinks itself (and goes on); 5 nothing; another an assert.
+//   user gets "_19" and RaiseEvent quest, 8), the world is closed (slot 30), the
+//   status goes on and the handler unlinks itself; 5 nothing; another an assert.
 //   Then at the sweep time two MOB_QT_TQ_THIEF_02 are spawned near the player (a random angle in
 //   radians truncated to a WORD, radius 90 .. 100) and made active (slot 125); no reference row:
 //   9999; the sweep time 60 s on.
@@ -270,10 +271,6 @@ void CloseScriptInstanceQuest(IGObj* pPlayer, sBasicQuestData* pData, DWORD dwQu
 // leaves; when none ended it the world is closed and the handler unlinks itself. 0.
 // In the binary _Step 1 and the COS are 8-byte values with unwritten high DWORDs.
 // A failed thief spawn is skipped; a missing reference row of the COS is a failed spawn (2).
-// BUG(GS-3974): step 2 adds the time to the sweep time instead of setting it (the sweep time
-//   becomes about twice the elapsed time plus 141 s: the first sweep comes late).
-// BUG(GS-3975): status 3 sends "_19" and the quest event 8 to the player once per user instead
-//   of to each user, and the step goes on after the unlink.
 #define QUEST_B14_GATE(wRegion, fX, fY, fZ)                                                 \
     (gate.wRegionID = (wRegion), gate.x = (fX), gate.y = (fY), gate.z = (fZ))
 int QNO_TQ_BAEKRYEOUNG_14::OnUpdate::Handle(CGameEventArg* pArg)
@@ -339,7 +336,7 @@ int QNO_TQ_BAEKRYEOUNG_14::OnUpdate::Handle(CGameEventArg* pArg)
             pData->m_byRemainTime = 30;
         }
         pPlayer->UpdateQuestTimeLimit(QNO_TQ_BAEKRYEOUNG_14::g_dwQuestID, 0, 30, 0);
-        *pSwep += *pElapsed + 60000;    // BUG(GS-3974)
+        *pSwep = *pElapsed + 60000;
         DWORD* pStatus = QUEST_LAYER_DWORD(QNO_TQ_BAEKRYEOUNG_14, "EventTimeStatus");
         *QUEST_LAYER_DWORD(QNO_TQ_BAEKRYEOUNG_14, "NextEventTime") = *pElapsed + 1200000;
         pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_14_18", 1, 0);
@@ -411,14 +408,13 @@ int QNO_TQ_BAEKRYEOUNG_14::OnUpdate::Handle(CGameEventArg* pArg)
                     QUEST_FOR_INSTANCE_USERS(
                         pUser->SetCharacterState(13, 0);
                         pUser->LeaveWorldReq();
-                        // BUG(GS-3975): the player, not the user.
-                        pPlayer->SendQuestEventMessage(
+                        pUser->SendQuestEventMessage(
                             (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_14_19", 1, 0);
-                        pPlayer->RaiseEvent(QNO_TQ_BAEKRYEOUNG_14::g_dwQuestID, 8, 0, 0))
-                    QUEST_CLOSE_INSTANCE_WORLD();
+                        pUser->RaiseEvent(QNO_TQ_BAEKRYEOUNG_14::g_dwQuestID, 8, 0, 0))
                     ++*pStatus;
+                    QUEST_CLOSE_INSTANCE_WORLD();
                     Unlink();
-                    break;
+                    return 0;
                 case 5:
                     break;
                 default:
@@ -432,7 +428,7 @@ int QNO_TQ_BAEKRYEOUNG_14::OnUpdate::Handle(CGameEventArg* pArg)
             for (int nThief = 0; nThief < 2; ++nThief)
             {
                 float fUnit = (float)((double)rand() / 32767.0);
-                float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+                float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
                 fUnit = (float)((double)rand() / 32767.0);
                 float fRadius = (float)(fUnit * 10.0 + 90.0);
                 std::string strMob;
@@ -764,13 +760,13 @@ QUEST_ON_ENTER_WORLD_SCRIPT_B14(QNO_TQ_BAEKRYEOUNG_16)
 // Step 0: NPC_CH_QT_MOONSHADOW_COS (kind 2, angle 0, radius 5, the player its owner) spawned at
 //   the player; a spawn the player cannot take as its COS (slot 121 with 0) or a failed spawn: 2.
 //   Else the COS says "_09", the quest data (when there) gets m_bStarted 2 and the remaining time
-//   30, the time limit 30 (slot 113), the sweep time += 60 s past now, _NextEventTime 20 min on,
+//   30, the time limit 30 (slot 113), the sweep time 60 s past now, _NextEventTime 20 min on,
 //   the player gets "_40", _EventTimeStatus goes on and step 1. The COS is not kept.
 // Step 1: the player within 500 of the gate (region 0x8003, 141 / -18 / -2584; IsInRange):
 //   step 2. Else at _NextEventTime by _EventTimeStatus: 1 / 2 the player gets "_38" / "_39",
-//   5 min on; 3 every user clears the state 13 and leaves (the player gets "_42" and RaiseEvent
-//   quest, 8 per user), the world is closed, the status goes on and the handler unlinks itself
-//   (and goes on); 5 nothing; another an assert. Then at the sweep time two MOB_QT_TQ_SNAKEMAN
+//   5 min on; 3 every user clears the state 13 and leaves (the user gets "_42" and RaiseEvent
+//   quest, 8), the world is closed, the status goes on and the handler unlinks itself.
+//   5 does nothing. Other states assert. Then at the sweep time two MOB_QT_TQ_SNAKEMAN
 //   are spawned near the player (a random angle in radians truncated to a WORD, radius
 //   90 .. 100; not made active); no reference row: 9999; the sweep time 60 s on.
 // Step 2: the player enters the script mode (slot 196: "QNO_TQ_BAEKRYOUNG_16", 200; the result
@@ -783,13 +779,10 @@ QUEST_ON_ENTER_WORLD_SCRIPT_B14(QNO_TQ_BAEKRYEOUNG_16)
 //   and the handler unlinks itself; 0 (no end check; the quest stays at status 8 for the second
 //   NPC).
 // Then the end check: a user with no achievement count ends it (0) while its status is 1, else
-// it leaves and the player gets "_42"; when none ended it the world is closed and the handler
+// it leaves and gets "_42"; when none ended it the world is closed and the handler
 // unlinks itself. 0.
 // In the binary _Step 3 is an 8-byte value with an unwritten high DWORD.
 // A missing reference row of the COS is a failed spawn (2), as in _14.
-// BUG(GS-3974): step 0 adds the time to the sweep time instead of setting it (as _14).
-// BUG(GS-3975): status 3 sends "_42" and the quest event 8 to the player once per user instead
-//   of to each user (as _14), and the step goes on after the unlink.
 int QNO_TQ_BAEKRYEOUNG_16::OnUpdate::Handle(CGameEventArg* pArg)
 {
     IGObj* pPlayer = NULL;
@@ -838,7 +831,7 @@ int QNO_TQ_BAEKRYEOUNG_16::OnUpdate::Handle(CGameEventArg* pArg)
             pData->m_byRemainTime = 30;
         }
         pPlayer->UpdateQuestTimeLimit(QNO_TQ_BAEKRYEOUNG_16::g_dwQuestID, 0, 30, 0);
-        *pSwep += *pElapsed + 60000;    // BUG(GS-3974)
+        *pSwep = *pElapsed + 60000;
         DWORD* pStatus = QUEST_LAYER_DWORD(QNO_TQ_BAEKRYEOUNG_16, "EventTimeStatus");
         *QUEST_LAYER_DWORD(QNO_TQ_BAEKRYEOUNG_16, "NextEventTime") = *pElapsed + 1200000;
         pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_16_40", 1, 0);
@@ -893,14 +886,13 @@ int QNO_TQ_BAEKRYEOUNG_16::OnUpdate::Handle(CGameEventArg* pArg)
                     QUEST_FOR_INSTANCE_USERS(
                         pUser->SetCharacterState(13, 0);
                         pUser->LeaveWorldReq();
-                        // BUG(GS-3975): the player, not the user.
-                        pPlayer->SendQuestEventMessage(
+                        pUser->SendQuestEventMessage(
                             (DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_16_42", 1, 0);
-                        pPlayer->RaiseEvent(QNO_TQ_BAEKRYEOUNG_16::g_dwQuestID, 8, 0, 0))
-                    QUEST_CLOSE_INSTANCE_WORLD();
+                        pUser->RaiseEvent(QNO_TQ_BAEKRYEOUNG_16::g_dwQuestID, 8, 0, 0))
                     ++*pStatus;
+                    QUEST_CLOSE_INSTANCE_WORLD();
                     Unlink();
-                    break;
+                    return 0;
                 case 5:
                     break;
                 default:
@@ -922,7 +914,7 @@ int QNO_TQ_BAEKRYEOUNG_16::OnUpdate::Handle(CGameEventArg* pArg)
                 placeNear.w0A = 0;   // not written by the binary (stack leftovers)
                 placeNear.pos = here.vPos;
                 float fUnit = (float)((double)rand() / 32767.0);
-                float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+                float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
                 fUnit = (float)((double)rand() / 32767.0);
                 float fRadius = (float)(fUnit * 10.0 + 90.0);
                 std::string strMob;
@@ -986,7 +978,7 @@ EndCheck:
         if (byStatus == 1)
             return 0;
         pUser->LeaveWorldReq();
-        pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_16_42", 1, 0);
+        pUser->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_16_42", 1, 0);
     }
     QUEST_CLOSE_INSTANCE_WORLD();
     Unlink();
@@ -1127,7 +1119,7 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_17::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, 
 // achievement, status 4 saved and slot 62), 10 gives the mission items of kind 8, 20 in a
 // shared party: the leader whose start state is 5 gets _28 (page 2); otherwise (also a member
 // that is not the leader: _18, or without party info: _26) m_bStarted 1 and slot 104 enter
-// the instance, the menu closed. The binary returns void: eax is the last call's result here.
+// the instance, the menu closed. Early exits preserve the last result or kind/page subtraction.
 INT_PTR CQNO_TQ_BAEKRYOUNG_17::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -1182,21 +1174,22 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_17::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind,
                                   dwHandler);
             return pPlayer->SaveQuestNow(m_dwID);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -1211,8 +1204,9 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_17::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind,
         if ((WORD)dwResult != 1)
             return g_pEventGameServer->Log(0x2000000, "Failed to add item to player [JID: %d]",
                                            pPlayer->GetJID());
-        if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-            return 0;
+        int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         StartQuest(pPlayer);
         return ShowBaek17Menu(this, pPlayer, m_pszTalkAccept);
     }
@@ -1594,8 +1588,8 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*n
 // and ends) and starts the quest (the accept text), another answer the no-reward text; page 2
 // closes and the spots. Kind 2 otherwise: page 0 with the answer 5 deletes one _01 (its slot;
 // a failure asserts, is logged and ends), marks the teleport position and enters the instance
-// (slot 106); page 2 only closes the menu; then closed and the spots. The binary returns void:
-// eax is the last call's here (0 where it ends on a test).
+// (slot 106); page 2 only closes the menu; then closed and the spots. Early exits preserve
+// the last call result or the kind/page subtraction.
 INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind,
                                               IGObj* pPlayer)
 {
@@ -1620,8 +1614,9 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int n
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_TQ_BAEKRYEONG_10_15", &pszAnswer,
                                          1, dwHandler);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 0;
         const char* apszAnswer[2] = { "SN_TALK_QNO_TQ_BAEKRYEONG_13_03", "SN_TALK_COMMON_DENY" };
         return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, apszAnswer, 2, dwHandler);
@@ -1629,7 +1624,7 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int n
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     DWORD dwPage = pMenu->m_dwPage;
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
@@ -1658,7 +1653,7 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int n
                                          dwHandler);
         }
         if (dwPage != 2)
-            return 0;
+            return (int)(dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
@@ -1696,8 +1691,8 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int n
 // vf104 (0x8E6900; pNPC, event, the answer kind, player; checked in the asm). Kind 0: running
 // with a reward the pay step 1 and the reward window "_08" (handler 0, page 3). Kind 2 (any
 // page and status): the pay step 1, saved, slot 65 with 1; paid: "_09", else logged (or
-// "don`t have QuestData" without quest data). The binary returns void: eax is the last call's
-// here (0 where it ends on a test).
+// "don`t have QuestData" without quest data). Early exits preserve the status or the
+// kind subtraction.
 INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind,
                                                IGObj* pPlayer)
 {
@@ -1707,7 +1702,13 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int 
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     if (nKind == 0)
     {
-        if (!QuestScript::IsInProgress(pPlayer, m_dwID) || !HasReward(pPlayer))
+        if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
+        {
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 8)
+                return byStatus;
+        }
+        if (!HasReward(pPlayer))
             return 0;
         pData->m_byPayStep = 1;
         pPlayer->SaveQuestNow(m_dwID);
@@ -1718,7 +1719,7 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_13::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int 
         return nResult;
     }
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     sBasicQuestData* pPay = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     if (!pPay)
         return g_pEventGameServer->Log(0x2000000,
@@ -1811,8 +1812,7 @@ int CQNO_TQ_BAEKRYOUNG_15::SetupConfig()
 // last teleport position and raises the instance (slot 104); 2 only closes; 3 pays (step 1,
 // slot 65 with 1; the logs as in the item quests); 20 "_11" with "_12" (page 30);
 // 30 the reward window "_13" (page 3); 0, 3 and the other pages then close the menu, send
-// COMMON_END after a pay (m_dw48C) and update the spots. The binary returns void: eax is the
-// last call's result here (0 not ready, the page / status values otherwise).
+// COMMON_END after a pay (m_dw48C) and update the spots.
 INT_PTR CQNO_TQ_BAEKRYOUNG_15::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -1836,8 +1836,9 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_15::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind,
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_TQ_BAEKRYEONG_15_36",
                                          &pszAnswer, 1, m_adwNPCHandler01[0]);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;       // eax: the status (its low byte)
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;       // eax: the status (its low byte)
         pMenu->m_dwPage = 3;
         return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkReward, &m_apszAnswer[5], 1,
                                      m_adwNPCHandler01[0]);
@@ -1845,7 +1846,7 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_15::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind,
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;           // eax: nKind - 2
+        return (int)((DWORD)nKind - 2);           // eax: nKind - 2
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage == 1)
@@ -1863,7 +1864,7 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_15::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind,
                                          m_adwNPCHandler01[0]);
         }
         if (pMenu->m_dwPage != 2)
-            return 0;       // eax: the page - 2
+            return (int)(pMenu->m_dwPage - 2);       // eax: the page - 2
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
@@ -2149,10 +2150,10 @@ INT_PTR CQNO_TQ_BAEKRYOUNG_16::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*n
     return QuestScript::InstanceCatchTick(this, pPlayer);
 }
 
-// sub_8EC3E0 (slot 39, folded with CQNO_TQ_BAEKRYOUNG_14: BAEKRYOUNG_14's COS, BUG(GS-3852)).
+// sub_8EC3E0 (slot 39)
 int CQNO_TQ_BAEKRYOUNG_16::OnEvent25(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* pOther)
 {
-    return QuestScript::InstanceCatchLost(this, pPlayer, pOther, "NPC_CH_QT_FLAMEMASTER_COS");
+    return QuestScript::InstanceCatchLost(this, pPlayer, pOther, "NPC_CH_QT_MOONSHADOW_COS");
 }
 
 // sub_8EC4C0 (slot 42, folded with CQNO_TQ_BAEKRYOUNG_14).
@@ -2196,6 +2197,8 @@ namespace
 // The world of a dungeon stage (1 .. 3): word_D24590[2 * stage], entry stage - 1 of the table.
 inline WORD Baek17StageWorld(BYTE byStage)
 {
+    if (!byStage || byStage > BAEKRYOUNG17_WORLD_LAYER_COUNT)
+        return 0;
     return g_aBaekryoung17WorldLayer[byStage - 1].wWorldID;
 }
 
@@ -2299,13 +2302,11 @@ QUEST_B17_ON_DEAD_STAGE(OnDeadForBlackSnake, "MOB_QT_TQ_BLACKSNAKE",
 // world 1 / instance 1. Every user of the killer's instance world with quest data that is in
 // its stage's world clears the state 13, gets the kill (RaiseEvent quest, 4, 0, the snake) in a
 // shared party when the quest is not closed (4), joins the teleport's set, gets the time limit
-// cleared (slot 113 with 0, 1, 0) at status 8, then _MobKillTime is 0, _DungeonStage goes on,
-// the time limit is cleared again at status 1 / 7 and the teleport is attached (a failure
-// 9999). Then _EVENT_TIMER is _ElapsedTime + 60 s and the handler unlinks itself. 0.
+// cleared (slot 113 with 0, 1, 0) at status 8, 1 or 7. After all users, clear _MobKillTime,
+// advance _DungeonStage once and attach the teleport (9999 on failure).
+// Then _EVENT_TIMER is _ElapsedTime + 60 s and the handler unlinks itself. 0.
 // In the binary _Step is passed as an 8-byte value with an unwritten high DWORD.
 // 2 without a killer (as the other handlers).
-// BUG(GS-3992): _DungeonStage goes on and the teleport is attached once per user in the
-// stage's world (GS-3970's shape): without such a user the teleport has no capability.
 int QNO_TQ_BAEKRYOUNG_17::OnDeadForWhiteSnake::Handle(CGameEventArg* pArg)
 {
     IGObj* pDead = NULL;
@@ -2337,7 +2338,7 @@ int QNO_TQ_BAEKRYOUNG_17::OnDeadForWhiteSnake::Handle(CGameEventArg* pArg)
     fUnit = (float)((double)rand() / 32767.0);
     place.z = (float)(fUnit * 80.0 + 20.0 + entry.vPos.z);
     fUnit = (float)((double)rand() / 32767.0);
-    float fAngle = (float)((fUnit * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fUnit * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     if (!pStruct->EnterWorld(*(DWORD*)pDead->GetWorldID(&pos), place, place, fAngle, 1))
     {
         pStruct->SetLifeState(3, 0xFF, 0.0f);
@@ -2371,17 +2372,16 @@ int QNO_TQ_BAEKRYOUNG_17::OnDeadForWhiteSnake::Handle(CGameEventArg* pArg)
             && (party.byFlags & 2) && pUser->GetQuestStatus(g_dwQuestID) != 4)
             pUser->RaiseEvent(g_dwQuestID, 4, 0, (DWORD_PTR)pDead);
         info.x.setID.insert((DWORD)pUser->GetID64());
-        if (pUser->GetQuestStatus(g_dwQuestID) == 8)
+        BYTE byStatus = pUser->GetQuestStatus(g_dwQuestID);
+        if (byStatus == 8 || byStatus == 1 || byStatus == 7)
             pUser->UpdateQuestTimeLimit(g_dwQuestID, 0, 1, 0);
-        DWORD* pKillTime = (DWORD*)pKiller->GetWorldLayerData("QNO_TQ_BAEKRYOUNG_17_MobKillTime");
-        DWORD* pStage = (DWORD*)pKiller->GetWorldLayerData("QNO_TQ_BAEKRYOUNG_17_DungeonStage");
-        *pKillTime = 0;
-        ++*pStage;                                          // BUG(GS-3992)
-        if (pUser->GetQuestStatus(g_dwQuestID) == 1 || pUser->GetQuestStatus(g_dwQuestID) == 7)
-            pUser->UpdateQuestTimeLimit(g_dwQuestID, 0, 1, 0);
-        if (!pStruct->AttachCustomTeleportCapability((DWORD_PTR)&info))
-            return 9999;
     }
+    DWORD* pKillTime = (DWORD*)pKiller->GetWorldLayerData("QNO_TQ_BAEKRYOUNG_17_MobKillTime");
+    DWORD* pStage = (DWORD*)pKiller->GetWorldLayerData("QNO_TQ_BAEKRYOUNG_17_DungeonStage");
+    *pKillTime = 0;
+    ++*pStage;
+    if (!pStruct->AttachCustomTeleportCapability((DWORD_PTR)&info))
+        return 9999;
     *pTimer = *pElapsed + 60000;
     Unlink();
     return 0;
@@ -2514,7 +2514,7 @@ int QNO_TQ_BAEKRYOUNG_17::OnSetupQuest::Handle(CGameEventArg* pArg)
 //   assert, 2). 0.
 // Step 1 after a kill (_CurrentUnique and _MobKillTime set): 60 s after the kill the party of the
 //   player goes to the next world (the player's stage + 1 entry of the table; 23 / 33 min after
-//   the black / white snake, else 0; m_b4 6, m_b12 / m_b13 1, empty 60 s, m_b24 26): a member
+//   the flame master / black snake, else 0; m_b4 6, m_b12 / m_b13 1, empty 60 s, m_b24 26): a member
 //   that is dead (slot 62 = 2) leaves; a member with an achievement count or the item
 //   ITEM_QNO_TQ_BAEKRYEONG_17_01 in the player's world gets its stage + 1 (saved) and joins.
 //   Without quest data: assert, 2; without a party: 2. Else 0.
@@ -2530,10 +2530,6 @@ int QNO_TQ_BAEKRYOUNG_17::OnSetupQuest::Handle(CGameEventArg* pArg)
 //   world is closed.
 // Then from step 1 on the end check of QUEST_ON_UPDATE_TQ (the unique's "_09" / "_12" / "_15").
 // In the binary _TOMBGENERAL is passed as an 8-byte value with an unwritten high DWORD.
-// BUG(GS-3993): the end check keeps its "all dead" flag in _MobKillTime (GS-3972): with the black
-//   or white snake alive a party that was all dead makes step 1 take the flag for a kill: after
-//   60 s the party goes to the next world (from the third world the table is read past its end,
-//   0xD245A0) without the kill.
 int QNO_TQ_BAEKRYOUNG_17::OnUpdate::Handle(CGameEventArg* pArg)
 {
     IGObj* pPlayer = NULL;
@@ -2575,7 +2571,7 @@ int QNO_TQ_BAEKRYOUNG_17::OnUpdate::Handle(CGameEventArg* pArg)
             place.w0A = 0;      // not written by the binary (stack leftovers)
             place.pos = entry.vPos;
             float fUnit = (float)((double)rand() / 32767.0);
-            float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+            float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
             fUnit = (float)((double)rand() / 32767.0);
             float fRadius = (float)(fUnit * 10.0 + 90.0);
             const char* pszMob;
@@ -2656,9 +2652,12 @@ int QNO_TQ_BAEKRYOUNG_17::OnUpdate::Handle(CGameEventArg* pArg)
                 else if (*pUnique == 2)
                     dwDuration = 1980000;
                 GAMEWORLD_CREATE_REQUEST request;
-                // the next stage's world (BUG(GS-3993): stage 3 reads past the table)
-                request.wWorldID = g_aBaekryoung17WorldLayer[pData->m_bStarted].wWorldID;
-                request.wLayer = g_aBaekryoung17WorldLayer[pData->m_bStarted].wLayer;
+                // After a kill CurrentUnique is the one-based stage just completed.
+                BYTE byStage = pData->m_bStarted;
+                if (!byStage || byStage >= BAEKRYOUNG17_WORLD_LAYER_COUNT || byStage != *pUnique)
+                    return 0;
+                request.wWorldID = g_aBaekryoung17WorldLayer[byStage].wWorldID;
+                request.wLayer = g_aBaekryoung17WorldLayer[byStage].wLayer;
                 request.Param.m_dw0 = pPlayer->GetJID();
                 request.Param.m_b4 = 6;
                 request.Param.m_dw8 = 0;
@@ -2688,7 +2687,7 @@ int QNO_TQ_BAEKRYOUNG_17::OnUpdate::Handle(CGameEventArg* pArg)
                         continue;
                     sBasicQuestData* pMemberData =
                         (sBasicQuestData*)pMember->GetQuestData(g_dwQuestID);
-                    if (pMemberData)
+                    if (pMemberData && pMemberData->m_bStarted == byStage)
                     {
                         ++pMemberData->m_bStarted;
                         pMember->SaveQuestNow(g_dwQuestID);
@@ -2814,6 +2813,7 @@ int QNO_TQ_BAEKRYOUNG_17::OnUpdate::Handle(CGameEventArg* pArg)
     }
     if (!*pStep)
         return 0;
+    DWORD* pDeadState = (DWORD*)pPlayer->GetWorldLayerData("QNO_TQ_BAEKRYOUNG_17_PartyDeadState");
     BOOL bKept = FALSE;
     BOOL bAllDead = TRUE;
     QUEST_FOR_INSTANCE_USERS(
@@ -2821,8 +2821,8 @@ int QNO_TQ_BAEKRYOUNG_17::OnUpdate::Handle(CGameEventArg* pArg)
         WORD wCount = pUser->GetQuestAchievementCount(g_dwQuestID);
         if (pUser->GetLifeState() != 2 && pUser->GetLifeState() != 3)
         {
-            if (*pKillTime == 2)
-                *pKillTime = 1;
+            if (*pDeadState == 2)
+                *pDeadState = 1;
             bAllDead = FALSE;
         }
         if (!wCount)
@@ -2832,7 +2832,7 @@ int QNO_TQ_BAEKRYOUNG_17::OnUpdate::Handle(CGameEventArg* pArg)
             else
                 bKept = TRUE;
         })
-    if (bAllDead && *pKillTime != 2)
+    if (bAllDead && *pDeadState != 2)
     {
         IGObj* pMob = (IGObj*)*(DWORD_PTR*)pPlayer->GetWorldLayerData(
             "QNO_TQ_BAEKRYOUNG_17_TOMBGENERAL");
@@ -2841,7 +2841,7 @@ int QNO_TQ_BAEKRYOUNG_17::OnUpdate::Handle(CGameEventArg* pArg)
         QUEST_B17_UNIQUE_TALK(pMob, "SN_TALK_QNO_TQ_BAEKRYEONG_17_09",
                               "SN_TALK_QNO_TQ_BAEKRYEONG_17_12",
                               "SN_TALK_QNO_TQ_BAEKRYEONG_17_15")
-        *pKillTime = 2;
+        *pDeadState = 2;
     }
     if (bKept)
         return 0;

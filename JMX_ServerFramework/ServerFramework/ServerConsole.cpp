@@ -391,6 +391,8 @@ int __cdecl Console_WriteLogLine(DWORD dwFlags, const char* pszText)
     StringCchPrintfA(szTime, sizeof(szTime), "%04d-%02d-%02d %02d:%02d:%02d %03d", st.wYear,
                      st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
     const char* pszLevel = LogLevel_ToString(dwFlags);
+    if (!pszLevel)      // SR_GameServer has no name for the levels above 3
+        pszLevel = "";
 
     std::string strLine(szTime);
     strLine.append(" [");

@@ -34,8 +34,7 @@ void CDownloadServerMainProcess::InitMsgHandlers()
     RegisterHandler(DOWNLOAD_MSG_PATCH_DONE_REQ, &CDownloadServerMainProcess::OnMsg_6308);
 }
 
-// 0x1001 {DWORD session, DWORD role}: the data is peeked (the read position is saved in
-// CMsg +4160 and restored) and left to the base handler.
+// DL-002: count accepted clients, excluding outbound connections and established cords.
 void CDownloadServerMainProcess::OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                                   CMassiveMsg* pMassive)
 {

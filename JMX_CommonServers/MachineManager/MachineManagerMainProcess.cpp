@@ -76,7 +76,7 @@ bool CMachineManagerMainProcess::CloseOrTerminateProcess(const char* pszName)
         if (!bRequested)
             bRequested = ServerStop_Request(dwProcessID);
     } while (dwWait == WAIT_TIMEOUT && GetTickCount() - dwStart < dwTimeout);
-    if (dwWait == WAIT_TIMEOUT)
+    if (dwWait == WAIT_TIMEOUT && TerminateProcess(hProcess, (UINT)-1))
     {
         LogPrintf(0x1000000, "terminate server process abnormaly : %s", pszName);
         dwWait = WaitForSingleObject(hProcess, dwTimeout);

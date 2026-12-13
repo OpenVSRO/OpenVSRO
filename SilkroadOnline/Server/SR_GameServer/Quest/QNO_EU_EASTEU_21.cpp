@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QNO_EU_EASTEU_21.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "SR_GameServer/Quest/QuestTemplates.h"
 
@@ -61,7 +62,7 @@ QUEST_ON_ENTER_WORLD_INSTANCE(QNO_EU_EASTEU_21)
 QUEST_ON_PARTY_STATUS_CHANGED(QNO_EU_EASTEU_21, QUEST_PARTY_LEAVE_REQ)
 
 // QNO_EU_EASTEU_21::OnDead::vf01 (0x8B3280; C137).
-QUEST_ON_DEAD_TELEPORT(QNO_EU_EASTEU_21, "MOB_QT_01_KERBEROS", "SN_TALK_QNO_EU_EASTEU_21_15", 1, 0)
+QUEST_ON_DEAD_TELEPORT(QNO_EU_EASTEU_21, "MOB_QT_01_KERBEROS", "SN_TALK_QNO_EU_EASTEU_21_15", 1, 0, 0)
 
 // QNO_EU_EASTEU_21::OnUpdate::vf01 (0x8B3910; C138).
 QUEST_ON_UPDATE_INSTANCE(QNO_EU_EASTEU_21, "MOB_QT_01_KERBEROS", "KERBEROS", (void)0,
@@ -162,7 +163,7 @@ int CQNO_EU_EASTEU_19::SetupConfig()
 // otherwise page 3 pays and takes the items (QuestScript::PayAndTakeItems, slot 103), page 10
 // gives the NPC mission items (kind 2) again (2: page 0; else the game day, saved, closed and the
 // spots), pages 0 / 2 close and update the spots; then the menu closed, COMMON_END after a pay
-// and the spots. The binary returns void: eax is the last call's result here (0 otherwise).
+// and the spots.
 INT_PTR CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -184,8 +185,12 @@ INT_PTR CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkReward, &m_apszAnswer[5], 1,
                                          dwHandler);
         }
-        if (!QuestScript::IsInProgress(pPlayer, m_dwID))
-            return 0;
+        if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
+        {
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 8)
+                return byStatus;
+        }
         if (HasReward(pPlayer))
         {
             // The quest data is not NULL-checked (as in the binary).
@@ -223,14 +228,14 @@ INT_PTR CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         DWORD dwPage = pMenu->m_dwPage;
         if (dwPage != 1)
         {
             if (dwPage != 2)
-                return 0;
+                return (int)(dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -245,8 +250,9 @@ INT_PTR CQNO_EU_EASTEU_19::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
                                          dwHandler);
         DWORD dwResult = 0;
         pPlayer->AddItem_EXT(0, s_pszEast19Item3, 30, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
-        if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-            return 0;
+        int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         StartQuest(pPlayer);
         return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1,
                                      dwHandler);
@@ -372,7 +378,7 @@ int CQNO_EU_EASTEU_19::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
         return 0;
     }
     float fUnit = (float)((double)rand() / 32767.0);
-    float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+    float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
     fUnit = (float)((double)rand() / 32767.0);
     float fRadius = (float)(fUnit * 80.0 + 20.0);
     GOBJ_PLACE placeSpawn;

@@ -24,7 +24,7 @@ public:
     // 0x61b5a0 (slot 0, 0x61b610): DeleteAllTables, then the vector goes.
     virtual ~CTableKeeper();                                                // 0
 
-    // 0x61b150: asserts a session, then nCount empty slots (TRUE).
+    // 0x61b150: require a session and an empty keeper before creating slots.
     BOOL Init(CDBSessionMgr* pSession, UINT_PTR nCount);
 
     // CTableKeeper::RegisterTable_<T> (one instance per record class, e.g. CRefClimate 0x532c60,

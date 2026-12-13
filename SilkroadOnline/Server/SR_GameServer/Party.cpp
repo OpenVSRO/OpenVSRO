@@ -285,8 +285,6 @@ void __stdcall GameMsg_5BA170(CMsg* pMsg)
         return;
     }
 
-    // The answer byte is read into the low byte of the DWORD that held the packet pointer.
-    DWORD dwAnswer = (DWORD)(DWORD_PTR)pMsg;
     DWORD dwWorldRegion = 0x10001;
     WORD wError = 2;
     DWORD dwJID;

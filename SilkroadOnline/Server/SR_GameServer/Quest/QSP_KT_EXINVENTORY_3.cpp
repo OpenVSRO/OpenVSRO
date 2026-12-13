@@ -62,8 +62,8 @@ int CQSP_KT_EXINVENTORY_3::SetupConfig()
 // "_05" (page 0) before the pay step is set; a paid reward (page 3, slot 65) takes 10000 gold
 // (slot 91 with -10000, 1, 1, 1) and backs the data up (slot 157 with 128). Pages 0 and 2 close
 // the menu and update the spots twice (the case body, then the common tail). The quest data
-// read at the start is not NULL-checked (as in the binary). The binary returns void: eax is the
-// last call's result here (0 where it ends on a test).
+// read at the start is not NULL-checked (as in the binary). Forward the last call result or the
+// kind/page subtraction when the corresponding test exits directly.
 INT_PTR CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -98,17 +98,18 @@ INT_PTR CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGO
                     }
                     else if (byResult == 2)
                     {
-                        return 0;
+                        return 2;
                     }
                 }
-                if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-                    return 0;
+                int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+                if (nPrepared != 1)
+                    return nPrepared;
                 StartQuest(pPlayer);
                 return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1,
                                              dwHandler);
             }
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -154,7 +155,7 @@ INT_PTR CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGO
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         sQuestCondition* pCond = m_pCondition;
@@ -204,8 +205,9 @@ INT_PTR CQSP_KT_EXINVENTORY_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGO
         pMenu->m_dwPage = 3;
         return nResult;
     }
-    if (pPlayer->GetQuestStatus(m_dwID) != 2)
-        return 0;
+    BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+    if (byStatus != 2)
+        return byStatus;
     pMenu->m_dwPage = 3;
     return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
 }

@@ -51,7 +51,7 @@ public:
     // ServerProcess_CloseOrTerminate (0x401620): stops the running module pszName. Its window
     // (class and title pszName) gets WM_CLOSE; the process is terminated when it has not ended
     // after ShutdownProcessTimeout ms (by default 120000, 15000 for a server that cannot be asked
-    // through its stop event). False when no such process was found.
+    // through its stop event). True only after the process exits.
     static bool CloseOrTerminateProcess(const char* pszName);
 };
 

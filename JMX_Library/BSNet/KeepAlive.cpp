@@ -86,7 +86,10 @@ void CNetEngine::ClearKeepAliveSession(DWORD dwSessionID)
     for (KeepAliveList::iterator it = m_listKeepAlive.begin(); it != m_listKeepAlive.end(); ++it)
     {
         if (it->dwSessionID == dwSessionID)
+        {
             it->dwSessionID = 0;
+            break;
+        }
     }
 }
 
@@ -119,7 +122,8 @@ void CNetEngine::AddKeepAliveTarget(const char* pszHost, u_short wPort, const ch
     to.sin_family = AF_INET;
     to.sin_port = htons(wPort);
     to.sin_addr.s_addr = ulHost;
-    // BUG(NET-003): like Connect, the bind address is resolved but never used.
+    bind.sin_family = AF_INET;
+    bind.sin_addr.s_addr = ulBind;
     KEEPALIVE_ENTRY entry;
     entry.Init((const sockaddr*)&to, bind.sin_addr.s_addr ? (const sockaddr*)&bind : NULL,
                dwTaskID, dwSessionID);

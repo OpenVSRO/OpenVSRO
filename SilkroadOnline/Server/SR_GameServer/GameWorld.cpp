@@ -492,7 +492,7 @@ void CGameWorld::SetWorldMap(CWorldMap* pMap)
     m_pWorldMap = pMap;
 }
 
-// CGameWorld::vf10. Another kind is asserted; eax is then the assert's leftover (0 here).
+// 0x5EB7EF returns directly after the assertion for an unknown kind.
 INT_PTR CGameWorld::Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2)
 {
     if (!wKind)

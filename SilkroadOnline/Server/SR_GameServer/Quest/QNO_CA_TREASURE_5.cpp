@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QNO_CA_TREASURE_5.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "SR_GameServer/Quest/QuestTemplates.h"
 
@@ -93,8 +94,7 @@ int CQNO_CA_TREASURE_5::SetupConfig()
 // ("_07", page 10; no free slot: "_08", page 2; a failed AddItem asserts and ends the slot); 30
 // / 40 the story pages "_11" / "_13" (pages 40 / 50); 50 the pay step 1 (saved) and the reward
 // window (page 3) or the fail text (page 0). Every kind 2 page then updates the spots. The
-// quest data read at the start is not tested (NULL is dereferenced as in the binary). The
-// binary returns void: eax is the last call's result here (0 where it ends on a test).
+// quest data read at the start is not tested (NULL is dereferenced as in the binary).
 INT_PTR CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -131,15 +131,16 @@ INT_PTR CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
             return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_05",
                                      (DWORD_PTR)&pszAnswer, 1, dwHandler, 0, 0);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     DWORD dwResult = 0;
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
@@ -149,7 +150,7 @@ INT_PTR CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
             return UpdateSpots(pPlayer, pNPC);
         }
         if (pMenu->m_dwPage != 1)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         DWORD dwResponse = pMenu->m_dwResponse;
         pMenu->m_dwPage = 2;
         if (dwResponse != 5)
@@ -160,10 +161,7 @@ INT_PTR CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
                                      (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
         pPlayer->AddItem_EXT(0, s_pszTreasure5Map, 5, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
         if ((WORD)dwResult != 1)
-        {
-            BSAssertFail();
-            return 0;
-        }
+            return BSAssertFail();
         int nResult = pPlayer->PrepareQuestData(m_dwID, 0, 0);
         if (nResult != 1)
             return nResult;
@@ -226,10 +224,7 @@ INT_PTR CQNO_CA_TREASURE_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
         }
         pPlayer->AddItem_EXT(0, s_pszTreasure5Map, 5, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
         if ((WORD)dwResult != 1)
-        {
-            BSAssertFail();
-            return 0;
-        }
+            return BSAssertFail();
         pMenu->m_dwPage = 10;
         pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)"SN_TALK_QNO_CA_TREASURE_5_07",
                           (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
@@ -293,7 +288,7 @@ int CQNO_CA_TREASURE_5::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
     QuestScript::ClearPlace(&placePlayer);
     GetObjPlace(pPlayer, &placePlayer);
     float fUnit = (float)((double)rand() / 32767.0);
-    float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+    float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
     fUnit = (float)((double)rand() / 32767.0);
     GOBJ_PLACE placeSpot;
     QuestScript::ClearPlace(&placeSpot);

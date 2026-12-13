@@ -81,8 +81,8 @@ int CQHwan131<TQuest>::SetupConfig()
 // 8 first) with a free slot (else the fail text): one _02 given (a failed AddItem_EXT is
 // logged), the quest started, the accept text and the save, then the deliver chat; page 2
 // closes. Otherwise: page 2 closes and updates the spots, page 3 pays; then the menu closed,
-// COMMON_END after a pay and the spots. The binary returns void: eax is the last call's result
-// here (0 otherwise).
+// COMMON_END after a pay and the spots. Early exits preserve the last result or the
+// kind/page subtraction.
 template <class TQuest>
 INT_PTR CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
@@ -122,9 +122,11 @@ INT_PTR CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
                                              dwPriest);
             }
         }
-        else if (pPlayer->GetQuestStatus(m_dwID) != 2)
+        else
         {
-            return 0;
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 2)
+                return byStatus;
         }
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwSecond);
@@ -132,13 +134,13 @@ INT_PTR CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -149,7 +151,7 @@ INT_PTR CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
                                          dwPriest);
         BYTE byKinds = GetMissionKinds(pPlayer);
         if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)dwPriest, byKinds) == 2)
-            return 0;
+            return 2;
         DWORD dwResult = 0;     // the free slot count, then the AddItem_EXT result
         if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult))
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,

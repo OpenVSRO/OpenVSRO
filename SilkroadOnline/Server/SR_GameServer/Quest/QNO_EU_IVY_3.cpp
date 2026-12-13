@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QNO_EU_IVY_3.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "SR_GameServer/Quest/QuestTemplates.h"
 
@@ -57,7 +58,7 @@ QUEST_ON_ENTER_WORLD_INSTANCE(QNO_EU_IVY_3)
 QUEST_ON_PARTY_STATUS_CHANGED(QNO_EU_IVY_3, QUEST_PARTY_LEAVE_REQ)
 
 // QNO_EU_IVY_3::OnDead::vf01 (0x8BBF10; C137).
-QUEST_ON_DEAD_TELEPORT(QNO_EU_IVY_3, "MOB_QT_01_IVY", "SN_TALK_QNO_EU_IVY_3_21", 0, 0)
+QUEST_ON_DEAD_TELEPORT(QNO_EU_IVY_3, "MOB_QT_01_IVY", "SN_TALK_QNO_EU_IVY_3_21", 0, 0, 1)
 
 // QNO_EU_IVY_3::OnUpdate::vf01 (0x8BC5C0; C138: the talk chain of state 0, no time limit in step 2
 // state 3).
@@ -137,8 +138,7 @@ int CQNO_EU_IVY_2::SetupConfig()
 // game day in m_w0C), 2 closes, 10 shows "_12" (page 20), 20 gives five _01 (slot 103; the day,
 // closed, the spots); otherwise: pages 0 / 2 close and update the spots, page 3 pays (the day
 // first) and removes _01 .. _03; then the menu closed, COMMON_END after a pay and the spots.
-// The quest data of the top is not NULL-checked (as in the binary). The binary returns void:
-// eax is the last call's result here (0 otherwise).
+// The quest data of the top is not NULL-checked (as in the binary).
 INT_PTR CQNO_EU_IVY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -205,15 +205,16 @@ INT_PTR CQNO_EU_IVY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             }
             return QuestScript::ShowMenu(pPlayer, m_dwID, pszText, &m_apszAnswer[0], 1, dwHandler);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         switch (pMenu->m_dwPage)
@@ -225,14 +226,14 @@ INT_PTR CQNO_EU_IVY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             if (dwResponse != 5)
                 return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0],
                                              1, dwHandler);
-            if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-                return 0;
+            int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+            if (nPrepared != 1)
+                return nPrepared;
             StartQuest(pPlayer);
-            int nResult = QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0],
-                                                1, dwHandler);
+            QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
             sBasicQuestData* pNew = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
             if (!pNew)
-                return nResult;
+                return 0;
             pNew->m_w0C = (WORD)g_pEventGameServer->GetGameDay();
             return pPlayer->SaveQuestNow(m_dwID);
         }
@@ -254,7 +255,11 @@ INT_PTR CQNO_EU_IVY_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             return UpdateSpots(pPlayer, pNPC);
         }
         default:
-            return 0;
+        {
+            // 0x8BAFD5: out-of-range pages retain the biased index, holes use table entry 4.
+            DWORD dwIndex = pMenu->m_dwPage - 1;
+            return dwIndex > 19 ? (int)dwIndex : 4;
+        }
         }
     }
     BOOL bPaid = FALSE;
@@ -604,8 +609,7 @@ INT_PTR CQNO_EU_IVY_3::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* p
 // _04, holding _01 the "cannot" text, else once a game day (the BYTE m_by09 against the WORD
 // of the day) the page 20; status 2 the reward window. Kind 1: the spots. Kind 2: status 4
 // page 1 accepts (the mission items of kind 2 first), page 2 closes; else by page (3: the pay
-// needs _08; 10: five _01 given; 20: the text _18). The binary returns void: eax is the last
-// call's result here, 0 on the paths without a call.
+// needs _08; 10: five _01 given; 20: the text _18).
 INT_PTR CQNO_EU_IVY_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -671,21 +675,22 @@ INT_PTR CQNO_EU_IVY_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             pData->m_by09 = (BYTE)wDay;
             return pPlayer->SaveQuestNow(m_dwID);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -696,9 +701,10 @@ INT_PTR CQNO_EU_IVY_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                                          dwHandler);
         BYTE byKinds = GetMissionKinds(pPlayer);
         if ((byKinds & 2) && GiveMissionItems(pPlayer, (IGObj*)dwHandler, byKinds) == 2)
-            return 0;
-        if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-            return 0;
+            return 2;
+        int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         StartQuest(pPlayer);
         QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
         sBasicQuestData* pNew = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
@@ -727,11 +733,10 @@ INT_PTR CQNO_EU_IVY_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         }
         if (!QuestScript::InquireItem(pPlayer, s_pszIvy3Proof, 2, (DWORD)-1))
         {
-            // BUG(GS-3754): the return skips
-            // TerminateMenu / UpdateSpots, the menu stays open.
-            return g_pEventGameServer->Log(
+            g_pEventGameServer->Log(
                 0x2000000, "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
                 m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
+            break;  // GS-3754: close the menu and refresh spots without paying.
         }
         pPayData->m_byPayStep = 1;
         pPlayer->SaveQuestNow(m_dwID);
@@ -846,7 +851,7 @@ int CQNO_EU_IVY_3::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
             }
         }
         float fUnit = (float)((double)rand() / 32767.0);
-        float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+        float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
         fUnit = (float)((double)rand() / 32767.0);
         float fRadius = (float)(fUnit * 80.0 + 20.0);
         const char* pszMob = s_apszIvy3PlaceMob[nPlace];

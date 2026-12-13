@@ -88,9 +88,8 @@ int CQNO_EU_EASTEU_17_1::OnEvent25(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/
 // vf22 (0x8B15A0; pNPC, event, the answer kind, player): CQNO_EU_EASTEU_11_1's body (C131
 // diff: only the texts, and FindEmptySlotNum in place of CanPayQuest before the reward
 // window). The single NPC's handler is m_adwNPCHandler01[0]; slot 83 gets that DWORD as its
-// NPC argument (as CQNO_EU_EASTEU_5). A
-// quest that is not ready or a kind other than 0 .. 2 returns the binary's leftover eax (0
-// here). Page 20 and the status 1 / 7 / 8 path use the quest data read at the start (NULL is
+// NPC argument (as CQNO_EU_EASTEU_5).
+// Page 20 and the status 1 / 7 / 8 path use the quest data read at the start (NULL is
 // dereferenced as in the binary).
 INT_PTR CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
@@ -145,19 +144,20 @@ INT_PTR CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, I
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_EASTEU_17_1_05",
                                          &pszAnswer, 1, dwHandler);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -168,9 +168,10 @@ INT_PTR CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, I
                                          dwHandler);
         BYTE byKinds = GetMissionKinds(pPlayer);
         if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)dwHandler, byKinds) == 2)
-            return 0;
-        if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-            return 0;
+            return 2;
+        int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         StartQuest(pPlayer);
         QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
         sBasicQuestData* pNewData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
@@ -200,10 +201,9 @@ INT_PTR CQNO_EU_EASTEU_17_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, I
         if (!pPlayer->SearchHaveCatchMob(m_pCatchMonster->m_dwRefObjID))
         {
             // The menu stays.
-            g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
-                                    m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
-            return 0;
+            return g_pEventGameServer->Log(0x2000000,
+                                           "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
+                                           m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         pPayData->m_byPayStep = 1;
         pPlayer->SaveQuestNow(m_dwID);

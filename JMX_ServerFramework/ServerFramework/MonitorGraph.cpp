@@ -40,14 +40,19 @@ const char s_szUnknownCounter[] = "\xC0\xCC\xB0\xD4\xB9\xB9\xB3\xC4?";
 DWORD               s_dwLastMsgDumpTick;    // AgentServer 0x56BAC0
 #endif
 
-// The graph of a new counter in the monitor view, if there is one; called with s_csCounter held.
-void ShowCounter(DWORD dwID, const char* pszName, MONITOR_COUNTER* pCounter)
+// The graph of a new counter in the monitor view, if there is one, and its name for the console;
+// called with s_csCounter held. False when the view refuses the graph.
+bool ShowCounter(DWORD dwID, const char* pszName, MONITOR_COUNTER* pCounter)
 {
-    s_mapCounterName[dwID] = pszName;
+    if (!pszName)
+        return false;
 #ifndef OPENVSRO_NO_UI
-    if (g_pServerFrameWindow && g_pMonitorGraphView)
-        g_pMonitorGraphView->AddGraph(dwID, pszName, pCounter);
+    if (g_pServerFrameWindow && g_pMonitorGraphView
+        && !g_pMonitorGraphView->AddGraph(dwID, pszName, pCounter))
+        return false;
 #endif
+    s_mapCounterName[dwID] = pszName;
+    return true;
 }
 
 } // namespace
@@ -142,7 +147,7 @@ DWORD WINAPI MonitorGraph_UpdateThreadProc(LPVOID)
 void MonitorGraph_AddCounterLocked(DWORD dwID, const char* pszName, MONITOR_COUNTER* pCounter)
 {
     CSingleLockBS lock(&s_csCounter, TRUE);
-    if (!s_bRunning)
+    if (!pCounter)
         return;
     CounterMap::iterator it = s_mapCounter.find(dwID);
     if (it != s_mapCounter.end())
@@ -152,15 +157,10 @@ void MonitorGraph_AddCounterLocked(DWORD dwID, const char* pszName, MONITOR_COUN
         return;
     }
     pCounter->dwMaxSamples = 100;
-    if (!g_pServerFrameWindow || !g_pMonitorGraphView || !pCounter->pfnUpdate ||
-        !g_pMonitorGraphView->AddGraph(dwID, pszName, pCounter))
+    if (!s_bRunning || !pCounter->pfnUpdate || !ShowCounter(dwID, pszName, pCounter))
     {
-        s_mapCounter.insert(CounterMap::value_type(dwID, pCounter));
-        ShowCounter(dwID, pszName, pCounter);
-    }
-    else
-    {
-        BSAssertFail();
+        delete pCounter;
+        return;
     }
     s_mapCounter.insert(CounterMap::value_type(dwID, pCounter));
 }
@@ -212,9 +212,7 @@ void MonitorGraph_RegisterNetEngineCounter(DWORD dwID)
         BSAssertFail();
         break;
     }
-    // an ID registered twice keeps the first counter; the second one is still shown
-    s_mapCounter.insert(CounterMap::value_type(dwID, pCounter));
-    ShowCounter(dwID, pszName, pCounter);
+    MonitorGraph_AddCounterLocked(dwID, pszName, pCounter);
 }
 
 bool __cdecl MonitorGraph_ReadNetEngineCounter(MONITOR_COUNTER* pCounter)

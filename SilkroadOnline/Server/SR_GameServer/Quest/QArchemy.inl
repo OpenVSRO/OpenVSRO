@@ -20,8 +20,8 @@
 // a WORD result other than 1 ends the slot), the pay step 1 saved and the reward (slot 67):
 // fully paid (step 8) the achievement, status 4 again (flags 1, 1), saved, slot 62, the menu
 // closed and the spots; a failed reward is logged. Then (every page but the early ends) the menu
-// is closed and the spots updated (page 2: twice each). The binary returns void: eax is the last
-// call's result here (0 where it ends on a test).
+// is closed and the spots updated (page 2: twice each). Early exits preserve the last call result
+// or the kind/page subtraction.
 template <class TQuest>
 INT_PTR CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
@@ -54,9 +54,11 @@ INT_PTR CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
                                          (DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
         }
-        else if (pPlayer->GetQuestStatus(m_dwID) != 2)
+        else
         {
-            return 0;
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 2)
+                return byStatus;
         }
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
@@ -64,7 +66,7 @@ INT_PTR CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage == 1)
@@ -85,7 +87,7 @@ INT_PTR CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
             return pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0);
         }
         if (pMenu->m_dwPage != 2)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
@@ -122,9 +124,10 @@ INT_PTR CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
             for (int i = 0; i < ITEM_COUNT; ++i)
             {
                 int nSlot = pPlayer->InquireSameItem(0, (DWORD_PTR)TQuest::s_pszItem, 0, 0, 1);
-                pPlayer->DelItem_EXT(0, (DWORD)nSlot, 1, (DWORD_PTR)&dwResult, 0, 0);
+                int nDelete = pPlayer->DelItem_EXT(0, (DWORD)nSlot, 1,
+                                                   (DWORD_PTR)&dwResult, 0, 0);
                 if ((WORD)dwResult != 1)
-                    return 0;   // eax: the compare's leftover (not the result)
+                    return nDelete;
             }
             pPayData->m_byPayStep = 1;
             pPlayer->SaveQuestNow(m_dwID);

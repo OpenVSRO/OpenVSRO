@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BSLib/BSDebug.h"
+#include "EngineCommon/EngineMath.h"
 #include "SR_GameServer/EventHandlers.h"
 #include "SR_GameServer/GameEventArg.h"
 #include "SR_GameServer/GObj.h"
@@ -440,7 +441,7 @@ int QEV_AllBasicTalkMenu(CBasicQuest* pQuest, IGObj* pPlayer);
             place.y = (fY);                                                                 \
             place.z = (fZ);                                                                 \
             float fUnit = (float)((double)rand() / 32767.0);                                \
-            float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);                        \
+            float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);                       \
             std::string strMob(Mob);                                                        \
             const RefObjCommon* pRef =                                                      \
                 (const RefObjCommon*)GetSingleton_CGameReferenceData()                      \
@@ -669,9 +670,11 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
                 return 0;   /* eax: InquireSameItem's / HasReward's 0 */                    \
             }                                                                               \
         }                                                                                   \
-        else if (pPlayer->GetQuestStatus(m_dwID) != 2)                                      \
+        else                                                                                \
         {                                                                                   \
-            return 0;       /* eax: the status */                                           \
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);                                \
+            if (byStatus != 2)                                                              \
+                return byStatus;                                                            \
         }                                                                                   \
         pContext->m_dwPage = 3;                                                             \
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,      \
@@ -680,7 +683,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
     if (nKind == 1)                                                                         \
         return UpdateSpots(pPlayer, pNPC);                                                  \
     if (nKind != 2)                                                                         \
-        return 0;           /* eax: nKind - 2 */                                            \
+        return (int)((DWORD)nKind - 2);                                                     \
     if (pPlayer->GetQuestStatus(m_dwID) == 4)                                               \
     {                                                                                       \
         if (pContext->m_dwPage == 1)                                                        \
@@ -706,7 +709,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
             return pPlayer->SendQuestEventMessage((DWORD_PTR)m_pszChatDeliver, 1, 0); \
         }                                                                                   \
         if (pContext->m_dwPage != 2)                                                        \
-            return 0;       /* eax: the page - 1 */                                         \
+            return (int)(pContext->m_dwPage - 2);                                           \
         pPlayer->TerminateMenu();                                                           \
         return UpdateSpots(pPlayer, pNPC);                                                  \
     }                                                                                       \
@@ -791,7 +794,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
         place.y = (fY);                                                                     \
         place.z = (fZ);                                                                     \
         float fUnit = (float)((double)rand() / 32767.0);                                    \
-        float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);                            \
+        float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);                           \
         fUnit = (float)((double)rand() / 32767.0);                                          \
         float fRadius = (float)(fUnit * 10.0 + 90.0);                                       \
         std::string strMob(Mob);                                                            \
@@ -841,16 +844,13 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 // Step 4 at the timer: the world is closed (slot 30).
 // Then the end check: per user (NULL skipped) a user that is not dead (slot 62 not 2 / 3) marks
 //   the party alive; (bCountTest: a user with an achievement count is skipped) a user whose
-//   quest is dropped (6) or closed (4) leaves; the first other user keeps the instance and ends
-//   the loop. A party that is all dead with the soldier alive (slot 62 not 3) before step 3: the
+//   quest is dropped (6) or closed (4) leaves. Check all users even if one keeps the instance.
+//   A party that is all dead with the soldier alive (slot 62 not 3) before step 3: the
 //   soldier is killed (slot 124 with 3, 0xFF, 0), the timer 15 s, step 4, the player's TalkEnd
 //   (no soldier: assert, 2). When no user keeps the instance the world is closed and the handler
 //   unlinks itself. 0.
 // In the binary _SOLDIER and _SOLDIER_DOCTOR are set again from themselves (8 bytes, the high
 //   DWORD is the layer's own).
-// BUG(GS-3995): the loop ends at the first user that keeps the instance: the users after it are
-//   not looked at, so their life does not count (a party whose first keeper is dead fails while
-//   later users live; the later dropped users do not leave).
 #define QUEST_ON_UPDATE_HWAN_SOLDIER(NS, Mob1, wReg1, fX1, fY1, fZ1, Dead1, Mob2, wReg2, fX2, \
                                      fY2, fZ2, Dead2, bKeepSecond, nNextSpawn, Talk2, Talk3,  \
                                      TalkEnd, bWaitStep3, bCountTest)                         \
@@ -966,8 +966,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
                 pUser->LeaveWorldReq();                                                     \
                 continue;                                                                   \
             }                                                                               \
-            bKept = TRUE;           /* BUG(GS-3995): the loop ends here */                  \
-            break;                                                                          \
+            bKept = TRUE;                                                                   \
         }                                                                                   \
         if (bAllDead)                                                                       \
         {                                                                                   \
@@ -1214,8 +1213,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
         pMission->m_dw09 = QUEST_MISSION_DIALOG;                                            \
         pMission->m_adw6F[4] = (DWORD_PTR)"NPC_EU_POTION";                           \
         pMission->m_adw6F[5] = (DWORD_PTR)"NPC_CA_POTION";                           \
-        /* BUG(GS-3692): NPC_EU_POTION again where NPC_WC_POTION belongs. */                \
-        pMission->m_adw6F[6] = (DWORD_PTR)"NPC_EU_POTION";                           \
+        pMission->m_adw6F[6] = (DWORD_PTR)"NPC_WC_POTION";                           \
         pMission->m_adw6F[7] = (DWORD_PTR)"NPC_CH_POTION";                           \
         pMission->m_adw6F[8] = (DWORD_PTR)"NPC_KT_POTION";                           \
         pMission->m_dw15 = (DWORD_PTR)"NPC_EU_POTION";                               \
@@ -1578,11 +1576,12 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 #define QUEST_PARTY_LEAVE_REQ   pPlayer->LeaveWorldReq()
 
 // OnDead::Handle (kind 0, event 2 of the quest's unique monster; 0x8A1290 / 0x8B3280 /
-// 0x8BBF10): {dead object, killer}: another monster than Mob: 0. Without a killer 2. Else the
+// 0x8BBF10 / 0x8C1EF0): {dead object, killer}: another monster than Mob: 0. Without a killer 2. Else the
 // killer's layer gets <quest>_Step 3, the monster says Talk and a structure INS_QUEST_TELEPORT
-// (CreateNPCByCodeName in the monster's world) enters the world near the monster (x and z
-// rand() / 32767 * 80 + 20 off, a random angle in radians); a missing structure: 9999; a failed
-// entry kills it again (SetLifeState 3, 0xFF, 0) and 9999. Every user of the killer's instance
+// (CreateNPCByCodeName in the monster's world) enters the world near the monster (random offsets
+// of 20..100 on X and Z, also Y for IVY and GORIA, then a random angle in radians).
+// A missing structure returns 9999. Failed entry kills it again (SetLifeState 3, 0xFF, 0)
+// and returns 9999. Every user of the killer's instance
 // world that is in the quest's world clears the character state 13, gets the kill (RaiseEvent
 // quest, 4, 0, monster) when it is in a shared party and the quest is not closed (4), joins the
 // teleport's set (the low DWORD of slot 224) and, by nTimeLimit (1 always, 2 at status 8 only, 0
@@ -1591,7 +1590,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 // (one zero point, kind GOBJ_SPAWN_IN_SET) is attached (a failure: 9999) and the handler unlinks
 // itself; 0.
 // In the binary <quest>_Step is passed as an 8-byte value with an unwritten high DWORD.
-#define QUEST_ON_DEAD_TELEPORT(NS, Mob, Talk, nTimeLimit, bKeepElapsed)                     \
+#define QUEST_ON_DEAD_TELEPORT(NS, Mob, Talk, nTimeLimit, bKeepElapsed, bOffsetY)           \
     int NS::OnDead::Handle(CGameEventArg* pArg)                                             \
     {                                                                                       \
         IGObj* pDead = NULL;                                                                \
@@ -1620,11 +1619,17 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
         place.wRegionID = entry.wRegionID;                                                  \
         float fUnit = (float)((double)rand() / 32767.0);                                    \
         place.x = (float)(fUnit * 80.0 + 20.0 + entry.vPos.x);                              \
-        place.y = entry.vPos.y;                                                             \
+        if (bOffsetY)                                                                       \
+        {                                                                                   \
+            fUnit = (float)((double)rand() / 32767.0);                                      \
+            place.y = (float)(fUnit * 80.0 + 20.0 + entry.vPos.y);                          \
+        }                                                                                   \
+        else                                                                                \
+            place.y = entry.vPos.y;                                                         \
         fUnit = (float)((double)rand() / 32767.0);                                          \
         place.z = (float)(fUnit * 80.0 + 20.0 + entry.vPos.z);                              \
         fUnit = (float)((double)rand() / 32767.0);                                          \
-        float fAngle = (float)((fUnit * 360.0 + 0.0) * 0.01745329238474369);                \
+        float fAngle = (float)((fUnit * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);      \
         if (!pStruct->EnterWorld(*(DWORD*)pDead->GetWorldID(&pos), place, place, fAngle, 1)) \
         {                                                                                   \
             pStruct->SetLifeState(3, 0xFF, 0.0f);                                           \
@@ -1733,7 +1738,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
         place.w0A = 0;      /* not written by the binary (stack leftovers) */               \
         place.pos = entry.vPos;                                                             \
         float fUnit = (float)((double)rand() / 32767.0);                                    \
-        float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);                            \
+        float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);                           \
         fUnit = (float)((double)rand() / 32767.0);                                          \
         float fRadius = (float)(fUnit * 80.0 + 20.0);                                       \
         const RefObjCommon* pRef =                                                          \
@@ -2005,6 +2010,15 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
     fUnit = (float)((double)rand() / 32767.0);                                              \
     fRadius = (float)(fUnit * 80.0 + 20.0);
 
+#define QUEST_TQ_START_COMBAT()                                                             \
+    do                                                                                      \
+    {                                                                                       \
+        if (*pUnique == 0)                                                                  \
+            *pTimer = *pElapsed + 1200000;                                                  \
+        *pStep = 2;                                                                         \
+        *pClear = 0;                                                                        \
+    } while (0)
+
 // OnUpdate::Handle (event 19 of the layer; 0x8D2F00 / 0x8D7E20 / 0x8DC800, from the asm):
 // {player}: 2 without a player, in another world or before the layer is initialised. Every call
 // adds the ticks since _LastTime to _ElapsedTime.
@@ -2026,18 +2040,17 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 // Step 3 (QUEST_ON_DEAD_FOR_GENERAL4) at _EVENT_TIMER: every user leaves and clears the state
 //   13, the world is closed.
 // Then from step 1 on the end check: a user that is not dead (slot 62 not 2 / 3) turns
-//   _MobKillTime 2 into 1 and marks the party alive; a user with no achievement count leaves when
+//   _PartyDeadState 2 into 1 and marks the party alive; a user with no achievement count leaves when
 //   its quest is dropped (6), else it keeps the instance. A party that is all dead (and
-//   _MobKillTime not 2 yet) hears the general's Talk2<unique> once (_MobKillTime 2; without the
+//   _PartyDeadState not 2 yet) hears the general's Talk2<unique> once (_PartyDeadState 2; without the
 //   general: 2). When no user keeps the instance every user whose quest is not dropped gets
 //   UIIT_MSG_QUEST_INS_CONDITION and is sent to the default world (slot 190), and the handler
 //   unlinks itself. 0.
 // In the binary _TOMBGENERAL is passed as an 8-byte value with an unwritten high DWORD.
-// BUG(GS-3972): the end check keeps its "all dead" flag in _MobKillTime (2 / 1): a party that
-// was all dead while it waited for the next general makes step 0 count the 10 s from 1 / 2 ms
-// instead of from the kill, so the next general comes at once.
+// STONEBOARD_4 notifies users before changing the layer state (0x8DCFC6).
 #define QUEST_ON_UPDATE_TQ(NS, Mob0, Mob1, Mob2, Mob3, RadiusSetup, Talk00, Talk01, Talk02,  \
-                           Talk03, Msg1, Msg20, Msg21, Talk20, Talk21, Talk22, Talk23)      \
+                           Talk03, Msg1, Msg20, Msg21, Talk20, Talk21, Talk22, Talk23,      \
+                           bNotifyFirst)                                                    \
     int NS::OnUpdate::Handle(CGameEventArg* pArg)                                           \
     {                                                                                       \
         IGObj* pPlayer = NULL;                                                              \
@@ -2078,7 +2091,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
                 place.w0A = 0;      /* not written by the binary (stack leftovers) */       \
                 place.pos = entry.vPos;                                                     \
                 float fUnit = (float)((double)rand() / 32767.0);                            \
-                float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);                    \
+                float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);                   \
                 float fRadius;                                                              \
                 RadiusSetup                                                                 \
                 const char* pszMob;                                                         \
@@ -2151,10 +2164,8 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
                     {                                                                       \
                         pMob->SetChangeObjActiveState();                                    \
                         DWORD* pClear = QUEST_LAYER_DWORD(NS, "CURRENT_EVENT_STATE");       \
-                        if (*pUnique == 0)                                                  \
-                            *pTimer = *pElapsed + 1200000;                                  \
-                        *pStep = 2;                                                         \
-                        *pClear = 0;                                                        \
+                        if (!bNotifyFirst)                                                  \
+                            QUEST_TQ_START_COMBAT();                                        \
                         QUEST_FOR_INSTANCE_USERS(                                           \
                             pUser->SetCharacterState(13, 0);                                \
                             if (*pUnique == 0 &&                                            \
@@ -2162,6 +2173,8 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
                                  pUser->GetQuestStatus(NS::g_dwQuestID) == 7))              \
                                 pUser->UpdateQuestTimeLimit(NS::g_dwQuestID, 0, 30, 0);     \
                             pUser->SendQuestEventMessage((DWORD_PTR)(Msg1), 1, 0))   \
+                        if (bNotifyFirst)                                                   \
+                            QUEST_TQ_START_COMBAT();                                        \
                     }                                                                       \
                 }                                                                           \
             }                                                                               \
@@ -2232,6 +2245,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
         }                                                                                   \
         if (!*pStep)                                                                        \
             return 0;                                                                       \
+        DWORD* pDeadState = QUEST_LAYER_DWORD(NS, "PartyDeadState");                        \
         BOOL bKept = FALSE;                                                                 \
         BOOL bAllDead = TRUE;                                                               \
         QUEST_FOR_INSTANCE_USERS(                                                           \
@@ -2239,8 +2253,8 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
             WORD wCount = pUser->GetQuestAchievementCount(NS::g_dwQuestID);                 \
             if (pUser->GetLifeState() != 2 && pUser->GetLifeState() != 3)                   \
             {                                                                               \
-                if (*pKillTime == 2)                                                        \
-                    *pKillTime = 1;                                                         \
+                if (*pDeadState == 2)                                                       \
+                    *pDeadState = 1;                                                        \
                 bAllDead = FALSE;                                                           \
             }                                                                               \
             if (!wCount)                                                                    \
@@ -2250,13 +2264,13 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
                 else                                                                        \
                     bKept = TRUE;                                                           \
             })                                                                              \
-        if (bAllDead && *pKillTime != 2)                                                    \
+        if (bAllDead && *pDeadState != 2)                                                   \
         {                                                                                   \
             IGObj* pMob = QUEST_LAYER_OBJ(NS, "TOMBGENERAL");                               \
             if (!pMob)                                                                      \
                 return 2;                                                                   \
             QUEST_TQ_UNIQUE_TALK(pMob, Talk20, Talk21, Talk22, Talk23)                      \
-            *pKillTime = 2;                                                                 \
+            *pDeadState = 2;                                                                \
         }                                                                                   \
         if (bKept)                                                                          \
             return 0;                                                                       \
@@ -2284,9 +2298,6 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 // _EVENT_TIMER 60 s and the teleport is attached (a failure 9999). The handler unlinks itself;
 // 0.
 // In the binary _Step is passed as an 8-byte value with an unwritten high DWORD.
-// BUG(GS-3970): the layer reset and the attach are inside the user loop: without a user in the
-// quest's world the teleport gets no capability (nobody can use it), and every further user
-// attaches it again.
 #define QUEST_TQ_POINT_RETURN                                                               \
     aPoint[0].dw00 = 0;
 #define QUEST_TQ_POINT_GENERAL                                                              \
@@ -2327,7 +2338,7 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
         fUnit = (float)((double)rand() / 32767.0);                                          \
         place.z = (float)(fUnit * 80.0 + 20.0 + entry.vPos.z);                              \
         fUnit = (float)((double)rand() / 32767.0);                                          \
-        float fAngle = (float)((fUnit * 360.0 + 0.0) * 0.01745329238474369);                \
+        float fAngle = (float)((fUnit * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);      \
         if (!pStruct->EnterWorld(*(DWORD*)pDead->GetWorldID(&pos), place, place, fAngle, 1)) \
         {                                                                                   \
             pStruct->SetLifeState(3, 0xFF, 0.0f);                                           \
@@ -2355,15 +2366,15 @@ INT_PTR Class::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
             info.x.setID.insert((DWORD)pUser->GetID64());                                   \
             if (pUser->GetQuestStatus(NS::g_dwQuestID) == 8)                                \
                 pUser->UpdateQuestTimeLimit(NS::g_dwQuestID, 0, 1, 0);                      \
-            DWORD* pElapsed = (DWORD*)pKiller->GetWorldLayerData(#NS "_ElapsedTime");       \
-            DWORD* pTimer = (DWORD*)pKiller->GetWorldLayerData(#NS "_EVENT_TIMER");         \
-            DWORD* pKillTime = (DWORD*)pKiller->GetWorldLayerData(#NS "_MobKillTime");      \
-            *pElapsed = 0;                                                                  \
-            *pKillTime = 0;                                                                 \
-            *pTimer = *pElapsed + 60000;                                                    \
-            if (!pStruct->AttachCustomTeleportCapability((DWORD_PTR)&info))          \
-                return 9999;                                                                \
         }                                                                                   \
+        DWORD* pElapsed = (DWORD*)pKiller->GetWorldLayerData(#NS "_ElapsedTime");           \
+        DWORD* pTimer = (DWORD*)pKiller->GetWorldLayerData(#NS "_EVENT_TIMER");             \
+        DWORD* pKillTime = (DWORD*)pKiller->GetWorldLayerData(#NS "_MobKillTime");          \
+        *pElapsed = 0;                                                                      \
+        *pKillTime = 0;                                                                     \
+        *pTimer = *pElapsed + 60000;                                                        \
+        if (!pStruct->AttachCustomTeleportCapability((DWORD_PTR)&info))                     \
+            return 9999;                                                                    \
         Unlink();                                                                           \
         return 0;                                                                           \
     }

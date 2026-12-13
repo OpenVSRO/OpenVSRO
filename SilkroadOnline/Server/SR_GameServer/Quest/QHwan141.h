@@ -26,9 +26,9 @@ struct sQHwan141Text
     const char* pszFirstTitle;      // "SN_NPC_CH_GENARAL_SW_QS"
     const char* pszSecondTitle;     // "SN_NPC_CH_SHAMAN_QS"
     const char* apszTalk[15];       // [n]: "SN_TALK_QNO_CH_HWAN_1_4_1_<nn>" (1 .. 14)
-    const char* pszNoSlot;          // vf01: "SN_TALK_QNO_EU_EASTEU_14_1_10" (EU: "..._11")
+    const char* pszNoSlot;          // vf01: "SN_TALK_QNO_EU_EASTEU_14_1_10" (EU: HWAN_1_4_1_11)
     const char* pszFetchHeld;       // vf01: "ITEM_QNO_CH_HWAN_1_4_10" (EU: "ITEM_QNO_EU_HWAN_1_4_10")
-    BOOL        bOtherItemRings;    // vf01: FALSE; EU TRUE (BUG(GS-3871): the item test inverted)
+    BOOL        bOtherItemRings;    // vf01: FALSE for both quests
 };
 
 template <class TQuest>

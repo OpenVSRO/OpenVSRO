@@ -75,8 +75,7 @@ int CQNO_EU_EASTEU_3::SetupConfig()
 // / 2 close the menu and update the spots first; page 3 pays (pay step 1, saved, slot 65 with
 // 1; the logs of QuestScript::PayAndTakeItems); then the menu closed, COMMON_END after a pay
 // (m_dw48C) and the spots. The binary keeps the quest data, then the pay flag, in the player
-// argument's slot (the AddItem_EXT result starts as the data pointer). It returns void: eax is
-// the last call's result here (0 otherwise).
+// argument's slot (the AddItem_EXT result starts as the data pointer).
 INT_PTR CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -133,15 +132,16 @@ INT_PTR CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
             pMenu->m_dwPage = 3;
             return nResult;
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         switch (pMenu->m_dwPage)
@@ -183,7 +183,7 @@ INT_PTR CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
                                          dwHandler);
         }
         default:
-            return 0;
+            return (int)(pMenu->m_dwPage - 20);
         }
     }
     BOOL bPaid = FALSE;

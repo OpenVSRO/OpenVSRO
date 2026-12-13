@@ -67,8 +67,7 @@ int CQNO_EU_FERRY2_1::SetupConfig()
 // in the item quests) and gives the item of the reward answer (5: _02, 6: _03;
 // another answer is not paid) with "_10" and COMMON_EXIT (page 2; else the give log), the menu
 // stays; 4 closes, updates the spots, sends COMMON_END, then closes and updates again; another
-// page (and a failed pay) closes and updates. The binary returns void: eax is the last call's
-// result here.
+// page (and a failed pay) closes and updates.
 INT_PTR CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -112,8 +111,9 @@ INT_PTR CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                          m_adwNPCHandler01[0]);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;       // eax: the status (its low byte)
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                          m_adwNPCHandler01[0]);
@@ -121,7 +121,7 @@ INT_PTR CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;           // eax: nKind - 2
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage == 1)
@@ -139,7 +139,7 @@ INT_PTR CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
                                          m_adwNPCHandler01[0]);
         }
         if (pMenu->m_dwPage != 2)
-            return 0;       // eax: the page - 2
+            return (int)(pMenu->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }

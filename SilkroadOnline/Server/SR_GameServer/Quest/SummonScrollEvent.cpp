@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/SummonScrollEvent.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +18,7 @@
 #include "SR_GameServer/GObjPC.h"
 #include "SR_GameServer/MapFind.h"
 #include "SR_GameServer/QuestGameServer.h"
-#include "SR_GameServer/Quest/NormalEvent.h"    // g_pEventGameServer, g_szQuestDebugText
+#include "SR_GameServer/Quest/NormalEvent.h"    // g_pEventGameServer
 
 // SummonScrollEvent.cpp: CSummonScrollEvent (0x933560 .. 0x934DA0).
 
@@ -114,7 +115,7 @@ void SpawnAround(const DWORD* pdwWorldInstance, DWORD dwRefObjID, DWORD dwAI,
     for (int i = nCount; i > 0; --i)
     {
         float fRand = (float)((double)rand() / 32767.0);
-        float fAngle = (float)(fRand * 6.283185482025146 + 0.0);
+        float fAngle = (float)(fRand * EngineAngle::TwoPi + 0.0);
         fRand = (float)((double)rand() / 32767.0);
         float fRadius = (float)(fRand * 80.0 + 20.0);
         GOBJ_PLACE place;
@@ -162,10 +163,11 @@ INT_PTR CSummonScrollEvent::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dw
     case 28:
         return OnEvent28(pObj, 28, nKind, pPlayer);
     default:
+        static char s_szSummonDebugText[0x400];  // 0xD6D180
         BSAssertFail();
-        StringCchPrintfA(g_szQuestDebugText, 0x400, "UNHANDLED QUEST EVENT!! EVENTID[%d]",
-                         dwEvent);
-        OutputDebugStringA(g_szQuestDebugText);
+        StringCchPrintfA(s_szSummonDebugText, sizeof(s_szSummonDebugText),
+                         "UNHANDLED QUEST EVENT!! EVENTID[%d]", dwEvent);
+        OutputDebugStringA(s_szSummonDebugText);
         // eax is what OutputDebugStringA left.
         return 0;
     }
@@ -326,7 +328,7 @@ INT_PTR CSummonScrollEvent::OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj*
         CReferenceData* pRef = GetSingleton_CGameReferenceData();
         int nGold = pRef->m_MagicOpt.PickDropGold(byLevel);
         if (nGold > 0)
-            pObj->ForceDropItem((DWORD_PTR)"ITEM_ETC_GOLD_03", (DWORD)(4 * nGold),
+            pObj->ForceDropItem((DWORD_PTR)"ITEM_ETC_GOLD_03", 4u * (DWORD)nGold,
                                 pPlayer->GetGameID(), 0, 1, 0, 0, 0);
     }
     int nIndex = PickPayItemIndex();

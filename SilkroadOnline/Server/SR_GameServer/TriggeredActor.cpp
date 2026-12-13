@@ -196,7 +196,7 @@ CGObj* CTriggeredWaveSpawner::SpawnMonster(const DWORD* pdwWorldLayer, DWORD dwR
     }
     float fRandom = (float)((double)rand() / 32767.0);
     BYTE byRarity = pRef->Rarity;
-    float fAngle = (float)((fRandom * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRandom * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     void* pAI = GetSingleton_CGameAI()->FindForRef(pRef, byRarity);
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
         &place, *pdwWorldLayer, 0, (const BYTE*)pRef, 0, (INT_PTR)pAI, fAngle, fRadius,

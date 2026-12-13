@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QEV_CH_EVENT_KISAENG_070919.h"
+#include "EngineCommon/EngineMath.h"
 #include "SR_GameServer/Quest/QEV_PANDORA_BOX_100LV.h"
 #include "SR_GameServer/Quest/QEV_WINTER_EVENT_2009_Event.h"
 #include "SR_GameServer/Quest/QEV_CH_EVENT_KISAENG_081201.h"
@@ -671,8 +672,8 @@ int CQEV_WINTER_EVENT_2009::SetupConfig()
 
 // vf30 (0x877A10; the NPC, event, kind, player; checked in the asm). No NPC or no menu context:
 // an assert. Kind 0: the offer _A with the answers _B / exit (page 0). Kind 2, page 0 with the
-// answer 5: fewer than ten snowflakes or no pine show _E (page 1) and the talk goes on
-// (BUG(GS-3853)); a full inventory (the FindEmptySlotNum DWORD 0x1807) _D; else slot 25: _C when
+// answer 5: fewer than ten snowflakes or no pine show _E (page 1) and return.
+// Then a full inventory (the FindEmptySlotNum DWORD 0x1807) _D; else slot 25: _C when
 // it gave, else _E (page 1). Page 0 with the answer 6 or page 1 close the menu. eax: the call's,
 // else the value tested last (0 here).
 INT_PTR CQEV_WINTER_EVENT_2009::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlayer)
@@ -706,12 +707,12 @@ INT_PTR CQEV_WINTER_EVENT_2009::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind
         (unsigned int)QuestScript::InquireItem(pPlayer, m_apszDropItem[0], 2, (DWORD)-1))
     {
         pContext->m_dwPage = 1;
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_psz854, dwAnswer, 1, dwHandler, 0, 0);
+        return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_psz854, dwAnswer, 1, dwHandler, 0, 0);
     }
     if (!QuestScript::InquireItem(pPlayer, m_apszDropItem[1], 2, (DWORD)-1))
     {
         pContext->m_dwPage = 1;
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_psz854, dwAnswer, 1, dwHandler, 0, 0);
+        return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)m_psz854, dwAnswer, 1, dwHandler, 0, 0);
     }
     pPlayer->FindEmptySlotNum(0, (DWORD_PTR)&dwResult);
     if ((WORD)dwResult == 0x1807)
@@ -1010,21 +1011,20 @@ int CQEV_PANDORA_BOX_100LV::SetupConfig()
     return 1;
 }
 
-// vf22 (0x872E20): one std::string, a g_pGameReferenceData assert and a reference lookup per
-// pair (a missing code name is dereferenced as in the binary), then std::map::insert.
-// BUG(GS-3854): level 28 is listed twice; the map keeps MOB_EVE_STRONG_WC_EARTHGHOST_CLON and
-// drops MOB_EVE_STRONG_AM_SOLDIER.
+// vf22 (0x872E20). Both level 28 entries belong in the ordered draw.
 void CQEV_PANDORA_BOX_100LV::SetupLevelMonsters()
 {
+    m_mapLevelMob.clear();
+    if (!g_pGameReferenceData)
+        return;
     for (size_t i = 0; i < sizeof(s_aPandoraLevelMob) / sizeof(s_aPandoraLevelMob[0]); ++i)
     {
         std::string strMob(s_aPandoraLevelMob[i].pszMob);
-        if (!g_pGameReferenceData)
-            BSAssertFail();
         const BYTE* pRefObj = g_pGameReferenceData->FindObjByCodeName(strMob);
+        if (!pRefObj)
+            continue;
         DWORD dwRefObjID = (DWORD)((const RefObjCommon*)pRefObj)->ID;
-        m_mapLevelMob.insert(std::multimap<int, DWORD>::value_type(s_aPandoraLevelMob[i].nLevel,
-                                                              dwRefObjID));
+        m_mapLevelMob.insert(std::make_pair(s_aPandoraLevelMob[i].nLevel, dwRefObjID));
     }
 }
 
@@ -1063,7 +1063,7 @@ int CQEV_PANDORA_BOX_100LV::GetLevelMonsters(int nLevel, DWORD* pdwRefObj, BYTE*
 IGObj* CQEV_PANDORA_BOX_100LV::SpawnPandoraBox(GOBJ_ENTRY_POINT* pPos, IGObj* pPlayer)
 {
     float fUnit = (float)((double)rand() / 32767.0);
-    float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+    float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
     GOBJ_PLACE place;
     QuestScript::ClearPlace(&place);
     place.wRegionID = pPos->wRegionID;
@@ -1133,7 +1133,8 @@ int CQEV_PANDORA_BOX_100LV::OnUseBox(IGObj* pPlayer, GOBJ_ENTRY_POINT* pPos)
     pJob->m_vecAction.push_back(pSpawn);
     GetSingleton_CEventDaemonMgr();     // the binary asserts 0xD6A9AC only
     GOBJ_POSITION pos;
-    DWORD dwPlace = *(const DWORD*)pBox->GetWorldID(&pos);
+    // 0x875DC7 uses the player from GetLevel, even though the box supplies the spawn position.
+    DWORD dwPlace = *(const DWORD*)pPlayer->GetWorldID(&pos);
     if (!CEventDaemonMgr::GenerateEventDaemon(pJob, dwPlace))
     {
         delete pJob;

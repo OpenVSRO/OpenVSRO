@@ -28,7 +28,7 @@ public:
     // InitMsgHandlers (0x401580): the base handlers, 0xA306, 0x6305 and 0x6308.
     virtual void InitMsgHandlers();                                             // 6
     // OnSessionCreated_EnforceUserLimit (0x4014b0): with a USER_LIMIT, an accepted session
-    // that makes the engine's session count exceed it is closed instead of being set up.
+    // that makes the accepted client count exceed it is closed instead of being set up.
     virtual void OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                   ServerFramework::CMassiveMsg* pMassive);       // 30
     // OnGlobalManagerCord_Send6306 (0x4015d0): the cord to the GlobalManager is up: the patch

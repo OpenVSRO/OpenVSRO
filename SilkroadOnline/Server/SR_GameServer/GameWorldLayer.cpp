@@ -351,8 +351,8 @@ void CGameWorldLayer::GiveExpToMembers(BOOL bAlliance, DWORD dwID, __int64 nMult
             return;
         }
         __int64 nExp = (__int64)(DWORD)((const RefLevelData*)pLevel)->GUST_Mob_Exp * nMultiplier;
-        // The sixth argument is a stale stack DWORD in the binary (slot 92 takes 0x18 bytes, five
-        // are pushed); 0 here.
+        // The last argument is pushed before the four __allmul arguments
+        // (0x5ECDE4 for a guild and 0x5ECF1E for an alliance).
         GObj_Cast(pPC)->OffsetExpPoint(0, 0, 0, (int)(DWORD)nExp, (int)(DWORD)(nExp >> 32), 0);
     }
 }
