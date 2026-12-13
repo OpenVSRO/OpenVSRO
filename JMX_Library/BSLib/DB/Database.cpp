@@ -1463,7 +1463,7 @@ int CDBTable::FetchBoundByOrdinal(int nConn, const char* pszSql, CDBRecordList* 
         return 0;
 
     SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER)(INT_PTR)nRowSize, 0);
-    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)nRows, 0);
+    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)(INT_PTR)nRows, 0);
     SQLSetStmtAttr(hStmt, SQL_ATTR_ROWS_FETCHED_PTR, &nFetched, 0);
 
     SQLRETURN nRet;
@@ -1540,7 +1540,7 @@ int CDBTable::FetchBoundSequential(int nConn, const char* pszSql, CDBRecordList*
         return 0;
 
     SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER)(INT_PTR)nRowSize, 0);
-    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)nRows, 0);
+    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)(INT_PTR)nRows, 0);
     SQLSetStmtAttr(hStmt, SQL_ATTR_ROWS_FETCHED_PTR, &nFetched, 0);
 
     SQLRETURN nRet;

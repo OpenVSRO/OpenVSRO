@@ -376,8 +376,9 @@ int CResourceMgr::ReleaseResObjectRef(IResObject* pResource)
 
 // 0xBE92B0: high word 2 or 3 selects the switch; the low word picks character (0), building (2) or simple
 // (the rest).
-// BUG(CL-1906): for high word 3 an out-of-range low word returns that signed low word as the pointer (the
-// movsx result is left in eax), not NULL.
+// For high word 3 the original compares the sign-extended low word unsigned (cmp eax,3 / ja 0xBE92F9), so
+// any low word outside 0..3, negative included, also creates a simple compound (0xBE92F9: mov ecx,0x11139A0;
+// jmp 0xBE8F70). For high word 2 an out-of-range low word returns 0 (eax cleared at 0xBE92B9).
 CCompoundObj* CreateCompoundByPackedType(DWORD dwPackedType)
 {
     WORD  wHigh = HIWORD(dwPackedType);
@@ -391,7 +392,7 @@ CCompoundObj* CreateCompoundByPackedType(DWORD dwPackedType)
         return 0;
 
     if (wLow < 0 || wLow > wLast)
-        return wHigh == 3 ? reinterpret_cast<CCompoundObj*>(static_cast<INT_PTR>(wLow)) : 0;
+        return wHigh == 3 ? g_poolCompSimple.New() : 0;
     switch (wLow)
     {
         case 0:  return g_poolCompChar.New();

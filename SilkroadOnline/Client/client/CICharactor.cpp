@@ -2504,7 +2504,7 @@ void CICharactor::DetachRide()
 CICharactor* CICharactor::GetDisplayCharacter()
 {
     CICharactor* pRide = GetRideObject();
-    if (!pRide || !pRide->m_pLodData->pRideModelFile)
+    if (!pRide || !m_pLodData->pRideModelFile)
         return this;
     return pRide;
 }
