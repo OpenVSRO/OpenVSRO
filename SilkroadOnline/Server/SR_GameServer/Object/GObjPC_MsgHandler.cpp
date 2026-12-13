@@ -5024,10 +5024,14 @@ void CGObjPC::OnBerserkReq(CMsg* pMsg)
         SendError(MSG_BERSERK_ACK, 3);
         return;
     }
+    // SECURITY: the client only ever sends kind 1 (CGInterface::ReleaseHwanIfFull ->
+    // SendHwanRelease(1), guarded by a full Hwan gauge). Any other kind is a crafted packet;
+    // refuse it like kind 0 instead of running SetBodyMode(byKind, 0xFF, 0.0f, 0), which would
+    // set an arbitrary, cost-free, non-expiring body mode (the "zerk" exploit). No BSAssertFail
+    // here: this path is attacker-triggerable, not a server invariant.
     if (byKind != 1)
     {
-        BSAssertFail();
-        SetBodyMode(byKind, 0xFF, 0.0f, 0);
+        SendError(MSG_BERSERK_ACK, 3);
         return;
     }
     m_SkillBlock.EndBuffsByFlags(4, NULL);

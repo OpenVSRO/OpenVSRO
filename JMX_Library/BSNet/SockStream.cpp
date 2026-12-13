@@ -1175,6 +1175,20 @@ int CSockStream::OnMsgReceivedAfterHandshake(CMsg* pMsg)
 {
     if (pMsg->GetOpcode() == SOCK_OP_FILE_DATA)
         return HandleFileTransferData(pMsg);
+    // SECURITY: 0x1002-0x1006 are local session events (SESSION_EVENT_CLOSED, _HANDSHAKED,
+    // _FILE_PROGRESS, _FILE_DONE, _FILE_FAILED), posted in-process by CSession::PostEvent. They
+    // are never a legitimate wire opcode (0x1001 is the file-data path handled above). Received
+    // from the network they would be dispatched to the session-event handlers - e.g.
+    // CServerProcessMain::OnMsg_1005 reads a raw IFile* out of the packet. Drop the packet and
+    // close the session; locally posted events do not pass through here, so they are unaffected.
+    WORD wOpcode = pMsg->GetOpcode();
+    if (wOpcode >= SESSION_EVENT_CLOSED && wOpcode <= SESSION_EVENT_FILE_FAILED)
+    {
+        NetEngineLog(0x1000000,
+                     "session %u sent local-event opcode 0x%X from the network; closing",
+                     GetOwnerSessionID(), wOpcode);
+        return SOCK_ERR_NO_HANDLER;
+    }
     if (!m_pTask || !m_pTask->m_pQueue || !m_pTask->m_pQueue->Push(pMsg))
         return SOCK_ERR_NO_HANDLER;
     return 0;

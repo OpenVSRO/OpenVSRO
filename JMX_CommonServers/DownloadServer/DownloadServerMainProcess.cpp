@@ -34,6 +34,51 @@ void CDownloadServerMainProcess::InitMsgHandlers()
     RegisterHandler(DOWNLOAD_MSG_PATCH_DONE_REQ, &CDownloadServerMainProcess::OnMsg_6308);
 }
 
+// SECURITY (not in the original): a client only ever requests patch files with the framework
+// file-transfer request (OnMsg_6004 -> ServerProcess_SendFileTo); the file bytes go back as
+// 0x1001 data handled below dispatch. Everything else the download server handles - the patch
+// relay and acks from the GlobalManager, certification, status - arrives only over a cord.
+bool CDownloadServerMainProcess::IsClientRequestAllowed(WORD wOpcode)
+{
+    switch (wOpcode)
+    {
+    case FILETRANS_OPCODE_REQ:  // 0x6004  "transfer this patch file, from this offset"
+        return true;
+    case 0x2001:                // framework introduction; OnMsg_2001 authenticates the peer by
+                                // module name + configured IP and drops a client that forges it.
+        return true;
+    case 0x2002:                // keep-alive: the client sends it during a long transfer.
+        return true;            // OnMsg_2002 ignores it.
+    default:
+        break;
+    }
+    // Local session events (0x1001-0x1006) are posted in-process, never received from the wire
+    // (BSNet drops 0x1002-0x1006 and routes 0x1001 as file data before dispatch).
+    return wOpcode >= 0x1001 && wOpcode <= 0x1006;
+}
+
+void CDownloadServerMainProcess::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+                                          CMassiveMsg* pMassive)
+{
+    WORD wOpcode = pMassive ? pMassive->m_wOpcode : pMsg->GetOpcode();
+    DWORD dwSessionID = pMassive ? pMassive->m_dw36 : pMsg->m_dwSessionID;
+    if (dwSessionID && g_pSelfBody && g_pSelfBody->nState == 5
+        && !IsClientRequestAllowed(wOpcode)
+        && !ServerCordMap_FindBySession(dwSessionID))
+    {
+        std::string strIP;
+        g_pBSNet->GetSessionPeerAddress(dwSessionID, &strIP, NULL, NULL);
+        LogPrintf(0x2000001,
+                  "[Whitelist] DownloadServer: session %u (%s) sent non-client opcode 0x%X; closing",
+                  dwSessionID, strIP.c_str(), wOpcode);
+        if (pMsg)
+            pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(dwSessionID, 1);
+        return;
+    }
+    CServerProcessMain::Dispatch(pMsg, dwRelayID, dwContext, pMassive);
+}
+
 // DL-002: count accepted clients, excluding outbound connections and established cords.
 void CDownloadServerMainProcess::OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                                                   CMassiveMsg* pMassive)

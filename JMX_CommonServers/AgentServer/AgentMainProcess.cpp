@@ -337,12 +337,23 @@ void CAgentMainProcess::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
     }
     if (dwSessionID && g_pSelfBody && g_pSelfBody->nState == 5)
     {
+        bool bIsCord = ServerCordMap_FindBySession(dwSessionID) != NULL;
         bool bCheckCord;
         if (!(wOpcode & 0x1000) && !IsClientMsgAllowed(pMsg, pMassive))
             bCheckCord = true;
         else
             bCheckCord = (wOpcode & 0x8800) != 0;
-        if (bCheckCord && !ServerCordMap_FindBySession(dwSessionID))
+        bool bRefuse = bCheckCord && !bIsCord;
+        // SECURITY (not in the original): before login a non-cord session has no user registered
+        // yet and may send only the login opcodes (IsClientMsgAllowed) and the local session
+        // events 0x1001-0x1006. This also rejects the in-game opcodes (bit 0x1000 set) that the
+        // test above would otherwise let through to be relayed. Once logged in, or over a cord,
+        // the original behaviour stands; the game server validates the in-world opcodes itself.
+        if (!bRefuse && !bIsCord && !g_UserManager.Find(dwSessionID)
+            && !IsClientMsgAllowed(pMsg, pMassive)
+            && !(wOpcode >= 0x1001 && wOpcode <= 0x1006))
+            bRefuse = true;
+        if (bRefuse)
         {
             if (pMsg)
                 pMsg->SkipRemaining();
