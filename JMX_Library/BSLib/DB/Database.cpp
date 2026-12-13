@@ -1432,9 +1432,13 @@ static int BoundRowSize(const CDBTableInfo* pInfo)
 {
     if (!pInfo || pInfo->m_nRowSize <= 0 || pInfo->m_nColumns <= 0
         || pInfo->m_nRowSize > DB_FETCH_BUFFER_SIZE
-        || pInfo->m_nColumns > (DB_FETCH_BUFFER_SIZE - pInfo->m_nRowSize) / 4)
+        || pInfo->m_nColumns > (DB_FETCH_BUFFER_SIZE - pInfo->m_nRowSize) / DB_INDICATOR_SIZE)
         return 0;
-    return pInfo->m_nRowSize + 4 * pInfo->m_nColumns;
+    // Each bound value is followed by its indicator, which is a SQLLEN (DB_INDICATOR_SIZE: 4 on
+    // x86, 8 on x64); the row layout below spaces them by DB_INDICATOR_SIZE, so the row must
+    // reserve that, not a hard-coded 4. A plain 4 undersizes the row on x64 and the array fetch
+    // overruns abBuffer.
+    return pInfo->m_nRowSize + DB_INDICATOR_SIZE * pInfo->m_nColumns;
 }
 
 int CDBTable::FetchBoundByOrdinal(int nConn, const char* pszSql, CDBRecordList* pList)
