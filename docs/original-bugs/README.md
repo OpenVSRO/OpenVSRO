@@ -39,12 +39,10 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [GWCERT-009](GWCERT-009.md) | Gateway cert | wrong | Joymax login-fail notice repeats the login request when parsing fails |
 | [GWCERT-011](GWCERT-011.md) | Gateway cert | wrong | Captcha failure counts per address never reset |
 | [GWCERT-012](GWCERT-012.md) | Gateway cert | minor | Handlers read the result row when the query returned none |
-| [MM-003](MM-003.md) | MachineManager | wrong | WM_CLOSE to a windowless module goes to MachineManager's own queue; the module is always killed after the timeout |
 | [NET-003](NET-003.md) | NetEngine | wrong | `Connect` and `AddKeepAliveTarget` resolve the bind address but never use it |
 | [NET-007](NET-007.md) | NetEngine | wrong | A session whose socket cannot be attached stays registered after its connect event |
 | [NET-008](NET-008.md) | NetEngine | wrong | A file transfer offset only moves the byte counter, not the file position |
 | [NET-011](NET-011.md) | NetEngine | wrong | Accepted sessions are announced before the peer address is stored |
-| [NET-012](NET-012.md) | NetEngine | minor | Keep-alive reconnects block with the lock held, stalling session closes |
 | [SEC-001](SEC-001.md) | Security | wrong | Blowfish encryption does not pad buffers shorter than 7 bytes and reads 8 source bytes |
 | [THREAD-005](THREAD-005.md) | Threads | crash | Task destructor clears its thread manager first, so worker threads are never stopped |
 | [SOCK-005](SOCK-005.md) | Sockets | crash | A datagram without a message task is released twice (unreachable today) |
@@ -133,7 +131,6 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [GS-691](GS-691.md) | SR_GameServer player | minor | The level-up loop compares the row offset with 0x1B6, never reached |
 | [GS-692](GS-692.md) | SR_GameServer player | minor | The type filter of the interaction NPC is half uninitialised |
 | [GS-693](GS-693.md) | SR_GameServer player | wrong | The new guild ID of a player is stored without a dirty bit |
-| [GS-694](GS-694.md) | SR_GameServer player | wrong | The failed package item job is read at the update offset of another job |
 | [GS-695](GS-695.md) | SR_GameServer player | wrong | A changed nick name is not added to the name map |
 | [GS-696](GS-696.md) | SR_GameServer player | wrong | The WORD of a package result is compared with two 32-bit codes |
 | [GS-697](GS-697.md) | SR_GameServer player | wrong | The out-of-stock error of a package purchase is cut to a byte |
@@ -170,7 +167,6 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [GS-1071](GS-1071.md) | SR_GameServer AI hive | minor | OnNestLeave clamps a pick % (n+1), so the last nest is chosen twice as often |
 | [GS-1073](GS-1073.md) | SR_GameServer AI hive | wrong | UpdateSpawnRate divides by a MaxCount of 0 |
 | [GS-1171](GS-1171.md) | SR_GameServer quest manager | crash | sub_580240 erases inside a ++ loop; erasing the last value steps past the end and throws out_of_range |
-| [GS-1331](GS-1331.md) | SR_GameServer skills | wrong | The party test of the skill areas reads +0x1CB8 of characters that are not players |
 | [GS-1333](GS-1333.md) | SR_GameServer skills | minor | The stun test of a shield is dead code: any shield keeps 'st' away |
 | [GS-1334](GS-1334.md) | SR_GameServer skills | wrong | The attack rate of an area attack is divided by every target's parameter 57 in turn |
 | [GS-1352](GS-1352.md) | SR_GameServer skills | minor | The MP drain of a 'dmgt' skill is capped by the target's HP instead of its MP |
@@ -237,7 +233,6 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [GS-3730](GS-3730.md) | SR_GameServer quest scripts | wrong | LuaSetStep reads the quest ID twice and stores it as the step |
 | [GS-3731](GS-3731.md) | SR_GameServer quest scripts | minor | LuaQuestChk returns two results without pushing them |
 | [GS-3311](GS-3311.md) | SR_GameServer skill | minor | The attack link tick clears the target ID of the first target block instead of the second |
-| [GS-3312](GS-3312.md) | SR_GameServer skill | minor | The parasite spread reads the party (+0x1CB8) of a non-player caster |
 | [GS-3750](GS-3750.md) | SR_GameServer quests | minor | QNO_RM_OLDWOMAN_2 switches the completion chat of the quest object for every player |
 | [GS-3751](GS-3751.md) | SR_GameServer quests | wrong | The kind-11 time mission of QNO_RM_OLDWOMAN_2 is smaller than the mission handler reads |
 | [GS-3752](GS-3752.md) | SR_GameServer quests | minor | QNO_EU_EASTEU_14_1 shows the "cannot pay" text of QNO_EU_IVY_1 |

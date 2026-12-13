@@ -35,7 +35,7 @@ void CDownloadServerMainProcess::InitMsgHandlers()
 }
 
 // DL-002: count accepted clients, excluding outbound connections and established cords.
-void CDownloadServerMainProcess::OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+void CDownloadServerMainProcess::OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                                   CMassiveMsg* pMassive)
 {
     if (g_dwDownloadUserLimit != (DWORD)-1)
@@ -85,7 +85,7 @@ void CDownloadServerMainProcess::OnFileFailed(DWORD)
 // 0xA306 (massive): BYTE result (2: failed), then the module versions and the patch files of the
 // DivisionManager, each as (record, BYTE more)... after a first BYTE more. The same code as
 // CGatewayMainProcess::OnMsg_A306.
-void CDownloadServerMainProcess::OnMsg_A306(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
+void CDownloadServerMainProcess::OnMsg_A306(CMsg*, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     BYTE b;
     *pMassive >> b;
@@ -123,7 +123,7 @@ void CDownloadServerMainProcess::OnMsg_A306(CMsg*, DWORD, DWORD, CMassiveMsg* pM
 // the directory "<module ID>_<byte 9>" of the last record.
 // Without records there is nothing to fetch (the original built the directory name from
 // uninitialised bytes and the fetch asserted).
-void CDownloadServerMainProcess::OnMsg_6305(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
+void CDownloadServerMainProcess::OnMsg_6305(CMsg*, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     ModuleVersion_FreeAllData();
     ModuleVersionList* pModules = new ModuleVersionList;
@@ -164,7 +164,7 @@ void CDownloadServerMainProcess::OnMsg_6305(CMsg*, DWORD, DWORD, CMassiveMsg* pM
 }
 
 // Relayed: closes the client sessions and the open files, answers 0xA309 {1}.
-void CDownloadServerMainProcess::OnMsg_6308(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CDownloadServerMainProcess::OnMsg_6308(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     g_pBSNet->CleanupDisconnectedSessions();
     g_pBSNet->CloseAllFiles();
