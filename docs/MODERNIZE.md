@@ -288,6 +288,7 @@ Not caused by a compiler, found by these tests:
 | | the Lua state of the event scripts was closed once per event at the exit |
 | | a server that ended before its start was complete crashed |
 | | the XTrap functions were called when the DLL was missing |
+| | a bound database fetch reserved 4 bytes for each column's indicator, but the row layout spaces them by a `SQLLEN`; on x64 (8-byte `SQLLEN`) loading the reference tables overran the fetch buffer |
 
 ## Merging upstream
 
