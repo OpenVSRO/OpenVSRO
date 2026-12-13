@@ -47,6 +47,8 @@ bool CDownloadServerMainProcess::IsClientRequestAllowed(WORD wOpcode)
     case 0x2001:                // framework introduction; OnMsg_2001 authenticates the peer by
                                 // module name + configured IP and drops a client that forges it.
         return true;
+    case 0x2002:                // keep-alive: the client sends it during a long transfer.
+        return true;            // OnMsg_2002 ignores it.
     default:
         break;
     }

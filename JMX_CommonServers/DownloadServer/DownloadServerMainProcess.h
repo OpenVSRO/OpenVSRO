@@ -28,9 +28,10 @@ public:
     // InitMsgHandlers (0x401580): the base handlers, 0xA306, 0x6305 and 0x6308.
     virtual void InitMsgHandlers();                                             // 6
     // SECURITY (not in the original): client-opcode whitelist. In service a session that is not
-    // an established server cord may send only the framework file-transfer request; every other
-    // handler (patch relay, acks, certification, status) is cord-only. Overrides the framework
-    // dispatch (vtable slot 8). Overriding an existing virtual does not change the layout.
+    // an established server cord may send only the framework file-transfer request, the
+    // introduction and the keep-alive; every other handler (patch relay, acks, certification,
+    // status) is cord-only. Overrides the framework dispatch (vtable slot 8). Overriding an
+    // existing virtual does not change the layout.
     virtual void Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                           ServerFramework::CMassiveMsg* pMassive);              // 8
     // The opcodes a non-cord (client) session may send to the download server.

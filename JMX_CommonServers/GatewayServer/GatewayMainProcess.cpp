@@ -152,6 +152,8 @@ bool CGatewayMainProcess::IsClientRequestAllowed(WORD wOpcode)
                                         // it becomes a cord. OnMsg_2001 authenticates it by module
                                         // name + configured IP and drops a client that forges it.
         return true;
+    case 0x2002:                        // keep-alive: the client sends it while it waits (login
+        return true;                    // screen, shard list). OnMsg_2002 ignores it.
     default:
         break;
     }
