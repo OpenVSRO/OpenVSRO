@@ -1,6 +1,8 @@
 #pragma once
 
 #include <windows.h>
+#include <map>
+#include <string>
 
 #include "ServerFramework/Win32Dialog.h"
 
@@ -32,7 +34,8 @@ public:
     LRESULT OnCreateGMCall(WPARAM wParam, LPARAM lParam);   // 0x10001E30 "Create GM Call"
 
 public:
-    DWORD   m_dw7C;     // +7C  never set nor read
+    typedef std::map<std::string, WORD> PendingCalls;
+    PendingCalls* m_pPending; // +7C  original unused slot
     HWND    m_hShard;   // +80
 };
 

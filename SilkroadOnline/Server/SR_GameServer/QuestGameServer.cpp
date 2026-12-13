@@ -279,7 +279,7 @@ INT_PTR Quest::CGameServer::SpawnMonster(const DWORD* pdwWorldInstance, BYTE byK
             return 0;
     }
     void* pTactics = GetSingleton_CGameReferenceData()->FindTactics(dwTacticsID);
-    float fAngle = (float)((double)(WORD)dwAngle * 0.01745329238474369);
+    float fAngle = (float)((double)(WORD)dwAngle * EngineAngle::RadiansPerDegree);
     IGObj* pSpawnOwner = NULL;
     if (byKind == 2)
     {

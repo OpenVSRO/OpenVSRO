@@ -9,6 +9,15 @@
 
 #include "BSNet/NetEngineLog.h"
 
+// 0x2209 wraps a session DWORD and the original opcode before the payload.
+static WORD DumpOpcode(CMsg* pMsg)
+{
+    WORD wOpcode = *pMsg->m_pOpcode;
+    if (wOpcode == 0x2209 && pMsg->m_wWritePos >= 12 && pMsg->m_nCapacity >= 12)
+        return *(WORD*)pMsg->PtrAt(10);
+    return wOpcode;
+}
+
 #ifdef JMX_FRAMEWORK_2011
 void CMsgPool::DumpEntries(int nThreshold)
 {
@@ -25,9 +34,7 @@ void CMsgPool::DumpEntries(int nThreshold)
     for (InUseSet::iterator it = m_setInUse.begin(); it != m_setInUse.end(); ++it)
     {
         CMsg* pMsg = *it;
-        DWORD dwOpcode = *pMsg->m_pOpcode;
-        if (dwOpcode == 0x2209)
-            dwOpcode = *(WORD*)pMsg->PtrAt(10);
+        DWORD dwOpcode = DumpOpcode(pMsg);
         CountMap::iterator itCount = mapCount.find(dwOpcode);
         DWORD dwCount = 0;
         if (itCount == mapCount.end())
@@ -44,11 +51,18 @@ void CMsgPool::DumpEntries(int nThreshold)
             nLines < 1000)
         {
             char szText[504];
-            WORD wLen = *(WORD*)pMsg->PtrAt(10);
-            BYTE* pText = pMsg->PtrAt(12);
+            const int nText = *pMsg->m_pOpcode == 0x2209 ? 18 : 12;
+            const int nEnd = pMsg->m_wWritePos < pMsg->m_nCapacity
+                                ? pMsg->m_wWritePos : pMsg->m_nCapacity;
+            if (nEnd < nText)
+                continue;
+            WORD wLen = *(WORD*)pMsg->PtrAt(nText - 2);
+            if (wLen > nEnd - nText)
+                continue;
             if (wLen > 500)
                 wLen = 500;
-            memcpy(szText, pText, wLen);
+            if (wLen)
+                memcpy(szText, pMsg->PtrAt(nText), wLen);
             szText[wLen] = 0;
 
             SYSTEMTIME st;
@@ -80,7 +94,7 @@ void CMsgPool::DumpEntries(int nThreshold)
 
 BOOL CMsgPool::AllocItemBlock()
 {
-    if (m_FreeQue.GetSize())
+    if (m_nItemsPerBlock <= 0 || m_FreeQue.GetSize())
         return FALSE;
 
     try
@@ -115,9 +129,7 @@ void CMsgPool::WriteAllocatorExceptionLog()
     CountMap mapCount;
     for (InUseSet::iterator it = m_setInUse.begin(); it != m_setInUse.end(); ++it)
     {
-        DWORD dwOpcode = *(*it)->m_pOpcode;
-        if (dwOpcode == 0x2209)
-            dwOpcode = *(WORD*)(*it)->PtrAt(10);
+        DWORD dwOpcode = DumpOpcode(*it);
         CountMap::iterator itCount = mapCount.find(dwOpcode);
         if (itCount == mapCount.end())
             mapCount.insert(CountMap::value_type(dwOpcode, 1));
@@ -149,9 +161,7 @@ void CMsgPool::DumpEntries()
     for (InUseSet::iterator it = m_setInUse.begin(); it != m_setInUse.end(); ++it)
     {
         CMsg* pMsg = *it;
-        DWORD dwOpcode = *pMsg->m_pOpcode;
-        if (dwOpcode == 0x2209)
-            dwOpcode = *(WORD*)pMsg->PtrAt(10);
+        DWORD dwOpcode = DumpOpcode(pMsg);
         CountMap::iterator itCount = mapCount.find(dwOpcode);
         if (itCount == mapCount.end())
             mapCount.insert(CountMap::value_type(dwOpcode, 1));
@@ -208,6 +218,8 @@ CMsg* CMsgPool::Alloc()
     {
         AllocItemBlock();
         pMsg = AllocFromFreeQueue();
+        if (!pMsg)
+            return NULL;
     }
     ++m_nInUse;
     return pMsg;

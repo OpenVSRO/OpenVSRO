@@ -34,6 +34,8 @@ BOOL CSockSystem::Initialize(BYTE bLow, BYTE bHigh)
 BOOL Winsock_LoadAcceptExFuncs()
 {
     SOCKET s = socket(AF_INET, SOCK_STREAM, 0);
+    if (s == INVALID_SOCKET)
+        return FALSE;
     DWORD cbBytes = 0;
     HMODULE hModule = NULL;
 
@@ -42,6 +44,8 @@ BOOL Winsock_LoadAcceptExFuncs()
                  &g_pfnAcceptEx, sizeof(g_pfnAcceptEx), &cbBytes, NULL, NULL) == SOCKET_ERROR)
     {
         hModule = LoadLibraryA("mswsock.dll");
+        if (!hModule)
+            goto failed;
         g_pfnAcceptEx = (LPFN_ACCEPTEX)GetProcAddress(hModule, "AcceptEx");
         if (!g_pfnAcceptEx)
             goto failed;
@@ -53,6 +57,10 @@ BOOL Winsock_LoadAcceptExFuncs()
                      &g_pfnGetAcceptExSockaddrs, sizeof(g_pfnGetAcceptExSockaddrs), &cbBytes, NULL,
                      NULL) == SOCKET_ERROR)
         {
+            if (!hModule)
+                hModule = LoadLibraryA("mswsock.dll");
+            if (!hModule)
+                goto failed;
             g_pfnGetAcceptExSockaddrs = (LPFN_GETACCEPTEXSOCKADDRS)GetProcAddress(
                 hModule, "GetAcceptExSockaddrs");
             if (!g_pfnGetAcceptExSockaddrs)
@@ -66,6 +74,10 @@ BOOL Winsock_LoadAcceptExFuncs()
                      &g_pfnTransmitFile, sizeof(g_pfnTransmitFile), &cbBytes, NULL,
                      NULL) == SOCKET_ERROR)
         {
+            if (!hModule)
+                hModule = LoadLibraryA("mswsock.dll");
+            if (!hModule)
+                goto failed;
             g_pfnTransmitFile = (LPFN_TRANSMITFILE)GetProcAddress(hModule, "TransmitFile");
             if (!g_pfnTransmitFile)
                 goto failed;

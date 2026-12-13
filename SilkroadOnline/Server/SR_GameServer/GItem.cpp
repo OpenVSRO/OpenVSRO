@@ -1,4 +1,5 @@
 #include "SR_GameServer/GItem.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -177,7 +178,7 @@ const ITEM_MAGTEXT s_aGetText[] =
     { 0x72736C69, "resist sleep +%d%%",     MAGTEXT_VALUE,              0 },    // 'rsli'
     { 0x72737469, "resist stun +%d%%",      MAGTEXT_VALUE,              0 },    // 'rsti'
     { 0x73747276, "avatar str +%d",         MAGTEXT_VALUE,              0 },    // 'strv'
-    { 0x756D7075, "NASRUN umpc +%d%%",      MAGTEXT_VALUE,              0 },    // 'umpu'
+    { 0x756D6475, "NASRUN umpc +%d%%",      MAGTEXT_VALUE,              0 },    // 'umdu'
 };
 
 // sub_491BD0 (the entries with bCheck assert a failed format).
@@ -189,7 +190,7 @@ const ITEM_MAGTEXT s_aAppendText[] =
     { 0x72646969, "resist disease +%d%%",   MAGTEXT_VALUE,              1 },    // 'rdii'
     { 0x6E726570, "unreparable",            MAGTEXT_NONE,               1 },    // 'nrep'
     { 0x72637369, "resist csmp +%d%%",      MAGTEXT_VALUE,              1 },    // 'rcsi'
-    { 0x756D7075, "NASRUN umdc +%d%%",      MAGTEXT_VALUE,              1 },    // 'umpu'
+    { 0x756D6475, "NASRUN umdc +%d%%",      MAGTEXT_VALUE,              1 },    // 'umdu'
     { 0x73747261, "Ava str +%d",            MAGTEXT_VALUE,              1 },    // 'stra'
     { 0x72737469, "resist stun +%d%%",      MAGTEXT_VALUE,              1 },    // 'rsti'
     { 0x736F6C69, "solid(%d%%): %d",        MAGTEXT_DESC14_VALUE,       0 },    // 'soli'
@@ -702,7 +703,7 @@ int CGItem::DropToGround(DWORD dwWorldRegion, DWORD_PTR dwPlace00, DWORD_PTR dwP
             break;
         }
     }
-    float fAngle = (float)((float)(rand() / 32767.0) * 6.283185482025146 + 0.0);
+    float fAngle = (float)((float)(rand() / 32767.0) * EngineAngle::TwoPi + 0.0);
     float fRandom = (float)(rand() / 32767.0);
     float fDistance = fMin + (fMax - fMin) * fRandom;
     float fDX = (float)cos(fAngle) * fDistance;
@@ -733,14 +734,14 @@ int CGItem::DropToGround(DWORD dwWorldRegion, DWORD_PTR dwPlace00, DWORD_PTR dwP
     place2.x = x;
     place2.y = y;
     place2.z = z;
-    float fDir = (float)((float)(rand() / 32767.0) * 6.283185482025146 + 0.0);
+    float fDir = (float)((float)(rand() / 32767.0) * EngineAngle::TwoPi + 0.0);
     int nResult = EnterWorld(dwWorldRegion, place, place2, fDir, dwFlag);
     if (nResult)
         return nResult;
 
     place = *(GOBJ_PLACE*)&m_WorldContext.m_dw08;
     place2 = place;
-    fDir = (float)((float)(rand() / 32767.0) * 6.283185482025146 + 0.0);
+    fDir = (float)((float)(rand() / 32767.0) * EngineAngle::TwoPi + 0.0);
     return EnterWorld(dwWorldRegion, place, place2, fDir, dwFlag);
 }
 

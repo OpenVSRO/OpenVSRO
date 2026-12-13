@@ -180,7 +180,7 @@ int CBasicQuest::CanStartTutorial2(IGObj* pPlayer, IGObj* pNPC, int bTimerFree, 
         for (it = m_vecPreQuest.begin(); it != m_vecPreQuest.end(); ++it, ++nIndex)
         {
             DWORD dwQuestID = g_pEventGameServer->GetQuestIDByCodeName(it->c_str());
-            if (pPlayer->GetQuestAchievementCount(dwQuestID) < m_abPreQuestCount[nIndex])
+            if (pPlayer->GetQuestAchievementCount(dwQuestID) < (nIndex < 8 ? m_abPreQuestCount[nIndex] : 1))
                 return 0;
         }
         for (it = m_vecFinishedQuest.begin(); it != m_vecFinishedQuest.end(); ++it)
@@ -207,11 +207,11 @@ int CBasicQuest::CanStartTutorial2(IGObj* pPlayer, IGObj* pNPC, int bTimerFree, 
         if (!m_vecAnyPreQuest.empty())
         {
             BOOL bAny = FALSE;
-            for (it = m_vecAnyPreQuest.begin(); it != m_vecAnyPreQuest.end(); ++it)
+            nIndex = 0;
+            for (it = m_vecAnyPreQuest.begin(); it != m_vecAnyPreQuest.end(); ++it, ++nIndex)
             {
                 DWORD dwQuestID = g_pEventGameServer->GetQuestIDByCodeName(it->c_str());
-                // BUG(GS-2461): as CBasicQuest::CanStart, the index the m_vecPreQuest loop ended at.
-                if (pPlayer->GetQuestAchievementCount(dwQuestID) >= m_abPreQuestCount[nIndex])
+                if (pPlayer->GetQuestAchievementCount(dwQuestID) >= (nIndex < 8 ? m_abPreQuestCount[nIndex] : 1))
                     bAny = TRUE;
             }
             if (!bAny)

@@ -139,15 +139,16 @@ bool CServerArchitectureView::Create(HINSTANCE hInstance, HWND hParent, RECT rc,
     InsertMsgHandler(WM_SERVER_ARCH_LOADED, &CServerArchitectureView::OnArchLoaded);
     InsertMsgHandler(WM_SERVER_CORD_CHANGED, &CServerArchitectureView::OnCordChanged);
     InsertMsgHandler(WM_SERVER_BODY_CHANGED, &CServerArchitectureView::OnBodyChanged);
-    Show(SW_SHOW);
-    Update();
-
     HDC hDC = GetDC(m_hWnd);
+    if (!hDC)
+        return false;
     m_hMemDC = CreateCompatibleDC(hDC);
-    m_hMemBitmap = CreateCompatibleBitmap(hDC, GetSystemMetrics(SM_CXSCREEN),
-                                          GetSystemMetrics(SM_CYSCREEN));
-    SelectObject(m_hMemDC, m_hMemBitmap);
+    m_hMemBitmap = CreateCompatibleBitmap(hDC, GetSystemMetrics(SM_CXFULLSCREEN),
+                                          GetSystemMetrics(SM_CYFULLSCREEN));
+    bool bReady = m_hMemDC && m_hMemBitmap && SelectObject(m_hMemDC, m_hMemBitmap);
     ReleaseDC(m_hWnd, hDC);
+    if (!bReady)
+        return false;
 
     HMODULE hRes = g_hServerFrameworkRes;
     m_ahStateIcon[0] = LoadIconA(hRes, MAKEINTRESOURCEA(IDI_ARCH_STATE0));
@@ -166,6 +167,8 @@ bool CServerArchitectureView::Create(HINSTANCE hInstance, HWND hParent, RECT rc,
 #endif
     m_hOverlayIcon = LoadIconA(g_hServerFrameworkRes, MAKEINTRESOURCEA(IDI_ARCH_OVERLAY));
     g_hServerArchView = m_hWnd;
+    Show(SW_SHOW);
+    Update();
     return true;
 }
 
@@ -175,20 +178,30 @@ bool CServerArchitectureView::Destroy()
     for (int i = 0; i < ARCH_VIEW_ICON_COUNT; ++i)
         m_ahStateIcon[i] = NULL;
     m_hOverlayIcon = NULL;
+    if (g_hServerArchView == m_hWnd)
+        g_hServerArchView = NULL;
     if (m_hMemDC)
-    {
         DeleteDC(m_hMemDC);
+    if (m_hMemBitmap)
         DeleteObject(m_hMemBitmap);
-    }
+    m_hMemDC = NULL;
+    m_hMemBitmap = NULL;
+    m_pRoot = NULL;
+    m_pSelected = NULL;
     m_mapNode.clear();
     m_mapCord.clear();
-    return DestroyWindowBase();
+    return m_hWnd && DestroyWindowBase();
 }
 
 LRESULT CServerArchitectureView::OnPaint(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
     PAINTSTRUCT ps;
     HDC hDC = BeginPaint(m_hWnd, &ps);
+    if (!m_hMemDC || !m_hMemBitmap)
+    {
+        EndPaint(m_hWnd, &ps);
+        return 0;
+    }
     RECT rcClient;
     GetClientRect(&rcClient);
     COLORREF clrLine = GetSysColor(COLOR_3DFACE);
@@ -339,8 +352,15 @@ bool CServerArchitectureView::RebuildTopology()
 {
     // Rebuilt from scratch: entries of removed bodies would point to freed records and the
     // child lists would grow on every rebuild.
+    m_pSelected = NULL;
+    m_pRoot = NULL;
+    m_bPanning = false;
+    if (GetCapture() == m_hWnd)
+        ReleaseCapture();
     m_mapNode.clear();
     m_mapCord.clear();
+    if (!g_pServerBodyList || !g_pServerCordList || !g_pSelfBody)
+        return false;
     ServerBodyList* pBodyList = g_pServerBodyList;
     for (ServerBodyList::iterator it = pBodyList->begin(); it != pBodyList->end(); ++it)
     {
@@ -348,7 +368,7 @@ bool CServerArchitectureView::RebuildTopology()
         ARCH_VIEW_ENTRY entry;
         entry.pBody = pBody;
         entry.dw20 = 0;
-        entry.pParent = (ARCH_VIEW_ENTRY*)(INT_PTR)(rand() % 2);
+        entry.pParent = NULL;
         SetRect(&entry.rc, 0, 0, m_nNodeWidth, m_nNodeHeight);
         m_mapNode.insert(std::make_pair(pBody->wID, entry));
     }
@@ -357,36 +377,32 @@ bool CServerArchitectureView::RebuildTopology()
     for (ServerCordList::iterator it = pCordList->begin(); it != pCordList->end(); ++it)
         m_mapCord.insert(std::make_pair((*it)->dwID, *it));
 
-    m_pRoot = NULL;
+    // Link in map order so siblings retain their original layout order.
     for (ArchViewNodeMap::iterator it = m_mapNode.begin(); it != m_mapNode.end(); ++it)
     {
         ARCH_VIEW_ENTRY* pEntry = &it->second;
         if (pEntry->pBody->wParentID)
             pEntry->pParent = FindItem(pEntry->pBody->wParentID);
-        for (ArchViewNodeMap::iterator itChild = m_mapNode.begin(); itChild != m_mapNode.end();
-             ++itChild)
-        {
-            if (itChild->second.pBody->wParentID == pEntry->pBody->wID)
-                pEntry->listChild.push_back(&itChild->second);
-        }
+        if (pEntry->pParent)
+            pEntry->pParent->listChild.push_back(pEntry);
     }
 
-    for (ARCH_VIEW_ENTRY* p = FindItem(g_pSelfBody->wParentID); p;
-         p = FindItem(p->pBody->wParentID))
+    ARCH_VIEW_ENTRY* pRoot = FindItem(g_pSelfBody->wID);
+    if (!pRoot)
+        return false;
+    size_t nRemaining = m_mapNode.size();
+    while (pRoot->pParent)
     {
-        m_pRoot = p;
+        if (--nRemaining == 0)
+            return false; // Parent cycle: do not enter recursive layout.
+        pRoot = pRoot->pParent;
     }
-    if (!m_pRoot)
-    {
-        m_pRoot = FindItem(g_pSelfBody->wID);
-        if (!m_pRoot)
-            return false;
-    }
+    m_pRoot = pRoot;
 
     RECT rc;
     LayoutNodeTree(&rc, m_pRoot, 0, 0, 0);
     StackUnplacedNodes(&rc);
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return true;
 }
 
@@ -422,7 +438,10 @@ RECT* CServerArchitectureView::StackUnplacedNodes(RECT* pOut)
     pOut->top = 0;
     pOut->right = 0;
     pOut->bottom = 0;
-    int x = FindItem(g_pSelfBody->wID)->rc.left;
+    ARCH_VIEW_ENTRY* pSelf = g_pSelfBody ? FindItem(g_pSelfBody->wID) : NULL;
+    if (!pSelf)
+        return pOut;
+    int x = pSelf->rc.left;
     int y = -(m_nNodeHeight + m_nGapY);
     for (ArchViewNodeMap::iterator it = m_mapNode.begin(); it != m_mapNode.end(); ++it)
     {
@@ -534,6 +553,8 @@ LRESULT CServerArchitectureView::OnLButtonDown(WPARAM /*wParam*/, LPARAM lParam)
     m_nLastY = pt.y;
     ARCH_VIEW_ENTRY* pHit = HitTestNode(pt);
     m_pSelected = NULL;
+    m_bPanning = false;
+    SetCapture(m_hWnd);
     if (pHit)
     {
         m_hCursor = LoadCursorA(NULL, IDC_ARROW);
@@ -541,30 +562,34 @@ LRESULT CServerArchitectureView::OnLButtonDown(WPARAM /*wParam*/, LPARAM lParam)
     }
     else
     {
-        SetCapture(m_hWnd);
         m_bPanning = true;
         m_hCursor = LoadCursorA(NULL, IDC_HAND);
     }
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     SetCursor(m_hCursor);
     return 0;
 }
 
 LRESULT CServerArchitectureView::OnLButtonUp(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    ReleaseCapture();
+    if (GetCapture() == m_hWnd)
+        ReleaseCapture();
     m_pSelected = NULL;
     m_bPanning = false;
     m_hCursor = LoadCursorA(NULL, IDC_ARROW);
     SetCursor(m_hCursor);
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 
 LRESULT CServerArchitectureView::OnMouseMove(WPARAM wParam, LPARAM lParam)
 {
-    if (!(wParam & MK_LBUTTON))
+    if (!(wParam & MK_LBUTTON) || GetCapture() != m_hWnd)
+    {
+        if (m_bPanning || m_pSelected)
+            OnLButtonUp(0, 0);
         return 0;
+    }
 
     int x = (short)LOWORD(lParam);
     int y = (short)HIWORD(lParam);
@@ -589,7 +614,7 @@ LRESULT CServerArchitectureView::OnMouseMove(WPARAM wParam, LPARAM lParam)
     m_nLastX = x;
     m_nLastY = y;
     if (delta.x || delta.y)
-        Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+        Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 
@@ -652,7 +677,7 @@ LRESULT CServerArchitectureView::OnRButtonUp(WPARAM /*wParam*/, LPARAM /*lParam*
         else
             bRedraw = false;
         if (bRedraw)
-            Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+            Redraw(RDW_INVALIDATE | RDW_ERASE);
     }
     DestroyMenu(hView);
     DestroyMenu(hMenu);
@@ -667,13 +692,13 @@ LRESULT CServerArchitectureView::OnArchLoaded(WPARAM /*wParam*/, LPARAM /*lParam
 
 LRESULT CServerArchitectureView::OnCordChanged(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 
 LRESULT CServerArchitectureView::OnBodyChanged(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 

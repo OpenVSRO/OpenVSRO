@@ -224,21 +224,10 @@ CRTNavCellTri* CRTNavCellTri::AddSide(DWORD_PTR dwSide)
     return this;
 }
 
-// sub_9C0270. The length is compared as a double with 0.2f.
+// sub_9C0270
 int CRTNavCellTri::StepToCenter(Point2D* pPoint) const
 {
-    Point2D dir;
-    dir.x = m_f18 - pPoint->x;
-    dir.z = m_f1C - pPoint->z;
-    double dLength = sqrt((double)(dir.x * dir.x + dir.z * dir.z));
-    if (dLength > (double)0.2f)
-    {
-        NavEdgeLine::Normalize(&dir);
-        dir.x = dir.x * 0.2f;
-        dir.z = 0.2f * dir.z;
-    }
-    pPoint->x = pPoint->x + dir.x;
-    pPoint->z = pPoint->z + dir.z;
+    NavEdgeLine::StepTowardCenter(pPoint, m_f18, m_f1C);
     return 1;
 }
 

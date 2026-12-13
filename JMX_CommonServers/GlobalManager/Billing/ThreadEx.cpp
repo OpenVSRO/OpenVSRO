@@ -29,7 +29,7 @@ HANDLE CThreadEx::GetThreadHandle() const
 BOOL CThreadEx::Create(void* pArg, int nPriority, unsigned nStackSize)
 {
     if (m_hThread)
-        BSAssertFail();
+        return FALSE;
     unsigned nThreadID;
     m_hThread = (HANDLE)_beginthreadex(NULL, nStackSize, CThreadEx::ThreadProc, pArg,
                                        CREATE_SUSPENDED, &nThreadID);
@@ -74,15 +74,10 @@ void CThreadEx::Close()
 {
     if (!m_hThread)
         return;
-    DWORD dwExitCode;
-    if (!GetExitCodeThread(m_hThread, &dwExitCode)
-        && !BSAssertDialog(24, s_szThreadExFile, "GetExitCodeThread(m_hThread, &dwExitCode)"))
-    {
-        DebugBreak();
-    }
-    if (dwExitCode == STILL_ACTIVE)
+    if (WaitForSingleObject(m_hThread, 0) == WAIT_TIMEOUT)
         TerminateThread(m_hThread, (DWORD)-1);
     CloseHandle(m_hThread);
+    m_hThread = NULL;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -95,11 +90,16 @@ CThreadExMgr::~CThreadExMgr()
 
 BOOL CThreadExMgr::CreateThread()
 {
+    if (!m_pIOCP || !m_pIOCP->m_hIOCP || !m_pWork)
+        return FALSE;
     CThreadEx* pThread = new CThreadEx(this);
     if (!pThread)
         return FALSE;
     if (!pThread->Create(this, m_nPriority, m_nStackSize))
+    {
+        delete pThread;
         return FALSE;
+    }
     m_vecThread.push_back(pThread);
     return TRUE;
 }
@@ -158,11 +158,15 @@ DWORD CThreadExMgr::WorkLoop()
 {
     for (;;)
     {
-        ULONG_PTR dwKey;
-        DWORD dwBytes;
-        LPOVERLAPPED pOverlapped;
+        ULONG_PTR dwKey = 0;
+        DWORD dwBytes = 0;
+        LPOVERLAPPED pOverlapped = NULL;
         if (!m_pIOCP->GetStatus(&dwKey, &dwBytes, &pOverlapped))
+        {
+            if (!pOverlapped)
+                return GetLastError();
             continue;
+        }
         if (!dwKey && !dwBytes && !pOverlapped)
             return 0;
         m_pWork->DoWork(dwKey, dwBytes, pOverlapped);

@@ -228,10 +228,11 @@ int RefMagicOptTables::PickDropClass(int nSel, DWORD dwKey, float fRate, DWORD d
     float fDiff = (float)(fRate - 1.0);
     fDiff = (float)fabs(fDiff);
     DWORD dwValue;
-    if (fDiff <= 0.000001f)
-        dwValue = dwDraw;
-    else
+    // 0x724579: an unordered rate also keeps the unscaled draw.
+    if (fDiff > 0.000001f)
         dwValue = (DWORD)(__int64)((double)(int)dwDraw / fRate);
+    else
+        dwValue = dwDraw;
     RefDropClassSel::const_iterator it = pSel->lower_bound(dwValue);  // STL_tree_LowerBound_26
     if (it == pSel->end())
         return -1;
@@ -243,6 +244,8 @@ int RefMagicOptTables::PickDropClass(int nSel, DWORD dwKey, float fRate, DWORD d
 const RefCustomizingReservedItemDropEntry* RefObjChar::FindCustomizingDrop(int nGroup,
                                                                            BYTE byKind) const
 {
+    if ((unsigned int)nGroup >= REF_CUSTOMIZING_DROP_GROUP_COUNT)
+        return NULL;
     const RefObjCustomizingDropVector& vecDrop = m_avecCustomizingReservedItemDrop[nGroup];
     int nCount = (int)vecDrop.size();
     for (int i = 0; i < nCount; ++i)
@@ -256,6 +259,8 @@ const RefCustomizingReservedItemDropEntry* RefObjChar::FindCustomizingDrop(int n
 // sub_72DF90 (the same registers): the group has an entry of the kind.
 BOOL RefObjChar::HasCustomizingDrop(int nGroup, BYTE byKind) const
 {
+    if ((unsigned int)nGroup >= REF_CUSTOMIZING_DROP_GROUP_COUNT)
+        return FALSE;
     const RefObjCustomizingDropVector& vecDrop = m_avecCustomizingReservedItemDrop[nGroup];
     int nCount = (int)vecDrop.size();
     for (int i = 0; i < nCount; ++i)
@@ -280,6 +285,18 @@ BOOL RefObjChar::HasAnyCustomizingDrop(BYTE byKind) const
 // ---------------------------------------------------------------------------------------------
 // CRefDropData
 
+// The magic option of one level into the next parameter slot: (value << 32) | the level's ID,
+// MagParamNum the slot + 1.
+static void RefItemDrop_SetMagicOption(CInstanceItem* pItem, BYTE bySlot, WORD wID,
+                                       DWORD dwValue)
+{
+    if (bySlot >= _countof(pItem->MagParam))
+        return;
+    pItem->SetMagParam(bySlot, ((__int64)dwValue << 32) | wID);
+    DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->MagParamNum, (BYTE)(bySlot + 1),
+                       5);
+}
+
 // sub_724A00
 void CRefDropData::AddAssignedItemDrop(RefMagicOptTables* pTables, CDBTable* pItemTable,
                                        const RefObjChar* pMonster, CDBRecordList* pList,
@@ -290,7 +307,7 @@ void CRefDropData::AddAssignedItemDrop(RefMagicOptTables* pTables, CDBTable* pIt
     for (int i = 0; i < nEntries; ++i)
     {
         const RefMonsterAssignedItemDropEntry& entry = vecDrop.at(i);
-        if (!entry.RefItemID)
+        if (!entry.RefItemID || entry.DropAmountMin > entry.DropAmountMax)
             continue;
         int nDraws = entry.DropAmountMin + rand() % (entry.DropAmountMax - entry.DropAmountMin + 1);
         for (int nDraw = 0; nDraw < nDraws; ++nDraw)
@@ -305,7 +322,10 @@ void CRefDropData::AddAssignedItemDrop(RefMagicOptTables* pTables, CDBTable* pIt
 
             CInstanceItem* pItem = (CInstanceItem*)pItemTable->CreateRecord();
             if (!pItem)
+            {
                 BSAssertFail();
+                continue;
+            }
             pItem->InitData();
             DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->RefItemID,
                                (int)entry.RefItemID, 0);
@@ -313,8 +333,6 @@ void CRefDropData::AddAssignedItemDrop(RefMagicOptTables* pTables, CDBTable* pIt
             DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->OptLevel,
                                entry.OptLevel, 3);
 
-            // MagParamNum is read once: every option of the entry goes to the same slot.
-            BYTE byFirst = pItem->MagParamNum;
             for (unsigned int nOpt = 0; nOpt < entry.vecMagicOptID.size(); ++nOpt)
             {
                 if (!entry.vecMagicOptID.at(nOpt))
@@ -326,28 +344,23 @@ void CRefDropData::AddAssignedItemDrop(RefMagicOptTables* pTables, CDBTable* pIt
                     BSAssertFail();
                     continue;
                 }
-                __int64 nParam = ((__int64)entry.vecMagicOptValue.at(nOpt) << 32) | pLevel->ID;
-                if (byFirst >= 12)
-                    BSAssertFail();
-                // BUG(GS-2930): byFirst is not advanced, so each option overwrites the slot of
-                // the previous one; MagParamNum stays the old count + 1.
-                DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->MagParam[byFirst],
-                                   nParam, 5);
-                DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->MagParamNum,
-                                   (BYTE)(byFirst + 1), 5);
+                RefItemDrop_SetMagicOption(pItem, pItem->MagParamNum, pLevel->ID,
+                                           entry.vecMagicOptValue.at(nOpt));
             }
 
             if (entry.pRentItem)
             {
-                if (!g_pShardDB)
-                    BSAssertFail();
-                if (!pItem->CreatePackedRentInfo(g_pShardDB->GetTable(0x34), entry.pRentItem))
+                if (!g_pShardDB ||
+                    !pItem->CreatePackedRentInfo(g_pShardDB->GetTable(0x34), entry.pRentItem))
                 {
                     LogPrintf(0x2000000,
                               "###%s%s%d### Insert RentItemData Fail!(RefMonID:%d,RefItemID:%d)",
                               "D:\\WORK2005\\Source\\SilkroadOnline\\Server\\ServerCommon\\RefItemDrop.cpp",
                               "CRefDropData::AddAssignedItemDrop", 675, pMonster->ID,
                               entry.RefItemID);
+                    // A rental without its companion record must not become a permanent drop.
+                    pItemTable->FreeRecord(pItem);
+                    continue;
                 }
             }
             pItem->m_qwDirty = 0;
@@ -484,16 +497,6 @@ inline CInstanceItem* RefItemDrop_NewItem(CDBTable* pItemTable, const RefObjComm
     DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->RefItemID, pObj->ID, 0);
     DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->Data, 1, 2);
     return pItem;
-}
-
-// The magic option of one level into the next parameter slot: (value << 32) | the level's ID,
-// MagParamNum the slot + 1.
-inline void RefItemDrop_SetMagicOption(CInstanceItem* pItem, BYTE bySlot, WORD wID,
-                                       DWORD dwValue)
-{
-    pItem->SetMagParam(bySlot, ((__int64)dwValue << 32) | wID);
-    DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->MagParamNum, (BYTE)(bySlot + 1),
-                       5);
 }
 
 }  // namespace
@@ -721,6 +724,8 @@ void CRefDropData::AddRndItemDrops(RefMagicOptTables* pTables, CDBTable* pItemTa
                     BYTE bySlot = 0;
                     for (unsigned int i = 0; i < vecMagic.size(); ++i)
                     {
+                        if (bySlot >= _countof(pItem->MagParam))
+                            break;
                         const RefMagicOptGroup* pMagic = vecMagic.at(i);
                         if (pMagic->Type != 1)
                             continue;
@@ -761,7 +766,7 @@ CInstanceItem* CRefDropData::CreateEquipItem(CDBTable* pItemTable, RefMagicOptTa
                                              const RefObjCommon** ppRef)
 {
     *ppRef = NULL;
-    std::map<int, int>::const_iterator itBand = pTables->m_mapLevelBand.lower_bound((int)dwLevel);
+    std::map<DWORD, int>::const_iterator itBand = pTables->m_mapLevelBand.lower_bound(dwLevel);
     if (itBand == pTables->m_mapLevelBand.end())
         return NULL;
     const RefDropItemAssign* pAssign =
@@ -893,6 +898,8 @@ void CRefDropData::AddCustomizingDrop(CDBRecordList* pList, const RefObjChar* pM
                 if (opt.dw04 != 4 || (DWORD)(rand() % 101) >= opt.adw0C[1])
                     continue;
                 BYTE bySlot = pItem->MagParamNum;
+                if (bySlot >= _countof(pItem->MagParam))
+                    break;
                 const RefMagicOptLevel* pLevel =
                     pTables->FindMagicOptLevelEntry((WORD)opt.adw0C[0]);
                 if (!pLevel)
@@ -903,14 +910,8 @@ void CRefDropData::AddCustomizingDrop(CDBRecordList* pList, const RefObjChar* pM
                 const RefMagicOptGroupByName* pGroup = pLevel->pGroup;
                 if (pGroup && !Util_StrCmpNoCase(pGroup->MOptName128.c_str(), "MATTR_NOT_REPARABLE"))
                 {
-                    // BUG(GS-3131): an accessory skips the option and also takes one back from
-                    // the item count (n), so the entry would draw one item more (CreateEquipItem
-                    // gives no accessory, so the branch is not reached).
                     if (pRef && RefObj_IsAccessoryType(pRef->TypeID))
-                    {
-                        --n;
                         continue;
-                    }
                     if (bySlot < ((const RefObjItem*)pRef)->MaxMagicOptCount &&
                         !RefObj_IsEquipOfCountry(pRef, 2))
                     {
@@ -1275,11 +1276,13 @@ BOOL __stdcall AddMagicOptions(const RefObjItem* pRefItem, CInstanceItem* pItem,
     {
         LogPrintf(0x2000000, "_AddMagicOptions() pRefItem is Null Pointer Error!");
         BSAssertFail();
+        return FALSE;
     }
     if (!pItem)
     {
         LogPrintf(0x2000000, "_AddMagicOptions() pItem is Null Pointer Error!");
         BSAssertFail();
+        return FALSE;
     }
     DBRecord_SetColumn(pItem, CInstanceItem::s_TableInfo, pItem->MagParamNum, (BYTE)0, 5);
 
@@ -1301,7 +1304,10 @@ BOOL __stdcall AddMagicOptions(const RefObjItem* pRefItem, CInstanceItem* pItem,
     // g_aMagOptEachLevelTable[Country].find(TID3 | TID4 << 16)
     DWORD dwKey = ((wTypeID & 0xF800) << 5) | ((wTypeID >> 7) & 0x0F);
     if (pRefItem->Country >= MAGOPT_EACH_LEVEL_TABLE_COUNT)
+    {
         BSAssertFail();
+        return FALSE;
+    }
     MagOptEachLevelTable& table = g_aMagOptEachLevelTable[pRefItem->Country];
     MagOptEachLevelTable::iterator itSlots = table.find(dwKey);
     if (itSlots == table.end())
@@ -1321,6 +1327,7 @@ BOOL __stdcall AddMagicOptions(const RefObjItem* pRefItem, CInstanceItem* pItem,
     {
         LogPrintf(0x2000001, "Item's MagParamNum(%d) is out of range!", nNum);
         BSAssertFail();
+        return FALSE;
     }
 
     for (int i = 0; i < nNum; ++i)
@@ -1447,7 +1454,7 @@ int ItemVariance_InitStats(const ITEM_OPTION_BLOCK* pBlock, CInstanceItem* pItem
         ItemVariance_SetVariance(pItem, pBlock->nVariance);
         float fLow = pRef->Dur.L;
         float fScale = ItemVariance_ScaleRange((BYTE)(pItem->Variance & 0x1F), &pRef->Dur);
-        ItemVariance_SetDurability(pRef, pItem, (DWORD)(__int64)(fScale + fLow));
+        ItemVariance_SetDurability(pRef, pItem, (DWORD)(__int64)((double)fScale + fLow));
         return 1;
     }
     if (byFlags & 8)
@@ -1461,8 +1468,8 @@ int ItemVariance_InitStats(const ITEM_OPTION_BLOCK* pBlock, CInstanceItem* pItem
     for (int i = 0; i < nStats; ++i)
         ItemVariance_SetVariance(pItem, pItem->Variance | ((__int64)(anStat[i] & 0x1F) << (5 * i)));
     float fLow = pRef->Dur.L;
-    ItemVariance_SetData(pItem, (int)(__int64)(ItemVariance_ScaleRange((BYTE)anStat[0],
-                                                                       &pRef->Dur) + fLow));
+    float fScale = ItemVariance_ScaleRange((BYTE)anStat[0], &pRef->Dur);
+    ItemVariance_SetData(pItem, (int)(__int64)((double)fScale + fLow));
     return 1;
 }
 
@@ -1500,7 +1507,7 @@ void ItemVariance_SetDurability(const RefObjItem* pRef, CInstanceItem* pItem,
         dwValue = (DWORD)(__int64)fMin;
     }
     ItemVariance_SetData(pItem, (int)dwValue);
-    int nStat = (int)(((double)(unsigned int)pItem->Data - fMin) / (fMax - fMin) * 31.0);
+    int nStat = (int)(((double)(unsigned int)pItem->Data - fMin) / ((double)fMax - fMin) * 31.0);
     WORD wTypeID = pRef->TypeID;
     if (TypeID_IsArmor(&wTypeID))
     {
@@ -1576,9 +1583,11 @@ int ItemOptionBlock_CheckNoVariance(const ITEM_OPTION_BLOCK* pBlock)
 float ItemVariance_ScaleRange(BYTE byStat, const RefObjItemRange* pRange)
 {
     float fScale = (float)((double)byStat / 31.0);
-    if (pRange->L > (double)pRange->U)
+    if (!(pRange->L <= pRange->U))
         BSAssertFail();
-    return (float)((double)(unsigned int)(__int64)(pRange->U - pRange->L) * fScale);
+    // 0x728EFB: truncate the difference before any rounding to float.
+    DWORD dwWidth = (DWORD)(__int64)((double)pRange->U - pRange->L);
+    return (float)((double)dwWidth * fScale);
 }
 
 // sub_729280 (sub_7286C0, sub_7289E0, sub_728D50): the smallest of three rand() / 32767 draws

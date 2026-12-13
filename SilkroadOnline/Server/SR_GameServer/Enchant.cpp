@@ -212,13 +212,13 @@ WORD CEnchant::SetEnchantMagicToAttrAssim(CGItem* pItem, BYTE byOptSlot)
     {
         LogPrintf(0x2000001, "Item's MagParamNum(%d) is out of range", byMagOptCount);
         BSAssertFail();
+        return 2;
     }
-    // BUG(GS-774): an item whose parameters fill its capacity is refused, although the update
-    // only replaces an existing parameter.
-    if (byMagOptCount >= pItem->GetMagParamCapacity())
+    // Assimilation replaces an existing slot and needs no spare capacity.
+    if (byMagOptCount > pItem->GetMagParamCapacity())
     {
         LogPrintf(0x2000001,
-                  "CEnchant::SetEnchantMagicToAttrAssim() MagOptCount is Max! [bOptSlot : %d] "
+                  "CEnchant::SetEnchantMagicToAttrAssim() MagOptCount exceeds capacity! [bOptSlot : %d] "
                   "[bMagOptCount : %d]!",
                   byOptSlot, byMagOptCount);
         return 2;
@@ -328,9 +328,8 @@ int CEnchant::GetAttrValue(BYTE byAttr)
     switch (byAttr)
     {
     case 0: return pItem->m_nMaxDurability;
-    // BUG(GS-773): the shield's PDStr / MDInt are cut to integers before the scaling by 100.
-    case 1: return 100 * (int)pItem->m_fPDStr;
-    case 2: return 100 * (int)pItem->m_fMDInt;
+    case 1: return (int)(pItem->m_fPDStr * 100.0);
+    case 2: return (int)(pItem->m_fMDInt * 100.0);
     case 3: return (int)pItem->m_fBR;
     case 4: return (int)pItem->m_fPD;
     case 5: return (int)pItem->m_fMD;

@@ -3,6 +3,7 @@
 #include "SR_ShardManager/TrainingCamp.h"
 #include "SR_ShardManager/Vote.h"
 
+#include <limits.h>
 #include <strsafe.h>
 
 #include "BSLib/Util/TimeSpan.h"
@@ -162,17 +163,20 @@ void CAlliance::ReleaseRecord()
 WORD CAlliance::RemoveGuildSlot(DWORD dwGuildID)
 {
     CInstanceAlliedClan* pRecord = m_pRecord;
+    if (!pRecord || !dwGuildID)
+        return GUILD_ERR_NOT_IN_UNION;
     BYTE i = 0;
     while (pRecord->Ally[i] != (int)dwGuildID)
     {
         if (++i >= 8)
             return GUILD_ERR_NOT_IN_UNION;
     }
-    if (i >= 8)
-        BSAssertFail();
     DBRecord_SetColumn(pRecord, CInstanceAlliedClan::s_TableInfo, pRecord->Ally[i], 0, 2);
     if (ExecRecordUpdate(m_pRecord, 2) != 1)
+    {
+        DBRecord_SetColumn(pRecord, CInstanceAlliedClan::s_TableInfo, pRecord->Ally[i], (int)dwGuildID, 2);
         return GUILD_ERR_FAILED;
+    }
     return GUILD_OK;
 }
 
@@ -207,11 +211,17 @@ WORD CAlliance::SetCrestRev(int nCrestRev)
 {
     if (!m_pRecord)
         return GUILD_ERR_FAILED;
+    int previous = m_pRecord->CurCrestRev;
+    int last = m_pRecord->LastCrestRev;
     m_pRecord->SetColumn(&InstanceAlliedClanData::CurCrestRev, nCrestRev);
     if (nCrestRev)
         m_pRecord->SetColumn(&InstanceAlliedClanData::LastCrestRev, nCrestRev);
     if (ExecRecordUpdate(m_pRecord, 3) != 1)
+    {
+        m_pRecord->SetColumn(&InstanceAlliedClanData::CurCrestRev, previous);
+        m_pRecord->SetColumn(&InstanceAlliedClanData::LastCrestRev, last);
         return GUILD_ERR_FAILED;
+    }
     return GUILD_OK;
 }
 
@@ -372,14 +382,25 @@ WORD CGuild::DonateGP(int nAmount, DWORD dwCharID)
     GuildMember* pMember = FindMember(dwCharID);
     if (!pMember)
         return GUILD_ERR_MEMBER_NOT_FOUND;
-    if (m_pRecord->Lvl > 5)
+    if (!pMember->m_pRecord || m_pRecord->Lvl > 5 ||
+        m_pRecord->GatheredSP > INT_MAX - nAmount ||
+        pMember->m_pRecord->GP_Donation > INT_MAX - nAmount)
         return GUILD_ERR_FAILED;
-    m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, m_pRecord->GatheredSP + nAmount);
-    pMember->m_pRecord->SetColumn(&InstanceGuildMemberData::GP_Donation,
-                                  pMember->m_pRecord->GP_Donation + nAmount);
-    if (ExecRecordUpdate(m_pRecord, 3) != 1 || ExecRecordUpdate(pMember->m_pRecord, 2) != 1)
+    int previous = m_pRecord->GatheredSP;
+    m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, previous + nAmount);
+    if (ExecRecordUpdate(m_pRecord, 3) != 1)
     {
-        BSAssertFail();
+        m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, previous);
+        return GUILD_ERR_FAILED;
+    }
+    int donated = pMember->m_pRecord->GP_Donation;
+    pMember->m_pRecord->SetColumn(&InstanceGuildMemberData::GP_Donation, donated + nAmount);
+    if (ExecRecordUpdate(pMember->m_pRecord, 2) != 1)
+    {
+        pMember->m_pRecord->SetColumn(&InstanceGuildMemberData::GP_Donation, donated);
+        m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, previous);
+        if (ExecRecordUpdate(m_pRecord, 3) != 1)
+            LogPrintf(0x2000001, "Failed to restore guild %u GP after donation by %u", GetID(), dwCharID);
         return GUILD_ERR_FAILED;
     }
     return GUILD_OK;
@@ -390,18 +411,32 @@ WORD CGuild::LevelUp()
     if (!m_pRecord)
         return GUILD_ERR_NO_RECORD;
     BYTE bLevel = m_pRecord->Lvl;
-    if (bLevel == 5)
+    if (bLevel >= 5)
         return GUILD_ERR_MAX_LEVEL;
     if (bLevel < 1)
         return GUILD_ERR_FAILED;
     int nCost = g_anGuildLevelUpGP[bLevel];
     if (m_pRecord->GatheredSP < nCost)
         return GUILD_ERR_NOT_ENOUGH_GP;
+    const int nPreviousSP = m_pRecord->GatheredSP;
     m_pRecord->SetColumn(&InstanceGuildData::Lvl, (BYTE)(bLevel + 1));
     m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, m_pRecord->GatheredSP - nCost);
     if (ExecRecordUpdate(m_pRecord, -1) != 1)
+    {
+        m_pRecord->SetColumn(&InstanceGuildData::Lvl, bLevel);
+        m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, nPreviousSP);
         return GUILD_ERR_FAILED;
+    }
     return GUILD_OK;
+}
+
+// BuildUpdate clears the group before the SQL call has succeeded.
+static void RestoreDirtyGroup(CDBRecord* pRecord, int nGroup, BOOL wasDirty)
+{
+    if (wasDirty)
+        pRecord->m_qwDirty |= (unsigned __int64)1 << nGroup;
+    else
+        pRecord->ClearDirty(nGroup);
 }
 
 WORD CGuild::UpdateNotice(const std::string& strTitle, const std::string& strNotice)
@@ -412,20 +447,32 @@ WORD CGuild::UpdateNotice(const std::string& strTitle, const std::string& strNot
         return GUILD_ERR_NOTICE_TITLE;
     if (!strNotice.size() || strNotice.size() > 0x800)
         return GUILD_ERR_NOTICE_BODY;
+    const BOOL wasDirty = m_pRecord->IsDirty(5);
+    std::string oldTitle(m_pRecord->MasterCommentTitle);
+    std::string oldNotice(m_pRecord->MasterComment);
     m_pRecord->SetColumn(&InstanceGuildData::MasterCommentTitle, strTitle);
     m_pRecord->SetColumn(&InstanceGuildData::MasterComment, strNotice);
     if (ExecRecordUpdate(m_pRecord, 5) != 1)
+    {
+        m_pRecord->MasterCommentTitle.swap(oldTitle);
+        m_pRecord->MasterComment.swap(oldNotice);
+        RestoreDirtyGroup(m_pRecord, 5, wasDirty);
         return GUILD_ERR_FAILED;
+    }
     return GUILD_OK;
 }
 
 WORD CGuild::SetAllianceID(CAlliance* pAlliance, BYTE bSave)
 {
-    m_pRecord->SetColumn(&InstanceGuildData::Alliance, pAlliance->m_pRecord->ID);
-    if (bSave != 1)
-        return GUILD_OK;
-    if (ExecRecordUpdate(m_pRecord, 4) != 1)
+    if (!m_pRecord || !pAlliance || !pAlliance->m_pRecord)
         return GUILD_ERR_FAILED;
+    int previous = m_pRecord->Alliance;
+    m_pRecord->SetColumn(&InstanceGuildData::Alliance, pAlliance->m_pRecord->ID);
+    if (bSave == 1 && ExecRecordUpdate(m_pRecord, 4) != 1)
+    {
+        m_pRecord->SetColumn(&InstanceGuildData::Alliance, previous);
+        return GUILD_ERR_FAILED;
+    }
     return GUILD_OK;
 }
 
@@ -435,21 +482,39 @@ WORD CGuild::LeaveUnion(BYTE* pbResult)
         return GUILD_ERR_NO_RECORD;
     DWORD dwAllianceID = m_pRecord->Alliance;
     CAlliance* pAlliance = GetSingleton_CGuildManager()->FindAlliance(dwAllianceID);
-    if (!pAlliance)
+    if (!pAlliance || !pAlliance->m_pRecord)
         return GUILD_ERR_NOT_IN_UNION;
-    DWORD dwMasterGuildID = pAlliance->GetMasterGuildID();
+    CInstanceAlliedClan* pRecord = pAlliance->m_pRecord;
+    int slot = 0;
+    while (slot < 8 && pRecord->Ally[slot] != (int)GetID())
+        ++slot;
+    if (slot == 8)
+        return GUILD_ERR_NOT_IN_UNION;
     WORD wResult = pAlliance->RemoveGuildSlot(GetID());
     if (wResult != GUILD_OK)
         return wResult;
+
     m_pRecord->SetColumn(&InstanceGuildData::Alliance, 0);
-    if (dwMasterGuildID == GetID() || pAlliance->CountGuilds() <= 1)
+    if (slot == 0 || pAlliance->CountGuilds() <= 1)
     {
-        *pbResult = 3;
-        return GUILD_OK;
+        wResult = GetSingleton_CGuildManager()->DisbandUnion(dwAllianceID);
+        if (wResult == GUILD_OK)
+        {
+            *pbResult = 3;
+            return GUILD_OK; // DBRemove released the alliance record.
+        }
     }
-    if (ExecRecordUpdate(m_pRecord, 4) != 1)
-        return GUILD_ERR_FAILED;
-    return GUILD_OK;
+    else if (ExecRecordUpdate(m_pRecord, 4) == 1)
+        return GUILD_OK;
+    else
+        wResult = GUILD_ERR_FAILED;
+
+    // Removing the slot was a separate write. Restore it if the second operation failed.
+    m_pRecord->SetColumn(&InstanceGuildData::Alliance, (int)dwAllianceID);
+    DBRecord_SetColumn(pRecord, CInstanceAlliedClan::s_TableInfo, pRecord->Ally[slot], (int)GetID(), 2);
+    if (ExecRecordUpdate(pRecord, 2) != 1)
+        LogPrintf(0x2000001, "Failed to restore alliance %u slot %d for guild %u", dwAllianceID, slot, GetID());
+    return wResult;
 }
 
 WORD CGuild::ClearAllianceID()
@@ -500,18 +565,30 @@ WORD CGuild::UpdateMemberPermissions(const GuildPermissionVector& vecPermission)
 {
     if (!m_pRecord)
         return GUILD_ERR_FAILED;
-    for (GuildPermissionVector::const_iterator it = vecPermission.begin();
-         it != vecPermission.end(); ++it)
+    // Validate the entire request before writing any member. Each DB update commits separately.
+    for (GuildPermissionVector::const_iterator it = vecPermission.begin(); it != vecPermission.end(); ++it)
     {
         GuildMember* pMember = FindMember(it->first);
-        if (!pMember)
-        {
-            BSAssertFail();
+        if (!pMember || !pMember->m_pRecord)
+            return GUILD_ERR_MEMBER_NOT_FOUND;
+    }
+    for (GuildPermissionVector::const_iterator it = vecPermission.begin(); it != vecPermission.end(); ++it)
+    {
+        GuildMember* pMember = FindMember(it->first);
+        int previous = pMember->m_pRecord->Permission;
+        if (previous == (int)it->second)
             continue;
-        }
         pMember->m_pRecord->SetColumn(&InstanceGuildMemberData::Permission, (int)it->second);
         if (ExecRecordUpdate(pMember->m_pRecord, 5) != 1)
-            BSAssertFail();
+        {
+            pMember->m_pRecord->SetColumn(&InstanceGuildMemberData::Permission, previous);
+            if (it != vecPermission.begin())
+            {
+                GuildPermissionVector saved(vecPermission.begin(), it);
+                CGuildManager::SendPermissionsUpdated(saved, GetID());
+            }
+            return GUILD_ERR_FAILED;
+        }
     }
     return GUILD_OK;
 }
@@ -550,6 +627,9 @@ WORD CGuild::DBIsMasterCandidates(CVote* pVote)
         if (m_pMasterRecord->CharID != (int)dwCharID)
             pVote->AddChoice(dwCharID);
     }
+    // The candidate count is one byte in the vote-start message.
+    if (pVote->m_vecChoice.empty() || pVote->m_vecChoice.size() > 0xFF)
+        return GUILD_ERR_FAILED;
     PushCandidate(pVote);
     return GUILD_OK;
 }
@@ -565,9 +645,15 @@ WORD CGuild::DBClearBooty()
         BSAssertFail();
     if (!g_pShardDB->GetTable(SHARD_DB_TABLE_GUILDWAR))
         return GUILD_ERR_FAILED;
+    if (!m_pRecord)
+        return GUILD_ERR_NO_RECORD;
+    const int nPreviousBooty = m_pRecord->Booty;
     m_pRecord->SetColumn(&InstanceGuildData::Booty, 0);
     if (ExecRecordUpdate(m_pRecord, 6) != 1)
+    {
+        m_pRecord->SetColumn(&InstanceGuildData::Booty, nPreviousBooty);
         return GUILD_ERR_FAILED;
+    }
     return GUILD_OK;
 }
 
@@ -644,9 +730,17 @@ WORD CGuild::DBUpdateMember(DWORD dwCharID, const std::string& strNickname)
     if (!g_pShardDB->GetTable(SHARD_DB_TABLE_GUILDMEMBER))
         return GUILD_ERR_FAILED;
     GuildMember* pMember = it->second;
+    if (!pMember || !pMember->m_pRecord)
+        return GUILD_ERR_FAILED;
+    const BOOL wasDirty = pMember->m_pRecord->IsDirty(9);
+    std::string oldNickname(pMember->m_pRecord->Nickname);
     pMember->SetNickname(strNickname);
     if (ExecRecordUpdate(pMember->m_pRecord, 9) != 1)
+    {
+        pMember->m_pRecord->Nickname.swap(oldNickname);
+        RestoreDirtyGroup(pMember->m_pRecord, 9, wasDirty);
         return GUILD_ERR_FAILED;
+    }
     return GUILD_OK;
 }
 
@@ -654,27 +748,39 @@ WORD CGuild::SetCrestRev(int nCrestRev)
 {
     if (!m_pRecord)
         return GUILD_ERR_FAILED;
+    int previous = m_pRecord->CurCrestRev;
+    int last = m_pRecord->LastCrestRev;
     m_pRecord->SetColumn(&InstanceGuildData::CurCrestRev, nCrestRev);
     if (nCrestRev)
         m_pRecord->SetColumn(&InstanceGuildData::LastCrestRev, nCrestRev);
     if (ExecRecordUpdate(m_pRecord, 7) != 1)
+    {
+        m_pRecord->SetColumn(&InstanceGuildData::CurCrestRev, previous);
+        m_pRecord->SetColumn(&InstanceGuildData::LastCrestRev, last);
         return GUILD_ERR_FAILED;
+    }
     return GUILD_OK;
 }
 
 WORD CGuild::OffsetGP(int nOffset, BOOL bSave)
 {
-    if (nOffset + m_pRecord->GatheredSP < 0)
+    if (!m_pRecord)
+        return GUILD_ERR_NO_RECORD;
+    const int nPreviousSP = m_pRecord->GatheredSP;
+    const __int64 nNextSP = (__int64)nPreviousSP + nOffset;
+    if (nNextSP > INT_MAX)
+        return GUILD_ERR_FAILED;
+    if (nNextSP < 0)
     {
         LogPrintf(0x2000001, "Offset GuildGP tryng to go minus!! GUILDID[%d] CurGP[%d] Offset[%d]",
                   m_pRecord->ID, m_pRecord->GatheredSP, nOffset);
         return GUILD_ERR_FAILED;
     }
-    m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, nOffset + m_pRecord->GatheredSP);
-    if (bSave)
+    m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, (int)nNextSP);
+    if (bSave && ExecRecordUpdate(m_pRecord, 3) != 1)
     {
-        if (ExecRecordUpdate(m_pRecord, 3) != 1)
-            return GUILD_ERR_FAILED;
+        m_pRecord->SetColumn(&InstanceGuildData::GatheredSP, nPreviousSP);
+        return GUILD_ERR_FAILED;
     }
     return GUILD_OK;
 }
@@ -969,7 +1075,6 @@ void CGuildManager::OnDisbandGuild(CMsg* pMsg)
                     SendUnionGuildRemoved(dwAllianceID, dwGuildID, 1);
                     if (bLeave == 3)
                     {
-                        GetSingleton_CGuildManager()->DisbandUnion(dwAllianceID);
                         SendUnionDisbanded(dwAllianceID);
                     }
                 }
@@ -1038,7 +1143,12 @@ void CGuildManager::OnLevelUpGuild(CMsg* pMsg)
         SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_GUILD_NOT_FOUND);
         return;
     }
-    int nCost = g_anGuildLevelUpGP[pGuild->GetLevel()];
+    if (!pGuild->m_pRecord)
+    {
+        SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_NO_RECORD);
+        return;
+    }
+    const BYTE bOldLevel = pGuild->GetLevel();
     WORD wResult = pGuild->LevelUp();
     if (wResult != GUILD_OK)
     {
@@ -1046,31 +1156,15 @@ void CGuildManager::OnLevelUpGuild(CMsg* pMsg)
         return;
     }
     SendLevelUpResult(dwGuildID, pGuild->GetLevel(), pGuild->m_pRecord->GatheredSP);
-    // BUG(SM-200): without a master record or with the master offline the guild has levelled
-    // up (and was told so), but the GP history is skipped and the requester gets error 1.
-    CInstanceGuildMember* pMaster = pGuild->m_pMasterRecord;
-    CUser* pUser = NULL;
-    if (pMaster)
-    {
-        if (!g_pClientManager)
-            BSAssertFail();
-        pUser = g_pClientManager->FindUserByCharName(pMaster->CharName);
-    }
-    if (!pUser)
-    {
-        BSAssertFail();
-        CMsg* pAck = AllocAck(dwRequestID);
-        BYTE bResult = 2;
-        pAck->WriteBytes(&bResult, 1);
-        pAck->WriteBytes(&wResult, 2);
-        SendAck(dwSessionID, pAck);
-        return;
-    }
-    if (DBAddGPHistory(dwGuildID, pUser->GetJID(), nCost, 5) == GUILD_OK)
+    // SM-200: the stored master character ID also works when the master is offline.
+    // The level change has committed, so a missing history row cannot undo its result.
+    if (pGuild->m_pMasterRecord &&
+        AddGPHistoryForCharacter(pGuild, pGuild->m_pMasterRecord->CharID,
+                                 g_anGuildLevelUpGP[bOldLevel], 5) == GUILD_OK)
         SendGuildInfo53(dwGuildID);
     else
-        BSAssertFail();
-    if ((BYTE)pGuild->m_listGPHistory.size() > 100)
+        LogPrintf(0x2000001, "Failed to record level-up GP history for guild %d", dwGuildID);
+    if (pGuild->m_listGPHistory.size() > 100)
     {
         BYTE bCount = DBDeleteGPHistory(pGuild);
         if (bCount)
@@ -1139,6 +1233,10 @@ void CGuildManager::OnUnionInvite(CMsg* pMsg)
             {
                 wResult = GUILD_ERR_UNION_NOT_FOUND;
             }
+            else if (pAlliance->GetMasterGuildID() != dwGuildID)
+            {
+                wResult = GUILD_ERR_NOT_MASTER;
+            }
             else
             {
                 BYTE bSlot = pAlliance->FindEmptySlot();
@@ -1184,7 +1282,6 @@ void CGuildManager::OnUnionLeave(CMsg* pMsg)
     SendAckResult(dwSessionID, dwRequestID, wResult);
     if (wResult == GUILD_OK && bLeave == 3)
     {
-        GetSingleton_CGuildManager()->DisbandUnion(dwAllianceID);
         SendUnionDisbanded(dwAllianceID);
     }
 }
@@ -1211,11 +1308,15 @@ void CGuildManager::OnUnionKick(CMsg* pMsg)
     else
     {
         dwAllianceID = pTarget->GetAllianceID();
-        if (pGuild->GetAllianceID() != dwAllianceID)
-            BSAssertFail();
-        if (!GetSingleton_CGuildManager()->FindAlliance(dwAllianceID))
+        CAlliance* pAlliance = GetSingleton_CGuildManager()->FindAlliance(dwAllianceID);
+        if (!pAlliance || pGuild->GetAllianceID() != dwAllianceID ||
+            !pAlliance->HasGuild(dwTargetGuildID))
         {
             wResult = GUILD_ERR_KICK_UNION_NOT_FOUND;
+        }
+        else if (pAlliance->GetMasterGuildID() != dwGuildID)
+        {
+            wResult = GUILD_ERR_NOT_MASTER;
         }
         else
         {
@@ -1227,7 +1328,6 @@ void CGuildManager::OnUnionKick(CMsg* pMsg)
     SendAckResult(dwSessionID, dwRequestID, wResult);
     if (wResult == GUILD_OK && bLeave == 3)
     {
-        GetSingleton_CGuildManager()->DisbandUnion(dwAllianceID);
         SendUnionDisbanded(dwAllianceID);
     }
 }
@@ -1608,6 +1708,8 @@ void CGuild::GetMercenaryAbilityCost(DWORD* pdwGP, BYTE bAbility, DWORD* pdwGold
 WORD CAlliance::AddGuild(CGuild* pGuild, BYTE bSlot)
 {
     CInstanceAlliedClan* pRecord = m_pRecord;
+    if (!pRecord || bSlot >= 8 || !pGuild || !pGuild->m_pRecord || pGuild->GetAllianceID())
+        return GUILD_ERR_FAILED;
     if (pRecord->Ally[bSlot])
     {
         BSAssertFail();
@@ -1616,13 +1718,17 @@ WORD CAlliance::AddGuild(CGuild* pGuild, BYTE bSlot)
         return GUILD_ERR_FAILED;
     }
     DWORD dwGuildID = pGuild->GetID();
-    if (bSlot >= 8)
-        BSAssertFail();
     DBRecord_SetColumn(pRecord, CInstanceAlliedClan::s_TableInfo, pRecord->Ally[bSlot],
                        (int)dwGuildID, 2);
-    if (ExecRecordUpdate(m_pRecord, 2) != 1)
-        return GUILD_ERR_FAILED;
-    return pGuild->SetAllianceID(this, 1);
+    bool saved = ExecRecordUpdate(pRecord, 2) == 1;
+    WORD result = saved ? pGuild->SetAllianceID(this, 1) : GUILD_ERR_FAILED;
+    if (result != GUILD_OK)
+    {
+        DBRecord_SetColumn(pRecord, CInstanceAlliedClan::s_TableInfo, pRecord->Ally[bSlot], 0, 2);
+        if (saved && ExecRecordUpdate(pRecord, 2) != 1)
+            LogPrintf(0x2000001, "Failed to clear alliance %d slot %d for guild %u", pRecord->ID, bSlot, dwGuildID);
+    }
+    return result;
 }
 
 BOOL CGuildManager::IsMemberMaster(DWORD dwGuildID, DWORD dwCharID)
@@ -1785,7 +1891,9 @@ WORD CGuildManager::DisbandUnion(DWORD dwAllianceID)
     CAlliance* pAlliance = FindAlliance(dwAllianceID);
     if (!pAlliance)
         return GUILD_ERR_NOT_IN_UNION;
-    pAlliance->DBRemove();
+    WORD result = pAlliance->DBRemove();
+    if (result != GUILD_OK)
+        return result;
     RemoveAlliance(dwAllianceID);
     return GUILD_OK;
 }
@@ -1794,16 +1902,21 @@ WORD CGuildManager::DBBeginGuildWar(DWORD dwGuildID1, DWORD dwGuildID2,
                                     const GUILD_WAR_REQUEST& request, CInstanceGuildWar** ppWar)
 {
     *ppWar = NULL;
+    if (dwGuildID1 == dwGuildID2 ||
+        request.bVictoryPointIndex >= _countof(g_adwGuildWarVictoryPoint))
+        return GUILD_ERR_FAILED;
     CGuild* pGuild1 = FindGuildT(dwGuildID1);
     CGuild* pGuild2 = FindGuildT(dwGuildID2);
-    if (!pGuild1 || !pGuild2)
+    if (!pGuild1 || !pGuild2 || !pGuild1->m_pMasterRecord || !pGuild2->m_pMasterRecord)
         return GUILD_ERR_FAILED;
     if (pGuild1->FindHostileEntry(pGuild2->GetID()))
         return 0x4C3A;
     if (pGuild2->FindHostileEntry(pGuild1->GetID()))
         return 0x4C3A;
     CDBTable* pTable = GetSingleton_CShardDB()->GetTable(SHARD_DB_TABLE_GUILDWAR);
-    CInstanceGuildWar* pWar = static_cast<CInstanceGuildWar*>(pTable->CreateRecord());
+    CInstanceGuildWar* pWar = pTable ? static_cast<CInstanceGuildWar*>(pTable->CreateRecord()) : NULL;
+    if (!pWar)
+        return GUILD_ERR_FAILED;
     pWar->Update(dwGuildID1, request, dwGuildID2);
     DWORD dwMaster2 = pGuild2->m_pMasterRecord->CharID;
     DWORD dwMaster1 = pGuild1->m_pMasterRecord->CharID;
@@ -1828,6 +1941,7 @@ WORD CGuildManager::DBBeginGuildWar(DWORD dwGuildID1, DWORD dwGuildID2,
     }
     if (hr)
     {
+        pTable->FreeRecord(pWar);
         BSAssertFail();
         return GUILD_ERR_FAILED;
     }
@@ -1864,7 +1978,8 @@ WORD CGuildManager::DBBeginGuildWar(DWORD dwGuildID1, DWORD dwGuildID2,
 WORD CGuildManager::DBEndGuildWar(DWORD dwWinnerGuildID, DWORD dwWarID)
 {
     CInstanceGuildWar* pWar = FindGuildWar(dwWarID);
-    if (!pWar)
+    if (!pWar || ((DWORD)pWar->Guild[0] != dwWinnerGuildID &&
+                  (DWORD)pWar->Guild[1] != dwWinnerGuildID))
         return GUILD_ERR_FAILED;
     CGuild* pWinner = FindGuildT(dwWinnerGuildID);
     char szSql[0xC00];
@@ -1922,10 +2037,14 @@ WORD CGuildManager::OnCombatResult(CInstanceGuildWar* pWar, GuildMember* pKiller
                                    const std::string& strKillerName,
                                    const std::string& strVictimName)
 {
-    if (!pWar || !pKiller || !pVictim)
+    if (!pWar || !pKiller || !pVictim || !pKiller->m_pRecord || !pVictim->m_pRecord ||
+        pWar->VictoryPointIndex >= _countof(g_adwGuildWarVictoryPoint))
         return GUILD_ERR_FAILED;
     DWORD dwWarID = pWar->ID;
     BYTE bSide = (DWORD)pKiller->m_pRecord->GuildID != (DWORD)pWar->Guild[0];
+    if (pKiller->m_pRecord->GuildID != pWar->Guild[bSide] ||
+        pVictim->m_pRecord->GuildID != pWar->Guild[1 - bSide])
+        return GUILD_ERR_FAILED;
     DWORD dwVictoryPoint = 0;
     if (pWar->VictoryPointIndex)
         dwVictoryPoint = g_adwGuildWarVictoryPoint[pWar->VictoryPointIndex];
@@ -2007,10 +2126,15 @@ WORD CGuildManager::DBAddGPHistory(DWORD dwGuildID, DWORD dwJID, int nGP, BYTE b
         BSAssertFail();
         return GUILD_ERR_MEMBER_NOT_FOUND;
     }
+    return AddGPHistoryForCharacter(pGuild, pUser->GetCharID(), nGP, bReason);
+}
+
+WORD CGuildManager::AddGPHistoryForCharacter(CGuild* pGuild, DWORD dwCharID, int nGP, BYTE bReason)
+{
     char szSql[0xC00];
     memset(szSql, 0, sizeof(szSql));
     if (StringCchPrintfA(szSql, 0xC00, "{CALL _AddGPHistory ( ?, ?, %d, %d, %d, %d )}",
-                         dwGuildID, pUser->GetCharID(), nGP, bReason))
+                         pGuild->GetID(), dwCharID, nGP, bReason))
     {
         BSAssertFail();
         return 0x4C08;
@@ -2081,7 +2205,7 @@ BYTE CGuildManager::DBDeleteGPHistory(CGuild* pGuild)
     int nResult = 0;
     if (!ExecProcedure(szSql, &nResult))
         return 0;
-    if (nResult >= -1001 && nResult <= -1000)
+    if (nResult < 0 || nResult > 0xFF)
     {
         BSAssertFail();
         return 0;
@@ -2276,15 +2400,14 @@ void CGuildManager::OnGuildWarBegin(CMsg* pMsg)
     GuildWarRequest_ReadFromMsg(request, pMsg);
     CInstanceGuildWar* pWar = NULL;
     WORD wResult = DBBeginGuildWar(dwGuildID1, dwGuildID2, request, &pWar);
-    // BUG(SM-203): "already at war" (0x4C0C) is answered as a success (with an empty 0x38F5
-    // subtype 25 skipped by the assert), every other failure gets no answer at all.
-    if (wResult != GUILD_OK && wResult != 0x4C0C)
+    if (wResult != GUILD_OK || !pWar)
     {
+        if (wResult == GUILD_OK)
+            wResult = GUILD_ERR_FAILED;
         LogPrintf(0x2000001, "failed to begin guild war!!! [error_code: %d]", wResult);
+        SendAckResult(dwSessionID, dwRequestID, wResult);
         return;
     }
-    if (!pWar)
-        BSAssertFail();
     SendGuildWarBegun(pWar);
     SendAckResult(dwSessionID, dwRequestID, GUILD_OK);
 }
@@ -2340,9 +2463,13 @@ void CGuildManager::OnGuildWarRecordUpdate(CMsg* pMsg)
         SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_GUILD_NOT_FOUND);
         return;
     }
+    // Another war can finish between the game server's request and this update.
+    if (!pGuild->m_pRecord || nBooty != pGuild->m_pRecord->Booty)
+    {
+        SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_FAILED);
+        return;
+    }
     int nOldBooty = pGuild->m_pRecord->Booty;
-    if (nBooty != nOldBooty)
-        BSAssertFail();
     WORD wResult = pGuild->DBClearBooty();
     if (wResult != GUILD_OK)
     {
@@ -2417,6 +2544,11 @@ void CGuildManager::OnGuildCrestRequest38(CMsg* pMsg)
         SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_GUILD_NOT_FOUND);
         return;
     }
+    if (!pGuild->m_pRecord || pGuild->m_pRecord->LastCrestRev == INT_MAX)
+    {
+        SendCrestError(dwRequestID, dwSessionID);
+        return;
+    }
     int nCrestRev = pGuild->m_pRecord->LastCrestRev + 1;
     SendAckResult(dwSessionID, dwRequestID, GUILD_OK);
     if (!g_pMainProcess)
@@ -2436,13 +2568,15 @@ void CGuildManager::OnGuildCrestUpdate(CMsg* pMsg)
         SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_GUILD_NOT_FOUND);
         return;
     }
-    if (!pGuild->m_pRecord->CurCrestRev)
+    if (!pGuild->m_pRecord || !pGuild->m_pRecord->CurCrestRev)
     {
         SendAckResult(dwSessionID, dwRequestID, 0x4C4F);
         return;
     }
-    pGuild->SetCrestRev(0);
-    SendAckResult(dwSessionID, dwRequestID, GUILD_OK);
+    WORD wResult = pGuild->SetCrestRev(0);
+    SendAckResult(dwSessionID, dwRequestID, wResult);
+    if (wResult != GUILD_OK)
+        return;
     SendGuildCrestResult(dwGuildID, 0);
 }
 
@@ -2458,6 +2592,11 @@ void CGuildManager::OnUnionCrestRequest40(CMsg* pMsg)
     if (!pAlliance)
     {
         SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_NOT_IN_UNION);
+        return;
+    }
+    if (!pAlliance->m_pRecord || pAlliance->GetLastCrestRev() == INT_MAX)
+    {
+        SendCrestError(dwRequestID, dwSessionID);
         return;
     }
     int nCrestRev = pAlliance->GetLastCrestRev() + 1;
@@ -2480,13 +2619,15 @@ void CGuildManager::OnUnionCrestUpdate(CMsg* pMsg)
         SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_NOT_IN_UNION);
         return;
     }
-    if (!pAlliance->GetCurCrestRev())
+    if (!pAlliance->m_pRecord || !pAlliance->GetCurCrestRev())
     {
         SendAckResult(dwSessionID, dwRequestID, 0x4C4F);
         return;
     }
-    pAlliance->SetCrestRev(0);
-    SendAckResult(dwSessionID, dwRequestID, GUILD_OK);
+    WORD wResult = pAlliance->SetCrestRev(0);
+    SendAckResult(dwSessionID, dwRequestID, wResult);
+    if (wResult != GUILD_OK)
+        return;
     SendUnionCrestResult(dwAllianceID, 0);
 }
 
@@ -2574,7 +2715,12 @@ void CGuildManager::OnUpdateGuildSP(CMsg* pMsg)
         SendAckResult(dwSessionID, dwRequestID, GUILD_ERR_GUILD_NOT_FOUND);
         return;
     }
-    pGuild->OffsetGP(nOffset, TRUE);
+    WORD wResult = pGuild->OffsetGP(nOffset, TRUE);
+    if (wResult != GUILD_OK)
+    {
+        SendAckResult(dwSessionID, dwRequestID, wResult);
+        return;
+    }
     SendGPUpdated(dwGuildID, pGuild->m_pRecord->GatheredSP);
     SendAckResult(dwSessionID, dwRequestID, GUILD_OK);
 }
@@ -2609,14 +2755,20 @@ void CGuildManager::OnCrestRevUpdate(BYTE bGuild, DWORD dwRequestID, DWORD dwSes
     if (bGuild == 1)
     {
         CGuild* pGuild = GetSingleton_CGuildManager()->FindGuildT(dwID);
-        if (pGuild)
-            pGuild->SetCrestRev(nCrestRev);
+        if (!pGuild || pGuild->SetCrestRev(nCrestRev) != GUILD_OK)
+        {
+            SendCrestError(dwRequestID, dwSessionID);
+            return;
+        }
     }
     else
     {
         CAlliance* pAlliance = GetSingleton_CGuildManager()->FindAlliance(dwID);
-        if (pAlliance)
-            pAlliance->SetCrestRev(nCrestRev);
+        if (!pAlliance || pAlliance->SetCrestRev(nCrestRev) != GUILD_OK)
+        {
+            SendCrestError(dwRequestID, dwSessionID);
+            return;
+        }
     }
     SendAckResult(dwSessionID, dwRequestID, GUILD_OK);
     if (bGuild == 1)
@@ -2656,7 +2808,7 @@ void CGuildManager::OnOffsetGPAndLevel(CMsg* pMsg)
         return;
     }
     SendGuildInfo53(dwGuildID);
-    if ((BYTE)pGuild->m_listGPHistory.size() > 100)
+    if (pGuild->m_listGPHistory.size() > 100)
     {
         BYTE bCount = DBDeleteGPHistory(pGuild);
         if (bCount)
@@ -2672,6 +2824,8 @@ WORD CGuildManager::OnGuildWarHostileRequest(DWORD dwJID, WORD wOpcode, CMsg* pM
     if (!pUser)
         return GUILD_ERR_FAILED;
     trs_guild_job* pJob = trs_guild_job::Alloc();
+    if (!pJob)
+        return GUILD_ERR_FAILED;
     if (wOpcode != 0x7112)
     {
         BSAssertFail();
@@ -2693,7 +2847,7 @@ WORD CGuildManager::OnGuildWarHostileRequest(DWORD dwJID, WORD wOpcode, CMsg* pM
     DWORD dwWarID;
     *pMsg >> dwWarID;
     CInstanceGuildWar* pWar = FindGuildWar(dwWarID);
-    if (!pWar)
+    if (!pWar || ((DWORD)pWar->Guild[0] != dwGuildID && (DWORD)pWar->Guild[1] != dwGuildID))
     {
         pJob->Release();
         return GUILD_ERR_FAILED;

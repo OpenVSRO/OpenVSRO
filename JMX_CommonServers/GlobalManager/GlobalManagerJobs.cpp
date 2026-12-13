@@ -89,7 +89,8 @@ COverlapJob_RefreshShardUser* COverlapJob_RefreshShardUser::Alloc()
 COverlapJob_UpdatePlayTimeOfUser* COverlapJob_UpdatePlayTimeOfUser::Alloc()
 {
     COverlapJob_UpdatePlayTimeOfUser* pJob = g_UpdatePlayTimeOfUserJobPool.Alloc();
-    pJob->AcquireId();
+    if (pJob)
+        pJob->AcquireId();
     return pJob;
 }
 

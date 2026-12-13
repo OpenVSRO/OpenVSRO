@@ -135,16 +135,19 @@ int Quest::CQuestManager::Sub5801E0(DWORD dwArg1)
 void Quest::CQuestManager::Sub580240(DWORD dwArg2, DWORD dwArg1)
 {
     std::vector<DWORD>& vec = m_vecValue;
-    for (std::vector<DWORD>::iterator it = vec.begin(); it != vec.end(); ++it)
+    for (std::vector<DWORD>::iterator it = vec.begin(); it != vec.end();)
     {
-        if (dwArg1 != *it)
-            continue;
-        if (dwArg2)
+        if (dwArg1 == *it)
+        {
+            if (!dwArg2)
+            {
+                // GS-1171: the successor can be another match or the new end.
+                it = vec.erase(it);
+                continue;
+            }
             BSAssertFail();
-        else
-            // BUG(GS-1171): the loop goes on with ++ after the erase: the next value is skipped
-            // and erasing the last one steps past the end (std::out_of_range).
-            vec.erase(it);
+        }
+        ++it;
     }
     if (dwArg2)
         vec.push_back(dwArg1);

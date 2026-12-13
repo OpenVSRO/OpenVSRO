@@ -15,7 +15,19 @@
 
 #include "BSLib/PoolAlloc.h"
 
-#ifdef SRO_CLIENT
+#if defined(SRO_CLIENT) && _MSC_VER >= 1900
+
+// build.cmd DIFF=1 (VC++ 14.43): the 2026 sro_client has no allocator_nonthread and no pool;
+// its containers use the library's std::allocator.
+#include <memory>
+
+namespace std
+{
+template <class T>
+using allocator_nonthread = allocator<T>;
+}
+
+#elif defined(SRO_CLIENT)
 
 namespace std
 {

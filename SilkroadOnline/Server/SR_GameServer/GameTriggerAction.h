@@ -583,10 +583,9 @@ public:
     int Reset();                                                            // 0x67E600
     // sub_67EBD0 (__stdcall map, world / layer, event map; CGameWorldLayer::vf04): the triggers
     // of the categories bound to the world (the WORD of dwWorldLayer; _RefGameWorldBindTrigger
-    // Category, then _RefTriggerCategoryBindTrigger): each a new CGameTrigger of its _RefTrigger
-    // row that is loaded (Load with the event map) and joins the map by its ID (a duplicate ID
-    // is not inserted and stays allocated). 1; 0 without an event map, for a missing / NULL
-    // row (asserted), when new fails or when Load fails (that trigger deleted).
+    // Category, then _RefTriggerCategoryBindTrigger). Load each trigger ID once per layer.
+    // Return 0 for a missing event map or reference, allocation failure or failed Load.
+    // A failed trigger is deleted before returning.
     static int LoadTriggers(std::map<DWORD, CGameTrigger*>* pMap, DWORD dwWorldLayer,
                             GameTriggerEventMap* pEventMap);                // 0x67EBD0
 
@@ -594,11 +593,11 @@ public:
     // layer DWORD and CodeName128 of the row. 1; 0 (asserted) without a row.
     int Init(const RefTrigger* pRef, DWORD_PTR dwWorldLayer);                   // 0x67EAA0
     // sub_67E6D0 (trigger in eax, event map pushed; sub_67EBD0): LoadEvents, LoadConditions,
-    // LoadActions and the variables of scope "Trigger". 1; 0 (asserted) on any failure or
-    // without a trigger ID.
+    // LoadActions and the variables of scope "Trigger", then register the events in the layer.
+    // Return 1 on success or assert and return 0 on failure, including a missing trigger ID.
     int Load(GameTriggerEventMap* pEventMap);                               // 0x67E6D0
     // sub_67E740 (trigger in eax, map pushed): the events bound to the trigger
-    // (_RefTriggerBindEvent) into the composite and the layer's event map; then m_pEventMap.
+    // (_RefTriggerBindEvent) into the owning composite. Load publishes them to the layer.
     // 1; 0 (asserted for a NULL map or a failed add) on failure.
     int LoadEvents(GameTriggerEventMap* pEventMap);                         // 0x67E740
     // sub_67E860 / sub_67E940 (trigger in eax / ebx): the bound conditions / actions into their

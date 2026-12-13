@@ -36,7 +36,7 @@ void MakeYawDirection(int nDegree, Vector3* pvOut)
 {
     float fOne = 1.0f - 0.0f;
     float fZero = 0.0f - 0.0f;
-    float fRadian = (float)((double)nDegree * 0.01745329238474369);
+    float fRadian = (float)((double)nDegree * EngineAngle::RadiansPerDegree);
     float fSin = (float)sin((double)fRadian);
     float fCos = (float)cos((double)fRadian);
     Vector3 v;

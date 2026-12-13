@@ -26,7 +26,7 @@ public:
 public:
     std::string m_memberName;     // +124
     DWORD m_honorPoint;           // +152
-    DWORD m_newHonorPoint;        // +156 sin inicializar hasta OnOK
+    DWORD m_newHonorPoint;        // +156
 };
 
 C_ASSERT(sizeof(CTrainingCampMemberHonorPointEditDlg) == 160);

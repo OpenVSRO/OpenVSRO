@@ -11,7 +11,7 @@ const DWORD g_adwGuildWarVictoryPoint[8] =
     0, 5000, 10000, 50000, 100000, 150000, 250000, 300000
 };
 
-CChunkAllocatorST<GuildMember> GuildMember::s_Pool;
+CChunkAllocatorST<GuildMember> GuildMember::s_Pool(NULL, 0, 500, "GuildMember");
 
 // ---------------------------------------------------------------------------------------------
 // Record serialisation
@@ -277,14 +277,14 @@ BOOL CGuildCommon::MemberHasPermission8(DWORD dwCharID)
     return (pRecord->Permission & 8) == 8;
 }
 
-void CGuildCommon::SetLockMember(DWORD dwCharID)
+BOOL CGuildCommon::SetLockMember(DWORD dwCharID)
 {
     GuildMember* pMember = FindMember(dwCharID);
-    if (pMember)
-    {
-        m_pLockMember = pMember;
-        m_dwLockCharID = dwCharID;
-    }
+    if (!pMember)
+        return FALSE;
+    m_pLockMember = pMember;
+    m_dwLockCharID = dwCharID;
+    return TRUE;
 }
 
 // Game server 0x5D12B0 / 0x5D12D0, SR_ShardManager 0x440E70 / 0x440E90 (same code; the shard

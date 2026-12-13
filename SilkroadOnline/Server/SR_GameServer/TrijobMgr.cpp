@@ -1,4 +1,5 @@
 #include "SR_GameServer/TrijobMgr.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -61,22 +62,17 @@ inline float RandUnit()
 static RefObjCommonRow* RefData_PickBandMonster(CReferenceData::RefObjBandVector& vecBand,
                                                 DWORD dwKind, int nLevel)
 {
-    if ((int)dwKind >= 3)
-        BSAssertFail();
-    int nBand = nLevel - 1;
-    if (nBand < 0)
+    if (dwKind >= 3 || nLevel < 1)
         return NULL;
+    int nBand = nLevel - 1;
     if (nBand >= 139)
         nBand = 139;
-    else if (nBand <= 0)
-        return NULL;
-    // BUG(GS-1771): the search stops above band 0; the level 1 monsters are never picked.
     for (;;)
     {
         CReferenceData::RefObjVector& vecMonster = vecBand.at(dwKind).at(nBand);
         if (vecMonster.size())
             break;
-        if (--nBand <= 0)
+        if (--nBand < 0)
             return NULL;
     }
     CReferenceData::RefObjVector& vecMonster = vecBand.at(dwKind).at(nBand);
@@ -474,11 +470,11 @@ void PC_TRIJOB_BLOCK::ClearReward()
     m_pTrijob->SetColumn(&InstanceCharTrijobData::Reward, 0);
 }
 
-// sub_60E0A0 (asm): the 64-bit compare chain of the binary as it is.
+// sub_60E0A0
 void PC_TRIJOB_BLOCK::AddContribution(int nOffset)
 {
     if (!m_pTrijob)
-        BSAssertFail();
+        return;
     CInstanceCharTrijob* pRecord = m_pTrijob;
     __int64 nCur = pRecord->Contribution;
     __int64 nAdd = nOffset;
@@ -495,19 +491,9 @@ void PC_TRIJOB_BLOCK::AddContribution(int nOffset)
                      (double)nSum, 2000000000.0,
                      "D:\\WORK2005\\Source\\SilkroadOnline\\Server\\SR_GameServer\\TrijobMgr.cpp",
                      306);
-        // BUG(GS-2510): the sum takes the place of the old value and the offset is added again
-        // below (stored truncated to 32 bits); a negative offset that leaves a positive sum is
-        // not applied at all (the old value is kept).
-        nCur = nSum;
+        nSum = 2000000000;
     }
-    __int64 nNew = nCur + nAdd;
-    int nResult;
-    if (nCur < nNew)
-        nResult = (int)nNew;
-    else if (nCur >= 2000000000)
-        nResult = 2000000000;
-    else
-        nResult = (int)nCur;
+    int nResult = (int)nSum;
     DBRecord_SetColumn(pRecord, CInstanceCharTrijob::s_TableInfo, pRecord->Contribution, nResult,
                        2);
 }
@@ -840,7 +826,7 @@ int CGObjPC::SpawnTradeRaiders(CGObjCOS* pCOS)
         if (!pMonster)
             continue;
         float fUnit = (float)((double)rand() / 32767.0);
-        float fAngle = (float)((double)fUnit * 6.283185482025146 + 0.0);
+        float fAngle = (float)((double)fUnit * EngineAngle::TwoPi + 0.0);
         byFlags = (BYTE)((byFlags & 0xF0) | ((rand() % 100 < 2) ? 1 : 0));
         if (!g_pGameWorldMgr)
             BSAssertFail();

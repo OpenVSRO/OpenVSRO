@@ -222,8 +222,7 @@ struct PC_BLOCK_22C0
     // sub_69E790 (__stdcall block, code name; CGObjPC::RegisterCollectionBookItem): the item of the
     // code name into its theme (made when needed) unless its slot is set already, then
     // AQ_CollectionBook posted. FALSE for an unknown item, a NULL theme (disconnect), a set slot
-    // or a job that cannot be built. BUG(GS-2053): a theme that fails its Init is released and
-    // used anyway.
+    // or a failed theme or job. The local slot is committed after a successful post.
     BOOL RegisterItem(const char* pszCodeName);
     // sub_69E9B0 (name in esi, block pushed; CGObjPC::vf208) / sub_69EAA0 (ID in esi, block
     // pushed; CGObjPC::vf207): IsThemeComplete of the reference theme (logged when unknown).

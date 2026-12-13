@@ -1019,15 +1019,19 @@ WORD CGObjPC::SelectPickReceiver(CGItem* pItem, STORAGE_UPDATE* pUpdate)
         }
         if (!IHaveCart())
             return 0x1861;
-        // BUG(GS-873): the range to the cart is the length of a zero vector: never 1000 or more.
-        Vector3 vOffset = { 0.0f, 0.0f, 0.0f };
+        CGObjCOS* pCart = m_COSManager.GetCart();
+        if (!pCart)
+            return 0x1861;
+        const GOBJ_PLACE& placeCart = pCart->GetPlace();
+        const GOBJ_PLACE& placeOwner = GetPlace();
+        Vector3 vOffset;
+        RegionID::GetOffset(&vOffset, &placeCart.pos, &placeOwner.pos,
+                            &placeOwner.wRegionID, &placeCart.wRegionID);
         if (!(vOffset.Length() < 1000.0))
             return 4;
-        if (!IsPC())
-            BSAssertFail();
         pUpdate->m_byOperation = 0x11;
-        pUpdate->m_pPC2 = (CGObjPC*)m_COSManager.GetCart();
-        pUpdate->m_dw30 = m_COSManager.GetCart()->m_dwGameID;
+        pUpdate->m_pPC2 = (CGObjPC*)pCart;
+        pUpdate->m_dw30 = pCart->m_dwGameID;
         pUpdate->m_pPC = this;
         return 1;
     }
@@ -1047,29 +1051,29 @@ WORD CGObjPC::SelectPickReceiver(CGItem* pItem, STORAGE_UPDATE* pUpdate)
             DWORD dwJID = CParty::RotateMembers((BYTE*)m_pParty);
             if (!dwJID)
                 break;
-            // BUG(GS-874): a member found dead or in another world stays the receiver when the
-            // loop ends with him (only a member out of range is dropped).
-            pReceiver = CGame::FindPCByJID(dwJID);
-            if (!pReceiver || pReceiver->GetLifeState() != 1)
+            CGObjPC* pCandidate = CGame::FindPCByJID(dwJID);
+            if (!pCandidate || pCandidate->GetLifeState() != 1)
                 continue;
             GOBJ_POSITION posMember;
             GOBJ_POSITION posPC;
-            GOBJ_POSITION* pMemberWorld = pReceiver->GetWorldID(&posMember);
+            GOBJ_POSITION* pMemberWorld = pCandidate->GetWorldID(&posMember);
             if (*(DWORD*)pMemberWorld != *(DWORD*)GetWorldID(&posPC))
                 continue;
-            const GOBJ_PLACE& placeMember = pReceiver->GetPlace();
+            const GOBJ_PLACE& placeMember = pCandidate->GetPlace();
             const GOBJ_PLACE& placePC = GetPlace();
             Vector3 vTo = { placeMember.x, placeMember.y, placeMember.z };
             Vector3 vFrom = { placePC.x, placePC.y, placePC.z };
             WORD wMemberRegion;
             WORD wPCRegion;
-            const WORD* pMemberRegion = pReceiver->GetRegionID(&wMemberRegion);
+            const WORD* pMemberRegion = pCandidate->GetRegionID(&wMemberRegion);
             const WORD* pPCRegion = GetRegionID(&wPCRegion);
             Vector3 vOffset;
             RegionID::GetOffset(&vOffset, &vTo, &vFrom, pPCRegion, pMemberRegion);
             if (vOffset.Length() <= 1000.0)
+            {
+                pReceiver = pCandidate;
                 break;
-            pReceiver = NULL;
+            }
         }
     }
     if (!pReceiver)
@@ -1461,7 +1465,7 @@ WORD CGObjPC::StorageOp_PickItem(STORAGE_UPDATE* pUpdate)
     const WORD* pRegion = GetRegionID(&wRegion);
     Vector3 vOffset;
     RegionID::GetOffset(&vOffset, &placeItem.pos, &vFrom, pRegion, &placeItem.wRegionID);
-    float fDegree = (float)(GameMath_Atan2(vOffset.z, vOffset.x) * 57.29578018188477);
+    float fDegree = (float)(GameMath_Atan2(vOffset.z, vOffset.x) * EngineAngle::DegreesPerRadian);
     BYTE byAngle = (BYTE)(int)(fDegree / 360.0 * 255.0);
     CMsg* pMsg = GameMsg_Alloc(0x3036);
     pMsg->WriteBytes(&m_dwGameID, 4);

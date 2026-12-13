@@ -448,9 +448,16 @@ int CBattleArenaInfoFlag::PullToFlag(CGObj* pPC, CGObj* pFlag, float fRange)
     WORD wRegion;
     move.wRegionID = *pFlag->GetRegionID(&wRegion);
     Vector3 vBase = pFlag->GetPlace().pos;
-    move.x = (int)(vDir.x * fRange + vBase.x);
-    move.y = (int)(vBase.y + vDir.y * fRange);
-    move.z = (int)(vBase.z + fRange * vDir.z);
+    // 0x664E3A..0x664E7F stores each product and sum as a float before truncation.
+    const volatile float fX = vDir.x * fRange;
+    const volatile float fY = vDir.y * fRange;
+    const volatile float fZ = fRange * vDir.z;
+    const volatile float fDestX = fX + vBase.x;
+    const volatile float fDestY = vBase.y + fY;
+    const volatile float fDestZ = vBase.z + fZ;
+    move.x = (int)fDestX;
+    move.y = (int)fDestY;
+    move.z = (int)fDestZ;
     CCmdSource* pSource = AsChar(pPC)->m_pCmdSource;
     CMsg* pMsg = pSource->AllocCmdMsg(0x7021);
     move.Write(pMsg, FALSE);
@@ -833,7 +840,7 @@ CGObj* CBattleArenaManager::SpawnArenaMonster(const char* pszCodeName, GOBJ_PLAC
         byKindFlags = byFlags;
     void* pAI = GetSingleton_CGameAI()->FindForRef(
         reinterpret_cast<const RefObjCommon*>(pRefObj), byKindFlags);
-    float fAngle = (float)((dDegrees + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((dDegrees + 0.0) * EngineAngle::RadiansPerDegree);
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
         pPlace, *(const DWORD*)pwWorldID, 0, pRefObj, 0, (INT_PTR)pAI, fAngle, fRadius,
         (BYTE)(byKindFlags & 0x0F), 0, 0, 0.0f, 1);
@@ -1527,12 +1534,12 @@ void CBattleArenaManager::OnJoinCheckReq(CMsg* pMsg)
 // sub_6685E0. The table entry is [kind][type] (sub_667620 resets the same slot).
 void CBattleArenaManager::CreateArena(CMsg* pMsg)
 {
-    WORD w2E;
-    WORD w2C;
+    WORD wWorld;
+    WORD wLayer;
     BYTE byKind;
     BYTE byType;
-    *pMsg >> w2E;
-    *pMsg >> w2C;
+    *pMsg >> wWorld;
+    *pMsg >> wLayer;
     *pMsg >> byKind;
     *pMsg >> byType;
     CBattleArenaInfo* pArena;
@@ -1551,7 +1558,7 @@ void CBattleArenaManager::CreateArena(CMsg* pMsg)
         BSAssertFail();
         return;
     }
-    pArena->SetWorld(w2C, w2E);
+    pArena->SetWorld(wWorld, wLayer);
     pArena->SetKind(byKind, byType);
     m_abTable[byKind][byType] = 0;
     ResetSlot(byKind, byType);
@@ -1887,18 +1894,15 @@ void CSetMagicOptionOP::RemoveSetOptions(CGObjPC* pOwner, DWORD_PTR dwSetID)
 
 // CSetMagicOptionOP::vf03: every changed set gets the group of its count; a new group takes the
 // options of the old one off and puts its magic options (type 2 rows) on through the item, with
-// the SetID as the source. The group variable is set once before the loop: a set whose count
-// gives no mask bit keeps the group of the set before it.
+// the SetID as the source.
 WORD CSetMagicOptionOP::Apply(CGObjPC* pOwner, CGItem* pItem)
 {
-    DWORD dwGroup = 0;
     for (SetStatusMap::iterator it = m_mapStatus.begin(); it != m_mapStatus.end(); ++it)
     {
         CSetOptionStatus& status = it->second;
         if (!status.m_bDirty)
             continue;
-        // BUG(GS-2230): below two items dwGroup is not written and keeps the group of the set
-        // before it.
+        DWORD dwGroup = 0;
         if (GetSetMagicOptGroup(it->first, status.m_byCount, &dwGroup) != 1)
             continue;
         BOOL bChanged = dwGroup != status.m_dwMagicOptGroup;
@@ -2123,8 +2127,7 @@ int CBattleArenaManager::RequestRegistration(CMsg* pMsg, DWORD dwJID, BYTE byKin
         pMsg->SkipRemaining();
         return 0;
     }
-    // BUG(GS-3395): byKind comes from the client and is not checked against the 4 entries.
-    if (!((const DWORD*)((const BYTE*)this + FIELD_OFFSET(CBattleArenaManager, m_adwD0)))[byKind])
+    if (byKind >= 4 || !m_adwD0[byKind])
     {
         CBattleArenaInfo::SendNotify(pPC, 4);
         pMsg->SkipRemaining();

@@ -198,23 +198,15 @@ BYTE AI::CSquadManager::ReleaseSquad(CSquad** ppSquad)
 
 int AI_GetDirectionSlot(const Vector3* pvOffset)
 {
-    Vector3 vReversed;
-    vReversed.x = (float)(pvOffset->x * -1.0);
-    vReversed.z = (float)(-1.0 * pvOffset->z);
-    vReversed.y = 0.0f;
-    Vector3 vAxis;
-    vAxis.x = 1.0f;
-    vAxis.y = 0.0f;
-    vAxis.z = 0.0f;
-    float fDegree = (float)(Vector3::Angle(&vAxis, &vReversed) * 57.295780181884766);
-    // BUG(GS-1050): the 0 .. 180 degrees are divided by 180, not by the 22.5 / 45 of a slot:
-    // the slot is 0 (1 only at exactly 180 degrees).
-    int nSlot = (int)(fDegree / 180.0);
-    if (nSlot < 0 || nSlot >= 8)
-        BSAssertFail();
-    if (nSlot < 0)
+    // InitPlaceDirections measures clockwise from +X. Reverse the monster-to-target
+    // offset to obtain the monster's sector around the target.
+    if (pvOffset->x == 0.0f && pvOffset->z == 0.0f)
         return 0;
-    return nSlot < 7 ? nSlot : 7;
+    double angle = atan2((double)pvOffset->z, -(double)pvOffset->x);
+    if (angle < 0.0)
+        angle += EngineAngle::TwoPi;
+    // Centers start at 22 degrees, half a degree before the midpoint of a 45 degree band.
+    return (int)((angle + 0.5 * EngineAngle::RadiansPerDegree) / EngineAngle::QuarterPi) & 7;
 }
 
 void AI::CTactics::GetSquadPlace(int nSlot, GOBJ_PLACE* pPlace, CGObjChar* pTarget)
@@ -251,7 +243,7 @@ void AI::CTactics::GetSquadPlace(int nSlot, GOBJ_PLACE* pPlace, CGObjChar* pTarg
         RegionID::GetOffset(&vOffset, pvTarget, &pPlace->pos, &pPlace->wRegionID, pTargetRegion);
         float fSquare = vOffset.y * vOffset.y + vOffset.x * vOffset.x
                       + vOffset.z * vOffset.z;
-        if (!(sqrt((double)fSquare) > (double)fRadius) && bValid)
+        if (!((float)sqrt((double)fSquare) > fRadius) && bValid)
             break;
         vOffset.Normalize();
         float fStepX = (float)(vOffset.x * 0.699999988079071);

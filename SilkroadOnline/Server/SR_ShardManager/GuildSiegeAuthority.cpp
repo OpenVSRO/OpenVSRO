@@ -24,30 +24,28 @@ enum
     GUILD_OK_WORLD1 = 1,
     GUILD_ERR_FAILED_WORLD1 = 2,
     GUILD_ERR_GUILD_NOT_FOUND_WORLD1 = 0x4C0D,
-    GUILD_ERR_MEMBER_NOT_FOUND_WORLD1 = 0x4C1D,
 
     GUILD_MEMBER_GROUP_SIEGE_AUTHORITY = 10,
 };
 
-void CGuild::ResetSiegeAuthority()
+BOOL CGuild::ResetSiegeAuthority()
 {
     char szQuery[0xC00];
-    if (!m_pRecord ||
+    if (!m_pRecord || !g_pShardDB ||
         StringCchPrintfA(szQuery, 0xC00, "{?=CALL _Guild_ResetSiegeAuthority (%d)}",
                          GetID()) != S_OK)
     {
         BSAssertFail();
-        return;
+        return FALSE;
     }
-    if (!g_pShardDB)
-        BSAssertFail();
-    int nReturn = 0;
-    CDatabase::ExecDirectWithReturnValue(g_pShardDB->GetSession(), 7, szQuery, 3, &nReturn);
-    if (nReturn == -1)
+    int nReturn = -1;
+    int nStatus = CDatabase::ExecDirectWithReturnValue(g_pShardDB->GetSession(), 7, szQuery,
+                                                       DBEXEC_RETURN_INT, &nReturn);
+    if (!SQL_SUCCEEDED(nStatus) || nReturn == -1)
     {
         std::string strName(m_pRecord->Name);
         LogPrintf(0x2000000, "GUILD[%s] SIEGE AUTHORITY RESET FAILED!", strName.c_str());
-        return;
+        return FALSE;
     }
 
     // The procedure cleared the authorities in the table already: the records follow without
@@ -62,6 +60,7 @@ void CGuild::ResetSiegeAuthority()
             pMember->m_pRecord->m_qwDirty &= ~(unsigned __int64)0x400;
         }
     }
+    return TRUE;
 }
 
 WORD CGuild::SetMemberSiegeAuthority(DWORD dwCharID, BYTE byAuthority)
@@ -69,10 +68,9 @@ WORD CGuild::SetMemberSiegeAuthority(DWORD dwCharID, BYTE byAuthority)
     if (!m_pRecord)
         return GUILD_ERR_FAILED_WORLD1;
 
-    BYTE byCurrent = GetMemberSiegeAuthority(dwCharID);
-    // BUG(SM-114): the byte is compared with -1 after zero extension, so a missing member is
-    // never reported here (the lookup below answers it).
-    if ((int)byCurrent == -1)
+    GuildMember* pMember = FindMember(dwCharID);
+    BYTE byCurrent = pMember ? pMember->GetSiegeAuthority() : 0xFF;
+    if (byCurrent == 0xFF)
         return GUILD_ERR_SIEGE_AUTH_NOT_MEMBER;
 
     if (byAuthority == GUILD_SIEGE_AUTH_NONE)
@@ -97,24 +95,16 @@ WORD CGuild::SetMemberSiegeAuthority(DWORD dwCharID, BYTE byAuthority)
             return GUILD_ERR_SIEGE_AUTH_FULL;
     }
 
-    GuildMemberMap::iterator it = m_mapMember.find(dwCharID);  // 0x49E1A0 is a find
-    if (it == m_mapMember.end())
-        return GUILD_ERR_MEMBER_NOT_FOUND_WORLD1;
-    if (!g_pShardDB)
-        BSAssertFail();
-    if (!g_pShardDB->GetTable(SHARD_TABLE_GUILD_MEMBER))
+    if (!g_pShardDB || !g_pShardDB->GetTable(SHARD_TABLE_GUILD_MEMBER))
         return GUILD_ERR_FAILED_WORLD1;
 
-    GuildMember* pMember = it->second;
     pMember->SetSiegeAuthority(byAuthority);
     std::string strQuery;
-    if (!pMember->m_pRecord->BuildUpdate(strQuery, GUILD_MEMBER_GROUP_SIEGE_AUTHORITY))
-        return GUILD_ERR_FAILED_WORLD1;
-    if (!g_pShardDB)
-        BSAssertFail();
-    if (CDatabase::ExecDirectWithReturnValue(g_pShardDB->GetSession(), 7, strQuery.c_str(),
-                                             0, NULL) & ~1)
+    if (!pMember->m_pRecord->BuildUpdate(strQuery, GUILD_MEMBER_GROUP_SIEGE_AUTHORITY) ||
+        (CDatabase::ExecDirectWithReturnValue(g_pShardDB->GetSession(), 7, strQuery.c_str(),
+                                              0, NULL) & ~1))
     {
+        pMember->SetSiegeAuthority(byCurrent);
         return GUILD_ERR_FAILED_WORLD1;
     }
     return GUILD_OK_WORLD1;
@@ -157,8 +147,8 @@ void CGuildManager::ResetSiegeAuthority(DWORD dwGuildID)
         BSAssertFail();
         return;
     }
-    pGuild->ResetSiegeAuthority();
-    CGuildManager::SendSiegeAuthorityReset(dwGuildID);
+    if (pGuild->ResetSiegeAuthority())
+        CGuildManager::SendSiegeAuthorityReset(dwGuildID);
 }
 
 void CGuildManager::OnSetSiegeAuthority(CMsg* pMsg)

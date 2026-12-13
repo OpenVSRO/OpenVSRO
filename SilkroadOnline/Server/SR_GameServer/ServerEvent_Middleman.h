@@ -28,6 +28,12 @@ struct RefServerEventReward_SpawnMonster;
 struct ServerEventData
 {
 public:
+    // 0x6734B3..B8. A partial update leaves the other value unchanged.
+    ServerEventData()
+        : m_dwServerEventID((DWORD)-1), m_dwValue0C((DWORD)-1), m_dwValue10((DWORD)-1)
+    {
+    }
+
     // ServerEventData::vf00 (0x66EF80): the pool release ("ServerEventData"; the values -1).
     virtual void Release();
 
@@ -49,6 +55,12 @@ C_ASSERT(sizeof(ServerEventData) == 0x14);
 struct RemainServerEventRewardTime
 {
 public:
+    // 0x6737C3..C8. Fresh entries have the same values as released entries.
+    RemainServerEventRewardTime()
+        : m_dwServerEventID((DWORD)-1), m_dwRewardID((DWORD)-1), m_dwRemainTime((DWORD)-1)
+    {
+    }
+
     // RemainServerEventRewardTime::vf00 (0x66EFD0): the pool release.
     virtual void Release();
 
@@ -185,16 +197,14 @@ public:
     // ProcessingNotifyMsg_RegisterRemainRewardTime (0x6710B0; middleman in eax; 0x34F2 type 7):
     // the exp / SP bonus of every reward with a remaining time (only the reward class 1,
     // ExpUPForPlayers). 1, 0 at a NULL entry or a missing event / reward (logged, asserted).
-    int RegisterRemainRewardTime();
+    // Only publish the rebuilt totals after validating all remaining entries.
+    int RegisterRemainRewardTime(const RemainServerEventRewardTime* pExclude = NULL);
 
-    // sub_671680 (target in al, reward in ecx, event ID pushed): the reward's rates are added to
-    // g_fServerEventExpBonus / g_fServerEventSPBonus (each clamped to [0, 1]); only the target
-    // 1 (the players), else logged, asserted, 0.
+    // sub_671680: accumulate a player reward into the proposed totals, capped at 100%.
     static int ExpUpForPlayers(BYTE byTarget, const RefServerEventReward_ExpUPForPlayers* pReward,
-                               DWORD dwServerEventID);
-    // sub_671B50 (reward in eax; the completion / rollback): the rates are taken off again
-    // (clamped to [0, 1]).
-    static void RollbackExpUpForPlayers(const RefServerEventReward_ExpUPForPlayers* pReward);
+                               DWORD dwServerEventID, float& fExp, float& fSP);
+    // sub_671B50: recompute without the expiring reward before removing it.
+    int RollbackExpUpForPlayers(DWORD dwServerEventID, DWORD dwRewardID);
     // sub_671740 (target in al; event ID, JID, reward pushed): target 2 (one player): the buff
     // skill of the reward (+0x10) on the player of the JID (a buff of it that is on counts as
     // done); 1 also when the player is offline. Other targets, a JID of 0, an unknown skill or a

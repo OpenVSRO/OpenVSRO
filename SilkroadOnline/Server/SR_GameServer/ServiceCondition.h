@@ -45,8 +45,7 @@ public:
 
 // The condition manager: a std::map at offset 0 (the static object 0xD15618; sub_61BB60
 // registers SCNothing (0), SCUserLevelLimit ('USLV') and SCGuildLevelLimit ('GDLV') through the
-// factory sub_61BD40; the atexit destructor sub_61BC30 only empties the map, the condition
-// objects are not freed).
+// factory sub_61BD40; sub_61BC30 releases the registered conditions at shutdown).
 class CServiceConditionMgr
 {
 public:
@@ -56,6 +55,7 @@ public:
     // NULL and sets it (before the map is built, sub_61BEB0), then Register(0), Register('USLV')
     // and Register('GDLV').
     CServiceConditionMgr();
+    ~CServiceConditionMgr();
     // sub_61BD40 (__stdcall code; no manager, the static object): a new condition object of the
     // code (0 SCNothing, 'USLV' SCUserLevelLimit, 'GDLV' SCGuildLevelLimit; another code
     // asserts and returns NULL) joins the map (a code there already asserts; the insert keeps

@@ -132,9 +132,8 @@ DWORD WINAPI MonitorGraph_UpdateThreadProc(LPVOID)
         for (CounterMap::iterator it = s_mapCounter.begin(); it != s_mapCounter.end(); ++it)
         {
             MONITOR_COUNTER* pCounter = it->second;
-            if (!pCounter->pfnUpdate)
-                BSAssertFail();
-            pCounter->pfnUpdate(pCounter);
+            if (pCounter->pfnUpdate)
+                pCounter->pfnUpdate(pCounter);
         }
     }
     return 0;
@@ -145,8 +144,16 @@ void MonitorGraph_AddCounterLocked(DWORD dwID, const char* pszName, MONITOR_COUN
     CSingleLockBS lock(&s_csCounter, TRUE);
     if (!s_bRunning)
         return;
+    CounterMap::iterator it = s_mapCounter.find(dwID);
+    if (it != s_mapCounter.end())
+    {
+        if (it->second != pCounter)
+            delete pCounter;
+        return;
+    }
     pCounter->dwMaxSamples = 100;
-    if (s_mapCounter.find(dwID) == s_mapCounter.end())
+    if (!g_pServerFrameWindow || !g_pMonitorGraphView || !pCounter->pfnUpdate ||
+        !g_pMonitorGraphView->AddGraph(dwID, pszName, pCounter))
     {
         s_mapCounter.insert(CounterMap::value_type(dwID, pCounter));
         ShowCounter(dwID, pszName, pCounter);
@@ -155,6 +162,7 @@ void MonitorGraph_AddCounterLocked(DWORD dwID, const char* pszName, MONITOR_COUN
     {
         BSAssertFail();
     }
+    s_mapCounter.insert(CounterMap::value_type(dwID, pCounter));
 }
 
 void MonitorGraph_RemoveCounterLocked(DWORD dwID)

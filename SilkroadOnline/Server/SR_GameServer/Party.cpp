@@ -112,6 +112,18 @@ inline DWORD WorldOf(CGObjChar* pChar)
     return *(DWORD*)pChar->GetWorldID(&pos);
 }
 
+// The x87 sum is stored as a float before sub_405250 rounds the square root to float.
+// The three member scans skip only distances greater than 1000. IsInShareRange also
+// rejects an unordered comparison (jp at 0x5BDBB7).
+inline float PartyShareDistance(const Vector3& vOffset)
+{
+    const double x = vOffset.x;
+    const double y = vOffset.y;
+    const double z = vOffset.z;
+    const float fSquare = (float)(y * y + x * x + z * z);
+    return (float)sqrt((double)fSquare);
+}
+
 // The party byte of the state block (CGObjPC::SetParty: 2 in a party, else 0; the matching join
 // answer clears a 1).
 const int PC_STATE_PARTY                = 7;
@@ -283,7 +295,6 @@ void __stdcall GameMsg_5BA170(CMsg* pMsg)
     DWORD dwValue;
     BYTE byAnswer;
     *pMsg >> byAnswer;
-    dwAnswer = (dwAnswer & ~0xFFu) | byAnswer;
     *pMsg >> dwJID;
     *pMsg >> dwWorldRegion;
     *pMsg >> wRegionID;
@@ -299,8 +310,8 @@ void __stdcall GameMsg_5BA170(CMsg* pMsg)
     if (byAnswer != 1)
     {
         pMsg->SkipRemaining();
-        // BUG(GS-1753): the entry result is the DWORD whose upper bytes are those of the packet
-        // pointer, so the error code depends on the packet's address (mostly 2).
+        // 0x5BA2CB zero-extends the answer byte. ToErrorCode reads the low WORD.
+        DWORD dwAnswer = byAnswer;
         GetSingleton_CGameWorldMgr()->ToErrorCode(&wError, &dwAnswer);
         pPC->SendError(MSG_TELEPORT_3833_ACK, wError);
         return;
@@ -585,8 +596,7 @@ BOOL CParty::IsInShareRange(const GOBJ_PLACE* pPlace, CGObjChar* pChar)
     const WORD* pCharRegion = pObj->GetRegionID(&wRegion);
     Vector3 vOffset;
     RegionID::GetOffset(&vOffset, &pPlace->pos, &vFrom, pCharRegion, &pPlace->wRegionID);
-    float fSquare = vOffset.y * vOffset.y + vOffset.x * vOffset.x + vOffset.z * vOffset.z;
-    return sqrt((double)fSquare) <= 1000.0;
+    return PartyShareDistance(vOffset) <= 1000.0f;
 }
 
 // sub_5BEA90 (player in eax, error in edx, opcode pushed): a party state byte 3 becomes 4,
@@ -1103,8 +1113,7 @@ BOOL CParty::ShareKillExp(CGObjChar* pKiller, CGObjChar* pNPC, DWORD dwDamage, W
         Vector3 vOffset;
         RegionID::GetOffsetXZ(&vOffset, &vCenter, &vMember, &wCenterRegion,
                            pObj->GetRegionID(&wRegion));
-        float fSquare = vOffset.y * vOffset.y + vOffset.x * vOffset.x + vOffset.z * vOffset.z;
-        if (sqrt((double)fSquare) <= 1000.0)
+        if (!(PartyShareDistance(vOffset) > 1000.0f))
         {
             if ((int)pMember->GetLevel() > nMaxLevel)
                 nMaxLevel = pMember->GetLevel();
@@ -1201,8 +1210,7 @@ void CParty::CollectJobMembersInRange(BYTE byJob, CGObjPC* pPC,
         const WORD* pPCRegion = pPCObj->GetRegionID(&awRegion[1]);
         Vector3 vOffset;
         RegionID::GetOffsetXZ(&vOffset, &vPC, &vMember, pPCRegion, pMemberRegion);
-        float fSquare = vOffset.y * vOffset.y + vOffset.x * vOffset.x + vOffset.z * vOffset.z;
-        if (sqrt((double)fSquare) <= 1000.0 && pMember->GetJobState() == byJob)
+        if (!(PartyShareDistance(vOffset) > 1000.0f) && pMember->GetJobState() == byJob)
             pvecMember->push_back(pMember);
     }
 }
@@ -1344,8 +1352,7 @@ BOOL CParty::ShareTrijobExp(CGObjPC* pPC, CGObjChar* pTarget)
         const WORD* pTargetRegion = pTargetObj->GetRegionID(&awRegion[1]);
         Vector3 vOffset;
         RegionID::GetOffsetXZ(&vOffset, &vTarget, &vMember, pTargetRegion, pMemberRegion);
-        float fSquare = vOffset.y * vOffset.y + vOffset.x * vOffset.x + vOffset.z * vOffset.z;
-        if (sqrt((double)fSquare) <= 1000.0)
+        if (!(PartyShareDistance(vOffset) > 1000.0f))
         {
             if (byJob != JOB_HUNTER || pMember->GetJobState() == JOB_HUNTER)
             {

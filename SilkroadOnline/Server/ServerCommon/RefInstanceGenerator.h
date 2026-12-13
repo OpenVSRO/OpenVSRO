@@ -196,7 +196,7 @@ public:
     int LoadQuestReward(CDBRecord* pRecord);                // SM address at the definition
     int LoadServerEvent(CDBRecord* pRecord);                // SM address at the definition
     int LoadServerEventReward(CDBRecord* pRecord);          // SM address at the definition
-    template <class TRec, class T, std::multimap<int, T*> CReferenceData::*pMap>
+    template <class TRec, class T, std::multimap<DWORD, T*> CReferenceData::*pMap>
     int LoadSiegeByFortress(CDBRecord* pRecord);            // SM address at the definition
     int LoadSiegeFortressRewards(CDBRecord* pRecord);       // SM address at the definition
     int LoadSiegeLvlSummonMonster(CDBRecord* pRecord);      // SM address at the definition

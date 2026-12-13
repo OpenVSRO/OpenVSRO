@@ -218,9 +218,7 @@ void CGSkillObject::Update(float fElapsed)
             CGObjChar* pTarget = CGame::FindObjectByID(*it);
             if (pTarget && GObj_Cast(pTarget)->IsChar())
             {
-                // BUG(GS-410): a target whose region is not next to the object's counts as in
-                // range, so it keeps the buff however far away it is.
-                bool bOut = false;
+                bool bOut = true;
                 if (IsRegionNear(GObj_Cast(pTarget)))
                 {
                     double fDistance = GetDistance(GObj_Cast(pTarget));

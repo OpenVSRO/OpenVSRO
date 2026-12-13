@@ -39,8 +39,7 @@ struct PC_BLOCK_1F40
     void Clear();
     // sub_64BAE0 (__stdcall; CGObjPC::vf391): 0x3077 to the owner: the item cool times (count
     // BYTE, then RefObjID / duration of every entry with a record), the same for the skill cool
-    // times. BUG(GS-2050): the counts are the map sizes, the entries without a record are not
-    // written.
+    // times. Counts include only serialized records.
     void OnEnterWorld();
     // sub_64CC40 (block in eax; sub_59A680 with the owner +0x1F40): the common and chain delays
     // (+0x50 .. +0x5C) cleared. Returns the block.

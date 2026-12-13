@@ -44,7 +44,7 @@ void MakeYawDirection(int nDegree, Vector3* pvOut)
 {
     float fOne = 1.0f - 0.0f;
     float fZero = 0.0f - 0.0f;
-    float fRadian = (float)((double)nDegree * 0.01745329238474369);
+    float fRadian = (float)((double)nDegree * EngineAngle::RadiansPerDegree);
     float fSin = (float)sin((double)fRadian);
     float fCos = (float)cos((double)fRadian);
     Vector3 v;
@@ -80,7 +80,7 @@ int GameWorldInstance_BuildHiveSlots(CGameWorldLayer* pInstance, CGameAI::HiveMa
         init.dwRespawn = 1;
         init.dwMaxTotalCount = 0;
         slot.dw34 = 0;
-        slot.vecNest.assign(pHive->m_mapNest.size(), init);
+        slot.vecNest.resize(pHive->m_mapNest.size(), init);
 
         std::vector<AI::CNest*>::iterator itNest = pHive->m_vecNest.begin();
         DWORD dwCount = (DWORD)pHive->m_mapNest.size();

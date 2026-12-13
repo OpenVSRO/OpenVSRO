@@ -189,11 +189,14 @@ public:
     int             m_nResult;      // +38 the return value of the procedure
     DWORD           m_dw3C;         // +3C
     std::string     m_strQuery;     // +40
+    BYTE            m_abPad5C[4];   // 0x445AD0 uses a 0x60-byte stride for the job array.
 };
 
 C_ASSERT(FIELD_OFFSET(AQ_GuildQuery, m_nResult) == 0x38);
 
 C_ASSERT(FIELD_OFFSET(AQ_GuildQuery, m_strQuery) == 0x40);
+
+C_ASSERT(sizeof(AQ_GuildQuery) == 0x60);
 
 AQ_JOB_POOL_DECL(AQ_GuildQuery);
 

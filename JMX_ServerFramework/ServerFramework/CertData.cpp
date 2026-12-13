@@ -1,4 +1,5 @@
 #include "CertData.h"
+#include "PendingCertList.h"
 
 #include "ServerDataExtern.h"
 
@@ -126,35 +127,19 @@ bool CertData_SerializeRecordListsToMsg(CMassiveMsg* pMsg)
     return true;
 }
 
-// Reads BYTE 0, then (BYTE 1, record) while the flag is 1.
-template <class T>
-static std::list<T*>* ReadDataList(CMassiveMsg* pMsg)
-{
-    std::list<T*>* pList = new std::list<T*>;
-    BYTE bFlag;
-    *pMsg >> bFlag;
-    *pMsg >> bFlag;
-    if (bFlag == 1)
-    {
-        do
-        {
-            T* pRec = (T*)operator new(sizeof(T));
-            *pMsg >> *pRec;
-            *pMsg >> bFlag;
-            pList->push_back(pRec);
-        } while (bFlag == 1);
-    }
-    return pList;
-}
-
 bool CertData_ReadRecordLists(CMassiveMsg* pMsg)
 {
+    PendingCertList<CERT_DATA_GROUP> groups;
+    PendingCertList<CERT_DATA_SETTING> settings;
+    PendingCertList<CERT_DATA_GROUP_IP> ips;
+    int remaining = pMsg->GetUnreadSize();
+    if (!groups.Read(pMsg, remaining) || !settings.Read(pMsg, remaining) ||
+        !ips.Read(pMsg, remaining))
+        return false;
+
     CSingleLockBS lock(&g_csCertData, TRUE);
-    CertDataGroupList* pGroups = ReadDataList<CERT_DATA_GROUP>(pMsg);
-    CertDataSettingList* pSettings = ReadDataList<CERT_DATA_SETTING>(pMsg);
-    CertDataGroupIPList* pGroupIPs = ReadDataList<CERT_DATA_GROUP_IP>(pMsg);
-    CertData_BuildPrivilegedIPMaps(pGroups, pSettings, pGroupIPs);
-    return true;
+    CertData_FreeRecordListsAndIPMaps();
+    return CertData_BuildPrivilegedIPMaps(groups.Release(), settings.Release(), ips.Release());
 }
 
 bool PrivIPMap_ContainsIP(BYTE byGroupID, DWORD dwIP)
@@ -172,6 +157,8 @@ bool PrivIPMap_ContainsIP(BYTE byGroupID, DWORD dwIP)
 DWORD CertData_GetSettingValue(const char* pszName)
 {
     CSingleLockBS lock(&g_csCertData, TRUE);
+    if (!g_pCertDataSettingList)
+        return 0;
     for (CertDataSettingList::iterator it = g_pCertDataSettingList->begin();
          it != g_pCertDataSettingList->end(); ++it)
     {

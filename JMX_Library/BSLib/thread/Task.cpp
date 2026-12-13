@@ -1,5 +1,6 @@
 #include "Task.h"
 
+#include <algorithm>
 #include <string.h>
 
 // ---------------------------------------------------------------------------------------------
@@ -7,6 +8,7 @@
 
 CTask::CTask()
 {
+    m_pQueue = NULL;
     m_pThreadManager = NULL;
     m_desc.pJob = NULL;
     m_desc.pOwner = NULL;
@@ -14,14 +16,12 @@ CTask::CTask()
 
 CTask::~CTask()
 {
-    // BUG(THREAD-005): the thread manager is cleared before StopThreads, so StopThreads does
-    // nothing and the job below is deleted while its worker threads may still run.
-    m_pThreadManager = NULL;
     if (m_pQueue)       // a task whose queue was never created
         m_pQueue->Stop();
     if (m_desc.pJob)
         m_desc.pJob->SignalStop();
     StopThreads();
+    m_pThreadManager = NULL;
     if (m_desc.pJob)
     {
         delete m_desc.pJob;
@@ -45,6 +45,8 @@ BOOL CTask::StartThreads(int nCount, int nPriority, unsigned nStackSize, DWORD d
     if (m_listThreadIDs.size() != 0)
         return TRUE;
 
+    if (nCount <= 0 || !m_pThreadManager)
+        return FALSE;
     m_desc.nPriority = nPriority;
     m_desc.dwStackSize = nStackSize;
     DWORD* pdwThreadIDs = new DWORD[nCount];
@@ -53,16 +55,18 @@ BOOL CTask::StartThreads(int nCount, int nPriority, unsigned nStackSize, DWORD d
 
     BOOL bResult = m_pThreadManager->CreateThreads(pAffinity, nCount, pdwThreadIDs, &m_desc,
                                                    dwCreateFlag);
-    if (bResult == TRUE)
-    {
-        for (int i = 0; i < nCount; ++i)
-            m_listThreadIDs.push_back(pdwThreadIDs[i]);
-    }
-    else
-    {
-        m_pThreadManager->StopThreads(this);
-    }
+    // CreateThreads fills a contiguous prefix before reporting a failed spawn.
+    for (int i = 0; i < nCount && pdwThreadIDs[i]; ++i)
+        m_listThreadIDs.push_back(pdwThreadIDs[i]);
     delete[] pdwThreadIDs;
+    if (!bResult && !m_listThreadIDs.empty())
+    {
+        // An already running worker can be blocked in Pop(INFINITE).
+        lock.Unlock();
+        if (m_pQueue)
+            m_pQueue->Stop();
+        StopThreads();
+    }
     return bResult;
 }
 
@@ -71,7 +75,10 @@ BOOL CTask::StopThreads()
     CSingleLockBS lock(&m_cs, TRUE);
     if (m_pThreadManager && m_listThreadIDs.size() > 0)
     {
+        // A worker may still need GetJob() while finishing its last message.
+        lock.Unlock();
         BOOL bResult = m_pThreadManager->StopThreads(this);
+        lock.Lock();
         m_listThreadIDs.clear();
         return bResult;
     }
@@ -169,9 +176,19 @@ BOOL CTaskManager::RemoveAndDeleteTask(DWORD dwID)
     TaskMap::iterator it = m_mapTasks.find(dwID);
     if (it == m_mapTasks.end())
         return FALSE;
-    // The task (and its job) is deleted while the map lock is held.
-    if (it->second)
-        delete it->second;
+    CTask* pTask = it->second;
+    if (pTask)
+    {
+        // A worker cannot join itself. Leave the task registered for its owner to remove.
+        CSingleLockBS taskLock(&pTask->m_cs, TRUE);
+        const DWORD dwCurrent = GetCurrentThreadId();
+        if (std::find(pTask->m_listThreadIDs.begin(), pTask->m_listThreadIDs.end(), dwCurrent)
+            != pTask->m_listThreadIDs.end())
+            return FALSE;
+    }
     m_mapTasks.erase(it);
+    // Workers may look up other tasks while exiting.
+    lock.Unlock();
+    delete pTask;
     return TRUE;
 }

@@ -255,8 +255,17 @@ bool AQ_CharDataSelector::QueryItems()
         byResult = AQ_DB_SelectItems((unsigned int)nOwnerID, nOwnerType, &listSlots, &listItems);
     }
     m_byResult = byResult;
-    if (byResult != 1)
+    // The item query can fail after slots were loaded. Never wrap the wire count.
+    if (byResult != 1 || listItems.size() > 0xFF)
+    {
+        if (!listSlots.empty())
+            CDBObjectList_DetachAndClear(&listSlots, pSlotTable);
+        if (!listItems.empty())
+            CDBObjectList_DetachAndClear(&listItems, GetTable(SHARD_TABLE_ITEMS));
+        if (byResult == 1)
+            m_byResult = AQ_RESULT_FAILED;
         return false;
+    }
 
     CMassiveMsg* pMsg = m_pResponse;
     BYTE byOK = 1;
@@ -440,8 +449,7 @@ BYTE AQ_CharDataSelector::LoadByItemDBID(CDBRecordList* pList)
     CDBTable* pTable = GetTable(SHARD_TABLE_RENT_ITEM_INFO);
     char szClause[0xC00];
     memset(szClause, 0, sizeof(szClause));
-    // The serial is formatted as its low DWORD.
-    if (StringCchPrintfA(szClause, 0xC00, "where nItemDBID = %d", (int)m_qwItemSerial) != S_OK)
+    if (StringCchPrintfA(szClause, 0xC00, "where nItemDBID = %I64d", m_qwItemSerial) != S_OK)
     {
         BSAssertFail();
         return 2;
@@ -583,9 +591,13 @@ bool AQ_CharDataSelector::QueryOpenMarketByChar()
 // they are).
 bool AQ_CharDataSelector::QueryOpenMarketByDate()
 {
-    if (!g_pShardDB)
+    CDBTable* pTable = g_pShardDB ? g_pShardDB->GetTable(SHARD_TABLE_OPEN_MARKET) : NULL;
+    if (!pTable)
+    {
         BSAssertFail();
-    CDBTable* pTable = g_pShardDB->GetTable(SHARD_TABLE_OPEN_MARKET);
+        m_byResult = AQ_RESULT_FAILED;
+        return false;
+    }
     CDBRecordList listRows;
     char szQuery[0xC00];
     memset(szQuery, 0, sizeof(szQuery));
@@ -648,39 +660,39 @@ struct MAGIC_OPTION_TEXT
 
 const MAGIC_OPTION_TEXT s_aMagicOptionText[] =
 {
-    { 0x6572,     "%s, er +%d%%" },
-    { 0x6275,     "%s, anti-burn +%d%%" },
-    { 0x6573,     "%s, anti-eshock +%d%%" },
-    { 0x667A,     "%s, anti-frostbite +%d%%" },
-    { 0x6870,     "%s, hp +%d" },
-    { 0x6872,     "%s, hr +%d%%" },
-    { 0x7A62,     "%s, anti-zombie +%d%%" },
-    { 0x6D70,     "%s, mp +%d" },
-    { 0x7073,     "%s, anti-toxin +%d%%" },
-    { 0x627269,   "%s, block rate +%d" },
-    { 0x6D7061,   "%s, Ava mp +%d" },
-    { 0x687061,   "%s, Ava hp +%d" },
-    { 0x637269,   "%s, critical +%d" },
-    { 0x657261,   "%s, Ava er +%d%%" },
-    { 0x687261,   "%s, Ava hr +%d%%" },
-    { 0x61737472, "%s, astr +%d" },
-    { 0x64617261, "%s, Ava dara +%d%%" },
-    { 0x6D707267, "%s, Ava mprg +%d%%" },
-    { 0x68706D70, "%s, regen hpmp +%d%%" },
-    { 0x64757275, "%s, duru +%d%%" },
-    { 0x64727561, "%s, Ava daru +%d%%" },
-    { 0x64757261, "%s, flaw -%d%%" },
-    { 0x6576626C, "%s, evbl +%d%%" },
-    { 0x65766372, "%s, evcr +%d%%" },
-    { 0x696E7461, "%s, Ava int +%d" },
-    { 0x68707267, "%s, Ava hprg +%d%%" },
-    { 0x6D646961, "%s, Ava mdia +%d%%" },
-    { 0x72666569, "%s, resist fear +%d%%" },
-    { 0x72646969, "%s, resist disease +%d%%" },
-    { 0x72637369, "%s, resist csmp +%d%%" },
-    { 0x72737469, "%s, resist stun +%d%%" },
-    { 0x72736C69, "%s, resist sleep +%d%%" },
-    { 0x73747261, "%s, Ava str +%d" },
+    { 0x6572,     "er +%d%%" },
+    { 0x6275,     "anti-burn +%d%%" },
+    { 0x6573,     "anti-eshock +%d%%" },
+    { 0x667A,     "anti-frostbite +%d%%" },
+    { 0x6870,     "hp +%d" },
+    { 0x6872,     "hr +%d%%" },
+    { 0x7A62,     "anti-zombie +%d%%" },
+    { 0x6D70,     "mp +%d" },
+    { 0x7073,     "anti-toxin +%d%%" },
+    { 0x627269,   "block rate +%d" },
+    { 0x6D7061,   "Ava mp +%d" },
+    { 0x687061,   "Ava hp +%d" },
+    { 0x637269,   "critical +%d" },
+    { 0x657261,   "Ava er +%d%%" },
+    { 0x687261,   "Ava hr +%d%%" },
+    { 0x61737472, "astr +%d" },
+    { 0x64617261, "Ava dara +%d%%" },
+    { 0x6D707267, "Ava mprg +%d%%" },
+    { 0x68706D70, "regen hpmp +%d%%" },
+    { 0x64757275, "duru +%d%%" },
+    { 0x64727561, "Ava daru +%d%%" },
+    { 0x64757261, "flaw -%d%%" },
+    { 0x6576626C, "evbl +%d%%" },
+    { 0x65766372, "evcr +%d%%" },
+    { 0x696E7461, "Ava int +%d" },
+    { 0x68707267, "Ava hprg +%d%%" },
+    { 0x6D646961, "Ava mdia +%d%%" },
+    { 0x72666569, "resist fear +%d%%" },
+    { 0x72646969, "resist disease +%d%%" },
+    { 0x72637369, "resist csmp +%d%%" },
+    { 0x72737469, "resist stun +%d%%" },
+    { 0x72736C69, "resist sleep +%d%%" },
+    { 0x73747261, "Ava str +%d" },
 };
 
 enum
@@ -710,10 +722,10 @@ void FormatBless(char* pszText, const mfunc_desc* pDesc, int nValue)
         StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "atha(%d%%): %d", dwRate, nValue);
         break;
     case MAGIC_OPTION_BLESS_APE:
-        StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "ape(%d%%): %d,", dwRate, nValue);
+        StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "ape(%d%%): %d", dwRate, nValue);
         break;
     case MAGIC_OPTION_BLESS_REP:
-        StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "rep: %d,", nValue - 1);
+        StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "rep: %d", nValue - 1);
         break;
     case MAGIC_OPTION_BLESS_LUCK:
         StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "luck(%d%%): %d", dwRate, nValue);
@@ -729,8 +741,6 @@ void FormatBless(char* pszText, const mfunc_desc* pDesc, int nValue)
 
 // One magic parameter (low DWORD: option ID, high DWORD: value) into pszText. Unknown
 // options and codes leave the text unchanged.
-// BUG(SM-350): the bless, unreparable and reinforce texts replace the text built so far
-// (the leading "[" and the earlier options) instead of being appended.
 void FormatMagicOption(char* pszText, __int64 qwParam)
 {
     int nValue = (int)(qwParam >> 32);
@@ -748,7 +758,7 @@ void FormatMagicOption(char* pszText, __int64 qwParam)
         if (s_aMagicOptionText[i].dwCode == dwCode)
         {
             if (StringCchPrintfA(pszText, ITEM_TEXT_SIZE, s_aMagicOptionText[i].pszFormat,
-                                 pszText, nValue) != S_OK)
+                                 nValue) != S_OK)
                 BSAssertFail();
             return;
         }
@@ -757,14 +767,14 @@ void FormatMagicOption(char* pszText, __int64 qwParam)
     {
     case MAGIC_OPTION_STR:
         // Without a value the magic level is shown.
-        StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "%sstr +%d,", pszText,
+        StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "str +%d",
                          nValue ? (DWORD)nValue : dwMLevel);
         break;
     case MAGIC_OPTION_INT:
         if (nValue)
-            StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "%sint +%d", pszText, nValue);
+            StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "int +%d", nValue);
         else
-            StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "%sint +%d,", pszText, dwMLevel);
+            StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "int +%d", dwMLevel);
         break;
     case MAGIC_OPTION_UNREPARABLE:
         if (StringCchPrintfA(pszText, ITEM_TEXT_SIZE, "unreparable") != S_OK)
@@ -826,14 +836,18 @@ void Item_FormatDescription(CInstanceItem* pItem, std::string* pstrOut)
     }
     if (pItem->MagParamNum)
     {
-        szText[0] = 0;
-        if (StringCchPrintfA(szText, ITEM_TEXT_SIZE, "[") != S_OK)
-            BSAssertFail();
-        for (int i = 0; i < pItem->MagParamNum; ++i)
+        strMagic = "[";
+        for (int i = 0; i < pItem->MagParamNum && i < (int)_countof(pItem->MagParam); ++i)
+        {
+            szText[0] = 0;
             FormatMagicOption(szText, pItem->MagParam[i]);
-        if (StringCchPrintfA(szText, ITEM_TEXT_SIZE, "%s]", szText) != S_OK)
-            BSAssertFail();
-        strMagic.assign(szText, strlen(szText));
+            if (!szText[0])
+                continue;
+            if (strMagic.size() > 1)
+                strMagic += ", ";
+            strMagic += szText;
+        }
+        strMagic += "]";
     }
 
     pstrOut->append(strGender, 0, std::string::npos);
@@ -1000,31 +1014,19 @@ void AQ_CharDataSelector_WriteTrainingCampInfo(CDBRecordList* pBuffs, CDBRecordL
     {
         CInstanceTrainingCampBuffStatus* pBuff = (CInstanceTrainingCampBuffStatus*)*it;
         GM_FormatTimestamp(&strStart, &pBuff->StartingTime);
-        if (!pBuff->RecipientCharID)
-            BSAssertFail();
-        // A recipient that is no member asserts, then the checked iterator throws.
+        // Membership may change before the buff expires. Keep both name fields
+        // and the advertised row count even when either member is gone.
         std::map<DWORD, std::string>::iterator itName =
             mapNames.find((DWORD)pBuff->RecipientCharID);
-        if (itName == mapNames.end())
-            BSAssertFail();
-        strRecipient = itName->second;
-        if (pBuff->DonorCharID)
-        {
-            itName = mapNames.find((DWORD)pBuff->DonorCharID);
-            if (itName == mapNames.end())
-            {
-                BSAssertFail();
-                strDonor.assign("", (size_t)0);
-            }
-            else
-            {
-                strDonor = itName->second;
-            }
-        }
+        if (pBuff->RecipientCharID && itName != mapNames.end())
+            strRecipient = itName->second;
         else
-        {
-            strDonor.assign("", (size_t)0);
-        }
+            strRecipient.clear();
+        itName = mapNames.find((DWORD)pBuff->DonorCharID);
+        if (pBuff->DonorCharID && itName != mapNames.end())
+            strDonor = itName->second;
+        else
+            strDonor.clear();
         WriteText(pMsg, strRecipient.c_str());
         WriteText(pMsg, strDonor.c_str());
         WriteText(pMsg, strStart.c_str());

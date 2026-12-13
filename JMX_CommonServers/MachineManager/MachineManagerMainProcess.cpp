@@ -78,11 +78,11 @@ bool CMachineManagerMainProcess::CloseOrTerminateProcess(const char* pszName)
     } while (dwWait == WAIT_TIMEOUT && GetTickCount() - dwStart < dwTimeout);
     if (dwWait == WAIT_TIMEOUT)
     {
-        TerminateProcess(hProcess, (UINT)-1);
         LogPrintf(0x1000000, "terminate server process abnormaly : %s", pszName);
+        dwWait = WaitForSingleObject(hProcess, dwTimeout);
     }
     CloseHandle(hProcess);
-    return true;
+    return dwWait == WAIT_OBJECT_0;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -137,12 +137,15 @@ void CMachineManagerMainProcess::OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD_P
         else
         {
             const char* pszName = pModule->szName;
-            if (SingleInstance_Exists(pszName))
-                CMachineManagerMainProcess::CloseOrTerminateProcess(pszName);
             char szPath[MAX_PATH];
-            // the start is tried with whatever the path holds
-            if (!CMachineManagerMainProcess::BuildModuleExePath(szPath, pszName))
-                LogPrintf(0x1000000, "GetProcessName() Failed!");
+            if (!BuildModuleExePath(szPath, pszName) ||
+                (SingleInstance_Exists(pszName) && !CloseOrTerminateProcess(pszName)))
+            {
+                LogPrintf(0x2000000, "cannot prepare module restart : %s", pszName);
+                WriteResult(pReply, 2, MACHINE_ERROR_PROCESS);
+                SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);
+                return;
+            }
             STARTUPINFOA si;
             memset(&si, 0, sizeof(si));
             PROCESS_INFORMATION pi;
@@ -187,13 +190,12 @@ void CMachineManagerMainProcess::OnMsg_6302(CMsg* pMsg, DWORD dwRelayID, DWORD_P
         {
             WriteResult(pReply, 2, MACHINE_ERROR_UNKNOWN_MODULE);
         }
-        else if (!SingleInstance_Exists(pModule->szName))
+        else if (!SingleInstance_Exists(pModule->szName) || !CloseOrTerminateProcess(pModule->szName))
         {
             WriteResult(pReply, 2, MACHINE_ERROR_PROCESS);
         }
         else
         {
-            CMachineManagerMainProcess::CloseOrTerminateProcess(pModule->szName);
             BYTE byResult = 1;
             pReply->WriteBytes(&byResult, 1);
         }

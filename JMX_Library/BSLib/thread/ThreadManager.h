@@ -96,12 +96,12 @@ public:
     BOOL SuspendThreads(CTask* pOwner);
     BOOL ResumeThreads(CTask* pOwner);
     BOOL StopThreads(CTask* pOwner);
+    void DestroyAllThreads();
 
 protected:
     DWORD NextThreadKey();
     CThreadControl* SpawnThread(DWORD* pdwThreadID, const THREAD_DESC* pDesc,
                                 DWORD dwCreateFlag);
-    void DestroyAllThreads();
     BOOL ForEachThread(CTask* pOwner, PFN_THREADOP pfn);
 
     BOOL SuspendOne(CThreadControl* pThread);

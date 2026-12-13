@@ -96,6 +96,7 @@ int CRefRow::Read(RefSetItemGroup& r)
                 BSMessageBoxPrintf("Error data found : RefMagicOptGroup data is not exist. "
                                    "MagicOptGroupID[%d] is invalid value", dwGroupID);
                 ::BSAssertFail();
+                return 0;
             }
             r.mapMagicOptGroup.insert(std::make_pair(dwBit, dwGroupID));
         }
@@ -414,10 +415,12 @@ void CRefInstanceGenerator::BuildTrapMonsterList(const std::string& strKind)
             continue;
         // The code name is compared over the length of the other string (as the original).
         const char* pszCode = pObj->CodeName128.c_str();
-        if (CompareStringA(0x400, 0, pszCode, (int)strPrefix.size(), strPrefix.c_str(),
+        size_t nLength = pObj->CodeName128.size();
+        if (nLength >= strPrefix.size() &&
+            CompareStringA(0x400, 0, pszCode, (int)strPrefix.size(), strPrefix.c_str(),
                            (int)strPrefix.size()) == 2 &&
-            CompareStringA(0x400, 0, pszCode, 17, "MOB_TQ_QINSHITRAP", 17) != 2 &&
-            CompareStringA(0x400, 0, pszCode, 16, "MOB_TQ_SNAKETRAP", 16) != 2)
+            (nLength < 17 || CompareStringA(0x400, 0, pszCode, 17, "MOB_TQ_QINSHITRAP", 17) != 2) &&
+            (nLength < 16 || CompareStringA(0x400, 0, pszCode, 16, "MOB_TQ_SNAKETRAP", 16) != 2))
         {
             pData->m_mapTrapMonster[strKind].push_back(pObj);
         }

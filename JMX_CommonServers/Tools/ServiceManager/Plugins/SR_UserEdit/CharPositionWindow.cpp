@@ -247,9 +247,15 @@ LRESULT CCharPositionWindow::OnQuery(WPARAM, LPARAM)
 // 0x100178F0: manda el punto elegido en el combo (el dato del elemento es nIndex).
 LRESULT CCharPositionWindow::OnUpdate(WPARAM, LPARAM)
 {
-    // BUG(SMCUE-043): sin elemento elegido el dato es 0, el del primer punto de la lista.
-    int index = static_cast<int>(ComboBox_GetCurSelData(m_waypoints));
+    if (SendMessageA(m_waypoints, CB_GETCURSEL, 0, 0) == CB_ERR)
+    {
+        SMLog(SM_LOG_WARNING, "Please select a waypoint");
+        return 0;
+    }
+    const int index = static_cast<int>(ComboBox_GetCurSelData(m_waypoints));
     const CERT_SHARD* shard = g_pSMArch->FindShard(m_shard);
+    if (!shard)
+        return 0;
     for (std::list<CHAR_POSITION_WAYPOINT_ITEM>::const_iterator it = m_waypointList.begin();
          it != m_waypointList.end(); ++it)
     {
@@ -278,8 +284,7 @@ LRESULT CCharPositionWindow::OnClear(WPARAM, LPARAM)
     SetItemText(IDC_1006, "");
     SetItemText(IDC_1005, "");
     SetItemText(IDC_1004, "");
-    // BUG(SMCUE-043): vacía el combo de puntos y deja la lista (no se vuelve a cargar).
-    SendMessageA(m_waypoints, CB_RESETCONTENT, 0, 0);
+    SendMessageA(m_waypoints, CB_SETCURSEL, static_cast<WPARAM>(-1), 0);
     EnableQuery(true);
     EnableUpdate(false);
     return 0;

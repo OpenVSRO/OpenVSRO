@@ -17,12 +17,22 @@ public:
 
     ~CGdiScopedObject()
     {
+        RestoreAndDelete();
+    }
+
+    BOOL RestoreAndDelete()
+    {
+        if (!m_hDC && !m_hObject)
+            return FALSE;
         SelectObject(m_hDC, m_hOld);
-        DeleteObject(m_hObject);
+        BOOL result = DeleteObject(m_hObject);
+        m_hDC = NULL;
+        m_hObject = NULL;
+        return result;
     }
 
 protected:
-    CGdiScopedObject() {}
+    CGdiScopedObject() : m_hObject(NULL), m_hOld(NULL), m_hDC(NULL) {}
     void Select(HDC hDC, HGDIOBJ hObject)
     {
         m_hObject = hObject;

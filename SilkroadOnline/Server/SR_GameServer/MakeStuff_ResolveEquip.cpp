@@ -650,16 +650,9 @@ void CGObjPC::OnResolveEquipReq(CMsg* pMsg)
             goto Fail;
         }
         WORD wCheck = pMakeStuff->CheckItem(pItem, i, bySlot);
-        // BUG(GS-813): 0x5816 (an avatar item) is not among the refusals; the item is resolved.
-        if (wCheck == MAKESTUFF_ERR_DEVIL_SPIRIT || wCheck == MAKESTUFF_ERR_MAGPARAM_REP ||
-            wCheck == MAKESTUFF_ERR_MAGPARAM_NREP)
+        if (wCheck != 1)
         {
-            wResult = wCheck;
-            goto Fail;
-        }
-        if (wCheck == 2)
-        {
-            wResult = MAKESTUFF_ERR_ITEM;
+            wResult = wCheck == 2 ? MAKESTUFF_ERR_ITEM : wCheck;
             goto Fail;
         }
         wResult = pMakeStuff->AddItem(pItem, bySlot);

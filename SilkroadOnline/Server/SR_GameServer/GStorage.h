@@ -116,6 +116,8 @@ public:
     // sub_4B8460: only items with a database ID; NULL / NULL.
     // 0x4B8460
     CGItem* FindItemHasSameRefObj(int nFirst, int nEnd, RefObjCommon* pRefObj, BYTE* pbySlot);
+    // A persisted stack in this storage with room for the entire count.
+    BYTE FindStackSlotByCodeName(const char* pszCodeName, int nCount);
     // sub_4B84F0: 0 / 0xFF.
     BYTE FindItemSlotFrom(CGItem* pItem, int nFirst);       // 0x4B84F0
     // sub_4B8570: 0 / 0xFF.

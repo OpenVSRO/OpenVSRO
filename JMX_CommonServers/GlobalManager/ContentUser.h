@@ -192,7 +192,9 @@ public:
     void WriteShardUserCount(CMsg* pMsg);
     // sub_402D30: the users for the billing server.
     void WriteBillingUserList(ServerFramework::CMassiveMsg* pMsg);
-    // sub_402F30: restarts the play time count of every user. Not locked.
+    // Called under m_cs at registration and on the daily timer.
+    void ResetDailyVisitorsIfNeeded(const SYSTEMTIME& st);
+    // sub_402F30: restarts the play time count of every user.
     void ResetPlayTimes();
     // sub_401870 (called by CGlobalManager::OnShutdown): releases every user and address map
     // and empties the visit sets.

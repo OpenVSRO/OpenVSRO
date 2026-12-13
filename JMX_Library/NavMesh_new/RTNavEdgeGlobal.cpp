@@ -31,7 +31,7 @@ int NavEdgeLine::Classify(const Point2D* pPoint, float fEpsilon)
         ComputeNormal();
     float fDX = pPoint->x - line.p0.x;
     float fDZ = pPoint->z - line.p0.z;
-    float fDist = normal.z * fDZ + normal.x * fDX;
+    float fDist = (float)((double)normal.z * fDZ + (double)normal.x * fDX);
     if (fEpsilon < fDist)
         return 2;
     return (-fEpsilon > fDist) ? 1 : 0;
@@ -49,11 +49,34 @@ void NavEdgeLine::ComputeNormal()
     bNormal = true;
 }
 
+static float NavLength(const Point2D& v)
+{
+    // The x87 code stores the sum of the products and the square root as floats.
+    float fLenSq = (float)((double)v.z * v.z + (double)v.x * v.x);
+    return (float)sqrt(fLenSq);
+}
+
+void NavEdgeLine::StepTowardCenter(Point2D* pPoint, float fCenterX, float fCenterZ)
+{
+    // Both cell shapes use the same step (GS 0xB45DE8, client 0xE1B850).
+    static const double s_dStep = 0.19999998807907104;
+    Point2D dir;
+    dir.x = fCenterX - pPoint->x;
+    dir.z = fCenterZ - pPoint->z;
+    if (NavLength(dir) > s_dStep)
+    {
+        Normalize(&dir);
+        dir.x = (float)(dir.x * s_dStep);
+        dir.z = (float)(dir.z * s_dStep);
+    }
+    pPoint->x += dir.x;
+    pPoint->z += dir.z;
+}
+
 // sub_9A77A0
 void NavEdgeLine::Normalize(Point2D* pv)
 {
-    float fLenSq = pv->z * pv->z + pv->x * pv->x;
-    float fLen = (float)sqrt(fLenSq);
+    float fLen = NavLength(*pv);
     double dInv = 0.0;
     if (fLen > 0.0)
         dInv = 1.0 / fLen;
@@ -140,8 +163,11 @@ inline WORD* Archive_WriteWord(CJArchiveFm* pArchive, WORD wValue)
 
 inline const WORD* Archive_ReadWord(CJArchiveFm* pArchive, WORD* pwValue)
 {
-    if (pArchive->m_pCur + 2 > pArchive->m_pEnd)
-        pArchive->Refill((UINT)(pArchive->m_pCur - pArchive->m_pEnd + 2));
+    if (!pArchive->EnsureBuffered(2))
+    {
+        *pwValue = 0;
+        return NULL;
+    }
     const WORD* pSrc = reinterpret_cast<const WORD*>(pArchive->m_pCur);
     *pwValue = *pSrc;
     pArchive->m_pCur += 2;
@@ -165,9 +191,7 @@ inline void Archive_WriteByte(CJArchiveFm* pArchive, BYTE byValue)
 
 inline void Archive_ReadByte(CJArchiveFm* pArchive, BYTE* pbyValue)
 {
-    if (pArchive->m_pCur + 1 > pArchive->m_pEnd)
-        pArchive->Refill((UINT)(pArchive->m_pCur - pArchive->m_pEnd + 1));
-    *pbyValue = *pArchive->m_pCur++;
+    pArchive->ReadValue(*pbyValue);
 }
 
 }  // namespace

@@ -140,8 +140,14 @@ LRESULT CItemEditDlg::OnOK(WPARAM wParam, LPARAM lParam)
 {
     if (!m_reference)
         return 0;
-    ReadUserEditNumber(GetItemText(IDC_1064), m_item.enhancement);
-    ReadUserEditNumber(GetItemText(IDC_1063), m_item.variance);
+    // Only equipment goes through the enhancement and variance controls in Refresh.
+    const RefTypeID& type = m_reference->TypeID;
+    if (!type.Bionic && type.TypeID1 == 3 && type.TypeID2 == 1
+        && (!ReadUserEditNumber(GetItemText(IDC_1064), m_item.enhancement)
+            || !ReadUserEditNumber(GetItemText(IDC_1063), m_item.variance)))
+        return 0;
+    if (!ReadUserEditNumber(GetItemText(IDC_1068), m_item.countOrDurability))
+        return 0;
     CGameRefData* data = CGameRefData::GetInstance();
     m_item.magicCount = 0;
     for (size_t index = 0; index < m_options.size(); ++index)
@@ -155,7 +161,6 @@ LRESULT CItemEditDlg::OnOK(WPARAM wParam, LPARAM lParam)
         m_item.magic[m_item.magicCount++] = option;
     }
     strcpy_s(m_item.creator, 17, GetItemText(IDC_1067).c_str());
-    ReadUserEditNumber(GetItemText(IDC_1068), m_item.countOrDurability);
     if (MessageBoxA(NULL, "CAUTION: Are you want to modify this item permanantly?",
                     "Item modify", MB_YESNO | MB_ICONWARNING) != IDYES)
         return 0;
@@ -181,8 +186,10 @@ LRESULT CItemEditDlg::Refresh(WPARAM, LPARAM)
         return 0;
     }
     m_varianceBits = m_item.variance;
-    SetItemInt(IDC_1061, static_cast<UINT>(m_item.variance), false);
-    SetItemInt(IDC_1063, static_cast<UINT>(m_item.variance), false);
+    char variance[32];
+    _i64toa_s(m_item.variance, variance, sizeof(variance), 10);
+    SetItemText(IDC_1061, variance);
+    SetItemText(IDC_1063, variance);
     SetItemInt(IDC_1062, m_item.enhancement, true);
     SetItemInt(IDC_1064, m_item.enhancement, true);
     m_options.assign(_countof(m_item.magic), UserEditMagicOption());
@@ -284,7 +291,9 @@ LRESULT CItemEditDlg::ValidateEnhancement(WPARAM, LPARAM)
 // 0x10024D80
 LRESULT CItemEditDlg::ValidateVariance(WPARAM, LPARAM)
 {
-    EnableStage(3);
+    __int64 bits;
+    if (ReadUserEditNumber(GetItemText(IDC_1063), bits))
+        EnableStage(3);
     return 0;
 }
 
@@ -338,7 +347,8 @@ void CItemEditDlg::UpdateMaximum()
             return;
         }
         __int64 bits = 0;
-        ReadUserEditNumber(GetItemText(IDC_1063), bits);
+        if (!ReadUserEditNumber(GetItemText(IDC_1063), bits))
+            return;
         const float base = static_cast<float>(m_reference->Dur_L
                           + (bits & 31) * (m_reference->Dur_U - m_reference->Dur_L) / 32.0);
         maximum = static_cast<int>(base);
@@ -373,7 +383,8 @@ LRESULT CItemEditDlg::ApplyVariance(WPARAM, LPARAM)
     if (!m_reference)
         return 0;
     __int64 bits = 0;
-    ReadUserEditNumber(GetItemText(IDC_1063), bits);
+    if (!ReadUserEditNumber(GetItemText(IDC_1063), bits))
+        return 0;
     m_varianceBits = bits;
     ShowVariance();
     return 0;

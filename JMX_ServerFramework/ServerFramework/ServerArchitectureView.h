@@ -16,8 +16,7 @@ struct ARCH_VIEW_ENTRY
     SERVER_BODY*                    pBody;      // +16
     DWORD                           dw20;       // +20 never set
     std::list<ARCH_VIEW_ENTRY*>     listChild;  // +24 bodies certified by this one
-    // +36 entry of the certifying body. Starts as rand() % 2 and is only replaced for bodies
-    // with a parent ID; the node gets an overlay icon when it is not zero.
+    // +36 resolved certifying body, or NULL for a root or unavailable parent.
     ARCH_VIEW_ENTRY*                pParent;
 };
 C_ASSERT(FIELD_OFFSET(ARCH_VIEW_ENTRY, listChild) == 24);

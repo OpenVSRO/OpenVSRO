@@ -19,7 +19,7 @@
 
 using namespace ServerFramework;
 
-// Level names by the high byte of the log flags (0x4F81C8); higher levels give "".
+// Level names by the high byte of the log flags (0x4F81C8).
 static const char* const s_apszLogLevel[4] = { "notify", "warnning", "fatal", "unknown" };
 const char* LogLevel_ToString(DWORD dwFlags)
 {
@@ -29,10 +29,13 @@ const char* LogLevel_ToString(DWORD dwFlags)
     if (byLevel > 3)
         byLevel = 3;
     return s_apszLogLevel[byLevel];
-#else
+#elif defined(SR_GAMESERVER)
     if (byLevel <= 3)
         return s_apszLogLevel[byLevel];
-    return "";
+    // 0x9375CC reads slot 4 of the table at 0xC63C00 for every higher level.
+    return NULL;
+#else
+    return byLevel <= 3 ? s_apszLogLevel[byLevel] : "";
 #endif
 }
 
@@ -62,9 +65,15 @@ int LogPrintf(DWORD dwFlags, const char* pszFormat, ...)
     if (g_pBSNet && (g_hServerFrameWnd || g_hServerIOCP))
     {
         CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
+        if (!pMsg)
+            return FALSE;
+        // Local IOCP record: message header, flags, WORD length and text.
+        const int size = MSG_HEADER_SIZE + sizeof(dwFlags) + sizeof(WORD) + n;
+        if (size > pMsg->m_nCapacity)
+            pMsg->AllocLargeBuffer((WORD)size);
         pMsg->SetOpcode(SERVER_CONTROL_LOG);
         pMsg->WriteBytes(&dwFlags, 4);
-        *pMsg << szText;
+        *pMsg << static_cast<const char*>(szText);
         LogQueue_PostToIOCP(pMsg);
     }
     else

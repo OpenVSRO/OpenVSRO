@@ -218,8 +218,9 @@ public:
     void WriteName(const std::string& strName)
     {
         const char* psz = strName.c_str();
-        int nLength = lstrlenA(psz);
-        Write((WORD)nLength);
+        // GS 6BA404/6BA717 and SM 4A93E4/4A96F7 use the wire length for the copy too.
+        const WORD nLength = (WORD)lstrlenA(psz);
+        Write(nLength);
         if (nLength)
         {
             if (m_nPos + nLength > m_nCapacity)

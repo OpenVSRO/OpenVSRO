@@ -1,5 +1,6 @@
 #include "PunishmentTemplateList.h"
 
+#include <memory>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -59,67 +60,49 @@ CPunishmentTemplateList::~CPunishmentTemplateList()
 // 0x10001C70
 BOOL CPunishmentTemplateList::ReadLine(const char* pBuffer, DWORD dwSize, char* pszLine)
 {
-    if (!dwSize)
+    if (m_dwPos >= dwSize)
         return FALSE;
-    DWORD dwPos = m_dwPos;
-    const char* pLine = pBuffer + dwPos;
-    size_t nLen = 0;
-    if (*pLine != '\r')
-    {
-        const char* pNext = pLine + 1;
-        do
-        {
-            if (*pNext == '\n' || dwSize <= dwPos)
-                break;
-            ++nLen;
-            ++dwPos;
-            ++pNext;
-        } while (pBuffer[m_dwPos + nLen] != '\r');
-    }
+    DWORD start = m_dwPos;
+    while (m_dwPos < dwSize && pBuffer[m_dwPos] != '\r' && pBuffer[m_dwPos] != '\n')
+        ++m_dwPos;
+    DWORD length = m_dwPos - start;
+    if (length >= UP_TEMPLATE_LINE_SIZE)
+        return FALSE;
+    memcpy(pszLine, pBuffer + start, length);
+    pszLine[length] = '\0';
+    if (m_dwPos < dwSize && pBuffer[m_dwPos] == '\r')
+        ++m_dwPos;
+    if (m_dwPos < dwSize && pBuffer[m_dwPos] == '\n')
+        ++m_dwPos;
     m_dwField = 0;
-    memcpy(pszLine, pLine, nLen);
-    m_dwPos += (DWORD)nLen + 2;
     return TRUE;
 }
 
 // 0x10001CE0
 BOOL CPunishmentTemplateList::ReadField(const char* pszLine, DWORD dwLen, char* pszField)
 {
-    if (!dwLen)
+    if (!dwLen || m_dwField > dwLen)
         return FALSE;
-    DWORD dwRead = 0;
     int nOut = 0;
-    if (pszLine[m_dwField] != ',')
+    bool quoted = false;
+    while (m_dwField < dwLen)
     {
-        do
+        char c = pszLine[m_dwField];
+        if (!quoted && c == ',')
+            break;
+        ++m_dwField;
+        if (c == '"')
+            quoted = !quoted;
+        else if (quoted || c != ' ')
         {
-            DWORD dwStart = m_dwField;
-            if (dwLen <= dwStart + dwRead)
-                break;
-            char c = pszLine[dwStart + dwRead];
-            if (c == '"')
-            {
-                ++dwRead;
-                if (pszLine[dwRead + dwStart] != '"')
-                {
-                    do
-                    {
-                        pszField[nOut] = pszLine[dwRead + m_dwField];
-                        ++dwRead;
-                        ++nOut;
-                    } while (pszLine[dwRead + m_dwField] != '"');
-                }
-            }
-            else if (c != ' ')
-            {
-                pszField[nOut] = c;
-                ++nOut;
-            }
-            ++dwRead;
-        } while (pszLine[dwRead + m_dwField] != ',');
+            if (nOut >= UP_TEMPLATE_FIELD_SIZE - 1)
+                return FALSE;
+            pszField[nOut++] = c;
+        }
     }
-    m_dwField += dwRead + 1;
-    return TRUE;
+    pszField[nOut] = '\0';
+    ++m_dwField;
+    return !quoted;
 }
 
 // 0x10001610
@@ -134,10 +117,9 @@ BOOL CPunishmentTemplateList::Load(const char* pszFileName)
     sprintf_s(szPath, MAX_PATH, "%s\\%s", szDir, pszFileName);
     if (!File_ReadAll(szPath, &m_pBuffer, &dwSize))
         return FALSE;
-    while (m_dwPos <= dwSize)
+    while (m_dwPos < dwSize)
     {
-        // BUG(SMCUP-006): the template of a line that cannot be read is not freed.
-        UP_PUNISH_TEMPLATE* pTemplate = new UP_PUNISH_TEMPLATE;
+        std::auto_ptr<UP_PUNISH_TEMPLATE> pTemplate(new UP_PUNISH_TEMPLATE);
         char szLine[UP_TEMPLATE_LINE_SIZE];
         memset(szLine, 0, sizeof(szLine));
         if (!ReadLine(m_pBuffer, dwSize, szLine))
@@ -177,7 +159,8 @@ BOOL CPunishmentTemplateList::Load(const char* pszFileName)
         if (!ReadField(szLine, lstrlenA(szLine), szField))
             break;
         pTemplate->strGuide.assign(szField, strlen(szField));
-        m_vecTemplate.push_back(pTemplate);
+        m_vecTemplate.push_back(pTemplate.get());
+        pTemplate.release();
     }
     return TRUE;
 }

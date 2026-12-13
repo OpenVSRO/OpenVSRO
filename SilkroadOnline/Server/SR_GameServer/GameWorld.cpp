@@ -499,8 +499,7 @@ INT_PTR CGameWorld::Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, 
         return Slot11(pwWorldID, dwArg1, dwArg2);
     if (wKind == 1)
         return Slot12(pwWorldID, dwArg1, dwArg2);
-    BSAssertFail();
-    return 0;
+    return BSAssertFail();
 }
 
 // CGameWorld::vf13
@@ -801,11 +800,7 @@ CGameTriggerVariable* CGameWorld::FindTriggerVariable(WORD wLayerID, const std::
                                                       DWORD dwTriggerID)
 {
     if (TriggerScope_Equals(*pScope, "Gameworld"))
-    {
-        // BUG(GS-2172): the world's variable is looked up by the scope string ("Gameworld"),
-        // not by the name.
-        return CGameTriggerVariable::Find(&m_mapVariable, *pScope);
-    }
+        return CGameTriggerVariable::Find(&m_mapVariable, *pName);
     if (!TriggerScope_Equals(*pScope, "Layer") && !TriggerScope_Equals(*pScope, "Trigger"))
     {
         BSAssertFail();

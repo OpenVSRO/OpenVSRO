@@ -244,10 +244,16 @@ public:
 #endif
 
 public:
+    // GS 0x42F8B0 and SM 0x404020 initialize only the dirty mask and owner.
+    // GS 0x42BDB0 also skips the alignment padding at +04 and +14 when copying.
+#ifndef JMX_FRAMEWORK_2011_08
     DWORD               m_dw04;         // +04
+#endif
     unsigned __int64    m_qwDirty;      // +08  bit n: group n changed
     CDBTable*           m_pOwner;       // +10  table that created the record
+#ifndef JMX_FRAMEWORK_2011_08
     DWORD               m_dw14;         // +14
+#endif
 public:
     static void TrimTrailingSpaces(char* pszValue, int nSize);
 };

@@ -32,11 +32,9 @@ CGameTriggerVariable* CGameWorldLayer::FindTriggerVariable(const std::string* pN
                                                            const std::string* pScope,
                                                            DWORD dwTriggerID)
 {
-    // BUG(GS-2170): the branches are swapped: "Trigger" (any scope but "Layer") reads the
-    // layer's variables and "Layer" reads the trigger's.
-    if (!TriggerScope_Equals(*pScope, "Layer"))
+    if (TriggerScope_Equals(*pScope, "Layer"))
         return CGameTriggerVariable::Find(&m_mapTriggerVariable, *pName);
-    if (TriggerScope_Equals(*pScope, "Trigger"))
+    if (!TriggerScope_Equals(*pScope, "Trigger"))
     {
         BSAssertFail();
         return NULL;

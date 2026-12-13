@@ -77,7 +77,6 @@ INT_PTR CQTutorial2Step5<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, 
                     }
                     TQuest::GiveWeapon(pPlayer);
                     DWORD dwNext = g_pEventGameServer->GetQuestIDByCodeName(Text().pszNextQuest);
-                    TQuest::GiveWeaponAgain(pPlayer);
                     if (pPlayer->PrepareQuestData(dwNext, 0, 0) == 1)
                         pPlayer->RaiseEvent(dwNext, 5, 0, (DWORD_PTR)pPlayer);
                     nResult = ShowTutorialMenu(pPlayer, m_dwID, Text().apszNextTalk[2],

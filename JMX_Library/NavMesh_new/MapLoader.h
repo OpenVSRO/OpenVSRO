@@ -196,9 +196,9 @@ public:
     // m_pfnLoad when it is not; NULL when the load fails); a mesh coming back from the unused
     // list leaves it.
     CRTNavMesh* Acquire(const std::string* pstrName);
-    // sub_9AC0C0 (name in ecx; cache, outputs pushed; no caller in the binary): Acquire that also
-    // reports the new reference count in *pnRef (-1 when the load fails) and in *pbFromUnused
-    // whether the mesh came back from the unused list.
+    // sub_9AC0C0 (name in ecx, cache and outputs pushed), called by LoadInstance at 0x9AA3D6.
+    // AcquireEx also reports the new reference count in *pnRef (-1 on load failure) and
+    // sets *pbFromUnused to 1 only when the mesh came back from the unused list.
     CRTNavMesh* AcquireEx(const std::string* pstrName, int* pnRef, int* pbFromUnused);
     // sub_9AC050 (__stdcall) is the implicit destructor: the map, then the list.
     // sub_98DA60 (name in eax, cache pushed): one user less; the reference count left. The name
@@ -249,8 +249,9 @@ public:
     // Clear, then the file manager (a plain file system manager of GFXFileManager.dll with the
     // root pszPath + "data\\" when pFileManager is NULL; FALSE when the DLL does not load), the
     // direction table, then mapinfo.mfo, object.ifo, objext.ifo, tile2d.ifo and
-    // dungeon\dungeoninfo.txt; TRUE.
+    // dungeon\dungeoninfo.txt. Reject incomplete input before creating world maps.
     BOOL Initialize(IFileManager* pFileManager, const char* pszPath);
+    BOOL LoadTables();
     // sub_9A9C50 (loader in ecx; CRegionManagerBody::Clear, Initialize): the unused object
     // meshes, the dungeon infos (deleted, both maps emptied), the region bits, the own file
     // manager and the DLL ("Ref != 0" message box while managers are alive), the list +28C8;
@@ -260,24 +261,24 @@ public:
     // a flag, the region ID, the quoted .dof name) into m_sDungeonInfo / m_sDungeonInfoH; then
     // every objext.ifo object with a second name (the entrance) is looked up in its region's
     // .nvm and becomes an entrance of the dungeon named by its object.ifo name.
-    void LoadDungeonInfo(HANDLE hSrc);
+    BOOL LoadDungeonInfo(HANDLE hSrc);
     // sub_9A8830 (loader in ecx, out in edx, ID pushed): the entry of the objext.ifo ID (high
     // WORD the region, low WORD the entry's wUID) from "navmesh\nv_<region>.nvm" into *pOut;
     // FALSE when the file does not open or has no such entry.
     BOOL FindNvmObject(SNvmObjEntry* pOut, DWORD dwID);
-    // sub_9A8000 (archive in eax, loader in ecx): the 12-byte header (asserts that the archive
-    // is open; nothing is read when it is not), the map info and the region bits.
-    void LoadMapInfo(CJArchiveFm* pArchive);
+    // sub_9A8000 (archive in eax, loader in ecx): require the entire 12-byte header,
+    // map info and region bits.
+    BOOL LoadMapInfo(CJArchiveFm* pArchive);
     // sub_9A8070 (__thiscall on the handle, loader pushed): "navmesh\object.ifo" into
     // m_vecObjInfo (per line: index, ID in hex, quoted name).
-    void LoadObjectInfo(HANDLE hSrc);
+    BOOL LoadObjectInfo(HANDLE hSrc);
     // sub_9A8390 (loader in ecx, handle in edx): "navmesh\objext.ifo" into m_sObjExtInfo
-    // (per line: ID in hex, two quoted names); asserts that the count of the file matches.
-    void LoadObjectExtInfo(HANDLE hSrc);
+    // (per line: ID in hex, two quoted names); checks the declared count.
+    BOOL LoadObjectExtInfo(HANDLE hSrc);
     // sub_9A9280 (file manager in ecx, handle in edx, loader pushed): "navmesh\tile2d.ifo" into
     // m_vecTile2D (per line: index, ID in hex, two quoted names; the second one is kept,
-    // lower-cased). The buffer has no terminator.
-    void LoadTile2D(IFileManager* pFileManager, HANDLE hSrc);
+    // lower-cased).
+    BOOL LoadTile2D(IFileManager* pFileManager, HANDLE hSrc);
 
     // sub_9A9B40 (loader in eax): the 256 directions (cos, -sin) of the full circle; eax 1.
     BOOL InitDirectionTable();
@@ -306,9 +307,7 @@ public:
     // unless m_dw14): the resource file named at the header's offset, NULL when the file does
     // not open, the offset is 0 or the name is empty.
     CRTNavMesh* LoadCompoundMesh(const std::string* pstrName);
-    // sub_9AA920 (__thiscall): a new dungeon mesh loaded from the .dof file (CRTNavMeshDungeon::
-    // Load; see BUG(GS-3650)); NULL when the file does not open (assert 1416 with the "data\\"
-    // name).
+    // sub_9AA920: NULL if the dungeon file cannot be opened or parsed.
     CRTNavMesh* LoadDungeonMesh(const std::string* pstrName);
     // sub_9AAED0 (__stdcall loader, name): a "JMXVRES 0109" file: the object mesh named at the
     // header's offset (LoadBmsMesh). A missing file is listed in m_list28C8 when m_dw28C4 is 1,
@@ -325,12 +324,8 @@ public:
     // for a disabled region, a file that does not open or a failed load (the mesh back to the
     // pool).
     CRTNavMeshTerrain* LoadTerrainMesh(WORD wRegionID);
-    // sub_9AA330 (__stdcall loader, entry; CRTNavMeshTerrain::Load): a new instance of the object
-    // of the .nvm entry: the object mesh of the object.ifo name (asserts 1247 for a bad index;
-    // AcquireEx), the entry copied in, the world matrix (rotation about Y, then the position)
-    // and its inverse. A dungeon mesh (name ending in 'f') gets the dungeon ID of its name and
-    // the instance the block named by the objext.ifo entrance (asserts 1285 without the entry).
-    // NULL (and a "Load Fail(NavMesh Obj)" message box) when the mesh does not load.
+    // sub_9AA330: resolve the object mesh and transforms of a .nvm entry.
+    // Missing objects, dungeon metadata or entrance blocks fail the terrain load.
     SNavMeshInst* LoadInstance(const SNvmObjEntry* pEntry);
 
     // sub_9AA620 (__stdcall-like, this unused; the unload callback of m_ObjMeshCache): a

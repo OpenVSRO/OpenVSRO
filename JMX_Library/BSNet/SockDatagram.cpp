@@ -301,6 +301,8 @@ int CSockDatagram::OnRecvComplete(LPOVERLAPPED, DWORD dwBytes)
             return PostRecvFrom();
 
         pMsg = g_pNetEngine->AllocMsg(FALSE);
+        if (!pMsg)
+            return SOCK_ERR_TOO_MANY;
         m_pRecvMsg = pMsg;
         BYTE* pDst = pMsg->PtrAt(0);
         int nCopy = MSG_HEADER_SIZE;
@@ -340,13 +342,9 @@ failed:
 // SockDatagram_DispatchRecvMsg
 int CSockDatagram::DispatchRecvMsg(CMsg* pMsg)
 {
-    if (!m_pTask)
-    {
-        // BUG(SOCK-005): releases the message that the caller releases again on this error.
-        ReleaseMsgToEngine(pMsg);
+    // OnRecvComplete retains ownership until dispatch succeeds.
+    if (!m_pTask || !m_pTask->m_pQueue || !m_pTask->m_pQueue->Push(pMsg))
         return SOCK_ERR_NO_HANDLER;
-    }
-    m_pTask->m_pQueue->Push(pMsg);
     return 0;
 }
 
@@ -441,11 +439,19 @@ BOOL NETENGINE_DATAGRAM::CreateDatagramSocket(WORD wPort)
         return FALSE;
 
     pDatagram->pSocket = NetEngine_GetDatagramPool(g_pNetEngine)->Alloc();
-    // The result of Open is not checked; a failed open fails in AttachToProactor.
-    pDatagram->pSocket->Open(wPort);
+    if (!pDatagram->pSocket || !pDatagram->pSocket->Open(wPort))
+    {
+        pDatagram->ReleaseSocket();
+        return FALSE;
+    }
     pDatagram->pSocket->SetTask(pTask);
 
     CTask* pPeerTask = CSystem::GetInstance()->m_pTaskManager->FindTask(g_dwNetDatagramTaskID);
+    if (!pPeerTask || !pPeerTask->GetJob())
+    {
+        pDatagram->ReleaseSocket();
+        return FALSE;
+    }
     CServiceObjectSock* pProactor = static_cast<CServiceObjectSock*>(pPeerTask->GetJob());
     CSockDatagram* pSock = pDatagram->pSocket;
     if (!pSock->AttachToProactor(pProactor, (HANDLE)pSock->m_hSocket))
@@ -455,12 +461,8 @@ BOOL NETENGINE_DATAGRAM::CreateDatagramSocket(WORD wPort)
 
 int NETENGINE_DATAGRAM::SendDatagram(const sockaddr* pTo, CMsg* pMsg)
 {
-    CSockDatagram* pSock = pSocket;
-    LONG nRefs = pMsg->m_lRefCount;
-    int nResult = pSock->Send(pTo, pMsg);
-    if (!nResult)
-        return 0;
-    if (pMsg->m_lRefCount > nRefs)
-        g_pNetEngine->ReleaseMsg(pMsg);
-    return nResult;
+    if (!pSocket || !pTo || !pMsg)
+        return SOCK_ERR_NULL;
+    // Neither send path takes an extra reference. A failed send may release pMsg.
+    return pSocket->Send(pTo, pMsg);
 }

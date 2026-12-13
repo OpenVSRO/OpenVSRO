@@ -32,13 +32,12 @@ CShopApp::CShopApp()
 {
     m_pRefShop = NULL;
     m_pGroup = NULL;
+    m_pGoods = NULL;
 }
 
-// CShopApp::dtor. The goods list is not tested: a shop whose LoadGoods never ran empties
-// whatever +0C holds (the constructor leaves it uninitialised).
 CShopApp::~CShopApp()
 {
-    m_pGoods->clear();
+    ReleaseGoods();
 }
 
 // CShopApp::vf02
@@ -65,7 +64,9 @@ int CShopApp::LoadGoods()
 // CShopApp::vf04
 int CShopApp::ReleaseGoods()
 {
-    m_pGoods->clear();
+    if (m_pGoods && g_pShopDataModel)
+        g_pShopDataModel->ReleaseGoods(this);
+    m_pGoods = NULL;
     return 1;
 }
 
@@ -221,40 +222,63 @@ CShopDataModel::CShopDataModel()
 // 0xD23708 (sub_8668C0 constructs it; the unwind 0x867B70 clears g_pShopDataModel).
 CShopDataModel g_ShopDataModel;
 
-// sub_8669B0. The vectors are walked with checked iterators; the package items go through their
-// deleting destructor (slot 0 with 1); the map is emptied (its tree erase inlined), then
-// destroyed (sub_868020).
-CShopDataModel::~CShopDataModel()
+// Remove only this owner's entries. Reference data may already be gone at shutdown.
+static void RemoveStockBindings(std::map<DWORD, CPackageItem*>& stock, CShopApp* pShop)
 {
-    for (std::map<DWORD, ShopGoods*>::iterator it = m_mapGoods.begin(); it != m_mapGoods.end();
-         ++it)
+    for (std::map<DWORD, CPackageItem*>::iterator it = stock.begin(); it != stock.end();)
     {
-        ShopGoods* pGoods = it->second;
-        for (ShopGoods::iterator itTab = pGoods->begin(); itTab != pGoods->end(); ++itTab)
-        {
-            ShopTabGoods* pTab = *itTab;
-            for (ShopTabGoods::iterator itItem = pTab->begin(); itItem != pTab->end(); ++itItem)
-            {
-                if (*itItem)
-                    delete *itItem;
-            }
-            delete pTab;
-        }
-        delete pGoods;
+        if (it->second && it->second->m_pOwner == pShop)
+            stock.erase(it++);
+        else
+            ++it;
     }
-    m_mapGoods.clear();
 }
 
-// sub_866BE0. BUG(GS-2730): the lists are cached by the _RefShop ID only. A row mapped to
-// several shop groups gets the package items of the first shop that asked (owner, group, NPC,
-// stock records), and CShopApp::ReleaseGoods of any of these shops empties the list of all.
+static void DeleteShopGoods(ShopGoods* pGoods)
+{
+    for (ShopGoods::iterator itTab = pGoods->begin(); itTab != pGoods->end(); ++itTab)
+    {
+        ShopTabGoods* pTab = *itTab;
+        for (ShopTabGoods::iterator it = pTab->begin(); it != pTab->end(); ++it)
+        {
+            delete *it;
+        }
+        delete pTab;
+    }
+    delete pGoods;
+}
+
+// sub_8669B0. The model and the shop factory can be destroyed in either order.
+CShopDataModel::~CShopDataModel()
+{
+    while (!m_mapGoods.empty())
+        ReleaseGoods(m_mapGoods.begin()->first);
+}
+
+void CShopDataModel::ReleaseGoods(CShopApp* pShop)
+{
+    GoodsMap::iterator it = m_mapGoods.find(pShop);
+    if (it == m_mapGoods.end())
+        return;
+    ShopGoods* pGoods = it->second;
+    m_mapGoods.erase(it);
+    pShop->m_pGoods = NULL;
+    if (pShop->m_pGroup)
+    {
+        RemoveStockBindings(pShop->m_pGroup->m_mapStockQuantity, pShop);
+        RemoveStockBindings(pShop->m_pGroup->m_mapStockPeriod, pShop);
+    }
+    DeleteShopGoods(pGoods);
+}
+
+// sub_866BE0. Packages refer to their owning shop, NPC and group-specific stock.
 ShopGoods* CShopDataModel::GetGoods(CShopApp* pShop)
 {
     if (!pShop)
         BSAssertFail();
     if (!pShop->m_pRefShop)
         BSAssertFail();
-    std::map<DWORD, ShopGoods*>::iterator itFound = m_mapGoods.find(pShop->m_pRefShop->ID);
+    GoodsMap::iterator itFound = m_mapGoods.find(pShop);
     if (itFound != m_mapGoods.end())
         return itFound->second;
 
@@ -278,21 +302,21 @@ ShopGoods* CShopDataModel::GetGoods(CShopApp* pShop)
             const RefShopGoods* pRefGoods = pTab->m_AssignedGoods.at(nSlot);
             if (!pRefGoods)
                 continue;
-            if (!pRefGoods->m_pRefPackageItem)
+            if (!pRefGoods->m_pRefPackageItem || pRefGoods->m_btSlotIndex >= pTabGoods->size() ||
+                pTabGoods->at(pRefGoods->m_btSlotIndex))
+            {
                 BSAssertFail();
+                continue;
+            }
             CPackageItem* pPackageItem = pShop->CreatePackageItem();
             pPackageItem->Initialize(pShop, pRefGoods->m_pRefPackageItem);
             pShop->LoadStockQuantity(pPackageItem);
             pShop->LoadStockPeriod(pPackageItem);
-            if (pRefGoods->m_btSlotIndex >= pTabGoods->size())
-                BSAssertFail();
-            if (pTabGoods->at(pRefGoods->m_btSlotIndex))
-                BSAssertFail();
             pTabGoods->at(pRefGoods->m_btSlotIndex) = pPackageItem;
         }
         pGoods->push_back(pTabGoods);
     }
-    m_mapGoods.insert(std::make_pair(pShop->m_pRefShop->ID, pGoods));
+    m_mapGoods.insert(std::make_pair(pShop, pGoods));
     return pGoods;
 }
 

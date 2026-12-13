@@ -87,6 +87,7 @@ public:
     // CRTNavCellQuad::vf10 (0x9C1210, retn 4): the rectangle (two points), its centre, then a
     // BYTE count and as many WORD indexes of the terrain's object instances (checked indexes).
     virtual void Load(CJArchiveFm* pArchive);                               // 10
+    bool TryLoad(CJArchiveFm* pArchive);
 
     // sub_9C1350 (__stdcall cell): the edges that are not internal (CRTNavEdge slot 6) leave
     // the side vectors. Returns 4 (the side counter).

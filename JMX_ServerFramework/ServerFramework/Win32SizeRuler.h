@@ -37,8 +37,7 @@ public:
     void AddSplitPane(HWND hTop, HWND hBottom, float fRatio);
     // CWin32SizeRuler::LayoutPanes (0x464d30): moves every pane window to its band.
     void LayoutPanes(int nWidth, int nHeight);
-    // CWin32SizeRuler::HitTestSplitterAndCapture (0x464c80): the splitter within 4 pixels of y
-    // gets the mouse capture and is returned; otherwise the capture is released.
+    // 0x464c80: find the splitter within four pixels. Capture only on button down.
     SPLIT_PANE* HitTestSplitterAndCapture(int y);
     HCURSOR GetSplitterCursor() const;
 

@@ -80,7 +80,9 @@ void CCharAttrWindow::OnQueryReply(CMassiveMsg& message)
     char gold[256];
     _i64toa_s(m_original.gold, gold, sizeof(gold), 10);
     SetItemText(IDC_1070, gold);
-    SetItemInt(IDC_1040, static_cast<UINT>(m_original.experience), false);
+    char experience[32];
+    _i64toa_s(m_original.experience, experience, sizeof(experience), 10);
+    SetItemText(IDC_1040, experience);
     SetItemInt(IDC_1035, m_edited.currentLevel, false);
     SetItemInt(IDC_1049, m_edited.maximumLevel, false);
     SetItemInt(IDC_1045, m_edited.strength, false);
@@ -88,7 +90,7 @@ void CCharAttrWindow::OnQueryReply(CMassiveMsg& message)
     SetItemInt(IDC_1042, m_edited.remainingStat, false);
     SetItemInt(IDC_1041, m_edited.remainingSkill, false);
     SetItemText(IDC_1071, gold);
-    SetItemInt(IDC_1043, static_cast<UINT>(m_edited.experience), false);
+    SetItemText(IDC_1043, experience);
     EnableEditing(true);
     EnableItem(IDC_1051, true);
     EnableItem(IDC_1003, true);
@@ -118,6 +120,7 @@ void CCharAttrWindow::EnableExperience(bool enabled)
     EnableItem(IDC_1043, enabled);
     EnableItem(IDC_1046, enabled);
     EnableItem(IDC_1047, enabled);
+    EnableItem(IDC_1004, enabled);
 }
 
 // 0x1000EA40
@@ -242,8 +245,12 @@ LRESULT CCharAttrWindow::OnCalculate(WPARAM, LPARAM)
         return 0;
     }
     __int64 maximum = 0;
-    ReadUserEditNumber(GetItemText(IDC_1050), maximum);
-    SetItemInt(IDC_1043, static_cast<UINT>(percent * maximum / 100), true);
+    if (!ReadUserEditNumber(GetItemText(IDC_1050), maximum) || maximum <= 0)
+        return 0;
+    const __int64 value = (maximum / 100) * percent + (maximum % 100) * percent / 100;
+    char text[32];
+    _i64toa_s(value, text, sizeof(text), 10);
+    SetItemText(IDC_1043, text);
     return 0;
 }
 
@@ -251,11 +258,9 @@ LRESULT CCharAttrWindow::OnCalculate(WPARAM, LPARAM)
 bool CCharAttrWindow::ValidateExperience()
 {
     __int64 maximum = 0;
-    __int64 experience = 0;
-    ReadUserEditNumber(GetItemText(IDC_1050), maximum);
-    ReadUserEditNumber(GetItemText(IDC_1043), experience);
-    // BUG(SMCUE-064): compara el máximo contra cero y la experiencia, en ese orden.
-    return maximum <= 0 && maximum <= experience;
+    return ReadUserEditNumber(GetItemText(IDC_1050), maximum) && maximum > 0
+        && ReadUserEditNumber(GetItemText(IDC_1043), m_edited.experience)
+        && m_edited.experience >= 0 && m_edited.experience <= maximum;
 }
 
 // 0x1000F1D0
@@ -287,8 +292,7 @@ bool CCharAttrWindow::ReadAttributes()
         && ReadUserEditNumber(GetItemText(IDC_1044), m_edited.intellect)
         && ReadUserEditNumber(GetItemText(IDC_1042), m_edited.remainingStat)
         && ReadUserEditNumber(GetItemText(IDC_1041), m_edited.remainingSkill)
-        && ReadUserEditNumber(GetItemText(IDC_1071), m_edited.gold)
-        && ReadUserEditNumber(GetItemText(IDC_1043), m_edited.experience);
+        && ReadUserEditNumber(GetItemText(IDC_1071), m_edited.gold);
 }
 
 // 0x1000F280
@@ -297,30 +301,25 @@ void CCharAttrWindow::Lock()
     SetItemText(IDC_1051, "Unlock!");
     EnableItem(IDC_1005, false);
     EnableEditing(false);
-    if (!ReadAttributes())
-    {
-        // BUG(SMCUE-064): solo cambia el texto del botón y deja los valores bloqueados.
-        SetItemText(IDC_1051, "Validate!");
-        return;
-    }
-    if (!ValidateAttributes(ComboBox_GetCurSelData(m_validation) == 0))
+    if (!ReadAttributes() || !ValidateAttributes(ComboBox_GetCurSelData(m_validation) == 0))
     {
         SetItemText(IDC_1051, "Validate!");
-        EnableItem(IDC_1005, true);
         EnableEditing(true);
+        EnableExperience(false);
         return;
     }
     CGameRefData* data = CGameRefData::GetInstance();
     const RefLevelExpOffset* level = data ? data->GetRefLevelExpOffset(m_edited.currentLevel) : NULL;
-    if (!level)
+    if (!level || level->Exp_C <= 1)
     {
         Unlock();
         return;
     }
-    SetItemInt(IDC_1050, static_cast<UINT>(level->Exp_C) - 1, true);
+    char maximum[32];
+    _i64toa_s(level->Exp_C - 1, maximum, sizeof(maximum), 10);
+    SetItemText(IDC_1050, maximum);
     SetItemInt(IDC_1046, 0, true);
     EnableExperience(true);
-    EnableItem(IDC_1004, true);
 }
 
 // 0x1000F660
@@ -365,8 +364,11 @@ LRESULT CCharAttrWindow::OnDelete(WPARAM, LPARAM)
 // 0x1000F8B0
 LRESULT CCharAttrWindow::OnUpdate(WPARAM, LPARAM)
 {
-    if (!ReadUserEditNumber(GetItemText(IDC_1043), m_edited.experience) || ValidateExperience())
+    if (!ValidateExperience())
+    {
+        SMLog(SM_LOG_WARNING, "Invalid experience for the selected level");
         return 0;
+    }
     CMsg* message = AllocRequest(1, EDIT_CHARACTER_STATS);
     if (message)
     {

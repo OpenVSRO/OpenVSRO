@@ -177,7 +177,7 @@ public:
     DWORD Read(RefShopSlot36Row& r);                        // rewrite helper
     // RefSetItemGroup::Read (0x492b10): Service (BYTE), ID, four strings that are dropped, a BYTE that
     // is skipped, SetMagicMask; for a row in service the ten MagicOptGroupID columns. An unknown
-    // group is reported and kept; a bit of the mask without a group fails the row.
+    // group or a mask bit without a group fails the row.
     int Read(RefSetItemGroup& r);                           // rewrite helper
     // RefCollectionBookTheme::Read (0x499e10): Service (BYTE), ID, four strings, CompleteNum. The
     // Service column is the result.
@@ -268,7 +268,7 @@ public:
     // 0x498c70
     int Read(RefServerEvent& r);                            // rewrite helper
     // RefRentItem::Read (0x499240): strKey is the hash_map key.
-    int Read(RefRentItem& r, std::string& strKey);          // rewrite helper
+    int Read(RefRentItem& r, std::string& strKey, DWORD& dwService);          // rewrite helper
     // 0x499410
     int Read(RefQuestReward& r);                            // rewrite helper
     // RefOptionalTeleport::Read (0x4984e0): the ID, 0 out of service; an unknown region is logged.
@@ -280,7 +280,7 @@ public:
 public:
     // Former free functions (R4b2, CRefRow placeholders): the address of each body,
     // "rewrite helper" where the original has no function of its own.
-    DWORD Read(RefDropItemGroupRow& r);                     // 0x4925E0
+    DWORD Read(RefDropItemGroupRow& r, BYTE& bService);                     // 0x4925E0
     template <class T>
     void ReadCondition4(T& r);                              // 0x493C80
     void ReadItemTID(RefShopItemTID& r);                    // 0x493D20
@@ -466,6 +466,8 @@ C_ASSERT(sizeof(RefServerEventReward_SpawnMonster) == 40);
 // Parsed _RefRentItem row (60 bytes, InitMembers 0x513e80); the key string is not part of it.
 struct RefRentItem
 {
+    RefRentItem() : dw00(0), b04(0), b05(0), dwFlags(0) {}
+
     DWORD               dw00;                    // +0
     BYTE                b04;                     // +4
     BYTE                b05;                     // +5
@@ -478,8 +480,7 @@ struct RefRentItem
     // bit 1 of dwFlags (the value list) is clear; then the item may go onto an existing stack.
     BOOL HasNoValueList() const;
     // sub_6AD810 (row in eax; SR_GameServer CInstanceRentItemInfo::SetFromRentItem): 0 for an
-    // empty list, else the first value. BUG(GS-2690): the random pick (rand() % count) only
-    // runs for a count below 1, which cannot happen there; the first value is always taken.
+    // empty list, the sole value without a draw, or a random value for multiple entries.
     DWORD PickValue() const;
 };
 
@@ -1466,7 +1467,7 @@ public:
     DWORD                   m_adw00[36];         // +0   the first 23 are 8
     DropGoldMap             m_mapDropGold;       // +90  slot 0x28, by level
     DropOptLevelSelMap      m_mapDropOptLevelSel; // +9C  slot 0x29
-    std::map<int, int>      m_mapLevelBand;      // +A8  level -> band (42 entries)
+    std::map<DWORD, int>    m_mapLevelBand;      // +A8  level -> band (42 entries)
     DropClassSelMap         m_amapDropClassSel[REF_DROP_CLASS_SEL_COUNT]; // +B4  slots 0x2A..0x33
     RefDropClassSlot        m_aDropClass[REF_DROP_CLASS_SLOT_COUNT]; // +138  slot 0x34
     std::vector<RefMagicOptGroupByName*> m_vecMagicOptGroup; // +5B0  slot 7
@@ -1568,34 +1569,34 @@ public:
     typedef std::map<DWORD, RefObjVector>                       RefObjListByIDMap;
     typedef std::map<std::string, RefShardContentConfig*>       RefShardContentConfigMap;
     typedef std::multimap<std::string, RefUIString*>            RefUIStringMap;
-    typedef std::multimap<int, RefTriggerBind*>                 RefTriggerBindMap;
-    typedef std::map<int, RefTriggerBind*>                      RefTriggerBindUniqueMap;
-    typedef std::map<int, RefTriggerCategory*>                  RefTriggerCategoryMap;
-    typedef std::map<int, RefTrigger*>                          RefTriggerMap;
-    typedef std::multimap<int, RefTriggerVariable*>             RefTriggerVariableMap;
-    typedef std::map<int, RefTriggerCommon*>                    RefTriggerCommonMap;
-    typedef std::map<int, RefTriggerEvent*>                     RefTriggerEventMap;
-    typedef std::map<int, RefTriggerCondition*>                 RefTriggerConditionMap;
-    typedef std::map<int, RefTriggerAction*>                    RefTriggerActionMap;
+    typedef std::multimap<DWORD, RefTriggerBind*>               RefTriggerBindMap;
+    typedef std::map<DWORD, RefTriggerBind*>                    RefTriggerBindUniqueMap;
+    typedef std::map<DWORD, RefTriggerCategory*>                RefTriggerCategoryMap;
+    typedef std::map<DWORD, RefTrigger*>                        RefTriggerMap;
+    typedef std::multimap<DWORD, RefTriggerVariable*>           RefTriggerVariableMap;
+    typedef std::map<DWORD, RefTriggerCommon*>                  RefTriggerCommonMap;
+    typedef std::map<DWORD, RefTriggerEvent*>                   RefTriggerEventMap;
+    typedef std::map<DWORD, RefTriggerCondition*>               RefTriggerConditionMap;
+    typedef std::map<DWORD, RefTriggerAction*>                  RefTriggerActionMap;
     typedef std::multimap<std::string, RefTriggerConditionParam*> RefTriggerConditionParamMap;
     typedef std::multimap<std::string, RefTriggerActionParam*>  RefTriggerActionParamMap;
-    typedef std::map<int, RefGameWorldGroup*>                   RefGameWorldGroupMap;
+    typedef std::map<DWORD, RefGameWorldGroup*>                 RefGameWorldGroupMap;
     typedef std::multimap<std::string, RefGameWorldGroupConfig*> RefGameWorldGroupConfigMap;
     typedef std::vector<RefSiegeFortress*>                      RefSiegeFortressVector;
-    typedef std::multimap<int, RefSiegeFortressGuardData*>      RefSiegeFortressGuardMap;
-    typedef std::multimap<int, RefSiegeFortressItemForgeData*>  RefSiegeFortressItemForgeMap;
+    typedef std::multimap<DWORD, RefSiegeFortressGuardData*>    RefSiegeFortressGuardMap;
+    typedef std::multimap<DWORD, RefSiegeFortressItemForgeData*> RefSiegeFortressItemForgeMap;
     typedef std::vector<RefSiegeFortressBattleRank*>            RefSiegeFortressBattleRankVector;
     typedef std::vector<RefSiegeStructUpgrade*>                 RefSiegeStructUpgradeVector;
     typedef std::vector<RefSiegeLvlSummonMonsterData*>          RefSiegeSummonByLevelVector;
     typedef std::map<DWORD, RefSiegeSummonByLevelVector*>       RefSiegeLvlSummonMonsterMap;
-    typedef std::multimap<int, RefSiegeFortressRewardsData*>    RefSiegeFortressRewardsMap;
+    typedef std::multimap<DWORD, RefSiegeFortressRewardsData*>  RefSiegeFortressRewardsMap;
     typedef std::map<DWORD, RefSiegeBlessBuffData*>             RefSiegeBlessBuffMap;
     typedef std::map<DWORD, RefSiegeDungeonData*>               RefSiegeDungeonMap;
-    typedef std::multimap<int, RefSiegeQuest*>                  RefSiegeQuestMap;
-    typedef std::multimap<int, RefSiegeQuestRewardData*>        RefSiegeQuestRewardMap;
+    typedef std::multimap<DWORD, RefSiegeQuest*>                RefSiegeQuestMap;
+    typedef std::multimap<DWORD, RefSiegeQuestRewardData*>      RefSiegeQuestRewardMap;
     typedef std::vector<RefGameWorldNPCEntry>                   RefGameWorldNPCVector;
     typedef std::map<std::string, RefGameWorldNPCVector>        RefGameWorldNPCMap;
-    typedef std::map<int, RefObjCharExtraSkill*>                RefObjCharExtraSkillMap;
+    typedef std::map<DWORD, RefObjCharExtraSkill*>              RefObjCharExtraSkillMap;
     // A multimap: a group has many values (the readers walk lower_bound .. upper_bound).
     typedef std::multimap<std::string, RefGameWorldConfig*>     RefGameWorldConfigMap;
     typedef std::vector<RefObjCommonRow*>                       RefSpecialItemVector;
@@ -1709,10 +1710,7 @@ public:
     // quest scripts' reward setup): the reward item groups of the quest (m_mapQuestRewardItems),
     // NULL without an entry.
     RefQuestRewardItemGroupMap* FindQuestRewardItems(DWORD dwQuestID);
-    // sub_6BED10 / sub_6BEDB0 (OptLevel in al, RefItemID in ecx, reference data and vecRow
-    // pushed; SR_GameServer/GameRefDataLookup2.cpp; GItemEquip's option level bonuses): the rows of
-    // the last key not above RefItemID << 32 | OptLevel in m_mapItemOptLevel128 / ...134, copied
-    // into vecRow. TRUE; FALSE (assert) only when that key would be the end.
+    // sub_6BED10 / sub_6BEDB0: return the exact item/level rows, empty for no bonus.
     BOOL FindItemOptLevelRows128(BYTE byOptLevel, DWORD dwRefItemID,
                                  RefItemOptLevelVector& vecRow);
     BOOL FindItemOptLevelRows134(BYTE byOptLevel, DWORD dwRefItemID,
@@ -1740,15 +1738,12 @@ public:
     // special item (m_vecSpecialItem, the 3-3-10-4 items) of the grade
     // (RefObjItem::IsGradeItemOf; std::find_if 0x6E26C0), NULL without one.
     RefObjItem* FindGradeItem(const ITEM_GRADE_INFO* pInfo);                // 0x6BF4D0
-    // The game server's sub_6BF560 (reference data in ecx, category in ebx; group, value
-    // pushed; AlchemyMeritOp::GetMerit / GetItemMerit; formerly the placeholder
-    // GameReferenceData_GetAlchemyMerit): the merit row of the value in a copy of the group's
-    // map of m_vecGameWorldPosition (the _RefAlchemyMerit rows; the index checked like at()):
-    // the row of the value, else the first one above it, else the last one. The float +0x20 of
-    // the category, 0 from category 4 on (signed compare). The binary returns it in st0.
+    void ClearAlchemyMerit();
+    // The exact value or next higher row, capped at the last row. Missing groups,
+    // empty tables and invalid categories contribute zero.
     float GetAlchemyMerit(int nCategory, DWORD dwGroup, BYTE byValue);      // 0x6BF560
     // sub_6BBDE0 (level in eax, reference data in ecx; CEDA_ObjSpawner::DecideMonsterToSpawn):
-    // a random monster of the level (1 .. 140, asserted) from m_vecMonsterByLevel; NULL when
+    // a random monster of the level (1 .. 140) from m_vecMonsterByLevel; NULL when
     // the level has none.
     RefObjCommonRow* PickMonsterByLevel(int nLevel);                        // 0x6BBDE0
     // sub_6BF080 (__stdcall reference data, code name; CBattleArenaInfo::GetGatePosition): the

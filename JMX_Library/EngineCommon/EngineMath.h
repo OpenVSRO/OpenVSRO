@@ -193,6 +193,21 @@ struct NavTriangle
 
 C_ASSERT(sizeof(NavTriangle) == 0x40);
 
+// SR_GameServer stores single-precision angles widened to double for arithmetic.
+namespace EngineAngle
+{
+    const double Pi = 3.141592654f;                     // 0xB45C20
+    const double TwoPi = 2.0 * Pi;                      // 0xB45C18
+    const double HalfPi = Pi / 2.0;
+    const double QuarterPi = Pi / 4.0;                  // 0xB460E0
+    const float PiOver6 = static_cast<float>(Pi / 6.0);
+    const float PiOver12 = static_cast<float>(Pi / 12.0);
+
+    const double RadiansPerDegree = static_cast<float>(Pi / 180.0);  // 0xB45E00
+    // 180 / Pi rounds one float step below the factor in the executable.
+    const double DegreesPerRadian = 57.29578f;          // 0xB45C38
+}
+
 // The direction of an object (0x02): 0 .. 0xFFFF for 0 .. 2 pi.
 typedef WORD ObjAngle;
 

@@ -43,7 +43,7 @@ public:
     static IGObj* SpawnPandoraBox(GOBJ_ENTRY_POINT* pPos, IGObj* pPlayer);
 
     int                     m_nDaemonSerial;    // +2C0 the tick count of slot 21, +1 per daemon
-    std::map<int, DWORD>    m_mapLevelMob;      // +2C4 level -> reference object ID (sub_528020)
+    std::multimap<int, DWORD> m_mapLevelMob;      // +2C4 level -> reference object ID (sub_528020)
 };
 
 C_ASSERT(FIELD_OFFSET(CQEV_PANDORA_BOX_100LV, m_nDaemonSerial) == 0x2C0);

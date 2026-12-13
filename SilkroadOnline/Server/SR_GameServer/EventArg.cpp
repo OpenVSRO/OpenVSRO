@@ -1,4 +1,5 @@
 #include "SR_GameServer/Game.h"
+#include "EngineCommon/EngineMath.h"
 #include "SR_GameServer/GameEventArg.h"
 
 #include "BSLib/StdextHash.h"
@@ -122,7 +123,7 @@ void* CGameWorldMgr::SpawnMonsterAt(const char* pszCodeName, GOBJ_PLACE* pPlace,
     }
     float fRandom = (float)((double)rand() / 32767.0);
     double dDegrees = fRandom * 360.0;
-    float fAngle = (float)((dDegrees + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((dDegrees + 0.0) * EngineAngle::RadiansPerDegree);
     void* pAI = GetSingleton_CGameAI()->FindForRef(
         reinterpret_cast<const RefObjCommon*>(pRefObj), byFlags);
     return GetSingleton_CGameWorldMgr()->SpawnMonster(
@@ -802,7 +803,7 @@ CGObjChar* CGameWorldMgr::SpawnGateStruct(const char* pszCodeName, GAME_GATE* pG
     place.y = pGate->point.y;
     place.z = pGate->point.z;
     float fRand = (float)((double)rand() / 32767.0);
-    float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRand * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     if (!pGObj->EnterWorld(pGate->point.dw00, place, place, fAngle, 1) ||
         !pGObj->AttachCustomTeleportCapability((DWORD_PTR)&pGate->info))
     {
@@ -846,7 +847,7 @@ CGObjChar* CGameWorldMgr::CreateTeleport(const char* pszCodeName, GAME_GATE* pGa
     place.y = pGate->point.y;
     place.z = pGate->point.z;
     float fRand = (float)((double)rand() / 32767.0);
-    float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRand * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     CGObj* pGObj = (CGObj*)pObj;
     if (pGObj->EnterWorld(pGate->point.dw00, place, place, fAngle, 1) &&
         pGObj->AttachCustomTeleportCapability((DWORD_PTR)&pGate->info))

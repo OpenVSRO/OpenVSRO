@@ -101,7 +101,6 @@ void AddSkillRange(sAutoCommand* pCmd, CGObjChar* pOwner, const RefSkill* pSkill
     }
     fRange = (float)((1.0 - pOwner->GetRefParam(183) / 100.0) * fRange);
 
-    // BUG(GS-511): a range of exactly 10 adds nothing.
     if (fRange <= 4.0f)
     {
         pCmd->m_fMinRange = fRange + pCmd->m_fMinRange;
@@ -112,7 +111,7 @@ void AddSkillRange(sAutoCommand* pCmd, CGObjChar* pOwner, const RefSkill* pSkill
         pCmd->m_fMinRange = (float)(fRange - 2.0 + pCmd->m_fMinRange);
         pCmd->m_fMaxRange = fRange + pCmd->m_fMaxRange;
     }
-    else if (fRange > 10.0f)
+    else if (fRange >= 10.0f)
     {
         pCmd->m_fMinRange = (float)((double)0.7f * fRange + pCmd->m_fMinRange);
         pCmd->m_fMaxRange = fRange + pCmd->m_fMaxRange;
@@ -414,13 +413,12 @@ int CGCharAutoCommandActor::Update(WORD* pwError)
             return 2;
         }
     }
-    if (!pCmd->m_pTarget || pCmd->m_byType > 5)
+    if (!pCmd->m_pTarget || pCmd->m_byType < 1 || pCmd->m_byType > 5 ||
+        !HandlerAt(pCmd->m_byType))
     {
         EndFirst();
         return 0;
     }
-    // BUG(GS-510): kind 0 passes the 0x7074 check and calls the bits of m_dwRequestTime (+0x18)
-    // as its handler.
     if (!(this->*HandlerAt(pCmd->m_byType))(pCmd, pwError))
     {
         EndFirst();
@@ -1591,7 +1589,7 @@ void CGCharAutoNavigator::Update()
         // Already heading there (15 degrees at most).
         float fDot = (float)(vOffset.x * m_pOwner->m_vDir.x + m_pOwner->m_vDir.y * 0.0
                              + m_pOwner->m_vDir.z * vOffset.z);
-        if (acos(fDot) < 0.2617994f)
+        if (acos(fDot) < EngineAngle::PiOver12)
             return;
     }
     float fStep = fDist > (float)m_wMinRange ? fDist - (float)m_wMinRange : fDist;

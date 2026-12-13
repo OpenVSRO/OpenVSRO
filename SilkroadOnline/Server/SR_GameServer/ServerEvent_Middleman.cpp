@@ -46,22 +46,12 @@ inline CReferenceData* ServerEvent_GetRefData()
     return GetSingleton_CGameReferenceData();
 }
 
-// The exp / SP bonus of the server events stays within [0, 1].
-inline void ServerEvent_ClampBonus()
+// 0x6716CB and 0x671B6E clamp both rates. Unordered comparisons take the upper limit.
+inline float ServerEvent_ClampRate(float fRate)
 {
-    if (g_fServerEventExpBonus >= 0.0f)
-    {
-        if (g_fServerEventExpBonus >= 1.0f)
-            g_fServerEventExpBonus = 1.0f;
-    }
-    else
-    {
-        g_fServerEventExpBonus = 0.0f;
-    }
-    if (g_fServerEventSPBonus < 0.0f)
-        g_fServerEventSPBonus = 0.0f;
-    else if (g_fServerEventSPBonus >= 1.0f)
-        g_fServerEventSPBonus = 1.0f;
+    if (fRate < 0.0f)
+        return 0.0f;
+    return fRate < 1.0f ? fRate : 1.0f;
 }
 
 }
@@ -97,6 +87,8 @@ void CServerEvent_Middleman::Clear()
     }
     m_mapEventData.clear();
     m_mapRemainRewardTime.clear();
+    g_fServerEventExpBonus = 0.0f;
+    g_fServerEventSPBonus = 0.0f;
     m_setFinished.clear();
 }
 
@@ -642,7 +634,9 @@ int CServerEvent_Middleman::OnCompletionAndReward(CMsg* pMsg, BYTE byType)
                 static_cast<RefServerEventReward_ExpUPForPlayers*>(pReward);
             if (!FindRemainRewardTime(pReward->ID))
             {
-                if (!ExpUpForPlayers(byTarget, pExp, dwServerEventID))
+                float fExp = g_fServerEventExpBonus;
+                float fSP = g_fServerEventSPBonus;
+                if (!ExpUpForPlayers(byTarget, pExp, dwServerEventID, fExp, fSP))
                 {
                     LogPrintf(0x2000001, "Failed to ExpUPForPlayers!!. ServerEventID[%d], "
                               "RewardID[%d]", dwServerEventID, dwRewardID);
@@ -652,7 +646,6 @@ int CServerEvent_Middleman::OnCompletionAndReward(CMsg* pMsg, BYTE byType)
                 }
                 if (!SetRemainRewardTime(dwRewardID, dwServerEventID, pExp->dw18))
                 {
-                    RollbackExpUpForPlayers(pExp);
                     LogPrintf(0x2000001, "ProcessingNotifyMsg_CompletionAndReward()!! Failed to "
                               "UpdateRemainServerEventRewardTime[%d] ServerEventID[%d]",
                               dwRewardID, dwServerEventID);
@@ -660,6 +653,8 @@ int CServerEvent_Middleman::OnCompletionAndReward(CMsg* pMsg, BYTE byType)
                     BSAssertFail();
                     return 0;
                 }
+                g_fServerEventExpBonus = fExp;
+                g_fServerEventSPBonus = fSP;
                 if (!StringCchPrintfA(szDesc, 0xC00,
                                       "ExpUPForPlayers-ApplyTime[%d] ExpRatio[%0.2f] "
                                       "SExpRatio[%0.2f]",
@@ -860,12 +855,12 @@ int CServerEvent_Middleman::OnRollbackReward(CMsg* pMsg)
     {
         if (pReward->Type == RefServerEventReward::TYPE_EXP_UP_FOR_PLAYERS)
         {
-            RollbackExpUpForPlayers(static_cast<RefServerEventReward_ExpUPForPlayers*>(pReward));
-            if (!RemoveRemainRewardTime(dwRewardID))
+            if (!RollbackExpUpForPlayers(dwServerEventID, dwRewardID))
             {
                 LogPrintf(0x2000001, "Failed to DeleteRemainServerEventRewardTime[%d] "
                           "ServerEventID[%d]", dwRewardID, dwServerEventID);
                 BSAssertFail();
+                return 0;
             }
             CMsg* pOut = g_pBSNet->AllocMsg(FALSE);
             if (pOut)
@@ -956,10 +951,11 @@ int CServerEvent_Middleman::OnEventDataDeleted(CMsg* pMsg)
 }
 
 // ProcessingNotifyMsg_RegisterRemainRewardTime (0x6710B0)
-int CServerEvent_Middleman::RegisterRemainRewardTime()
+int CServerEvent_Middleman::RegisterRemainRewardTime(const RemainServerEventRewardTime* pExclude)
 {
-    if (!m_mapRemainRewardTime.size())
-        return 1;
+    // GS-1770: rebuild from the typed rewards. Repeated sync must not stack the same bonus.
+    float fExp = 0.0f;
+    float fSP = 0.0f;
     for (RemainRewardTimeMap::iterator it = m_mapRemainRewardTime.begin();
          it != m_mapRemainRewardTime.end(); ++it)
     {
@@ -969,6 +965,8 @@ int CServerEvent_Middleman::RegisterRemainRewardTime()
             BSAssertFail();
             return 0;
         }
+        if (pTime == pExclude)
+            continue;
         RefServerEvent* pEvent = ServerEvent_GetRefData()->FindServerEvent(pTime->m_dwServerEventID);
         if (!pEvent)
         {
@@ -988,10 +986,9 @@ int CServerEvent_Middleman::RegisterRemainRewardTime()
         }
         if (pReward->Type == RefServerEventReward::TYPE_EXP_UP_FOR_PLAYERS)
         {
-            // BUG(GS-1770): the reward is copied through the base-only constructor; the rates
-            // ExpUpForPlayers adds are the uninitialised stack of the copy.
-            RefServerEventReward_ExpUPForPlayers reward(*pReward);
-            if (ExpUpForPlayers(pEvent->b50, &reward, pEvent->ID))
+            const RefServerEventReward_ExpUPForPlayers* pExp =
+                static_cast<const RefServerEventReward_ExpUPForPlayers*>(pReward);
+            if (ExpUpForPlayers(pEvent->b50, pExp, pEvent->ID, fExp, fSP))
                 continue;
             LogPrintf(0x2000001, "ProcessingNotifyMsg_RegisterRemainRewardTime()!! Failed to "
                       "ExpUPForPlayers!!. ServerEventID[%d], RewardID[%d]", pEvent->ID,
@@ -1004,14 +1001,17 @@ int CServerEvent_Middleman::RegisterRemainRewardTime()
                       pEvent->ID, pReward->ID);
         }
         BSAssertFail();
+        return 0;
     }
+    g_fServerEventExpBonus = fExp;
+    g_fServerEventSPBonus = fSP;
     return 1;
 }
 
 // sub_671680
 int CServerEvent_Middleman::ExpUpForPlayers(BYTE byTarget,
                                             const RefServerEventReward_ExpUPForPlayers* pReward,
-                                            DWORD dwServerEventID)
+                                            DWORD dwServerEventID, float& fExp, float& fSP)
 {
     if (byTarget != 1)
     {
@@ -1020,19 +1020,20 @@ int CServerEvent_Middleman::ExpUpForPlayers(BYTE byTarget,
         BSAssertFail();
         return 0;
     }
-    g_fServerEventExpBonus = pReward->fRate1 + g_fServerEventExpBonus;
-    g_fServerEventSPBonus = pReward->fRate2 + g_fServerEventSPBonus;
-    ServerEvent_ClampBonus();
+    fExp = ServerEvent_ClampRate(fExp + pReward->fRate1);
+    fSP = ServerEvent_ClampRate(fSP + pReward->fRate2);
     return 1;
 }
 
-// sub_671B50
-void CServerEvent_Middleman::RollbackExpUpForPlayers(
-    const RefServerEventReward_ExpUPForPlayers* pReward)
+// sub_671B50. Subtracting from a capped total loses part of the other active bonuses.
+int CServerEvent_Middleman::RollbackExpUpForPlayers(DWORD dwServerEventID, DWORD dwRewardID)
 {
-    g_fServerEventExpBonus = g_fServerEventExpBonus - pReward->fRate1;
-    g_fServerEventSPBonus = g_fServerEventSPBonus - pReward->fRate2;
-    ServerEvent_ClampBonus();
+    const RemainServerEventRewardTime* pTime = FindRemainRewardTime(dwRewardID);
+    if (!pTime || pTime->m_dwServerEventID != dwServerEventID)
+        return 0;
+    if (!RegisterRemainRewardTime(pTime))
+        return 0;
+    return RemoveRemainRewardTime(dwRewardID);
 }
 
 // sub_671740

@@ -73,16 +73,16 @@ struct _SDunBlock
     // flags, the box, then skipped data (20 bytes, 16 / 28 bytes behind a flag byte each, a
     // block, 8 bytes), the lists +104 / +114, the objects of the block (each: two skipped
     // blocks, the position, 24 skipped bytes, flags, 4 skipped bytes, a radius, 4 more skipped
-    // bytes with flag 4; flag 2 makes it the next circle, asserted against the circle count of
-    // the file, lines 157 / 164), skipped records (a sized block and 60 bytes each); then the
+    // bytes with flag 4; flag 2 makes it the next circle, checked against the circle count of
+    // the file), skipped records (a sized block and 60 bytes each); then the
     // world matrix (rotation about Y and the position), its inverse, and the circles moved
-    // into block space. 1.
+    // into block space. FALSE on an incomplete block or inconsistent circle count.
     BOOL Load(CJArchiveFm* pArchive);
     // sub_997F60 (archive in eax, block pushed): the count and the DWORDs of m_vecLinkedBlock.
-    // eax 1.
+    // FALSE on an incomplete index list.
     BOOL ReadLinkedBlocks(CJArchiveFm* pArchive);
     // sub_997FE0 (block in esi): the object mesh m_strObjName from the cache of the map loader,
-    // once (asserts "m_pNMO" when the load fails); the mesh is linked to m_pOwnerMesh.
+    // once. Failure leaves m_pNMO null. A loaded mesh is linked to m_pOwnerMesh.
     void LoadMesh();
     // sub_998440 (__thiscall): the move pStart -> *pEnd against the circles of the block, in
     // their order. 0: no circle is hit; 0x10000000: the start lies in a circle and the move

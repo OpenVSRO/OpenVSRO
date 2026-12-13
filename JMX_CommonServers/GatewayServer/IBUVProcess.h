@@ -108,6 +108,7 @@ public:
     // IBUV_GenerateAndQueueImage (0x419a30): one new image at the end of the queue (only while
     // enabled).
     BOOL GenerateAndQueueImage();
+    BOOL QueueImageDuringSetupOrRefill();
     // IBUV_CreateImage (0x419a90): draws the code of pData with random distortion.
     BOOL CreateImage(IBUVData* pData);
     // CIBUVProcess_TickCreateImages (0x419b80): every 100 ms, ratio * (reserve - queued) images
@@ -154,14 +155,29 @@ public:
     {
         m_dwFailureIPTolerance = dwTolerance;
     }
+    // Zero preserves the original lifetime when no expiry is configured.
+    static DWORD s_dwFailureExpirySeconds;
     // CaptchaMap_IncrementOrInsert (0x417ce0)
     void AddFailure(DWORD dwIP);
+    void ClearFailures(DWORD dwIP) { m_mapFailure.erase(dwIP); }
     // STL_tree_IsKeyAbsent_LoginMap (0x417d60): more failures than tolerated.
     bool IsBlocked(DWORD dwIP);
 
 public:
     DWORD                   m_dwFailureIPTolerance;     // +4
-    std::map<DWORD, DWORD>  m_mapFailure;               // +8   address -> failed captchas
+    struct Failure
+    {
+        Failure() : count(0), last(0) {}
+        DWORD count;
+        __int64 last;
+        bool Expired(__int64 now) const
+        {
+            return s_dwFailureExpirySeconds && last > 0 &&
+                   now - last >= s_dwFailureExpirySeconds;
+        }
+    };
+    typedef std::map<DWORD, Failure> FailureMap;
+    FailureMap m_mapFailure;                            // +8 address -> failed captchas
 };
 
 C_ASSERT(FIELD_OFFSET(CIBUVIPBlockMgr, m_mapFailure) == 0x8);

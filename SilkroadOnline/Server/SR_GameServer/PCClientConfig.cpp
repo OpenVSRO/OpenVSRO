@@ -245,14 +245,13 @@ void CPCClientConfig::ResetQuickSlots()
 
 void CPCClientConfig::ResetOptions()
 {
-    // BUG(GS-020): only the copies are cleared; the records keep their Data and are saved as
-    // they were.
     for (int i = 0; i < 3; ++i)
+    {
         m_aOptionW[i].wValue = 0;
+        ClientConfigRecord_SetData(m_aOptionW[i].pRecord, 0);
+    }
     m_OptionB.byValue = 0;
-    for (int i = 0; i < 3; ++i)
-        ClientConfigRecord_MarkDirty(m_aOptionW[i].pRecord);
-    ClientConfigRecord_MarkDirty(m_OptionB.pRecord);
+    ClientConfigRecord_SetData(m_OptionB.pRecord, 0);
 }
 
 void CPCClientConfig::Reset(CMsg* pMsg)

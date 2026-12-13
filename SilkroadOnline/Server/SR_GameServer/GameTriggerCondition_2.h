@@ -220,7 +220,7 @@ public:
     virtual void Clear();                                                   // 1
     // CGameTriggerCondition_MONSTER_HIVE_KILL::vf03 (0x690A70): for the event 1-4-1 the
     // argument's world / layer DWORD, a DWORD (not used) and the game ID of the killed object:
-    // a living object (slot 10) of the hive m_dwHiveID (+0x1D20) counts. The first time the
+    // a living object (slot 10) of the hive m_dwHiveID (+0x1D20) counts. On each kill the
     // hive (CGameAI::FindHive) and its slot in the layer are looked up with
     // AI::CAIHive::GetNestMaxTotalCount (a failure answers m_dwOnFalse and is retried at the
     // next kill). Each kill raises the slot's dw34; m_dwOnTrue once it reaches m_dwMaxCount,
@@ -237,7 +237,7 @@ public:
 public:
     BYTE                m_bInUse;       // +78
     AI::CAIHive*        m_pHive;        // +7C
-    AI::AI_HIVE_SLOT*   m_pSlot;        // +80 the hive's spawn slot in the layer
+    AI::AI_HIVE_SLOT*   m_pSlot;        // +80 reserved, slot resolved per kill
     DWORD               m_dwHiveID;     // +84 (set by slot 5)
     DWORD               m_dwMaxCount;   // +88 AI::CAIHive::GetNestMaxTotalCount
 
@@ -339,12 +339,12 @@ public:
     // the sign cleared, the value 0. The binary returns the string clear's eax.
     virtual void Clear();                                                   // 1
     // CGameTriggerCondition_VARIABLE_SINGLE::vf03 (0x691600, chunk 111): the variable's value
-    // against m_nValue with the sign (m_pVariable not checked): m_dwOnTrue / m_dwOnFalse.
+    // against m_nValue with the sign. A missing variable returns m_dwOnFalse.
     virtual DWORD Test(const DWORD* pdwType, CGameEventArg* pArg);          // 3
     // CGameTriggerCondition_VARIABLE_SINGLE::vf04 (0x691BD0): the release to the pool.
     virtual void Release();                                                 // 4
     // CGameTriggerCondition_VARIABLE_SINGLE::vf05 (0x691330, chunk 111): VARIABLE_SELECT (the
-    // variable of the world / layer kept), SIGN_SELECT, NUM_INPUT.
+    // layer and trigger scopes resolved at first use), SIGN_SELECT, NUM_INPUT.
     virtual int Init(const RefTriggerCondition* pRef, CGameTrigger* pTrigger); // 5
     void ResetForPool() { Clear(); }
 

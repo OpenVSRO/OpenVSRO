@@ -27,14 +27,9 @@ namespace
 // The radians become degrees as a float, then 0 .. 360 degrees 0 .. 65535 (truncated).
 WORD MoveInfo_PackAngle(float fAngle)
 {
-    float fDegree = (float)(fAngle * 57.295780181884766);
+    float fDegree = (float)(fAngle * EngineAngle::DegreesPerRadian);
     return (WORD)(int)(fDegree / 360.0 * 65535.0);
 }
-
-// 0xB45C20 / 0xB45C18: pi and 2 pi as floats, used as doubles.
-const double GOBJ_PI_F = 3.1415927410125732;
-
-const double GOBJ_2PI_F = 6.283185482025146;
 
 }  // namespace
 
@@ -132,7 +127,7 @@ void CGObjMobile::PostInitialize()
     pRef = m_pRecord->m_pRefObj;
     m_fRunSpeed = (float)(pRef ? pRef->Speed2 : 0);
     float fRandom = (float)((double)rand() / 32767.0);
-    SetDirection((float)(fRandom * 6.283185482025146 + 0.0));
+    SetDirection((float)(fRandom * EngineAngle::TwoPi + 0.0));
     SetSpeedMode(1);
 }
 
@@ -325,7 +320,7 @@ void GOBJ_MOVE_INFO::Read(CMsg* pMsg, BOOL bSpeedMode)
         *pMsg >> byFlags;
         WORD wAngle;
         *pMsg >> wAngle;
-        fAngle = (float)((double)wAngle / 65535.0 * 360.0 * 0.01745329238474369);
+        fAngle = (float)((double)wAngle / 65535.0 * 360.0 * EngineAngle::RadiansPerDegree);
         return;
     }
     *pMsg >> wRegionID;
@@ -472,15 +467,15 @@ void CGObjMoverByCmd::Turn(float fElapsed)
     BYTE byFlags = m_pMove->byFlags;
     if (byFlags & 0x10)
     {
-        m_pMove->fAngle = (float)(fElapsed * GOBJ_PI_F + m_pMove->fAngle);
-        while (m_pMove->fAngle >= GOBJ_2PI_F)
-            m_pMove->fAngle = (float)(m_pMove->fAngle - GOBJ_2PI_F);
+        m_pMove->fAngle = (float)(fElapsed * EngineAngle::Pi + m_pMove->fAngle);
+        while (m_pMove->fAngle >= EngineAngle::TwoPi)
+            m_pMove->fAngle = (float)(m_pMove->fAngle - EngineAngle::TwoPi);
     }
     else if (byFlags & 0x20)
     {
-        m_pMove->fAngle = (float)(m_pMove->fAngle - fElapsed * GOBJ_PI_F);
+        m_pMove->fAngle = (float)(m_pMove->fAngle - fElapsed * EngineAngle::Pi);
         while (m_pMove->fAngle < 0.0f)
-            m_pMove->fAngle = (float)(m_pMove->fAngle + GOBJ_2PI_F);
+            m_pMove->fAngle = (float)(m_pMove->fAngle + EngineAngle::TwoPi);
     }
     else
     {

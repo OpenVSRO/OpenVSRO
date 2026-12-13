@@ -104,12 +104,11 @@ CBuyBackList::~CBuyBackList()
 // sub_42AF00
 BYTE CBuyBackList::Add(CInstanceItem* pItem, __int64 nPrice, short nCount, __int64 nValue)
 {
-    // BUG(GS-100): the oldest item of a full list is dropped before the new one is checked.
-    if (!m_vecItems.empty() && (int)m_vecItems.size() == MAX_ITEMS)
-        m_vecItems.erase(m_vecItems.begin());
     CBuyBackItem item;
     if (!item.Init(pItem, nCount, nPrice, nValue))
         return 0xFF;
+    if (m_vecItems.size() == MAX_ITEMS)
+        m_vecItems.erase(m_vecItems.begin());
     m_vecItems.push_back(item);
     return (BYTE)m_vecItems.size();
 }

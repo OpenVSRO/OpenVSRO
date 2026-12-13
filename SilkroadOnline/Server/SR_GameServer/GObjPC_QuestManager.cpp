@@ -524,7 +524,7 @@ BOOL CGObjPC_QuestManager::UpdateTimeLimit(DWORD dwQuestID, DWORD dwHours, DWORD
     else
     {
         int nDays = nHours / 24;
-        DWORD dwHourBits = ((nHours + 8 * nDays) << 15) & 0xF8000;
+        DWORD dwHourBits = ((dwHours + 8u * (DWORD)nDays) << 15) & 0xF8000;
         pData->m_dwTimeLimit = dwHourBits |
                                (((nDays & 0x1F) | (((int)dwMonth & 0x3F) << 10)) << 10);
     }

@@ -76,14 +76,14 @@ int CSockListener::CreateSessionForAccepted(CSockStream* pSock)
 {
     if (!pSock)
         return SOCK_ERR_ACCEPT;
-    // BUG(NET-011): the session (and its connect event, and its first receive) exists before
-    // AcceptPeer stores the peer address and checks the connect time.
+    if (pSock->AcceptPeer(m_hSocket))
+        return SOCK_ERR_ACCEPT;
     if (!NetEngine_Cast(g_pNetEngine)->CreateNewSession(pSock,
                                     NetEngine_GetAcceptSessionParam(g_pNetEngine)))
     {
         return SOCK_ERR_ACCEPT;
     }
-    return pSock->AcceptPeer(m_hSocket) ? SOCK_ERR_ACCEPT : 0;
+    return 0;
 }
 
 int CSockListener::OnIOCompletion(DWORD, LPOVERLAPPED pOverlapped)
@@ -98,22 +98,24 @@ int CSockListener::OnIOCompletion(DWORD, LPOVERLAPPED pOverlapped)
         CSockStream* pSock = (CSockStream*)((SOCK_OVERLAPPED*)pOverlapped)->pOwner;
         ReplenishAcceptsLocked();
         nResult = CreateSessionForAccepted(pSock);
-        // DisconnectReuse never returns 0, so the engine is never told here.
-        if (nResult == SOCK_ERR_ACCEPT && !pSock->DisconnectReuse(6))
+        if (nResult == SOCK_ERR_ACCEPT)
         {
-            DWORD dwState = pSock->m_dwCloseState;
-            NetEngine_CloseSession(pSock->GetOwnerSessionID(), dwState);
+            // AcceptEx has completed and no receive was posted on failure.
+            pSock->CBaseSocket::Close();
+            pSock->ReleaseToAcceptPool(g_pNetEngine);
         }
     }
     else
     {
         CSockStream* pSock = NetEngine_GetAcceptPool(g_pNetEngine)->Alloc();
-        if (!pSock->PrepareAccept(m_hSocket))
-        {
-            pSock->ReleaseToAcceptPool(g_pNetEngine);
+        if (!pSock)
             return SOCK_ERR_ACCEPT;
+        nResult = pSock->PrepareAccept(m_hSocket) ? CreateSessionForAccepted(pSock) : SOCK_ERR_ACCEPT;
+        if (nResult == SOCK_ERR_ACCEPT)
+        {
+            pSock->CBaseSocket::Close();
+            pSock->ReleaseToAcceptPool(g_pNetEngine);
         }
-        nResult = CreateSessionForAccepted(pSock);
     }
     return nResult;
 }

@@ -966,13 +966,13 @@ void CGame::OnUnhandledMsg(CMsg* pMsg)
     }
     catch (...)
     {
-        // The opcode is read but the log gets 0.
+        unsigned int uOpcode = 0;
         if (pMsg)
         {
             pMsg->SkipRemaining();
-            pMsg->GetOpcode();
+            uOpcode = pMsg->GetOpcode();
         }
-        LogPrintf(0x2000001, " An Exception occurred in CGame::ProcessMessage() MsgID : %x", 0);
+        LogPrintf(0x2000001, " An Exception occurred in CGame::ProcessMessage() MsgID : %x", uOpcode);
     }
 }
 
@@ -2957,6 +2957,7 @@ void GameMsg_BCE6_TempleTeleport(CMsg* pMsg)
             WORD wError;
             GetSingleton_CGameWorldMgr()->ToErrorCode(&wError, &dwResult);
             pPC->SendError(0xB05A, wError);
+            return;
         }
         pPC->OnTeleportRequest(pMsg);
     }
@@ -3546,8 +3547,13 @@ BOOL CGame::Initialize()
     charData.Clear();
 
     g_GameScheduleExecutor.m_dw14 = g_bEnableScheduleJobLogFatal;
-    g_GameScheduleExecutor.CreateJobList();                         // sub_9757C0
-    g_GameScheduleExecutor.RegisterDefaultJobs();                   // sub_676490
+    if (!g_GameScheduleExecutor.CreateJobList())                    // sub_9757C0
+    {
+        LogPrintf(0x2000001, "Failed to initialize game schedule job list");
+        return FALSE;
+    }
+    if (g_GameScheduleExecutor.m_pJobList->empty())
+        g_GameScheduleExecutor.RegisterDefaultJobs();               // sub_676490
 
     if (GetSingleton_CMainProcess()->GetShardInfo().bFlagEvent == 1
         && !GetSingleton_CFlagWorldManager()->Initialize())

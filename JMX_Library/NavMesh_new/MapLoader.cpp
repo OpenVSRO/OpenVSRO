@@ -1,4 +1,5 @@
 #include "NavMesh_new/MapLoader.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -25,34 +26,43 @@ CMapLoader g_MapLoader;
 namespace
 {
 
-// The whole file into a new buffer (bTerminate: one byte more, set to 0); the position is set
-// to the start first. The caller deletes the buffer.
-char* ReadWholeFile(IFileManager* pFileManager, HANDLE hFile, int* pnSize, bool bTerminate)
+// NextLineEnd reads or writes the byte after the final character.
+char* ReadWholeFile(IFileManager* pFileManager, HANDLE hFile, int* pnSize)
 {
+    if (hFile == INVALID_HANDLE_VALUE)
+        return NULL;
     int nSize = (int)pFileManager->GetFileSize(hFile, NULL);
-    char* pBuffer;
-    if (bTerminate)
-    {
-        pBuffer = (char*)::operator new(nSize + 1);
-        pBuffer[nSize] = 0;
-    }
-    else
-    {
-        pBuffer = (char*)::operator new(nSize);
-    }
+    if (nSize <= 0)
+        return NULL;
+    char* pBuffer = (char*)::operator new((size_t)nSize + 1);
+    pBuffer[nSize] = 0;
     pFileManager->Seek(hFile, 0, FILE_BEGIN);
-    DWORD dwRead;
-    pFileManager->Read(hFile, pBuffer, nSize, &dwRead);
+    DWORD dwTotal = 0;
+    while (dwTotal < (DWORD)nSize)
+    {
+        DWORD dwRead = 0;
+        pFileManager->Read(hFile, pBuffer + dwTotal, nSize - dwTotal, &dwRead);
+        if (!dwRead)
+        {
+            ::operator delete(pBuffer);
+            return NULL;
+        }
+        dwTotal += dwRead;
+    }
     *pnSize = nSize;
     return pBuffer;
 }
 
 // sub_989A60(reader, 1, 1) on the text after the 12-byte header of an .ifo file.
-void AttachIfoText(CStringLineReader* pReader, char* pBuffer, int nSize)
+int AttachIfoText(CStringLineReader* pReader, char* pBuffer, int nSize)
 {
+    if (!pBuffer || nSize <= 12)
+        return -1;
     pReader->m_bSingleBreaks = TRUE;
     pReader->m_bSkipBlanks = TRUE;
     pReader->Attach(pBuffer + 12, nSize - 12);
+    CStringProcess* pCount = pReader->NextNonEmptyLine();
+    return NavLine_ReadCount(pCount);
 }
 
 // The separator set of the quoted names.
@@ -65,11 +75,12 @@ void InitQuoteSeparators(STRING_SEPARATORS* pSeparators)
 
 // The inline skip of a file header (FindNvmObject): a buffered read of nSize bytes without the
 // copy.
-void Archive_SkipBuffered(CJArchiveFm* pArchive, UINT nSize)
+bool Archive_SkipBuffered(CJArchiveFm* pArchive, UINT nSize)
 {
-    if (pArchive->m_pCur + nSize > pArchive->m_pEnd)
-        pArchive->Refill((UINT)(pArchive->m_pCur - pArchive->m_pEnd + nSize));
+    if (!pArchive->EnsureBuffered(nSize))
+        return false;
     pArchive->m_pCur += nSize;
+    return true;
 }
 
 } // namespace
@@ -169,138 +180,121 @@ void CNavObjMeshCache::FlushUnused()
 // ---------------------------------------------------------------------------------------------
 // CMapLoader: the files of Initialize
 
-void CMapLoader::LoadMapInfo(CJArchiveFm* pArchive)
+BOOL CMapLoader::LoadMapInfo(CJArchiveFm* pArchive)
 {
-    if (pArchive->m_hFile == INVALID_HANDLE_VALUE)
-    {
-        if (!BSAssertDialog(43, s_szMapLoaderFile, "ar.IsOpen()"))
-            DebugBreak();
-        if (pArchive->m_hFile == INVALID_HANDLE_VALUE)
-            return;
-    }
-    // The file header ("JMXV" and the version) is read over a preset copy and not checked.
     DWORD adwHeader[3];
-    adwHeader[0] = 0x56584D4A;
-    adwHeader[1] = 0;
-    adwHeader[2] = 0;
-    pArchive->Read((char*)adwHeader, sizeof(adwHeader));
-    pArchive->Read((char*)&m_MapInfo, sizeof(m_MapInfo));
-    pArchive->Read((char*)m_abRegionBit, sizeof(m_abRegionBit));
+    return pArchive->m_hFile != INVALID_HANDLE_VALUE
+        && pArchive->TryReadValue(adwHeader)
+        && pArchive->TryReadValue(m_MapInfo)
+        && pArchive->Read((char*)m_abRegionBit, sizeof(m_abRegionBit)) == sizeof(m_abRegionBit);
 }
 
-void CMapLoader::LoadObjectInfo(HANDLE hSrc)
+BOOL CMapLoader::LoadObjectInfo(HANDLE hSrc)
 {
-    if (hSrc == INVALID_HANDLE_VALUE
-        && !BSAssertDialog(56, s_szMapLoaderFile, "hSrc(%s) != INVALID_HANDLE_VALUE", "ObjInfo"))
-    {
-        DebugBreak();
-    }
-    int nSize;
-    char* pBuffer = ReadWholeFile(m_pFileManager, hSrc, &nSize, true);
+    int nSize = 0;
+    char* pBuffer = ReadWholeFile(m_pFileManager, hSrc, &nSize);
     CNavTextReader reader;
     std::string strToken;
     STRING_SEPARATORS separators;
     InitQuoteSeparators(&separators);
-    AttachIfoText(&reader, pBuffer, nSize);
-    NavLine_ReadInt(reader.NextNonEmptyLine());       // the count (not used)
+    int nExpected = AttachIfoText(&reader, pBuffer, nSize);
+    if (nExpected < 0)
+    {
+        ::operator delete(pBuffer);
+        return FALSE;
+    }
     for (CStringProcess* pLine = reader.NextNonEmptyLine(); pLine;
          pLine = reader.NextNonEmptyLine())
     {
-        NavLine_ReadInt(pLine);
         DWORD dwID = 0;
-        sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%x", &dwID);
-        pLine->SkipPast('"');
-        NavLine_ReadToken(pLine, &strToken, &separators);
+        unsigned int nIndex = 0;
+        if (sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%u %x", &nIndex, &dwID) != 2 || nIndex != m_vecObjInfo.size()
+            || !NavLine_ReadQuoted(pLine, &strToken, &separators) || strToken.empty())
+        {
+            ::operator delete(pBuffer);
+            return FALSE;
+        }
         SObjInfo info;
         info.dwID = dwID;
         info.strName.assign(strToken.c_str());
         m_vecObjInfo.push_back(info);
     }
     ::operator delete(pBuffer);
+    return (size_t)nExpected == m_vecObjInfo.size();
 }
 
-void CMapLoader::LoadObjectExtInfo(HANDLE hSrc)
+BOOL CMapLoader::LoadObjectExtInfo(HANDLE hSrc)
 {
-    if (hSrc == INVALID_HANDLE_VALUE
-        && !BSAssertDialog(101, s_szMapLoaderFile, "hSrc(%s) != INVALID_HANDLE_VALUE",
-                           "ObjExtInfo"))
-    {
-        DebugBreak();
-    }
-    int nSize;
-    char* pBuffer = ReadWholeFile(m_pFileManager, hSrc, &nSize, true);
+    int nSize = 0;
+    char* pBuffer = ReadWholeFile(m_pFileManager, hSrc, &nSize);
     CNavTextReader reader;
-    std::string strToken;
     STRING_SEPARATORS separators;
     InitQuoteSeparators(&separators);
-    AttachIfoText(&reader, pBuffer, nSize);
-    int nObjSize = NavLine_ReadInt(reader.NextNonEmptyLine());
+    int nExpected = AttachIfoText(&reader, pBuffer, nSize);
+    if (nExpected < 0)
+    {
+        ::operator delete(pBuffer);
+        return FALSE;
+    }
     for (CStringProcess* pLine = reader.NextNonEmptyLine(); pLine;
          pLine = reader.NextNonEmptyLine())
     {
         DWORD dwID = 0;
-        sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%x", &dwID);
         SNavObjExtInfo info;
-        pLine->SkipPast('"');
-        NavLine_ReadToken(pLine, &strToken, &separators);
-        info.strName1.assign(strToken.c_str());
-        pLine->SkipPast('"');
-        pLine->SkipPast('"');
-        NavLine_ReadToken(pLine, &strToken, &separators);
-        info.strName2.assign(strToken.c_str());
+        if (sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%x", &dwID) != 1
+            || !NavLine_ReadQuoted(pLine, &info.strName1, &separators)
+            || !NavLine_ReadQuoted(pLine, &info.strName2, &separators))
+        {
+            ::operator delete(pBuffer);
+            return FALSE;
+        }
         SNavObjExtInfo& rInfo = m_sObjExtInfo[dwID];
         rInfo.strName1.assign(info.strName1, 0, std::string::npos);
         rInfo.strName2.assign(info.strName2, 0, std::string::npos);
     }
-    if ((size_t)nObjSize != m_sObjExtInfo.size()
-        && !BSAssertDialog(141, s_szMapLoaderFile, "lnObjSize == m_sObjExtInfo.size()"))
-    {
-        DebugBreak();
-    }
     ::operator delete(pBuffer);
+    return (size_t)nExpected == m_sObjExtInfo.size();
 }
 
-void CMapLoader::LoadTile2D(IFileManager* pFileManager, HANDLE hSrc)
+BOOL CMapLoader::LoadTile2D(IFileManager* pFileManager, HANDLE hSrc)
 {
-    if (hSrc == INVALID_HANDLE_VALUE
-        && !BSAssertDialog(265, s_szMapLoaderFile, "h != INVALID_HANDLE_VALUE"))
-    {
-        DebugBreak();
-    }
-    int nSize;
-    char* pBuffer = ReadWholeFile(pFileManager, hSrc, &nSize, false);
+    int nSize = 0;
+    char* pBuffer = ReadWholeFile(pFileManager, hSrc, &nSize);
     CNavTextReader reader;
     std::string strToken;
     STRING_SEPARATORS separators;
     InitQuoteSeparators(&separators);
-    AttachIfoText(&reader, pBuffer, nSize);
-    NavLine_ReadInt(reader.NextNonEmptyLine());       // the count (not used)
+    int nExpected = AttachIfoText(&reader, pBuffer, nSize);
+    if (nExpected < 0)
+    {
+        ::operator delete(pBuffer);
+        return FALSE;
+    }
     // The path is built for every tile and never used.
     std::string strPath;
     for (CStringProcess* pLine = reader.NextNonEmptyLine(); pLine;
          pLine = reader.NextNonEmptyLine())
     {
-        NavLine_ReadInt(pLine);
         DWORD dwID = 0;
-        sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%x", &dwID);
-        pLine->SkipPast('"');
-        NavLine_ReadToken(pLine, &strToken, &separators);
-        if (pLine->GetData() != '"'
-            && !BSAssertDialog(299, s_szMapLoaderFile, "pStr->GetData() == '\"'"))
+        unsigned int nIndex = 0;
+        if (sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%u %x", &nIndex, &dwID) != 2 || nIndex != m_vecTile2D.size()
+            || !NavLine_ReadQuoted(pLine, &strToken, &separators) || strToken.empty()
+            || !NavLine_ReadQuoted(pLine, &strToken, &separators) || strToken.empty())
         {
-            DebugBreak();
+            ::operator delete(pBuffer);
+            return FALSE;
         }
-        pLine->SkipPast('"');
-        NavLine_ReadToken(pLine, &strToken, &separators);
         SNavTile2DInfo info;
         info.dwID = dwID;
         info.strName.assign(strToken.c_str());
-        _strlwr_s(&info.strName[0], info.strName.size() + 1);
+        if (!info.strName.empty())
+            _strlwr_s(&info.strName[0], info.strName.size() + 1);
         m_vecTile2D.push_back(info);
         strPath.assign("tile2d\\", 7);
         strPath.append(strToken.c_str());
     }
     ::operator delete(pBuffer);
+    return (size_t)nExpected == m_vecTile2D.size();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -327,29 +321,57 @@ BOOL CMapLoader::Initialize(IFileManager* pFileManager, const char* pszPath)
             return FALSE;
         }
         m_pFileManager = m_AutoFileManager.CreateObject(0, "", 2, 0, NULL);
+        if (!m_pFileManager)
+            return FALSE;
         m_bOwnFileManager = TRUE;
         std::string strRoot(pszPath);
         strRoot.append("data\\", 5);
         m_pFileManager->SetRootDirectory(strRoot.c_str());
     }
     InitDirectionTable();
-    // The archive of mapinfo.mfo stays open until the end (its destructor closes it).
-    CJArchiveFm ar;
-    m_pFileManager->OpenArchive(&ar, "navmesh\\mapinfo.mfo", GENERIC_READ, 0);
-    LoadMapInfo(&ar);
+    // Close the archive before Clear can release the file manager.
+    BOOL bLoaded;
+    {
+        CJArchiveFm ar;
+        bLoaded = m_pFileManager->OpenArchive(&ar, "navmesh\\mapinfo.mfo", GENERIC_READ, 0)
+                  && LoadMapInfo(&ar);
+    }
+    if (bLoaded)
+        bLoaded = LoadTables();
+    if (!bLoaded)
+        Clear();
+    return bLoaded;
+}
+
+BOOL CMapLoader::LoadTables()
+{
     HANDLE hFile = m_pFileManager->Open("navmesh\\object.ifo", GENERIC_READ, 0);
-    LoadObjectInfo(hFile);
+    if (hFile == INVALID_HANDLE_VALUE)
+        return FALSE;
+    BOOL bLoaded = LoadObjectInfo(hFile);
     m_pFileManager->Close(hFile);
+    if (!bLoaded)
+        return FALSE;
     hFile = m_pFileManager->Open("navmesh\\objext.ifo", GENERIC_READ, 0);
-    LoadObjectExtInfo(hFile);
+    if (hFile == INVALID_HANDLE_VALUE)
+        return FALSE;
+    bLoaded = LoadObjectExtInfo(hFile);
     m_pFileManager->Close(hFile);
+    if (!bLoaded)
+        return FALSE;
     hFile = m_pFileManager->Open("navmesh\\tile2d.ifo", GENERIC_READ, 0);
-    LoadTile2D(m_pFileManager, hFile);
+    if (hFile == INVALID_HANDLE_VALUE)
+        return FALSE;
+    bLoaded = LoadTile2D(m_pFileManager, hFile);
     m_pFileManager->Close(hFile);
+    if (!bLoaded)
+        return FALSE;
     hFile = m_pFileManager->Open("dungeon\\dungeoninfo.txt", GENERIC_READ, 0);
-    LoadDungeonInfo(hFile);
+    if (hFile == INVALID_HANDLE_VALUE)
+        return FALSE;
+    bLoaded = LoadDungeonInfo(hFile);
     m_pFileManager->Close(hFile);
-    return TRUE;
+    return bLoaded;
 }
 
 // 0x9A7BE0 (IDA's CAutoFileManager::ctor). The members are the compiler's (the vectors empty,
@@ -382,9 +404,11 @@ BOOL CMapLoader::Clear()
     for (DungeonInfoMap::iterator it = m_sDungeonInfo.begin(); it != m_sDungeonInfo.end(); ++it)
         delete it->second;
     m_sDungeonInfo.clear();
-    // The name map is emptied with them (the binary keeps the deleted infos in it, and the next
-    // Initialize asserts for every dungeon name, 217). The object / objext / tile tables stay
-    // filled as in the binary; a second Initialize appends them behind the indexed entries.
+    // A retry must rebuild all indexed tables starting at index zero.
+    m_vecObjInfo.clear();
+    m_sObjExtInfo.clear();
+    m_vecTile2D.clear();
+    memset(&m_MapInfo, 0, sizeof(m_MapInfo));
     m_sDungeonInfoH.clear();
     memset(m_abRegionBit, 0, sizeof(m_abRegionBit));
     if (m_bOwnFileManager && m_AutoFileManager.m_hDll && m_pFileManager)
@@ -421,34 +445,33 @@ BOOL CMapLoader::FindNvmObject(SNvmObjEntry* pOut, DWORD dwID)
     sprintf_s(szPath, sizeof(szPath), "navmesh\\nv_%04x.nvm", HIWORD(dwID));
     if (!m_pFileManager->OpenArchive(&ar, szPath, GENERIC_READ, 0))
         return FALSE;
-    Archive_SkipBuffered(&ar, 12);              // the file header
     WORD wCount;
-    ar.ReadValue(wCount);
+    if (!Archive_SkipBuffered(&ar, 12) || !ar.TryReadValue(wCount))
+        return FALSE;
     for (int i = 0; i < (int)wCount; ++i)
     {
-        ar.Read((char*)pOut, sizeof(SNvmObjEntry));
+        if (ar.Read((char*)pOut, sizeof(SNvmObjEntry)) != sizeof(SNvmObjEntry))
+            return FALSE;
         if (pOut->wUID == LOWORD(dwID))
             return TRUE;
         WORD wLinks;
-        ar.ReadValue(wLinks);
+        if (!ar.TryReadValue(wLinks))
+            return FALSE;
         ar.Skip(6 * (int)wLinks);
     }
     return FALSE;
 }
 
-void CMapLoader::LoadDungeonInfo(HANDLE hSrc)
+BOOL CMapLoader::LoadDungeonInfo(HANDLE hSrc)
 {
-    if (hSrc == INVALID_HANDLE_VALUE
-        && !BSAssertDialog(177, s_szMapLoaderFile, "hSrc(%s) != INVALID_HANDLE_VALUE", "DofInfo"))
-    {
-        DebugBreak();
-    }
-    int nSize;
-    char* pBuffer = ReadWholeFile(m_pFileManager, hSrc, &nSize, true);
+    int nSize = 0;
+    char* pBuffer = ReadWholeFile(m_pFileManager, hSrc, &nSize);
     CNavTextReader reader;
     std::string strToken;
     STRING_SEPARATORS separators;
     InitQuoteSeparators(&separators);
+    if (!pBuffer)
+        return FALSE;
     // The whole text (the file has no 12-byte header).
     reader.m_bSingleBreaks = TRUE;
     reader.m_bSkipBlanks = TRUE;
@@ -460,15 +483,16 @@ void CMapLoader::LoadDungeonInfo(HANDLE hSrc)
         if (!(BYTE)NavLine_ReadInt(pLine))
             continue;
         UINT nRid = (UINT)NavLine_ReadInt(pLine);
-        if (nRid >= 0x8000
-            && !BSAssertDialog(205, s_szMapLoaderFile, "iRid >= 0 && iRid <= 0x7FFF"))
-        {
-            DebugBreak();
-        }
         WORD wDungeonID = (WORD)(nRid | 0x8000);
         pLine->SkipPast('"');
+        strToken.clear();
         NavLine_ReadToken(pLine, &strToken, &separators);
-        _strlwr_s(const_cast<char*>(strToken.c_str()), strToken.size() + 1);
+        if (strToken.empty() || nRid >= 0x8000 || m_sDungeonInfo.count(wDungeonID))
+        {
+            ::operator delete(pBuffer);
+            return FALSE;
+        }
+        _strlwr_s(&strToken[0], strToken.size() + 1);
         SDungeonInfo* pDI = new SDungeonInfo;
         pDI->wDungeonID = wDungeonID;
         pDI->m_sDofName.assign(strToken.c_str());
@@ -492,13 +516,12 @@ void CMapLoader::LoadDungeonInfo(HANDLE hSrc)
         SNvmObjEntry entry;
         if (!FindNvmObject(&entry, dwID))
             continue;                           // nullsub_1 (an empty trace call)
+        if (entry.dwObjIndex >= m_vecObjInfo.size())
+            return FALSE;
         const SObjInfo& obj = m_vecObjInfo.at(entry.dwObjIndex);
         DungeonInfoNameMap::iterator itH = m_sDungeonInfoH.find(obj.strName);
-        if (itH == m_sDungeonInfoH.end()
-            && !BSAssertDialog(238, s_szMapLoaderFile, "itH != m_sDungeonInfoH.end()"))
-        {
-            DebugBreak();
-        }
+        if (itH == m_sDungeonInfoH.end())
+            return FALSE;
         SDungeonInfo* pDI = itH->second;
         // The binary sets both matrices to the identity first; RotationY sets every element.
         Matrix44 matWorld;
@@ -522,6 +545,7 @@ void CMapLoader::LoadDungeonInfo(HANDLE hSrc)
         pos.matWorld = matWorld;
         pos.matInvWorld = matInvWorld;
     }
+    return TRUE;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -638,7 +662,15 @@ CRTNavMeshDungeon* CMapLoader::AcquireDungeonMesh(const std::string* pstrName, W
         pMesh->SetDungeonID(wDungeonID);
         size_t nCount = pMesh->m_vecBlock.size();
         for (size_t i = 0; i < nCount; ++i)
-            pMesh->m_vecBlock.at(i)->LoadMesh();
+        {
+            _SDunBlock* pBlock = pMesh->m_vecBlock.at(i);
+            pBlock->LoadMesh();
+            if (!pBlock->m_pNMO)
+            {
+                m_ObjMeshCache.Release(pstrName);
+                return NULL;
+            }
+        }
         for (size_t i = 0; i < nCount; ++i)
             pMesh->LinkBlockEdges(i);
     }
@@ -719,17 +751,17 @@ CRTNavMesh* CMapLoader::LoadCompoundMesh(const std::string* pstrName)
     std::string strDataName;
     if (!OpenMeshArchive(this, &ar, pstrName, &strDataName))
         return NULL;
-    ar >> header;
+    if (!ar.TryReadValue(header))
+        return NULL;
     DWORD dwOffset = header.adwValue[0];
     if (!dwOffset)
         return NULL;
-    ar.Flush();
-    ar.m_pFileManager->Seek(ar.m_hFile, dwOffset, FILE_BEGIN);
     std::string strResName;
-    ar.ReadString(strResName);
-    CloseMeshArchive(&ar);
-    if (!strResName.size())
+    if (dwOffset == INVALID_SET_FILE_POINTER || ar.Seek(dwOffset, FILE_BEGIN) != dwOffset
+        || !ar.TryReadString(strResName)
+        || strResName.empty())
         return NULL;
+    CloseMeshArchive(&ar);
     return LoadResourceMesh(&strResName);
 }
 
@@ -753,9 +785,11 @@ CRTNavMesh* CMapLoader::LoadDungeonMesh(const std::string* pstrName)
         }
     }
     CRTNavMeshDungeon* pMesh = new CRTNavMeshDungeon;
-    // BUG(GS-3650): the result of Load is not checked; a file with a bad header gives a dungeon
-    // mesh without blocks and cells, which the cache keeps as loaded.
-    pMesh->Load(&ar);
+    if (!pMesh->Load(&ar))
+    {
+        delete pMesh;
+        return NULL;
+    }
     return pMesh;
 }
 
@@ -787,14 +821,16 @@ CRTNavMesh* CMapLoader::LoadResourceMesh(const std::string* pstrName)
             return NULL;
         }
     }
-    ar >> header;
+    if (!ar.TryReadValue(header))
+        return NULL;
     DWORD dwOffset = header.adwValue[7];
     if (!dwOffset)
         return NULL;
-    ar.Flush();
-    ar.m_pFileManager->Seek(ar.m_hFile, dwOffset, FILE_BEGIN);
     std::string strMeshName;
-    ar.ReadString(strMeshName);
+    if (dwOffset == INVALID_SET_FILE_POINTER || ar.Seek(dwOffset, FILE_BEGIN) != dwOffset
+        || !ar.TryReadString(strMeshName)
+        || strMeshName.empty())
+        return NULL;
     CloseMeshArchive(&ar);
     CRTNavMesh* pMesh = LoadBmsMesh(&strMeshName);
     if (pMesh && m_by2088 && m_set208C.find(strMeshName) == m_set208C.end())
@@ -857,11 +893,9 @@ CRTNavMesh* CMapLoader::LoadBmsMesh(const std::string* pstrName)
     SNavObjFileHeader header;
     memset(&header, 0, sizeof(header));
     memcpy(header.szSignature, "JMXVBMS 0110", 12);
-    ar.Read((char*)&header, sizeof(header));
-    if (!header.dwKeepSize)
+    if (!ar.TryReadValue(header) || !header.dwKeepSize || header.dwKeepSize == INVALID_SET_FILE_POINTER
+        || ar.Seek(header.dwKeepSize, FILE_BEGIN) != header.dwKeepSize)
         return NULL;
-    ar.Flush();
-    ar.m_pFileManager->Seek(ar.m_hFile, header.dwKeepSize, FILE_BEGIN);
     CRTNavMeshObj* pMesh = g_poolNavMeshObj.Alloc();
     if (!pMesh->Load(&ar, this, header.dwFlags))
     {
@@ -883,9 +917,8 @@ CRTNavMeshTerrain* CMapLoader::LoadTerrainMesh(WORD wRegionID)
     if (!m_pFileManager->OpenArchive(&ar, szPath, GENERIC_READ, 0))
         return NULL;
     // The 12-byte header is skipped (an inline refill and step of the read position).
-    if (ar.m_pCur + 12 > ar.m_pEnd)
-        ar.Refill((UINT)(ar.m_pCur - ar.m_pEnd + 12));
-    ar.m_pCur += 12;
+    if (!Archive_SkipBuffered(&ar, 12))
+        return NULL;
     CRTNavMeshTerrain* pMesh = g_poolNavMeshTerrain.Alloc();
     pMesh->m_w08 = wRegionID;
     if (!pMesh->Load(&ar))
@@ -896,17 +929,26 @@ CRTNavMeshTerrain* CMapLoader::LoadTerrainMesh(WORD wRegionID)
     return pMesh;
 }
 
-// sub_9AA330. The index is asserted, then checked (at); the objext entry is looked up with
-// find (the end iterator asserts 1285, then is dereferenced as in the binary).
+// sub_9AA330. Validate the object and its dungeon entrance before publishing the instance.
 SNavMeshInst* CMapLoader::LoadInstance(const SNvmObjEntry* pEntry)
 {
-    if (pEntry->dwObjIndex >= m_vecObjInfo.size()
-        && !BSAssertDialog(1247, s_szMapLoaderFile, "obj.dwID < m_sObjectInfo.size()"))
-    {
-        DebugBreak();
-    }
+    if (pEntry->dwObjIndex >= m_vecObjInfo.size())
+        return NULL;
     SObjInfo* pInfo = &m_vecObjInfo.at(pEntry->dwObjIndex);
+    if (pInfo->strName.empty())
+        return NULL;
     bool bDungeon = pInfo->strName.c_str()[pInfo->strName.size() - 1] == 'f';
+    SDungeonInfo* pDungeonInfo = NULL;
+    const std::string* pEntrance = NULL;
+    if (bDungeon)
+    {
+        DungeonInfoNameMap::iterator info = m_sDungeonInfoH.find(pInfo->strName);
+        ObjExtInfoMap::iterator ext = m_sObjExtInfo.find(MAKELONG(pEntry->wUID, pEntry->wIDHigh));
+        if (info == m_sDungeonInfoH.end() || !info->second || ext == m_sObjExtInfo.end())
+            return NULL;
+        pDungeonInfo = info->second;
+        pEntrance = &ext->second.strName2;
+    }
     int nRef = 0;
     int bFromUnused;
     CRTNavMesh* pMesh = m_ObjMeshCache.AcquireEx(&pInfo->strName, &nRef, &bFromUnused);
@@ -929,15 +971,13 @@ SNavMeshInst* CMapLoader::LoadInstance(const SNvmObjEntry* pEntry)
     if (bDungeon)
     {
         CRTNavMeshDungeon* pDungeon = static_cast<CRTNavMeshDungeon*>(pInst->m_pMesh);
-        DWORD dwKey = MAKELONG(pEntry->wUID, pEntry->wIDHigh);
-        pDungeon->SetDungeonID(GetDungeonInfo(&pInfo->strName)->wDungeonID);
-        ObjExtInfoMap::iterator it = m_sObjExtInfo.find(dwKey);
-        if (it == m_sObjExtInfo.end()
-            && !BSAssertDialog(1285, s_szMapLoaderFile, "it != m_sObjExtInfo.end()"))
+        pDungeon->SetDungeonID(pDungeonInfo->wDungeonID);
+        pInst->m_pBlock = pDungeon->FindBlock(pEntrance);
+        if (!pInst->m_pBlock)
         {
-            DebugBreak();
+            ReleaseInstance(pInst);
+            return NULL;
         }
-        pInst->m_pBlock = pDungeon->FindBlock(&it->second.strName2);
     }
     return pInst;
 }
@@ -1024,7 +1064,7 @@ void CMapLoader::TransformObjectPlacement(SNavMeshInst* pInst, SEventObjMarker* 
     std::string strName(pMarker->strName.c_str());
     int nDegrees = CRegionManagerBody::CutRotationSuffix(&strName);
     if (nDegrees >= 0)
-        pMarker->fYaw = (float)(nDegrees * 0.01745329238474369) + pInst->m_fYaw;
+        pMarker->fYaw = (float)(nDegrees * EngineAngle::RadiansPerDegree) + pInst->m_fYaw;
     pMarker->strName.assign(strName.c_str());
 
     // The first ID (n | 0xFFFF0000) no placed marker has.

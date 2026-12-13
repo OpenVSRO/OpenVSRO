@@ -103,12 +103,12 @@ void CheckOptLevel(CGItem* pItem, CGObjPC* pPC)
 void LogAddItemFailure(CGItem* pItem, BYTE bySlot)
 {
     const char* pszCreater = pItem->GetRecord()->CreaterName.c_str();
-    WORD wCount = (WORD)pItem->GetStockCount();
+    int nCount = pItem->GetStockCount();
     const char* pszName = GObj_Cast((CGObj*)pItem)->GetCodeName();
     LogPrintf(0x2000000,
               "BuildQuery_AddItem():: TargetSlot: %d, ItemName: %s, stock_count: %d, "
               "CreaterName: %s",
-              bySlot, pszName, wCount, pszCreater);
+              bySlot, pszName, nCount, pszCreater);
 }
 
 // The twelve magic parameters of a statement: "%s,<value>" for the used ones, "%s,0" for the
@@ -1579,9 +1579,9 @@ BOOL AQ_StorageUpdater::BuildBindingOptions(CGItem* pItem)
         {
             CInstanceBindingOptionWithItem* pOption = *it;
             if (StringCchPrintfA(szSql, STORAGE_SQL_SIZE,
-                                 "{?=CALL _Bind_Option_Manager (%d, %I64d, %d, %d, %d, %d, %d, "
+                                 "{?=CALL _Bind_Option_Manager (%d, %I64d, %d, ?, %d, %d, %d, "
                                  "%d, %d)}",
-                                 3, pOption->nItemDBID, pOption->bOptType, pOption->nSlot,
+                                 3, pOption->nItemDBID, pOption->bOptType,
                                  pOption->nOptID, pOption->nOptLvl, pOption->nOptValue,
                                  pOption->nParam1, pOption->nParam2))
             {
@@ -1828,7 +1828,7 @@ BOOL AQ_SlotUpdater::Init(STORAGE_UPDATE* pUpdate)
             // A stack that is not full yet keeps no statement.
             pItem = ((CGObjChar*)pOwner)->GetInventoryItem(m_Update.m_bySlot);
             if (pItem && !GObj_Cast(pItem)->IsCashItem() && !GObj_Cast(pItem)->IsQuest_n_EventItem() && !GObj_Cast(pItem)->IsGoldType1() &&
-                (WORD)pItem->GetStockCount() < pItem->GetMaxStack())
+                pItem->GetStockCount() < pItem->GetMaxStack())
             {
                 pItem = NULL;
             }
@@ -2206,6 +2206,36 @@ BOOL AQ_StorageUpdaterForPacakageItem::IsCashItemOperation() const
     return m_Update.m_byOperation == 24;
 }
 
+// Validate the entire result before writing the first rental row, and again
+// on completion before assigning identities. SQL row order is immaterial.
+int AQ_StorageUpdaterForPacakageItem::CollectPurchasedItems(CGObjPC* pOwner,
+                                                           CGItem* (&items)[256]) const
+{
+    if (!pOwner || m_vecItems.empty() || m_vecItems.size() != m_Update.m_vec64.size())
+        return 7295;
+    bool expected[256] = { false };
+    for (size_t i = 0; i < m_Update.m_vec64.size(); ++i)
+        expected[m_Update.m_vec64[i]] = true;
+    for (RowVector::const_iterator it = m_vecItems.begin(); it != m_vecItems.end(); ++it)
+    {
+        const PACKAGE_ITEM_ROW* pRow = *it;
+        if (!pRow || pRow->dwSlot >= 256 || !expected[pRow->dwSlot])
+            return 7312;
+        expected[pRow->dwSlot] = false;
+        CGItem* pItem = pOwner->m_Inventory.GetItem((int)pRow->dwSlot);
+        if (!pItem || !pItem->GetRecord())
+            return 7312;
+        if (pItem->GetRefObjID() != *(const DWORD*)pRow->ab15)
+            return 7319;
+        if (pItem->GetID64())
+            return 7326;
+        if (pItem->GetSerial())
+            return 7332;
+        items[pRow->dwSlot] = pItem;
+    }
+    return 0;
+}
+
 bool AQ_StorageUpdaterForPacakageItem::Execute()
 {
     CClassTrigger<AQ_StorageUpdaterForPacakageItem> trigger(this);
@@ -2224,30 +2254,20 @@ bool AQ_StorageUpdaterForPacakageItem::Execute()
         LogPrintf(0x2000000, "_STRG_ADD_PACKAGEITEM Failed (%d)", 2940);
         return false;
     }
-    if (IsCashItemOperation() != 1)
+    // GS-696: the query completed, but rejected rows must not update rental IDs
+    // or issue follow-up SQL. OnComplete still delivers the result to the player.
+    if (IsPurchaseRejected() || IsCashItemOperation() != 1)
         return true;
 
     CGObjPC* pOwner = m_Update.m_pPC2;
-    int nLine;
-    if (!pOwner)
-    {
-        nLine = 2950;
+    CGItem* items[256];
+    int nLine = CollectPurchasedItems(pOwner, items);
+    if (nLine)
         goto LogFailure;
-    }
-    if (m_vecItems.size() == 0)
-    {
-        nLine = 2958;
-        goto LogFailure;
-    }
     for (RowVector::iterator it = m_vecItems.begin(); it != m_vecItems.end(); ++it)
     {
         PACKAGE_ITEM_ROW* pRow = *it;
-        CGItem* pItem = pOwner->m_Inventory.GetItem((int)pRow->dwSlot);
-        if (!pItem)
-        {
-            nLine = 2977;
-            goto LogFailure;
-        }
+        CGItem* pItem = items[pRow->dwSlot];
         if (pItem->IsRentItem() != 1)
             continue;
         if (!pItem->GetRecord()->SetRentItemDBID(pRow->nValue))
@@ -2263,8 +2283,8 @@ bool AQ_StorageUpdaterForPacakageItem::Execute()
         }
         else
         {
-            LogPrintf(0x2000000, "AQ_StorageUpdater::DoWork() Failed!! - Line: %d", 3003);
-            BSAssertFail();
+            nLine = 3003;
+            goto LogFailure;
         }
     }
     return true;
@@ -2307,6 +2327,9 @@ bool AQ_StorageUpdaterForPacakageItem::OnComplete()
         pPC->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
         return true;
     }
+    // A disconnected player bypasses the normal purchase result check.
+    if (IsPurchaseRejected())
+        return true;
     const RefPrice& price = m_Update.GetPrice();
     DWORD dwMask = price.dwMask;
     RefPrice::GetCurrencyTypeTable();

@@ -261,9 +261,6 @@ inline const CGuildCommon* PC_GetGuildData(const void* pGuild)
     return (const CGuildCommon*)pGuild;
 }
 
-// 57.29578018188477 (dbl_B45C38): radians to degrees.
-const double RAD_TO_DEG = 57.29578018188477;
-
 inline CInstancePC* PCRecord(CGObjPC* pPC)
 {
     return (CInstancePC*)pPC->m_pRecord;
@@ -766,10 +763,6 @@ const __int64 PACKAGE_RESULT_OUT_OF_STOCK = 6351;
 
 const __int64 PACKAGE_RESULT_6352 = 6352;
 
-const DWORD PACKAGE_RESULT_80010002 = 0x80010002;
-
-const DWORD PACKAGE_RESULT_80010003 = 0x80010003;
-
 // The parameters of the kill experience (CParamKeeper IDs).
 const WORD PARAM_EXP_BONUS = 0x100;
 
@@ -1127,16 +1120,9 @@ QUERY_RESULT OnTrijobNickNameAssigned(CGObjPC* pPC, AQ_Trijob* pJob)
               dwFee);
     GetSingleton_CLogBuilder()->LogChar(szLog, pPC, 0x5F, 0, 0);
     if (lstrlenA(pPC->GetNickName()) > 0)
-    {
-        // BUG(GS-695): a player who had a nick name loses it from the name map, the new one is
-        // never added.
-        const char* pszOldName = pPC->GetNickName();
-        GetSingleton_CGame()->RemovePCName2(pszOldName);
-    }
-    else
-    {
+        GetSingleton_CGame()->RemovePCName2(pPC->GetNickName());
+    if (*pszNewName)
         GetSingleton_CGame()->AddPCName2(pszNewName, pPC);
-    }
     pPC->PassTextToRecord(pszNewName);
 
     CMsg* pMsg = pPC->AllocMsgForPeer(0xB0E3);
@@ -1322,10 +1308,21 @@ QUERY_RESULT OnPackageItemBought(CGObjPC* pPC, AQ_Base* pBase)
     const CPackageItem* pOrder = (const CPackageItem*)pUpdate->m_dwPackageOrder;
     pPrice->dwMask = 0;
     if (!pOrder)
-        BSAssertFail();
+        return QUERY_FAILED;
     const RefPackageItem* pPackage = pOrder->m_pRef;
     if (!pPackage)
-        BSAssertFail();
+        return QUERY_FAILED;
+    const DWORD dwResult = (DWORD)pJob->m_n68;
+    // GS-696: even a full set of rows cannot authorize a failed purchase.
+    // The shop has already applied payment and stock, so use the failure path.
+    if (pJob->IsPurchaseRejected())
+    {
+        LogPrintf(0x1000000, "Package purchase failed 0x%08X", dwResult);
+        return QUERY_FAILED;
+    }
+    // ClampBuyCount reads the single item and the purchase log reads every item.
+    if (!pOrder->HasValidScraps())
+        return QUERY_FAILED;
     BYTE byCount = pOrder->ClampBuyCount((short)pUpdate->m_wCount);
     if (pOrder->IsSingleScrap())
     {
@@ -1338,16 +1335,10 @@ QUERY_RESULT OnPackageItemBought(CGObjPC* pPC, AQ_Base* pBase)
                 return QUERY_FAILED;
             }
         }
-        else
+        else if (pJob->m_vecItems.size() != byCount)
         {
-            // BUG(GS-696): the WORD of the result never equals the two 32-bit codes.
-            DWORD dwResult = (WORD)pJob->m_n68;
-            if (pJob->m_vecItems.size() != byCount && dwResult != PACKAGE_RESULT_80010002 &&
-                dwResult != PACKAGE_RESULT_80010003)
-            {
-                LogQueryLine(7275);
-                return QUERY_FAILED;
-            }
+            LogQueryLine(7275);
+            return QUERY_FAILED;
         }
     }
     else if (pJob->m_vecItems.size() !=
@@ -1363,32 +1354,12 @@ QUERY_RESULT OnPackageItemBought(CGObjPC* pPC, AQ_Base* pBase)
         LogQueryLine(7295);
         return QUERY_FAILED;
     }
-    for (RowVector::iterator it = pJob->m_vecItems.begin(); it != pJob->m_vecItems.end(); ++it)
+    CGItem* items[256];
+    const int nItemError = pJob->CollectPurchasedItems(pDest, items);
+    if (nItemError)
     {
-        const PACKAGE_ITEM_ROW* pRow = *it;
-        CGItem* pItem = pDest->m_Inventory.GetItem(pRow->dwSlot);
-        if (!pItem)
-        {
-            LogQueryLine(7312);
-            return QUERY_FAILED;
-        }
-        if (pItem->GetRefObjID() != *(const DWORD*)pRow->ab15)
-        {
-            LogQueryLine(7319);
-            return QUERY_FAILED;
-        }
-        if (pItem->GetID64())
-        {
-            LogQueryLine(7326);
-            return QUERY_FAILED;
-        }
-        if (pItem->GetSerial())
-        {
-            LogQueryLine(7332);
-            return QUERY_FAILED;
-        }
-        pItem->SetID64(pRow->nValue);
-        pItem->SetSerial(*(const __int64*)pRow->ab05);
+        LogQueryLine(nItemError);
+        return QUERY_FAILED;
     }
 
     // The price: the first currency of each priced row.
@@ -1414,17 +1385,12 @@ QUERY_RESULT OnPackageItemBought(CGObjPC* pPC, AQ_Base* pBase)
 
     if (pUpdate->m_byOperation == 0x2B)
     {
-        if (pJob->m_n68 == (__int64)(int)PACKAGE_RESULT_80010003)
-        {
-            BSAssertFail();
-            return QUERY_FAILED;
-        }
         unsigned int nRows = (unsigned int)pJob->m_vec48.size();
         BOOL bMatch = nRows != 0 && nRows == pUpdate->m_vecSub.size();
         for (unsigned int i = 0; bMatch && i < nRows; ++i)
         {
             const PACKAGE_ITEM_ROW* pRow = pJob->m_vec48.at(i);
-            if (pRow->dwSlot != pUpdate->m_vecSub.at(i).m_bySrcSlot ||
+            if (!pRow || pRow->dwSlot != pUpdate->m_vecSub.at(i).m_bySrcSlot ||
                 *(const DWORD*)pRow->ab15 != pUpdate->m_vecSub.at(i).m_adwParam[1] ||
                 *(const __int64*)pRow->ab05 != (__int64)(short)pUpdate->m_vecSub.at(i).m_wCount)
             {
@@ -1434,9 +1400,17 @@ QUERY_RESULT OnPackageItemBought(CGObjPC* pPC, AQ_Base* pBase)
         if (!bMatch)
         {
             BSAssertFail();
-            pPC->ReleaseTokens();
             return QUERY_FAILED;
         }
+    }
+
+    // Do not commit any identities until every item and token row is valid.
+    for (RowVector::iterator it = pJob->m_vecItems.begin(); it != pJob->m_vecItems.end(); ++it)
+    {
+        const PACKAGE_ITEM_ROW* pRow = *it;
+        CGItem* pItem = items[pRow->dwSlot];
+        pItem->SetID64(pRow->nValue);
+        pItem->SetSerial(*(const __int64*)pRow->ab05);
     }
 
     if (pJob->m_n68)
@@ -1678,9 +1652,6 @@ const int   GUILD_SP_GATHER         = 10;
 
 const int   STAT_POINTS_PER_LEVEL   = 5;
 
-// The offset of the level row in the level vector that is compared (4 * index; never 0x1B6).
-const int   LEVEL_ROW_OFFSET_STOP   = 0x1B6;
-
 const WORD  MSG_LEVEL_UP            = 0x3054;
 
 const WORD  MSG_EXP                 = 0x3056;
@@ -1711,9 +1682,9 @@ const WORD PARAM_KILL_PREMIUM_SP = 0xC2;
 
 // The share of the training camp bonus is at most 30% of the experience (0.3f, held as a
 // double constant 0xB45CE0) and the camp percent is 10% of the damage share (0.1f, 0xB45EC0).
-const double KILL_CAMP_CAP_RATE = 0.300000011920929;
+const double KILL_CAMP_CAP_RATE = (double)0.3f;
 
-const double KILL_CAMP_PERCENT_RATE = 0.1000000014901161;
+const double KILL_CAMP_PERCENT_RATE = (double)0.1f;
 
 const DWORD KILL_CAMP_PERCENT_MAX = 30;
 
@@ -1914,7 +1885,8 @@ void SendTeleportError(CGObjPC* pPC, CMsg* pMsg, WORD wError)
 // The end of a teleport: the log, the event of the request and the answer 1.
 void SendTeleportDone(CGObjPC* pPC, BYTE byKind, DWORD_PTR dwTargetID)
 {
-    GetSingleton_CLogBuilder()->LogChar(NULL, pPC, 11, 3, 0);
+    if (byKind == TELEPORT_KIND_TOWN || byKind == TELEPORT_KIND_LINK)
+        GetSingleton_CLogBuilder()->LogChar(NULL, pPC, 11, 3, 0);
     pPC->RaiseEvent2(0x26, byKind, (void*)dwTargetID);
     CMsg* pAnswer = pPC->AllocMsgForPeer(MSG_TELEPORT_ANSWER);
     BYTE byResult = 1;
@@ -2840,14 +2812,14 @@ int CGObjPC::OnTownGuardCreated()
             {
                 CMsg* pBuffMsg = AllocMsgForPeer(0xB483);
                 BYTE abHead[2];
+                if (nCount > 255)
+                    nCount = 255;
                 abHead[1] = (BYTE)nCount;
                 abHead[0] = 1;
                 pBuffMsg->WriteBytes(&abHead[0], 1);
                 pBuffMsg->WriteBytes(&abHead[1], 1);
                 int nWritten = 0;
-                // BUG(GS-671): the loop runs while the index is <= the size (at() throws
-                // out_of_range when the count is not reached inside the vector).
-                for (DWORD i = 0;; )
+                for (DWORD i = 1; i < pMember->m_vecBuff.size(); ++i)
                 {
                     TrainingCampMemberBuffData* pBuff = pMember->m_vecBuff.at(i);
                     CInstanceTrainingCampBuffStatus* pBuffRec = pBuff->m_pRecord;
@@ -2869,9 +2841,6 @@ int CGObjPC::OnTownGuardCreated()
                         if (nCount == ++nWritten)
                             break;
                     }
-                    ++i;
-                    if (i > (DWORD)pMember->m_vecBuff.size())
-                        break;
                 }
                 SendMsgToPeer(pBuffMsg);
             }
@@ -4409,9 +4378,8 @@ BOOL CGObjPC::RandomizeSpawnPlace(GOBJ_PLACE* pPlace, BYTE byRace, GOBJ_PLACE* p
     fRand = (float)(fRand * 10.0);
     float fDist = fRand + fBase;
     float fAngle = (float)(rand() / 32767.0);
-    fAngle = (float)(fAngle * 6.2831854820251465 + 0.0);    // dbl_B45C18 (float)(2 pi)
-    pOut->x = (float)(cos((double)fAngle) * fDist + pOut->x);
-    pOut->z = (float)(sin((double)fAngle) * fDist + pOut->z);
+    fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);    // dbl_B45C18 (float)(2 pi)
+    GameMath_OffsetXZ(&pOut->pos, fAngle, fDist);
     if (g_pRegionManager->ResolveMove(1, 1, pPlace, pOut, 0, NULL))
     {
         *pOut = *pPlace;
@@ -4532,9 +4500,8 @@ void CGObjPC::RemoveItemParamEntries(CGItem* pItem, int nMode)
     {
         pParam->Set(33, 0, 0, 15.0f);
         pParam->Set(34, 0, 0, 30.599998f);
-        // BUG(GS-674): 36 / 35 get 49.0 / 34.2 here, but 34.2 / 49.0 in slot 346.
-        pParam->Set(36, 0, 0, 49.0f);
-        pParam->Set(35, 0, 0, 34.2f);
+        pParam->Set(36, 0, 0, 34.2f);
+        pParam->Set(35, 0, 0, 49.0f);
         pParam->Set(37, 0, 0, 54.8f);
         m_AutoCommandActor.RefreshRange();
         return;
@@ -5088,19 +5055,8 @@ BOOL CGObjPC::OffsetSkillPoint(DWORD dwArg1, DWORD dwArg2)
     int nPoints = pRecord->RemainSkillPoint;
     if (nPoints < 0)
         BSAssertFail();
-    int nSum = nPoints + nAmount;
-    // BUG(GS-675): the overflow clamp compares a 32-bit sum with 0x7FFFFFFF (never above it), so
-    // an overflowing gain makes the sum negative and the points become 0.
-    if (nSum > 0x7FFFFFFF)
-        nAmount = nSum - 0x7FFFFFFF;
-    else if (nSum < 0)
-        nAmount = -nPoints;
-    nPoints += nAmount;
-    if (nPoints < 0)
-    {
-        BSAssertFail();
-        nPoints = 0;
-    }
+    __int64 nSum = (__int64)nPoints + nAmount;
+    nPoints = nSum > 0x7FFFFFFF ? 0x7FFFFFFF : (nSum < 0 ? 0 : (int)nSum);
     DBRecord_SetColumn(pRecord, CInstancePC::s_TableInfo, pRecord->RemainSkillPoint, nPoints, 4);
     SendStatUpdate(2, (BYTE)dwArg2);
     return TRUE;
@@ -5353,21 +5309,20 @@ BOOL CGObjPC::OffsetExpPoint(int nArg1, DWORD_PTR dwValue, int nArg3, int nArg4,
         else if (pRow)
         {
             int nIndex = nOldLevel - 1;
-            int nOffset = 4 * nOldLevel - 4;
             for (;;)
             {
                 __int64 nLevelExp = LevelRow_GetExp(pRow);
                 if (nRemain < nLevelExp)
                     break;
-                // BUG(GS-691): the offset is a multiple of 4 and never 0x1B6.
-                if (nOffset == LEVEL_ROW_OFFSET_STOP)
+                if (nNewLevel == LEVEL_CAP_EXP)
                 {
+                    // A single award can cross several levels. Report only the accepted gain.
+                    nExp -= nRemain - (nLevelExp - 1);
                     nRemain = nLevelExp - 1;
                     break;
                 }
                 nRemain -= nLevelExp;
                 ++nNewLevel;
-                nOffset += 4;
                 ++nIndex;
                 if (!g_pGameReferenceData)
                     BSAssertFail();
@@ -6236,6 +6191,13 @@ void CGObjPC::OnQuerySucceeded(AQ_Base* pJob)
     case 18:
     case 22:
         eResult = OnPackageItemBought(this, pJob);
+        if (eResult == QUERY_FAILED)
+        {
+            AQ_StorageUpdaterForPacakageItem* pPackage =
+                static_cast<AQ_StorageUpdaterForPacakageItem*>(pJob);
+            if (pPackage->m_Update.m_byOperation == 0x2B && pPackage->m_dwCharID == GetCharID())
+                ReleaseTokens();
+        }
         break;
     case 25:
         eResult = OnWhisperBlocked(this, pJob);
@@ -6403,12 +6365,11 @@ void CGObjPC::OnQueryFailed(AQ_Base* pBase)
     }
     case 18:
     {
-        // (The original read the update at the offset it has in AQ_StorageUpdater, inside the item
-        // vectors of this job.)
-        const STORAGE_UPDATE* pUpdate =
-            &static_cast<AQ_StorageUpdaterForPacakageItem*>(pBase)->m_Update;
-        if (pUpdate->m_byOperation == 0x2B && pUpdate->m_pPC)
-            pUpdate->m_pPC->ReleaseTokens();
+        // OnFail resolves this player by JID. The job's saved player pointer can be stale.
+        AQ_StorageUpdaterForPacakageItem* pJob =
+            static_cast<AQ_StorageUpdaterForPacakageItem*>(pBase);
+        if (pJob->m_Update.m_byOperation == 0x2B && pJob->m_dwCharID == GetCharID())
+            ReleaseTokens();
         break;
     }
     case 13:
@@ -6664,8 +6625,12 @@ void CGObjPC::SendStorageUpdate(DWORD dwOwnerID, STORAGE_UPDATE* pUpdate)
         for (int i = 0; i < nSlots; ++i)
         {
             CGItem* pItem = pStorage->GetItem(pUpdate->m_vec64.at(i));
-            if (pItem)
-                pItem->GetRecord()->WriteRentItemInfo(&stream, 1);
+            // The client consumes one rent header per announced slot.
+            CInstanceItem* pRecord = pItem ? pItem->GetRecord() : NULL;
+            if (pRecord)
+                pRecord->WriteRentItemInfo(&stream, 1);
+            else
+                stream.Write<DWORD>(0);
         }
         stream.Detach(pMsg);
     }
@@ -7125,8 +7090,10 @@ int CGObjPC::GainKillExp(CGObjChar* pTarget, DWORD dwDamage, float fRate, int nF
                     UpdateTrainingCampExpBuff(5, 0, dwCampValue);
             }
         }
+        // 4EABDA passes three consecutive DWORDs to OffsetExpPoint for message 0x3056.
+        DWORD adwCampBonus[3] = { dwCampValue, dwCampPercent, dwCampDone };
         OffsetExpPoint((int)pTarget->m_dwGameID, (DWORD)nExp, (int)(nExp >> 32), nSP, nSP >> 31,
-                       (INT_PTR)&dwCampValue);
+                       (INT_PTR)adwCampBonus);
     }
     m_COSManager.ShareExpWithGoldPet(pTarget, dwDamage, fRate, nExpBonus, nSpBonus,
                                      (BYTE)nFlags);
@@ -7167,9 +7134,8 @@ void CGObjPC::SetGuild(CGuild* pGuild)
         dwGuildID = ((CGuildCommon*)pGuild)->GetID();
     if ((int)dwGuildID == nOld)
         return;
-    // BUG(GS-693): stored without the dirty bit of the column group.
     if (PCTableUpdatable())
-        pRecord->GuildID = (int)dwGuildID;
+        DBRecord_SetColumn(pRecord, CInstancePC::s_TableInfo, pRecord->GuildID, (int)dwGuildID, 1);
     else
         BSAssertFail();
     NotifyRelations(0x10);
@@ -8654,7 +8620,7 @@ int CGObjPC::DeleteMobForCatchQuest(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
         return 0;
     *(GOBJ_PLACE*)dwArg1 = pTarget->GetPlace();
     float fAngle = (float)atan2(pTarget->m_vDir.z, pTarget->m_vDir.x);
-    *(WORD*)dwArg2 = (WORD)(int)(fAngle * RAD_TO_DEG);
+    *(WORD*)dwArg2 = (WORD)(int)(fAngle * EngineAngle::DegreesPerRadian);
     pTarget->SetLifeState(3, 0xFF, 0.0f);
     return 1;
 }
@@ -8857,10 +8823,7 @@ BYTE CGObjPC::FindEmptySlotNum(DWORD dwArg1, DWORD_PTR dwArg2)
             DWORD dwUsable = 0;
             pOwner = (CGObjChar*)m_COSManager.FindCartWithInventory((int*)&dwUsable);
             if (!pOwner || !dwUsable)
-            {
-                *pwResult = 0x1843;
                 return 0;
-            }
             pStorage = &pOwner->m_Inventory;
         }
         break;
@@ -8931,7 +8894,7 @@ void CGObjPC::RelayRequestB030(CMsg* pMsg)
 
 // 139 (0x4EE370): adds nCount items of the code name (a 3-x item) to the inventory (kind 0) or
 // to the pet (2). Unless bNewStack, a binding option set that does not allow it (sub_6AD800) or
-// there is no stack that takes them (sub_4B26C0), they go onto a stack of the player's inventory
+// there is no stack that takes them (sub_4B26C0), they go onto a stack in the selected inventory
 // (result 0x189A; the item unless nMode is set). Otherwise a new item record on the first empty
 // slot (0x1807 without one; nMode 1 only checks): equipment with the durability of the reference
 // and the plus nOptLevel (at most 12), expendables nCount (1 .. MaxStack), the plus of a 3-3-11-1
@@ -8945,10 +8908,10 @@ INT_PTR CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWO
     WORD* pwResult = (WORD*)pdwResult;
     int bRandomOpt = nArg6;
     int nMode = nArg7;
-    DWORD dwOptLevel = (DWORD)nArg8;
+    DWORD dwOptLevel = (BYTE)nArg8;
     PCAddItemMagicOptList* pMagicOpts = (PCAddItemMagicOptList*)nArg9;
     int bNewStack = nArg10;
-    DWORD dwOptLevel2 = (DWORD)nArg11;
+    DWORD dwOptLevel2 = (BYTE)nArg11;
     const char* pszBindingOptions = (const char*)nArg12;
 
     if (!pszCodeName)
@@ -9036,16 +8999,33 @@ INT_PTR CGObjPC::AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWO
 
     BYTE bySlot;
     if (!bNewStack && (!pBindingOptions || pBindingOptions->HasNoValueList()) &&
-        (bySlot = FindStackSlotByCodeName(pszCodeName, nCount)) != 0xFF)
+        (bySlot = pStorage->FindStackSlotByCodeName(pszCodeName, nCount)) != 0xFF)
     {
-        // BUG(GS-712): the stack is looked up in the player's inventory for a pet too.
         CGItem* pItem = NULL;
         if (!nMode)
         {
-            pItem = GetInventoryItem(bySlot);
+            pItem = pStorage->GetItem(bySlot);
             update.m_adwParam[0] = 1;
-            pItem->AddStockCount(nCount);
-            SendItemChange(NULL, bySlot, 8, 0, 0);
+            if (nArg1 == PC_ITEM_KIND_COS)
+            {
+                int nOldCount = pItem->GetStockCount();
+                pItem->AddStockCount(nCount);
+                // A COS stack already has a database ID. Save its changed count and
+                // send the COS slot and item via operation 0x15 (0x3040 is PC only).
+                if (!BackupData(4, pOwner->m_dwGameID))
+                {
+                    pItem->SetStockCount(nOldCount);
+                    *pwResult = 0x1811;
+                    return 0;
+                }
+                update.m_bySlot = bySlot;
+                SendStorageUpdate(pOwner->m_dwGameID, &update);
+            }
+            else
+            {
+                pItem->AddStockCount(nCount);
+                SendItemChange(NULL, bySlot, 8, 0, 0);
+            }
         }
         *pwResult = 0x189A;
         return (INT_PTR)pItem;
@@ -10883,18 +10863,10 @@ std::vector<GOBJPC_TOKEN>* CGObjPC::GetTokens(int nKind, int bRefresh)
             vecToken.push_back(token);
         }
 
-        // BUG(GS-732): an empty search keeps the stacks of the last search.
-        GObjPCTokenMap::iterator it = mapToken.find((DWORD)nKind);
-        if (it == mapToken.end())
-        {
-            if (!vecToken.empty())
-                mapToken.insert(std::make_pair((DWORD)nKind, vecToken));
-        }
-        else if (!vecToken.empty())
-        {
-            mapToken.erase(it);
-            mapToken.insert(std::make_pair((DWORD)nKind, vecToken));
-        }
+        if (vecToken.empty())
+            mapToken.erase((DWORD)nKind);
+        else
+            mapToken[(DWORD)nKind].swap(vecToken);
     }
 
     GObjPCTokenMap::iterator it = mapToken.find((DWORD)nKind);
@@ -11246,12 +11218,15 @@ void CGObjPC::OnTeleportRequest(CMsg* pMsg)
             }
             if (IHaveCart())
             {
-                // BUG(GS-733): without the cart object the distance of an unset vector is used.
-                Vector3 vOffset;
                 CGObjCOS* pCart = m_COSManager.GetCart();
-                if (pCart)
-                    RegionID::GetOffsetChecked(&vOffset, Obj_Pos(pCart), Obj_Pos(this),
-                                            Obj_Region(this), Obj_Region(pCart));
+                if (!pCart)
+                {
+                    SendTeleportError(this, pMsg, TELEPORT_ERROR_BLOCKED);
+                    return;
+                }
+                Vector3 vOffset;
+                RegionID::GetOffsetChecked(&vOffset, Obj_Pos(pCart), Obj_Pos(this),
+                                           Obj_Region(this), Obj_Region(pCart));
                 if (vOffset.Length() > TELEPORT_MAX_CART_DISTANCE)
                 {
                     SendTeleportError(this, pMsg, TELEPORT_ERROR_CART_TOO_FAR);
@@ -11513,13 +11488,15 @@ void CGObjPC::OnTeleportRequest(CMsg* pMsg)
                 RefTeleLink* pLink = NULL;
                 for (int i = 0; i < nLinks; ++i)
                 {
-                    pLink = pRefObj->pTeleport->GetLink(i);
-                    if (pLink && pLink->pTargetTeleport && pLink->RunTimeTeleportMethod == 1)
+                    RefTeleLink* pCandidate = pRefObj->pTeleport->GetLink(i);
+                    if (pCandidate && pCandidate->pTargetTeleport && pCandidate->RunTimeTeleportMethod == 1)
+                    {
+                        pLink = pCandidate;
                         break;
+                    }
                 }
-                if (nLinks > 0 && pLink)
+                if (pLink)
                 {
-                    // BUG(GS-736): without a matching link the last link is checked.
                     wResult = CheckTeleportLink(pLink);
                     if (wResult != 1)
                     {
@@ -11563,10 +11540,9 @@ void CGObjPC::OnTeleportRequest(CMsg* pMsg)
                         {
                             request.Param.m_vecParam.push_back(GetJID());
                         }
-                        // BUG(GS-734): a refused instance world is answered with the error 1.
                         if (GetSingleton_CGameWorldMgr()->CreateInstanceWorld(
                                 this, (const DWORD*)&request, &request.Param) != 1)
-                            SendTeleportError(this, pMsg, wResult);
+                            SendTeleportError(this, pMsg, TELEPORT_ERROR_WORLD_REFUSED);
                         return;
                     }
                 }
@@ -11664,6 +11640,17 @@ void CPackageItem::ReduceStockQuantity(BYTE byCount)
         SetStockQuantity((short)(pRecord->StockQuantity - byCount));
     else
         SetStockQuantity((short)-byCount);
+}
+
+bool CPackageItem::HasValidScraps() const
+{
+    if (!m_pRef || m_pRef->m_vecAssignedScrapOfPackageItems.empty())
+        return false;
+    const std::vector<RefScrapOfPackageItem*>& vec = m_pRef->m_vecAssignedScrapOfPackageItems;
+    for (size_t i = 0; i < vec.size(); ++i)
+        if (!vec[i] || !vec[i]->m_pRefObjItem)
+            return false;
+    return true;
 }
 
 // sub_4DE170

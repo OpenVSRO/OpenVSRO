@@ -14,6 +14,19 @@
 // started one at a time (0x631A relayed to the GlobalManager) and completed by the answer
 // 0xB91F, a cancel (0xFF) or a 60 s timeout.
 
+// 0x41F9C0 / 0x41FA30 consume the request as one unit in both read directions.
+#pragma pack(push, 1)
+struct SilkHistoryRequest
+{
+    DWORD dwSessionID;
+    DWORD dw1;
+    DWORD dw2;
+    BYTE by1;
+    BYTE byOperation;
+};
+#pragma pack(pop)
+C_ASSERT(sizeof(SilkHistoryRequest) == 14);
+
 // Silk history request (GM_SILK_HISTORY_REQ) kept as job parameter (RTTI
 // _HISTORY_FOR_BUYING_SILK_DATA, vftable 0x783518, 0x14 bytes, pooled).
 #pragma pack(push, 4)
@@ -73,16 +86,14 @@ enum
 struct _JOB_DATA
 {
 public:
-    // _JOB_DATA::ctor (0x41c790): type 1, the key, the parameter and the QPC time in ms. The
-    // in-use byte is not set: RegisterJob copies the whole temporary over the pooled job, so
-    // its in-use byte becomes the uninitialized one of the temporary.
+    // 0x41c790: copied over a pooled job, including the in-use flag.
     _JOB_DATA(const unsigned __int64& qwKey, _HISTORY_FOR_BUYING_SILK_DATA* pParam);
     // Inlined in the pool's AllocItemBlock (0x41eae0); +08 and +20 are left as they are.
     _JOB_DATA()
     {
         m_qwKey = 0;
         m_nType = 0;
-        m_dw18 = 0;
+        m_bDispatched = FALSE;
         m_pParam = NULL;
     }
 
@@ -90,12 +101,12 @@ public:
     // deleted !!!" when it is not taken).
     virtual void Release();                                                 // 0
 
-    // The reset of Release / JobDataPool_Free (0x41c920): only the low DWORD of the key.
+    // The reset of Release / JobDataPool_Free (0x41c920): clear the entire key.
     void ResetForPool()
     {
         m_nType = 0;
-        *(DWORD*)&m_qwKey = 0;
-        m_dw18 = 0;
+        m_qwKey = 0;
+        m_bDispatched = FALSE;
         m_pParam = NULL;
     }
 
@@ -103,7 +114,7 @@ public:
     BYTE                m_bInUse;       // +08 taken from the pool
     int                 m_nType;        // +0C
     unsigned __int64    m_qwKey;        // +10
-    DWORD               m_dw18;         // +18
+    BOOL                m_bDispatched;  // +18
     _HISTORY_FOR_BUYING_SILK_DATA*   m_pParam;       // +1C
     unsigned __int64    m_qwStartMs;    // +20
 
@@ -157,8 +168,8 @@ public:
     void DispatchJob(const unsigned __int64& qwKey);
     // 0x41d160: runs the completion handler, frees the job and forgets the key.
     void CompleteJob(const unsigned __int64& qwKey);
-    // 0x41d1f0: takes the next queued key (the pointer stays in the deque block).
-    unsigned __int64* PopPendingKey();
+    // 0x41d1f0: copy the next key before removing the deque element.
+    unsigned __int64 PopPendingKey();
     // 0x41d280: start handler of type 1: 0x631A to the GlobalManager, 0xB91F {1, 0xA1, key}
     // to the own queue when the relay fails.
     void StartSilkQuery_631A(_JOB_DATA* pJob);
@@ -174,11 +185,14 @@ public:
     std::deque<unsigned __int64>                m_deqPending;       // +400EC
 
 public:
+    // Called by the main process. Never follow a pooled job pointer across threads.
+    static void NotifyRelayFailure(DWORD dwTicket);
+
     // Former free functions (R4b, COneByOneProcessor placeholders): the address of each body,
     // "rewrite helper" where the original has no function of its own. The static ones
     // take no COneByOneProcessor.
     // CGlobalManager::PostToSlave (0x413e90, the code of the GlobalManager helper): pMsg into the
-    // queue of the processor's task (the processor asserted, nothing without task).
+    // queue of the processor's task. The processor owns the message even if enqueue fails.
     static void __stdcall PostMsg(CMsg* pMsg);              // 0x413E90
 };
 

@@ -177,7 +177,8 @@ WORD CVoteManager::Vote(DWORD dwVoteID, DWORD dwCharID, BYTE byChoice)
     CVote* pVote = FindVote(dwVoteID);
     if (!pVote)
         return VOTE_ERROR_NO_VOTE;
-    if (!pVote->IsCandidate(dwCharID))
+    if (!pVote->IsCandidate(dwCharID) || byChoice >= pVote->m_vecCandidate.size()
+        || byChoice >= pVote->m_vecTally.size())
         return VOTE_ERROR_NO_CANDIDATE;
     pVote->SendBallot(dwCharID, byChoice);
     return 1;
@@ -305,15 +306,17 @@ void CVote::ClearResults()
 BOOL CVote::OnBallot(DWORD dwCharID, BYTE byChoice)
 {
     BYTE byOldChoice = 0xFF;
+    if (byChoice >= m_vecCandidate.size() || byChoice >= m_vecTally.size())
+        return FALSE;
     CVoteResult* pResult = FindResult(dwCharID);
+    if (m_vecTally[byChoice] == 0xFF && (!pResult || pResult->m_byChoice != byChoice))
+        return FALSE;
     if (pResult)
     {
         byOldChoice = pResult->m_byChoice;
+        if (byOldChoice >= m_vecTally.size() || !m_vecTally[byOldChoice])
+            return FALSE;
         pResult->m_byChoice = byChoice;
-        if (!m_vecTally.at(byOldChoice))
-            BSAssertFail();
-        if (m_vecTally.at(byChoice) == 0xFF)
-            BSAssertFail();
         --m_vecTally.at(byOldChoice);
         ++m_vecTally.at(byChoice);
     }
@@ -337,8 +340,6 @@ BOOL CVote::OnBallot(DWORD dwCharID, BYTE byChoice)
         BSAssertFail();
         return FALSE;
     }
-    if (byChoice >= m_vecTally.size())
-        BSAssertFail();
     BYTE byTally = m_vecTally.at(byChoice);
     CMsg* pMsg = GameMsg_Alloc(MSG_GUILD_VOTE_NOTIFY);
     BYTE byKind = 4;

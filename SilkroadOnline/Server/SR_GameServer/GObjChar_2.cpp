@@ -15,6 +15,7 @@
 #include "SR_GameServer/FleaMarket.h"
 #include "SR_GameServer/GameExtern.h"
 #include "EngineCommon/EngineMath.h"
+#include "NavMesh_new/RegionID.h"
 #include "SR_GameServer/GObjRelationMgr.h"
 #include "SR_GameServer/GameServerExtern.h"
 #include "SR_GameServer/GameWorldExtern.h"
@@ -57,7 +58,7 @@ namespace
 // (WORD)angle / 65535 * 360 degrees in radians (0xB45C28, 0xB45C30, (float)pi / 180 0xB45E00).
 inline float WordToAngle(WORD wAngle)
 {
-    return (float)((double)wAngle / 65535.0 * 360.0 * (double)0.017453292f);
+    return (float)((double)wAngle / 65535.0 * 360.0 * EngineAngle::RadiansPerDegree);
 }
 
 }  // namespace
@@ -198,19 +199,16 @@ int CGObjChar::OnMoveRequest(CMsg* pMsg)
     BYTE bySource = 1;
     if (m_Move.byType != GOBJ_MOVE_BY_CMD)
     {
-        // BUG(GS-514): the destination coordinates themselves are normalized and compared with
-        // the direction, not the offset to them.
         Vector3 vDest;
         vDest.x = (float)m_Move.x;
         vDest.y = (float)m_Move.y;
         vDest.z = (float)m_Move.z;
-        Vector3 vDir;
-        vDir.x = m_vDir.x;
-        vDir.y = m_vDir.y;
-        vDir.z = m_vDir.z;
-        vDest.Normalize();
-        float fDot = vDir.y * vDest.y + vDir.x * vDest.x + vDir.z * vDest.z;
-        if (!(acos(fDot) > (double)0.78539819f))
+        const GOBJ_PLACE& place = GetPlace();
+        Vector3 offset;
+        RegionID::GetOffset(&offset, &vDest, &place.pos, &place.wRegionID, &m_Move.wRegionID);
+        float length = offset.Length();
+        float dot = m_vDir.y * offset.y + m_vDir.x * offset.x + m_vDir.z * offset.z;
+        if (length == 0.0f || dot >= length * cos(EngineAngle::QuarterPi))
             bySource = 0;
     }
     pAnswer->WriteBytes(&bySource, 1);
@@ -446,10 +444,6 @@ int CGObjChar::OnChatRequest(CMsg* pMsg)
             pOut->WriteBytes(&m_dwGameID, 4);
             *pOut << strText.c_str();
             SendToRegion(this, pOut);
-            // BUG(GS-516): "@ResetQuestData" at the start of the text only calls the GM check
-            // (slot 335) and drops its result; nothing is reset.
-            if (strText.find("@ResetQuestData", 0) == 0 && IsPC())
-                IsGM();
         }
         break;
 
@@ -610,8 +604,7 @@ int CGObjChar::OnChatRequest(CMsg* pMsg)
                 wResult = 0x200E;
                 break;
             }
-            // BUG(GS-515): the alliance text is read without the 0x80 cut of the other types.
-            *pMsg >> strText;
+            ReadChatText(pMsg, strText);
             static_cast<CGuild*>(pGuild)->SendChat(strText, strName, 11);
         }
         break;

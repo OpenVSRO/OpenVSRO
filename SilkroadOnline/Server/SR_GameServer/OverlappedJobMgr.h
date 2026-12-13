@@ -27,8 +27,8 @@ public:
     virtual ~COverlappedJobMgr();                                               // 0
 
     // sub_46F1E0 (manager in edi; CGame::OnTimer_1s): the seconds since the last call are
-    // added to every linked transaction; a job past its timeout gets OnTimeout and Unlock and
-    // is removed (deleted with a log and Dump when it was not registered).
+    // added to every registered transaction. Expired jobs leave the map before OnTimeout,
+    // Unlock and deletion.
     void Update();
     // sub_46F2D0 (job ID in eax, packet in edi; CGame::OnUnhandledMsg): the answer of the
     // shard manager (result byte 1: OnSuccess, else the error WORD to OnFailure), then Unlock
@@ -41,7 +41,7 @@ public:
     BOOL Register(transaction* pJob);
     // sub_46F470 (manager in eax, job in ecx): registers the job and sends its request; Lock
     // when Request answered 1. Returns 0 when the job was not registered, else the answer of
-    // Request (a job whose request failed stays registered).
+    // Request. A failed request returns ownership to the caller.
     int Start(transaction* pJob);
     // sub_46F4A0 (manager in eax): the job of the ID deleted and erased; FALSE without one.
     BOOL Remove(DWORD dwID);

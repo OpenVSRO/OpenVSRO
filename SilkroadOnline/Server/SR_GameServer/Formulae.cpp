@@ -189,14 +189,15 @@ int LevelCost(int nGrade, double dBase)
     return (int)floor(((double)nGrade / 10.0 + 1.0) * dBase + 0.5);
 }
 
-// The grade of a skill level: the mastery level of its first required mastery (unchanged
-// without one).
+// The grade of a skill level: the mastery level of its first required mastery.
 void GetSkillGrade(const RefSkill* pSkill, int* pnGrade)
 {
     if (pSkill->ReqCommon_Mastery1)
         *pnGrade = pSkill->ReqCommon_MasteryLevel1;
     else if (pSkill->ReqCommon_Mastery2)
         *pnGrade = pSkill->ReqCommon_MasteryLevel2;
+    else
+        *pnGrade = 0;
 }
 
 } // namespace
@@ -719,9 +720,8 @@ int CFormulae::RandomParamRangeA(CGObjChar* pChar) const
 {
     int nMin = (int)GObj_Cast(pChar)->GetParam((WORD)0xBF);
     int nRange = (int)GObj_Cast(pChar)->GetParam((WORD)0xBE) - nMin;
-    // BUG(GS-040): an empty range (maximum = minimum) gives 0 instead of the minimum.
     if (nRange <= 0)
-        return 0;
+        return nRange == 0 ? nMin : 0;
     return rand() % (nRange + 1) + nMin;
 }
 
@@ -730,9 +730,8 @@ int CFormulae::RandomParamRangeB(CGObjChar* pChar) const
 {
     int nMin = (int)GObj_Cast(pChar)->GetParam((WORD)0xC1);
     int nRange = (int)GObj_Cast(pChar)->GetParam((WORD)0xC0) - nMin;
-    // BUG(GS-040): the same for the second range.
     if (nRange <= 0)
-        return 0;
+        return nRange == 0 ? nMin : 0;
     return rand() % (nRange + 1) + nMin;
 }
 
@@ -960,8 +959,8 @@ unsigned __int64 CFormulae::CalcExp(CGObjChar* pSource, float* pfFull, CGObjChar
     double dExp;
     if (GObj_Cast(pReceiver)->IsPC() == 1)
     {
-        float fBase = (float)(double)(DWORD)pSource->GetRefObjDword250();
-        float fFull = (float)(pSource->vf359() * fBase);
+        double dBase = (double)(DWORD)pSource->GetRefObjDword250();
+        float fFull = (float)(pSource->vf359() * dBase);
         fDamage = (float)(fDamage / fMaxHP);
         float fLevelRate = GetExpLevelRate(pReceiver, pSource);
         float fExpRate = static_cast<CGObjPC*>(pReceiver)->m_fExpRate;
@@ -973,8 +972,8 @@ unsigned __int64 CFormulae::CalcExp(CGObjChar* pSource, float* pfFull, CGObjChar
     }
     else if (GObj_Cast(pReceiver)->IsGoldPet() == 1)
     {
-        float fBase = (float)(double)(DWORD)pSource->GetRefObjDword250();
-        float fFull = (float)(pSource->vf359() * fBase);
+        double dBase = (double)(DWORD)pSource->GetRefObjDword250();
+        float fFull = (float)(pSource->vf359() * dBase);
         fDamage = (float)(fDamage / fMaxHP);
         float fLevelRate = GetExpLevelRate(pReceiver, pSource);
         float fBonus = GetExpBonusRate(pSource, pReceiver);
@@ -1262,8 +1261,6 @@ int CFormulae::SumSkillLevelCost(const RefSkill* pSkill, BYTE byLevel, CGObjChar
     int nSum = 0;
     CReferenceData* pRef = GetSingleton_CGameReferenceData();
     int nValue = ((CReferenceData*)pRef)->m_MagicOpt.GetDropGoldMin(GObj_Cast(pChar)->GetMaxLevel());
-    // BUG(GS-041): a level without a grade (both DWORDs at +0xA0 zero) uses the grade of the
-    // previous level, or an uninitialised one for the first.
     int nGrade;
     if (byLevel > 0)
     {
@@ -1278,11 +1275,11 @@ int CFormulae::SumSkillLevelCost(const RefSkill* pSkill, BYTE byLevel, CGObjChar
     }
     if (pSkill)
     {
-        float fBase = (float)((double)nValue / 0.8 * 80.0);
+        double dBase = (double)nValue / 0.8 * 80.0;
         for (const RefSkill* p = pSkill; p; p = p->m_pPrevLevel)
         {
             GetSkillGrade(p, &nGrade);
-            nSum += LevelCost(nGrade, fBase);
+            nSum += LevelCost(nGrade, dBase);
         }
     }
     return nSum;
@@ -1296,12 +1293,12 @@ int CFormulae::SumLevelCost(CGObjChar* pChar, BYTE byFrom, BYTE byTo) const
     int nValue = ((CReferenceData*)pRef)->m_MagicOpt.GetDropGoldMin(GObj_Cast(pChar)->GetMaxLevel());
     if (byFrom > byTo)
     {
-        float fBase = (float)((double)nValue / 0.8 * 80.0);
+        double dBase = (double)nValue / 0.8 * 80.0;
         int nLevel = byFrom - 1;
         int nCount = byFrom - byTo;
         do
         {
-            nSum += LevelCost(nLevel, fBase);
+            nSum += LevelCost(nLevel, dBase);
             --nLevel;
         }
         while (--nCount);

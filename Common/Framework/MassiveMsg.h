@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+#include <string>
 #include <vector>
 
 #include "BSLib/BSAlloc.h"
@@ -40,6 +41,7 @@ public:
     void BeginNewPacket();
     void Write(const void* pSrc, int nLen);
     void WriteString(const char* psz);
+    CMassiveMsg* WriteString(const std::string& str);
     void Read(void* pDst, int nLen);
 #ifdef OPENVSRO_WIRE_CHECK
     BS_WIRE_RAW_OVERLOADS(void, Write, Read, int)

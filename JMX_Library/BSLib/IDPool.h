@@ -24,12 +24,12 @@ public:
     // Queues the next m_dwGrowBy ids.
     virtual void Grow()
     {
-        for (DWORD dwID = m_dwNextID; dwID < m_dwNextID + m_dwGrowBy; ++dwID)
+        // Once the sequence wraps, only explicitly returned IDs are available.
+        for (DWORD i = 0; i < m_dwGrowBy && m_dwNextID != 0; ++i)
         {
-            if (dwID != 0)
-                m_deqFree.push_back(dwID);
+            m_deqFree.push_back(m_dwNextID);
+            ++m_dwNextID;
         }
-        m_dwNextID += m_dwGrowBy;
     }
 
     // Grows when the queue is empty or holds fewer than a fifth of the step.
@@ -40,6 +40,8 @@ public:
         {
             Grow();
         }
+        if (m_deqFree.empty())
+            return 0;
         DWORD dwID = m_deqFree.front();
         m_deqFree.pop_front();
         return dwID;
@@ -47,7 +49,8 @@ public:
 
     void Free(DWORD dwID)
     {
-        m_deqFree.push_back(dwID);
+        if (dwID)
+            m_deqFree.push_back(dwID);
     }
 
 public:

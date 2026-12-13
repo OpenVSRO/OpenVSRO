@@ -259,12 +259,10 @@ namespace
 {
 
 
-// CompareStringA(0x400, 0x10001) == CSTR_EQUAL over the length of the constant for both
-// strings: a prefix test.
-inline BOOL HasPrefixNoCase(const char* psz, const char* pszPrefix)
+// Gacha control codes are whole names. Keep the existing case-insensitive comparison.
+inline BOOL GachaCodeEquals(const char* psz, const char* pszCode)
 {
-    int nLength = lstrlenA(pszPrefix);
-    return CompareStringA(0x400, 0x10001, psz, nLength, pszPrefix, nLength) == CSTR_EQUAL;
+    return CompareStringA(0x400, 0x10001, psz, -1, pszCode, -1) == CSTR_EQUAL;
 }
 
 }  // namespace
@@ -1194,16 +1192,16 @@ void CInstanceQuot::SetCurStockAmount(int nAmount)
     SetColumn(&InstanceQuotData::CurStockAmount, nAmount);
 }
 
-// sub_4CC780. BUG(GS-611): only the first four characters are compared ("LOSE..." matches).
+// sub_4CC780
 BOOL RefGachaCode::IsLose() const
 {
-    return HasPrefixNoCase(this->CodeName128.c_str(), "LOSE");
+    return GachaCodeEquals(this->CodeName128.c_str(), "LOSE");
 }
 
-// sub_4CCA10 (the constant "WIN" 0xAEFCCC). BUG(GS-611): a prefix test as RefGachaCode_IsLose.
+// sub_4CCA10 (the constant "WIN" 0xAEFCCC)
 BOOL RefGachaCode::IsWin() const
 {
-    return HasPrefixNoCase(this->CodeName128.c_str(), "WIN");
+    return GachaCodeEquals(this->CodeName128.c_str(), "WIN");
 }
 
 // sub_4CC5D0. The lookups are MapFindValue instances (sub_4CC650 the gacha codes, sub_4CC7C0 the

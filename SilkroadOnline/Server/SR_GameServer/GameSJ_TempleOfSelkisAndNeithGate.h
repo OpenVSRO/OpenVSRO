@@ -18,6 +18,7 @@ class CGame_ScheduleExecutor : public NewSchedule::CScheduleExecutor
 public:
     // sub_674D70: the base, then the DWORD +0x14 is cleared.
     CGame_ScheduleExecutor() { m_dw14 = 0; }
+    ~CGame_ScheduleExecutor();
 
     // CGame_ScheduleExecutor::vf00 (0x676C90): by info.bBegin 0 EndScheduleJob, 1
     // BeginScheduleJob, 2 UpdateScheduleJob (no message; another value asserts). The binary
@@ -30,7 +31,7 @@ public:
     // logged. 0 (logged) without the registered job or the copy, else 1.
     BOOL BeginScheduleJob(NewSchedule::sScheduleInfo& info, CMsg* pMsg);        // 0x676CF0
     // sub_676DB0 (executor in ebx, info in edi, message pushed): the running job of the
-    // schedule ID gets the message (slot 10), ends (EndJob) and deletes its instance (slot 3).
+    // schedule ID gets the message (slot 10), ends (EndJob) and is deleted by the executor.
     // 0 (logged) without the job, else 1.
     BOOL EndScheduleJob(NewSchedule::sScheduleInfo& info, CMsg* pMsg);          // 0x676DB0
     // sub_676E30 (info in esi; executor, message pushed): slot 9 of the running job with the
@@ -91,6 +92,9 @@ public:
     {
         return 0;
     }
+
+    // Append after slot 10 so game copies can be destroyed through their common type.
+    virtual ~IGame_ScheduleJob() {}
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -112,7 +116,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -189,7 +193,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -263,7 +267,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -330,7 +334,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -429,7 +433,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -475,7 +479,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -523,7 +527,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -570,7 +574,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -606,7 +610,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -650,7 +654,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -697,7 +701,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }
@@ -788,7 +792,7 @@ public:                                                                         
         NewSchedule::IScheduleJob* pInstance = m_pInstance;                                    \
         if (pInstance)                                                                         \
         {                                                                                      \
-            delete pInstance;                                                                  \
+            delete static_cast<IGame_ScheduleJob*>(pInstance);                                 \
             m_pInstance = NULL;                                                                \
         }                                                                                      \
     }                                                                                          \
@@ -881,7 +885,7 @@ public:
         NewSchedule::IScheduleJob* pInstance = m_pInstance;
         if (pInstance)
         {
-            delete pInstance;
+            delete static_cast<IGame_ScheduleJob*>(pInstance);
             m_pInstance = NULL;
         }
     }

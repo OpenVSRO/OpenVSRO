@@ -166,11 +166,14 @@ public:
     typedef bool (CRegionManagerBody::*PFN_LOAD)(const WORD* pwRegionID, CRTNavMesh** ppMesh);
     typedef void (CRegionManagerBody::*PFN_MESH)(CRTNavMesh* pMesh);
 
+    // The unused list borrows keys from m_sRegionList until their entries are erased.
+    typedef std::list<const WORD*> UnusedList;
+
     struct Entry
     {
         int                         nRef;       // +00
         CRTNavMesh*                 pMesh;      // +04
-        std::list<WORD>::iterator   itUnused;   // +08 valid while nRef is 0
+        UnusedList::iterator        itUnused;   // +08 valid while nRef is 0
     };
 
     typedef std::map<WORD, Entry> EntryMap;
@@ -195,7 +198,7 @@ public:
     void ForEach(PFN_MESH pfn);
 
 public:
-    std::list<WORD>         m_listUnused;   // +00 oldest first
+    UnusedList              m_listUnused;   // +00 oldest first
     EntryMap                m_sRegionList;  // +0C
     CRegionManagerBody*     m_pOwner;       // +18
     PFN_LOAD                m_pfnLoad;      // +1C sub_98A9A0
@@ -315,7 +318,7 @@ public:
     // and zone ID are stored every time.
     virtual SNavCallBack* CreateZoneObject(DWORD dwZoneID, const std::string* pCodeName,
                                            int nFlag);                          // 9
-    // CRegionManagerBody::vf10 (0x98B160): see BUG(GS-1950).
+    // CRegionManagerBody::vf10 (0x98B160): update a registered object flag, FALSE for an unknown key.
     virtual BOOL SetObjectValue(DWORD dwKey, DWORD dwValue);                    // 10
     // CRegionManagerBody::vf11 (0x98B1D0): the place is moved into its region's range (one
     // step per axis), then the region's mesh resolves the cell; a dungeon place that has none
@@ -395,7 +398,7 @@ public:
     // value in hex, region x and z, x / y / z / radius as hex float bits, the quoted name);
     // unless bNoZoneObjects every definition also gets an event zone object (the name without
     // its "_r<degrees>" suffix) registered by name and as the object value of its ID. FALSE when
-    // the file does not open.
+    // the file cannot be opened or contains incomplete definitions.
     BOOL LoadEventZones(IFileManager* pFileManager, BOOL bNoZoneObjects);
 
     // sub_98ADD0 (__cdecl): strips a "_r<digits>" suffix and returns the number, -1 without

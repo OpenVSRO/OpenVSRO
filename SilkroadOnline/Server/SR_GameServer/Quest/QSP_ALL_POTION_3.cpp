@@ -241,8 +241,12 @@ INT_PTR CQSP_ALL_POTION_3::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwK
         IGObj* pMonster = pArg4;
         if (!pPlayer->GetQuestData(m_dwID))
             return 0;
-        if (!IsInProgress(pPlayer, m_dwID))
-            return 0;
+        if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
+        {
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 8)
+                return byStatus;
+        }
         // The constant is the double of the float 0.05 (dbl_B45F60); x87 precision is not
         // reproduced.
         float fRate = (float)((double)g_pEventGameServer->GetExpLevelRate(
@@ -267,8 +271,12 @@ INT_PTR CQSP_ALL_POTION_3::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwK
         IGObj* pPlayer = pArg4;
         if (!pPlayer->GetQuestData(m_dwID))
             return 0;
-        if (!IsInProgress(pPlayer, m_dwID))
-            return 0;
+        if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
+        {
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 8)
+                return byStatus;
+        }
         if (!pPlayer->IsQuestByCompositeItem(m_dwID) || !pPlayer->IsUsingBunusTimeOfGoldTimeItem() ||
             !pPlayer->IsPremiumItemPlayState() ||
             !pPlayer->GetRemainCountOfQuestByCompositeItem(m_dwID))
@@ -339,19 +347,20 @@ INT_PTR CQSP_ALL_POTION_3::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwK
     {
         if (!m_pReward)
             return 0;
-        // BUG(GS-2455): the chosen reward item is looked up by the quest ID (find, 0x5A2090), as
-        // in QNO_WC_PRIEST3_1.
-        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(m_dwID);
+        // GS-2455: event 60 supplies the selected item ID in dwKind.
+        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(dwKind);
         if (it == m_pReward->m_mapItem.end())
-            return 0;
+            return 1;   // 0x870EC0 leaves the iterator equality result in AL.
         sQuestRewardItem* pItem = it->second;
         if (pItem && m_pReward->m_byType == 1)
             pItem->m_dw08 = 1;
         return (INT_PTR)pItem;
     }
     default:
-        // eax: dwEvent - 1 (its low byte is returned).
-        return (int)(dwEvent - 1);
+        // For events 1..60, AL holds the default dispatch index from 0x88F8C4.
+        if (dwEvent - 1 > 0x3B)
+            return (int)(dwEvent - 1);
+        return 10;
     }
 }
 

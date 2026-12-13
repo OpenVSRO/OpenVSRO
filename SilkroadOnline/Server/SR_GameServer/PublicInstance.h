@@ -34,7 +34,7 @@ public:
     // BSAssertFail's eax; else 0 (the insert's result is dropped).
     BOOL LinkFloor6(CPublicInstance* pTo);
     // sub_6059B0 (__thiscall, the name by value; CTriggeredPortalSpawner::CTriggerData slot 1):
-    // the instance itself for "this", else the linked instance of the name; NULL without one.
+    // an empty name or "this" selects this instance. Other names return the linked instance or NULL.
     CPublicInstance* FindLinked(std::string strName);
 
 public:

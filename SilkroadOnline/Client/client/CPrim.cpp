@@ -127,8 +127,8 @@ bool CPrim::CheckFileSignature(void* pLoader)
     if ((unsigned int)((FnRemaining)readerVtbl[35])(readerObj, ldr->m_hFile, 0) < 0xC)
         return false;                                                          // fewer than 12 header bytes
 
-    if (ldr->m_pCur + 12 > ldr->m_pEnd)
-        ldr->Refill((UINT)(ldr->m_pCur + 12 - ldr->m_pEnd));
+    if (!((CJArchiveFm*)ldr)->EnsureBuffered(12))
+        return false;
 
     const int* src = reinterpret_cast<const int*>(ldr->m_pCur);
     DWORD signature = (DWORD)src[1];

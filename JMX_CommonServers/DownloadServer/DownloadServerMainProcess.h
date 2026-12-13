@@ -34,6 +34,7 @@ public:
     // OnGlobalManagerCord_Send6306 (0x4015d0): the cord to the GlobalManager is up: the patch
     // file data is dropped and 0x6306 asks the GlobalManager for it again.
     virtual void OnCordEstablished(SERVER_CORD* pCord, SERVER_BODY* pPeer);    // 41
+    virtual void OnSessionClosed(DWORD dwSessionID);                           // 44
     // nullsub_12 (0x401a60): empty.
     virtual void OnFileFailed(DWORD dwSessionID);                              // 48
 

@@ -288,7 +288,6 @@ const char* CInstancePC::GetNickName()
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceCOS (_CHARCOS): ctor 0x52f8b0, dtor 0x52f920, slots 2 / 3 0x522a70 / 0x522a90, table description 0x633260.
-// BUG(SM-003): the OwnerCharID setter marks no update group (group 3 is never dirty).
 
 static const DBRecordColumnDef s_aColumnsCInstanceCOS[] =
 {
@@ -313,7 +312,7 @@ SR_IMPLEMENT_RECORD(CInstanceCOS, CInstanceChar, "_CHARCOS", 0x5, s_aColumnsCIns
 void CInstanceCOS::InitData()
 {
     SR_SET_COLUMN(ID, 0, 0);
-    SR_SET_COLUMN(OwnerCharID, 0, 0);  // BUG(SM-003): no update group
+    SR_SET_COLUMN(OwnerCharID, 0, 3);
     SR_SET_COLUMN(RefCharID, 0, 5);
     SR_SET_COLUMN(HP, 0, 2);
     SR_SET_COLUMN(MP, 0, 2);
@@ -332,8 +331,7 @@ void CInstanceCOS::CopyTo(CDBRecord* pDest)
 {
     CInstanceCOS* p = static_cast<CInstanceCOS*>(pDest);
     SR_COPY_COLUMN(p, ID, 0);
-    // BUG(SM-003): OwnerCharID changes mark no update group.
-    SR_COPY_COLUMN(p, OwnerCharID, 0);
+    SR_COPY_COLUMN(p, OwnerCharID, 3);
     SR_COPY_COLUMN(p, RefCharID, 5);
     SR_COPY_COLUMN(p, HP, 2);
     SR_COPY_COLUMN(p, MP, 2);
@@ -1129,7 +1127,7 @@ void CInstanceRentItemInfo::Write(CByteStream* pStream, int nMode)
     }
 }
 
-// 0x521dd0: modes 1 and 3 read what Write wrote; the times are skipped.
+// 0x521dd0: modes 1 and 3 skip the timestamps and an additional DWORD.
 void CInstanceRentItemInfo::Read(CByteStream* pStream, int nMode)
 {
     if (nMode != 1 && nMode != 3)
@@ -1139,6 +1137,7 @@ void CInstanceRentItemInfo::Read(CByteStream* pStream, int nMode)
         return;
     }
     pStream->Read(nRentType);
+    // Native reader 0x521DD0 consumes an extra DWORD absent from the writer.
     pStream->Skip(4);
     pStream->Read(nCanDelete);
     if (nRentType & 1)
@@ -1155,8 +1154,7 @@ void CInstanceRentItemInfo::Read(CByteStream* pStream, int nMode)
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceItem (_ITEMS): ctor 0x52f7a0, dtor 0x52f820, slots 2 / 3 0x521eb0 / 0x521ed0, table description 0x635ee0.
-// MagParamNum above 12 is asserted and CopyTo / Write / Read stop at 12 (the original ran on
-// past MagParam).
+// Store at most 12 parameters. Read consumes the entire declared list to keep the next field aligned.
 
 static const DBRecordColumnDef s_aColumnsCInstanceItem[] =
 {
@@ -1210,15 +1208,10 @@ void CInstanceItem::CopyTo(CDBRecord* pDest)
     SR_COPY_COLUMN(p, Variance, 4);
     SR_COPY_COLUMN(p, Data, 2);
     p->SetColumn(&InstanceItemData::CreaterName, CreaterName);
-    SR_COPY_COLUMN(p, MagParamNum, 5);
-    __int64* pSrcParams = MagParam;
-    __int64* pDestParams = p->MagParam;
-    for (int i = 0; i < MagParamNum && i < 12; ++i)
-    {
-        if (i < 0 || i >= 12)
-            BSAssertFail();
-        DBRecord_SetColumn(p, s_TableInfo, pDestParams[i], pSrcParams[i], 5);
-    }
+    BYTE byCount = MagParamNum > 12 ? 12 : MagParamNum;
+    DBRecord_SetColumn(p, s_TableInfo, p->MagParamNum, byCount, 5);
+    for (int i = 0; i < byCount; ++i)
+        DBRecord_SetColumn(p, s_TableInfo, p->MagParam[i], MagParam[i], 5);
     SR_COPY_COLUMN(p, Serial64, 1);
 
     CInstanceRentItemInfo* pRentItemInfo = m_pRentItemInfo;
@@ -1247,8 +1240,11 @@ void CInstanceItem::CopyTo(CDBRecord* pDest)
                 pCopy = pOption->GetTableInfo()->m_pTable->CreateRecord();
                 pOption->CopyTo(pCopy);
             }
-            if (pCopy == NULL)
+            if (!pCopy)
+            {
                 BSAssertFail();
+                continue;
+            }
             p->AddBindingOption(it->first, (CInstanceBindingOptionWithItem*)pCopy);
         }
     }
@@ -1264,9 +1260,11 @@ void CInstanceItem::ResolveRefObj()
 // Mode 1 / 4: the client layout of the item type; mode 2: the short form; mode 3: every column.
 void CInstanceItem::Write(CByteStream* pStream, int nMode)
 {
+    if (nMode != 3 && !m_pRefObj)
+        BSAssertFailAndThrow();
     WriteRentItemInfo(pStream, nMode);
     pStream->Write<DWORD>(RefItemID);
-    WORD wTypeID = m_pRefObj->TypeID;
+    WORD wTypeID = nMode == 3 ? 0 : m_pRefObj->TypeID;
     if (nMode == 1 || nMode == 4)
     {
         BOOL bBionic = (wTypeID & 2) != 0;
@@ -1357,16 +1355,29 @@ void CInstanceItem::Read(CByteStream* pStream, int nMode)
         return;
     pStream->Read(RefItemID).Read(OptLevel).Read(Variance).Read(Data)
         .ReadString16(CreaterName).Read(Serial64).Read(MagParamNum);
+    const int nDeclared = MagParamNum;
+    if (nDeclared * (int)sizeof(__int64) > pStream->m_nWritePos - pStream->m_nReadPos)
+    {
+        MagParamNum = 0;
+        pStream->m_nReadPos = pStream->m_nWritePos;
+        BSAssertFailAndThrow();
+    }
     if (MagParamNum > 12)
-        BSAssertFail();
-    __int64* pParams = MagParam;
-    for (int i = 0; i < MagParamNum && i < 12; ++i)
-        pStream->Read(pParams[i]);
+        MagParamNum = 12;
+    for (int i = 0; i < MagParamNum; ++i)
+        pStream->Read(MagParam[i]);
+    if (nDeclared > MagParamNum)
+        pStream->Skip((nDeclared - MagParamNum) * (int)sizeof(__int64));
     ResolveRefObj();
 }
 
 void CInstanceItem::AddBindingOption(BYTE byType, CInstanceBindingOptionWithItem* pOption)
 {
+    if (!pOption)
+    {
+        BSAssertFail();
+        return;
+    }
     BindingOptionMap::iterator it = m_mapBindingOptions.find(byType);
     if (it == m_mapBindingOptions.end())
     {
@@ -1384,7 +1395,8 @@ void CInstanceItem::WriteRentItemInfo(CByteStream* pStream, int nMode)
 {
     if (nMode == 1)
     {
-        if (m_pRentItemInfo == NULL)
+        // CSOItem::ReadRentInfo stops after the flags if neither rent bit is set.
+        if (m_pRentItemInfo == NULL || !(m_pRentItemInfo->nRentType & 3))
             pStream->Write<DWORD>(0);
         else
             m_pRentItemInfo->Write(pStream, 1);
@@ -1427,6 +1439,9 @@ void CInstanceItem::WriteBindingOptions(CByteStream* pStream, int nMode)
             continue;
         }
         BindingOptionList& options = it->second;
+        // The receiver uses a single byte to locate the next option group.
+        if (options.size() > 0xFF)
+            BSAssertFailAndThrow();
         pStream->Write<BYTE>((BYTE)options.size());
         for (BindingOptionList::iterator itOption = options.begin(); itOption != options.end();
              ++itOption)
@@ -1990,6 +2005,7 @@ SR_IMPLEMENT_RECORD(CInstanceGPHistory, CDBRecord, "_GPHistory", 0x16, s_aColumn
 void CInstanceGPHistory::InitData()
 {
     ClearAllDirty();
+    CharName.clear();
     ID = 0;
     GuildID = 0;
     UsedGP = 0;
@@ -2593,7 +2609,6 @@ void CInstanceServerEvent::InitData()
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceServerEventReward (_ServerEventReward): ctor 0x531980, dtor 0x5319e0, slots 2 / 3 0x525b00 / 0x525b20, table description 0x64a7c0.
-// BUG(SM-004): InitData resets RewardID without marking its update group.
 
 static const DBRecordColumnDef s_aColumnsCInstanceServerEventReward[] =
 {
@@ -2608,7 +2623,7 @@ SR_IMPLEMENT_RECORD(CInstanceServerEventReward, CDBRecord, "_ServerEventReward",
 void CInstanceServerEventReward::InitData()
 {
     SR_SET_COLUMN(ServerEventID, 0, 0);
-    SR_SET_COLUMN(RewardID, 0, 0);  // BUG(SM-004): no update group
+    SR_SET_COLUMN(RewardID, 0, 2);
     SR_SET_COLUMN(RemainRewardTime, 0, 2);
     ClearAllDirty();
 }

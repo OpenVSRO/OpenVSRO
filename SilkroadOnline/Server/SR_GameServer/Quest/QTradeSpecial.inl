@@ -200,8 +200,9 @@ INT_PTR CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nK
             return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)pszText,
                                      (DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0], 0, 0);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;       // eax: the status (its low byte)
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pContext->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
                                          m_adwNPCHandler01[0]);
@@ -209,7 +210,7 @@ INT_PTR CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nK
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return nKind - 2;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pContext->m_dwPage == 1)
@@ -239,7 +240,7 @@ INT_PTR CQTradeSpecial<TQuest>::TalkFirstNPC(IGObj* pPlayer, IGObj* pNPC, int nK
                                      (DWORD_PTR)&m_apszAnswer[0], 1, m_adwNPCHandler01[0], 0, 0);
         }
         if (pContext->m_dwPage != 2)
-            return (int)pContext->m_dwPage - 2;
+            return (int)(pContext->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }

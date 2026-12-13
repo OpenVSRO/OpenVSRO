@@ -78,7 +78,7 @@ bool AQ_CharDataSelector::ReadRequest(CMsg* pMsg, DWORD dwRelayID)
 bool AQ_CharDataSelector::Execute()
 {
     BeginResponse(AQ_OPCODE_CHAR_DATA_SELECT);
-    m_pResponse->WriteString(m_strDesc.c_str());
+    m_pResponse->WriteString(m_strDesc);
     if (!g_pShardDB)
     {
         m_byResult = AQ_RESULT_FAILED;

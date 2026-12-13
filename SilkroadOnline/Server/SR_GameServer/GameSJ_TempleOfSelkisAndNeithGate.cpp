@@ -799,6 +799,22 @@ BOOL CGameSJ_SiegeRequestPeriod::OnEndMsg(CMsg* pMsg, DWORD /*dwArg2*/)
 // ---------------------------------------------------------------------------------------------
 // CGame_ScheduleExecutor: the job dispatch (chunk 87)
 
+CGame_ScheduleExecutor::~CGame_ScheduleExecutor()
+{
+    // The shared base has no virtual job destructor. Leave empty containers for its cleanup.
+    for (std::map<DWORD, NewSchedule::IScheduleJob*>::iterator it = m_mapJob.begin();
+         it != m_mapJob.end(); ++it)
+        delete static_cast<IGame_ScheduleJob*>(it->second);
+    m_mapJob.clear();
+    if (m_pJobList)
+    {
+        for (NewSchedule::ScheduleJobList::iterator it = m_pJobList->begin();
+             it != m_pJobList->end(); ++it)
+            delete static_cast<IGame_ScheduleJob*>(*it);
+        m_pJobList->clear();
+    }
+}
+
 // CGame_ScheduleExecutor::vf00
 void CGame_ScheduleExecutor::Dispatch(NewSchedule::sScheduleInfo& info)
 {
@@ -836,10 +852,13 @@ BOOL CGame_ScheduleExecutor::BeginScheduleJob(NewSchedule::sScheduleInfo& info, 
                   info.strDefine.c_str());
         return FALSE;
     }
+    // Several IDs can use one prototype. Each copy belongs to its own map entry.
+    pPrototype->m_pInstance = NULL;
     pJob->SetScheduleInfo(info);
     pJob->OnBeginMsg(pMsg, 0);
-    if (AddJob(pJob, info) != 1)                                        // sub_975B10
+    if (FindJob(info.dwScheduleID) || AddJob(pJob, info) != 1)
     {
+        delete pJob;
         LogPrintf(0x2000001, "ScheduleExecutor : Instance Schedule Job Insert FAiled - %s",
                   info.strDefine.c_str());
     }
@@ -860,9 +879,7 @@ BOOL CGame_ScheduleExecutor::EndScheduleJob(NewSchedule::sScheduleInfo& info, CM
     }
     pJob->OnEndMsg(pMsg, 0);
     EndJob(info.dwScheduleID, info);
-    // BUG(GS-2931): the running copy deletes its own m_pInstance, which is NULL (the prototype
-    // holds the copy), so the copy is never freed (SR_ShardManager's BUG(SM-145)).
-    pJob->DeleteInstance();
+    delete pJob;
     return TRUE;
 }
 
@@ -885,27 +902,16 @@ BOOL CGame_ScheduleExecutor::UpdateScheduleJob(NewSchedule::sScheduleInfo& info,
 // sub_676AA0 (chunk 111)
 int CGame_ScheduleExecutor::OnMsg34FE(CMsg* pMsg)
 {
-    NewSchedule::sScheduleInfo info;
-    // The binary zeroes the whole info after the string constructors (VC8 strings survive it:
-    // size and capacity 0, the inline buffer).
-    memset(&info, 0, sizeof(info));
-    if (pMsg)
-    {
-        pMsg->Read(info.dwGroupID);
-        pMsg->Read(info.dwScheduleID);
-        pMsg->Read(info.dwBegin);
-        pMsg->Read(info.dwEnd);
-        pMsg->Read(info.bBegin);
-        *pMsg >> info.strDefine;
-    }
-    else
-    {
-        // BUG(GS-3410): without a packet the info is read raw (0x4C bytes) through
-        // CMassiveMsg::Read (sub_956160) on a NULL object, which crashes. The only caller
-        // passes the packet.
-        ServerFramework::CMassiveMsg* pNoMsg = NULL;
-        pNoMsg->Read((void*)&info, sizeof(info));
-    }
+    if (!pMsg)
+        return FALSE;
+
+    NewSchedule::sScheduleInfo info = {};
+    pMsg->Read(info.dwGroupID);
+    pMsg->Read(info.dwScheduleID);
+    pMsg->Read(info.dwBegin);
+    pMsg->Read(info.dwEnd);
+    pMsg->Read(info.bBegin);
+    *pMsg >> info.strDefine;
     switch (info.bBegin)
     {
     case 0:

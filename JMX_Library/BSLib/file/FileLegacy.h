@@ -19,6 +19,7 @@ public:
     // Write mode: CREATE_ALWAYS and set to dwSize bytes. Read mode: OPEN_EXISTING, must not
     // be empty.
     virtual int Open(const std::string& strPath, DWORD dwSize, DWORD dwContext);
+    int OpenAt(const std::string& strPath, DWORD dwSize, DWORD dwContext, DWORD dwOffset);
     virtual void* GetMemory();
     virtual int GetType();
 

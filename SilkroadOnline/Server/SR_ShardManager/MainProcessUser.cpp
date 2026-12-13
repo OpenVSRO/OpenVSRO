@@ -502,10 +502,7 @@ WORD CMainProcess::OnCharLobbyCreate(DWORD dwJID, CMsg* pMsg)
         return SHARD_ERR_NO_USER;
     WORD wResult;
     if (pUser->m_dwState)
-    {
-        wResult = SHARD_ERR_BUSY;
-    }
-    else
+        return SHARD_ERR_BUSY;
     {
         int nCount = GetSingleton_CClientManager()->GetCharCountByJID(dwJID);
         if (nCount == -1)
@@ -548,9 +545,9 @@ WORD CMainProcess::OnCharLobbyCreate(DWORD dwJID, CMsg* pMsg)
                     // it).
                     delete pData;
                 }
-                // BUG(SM-403): the error is acknowledged here and again by OnMsg_7007.
+                // SendCreateResult owns the reply, including name and creation failures.
                 SendCreateResult(wResult, pUser);
-                return wResult;
+                return SHARD_RESULT_OK;
             }
             delete pData;
         }
@@ -585,9 +582,9 @@ WORD CMainProcess::OnCharLobbyDelete(DWORD dwJID, CMsg* pMsg)
     DWORD dwCharID = pChar->m_pRecord->CharID;
     if (GetSingleton_CGuildManager()->IsMemberMaster(pChar->m_pRecord->GuildID, dwCharID) == 1)
         return SHARD_ERR_INVALID_NAME;
-    CTrainingCampCommon* pCamp =
-        Asserted(g_pTrainingCampManager)->FindCamp(pUser->m_dwTrainingCampID);
-    if (pCamp && pCamp->IsMemberLeader(pChar->m_pRecord->CharID))
+    // Lobby users have no selected camp. Check the character being deleted.
+    CTrainingCampCommon* pCamp = Asserted(g_pTrainingCampManager)->FindCampByChar(dwCharID);
+    if (pCamp && pCamp->IsMemberLeader(dwCharID))
         return SHARD_ERR_INVALID_NAME;
     if (!GetSingleton_CClientManager()->DeleteCharTemporal(dwJID, strName.c_str()))
         return SHARD_ERR_INVALID_NAME;

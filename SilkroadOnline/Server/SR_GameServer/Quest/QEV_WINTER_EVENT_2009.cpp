@@ -1023,7 +1023,7 @@ void CQEV_PANDORA_BOX_100LV::SetupLevelMonsters()
             BSAssertFail();
         const BYTE* pRefObj = g_pGameReferenceData->FindObjByCodeName(strMob);
         DWORD dwRefObjID = (DWORD)((const RefObjCommon*)pRefObj)->ID;
-        m_mapLevelMob.insert(std::map<int, DWORD>::value_type(s_aPandoraLevelMob[i].nLevel,
+        m_mapLevelMob.insert(std::multimap<int, DWORD>::value_type(s_aPandoraLevelMob[i].nLevel,
                                                               dwRefObjID));
     }
 }
@@ -1037,7 +1037,7 @@ int CQEV_PANDORA_BOX_100LV::GetLevelMonsters(int nLevel, DWORD* pdwRefObj, BYTE*
     *pbyCount = 0;
     if (nLevel >= 110)
         nLevel = 110;
-    std::map<int, DWORD>::iterator it = m_mapLevelMob.lower_bound(nLevel);
+    std::multimap<int, DWORD>::iterator it = m_mapLevelMob.lower_bound(nLevel);
     if (it == m_mapLevelMob.end())
         return BSAssertFail();
     DWORD adwFound[10];

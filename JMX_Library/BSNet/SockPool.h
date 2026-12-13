@@ -28,5 +28,5 @@ void SockPool_GetCounters(CChunkAllocatorMT<T>* pPool, DWORD* pdwTotal, DWORD* p
     *pdwTotal = pPool->m_nCapacity;
     DWORD dwUsed = pPool->m_nInUse;
     *pdwUsed = dwUsed;
-    *pdwFree = *pdwTotal - dwUsed;
+    *pdwFree = *pdwTotal >= dwUsed ? *pdwTotal - dwUsed : 0;
 }

@@ -183,21 +183,29 @@ int CRTNavCellQuad::CrossEdge(const Line2D* pLine, CRTNavCellQuad** ppNextCell,
 // CRTNavCellQuad::vf10: the object indexes are checked against both vectors (at()).
 void CRTNavCellQuad::Load(CJArchiveFm* pArchive)
 {
+    TryLoad(pArchive);
+}
+
+bool CRTNavCellQuad::TryLoad(CJArchiveFm* pArchive)
+{
     CRTNavMeshTerrain* pTerrain = (CRTNavMeshTerrain*)m_dw04;
-    pArchive->ReadValue(m_ptMin);
-    pArchive->ReadValue(m_ptMax);
+    if (!pArchive->TryReadValue(m_ptMin) || !pArchive->TryReadValue(m_ptMax))
+        return false;
     m_fCenterX = (m_ptMin.x + m_ptMax.x) * 0.5f;
     m_fCenterZ = 0.5f * (m_ptMax.z + m_ptMin.z);
     BYTE byCount;
-    pArchive->ReadValue(byCount);
+    if (!pArchive->TryReadValue(byCount))
+        return false;
     int nCount = byCount;
     m_vecObject.resize(nCount);
     for (int i = 0; i < nCount; ++i)
     {
         WORD wIndex;
-        pArchive->ReadValue(wIndex);
+        if (!pArchive->TryReadValue(wIndex) || wIndex >= pTerrain->m_vecObject.size())
+            return false;
         m_vecObject.at(i) = pTerrain->m_vecObject.at(wIndex);
     }
+    return true;
 }
 
 // sub_9C1350: the binary checks the iterators (_Xinvarg / _Xran) and erases with memmove.
@@ -232,23 +240,10 @@ BOOL CRTNavCellQuad::ContainsLine(const Line2D* pLine) const
     return FALSE;
 }
 
-// sub_9C1050. The length is compared as a double with the float 0.2 (dbl_B45DE8).
+// sub_9C1050
 BOOL CRTNavCellQuad::StepTowardCenter(Point2D* pPoint) const
 {
-    static const double s_dStep = 0.199999988079071;
-    Point2D v;
-    v.x = m_fCenterX - pPoint->x;
-    v.z = m_fCenterZ - pPoint->z;
-    float fLenSq = v.z * v.z + v.x * v.x;
-    float fLen = (float)sqrt(fLenSq);
-    if ((double)fLen > s_dStep)
-    {
-        NavEdgeLine::Normalize(&v);
-        v.x = (float)(v.x * s_dStep);
-        v.z = (float)(s_dStep * v.z);
-    }
-    pPoint->x = pPoint->x + v.x;
-    pPoint->z = pPoint->z + v.z;
+    NavEdgeLine::StepTowardCenter(pPoint, m_fCenterX, m_fCenterZ);
     return TRUE;
 }
 

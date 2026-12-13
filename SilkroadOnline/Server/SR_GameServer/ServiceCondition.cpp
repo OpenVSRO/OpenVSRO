@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <map>
+#include <new>
 #include <string>
 #include <string.h>
 #include <strsafe.h>
@@ -29,6 +30,17 @@ CServiceConditionMgr::CServiceConditionMgr()
     Register(0);
     Register(SC_CODE_USER_LEVEL);
     Register(SC_CODE_GUILD_LEVEL);
+}
+
+// sub_61BC30
+CServiceConditionMgr::~CServiceConditionMgr()
+{
+    // Register allocates three trivially destructible condition types. The base
+    // has no virtual destructor. 61BC9E releases each allocation directly.
+    for (ConditionMap::iterator it = m_mapCondition.begin(); it != m_mapCondition.end(); ++it)
+        ::operator delete(it->second);
+    m_mapCondition.clear();
+    g_pServiceConditionMgr = NULL;
 }
 
 // 0xD15618

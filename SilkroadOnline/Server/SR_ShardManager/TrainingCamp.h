@@ -98,6 +98,9 @@ public:
         m_dwExpireMinutes = 60;
         m_dwSerial = 0;
     }
+    // 0x45a8d0 returns entries to the free list before destroying the pool. FreeAllBlocks
+    // already deletes every entry, including those in m_mapData. Cached messages belong
+    // to the net engine, which shuts down before CShardManager::OnShutdown.
     virtual ~CRegMatchMgr() {}                                              // 0
 
     // 0x45aa10
@@ -146,17 +149,16 @@ public:
         return TRUE;
     }
 
-    // 0x45ac00: the ID of the entry is overwritten with the one of pData as well.
+    // 0x45ac00: keep the registration ID and camp tied to the original entry.
     BOOL Update(const TData* pData, DWORD dwJID, DWORD dwID)
     {
         typename DataMap::iterator it = m_mapData.find(dwID);
         if (it == m_mapData.end())
             return FALSE;
         TData* p = it->second;
-        if (!p || p->m_dwJID != dwJID)
+        if (!p || p->m_dwJID != dwJID || pData->m_dwID != dwID ||
+            pData->m_dw04 != p->m_dw04)
             return FALSE;
-        p->m_dwID = pData->m_dwID;
-        p->m_dw04 = pData->m_dw04;
         p->m_byFlags = pData->m_byFlags;
         p->m_strText.assign(pData->m_strText, 0, std::string::npos);
         _time32((__time32_t*)&p->m_dwRegTime);
@@ -238,6 +240,8 @@ public:
     // 0x4572a0: everything again (the process exits when that fails), 0x3C80 subtype 8. Always
     // TRUE.
     virtual BOOL Reload();                                                  // 3
+    // Rebind board entries after the camp objects change and discard stale registrations.
+    void RefreshRecruitCamps();
     // 0x457340: a CTrainingCamp for the record, NULL when it cannot be loaded.
     virtual CTrainingCampCommon* AddCamp(CInstanceTrainingCamp* pCamp);    // 4
 

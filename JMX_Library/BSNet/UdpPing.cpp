@@ -92,11 +92,22 @@ CUdpPingServer::~CUdpPingServer()
 
 HANDLE CUdpPingServer::Open(const std::string& strHost)
 {
+    if (m_hThread)
+        return m_hThread;
     m_hSocket = socket(AF_INET, SOCK_DGRAM, 0);
-    UdpPing_BindServerPort(m_hSocket, UdpPing_ResolveHost(strHost));
-    unsigned uThreadID;
-    m_hThread = (HANDLE)_beginthreadex(NULL, 0, ThreadProc, this, CREATE_SUSPENDED, &uThreadID);
-    return m_hThread;
+    if (m_hSocket == INVALID_SOCKET)
+        return NULL;
+    if (UdpPing_BindServerPort(m_hSocket, UdpPing_ResolveHost(strHost)) != SOCKET_ERROR)
+    {
+        m_bSuspended = 1;
+        unsigned uThreadID;
+        m_hThread = (HANDLE)_beginthreadex(NULL, 0, ThreadProc, this, CREATE_SUSPENDED, &uThreadID);
+        if (m_hThread)
+            return m_hThread;
+    }
+    closesocket(m_hSocket);
+    m_hSocket = INVALID_SOCKET;
+    return NULL;
 }
 
 void CUdpPingServer::Stop()

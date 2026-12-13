@@ -184,12 +184,12 @@ public:
     // empties the instance vector.
     void ResetForPool(int nValue);
     // sub_99F370 (archive in eax, terrain pushed; CMapLoader::LoadTerrainMesh): the object
-    // instances (per instance the 30-byte .nvm entry, CMapLoader::LoadInstance (asserts "pNMI",
-    // line 105), its terrain, the block mesh of a dungeon instance or the linked mesh of an
+    // instances (per instance the 30-byte .nvm entry, CMapLoader::LoadInstance, its terrain,
+    // the block mesh of a dungeon instance or the linked mesh of an
     // object mesh, then a WORD count of 6-byte links), the cell count, +12058, the cells (slot
     // 10, with their terrain, index and cleared counters), the global and internal edges (slot
     // 8, with their terrain), LinkEdges(1), the tiles, the heights, the block flags and heights;
-    // the tile values get the tile2d.ifo ID of their high WORD index. 1.
+    // the tile values get the tile2d.ifo ID of their high WORD index. FALSE on a missing mesh.
     BOOL Load(CJArchiveFm* pArchive);
     // sub_9A15C0 (__cdecl): the event areas of the object mesh of pInst (taken as a
     // CRTNavMeshObj): every cell with an event kind (+8B bits 6 / 7) adds to the area of its

@@ -378,8 +378,8 @@ public:
     // 2000-01-01 when off), RemainBuffPoint 0 and the buff type (1 / 0 / 2), then an
     // AQ_TrainingCampQuery of kind 1 goes to the second overlap task. FALSE without the camp,
     // the member (or one that is no trainee), for a state that does not change, or when the job
-    // cannot be posted; TRUE for kind 1 or a member without a record. BUG(GS-1752): the job's
-    // string is one character, the result of _itoa_s, not the old RemainBuffPoint.
+    // cannot be posted; TRUE for kind 1 or a member without a record. The job carries
+    // the old RemainBuffPoint as decimal text.
     BOOL OnSaveUpBuffChanged(DWORD dwCharID, BYTE byKind);
     // sub_5E1B10 (player in ecx, manager in edx; CharID, kind, value, donor CharID, out
     // pushed; CTrainingCamp::OnMemberDeleted / OnMemberGraduated with no player): the exp buff
@@ -391,7 +391,7 @@ public:
     // (TrainingCamp_IsBuffWithoutDonor) sets BuffType 3 and 2000-01-01 on the donor's buff.
     // *pnRemain: the minutes of the day left since StartingTime (0 for a kind without a donor).
     // Then an AQ_TrainingCampQuery of kind 2 goes to the second overlap task: 1, else 0 (the
-    // job back to its pool, "Failed TO Post AQ_TrainingCamp!"). See BUG(GS-1752) for its text.
+    // job back to its pool, "Failed TO Post AQ_TrainingCamp!").
     int UpdateExpBuff(CGObjPC* pPC, DWORD dwCharID, BYTE byKind, int nValue,
                       DWORD dwDonorCharID, DWORD* pnRemain);
     // sub_5DCB20 (manager in eax, CharID pushed): the CharID leaves the map +0x20 (nothing when
@@ -488,6 +488,12 @@ public:
         m_pRecord = NULL;
         m_pPC = NULL;
         m_nState = 1;
+    }
+
+    // 0x5DB040: pool destruction also releases any retained record.
+    ~Friend()
+    {
+        ReleaseRecord();
     }
 
     // Friend::vf00 (0x5DB0E0, chunk 107; TrainingCamp.cpp)

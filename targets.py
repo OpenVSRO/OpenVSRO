@@ -109,6 +109,7 @@ def files(text):
 def describe(b, o):
     wire = o.WIRE_CHECK is not None
     fast = o.FAST is not None or wire
+    diff = False   # upstream's DIFF (vc143 function-diff) build is superseded here by TOOLSET=v145
 
     toolset = (o.TOOLSET or 'v145').lower()
     if toolset not in ('v145', 'vc80'):
@@ -744,6 +745,8 @@ def describe(b, o):
     # zlib 1.1.4 headers for Common\Framework\FileTransMgrFM.cpp (uncompress); the library
     # objects are the launcher's (LN_ZLIB), linked when the client exe is.
     CL_DEFS += CL_VORBIS_INC + CL_JPEG_INC + ['/IThirdParty\\zlib-1.1.4']
+    if diff:
+        CL_DEFS.append('/FIBSLib\\Vc143Compat.h')
     cc = b.compiler(CFLAGS + CL_DEFS + ['/ISilkroadOnline\\Client', '/ISilkroadOnline'], CL_OBJ)
     ogg = b.compiler(CFLAGS + CL_VORBIS_INC + ['/wd4244', '/wd4267', '/wd4996'], CL_OBJ,
                      {'ThirdParty\\libogg-1.1.3\\src': 'ThirdParty\\libogg-1.1.3\\src'})

@@ -95,7 +95,7 @@ BOOL AQ_LogSelector::IsCharIdNotRequired() const
 bool AQ_LogSelector::Execute()
 {
     BeginResponse(AQ_OPCODE_LOG_SELECT);
-    m_pResponse->WriteString(m_strDesc.c_str());
+    m_pResponse->WriteString(m_strDesc);
 
     int nCharID = 0;
     if (!IsCharIdNotRequired())
@@ -386,7 +386,7 @@ void AQ_LogSelector::BuildItemEventFilter(std::string* pstrFilter)
         hr = StringCchPrintfA(szFilter, 0x200,
                 "AND ((Operation >= %d AND Operation <= %d AND TargetStorage = %d) OR "
                 "(Operation >= %d AND Operation <= %d)) ORDER BY EVENTTIME",
-                10, 15, 4, 119, 118);
+                10, 15, 4, 118, 119);
         break;
     case 13:
         hr = StringCchPrintfA(szFilter, 0x200,
@@ -502,8 +502,8 @@ void AQ_LogSelector::WriteLogRows(CMassiveMsg* pMsg, CDBRecordList* pList)
             pMsg->Write(&pRow->EventID, 1);
             pMsg->Write(&pRow->Data1, 4);
             pMsg->Write(&pRow->Data2, 4);
-            pMsg->WriteString(pRow->EventPos.c_str());
-            pMsg->WriteString(pRow->strDesc.c_str());
+            pMsg->WriteString(pRow->EventPos);
+            pMsg->WriteString(pRow->strDesc);
             break;
         }
         case AQ_LOG_ITEM:
@@ -518,8 +518,8 @@ void AQ_LogSelector::WriteLogRows(CMassiveMsg* pMsg, CDBRecordList* pList)
             pMsg->Write(&pRow->Operation, 1);
             pMsg->Write(&pRow->Slot_From, 1);
             pMsg->Write(&pRow->Slot_To, 1);
-            pMsg->WriteString(pRow->EventPos.c_str());
-            pMsg->WriteString(pRow->strDesc.c_str());
+            pMsg->WriteString(pRow->EventPos);
+            pMsg->WriteString(pRow->strDesc);
             pMsg->Write(&pRow->Gold, 8);
             break;
         }
