@@ -10,4 +10,3 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 
 | ID | Area | Severity | Summary |
 |---|---|---|---|
-| [SM-020](SM-020.md) | SR_ShardManager reference data | minor | The silk price check of the package items never fails |
