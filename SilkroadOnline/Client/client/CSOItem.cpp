@@ -309,9 +309,12 @@ void CSOItem::ReadOptionData(CMsgStreamBuffer* pMsg)
             pMsg->ReadBytes(&value, 8);
             if (byType == 1)
             {
-                // The fixed magic options: the id in the high dword, the low byte as the value.
+                // The fixed magic options: the id in the high dword, the option id
+                // (the low WORD of dwLow; the server packs nOptLvl above it) as the value.
+                // Keeping only the low byte truncated skill ids >= 256, and the socket
+                // window's skill lookup then loaded a wrong/nonexistent skill.
                 m_aMagicOptions[bySlot].dwId = value.dwHigh;
-                m_aMagicOptions[bySlot].dwValue = (BYTE)value.dwLow;
+                m_aMagicOptions[bySlot].dwValue = (WORD)value.dwLow;
             }
             else if (byType == 2)
             {

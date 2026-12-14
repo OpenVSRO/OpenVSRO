@@ -371,7 +371,12 @@ void CNIFSocketWnd::RefreshSocketSlots(CSOItem* pItem)
             {
                 SetSocketSlotState((BYTE)i, SOCKET_FILLED);
                 SItemRecord* pStone = g_GlobalDataManager.GetItemData(pItem->GetMagicOptionSlot(i)->dwId);
-                g_GlobalDataManager.GetSkillData(pItem->GetMagicOptionSlot(i)->dwValue);   // result unused
+                if ( !pStone )
+                    continue;
+                // Preload the stone's skill for the tooltip; a skill id that is not in
+                // the client data must not take the window down (GetSkillData
+                // dereferences the on-demand result unchecked).
+                g_GlobalDataManager.FindSkillDataOnDemand(pItem->GetMagicOptionSlot(i)->dwValue);
                 CSOItem stone;
                 stone.SetRefItemId(pStone->dwID);
                 stone.SetQuantity(1);
@@ -627,8 +632,9 @@ void CNIFSocketWnd::OnSocketResult(BYTE byInventorySlot)
             m_pItemSlot->GetSlotObject()->GetMagicOptionSlot((int)m_dwOperationArg);
         const SItemRecord* pStone = g_GlobalDataManager.GetItemData(pSocket->dwId);
         CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(pSocket->dwValue);
+        const int nSkillLevel = ( pSkill && pSkill->GetRecord() ) ? (int)pSkill->GetRecord()->byBasicLevel : 0;
         swprintf_s(szText, 128, g_TextStringManager.GetText(L"UIIT_MSG_SOCKET_ALCHEMY_SUCCESS")->c_str(),
-                   ItemName(pStone)->c_str(), (int)pSkill->GetRecord()->byBasicLevel);
+                   pStone ? ItemName(pStone)->c_str() : L"", nSkillLevel);
         g_pCGInterface->ShowSystemMessageByType(0, szText);
         m_pEffect->SetVisible(0);
         KillTimer(TIMER_EFFECT);
