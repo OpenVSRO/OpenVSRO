@@ -92,4 +92,5 @@ marked `// RECONSTRUCTED:` in the code.
 | `XTrap.h/.cpp` | XTrap4Server.dll loading, start, challenges |
 | `WinMain.cpp` | `WinMain` |
 
-The original behavior documented in [AS-005](../../docs/original-bugs/AS-005.md) remains.
+Fixed bugs of the original: a session ID 0 no longer stops the 0x220A multi-session relay, and a login
+whose peer address is unknown is refused instead of being checked against an unset address.

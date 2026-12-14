@@ -341,12 +341,10 @@ double RayDistanceToBounds(const D3DXVECTOR3* pOrigin, const D3DXVECTOR3* pEnd,
     float fLineDistSq = fDistSq;
     if (fCos <= -0.0049999999 || fCos >= 0.0049999999)
     {
-        // BUG(CL-1901): meant to skip the sphere test for a nearly parallel ray, but the test
-        // (cos <= -0.995 and cos >= 0.995) never holds.
-        if (fCos <= -0.995f && fCos >= 0.995f)
-            bSphereTest = false;
-        else
-            fLineDistSq = (1.0f - fCos * fCos) * fDistSq;
+        // Not in the original (fix): the dead branch is gone. The original meant to skip the sphere test for a nearly
+        // parallel ray, but its test (cos <= -0.995 and cos >= 0.995) never held, so the line distance
+        // was always used, as it is here (behaviour unchanged; bSphereTest stays true).
+        fLineDistSq = (1.0f - fCos * fCos) * fDistSq;
     }
     if (bSphereTest && fLineDistSq >= 0.0f && fRadiusSq < fLineDistSq)
         return -1.0;

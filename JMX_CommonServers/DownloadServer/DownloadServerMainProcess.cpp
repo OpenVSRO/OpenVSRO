@@ -34,7 +34,7 @@ void CDownloadServerMainProcess::InitMsgHandlers()
     RegisterHandler(DOWNLOAD_MSG_PATCH_DONE_REQ, &CDownloadServerMainProcess::OnMsg_6308);
 }
 
-// DL-002: count accepted clients, excluding outbound connections and established cords.
+// Count accepted clients, excluding outbound connections and established cords.
 void CDownloadServerMainProcess::OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                                                   CMassiveMsg* pMassive)
 {

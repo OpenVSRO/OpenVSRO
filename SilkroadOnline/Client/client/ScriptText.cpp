@@ -221,10 +221,10 @@ BOOL LoadNamedFileSection(const LString& strPath, const LWString& strSection, LW
 
     const LString::size_type nBegin = nMarker + strMarker.size();
     const LString::size_type nLineEnd = strContent.find(strLineEnd.c_str(), nBegin, strLineEnd.size());
-    // BUG(CL-2210): without a closing CR LF the end is the marker size (not the text size), so the
-    // length below wraps around; with one, the last character of the section is cut off.
-    const LString::size_type nEnd = (nLineEnd == LString::npos) ? strMarker.size()
-                                                                : nLineEnd - strLineEnd.size();
-    MultiToWide(strContent.substr(nBegin, nEnd - nBegin + 1).c_str(), pstrOut);
+    // Not in the original (fix): the original took the marker size as the end without a closing CR LF (the length
+    // wrapped around) and cut the last character with one. The section ends at the CR LF or at the
+    // end of the text.
+    const LString::size_type nEnd = (nLineEnd == LString::npos) ? strContent.size() : nLineEnd;
+    MultiToWide(strContent.substr(nBegin, nEnd - nBegin).c_str(), pstrOut);
     return TRUE;
 }

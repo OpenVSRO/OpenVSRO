@@ -25,7 +25,7 @@ public:
     // 0xBAC660: releases the palette and the off-screen surface, then ReleaseDirectDraw.
     BOOL Release();
     // 0xBAC140: back to the normal cooperative level, releases the primary surface; TRUE unless the
-    // DirectDraw object is still referenced (never: it is cleared first, BUG(CL-0930)).
+    // DirectDraw object is still referenced after its Release.
     BOOL ReleaseDirectDraw();
     // 0xBAC1C0: the off-screen surface as the locked buffer (pitch, size, bits; no DC); FALSE (and the
     // lock cleared) when already locked, FALSE when the lost surface cannot be restored or Lock fails.

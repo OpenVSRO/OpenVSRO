@@ -141,7 +141,7 @@ void Quest::CQuestManager::Sub580240(DWORD dwArg2, DWORD dwArg1)
         {
             if (!dwArg2)
             {
-                // GS-1171: the successor can be another match or the new end.
+                // The successor can be another match or the new end.
                 it = vec.erase(it);
                 continue;
             }

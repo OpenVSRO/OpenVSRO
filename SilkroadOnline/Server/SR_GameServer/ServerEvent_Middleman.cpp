@@ -952,7 +952,7 @@ int CServerEvent_Middleman::OnEventDataDeleted(CMsg* pMsg)
 // ProcessingNotifyMsg_RegisterRemainRewardTime (0x6710B0)
 int CServerEvent_Middleman::RegisterRemainRewardTime(const RemainServerEventRewardTime* pExclude)
 {
-    // GS-1770: rebuild from the typed rewards. Repeated sync must not stack the same bonus.
+    // Rebuild from the typed rewards. Repeated sync must not stack the same bonus.
     float fExp = 0.0f;
     float fSP = 0.0f;
     for (RemainRewardTimeMap::iterator it = m_mapRemainRewardTime.begin();

@@ -77,8 +77,10 @@ static bool LoadRefDataList(std::string strFile, CRefRecordMap<T>& mapRecord)
     {
         const char* pszName = pParser->GetString(&bOk);
         if (!bOk)
+        {
             delete pParser;
             return false;
+        }
         strFile = strFolder;
         strFile += pszName;
         if (!LoadRefDataFile<T>(strFile.c_str(), mapRecord))

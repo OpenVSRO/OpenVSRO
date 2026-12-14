@@ -54,7 +54,7 @@ struct RefSkill;
 struct transaction;
 
 // The transactions are linked in CClassLink<transaction> (0xC66910 .. 0xC66924) only when the
-// auto link flag is set, which nothing does (see GS-312); its Unlink asserts an empty list.
+// auto link flag is set, which nothing does; its Unlink asserts an empty list.
 // The specialisation precedes the CClassLink<> member, so every Unlink instantiation sees it.
 template <>
 struct CClassLinkTraits<transaction>

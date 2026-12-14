@@ -702,11 +702,15 @@ int CResObject::FindOrAddAnimation(const LString& strName, BOOL bReuse)
     PrimitiveVector& vecAnimations = m_avecPrimitives[PRIMLIST_ANIMATION];
     if (bReuse)
     {
-        // BUG(CL-1908): the reused animation keeps the extra reference AcquirePrimitive just took.
+        // Not in the original (fix): a reused animation gives back the extra reference AcquirePrimitive just took (the
+        // original kept it, so the primitive could never be freed).
         for (unsigned int i = 0; i < vecAnimations.size(); ++i)
         {
             if (vecAnimations[i] == pPrim)
+            {
+                g_GlobalObj.GetResourceManager()->ReleasePrimitiveRef(pPrim);
                 return (int)i;
+            }
         }
     }
     int nIndex = (int)vecAnimations.size();

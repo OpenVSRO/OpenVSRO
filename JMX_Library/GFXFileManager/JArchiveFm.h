@@ -35,7 +35,7 @@ public:
     // sub_9973E0 (archive in esi): nSize bytes into pDst - the buffered ones, whole 4 KB pages
     // straight from the file, then the rest through the refilled buffer; the bytes read.
     UINT Read(char* pDst, UINT nSize);
-    // GS-2151 (0x99DD30): nMissing counts additional bytes. A short file leaves
+    // 0x99DD30: nMissing counts additional bytes. A short file leaves
     // the available bytes buffered and returns NULL without consuming them.
     BYTE* Refill(UINT nMissing);
     // sub_9A74F0 (size in eax, archive in ecx; the COMDAT copy in the RTNavEdgeGlobal.obj range):

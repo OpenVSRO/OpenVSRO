@@ -222,7 +222,7 @@ int CQNO_CA_THIEF_2::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pP
             pPlayer->AddItem_EXT(0, s_pszThief2Item, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
         if ((WORD)dwResult != 1)
         {
-            // GS-3831: OnEvent cleared and saved the pending dialog bit.
+            // OnEvent cleared and saved the pending dialog bit.
             pData->m_w0C = 4;
             pData->m_bStarted = byStarted;
             pData->m_byMissionMask = byMask;

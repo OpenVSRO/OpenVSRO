@@ -33,5 +33,5 @@ int ParseDateTime(CStringProcessW* pLine, __time32_t* ptOut);
 // 0x4F0350 (cdecl): reads the whole file strPath and copies the section "##\"strSection\"" of it into
 // *pstrOut. The text is searched as CR LF + file, a section starts on the line after the marker line
 // CR LF "##\"name\"" CR LF and ends at the next CR LF. FALSE when the file is missing / empty or has no
-// such section. BUG(CL-2210): the section length is taken from the marker size, not from the text.
+// such section. Not in the original (fix): the section ends at the next CR LF or at the end of the text.
 BOOL LoadNamedFileSection(const LString& strPath, const LWString& strSection, LWString* pstrOut);

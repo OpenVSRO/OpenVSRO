@@ -1090,6 +1090,8 @@ void CLogBuilder::LogStorageUpdate(STORAGE_UPDATE* pUpdate)
     log.m_dw64 = (int)(short)pUpdate->m_wCount;
     log.m_n68 = pUpdate->m_List.anValue[0];
     log.m_n70 = *(const __int64*)&pUpdate->m_adwParam[4];
+    // +18 carries the update to FillItemLog, which replaces it for case 32 and (not in the original)
+    // for case 42.
     log.m_dwData = (DWORD)(DWORD_PTR)pUpdate;
     log.m_dw78 = pUpdate->m_by08;
     log.m_dwSerialLow = (DWORD)pUpdate->m_nItemSerial;
@@ -1428,6 +1430,9 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
                              GetRemainGold(pChar)) != S_OK)
             return AssertFalse();
         CopyValueToGold(pLog);
+        // Not in the original (fix): the original leaves the STORAGE_UPDATE address LogStorageUpdate passes in
+        // the data field; a gold move of the chest or the guild chest has no item, so 0 is logged.
+        pLog->m_dwData = 0;
         break;
     }
 
@@ -1621,7 +1626,10 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
     case 42:
         if (!pTo)
             return AssertFalse();
-        pLog->m_dwRefItemID = GObj_Cast(pTo)->GetRefObjID();
+        // Not in the original (fix): the original sets only the reference ID, so the data field keeps the
+        // STORAGE_UPDATE address LogStorageUpdate passes in it (read by case 32). The bought-back
+        // item's Data column is logged, as for most item operations.
+        SetItemRefAndData(pLog, pTo);
         break;
 
     case 50:

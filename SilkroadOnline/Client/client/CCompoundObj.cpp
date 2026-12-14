@@ -808,7 +808,8 @@ BOOL CCompoundObj::CreateModDriver()
 }
 
 // slot 78 (0xC2B930). Ensure skeleton / mixer / mod driver as required by the resource; aggregate the
-// resource flags. BUG(CL-skeleton-null): a skeleton setup failure releases but does not null m_pSkeleton.
+// resource flags. Not in the original (fix): the original released m_pSkeleton on a setup failure without
+// clearing it; it is cleared.
 int CCompoundObj::EnsureAnimationControllers(CResObject* resource)
 {
     if (resource->m_pSkeleton)
@@ -819,6 +820,7 @@ int CCompoundObj::EnsureAnimationControllers(CResObject* resource)
             if (!m_pSkeleton->SetOwner((DWORD)this))
             {
                 g_skeletonPool.Delete(m_pSkeleton);
+                m_pSkeleton = NULL;
                 return 0;
             }
         }
@@ -1393,13 +1395,14 @@ void CCompoundObj::UpdatePaletteModifiers(int dt)
 }
 
 // 0xC2BC80 (nonvirtual). Reset palettes whose associated geometry is visible (virtual +0x0C).
-// BUG(CL-palette-reset-null): the geometry lookup is dereferenced without a null check.
+// Not in the original (fix): the original dereferenced the geometry lookup without a null check; an
+// entry without its geometry is skipped.
 void CCompoundObj::ResetActivePaletteModifiers()
 {
     for (LMap<DWORD, CRTModParticle*>::Type::iterator it = m_paletteModifiers.begin(); it != m_paletteModifiers.end(); ++it)
     {
         CRTGeometry* geom = FindRuntimeGeometry(it->first);
-        if (reinterpret_cast<SCompoundGeometryView*>(geom)->visible)
+        if (geom && reinterpret_cast<SCompoundGeometryView*>(geom)->visible)
             it->second->Reserved03();   // slot 3: render the entries
     }
 }
@@ -1763,15 +1766,13 @@ int CCompoundObj::RemoveResource(DWORD dwKey)
 
     ReleaseEmptyAnimationControllers();
 
-    // Recompute the AABB over the remaining resources. The original's early-exit flag is nonzero on both
-    // paths, so only the first (primary) resource contributes. BUG(CL-remove-bounds-primary-only).
+    // Recompute the AABB over the remaining resources. Not in the original (fix): the original
+    // reuses the slot of the resolved resource pointer as its "primary only" flag ([ebp-20h], set to 1 when
+    // the primary resource's packed type is 0), so the flag is always nonzero and only the first resource
+    // contributed. The flag now means what AddResource does: merge every resource unless the primary
+    // resource's packed type is 0.
     CResObject* primary = FindResourceByKey(1);
-    bool primaryBoundsOnly = true;
-    if (primary)
-    {
-        if (static_cast<WORD>(primary->GetGeneralInfo()->packedType) == 0)
-            primaryBoundsOnly = true;
-    }
+    const bool primaryBoundsOnly = primary && static_cast<WORD>(primary->GetGeneralInfo()->packedType) == 0;
     m_bounds.min.x = m_bounds.min.y = m_bounds.min.z = 9.9999997e37f;
     m_bounds.max.x = m_bounds.max.y = m_bounds.max.z = -9.9999997e37f;
     for (LMap<DWORD, CResObject*>::Type::iterator it = m_resources.begin(); it != m_resources.end(); ++it)
@@ -2495,7 +2496,8 @@ int CCompoundObj::SaveCompoundArchive(void* archivePtr)
     header.nameOffset = archive->m_pFileManager->Seek(archive->m_hFile, 0, FILE_CURRENT);
     {
         const char* name = m_name.c_str();
-        DWORD nameLen = (DWORD)_mbstrlen(name);
+        // Not in the original (fix): the original wrote the _mbstrlen character count, then that many bytes.
+        DWORD nameLen = (DWORD)strlen(name);
         archive->Write(reinterpret_cast<const char*>(&nameLen), 4);
         archive->Write(name, nameLen);
     }
@@ -2511,8 +2513,9 @@ int CCompoundObj::SaveCompoundArchive(void* archivePtr)
         LString path;
         path.assign(*reinterpret_cast<const LString*>(reinterpret_cast<char*>(it->second) + 0x258), 0, (size_t)-1);
         const char* p = path.c_str();
-        // BUG(CL-save-mbstrlen): writes _mbstrlen (character) count but that many BYTES.
-        DWORD pathLen = (DWORD)_mbstrlen(p);
+        // Not in the original (fix): the original wrote the _mbstrlen (character) count but that many BYTES,
+        // truncating DBCS paths; the byte length is written.
+        DWORD pathLen = (DWORD)strlen(p);
         archive->Write(reinterpret_cast<const char*>(&pathLen), 4);
         archive->Write(p, pathLen);
     }

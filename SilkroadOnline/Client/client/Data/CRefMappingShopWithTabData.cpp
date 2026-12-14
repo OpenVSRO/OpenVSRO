@@ -29,12 +29,16 @@ int CRefMappingShopWithTabData::Parse(CStringProcessW* pLine, STRING_SEPARATORS_
     m_Data.nID = pLine->ReadInt(NULL, true);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): shop lookup result dereferenced without a null check.
-    m_Data.nShopID = g_GlobalDataManager.FindShopByName(strToken)->GetData()->nID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    CRefShopdata* pShop = g_GlobalDataManager.FindShopByName(strToken);
+    m_Data.nShopID = pShop ? pShop->GetData()->nID : 0;
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): tab lookup result dereferenced without a null check.
-    m_Data.nTabID = g_GlobalDataManager.FindShopTabGroupByName(strToken)->GetData()->nID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    CRefShopTabGroupData* pTab = g_GlobalDataManager.FindShopTabGroupByName(strToken);
+    m_Data.nTabID = pTab ? pTab->GetData()->nID : 0;
 
     return m_Data.nShopID;
 }

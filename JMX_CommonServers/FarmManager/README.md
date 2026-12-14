@@ -52,8 +52,8 @@ framework. So that no object of the FarmManager link mixes the 2007 and 2008 ver
 |---|---|---|---|
 | 0x402500 | `CServerProcessMain::InitMsgHandlers` / vtable (ServerProcessMain.h/.cpp) | No `OnMsg_631D` virtual and no 0x631D registration; the main process vtable has 48 slots instead of 49 | 0x631D handled, 49 slots |
 | 0x459820 | UDP ping service (`UDPPING_SERVER_PORT`, UdpPing.h) | Port **15850** | Port 15851 |
-| 0x4029c0 | `OnMsg_2001` (ServerProcessMain.cpp) | The 0x6005 query lists every other server body routed through the new cord, then the cords of each (FM-002) | Only the cord's peer body and its cords |
-| 0x4134f0 | `ServerCord_OnEstablished` (ServerBody.cpp) | If the cord already has a session, "server cord already established : created session overlapped : %d, %s(%d)" is logged, the *new* session is disconnected and the cord is returned anyway (FM-001) | The old session is disconnected and replaced |
+| 0x4029c0 | `OnMsg_2001` (ServerProcessMain.cpp) | The 0x6005 query lists every other server body routed through the new cord, then the cords of each | Only the cord's peer body and its cords |
+| 0x4134f0 | `ServerCord_OnEstablished` (ServerBody.cpp) | If the cord already has a session, "server cord already established : created session overlapped : %d, %s(%d)" is logged, the *new* session is disconnected and the cord is returned anyway | The old session is disconnected and replaced |
 | 0x4138b0 | `ServerCord_OnClosed` (ServerBody.cpp) | Every body routed through the closed cord goes to state 0 with its cords; the entry is always removed and logged | Only the peer body, nothing without `g_pSelfBody` |
 | 0x466220, 0x4672b0 | `CMsgPool::Free` / `AllocFromFreeQueue` (MsgPool.cpp) | The in-use set stays empty (the member exists, the layout is the same) | Messages tracked in the set |
 | 0x464800 | `CNetEngine::DumpMsgPool` (NetEngine.cpp) | Empty | Dumps the in-use set |
@@ -73,7 +73,8 @@ These differ only in generated code and are not reproduced: inlined `CMsg` reads
 `BSAssertFail` before the deliberate fault (no visible effect with the default debug flags),
 `_vsnprintf` instead of `_vsnprintf_s`, and the older `stdext::hash_map` code.
 
-Bugs of the 2007 code reproduced on purpose: FM-001, FM-002 (`docs/original-bugs`).
+Fixed bugs of the 2007 code: a refused second cord session is no longer treated as established, and
+the 0x6005 query of a session without cord no longer lists every unreachable body.
 
 ## Moving FarmManager to the current framework
 

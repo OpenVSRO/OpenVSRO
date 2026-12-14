@@ -86,7 +86,7 @@ QUEST_ON_SETUP_INSTANCE_TIME_WORLD(QNO_CH_HWAN_2_1)
 // QNO_CH_HWAN_2_1::OnEnterWorld::vf01 (0x901150; C140 porter).
 QUEST_ON_ENTER_WORLD_SOLDIER(QNO_CH_HWAN_2_1, "DOCTOR")
 
-// QNO_CH_HWAN_2_1::OnUpdate::vf01 (0x900510; C140 porter; GS-3995).
+// QNO_CH_HWAN_2_1::OnUpdate::vf01 (0x900510; C140 porter).
 QUEST_ON_UPDATE_HWAN_SOLDIER(QNO_CH_HWAN_2_1,
     "MOB_QT_CH_SOLDIER_02_1", 22966, 893.0f, 52.0f, 1087.0f, QNO_CH_HWAN_2_1::OnDeadForSoldier_2_1,
     "MOB_QT_CH_SOLDIER_02_2", 22966, 893.0f, 52.0f, 1087.0f, QNO_CH_HWAN_2_1::OnDeadForSoldier_2_2,
@@ -289,7 +289,7 @@ const sQHwan141Text CQNO_EU_HWAN_1_4_1::s_Text =
     },
     "SN_TALK_QNO_EU_HWAN_1_4_1_11",
     "ITEM_QNO_EU_HWAN_1_4_10",
-    FALSE       // GS-3871: only the registered _04 fetch item
+    FALSE       // Only the registered _04 fetch item
 };
 
 // ---------------------------------------------------------------------------------------------

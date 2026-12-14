@@ -75,8 +75,10 @@ bool LoadRefDataIndex(std::string strFile, CRefDataMap<T>& mapData)
     {
         const char* pszPart = pParser->ReadString(bFound);
         if (!bFound)
+        {
             delete pParser;
             return false;
+        }
         strFile = strFolder;
         strFile += pszPart;
         if (!LoadRefData(strFile.c_str(), mapData))

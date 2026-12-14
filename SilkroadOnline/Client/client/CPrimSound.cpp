@@ -342,10 +342,10 @@ int CPrimSound::PickChannel()
     if (!m_soundBuffers)
         return -1;
     int channel = 0;
-    // BUG(CL-SND-PICK0): when m_desc.dwBufferCount is 0 the original returns rand() % 0; count is non-zero in
-    // practice (a created sound always has at least one channel), so the path is never taken.
+    // Not in the original (fix): when m_desc.dwBufferCount is 0 the original returned rand() % 0 (count is non-zero
+    // in practice: a created sound always has at least one channel); channel 0 then.
     if (!m_desc.dwBufferCount)
-        return (int)((unsigned)rand() % m_desc.dwBufferCount);
+        return 0;
     for (;;)
     {
         void* buf = m_soundBuffers[channel];

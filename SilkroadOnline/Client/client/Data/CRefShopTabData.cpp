@@ -49,8 +49,10 @@ int CRefShopTabData::Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparat
     SetRefDataString(&m_Data.strCodeName, strToken.c_str(), REFDATA_FOLDER_NONE);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): reference-tab lookup result dereferenced without a null check.
-    m_Data.nRefTabID = g_GlobalDataManager.FindShopTabGroupByName(strToken)->GetData()->nID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    CRefShopTabGroupData* pGroup = g_GlobalDataManager.FindShopTabGroupByName(strToken);
+    m_Data.nRefTabID = pGroup ? pGroup->GetData()->nID : 0;
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
     SetRefDataString(&m_Data.strNameStrID, strToken.c_str(), REFDATA_FOLDER_NONE);
@@ -64,7 +66,10 @@ void CRefShopTabData::SetGoodsSlot(CRefPackageItemData* pPackage, BYTE bySlot)
     void* pBlock = MemCacheAlloc(sizeof(CSOPackageItem));
     CSOPackageItem* pItem = pBlock ? new (pBlock) CSOPackageItem : NULL;
 
-    // BUG(CL-SHOP-NULLDEREF): no null check -- if the allocation failed these call on a NULL item.
+    // Not in the original (fix): the original did not check the allocation (or the package); the slot keeps
+    // what it had then.
+    if (!pItem || !pPackage)
+        return;
     pItem->SelectPackage((DWORD)pPackage->GetData()->nID);
     pItem->BuildItems();
 

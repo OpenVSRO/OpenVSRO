@@ -792,7 +792,7 @@ void CCharInstanceGameWorldData::InitData()
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceCharTrijob (_CharTrijob): ctor 0x530550, dtor 0x5305b0, slots 2 / 3 0x5251b0 / 0x5251d0, table description 0x645610.
-// InitData leaves the dirty bits as they are.
+// The original InitData leaves the dirty bits as they are; this one clears them.
 
 static const DBRecordColumnDef s_aColumnsCInstanceCharTrijob[] =
 {
@@ -815,11 +815,15 @@ void CInstanceCharTrijob::InitData()
     SR_SET_COLUMN(Exp, 0, 2);
     SR_SET_COLUMN(Contribution, 0, 2);
     SR_SET_COLUMN(Reward, 0, 4);
+    // Not in the original (fix): the original keeps the dirty bits the compares against the uninitialized
+    // columns raise (the constructor does not clear them), so a record loaded from the
+    // database could be saved back unchanged; the bits are cleared as the other records do.
+    ClearAllDirty();
 }
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceCharTrijobSafeTrade (_CharTrijobSafeTrade): ctor 0x531820, dtor 0x531880, slots 2 / 3 0x525e30 / 0x525e50, table description 0x64ef70.
-// InitData leaves the dirty bits as they are.
+// The original InitData leaves the dirty bits as they are; this one clears them.
 
 static const DBRecordColumnDef s_aColumnsCInstanceCharTrijobSafeTrade[] =
 {
@@ -838,6 +842,10 @@ void CInstanceCharTrijobSafeTrade::InitData()
     SR_SET_COLUMN(AbleCount, 0, 2);
     SR_SET_COLUMN(Status, 0, 2);
     memset(&LastSafeTrade, 0, sizeof(LastSafeTrade));
+    // Not in the original (fix): the original keeps the dirty bits the compares against the uninitialized
+    // columns raise (the constructor does not clear them), so a record loaded from the
+    // database could be saved back unchanged; the bits are cleared as the other records do.
+    ClearAllDirty();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -900,7 +908,7 @@ SR_IMPLEMENT_RECORD(CInstanceCollectionBook, CDBRecord, "_CharCollectionBook", 0
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceAssociatedReputation (_AssociationReputation): ctor 0x531b90, dtor 0x531c00, slots 2 / 3 0x525ef0 / 0x525f10, table description 0x64f5c0.
-// InitData leaves the dirty bits as they are.
+// The original InitData leaves the dirty bits as they are; this one clears them.
 
 static const DBRecordColumnDef s_aColumnsCInstanceAssociatedReputation[] =
 {
@@ -917,6 +925,10 @@ void CInstanceAssociatedReputation::InitData()
     AssociationCodeName.clear();
     SR_SET_COLUMN(Reputation, 0, 2);
     SR_SET_COLUMN(PriorOccupation, 0, 2);
+    // Not in the original (fix): the original keeps the dirty bits the compares against the uninitialized
+    // columns raise (the constructor does not clear them), so a record loaded from the
+    // database could be saved back unchanged; the bits are cleared as the other records do.
+    ClearAllDirty();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2483,7 +2495,7 @@ void CInstanceSiegeFortressStoneState::InitData()
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceOpenMarket (_OpenMarket): ctor 0x530ce0, dtor 0x530d50, slots 2 / 3 0x525f80 / 0x525fa0, table description 0x651050.
-// InitData leaves the dirty bits as they are.
+// The original InitData leaves the dirty bits as they are; this one clears them.
 
 static const DBRecordColumnDef s_aColumnsCInstanceOpenMarket[] =
 {
@@ -2524,11 +2536,15 @@ void CInstanceOpenMarket::InitData()
     CharName16.clear();
     memset(&RegDate, 0, sizeof(RegDate));
     memset(&EndDate, 0, sizeof(EndDate));
+    // Not in the original (fix): the original keeps the dirty bits the compares against the uninitialized
+    // columns raise (the constructor does not clear them), so a record loaded from the
+    // database could be saved back unchanged; the bits are cleared as the other records do.
+    ClearAllDirty();
 }
 
 // ---------------------------------------------------------------------------------------------
 // CInstanceFleaMarketNetwork (_FleaMarketNetwork): ctor 0x531140, dtor 0x5311a0, slots 2 / 3 0x5252b0 / 0x5252d0, table description 0x645e50.
-// InitData leaves the dirty bits as they are.
+// The original InitData leaves the dirty bits as they are; this one clears them.
 
 static const DBRecordColumnDef s_aColumnsCInstanceFleaMarketNetwork[] =
 {
@@ -2555,6 +2571,10 @@ void CInstanceFleaMarketNetwork::InitData()
     SR_SET_COLUMN(ItemCount, 0, 2);
     SR_SET_COLUMN(MakeZone, 0, 2);
     SR_SET_COLUMN(Cash, 0, 2);
+    // Not in the original (fix): the original keeps the dirty bits the compares against the uninitialized
+    // columns raise (the constructor does not clear them), so a record loaded from the
+    // database could be saved back unchanged; the bits are cleared as the other records do.
+    ClearAllDirty();
 }
 
 // ---------------------------------------------------------------------------------------------

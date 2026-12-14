@@ -23,8 +23,10 @@ int CRefRewardPolicyToSellScrapItem::Parse(CStringProcessW* pLine, STRING_SEPARA
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
     // quirk: this "SellScrap" record resolves its code name against the PACKAGE map (0x926880),
-    // not an item map. BUG(CL-SHOP-NULLDEREF): result dereferenced without a null check.
-    m_Data.nPackageID = g_GlobalDataManager.FindPackageByName(strToken)->GetData()->nID;
+    // not an item map. Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    CRefPackageItemData* pFound = g_GlobalDataManager.FindPackageByName(strToken);
+    m_Data.nPackageID = pFound ? pFound->GetData()->nID : 0;
 
     m_Data.byType = (BYTE)pLine->ReadInt(NULL, true);
     m_Data.nValue = pLine->ReadInt(NULL, true);

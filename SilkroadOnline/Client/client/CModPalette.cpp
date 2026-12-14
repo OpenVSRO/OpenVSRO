@@ -89,9 +89,12 @@ BOOL CModPalette::ReadFromArchive(CJArchiveFm* ar)
             g_modDataSetPool.Delete(pSet);
             return FALSE;
         }
-        // BUG(CL-ModPalette-dupname): a duplicate name overwrites the slot without pool-freeing the old
-        // descriptor (leak). Kept faithful.
-        m_named[pSet->m_name] = pSet;
+        // Not in the original (fix): the original overwrote the slot of a duplicate name without freeing
+        // the old descriptor (leak); the map held its only reference, so it is returned to the pool.
+        CModDataSet*& pSlot = m_named[pSet->m_name];
+        if ( pSlot && pSlot != pSet )
+            g_modDataSetPool.Delete(pSlot);
+        pSlot = pSet;
     }
 
     // Geometry sets.

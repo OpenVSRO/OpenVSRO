@@ -635,7 +635,7 @@ struct TradeMove
 
 BOOL CTradeMgr::DealIt(TRADE_INFO* pTrade)
 {
-    // GS-371: the flea market also calls DealIt directly. Validate both sides before
+    // The flea market also calls DealIt directly. Validate both sides before
     // changing either inventory, and keep the resolved slots for a possible undo.
     if (!pTrade || !pTrade->VerifyLoadedItemValidity())
         return FALSE;
@@ -758,7 +758,7 @@ WORD CTradeMgr::CloseTradeSession(DWORD dwObjectID, DWORD dwTradeID, WORD wError
         return 0x181B;
     WORD wResult = 1;
     TRADE_INFO* pTrade = it->second;
-    // GS-373: only a participant or the server may end this session.
+    // Only a participant or the server may end this session.
     if (dwObjectID && pTrade->aSide[0].dwID != dwObjectID && pTrade->aSide[1].dwID != dwObjectID)
         return 0x1825;
 

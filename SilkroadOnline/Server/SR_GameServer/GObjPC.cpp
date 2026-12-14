@@ -1319,7 +1319,7 @@ QUERY_RESULT OnPackageItemBought(CGObjPC* pPC, AQ_Base* pBase)
     if (!pPackage)
         return QUERY_FAILED;
     const DWORD dwResult = (DWORD)pJob->m_n68;
-    // GS-696: even a full set of rows cannot authorize a failed purchase.
+    // Even a full set of rows cannot authorize a failed purchase.
     // The shop has already applied payment and stock, so use the failure path.
     if (pJob->IsPurchaseRejected())
     {

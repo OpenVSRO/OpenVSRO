@@ -156,6 +156,110 @@ bool BSDebugLoadDbgHelp()
     return false;
 }
 
+// Not in the original (fix): the original writes the minidump with MiniDumpWriteDump(GetCurrentProcess(), ...)
+// on the asserting thread. dbghelp suspends the other threads and then needs the process heap and
+// loader locks itself, so a thread suspended while holding one of them hangs the process for good
+// (seen in SR_ShardManager: the dump stayed at 0 bytes, InitGameWorld never returned). Here the same
+// executable is started again as a helper that writes the dump of this process from outside, while
+// the asserting thread waits for it. File name, dump type and the 2011 failure log are the
+// original's. When the helper cannot be started the dump is written in-process as before.
+static const char  s_szMiniDumpSwitch[] = "--bslib-minidump";
+static const DWORD MINIDUMP_HELPER_TIMEOUT = 60000;
+static const DWORD MINIDUMP_EXIT_NO_FILE   = 0xFFFFFFFF;   // CreateFileA failed: nothing written
+static const DWORD MINIDUMP_EXIT_NO_ERROR  = 0xFFFFFFFE;   // MiniDumpWriteDump failed, last error 0
+
+// Writes the dump into the open file; returns 0 or the helper exit code of the failure.
+static DWORD WriteMiniDumpToFile(HANDLE hProcess, DWORD dwProcessId, HANDLE hFile,
+                                 MINIDUMP_EXCEPTION_INFORMATION* pMei)
+{
+    if (g_pfnMiniDumpWriteDump(hProcess, dwProcessId, hFile, MiniDumpNormal, pMei, NULL, NULL))
+        return 0;
+    DWORD dwError = GetLastError();
+    return dwError ? dwError : MINIDUMP_EXIT_NO_ERROR;
+}
+
+// Helper side: "<exe>" --bslib-minidump <pid> <tid> <EXCEPTION_POINTERS address> "<dump file>".
+// Runs from the library initialisers below, before the module's own start-up, and never returns.
+static void RunMiniDumpHelper(const char* pszArgs)
+{
+    DWORD dwProcessId = 0, dwThreadId = 0, dwPointers = 0;
+    const char* pszFile = strchr(pszArgs, '"');
+    const char* pszEnd = pszFile ? strchr(pszFile + 1, '"') : NULL;
+    char szDumpFile[260];
+    if (sscanf_s(pszArgs, "%lu %lu %lx", &dwProcessId, &dwThreadId, &dwPointers) != 3 || !pszEnd
+        || pszEnd - pszFile - 1 >= 260)
+        ExitProcess(MINIDUMP_EXIT_NO_FILE);
+    memcpy(szDumpFile, pszFile + 1, pszEnd - pszFile - 1);
+    szDumpFile[pszEnd - pszFile - 1] = 0;
+
+    HMODULE hDbgHelp = LoadLibraryA("dbghelp.dll");
+    if (hDbgHelp)
+        g_pfnMiniDumpWriteDump =
+            (PFN_MINIDUMPWRITEDUMP)GetProcAddress(hDbgHelp, "MiniDumpWriteDump");
+    HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ | PROCESS_DUP_HANDLE,
+                                  FALSE, dwProcessId);
+    if (!g_pfnMiniDumpWriteDump || !hProcess)
+        ExitProcess(GetLastError() ? GetLastError() : MINIDUMP_EXIT_NO_ERROR);
+
+    HANDLE hFile = CreateFileA(szDumpFile, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
+                               FILE_ATTRIBUTE_NORMAL, NULL);
+    if (hFile == INVALID_HANDLE_VALUE)
+        ExitProcess(MINIDUMP_EXIT_NO_FILE);
+    MINIDUMP_EXCEPTION_INFORMATION mei;
+    mei.ThreadId = dwThreadId;
+    mei.ExceptionPointers = (EXCEPTION_POINTERS*)(DWORD_PTR)dwPointers;
+    mei.ClientPointers = TRUE;   // the pointers are addresses in the dumped process
+    DWORD dwExit = WriteMiniDumpToFile(hProcess, dwProcessId, hFile, &mei);
+    CloseHandle(hFile);
+    ExitProcess(dwExit);
+}
+
+// Asserting side. Returns FALSE when no helper could be started (the caller then writes the dump
+// itself); otherwise *pdwExit is the helper's result (0, MINIDUMP_EXIT_NO_FILE or an error code).
+static BOOL WriteMiniDumpWithHelper(const char* pszModule, const char* pszDumpFile,
+                                    EXCEPTION_POINTERS* pExceptionInfo, DWORD* pdwExit)
+{
+    char szCommand[1024];
+    if (FAILED(StringCchPrintfA(szCommand, 1024, "\"%s\" %s %lu %lu %lx \"%s\"", pszModule,
+                                s_szMiniDumpSwitch, GetCurrentProcessId(), GetCurrentThreadId(),
+                                (DWORD)(DWORD_PTR)pExceptionInfo, pszDumpFile)))
+        return FALSE;
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof(si));
+    si.cb = sizeof(si);
+    if (!CreateProcessA(pszModule, szCommand, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL,
+                        &si, &pi))
+        return FALSE;
+    CloseHandle(pi.hThread);
+    if (WaitForSingleObject(pi.hProcess, MINIDUMP_HELPER_TIMEOUT) != WAIT_OBJECT_0)
+    {
+        TerminateProcess(pi.hProcess, WAIT_TIMEOUT);
+        WaitForSingleObject(pi.hProcess, 5000);
+        *pdwExit = WAIT_TIMEOUT;
+    }
+    else if (!GetExitCodeProcess(pi.hProcess, pdwExit))
+        *pdwExit = GetLastError();
+    CloseHandle(pi.hProcess);
+    return TRUE;
+}
+
+// The helper is the module itself: it is recognised in the library initialisers, so it writes the
+// dump and exits before any start-up code of the module runs.
+static int CheckMiniDumpHelper()
+{
+    const char* pszCommand = GetCommandLineA();
+    const char* pszSwitch = pszCommand ? strstr(pszCommand, s_szMiniDumpSwitch) : NULL;
+    if (pszSwitch)
+        RunMiniDumpHelper(pszSwitch + sizeof(s_szMiniDumpSwitch) - 1);
+    return 0;
+}
+#pragma warning(push)
+#pragma warning(disable : 4073)   // initializers put in library initialization area
+#pragma init_seg(lib)
+#pragma warning(pop)
+static int s_nMiniDumpHelperChecked = CheckMiniDumpHelper();
+
 // Writes <exe dir>\<exe name>_[YYYY-MM-DD hh-mm-ss]_N.dmp. Used as an exception filter.
 LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
 {
@@ -185,18 +289,28 @@ LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
 #ifdef JMX_FRAMEWORK_2011
     // AgentServer 0x462240: the handle is checked, and a failed MiniDumpWriteDump is reported in
     // very_fatal_log.txt of the current directory. The invalid handle is still closed.
-    HANDLE hFile = CreateFileA(szDumpFile, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
-                               FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile != INVALID_HANDLE_VALUE)
+    // Not in the original (fix): written by a helper process; in-process only when none can be started.
+    DWORD dwExit = 0;
+    if (!WriteMiniDumpWithHelper(szModule, szDumpFile, pExceptionInfo, &dwExit))
     {
-        MINIDUMP_EXCEPTION_INFORMATION mei;
-        mei.ThreadId = GetCurrentThreadId();
-        mei.ExceptionPointers = pExceptionInfo;
-        mei.ClientPointers = FALSE;
-        if (!g_pfnMiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hFile,
-                                    MiniDumpNormal, &mei, NULL, NULL))
+        HANDLE hFile = CreateFileA(szDumpFile, GENERIC_WRITE, FILE_SHARE_WRITE, NULL,
+                                   CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hFile == INVALID_HANDLE_VALUE)
+            dwExit = MINIDUMP_EXIT_NO_FILE;
+        else
         {
-            LONG nError = (LONG)GetLastError();
+            MINIDUMP_EXCEPTION_INFORMATION mei;
+            mei.ThreadId = GetCurrentThreadId();
+            mei.ExceptionPointers = pExceptionInfo;
+            mei.ClientPointers = FALSE;
+            dwExit = WriteMiniDumpToFile(GetCurrentProcess(), GetCurrentProcessId(), hFile, &mei);
+        }
+        CloseHandle(hFile);
+    }
+    {
+        if (dwExit != 0 && dwExit != MINIDUMP_EXIT_NO_FILE)
+        {
+            LONG nError = (LONG)(dwExit == MINIDUMP_EXIT_NO_ERROR ? 0 : dwExit);
             FILE* pFile = NULL;
             if (!fopen_s(&pFile, "very_fatal_log.txt", "a"))
             {
@@ -213,9 +327,16 @@ LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
             }
         }
     }
-    CloseHandle(hFile);
     return EXCEPTION_EXECUTE_HANDLER;
 #else
+    // Not in the original (fix): written by a helper process; in-process only when none can be started.
+    DWORD dwExit;
+    if (WriteMiniDumpWithHelper(szModule, szDumpFile, pExceptionInfo, &dwExit))
+    {
+        if (dwExit == MINIDUMP_EXIT_NO_FILE)
+            StringCchPrintfA(g_szBSDebugError, 4096, "cannot create %s", szDumpFile);
+        return EXCEPTION_EXECUTE_HANDLER;
+    }
     HANDLE hFile = CreateFileA(szDumpFile, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
                                FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)

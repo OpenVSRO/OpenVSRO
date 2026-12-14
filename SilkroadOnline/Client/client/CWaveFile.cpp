@@ -239,6 +239,10 @@ HRESULT CWaveFile::ReadFromData(BYTE* pBuffer, DWORD dwSizeToRead, DWORD* pdwSiz
     *pdwSizeRead = 0;
     if (!pBuffer || !m_pbData)
         return E_INVALIDARG;
+    // Not in the original (fix): the original capped the copy by the whole file size, not the sample chunk's, so
+    // past the samples it read the header's length beyond the buffer; the samples cap it too.
+    if (dwSizeToRead > m_dwSize)
+        dwSizeToRead = m_dwSize;
     if (dwSizeToRead > m_ulDataSize)
         dwSizeToRead = m_ulDataSize;
     memcpy(pBuffer, m_pbData, dwSizeToRead);

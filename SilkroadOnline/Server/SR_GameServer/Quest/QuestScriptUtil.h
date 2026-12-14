@@ -662,7 +662,7 @@ inline int ResendCatchTime(CBasicQuest* pQuest, IGObj* pPlayer)
 // one copy per quest, C127): pOther a PC and the player holds pszItem: every stack of it removed
 // (QuestScript_RemoveItems), m_w0A 5, the time 0, the time limit 0, the status 1 (1, 1), saved,
 // slot 69, pszText. eax: the failing check's result, else the message's.
-// GS-3850: GORIA_6 also uses the default step 5 and time 0 after a successful hand-in.
+// GORIA_6 also uses the default step 5 and time 0 after a successful hand-in.
 inline int HandInTimedItem(CBasicQuest* pQuest, IGObj* pPlayer, IGObj* pOther, const char* pszItem,
                            const char* pszText, WORD wStep = 5, BYTE byTime = 0)
 {
