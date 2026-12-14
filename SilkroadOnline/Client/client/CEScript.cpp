@@ -109,7 +109,8 @@ void CEScript::ClearObjects()
         g_ICScriptObjManager.RemoveObjectByKey(*it, 1);
     m_setScriptObjects.clear();
 
-    // BUG(CL-2207): the original steps this iterator again after erasing its node.
+    // Not in the original (fix): the original stepped this iterator again after erasing its node; the loop
+    // continues from the iterator erase returns.
     for (LMap<DWORD, CCharacterData*>::Type::iterator it = m_mapCharacterData.begin(); it != m_mapCharacterData.end(); )
     {
         delete it->second;

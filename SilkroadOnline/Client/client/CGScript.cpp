@@ -4936,7 +4936,8 @@ LWString CGScript::GetScriptFunctionName(PFN_SCRIPT_PROCESS pfnProcess)
         if ( it->second.pfnProcess == pfnProcess )
             return it->first;
     }
-    // BUG(CL-2061): the original builds the result from a NULL string here (an access violation).
+    // Not in the original (fix): the original built the result from a NULL string here (an access violation); an
+    // unknown handler gives an empty name.
     return LWString();
 }
 

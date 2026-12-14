@@ -52,15 +52,15 @@ void __PML_DATA_OUTPUT::ClearTags()
 }
 
 // 0x9B65A0
-SPMLTableInfo* __PML_DATA_OUTPUT::FindTable(char chKey)
+SPMLTableInfo* __PML_DATA_OUTPUT::FindTable(DWORD dwKey)
 {
-    LMap<char, SPMLTableInfo>::Type::iterator it = m_mapTables.find(chKey);
+    LMap<DWORD, SPMLTableInfo>::Type::iterator it = m_mapTables.find(dwKey);
     return it == m_mapTables.end() ? NULL : &it->second;
 }
 
 // 0x9B6540
-const SPMLTableInfo* __PML_DATA_OUTPUT::FindTable(char chKey) const
+const SPMLTableInfo* __PML_DATA_OUTPUT::FindTable(DWORD dwKey) const
 {
-    LMap<char, SPMLTableInfo>::Type::const_iterator it = m_mapTables.find(chKey);
+    LMap<DWORD, SPMLTableInfo>::Type::const_iterator it = m_mapTables.find(dwKey);
     return it == m_mapTables.end() ? NULL : &it->second;
 }
