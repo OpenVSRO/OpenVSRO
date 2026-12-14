@@ -756,46 +756,6 @@ def describe(b, o):
            'build.cmd client needs DXSDK_LIB=^<DirectX 9 SDK Lib folder^> (see targets.py)')
     b.alias('client', BIN + '\\sro_client.exe')
 
-    # ------------------------------------------------------------------ OpenVSROStudio
-    # The internal asset viewer / editor (tools\OpenVSROStudio): its own Win32 + Direct3D 9 + ImGui
-    # host, linked against the ported client library so every viewer drives the real engine loaders
-    # (SWorld, CGame, CResourceMgr, CCompoundObj, CDungeonObj, CGWnd / .2dt, CIntro camera scripts).
-    # Read-only by design; SRO_CLIENT + the client include paths give it the same structures the
-    # client build uses.
-    ST_SRC = 'tools\\OpenVSROStudio'
-    st_defs = ['/I' + ST_SRC, '/I' + ST_SRC + '\\thirdparty\\imgui',
-               '/ISilkroadOnline\\Client', '/ISilkroadOnline']
-    st_cc = b.compiler(CFLAGS + CL_DEFS + st_defs, OBJ + '\\studio')
-    ST_SOURCES = files(r"""
-        tools\OpenVSROStudio\main.cpp
-        tools\OpenVSROStudio\StudioApp.cpp
-        tools\OpenVSROStudio\core\Dx9Host.cpp
-        tools\OpenVSROStudio\core\EngineGuard.cpp
-        tools\OpenVSROStudio\core\OrbitCamera.cpp
-        tools\OpenVSROStudio\core\PackWorkspace.cpp
-        tools\OpenVSROStudio\core\ForceLinkRuntimeClasses.cpp
-        tools\OpenVSROStudio\core\PrimMeshView.cpp
-        tools\OpenVSROStudio\core\StudioLog.cpp
-        tools\OpenVSROStudio\core\ViewportRT.cpp
-        tools\OpenVSROStudio\modules\GuiViewerModule.cpp
-        tools\OpenVSROStudio\modules\MapViewerModule.cpp
-        tools\OpenVSROStudio\modules\ModelViewerModule.cpp
-        tools\OpenVSROStudio\modules\Pk2BrowserModule.cpp
-        tools\OpenVSROStudio\thirdparty\imgui\imgui.cpp
-        tools\OpenVSROStudio\thirdparty\imgui\imgui_draw.cpp
-        tools\OpenVSROStudio\thirdparty\imgui\imgui_tables.cpp
-        tools\OpenVSROStudio\thirdparty\imgui\imgui_widgets.cpp
-        tools\OpenVSROStudio\thirdparty\imgui\imgui_impl_dx9.cpp
-        tools\OpenVSROStudio\thirdparty\imgui\imgui_impl_win32.cpp
-    """)
-    b.link(BIN + '\\OpenVSROStudio.exe', LDFLAGS,
-           st_cc(ST_SOURCES) + [LIBDIR + '\\sro_client.lib'] + LN_ZLIB +
-           CL_DXLIBS + CL_SYSLIBS + ['comdlg32.lib', 'dbghelp.lib'], manifest=1,
-           fail=None if o.DXSDK_LIB is not None else
-           'build.cmd studio needs DXSDK_LIB=^<DirectX 9 SDK Lib folder^> (see targets.py)')
-    b.alias('studio', BIN + '\\OpenVSROStudio.exe')
-
-
 # ---------------------------------------------------------------------- the source lists
 # In link order (see the top). The framework module files of DownloadServer / MachineManager.
 FW_MODULE = files(r"""
