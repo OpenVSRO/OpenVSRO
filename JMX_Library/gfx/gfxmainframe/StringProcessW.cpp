@@ -241,14 +241,18 @@ bool CStringProcessW::IsRealAhead(bool bSkipBlanks)
 }
 
 // 0xB9CFD0. The sign comes from ReadInt; the fraction and the exponent work on the absolute
-// value. BUG(CL-005): the exponent is only read after a fraction ("1.5E3", not "1E3") and only
-// after an upper-case 'E', and its ReadInt writes the caller's *pbValid; without a number the
-// function returns -1.0 and leaves *pbValid unwritten.
+// value. The exponent is accepted after the integer part too and in either case, and its
+// validity goes to a local flag so a bad exponent does not clear the caller's; a failed
+// read clears *pbValid (the original left it unwritten).
 double CStringProcessW::ReadDouble(bool* pbValid, bool bSkipBlanks)
 {
     bool bNumber = IsRealAhead(bSkipBlanks);
     if (!bNumber)
+    {
+        if (pbValid)
+            *pbValid = false;
         return -1.0;
+    }
     if (pbValid)
         *pbValid = bNumber;
     if (bSkipBlanks)
@@ -275,30 +279,30 @@ double CStringProcessW::ReadDouble(bool* pbValid, bool bSkipBlanks)
             dValue = (double)nDigit * dFraction + dValue;
             dFraction = dFraction / 10.0;
         }
-        if (ch == L'E')
+    }
+    if (m_nPos < m_nLen && (m_pszLine[m_nPos] == L'E' || m_pszLine[m_nPos] == L'e'))
+    {
+        ++m_nPos;
+        bool bExpValid = false;
+        int nExp = ReadInt(&bExpValid, false);
+        double dScale;
+        if (nExp < 0)
         {
-            if (m_nPos < m_nLen)
-                ++m_nPos;
-            int nExp = ReadInt(pbValid, false);
-            double dScale;
-            if (nExp < 0)
+            dScale = 0.1;
+            nExp = -nExp;
+        }
+        else
+        {
+            dScale = 10.0;
+        }
+        if (nExp > 0)
+        {
+            double dResult = dValue;
+            do
             {
-                dScale = 0.1;
-                nExp = -nExp;
-            }
-            else
-            {
-                dScale = 10.0;
-            }
-            if (nExp > 0)
-            {
-                double dResult = dValue;
-                do
-                {
-                    dResult = dResult * dScale;
-                } while (--nExp);
-                dValue = dResult;
-            }
+                dResult = dResult * dScale;
+            } while (--nExp);
+            dValue = dResult;
         }
     }
     if (!bPositive)

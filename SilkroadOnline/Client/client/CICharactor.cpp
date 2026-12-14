@@ -2571,12 +2571,9 @@ void CICharactor::ClearEffects()
     }
     m_decoList.clear();
 
-    // BUG(CL-1018): updates still waiting for their hits are dropped without being returned.
+    // Every queued update applies its health and goes back to its pool, pending hits or not.
     for (LList<SHealthUpdate*>::Type::iterator it = m_healthUpdates.begin(); it != m_healthUpdates.end(); ++it)
-    {
-        if (!(*it)->nPendingHits)
-            (*it)->ReturnToPool(this);
-    }
+        (*it)->ReturnToPool(this);
     m_healthUpdates.clear();
 }
 
@@ -2848,9 +2845,10 @@ void CICharactor::ProcessHealthUpdates(SHealthUpdate* pUpdate)
             if (g_dwFrameTime - m_dwHealthUpdateTime > kHealthQueueTimeout)
             {
                 m_dwHealthUpdateTime = g_dwFrameTime;
-                // BUG(CL-1018): the dropped update is not returned to its pool.
+                const int nPendingHits = pFront->nPendingHits;
                 m_healthUpdates.pop_front();
-                BSDebugOutput(s_szHealthDropped, pFront->nPendingHits, (int)m_healthUpdates.size());
+                BSDebugOutput(s_szHealthDropped, nPendingHits, (int)m_healthUpdates.size());
+                pFront->ReturnToPool(this);
             }
             return;
         }

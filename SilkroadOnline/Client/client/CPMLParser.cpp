@@ -216,8 +216,7 @@ BOOL CPMLParser::IsSml2Text(const LWString& strText)
 {
     if (strText.size() <= 13)
         return FALSE;
-    // BUG(CL-1900): the closing-tag test is find() != 0, so a text without "</sml2>" passes too.
-    return strText.substr(0, 6) == L"<sml2>" && strText.find(L"</sml2>") != 0;
+    return strText.substr(0, 6) == L"<sml2>" && strText.find(L"</sml2>") != LWString::npos;
 }
 
 // 0x9B3B60

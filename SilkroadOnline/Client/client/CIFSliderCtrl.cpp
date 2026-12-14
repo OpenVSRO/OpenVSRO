@@ -225,11 +225,10 @@ void CIFSliderCtrl::UpdateThumbDrag()
         rcThumb.top = nTarget;
     m_pThumb->MoveTo(rcThumb.left, rcThumb.top);
 
-    // BUG(CL-1302): the step count is rounded (+0.5) but never truncated before it is multiplied back
-    // by the step, so the value is not snapped to the step and comes out half a step high.
+    // Snap to the step: truncate the rounded step count before multiplying back.
     float fStep = (float)m_nStep;
     float fSteps = (float)((double)m_nThumbOffset / (double)m_nTrackLength * (double)m_nRange / fStep + 0.5);
-    SetPos((int)(fStep * fSteps + (double)m_nMin), TRUE);
+    SetPos((int)(fStep * (int)fSteps + (double)m_nMin), TRUE);
 }
 
 // 0x659620
