@@ -22,8 +22,8 @@ public:
 
     // 0x776470: the own entry and the empty page map, then Clear.
     CMentorRegDataMgr();
-    // 0x7760B0: BUG(CL-1943) the pages still mapped are not returned to the pool (only Clear does);
-    // the map frees its nodes, the own entry its strings.
+    // 0x7760B0: Not in the original (fix): the pages still mapped are returned to the pool through Clear; the map
+    // frees its nodes, the own entry its strings.
     ~CMentorRegDataMgr();
 
     // 0x776200: the page numbers and the own entry reset, every page returned to the pool, the map

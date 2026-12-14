@@ -387,10 +387,10 @@ char CGame::Initialize(int /*nParam*/)
         g_GlobalObj.m_pAudioDevice = m_pAudioDevice;                              // 0xBBDB40
     m_pAudioDevice->SetDistanceRange(100.0f, 300.0f);
     CreateGlobalAudioStream(GetHWnd(), m_pAudioDevice->GetDirectSound(), m_pMusicFM, PostMusicFinishedMessage);
-    if ( m_audioOptions.abMute[SAudioOptions::CHANNEL_MUSIC] )
-        g_pSoundBody->SetMusicVolume(-10000);   // slot 18
-    else
-        g_pSoundBody->SetMusicVolume(ConvertVolumeToAttenuation(m_audioOptions.anVolume[SAudioOptions::CHANNEL_MUSIC]));
+    // Not in the original (fix): the original sets it through g_pSoundBody (slot 18), which keeps the volume
+    // LoadStartupOptions already gave it and so never reaches the new stream; the stream is set itself.
+    SetStreamingMusicVolume(m_audioOptions.abMute[SAudioOptions::CHANNEL_MUSIC]
+        ? DSBVOLUME_MIN : ConvertVolumeToAttenuation(m_audioOptions.anVolume[SAudioOptions::CHANNEL_MUSIC]));
 
     // The video object.
     g_pCamera = new CGFXVideo3d;

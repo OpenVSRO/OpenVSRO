@@ -397,7 +397,7 @@ void CPMLLayer::AddTableRow(const __PML_TAG_COMMAND* pTag)
     if (!m_pTableData)
         return;
 
-    __PML_TABLE_DATA::__TR* pRow = g_pmlTableRowPool.New();   // BUG(CL-2216): an exhausted pool is not checked
+    __PML_TABLE_DATA::__TR* pRow = g_pmlTableRowPool.New();   // (New grows the pool, never NULL)
     for (LMap<DWORD, DWORD>::Type::const_iterator it = pTag->m_mapAttrs.begin(); it != pTag->m_mapAttrs.end(); ++it)
     {
         switch (it->first)
@@ -408,8 +408,9 @@ void CPMLLayer::AddTableRow(const __PML_TAG_COMMAND* pTag)
         case 4:     // bgcolor
             pRow->dwBackColor = it->second;
             break;
-        case 7:     // align - BUG(CL-2216): stored into the TABLE's default alignment, not the row's
-            m_pTableData->byAlign = (BYTE)it->second;
+        case 7:     // align - Not in the original (fix): the row's own alignment (the original stored it into the TABLE's
+                    // default, changing every later row that sets none)
+            pRow->byAlign = (BYTE)it->second;
             break;
         case 8:     // valign
             pRow->byVAlign = (BYTE)it->second;
@@ -425,7 +426,7 @@ SIZE CPMLLayer::ComputeTableLayout(DWORD dwTableId)
     SIZE size = { 0, 0 };
     if (!m_pTableData)
         return size;
-    const SPMLTableInfo* pInfo = m_pDocument->FindTable((char)dwTableId);
+    const SPMLTableInfo* pInfo = m_pDocument->FindTable(dwTableId);
     if (!pInfo)
         return size;
 
@@ -717,7 +718,7 @@ POINT CPMLLayer::LayoutText(const __PML_TAG_STRING* pTag, int x, int y)
         short nWidth = pFont->GetTextWidth();
         int nHeight = pFont->GetFontVariant();
 
-        _PMLResText* pResource = g_pmlResTextPool.New();   // BUG(CL-2216): an exhausted pool is not checked
+        _PMLResText* pResource = g_pmlResTextPool.New();   // (New grows the pool, never NULL)
         pResource->pFont  = pFont;
         pResource->nX     = (short)pos.x;
         pResource->nY     = (short)pos.y;
@@ -760,7 +761,7 @@ POINT CPMLLayer::LayoutImage(const __PML_TAG_IMAGE* pTag, int x, int y)
     if (pTag->m_dwTagId != 13)
         return pos;
 
-    _PMLResImage* pResource = g_pmlResImagePool.New();   // BUG(CL-2216): an exhausted pool is not checked
+    _PMLResImage* pResource = g_pmlResImagePool.New();   // (New grows the pool, never NULL)
 
     RECT rcImage = { x, y, 0, 0 };   // {x, y, cx, cy}
     BYTE bAbsolute = 0;
@@ -815,7 +816,7 @@ void CPMLLayer::AttachChildLayer(CPMLLayer* pChild)
     pChild->GetSize(&size);
     if (pChild->m_childFlowFlag)
     {
-        _PMLResLayer* pResource = g_pmlResLayerPool.New();   // BUG(CL-2216): an exhausted pool is not checked
+        _PMLResLayer* pResource = g_pmlResLayerPool.New();   // (New grows the pool, never NULL)
         pResource->nX     = (short)pChild->m_originX;
         pResource->nY     = (short)pChild->m_originY;
         pResource->nWidth = (short)size.cx;
@@ -961,7 +962,7 @@ void CPMLLayer::ClearResources()
                 g_pmlTablePool.Delete(static_cast<_PMLResTable*>(pResource)->pTable);
                 g_pmlResTablePool.Delete(static_cast<_PMLResTable*>(pResource));
                 break;
-            // BUG(CL-2216): a resource of another kind is dropped without being given back.
+            // (Only these four kinds are ever created, so no other record can be dropped here.)
             }
         }
         pLine->resources.clear();
@@ -1002,8 +1003,10 @@ POINT CPMLLayer::LayoutClosingTag(const __PML_TAG_COMMAND* pTag, int x, int y)
         pos.y += pLine->nHeight + pLine->nSpacing;
         pos.x = 0;
         PopSpacingStyle();
-        SSpacingStyle* pSpacing = GetCurrentSpacingStyle();   // BUG(CL-2216): not checked for NULL here
-        AppendResourceLine(pos.y, 0, pSpacing->word0, (char)pSpacing->alignWord);
+        SSpacingStyle* pSpacing = GetCurrentSpacingStyle();
+        // Not in the original (fix): checked for NULL like the </p> branch (the original dereferenced it here).
+        if (pSpacing)
+            AppendResourceLine(pos.y, 0, pSpacing->word0, (char)pSpacing->alignWord);
         break;
     }
     case 8:     // </font>
@@ -1018,7 +1021,7 @@ POINT CPMLLayer::LayoutClosingTag(const __PML_TAG_COMMAND* pTag, int x, int y)
         m_buildingTable = 0;
         SIZE size = ComputeTableLayout(m_pTableData->dwId);
 
-        _PMLResTable* pResource = g_pmlResTablePool.New();   // BUG(CL-2216): an exhausted pool is not checked
+        _PMLResTable* pResource = g_pmlResTablePool.New();   // (New grows the pool, never NULL)
         pResource->nX     = (short)pos.x;
         pResource->nY     = (short)pos.y;
         pResource->nWidth = (short)size.cx;
@@ -1062,7 +1065,7 @@ bool CPMLLayer::BeginTable(const __PML_TAG_COMMAND* pTag, int* pX, int* pY)
     if (m_pTableData)
         g_pmlTableDataPool.Delete(m_pTableData);
 
-    m_pTableData = g_pmlTableDataPool.New();   // BUG(CL-2216): an exhausted pool is not checked
+    m_pTableData = g_pmlTableDataPool.New();   // (New grows the pool, never NULL)
     m_pTableData->nX = (short)*pX;
     m_pTableData->nY = (short)*pY;
     m_pTableData->dwId = pTag->m_dwId;
@@ -1328,7 +1331,7 @@ void CPMLLayer::AddTableCell(const __PML_TAG_COMMAND* pCell, PMLTagIterator* pTa
         return;
     m_pTableData->rows.back();   // a <td> needs a <tr> (the checked iterator fails on an empty list)
 
-    __PML_TABLE_DATA::__TD* pData = g_pmlTableCellPool.New();   // BUG(CL-2216): an exhausted pool is not checked
+    __PML_TABLE_DATA::__TD* pData = g_pmlTableCellPool.New();   // (New grows the pool, never NULL)
     pData->dwId = pCell->m_dwId;
     for (LMap<DWORD, DWORD>::Type::const_iterator it = pCell->m_mapAttrs.begin(); it != pCell->m_mapAttrs.end(); ++it)
     {

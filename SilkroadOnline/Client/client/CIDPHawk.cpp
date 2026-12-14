@@ -119,9 +119,12 @@ int CIDPHawk::GetClassMetadataValue()
 // 0xA56B00 (slot 7)
 void CIDPHawk::OnCreate(void* pCreateParam)
 {
-    // BUG(CL-1974): no null check; CIDecoSkill creates a hawk without a model for an effect entry.
+    // Not in the original (fix): CIDecoSkill creates a hawk without a model for an effect entry and the original
+    // used it unchecked; such a hawk keeps no model (yaw 0).
     ICompoundObj* pModel = static_cast<ICompoundObj*>(pCreateParam);
     m_pAnimation->m_pAnim = pModel;
+    if (!pModel)
+        return;
     pModel->SetAttachedCallback(static_cast<CAnimationCallback*>(this));
     const float fYaw = pModel->GetYaw();
     m_fTargetYaw  = fYaw;
@@ -145,6 +148,13 @@ void CIDPHawk::SetFlightState(int nState)
 {
     if (m_nFlightState == nState)
         return;
+    // Not in the original (fix): a hawk without a model only changes state (the animation calls would use the
+    // missing model; found by the T106 review).
+    if (!m_pAnimation->m_pAnim)
+    {
+        m_nFlightState = nState;
+        return;
+    }
 
     // Leave the current state.
     switch (m_nFlightState)
@@ -238,7 +248,8 @@ void CIDPHawk::OnRegionShift(const D3DXVECTOR3* pOffset)
     m_vWorldPos += *pOffset;
     m_wRegionId = g_wOriginRegionId;
     m_vLocalPos = m_vWorldPos;
-    m_pAnimation->m_pAnim->OnRegionShift(pOffset);
+    if (m_pAnimation->m_pAnim)      // Not in the original (fix): a hawk without a model
+        m_pAnimation->m_pAnim->OnRegionShift(pOffset);
 }
 
 // 0xA57280 (slot 9)
