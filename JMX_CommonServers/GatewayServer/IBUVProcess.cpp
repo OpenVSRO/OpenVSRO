@@ -32,7 +32,8 @@ void __stdcall IBUVData::Release()
 IBUVData* IBUVData::Alloc()
 {
     IBUVData* pData = g_IBUVDataPool.Alloc();
-    pData->m_bInUse = 1;
+    if (pData)
+        pData->m_bInUse = 1;
     return pData;
 }
 
@@ -125,16 +126,14 @@ CIBUVProcess::~CIBUVProcess()
     }
 }
 
-// BUG(GWCERT-004): the 20000 images made here are never made (the process is enabled only
-// afterwards), and the configured reserve count does not take part.
 bool CIBUVProcess::Initialize(const char* pszCharSet, CTask* pOwnerTask,
                               DWORD dwQueueReserveCount, float fQueuePrepareRatio,
                               int nStringSize)
 {
     const char* pszError;
-    if ((DWORD)nStringSize > 6)
+    if ((DWORD)nStringSize > 6 || (int)dwQueueReserveCount < 0)
     {
-        LogPrintf(0x2000001, "IBUV: Too Long Image String Size : %d !", nStringSize);
+        LogPrintf(0x2000001, "IBUV: Invalid image string size or reserve : %d, %u", nStringSize, dwQueueReserveCount);
         BSAssertFail();
         return false;
     }
@@ -180,8 +179,9 @@ bool CIBUVProcess::Initialize(const char* pszCharSet, CTask* pOwnerTask,
     {
         WCHAR szCharSet[1024];
         memset(szCharSet, 0, sizeof(szCharSet));
-        if (MultiByteToWideChar(m_dwCodePage, 0, pszCharSet, (int)strlen(pszCharSet), szCharSet,
-                                1024) > 255)
+        int nChars = MultiByteToWideChar(m_dwCodePage, 0, pszCharSet, (int)strlen(pszCharSet),
+                                         szCharSet, 1024);
+        if (nChars <= 0 || nChars >= 0xFF)
         {
             pszError = "IBUV: Invalid IBUV CharSet Size, TOO LONG!!!";
             goto fail;
@@ -189,9 +189,11 @@ bool CIBUVProcess::Initialize(const char* pszCharSet, CTask* pOwnerTask,
         LogPrintf(0x2000001, "IBUV: CharSet(%s)", pszCharSet);
         wcscpy_s(m_szCharSet, 0xFF, szCharSet);
     }
-    for (int i = 20000; i; --i)
-        GenerateAndQueueImage();
-    LogPrintf(0x2000001, "IBUV: Preserved image created : (dwImageCount)");
+    // Leave background refill disabled until the initial batch is complete.
+    while (m_deqImage.size() < m_dwQueueReserveCount && QueueImageDuringSetupOrRefill())
+    {
+    }
+    LogPrintf(0x2000001, "IBUV: Preserved image created : %u", (DWORD)m_deqImage.size());
     m_bEnabled = TRUE;
     return true;
 
@@ -259,8 +261,11 @@ closed:
 
 BOOL CIBUVProcess::GenerateAndQueueImage()
 {
-    if (!m_bEnabled)
-        return FALSE;
+    return m_bEnabled && QueueImageDuringSetupOrRefill();
+}
+
+BOOL CIBUVProcess::QueueImageDuringSetupOrRefill()
+{
     IBUVData* pData = IBUVData::Alloc();
     if (!pData)
     {
@@ -354,6 +359,8 @@ void CIBUVProcess::OnMsg_6321(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // ---------------------------------------------------------------------------------------------
 // CIBUVIPBlockMgr
 
+DWORD CIBUVIPBlockMgr::s_dwFailureExpirySeconds = 0;
+
 CIBUVIPBlockMgr::CIBUVIPBlockMgr()
 {
     m_dwFailureIPTolerance = 0;
@@ -368,22 +375,29 @@ void CIBUVIPBlockMgr::AddFailure(DWORD dwIP)
 {
     if (!m_dwFailureIPTolerance)
         return;
-    std::map<DWORD, DWORD>::iterator it = m_mapFailure.find(dwIP);
-    if (it == m_mapFailure.end())
-        m_mapFailure.insert(std::make_pair(dwIP, (DWORD)1));
-    else
-        ++m_mapFailure[dwIP];
+    const __int64 now = _time64(NULL);
+    Failure& failure = m_mapFailure[dwIP];
+    if (failure.Expired(now))
+        failure.count = 0;
+    if (failure.count != MAXDWORD)
+        ++failure.count;
+    if (now > 0)
+        failure.last = now;
 }
 
-// BUG(GWCERT-011): the counts are never reset, so an address stays blocked until the restart.
 bool CIBUVIPBlockMgr::IsBlocked(DWORD dwIP)
 {
     if (!m_dwFailureIPTolerance)
         return false;
-    std::map<DWORD, DWORD>::iterator it = m_mapFailure.find(dwIP);
+    FailureMap::iterator it = m_mapFailure.find(dwIP);
     if (it == m_mapFailure.end())
         return false;
-    return m_dwFailureIPTolerance < it->second;
+    if (it->second.Expired(_time64(NULL)))
+    {
+        m_mapFailure.erase(it);
+        return false;
+    }
+    return m_dwFailureIPTolerance < it->second.count;
 }
 
 // ---------------------------------------------------------------------------------------------

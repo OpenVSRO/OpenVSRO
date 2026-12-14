@@ -73,7 +73,9 @@ CFrustum::CFrustum()
     g_debugMaterial_1112E68.Ambient.r = 1.0f; g_debugMaterial_1112E68.Ambient.g = 1.0f;
     g_debugMaterial_1112E68.Ambient.b = 1.0f; g_debugMaterial_1112E68.Ambient.a = 0.5f;
 
-    // BUG(CL-0999): m_planes[] and m_corners[] are left uninitialized until UpdateFromMatrices.
+    // m_planes[] and m_corners[] start at 0 until UpdateFromMatrices (the original leaves them).
+    memset(m_planes, 0, sizeof(m_planes));
+    memset(m_corners, 0, sizeof(m_corners));
 }
 
 // slot 0 body: 0xBC09C0

@@ -521,8 +521,7 @@ void CGWeatherManager::DrawWeatherOverlay(BYTE byAlpha, BYTE byRed, BYTE byGreen
 
     float fWidth  = (float)g_nBackBufferWidth;
     float fHeight = (float)g_nBackBufferHeight;
-    // BUG(CL-2204): the original leaves the rhw of the four corners uninitialised (stack garbage); the
-    // rewrite uses 1.
+    // rhw 1 (the original leaves the rhw of the four corners uninitialised).
     SOverlayVertex aCorners[4] =
     {
         { 0.0f,   0.0f,    0.0f, 1.0f },

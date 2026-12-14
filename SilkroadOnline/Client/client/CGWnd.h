@@ -131,7 +131,8 @@ public:
     // handlers (GetMessageSenderId). *pDepth is a hop budget decremented by every window visited (1 =
     // this window only, 2 = this and the parent). nMessage packs (code << 16).
     char BubbleMessage(int nId, DWORD dwMessage, const MSG* pMsg, int* pDepth);
-    // 0xB8F1D0: as BubbleMessage but starting at the parent (this only becomes the sender). BUG(CL-1035).
+    // 0xB8F1D0: as BubbleMessage but starting at the parent (this only becomes the sender; without a
+    // parent the sender is cleared).
     char BubbleMessageToParent(int nId, DWORD dwMessage, const MSG* pMsg, int* pDepth);
     // 0xB8F3D0: (x,y) inside the window's hit rectangle (position + extent widened by the hit adjust).
     bool HitTestPoint(int x, int y) const;

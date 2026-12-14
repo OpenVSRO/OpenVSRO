@@ -14,12 +14,12 @@
 // at status 2) the reward window (page 3). Kind 1: the menu closed and the spots. Kind 2,
 // status 4: page 1 (page 2 then) answer 5 prepares and starts the quest with the accept text
 // and saves it when the quest data exists (another answer: the no-reward text); page 2 closes.
-// Kind 2 otherwise: page 2 closes; page 3 pays: without quest data the log (BUG(GS-2464)); no
+// Kind 2 otherwise: page 2 closes; page 3 pays: without quest data the log; no
 // free slot the fail text (page 2); else s_nItemCount single items deleted (the first stack
 // each time; a WORD result other than 1 ends the slot), the pay step 1 saved and the reward
 // (slot 67): fully paid (step 8) the achievement, status 4 again (flags 1, 1), saved, slot 62,
-// the menu closed and the spots; a failed reward is logged. The binary returns void: eax is
-// the last call's result here (0 where it ends on a test).
+// the menu closed and the spots. Early exits preserve the last call result or the
+// status, kind or page arithmetic left in EAX.
 template <class TQuest>
 int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
@@ -53,9 +53,11 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
                                          (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
         }
-        else if (pPlayer->GetQuestStatus(m_dwID) != 2)
+        else
         {
-            return 0;
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 2)
+                return byStatus;
         }
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
@@ -66,7 +68,7 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage == 2)
@@ -75,7 +77,7 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
             return UpdateSpots(pPlayer, pNPC);
         }
         if (pMenu->m_dwPage != 1)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         DWORD dwResponse = pMenu->m_dwResponse;
         pMenu->m_dwPage = 2;
         if (dwResponse != 5)
@@ -98,15 +100,13 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
         return UpdateSpots(pPlayer, pNPC);
     }
     if (pMenu->m_dwPage != 3)
-        return 0;
+        return (int)(pMenu->m_dwPage - 3);
     sBasicQuestData* pPayData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
     if (!pPayData)
     {
-        // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
-        g_pEventGameServer->Log(0x2000000,
-                                "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
-                                m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
-        return 0;   // the binary returns Log's eax (void)
+        return g_pEventGameServer->Log(0x2000000,
+                                       "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
+                                       m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
     }
     DWORD dwResult = 0;
     if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
@@ -118,20 +118,20 @@ int CQMeetrocEct<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
     for (int i = 0; i < TQuest::s_nItemCount; ++i)
     {
         int nSlot = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)TQuest::s_pszItem, 0, 0, 1);
-        pPlayer->DelItem_EXT(0, (DWORD)nSlot, 1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+        int nDeleted = pPlayer->DelItem_EXT(0, (DWORD)nSlot, 1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
         if ((WORD)dwResult != 1)
-            return 0;   // eax: the compare's leftover (not the result)
+            return nDeleted;
     }
     pPayData->m_byPayStep = 1;
     pPlayer->SaveQuestNow(m_dwID);
-    if (!GiveReward(pPlayer, pNPC))
+    int nReward = GiveReward(pPlayer, pNPC);
+    if (!nReward)
     {
-        g_pEventGameServer->Log(0x2000000, "fail pay quest : %s[%d] -> %s", m_strCodeName.c_str(),
-                                m_dwID, pPlayer->GetCharName());
-        return 0;   // the binary returns Log's eax (void)
+        return g_pEventGameServer->Log(0x2000000, "fail pay quest : %s[%d] -> %s",
+                                       m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
     }
     if (pPayData->m_byPayStep != 8)
-        return 0;   // eax: the compare's leftover
+        return nReward;
     pPlayer->AddQuestAchievementCount(m_dwID);
     pPlayer->UpdateQuestStatus(m_dwID, 4, 1, 1);
     pPlayer->SaveQuestNow(m_dwID);

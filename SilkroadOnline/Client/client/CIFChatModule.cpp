@@ -188,9 +188,7 @@ void CIFChatModule::RemoveUser(const LWString* pName)
 void CIFChatModule::ClearChat()
 {
     static_cast<CIFTextBox*>(m_resource.FindValueByKey(CONTROL_CHAT, true))->DeleteAllItems();
-    // BUG(CL-2128): the participants' rows are dropped straight from the list: their heap texts are not
-    // deleted and the box's row count stays as it was (DeleteAllItems would do both).
-    m_pUserList->GetItems()->clear();
+    m_pUserList->DeleteAllItems();
     m_pInput->SetText(L"");
 }
 

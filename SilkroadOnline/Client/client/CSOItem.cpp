@@ -320,7 +320,8 @@ void CSOItem::ReadOptionData(CMsgStreamBuffer* pMsg)
 }
 
 // 0x8BCDF0. The 3/3/14/2 items keep their first two values under the index; the other parameters
-// are (id, value) pairs. BUG(CL-1606): an unknown option id is dereferenced.
+// are (id, value) pairs. A parameter of an unknown option is kept but not looked at (the original
+// dereferences the NULL option).
 void CSOItem::ReadMagicParams(CMsgStreamBuffer* pMsg)
 {
     SItemRecord* pRecord = GetRefObjData();
@@ -347,7 +348,10 @@ void CSOItem::ReadMagicParams(CMsgStreamBuffer* pMsg)
         }
 
         m_mapMagicParams.insert(MagicParamMap::value_type((WORD)param.dwLow, param.dwHigh));
-        SMagicOptionRecord* pOption = g_GlobalDataManager.FindMagicOption(param.dwLow)->GetData();
+        CMagicOptionData* pOptionData = g_GlobalDataManager.FindMagicOption(param.dwLow);
+        if (!pOptionData)
+            continue;
+        SMagicOptionRecord* pOption = pOptionData->GetData();
         if (pOption->strMOptName128 == s_szReinforceItem)
             m_bHasReinforceParam = 1;
         if (IsNegativeOption(pOption) && m_byPositiveParamNum)
@@ -651,11 +655,14 @@ BOOL CSOItem::ConsumeReinforceCharge()
     return FALSE;
 }
 
-// 0x8BE3A0. BUG(CL-1608): an item kind without a magicoptionassign.txt row is dereferenced.
+// 0x8BE3A0. An item kind without a magicoptionassign.txt row has no options (the original reads
+// through NULL).
 void CSOItem::CollectCategoryOptions()
 {
     SItemRecord* pRecord = GetRefObjData();
     SMagicOptionAssign* pAssign = g_GlobalDataManager.FindMagicOptionAssign(pRecord->GetTID3(), pRecord->GetTID4());
+    if (!pAssign)
+        return;
     for (LList<LWString>::Type::iterator it = pAssign->listOptions.begin(); it != pAssign->listOptions.end(); ++it)
     {
         LWString strName(*it);
@@ -890,9 +897,10 @@ void CSOItem::UpdateSetBonus(BOOL bApply)
     if (bApply)
     {
         int nEquipped = static_cast<CCObjCharacter*>(g_pLocalPlayer->m_pAnimation)->GetEquippedSetCount(pRecord->dwSetId);
-        // BUG(CL-1609): a set id without a refsetitemgroup.txt row is dereferenced.
+        // A set id without a refsetitemgroup.txt row gives no bonus (the original reads through
+        // NULL).
         SRefSetItemGroup* pSet = g_GlobalDataManager.FindSetItemGroup(pRecord->dwSetId);
-        if (nEquipped >= 2)
+        if (nEquipped >= 2 && pSet)
         {
             int nCount = nEquipped;
             while (nCount > 0 && !pSet->adwBonusGroupId[nCount - 1])
@@ -904,7 +912,8 @@ void CSOItem::UpdateSetBonus(BOOL bApply)
                 for (LList<SMagicOptGroupRecord*>::Type::iterator it = groups.begin(); it != groups.end(); ++it)
                 {
                     SMagicOptGroupRecord* pGroup = *it;
-                    if (g_GlobalDataManager.GetMagicOptionRecord(pGroup->dwValue24)->strMOptName128 == s_szReinforceItemSet)
+                    SMagicOptionRecord* pOption = g_GlobalDataManager.GetMagicOptionRecord(pGroup->dwValue24);
+                    if (pOption && pOption->strMOptName128 == s_szReinforceItemSet)
                     {
                         m_bySetBonusLevel = (BYTE)pGroup->dwValue2C;
                         ApplyAllStatRolls(pRecord->wTypeBits);
@@ -974,12 +983,13 @@ bool CSOItem::IsRepairable()
     return true;
 }
 
-// 0x8BD660. BUG(CL-1606): an unknown option id is dereferenced.
+// 0x8BD660. A parameter of an unknown option is skipped (the original dereferences it).
 bool CSOItem::HasRepairParam()
 {
     for (MagicParamMap::iterator it = m_mapMagicParams.begin(); it != m_mapMagicParams.end(); ++it)
     {
-        if (g_GlobalDataManager.FindMagicOption(it->first)->GetData()->strMOptName128 == s_szRepair)
+        CMagicOptionData* pOption = g_GlobalDataManager.FindMagicOption(it->first);
+        if (pOption && pOption->GetData()->strMOptName128 == s_szRepair)
             return true;
     }
     return false;

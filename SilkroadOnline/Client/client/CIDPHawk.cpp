@@ -206,12 +206,15 @@ int CIDPHawk::OnAnimationEvent(int nEvent, int nParam2, int /*nParam3*/)
                 result.byFlags     = 1;
                 result.nDamage     = m_wDamage & 0x7FFF;
                 result.pRef        = NULL;
-                // BUG(CL-1964): the damage effect is used without checking its allocation.
+                // No damage effect when its allocation fails (the original uses the NULL).
                 void* pBlock = MemCacheAlloc(sizeof(CIDecoDamageEffect));
                 CIDecoDamageEffect* pDamage = pBlock ? new (pBlock) CIDecoDamageEffect() : NULL;
-                pDamage->InitializeDamageEffects(NULL, this, pTarget, m_pLauncher->m_pEffectDef->afterimage.pFile,
-                                                 &result, nSkillId, 0, 1, NULL);
-                pTarget->AddAttachedEntity(pDamage);
+                if (pDamage)
+                {
+                    pDamage->InitializeDamageEffects(NULL, this, pTarget, m_pLauncher->m_pEffectDef->afterimage.pFile,
+                                                     &result, nSkillId, 0, 1, NULL);
+                    pTarget->AddAttachedEntity(pDamage);
+                }
                 // result's destructor releases its (empty) health-update reference.
             }
             else
@@ -393,19 +396,19 @@ float ApproachAngle(float fCurrent, float fTarget, float fStep)
         return fTarget;
     const float fDistance = fDelta < 0.0f ? fDelta * -1.0f : fDelta;
 
-    // BUG(CL-1972): the "close enough" tests compare fStep with the signed fDelta, so a target below the
-    // current angle (fDelta < 0) is always reached at once instead of turned to step by step.
+    // The "close enough" tests use the distance (the original compares fStep with the signed fDelta, so
+    // a target below the current angle is reached at once).
     float fResult;
     if (fDistance > kPi)
     {
         // The short way crosses 0 / 2*PI.
-        if (fStep >= kTwoPi - fDistance || fStep >= fDelta)
+        if (fStep >= kTwoPi - fDistance)
             return fTarget;
         fResult = fDelta > 0.0f ? fCurrent - fStep : fCurrent + fStep;
     }
     else
     {
-        if (fStep >= fDelta)
+        if (fStep >= fDistance)
             return fTarget;
         fResult = fDelta <= 0.0f ? fCurrent - fStep : fCurrent + fStep;
     }

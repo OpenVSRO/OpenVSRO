@@ -1,4 +1,5 @@
 #include "ContentUser.h"
+#include <vector>
 
 #include "GlobalManagerDB.h"
 #include "GlobalManagerJobs.h"
@@ -188,6 +189,7 @@ void sContentUser::UpdatePlayTime()
 
 DWORD ContentUser_TakeUnregisteredCount()
 {
+    CSingleLockBS lock(&g_ContentUserManager.m_cs, TRUE);
     DWORD dw = g_ContentUserManager.m_dwUnregistered;
     g_ContentUserManager.m_dwUnregistered = 0;
     return dw;
@@ -195,6 +197,7 @@ DWORD ContentUser_TakeUnregisteredCount()
 
 DWORD ContentUser_TakeRegisteredCount()
 {
+    CSingleLockBS lock(&g_ContentUserManager.m_cs, TRUE);
     DWORD dw = g_ContentUserManager.m_dwRegistered;
     g_ContentUserManager.m_dwRegistered = 0;
     return dw;
@@ -249,6 +252,7 @@ void CSingleIPContentUserMap::ReleaseAll()
 CContentUserManager::CContentUserManager()
 {
     m_bChanged = FALSE;
+    ZeroMemory(&m_stLastLogin, sizeof(m_stLastLogin));
     m_nDailyVisited = 0;
     m_nTotalVisited = 0;
     m_dwRegistered = 0;
@@ -293,7 +297,8 @@ CSingleIPContentUserMap* CContentUserManager::AddIP(DWORD dwIP, BOOL bFranchise)
 
 BYTE CContentUserManager::CheckLogin(DWORD dwJID, DWORD dwIP)
 {
-    if (Find(dwJID))
+    CSingleLockBS lock(&m_cs, TRUE);
+    if (m_mapUser.find(dwJID) != m_mapUser.end())
         return 1;
     CSingleIPContentUserMap* pMap = FindIP(dwIP);
     if (pMap)
@@ -306,8 +311,20 @@ BYTE CContentUserManager::CheckLogin(DWORD dwJID, DWORD dwIP)
     return 0;
 }
 
+void CContentUserManager::ResetDailyVisitorsIfNeeded(const SYSTEMTIME& st)
+{
+    if (st.wYear != m_stLastLogin.wYear || st.wMonth != m_stLastLogin.wMonth ||
+        st.wDay != m_stLastLogin.wDay)
+    {
+        m_setDailyJID.clear();
+        m_nDailyVisited = 0;
+    }
+}
+
 BYTE CContentUserManager::Register(sContentUser* pUser)
 {
+    // Keep admission, both indexes and visit counters in the same critical section.
+    CSingleLockBS lock(&m_cs, TRUE);
     BYTE byResult = CheckLogin(pUser->dwJID, pUser->dwIP);
     if (byResult)
         return byResult;
@@ -315,7 +332,6 @@ BYTE CContentUserManager::Register(sContentUser* pUser)
     GetLocalTime(&st);
     sContentUser* pNew;
     {
-        CSingleLockBS lock(&m_cs, TRUE);
         CSingleIPContentUserMap* pMap = FindIP(pUser->dwIP);
         if (!pMap)
         {
@@ -351,11 +367,7 @@ BYTE CContentUserManager::Register(sContentUser* pUser)
     DWORD dwJID = pNew->dwJID;
     ++m_dwRegistered;
     m_bChanged = TRUE;
-    if (st.wDay != m_stLastLogin.wDay)
-    {
-        m_setDailyJID.clear();
-        m_nDailyVisited = 0;
-    }
+    ResetDailyVisitorsIfNeeded(st);
     m_stLastLogin = st;
     if (m_setDailyJID.find(dwJID) == m_setDailyJID.end())
     {
@@ -415,6 +427,7 @@ int CContentUserManager::UnregisterByAgent(WORD wAgentBodyID)
         it = itNext;
         ++nCount;
     }
+    m_dwUnregistered += nCount;
     m_nUserCount = (int)m_mapUser.size();
     m_bChanged = TRUE;
     return nCount;
@@ -546,6 +559,11 @@ void CContentUserManager::WriteBillingUserList(CMassiveMsg* pMsg)
 
 void CContentUserManager::ResetPlayTimes()
 {
+    CSingleLockBS lock(&m_cs, TRUE);
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    // A login may already have rolled the visit set over before the midnight timer ran.
+    ResetDailyVisitorsIfNeeded(st);
     for (ContentUserMap::iterator it = m_mapUser.begin(); it != m_mapUser.end(); ++it)
         it->second->PlayTime.SetNow();
 }
@@ -565,6 +583,9 @@ void CContentUserManager::RemoveAll()
     m_setTotalJID.clear();
 }
 
+// Stage rows so an unsuccessful refresh preserves the active admission limits.
+typedef std::vector<FRANCHISE_IP_ROW> FranchiseIPRows;
+
 int CContentUserManager::OnFranchiseIPRow(DWORD dwQuery, DWORD)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
@@ -575,10 +596,7 @@ int CContentUserManager::OnFranchiseIPRow(DWORD dwQuery, DWORD)
         pRow->nCapacity = 0;
         return 1;
     }
-    CSingleIPContentUserMap* pMap = AddIP(pRow->dwIP, TRUE);
-    pMap->SetLimit(pRow->nCapacity);
-    pMap->m_bFranchise = TRUE;
-    ++m_nFranchiseIPCount;
+    static_cast<FranchiseIPRows*>(pQuery->m_pUserData)->push_back(*pRow);
     return 1;
 }
 
@@ -587,30 +605,46 @@ int ContentUser_LoadFranchiseIPs()
     CContentUserManager* pManager = &g_ContentUserManager;
     CSingleLockBS lock(&pManager->m_cs, TRUE);
     FRANCHISE_IP_ROW row;
+    FranchiseIPRows rows;
     CDBQuery query;
     memset(&query, 0, sizeof(query));
+    query.m_pUserData = &rows;
     query.m_pBuffer = (BYTE*)&row;
     query.m_pSession = g_pAccountDBSession;
     query.m_nRowSize = sizeof(row);
     query.m_nBufferSize = sizeof(row);
     CClassTrigger<CContentUserManager>* pTrigger =
         new CClassTrigger<CContentUserManager>(pManager);
-    if (pTrigger)
-        pTrigger->m_pfnTrigger2 = &CContentUserManager::OnFranchiseIPRow;
+    if (!pTrigger)
+        return -1;
+    pTrigger->m_pfnTrigger2 = &CContentUserManager::OnFranchiseIPRow;
     query.m_pTrigger = pTrigger;
     query.m_nSession = 1;
-    pManager->m_nFranchiseIPCount = 0;
-    for (ContentUserIPMap::iterator it = pManager->m_mapIP.begin();
-         it != pManager->m_mapIP.end(); ++it)
-    {
-        it->second->m_bFranchise = FALSE;
-    }
-    if (query.ExecuteFormat("select ip, capacity from SK_gamebang_ip") < 0)
+    strcpy_s(query.m_szQuery, sizeof(query.m_szQuery), "select ip, capacity from SK_gamebang_ip");
+    if (query.ExecuteSingleSelect() < 0)
     {
         delete query.m_pTrigger;
         return -1;
     }
     delete query.m_pTrigger;
+    for (ContentUserIPMap::iterator it = pManager->m_mapIP.begin();
+         it != pManager->m_mapIP.end(); ++it)
+    {
+        if (it->second->m_bFranchise)
+        {
+            // Existing users stay connected when the new limit is below occupancy.
+            it->second->m_nLimit = ContentUser_IsOfficialIP(it->first) ? -1 : g_nMaxUserPerIP;
+            it->second->m_bFranchise = FALSE;
+        }
+    }
+    for (size_t i = 0; i < rows.size(); ++i)
+    {
+        const FRANCHISE_IP_ROW& entry = rows[i];
+        CSingleIPContentUserMap* pMap = pManager->AddIP(entry.dwIP, TRUE);
+        pMap->m_nLimit = entry.nCapacity;
+        pMap->m_bFranchise = TRUE;
+    }
+    pManager->m_nFranchiseIPCount = (int)rows.size();
     LogPrintf(0, "franchied ip refreshed : %d", pManager->m_nFranchiseIPCount);
     return pManager->m_nFranchiseIPCount;
 }

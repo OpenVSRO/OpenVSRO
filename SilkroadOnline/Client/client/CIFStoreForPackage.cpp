@@ -121,6 +121,7 @@ namespace
 // 0x6D53C0
 CIFStoreForPackage::CIFStoreForPackage()   // : CIFMainFrame() (0x816F20)
     : m_apTabs(NULL),
+      m_apPackageSlots(NULL),
       m_bSellCursor(FALSE),
       m_nCurTab(0),
       m_nCurPage(0),
@@ -140,7 +141,11 @@ CIFStoreForPackage::~CIFStoreForPackage()
         delete[] m_apTabs;      // the original frees the operator-new block with free()
         m_apTabs = NULL;
     }
-    // BUG(CL-2126): m_apPackageSlots (operator new 0x78 in OnCreate) is never freed.
+    if ( m_apPackageSlots )
+    {
+        delete[] m_apPackageSlots;
+        m_apPackageSlots = NULL;
+    }
 }
 
 // 0x6D5490

@@ -1,9 +1,9 @@
-# Builds the server executables, the launcher, the client and GFXFileManager.dll on every push to
-# master (and on demand) with the repository's portable VC++ 2005 SP1 toolchain (build.cmd: targets.py
-# through Ninja, toolchain/fetch_ninja.ps1), and the Rust
-# certification / billing server (tools/CertificationServer) with cargo, uploads them as
-# workflow artifacts and publishes them as a release (vX.Y.Z, the patch number of the highest
-# existing version + 1; one asset per file, no PDBs) when every build succeeded.
+# Builds the server executables (the certification / billing server CertificationServer.exe
+# included), the launcher, the client and GFXFileManager.dll on every push to master (and on
+# demand) with the repository's portable VC++ 2005 SP1 toolchain (build.cmd: targets.py through
+# Ninja, toolchain/fetch_ninja.ps1), uploads them as workflow artifacts and publishes them as a
+# release (vX.Y.Z, the patch number of the highest existing version + 1; one asset per file, no
+# PDBs) when every build succeeded.
 #
 # Crash reporting (not in the originals, JMX_Library/BSLib/CrashReport.h): the version job computes
 # vX.Y.Z before the builds, so every exe reports the release it is published as
@@ -11,11 +11,10 @@
 # (build/bin, never release assets) to the symbol endpoint of the crash intake: the repository
 # secrets KESTREL_SYMBOLS_URL and KESTREL_UPLOAD_TOKEN; without them (forks) the step is skipped.
 # Crash reporting is on by default: the build jobs compile the intake's minidump URL in
-# (CRASH_REPORT_URL from the secret KESTREL_MINIDUMP_URL), the certification job the Sentry DSN
-# (OPENVSRO_SENTRY_DSN from the secret KESTREL_DSN). The secrets reach the steps only through env
-# and are trimmed and masked, never echoed; without them (forks) nothing is compiled in.
-# Server.cfg CrashReportURL, Setting\CrashReport.ini URL= and Certification.xml CrashReportDsn
-# override it per installation ("off" turns it off).
+# (CRASH_REPORT_URL from the secret KESTREL_MINIDUMP_URL). The secrets reach the steps only through
+# env and are trimmed and masked, never echoed; without them (forks) nothing is compiled in.
+# Server.cfg CrashReportURL and Setting\CrashReport.ini URL= override it per installation ("off"
+# turns it off).
 #
 # No key is compiled in: the servers read the silk data and _CertifyUser keys from Server.cfg
 # (docs/INSTALL.md, step 7) and the pack file key of the launcher and the client is built in, so
@@ -136,6 +135,8 @@ jobs:
               build/bin/GatewayServer.exe
               build/bin/DownloadServer.exe
               build/bin/MachineManager.exe
+              build/bin/CertificationServer.exe
+              build/bin/ServerFrameworkRes.dll
               build/bin/FarmManager.exe
               build/bin/AgentServer.exe
               build/bin/GlobalManager.exe
@@ -258,53 +259,8 @@ jobs:
           path: ${{ matrix.files }}
           if-no-files-found: error
 
-  # The certification / billing server (tools/CertificationServer, Rust): the runner's stable
-  # MSVC toolchain, the locked dependency versions, the unit and loopback tests (the tests against
-  # the original binaries are ignored by default).
-  # Crash reporting: the Sentry DSN (secret KESTREL_DSN) and the release are compiled in
-  # (option_env! in src/crash_report.rs).
-  certification:
-    needs: [version]
-    runs-on: windows-2022
-    defaults:
-      run:
-        working-directory: tools/CertificationServer
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            tools/CertificationServer/target
-          key: cargo-${{ hashFiles('tools/CertificationServer/Cargo.lock') }}
-      # trimmed of stray line breaks / spaces, masked, passed on through GITHUB_ENV; never echoed
-      - name: Crash report DSN and release
-        shell: bash
-        env:
-          KESTREL_DSN: ${{ secrets.KESTREL_DSN }}
-          NEXT: ${{ needs.version.outputs.tag }}
-        run: |
-          echo "OPENVSRO_RELEASE=openvsro@$NEXT" >> "$GITHUB_ENV"
-          dsn=$(printf %s "$KESTREL_DSN" | tr -d '\r\n ')
-          if [ -z "$dsn" ]; then
-            echo "No KESTREL_DSN secret: no crash report DSN compiled in."
-            exit 0
-          fi
-          echo "::add-mask::$dsn"
-          echo "OPENVSRO_SENTRY_DSN=$dsn" >> "$GITHUB_ENV"
-      - name: cargo test
-        run: cargo test --release --locked
-      - name: cargo build
-        run: cargo build --release --locked
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CertificationServer__certification
-          path: tools/CertificationServer/target/release/CertificationServer.exe
-          if-no-files-found: error
-
   release:
-    needs: [version, build, certification]
+    needs: [version, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -342,24 +298,21 @@ jobs:
           {
             echo "Built from $short by the Build workflow (run $GITHUB_RUN_ID)."
             echo
-            echo "One zip per part: Servers, GameServer, Client (sro_client.exe, Silkroad.exe,"
-            echo "GFXFileManager.dll), SMC (smc.exe, CommonGuiControl.dll, SMPlugins\\; start with"
-            echo "\`smc.exe 1\`, see docs/INSTALL.md) and CertificationServer."
+            echo "One zip per part: Servers (CertificationServer.exe included), GameServer, Client"
+            echo "(sro_client.exe, Silkroad.exe, GFXFileManager.dll) and SMC (smc.exe,"
+            echo "CommonGuiControl.dll, SMPlugins\\; start with \`smc.exe 1\`, see docs/INSTALL.md)."
             echo
             echo "No key is compiled in. Before starting the servers, put the keys of your setup into"
             echo "Server.cfg: \`SilkDataHashKey\` in the \`SR_GameServer\` block and \`CertifyUserKey\` in the"
             echo "\`GatewayServer\` block (tools/gen_silk_constants.py and tools/gen_certify_constants.py"
             echo "write them from your own original exes; docs/INSTALL.md, step 7)."
             echo
-            echo "Crash reporting is on by default (not in the originals): the servers, sro_client.exe,"
-            echo "Silkroad.exe and CertificationServer.exe send their crashes to the OpenVSRO developers"
-            echo "(release \`openvsro@$next\`): the C++ programs a minidump of crashes and asserts (one per"
-            echo "assert site per 10 minutes; threads, stacks, part of the process memory - for the client"
-            echo "this can include character and account data), the certification server the message and"
-            echo "stack of a panic. To turn it off: servers"
-            echo "\`CrashReportURL \"off\"\` in the \`Common\` block of Server.cfg; client and launcher"
-            echo "\`URL=off\` in the \`[CrashReport]\` section of Setting\\CrashReport.ini; certification server"
-            echo "\`<CrashReportDsn>off</CrashReportDsn>\` in Certification.xml. See docs/INSTALL.md,"
-            echo "\"Crash reports\"."
+            echo "Crash reporting is on by default (not in the originals): the servers, sro_client.exe"
+            echo "and Silkroad.exe send their crashes to the OpenVSRO developers (release"
+            echo "\`openvsro@$next\`): a minidump of crashes and asserts (one per assert site per 10"
+            echo "minutes; threads, stacks, part of the process memory - for the client this can include"
+            echo "character and account data). To turn it off: servers \`CrashReportURL \"off\"\` in the"
+            echo "\`Common\` block of Server.cfg; client and launcher \`URL=off\` in the \`[CrashReport]\`"
+            echo "section of Setting\\CrashReport.ini. See docs/INSTALL.md, \"Crash reports\"."
           } > notes.md
           gh release create "$next" dist/* --target "$GITHUB_SHA" --title "$next" --notes-file notes.md

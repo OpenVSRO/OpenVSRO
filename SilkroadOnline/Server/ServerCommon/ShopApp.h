@@ -34,8 +34,7 @@ public:
     CShopAppGroup();
     // Slot 0 (0x5ECF80 in the base, a folded body): the new shop application.
     virtual CShopApp* CreateShopApp();                                      // 0
-    // CShopAppGroup::dtor (0x616880; deleting slot 1 0x616930): the maps, then the vector's
-    // buffer (the shops are not freed).
+    // 0x616880: release the owned shops while their stock indexes are still alive.
     virtual ~CShopAppGroup();                                               // 1
 
     // sub_867540 (package item in edi, group pushed; CShopApp::LoadStockQuantity): asserts the
@@ -85,7 +84,7 @@ C_ASSERT(sizeof(CShopAppGroup) == 0x30);
 class CShopApp
 {
 public:
-    // sub_866F80: the vftable, +08 and +04 cleared; +0C stays uninitialised.
+    // sub_866F80: start without a group, reference or goods.
     CShopApp();
     // Slot 0 is pure (__purecall): the package item of the shop (CGShop: a CGPackageItem).
     virtual CPackageItem* CreatePackageItem() = 0;                          // 0
@@ -97,8 +96,7 @@ public:
     virtual int Initialize(CShopAppGroup* pGroup, const RefShop* pRefShop); // 2
     // CShopApp::vf03 (0x867450): asserts without the _RefShop row, then BuildGoods; 1.
     virtual int LoadGoods();                                                // 3
-    // CShopApp::vf04 (0x867470): the goods list is emptied (sub_867CE0: erase of the whole
-    // range; the list object and its tab vectors stay). 1. See BUG(GS-2730).
+    // 0x867470: release only this shop's packages and stock bindings.
     virtual int ReleaseGoods();                                             // 4
     // CShopApp::vf05 (0x867480, chunk 119; four arguments): the price of *pwCount of the
     // package item for every currency of its _RefPackageItem price into *pPrice
@@ -131,8 +129,7 @@ public:
 public:
     CShopAppGroup*      m_pGroup;       // +04 set by Initialize
     const RefShop*      m_pRefShop;     // +08 set by Initialize
-    // +0C: the goods list; the data model owns it (one list per _RefShop ID, shared by every
-    // shop of the row).
+    // +0C: the data model owns one list per shop instance.
     ShopGoods*          m_pGoods;       // +0C
 };
 
@@ -141,7 +138,7 @@ C_ASSERT(sizeof(CShopApp) == 0x10);
 // ---------------------------------------------------------------------------------------------
 // CShopDataModel (RTTI CShopDataModel / CSingletonT<CShopDataModel>, vftable 0xB12C6C with the
 // deleting destructor only, 0x10 bytes; the object 0xD23708, created by sub_8668C0 and
-// destroyed by sub_8669B0 of chunks 82 / 119): the goods lists by _RefShop ID.
+// destroyed by sub_8669B0 of chunks 82 / 119): the goods lists by shop instance.
 
 class CShopDataModel : public CSingletonT<CShopDataModel>
 {
@@ -152,18 +149,14 @@ public:
     // tab vector and every list are freed, then the map; g_pShopDataModel is cleared.
     virtual ~CShopDataModel();                                              // 0
 
-    // sub_866BE0 (__stdcall model, shop): asserts the shop and its _RefShop row. The list of
-    // the row's ID when there is one; otherwise a new list: per tab of the row (asserted
-    // without tabs) a tab vector of the tab's goods slot count (asserted above 240, all NULL),
-    // and per goods of the tab a new package item of the shop (slot 0) initialised with the
-    // shop and the goods' _RefPackageItem row (asserted), then its stock quantity record and
-    // its stock period; the goods' slot must be inside the vector and empty (both asserted;
-    // the vector index throws outside). The list joins the map and is returned.
-    // See BUG(GS-2730).
+    // sub_866BE0: build the tabs and group-specific stock records once per shop.
+    // Skip duplicate or invalid slots before allocating their packages.
     ShopGoods* GetGoods(CShopApp* pShop);                                   // 0x866BE0
 
 public:
-    std::map<DWORD, ShopGoods*>     m_mapGoods;     // +04 by _RefShop ID
+    void ReleaseGoods(CShopApp* pShop);
+    typedef std::map<CShopApp*, ShopGoods*> GoodsMap;
+    GoodsMap m_mapGoods;                            // +04
 };
 
 C_ASSERT(sizeof(CShopDataModel) == 0x10);

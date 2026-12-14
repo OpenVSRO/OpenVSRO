@@ -34,7 +34,7 @@ namespace
 CArticleWindow::CArticleWindow(CWnd* pParent)
     : CDialog(CArticleWindow::IDD, pParent)
 {
-    m_hLinkCursor = NULL;
+    m_hLinkCursor = LoadCursor(NULL, IDC_HAND);
     m_hOldCursor = NULL;
     m_bOverLink = false;
     m_bLinkUnderline = true;
@@ -101,7 +101,8 @@ HINSTANCE CArticleWindow::OpenUrl(LPCSTR pszUrl, int nShowCmd)
         *pszArg = 0;
     else
         pszArg = szKey + lstrlenA(szKey) - 1;
-    // BUG(LD-142): the URL is appended to the 520-byte buffer without a length check.
+    if (lstrlenA(szKey) + 1 + lstrlenA(pszUrl) >= (int)sizeof(szKey))
+        return hResult;
     lstrcatA(pszArg, " ");
     lstrcatA(pszArg, pszUrl);
     return (HINSTANCE)(UINT_PTR)WinExec(szKey, nShowCmd);
@@ -131,7 +132,6 @@ void CArticleWindow::Redraw()
     m_HTMLDrawer.Draw(&m_back.dc, m_ScrollBar.GetPos(), m_crLink, m_bLinkUnderline);
 }
 
-// BUG(LD-141): m_hLinkCursor is never set; leaving a link sets the cursor to NULL.
 void CArticleWindow::OnTimer(UINT_PTR nIDEvent)
 {
     if (nIDEvent != TIMER_LINK_HOVER)
@@ -170,7 +170,7 @@ void CArticleWindow::OnTimer(UINT_PTR nIDEvent)
             Redraw();
             ::InvalidateRect(m_hWnd, NULL, TRUE);
         }
-        if (m_bOverLink)
+        if (m_bOverLink && m_hOldCursor)
             SetCursor(m_hOldCursor);
         m_bOverLink = false;
     }
@@ -238,8 +238,6 @@ BOOL CArticleWindow::OnMouseWheelDefault(UINT nFlags, short zDelta, CPoint pt)
     return (BOOL)Default();
 }
 
-// BUG(LD-143): window_update.dat is copied with its position added to its size.
-// BUG(LD-100): the back buffer and background bitmaps are deleted while selected.
 void CArticleWindow::CreateBackBuffers()
 {
     CDC* pDC = CDC::FromHandle(::GetDC(m_hWnd));
@@ -248,6 +246,7 @@ void CArticleWindow::CreateBackBuffers()
     bmBack.Attach(CreateCompatibleBitmap(pDC->m_hDC, m_rcClient.right - m_rcClient.left,
                                          m_rcClient.bottom - m_rcClient.top));
     m_back.pOldBitmap = m_back.dc.SelectObject(&bmBack);
+    bmBack.Detach();
     m_back.dc.SetBkMode(TRANSPARENT);
     m_back.dc.SetTextColor(RGB(0, 0, 0));
 
@@ -259,7 +258,7 @@ void CArticleWindow::CreateBackBuffers()
     else
         GetImageBitmap("\\Launcher_Europe\\bg_4.dat", &bmBg);
     m_bg.dc.SelectObject(&bmBg);
-    bmBg.DeleteObject();
+    bmBg.Detach();
 
     // The panel frame drawn into the background image.
     CDC dcFrame;
@@ -269,8 +268,8 @@ void CArticleWindow::CreateBackBuffers()
     CBitmap* pOldFrame = dcFrame.SelectObject(&bmFrame);
     REF_RECT refFrame = GetRefRect(REF_ARTICLE_FRAME);
     REF_RECT refPos = GetRefRect(REF_ARTICLE_IMAGE);
-    BitBlt(m_bg.dc.m_hDC, refPos.nX, refPos.nY, refPos.nX + refFrame.nWidth,
-           refPos.nY + refFrame.nHeight, dcFrame.m_hDC, 0, 0, SRCCOPY);
+    BitBlt(m_bg.dc.m_hDC, refPos.nX, refPos.nY, refFrame.nWidth, refFrame.nHeight,
+           dcFrame.m_hDC, 0, 0, SRCCOPY);
     dcFrame.SelectObject(pOldFrame);
     bmFrame.DeleteObject();
     dcFrame.DeleteDC();
@@ -307,17 +306,11 @@ BOOL CArticleWindow::Init()
     return DrawBackground();
 }
 
-// Only the back buffer's old bitmap is selected back (the background's was not kept); the
-// default WM_DESTROY handling is skipped. (The original calls the protected static
-// CDC::SelectGdiObject, ::SelectObject plus CGdiObject::FromHandle; the handle object is not used.)
+// The DCs are deleted with their bitmaps; the default WM_DESTROY handling is skipped.
 void CArticleWindow::OnDestroy()
 {
-    if (m_bg.pOldBitmap)
-        ::SelectObject(m_bg.dc.m_hDC, m_bg.pOldBitmap->m_hObject);
-    m_bg.dc.DeleteDC();
-    if (m_back.pOldBitmap)
-        ::SelectObject(m_back.dc.m_hDC, m_back.pOldBitmap->m_hObject);
-    m_back.dc.DeleteDC();
+    DeleteMemDC(m_bg.dc);
+    DeleteMemDC(m_back.dc);
 }
 
 BOOL CArticleWindow::ShowNotice(const CLIENT_NOTICE* pNotice)

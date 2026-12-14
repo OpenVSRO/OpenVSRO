@@ -66,13 +66,12 @@ BOOL IsSkillInstance(DWORD dwInstanceId, CIDecoSkill* pDeco)
         return FALSE;
 
     // The casters of the new and of the registered decoration, for whoever looks at the crash.
-    // BUG(CL-1973): the character names are used as the format strings.
     wchar_t szNewCaster[256];
     wchar_t szOldCaster[256];
     if (pDeco && pDeco->m_pCaster)
-        swprintf_s(szNewCaster, 256, pDeco->m_pCaster->m_strName.c_str());
+        _snwprintf_s(szNewCaster, 256, _TRUNCATE, L"%s", pDeco->m_pCaster->m_strName.c_str());
     if (CICharactor* pOldCaster = it->second->m_pCaster)
-        swprintf_s(szOldCaster, 256, pOldCaster->m_strName.c_str());
+        _snwprintf_s(szOldCaster, 256, _TRUNCATE, L"%s", pOldCaster->m_strName.c_str());
     TriggerFatalError();
     return TRUE;
 }

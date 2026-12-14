@@ -56,13 +56,14 @@ void CClientNet::GetServerNotice(SServerNotice* pNotice)
     memcpy(pNotice, &g_ClientNetShared.b34, sizeof(SServerNotice));
 }
 
-// BUG(CL-1050): the message is never released (the other senders release it after SendMsg).
 int CClientNet::SendStringRequest(const ClientNetString* pstr)
 {
     CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
     pMsg->SetOpcode(GATEWAY_MSG_STRING_REQ);
     *pMsg << pstr->c_str();
-    return g_pBSNet->SendMsg(g_pClientNetData->m_dwSessionID, pMsg);
+    int nResult = g_pBSNet->SendMsg(g_pClientNetData->m_dwSessionID, pMsg);
+    g_pBSNet->ReleaseMsg(pMsg);
+    return nResult;
 }
 
 void CClientNet::SetShardListFormat(DWORD dwFormat)

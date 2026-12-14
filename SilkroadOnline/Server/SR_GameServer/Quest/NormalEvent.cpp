@@ -122,10 +122,16 @@ CQuestScriptData::CQuestScriptData()
     m_Place.y = 0.0f;
     m_Place.x = 0.0f;
     memset(&m_pszTalkMenuItem, 0, 0x778);
-    // BUG(GS-2010): the block is zero-filled after its string, vectors and map were constructed:
-    // their pointers become NULL (the map's head node and any string buffer leak) and the map
-    // is left without a head node.
-    memset(&m_Block, 0, 0x2FE0);
+    // The plain members of the block are zeroed. The binary memsets the whole block (0x2FE0)
+    // over its constructed string, vectors and map: the map's head node leaks and the map is
+    // left without one.
+    memset(&m_Block, 0, FIELD_OFFSET(sQuestScriptBlock, m_str50));
+    memset(&m_Block.m_dwQuestID, 0, FIELD_OFFSET(sQuestScriptBlock, m_vec2F74) -
+                                        FIELD_OFFSET(sQuestScriptBlock, m_dwQuestID));
+    m_Block.m_pPlayer = NULL;
+    m_Block.m_pObject = NULL;
+    m_Block.m_nKind = 0;
+    m_Block.m_dwHandlers = 0;
 }
 
 Quest::CGameServer* g_pEventGameServer = NULL;  // 0xC8277C
@@ -188,11 +194,12 @@ void sEventReward::Clear()
 // sub_9307A0
 CEventScriptHost::CEventScriptHost()
 {
+    if (g_pEventScriptData)
+        return;
     g_EventScriptState.Open();
     EventScript_RegisterFunctions();
-    // BUG(GS-2030): the data of the previous event is not freed.
-    g_pEventScriptData = NULL;
-    g_pEventScriptData = new CQuestScriptData;
+    static CQuestScriptData data;
+    g_pEventScriptData = &data;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -720,6 +727,9 @@ int LuaNpcSpownCount(lua_State* L)
 CQuestScriptData* EventScriptData_ResetListCounts()
 {
     CQuestScriptData* pData = g_pEventScriptData;
+    // LuaInsertEvent appends both strings. Each load starts with an empty list.
+    pData->m_ListA.m_vecName.clear();
+    pData->m_ListA.m_vec18.clear();
     pData->m_ListA.m_nCount = 0;
     pData->m_ListB.m_nCount = 0;
     return pData;
@@ -746,9 +756,8 @@ void EventScript_RandomizeSpawnPos(Vector3* pPos, float fRange, WORD* pRegion, f
     if (fMinDist > fDist)
         fDist = fMinDist;
     float fAngleRand = (float)((double)rand() / 32767.0);
-    float fAngle = (float)(fAngleRand * 6.283185482025146 + 0.0);
-    pPos->x = (float)(cos((double)fAngle) * fDist + pPos->x);
-    pPos->z = (float)(sin((double)fAngle) * fDist + pPos->z);
+    float fAngle = (float)(fAngleRand * EngineAngle::TwoPi + 0.0);
+    GameMath_OffsetXZ(pPos, fAngle, fDist);
     RegionID::Normalize(pPos, pRegion);
 }
 
@@ -889,10 +898,8 @@ CQuestScriptData& EvData()
 }
 
 // The event of the ID in g_vecEventObject (the search over the vector 0xCE25EC the functions
-// inline, slot 6 GetID). BUG(GS-3670): without a match the original goes on with whatever value
-// its register held (a script argument, the event object); the callers pass that value as
-// pNotFound and mark the call.
-CNormalEvent* FindEventByID(DWORD dwID, CNormalEvent* pNotFound)
+// inline, slot 6 GetID). Script arguments are never fallback event pointers.
+CNormalEvent* FindEventByID(DWORD dwID)
 {
     for (std::vector<CQuestBase*>::iterator it = g_vecEventObject.begin();
          it != g_vecEventObject.end(); ++it)
@@ -900,7 +907,7 @@ CNormalEvent* FindEventByID(DWORD dwID, CNormalEvent* pNotFound)
         if ((*it)->GetID() == dwID)
             return static_cast<CNormalEvent*>(*it);
     }
-    return pNotFound;
+    return NULL;
 }
 
 // The key test of the string lists (CompareStringA, locale 0x400, flags 0; the key first).
@@ -928,6 +935,9 @@ int ShowEventMenu(IGObj* pPlayer, CNormalEvent* pEvent, DWORD dwID, DWORD dwText
     DWORD adwAnswer[5];
     if (nCount > 5)
         nCount = 5;
+    if (nCount < 0 || (nCount && (nFirst < 0 || nFirst > (int)_countof(pEvent->m_adw878) - nCount)) ||
+        (unsigned)(int)dHandlerIndex >= _countof(pEvent->m_aadwNPCHandler))
+        return 0;
     for (int i = 0; i < nCount; ++i)
         adwAnswer[i] = pEvent->GetValue878(i + nFirst);
     DWORD dwHandler = pEvent->GetNPCHandler((int)dHandlerIndex);
@@ -952,7 +962,6 @@ CNormalEvent::CNormalEvent(const char* pszCodeName)
     m_nRatioCount = 0;
     m_nDropItemCount2 = 0;
     memset(m_apszDropItem, 0, sizeof(m_apszDropItem));
-    g_EventScriptState.OpenLibState();
     m_Reward.Clear();
     m_dw8DC = 0;
 }
@@ -960,7 +969,7 @@ CNormalEvent::CNormalEvent(const char* pszCodeName)
 // 0x92DF00. The members (m_vecNPC, m_Reward, m_vecPayItemCount) and the base follow.
 CNormalEvent::~CNormalEvent()
 {
-    g_EventScriptState.Close();
+    // All event scripts run in the shared main state, owned by CScriptState.
 }
 
 // sub_92DFD0
@@ -1079,7 +1088,6 @@ int CNormalEvent::Slot18(const char* pszScript)
     m_nAutoQuest = 1;
     m_byGlobalEvent = 1;
     m_nFunctionCount = 0;
-    g_EventScriptState.OpenLibState();
     if (!InsertScriptData(pszScript))
         return 0;
     if (!CheckPayItems())
@@ -1094,13 +1102,13 @@ int CNormalEvent::Slot18(const char* pszScript)
 
 // vf30. The handler table of the event goes into the script data, with the player, the NPC,
 // the kind and the NPC's index. With script functions the first (CONVERSATION_SINGLE) runs as
-// "<function>(<kind>,\"<NPC name>\")" (1; 0 asserted when it fails). Else kind 0 shows the
+// "<function>(<kind>,\"<NPC name>\")" (1 or the assertion result on failure). Else kind 0 shows the
 // accept text with the two answers (page 10); kind 2 goes by the page: 0 / 3 end the talk, 2
 // pays (the reward with m_dw8DC 1, else the pay items; a failure shows the inventory text,
 // page 3), 10 with answer 5 shows the achieved text when the player has the drop item (page
 // 2; the reward window with m_dw8DC 1) or the not-achieved text (page 0), answer 6 ends the
-// talk, other answers assert. eax: the call results; another page: the page; another kind:
-// the kind - 2 (the low byte in the binary).
+// talk, other answers return the assertion result. Unhandled pages through 10 return the
+// dispatch index 4, larger pages return the page itself. Other kinds return kind - 2.
 int CNormalEvent::OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     sQuestMenuContext* pContext = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
@@ -1122,10 +1130,7 @@ int CNormalEvent::OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
         StringCchPrintfA(szCall, 0x100, "%s(%d,\"%s\")", m_apszFunction[0], nKind,
                          pObj->GetCharName());
         if (!g_EventScriptState.DoString(szCall))
-        {
-            BSAssertFail();
-            return 0;
-        }
+            return BSAssertFail();
         return 1;
     }
     DWORD dwHandler = m_aadwNPCHandler[nIndex][0];
@@ -1136,7 +1141,7 @@ int CNormalEvent::OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
                                  (DWORD)(DWORD_PTR)&m_adw878[0], 2, dwHandler, 0, 0);
     }
     if (nKind != 2)
-        return nKind - 2;
+        return (int)((DWORD)nKind - 2);
     switch (pContext->m_dwPage)
     {
     case 0:
@@ -1184,16 +1189,15 @@ int CNormalEvent::OnEvent30(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
             pPlayer->TerminateMenu();
             return 0;
         }
-        BSAssertFail();
-        return 0;
+        return BSAssertFail();
     default:
-        return (int)pContext->m_dwPage;
+        return pContext->m_dwPage <= 10 ? 4 : (int)pContext->m_dwPage;
     }
 }
 
 // vf40. With at most one script function: slot 164 of the player argument with the talk menu
-// item and 1 (its result); else "<GET_AVAILABLE_INTERACTION>()" runs (1; 0 asserted when it
-// fails).
+// item and 1 (its result); else "<GET_AVAILABLE_INTERACTION>()" runs (1 or the
+// assertion result on failure).
 int CNormalEvent::OnEvent11(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
 {
     CQuestScriptData& data = EvData();
@@ -1204,10 +1208,7 @@ int CNormalEvent::OnEvent11(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
     char szCall[256];
     StringCchPrintfA(szCall, 0x100, "%s()", m_apszFunction[1]);
     if (!g_EventScriptState.DoString(szCall))
-    {
-        BSAssertFail();
-        return 0;
-    }
+        return BSAssertFail();
     return 1;
 }
 
@@ -1355,7 +1356,9 @@ int LuaShowMenu(lua_State* L)
     int nFirst = EvInt(3);
     int nCount = EvInt(4);
     double dHandler = EvNum(5);
-    CNormalEvent* pEvent = FindEventByID(dwID, (CNormalEvent*)(DWORD_PTR)nMenu);   // GS-3670
+    CNormalEvent* pEvent = FindEventByID(dwID);
+    if (!pEvent || (unsigned)nMenu >= _countof(pEvent->m_apszMenu))
+        return 0;
     ShowEventMenu(pPlayer, pEvent, dwID, (DWORD)(DWORD_PTR)pEvent->m_apszMenu[nMenu], nFirst,
                   nCount, dHandler);
     return 0;
@@ -1372,7 +1375,9 @@ int LuaShowMenuCommon(lua_State* L)
     int nFirst = EvInt(4);
     int nCount = EvInt(5);
     double dHandler = EvNum(6);
-    CNormalEvent* pEvent = FindEventByID(dwID, (CNormalEvent*)pszText);   // GS-3670
+    CNormalEvent* pEvent = FindEventByID(dwID);
+    if (!pEvent)
+        return 0;
     ShowEventMenu(pPlayer, pEvent, dwID, (DWORD)(DWORD_PTR)pszText, nFirst, nCount, dHandler);
     return 0;
 }
@@ -1385,7 +1390,11 @@ int LuaShowEventRewardWindow(lua_State* L)
     int nMenu = EvInt(1);
     DWORD dwID = (DWORD)(__int64)EvNum(2);
     double dHandler = EvNum(3);
-    CNormalEvent* pEvent = FindEventByID(dwID, (CNormalEvent*)(DWORD_PTR)nMenu);   // GS-3670
+    CNormalEvent* pEvent = FindEventByID(dwID);
+    if (!pEvent || (unsigned)nMenu >= _countof(pEvent->m_apszMenu))
+        return 0;
+    if ((unsigned)(int)dHandler >= _countof(pEvent->m_aadwNPCHandler))
+        return 0;
     DWORD dwHandler = pEvent->GetNPCHandler((int)dHandler);
     pPlayer->ShowRewardWindow(dwID, 4, (DWORD)(DWORD_PTR)pEvent->m_apszMenu[nMenu], dwHandler);
     return 0;
@@ -1399,8 +1408,7 @@ int LuabSetPayEvent(lua_State* L)
     IGObj* pPlayer = EvData().m_pPlayer;
     IGObj* pObject = EvData().m_pObject;
     double dID = EvNum(1);
-    CNormalEvent* pEvent =
-        FindEventByID((DWORD)(__int64)dID, (CNormalEvent*)pObject);   // GS-3670
+    CNormalEvent* pEvent = FindEventByID((DWORD)(__int64)dID);
     if (pEvent)
         bResult = pEvent->GiveRewardOk(pObject, pPlayer);
     g_EventScriptState.PushNumber((double)bResult);
@@ -1482,7 +1490,12 @@ int LuaAddItem_EXT(lua_State* L)
     int n5 = EvInt(5);
     int n6 = EvInt(6);
     int nItem = EvInt(7);
-    CNormalEvent* pEvent = FindEventByID((DWORD)nID, (CNormalEvent*)(DWORD_PTR)nKind); // GS-3670
+    CNormalEvent* pEvent = FindEventByID((DWORD)nID);
+    if (!pEvent || nItem < 1 || nItem > (int)_countof(pEvent->m_apszPayItem))
+    {
+        g_EventScriptState.PushNumber(0.0);
+        return 1;
+    }
     const char* pszCodeName = pEvent->GetPayItem((BYTE)(nItem - 1));
     pPlayer->AddItem_EXT(nKind, pszCodeName, nCount, &dwResult, by4, n5, n6, 0, 0, 1, 0, 0);
     if ((WORD)dwResult != 1)
@@ -1570,26 +1583,25 @@ int LuaRangedRandMinMax(lua_State* L)
 // sub_931F30 "LuaNpcMethodCanAchieveEvent" (event ID, NPC number 1 ..): the object (NPC) gets
 // the handlers of the events 1 and 11 (into the script data's first two handlers and the
 // event's), the interaction 2, the NPC's greeting as its talk menu title and the event's name
-// as its talk menu item (both copied into a 300-byte stack buffer).
-// BUG(GS-3811): both calls get the address of the stack buffer; an NPC that keeps the pointer
-// (CGObjNPCNPC::SetTalkMenuTitle stores it) holds a dangling pointer after the return.
+// as its talk menu item. The NPC keeps these pointers after the call.
 int LuaNpcMethodCanAchieveEvent(lua_State* L)
 {
     IGObj* pNPC = EvData().m_pObject;
     int nID = EvInt(1);
     double dNPC = EvNum(2);
-    CNormalEvent* pEvent = FindEventByID((DWORD)nID, (CNormalEvent*)(DWORD_PTR)(int)dNPC); // GS-3670
+    CNormalEvent* pEvent = FindEventByID((DWORD)nID);
+    if (!pEvent || !pNPC || (int)dNPC < 1 || (int)dNPC > (int)_countof(pEvent->m_apszMenu) / 10)
+        return 0;
     CQuestScriptData& data = EvData();
     data.m_aadwNPCHandler[0][0] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, nID, 1);
     data.m_aadwNPCHandler[0][1] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, nID, 11);
     pEvent->SetHandlerValue(0, EvData().m_aadwNPCHandler[0][0])
         ->SetHandlerValue(1, data.m_aadwNPCHandler[0][1]);
     pNPC->AddAvailableInteraction(2);
-    char szText[308];
-    StringCchCopyA(szText, 300, pEvent->m_apszMenu[10 * (int)dNPC - 10]);
-    pNPC->SetTalkMenuTitle((DWORD)(DWORD_PTR)szText);
-    StringCchCopyA(szText, 300, pEvent->GetName());
-    pNPC->RegisterTalkMenuItem((DWORD)(DWORD_PTR)szText, EvData().m_aadwNPCHandler[0][0], 0);
+    const char* pszTitle = pEvent->m_apszMenu[10 * (int)dNPC - 10];
+    if (pszTitle)
+        pNPC->SetTalkMenuTitle((DWORD)(DWORD_PTR)pszTitle);
+    pNPC->RegisterTalkMenuItem((DWORD)(DWORD_PTR)pEvent->GetName(), data.m_aadwNPCHandler[0][0], 0);
     return 0;
 }
 
@@ -1713,12 +1725,10 @@ int LuaSetNpcTalkMenu(lua_State* L)
 }
 
 // sub_9328C0 "LuaSetEventTimer" (event ID, interval): Quest::CGameServer slot 2 (AddTimer).
-// The event search has no use.
 int LuaSetEventTimer(lua_State* L)
 {
     DWORD dwID = (DWORD)(__int64)EvNum(1);
     double dInterval = EvNum(2);
-    FindEventByID(dwID, NULL);
     g_pEventGameServer->AddTimer(dwID, (DWORD)(__int64)dInterval);
     return 0;
 }

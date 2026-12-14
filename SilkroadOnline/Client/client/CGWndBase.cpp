@@ -163,8 +163,10 @@ void CGWndBase::UpdateChildrenAndOrder()
 
     // Two function-local static scratch maps rank -> window (0x0110F65C for the tail requests, kind 1;
     // 0x0110F650 for the head requests, kind 2), guarded by bits 1/2 of 0x0110F668, freed at exit.
-    static LMap<int, CGWndBase*>::Type s_tailRequests;
-    static LMap<int, CGWndBase*>::Type s_headRequests;
+    // Multimaps: two requests of one rank (the byte rank wraps) both come back, in request order
+    // (the original's maps keep only the later window and drop the earlier one from the list).
+    static LMultiMap<int, CGWndBase*>::Type s_tailRequests;
+    static LMultiMap<int, CGWndBase*>::Type s_headRequests;
     s_tailRequests.clear();
     s_headRequests.clear();
 
@@ -175,15 +177,13 @@ void CGWndBase::UpdateChildrenAndOrder()
         CGWndBase* pChild = *it;
         if ( pChild->m_nActive && (pChild->m_byReorderKind == 1 || pChild->m_byReorderKind == 2) )
         {
-            LMap<int, CGWndBase*>::Type& requests =
+            LMultiMap<int, CGWndBase*>::Type& requests =
                 (pChild->m_byReorderKind == 1) ? s_tailRequests : s_headRequests;
             pChild->m_byReorderKind = 0;
             LockChildList(2);
             it = m_children.erase(it);
             UnlockChildList(2);
-            // BUG(CL-1034): operator[] overwrites, so of two requests with the same rank only the
-            // later window is re-inserted; the earlier one is dropped from the child list for good.
-            requests[pChild->m_byReorderRank] = pChild;
+            requests.insert(LMultiMap<int, CGWndBase*>::Type::value_type(pChild->m_byReorderRank, pChild));
         }
         else
         {
@@ -194,9 +194,9 @@ void CGWndBase::UpdateChildrenAndOrder()
     // 2) Re-insert in rank order: tail requests appended (the last request ends topmost), head
     // requests pushed to the front (the last request ends bottom-most).
     LockChildList(2);
-    for ( LMap<int, CGWndBase*>::Type::iterator req = s_tailRequests.begin(); req != s_tailRequests.end(); ++req )
+    for ( LMultiMap<int, CGWndBase*>::Type::iterator req = s_tailRequests.begin(); req != s_tailRequests.end(); ++req )
         m_children.push_back(req->second);
-    for ( LMap<int, CGWndBase*>::Type::iterator req = s_headRequests.begin(); req != s_headRequests.end(); ++req )
+    for ( LMultiMap<int, CGWndBase*>::Type::iterator req = s_headRequests.begin(); req != s_headRequests.end(); ++req )
         m_children.push_front(req->second);
     UnlockChildList(2);
 

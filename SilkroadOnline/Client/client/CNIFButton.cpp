@@ -276,10 +276,9 @@ void CNIFButton::SetPrimaryTextureName(LString strName, int nOption1, int nOptio
         }
 
         LString strDisabled = strName.substr(0, strName.size() - 4);
-        if ( strDisabled.size() > 6 )
+        // Longer than the 8-character suffix (as in CIFButton).
+        if ( strDisabled.size() > 8 )
         {
-            // BUG(CL-1301): the same test as CIFButton's - 6 characters checked, 8 taken; a base of 7
-            // characters asks for the tail at position -1 and substr throws std::out_of_range.
             LString strTail = strDisabled.substr(strDisabled.size() - 8, strName.size());
             if ( strTail.compare(0, strTail.size(), "_disable", 8) != 0 )
             {

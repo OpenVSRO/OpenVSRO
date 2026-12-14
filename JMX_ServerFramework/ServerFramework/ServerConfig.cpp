@@ -202,11 +202,28 @@ bool ServerConfig_Load()
                                FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return false;
-    DWORD dwSize = GetFileSize(hFile, NULL);
-    char* pText = new char[dwSize + 1];
-    pText[dwSize] = 0;
-    ReadFile(hFile, pText, dwSize, &dwSize, NULL);
+    LARGE_INTEGER size;
+    if (!GetFileSizeEx(hFile, &size) || size.HighPart || size.LowPart == MAXDWORD)
+    {
+        CloseHandle(hFile);
+        return false;
+    }
+    char* pText = new char[size.LowPart + 1];
+    DWORD total = 0;
+    while (total < size.LowPart)
+    {
+        DWORD count = 0;
+        if (!ReadFile(hFile, pText + total, size.LowPart - total, &count, NULL) || !count)
+            break;
+        total += count;
+    }
     CloseHandle(hFile);
+    if (total != size.LowPart)
+    {
+        delete[] pText;
+        return false;
+    }
+    pText[total] = 0;
 
     char szToken[SERVER_CONFIG_TOKEN_SIZE];
     bool bResult = ServerConfig_Parse(pText, szToken);

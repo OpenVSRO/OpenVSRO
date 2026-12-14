@@ -13,6 +13,39 @@
 // The media pack file manager is g_Game.m_pMediaFM (0xEED344, inlined accessor 0x4F9C70).
 
 
+// The value of a key of an .ift control; a key the control does not have gives 0 or an empty value.
+static int IftInt(CIFTControl* pControl, const char* pszKey)
+{
+    SIFTVariable* pVar = pControl->FindVariableByName(pszKey);
+    return pVar ? *pVar->GetInt() : 0;
+}
+
+static unsigned long IftColor(CIFTControl* pControl, const char* pszKey)
+{
+    SIFTVariable* pVar = pControl->FindVariableByName(pszKey);
+    return pVar ? *pVar->GetColor() : 0;
+}
+
+static Vector2 IftVector2(CIFTControl* pControl, const char* pszKey)
+{
+    SIFTVariable* pVar = pControl->FindVariableByName(pszKey);
+    Vector2 vZero = { 0.0f, 0.0f };
+    return pVar ? *pVar->GetVector2() : vZero;
+}
+
+static Vector4 IftVector4(CIFTControl* pControl, const char* pszKey)
+{
+    SIFTVariable* pVar = pControl->FindVariableByName(pszKey);
+    Vector4 vZero = { 0.0f, 0.0f, 0.0f, 0.0f };
+    return pVar ? *pVar->GetVector4() : vZero;
+}
+
+static LString IftString(CIFTControl* pControl, const char* pszKey)
+{
+    SIFTVariable* pVar = pControl->FindVariableByName(pszKey);
+    return pVar ? *pVar->GetString() : LString();
+}
+
 // 0xEEDE08 (dynamic initializer 0xD75BC0, atexit 0xD7CB70)
 CIRMManager g_IRMManager;
 
@@ -96,75 +129,74 @@ CIRMGroup* CIRMManager::LoadOrFindInterfaceFile(const char* pszFile)
             MultiToWide(pControl->m_strName.c_str(), &pResource->m_wstrName);
             pResource->m_strClassName = pControl->m_strTypeName;
 
-            // BUG(CL-1008): every variable lookup below (except "ADDID") dereferences the result of
-            // FindVariableByName with no NULL check; a resource missing one of these keys crashes in
-            // the original. Reproduced as-is.
-            pResource->m_dwID = *pControl->FindVariableByName("ID")->GetInt();
+            // A key the control does not have reads as 0 / empty (the original dereferences the NULL
+            // variable of every key except "ADDID").
+            pResource->m_dwID = IftInt(pControl, "ID");
 
             SIFTVariable* pAddId = pControl->FindVariableByName("ADDID");
             pResource->m_dwAddID = pAddId ? *pAddId->GetInt() : 0;
 
-            pResource->m_dwStyle = *pControl->FindVariableByName("Style")->GetInt();
+            pResource->m_dwStyle = IftInt(pControl, "Style");
 
             // quirk: the four Rect floats are truncated to int and stored raw as {x,y,z,w}, not as
             // left/top/right/bottom geometry.
-            Vector4* pRect = pControl->FindVariableByName("Rect")->GetVector4();
-            pResource->m_rcRect.left   = (int)pRect->x;
-            pResource->m_rcRect.top    = (int)pRect->y;
-            pResource->m_rcRect.right  = (int)pRect->z;
-            pResource->m_rcRect.bottom = (int)pRect->w;
+            Vector4 vRect = IftVector4(pControl, "Rect");
+            pResource->m_rcRect.left   = (int)vRect.x;
+            pResource->m_rcRect.top    = (int)vRect.y;
+            pResource->m_rcRect.right  = (int)vRect.z;
+            pResource->m_rcRect.bottom = (int)vRect.w;
 
-            Vector4* pClientRect = pControl->FindVariableByName("ClientRect")->GetVector4();
-            pResource->m_rcClientRect.left   = (int)pClientRect->x;
-            pResource->m_rcClientRect.top    = (int)pClientRect->y;
-            pResource->m_rcClientRect.right  = (int)pClientRect->z;
-            pResource->m_rcClientRect.bottom = (int)pClientRect->w;
+            Vector4 vClientRect = IftVector4(pControl, "ClientRect");
+            pResource->m_rcClientRect.left   = (int)vClientRect.x;
+            pResource->m_rcClientRect.top    = (int)vClientRect.y;
+            pResource->m_rcClientRect.right  = (int)vClientRect.z;
+            pResource->m_rcClientRect.bottom = (int)vClientRect.w;
 
-            pResource->m_dwFontIndex = *pControl->FindVariableByName("FontIndex")->GetInt();
+            pResource->m_dwFontIndex = IftInt(pControl, "FontIndex");
 
             // "Text" is a key into the localized text table (looked up through its wide form).
-            LWString strTextKey = MultiToLWString(*pControl->FindVariableByName("Text")->GetString());
+            LWString strTextKey = MultiToLWString(IftString(pControl, "Text"));
             pResource->m_wstrText = *g_TextStringManager.GetText(strTextKey.c_str());   // 0x8C9C30
 
-            pResource->m_wHAlign = (WORD)*pControl->FindVariableByName("HAlign")->GetInt();
-            pResource->m_wVAlign = (WORD)*pControl->FindVariableByName("VAlign")->GetInt();
-            pResource->m_dwFontColor = *pControl->FindVariableByName("FontColor")->GetColor();
-            pResource->m_strDDJ = *pControl->FindVariableByName("DDJ")->GetString();
+            pResource->m_wHAlign = (WORD)IftInt(pControl, "HAlign");
+            pResource->m_wVAlign = (WORD)IftInt(pControl, "VAlign");
+            pResource->m_dwFontColor = IftColor(pControl, "FontColor");
+            pResource->m_strDDJ = IftString(pControl, "DDJ");
 
-            pResource->m_vUV_LT = *pControl->FindVariableByName("UV_LT")->GetVector2();
-            pResource->m_vUV_RT = *pControl->FindVariableByName("UV_RT")->GetVector2();
-            pResource->m_vUV_RB = *pControl->FindVariableByName("UV_RB")->GetVector2();
-            pResource->m_vUV_LB = *pControl->FindVariableByName("UV_LB")->GetVector2();
+            pResource->m_vUV_LT = IftVector2(pControl, "UV_LT");
+            pResource->m_vUV_RT = IftVector2(pControl, "UV_RT");
+            pResource->m_vUV_RB = IftVector2(pControl, "UV_RB");
+            pResource->m_vUV_LB = IftVector2(pControl, "UV_LB");
 
             // Button family (CIFSlotWithHelp and derivatives): command id + help string.
             SGWndRuntimeClass* pRuntimeClass = g_RuntimeClassRegistry.FindClass(pResource->m_strClassName);
             if (pRuntimeClass && SGWndRuntimeClass::IsDerivedFrom(pRuntimeClass, &g_CIFSlotWithHelpRuntimeClass))
             {
-                pResource->m_dwCommandID = *pControl->FindVariableByName("CommandID")->GetInt();
-                MultiToWide(pControl->FindVariableByName("HelpString")->GetString()->c_str(),
+                pResource->m_dwCommandID = IftInt(pControl, "CommandID");
+                MultiToWide(IftString(pControl, "HelpString").c_str(),
                             &pResource->m_wstrHelpString);
             }
 
             // Stretch-window family (CIFNPCName and relatives): stretch type.
             pRuntimeClass = g_RuntimeClassRegistry.FindClass(pResource->m_strClassName);
             if (pRuntimeClass && SGWndRuntimeClass::IsDerivedFrom(pRuntimeClass, &g_CIFStretchWndRuntimeClass))
-                pResource->m_dwStretchType = *pControl->FindVariableByName("StretchType")->GetInt();
+                pResource->m_dwStretchType = IftInt(pControl, "StretchType");
 
             // Style 512: a frame animation.
             if (pResource->m_dwStyle == 512)
             {
                 SIRMAnimation* pAnimation = new SIRMAnimation;
                 pResource->m_pAnimation = pAnimation;
-                pAnimation->m_bEnableLoop      = *pControl->FindVariableByName("EnableLoop")->GetInt();
-                pAnimation->m_bEnableStopTimer = *pControl->FindVariableByName("EnableStopTimer")->GetInt();
-                pAnimation->m_byFrameCount     = (BYTE)*pControl->FindVariableByName("FrameCount")->GetInt();
-                pAnimation->m_byFrameIndex     = (BYTE)*pControl->FindVariableByName("FrameIndex")->GetInt();
-                pAnimation->m_byWidthCount     = (BYTE)*pControl->FindVariableByName("WidthCount")->GetInt();
-                pAnimation->m_byHeightCount    = (BYTE)*pControl->FindVariableByName("HeightCount")->GetInt();
-                pAnimation->m_dwSpeed          = *pControl->FindVariableByName("Speed")->GetInt();
-                pAnimation->m_dwStopTime       = *pControl->FindVariableByName("StopTime")->GetInt();
-                pAnimation->m_dwImageWidth     = *pControl->FindVariableByName("ImageWidth")->GetInt();
-                pAnimation->m_dwImageHeight    = *pControl->FindVariableByName("ImageHeight")->GetInt();
+                pAnimation->m_bEnableLoop      = IftInt(pControl, "EnableLoop");
+                pAnimation->m_bEnableStopTimer = IftInt(pControl, "EnableStopTimer");
+                pAnimation->m_byFrameCount     = (BYTE)IftInt(pControl, "FrameCount");
+                pAnimation->m_byFrameIndex     = (BYTE)IftInt(pControl, "FrameIndex");
+                pAnimation->m_byWidthCount     = (BYTE)IftInt(pControl, "WidthCount");
+                pAnimation->m_byHeightCount    = (BYTE)IftInt(pControl, "HeightCount");
+                pAnimation->m_dwSpeed          = IftInt(pControl, "Speed");
+                pAnimation->m_dwStopTime       = IftInt(pControl, "StopTime");
+                pAnimation->m_dwImageWidth     = IftInt(pControl, "ImageWidth");
+                pAnimation->m_dwImageHeight    = IftInt(pControl, "ImageHeight");
             }
 
             pList->push_back(pResource);

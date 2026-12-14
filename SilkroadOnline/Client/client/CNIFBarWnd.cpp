@@ -278,8 +278,8 @@ int CNIFBarWnd::DispatchEnabledPhases()
         }
         if ( nRest )
         {
-            // BUG(CL-2010): the cut texture coordinates stay on the middle quad, so from the next frame
-            // on every whole tile shows only the cut part of the picture (LoadPartTextures resets them).
+            // The cut texture coordinates are put back after this tile (the original keeps them, so
+            // from the next frame on every whole tile shows only the cut part of the picture).
             const float fRestU = (float)nRest / (float)nTileWidth;
             pMid[1].u = fRestU;
             pMid[1].v = 0.0f;
@@ -291,6 +291,8 @@ int CNIFBarWnd::DispatchEnabledPhases()
             pMid[2].x = fRestLeft + (float)nRest;
             pMid[3].x = fRestLeft;
             DrawQuad(pMid);
+            pMid[1].u = 1.0f;
+            pMid[2].u = 1.0f;
         }
     }
 

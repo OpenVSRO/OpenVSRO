@@ -553,8 +553,9 @@ void CServiceManagerProcess::OnMsg_A310(CMsg* pMsg, DWORD, DWORD dwContext, CMas
     BroadcastToUsers(pReply);
 }
 
-void CServiceManagerProcess::OnMsg_A312(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A312(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
+    pMsg->SkipRemaining();
 }
 
 // ---------------------------------------------------------------------------------------------

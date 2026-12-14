@@ -101,8 +101,8 @@ public:
     // the entry from the lobby unless the result is GS_LOGIN_OK.
     WORD EnterGame(CMsg* pMsg, LobbyEntry* pEntry);
 
-    // sub_403600: hands a job to one of the overlap tasks (the caller releases the job when
-    // this fails).
+    // sub_403600: hands a job to one of the overlap tasks; a job it cannot post goes back to its
+    // pool (the caller releases only a job it does not post).
     bool PostJobToTask(ServerFramework::COverlapJob_Local* pJob, CTask* pTask);
 
     // sub_4393A0 (main process in esi; inlined in the Init of the jobs): the main task, which

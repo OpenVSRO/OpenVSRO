@@ -181,8 +181,8 @@ static BOOL ParseExceptedShards(const char* pBuffer, DWORD dwSize,
                 dwLen = (DWORD)(CharNextA(pLine + dwLen) - pBuffer - dwPos);
             } while (pLine[dwLen] != '\r');
         }
-        // BUG(SMCSC-003): a line of 128 bytes or more overruns the line buffer.
-        memcpy(szLine, pLine, dwLen);
+        // At most 127 bytes of the line (the binary copies a longer line past the buffer).
+        memcpy(szLine, pLine, dwLen < sizeof(szLine) ? dwLen : sizeof(szLine) - 1);
         dwPos += dwLen + 2;
         dwLen = 0;
         std::string strName(szLine);
@@ -531,8 +531,8 @@ void CArchitectureView::DrawDivisionFigure(ARCH_FIGURE* pFigure)
     SM_DIVISION_STATUS* pStatus = g_pSMArch->GetDivisionStatus(pFigure->pDivision->byID);
     int x = pFigure->rc.left - m_ptScroll.x;
     int y = pFigure->rc.top - m_ptScroll.y;
-    // BUG(SMCSC-001): the title is the format string.
-    Gdi_TextOutColoredf(m_hMemDC, x + 24, y + 8, 0, pFigure->strTitle.c_str());
+    // The texts go through "%s" (the binary passes them as the format).
+    Gdi_TextOutColoredf(m_hMemDC, x + 24, y + 8, 0, "%s", pFigure->strTitle.c_str());
     DrawIconEx(m_hMemDC, x + 5, y + 5, m_ahAllRunningIcon[pStatus->bAllRunning], 16, 16, 0,
                NULL, DI_NORMAL);
     if (m_bDetailStatistics)
@@ -562,8 +562,8 @@ void CArchitectureView::DrawShardFigure(ARCH_FIGURE* pFigure)
     SM_SHARD_STATUS* pStatus = g_pSMArch->GetShardStatus(pShard->wID);
     int y = pFigure->rc.top - m_ptScroll.y;
     int x = pFigure->rc.left - m_ptScroll.x;
-    // BUG(SMCSC-001): the title is the format string.
-    Gdi_TextOutColoredf(m_hMemDC, x + 24, y + 8, 0, pFigure->strTitle.c_str());
+    // The texts go through "%s" (the binary passes them as the format).
+    Gdi_TextOutColoredf(m_hMemDC, x + 24, y + 8, 0, "%s", pFigure->strTitle.c_str());
     DrawIconEx(m_hMemDC, x + 5, y + 5, m_ahAllRunningIcon[pStatus->bAllRunning], 16, 16, 0,
                NULL, DI_NORMAL);
     const char* pszType;
@@ -579,8 +579,8 @@ void CArchitectureView::DrawShardFigure(ARCH_FIGURE* pFigure)
         pszType = "^5Hidden";
         break;
     default:
-        // BUG(SMCSC-004): another type prints the shard record as the text.
-        pszType = (const char*)pShard;
+        // Another type is "Unknown" (the original prints the shard record as the text).
+        pszType = "Unknown";
         break;
     }
     Gdi_TextOutColoredf(m_hMemDC, x + 5, y + 24, 0, "Service Type : %s", pszType);
@@ -610,8 +610,8 @@ void CArchitectureView::DrawMachineFigure(ARCH_FIGURE* pFigure)
 {
     int x = pFigure->rc.left - m_ptScroll.x;
     int y = pFigure->rc.top - m_ptScroll.y;
-    // BUG(SMCSC-001): the title is the format string.
-    Gdi_TextOutColoredf(m_hMemDC, x + 24, y + 8, 0, pFigure->strTitle.c_str());
+    // The texts go through "%s" (the binary passes them as the format).
+    Gdi_TextOutColoredf(m_hMemDC, x + 24, y + 8, 0, "%s", pFigure->strTitle.c_str());
     Gdi_TextOutColoredf(m_hMemDC, x + 5, y + 24, 0, "count: %d", pFigure->listMachine.size());
     DrawIconEx(m_hMemDC, x + 5, y + 5, m_ahAllRunningIcon[1], 16, 16, 0, NULL, DI_NORMAL);
     if (!pFigure->bExpanded)
@@ -1905,12 +1905,12 @@ BOOL CArchitectureView::LaunchPendingGameServers()
 // manager, register / unregister with the JIDs of SuspectedUserJID.txt to every shard.
 void CArchitectureView::SuspectedUser(WORD wShardManagerID, DWORD dwCommand)
 {
-    CMsg* pMsg = g_pSMNet->AllocMsg(SC_OP_SUSPECTED_USER_REQ);
-    if (!pMsg)
-        return;
-    *pMsg << dwCommand;
     if (dwCommand == SC_SUSPECTED_USER_SHOW)
     {
+        CMsg* pMsg = g_pSMNet->AllocMsg(SC_OP_SUSPECTED_USER_REQ);
+        if (!pMsg)
+            return;
+        *pMsg << dwCommand;
         if (!wShardManagerID)
         {
             g_pSMNet->ReleaseMsg(pMsg);
@@ -1944,26 +1944,26 @@ void CArchitectureView::SuspectedUser(WORD wShardManagerID, DWORD dwCommand)
     if (fopen_s(&fp, s_szSuspectedUserFile, "r"))
     {
         SMLog(SM_LOG_FATAL, "Cannot find %s file!", s_szSuspectedUserFile);
+        return;
     }
-    else
+    // 0x7203 adds a manager ID and opcode before the command/count pair.
+    const size_t maxCount = (MSG_INLINE_BUF_SIZE - MSG_HEADER_SIZE -
+                             2 * sizeof(WORD) - 2 * sizeof(DWORD)) / sizeof(DWORD);
+    int nRead;
+    while ((nRead = fscanf_s(fp, "%lu", &dwJID)) == 1 && vecJID.size() < maxCount)
+        vecJID.push_back(dwJID);
+    bool readFailed = ferror(fp) != 0;
+    fclose(fp);
+    if (readFailed || nRead != EOF || vecJID.empty())
     {
-        while (fscanf_s(fp, "%d\r\n", &dwJID) != EOF)
-            vecJID.push_back(dwJID);
-        fclose(fp);
+        SMLog(SM_LOG_FATAL, "Invalid or oversized %s file!", s_szSuspectedUserFile);
+        return;
     }
     DWORD dwCount = (DWORD)vecJID.size();
-    *pMsg << dwCount;
-    for (DWORD i = 0; i < dwCount; ++i)
-    {
-        dwJID = vecJID[i];
-        *pMsg << dwJID;
-    }
     CertShardList* pShardList = g_pSMArch->GetShardList();
     if (!pShardList)
     {
-        g_pSMNet->ReleaseMsg(pMsg);
-        // BUG(SMCSC-002): the opcode is read from the released message.
-        SMLog(SM_LOG_FATAL, "Shard list is NULL. Msg ID : %d", pMsg->GetOpcode());
+        SMLog(SM_LOG_FATAL, "Shard list is NULL. Msg ID : %d", SC_OP_SUSPECTED_USER_REQ);
         return;
     }
     for (CertShardList::iterator it = pShardList->begin(); it != pShardList->end(); ++it)
@@ -1971,24 +1971,29 @@ void CArchitectureView::SuspectedUser(WORD wShardManagerID, DWORD dwCommand)
         CERT_SHARD* pShard = *it;
         if (!pShard)
         {
-            g_pSMNet->ReleaseMsg(pMsg);
-            SMLog(SM_LOG_FATAL, "Shard is NULL. Msg ID : %d", pMsg->GetOpcode());
+            SMLog(SM_LOG_FATAL, "Shard is NULL. Msg ID : %d", SC_OP_SUSPECTED_USER_REQ);
             return;
         }
         SERVER_BODY* pManager = g_pSMArch->FindServerBody(pShard->wManagerID);
         if (!pManager)
         {
-            g_pSMNet->ReleaseMsg(pMsg);
-            // BUG(SMCSC-002): the body ID is read from the NULL body (access violation).
-            SMLog(SM_LOG_FATAL, "[ %d ]ServerBody is NULL. Msg ID : %d", pManager->wID,
-                  pMsg->GetOpcode());
+            SMLog(SM_LOG_FATAL, "[ %d ]ServerBody is NULL. Msg ID : %d", pShard->wManagerID,
+                  SC_OP_SUSPECTED_USER_REQ);
             return;
         }
-        // BUG(SMCSC-002): SendMsgToShardManager releases the message; the next shard gets the
-        // released one. With no shard manager up the message is never released.
         if (pManager->nState == SC_BODY_STATE_STANDBY ||
             pManager->nState == SC_BODY_STATE_OPERATING)
+        {
+            // SendMsgToShardManager consumes the message on every path.
+            CMsg* pMsg = g_pSMNet->AllocMsg(SC_OP_SUSPECTED_USER_REQ);
+            if (!pMsg)
+                return;
+            *pMsg << dwCommand;
+            *pMsg << dwCount;
+            for (DWORD i = 0; i < dwCount; ++i)
+                *pMsg << vecJID[i];
             g_pSMNet->SendMsgToShardManager(pManager->wShardID, pMsg);
+        }
     }
 }
 
@@ -2002,7 +2007,10 @@ BOOL CArchitectureView::LoadExceptedShards()
     DWORD dwSize = 0;
     if (!ReadExceptedShardFile(&pBuffer, &dwSize))
         return FALSE;
-    if (!ParseExceptedShards(pBuffer, dwSize, &m_setExceptedShard))
+    // The file buffer is freed after the parse (the binary keeps it).
+    BOOL bParsed = ParseExceptedShards(pBuffer, dwSize, &m_setExceptedShard);
+    operator delete(pBuffer);
+    if (!bParsed)
         return FALSE;
     for (std::set<std::string>::iterator it = m_setExceptedShard.begin();
          it != m_setExceptedShard.end(); ++it)

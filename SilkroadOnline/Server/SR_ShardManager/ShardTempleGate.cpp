@@ -112,9 +112,18 @@ static const TEMPLE_WORLD_TEXT s_Haroeris =
     "Open Haroeris Of Temple GameWorld Failed!! error [ %d ] ",
 };
 
-// Opens a layer of the temple world into *ppLayer (NULL when OpenLayer fails) and tells the
-// game servers (0x3C15). FALSE when the world is missing or the layer did not open; a missing
-// world asserts, a failed open asserts when bAssertOpenFail.
+// Publish only after all layers and the winner are ready. Permanent worlds
+// may have returned an existing layer, which this schedule does not own.
+static void DiscardTempleLayer(GameWorldLayer*& pLayer)
+{
+    if (!pLayer)
+        return;
+    CGameWorld* pWorld = CGameWorldMgr::GetInstance()->FindWorld((WORD)pLayer->m_dwWorldID);
+    if (pWorld && pWorld->m_pRef->Type && pWorld->LayerAt(pLayer->m_wLayerID) == pLayer)
+        pWorld->CloseLayer(pLayer->m_wLayerID);
+    pLayer = NULL;
+}
+
 static BOOL OpenTempleWorld(const RefGameWorld* pRef, const TEMPLE_WORLD_TEXT& text,
                             BOOL bAssertOpenFail, GameWorldLayer** ppLayer)
 {
@@ -144,9 +153,6 @@ static BOOL OpenTempleWorld(const RefGameWorld* pRef, const TEMPLE_WORLD_TEXT& t
             BSAssertFail();
         return FALSE;
     }
-    WORD wOpened = (WORD)pWorld->m_pRef->ID;
-    CGameWorldMgr::GetInstance();
-    CGameWorldMgr::BroadcastOpened(wOpened, *ppLayer);
     return TRUE;
 }
 
@@ -169,7 +175,8 @@ static void OpenTempleWorldPair(RefGameWorld* pRef2, RefGameWorld* pRef1,
     }
     if (!OpenTempleWorld(pRef1, text1, TRUE, ppLayer1))
         return;
-    OpenTempleWorld(pRef2, text2, TRUE, ppLayer2);
+    if (!OpenTempleWorld(pRef2, text2, TRUE, ppLayer2))
+        DiscardTempleLayer(*ppLayer1);
 }
 
 // Month, day, hour and minute of t as bytes.
@@ -317,6 +324,8 @@ BOOL CShardSJ_TempleOfSelkisAndNeithGate::OnBegin()
 {
     if (!BuildOpenSchedule())
         return FALSE;
+    m_pLayerSelkis = NULL;
+    m_pLayerNeith = NULL;
     BeginNotify(NULL);
     BroadcastNotify();
     LogPrintf(ShardScheduleLogFlags(),
@@ -358,6 +367,8 @@ void CShardSJ_TempleOfSelkisAndNeithGate::OpenTemples()
     OpenGameWorlds(pNeith, pSelkis);
     if (!m_pLayerSelkis || !m_pLayerNeith)
         return;
+    CGameWorldMgr::BroadcastOpened((WORD)pSelkis->ID, m_pLayerSelkis);
+    CGameWorldMgr::BroadcastOpened((WORD)pNeith->ID, m_pLayerNeith);
     sScheduleInfo info = m_Info;
     info.bBegin = 2;
     BeginNotify(&info);
@@ -391,6 +402,8 @@ BOOL CShardSJ_TempleOfAnubisAndIsisGate::OnBegin()
         return FALSE;
     g_bAnubisAndIsisTempleOpen = TRUE;
     g_AnubisAndIsisTempleOpenTime = CDateTime(m_Open.m_dwOpenTime);
+    m_pLayerAnubis = NULL;
+    m_pLayerIsis = NULL;
     BeginNotify(NULL);
     BroadcastNotify();
     LogPrintf(ShardScheduleLogFlags(),
@@ -401,6 +414,7 @@ BOOL CShardSJ_TempleOfAnubisAndIsisGate::OnBegin()
 
 void CShardSJ_TempleOfAnubisAndIsisGate::OnEnd(CDateTime& /*now*/)
 {
+    g_bAnubisAndIsisTempleOpen = FALSE;
     RefGameWorld* pAnubis;
     RefGameWorld* pIsis;
     if (!FindTempleWorldPair(s_Anubis.pszCodeName, s_Isis.pszCodeName, s_Anubis.pszMissing,
@@ -417,7 +431,6 @@ void CShardSJ_TempleOfAnubisAndIsisGate::OnEnd(CDateTime& /*now*/)
     BroadcastNotify();
     m_pLayerAnubis = NULL;
     m_pLayerIsis = NULL;
-    g_bAnubisAndIsisTempleOpen = FALSE;
     LogPrintf(ShardScheduleLogFlags(),
               "Scheduleing : Anubis And Isis Of Temple is now Closed ...");
     LogSchedule(NULL);
@@ -430,18 +443,23 @@ void CShardSJ_TempleOfAnubisAndIsisGate::OpenTemples()
     if (!FindTempleWorldPair(s_Anubis.pszCodeName, s_Isis.pszCodeName, s_Anubis.pszMissing,
                              s_Isis.pszMissing, &pAnubis, &pIsis))
         return;
+    sSchedulePeriod next;
+    if (!g_pAssociationReputationMgr || !GetNextTemplePeriod(s_szDefineAnubisAndIsis, &next))
+        return;
     OpenGameWorlds(pIsis, pAnubis);
     if (!m_pLayerAnubis || !m_pLayerIsis)
         return;
-    BS_ASSERT(g_pAssociationReputationMgr);
     if (!g_pAssociationReputationMgr->DecideTempleWinner(0))
+    {
+        DiscardTempleLayer(m_pLayerAnubis);
+        DiscardTempleLayer(m_pLayerIsis);
         return;
-    sSchedulePeriod next;
-    if (!GetNextTemplePeriod(s_szDefineAnubisAndIsis, &next))
-        return;
+    }
     int nMinutes = GetWorldOpenMinutes(next);
     CDateTime open(m_Open.m_dwOpenTime);
     CDateTime nextOpen(next.tBegin + 60 * nMinutes);
+    CGameWorldMgr::BroadcastOpened((WORD)pAnubis->ID, m_pLayerAnubis);
+    CGameWorldMgr::BroadcastOpened((WORD)pIsis->ID, m_pLayerIsis);
     sScheduleInfo info = m_Info;
     info.bBegin = 2;
     BeginNotify(&info);
@@ -478,6 +496,7 @@ BOOL CShardSJ_TempleOfHaroerisGate::OnBegin()
         return FALSE;
     g_bHaroerisAndSethTempleOpen = TRUE;
     g_HaroerisAndSethTempleOpenTime = CDateTime(m_Open.m_dwOpenTime);
+    m_pLayer = NULL;
     BeginNotify(NULL);
     BroadcastNotify();
     LogPrintf(ShardScheduleLogFlags(), "Scheduleing : Haroeris Of Temple Schedule is Start !");
@@ -487,6 +506,7 @@ BOOL CShardSJ_TempleOfHaroerisGate::OnBegin()
 
 void CShardSJ_TempleOfHaroerisGate::OnEnd(CDateTime& /*now*/)
 {
+    g_bHaroerisAndSethTempleOpen = FALSE;
     if (!FindTempleWorld(s_Haroeris.pszCodeName))
     {
         LogPrintf(0x2000000, s_Haroeris.pszMissing);
@@ -502,7 +522,6 @@ void CShardSJ_TempleOfHaroerisGate::OnEnd(CDateTime& /*now*/)
     WriteByte(m_pNotifyMsg, 0);
     BroadcastNotify();
     m_pLayer = NULL;
-    g_bHaroerisAndSethTempleOpen = FALSE;
     LogPrintf(ShardScheduleLogFlags(), "Scheduleing : Haroeris Of Temple is now Closed ...");
     LogSchedule(NULL);
 }
@@ -516,18 +535,21 @@ void CShardSJ_TempleOfHaroerisGate::OpenTemples()
         BSAssertFail();
         return;
     }
+    sSchedulePeriod next;
+    if (!g_pAssociationReputationMgr || !GetNextTemplePeriod(s_szDefineHaroerisAndSeth, &next))
+        return;
     OpenGameWorld(pHaroeris);
     if (!m_pLayer)
         return;
-    BS_ASSERT(g_pAssociationReputationMgr);
     if (!g_pAssociationReputationMgr->DecideTempleWinner(1))
+    {
+        DiscardTempleLayer(m_pLayer);
         return;
-    sSchedulePeriod next;
-    if (!GetNextTemplePeriod(s_szDefineHaroerisAndSeth, &next))
-        return;
+    }
     int nMinutes = GetWorldOpenMinutes(next);
     CDateTime open(m_Open.m_dwOpenTime);
     CDateTime nextOpen(next.tBegin + 60 * nMinutes);
+    CGameWorldMgr::BroadcastOpened((WORD)pHaroeris->ID, m_pLayer);
     sScheduleInfo info = m_Info;
     info.bBegin = 2;
     BeginNotify(&info);

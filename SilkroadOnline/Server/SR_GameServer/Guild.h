@@ -125,8 +125,7 @@ public:
     int GetChestSize();
     // sub_5C4BB0 (__stdcall guild, changes; sub_5CAA20): every (CharID, permission) pair sets the
     // member's permission; the member gets 0x38F5 {6, CharID, 0x10, permission}, the online
-    // master the list {22, count, 0x10, the pairs}. BUG(GS-1730): an unknown member asserts and
-    // ends the function; the master's list is neither sent nor freed.
+    // master the list {22, count, 0x10, the pairs}. Skip former members in both the count and list.
     void ApplyPermissions(const GuildValuePairVector& vecChange);
     // sub_5C4F20 / sub_5C4F60 (guild in eax, amount pushed; sub_5CB1E0 / sub_5CB9A0): Booty plus
     // / minus the amount.
@@ -183,9 +182,8 @@ public:
     // sub_5D1120 (__fastcall, ecx unused, guild in edx, CharID pushed; sub_5C60B0): the first
     // master candidate vote of kind 0 has the CharID as a candidate; 0 without such a vote.
     BOOL IsCandidateOfMasterVote(DWORD dwCharID);
-    // sub_5C5570 (CharID in eax, guild in ecx, name pushed; sub_5CC070): the member's
-    // GuildMember::SetCharName; nothing for an unknown member.
-    void SetMemberCharName(DWORD dwCharID, const std::string& strName);
+    // sub_5C5570 updates the nickname only when the member is present.
+    void SetMemberNickname(DWORD dwCharID, const std::string& strNickname);
     // sub_5C3EA0 (__stdcall guild, CharID, reason; sub_5CA360): 0x38F5 {3, CharID, reason} to the
     // local members; an online member loses the guild (0x3100 to its region) and gets the
     // three-day guild timed job (kind 2), an offline one gets it through the timed job manager
@@ -443,11 +441,9 @@ public:
     // sub_5CBDD0 (__thiscall packet, manager pushed): guild ID, CharID, name (CheckSqlInjection
     // as above); the guild's (asserted) SetMemberName.
     void OnMemberNameUpdated(CMsg* pMsg);
-    // sub_5CC070 (__fastcall manager, packet): guild ID, CharID, name (CheckSqlInjection as
-    // above); the guild's (asserted) SetMemberCharName, then 0x3256 {guild ID, the member's
-    // CharName, name} to the local members and, for a logged-in member, to its region (the
-    // member asserted when missing).
-    void OnMemberCharRenamed(CMsg* pMsg);
+    // sub_5CC070 checks the nickname, then sends 0x3256 with guild ID, character name
+    // and nickname to local members and, when online, the member's region.
+    void OnMemberNicknameChanged(CMsg* pMsg);
 
 public:
     // +28 / +29: the CSingletonT base (RTTI mdisp 0x29)

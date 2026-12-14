@@ -418,9 +418,9 @@ void CNetProcessSecond::OnGachaPlayResult(CMsgStreamBuffer* pMsg)
     WORD wError = 0;
     *pMsg >> byResult;
     *pMsg >> wError;
-    // BUG(CL-1933): the original shows text 2, not the error it read.
+    // The text of the error read (the original shows text 2 for every error).
     if ( byResult == RESULT_ERROR )
-        g_pCGInterface->ShowSystemMessage(1, 2, kSystemMessageColor, 0, 1);
+        g_pCGInterface->ShowSystemMessage(1, wError, kSystemMessageColor, 0, 1);
 }
 
 // 0x88D750 [0xB258]
@@ -1460,13 +1460,12 @@ namespace
         return static_cast<CIFPlayerMiniInfo*>(g_pCGInterface->GetChildById(CONTROL_PLAYER_MINI_INFO));
     }
 
-    // The text pszText (used as a format without arguments, as the original does) as a system message
+    // The text pszText (through a %s format; the original uses it as the format) as a system message
     // and as the notification. bSystemFirst: the system message comes first.
     void ShowFortressNotice(const wchar_t* pszText, bool bSystemFirst)
     {
-        // BUG(CL-1959): the translated text is the format of swprintf_s (a '%' in it reads garbage).
         wchar_t szText[512];
-        swprintf_s(szText, 512, pszText);
+        _snwprintf_s(szText, 512, _TRUNCATE, L"%s", pszText);
         if ( bSystemFirst )
             g_pCGInterface->ShowSystemMessageByType(0, LWString(szText).c_str());
         const LWString strText(szText);

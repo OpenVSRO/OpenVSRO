@@ -27,7 +27,7 @@ namespace
 
     const int   BOARD_X_800      = 405;     // an 800-wide screen
     const int   BOARD_BOTTOM     = 165;     // the board's top above the screen bottom
-    const int   BOARD_BOTTOM_COS = 198;     // ... with the COS bar shown (unreachable, CL-2300)
+    const int   BOARD_BOTTOM_COS = 198;     // ... with the COS bar shown
 
     const char* const s_szGaugeWindowPicture = "interface\\ifcommon\\com_casting_window.ddj";
 }
@@ -116,8 +116,8 @@ DWORD CIFDelayGaugeBoard::GetOperationIdByType(BYTE byKind)
 void CIFDelayGaugeBoard::LayoutDelays()
 {
     const SDisplayConfig* pDisplay = GetCurrentDisplayConfig();
-    // BUG(CL-2300): the width is compared with 800 and 600, so this placement is never taken.
-    if ( pDisplay->nScreenWidth == 800 && pDisplay->nScreenWidth == 600
+    // 800 x 600 (the original compares the width with both, so this placement is never taken).
+    if ( pDisplay->nScreenWidth == 800 && pDisplay->nScreenHeight == 600
          && static_cast<CIFCOSManager*>(g_pCGInterface->m_windows.FindValueByKey(WND_COS_MANAGER, true))->GetActiveCOSControlState() )
     {
         MoveTo(BOARD_X_800, pDisplay->nScreenHeight - BOARD_BOTTOM_COS);

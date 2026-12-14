@@ -23,9 +23,8 @@ struct SCOSInfo
 
     // 0x9A14C0: an empty record (no items, empty maps), page count 7, dwField163D0 -1.
     SCOSInfo();
-    // 0x9A1330: the maps, the item slots and the name are destroyed by their own destructors.
-    // BUG(CL-1956): the SCosCooldown objects of m_mapCooldown are not freed (only RemoveTimedEntry
-    // frees one), so every timed entry still running when the record goes back to the pool leaks.
+    // 0x9A1330: the SCosCooldown objects of m_mapCooldown are freed; the maps, the item slots and the
+    // name are destroyed by their own destructors.
     ~SCOSInfo();
 
     // --- the item slots (COSDataMgr.cpp) ---

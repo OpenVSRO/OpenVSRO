@@ -32,7 +32,6 @@ namespace
 
     // The colour names <font color> knows, in the order the original compares them (it groups
     // the comparisons alphabetically; every name is reachable).
-    // BUG(LD-162): Khaki is #F0E86C (the HTML value is #F0E68C), Moccasin is spelled Mocassin.
     const COLOR_NAME COLOR_NAMES[] =
     {
         { "AliceBlue",            "#F0F8FF" },
@@ -93,7 +92,7 @@ namespace
         { "IndianRed",            "#CD5C5C" },
         { "Indigo",               "#4B0082" },
         { "Ivory",                "#FFFFF0" },
-        { "Khaki",                "#F0E86C" },
+        { "Khaki",                "#F0E68C" },
         { "Lavender",             "#E6E6FA" },
         { "LavenderBlush",        "#FFF0F5" },
         { "LawnGreen",            "#7CFC00" },
@@ -128,7 +127,7 @@ namespace
         { "MidnightBlue",         "#191970" },
         { "MintCream",            "#F5FFFA" },
         { "MistyRose",            "#FFE4E1" },
-        { "Mocassin",             "#FFE4B5" },
+        { "Moccasin",             "#FFE4B5" },
         { "NavajoWhite",          "#FFDEAD" },
         { "Navy",                 "#000080" },
         { "OldLace",              "#FDF5E6" },
@@ -296,8 +295,8 @@ void CHTMLDrawer::DrawAtoms(CDC* pDC, int nLine, CObArray* pAtoms, COLORREF crHo
 {
     CFont* pFont = NULL;
     CFont* pOldFont = NULL;
-    // BUG(LD-146): set by the first atom drawn, but restored also when none was.
-    COLORREF crOld;
+    // Set by the first atom drawn.
+    COLORREF crOld = 0;
     pDC->SetBkMode(TRANSPARENT);
 
     RECT rcLine;
@@ -341,10 +340,12 @@ void CHTMLDrawer::DrawAtoms(CDC* pDC, int nLine, CObArray* pAtoms, COLORREF crHo
                           DT_SINGLELINE | DT_NOPREFIX);
     }
 
-    pDC->SelectObject(pOldFont);
-    pDC->SetTextColor(crOld);
     if (pFont)
+    {
+        pDC->SelectObject(pOldFont);
+        pDC->SetTextColor(crOld);
         delete pFont;
+    }
 }
 
 void CHTMLDrawer::Draw(CDC* pDC, int nLine, COLORREF crHover, bool bUnderline)
@@ -858,7 +859,9 @@ bool CHTMLDrawer::AddAtom(CObArray* pAtoms, const CString& strText, const CHTMLF
     if (strText.GetLength() == 0)
         return false;
 
+    // strDone: the text up to the last replaced entity; the scan goes on in str after it.
     CString str(strText);
+    CString strDone;
     while (str.GetLength() > 0)
     {
         const unsigned char* pszText = (const unsigned char*)(LPCSTR)str;
@@ -875,23 +878,22 @@ bool CHTMLDrawer::AddAtom(CObArray* pAtoms, const CString& strText, const CHTMLF
         if (nSemicolon == -1)
             break;
 
-        // The text after the entity is appended again after the replacement, so an entity the
-        // replacement forms ("&amp;lt;") is replaced on the next pass. Unknown entities are
-        // dropped.
+        // Unknown entities are dropped.
         CString strRest = str.Mid(nSemicolon + 1);
         CString strName = str.Mid(nAmp + 1, nSemicolon - nAmp - 1);
-        str = str.Left(nAmp);
+        strDone += str.Left(nAmp);
         const unsigned char* pszName = (const unsigned char*)(LPCSTR)strName;
         if (!_mbsicmp(pszName, (const unsigned char*)"quot"))
-            str += '\'';    // BUG(LD-161): &quot; becomes an apostrophe
+            strDone += '"';
         else if (!_mbsicmp(pszName, (const unsigned char*)"lt"))
-            str += '<';
+            strDone += '<';
         else if (!_mbsicmp(pszName, (const unsigned char*)"gt"))
-            str += '>';
+            strDone += '>';
         else if (!_mbsicmp(pszName, (const unsigned char*)"amp"))
-            str += '&';
-        str.Append(strRest, strRest.GetLength());
+            strDone += '&';
+        str = strRest;
     }
+    str = strDone + str;
 
     CHTMLAtom* pAtom = new CHTMLAtom;
     pAtom->m_strText = (LPCSTR)str;
@@ -1024,15 +1026,14 @@ void CHTMLDrawer::LayoutAtoms(CDC* pDC, CObArray* pWords, CObArray* pLines, LPCR
 
                     strRemain = strRemain.Mid(strPart.GetLength());
                     x = nPartRight;
-                    // BUG(LD-160): compares the ascent but keeps the text height.
                     if (tm.tmAscent > nBaseline)
-                        nBaseline = sizePart.cy;
+                        nBaseline = tm.tmAscent;
                 }
 
                 if (bWrapped)
                 {
-                    // BUG(LD-160): nBaseline is not reset for the next line here.
                     OffsetAtoms(pLines, nBaseline, nFirst);
+                    nBaseline = 0;
                     NewLine(pDC, pLines, &nFirst, &y, nLine);
                     x = prcView->left;
                     strRemain.TrimLeft();

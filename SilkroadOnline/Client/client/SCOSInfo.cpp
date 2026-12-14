@@ -52,6 +52,8 @@ SCOSInfo::SCOSInfo()
 // 0x9A1330
 SCOSInfo::~SCOSInfo()
 {
+    for ( LMap<BYTE, SCosCooldown*>::Type::iterator it = m_mapCooldown.begin(); it != m_mapCooldown.end(); ++it )
+        free(it->second);   // ::operator new maps to malloc in this CRT
 }
 
 // 0x99DB50
@@ -214,8 +216,9 @@ void SCOSInfo::AddTimedEntry(DWORD dwId, BYTE bySlot, int nSeconds)
     pEntry->dwField0 = dwId;
     pEntry->byField4 = bySlot;
     pEntry->nRemaining = nSeconds;
-    // The insert keeps the entry out (and leaks it) when bySlot is already taken.
-    m_mapCooldown.insert(LMap<BYTE, SCosCooldown*>::Type::value_type(bySlot, pEntry));
+    // The insert keeps the entry out when bySlot is already taken; it is freed then.
+    if ( !m_mapCooldown.insert(LMap<BYTE, SCosCooldown*>::Type::value_type(bySlot, pEntry)).second )
+        free(pEntry);
 }
 
 // 0x9A09D0

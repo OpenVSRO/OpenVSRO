@@ -87,8 +87,7 @@ int CQNO_WC_POTION_4::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
 // started (menu closed, spots), later "_03" (page 0); status 2 "_02" (page 0). Kind 1: the menu
 // closed, the spots. Kind 2, status 4: pages 0 / 2 close; page 1 (page 0) with the answer 5
 // gives the deliver items (slot 83, handler 0, 1: given -> the deliver chat, 2 -> page 2 and
-// the end) and starts the quest with QNO_WC_POTION_3's accept text "SN_TALK_QNO_WC_POTION_3_03"
-// (BUG GS-3890); another answer "_04" (page 2); page 10 (page 0) takes one _01 and one _02 (a
+// the end) and starts the quest with its configured accept text; another answer "_04" (page 2); page 10 (page 0) takes one _01 and one _02 (a
 // missing one asserts), gives the deliver items and starts the quest with "_02". Kind 2
 // otherwise: the menu closed, the spots. The binary returns void: eax is the last call's
 // result here (0 on the paths that end on a test).
@@ -142,8 +141,7 @@ int CQNO_WC_POTION_4::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
                                              &m_apszAnswer[0], 1, dwHandler);
             }
             pMenu->m_dwPage = 0;
-            // BUG(GS-3890): the accept text of QNO_WC_POTION_3.
-            pszAccept = "SN_TALK_QNO_WC_POTION_3_03";
+            pszAccept = m_pszTalkAccept;
             break;
         case 10:
             pMenu->m_dwPage = 0;

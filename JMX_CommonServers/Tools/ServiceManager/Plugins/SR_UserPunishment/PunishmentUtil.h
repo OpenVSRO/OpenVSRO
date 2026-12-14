@@ -28,8 +28,8 @@ enum
     PUNISHMENT_TYPE_COUNT                   = 4,
 };
 
-// 0x1001E530: the name of the type ("block login" ...) from the table 0x1008998C.
-// BUG(SMCUP-001): the type is not checked; 0 or more than 4 reads outside the table.
+// 0x1001E530: the name of the type ("block login" ...) from the table 0x1008998C; an empty text
+// for 0 or more than 4 (the binary reads outside the table).
 const char* Punishment_GetTypeName(BYTE byType);
 
 // 0x100096E0: the time as a SYSTEMTIME (day of the week and milliseconds 0).

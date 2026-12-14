@@ -78,13 +78,15 @@ char CEFElement::RequestRetirement()
 }
 
 // 0xC87AA0
-// BUG(CL-2050): the group's count drops without a zero check.
+// The group's count drops only above 0, and its retirement is dispatched once (the original has
+// neither check).
 void CEFElement::OnRetirementReady()
 {
     m_pGroup->m_pUpdater->m_transformElements.Remove(this);
 
     CEFGroup* pGroup = m_pGroup;
-    if (--pGroup->m_referenceCount == 0 && pGroup->m_retirementRequested == 1)
+    if (pGroup->m_referenceCount != 0 && --pGroup->m_referenceCount == 0
+        && pGroup->m_retirementRequested == 1 && !pGroup->m_retirementDispatched)
     {
         pGroup->m_retirementDispatched = 1;
         pGroup->OnRetirementReady();
@@ -604,9 +606,7 @@ static const T& FrameParam(IEECommand* pCommand)
 // 0x4F, SetShapeRot 0x50, SetShapeRotVel 0x51.
 void CEFElement::ApplyKeyCommands(LList<IEECommand*>::Type& commands)
 {
-    // The scratch offset of the cone and attraction commands. BUG(CL-2056): command 0x37 scales what
-    // an earlier command of the call left here (uninitialised in the original when none ran) instead
-    // of its random point.
+    // The scratch offset of the cone and attraction commands.
     D3DXVECTOR3 vScratch(0.0f, 0.0f, 0.0f);
 
     for (LList<IEECommand*>::Type::iterator it = commands.begin(); it != commands.end(); ++it)
@@ -734,11 +734,12 @@ void CEFElement::ApplyKeyCommands(LList<IEECommand*>::Type& commands)
 
         // ---- position: a random point of a sphere scaled by the vector parameter --------------------
         case 0x37:
+            // The random point scaled by the radius (the original scales and adds the scratch offset an
+            // earlier command left, uninitialised when none ran).
             RandomPointInUnitSphere(&m_vPosition);
-            vScratch.x *= VectorParam(pCommand).x;
-            vScratch.y *= VectorParam(pCommand).y;
-            vScratch.z *= VectorParam(pCommand).z;
-            m_vPosition += vScratch;
+            m_vPosition.x *= VectorParam(pCommand).x;
+            m_vPosition.y *= VectorParam(pCommand).y;
+            m_vPosition.z *= VectorParam(pCommand).z;
             break;
         case 0x38:
         case 0x39:
@@ -805,7 +806,7 @@ void CEFElement::ApplyKeyCommands(LList<IEECommand*>::Type& commands)
         case 0x46:
             vScratch = RandomConeVector(VectorParam(pCommand));
             m_vDisplacement += vScratch;
-            // BUG(CL-2056): no break - the local-frame cone force of 0x47 is added as well.
+            break;   // the original falls through and adds the local-frame cone force of 0x47 as well
         case 0x47:
             vScratch = RandomConeVector(VectorParam(pCommand));
             TransformPoint3Affine(&vScratch, &m_matLocal);

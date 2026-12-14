@@ -537,8 +537,9 @@ void CIFSlotWithHelpForPackage::AppendPackageContents(CIFHelperBubbleWindow* pBu
         case 1:  pszTierKey = L"PARAM_RARE_SECOND"; break;
         case 2:  pszTierKey = L"PARAM_RARE_THIRD";  break;
         default:
-            // BUG(CL-2130): a rare item of degree 0 (step -1) ends the whole contents list here.
-            return;
+            // A rare item of degree 0 (step -1) has no tier line (the original ends the whole contents
+            // list here).
+            continue;
         }
         swprintf_s(szLine, 255, L"%s", Text(pszTierKey));
         pBubble->AddTextLine(LWString(szLine), 0, COLOR_RARE, 0, 1);

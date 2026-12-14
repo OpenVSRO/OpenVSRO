@@ -3,7 +3,7 @@
 #include <windows.h>          // BYTE, DWORD, MSG
 #include <stddef.h>           // offsetof
 #include <d3dx9math.h>        // D3DXVECTOR3
-#include "BSLib/PoolStl.h"    // LVector / LMap / LString / LWString
+#include "BSLib/PoolStl.h"    // LVector / LMap / LMultiMap / LString / LWString
 #include "CPSOuterInterface.h"
 #include "CAnimationCallback.h"
 #include "CCObjAnimation.h"

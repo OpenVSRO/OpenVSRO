@@ -64,8 +64,8 @@ public:
     // gains an opaque alpha.
     void Resize(int newW, int newH);
 
-    // 0x00C651D0: shallow assignment - copies the five scalars and the pixel POINTER (buffers are
-    // shared, vptr not copied). BUG(CL-0991): shared pointer double-frees if both objects destruct.
+    // 0x00C651D0: assignment - copies the five scalars and the pixels into a buffer of its own
+    // (the original shares the pixel pointer; the vptr is not copied).
     CTaga& operator=(const CTaga& rhs);
 
     // 0x00C64C10 / 0x00C64DB0 / 0x00C64F20: convert a 24/32bpp surface in place to a 16bpp packed

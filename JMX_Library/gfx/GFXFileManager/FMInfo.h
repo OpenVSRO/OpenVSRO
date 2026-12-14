@@ -21,7 +21,8 @@ extern DWORD    g_nFMInfoCount;
 // 0x1003D008
 extern SFMInfo  g_FMInfo[FM_INFO_MAX];
 
-// 0x10001B61: the first free entry (bUsed 0) set up for pszContainerName; NULL when all are used.
+// 0x10001B61: the first free entry (bUsed 0, or of a process that no longer runs) set up for
+// pszContainerName; a record outside the table when all are used (never NULL).
 SFMInfo* RegisterFMInfo(const char* pszContainerName);
 // 0x10001BEE: pInfo->bUsed = 0 (pInfo may be NULL).
 void UnregisterFMInfo(SFMInfo* pInfo);

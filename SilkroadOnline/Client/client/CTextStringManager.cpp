@@ -97,10 +97,7 @@ static void AssignUnquoted(LWString* pstrOut, const wchar_t* pszSource)
     if ( nLast > 0 && pszSource[nLast] == L'"' )
     {
         const int nInner = nLast - 1;
-        pstrOut->resize(nInner);
-        // BUG(CL-2102): the count is taken as bytes, so only the first half of a quoted text is
-        // copied (the rest stays the zero padding of the resize).
-        memcpy(&(*pstrOut)[0], pszSource + 1, nInner);
+        pstrOut->assign(pszSource + 1, nInner);
         return;
     }
     pstrOut->assign(pszSource + 1, wcslen(pszSource + 1));

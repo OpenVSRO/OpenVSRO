@@ -614,19 +614,28 @@ void CResObject::RemoveMeshGroup(const LString& strName, BOOL bReleaseMeshes)
 // 0xBD3C50 (reached through the forwarder 0xC337F0)
 BOOL CResObject::IntersectSegment(const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd, SSegmentHit* pHit)
 {
+    BOOL found = FALSE;
     PrimitiveVector& vecMeshes = m_avecPrimitives[PRIMLIST_MESH];
     for (PrimitiveVector::iterator it = vecMeshes.begin(); it != vecMeshes.end(); ++it)
     {
         CPrimMesh* pMesh = static_cast<CPrimMesh*>(*it);
-        if (!reinterpret_cast<const SCompoundBounds*>(&pMesh->m_boundMinX)->IntersectsSegment(pStart, pEnd) || !pMesh->m_serializedFlag)
+        if (!pMesh->m_serializedFlag)
             continue;
+        // Later meshes can only improve the hit between the start and the closest surface so far.
+        const D3DXVECTOR3* pLimit = found ? &pHit->point : pEnd;
+        if (!reinterpret_cast<const SCompoundBounds*>(&pMesh->m_boundMinX)->IntersectsSegment(pStart, pLimit))
+            continue;
+        SSegmentHit candidate;
         const int nResult = (pMesh->m_dwVertexFlags & CPrimMesh::VERTEX_LIGHTMAP)
-                                ? pMesh->FindSegmentHit52(pStart, pEnd, pHit)    // 0xC15180
-                                : pMesh->FindSegmentHit44(pStart, pEnd, pHit);   // 0xC14F10
-        if (nResult == 1)
-            return TRUE;
+                                ? pMesh->FindSegmentHit52(pStart, pLimit, &candidate)
+                                : pMesh->FindSegmentHit44(pStart, pLimit, &candidate);
+        if (nResult == 1 && (!found || candidate.distance < pHit->distance))
+        {
+            *pHit = candidate;
+            found = TRUE;
+        }
     }
-    return FALSE;
+    return found;
 }
 
 // 0xBD2CD0
@@ -1162,8 +1171,7 @@ BOOL CResObject::BuildRenderIndexBuffers(MeshBatchVector& vecMeshBatches, MeshBa
                 CIBStatic<unsigned short>* pLightmapIB = g_poolIBStaticWord.New();
                 if (!pLightmapIB->Create(&nLightmapIndices, 0))
                 {
-                    // BUG(CL-1909): the original leaks the buffer that failed to create (never stored nor
-                    // returned to its pool); the port returns it.
+                    // The buffer that failed to create goes back to its pool.
                     g_poolIBStaticWord.Delete(pLightmapIB);
                     ReleaseRenderBuffers(1);
                     return 0;
@@ -1187,7 +1195,7 @@ BOOL CResObject::BuildRenderIndexBuffers(MeshBatchVector& vecMeshBatches, MeshBa
         CIBStatic<unsigned short>* pIndexBuffer = g_poolIBStaticWord.New();
         if (!pIndexBuffer->Create(&nIndices, nCreateMode))
         {
-            g_poolIBStaticWord.Delete(pIndexBuffer);   // BUG(CL-1909): leaked by the original
+            g_poolIBStaticWord.Delete(pIndexBuffer);
             ReleaseRenderBuffers(1);
             return 0;
         }

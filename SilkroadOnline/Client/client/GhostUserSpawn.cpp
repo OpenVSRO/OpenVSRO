@@ -218,9 +218,9 @@ void SpawnGhostUsers(int nCount, float fRadius)
     const DWORD dwStart = GetTickCount();
     const WORD        wCenterRegion = g_pLocalPlayer->m_wRegionId;
     const D3DXVECTOR3 vCenter       = g_pLocalPlayer->m_vLocalPos;
-    // BUG(CL-2308): PickRandomWalkablePoint divides by radius * 10; the original passes on a radius
-    // that truncates to 0 (|fRadius| < 1). Only that case is changed: a negative radius of -1 or
-    // less works like |r| in the original and stays as it is.
+    // PickRandomWalkablePoint divides by radius * 10; a radius that truncates to 0 (|fRadius| < 1)
+    // becomes 1 (the original passes it on). A negative radius of -1 or less works like |r| in the
+    // original and stays as it is.
     const int         nRadius       = ((int)fRadius == 0) ? 1 : (int)fRadius;
 
     DWORD dwGID = kFirstGhostGID;
@@ -266,8 +266,8 @@ void SpawnGhostUsers(int nCount, float fRadius)
         LString strGuildName;
         LString strGrantName;
 
-        // BUG(CL-2308): the original leaves out byNameFlags and byVisibility, which CICUser::LoadReferenceData
-        // and CICharactor::ReadSpawnPosition read; every field after them is read shifted.
+        // byNameFlags and byVisibility are written (the original leaves them out, so every field after
+        // them is read shifted by CICUser::LoadReferenceData and CICharactor::ReadSpawnPosition).
         // The reference block and the equipment.
         const BYTE byBodyShape      = 36;
         const BYTE byHwanLevel      = 0;

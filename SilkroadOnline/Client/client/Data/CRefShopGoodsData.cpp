@@ -33,16 +33,19 @@ CRefShopGoodsData::~CRefShopGoodsData()
     }
 }
 
-// 0x983B70. BUG(CL-1603): an unknown tab or package code name is dereferenced.
+// 0x983B70. An unknown tab or package code name gives the id -1, which the loader skips (the
+// original reads through the NULL record).
 int CRefShopGoodsData::ParseRecord(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators)
 {
     LWString strToken;
 
     m_Data.nService = pLine->ReadInt(NULL, true);
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    m_Data.nTabID = g_GlobalDataManager.FindShopTabByName(strToken)->nID;
+    SRefShopTabData* pTab = g_GlobalDataManager.FindShopTabByName(strToken);
+    m_Data.nTabID = pTab ? pTab->nID : -1;
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    m_Data.nPackageID = g_GlobalDataManager.FindPackageByName(strToken)->GetData()->nID;
+    CRefPackageItemData* pPackage = g_GlobalDataManager.FindPackageByName(strToken);
+    m_Data.nPackageID = pPackage ? pPackage->GetData()->nID : -1;
     m_Data.bySlotIndex = (BYTE)pLine->ReadInt(NULL, true);
     for (int i = 0; i < REFSHOPGOODS_DROPPED_PAIRS; ++i)
     {

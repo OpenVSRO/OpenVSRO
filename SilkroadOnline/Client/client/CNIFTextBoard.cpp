@@ -31,6 +31,10 @@ CNIFTextBoard::CNIFTextBoard()
     m_currentAlpha = 0xFF;
     m_fadeDuration = 0.0f;
     m_fadeElapsed = 0.0f;
+    // The fade endpoints and the span before them start at 0 (the original leaves them).
+    memset(m_unknownA4, 0, sizeof(m_unknownA4));
+    m_fadeStartAlpha = 0;
+    m_fadeEndAlpha = 0;
     m_textureFactorColor = 0;
 
     // The default font is element [0] of the font manager's list (g_NGFontCharManager.m_fonts at
@@ -78,7 +82,7 @@ void CNIFTextBoard::UpdateFade(float deltaSeconds)
         if (m_fadeElapsed > 0.0f)
             UpdateAlpha();
         else
-            m_currentAlpha = m_fadeStartAlpha;   // BUG(CL-0998): m_fadeStartAlpha is ctor-uninitialized
+            m_currentAlpha = m_fadeStartAlpha;
 
         if (m_fadeDuration <= m_fadeElapsed)
         {

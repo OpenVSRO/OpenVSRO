@@ -247,12 +247,12 @@ Skill::sAfterEngageSkillActor* Skill::sAfterEngageSkillActor::New()
     return pData;
 }
 
-// sub_5A9420. The binary compares (double)dwGrowCount * 0.2000000029802322 (the float 0.2)
+// sub_5A9420. The binary compares (double)dwGrowCount * (double)0.2f (B45EE8)
 // with the size.
 DWORD SkillActionIDPool_Pop()
 {
     std::deque<DWORD>& deq = g_SkillActionIDPool.deqFree;
-    if (deq.empty() || (double)g_SkillActionIDPool.dwGrowCount * 0.2000000029802322 > (double)deq.size())
+    if (deq.empty() || (double)g_SkillActionIDPool.dwGrowCount * (double)0.2f > (double)deq.size())
         SkillActionIDPool_Grow(g_SkillActionIDPool.dwGrowCount);
     if (deq.empty())
         BSAssertFail();

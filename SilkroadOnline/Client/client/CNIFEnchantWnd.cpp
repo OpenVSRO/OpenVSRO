@@ -557,9 +557,7 @@ void CNIFEnchantWnd::ShowItemStatChangeMessages(CSOItem* pNewItem)
             if ( bChanged )
             {
                 swprintf_s(szValues, _countof(szValues), L"%d -> %d", nOld - 1, nNew - 1);
-                // BUG(CL-1977): the repair option is labelled with the astral text (PARAM_ASTRAL, not
-                // PARAM_REPAIR as in the appended-option report below).
-                pszLabel = TextOf(L"PARAM_ASTRAL");
+                pszLabel = TextOf(L"PARAM_REPAIR");   // the original labels it PARAM_ASTRAL
                 pszMessage = L"UIIT_MSG_ALCHEMY_CHANGE_CATTR";
             }
         }

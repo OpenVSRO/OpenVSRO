@@ -387,6 +387,9 @@ public:
     // arena (CBattleArenaManager::OnMemberEvent with event 2; the manager asserted). al: the
     // base's result.
     virtual BYTE OnPCLeave(CGObjPC* pPC, WORD wLayerID);                            // 15
+    // CGameWorld_BattleArena::vf30 (0x5ECFD0, folded `return 1`): every other world class keeps
+    // the base's 0 (0x559C70).
+    virtual BOOL Slot30() { return 1; }                                             // 30
 };
 
 C_ASSERT(sizeof(CGameWorld_BattleArena) == 0x4C);

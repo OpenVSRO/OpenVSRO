@@ -3,35 +3,18 @@
      directory. Written by tools\gen_ide_projects.py. -->
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Config">
-      <UniqueIdentifier>{DA228C78-21F8-5DE1-902B-A83AB7B3C6CC}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src">
-      <UniqueIdentifier>{F1A28D25-93B3-547F-BA71-6D292A9B94A7}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="tests">
-      <UniqueIdentifier>{4F0F9316-DA29-5E3F-816C-0F62E76C4AE9}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\tools\CertificationServer\Cargo.toml" />
-    <None Include="..\tools\CertificationServer\README.md" />
-    <None Include="..\tools\CertificationServer\Config\Certification.example.xml"><Filter>Config</Filter></None>
-    <None Include="..\tools\CertificationServer\src\billing.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\cert_server.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\config.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\constants.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\crash_report.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\db.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\lib.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\logging.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\main.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\massive.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\packet.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\security.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\src\topology.rs"><Filter>src</Filter></None>
-    <None Include="..\tools\CertificationServer\tests\crash_report.rs"><Filter>tests</Filter></None>
-    <None Include="..\tools\CertificationServer\tests\loopback.rs"><Filter>tests</Filter></None>
-    <None Include="..\tools\CertificationServer\tests\original_binaries.rs"><Filter>tests</Filter></None>
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\BillingServer.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\CertDB.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\CertificationMainProcess.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\CertificationServer.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\WinMain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\JMX_CommonServers\CertificationServer\BillingServer.h" />
+    <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertDB.h" />
+    <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertificationMainProcess.h" />
+    <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertificationServer.h" />
   </ItemGroup>
 </Project>

@@ -99,49 +99,12 @@ int CQNO_EU_EASTEU_5::SetupConfig()
     return SetCatchMonster(s_pszEastCOS, 15) != 0;
 }
 
-// vf32 (0x8AC110; event 14). The binary returns a char: 0 without quest data or time left,
-// else SaveQuestNow's low byte.
-int CQNO_EU_EASTEU_5::OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
+// vf32 (0x8AC110, event 14).
+int CQNO_EU_EASTEU_5::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
-    sBasicQuestData* pData = EastQuestData(pPlayer, m_dwID);
-    if (!pData)
-        return 0;
-    if (pData->m_byMissionMask)
-    {
-        --pData->m_byMissionMask;
-        pPlayer->SaveQuestNow(m_dwID);
-    }
-    if (!pData->m_byRemainTime)
-        return 0;
-    BYTE byLeft = --pData->m_byRemainTime;
-    if (!byLeft)
-    {
-        SendEastMessage(pPlayer, "SN_TALK_QNO_EU_EASTEU_5_12");
-        if (!pPlayer->SearchHaveCatchMob(m_pCatchMonster->m_dwRefObjID))
-        {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
-            g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %d[%d] - >%s",
-                                    m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
-        }
-        pPlayer->DeleteCatchCOS(m_pCatchMonster->m_dwRefObjID);
-        pData->m_w0A = 5;
-        pPlayer->UpdateQuestTimeLimit(m_dwID, 0, 0, 0);
-        pPlayer->UpdateQuestStatus(m_dwID, 1, 1, 1);
-        CheckComplete(pPlayer, 0, 0, NULL, 0);
-    }
-    else if (byLeft == 10)
-    {
-        SendEastMessage(pPlayer, "SN_TALK_QNO_EU_EASTEU_5_19");
-    }
-    else if (byLeft == 5)
-    {
-        SendEastMessage(pPlayer, "SN_TALK_QNO_EU_EASTEU_5_20");
-    }
-    BYTE byTime = pData->m_byRemainTime;
-    if (!(byTime % 10))
-        pPlayer->UpdateQuestTimeLimit(m_dwID, byTime / 60, byTime % 60, 0);
-    return (BYTE)pPlayer->SaveQuestNow(m_dwID);
+    return QuestScript::CatchTimerTick(this, pPlayer, "SN_TALK_QNO_EU_EASTEU_5_12",
+                                       "SN_TALK_QNO_EU_EASTEU_5_19",
+                                       "SN_TALK_QNO_EU_EASTEU_5_20", TRUE);
 }
 
 // vf39 (0x8AC2B0; event 25). The text of the PC path is sent with the arguments (0, 1).
@@ -181,8 +144,7 @@ int CQNO_EU_EASTEU_5::OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pO
 }
 
 // vf22 (0x8AC470; pNPC, event, the answer kind, player). The single NPC's handler is
-// m_adwNPCHandler01[0]. A quest that is not ready or a kind other than 0 .. 2 returns the
-// binary's leftover eax (0 here). Slot 83 gets the NPC handler DWORD as its NPC argument.
+// m_adwNPCHandler01[0]. Slot 83 gets the NPC handler DWORD as its NPC argument.
 int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -226,7 +188,7 @@ int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
             pMenu->m_dwPage = 3;
             return nResult;
         }
-        if (QuestScript::InquireItem(pPlayer, s_pszEastItem, 2, (DWORD)-1) > 0)
+        if (QuestScript::InquireItem(pPlayer, s_pszEastItem, 2, (DWORD)-1) != 0)
         {
             pMenu->m_dwPage = 0;
             return ShowEastMenu(pPlayer, m_dwID, m_pszTalkCannot, &m_apszAnswer[0], 1, dwHandler);
@@ -245,13 +207,13 @@ int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         return pPlayer->SaveQuestNow(m_dwID);
     }
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -261,9 +223,10 @@ int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
             return ShowEastMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1, dwHandler);
         BYTE byKinds = GetMissionKinds(pPlayer);
         if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds) == 2)
-            return 0;
-        if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-            return 0;
+            return 2;
+        int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         StartQuest(pPlayer);
         ShowEastMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
         sBasicQuestData* pNewData = EastQuestData(pPlayer, m_dwID);
@@ -285,19 +248,17 @@ int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         sBasicQuestData* pPayData = EastQuestData(pPlayer, m_dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             break;
         }
         if (!pPlayer->SearchHaveCatchMob(m_pCatchMonster->m_dwRefObjID))
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463). The menu stays.
-            g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %d[%d] - >%s",
-                                    m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
-            return 0;
+            // The menu stays.
+            return g_pEventGameServer->Log(0x2000000,
+                                           "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
+                                           m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         pPayData->m_byPayStep = 1;
         pPlayer->SaveQuestNow(m_dwID);

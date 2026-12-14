@@ -77,9 +77,9 @@ public:
                 break;
             m_Pool.Free(pObj);
 
-            // CLAMP(n, 2, n / 2) of the original file, line 75: the upper bound is taken again
-            // after the lower one was applied.
-            // BUG(GS-1010): with fewer than 4 IDs the result is 1, which Initialize refuses.
+            // CLAMP(n, 2, n / 2) of the original file, line 75. The bounds are applied once here;
+            // the binary takes the upper bound again after the lower one, which makes fewer than
+            // 4 IDs grow by 1, a count Initialize refuses.
             DWORD n = m_dwMaxID;
             if ((n >> 1) < 2)
             {
@@ -91,14 +91,9 @@ public:
                              75);
                 n = 2;
             }
-            if (n >= 2)
-            {
-                if (n >= (n >> 1))
-                    n >>= 1;
-            }
             else
             {
-                n = 2;
+                n >>= 1;
             }
             if (!Initialize(n))
             {

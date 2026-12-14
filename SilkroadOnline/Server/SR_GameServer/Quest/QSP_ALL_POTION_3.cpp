@@ -203,10 +203,9 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
                 if (!pPlayer->UseQuestByCompositeItem(m_dwID))
                 {
                     BSAssertFail();
-                    // BUG(GS-2458): the code name (a string) is formatted with %d (both logs).
                     g_pEventGameServer->Log(
                         0x2000000,
-                        "fail UseQuestByCompositeItem. because don`t have QuestData : %d[%d] - >%s",
+                        "fail UseQuestByCompositeItem. because don`t have QuestData : %s[%d] - >%s",
                         m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
                 }
                 if (pPlayer->GetQuestAchievementCount(m_dwID) == 2)
@@ -219,7 +218,7 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
             else
             {
                 g_pEventGameServer->Log(
-                    0x2000000, "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                    0x2000000, "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             }
             pCtx->m_dwPage = 20;
@@ -241,8 +240,12 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         IGObj* pMonster = pArg4;
         if (!pPlayer->GetQuestData(m_dwID))
             return 0;
-        if (!IsInProgress(pPlayer, m_dwID))
-            return 0;
+        if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
+        {
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 8)
+                return byStatus;
+        }
         // The constant is the double of the float 0.05 (dbl_B45F60); x87 precision is not
         // reproduced.
         float fRate = (float)((double)g_pEventGameServer->GetExpLevelRate(
@@ -267,8 +270,12 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         IGObj* pPlayer = pArg4;
         if (!pPlayer->GetQuestData(m_dwID))
             return 0;
-        if (!IsInProgress(pPlayer, m_dwID))
-            return 0;
+        if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
+        {
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 8)
+                return byStatus;
+        }
         if (!pPlayer->IsQuestByCompositeItem(m_dwID) || !pPlayer->IsUsingBunusTimeOfGoldTimeItem() ||
             !pPlayer->IsPremiumItemPlayState() ||
             !pPlayer->GetRemainCountOfQuestByCompositeItem(m_dwID))
@@ -339,19 +346,20 @@ int CQSP_ALL_POTION_3::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
     {
         if (!m_pReward)
             return 0;
-        // BUG(GS-2455): the chosen reward item is looked up by the quest ID (find, 0x5A2090), as
-        // in QNO_WC_PRIEST3_1.
-        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(m_dwID);
+        // GS-2455: event 60 supplies the selected item ID in dwKind.
+        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(dwKind);
         if (it == m_pReward->m_mapItem.end())
-            return 0;
+            return 1;   // 0x870EC0 leaves the iterator equality result in AL.
         sQuestRewardItem* pItem = it->second;
         if (pItem && m_pReward->m_byType == 1)
             pItem->m_dw08 = 1;
         return (int)(DWORD_PTR)pItem;
     }
     default:
-        // eax: dwEvent - 1 (its low byte is returned).
-        return (int)(dwEvent - 1);
+        // For events 1..60, AL holds the default dispatch index from 0x88F8C4.
+        if (dwEvent - 1 > 0x3B)
+            return (int)(dwEvent - 1);
+        return 10;
     }
 }
 

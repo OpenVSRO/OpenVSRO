@@ -852,18 +852,22 @@ BOOL CIFNewItemMall::LoadMallConfiguration(const char* pszPath)
         else if ( !wcscmp(pszKey, L"Mall_BeginTime") )
         {
             __time32_t tBegin = 0;
-            // BUG(CL-2152): the notice text buffer is not freed on this early return.
             if ( ParseDateTime(pLine, &tBegin) == 1 && g_Game.HasServerTimeBase()
                  && g_Game.GetCurrentServerTimeT() < tBegin )
+            {
+                free(pBuf);
                 return FALSE;
+            }
         }
         else if ( !wcscmp(pszKey, L"Mall_EndTime") )
         {
             __time32_t tEnd = 0;
-            // BUG(CL-2152): as above.
             if ( ParseDateTime(pLine, &tEnd) == 1 && g_Game.HasServerTimeBase()
                  && g_Game.GetCurrentServerTimeT() > tEnd )
+            {
+                free(pBuf);
                 return FALSE;
+            }
         }
         if ( !wcscmp(pszKey, L"Mall_FrontImg") )
         {

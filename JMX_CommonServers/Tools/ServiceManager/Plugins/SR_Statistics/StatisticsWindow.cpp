@@ -324,9 +324,14 @@ bool CStatisticsWindow::OnMsg(CMsg* pMsg, CMassiveMsg* pMassive)
     {
         if (pMsg->GetOpcode() != RelayFailure)
             return false;
-        // 0x10004240. BUG(SMCST-002): even a failure of another plugin unlocks Query.
+        // 0x10004240. Only the failure of a statistics request ({2, body, opcode}, read from the
+        // start of the payload: the plugins before may have read it) unlocks Query (the original
+        // unlocks it on the failure of any plugin's request).
+        const bool bOurs = pMsg->GetWritePos() >= MSG_HEADER_SIZE + 5
+            && *(const WORD*)pMsg->PtrAt(MSG_HEADER_SIZE + 3) == StatisticsRequest;
         pMsg->SkipRemaining();
-        SetQueryEnabled(true);
+        if (bOurs)
+            SetQueryEnabled(true);
         return true;
     }
     if (pMassive)

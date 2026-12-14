@@ -106,15 +106,17 @@ CIFGuildWar::CIFGuildWar()   // : CIFWnd() (0x654520)
     , m_bSortHostileByName(0)
     , m_dwMemberCount(0)
     , m_bySortMode(SORT_UNSORTED)
+    , m_ppSortButtons(NULL)
 {
     // The control pointers and m_ppSortButtons are set by OnCreate.
 }
 
-// 0x719300 (scalar deleting 0x719620, CTextBoard thunk 0x7193E0): the two row maps; then ~CIFWnd
-// (0x653720). The rows are child windows.
-// BUG(CL-2181): m_ppSortButtons (operator new in OnCreate) is never freed.
+// 0x719300 (scalar deleting 0x719620, CTextBoard thunk 0x7193E0): the sort button array, the two row
+// maps; then ~CIFWnd (0x653720). The rows are child windows.
 CIFGuildWar::~CIFGuildWar()
 {
+    ::operator delete(m_ppSortButtons);
+    m_ppSortButtons = NULL;
 }
 
 // 0x719790
@@ -233,11 +235,15 @@ int CIFGuildWar::FindFreeHostileSlotId()
 // 0x71A0B0
 void CIFGuildWar::AddHostileGuildSlot(DWORD dwWarId)
 {
+    // An unknown war gets no row; a row that cannot be made is left out.
+    SHostileGuildWar* pWar = FindWar(dwWarId);
+    if ( !pWar )
+        return;
     const int nId = FindFreeHostileSlotId();
     CIFGuildWarSlot* pSlot = static_cast<CIFGuildWarSlot*>(
         CGWnd::CreateWnd(this, &g_CIFGuildWarSlotRuntimeClass, &kHostileRowRect, nId, 0));
-    // BUG(CL-2181): neither the row nor the war is tested for NULL.
-    SHostileGuildWar* pWar = FindWar(dwWarId);
+    if ( !pSlot )
+        return;
     pSlot->SetGuild(pWar->dwGuildWarID, pWar->strHostileGuildName);
     m_mapHostileSlots.insert(std::make_pair(nId, pSlot));
     if ( m_bSortHostileByName )

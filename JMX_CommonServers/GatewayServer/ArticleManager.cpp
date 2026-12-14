@@ -29,19 +29,19 @@ void CArticleManager::ClearArticles()
     m_listArticle.clear();
 }
 
-// BUG(GW-006): the count is a BYTE; with more than 255 articles of the type it wraps while all of
-// them are written.
+// The notice count in 0xA104 is one byte. Write only the entries counted in the first pass.
 void CArticleManager::WriteArticles(CMassiveMsg* pMsg, BYTE byType)
 {
     BYTE byCount = 0;
     std::list<ARTICLE*>::iterator it;
-    for (it = m_listArticle.begin(); it != m_listArticle.end(); ++it)
+    for (it = m_listArticle.begin(); it != m_listArticle.end() && byCount < 255; ++it)
     {
         if ((*it)->byType == byType)
             ++byCount;
     }
+    const std::list<ARTICLE*>::iterator itEnd = it;
     pMsg->Write(&byCount, 1);
-    for (it = m_listArticle.begin(); it != m_listArticle.end(); ++it)
+    for (it = m_listArticle.begin(); it != itEnd; ++it)
     {
         ARTICLE* pArticle = *it;
         if (pArticle->byType != byType)

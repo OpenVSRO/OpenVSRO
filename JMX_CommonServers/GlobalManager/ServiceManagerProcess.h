@@ -234,7 +234,7 @@ public:
     void OnMsg_A308(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x448E70
     void OnMsg_A20D(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x446CE0
     void OnMsg_A310(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x449520
-    void OnMsg_A312(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44A0F0 empty
+    void OnMsg_A312(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44A0F0 consume remaining payload
     void OnMsg_A31D(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x444E50
     void OnMsg_6313(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44A6B0 (from an AgentServer)
     void OnMsg_8023(CMsg*, DWORD, DWORD, CMassiveMsg*);     // 0x44AB40

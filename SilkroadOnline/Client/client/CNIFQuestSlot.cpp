@@ -149,9 +149,11 @@ void CNIFQuestSlot::UpdateChildrenAndOrder()
             bOpenObjective = true;
     }
 
-    // BUG(CL-2026): the elapsed time is never reset: after the first second the text is rebuilt every
-    // frame (and the counter overflows after ~24 days).
-    if ( bOpenObjective || (m_nElapsedMs += g_dwElapsedTime, m_nElapsedMs < TIME_SHOW_DELAY_MS) )
+    // The elapsed time stops at the show delay (the original adds every frame's time, so the counter
+    // overflows after ~24 days and hides the label again).
+    if ( !bOpenObjective && m_nElapsedMs < TIME_SHOW_DELAY_MS )
+        m_nElapsedMs += g_dwElapsedTime;
+    if ( bOpenObjective || m_nElapsedMs < TIME_SHOW_DELAY_MS )
     {
         ChildWnd(this, CONTROL_REMAINING)->SetVisible(0);
         return;

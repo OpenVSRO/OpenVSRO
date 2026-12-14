@@ -293,8 +293,8 @@ bool CIFGhaCha::UpdateSelectedReward()
 // 0x7478C0
 bool CIFGhaCha::CanDrop(CGWnd* pSource, CGWnd* pTarget)
 {
-    // BUG(CL-2165): only the first page of inventory slots (32) is checked, through checked at().
-    for ( unsigned int i = 0; i < INVENTORY_SLOTS_PER_PAGE; ++i )
+    // Every inventory slot (the original checks only the first page of 32).
+    for ( unsigned int i = 0; i < m_vecInventorySlots.size(); ++i )
     {
         if ( pSource == m_vecInventorySlots.at(i) && pTarget != m_pCoinSlot )
             return false;
@@ -391,10 +391,8 @@ void CIFGhaCha::RefreshRewardList()
     LMap<DWORD, LList<SGhachaItemEntry>::Type>::Type& mapNpcItems = g_GlobalDataManager.m_mapGhachaNpcItems;
     LMap<DWORD, LList<SGhachaItemEntry>::Type>::Type::iterator itNpc = mapNpcItems.find(m_dwNpcRefObjId);
 
-    // BUG(CL-2165): the reward items are forgotten here without being deleted (ResetRewardSlots
-    // below finds the pointers already cleared), so every refresh leaks them.
-    for ( int i = 0; i < REWARD_SLOT_COUNT; ++i )
-        m_apRewardItems[i] = NULL;
+    // The shown reward items stay until ResetRewardSlots below deletes them (the original cleared the
+    // pointers here first and leaked the items).
     m_vecRewards.clear();
 
     if ( itNpc != mapNpcItems.end() )
@@ -587,10 +585,11 @@ void CIFGhaCha::ShowDrawResult(BYTE byResult)
 {
     UpdatePlayButton();
     CSOItem* pItem = GetInventory()->GetItemAt(m_pCoinSlot->GetSourceSlot());
-    // BUG(CL-2164): without the coin item (or below without exactly two result parameters) the
-    // function returns before s_bDrawing is cleared, and the window stays locked.
     if ( !pItem )
+    {
+        s_bDrawing = 0;
         return;
+    }
 
     // The coin slot shows the inventory item again.
     m_pCoinSlot->SetPrimaryTextureName(pItem->GetRefObjData()->strAssocFileIcon, 0, 0);
@@ -602,7 +601,10 @@ void CIFGhaCha::ShowDrawResult(BYTE byResult)
         m_bWon = 1;
         CSOItem::MagicParamMap* pParams = pItem->GetMagicParams();
         if ( pParams->size() != 2 )
+        {
+            s_bDrawing = 0;
             return;
+        }
         const DWORD dwRewardRefId = pParams->find(0)->second;
         const DWORD dwCount       = pParams->find(1)->second;
         const LWString* pName = g_TextStringManager.GetText(

@@ -28,10 +28,9 @@ static const char* const s_apszSqlKeyword[] =
     "_itempool", "_itemquotation", "_items", "_latestitemserial", "_memo", "_staticavatar",
     "_exploitlog", "_timedjob", "_trijobrewards", "_user", "_ref", "tab_ref", "sysobjects",
     "xp_cmdshell", "xp_", "_gacha", "_siege",
-    // BUG(SM-083): the input is lower-cased, these mixed-case entries never match.
-    "_BindingOptionWithItem", "_OpenMarket", "_ShopItemStockQuantity", "_TempChest",
-    "_ChestInfo", "_InventoryForMagicCube", "_RentItemInfo", "_KeepDelCharName",
-    "_TradeBagInventory", "_EquipInvCos", "_SupportGoldConfig",
+    "_bindingoptionwithitem", "_openmarket", "_shopitemstockquantity", "_tempchest",
+    "_chestinfo", "_inventoryformagiccube", "_rentiteminfo", "_keepdelcharname",
+    "_tradebaginventory", "_equipinvcos", "_supportgoldconfig",
 };
 
 
@@ -156,7 +155,7 @@ void CShardDB::Disconnect()
 // The original has one CTableKeeper::RegisterTable_<T> per record class and calls them one after
 // the other; here the calls are tables of CTableKeeper::RegisterTable<T, slot> instances in the
 // original order (record class, slot, bMT, bDescribe; the comment is the original instance).
-// The results are not checked, as in the original.
+// Propagate a failed registration before any caller can consume a partial table set.
 
 // CTableKeeper::RegisterTable takes the sample record by value, so the tables hold this
 // two-argument call of each instance. The sample is passed explicitly: VC8 binds the default
@@ -437,10 +436,12 @@ static const SHARD_TABLE_DEF s_aLogMode1[] =
 #undef SHARD_TABLE
 
 template <int nCount>
-static void ShardDB_RegisterTables(CTableKeeper& keeper, const SHARD_TABLE_DEF (&aTable)[nCount])
+static BOOL ShardDB_RegisterTables(CTableKeeper& keeper, const SHARD_TABLE_DEF (&aTable)[nCount])
 {
     for (int i = 0; i < nCount; ++i)
-        aTable[i].pfnRegister(keeper, aTable[i].bMT, aTable[i].bDescribe);
+        if (!aTable[i].pfnRegister(keeper, aTable[i].bMT, aTable[i].bDescribe))
+            return FALSE;
+    return TRUE;
 }
 
 BOOL CShardDB::RegisterRefTables()
@@ -449,13 +450,13 @@ BOOL CShardDB::RegisterRefTables()
     if (!keeper.Init(m_pSession, REF_TABLE_SLOT_COUNT))
         return FALSE;
 
-    ShardDB_RegisterTables(keeper, s_aRefClimate);
-    if (m_nMode == 2)
-        ShardDB_RegisterTables(keeper, s_aRefAll);
-    else if (m_nMode == 1)
-        ShardDB_RegisterTables(keeper, s_aRefMode1);
-    else
-        BSAssertFail();
+    if (!ShardDB_RegisterTables(keeper, s_aRefClimate))
+        return FALSE;
+    if (m_nMode != 1 && m_nMode != 2)
+        return FALSE;
+    if (m_nMode == 2 ? !ShardDB_RegisterTables(keeper, s_aRefAll)
+                     : !ShardDB_RegisterTables(keeper, s_aRefMode1))
+        return FALSE;
 
     RefTableVector vecEntries;
     if (keeper.LoadAllTables(vecEntries))
@@ -482,18 +483,17 @@ BOOL CShardDB::RegisterInstanceTables()
     if (!m_InstanceTables.Init(m_pSession, 0x39))
         return FALSE;
 
-    ShardDB_RegisterTables(m_InstanceTables, s_aInstanceCommon);
-    if (m_nMode == 2)
-        ShardDB_RegisterTables(m_InstanceTables, s_aInstanceMode2);
-    else if (m_nMode == 1)
-        ShardDB_RegisterTables(m_InstanceTables, s_aInstanceMode1);
-    else if (m_nMode == 3)
-        ShardDB_RegisterTables(m_InstanceTables, s_aInstanceMode3);
-
-    if (!m_LogTables.Init(m_pLogSession, 7))
+    if (!ShardDB_RegisterTables(m_InstanceTables, s_aInstanceCommon) ||
+        (m_nMode == 2 && !ShardDB_RegisterTables(m_InstanceTables, s_aInstanceMode2)) ||
+        (m_nMode == 1 && !ShardDB_RegisterTables(m_InstanceTables, s_aInstanceMode1)) ||
+        (m_nMode == 3 && !ShardDB_RegisterTables(m_InstanceTables, s_aInstanceMode3)) ||
+        !m_LogTables.Init(m_pLogSession, 7) ||
+        (m_nMode == 1 && !ShardDB_RegisterTables(m_LogTables, s_aLogMode1)))
+    {
+        m_LogTables.DeleteAllTables();
+        m_InstanceTables.DeleteAllTables();
         return FALSE;
-    if (m_nMode == 1)
-        ShardDB_RegisterTables(m_LogTables, s_aLogMode1);
+    }
     return TRUE;
 }
 
@@ -713,6 +713,11 @@ BYTE CInstanceItem::CreateRentInfo(CDBTable* pTable, const RefRentItem* pRent)
         return 0;
     }
     CInstanceRentItemInfo* pInfo = (CInstanceRentItemInfo*)pTable->CreateRecord();
+    if (!pInfo)
+    {
+        BSAssertFail();
+        return 0;
+    }
     pInfo->InitData();
     pInfo->SetFromRentItem(pRent);
     DBRecord_SetColumn(pInfo, CInstanceRentItemInfo::s_TableInfo, pInfo->nItemDBID, ID64, 0);
@@ -751,6 +756,8 @@ BYTE CInstanceItem::CreatePackedRentInfo(CDBTable* pTable, const RefRentItem* pR
         return 0;
     }
     CInstanceRentItemInfo* pInfo = (CInstanceRentItemInfo*)pTable->CreateRecord();
+    if (!pInfo)
+        return 0;
     pInfo->InitData();
     pInfo->SetFromPackedRentItem(pRent);
     DBRecord_SetColumn(pInfo, CInstanceRentItemInfo::s_TableInfo, pInfo->nItemDBID, ID64, 0);
@@ -881,9 +888,16 @@ int CPackageItem::Initialize(CShopApp* pOwner, const RefPackageItem* pRef)
 // and gives NULL for a short vector).
 void CPackageItem::Clear()
 {
-    CDBObjectList_DetachAndClear(&m_listRecord, GetSingleton_CShardDB()->GetTable(4));
-    if (m_pRecord18)
-        GetSingleton_CShardDB()->GetTable(0x23)->FreeRecord(m_pRecord18);   // sub_972210
+    // Static shop teardown can follow destruction of the instance tables.
+    if (g_pShardDB)
+    {
+        const std::vector<CDBTable*>& tables = g_pShardDB->GetInstanceTables();
+        if (!m_listRecord.empty() && tables.size() > 4 && tables[4])
+            CDBObjectList_DetachAndClear(&m_listRecord, tables[4]);
+        if (m_pRecord18 && tables.size() > 0x23 && tables[0x23])
+            tables[0x23]->FreeRecord(m_pRecord18);
+    }
+    m_listRecord.clear();
     m_pRecord18 = NULL;
     m_pStockPeriod = NULL;
 }

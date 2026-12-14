@@ -13,8 +13,11 @@ struct SSkillEffectPhaseGroup;
 // ours.
 struct SSkillEffectPhaseTable
 {
+    // (VC8 does not zero the members of new T() for a class with a vector member.)
+    SSkillEffectPhaseTable() : pDefaultGroup(NULL) {}
+
     LVector<SSkillEffectPhaseGroup*>::Type  vecGroups;       // +0x00
-    SSkillEffectPhaseGroup*                 pDefaultGroup;   // +0x10 never finalised or freed, BUG(CL-2005)
+    SSkillEffectPhaseGroup*                 pDefaultGroup;   // +0x10 never finalised (nothing reads it); freed with the table
 };
 C_ASSERT(sizeof(SSkillEffectPhaseTable) == 0x14);
 C_ASSERT(offsetof(SSkillEffectPhaseTable, pDefaultGroup) == 0x10);

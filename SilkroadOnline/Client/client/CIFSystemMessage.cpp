@@ -392,9 +392,10 @@ void CIFSystemMessage::DispatchSystemMessage(char cType, WORD wTextId, DWORD dwC
             wchar_t szText[kTextBufferLength];
             swprintf_s(szText, kTextBufferLength, g_TextStringManager.GetText(s_szTooFarFromTradeCart)->c_str(),
                        kTradeCartRange);
-            // BUG(CL-2163): the formatted text is looked up as a text key (no such key), so the
-            // notification gets the empty text; only the channel-0 line shows.
-            g_pCGInterface->ShowNotificationIfNonEmpty(g_TextStringManager.GetText(LWString(szText)));
+            // The formatted text itself (the original looks it up as a text key and gets the empty
+            // text, so only the channel-0 line shows).
+            const LWString strText(szText);
+            g_pCGInterface->ShowNotificationIfNonEmpty(&strText);
             g_pCGInterface->ShowSystemMessageByType(0, szText);
             return;
         }

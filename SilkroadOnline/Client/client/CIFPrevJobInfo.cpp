@@ -34,7 +34,7 @@ namespace
     const wchar_t* const s_szGradeFormat   = L"%d %s";             // 0xD955A4
     const wchar_t* const s_szGradeKey      = L"UIIT_STT_GRADE";    // 0xDA1DF8
     const wchar_t* const s_szPercentFormat = L"%d%% (%d)";         // 0xDA7BA0
-    const wchar_t* const s_szFullPercent   = L"100%%";             // 0xDB5824
+    const wchar_t* const s_szFullPercent   = L"100%";              // 0xDB5824 holds "100%%" (not formatted)
 
     // The controls and texts of one job row.
     struct SJobRow
@@ -82,7 +82,7 @@ static void ShowJobRow(CInterfaceResource& resource, const SJobRow& row, BYTE by
 
     if ( byLevel >= MAX_JOB_LEVEL )
     {
-        pPercent->SetText(s_szFullPercent);   // BUG(CL-2302): not formatted, shows "100%%"
+        pPercent->SetText(s_szFullPercent);
         pGauge->m_fTarget  = 1.0f;
         pGauge->m_fCurrent = 1.0f;
         return;

@@ -72,13 +72,17 @@ void CDivisionWindow::SetDivisions(DivisionVector* pDivisions)
          ++it, ++dwIndex)
     {
         DIVISION_INFO* pDivision = *it;
-        // BUG(LD-163): a division without gateways divides by zero.
-        int nGateway = rand() % (int)pDivision->vecGateways.size();
-        if (IsValidHost(pDivision->vecGateways.at(nGateway).strAddress))
+        // A division without gateways has nothing to ping.
+        if (!pDivision->vecGateways.empty())
         {
-            const LString& strAddress = pDivision->vecGateways.at(nGateway).strAddress;
-            m_UdpPing.AddTarget((WORD)dwIndex, std::string(strAddress.c_str(), strAddress.size()),
-                                DIVISION_PING_PORT);
+            int nGateway = rand() % (int)pDivision->vecGateways.size();
+            if (IsValidHost(pDivision->vecGateways.at(nGateway).strAddress))
+            {
+                const LString& strAddress = pDivision->vecGateways.at(nGateway).strAddress;
+                m_UdpPing.AddTarget((WORD)dwIndex,
+                                    std::string(strAddress.c_str(), strAddress.size()),
+                                    DIVISION_PING_PORT);
+            }
         }
         m_vecStatus.at(dwIndex).strName = pDivision->strName.c_str();
         m_vecStatus.at(dwIndex).fPing = PING_NO_ANSWER;
@@ -247,6 +251,8 @@ void CDivisionWindow::OnDestroy()
         delete pButton;
     }
     m_vecButtons.erase(m_vecButtons.begin(), m_vecButtons.end());
+    DeleteMemDC(m_dcBack);
+    DeleteMemDC(m_dcBg);
 }
 
 // wParam: index of the clicked button.

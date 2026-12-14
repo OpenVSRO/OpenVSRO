@@ -280,7 +280,7 @@ public:
     BOOL DeactivateTimer(DWORD dwIndex);
     // sub_451960: connects the session to the billing server.
     BOOL ActivateNetwork();
-    // sub_4519B0: disconnects the session (only while stopping).
+    // sub_4519B0: disconnects on shutdown or an active session heartbeat timeout.
     void CloseSession();
 
 public:

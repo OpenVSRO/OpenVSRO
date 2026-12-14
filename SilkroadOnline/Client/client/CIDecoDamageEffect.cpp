@@ -72,9 +72,13 @@ CIDecoDamageEffect::CIDecoDamageEffect()
 // 0xA48F20
 CIDecoDamageEffect::~CIDecoDamageEffect()
 {
-    // The vptr is set, the effect list cleared and its head node freed (the member destructor), then
-    // ~CIDeco runs.
-    // BUG(CL-2201): the running effects (the engine effect objects of m_listEffects) are never released.
+    // The effects still running are released (as IsRunning releases the finished ones); the effect
+    // list is cleared and its head node freed (the member destructor), then ~CIDeco runs.
+    for (LList<SActiveEffect>::Type::iterator it = m_listEffects.begin(); it != m_listEffects.end(); ++it)
+    {
+        if (it->pEffect)
+            it->pEffect->Release();
+    }
 }
 
 // 0xA49290

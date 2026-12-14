@@ -367,12 +367,13 @@ void CGatewayMainProcess::OnMsg_6105(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // 0xA106: BYTE count, then (BYTE farm, DWORD address) per FarmManager.
 void CGatewayMainProcess::OnMsg_6106(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
-    BYTE byCount = (BYTE)g_listFarmManagerAddr.size();
+    const size_t nAddresses = g_listFarmManagerAddr.size();
+    BYTE byCount = (BYTE)(nAddresses > 255 ? 255 : nAddresses);
     CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
     pReply->SetOpcode(GATEWAY_MSG_FARM_MANAGER_ACK);
     pReply->WriteBytes(&byCount, 1);
     for (std::list<FARM_MANAGER_ADDR>::iterator it = g_listFarmManagerAddr.begin();
-         it != g_listFarmManagerAddr.end(); ++it)
+         it != g_listFarmManagerAddr.end() && byCount != 0; ++it, --byCount)
     {
         pReply->WriteBytes(&it->byFarmID, 1);
         pReply->WriteBytes(&it->dwIP, 4);

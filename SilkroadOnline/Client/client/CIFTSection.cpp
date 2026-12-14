@@ -88,8 +88,9 @@ CIFTControl* CIFTSection::AddControl(const char* pszName)
     return pControl;
 }
 
-// 0xB3E4D0: the control lines carry one leading tab. A line without ':' dereferences NULL
-// (BUG(CL-2004)).
+// 0xB3E4D0: the control lines carry one leading tab. A line without ':' is skipped, and the body of
+// a duplicate control name is read into a control that is dropped (the original writes through the
+// NULLs).
 int CIFTSection::ReadFromFile(IFileManager* pFileManager, HANDLE hFile)
 {
     char szLine[0x400];
@@ -109,9 +110,16 @@ int CIFTSection::ReadFromFile(IFileManager* pFileManager, HANDLE hFile)
 
         char* pszName = szLine + 1;
         char* pszTypeName = strchr(pszName, ':');
+        if (!pszTypeName)
+            continue;
         *pszTypeName++ = 0;
         CIFTControl* pControl = AddControl(pszName);
-        // AddControl returns NULL for a duplicate name; the original uses it anyway.
+        if (!pControl)
+        {
+            CIFTControl duplicate;              // AddControl returns NULL for a duplicate name
+            duplicate.ReadFromFile(pFileManager, hFile);
+            continue;
+        }
         pControl->m_strTypeName.assign(pszTypeName, strlen(pszTypeName));
         pControl->ReadFromFile(pFileManager, hFile);
     }

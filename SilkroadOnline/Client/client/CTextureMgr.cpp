@@ -64,8 +64,16 @@ int CTextureMgr::AllocRegion(int nWidth, int nHeight, STexDescEG* pDesc)
     pDesc->nHeight = nHeight;
     pDesc->nTexWidth = RoundUpToPowerOfTwo(nWidth);
     pDesc->nTexHeight = kPageHeight;
-    pDesc->pPage = FindOrCreatePage(pDesc->nTexWidth, nHeight);
-    pDesc->nOffsetY = pDesc->pPage->AllocRegion(nHeight);
+    // Without a page or a free run the region fails with -1 and stays released (the original
+    // goes on with the NULL page / the end of the run list).
+    STexData* pPage = FindOrCreatePage(pDesc->nTexWidth, nHeight);
+    if ( !pPage )
+        return -1;
+    int nOffsetY = pPage->AllocRegion(nHeight);
+    if ( nOffsetY < 0 )
+        return -1;
+    pDesc->pPage = pPage;
+    pDesc->nOffsetY = nOffsetY;
     pDesc->bReleased = 0;
     return 0;
 }
@@ -107,20 +115,34 @@ STexData* CTextureMgr::FindOrCreatePage(DWORD dwWidth, int nHeight)
             return it->second;
     }
 
-    // BUG(CL-1504): past each assert the NULL page / device is used anyway, and a page whose texture
-    // failed is still kept.
+    // Past each assert the result is NULL, and a page whose texture failed is freed (the original
+    // goes on with the NULL page / device and keeps the page).
     STexData* pTexData = g_texDataPool.New();
-    if ( !pTexData && !BSAssertDialog(371, kSourceFile, "pTexData") )
-        __debugbreak();
+    if ( !pTexData )
+    {
+        if ( !BSAssertDialog(371, kSourceFile, "pTexData") )
+            __debugbreak();
+        return NULL;
+    }
     pTexData->nWidth = dwWidth;
     pTexData->nHeight = kPageHeight;
     pTexData->nMaxEmpty = kPageHeight;
-    if ( !m_pD3DDevice && !BSAssertDialog(377, kSourceFile, "m_pD3DDevice") )
-        __debugbreak();
+    if ( !m_pD3DDevice )
+    {
+        if ( !BSAssertDialog(377, kSourceFile, "m_pD3DDevice") )
+            __debugbreak();
+        g_texDataPool.Delete(pTexData);
+        return NULL;
+    }
     const HRESULT hr = m_pD3DDevice->CreateTexture(pTexData->nWidth, pTexData->nHeight, 1, 0, D3DFMT_A1R5G5B5,
                                                    D3DPOOL_MANAGED, &pTexData->pTexture, NULL);
-    if ( FAILED(hr) && !BSAssertDialog(379, kSourceFile, "%d x %d [%d]", pTexData->nWidth, pTexData->nHeight, hr) )
-        __debugbreak();
+    if ( FAILED(hr) )
+    {
+        if ( !BSAssertDialog(379, kSourceFile, "%d x %d [%d]", pTexData->nWidth, pTexData->nHeight, hr) )
+            __debugbreak();
+        g_texDataPool.Delete(pTexData);
+        return NULL;
+    }
     m_pages.insert(LMultiMap<DWORD, STexData*>::Type::value_type(dwWidth, pTexData));
     return pTexData;
 }

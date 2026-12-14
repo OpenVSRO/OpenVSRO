@@ -185,7 +185,7 @@ void AQ_Statistics::BuildDescription()
 bool AQ_Statistics::Execute()
 {
     BeginResponse(AQ_OPCODE_STATISTICS);
-    m_pResponse->WriteString(m_strDesc.c_str());
+    m_pResponse->WriteString(m_strDesc);
 
     // Row layouts of the console per target.
     BYTE abRow[149];
@@ -314,7 +314,7 @@ void AQ_TrijobRanking::BuildDescription()
 bool AQ_TrijobRanking::Execute()
 {
     BeginResponse(AQ_OPCODE_TRIJOB_RANKING);
-    m_pResponse->WriteString(m_strDesc.c_str());
+    m_pResponse->WriteString(m_strDesc);
 
     BYTE abRow[23];
     AQ_DBQuery query;
@@ -416,7 +416,7 @@ bool AQ_UserDataSelector::ReadRequest(CMsg* pMsg, DWORD dwRelayID)
 bool AQ_UserDataSelector::Execute()
 {
     BeginResponse(AQ_OPCODE_USER_DATA_SELECT);
-    m_pResponse->WriteString(m_strDesc.c_str());
+    m_pResponse->WriteString(m_strDesc);
 
     BYTE abRow[192];
     AQ_DBQuery query;

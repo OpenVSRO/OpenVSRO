@@ -40,8 +40,8 @@ public:
     CSystem();
     virtual ~CSystem();                         // 0
 
-    // Cleans up Winsock, stops the task queues, then deletes the thread manager, the task
-    // manager and the socket system in that order.
+    // Cleans up Winsock, stops all queues and joins workers before deleting tasks,
+    // the thread manager and the socket system.
     void ReleaseSubsystems();
 
 public:

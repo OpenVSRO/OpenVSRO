@@ -64,7 +64,6 @@ bool CSkillWindow::Create(HINSTANCE hInstance, CWindowBase* pParent)
     CertShardList* pShards = g_pSMArch->GetShardList();
     for (CertShardList::iterator it = pShards->begin(); it != pShards->end(); ++it)
     {
-        // BUG(SMCUD-010): the shard name is the format of the combo text.
         ComboBox_AddStringFmtWithData(m_hShard, (*it)->wID, "%s", (*it)->szName);
     }
     ListView_InsertColumnA_2(m_hMasteryList, 0, "Description", 300, 0);
@@ -176,7 +175,8 @@ void CSkillWindow::ReadSkillList(CMassiveMsg* pMassive)
         }
         else
         {
-            // BUG(SMCUD-040): szText keeps the text of the previous row.
+            // The row's text is empty (the original keeps the text of the previous row).
+            szText[0] = 0;
             SMLog(SM_LOG_FATAL, "^2Cannot find skill data !!! (Skill ID : %d)", dwSkillID);
         }
         int nItem = (int)ListView_AppendItemText(m_hSkillList, szText, 0);
@@ -200,7 +200,11 @@ void CSkillWindow::ReadSkillList(CMassiveMsg* pMassive)
             sprintf_s(szText, 0x400, "%03d : Level[ %02d] : %s", dwMasteryID, byLevel,
                       pMgr->GetText(it->second->m_strNameCode.c_str()));
         }
-        // BUG(SMCUD-040): an unknown mastery repeats the text of the previous row.
+        else
+        {
+            // An unknown mastery gets an empty text (the original repeats the previous row's).
+            szText[0] = 0;
+        }
         int nItem = (int)ListView_AppendItemText(m_hMasteryList, szText, 0);
         ListView_SetItemTextF(m_hMasteryList, nItem, 0, "%s", szText);
     }

@@ -7,13 +7,19 @@
 #include "ServerFramework/ServerDataExtern.h"
 
 #include <strsafe.h>
+#include <set>
 
 using namespace ServerFramework;
 
 BS_IMPLEMENT_DYNCREATE(CDownloadServerMainProcess, &CServerProcessMain::classCServerProcessMain)
 
+// All three callbacks run on SERVER_TASK_MAIN. Keep the original process layout.
+static std::set<DWORD> s_clientSessions;
+
 CDownloadServerMainProcess::CDownloadServerMainProcess()
+    : m_wPatchFileCount(0), m_w400CA(0)
 {
+    s_clientSessions.clear();
 }
 
 CDownloadServerMainProcess::~CDownloadServerMainProcess()
@@ -28,38 +34,41 @@ void CDownloadServerMainProcess::InitMsgHandlers()
     RegisterHandler(DOWNLOAD_MSG_PATCH_DONE_REQ, &CDownloadServerMainProcess::OnMsg_6308);
 }
 
-// 0x1001 {DWORD session, DWORD role}: the data is peeked (the read position is saved in
-// CMsg +4160 and restored) and left to the base handler.
+// DL-002: count accepted clients, excluding outbound connections and established cords.
 void CDownloadServerMainProcess::OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                                                   CMassiveMsg* pMassive)
 {
-    if (pMsg->m_dw4160)
-        BSAssertFail();
-    pMsg->m_dw4160 = pMsg->m_wReadPos;
-    DWORD dwSessionID;
-    DWORD dwRole;
-    *pMsg >> dwSessionID >> dwRole;
-    pMsg->m_wReadPos = (WORD)pMsg->m_dw4160;
-    pMsg->m_dw4160 = 0;
-    if (g_dwDownloadUserLimit == (DWORD)-1)
+    if (g_dwDownloadUserLimit != (DWORD)-1)
     {
-        CServerProcessMain::OnSessionCreated(pMsg, dwRelayID, dwContext, pMassive);
-        return;
+        WORD wStart = pMsg->m_wReadPos;
+        DWORD dwSessionID;
+        DWORD dwRole;
+        *pMsg >> dwSessionID >> dwRole;
+        if (!dwRole)
+        {
+            if (s_clientSessions.size() >= g_dwDownloadUserLimit &&
+                s_clientSessions.find(dwSessionID) == s_clientSessions.end())
+            {
+                // Both fields have been consumed. Only rewind for the base handler.
+                g_pBSNet->DisconnectSession(dwSessionID, 1);
+                return;
+            }
+            s_clientSessions.insert(dwSessionID);
+        }
+        pMsg->m_wReadPos = wStart;
     }
-    // BUG(DL-002): the limit counts every session of the engine (server cords included); a
-    // refused client's 0x1001 stays unread.
-    NETENGINE_STATISTICS stats;
-    g_pBSNet->GetStatistics(BSNET_STAT_SESSIONS, &stats);
-    if (dwRole || stats.dwSessionUsed <= g_dwDownloadUserLimit)
-    {
-        CServerProcessMain::OnSessionCreated(pMsg, dwRelayID, dwContext, pMassive);
-        return;
-    }
-    g_pBSNet->DisconnectSession(dwSessionID, 1);
+    CServerProcessMain::OnSessionCreated(pMsg, dwRelayID, dwContext, pMassive);
+}
+
+void CDownloadServerMainProcess::OnSessionClosed(DWORD dwSessionID)
+{
+    s_clientSessions.erase(dwSessionID);
+    CServerProcessMain::OnSessionClosed(dwSessionID);
 }
 
 void CDownloadServerMainProcess::OnCordEstablished(SERVER_CORD* pCord, SERVER_BODY* pPeer)
 {
+    s_clientSessions.erase(pCord->dwSessionID);
     if (pPeer->pModule != CertModule_FindByName("GlobalManager"))
         return;
     ModuleVersion_FreeAllData();
@@ -140,6 +149,7 @@ void CDownloadServerMainProcess::OnMsg_6305(CMsg*, DWORD, DWORD, CMassiveMsg* pM
     pReply->WriteBytes(&byResult, 1);
     g_pBSNet->SendMsg(pMassive->m_dw36, pReply);
     g_pBSNet->ReleaseMsg(pReply);
+    m_wPatchFileCount = wCount;
     if (!wCount)
     {
         LogPrintf(0, "start patch relay : 0 files, nothing to fetch");
@@ -150,7 +160,6 @@ void CDownloadServerMainProcess::OnMsg_6305(CMsg*, DWORD, DWORD, CMassiveMsg* pM
     if (FAILED(StringCchPrintfA(szSubDir, MAX_PATH, "%d_%d", byModuleID, by9)))
         BSAssertFail();
     g_FileTransMgr.BuildRecvQueueAndStart(pMassive->m_dw36, szSubDir, pFiles);
-    m_wPatchFileCount = wCount;
     LogPrintf(0, "start patch relay : %d", (DWORD)wCount);
 }
 

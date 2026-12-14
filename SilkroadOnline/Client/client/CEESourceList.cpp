@@ -51,15 +51,25 @@ SEESourceRecord* CEESourceList::AddSource(const char* name, BYTE byOption)
 {
     SEESourceRecord* pRecord = new SEESourceRecord(m_pGlobalData);
     pRecord->BindName(name);
+    if (!pRecord->m_pType)
+    {
+        delete pRecord;     // an unknown command name is not added
+        return NULL;
+    }
     pRecord->SetOption(byOption);
 
     if (pRecord->m_pType->m_bUnique)
     {
         for (LList<SEESourceRecord*>::Type::iterator it = m_sources.begin(); it != m_sources.end(); ++it)
         {
-            // BUG(CL-2047): the new record (and its parameter) is leaked when the unique type is found.
+            // The unique type is there: the new record goes (released as the destructor releases them).
             if ((*it)->m_pType->m_name.compare(name) == 0)
+            {
+                if (pRecord->m_pParam)
+                    free(pRecord->m_pParam);
+                free(pRecord);
                 return *it;
+            }
         }
     }
 
@@ -74,6 +84,11 @@ SEESourceRecord* CEESourceList::AddSourceWithRange(const char* name, BYTE byOpti
 {
     SEESourceRecord* pRecord = new SEESourceRecord(m_pGlobalData);
     pRecord->BindName(name);
+    if (!pRecord->m_pType)
+    {
+        delete pRecord;     // an unknown command name is not added
+        return NULL;
+    }
     pRecord->SetOption(byOption);
     pRecord->m_byRangeMode = byRangeMode;
     pRecord->m_fStart = fStart;
@@ -84,9 +99,14 @@ SEESourceRecord* CEESourceList::AddSourceWithRange(const char* name, BYTE byOpti
     {
         for (LList<SEESourceRecord*>::Type::iterator it = m_sources.begin(); it != m_sources.end(); ++it)
         {
-            // BUG(CL-2047): as in AddSource; the existing record keeps its old range.
+            // As in AddSource; the existing record keeps its old range.
             if ((*it)->m_pType->m_name.compare(name) == 0)
+            {
+                if (pRecord->m_pParam)
+                    free(pRecord->m_pParam);
+                free(pRecord);
                 return *it;
+            }
         }
     }
 
@@ -103,7 +123,7 @@ void CEESourceList::CopySourcesTo(CEESourceList* pDest)
         SEESourceRecord* pRecord = *it;
         SEESourceRecord* pCopy = pDest->AddSourceWithRange(pRecord->m_pType->m_name.c_str(),
             pRecord->m_byOption, pRecord->m_byRangeMode, pRecord->m_fStart, pRecord->m_fStep, pRecord->m_fEnd);
-        if (pRecord->m_pParam)
+        if (pCopy && pRecord->m_pParam)
             pRecord->m_pParam->CopyTo(pCopy->m_pParam);
     }
     pDest->RebuildCommands();

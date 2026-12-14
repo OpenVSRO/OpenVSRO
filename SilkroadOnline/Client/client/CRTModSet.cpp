@@ -208,11 +208,17 @@ CRTMod* CRTModSet::CreateAndAttachModifier(int nInitArg0, int nInitArg1, int pDe
         return NULL;
     }
 
-    // BUG(CL-0979): the node append below runs with no local cleanup handler. If it throws, the modifier
-    // just created and initialized above is leaked (a false init return releases it, but an allocation
-    // exception here does not). Preserved for fidelity. push_back links the node at the tail, exactly
-    // where the original inserted it before the sentinel.
-    m_modifiers.push_back(pModifier);
+    // push_back links the node at the tail, exactly where the original inserted it before the sentinel.
+    // A failed node allocation releases the modifier.
+    try
+    {
+        m_modifiers.push_back(pModifier);
+    }
+    catch (...)
+    {
+        FreeRuntimeModifier(pModifier);
+        throw;
+    }
     return pModifier;
 }
 

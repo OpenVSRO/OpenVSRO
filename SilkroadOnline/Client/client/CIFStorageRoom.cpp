@@ -474,10 +474,8 @@ void CIFStorageRoom::RefreshChangedItems()
 {
     for ( int i = 0; i < m_nSlotCount; ++i )
     {
-        // BUG(CL-2139): the storage index is compared with the page shown, and its slot window
-        // refreshed only then (the slot of that index on the shown page).
-        if ( m_vecItems.at(i).ConsumeReinforceCharge() && i == m_nCurTab )
-            m_ppSlots[i]->RefreshQuantityState();
+        if ( m_vecItems.at(i).ConsumeReinforceCharge() && i / SLOTS_PER_TAB == m_nCurTab )
+            m_ppSlots[i % SLOTS_PER_TAB]->RefreshQuantityState();
     }
 }
 

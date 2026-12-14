@@ -76,7 +76,7 @@ void SSkillResult::Read(CMsgStreamBuffer* pMsg)
 
     // The flags byte and the damage share one dword (flags in the low byte).
     DWORD dwFlagsAndDamage = 0;
-    DWORD dwValue          = 0;   // BUG(CL-1967): the original reads into its argument slot (stale bits)
+    DWORD dwValue          = 0;   // the original reads into its argument slot (stale bits)
     switch (byType)
     {
     case HIT_PLAIN:

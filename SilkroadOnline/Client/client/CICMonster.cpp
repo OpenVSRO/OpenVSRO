@@ -257,18 +257,23 @@ void CICMonster::Despawn(int bImmediate)
 
     if (!bImmediate && m_pAnimation && m_pAnimation->m_pAnim)
     {
-        // Leave fading copies of the model and of the ride behind.
+        // Leave fading copies of the model and of the ride behind. While the entity manager is
+        // locked there is no fade-out and the monster goes the deferred way, and a ride that is
+        // gone gets none (the original writes through the NULL pointers).
         CIEntity* pDisappear = g_pEntityManager->CreateEntity(&g_CIDecoDisappearRuntimeClass, NULL);
-        // BUG(CL-1021): pDisappear is NULL while the entity manager is locked.
-        static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(m_dwEntityId, GetDespawnFadeSeconds(this));
-        if (m_pLodData->pRideModelFile)
+        if (pDisappear)
         {
-            // BUG(CL-1021): the ride is not null-checked.
-            CICharactor* pRide = GetRideObject();
-            CIEntity* pRideDisappear = g_pEntityManager->CreateEntity(&g_CIDecoDisappearRuntimeClass, NULL);
-            static_cast<CIDecoDisappear*>(pRideDisappear)->SetFadeFromFull(pRide->m_dwEntityId, GetDespawnFadeSeconds(this));
+            static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(m_dwEntityId, GetDespawnFadeSeconds(this));
+            if (m_pLodData->pRideModelFile)
+            {
+                CICharactor* pRide = GetRideObject();
+                CIEntity* pRideDisappear = pRide
+                    ? g_pEntityManager->CreateEntity(&g_CIDecoDisappearRuntimeClass, NULL) : NULL;
+                if (pRideDisappear)
+                    static_cast<CIDecoDisappear*>(pRideDisappear)->SetFadeFromFull(pRide->m_dwEntityId, GetDespawnFadeSeconds(this));
+            }
+            return;
         }
-        return;
     }
 
     if (g_pEntityManager->FindEntity(m_dwEntityId))
@@ -360,9 +365,11 @@ void CICMonster::ReadSpawnData(CMsgStreamBuffer* pMsg)
 
     // The model record names a ride: spawn it under the monster, with the monster's place, movement and
     // speeds, and fade it in.
-    // BUG(CL-1021): the ride is NULL while the entity manager is locked.
+    // No ride while the entity manager is locked (the original writes through NULL).
     CICharactor* pRide = static_cast<CICharactor*>(
         g_pEntityManager->CreateEntity(&g_CICRideRuntimeClass, NULL));
+    if (!pRide)
+        return;
     SetRideGid(pRide);
     pRide->m_byRideMode = m_pLodData->byRideMode;
     pRide->LoadModelWithFallback(m_pLodData->pRideModelFile, 1);
@@ -392,9 +399,9 @@ void CICMonster::ReadSpawnData(CMsgStreamBuffer* pMsg)
     pRide->SetScaleFactors(fPercent3, fPercent2, fPercent1, fPercent0);
     pRide->SetScaleTarget(0);
 
-    // BUG(CL-1021): no null check of the created entity.
     CIEntity* pAppear = g_pEntityManager->CreateEntity(&g_CIDecoAppearRuntimeClass, NULL);
-    static_cast<CIDecoAppear*>(pAppear)->SetFadeFromZero(pRide->m_dwEntityId, kSpawnFadeSeconds);
+    if (pAppear)
+        static_cast<CIDecoAppear*>(pAppear)->SetFadeFromZero(pRide->m_dwEntityId, kSpawnFadeSeconds);
 }
 
 // 0x9D3010 (slot 41)
@@ -435,29 +442,37 @@ void CICMonster::BuildJobDisguise(BYTE byAvatarIndex)
     // The avatar race follows the effective record's country.
     BYTE byRace = GetEffectiveReferenceData()->byCountryCopy;   // slot 36
     DWORD dwAvatarId = 0;
-    wchar_t szRace[4] = L"";                    // the original leaves it unset (see the assert below)
+    wchar_t szRace[4] = L"";                    // the original leaves it unset for another race
     if (byRace == RACE_CHINESE || byRace == RACE_CHINESE_3)
     {
-        // BUG(CL-1022): an empty avatar list divides by zero.
+        // An empty avatar list gives no disguise (the original divides by zero).
         const LVector<DWORD>::Type& ids = g_GlobalDataManager.m_vecUsableCharacterObj;          // inline 0x8CB860
+        if (ids.empty())
+            return;
         dwAvatarId = ids[byAvatarIndex % ids.size()];
         swprintf_s(szRace, 3, L"CH");
     }
     else if (byRace == RACE_EUROPEAN)
     {
         const LVector<DWORD>::Type& ids = g_GlobalDataManager.m_vecUsableCharacterObjEurope;    // inline 0x8CB880
+        if (ids.empty())
+            return;
         dwAvatarId = ids[byAvatarIndex % ids.size()];
         swprintf_s(szRace, 3, L"EU");
     }
     else
     {
-        // BUG(CL-1022): after the assert the disguise goes on with avatar id 0 and szRace unset.
+        // After the assert there is no disguise (the original goes on with avatar id 0 and
+        // szRace unset).
         if (!BSAssertDialog(484, s_szMonsterFile, "NULL"))
             __debugbreak();
+        return;
     }
 
     // The avatar's model (avatar ids are character records).
     SCharacterRecord* pAvatar = static_cast<SCharacterRecord*>(g_GlobalDataManager.FindObjectRecordById(dwAvatarId));
+    if (!pAvatar)
+        return;
     LoadModelWithFallback(&pAvatar->strModelFile, 0);
 
     // The gear: by the weapon kind of the monster's first skill (2 without one) and the monster level.
@@ -511,9 +526,10 @@ void CICMonster::BuildJobDisguise(BYTE byAvatarIndex)
         swprintf_s(szItemCode, 128, L"ITEM_%s_%C_TRADE_HUNTER_%02d", szRace, chGender, nGrade);
     LWString strItemCode(szItemCode, wcslen(szItemCode));
     // 0x9461A0 returns the item's shared SObjectDefinition record .
-    // BUG(CL-1022): the item record is not null-checked.
+    // A missing trade item is not worn (the original reads through the NULL record).
     SObjectDefinition* pItem = g_GlobalDataManager.FindObjectRecordByCodeName(strItemCode);
-    LoadEquipmentModel(&pItem->strModelFile);
+    if (pItem)
+        LoadEquipmentModel(&pItem->strModelFile);
 
     if (pSkill && pSkill->dwIdleEffectId)
     {

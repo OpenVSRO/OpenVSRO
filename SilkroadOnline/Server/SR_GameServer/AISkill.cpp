@@ -498,14 +498,14 @@ inline int Summon_Slot06(DWORD* pdwTarget, DWORD* pdwSummonTime, CTactics* pTact
 }
 
 // The HP grade share of the damage +B0 (percent of the owner's maximum HP; 1 at least).
-inline double Summon_DamagePercent(CTactics* pTactics, CGObjChar* pOwner)
+inline float Summon_DamagePercent(CTactics* pTactics, CGObjChar* pOwner)
 {
-    int nMaxHP = pOwner->GetMaxHP();
-    if (!nMaxHP)
+    DWORD dwMaxHP = (DWORD)pOwner->GetMaxHP();
+    if (!dwMaxHP)
         BSAssertFail();
-    if (nMaxHP <= 1)
-        nMaxHP = 1;
-    return (double)pTactics->m_dwB0 / (double)nMaxHP * 100.0;
+    if (dwMaxHP <= 1)
+        dwMaxHP = 1;
+    return (float)((double)pTactics->m_dwB0 / (double)dwMaxHP * 100.0);
 }
 
 } // namespace
@@ -565,7 +565,7 @@ BYTE AI::CAISkill_Unique_Summon_A::ChooseSkill(CTactics* pTactics, CGObjChar* pT
     CGObjChar* pOwner = pTactics->m_pOwner;
     if (!pOwner)
         return 0;
-    if (Summon_DamagePercent(pTactics, pOwner) < 10.0)
+    if (Summon_DamagePercent(pTactics, pOwner) < 10.0f)
         return CAISkill_Basic::ChooseSkill(pTactics, pTarget, pdwSkill);
     switch (pTactics->GetHPGrade())
     {
@@ -631,7 +631,7 @@ BYTE AI::CAISkill_Unique_Summon_B::ChooseSkill(CTactics* pTactics, CGObjChar* pT
     CGObjChar* pOwner = pTactics->m_pOwner;
     if (!pOwner)
         return 0;
-    if (Summon_DamagePercent(pTactics, pOwner) < 10.0)
+    if (Summon_DamagePercent(pTactics, pOwner) < 10.0f)
         return CAISkill_Basic::ChooseSkill(pTactics, pTarget, pdwSkill);
     DWORD dwBase = rand() % 1000 < 500 ? 0 : 4;
     switch (pTactics->GetHPGrade())

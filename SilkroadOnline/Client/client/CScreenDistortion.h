@@ -28,7 +28,7 @@ public:
     virtual void AddScreenDistortion(DWORD dwDuration, int nX, int nY,
                                      float fRadius, float fStrength);         // slot 5 (0xBC7C80)
 
-    // 0xBC6A80: free m_pVs / m_pIndices (does NOT null them - quirk 3).
+    // 0xBC6A80: free m_pVs / m_pIndices and null them (the original does not null them).
     void ReleaseBuffers();
     // 0xBC6AD0: the index array.
     WORD* GetIndices() const;

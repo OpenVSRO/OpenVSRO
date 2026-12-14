@@ -77,7 +77,6 @@ int CQTutorial2Step5<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGOb
                     }
                     TQuest::GiveWeapon(pPlayer);
                     DWORD dwNext = g_pEventGameServer->GetQuestIDByCodeName(Text().pszNextQuest);
-                    TQuest::GiveWeaponAgain(pPlayer);
                     if (pPlayer->PrepareQuestData(dwNext, 0, 0) == 1)
                         pPlayer->RaiseEvent(dwNext, 5, 0, (DWORD)(DWORD_PTR)pPlayer);
                     nResult = ShowTutorialMenu(pPlayer, m_dwID, Text().apszNextTalk[2],
@@ -117,9 +116,8 @@ int CQTutorial2Step5<TQuest>::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGOb
             }
             else
             {
-                // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
                 g_pEventGameServer->Log(0x2000000,
-                                        "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                        "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                         m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             }
             pPlayer->TerminateMenu();

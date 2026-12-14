@@ -33,8 +33,8 @@ public:
     // sub_53B4B0 (map in esi, world ID in ax, the world's max count in cx): the regions of the
     // server, their climates, then their activation; FALSE when a step fails.
     BOOL Create(WORD wWorldID, WORD wMaxCount);
-    // sub_53B3E0 (map in ebx): world 1 releases its enabled regions at the navigation data and
-    // deletes every region; the map is emptied.
+    // sub_53B3E0 (map in ebx): world 1 releases its enabled regions at the navigation data;
+    // every region is deleted (in the binary only those of world 1) and the map emptied.
     void Release();
     // sub_53B670 (map in ebx): the enabled regions create their NPCs (with the world ID); TRUE.
     BOOL InitializeStructures();

@@ -218,9 +218,12 @@ CICScriptObj* CICScriptObjManager::CreateScriptObject(int* pnId)
 {
     if (m_nNextObjID == kNoMoreIds)
         return NULL;
-    // BUG(CL-1028): the entity is NULL while the entity manager is locked; it is used unchecked.
+    // No object (and no id used) while the entity manager is locked (the original files the NULL
+    // entity's id).
     CICScriptObj* pObj = static_cast<CICScriptObj*>(
         g_pEntityManager->CreateEntity(&g_CICScriptObjRuntimeClass, NULL));
+    if (!pObj)
+        return NULL;
     m_mapObj.insert(LMap<int, DWORD>::Type::value_type(m_nNextObjID, pObj->m_dwEntityId));
     *pnId = m_nNextObjID++;
     return pObj;
@@ -241,9 +244,19 @@ void CICScriptObjManager::RemoveObjectByKey(int nId, int bImmediate)
     }
     else
     {
-        // BUG(CL-1021): the decoration is NULL while the entity manager is locked.
+        // While the entity manager is locked there is no fade-out and the object goes the deferred
+        // way (the original writes through the NULL entity).
         CIEntity* pDisappear = g_pEntityManager->CreateEntity(&g_CIDecoDisappearRuntimeClass, NULL);
-        static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(dwEntityId, kRemoveFadeSeconds);
+        if (pDisappear)
+        {
+            static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(dwEntityId, kRemoveFadeSeconds);
+        }
+        else
+        {
+            CIEntity* pEntity = g_pEntityManager->FindEntity(dwEntityId);
+            if (pEntity)
+                g_pEntityManager->DeferEntityRemoval(pEntity);
+        }
     }
     m_mapObj.erase(it);
 }

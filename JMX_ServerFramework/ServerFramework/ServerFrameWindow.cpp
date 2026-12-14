@@ -45,7 +45,7 @@ CServerFrameWindow::CServerFrameWindow()
     // Not set by the original constructor.
     m_hLogList = NULL;
     m_hFont = NULL;
-    m_hThread = NULL;
+    m_hLogFont = NULL;
     m_hMoniterView = NULL;
     m_hMainView = NULL;
     m_hLogListPane = NULL;
@@ -117,7 +117,10 @@ bool CServerFrameWindow::CreateFrame()
     rcChild.bottom = 300;
     m_hLogList = CServerFrameWindow_CreateListView(this, hInstance, rcChild);
     if (!m_hLogList)
+    {
+        DestroyWindowBase();
         return false;
+    }
     SendMessageA(m_hLogList, LVM_SETEXTENDEDLISTVIEWSTYLE, 0,
                  LVS_EX_FULLROWSELECT | LVS_EX_HEADERDRAGDROP | LVS_EX_FLATSB);
     InsertLogColumn(0, "Type", 60);
@@ -127,18 +130,20 @@ bool CServerFrameWindow::CreateFrame()
     char szFace[255];
     memset(szFace, 0, sizeof(szFace));
     Win32_GetLocaleFontName(szFace, sizeof(szFace));
-    // The font of the log list is never deleted.
-    HFONT hListFont = CreateFontA(11, 0, 0, 0, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, szFace);
-    SendMessageA(m_hLogList, WM_SETFONT, (WPARAM)hListFont, 0);
+    m_hLogFont = CreateFontA(11, 0, 0, 0, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, szFace);
+    SendMessageA(m_hLogList, WM_SETFONT, (WPARAM)m_hLogFont, 0);
 
     m_pArchView = new CServerArchitectureView;
     m_pMoniterView = new CServerMoniterView;
-    if (!m_pArchView->Create(hInstance, m_hWnd, rcChild, (HMENU)IDC_SERVER_ARCH_VIEW)
-        || !m_pMoniterView->Create(hInstance, m_hWnd, rcChild, (HMENU)IDC_SERVER_MONITER_VIEW))
-        return false;
-
     m_listChild.push_back(m_pArchView);
     m_listChild.push_back(m_pMoniterView);
+    if (!m_pArchView->Create(hInstance, m_hWnd, rcChild, (HMENU)IDC_SERVER_ARCH_VIEW)
+        || !m_pMoniterView->Create(hInstance, m_hWnd, rcChild, (HMENU)IDC_SERVER_MONITER_VIEW))
+    {
+        Destroy();
+        return false;
+    }
+
     m_hFont = CreateFontA(12, 0, 0, 0, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "arial");
     SendMessageA(m_hWnd, WM_SETFONT, (WPARAM)m_hFont, 0);
     m_hMoniterView = m_pMoniterView->m_hWnd;
@@ -162,7 +167,9 @@ bool CServerFrameWindow::CreateFrame()
 void CServerFrameWindow::ResetSplitPanes()
 {
     if (m_listPane.size() != 2)
-        BSAssertFail();
+        return;
+    if (m_pDragPane)
+        OnLButtonUp(0, 0);
     float fTopRatio = m_listPane.front().fRatio;
     float fBottomRatio = m_listPane.back().fRatio;
     m_listPane.clear();
@@ -205,7 +212,9 @@ void CServerFrameWindow::SwitchView(CServerChildWindowBase* pView)
 bool CServerFrameWindow::Destroy()
 {
     m_listMainView.clear();
-    TerminateThread(m_hThread, 0xFFFFFFFF);
+    // MonitorGraph owns its worker. This window only owns its views and fonts.
+    if (m_pDragPane)
+        OnLButtonUp(0, 0);
     for (ServerChildWindowList::iterator it = m_listChild.begin(); it != m_listChild.end(); ++it)
     {
         CServerChildWindowBase* pView = *it;
@@ -213,8 +222,15 @@ bool CServerFrameWindow::Destroy()
         delete pView;
     }
     m_listChild.clear();
-    DeleteObject(m_hFont);
+    m_pArchView = NULL;
+    m_pMoniterView = NULL;
     DestroyWindowBase();
+    if (m_hFont)
+        DeleteObject(m_hFont);
+    if (m_hLogFont)
+        DeleteObject(m_hLogFont);
+    m_hFont = NULL;
+    m_hLogFont = NULL;
     return true;
 }
 
@@ -443,8 +459,10 @@ LRESULT CServerFrameWindow::OnMessage9000(WPARAM /*wParam*/, LPARAM lParam)
 LRESULT CServerFrameWindow::AppendLogLine(const char* pszText, DWORD dwFlags)
 {
     CServerFrameWindow* pFrame = g_pServerFrameWindow;
+    if (!pFrame || !pFrame->m_hLogList)
+        return FALSE;
     HWND hList = pFrame->m_hLogList;
-    if (SendMessageA(hList, LVM_GETITEMCOUNT, 0, 0) > SERVER_LOG_MAX_ITEMS)
+    if (SendMessageA(hList, LVM_GETITEMCOUNT, 0, 0) >= SERVER_LOG_MAX_ITEMS)
         SendMessageA(hList, LVM_DELETEITEM, ListView_GetFirstItem(hList), 0);
 
     memset(&s_LogItem, 0, sizeof(s_LogItem));
@@ -455,6 +473,8 @@ LRESULT CServerFrameWindow::AppendLogLine(const char* pszText, DWORD dwFlags)
     s_LogItem.iItem = (int)SendMessageA(hList, LVM_GETITEMCOUNT, 0, 0);
     int nItem = (int)SendMessageA(hList, LVM_INSERTITEMA, 0, (LPARAM)&s_LogItem);
 
+    if (nItem < 0)
+        return FALSE;
     s_LogItem.mask = LVIF_TEXT;
     s_LogItem.iItem = nItem;
     s_LogItem.iSubItem = 0;

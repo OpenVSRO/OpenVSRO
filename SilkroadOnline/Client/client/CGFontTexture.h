@@ -79,7 +79,7 @@ public:
     // 0x8B2BA0: the colour of slot nSlot (SLOT_NORMAL also sets the current one).
     void SetColorSlot(int nSlot, DWORD dwColor);
     // 0x8B4400 / 0x8B44B0 / 0x8B4560: set / add / remove style bits of slot nSlot; a change of the current
-    // style lays the text out again. BUG(CL-1312): ClearMaskSlot ignores SLOT_CURRENT.
+    // style lays the text out again.
     void SetMaskSlot(int nSlot, DWORD dwMask);
     void AddMaskSlot(int nSlot, DWORD dwMask);
     void ClearMaskSlot(int nSlot, DWORD dwMask);

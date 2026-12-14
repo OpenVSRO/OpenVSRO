@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "SR_ShardManager/Vote.h"
 
 #include "BSNet/NetEngine.h"
@@ -79,8 +80,8 @@ void CVote::Reset()
     m_dwEndTick = 0;
     m_dwStartTick = 0;
     m_byWinner = 0xFF;
-    m_mapResult.clear();
-    // BUG(SM-277): the tally is kept, a reused vote starts with the counts of the last one.
+    ClearResults();
+    m_vecTally.clear();
     m_vecChoice.clear();
 }
 
@@ -192,15 +193,19 @@ void CVote::WriteToMsg(CMsg* pMsg)
 
 WORD CVote::CastBallot(DWORD dwCharID, BYTE byChoice)
 {
+    if (m_byKind != VOTE_KIND_GUILD_MASTER || !FindGuild(m_dwGuildID)
+        || byChoice >= m_vecChoice.size() || byChoice >= m_vecTally.size()
+        || std::find(m_vecChoice.begin(), m_vecChoice.end(), dwCharID) == m_vecChoice.end())
+        return 2;
     CVoteResult* pResult = FindVoter(dwCharID);
+    if (m_vecTally[byChoice] == 0xFF && (!pResult || pResult->m_byChoice != byChoice))
+        return 2;
     if (pResult)
     {
         BYTE byOld = pResult->m_byChoice;
+        if (byOld >= m_vecTally.size() || !m_vecTally[byOld])
+            return 2;
         pResult->m_byChoice = byChoice;
-        if (m_vecTally.at(byOld) == 0)
-            BSAssertFail();
-        if (m_vecTally.at(byChoice) >= 0xFF)
-            BSAssertFail();
         --m_vecTally.at(byOld);
     }
     else
@@ -213,11 +218,6 @@ WORD CVote::CastBallot(DWORD dwCharID, BYTE byChoice)
     }
     ++m_vecTally.at(byChoice);
 
-    if (m_byKind != VOTE_KIND_GUILD_MASTER || !FindGuild(m_dwGuildID))
-    {
-        BSAssertFail();
-        return 2;
-    }
     // The share is taken of the number of choices, not of the ballots.
     int nVotes = m_vecTally.at(byChoice);
     DWORD dwChoices = (DWORD)m_vecChoice.size();
@@ -246,6 +246,7 @@ CVote* CVoteManager::CreateVote(DWORD dwGuildID)
     DWORD dwID = m_IDPool.Alloc();
     if (!dwID)
     {
+        PoolObject_FreePtr(pVote);
         BSAssertFail();
         return NULL;
     }
@@ -297,15 +298,20 @@ void CVoteManager::OnBallot(CMsg* pMsg)
         return;
     }
     DWORD dwVoteID, dwCharID;
-    BYTE byChoice;
-    *pMsg >> dwVoteID >> byChoice >> dwCharID >> byChoice;
+    BYTE byKind, byChoice;
+    *pMsg >> dwVoteID >> byKind >> dwCharID >> byChoice;
     CVote* pVote = FindVote(dwVoteID, 0);
     if (!pVote)
     {
         BSAssertFail();
         return;
     }
-    if (pVote->CastBallot(dwCharID, byChoice) != VOTE_RESULT_DECIDED)
+    if (pVote->GetKind() != byKind)
+        return;
+    WORD wResult = pVote->CastBallot(dwCharID, byChoice);
+    if (wResult == 2)
+        return;
+    if (wResult != VOTE_RESULT_DECIDED)
     {
         CVote::NotifyBallotCast(pVote->m_dwID, dwCharID, byChoice);
         return;

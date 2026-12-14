@@ -65,6 +65,7 @@ public:
     int Write(DWORD dwContext, const void* pBuffer, int nSize);
     // Only checks that the context has the file open: 0 or FILE_ERR_UNKNOWN_USER.
     int Seek(DWORD dwContext);
+    bool Seek(DWORD dwContext, DWORD dwOffset);
     // Position of the context, 0 if it has not opened the file.
     DWORD GetPosition(DWORD dwContext);
     // Number of contexts that have the file open.
@@ -80,9 +81,10 @@ public:
     int GetMode() const { return m_nMode; }
     const std::string& GetPath() const { return m_strPath; }
 
-    // Registers the context with position 0; FILE_ERR_ALREADY_OPENED_BY_USER if present. Also
-    // called by the session file transfer (CSession::FinishTransfer, context 0).
+    // Registers the context with position 0; FILE_ERR_ALREADY_OPENED_BY_USER if present.
     int AddUser(DWORD dwContext);
+    // Each queued completion holds one reference to context zero.
+    void RetainCompletion();
 
 protected:
     // Frees the positions and returns the object to the closed state.
@@ -90,8 +92,14 @@ protected:
     DWORD* FindPosition(DWORD dwContext);
     int RemoveUser(DWORD dwContext);
 
-    typedef stdext::hash_map<DWORD, DWORD*, stdext::hash_compare<DWORD, std::less<DWORD> >,
-                             BSAlloc<std::pair<const DWORD, DWORD*> >::Type> PositionMap;
+    struct Position
+    {
+        Position() : offset(0), references(1) {}
+        DWORD offset;
+        DWORD references;
+    };
+    typedef stdext::hash_map<DWORD, Position*, stdext::hash_compare<DWORD, std::less<DWORD> >,
+                             BSAlloc<std::pair<const DWORD, Position*> >::Type> PositionMap;
 
 public:
     int                m_nMode;         // +4    -1 closed, 0 read, 1 write

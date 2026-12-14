@@ -64,24 +64,30 @@ BOOL CAgreement::OnInitDialog()
     return TRUE;
 }
 
-// BUG(LD-061): a file shorter than 2 bytes gives a character count of -1, and the conversion
-// reads past the buffer up to the next zero character.
+// The text is UTF-16; a leading byte order mark is skipped.
 char* CAgreement::ConvertUnicodeText(const BYTE* pData, int nSize, int* pnLength)
 {
-    int nChars = nSize / 2 - 1;
-    LPCWSTR pwszText = (LPCWSTR)(pData + 2);
-    *pnLength = WideCharToMultiByte(CP_ACP, 0, pwszText, nChars, NULL, 0, NULL, NULL);
+    int nChars = nSize / 2;
+    LPCWSTR pwszText = (LPCWSTR)pData;
+    if (nChars > 0 && pwszText[0] == 0xFEFF)
+    {
+        ++pwszText;
+        --nChars;
+    }
+    *pnLength = 0;
+    if (nChars > 0)
+        *pnLength = WideCharToMultiByte(CP_ACP, 0, pwszText, nChars, NULL, 0, NULL, NULL);
     char* pszText = (char*)operator new(*pnLength + 1);
-    WideCharToMultiByte(CP_ACP, 0, pwszText, nChars, pszText, *pnLength, NULL, NULL);
+    if (*pnLength > 0)
+        WideCharToMultiByte(CP_ACP, 0, pwszText, nChars, pszText, *pnLength, NULL, NULL);
     pszText[*pnLength] = 0;
     return pszText;
 }
 
-// BUG(LD-060): the result of LoadMediaPk2 is not checked; when Media.pk2 cannot be opened again
-// the file is read through a NULL manager.
 BOOL CAgreement::LoadAgreement()
 {
-    theApp.LoadMediaPk2();
+    if (!theApp.LoadMediaPk2())
+        return FALSE;
 
     LString strPath("config\\agreement.txt", 20);
     HANDLE hFile = theApp.m_pMediaPk2->Open(strPath.c_str(), GENERIC_READ, 0);

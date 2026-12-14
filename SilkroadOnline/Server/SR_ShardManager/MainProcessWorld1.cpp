@@ -39,21 +39,28 @@ static void BroadcastWeather(CClimateManager* pMgr, bool bForce)
     if (nChanged != (int)vecChanged.size())
         BSAssertFail();
 
-    CMsg* pMsg = g_pNetEngine->AllocMsg(FALSE);
-    pMsg->SetOpcode(MSG_SHARD_WEATHER);
-    BYTE byCount = (BYTE)nChanged;
-    pMsg->WriteBytes(&byCount, 1);
-    for (size_t i = 0; i < vecChanged.size(); ++i)
+    // CWorldMap::OnShardMsg reads a one-byte count followed by six bytes per climate.
+    for (size_t first = 0; first < vecChanged.size(); first += 255)
     {
-        if (!vecChanged[i])
-        {
-            // The message is dropped without being freed.
-            BSAssertFail();
+        size_t remaining = vecChanged.size() - first;
+        BYTE byCount = (BYTE)(remaining > 255 ? 255 : remaining);
+        CMsg* pMsg = g_pNetEngine->AllocMsg(FALSE);
+        if (!pMsg)
             return;
+        pMsg->SetOpcode(MSG_SHARD_WEATHER);
+        pMsg->WriteBytes(&byCount, 1);
+        for (size_t i = first; i < first + byCount; ++i)
+        {
+            if (!vecChanged[i])
+            {
+                g_pNetEngine->ReleaseMsg(pMsg);
+                BSAssertFail();
+                return;
+            }
+            vecChanged[i]->WriteToMsg(pMsg);
         }
-        vecChanged[i]->WriteToMsg(pMsg);
+        CMainProcess::BroadcastToGameServers(pMsg, NULL);
     }
-    CMainProcess::BroadcastToGameServers(pMsg, NULL);
 }
 void CMainProcess::TickClimate()
 {

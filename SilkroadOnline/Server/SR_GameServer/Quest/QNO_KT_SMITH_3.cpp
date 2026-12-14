@@ -345,9 +345,8 @@ int CQNO_KT_HORSE_1::OnTalkKT(IGObj* pPlayer, IGObj* pNPC, int nKind)
         sBasicQuestData* pPayData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         else
@@ -396,8 +395,7 @@ inline BOOL Smith2Reopen(IGObj* pPlayer, DWORD dwQuest, DWORD dwDataQuest, int* 
         return TRUE;
     if (!pPlayer->GetQuestData(dwDataQuest))
     {
-        BSAssertFail();
-        *pnResult = 0;
+        *pnResult = BSAssertFail();
         return FALSE;
     }
     pPlayer->UpdateQuestStatus(dwQuest, 5, 0, 1);
@@ -457,8 +455,7 @@ int CQNO_KT_SMITH_2::SetupConfig()
 // other choice "_05" (page 3) and this quest and QNO_KT_SMITH_3 reopened; page 2 accept
 // (choice 5) prepares and starts the quest with the accept text and reopens QNO_KT_ACCESSORY_2
 // / _3 (deny: the no-reward text); page 3 closes. Kind 2 otherwise: page 4 pays (slot 65 with
-// 1), every page closes the menu (the end chat after a pay) and refreshes the spots. eax: the
-// last call's result (0 where the binary ends on a test or an assert).
+// 1), every page closes the menu (the end chat after a pay) and refreshes the spots.
 int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -503,15 +500,16 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             pMenu->m_dwPage = 4;
             return nResult;
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 4;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         switch (pMenu->m_dwPage)
@@ -529,8 +527,7 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             if (!Smith2Reopen(pPlayer, m_dwID, m_dwID, &nResult))
                 return nResult;
             DWORD dwSmith3 = g_pEventGameServer->GetQuestIDByCodeName("QNO_KT_SMITH_3");
-            // BUG(GS-3891): the quest data checked is the one of the quest ID 42, not QNO_KT_SMITH_3's.
-            Smith2Reopen(pPlayer, dwSmith3, 42, &nResult);
+            Smith2Reopen(pPlayer, dwSmith3, dwSmith3, &nResult);
             return nResult;
         }
         case 2:
@@ -557,7 +554,7 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         default:
-            return 0;
+            return (int)(pMenu->m_dwPage - 3);
         }
     }
     BOOL bPaid = FALSE;
@@ -576,9 +573,8 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
         }
         else
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
     }
@@ -593,7 +589,7 @@ int CQNO_KT_SMITH_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
 // 9, 15, 21, 32, 33, 59, then every stack of the item taken; a failed deletion asserts and ends
 // the slot) and kill (kind 2: event 4) missions; another kind asserts and the loop goes on.
 // Then the achievement (m_byCountAchievement), status 6 (flag 1), QNO_KT_ACCESSORY_2 / _3 back
-// to status 4, saved, logged 202. eax: LogChar's (void; 0 here); 0 after the assert.
+// to status 4, saved, logged 202. eax: LogChar's (void; 0 here).
 int CQNO_KT_SMITH_2::DropQuest(IGObj* pPlayer, int /*nArg*/)
 {
     pPlayer->GetQuestData(m_dwID);
@@ -627,8 +623,7 @@ int CQNO_KT_SMITH_2::DropQuest(IGObj* pPlayer, int /*nArg*/)
                                          0, 0);
                     if ((WORD)dwResult != 1)
                     {
-                        BSAssertFail();
-                        return 0;
+                        return BSAssertFail();
                     }
                     nTotal -= nCount;
                 }

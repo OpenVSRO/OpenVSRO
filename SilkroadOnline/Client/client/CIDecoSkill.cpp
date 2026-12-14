@@ -496,8 +496,9 @@ int CIDecoSkill::BeginSkillAction(DWORD dwInstanceId, CIGIDObject* pCaster, int 
             D3DXVECTOR3 vNode(0.0f, 0.0f, 0.0f);
             float       afModelPos[3];
             ComputeAttachWorldPosition(m_pCaster, SSkillEffectTarget::ColumnA(pAimPhase), &wRegion, &vNode, 0, 0.0f);
-            // BUG(CL-1969): the caster's height is measured against the target's ride when it has one.
-            CICharactor* pRide = pTargetChar->GetRideObject();
+            // The caster's height against the caster's ride, when he has one (the original takes the
+            // target's ride).
+            CICharactor* pRide = m_pCaster->GetRideObject();
             const float* pfCasterModel = ModelOf(pRide ? pRide : static_cast<CIObject*>(m_pCaster))->GetPosition(afModelPos);
             const float fCasterHeight = vNode.y - pfCasterModel[1];
             ComputeAttachWorldPosition(pTargetChar, SSkillEffectTarget::ColumnB(pAimPhase), &wRegion, &vNode, 1, 0.0f);
@@ -1289,15 +1290,8 @@ void CIDecoSkill::ExecuteSkillEffectCommands(const SSkillEffectPhaseGroup* pGrou
                 }
                 if (bSounds)
                 {
-                    // BUG(CL-1970): the start / end sounds play here and again in PlaySkillSounds below.
-                    if (pPhase->pSound98)
-                        g_pSoundBody->PlayOneShotSound(*pPhase->pSound98,
-                                                       reinterpret_cast<const Vector3*>(&m_pCaster->m_vWorldPos),
-                                                       kSoundScale);
-                    if (pPhase->pSound9C)
-                        g_pSoundBody->PlayOneShotSound(*pPhase->pSound9C,
-                                                       reinterpret_cast<const Vector3*>(&m_pCaster->m_vWorldPos),
-                                                       kSoundScale);
+                    // The start / end sounds play in PlaySkillSounds below (the original also plays
+                    // them here directly, so they sound twice).
                     if (pPhase->byType == ATTACH_PLACED)
                         UpdateAttachedEffectTransform(&effect);
                 }
@@ -2024,7 +2018,7 @@ void CIDecoSkill::ApplySkillResults(LVector<SSkillResult>::Type* pResults)
             continue;
         SSkillResult* pResult = &(*pResults)[nIndex];
 
-        // BUG(CL-1971): the damage effect is used without checking its allocation.
+        // No damage effect when its allocation fails (the original uses the NULL).
         void* pBlock = MemCacheAlloc(sizeof(CIDecoDamageEffect));
         CIDecoDamageEffect* pDamage = pBlock ? new (pBlock) CIDecoDamageEffect() : NULL;
 
@@ -2043,9 +2037,12 @@ void CIDecoSkill::ApplySkillResults(LVector<SSkillResult>::Type* pResults)
             pEffectFile = pCasterDef ? pCasterDef->afterimage.pFile : NULL;
             nSoundMode  = 0;
         }
-        pDamage->InitializeDamageEffects(pCasterDef, m_pCaster, pVictim, pEffectFile, pResult, nEffectId, nSoundMode, 1,
-                                         NULL);
-        pVictim->AddAttachedEntity(pDamage);
+        if (pDamage)
+        {
+            pDamage->InitializeDamageEffects(pCasterDef, m_pCaster, pVictim, pEffectFile, pResult, nEffectId,
+                                             nSoundMode, 1, NULL);
+            pVictim->AddAttachedEntity(pDamage);
+        }
         if (pResult->byKilled)
         {
             pVictim->TryEnterState(CHAR_STATE_DEAD, 0);

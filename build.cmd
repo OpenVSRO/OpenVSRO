@@ -22,12 +22,23 @@ rem setlocal restores the current directory as well, so no pushd/popd is needed:
 rem reading this file from the directory it was started in.
 setlocal
 cd /d "%~dp0"
+rem DIFF=1 builds with the VC++ 14.43 toolchain of the 2026 sro_client.exe instead
+rem (toolchain\msvc143, toolchain\fetch_msvc143.py), into build\diff.
+echo.%*| findstr /i /r /c:"\<DIFF=" >nul && goto vc143
 if not exist "toolchain\msvc8sp1\VC\bin\cl.exe" (
     echo [build.cmd] The VC++ 2005 SP1 toolchain is missing.
     echo [build.cmd] Run: powershell -ExecutionPolicy Bypass -File tools\setup.ps1
     exit /b 1
 )
 call "toolchain\env.cmd"
+goto python
+:vc143
+if not exist "toolchain\msvc143\VC\Tools\MSVC\14.43.34808\bin\Hostx64\x86\cl.exe" (
+    echo [build.cmd] The VC++ 14.43 toolchain is missing. Run: python -I toolchain\fetch_msvc143.py
+    exit /b 1
+)
+call "toolchain\env143.cmd"
+:python
 where python >nul 2>nul || (
     echo [build.cmd] Python is not on PATH as "python" ^(docs\INSTALL.md^).
     exit /b 1

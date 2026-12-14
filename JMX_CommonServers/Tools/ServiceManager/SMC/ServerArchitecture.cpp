@@ -642,8 +642,10 @@ void CServerArchitecture::OnUserCount(CMsg* pMsg)
         WORD wUserCount;
         *pMsg >> wShardID;
         *pMsg >> wUserCount;
-        // BUG(SMC-001): an unknown shard ID dereferences NULL.
-        GetShardStatus(wShardID)->dwUserCount = wUserCount;
+        // An unknown shard ID is skipped (the binary dereferences NULL).
+        SM_SHARD_STATUS* pStatus = GetShardStatus(wShardID);
+        if (pStatus)
+            pStatus->dwUserCount = wUserCount;
     }
 
     if (!HasPermission("Detail_Statistics"))

@@ -206,8 +206,7 @@ struct RefMagicOpt
     // is an object code name (asserts when there is no such object, appended anyway).
     // 0x42EC20
     static void ParseAvailItemType(const char* pszName, std::vector<RefMagicOptAvailItem>& vecItem);
-    // RefMagicOpt::IsKnownParamCode (0x430670): 1 for a known parameter code; for any other code
-    // the code itself (or its distance to 'vtni' between 'atni' and 'acul'), which may also be 1.
+    // RefMagicOpt::IsKnownParamCode (SM 0x430670, GS 0x72FD40) returns 1 for known codes and 0 otherwise.
     static DWORD IsKnownParamCode(DWORD dwCode);            // 0x430670
 };
 

@@ -88,8 +88,8 @@ BOOL CGObjMoverByDest::GetStep(float fElapsed, Vector3* pStep)
         return FALSE;
     }
 
-    // BUG(GS-391): the bits of the step pointer are passed as the elapsed time of Turn.
-    Turn(*(float*)&pStep);
+    // The elapsed time (the binary passes the bits of the step pointer; Turn does not read it).
+    Turn(fElapsed);
     CalcStep(pStep, fElapsed);
 
     // The offset from the owner to the destination; a longer step is cut to it.
@@ -132,10 +132,12 @@ BOOL CGObjMoverByDest::IsTurning()
     vDest.x = (float)m_pMove->x;
     vDest.y = 0.0f;
     vDest.z = (float)m_pMove->z;
-    // BUG(GS-394): the difference is not wrapped; facings across +-pi count as off.
-    float fDegree = (float)((fAngle - m_pOwner->GetAngleTo(&vDest, m_pMove->wRegionID))
-                            * 57.295780181884766);
-    return (float)fabs(fDegree) > 5.0f;
+    double delta = fAngle - m_pOwner->GetAngleTo(&vDest, m_pMove->wRegionID);
+    if (delta > EngineAngle::Pi)
+        delta -= EngineAngle::TwoPi;
+    else if (delta < -EngineAngle::Pi)
+        delta += EngineAngle::TwoPi;
+    return fabs(delta) > 5.0 * EngineAngle::RadiansPerDegree;
 }
 
 // The direction is (cos, 0, sin) of the angle (CGObjMobile slot 230).

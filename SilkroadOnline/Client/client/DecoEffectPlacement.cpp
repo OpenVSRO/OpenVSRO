@@ -31,8 +31,10 @@ bool ShouldDisplayEntityEffect(BYTE byDisplay, DWORD dwEntityId)
         return false;
     if (byDisplay != EFFECTS_SOME)
         return true;
-    // BUG(CL-1968): an id the manager does not know is tested through a NULL entity.
+    // An id the manager does not know shows nothing (the original tests it through NULL).
     CIEntity* pEntity = g_pEntityManager->FindEntity(dwEntityId);
+    if (!pEntity)
+        return false;
     return pEntity->IsExactKindOf(&g_CICMonsterRuntimeClass) || pEntity->IsExactKindOf(&g_CICPlayerRuntimeClass);
 }
 

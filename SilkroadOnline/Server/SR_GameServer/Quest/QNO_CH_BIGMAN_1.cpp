@@ -178,12 +178,6 @@ BOOL CQNO_CH_BIGMAN_1::TakeAllBetItems(IGObj* pPlayer)
 //      "_42" after the success tail and slot 105 (a failure asserts); else as page 1.
 //   2: "_34", closed, the spots. 11: closed, the spots.
 // The binary returns void: eax is the last call's result here (0 / the status otherwise).
-// C4700 is off for this function on purpose: page 3 reads nSlot (var_C) without a write on its
-// path, as the binary does (0x893EFA cmp word ptr [esp+var_C], 1; var_C is only written on the
-// page 1 path 0x893CDB and the lottery path 0x893DB8): the value is whatever the stack holds
-// (GS-3813).
-#pragma warning(push)
-#pragma warning(disable: 4700)
 int CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -215,16 +209,13 @@ int CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
     BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
     if (byStatus != 4)
         return byStatus;
-    // var_C of the binary: the ferry item's slot of page 1; page 3 reads it as the AddItem_EXT
-    // result (GS-3813).
-    int nSlot;
     switch (pMenu->m_dwPage)
     {
     case 1:
     {
         if (pMenu->m_dwResponse != 5)
             break;
-        nSlot = QuestScript::InquireItem(pPlayer, s_pszBigmanFerry, 0, 0);
+        int nSlot = QuestScript::InquireItem(pPlayer, s_pszBigmanFerry, 0, 0);
         if (!pPlayer->MutateItemAt((DWORD)nSlot, (DWORD)(DWORD_PTR)s_pszBigmanPrize))
         {
             g_pEventGameServer->Log(0x2000001, "Item Mutate fail : %s, %s[%d] -> %s",
@@ -259,9 +250,7 @@ int CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         }
         DWORD dwResult = 0;
         pPlayer->AddItem_EXT(0, s_pszBigmanPrize, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
-        // BUG(GS-3813): the result test reads var_C (the page 1 slot, not written on this
-        // path), not dwResult: whether the gold is taken depends on a stale stack value.
-        if ((WORD)nSlot != 1)
+        if ((WORD)dwResult != 1)
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_CH_BIGMAN_1_35",
                                          &m_apszAnswer[0], 1, dwHandler);
         pPlayer->OffsetGold(-50000, 1, 1, 1);
@@ -359,4 +348,3 @@ int CQNO_CH_BIGMAN_1::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
     pPlayer->TerminateMenu();
     return UpdateSpots(pPlayer, pNPC);
 }
-#pragma warning(pop)

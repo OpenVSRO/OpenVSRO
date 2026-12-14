@@ -2649,9 +2649,7 @@ void CGObjPC::StorageOperation(DWORD dwArg1)
                     if (update.m_pPC != this)
                         BSAssertFail();
                     __int64 nAmount = update.m_List.anValue[0];
-                    // BUG(GS-877): the guild chest gold goes back into the chest gold (+0x1CA8),
-                    // not into the guild chest gold (+0x2000).
-                    m_nChestGold += update.m_byOperation == 0x20 ? -nAmount : nAmount;
+                    m_nGuildChestGold += byOperation == 0x20 ? -nAmount : nAmount;
                     OffsetGold(update.m_byOperation == 0x20 ? nAmount : -nAmount, 0, 1, 0);
                 }
             }
@@ -4318,7 +4316,9 @@ void CGObjPC::OnTeleportRelayReq(CMsg* pMsg)
                     break;
                 }
 
-                if (bRelay)
+                if (bRelay && !g_dwShardManagerSession)
+                    wResult = TELEPORT_ERROR_FAILED;
+                else if (bRelay)
                 {
                     CMsg* pRelay = g_pBSNet->AllocMsg(FALSE);
                     pRelay->SetOpcode(MSG_SM_TELEPORT_RELAY);
@@ -4329,8 +4329,8 @@ void CGObjPC::OnTeleportRelayReq(CMsg* pMsg)
                     pRelay->WriteBytes(&dwJID, 4);
                     pRelay->CopyPayloadFrom(pMsg, 0);
                     CMainProcess::SendToShardManager(pRelay);
-                    // BUG(GS-831): the relayed request falls through to the failure answer
-                    // with the error 1 (the result of the target search).
+                    pMsg->SkipRemaining();
+                    return;
                 }
             }
         }

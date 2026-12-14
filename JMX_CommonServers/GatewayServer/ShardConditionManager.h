@@ -56,8 +56,7 @@ C_ASSERT(sizeof(CShardConditionManager) == 0x10);
 // 0x53AD84
 extern CShardConditionManager g_ShardConditionManager;
 
-// ShardService_BuildMap (0x412550): an entry per certified shard; it stops (the remaining
-// shards left out) when there is no shard or a shard has no AgentServer.
+// ShardService_BuildMap (0x412550) skips certified shards without an AgentServer.
 void ShardService_BuildMap();
 // ShardServiceMap_DestroyAll (0x4127e0)
 void ShardServiceMap_DestroyAll();

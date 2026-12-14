@@ -385,12 +385,12 @@ void CNIFWnd::RebuildGeometry()
     m_aVertices[1].x = fRight; m_aVertices[1].y = fTop;
     m_aVertices[2].x = fRight; m_aVertices[2].y = fBottom;
     m_aVertices[3].x = fLeft;  m_aVertices[3].y = fBottom;
-    m_aVertices[4].x = fLeft;  m_aVertices[4].y = fBottom;   // BUG(CL-1039): does not close at the top
+    m_aVertices[4].x = fLeft;  m_aVertices[4].y = fTop;
     m_aVertices[5].x = fLeft;  m_aVertices[5].y = fTop;
     m_aVertices[6].x = fRight; m_aVertices[6].y = fTop;
     m_aVertices[7].x = fRight; m_aVertices[7].y = fBottom;
     m_aVertices[8].x = fLeft;  m_aVertices[8].y = fBottom;
-    m_aVertices[9].x = fLeft;  m_aVertices[9].y = fBottom;   // BUG(CL-1039)
+    m_aVertices[9].x = fLeft;  m_aVertices[9].y = fTop;
 
     OnContentChanged();
 }

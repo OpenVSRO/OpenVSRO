@@ -114,10 +114,9 @@ void CIFCharacterWnd::SetAppearance(BYTE byAppearance)
         m_byAppearance = byAppearance;
         return;
     }
-    // BUG(CL-1902): the scale table has five presets but the whole low nibble indexes it; presets
-    // 5..15 read past it in the original (scale 0 here, as CCObjCharacter::GetBodyScale).
+    // Presets 5..15 are preset 0, as SetBodyShape.
     int nPreset = byAppearance & 0xF;
-    float fScale = nPreset < BODY_SHAPE_COUNT ? s_afBodyScales[nPreset] : 0.0f;
+    float fScale = s_afBodyScales[nPreset < BODY_SHAPE_COUNT ? nPreset : 0];
     m_scaleBlend.SetTargetDefault(fScale);
     m_heightBlend.SetTargetDefault((float)(byAppearance >> 4));
     m_byAppearance = byAppearance;

@@ -137,7 +137,6 @@ public:
     CIFWnd**                m_apSortButtons;        // +0x7E4 operator new'd: control 22
     CIFScrollManager*       m_pList;                // +0x7E8 control 30
     CIFWnd**                m_apCommandButtons;     // +0x7EC operator new'd: controls 41 .. 43
-                                                    //        (see BUG(CL-2162))
     CIFMessageBox*          m_pAddFriendDialog;     // +0x7F0
 
 private:

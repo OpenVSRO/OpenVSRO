@@ -31,10 +31,13 @@ void CRTDummy::UpdateTransformRecursive(char bOnlyDirty)
 {
     if (!bOnlyDirty || (m_flags & 1))
     {
-        // BUG(CL-1006): m_pParent is dereferenced without a null check.
         // World transform (m_transformB) = parent world transform composed with this dummy's local
-        // transform (m_transformA).
-        STransform7::Compose(&m_transformB, &m_pParent->m_transformB, &m_transformA);   // 0xC48D50
+        // transform (m_transformA); without a parent the local transform (the original reads
+        // through the NULL parent).
+        if (m_pParent)
+            STransform7::Compose(&m_transformB, &m_pParent->m_transformB, &m_transformA);   // 0xC48D50
+        else
+            m_transformB = m_transformA;
 
         for (LList<CRTSocket*>::Type::iterator it = m_children.begin(); it != m_children.end(); ++it)
             (*it)->UpdateTransformRecursive(bOnlyDirty);   // virtual slot 3 (CRTBone or CRTDummy child)

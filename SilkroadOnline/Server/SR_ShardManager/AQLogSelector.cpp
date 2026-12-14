@@ -64,6 +64,23 @@ bool AQ_LogSelector::ReadRequest(CMsg* pMsg, DWORD dwRelayID)
         m_byResult = AQ_RESULT_INJECTION;
         return false;
     }
+    // The serial goes into the statement without quotes: one that is not a number (digits after
+    // an optional minus) is refused like a malformed request (the original takes any text).
+    if (m_byLogType == AQ_LOG_ITEM_SERIAL)
+    {
+        const char* psz = m_strFilterText.c_str();
+        if (*psz == '-')
+            ++psz;
+        for (; *psz; ++psz)
+        {
+            if (*psz < '0' || *psz > '9')
+            {
+                LogPrintf(0x1000000, "Log Request Message is invalid!!");
+                m_byResult = AQ_RESULT_INJECTION;
+                return false;
+            }
+        }
+    }
     BuildDescription();
     return true;
 }
@@ -78,7 +95,7 @@ BOOL AQ_LogSelector::IsCharIdNotRequired() const
 bool AQ_LogSelector::Execute()
 {
     BeginResponse(AQ_OPCODE_LOG_SELECT);
-    m_pResponse->WriteString(m_strDesc.c_str());
+    m_pResponse->WriteString(m_strDesc);
 
     int nCharID = 0;
     if (!IsCharIdNotRequired())
@@ -91,6 +108,10 @@ bool AQ_LogSelector::Execute()
         }
     }
 
+    // The dates of the request go in with their quotes doubled (the original puts them in as
+    // they are).
+    std::string strFrom = AQ_EscapeSqlQuotes(m_strFrom);
+    std::string strTo = AQ_EscapeSqlQuotes(m_strTo);
     std::string strFilter;
     char szQuery[0xC00];
     CDBTable* pTable;
@@ -106,7 +127,7 @@ bool AQ_LogSelector::Execute()
                 "SELECT TOP %d EventTime, EventID, Data1, Data2, EventPos, strDesc FROM "
                 "_LOGEVENTCHAR WITH (NOLOCK) \t\t\t\t\t\t\t\t  WHERE CharID = %d AND EventTime >= "
                 "'%s' AND EventTime <= '%s' ",
-                50, nCharID, m_strFrom.c_str(), m_strTo.c_str()) != S_OK)
+                50, nCharID, strFrom.c_str(), strTo.c_str()) != S_OK)
         {
             BSAssertFail();
             return false;
@@ -124,7 +145,7 @@ bool AQ_LogSelector::Execute()
                 "SELECT TOP %d EventTime,ItemRefID,dwData,TargetStorage,Operation,Slot_From,"
                 "Slot_To, EventPos, strDesc, Serial64, Gold \t\t\t\t\t\t\t\t  FROM _LOGEVENTITEM "
                 "WITH (NOLOCK) WHERE CharID = %d AND EventTime >= '%s' AND EventTime <= '%s' ",
-                50, nCharID, m_strFrom.c_str(), m_strTo.c_str()) != S_OK)
+                50, nCharID, strFrom.c_str(), strTo.c_str()) != S_OK)
         {
             BSAssertFail();
             return false;
@@ -142,7 +163,7 @@ bool AQ_LogSelector::Execute()
                 "SELECT TOP %d EventTime, EventID, Data1, Data2, EventPos, strDesc FROM "
                 "_LOGEVENTCHAR WITH (NOLOCK) \t\t\t\t\t\t\t\t  WHERE CharID = %d AND EventTime >= "
                 "'%s' AND EventTime <= '%s' ",
-                50, nCharID, m_strFrom.c_str(), m_strTo.c_str()) != S_OK
+                50, nCharID, strFrom.c_str(), strTo.c_str()) != S_OK
             || StringCchPrintfA(szFilter, 0xC00,
                 "AND EventID >= %d AND EventID <= %d ORDER BY EVENTTIME", 200, 204) != S_OK)
         {
@@ -163,7 +184,7 @@ bool AQ_LogSelector::Execute()
         }
         char szTime[0x80] = { 0 };
         if (StringCchPrintfA(szTime, 0x80, " AND EventTime >= '%s' AND EventTime <= '%s'",
-                             m_strFrom.c_str(), m_strTo.c_str()) != S_OK)
+                             strFrom.c_str(), strTo.c_str()) != S_OK)
         {
             BSAssertFail();
             return false;
@@ -365,7 +386,7 @@ void AQ_LogSelector::BuildItemEventFilter(std::string* pstrFilter)
         hr = StringCchPrintfA(szFilter, 0x200,
                 "AND ((Operation >= %d AND Operation <= %d AND TargetStorage = %d) OR "
                 "(Operation >= %d AND Operation <= %d)) ORDER BY EVENTTIME",
-                10, 15, 4, 119, 118);
+                10, 15, 4, 118, 119);
         break;
     case 13:
         hr = StringCchPrintfA(szFilter, 0x200,
@@ -481,8 +502,8 @@ void AQ_LogSelector::WriteLogRows(CMassiveMsg* pMsg, CDBRecordList* pList)
             pMsg->Write(&pRow->EventID, 1);
             pMsg->Write(&pRow->Data1, 4);
             pMsg->Write(&pRow->Data2, 4);
-            pMsg->WriteString(pRow->EventPos.c_str());
-            pMsg->WriteString(pRow->strDesc.c_str());
+            pMsg->WriteString(pRow->EventPos);
+            pMsg->WriteString(pRow->strDesc);
             break;
         }
         case AQ_LOG_ITEM:
@@ -497,8 +518,8 @@ void AQ_LogSelector::WriteLogRows(CMassiveMsg* pMsg, CDBRecordList* pList)
             pMsg->Write(&pRow->Operation, 1);
             pMsg->Write(&pRow->Slot_From, 1);
             pMsg->Write(&pRow->Slot_To, 1);
-            pMsg->WriteString(pRow->EventPos.c_str());
-            pMsg->WriteString(pRow->strDesc.c_str());
+            pMsg->WriteString(pRow->EventPos);
+            pMsg->WriteString(pRow->strDesc);
             pMsg->Write(&pRow->Gold, 8);
             break;
         }

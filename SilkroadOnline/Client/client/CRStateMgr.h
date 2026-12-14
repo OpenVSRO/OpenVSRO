@@ -28,8 +28,8 @@ public:
         kInvalidState     = 0xEFFFFFFF,   // "not set yet" in every cache slot
         kMaxRenderState   = 256,
         kMaxTextureStage  = 8,
-        kStageStateStride = 32,           // slots per texture stage (D3DTSS_* <= 32)
-        kSamplerStride    = 13,           // slots per sampler (D3DSAMP_* 1..13; see BUG(CL-1310))
+        kStageStateStride = 32,           // slots per texture stage (D3DTSS_* 1..32 at type - 1)
+        kSamplerStride    = 13,           // slots per sampler (D3DSAMP_* 1..13 at type - 1)
         kMaxLight         = 8,
         // m_adwRenderState[255] (no D3DRS_* has that number) caches the device's software vertex
         // processing switch (CObjRendererVS::SetSoftwareVertexProcessing 0xBEEF60).
@@ -60,18 +60,25 @@ public:
     void FlushRenderStates();
 
     // 0x470010: SetTextureStageState through the cache (D3D_OK without a device call when cached).
+    // The caches are indexed with type - 1 (the original uses type: the last type of a row lands on the
+    // next row).
     HRESULT SetTextureStageState(DWORD dwStage, D3DTEXTURESTAGESTATETYPE type, DWORD dwValue)
     {
-        DWORD& dwCached = m_adwTextureStageState[kStageStateStride * dwStage + type];
+        DWORD& dwCached = m_adwTextureStageState[kStageStateStride * dwStage + type - 1];
         if ( dwCached == dwValue )
             return D3D_OK;
         dwCached = dwValue;
         return m_pDevice->SetTextureStageState(dwStage, type, dwValue);
     }
+    // The cached value of a texture-stage state (kInvalidState while unknown).
+    DWORD GetCachedTextureStageState(DWORD dwStage, D3DTEXTURESTAGESTATETYPE type) const
+    {
+        return m_adwTextureStageState[kStageStateStride * dwStage + type - 1];
+    }
     // 0x4784B0: SetSamplerState through the cache (D3D_OK without a device call when cached).
     HRESULT SetSamplerState(DWORD dwSampler, D3DSAMPLERSTATETYPE type, DWORD dwValue)
     {
-        DWORD& dwCached = m_adwSamplerState[kSamplerStride * dwSampler + type];   // BUG(CL-1310)
+        DWORD& dwCached = m_adwSamplerState[kSamplerStride * dwSampler + type - 1];
         if ( dwCached == dwValue )
             return D3D_OK;
         dwCached = dwValue;

@@ -32,10 +32,11 @@ CUserPropertyDlg::~CUserPropertyDlg()
 // Inlined in OnInitDialog: selects the group's name in the combo box.
 static void SelectGroup(HWND hCombo, BYTE byGroupID)
 {
-    // BUG(SMCSEC-002): an unknown group gives NULL + 1.
+    // An unknown group selects nothing (the binary reads NULL + 1).
     CERT_DATA_GROUP* pGroup = g_pSMArch->FindSecurityGroup(byGroupID);
-    LRESULT nItem = SendMessageA(hCombo, CB_FINDSTRINGEXACT, (WPARAM)-1,
-                                 (LPARAM)((const char*)pGroup + 1));
+    LRESULT nItem = pGroup ? SendMessageA(hCombo, CB_FINDSTRINGEXACT, (WPARAM)-1,
+                                          (LPARAM)((const char*)pGroup + 1))
+                           : CB_ERR;
     SendMessageA(hCombo, CB_SETCURSEL, nItem, 0);
 }
 
@@ -49,11 +50,11 @@ LRESULT CUserPropertyDlg::OnInitDialog(WPARAM wParam, LPARAM lParam)
     for (CertDataGroupList::iterator it = pGroups->begin(); it != pGroups->end(); ++it)
     {
         CERT_DATA_GROUP* pGroup = *it;
-        // BUG(SMCSEC-001): the group name is used as a format string.
+        // The texts go through "%s" (the binary passes them as the format).
         ComboBox_AddStringFmtWithData(m_hPrimaryGroup, pGroup->byID,
-                                      pGroup->szName);
+                                      "%s", pGroup->szName);
         ComboBox_AddStringFmtWithData(m_hContentGroup, pGroup->byID,
-                                      pGroup->szName);
+                                      "%s", pGroup->szName);
     }
 
     switch (m_byMode)
@@ -98,13 +99,12 @@ LRESULT CUserPropertyDlg::OnInitDialog(WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-// Inlined in OnOK: the hex digits of the text's MD5 into a 32-byte field, with the terminator.
-// BUG(SMCSEC-004): the terminator goes into the first byte of the next field.
+// Inlined in OnOK: the hex digits of the text's MD5 into a 32-byte field.
 static void CopyMD5(char* pszField, const char* pszText)
 {
     CMD5 md5;
     md5.Compute(pszText);
-    strncpy_s(pszField, 33, md5.GetHexDigest(), _TRUNCATE);
+    memcpy(pszField, md5.GetHexDigest(), 32);
 }
 
 // Inlined in OnOK: the security group selected in the combo box; false when none is selected

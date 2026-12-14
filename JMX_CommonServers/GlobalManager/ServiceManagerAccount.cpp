@@ -73,6 +73,20 @@ static void InitQuery(CDBQuery* pQuery)
     pQuery->m_nSession = 1;
 }
 
+// The text with its quotes doubled, for a '%s' of a statement (the original puts the texts of
+// the console requests in as they are).
+static std::string SqlQuoted(const std::string& str)
+{
+    std::string strOut;
+    for (std::string::size_type i = 0; i < str.size(); ++i)
+    {
+        if (str[i] == '\'')
+            strOut += '\'';
+        strOut += str[i];
+    }
+    return strOut;
+}
+
 // ---------------------------------------------------------------------------------------------
 // 0x7001: login {string ID, string password, string key, DWORD version}. Answer (massive)
 // 0xB001 {1, security, division, certification data} or {2, error}: 1 wrong version, 2 refused,
@@ -129,12 +143,16 @@ void CServiceManagerProcess::OnMsg_7001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         if (byDivision == 20 || byDivision == 29)
         {
             nResult = query.ExecuteFormat("exec _CertifyUser_For_SMC '%s','%s','%s'",
-                                          strID.c_str(), strPassword.c_str(), strKey.c_str());
+                                          SqlQuoted(strID).c_str(),
+                                          SqlQuoted(strPassword).c_str(),
+                                          SqlQuoted(strKey).c_str());
         }
         else
         {
-            nResult = query.ExecuteFormat("exec _CertifyUser '%s','%s','%s'", strID.c_str(),
-                                          strPassword.c_str(), strKey.c_str());
+            nResult = query.ExecuteFormat("exec _CertifyUser '%s','%s','%s'",
+                                          SqlQuoted(strID).c_str(),
+                                          SqlQuoted(strPassword).c_str(),
+                                          SqlQuoted(strKey).c_str());
         }
         if (nResult < 0)
         {
@@ -418,7 +436,7 @@ void CServiceManagerProcess::OnMsg_7300(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     InitQuery(&query);
     CMsg* pReply = NewMsg(0xB300);
     int nResult = query.ExecuteFormat("insert _SecurityDescription values( '%s', '%s')",
-                                      strName.c_str(), strDesc.c_str());
+                                      SqlQuoted(strName).c_str(), SqlQuoted(strDesc).c_str());
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
@@ -451,7 +469,7 @@ void CServiceManagerProcess::OnMsg_7302(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     InitQuery(&query);
     CMsg* pReply = NewMsg(0xB302);
     int nResult = query.ExecuteFormat("insert _SecurityDescriptionGroup values( '%s', '%s')",
-                                      strName.c_str(), strDesc.c_str());
+                                      SqlQuoted(strName).c_str(), SqlQuoted(strDesc).c_str());
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
@@ -462,9 +480,8 @@ void CServiceManagerProcess::OnMsg_7303(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     CERT_DATA_GROUP* pGroup = CertData_FindGroupLocked(byID);
     if (pGroup)
     {
-        // The name is passed for "%d" (the log shows its address).
         WriteLog(pMsg->m_dwSessionID, 12,
-                 "Delete Security Description Group REQ : ID[%d] Name[%d]", byID, pGroup->szName);
+                 "Delete Security Description Group REQ : ID[%d] Name[%.32s]", byID, pGroup->szName);
     }
     CDBQuery query;
     InitQuery(&query);
@@ -520,7 +537,8 @@ void CServiceManagerProcess::OnMsg_7307(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     InitQuery(&query);
     CMsg* pReply = NewMsg(0xB307);
     int nResult = query.ExecuteFormat(
-        "update _SecurityDescription set szDesc = '%s' where nID = %d", strDesc.c_str(), dwID);
+        "update _SecurityDescription set szDesc = '%s' where nID = %d",
+        SqlQuoted(strDesc).c_str(), dwID);
     AnswerSecurityQuery(this, pMsg, pReply, nResult);
 }
 
@@ -575,9 +593,11 @@ void CServiceManagerProcess::OnMsg_7401(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     CopyUserFields(&fields, &rec);
     CMsg* pReply = NewMsg(0xB401);
     int nResult = query.ExecuteFormat(
-        "exec _AddUser '%s','%s','%s','%s','%s','%s','%s',%d,%d,'%s'", rec.szUserID,
-        fields.szPassword, rec.szName, fields.szA, fields.szB, rec.szC, rec.szD, rec.by1F4,
-        rec.by1F5, rec.sz1F6);
+        "exec _AddUser '%s','%s','%s','%s','%s','%s','%s',%d,%d,'%s'",
+        SqlQuoted(rec.szUserID).c_str(), SqlQuoted(fields.szPassword).c_str(),
+        SqlQuoted(rec.szName).c_str(), SqlQuoted(fields.szA).c_str(),
+        SqlQuoted(fields.szB).c_str(), SqlQuoted(rec.szC).c_str(), SqlQuoted(rec.szD).c_str(),
+        rec.by1F4, rec.by1F5, SqlQuoted(rec.sz1F6).c_str());
     AnswerUserQuery(pMsg, pReply, nResult);
 }
 
@@ -597,8 +617,7 @@ void CServiceManagerProcess::OnMsg_7403(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
     SM_USER_RECORD rec;
     *pMsg >> rec;
-    // The account name is passed for "%d" (the log shows its address).
-    WriteLog(pMsg->m_dwSessionID, 12, "Modify User REQ : ID[%d] User_ID[%d]", rec.dwID,
+    WriteLog(pMsg->m_dwSessionID, 12, "Modify User REQ : ID[%d] User_ID[%.128s]", rec.dwID,
              rec.szUserID);
     CDBQuery query;
     InitQuery(&query);
@@ -607,8 +626,10 @@ void CServiceManagerProcess::OnMsg_7403(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     CMsg* pReply = NewMsg(0xB403);
     int nResult = query.ExecuteFormat(
         "exec _EditUser %d,'%s','%s','%s','%s','%s','%s',%d,%d,'%s'", rec.dwID,
-        fields.szPassword, rec.szName, fields.szA, fields.szB, rec.szC, rec.szD, rec.by1F4,
-        rec.by1F5, rec.sz1F6);
+        SqlQuoted(fields.szPassword).c_str(), SqlQuoted(rec.szName).c_str(),
+        SqlQuoted(fields.szA).c_str(), SqlQuoted(fields.szB).c_str(),
+        SqlQuoted(rec.szC).c_str(), SqlQuoted(rec.szD).c_str(), rec.by1F4, rec.by1F5,
+        SqlQuoted(rec.sz1F6).c_str());
     AnswerUserQuery(pMsg, pReply, nResult);
 }
 

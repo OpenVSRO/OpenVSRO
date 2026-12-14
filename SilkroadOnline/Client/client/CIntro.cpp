@@ -167,8 +167,8 @@ void CIntro::LoadCameraScript(const LString& strPath, IFileManager* pFileManager
 
     // UTF-16LE: the byte-order mark, then the text.
     DWORD nChars = pFileManager->GetFileSize(hFile, NULL) >> 1;            // slot 35
-    // BUG(CL-1305): nChars - 1 characters are read, so the character before the terminator stays
-    // uninitialised; the reader is given nChars characters.
+    // nChars - 1 characters follow the byte-order mark (the original gives the reader nChars, the last
+    // one uninitialised).
     wchar_t* pszText = new wchar_t[nChars + 1];
     pszText[nChars] = 0;
     wchar_t chByteOrderMark[2] = { 0, 0 };
@@ -181,10 +181,9 @@ void CIntro::LoadCameraScript(const LString& strPath, IFileManager* pFileManager
         delete[] pszText;
         return;
     }
-    // BUG(CL-1306): on this path pszText is never freed.
 
     CStringLineReaderW reader(TRUE, TRUE);
-    reader.Attach(pszText, (int)nChars);
+    reader.Attach(pszText, nChars ? (int)nChars - 1 : 0);
     STRING_SEPARATORS_W separators;
     separators.AddSeparator(L'\t').AddSeparator(L' ');
 
@@ -258,6 +257,7 @@ void CIntro::LoadCameraScript(const LString& strPath, IFileManager* pFileManager
             CollectNeighboringRegions(pKey);
         }
     }
+    delete[] pszText;
 
     if ( bStartScript )
         StartScriptPlayback();

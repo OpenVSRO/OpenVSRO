@@ -37,7 +37,7 @@ struct SPlayerSkillLists
     DWORD FindSkillByGroup(DWORD dwGroupId);
     // 0x9C1180: the mastery dwMasteryId; NULL when it is not there.
     SSkillListEntry* FindMastery(DWORD dwMasteryId);
-    // 0x9C1240: the learned skill dwSkillId leaves the list (asserts it is there). BUG(CL-1934).
+    // 0x9C1240: the learned skill dwSkillId leaves the list and its entry is freed (asserts it is there).
     void RemoveSkill(DWORD dwSkillId);
     // 0x9C12B0: the skill dwSkillId joins the list (asserts it is not there yet).
     void AddSkill(DWORD dwSkillId);
@@ -52,7 +52,7 @@ struct SPlayerSkillLists
     // 0x9C15D0: a learned skill: a level above 1 replaces the previous level of its line.
     void LearnSkill(DWORD dwSkillId);
     // 0x9C1750: a withdrawn skill level: the learned dwLearnedSkillId leaves the list (asserts it is
-    // there); a non-zero dwNewSkillId (the level below) joins it. BUG(CL-1934).
+    // there; its entry is freed); a non-zero dwNewSkillId (the level below) joins it.
     void ReplaceSkill(DWORD dwLearnedSkillId, DWORD dwNewSkillId);
 
     // 0x6A98E0 (index ClearSkillData; called by CICPlayer and the skill window): free every entry

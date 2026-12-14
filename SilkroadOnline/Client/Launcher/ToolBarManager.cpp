@@ -83,10 +83,7 @@ BOOL CToolBarManager::OnButtonClicked(BYTE byIndex)
         LString strUrl = GetRefLinkUrl(LINK_START_PAGE);
         if (strUrl.size() != 0)
         {
-            // BUG(LD-085): the URL is used as the format string of sprintf.
-            char szUrl[MAX_PATH];
-            sprintf(szUrl, strUrl.c_str());
-            SetStartPage(CString(szUrl));
+            SetStartPage(CString(strUrl.c_str()));
             LString strMessage = g_TextStringManager.ConvertText(
                 g_TextStringManager.GetText("UILM_MSG_SILKROAD_STARTING_HOME").c_str());
             MessageBoxA(m_pParent ? m_pParent->m_hWnd : NULL, strMessage.c_str(),
@@ -97,15 +94,12 @@ BOOL CToolBarManager::OnButtonClicked(BYTE byIndex)
     if (byIndex == BUTTON_HOMEPAGE)
     {
         char szFile[MAX_PATH];
-        char szParameters[MAX_PATH];
         wsprintfA(szFile, "IEXPLORE.EXE");
         LString strUrl = GetRefLinkUrl(LINK_HOMEPAGE);
         if (strUrl.size() == 0)
             return FALSE;
-        // BUG(LD-085): the URL is used as the format string of wsprintfA.
-        wsprintfA(szParameters, strUrl.c_str());
-        if ((int)(INT_PTR)ShellExecuteA(NULL, "open", szFile, szParameters, NULL, SW_SHOWNORMAL)
-            < 32)
+        if ((int)(INT_PTR)ShellExecuteA(NULL, "open", szFile, strUrl.c_str(), NULL,
+                                        SW_SHOWNORMAL) < 32)
         {
             ::MessageBoxA(NULL, "Explorer Execute ERROR", "Silkroad Online", 0);
         }

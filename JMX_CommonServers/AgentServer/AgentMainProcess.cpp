@@ -574,11 +574,9 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
         return;
     }
-    // BUG(AS-005): the result is not checked; without the peer address the token is compared
-    // with an uninitialised value.
     DWORD dwIP;
     u_short wPort;
-    g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, NULL, &dwIP, &wPort);
+    BOOL bHasPeer = g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, NULL, &dwIP, &wPort);
     CMsg* pReply = g_pBSNet->AllocMsg(TRUE);
     pReply->SetOpcode(AGENT_MSG_LOGIN_ACK);
     WORD w50;
@@ -586,7 +584,7 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     BYTE bySecPrimary;
     BYTE bySecContent;
     if (!g_pSelfBody || g_pSelfBody->nState != 5
-        || !g_TokenManager.GetExtra(dwTokenID, &w50, &dw54))
+        || !bHasPeer || !g_TokenManager.GetExtra(dwTokenID, &w50, &dw54))
     {
         WriteByte(pReply, 2);
         WriteByte(pReply, 3);
@@ -964,8 +962,6 @@ void CAgentMainProcess::OnMsg_2209(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x220A {data, n * DWORD session, WORD n, WORD opcode}: the message itself, cut to the data and
 // given the opcode, goes to each session (the list is walked from its end).
-// BUG(AS-002): a session ID 0 does not advance the list: every following entry is that 0 again
-// (logged), the remaining sessions get nothing.
 void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
     WORD wRealMsgID =
@@ -980,7 +976,7 @@ void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     if (wSize + MSG_HEADER_SIZE <= pMsg->m_nCapacity)
         pMsg->m_wWritePos = (WORD)(wSize + MSG_HEADER_SIZE);
     pMsg->m_wReadPos = pMsg->m_wWritePos;
-    for (int n = wCount; n > 0; --n)
+    for (int n = wCount; n > 0; --n, --pdwSession)
     {
         if (!*pdwSession)
         {
@@ -992,7 +988,6 @@ void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         g_pBSNet->SendMsg(*pdwSession, pMsg);
         ++g_dwAgentMsgSentCount;
         g_dwAgentMsgSentBytes += (WORD)((*pMsg->m_pSize & MSG_SIZE_MASK) + MSG_HEADER_SIZE);
-        --pdwSession;
     }
 }
 

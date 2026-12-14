@@ -1,7 +1,9 @@
-# portable toolchain is downloaded by toolchain/fetch_msvc8.ps1 / fetch_ninja.ps1, never committed
+# portable toolchains are downloaded by toolchain/fetch_msvc8.ps1 / fetch_msvc143.py / fetch_ninja.ps1, never committed
 toolchain/msvc8sp1/
+toolchain/msvc143/
 toolchain/ninja/
 toolchain/_dl/
+toolchain/_dl143/
 # junction to the DirectX SDK and the machine specific variables, both from tools/setup.ps1
 toolchain/dxsdk
 toolchain/local.cmd

@@ -67,7 +67,10 @@ void SItemExtraData::ParseExpressionObjects(const LString& strDesc)
     {
         nPos = sDataStream_ExtractToken(strDesc, nPos, NULL, ":", strTag);
         sDataStream* pStream = CreateDataStream(sDataStream_PackFourCC(strTag));
-        // BUG(CL-2100): an unknown tag leaves pStream NULL and the Parse call below goes through it.
+        // An unknown tag (no stream) ends the list like a failed parse (the original calls Parse
+        // through the NULL stream).
+        if ( !pStream )
+            return;
         if ( !pStream->Parse(strDesc, &nPos) )
         {
             delete pStream;

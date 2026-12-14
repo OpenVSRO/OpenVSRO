@@ -83,10 +83,10 @@ public:
                                             //       it with m_font.m_dwBackColor; mirrored into m_font by a dead setter)
     DWORD         m_fontContextHandle;      // +0x9C the font (SNGFont*), also m_font.m_pFont
     DWORD         m_textureFactorColor;     // +0xA0 texture-factor RGB tint (0 = none; ctor 0)
-    unsigned char m_unknownA4[8];          // +0xA4 unknown storage (never accessed, ctor leaves it)
-    unsigned char m_fadeStartAlpha;        // +0xAC fade starting alpha (uninitialized by ctor)
+    unsigned char m_unknownA4[8];          // +0xA4 unknown storage (never accessed, 0 from the ctor)
+    unsigned char m_fadeStartAlpha;        // +0xAC fade starting alpha (0 from the ctor)
     unsigned char m_currentAlpha;          // +0xAD current alpha (ctor 255)
-    unsigned char m_fadeEndAlpha;          // +0xAE fade ending alpha (uninitialized by ctor)
+    unsigned char m_fadeEndAlpha;          // +0xAE fade ending alpha (0 from the ctor)
     unsigned char m_padAF;                 // +0xAF alignment byte
     float         m_fadeDuration;          // +0xB0 fade duration (ctor 0)
     float         m_fadeElapsed;           // +0xB4 fade elapsed (ctor 0)

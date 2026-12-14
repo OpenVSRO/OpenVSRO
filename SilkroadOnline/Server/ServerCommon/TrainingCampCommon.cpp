@@ -435,6 +435,8 @@ CInstanceTrainingCampMember* CTrainingCampCommon::DBLoadMember(DWORD dwCharID, D
         BSAssertFail();
         return NULL;
     }
+    if (listRows.empty())
+        return NULL;
     if (listRows.size() > 1)
         BSAssertFail();
     return (CInstanceTrainingCampMember*)listRows.front();
@@ -495,6 +497,8 @@ CInstanceTrainingCamp* CTrainingCampCommon::DBLoadCamp(DWORD dwCampID)
         BSAssertFail();
         return NULL;
     }
+    if (listRows.empty())
+        return NULL;
     if (listRows.size() > 1)
         BSAssertFail();
     return (CInstanceTrainingCamp*)listRows.front();

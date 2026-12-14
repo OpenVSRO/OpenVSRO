@@ -16,10 +16,8 @@ CLinkedScroll::~CLinkedScroll()
 // 0x65A600 (vftable slot 0)
 int CLinkedScroll::SetScrollBar(CIFScrollBar* scrollBar)
 {
-    // BUG(CL-0984): when the previous bar is null and the new bar is also null, the function falls
-    // through to `return result` without ever assigning `result`, returning an uninitialized EAX. The
-    // original does the same (result is written only on the detach path); preserved for fidelity.
-    int result;
+    // 0 when there is neither an old nor a new bar (the original returns an uninitialised EAX).
+    int result = 0;
 
     if ( m_pScrollBar && !scrollBar )
         result = m_pScrollBar->SetLinkedView(0);  // detach the old bar

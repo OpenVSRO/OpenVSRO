@@ -163,8 +163,13 @@ LRESULT CCharPKWindow::OnQuery(WPARAM, LPARAM)
         SMLog(SM_LOG_WARNING, "character name is under %d bytes", MAX_CHARACTER_NAME);
         return 0;
     }
-    // BUG(SMCUE-060): no comprueba que FindShard encuentre el shard.
+    // Un shard desconocido se rechaza (el binario usa el NULL).
     const CERT_SHARD* shard = g_pSMArch->FindShard(m_shard);
+    if (!shard)
+    {
+        SMLog(SM_LOG_WARNING, "please select shard");
+        return 0;
+    }
     CMsg* message = g_pSMNet->AllocMsg(OP_RELAY_TO_BODY);
     *message << shard->wManagerID << WORD(OP_EDIT_CHARACTER)
              << BYTE(0) << BYTE(EDIT_CHARACTER_PK) << m_character;
@@ -185,8 +190,13 @@ LRESULT CCharPKWindow::OnUpdate(WPARAM, LPARAM)
         return 0;
     if (!ReadUserEditNumber(GetItemText(IDC_NEW_PENALTY_POINT), m_edit.dwPKPenaltyPoint))
         return 0;
-    // BUG(SMCUE-060): no comprueba que FindShard encuentre el shard.
+    // Un shard desconocido se rechaza (el binario usa el NULL).
     const CERT_SHARD* shard = g_pSMArch->FindShard(m_shard);
+    if (!shard)
+    {
+        SMLog(SM_LOG_WARNING, "please select shard");
+        return 0;
+    }
     CMsg* message = g_pSMNet->AllocMsg(OP_RELAY_TO_BODY);
     *message << shard->wManagerID << WORD(OP_EDIT_CHARACTER)
              << BYTE(1) << BYTE(EDIT_CHARACTER_PK) << m_character

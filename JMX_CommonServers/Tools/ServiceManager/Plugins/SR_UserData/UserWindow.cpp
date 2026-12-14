@@ -95,9 +95,10 @@ void CUserWindow::QueryAll(BYTE byType, const std::string& strQuery)
         *pMsg << pShard->wManagerID << wOpcode << byType << strQuery.c_str();
         g_pSMNet->SendMsg(pMsg);
     }
-    // BUG(SMCUD-013): the rows of the previous queries stay in m_listUser (only "Clear" frees
-    // them); "CopyToClipboard" copies them with the new ones.
-    SendMessageA(m_hList, LVM_DELETEALLITEMS, 0, 0);
+    // The rows of the previous queries are freed with the list (the original only empties the
+    // list view: "CopyToClipboard" copied them with the new ones until "Clear").
+    ClearUsers();
+    m_bQueried = 1;
 }
 
 // 0x1001C850
@@ -193,8 +194,6 @@ void CUserWindow::AddUserRow(UD_USER_ROW* pRow)
 {
     int nItem = (int)ListView_AppendItemText(m_hList, pRow->szUserID, (LPARAM)pRow);
     CERT_SHARD* pShard = g_pSMArch->FindShard(pRow->wShardID);
-    // BUG(SMCUD-010): the shard name, the user ID and the character name are the formats of
-    // their cells.
     if (pShard)
         ListView_SetItemTextF(m_hList, nItem, 0, "%s", pShard->szName);
     else
@@ -236,10 +235,10 @@ void CUserWindow::ReadUserData(CMassiveMsg* pMassive)
 // 0x1001CF20
 void CUserWindow::EnableQuery()
 {
-    // BUG(SMCUD-002): "Query By NickName" (1052), disabled by every query, is enabled again only
-    // by "Clear".
+    // "Query By NickName" (1052) too (the original enables it again only on "Clear").
     EnableItem(UW_QUERY_BY_CHARNAME, true);
     EnableItem(UW_QUERY_BY_USERID, true);
+    EnableItem(UW_QUERY_BY_NICKNAME, true);
 }
 
 // 0x1001CF50
@@ -334,25 +333,24 @@ LRESULT CUserWindow::OnNotify(WPARAM wParam, LPARAM lParam)
     {
         pszUserID = pRow->szUserID;
         sprintf_s(szText, 0x400, "Copy to Clipboard [%s]", lstrlenA(pszUserID) ? pszUserID : "");
-        // BUG(SMCUD-010): the item text is formatted again.
-        menu.AppendItemF(0, 0, "%s", szText);
+        menu.AppendItemF(0, 1, "%s", szText);
         pszCharName = pRow->szCharName;
         sprintf_s(szText, 0x400, "Copy to Clipboard [%s]",
                   lstrlenA(pszCharName) ? pszCharName : "");
-        menu.AppendItemF(0, 1, "%s", szText);
+        menu.AppendItemF(0, 2, "%s", szText);
     }
     int nCommand = menu.TrackAtCursor(m_hWnd);
     if (pszCharName || pszUserID)
     {
-        // BUG(SMCUD-011): closing the menu without a choice returns 0, the command of the user
-        // ID, which is copied.
+        // The commands are numbered from 1: closing the menu without a choice returns 0 and
+        // copies nothing (the original numbers them from 0 and copies the user ID).
         const char* pszCopy = pszCharName;
         switch (nCommand)
         {
-        case 0:
+        case 1:
             pszCopy = pszUserID;
             // fall through
-        case 1:
+        case 2:
             if (pszCopy)
             {
                 Clipboard_SetTextStripColorCodes(pszCopy);

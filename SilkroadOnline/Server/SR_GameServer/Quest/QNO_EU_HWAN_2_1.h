@@ -144,7 +144,7 @@ QUEST_EVENT_HANDLER(OnDeadForSoldier_2_1)
 // (new'd by the OnUpdate); slot 1 0x906190 (template Q102, QUEST_ON_DEAD_FOR_SOLDIER_RESPAWN).
 QUEST_EVENT_HANDLER(OnDeadForSoldier_2_2)
 // QNO_EU_HWAN_2_1::OnEnterWorld (C140 porter): slot 1 0x906F10 (QUEST_ON_ENTER_WORLD_SOLDIER); new'd by the
-// OnSetupQuest (kind 0, event 3; slot 1 0x9073C0, QUEST_ON_SETUP_INSTANCE_TIME_WORLD).
+// OnSetupQuest (kind 0, event 3; slot 1 0x9073C0, QUEST_ON_SETUP_INSTANCE_TIME).
 QUEST_EVENT_HANDLER(OnEnterWorld)
 // QNO_EU_HWAN_2_1::OnUpdate (C140 porter): the layer handler of event 19; slot 1 0x9062D0
 // (QUEST_ON_UPDATE_HWAN_SOLDIER).

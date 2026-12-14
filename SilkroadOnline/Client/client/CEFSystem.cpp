@@ -1,6 +1,7 @@
 #include "CEFSystem.h"
 
 #include <stdlib.h>             // rand
+#include <windows.h>            // GetTickCount
 
 #include "CEFEffect.h"          // g_EFEffectList and the pools of the runtime objects
 #include "CEFGroup.h"
@@ -59,10 +60,11 @@ CEFSystem::CEFSystem()
 {
     g_pEFFileManager = NULL;
     g_nEFRandomCursor = 0;
-    // BUG(CL-2055): RAND_MAX is 32767, so 1.0 is a possible value of the "[0, 1)" table; the generator is
-    // never seeded first (static initialization), so the table is the same in every run.
+    // A [0, 1) table that differs from run to run (the original divides by 32767, so 1.0 is possible,
+    // and fills it before anything seeds the generator).
+    srand((unsigned int)GetTickCount());
     for (int i = 0; i < 5000; ++i)
-        g_afEFRandom[i] = (float)((double)rand() / 32767.0);
+        g_afEFRandom[i] = (float)((double)rand() / 32768.0);
 }
 
 // 0xC9BB00

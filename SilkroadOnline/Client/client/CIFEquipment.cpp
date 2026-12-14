@@ -239,8 +239,7 @@ char CIFEquipment::OnCreate(int /*nParam*/)
     static_cast<CIFButton*>(m_pRotateLeftButton)->AddButtonFlags(BUTTON_FLAG_REPEAT);
     static_cast<CIFButton*>(m_pRotateRightButton)->AddButtonFlags(BUTTON_FLAG_REPEAT);
 
-    // The avatar backgrounds first, then the equipment ones (the helm picture is acquired twice and
-    // released once, see BUG(CL-2140)).
+    // The avatar backgrounds first, then the equipment ones (the helm picture is acquired twice).
     for ( int i = 0; i < AVATAR_SLOT_COUNT; ++i )
         m_apAvatarSlotTextures[i] = AcquireCachedTextureByName(LString(s_aszAvatarSlotTextures[i]));
     for ( int i = 0; i < EQUIP_SLOT_COUNT; ++i )
@@ -292,13 +291,13 @@ char CIFEquipment::OnCreate(int /*nParam*/)
     return 1;
 }
 
-// slot 11 (0x6ACB30): the equipment backgrounds, then the avatar ones but the helm.
+// slot 11 (0x6ACB30): the equipment backgrounds, then the avatar ones (the original leaves out the
+// helm picture, so it kept one cache reference).
 char CIFEquipment::OnDestroy()
 {
     for ( int i = 0; i < EQUIP_SLOT_COUNT; ++i )
         ReleaseCachedTextureByName(LString(s_aszEquipSlotTextures[i]));
-    // BUG(CL-2140): the avatar helm picture (acquired a second time by OnCreate) is not released.
-    for ( int i = 1; i < AVATAR_SLOT_COUNT; ++i )
+    for ( int i = 0; i < AVATAR_SLOT_COUNT; ++i )
         ReleaseCachedTextureByName(LString(s_aszAvatarSlotTextures[i]));
     return 1;
 }

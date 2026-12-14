@@ -8,6 +8,7 @@
 #include "BSLib/BSDebug.h"
 #include "BSNet/IBSNet.h"
 #include "ServerFramework/ServerDataExtern.h"
+#include "ServerFramework/FileTransMgr.h"
 #include "ServerFramework/ServerProcess.h"
 
 using namespace ServerFramework;
@@ -405,6 +406,7 @@ bool CServiceManagerProcess::RegisterAutomatedPunishment(std::string* pstrUserID
 
 void CServiceManagerProcess::CancelPatchUpload()
 {
+    FileXfer_ClearPendingFiles();
     m_pPatchUser = NULL;
     m_bPatchUploading = 0;
     m_nPatchStep = -1;

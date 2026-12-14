@@ -63,16 +63,6 @@
 // ---------------------------------------------------------------------------------------------
 // AI::CSquad
 
-namespace
-{
-
-// The extra skills of the reference objects (CReferenceData +AB0, by RefObjID; the key is
-// compared unsigned).
-typedef std::map<DWORD, RefObjCharExtraSkill*> GameRefExtraSkillMap;
-
-}  // namespace
-
-
 // The bits of the monster types (0xC64060, index GetMonsterType) and of the monster classes
 // (0xC64068, index GetMonsterClass) a skill's masks are tested with. They are one table in the
 // original: a type above 1 reads the class bits.
@@ -286,7 +276,7 @@ int CGameAI::GetDirectionIndex(const Vector3* pvDir)
     vAxis.x = 1.0f;
     vAxis.y = 0.0f;
     vAxis.z = 0.0f;
-    float fDegree = (float)(Vector3::Angle(&vAxis, &vBack) * (double)57.29578f);
+    float fDegree = (float)(Vector3::Angle(&vAxis, &vBack) * EngineAngle::DegreesPerRadian);
     int nIndex = (int)(fDegree / 10.0);
     if (nIndex < 0 || nIndex >= 36)
         BSAssertFail();
@@ -766,9 +756,9 @@ RefTacticsRow* AI::CTactics::SetupSkills()
             AddSkill(pSkill);
     }
 
-    GameRefExtraSkillMap& mapExtra = reinterpret_cast<GameRefExtraSkillMap&>(
-        GetSingleton_CGameReferenceData()->m_mapObjCharExtraSkill);
-    GameRefExtraSkillMap::iterator it = mapExtra.find((DWORD)pRefObj->ID);
+    const CReferenceData::RefObjCharExtraSkillMap& mapExtra =
+        GetSingleton_CGameReferenceData()->m_mapObjCharExtraSkill;
+    CReferenceData::RefObjCharExtraSkillMap::const_iterator it = mapExtra.find((DWORD)pRefObj->ID);
     if (it != mapExtra.end())
     {
         const RefObjCharExtraSkill* pExtra = it->second;
@@ -1018,7 +1008,7 @@ BOOL AI::CTactics::SendTurnCmd(const Vector3* pvDir)
 {
     CMsg* pMsg = AllocCmdMsg(0x7023);
     float fRadian = (float)atan2((double)pvDir->z, (double)pvDir->x);
-    float fDegree = (float)((double)fRadian * (double)57.29578f);
+    float fDegree = (float)((double)fRadian * EngineAngle::DegreesPerRadian);
     DWORD dwAngle = (WORD)(int)(fDegree / 360.0 * 65535.0);
     pMsg->WriteBytes(&dwAngle, 2);
     return PushCmd(pMsg);
@@ -1155,7 +1145,7 @@ int AI::CTactics::FindFreeStep(Vector3* pvDir, const GOBJ_PLACE* pPlace, const B
         if (nSign != 1 && nSign != -1)
             BSAssertFail();
         // 30 degrees further to the side of the tactics.
-        fAngle = (float)((double)m_nTurnSign * (double)0.5235988f + fAngle);
+        fAngle = (float)((double)m_nTurnSign * (double)EngineAngle::PiOver6 + fAngle);
         float fCos = (float)cos(fAngle);
         float fSin = (float)sin(fAngle);
         vDir.x = fCos;

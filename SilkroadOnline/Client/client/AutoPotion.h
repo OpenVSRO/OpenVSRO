@@ -2,8 +2,8 @@
 
 // AutoPotion.h: CAutoPotion, the auto-potion settings of the local player and their firing
 // ("D:\vss-od\Silkroad\Client\client\AutoPotion.cpp", 0x82CCA0..0x82D460). CGInterface creates it
-// in its constructor (0x78D050: new 0x3C, kept at +0x6FC, accessor 0x741300; never deleted,
-// BUG(CL-1911)). Three entries (AUTO_POTION_HEALTH / MANA / CURE): each fires its shortcut slot of
+// in its constructor (0x78D050: new 0x3C, kept at +0x6FC, accessor 0x741300; deleted by its
+// destructor). Three entries (AUTO_POTION_HEALTH / MANA / CURE): each fires its shortcut slot of
 // the under menu bar while the player's HP / MP is at or below the threshold (cure: while an
 // abnormal state is on), repeated by the CGInterface timers 14 / 15 / 16 (CGInterface::OnTimer
 // 0x789820 calls the Update* members; the HP / MP / state packet handler 0x8A9E30 starts them).

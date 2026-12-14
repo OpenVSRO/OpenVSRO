@@ -261,25 +261,25 @@ void CIFStretchWnd::SetEdgeTexCoords0(float uTL, float vTL, float uTR, float vTR
     SetQuadTexCoords(m_aEdgeQuad[EDGE_LEFT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
 }
 
-// 0x817F30. BUG(CL-2108): writes edge quad 0, not the top edge.
+// 0x817F30 (the original writes edge quad 0)
 void CIFStretchWnd::SetEdgeTexCoords1(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL,
                                       float uBR, float vBR)
 {
-    SetQuadTexCoords(m_aEdgeQuad[EDGE_LEFT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
+    SetQuadTexCoords(m_aEdgeQuad[EDGE_TOP], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
 }
 
-// 0x817F90. BUG(CL-2108): writes edge quad 0, not the right edge.
+// 0x817F90 (the original writes edge quad 0)
 void CIFStretchWnd::SetEdgeTexCoords2(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL,
                                       float uBR, float vBR)
 {
-    SetQuadTexCoords(m_aEdgeQuad[EDGE_LEFT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
+    SetQuadTexCoords(m_aEdgeQuad[EDGE_RIGHT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
 }
 
-// 0x817FF0. BUG(CL-2108): writes edge quad 0, not the bottom edge.
+// 0x817FF0 (the original writes edge quad 0)
 void CIFStretchWnd::SetEdgeTexCoords3(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL,
                                       float uBR, float vBR)
 {
-    SetQuadTexCoords(m_aEdgeQuad[EDGE_LEFT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
+    SetQuadTexCoords(m_aEdgeQuad[EDGE_BOTTOM], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
 }
 
 // 0x8181A0

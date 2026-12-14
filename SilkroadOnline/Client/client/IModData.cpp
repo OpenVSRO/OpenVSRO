@@ -67,18 +67,15 @@ int IModData::Serialize(SModDataArchive* ar)
 // 0xC5C2A0 (vslot 4): read the payload back (header is consumed by the caller, not here).
 int IModData::DeserializePayload(SModDataArchive* ar)
 {
-    if ( (int)ar->cursor + 4 > (int)ar->end ) AsArchive(ar)->Refill((UINT)((int)ar->cursor - (int)ar->end + 4));
-    m_value = *(float*)ar->cursor;            ar->cursor += 1;
-    if ( (int)ar->cursor + 4 > (int)ar->end ) AsArchive(ar)->Refill((UINT)((int)ar->cursor - (int)ar->end + 4));
-    m_word1 = (unsigned int)*ar->cursor;      ar->cursor += 1;
-    if ( (int)ar->cursor + 4 > (int)ar->end ) AsArchive(ar)->Refill((UINT)((int)ar->cursor - (int)ar->end + 4));
-    m_word2 = (unsigned int)*ar->cursor;      ar->cursor += 1;
-    if ( (int)ar->cursor + 4 > (int)ar->end ) AsArchive(ar)->Refill((UINT)((int)ar->cursor - (int)ar->end + 4));
-    m_word3 = (unsigned int)*ar->cursor;      ar->cursor += 1;
-    if ( (int)ar->cursor + 4 > (int)ar->end ) AsArchive(ar)->Refill((UINT)((int)ar->cursor - (int)ar->end + 4));
-    m_word4 = (unsigned int)*ar->cursor;      ar->cursor += 1;
-    if ( (int)ar->cursor + 4 > (int)ar->end ) AsArchive(ar)->Refill((UINT)((int)ar->cursor - (int)ar->end + 4));
-    m_word5 = (unsigned int)*ar->cursor;      ar->cursor += 1;
+    CJArchiveFm* archive = AsArchive(ar);
+    if (!archive->EnsureBuffered(28))
+        return 0;
+    archive->ReadValue(m_value);
+    archive->ReadValue(m_word1);
+    archive->ReadValue(m_word2);
+    archive->ReadValue(m_word3);
+    archive->ReadValue(m_word4);
+    archive->ReadValue(m_word5);
 
     unsigned char* bytes = (unsigned char*)ar->cursor;
     m_byte1 = bytes[0];

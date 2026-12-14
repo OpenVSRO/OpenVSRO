@@ -71,11 +71,19 @@ bool CWindowBase::CreateWin32Window(DWORD dwExStyle, LPCSTR pszClassName, LPCSTR
 
 bool CWindowBase::DestroyWindowBase()
 {
-    DestroyWindow(m_hWnd);
-    std::map<HWND, CWindowBase*>::iterator it = g_mapWindow.find(m_hWnd);
-    if (it != g_mapWindow.end())
+    HWND hWnd = m_hWnd;
+    if (!hWnd)
+        return false;
+    std::map<HWND, CWindowBase*>::iterator it = g_mapWindow.find(hWnd);
+    if (it == g_mapWindow.end() || it->second != this || !DestroyWindow(hWnd))
+        return false;
+    // Controls using their own window procedure do not call StaticWndProc.
+    it = g_mapWindow.find(hWnd);
+    if (it != g_mapWindow.end() && it->second == this)
         g_mapWindow.erase(it);
-    return false;
+    if (m_hWnd == hWnd)
+        m_hWnd = NULL;
+    return false; // Native Destroy returns false even on success.
 }
 
 BOOL CWindowBase::Show(int nCmdShow)
@@ -120,8 +128,8 @@ RECT* CWindowBase::GetParentRectOrScreen(RECT* pRect)
     {
         pRect->left = 0;
         pRect->top = 0;
-        pRect->right = GetSystemMetrics(SM_CXSCREEN);
-        pRect->bottom = GetSystemMetrics(SM_CYSCREEN);
+        pRect->right = GetSystemMetrics(SM_CXFULLSCREEN);
+        pRect->bottom = GetSystemMetrics(SM_CYFULLSCREEN);
     }
     return pRect;
 }
@@ -131,13 +139,14 @@ BOOL CWindowBase::CenterOnParent()
     RECT rcWnd;
     RECT rcParent;
     GetWindowRect(&rcWnd);
-    GetParentRectOrScreen(&rcParent);
-    // The parent's position is not added: the result is only right for a top-level parent at
-    // the screen origin.
-    return SetWindowPos(m_hWnd, NULL,
-                        (rcParent.right + rcWnd.left - rcWnd.right - rcParent.left) / 2,
-                        (rcParent.bottom + rcWnd.top - rcWnd.bottom - rcParent.top) / 2,
-                        0, 0, SWP_NOSIZE | SWP_NOZORDER);
+    HWND hParent = GetParent(m_hWnd);
+    if (hParent && (GetWindowLongA(m_hWnd, GWL_STYLE) & WS_CHILD))
+        ::GetClientRect(hParent, &rcParent);
+    else
+        GetParentRectOrScreen(&rcParent);
+    int x = rcParent.left + (rcParent.right - rcParent.left - (rcWnd.right - rcWnd.left)) / 2;
+    int y = rcParent.top + (rcParent.bottom - rcParent.top - (rcWnd.bottom - rcWnd.top)) / 2;
+    return SetWindowPos(m_hWnd, NULL, x, y, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
 }
 
 void CWindowBase::InsertMsgHandler(UINT uMsg, PFN_WINDOW_HANDLER pfn)
@@ -195,7 +204,11 @@ LRESULT CALLBACK CWindowBase::StaticWndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
 {
     LRESULT lResult = WindowHandlerList_Dispatch(uMsg, wParam, lParam);
     if (lResult != -1)
+    {
+        if (uMsg == WM_NCDESTROY)
+            g_mapWindow.erase(hWnd);
         return lResult;
+    }
 
     std::map<HWND, CWindowBase*>::iterator it = g_mapWindow.find(hWnd);
     if (it == g_mapWindow.end())
@@ -209,7 +222,11 @@ LRESULT CALLBACK CWindowBase::StaticWndProc(HWND hWnd, UINT uMsg, WPARAM wParam,
         it = g_mapWindow.find(hWnd);
         pDialog->m_hWnd = hWnd;
     }
-    return it->second->WndProc(uMsg, wParam, lParam);
+    CWindowBase* pWindow = it->second;
+    // EndDialog bypasses DestroyWindowBase. Drop the mapping before callbacks.
+    if (uMsg == WM_NCDESTROY)
+        g_mapWindow.erase(it);
+    return pWindow->WndProc(uMsg, wParam, lParam);
 }
 
 LRESULT WindowHandlerList_Dispatch(UINT uMsg, WPARAM wParam, LPARAM lParam)

@@ -269,12 +269,8 @@ BYTE AI::CAIHive::OnNestLeave(AI_HIVE_SLOT* pSlot)
     {
         // The hive was full: every nest restarts; with a count of 1 a random one becomes the
         // spawn nest.
-        DWORD dwCount = (DWORD)m_mapNest.size();
-        DWORD dwPick = (DWORD)abs(rand()) % (dwCount + 1);
-        // BUG(GS-1071): the pick of 0 .. count is clamped to count - 1; the last nest is
-        // picked twice as often.
-        if (dwPick >= dwCount - 1)
-            dwPick = dwCount - 1;
+        DWORD dwCount = (DWORD)m_vecNest.size();
+        DWORD dwPick = dwCount ? (DWORD)rand() % dwCount : 0;
         DWORD i = 0;
         for (std::vector<CNest*>::iterator it = m_vecNest.begin(); it != m_vecNest.end();
              ++it, ++i)
@@ -298,19 +294,10 @@ BYTE AI::CAIHive::OnNestLeave(AI_HIVE_SLOT* pSlot)
 
 AI::CNest* AI::CAIHive::GetSlotValue()
 {
-    DWORD dwCount = (DWORD)m_mapNest.size();
-    if (!m_pRef || m_pRef->OverwriteMaxTotalCount != 1 || dwCount < 1)
+    DWORD dwCount = (DWORD)m_vecNest.size();
+    if (!m_pRef || m_pRef->OverwriteMaxTotalCount != 1 || !dwCount)
         return NULL;
-    if (dwCount == 1)
-        return *m_vecNest.begin();
-    int nPick = (int)((DWORD)abs(rand()) % dwCount);
-    // BUG(GS-1070): a pick of 0 gives no spawn nest instead of the first one.
-    if (nPick <= 0)
-        return NULL;
-    std::vector<CNest*>::iterator it = m_vecNest.begin();
-    for (int i = 0; i != nPick; ++i)
-        ++it;
-    return *it;
+    return m_vecNest[dwCount == 1 ? 0 : (DWORD)rand() % dwCount];
 }
 
 AI::CNest* AI::CAIHive::FindNest(DWORD dwNestID)
@@ -349,9 +336,11 @@ void AI::CAIHive::UpdateSpawnRate(DWORD dwPCCount, AI_HIVE_SLOT* pSlot)
         pSlot->dwPCSamples = 0;
     }
     pSlot->dwPCCount = pSlot->dwPCAverage;
-    // BUG(GS-1073): a hive whose nests have a MaxTotalCount of 0 divides by 0 here (the x87
-    // integer indefinite in the original; undefined in C++).
-    DWORD dwSteps = (int)((double)pSlot->dwPCAverage / (double)m_dwMaxCount);
+    // BUG(GS-1073): with a zero divisor the x87 FISTP at 55F224 stores
+    // the 64-bit integer indefinite. The multiply uses its low DWORD (zero).
+    DWORD dwSteps = m_dwMaxCount
+        ? (DWORD)(__int64)((double)pSlot->dwPCAverage / (double)m_dwMaxCount)
+        : 0;
     float fRate = (float)(m_pRef->SpawnSpeed * dwSteps);
 
     // CLAMP(fRate, 0, MaxIncrease) of the original file, line 572.

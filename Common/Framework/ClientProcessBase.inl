@@ -47,11 +47,11 @@ BOOL CClientProcessBase<TDerived, TData>::Initialize(void* pOwner, void* pParam)
     m_aHandler[CLIENT_MSG_FILE_FAILED]      = &CClientProcessBase::OnMsg_1006;
     static_cast<TDerived*>(this)->RegisterOwnHandlers();
     m_pOwner = pOwner;
-    // BUG(CL-0973): TRUE even when timeSetEvent fails.
+    // FALSE when the timer cannot be created.
     m_uTimerID = timeSetEvent(1666, 1000, OnTimerEvent, (DWORD_PTR)pOwner, TIME_PERIODIC);
     m_bIdentified = FALSE;
     m_pMassive = NULL;
-    return TRUE;
+    return m_uTimerID != 0;
 }
 
 template <class TDerived, class TData>
@@ -182,7 +182,6 @@ void CClientProcessBase<TDerived, TData>::ReadMassiveString(ServerFramework::CMa
     pMassive->Read(&(*pstr)[0], wLen);
 }
 
-// BUG(LD-020): a peer datagram with a wrong pair value is dropped without being released.
 template <class TDerived, class TData>
 void CClientProcessBase<TDerived, TData>::Dispatch(CMsg* pMsg,
                                                    ServerFramework::CMassiveMsg* pMassive)
@@ -190,14 +189,17 @@ void CClientProcessBase<TDerived, TData>::Dispatch(CMsg* pMsg,
     PFN_HANDLER pfnHandler = NULL;
     WORD wOpcode = 0;
     if (pMsg)
-    {
         wOpcode = pMsg->GetOpcode();
-        pfnHandler = m_aHandler[wOpcode];
-    }
     else if (pMassive)
-    {
         wOpcode = pMassive->m_wOpcode;
-        pfnHandler = m_aHandler[wOpcode];
+    if (pMsg || pMassive)
+    {
+        // The table has no slot for opcode 0xFFFF: it is unhandled (the original reads the
+        // pointer behind the object).
+        if (wOpcode < 0xFFFF)
+            pfnHandler = m_aHandler[wOpcode];
+        else
+            pfnHandler = &CClientProcessBase::OnUnhandledMsg;
     }
 
     if (!(wOpcode & 0x3000))
@@ -214,7 +216,13 @@ void CClientProcessBase<TDerived, TData>::Dispatch(CMsg* pMsg,
             pMassive->Read(&wPairValue, 2);
         }
         if (GetPeerPairValue(bySlot, g_pClientNetData->m_bySelfSlot) != wPairValue)
+        {
+            if (pMsg)
+                g_pBSNet->ReleaseMsg(pMsg);
+            else if (pMassive)
+                pMassive->Free();
             return;
+        }
     }
 
     (static_cast<TDerived*>(this)->*pfnHandler)(pMsg, pMassive);
@@ -227,14 +235,16 @@ void CClientProcessBase<TDerived, TData>::Dispatch(CMsg* pMsg,
     }
 }
 
-// BUG(LD-026): in queue mode a massive message is lost; pMsg (NULL) is queued instead.
 template <class TDerived, class TData>
 void CClientProcessBase<TDerived, TData>::OnUnhandledMsg(CMsg* pMsg,
                                                          ServerFramework::CMassiveMsg* pMassive)
 {
     if (g_pClientNetData->m_bUseMsgQueue)
     {
-        g_pClientNetData->m_RecvQueue.Push(pMsg);
+        if (pMsg)
+            g_pClientNetData->m_RecvQueue.Push(pMsg);
+        else if (pMassive)
+            pMassive->Free();
         return;
     }
     if (pMsg)
@@ -303,9 +313,11 @@ void CClientProcessBase<TDerived, TData>::OnMsg_1004(CMsg* pMsg, ServerFramework
     DWORD dwValue;
     DWORD dwReceived;
     *pMsg >> dwValue >> dwReceived;
-    // BUG(CL-0974): no guard against an empty file.
-    g_ClientNetShared.byFilePercent =
-        (BYTE)(100 * dwReceived / g_ClientNetShared.pCurrentFile->dwSize);
+    // An empty file shows 0 and the percentage stays within 100 (the original divides by zero
+    // and wraps 100 * dwReceived).
+    DWORD dwSize = g_ClientNetShared.pCurrentFile->dwSize;
+    unsigned __int64 nPercent = dwSize ? 100ui64 * dwReceived / dwSize : 0;
+    g_ClientNetShared.byFilePercent = (BYTE)(nPercent > 100 ? 100 : nPercent);
     Notify(CLIENT_WM_DOWNLOAD_PROGRESS, 0, (LPARAM)&g_ClientNetShared);
 }
 
@@ -370,9 +382,9 @@ void CClientProcessBase<TDerived, TData>::OnMsg_1005(CMsg* pMsg, ServerFramework
         FILE_TRANS_ENTRY* pNext = NULL;
         if (mgr.m_RecvQueue.size())
             pNext = &mgr.m_RecvQueue.front();
-        // BUG(CL-0975): no guard against a zero file count.
-        g_ClientNetShared.byTotalPercent =
-            (BYTE)(100 * g_ClientNetShared.dwFilesDone / g_ClientNetShared.dwFileCount);
+        // A zero file count shows 0 (the original divides by zero).
+        g_ClientNetShared.byTotalPercent = g_ClientNetShared.dwFileCount
+            ? (BYTE)(100 * g_ClientNetShared.dwFilesDone / g_ClientNetShared.dwFileCount) : 0;
         g_ClientNetShared.pCurrentFile->dwReceivedSize = dwSize;
         g_ClientNetShared.pCurrentFile = (CLIENT_PATCH_FILE*)pNext->pSource;
         g_ClientNetShared.byFilePercent = 0;
@@ -729,9 +741,9 @@ void CClientProcessBase<TDerived, TData>::OnMsg_A004(CMsg* pMsg, ServerFramework
 }
 
 // Header {BYTE 1, WORD part count, WORD opcode} or part {BYTE 0, data}; the complete message
-// is dispatched as a massive message of the inner opcode.
-// BUG(LD-024) / BUG(CL-0976): a header drops an unfinished message without freeing it, and a
-// part without a header uses the NULL m_pMassive.
+// is dispatched as a massive message of the inner opcode. A header frees an unfinished message
+// and a part without a header is dropped (the original leaks the one and uses the NULL
+// m_pMassive for the other).
 template <class TDerived, class TData>
 void CClientProcessBase<TDerived, TData>::OnMsg_600D(CMsg* pMsg, ServerFramework::CMassiveMsg*)
 {
@@ -742,10 +754,14 @@ void CClientProcessBase<TDerived, TData>::OnMsg_600D(CMsg* pMsg, ServerFramework
         WORD wCount;
         WORD wOpcode;
         *pMsg >> wCount >> wOpcode;
+        if (m_pMassive)
+            m_pMassive->Free();
         m_pMassive = ServerFramework::CMassiveMsg::Alloc(ServerFramework::MASSIVE_MODE_READ);
         m_pMassive->SetRecvHeader(wOpcode, wCount);
         return;
     }
+    if (!m_pMassive)
+        return;
     if (m_pMassive->AddRecvPart(pMsg))
     {
         m_pMassive->m_dw36 = pMsg->m_dwSessionID;
@@ -896,7 +912,7 @@ void CClientProcessBase<TDerived, TData>::OnPeerLeft(CMsg* pMsg)
     BYTE bySlot;
     BYTE byReason;
     *pMsg >> bySlot >> byReason;
-    // BUG(CL-0977): the result of the removal is not checked; the notification goes out anyway.
+    // The result of the removal is not checked; the notification goes out anyway.
     g_pClientNetData->m_PeerTable.Remove(bySlot);
     Notify(CLIENT_WM_PEER_CHANGED, bySlot, byReason);
 }
@@ -904,8 +920,8 @@ void CClientProcessBase<TDerived, TData>::OnPeerLeft(CMsg* pMsg)
 template <class TDerived, class TData>
 void CClientProcessBase<TDerived, TData>::OnPeerHello(CMsg* pMsg)
 {
-    // BUG(CL-0978): no null check of the message.
-    pMsg->SkipRemaining();
+    if (pMsg)
+        pMsg->SkipRemaining();
 }
 
 template <class TDerived, class TData>

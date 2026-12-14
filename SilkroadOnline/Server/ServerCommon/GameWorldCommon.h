@@ -22,8 +22,7 @@ struct sGameWorldCreateParam
 {
     sGameWorldCreateParam();
 
-    // sGameWorldCreateParam::CopyAssign (0x65ba00): the fields, then the vector when the source
-    // has one. BUG(SM-102): an empty source vector leaves the old one in place.
+    // 0x65ba00: replace all fields, including an empty parameter list on layer reuse.
     void CopyTo(sGameWorldCreateParam& dst) const;
     // sGameWorldCreateParam::ReadFromMsg (0x65d620) / WriteToMsg (0x65b120).
     void ReadFromMsg(CMsg* pMsg);

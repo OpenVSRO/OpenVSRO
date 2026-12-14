@@ -33,7 +33,6 @@ int CLineParser::ReadLine(const char* pszSrc)
     if (!pszSrc || !*pszSrc)
         return 0;
     int nLen = 0;
-    // BUG(SMCUD-053): bound the search by the input and the line buffer.
     while (nLen < 0x100000 - 2 && pszSrc[nLen] &&
            !(pszSrc[nLen] == '\r' && pszSrc[nLen + 1] == '\n'))
         ++nLen;

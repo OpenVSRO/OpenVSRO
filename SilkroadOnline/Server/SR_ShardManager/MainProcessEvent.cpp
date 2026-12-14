@@ -88,8 +88,7 @@ void CMainProcess::OnMsg_7450(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
     if (!pUser)
         return;
-    // The error code of the answer shares its variable with the JID.
-    DWORD dwError = dwJID;
+    WORD wError = 2;
     switch (byType)
     {
     case RENAME_CHAR:
@@ -98,36 +97,33 @@ void CMainProcess::OnMsg_7450(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             std::string strNewName;
             Msg_ReadString(pMsg, strOldName);
             Msg_ReadString(pMsg, strNewName);
-            // BUG(SM-435): without '@' the answer carries the low word of the JID as error.
             if (!Util_StrContainsAtSign(strOldName))
                 break;
             WORD wCheck = CheckCharNameAvailable(strNewName.c_str());
             if (wCheck == 0x40C || wCheck == 0x40D)
             {
-                dwError = 7;
+                wError = 7;
                 break;
             }
             if (wCheck == 0x410)
             {
-                dwError = 6;
+                wError = 6;
                 break;
             }
             CCharacter* pChar = pUser->FindCharacterByName(strOldName.c_str());
             if (!pChar)
-            {
-                dwError = 2;
                 break;
-            }
             AQ_CharDataEditor2* pJob = AQ_CharDataEditor2::Alloc();
+            if (!pJob)
+                break;
             if (!pJob->Init(strNewName, pMsg, dwJID, RENAME_CHAR,
                                          pChar->m_pRecord->CharID, strOldName))
             {
                 pJob->ReturnToPool();
-                dwError = 2;
                 break;
             }
-            GetSingleton_CMainProcess()->SendOverlapJob(
-                reinterpret_cast<COverlapJob_Local*>(pJob), m_pOverlapProcessTask);
+            if (!GetSingleton_CMainProcess()->SendOverlapJob(pJob, m_pOverlapProcessTask))
+                break;
             pUser->m_dwState = USER_STEP_RENAME;
             pUser->m_dwStateTime = 0;
             return;
@@ -138,7 +134,6 @@ void CMainProcess::OnMsg_7450(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             std::string strNewName;
             std::string strCharName;
             Msg_ReadString(pMsg, strCharName);
-            dwError = 2;
             if (!CheckCharNameAvailable(strCharName.c_str()))
                 break;
             CCharacter* pChar = pUser->FindCharacterByName(strCharName.c_str());
@@ -161,23 +156,25 @@ void CMainProcess::OnMsg_7450(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             WORD wCheck = CGuildManager::IsValidGuildName(strNewName.c_str());
             if (wCheck == GUILD_NAME_TOO_SHORT || wCheck == GUILD_NAME_TOO_LONG)
             {
-                dwError = 7;
+                wError = 7;
                 break;
             }
             if (wCheck == GUILD_NAME_IN_USE)
             {
-                dwError = 6;
+                wError = 6;
                 break;
             }
             AQ_CharDataEditor2* pJob = AQ_CharDataEditor2::Alloc();
+            if (!pJob)
+                break;
             if (!pJob->Init(strNewName, pMsg, dwJID, RENAME_GUILD, dwGuildID,
                                          strOldName))
             {
                 pJob->ReturnToPool();
                 break;
             }
-            GetSingleton_CMainProcess()->SendOverlapJob(
-                reinterpret_cast<COverlapJob_Local*>(pJob), m_pOverlapProcessTask);
+            if (!GetSingleton_CMainProcess()->SendOverlapJob(pJob, m_pOverlapProcessTask))
+                break;
             pUser->m_dwState = USER_STEP_RENAME;
             pUser->m_dwStateTime = 0;
             return;
@@ -190,12 +187,12 @@ void CMainProcess::OnMsg_7450(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             WORD wCheck = CGuildManager::IsValidGuildName(strName.c_str());
             if (wCheck == GUILD_NAME_TOO_SHORT || wCheck == GUILD_NAME_TOO_LONG)
             {
-                dwError = 7;
+                wError = 7;
                 break;
             }
             if (wCheck == GUILD_NAME_IN_USE)
             {
-                dwError = 6;
+                wError = 6;
                 break;
             }
             if (wCheck == 1)
@@ -214,7 +211,7 @@ void CMainProcess::OnMsg_7450(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     CMsg* pAck = Msg_Build2209(SHARD_MSG_RENAME_ACK, pUser->m_LoginInfo.dwClientSessionID);
     WriteByte(pAck, byType);
     WriteByte(pAck, 2);
-    pAck->WriteBytes(&dwError, 2);
+    pAck->WriteBytes(&wError, 2);
     SendAndRelease(pMsg->m_dwSessionID, pAck);
 }
 
@@ -259,8 +256,7 @@ void AQ_CharDataEditor2::OnIntegrateResult(BOOL bSucceeded)
         else
         {
             LogPrintf(0x2000000, "unknown query type for shard integrating... [%d]", byType);
-            // BUG(SM-436): the answer of the user is neither sent nor released.
-            return;
+            bSucceeded = FALSE;
         }
     }
     if (pAck)
@@ -371,33 +367,34 @@ void WriteTempleCounts(CMsg* pMsg, const char* pszTemple)
 // shard is not ready.
 void CMainProcess::OnMsg_7CDC(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
-    CMsg* pAck = AllocMsg(0xBCDC);
     GetSingleton_CMainProcess();
-    if (AreAllGameServersReady())
+    CDateTime dtOpen, dtClose, dtHaroerisOpen, dtHaroerisClose;
+    bool bReady = AreAllGameServersReady() != FALSE;
+    if (bReady && !TempleOfAnubisAndIsis_QueryNextOpenTime(&dtOpen, &dtClose))
     {
-        CDateTime dtOpen;
-        CDateTime dtClose;
+        LogPrintf(0x2000000,
+                  "Temple : Reputation Check Faild ! - CShardSJ_TempleOfAnubisAndIsisGate ");
+        bReady = false;
+    }
+    if (bReady && !TempleOfHaroerisAndSeth_QueryNextOpenTime(&dtHaroerisOpen, &dtHaroerisClose))
+    {
+        LogPrintf(0x2000000,
+                  "Temple : Reputation Check Faild ! - CShardSJ_TempleOfHaroerisGate ");
+        bReady = false;
+    }
+
+    // The game server expects both temple records after a zero result.
+    CMsg* pAck = AllocMsg(0xBCDC);
+    if (bReady)
+    {
         WriteByte(pAck, 0);
-        if (!TempleOfAnubisAndIsis_QueryNextOpenTime(&dtOpen, &dtClose))
-        {
-            // BUG(SM-434): the answer is lost and the game server gets nothing.
-            LogPrintf(0x2000000,
-                      "Temple : Reputation Check Faild ! - CShardSJ_TempleOfAnubisAndIsisGate ");
-            return;
-        }
         WriteByte(pAck, Asserted(g_pAssociationReputationMgr)->GetAnubisWinner());
         WriteTempleTime(pAck, dtOpen);
         WriteTempleTime(pAck, dtClose);
         WriteTempleCounts(pAck, "TEMPLE_ANUBIS");
-        if (!TempleOfHaroerisAndSeth_QueryNextOpenTime(&dtOpen, &dtClose))
-        {
-            LogPrintf(0x2000000,
-                      "Temple : Reputation Check Faild ! - CShardSJ_TempleOfHaroerisGate ");
-            return;
-        }
         WriteByte(pAck, Asserted(g_pAssociationReputationMgr)->GetHaroerisWinner());
-        WriteTempleTime(pAck, dtOpen);
-        WriteTempleTime(pAck, dtClose);
+        WriteTempleTime(pAck, dtHaroerisOpen);
+        WriteTempleTime(pAck, dtHaroerisClose);
         WriteTempleCounts(pAck, "TEMPLE_HAROERIS");
     }
     else
@@ -433,8 +430,8 @@ void CMainProcess::OnMsg_7CE6(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
                 pAck->WriteBytes(&w2, 2);
                 pAck->WriteBytes(&wWorldID, 2);
                 pAck->WriteBytes(&wLayerID, 2);
+                g_pBSNet->SendMsg(pMsg->m_dwSessionID, pAck);
             }
-            g_pBSNet->SendMsg(pMsg->m_dwSessionID, pAck);
             break;
         }
     case 3:
@@ -483,7 +480,9 @@ void CMainProcess::OnMsg_7CE6(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             pMsg->Read(dwWorldLayer);
             pMsg->Read(dwJID);
             CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
-            Asserted(g_pGameWorldMgr)->ReserveEnter(reinterpret_cast<const WORD*>(&dwWorldLayer), pUser);
+            // The player can leave between the capacity check and the reservation.
+            if (pUser && pUser->GetCharID())
+                Asserted(g_pGameWorldMgr)->ReserveEnter(reinterpret_cast<const WORD*>(&dwWorldLayer), pUser);
             break;
         }
     default:

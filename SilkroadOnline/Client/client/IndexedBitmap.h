@@ -17,7 +17,7 @@ const int kCrestImageBytes  = kCrestBitmapSide * kCrestBitmapSide;
 // (no row flip), the index of the closest colour (sum of the channel differences, the last one of
 // equal distance wins) of the 256-colour palette pabyPalette (256 RGB triples) into pabyIndices
 // (kCrestImageBytes bytes). 0 done, 1 the file cannot be opened, 2 not a 16 x 16 24-bit "BM" bitmap,
-// 3 no output buffer. BUG(CL-2211): the bitmap header buffer is never freed.
+// 3 no output buffer.
 int BmpToPaletteIndices(const char* pszPath, BYTE* pabyIndices, const BYTE* pabyPalette);
 
 // 0x4FB2A0 (cdecl): turns the 256 palette indices of the file strSource into the 8-bit bitmap

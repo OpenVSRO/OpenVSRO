@@ -12,7 +12,8 @@ void SetEmissiveMaterialColor(float fRed, float fGreen, float fBlue)
     material.Emissive.r = fRed;
     material.Emissive.g = fGreen;
     material.Emissive.b = fBlue;
-    // BUG(CL-1078): g_pDebugDrawDevice is never set (its setter 0xBBB6B0 is dead), so this call
-    // dereferences NULL whenever one of SWorld's debug overlays is switched on.
-    g_pDebugDrawDevice->vfptr->SetMaterial(g_pDebugDrawDevice, &material);
+    // g_pDebugDrawDevice is never set (its setter 0xBBB6B0 is dead): without it the call is skipped
+    // (the original dereferences NULL whenever one of SWorld's debug overlays is switched on).
+    if (g_pDebugDrawDevice)
+        g_pDebugDrawDevice->vfptr->SetMaterial(g_pDebugDrawDevice, &material);
 }

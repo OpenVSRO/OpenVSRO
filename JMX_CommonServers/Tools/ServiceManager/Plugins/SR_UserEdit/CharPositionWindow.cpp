@@ -30,19 +30,20 @@ static bool OpenSilkroadKey(HKEY* key)
                                   KEY_READ, NULL, key, &disposition);
     if (result == ERROR_SUCCESS && disposition != REG_CREATED_NEW_KEY)
         return true;
-    // BUG(SMCUE-042): también borra la clave cuando no la pudo abrir, y si falla la segunda
-    // apertura cierra otra vez la primera clave (la disposición es la de la primera llamada).
-    RegDeleteKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Joymax\\Silkroad");
+    // Solo se borra (y se cierra) una clave recién creada (el original también borra la clave
+    // que no pudo abrir y, si falla la segunda apertura, cierra otra vez la primera clave).
     if (result != ERROR_SUCCESS)
         return false;
+    RegDeleteKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Joymax\\Silkroad");
     RegCloseKey(*key);
-    if (RegCreateKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Joymax\\Silkroad_TestIn", 0, NULL, 0,
-                        KEY_READ, NULL, key, &disposition) == ERROR_SUCCESS &&
-        disposition != REG_CREATED_NEW_KEY)
+    result = RegCreateKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Joymax\\Silkroad_TestIn", 0, NULL,
+                             0, KEY_READ, NULL, key, &disposition);
+    if (result != ERROR_SUCCESS)
+        return false;
+    if (disposition != REG_CREATED_NEW_KEY)
         return true;
     RegDeleteKeyA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Joymax\\Silkroad_TestIn");
-    if (disposition == REG_CREATED_NEW_KEY)
-        RegCloseKey(*key);
+    RegCloseKey(*key);
     return false;
 }
 
@@ -52,9 +53,9 @@ static bool FindWaypointFile(char* path)
     HKEY key = NULL;
     if (!OpenSilkroadKey(&key))
         return false;
-    DWORD size; // BUG(SMCUE-041): sin inicializar
     DWORD type;
     BYTE installPath[MAX_PATH + 1];
+    DWORD size = MAX_PATH; // el binario la deja sin inicializar
     memset(installPath, 0, sizeof(installPath));
     LONG result = RegQueryValueExA(key, "InstallPath", NULL, &type, installPath, &size);
     RegCloseKey(key);
@@ -246,9 +247,15 @@ LRESULT CCharPositionWindow::OnQuery(WPARAM, LPARAM)
 // 0x100178F0: manda el punto elegido en el combo (el dato del elemento es nIndex).
 LRESULT CCharPositionWindow::OnUpdate(WPARAM, LPARAM)
 {
-    // BUG(SMCUE-043): sin elemento elegido el dato es 0, el del primer punto de la lista.
-    int index = static_cast<int>(ComboBox_GetCurSelData(m_waypoints));
+    if (SendMessageA(m_waypoints, CB_GETCURSEL, 0, 0) == CB_ERR)
+    {
+        SMLog(SM_LOG_WARNING, "Please select a waypoint");
+        return 0;
+    }
+    const int index = static_cast<int>(ComboBox_GetCurSelData(m_waypoints));
     const CERT_SHARD* shard = g_pSMArch->FindShard(m_shard);
+    if (!shard)
+        return 0;
     for (std::list<CHAR_POSITION_WAYPOINT_ITEM>::const_iterator it = m_waypointList.begin();
          it != m_waypointList.end(); ++it)
     {
@@ -277,8 +284,7 @@ LRESULT CCharPositionWindow::OnClear(WPARAM, LPARAM)
     SetItemText(IDC_1006, "");
     SetItemText(IDC_1005, "");
     SetItemText(IDC_1004, "");
-    // BUG(SMCUE-043): vacía el combo de puntos y deja la lista (no se vuelve a cargar).
-    SendMessageA(m_waypoints, CB_RESETCONTENT, 0, 0);
+    SendMessageA(m_waypoints, CB_SETCURSEL, static_cast<WPARAM>(-1), 0);
     EnableQuery(true);
     EnableUpdate(false);
     return 0;
@@ -289,8 +295,9 @@ LRESULT CCharPositionWindow::OnClear(WPARAM, LPARAM)
 bool CCharPositionWindow::LoadWaypoints(const char* path)
 {
     FILE* file = NULL;
-    // BUG(SMCUE-047): abre el archivo para lectura y escritura.
-    if (fopen_s(&file, path, "rb+"))
+    // Solo lectura (el original lo abre para lectura y escritura y falla en una carpeta
+    // protegida).
+    if (fopen_s(&file, path, "rb"))
         return false;
     char name[MAX_PATH + 1] = { 0 };
     DWORD count = 0;
@@ -301,8 +308,12 @@ bool CCharPositionWindow::LoadWaypoints(const char* path)
         DWORD length = 0;
         fread(&length, 4, 1, file);
         memset(name, 0, sizeof(name));
-        // BUG(SMCUE-040): la longitud del archivo no se limita al tamaño del búfer.
-        fread(name, 1, length, file);
+        // La longitud se limita al búfer y el resto del nombre se salta (el binario lee la
+        // longitud del archivo entera en el búfer de la pila).
+        DWORD stored = length < sizeof(name) ? length : sizeof(name) - 1;
+        fread(name, 1, stored, file);
+        if (stored < length)
+            fseek(file, (long)(length - stored), SEEK_CUR);
         CHAR_POSITION_WAYPOINT waypoint;
         fread(&waypoint, sizeof(waypoint), 1, file);
         CHAR_POSITION_WAYPOINT_ITEM item;

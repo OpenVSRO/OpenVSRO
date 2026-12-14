@@ -101,8 +101,8 @@ const char* Schedule_GetDayOfWeekName(int nDayOfWeek)
     case 6: return "Friday";
     case 7: return "Saturday";
     }
-    // BUG(SMCSH-003): the switch value itself comes back as the text.
-    return (const char*)(INT_PTR)(nDayOfWeek - 1);
+    // An empty text for another value (the binary returns the switch value itself).
+    return "";
 }
 
 // 0x10001D00
@@ -145,11 +145,12 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 nDuration / 60);
         break;
     case SH_TYPE_SOMEDAYS:
-        // BUG(SMCSH-002): byDay has no place in the format.
+        // byDay has no place in the format and is not passed (the original passes it, every
+        // value from the start time on lands one field to the right).
         sprintf(pszBuffer,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Every %d days, %02d:%02d:%02d ~ "
                 "%02d:%02d:%02d ( %d min )",
-                b.year, b.month, b.day, e.year, e.month, e.day, nInterval, byDay,
+                b.year, b.month, b.day, e.year, e.month, e.day, nInterval,
                 byHour, byMinute, bySecond, dtEnd.GetHour(),
                 dtEnd.GetMinute(), dtEnd.GetSecond(), nDuration / 60);
         break;

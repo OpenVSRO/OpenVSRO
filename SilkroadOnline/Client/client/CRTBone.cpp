@@ -134,7 +134,14 @@ void CRTBone::ComputePoseAttached()
     else
         BuildQuatPose(m_pPose[0], m_transformA);
 
-    // BUG(CL-1005): m_pParent is dereferenced unconditionally here -- attach mode assumes a parent socket.
+    // Attach mode assumes a parent socket; without one the bone's own pose is the model pose (the
+    // original reads through the NULL parent).
+    if (!m_pParent)
+    {
+        m_pPose[1] = m_pPose[0];
+        D3DXMatrixMultiply(&m_pPose[2], &pPrim->m_pPose[2], &m_pPose[1]);
+        return;
+    }
     // The parent pose goes through the shared scratch block of the render context (0x111316C =
     // g_GlobalObj.m_pBlock192, its first 64 bytes).
     D3DXMATRIX& parentPose = *static_cast<D3DXMATRIX*>(g_GlobalObj.m_pBlock192);

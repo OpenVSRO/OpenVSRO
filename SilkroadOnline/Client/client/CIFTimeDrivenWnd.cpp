@@ -27,7 +27,7 @@ namespace
     const char* const s_szFramePath  = "interface\\frame\\mframe_wnd_";
 
     const wchar_t* const s_szSecondsFormat = L"%d%s%s";          // 0xD82504
-    const wchar_t* const s_szMinutesFormat = L"%d%s%s%s%s";      // 0xD824D0
+    const wchar_t* const s_szMinutesFormat = L"%d%s%d%s%s";      // 0xD824D0 holds "%d%s%s%s%s"
     const wchar_t* const s_szSecondKey     = L"PARAM_SECOND";    // 0xD82514
     const wchar_t* const s_szMinuteKey     = L"PARAM_MINUTE";    // 0xD824E8
 
@@ -142,15 +142,14 @@ void CIFTimeDrivenWnd::OnTimer(DWORD dwTimerId)
 void CIFTimeDrivenWnd::UpdateTimeText()
 {
     wchar_t szText[256];
-    // BUG(CL-2303): the test is always true (meant as a flag bit): the time is always shown in seconds.
-    if ( m_dwFlags | 1 )
+    // Flag bit 0 chooses the seconds (the original tests m_dwFlags | 1, always true).
+    if ( m_dwFlags & 1 )
     {
         swprintf_s(szText, 256, s_szSecondsFormat, m_dwRemainingMs / 1000,
                    g_TextStringManager.GetText(s_szSecondKey)->c_str(), m_strText.c_str());
     }
     else
     {
-        // As written: the seconds number goes to a "%s".
         swprintf_s(szText, 256, s_szMinutesFormat, m_dwRemainingMs / MS_PER_MINUTE,
                    g_TextStringManager.GetText(s_szMinuteKey)->c_str(), m_dwRemainingMs / 1000 % 60,
                    g_TextStringManager.GetText(s_szSecondKey)->c_str(), m_strText.c_str());

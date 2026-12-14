@@ -27,9 +27,9 @@ bool CSR_Statistics::Create(sPluginCreateInfo* pInfo)
 {
     pInfo->pPlugin = this;
     strcpy_s(pInfo->pszName, MAX_PATH, "SR_Statistics");
-    // BUG(SMCST-001): CreatePlugin still reports success when the dialog fails to create.
-    m_Window.Create(pInfo->hPlugin);
-    return true;
+    // A dialog that fails to create (no window is left) fails CreatePlugin (the original reports
+    // success).
+    return m_Window.Create(pInfo->hPlugin);
 }
 
 // 0x10001000

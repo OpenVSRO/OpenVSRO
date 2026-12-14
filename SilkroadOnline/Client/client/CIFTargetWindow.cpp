@@ -301,9 +301,8 @@ void CIFTargetWindow::SetTarget(DWORD dwTargetId)
     m_resource.FindValueByKey(CONTROL_DECORATION, true)->TranslateSubtree(DECORATION_SHIFT, 0);
 
     // The rect {x, y, cx, cy} of the page that was filled.
-    // BUG(CL-2189): an object of none of the kinds below leaves rcPage unset; the window is then
-    // placed from stack garbage.
-    RECT rcPage;
+    // An object of none of the kinds below leaves it empty (unset in the original).
+    RECT rcPage = { 0, 0, 0, 0 };
     bool bShowBuffs = false;
 
     if ( pObject->IsKindOf(&g_CICMonsterRuntimeClass) )

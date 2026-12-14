@@ -53,8 +53,12 @@ enum
 BOOL AQ_DB_GetUserGold(__int64* pGold, int nJID);
 BOOL AQ_DB_GetGuildGold(__int64* pGold, int nGuildID);
 
+// The text with its single quotes doubled, for a '%s' of a statement (the original puts the
+// texts of the console requests into the statements as they are).
+std::string AQ_EscapeSqlQuotes(const std::string& str);
+
 // 0x484e10 / 0x485070 / 0x485150 / 0x485230: {?=CALL <proc> ('name')}; 0 for an empty name, a
-// failed call or a negative value.
+// failed call or a negative value. The name goes in with its quotes doubled.
 int AQ_DB_GetCharIDByName(const std::string& strName);
 int AQ_DB_GetGuildIDByName(const std::string& strName);
 int AQ_DB_GetJIDByCharName(const std::string& strName);

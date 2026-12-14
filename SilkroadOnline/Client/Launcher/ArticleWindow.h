@@ -75,7 +75,7 @@ public:
     COLORREF        m_crLink;           // +260 hovered links
     bool            m_bLinkUnderline;   // +264
     CString         m_str268;           // +268 not used
-    HCURSOR         m_hLinkCursor;      // +26C never set
+    HCURSOR         m_hLinkCursor;      // +26C the hand cursor
     HCURSOR         m_hOldCursor;       // +270
     bool            m_bOverLink;        // +274
 };

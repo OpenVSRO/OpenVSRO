@@ -18,11 +18,13 @@ CGhachaItemSetData::CGhachaItemSetData()
     m_word0C = 0;
     m_dword10 = 0;
     m_dword14 = 0;
+    m_pFreeParam = NULL;
 }
 
 // 0x743930
 CGhachaItemSetData::~CGhachaItemSetData()
 {
+    delete m_pFreeParam;
     // The vftable reset and the m_vecStrings member dtor are compiler-emitted. The member dtor is the
     // original's 0x4EAB10 teardown: destroy each LWString (0x4E9FC0) and pool-free the element buffer.
 }
@@ -40,8 +42,9 @@ BYTE CGhachaItemSetData::ReadItemCategoryRecord(CStringProcessW* pLine, STRING_S
     pLine->ReadInt(NULL, true);                              // the column is not kept
 
     m_vecStrings.clear();
-    // operator new(sizeof CGachaFreeParam) + its constructor; NULL on a failed allocation.
-    // BUG(CL-1800): the previous object is overwritten without being released.
+    // operator new(sizeof CGachaFreeParam) + its constructor; NULL on a failed allocation. The object
+    // of a previous row is released first.
+    delete m_pFreeParam;
     void* pBlock = operator new(sizeof(CGachaFreeParam));
     m_pFreeParam = NULL;
     if (pBlock)
@@ -53,7 +56,7 @@ BYTE CGhachaItemSetData::ReadItemCategoryRecord(CStringProcessW* pLine, STRING_S
         LWString strText;
         pLine->ReadToken(&strText, pSeparators, true, false);
         m_vecStrings.push_back(strText);
-        if (m_anSlotKind[i] == 1)
+        if (m_anSlotKind[i] == 1 && m_pFreeParam)
         {
             LString strExpression = WideToLString(strText.c_str());
             m_pFreeParam->ParseExpressionText(&strExpression);

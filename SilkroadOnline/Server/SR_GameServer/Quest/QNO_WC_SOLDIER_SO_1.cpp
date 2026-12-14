@@ -194,11 +194,10 @@ int CQNO_WC_SOLDIER_SO_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, 
     {
         if (!m_pReward)
             return 0;
-        // BUG(GS-2430): the chosen reward item is looked up by the quest ID instead of the item
-        // ID of the event (dwKind, as CNormalEvent::OnEvent60 does); the choice is not marked.
-        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(m_dwID);
+        // GS-2430: event 60 supplies the selected item ID in dwKind.
+        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(dwKind);
         if (it == m_pReward->m_mapItem.end())
-            return 0;   // the binary leaves the comparison's al here
+            return 1;   // 0x870EC0 leaves the iterator equality result in AL.
         sQuestRewardItem* pItem = it->second;
         if (pItem && m_pReward->m_byType == 1)
             pItem->m_dw08 = 1;

@@ -239,10 +239,14 @@ BOOL PC_BLOCK_22C0::RegisterItem(const char* pszCodeName)
     if (it == m_mapTheme.end())
     {
         pTheme = PoolObject_Alloc<sThemeData>();
-        if (pTheme->Init(dwThemeID))
-            m_mapTheme.insert(CollectionBookThemeMap::value_type(dwThemeID, pTheme));
-        else
-            pTheme->Release();      // BUG(GS-2053): and used below all the same
+        if (!pTheme)
+            return FALSE;
+        if (!pTheme->Init(dwThemeID))
+        {
+            pTheme->Release();
+            return FALSE;
+        }
+        m_mapTheme.insert(CollectionBookThemeMap::value_type(dwThemeID, pTheme));
     }
     else
     {
@@ -256,19 +260,24 @@ BOOL PC_BLOCK_22C0::RegisterItem(const char* pszCodeName)
         }
     }
 
-    if (IsSlotSet(dwSlot, &pTheme->m_vecSlotBits))
+    if (!dwSlot || ((dwSlot - 1) >> 5) >= pTheme->m_vecSlotBits.size() ||
+        IsSlotSet(dwSlot, &pTheme->m_vecSlotBits))
         return FALSE;
-    pTheme->SetSlot(dwSlot);
-    ++pTheme->m_nItemCount;
 
     AQ_CollectionBook* pJob = AQ_CollectionBook::Alloc();
+    if (!pJob)
+        return FALSE;
     if (!pJob->Init(GObj_Cast(m_pOwner)->m_dwGameID, (DWORD)m_pOwner->GetID64(), dwThemeID, dwSlot,
                     pRefItem->ItemCodeName.c_str()))
     {
         pJob->ReturnToPool();
         return FALSE;
     }
-    return GameDBJob_Post(pJob, 1) != FALSE;
+    if (!GameDBJob_Post(pJob, 1))
+        return FALSE;
+    pTheme->SetSlot(dwSlot);
+    ++pTheme->m_nItemCount;
+    return TRUE;
 }
 
 // sub_69E9B0

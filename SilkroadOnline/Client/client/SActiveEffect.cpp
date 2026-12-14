@@ -100,8 +100,9 @@ void SActiveEffect::ClearChildEffects()
 {
     if (dwEntityId)
     {
-        // BUG(CL-1963): the entity is removed without checking that it still exists.
-        g_pEntityManager->DeferEntityRemoval(g_pEntityManager->FindEntity(dwEntityId));
+        // An entity that is already gone is not removed again (the original passes the NULL lookup on).
+        if (CIEntity* pEntity = g_pEntityManager->FindEntity(dwEntityId))
+            g_pEntityManager->DeferEntityRemoval(pEntity);
         dwEntityId = 0;
     }
     if (pChildren)

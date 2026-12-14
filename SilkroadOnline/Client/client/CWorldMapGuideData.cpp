@@ -114,8 +114,8 @@ LWString* CWorldMapGuideData::Parse(LWString* pOutKey, CStringProcessW* pLine,
     else if (strToken == kSub)
     {
         CCharacterData* pRef = g_GlobalDataManager.FindCharacterDataByCodeName(m_monster.strName);
-        // BUG(CL-0990): the ref-object lookup result is used without a NULL check; a miss faults here.
-        m_monster.dwObjectParam = pRef->GetRecord()->dwExt1C0;
+        // An unknown name gives 0 (the original reads through the NULL lookup result).
+        m_monster.dwObjectParam = pRef ? pRef->GetRecord()->dwExt1C0 : 0;
         bSub = true;
     }
     // else: token neither main nor sub -> bSub=0, strText/dwObjectParam stay as-is (quirk 6).

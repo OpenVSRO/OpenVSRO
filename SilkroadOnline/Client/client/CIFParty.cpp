@@ -488,8 +488,8 @@ void CIFParty::RefreshParty()
         if ( pMember->dwPlayerId != g_charDependentData.GetParty()->dwLeaderId )
             m_apMemberSlots[nRow++]->SetMember(pMember);
     }
-    // BUG(CL-1939): the original empties the rows from nMembers - 1 on, i.e. row -1 (the field before
-    // the row array) for an active party without members; the port starts at row 0 then.
+    // The rows from nMembers - 1 on are emptied, from row 0 for an active party without members (the
+    // original empties row -1 then, the field before the row array).
     if ( nMembers < MAX_PARTY_MEMBERS )
     {
         for ( int i = nMembers > 0 ? nMembers - 1 : 0; i < MEMBER_ROW_COUNT; ++i )

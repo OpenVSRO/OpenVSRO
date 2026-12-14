@@ -372,8 +372,12 @@ void CStatisticsWindow::OnStatisticsAck(CMassiveMsg* pMassive)
             pMassive->Read(&row, sizeof(row));
             ++nCount;
             int nItem = (int)ListView_AppendItemText(m_hList, "", 0);
-            // BUG(SMCCAS-006): the GM name of the row is not terminated in the message.
-            ListView_SetItemTextF(m_hList, nItem, 0, "%s", row.szGM);
+            // The GM name goes through a terminated copy (the binary shows the unterminated
+            // field of the message).
+            char szGM[sizeof(row.szGM) + 1];
+            memcpy(szGM, row.szGM, sizeof(row.szGM));
+            szGM[sizeof(row.szGM)] = 0;
+            ListView_SetItemTextF(m_hList, nItem, 0, "%s", szGM);
             ListView_SetItemTextF(m_hList, nItem, 1, "%d", row.dwTotal);
             ListView_SetItemTextF(m_hList, nItem, 2, "%d", row.dwProcessed);
             ListView_SetItemTextF(m_hList, nItem, 3, "%d", row.dwUnable);

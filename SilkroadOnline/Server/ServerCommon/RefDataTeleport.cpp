@@ -247,17 +247,7 @@ int CRefInstanceGenerator::AddRowRegion(CDBRecord* pRecord)
 // region ID (+0x30) is wID.
 CDBRecord* CRefInstanceGenerator::FindRegionRecord(WORD wID)
 {
-    CReferenceData* pData = this;
-    RefTableEntry* pTable = pData->m_pTables->at(3);
-    if (!pTable)
-        BSAssertFail();
-    for (CDBRecordList::iterator it = pTable->m_listRows.begin();
-         it != pTable->m_listRows.end(); ++it)
-    {
-        if (static_cast<CRefRegion*>(*it)->m_adw30[0] == wID)
-            return *it;
-    }
-    return NULL;
+    return FindRowInTable(3, wID);
 }
 
 int CRefInstanceGenerator::LinkRegions()
@@ -405,7 +395,11 @@ int CRefRow::Read(RefTeleLink& r)
     r.pTargetTeleport =
         RefTeleport_FindValue(CReferenceData::GetInstance()->m_mapTeleport, dwTargetTeleport);
     if (!r.pTargetTeleport)
+    {
         ::BSAssertFail();
+        // LoadTeleLink deletes skipped rows. FindLink requires a resolved target.
+        return 0;
+    }
     *this >> r.Fee >> r.RestrictBindMethod >> r.RunTimeTeleportMethod >> r.CheckResult;
     for (int i = 0; i < 5; ++i)
     {
@@ -471,12 +465,12 @@ void CRefRow::Read(RefGameWorldPositionRow& r)
 }
 
 // CRefInstanceGenerator::LoadGameWorldPositions (0x4adb60): seven maps, the rows in service by
-// their index and key. An index of 7 or more throws std::out_of_range.
+// their index and key. Invalid indices are skipped.
 void CRefInstanceGenerator::LoadGameWorldPositions(RefTableEntry* pTable)
 {
     CReferenceData* pData = this;
     CReferenceData::RefGameWorldPositionVector& vec = pData->m_vecGameWorldPosition;
-    vec.clear();
+    ClearAlchemyMerit();
     vec.resize(7);
     for (CDBRecordList::iterator it = pTable->m_listRows.begin(); it != pTable->m_listRows.end();
          ++it)
@@ -490,6 +484,12 @@ void CRefInstanceGenerator::LoadGameWorldPositions(RefTableEntry* pTable)
         row.Read(*pRow);
         // A row whose index and key are already there is not inserted and is freed (the
         // original leaks it).
+        if (pRow->bIndex >= vec.size())
+        {
+            BSAssertFail();
+            delete pRow;
+            continue;
+        }
         if (!vec.at(pRow->bIndex).insert(std::make_pair(pRow->bKey, pRow)).second)
             delete pRow;
     }

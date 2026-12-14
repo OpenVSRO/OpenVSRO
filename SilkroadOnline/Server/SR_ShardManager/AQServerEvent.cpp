@@ -7,6 +7,7 @@
 #include "ServerCommon/InstanceRecords.h"
 #include "ServerCommon/ReferenceData.h"
 #include "ServerFramework/ServerDataExtern.h"
+#include "SR_ShardManager/AQDBLoaders.h"
 #include "SR_ShardManager/AQLogSelector.h"
 #include "SR_ShardManager/ServerEvent.h"
 #include "SR_ShardManager/ShardExtern.h"
@@ -195,12 +196,16 @@ bool AQ_ServerEventLog::ReadRequest(CMsg* pMsg, DWORD dwRelayID)
         return false;
     }
 
+    // The dates of the request go in with their quotes doubled (the original puts them in as
+    // they are).
+    std::string strFrom = AQ_EscapeSqlQuotes(m_strFrom);
+    std::string strTo = AQ_EscapeSqlQuotes(m_strTo);
     char szQuery[0xC00];
     if (StringCchPrintfA(szQuery, 0xC00,
             "SELECT TOP %d ID, EventTime, ServerEventID, LogType, strDesc FROM _LogServerEvent "
             "WITH (NOLOCK) \t\t\t\t\t\t\t\t\t\t\t\t   WHERE ID > %d AND ServerEventID = %d AND "
             "( EventTime >= '%s' AND EventTime <= '%s' )",
-            50, m_dwAfterID, m_dwServerEventID, m_strFrom.c_str(), m_strTo.c_str()) != S_OK)
+            50, m_dwAfterID, m_dwServerEventID, strFrom.c_str(), strTo.c_str()) != S_OK)
     {
         BSAssertFail();
         return false;
@@ -228,7 +233,7 @@ void AQ_ServerEventLog::BuildLogTypeFilter(std::string* pstrFilter)
         hr = StringCchPrintfA(szFilter, 0x200, "AND LogType = %d ORDER BY EVENTTIME", 4);
     else
         hr = StringCchPrintfA(szFilter, 0x200,
-                              "AND ( LogType >= %d AND LogType < = %d ) ORDER BY EVENTTIME", 1, 4);
+                              "AND ( LogType >= %d AND LogType <= %d ) ORDER BY EVENTTIME", 1, 4);
     if (hr != S_OK)
         BSAssertFail();
     pstrFilter->assign(szFilter, strlen(szFilter));
@@ -252,7 +257,7 @@ bool AQ_ServerEventLog::Execute()
     if (m_nMode == AQ_SERVER_EVENT_LOG_SELECT)
     {
         BeginResponse(AQ_OPCODE_SERVER_EVENT_LOG);
-        m_pResponse->WriteString(m_strDesc.c_str());
+        m_pResponse->WriteString(m_strDesc);
         if (!g_pShardDB)
             BSAssertFail();
         CDBTable* pTable = ShardDB_GetLogTable(SHARD_TABLE_LOG_SERVER_EVENT);
@@ -327,7 +332,7 @@ void AQ_ServerEventLog::WriteLogRows(CDBRecordList* pList, CMassiveMsg* pMsg)
         pMsg->Write(&pLast->EventTime, 16);
         pMsg->Write(&pLast->ServerEventID, 4);
         pMsg->Write(&pLast->LogType, 1);
-        pMsg->WriteString(pLast->strDesc.c_str());
+        pMsg->WriteString(pLast->strDesc);
     }
     if (!pLast)
         return;
@@ -513,6 +518,8 @@ BOOL DB_Insert_LogServerEvent(const std::string& strDesc, BYTE byType, AQ_Server
 bool AQ_ServerEventLog_HandleRequest(CMsg* pMsg, DWORD dwRelayID)
 {
     AQ_ServerEventLog* pJob = AQ_ServerEventLog::Alloc();
+    if (!pJob)
+        return false;
     if (pJob->ReadRequest(pMsg, dwRelayID))
     {
         if (!g_pMainProcess)

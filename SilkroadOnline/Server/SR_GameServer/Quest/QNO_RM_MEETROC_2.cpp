@@ -93,8 +93,7 @@ int CQNO_RM_MEETROC_2::OnEvent08(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, 
     sBasicQuestData* pData1 = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwQuest1);
     if (!pData1)
     {
-        BSAssertFail();
-        return 0;   // eax: the assert's
+        return BSAssertFail();
     }
     pData1->m_w0C = 0;
     pData1->m_bStarted = 0;

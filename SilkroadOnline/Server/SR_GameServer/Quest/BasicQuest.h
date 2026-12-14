@@ -406,7 +406,7 @@ public:
     // 87 (vf87 0x9223C0): IGObj::SendQuestNpcChat.
     virtual int SendNpcChat(IGObj* pObj, DWORD dwArg1, DWORD dwArg2);      // 87
     // 88 (vf88 0x9223E0): the result info of a mission bit.
-    virtual void UpdateMissionResult(IGObj* pPlayer, DWORD dwArg, BYTE byBit, int bForce); // 88
+    virtual int UpdateMissionResult(IGObj* pPlayer, DWORD dwArg, BYTE byBit, int bForce); // 88
     // 89 (vf89 0x926CC0): the quest ID registered at the item object (the map 0xD26274).
     virtual int RegisterAtItem(const char* pszCodeName);                    // 89
     // 90 (vf90 0x9261D0): the party condition of the quest (m_by2E) holds for the player.
@@ -506,6 +506,7 @@ protected:
     // The index of the NPC the code name of pNPC is (m_pNPCList), m_nCount without one
     // (also used by CQNO_RM_OLDWOMAN_4).
     int FindNPCIndex(IGObj* pNPC);
+    int MissionHandlerEnd() const;
 
 private:
     // The quest's code name as a C string (the short-string buffer below 16 characters).
@@ -876,16 +877,25 @@ struct sQuestMission10 : public sQuestMissionHead
 
 C_ASSERT(sizeof(sQuestMission10) == 0x26);
 
-// The mission of kind 11 (the time limit; C124m). Its builder is not ported yet (not
-// BuildMissions); CMissionTimeCheck reads only the contents flag +0x21, the rest is kept by
-// offset (the size is unknown).
+// Kind 11: retain the timed choice fields and the contents flag read by CMissionTimeCheck.
 struct sQuestMission11 : public sQuestMissionHead
 {
-    DWORD       m_adw15[3];         // +15
+    sQuestMission11()
+        : m_by15(0), m_dwMinutes(0), m_dw1A(1), m_dw21(1)
+    {
+        m_ab1E[0] = m_ab1E[1] = m_ab1E[2] = 0;
+    }
+
+    BYTE        m_by15;             // +15
+    DWORD       m_dwMinutes;        // +16
+    DWORD       m_dw1A;             // +1A
+    BYTE        m_ab1E[3];          // +1E
     DWORD       m_dw21;             // +21 the contents carry the mission
 };
 
+C_ASSERT(FIELD_OFFSET(sQuestMission11, m_dwMinutes) == 0x16);
 C_ASSERT(FIELD_OFFSET(sQuestMission11, m_dw21) == 0x21);
+C_ASSERT(sizeof(sQuestMission11) == 0x25);
 
 // The mission of kind 13 (a talisman collection).
 struct sQuestMission13 : public sQuestMissionHead

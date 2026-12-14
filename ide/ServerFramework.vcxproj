@@ -84,6 +84,7 @@
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\MonitorGraph.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\NTService.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\OverlapJob.h" />
+    <ClInclude Include="..\JMX_ServerFramework\ServerFramework\PendingCertList.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerApp.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerArchitectureView.h" />
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerBody.h" />

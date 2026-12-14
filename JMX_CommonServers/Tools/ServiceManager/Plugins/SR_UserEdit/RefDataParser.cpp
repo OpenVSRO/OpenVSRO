@@ -16,12 +16,16 @@ char* RefData_LoadTextFile(const char* pszFile)
     CloseHandle(hFile);
     // El primer carácter UTF-16 es la BOM.
     const WCHAR* pwszText = reinterpret_cast<const WCHAR*>(pbyFile) + 1;
-    // BUG(SMCUE-011): con menos de 2 bytes la longitud vale -1 (texto terminado en 0, que se lee
-    // más allá del búfer) y, si la conversión da 0 caracteres, el búfer del archivo se pierde.
+    // Sin caracteres tras la BOM o sin conversión, NULL y el búfer liberado (el binario lee con
+    // menos de 2 bytes más allá del búfer y pierde el búfer cuando la conversión da 0).
     int nChars = (int)(dwSize >> 1) - 1;
-    int nLen = WideCharToMultiByte(CP_ACP, 0, pwszText, nChars, NULL, 0, NULL, NULL);
+    int nLen = nChars > 0
+        ? WideCharToMultiByte(CP_ACP, 0, pwszText, nChars, NULL, 0, NULL, NULL) : 0;
     if (nLen == 0)
+    {
+        delete[] pbyFile;
         return NULL;
+    }
     char* pszText = new char[nLen + 1];
     pszText[nLen] = 0;
     WideCharToMultiByte(CP_ACP, 0, pwszText, nChars, pszText, nLen, NULL, NULL);
@@ -43,12 +47,17 @@ char* RefData_ReadToken(char* pszSrc, char* pszToken)
             pszToken[nLen] = 0;
             return pszSrc[2] != 0 ? pszSrc + 2 : NULL;
         }
-        // BUG(SMCUE-010): no se detiene en el 0 final ni en el tamaño del búfer de destino; una
-        // última columna sin CRLF hace seguir leyendo y copiando más allá del texto.
+        // Se detiene en el 0 final y no copia más allá del búfer de destino (el binario sigue
+        // leyendo y copiando con una última columna sin CRLF).
         ++pszSrc;
-        pszToken[nLen] = ch;
+        if (nLen < REFDATA_PARSER_BUFFER_SIZE - 1)
+            pszToken[nLen++] = ch;
         ch = *pszSrc;
-        ++nLen;
+        if (ch == 0)
+        {
+            pszToken[nLen] = 0;
+            return NULL;
+        }
     }
     pszToken[nLen] = 0;
     return pszSrc[1] != 0 ? pszSrc + 1 : NULL;

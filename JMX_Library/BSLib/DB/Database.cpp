@@ -248,7 +248,7 @@ void CDBSessionMgr::Close()
 
 SQLHDBC CDBSessionMgr::GetConnection(CDBSessionMgr* pSession, int nIndex)
 {
-    if (pSession == NULL)
+    if (!pSession || !pSession->m_phDbc)
         return NULL;
     if (nIndex < 0 || nIndex >= pSession->m_nCount)
         return NULL;
@@ -631,10 +631,12 @@ BS_IMPLEMENT_RUNTIME_CLASS(CDBRecStream, NULL, NULL, &CDBRecord::classCDBRecord)
 
 CDBRecord::CDBRecord()
 {
+#ifndef JMX_FRAMEWORK_2011_08
     m_dw04 = 0;
+    m_dw14 = 0;
+#endif
     m_qwDirty = 0;
     m_pOwner = NULL;
-    m_dw14 = 0;
 }
 
 CDBRecord::~CDBRecord()
@@ -654,8 +656,7 @@ BYTE* CDBRecord::GetData()
     return (BYTE*)this + GetTableInfo()->m_nDataOffset;
 }
 
-// CDBRecord::TrimTrailingSpaces (0x402c40): ends the fetched CHAR value at nSize - 1 and blanks
-// its trailing spaces; the first character is never looked at.
+// CDBRecord::TrimTrailingSpaces (0x402c40): trim a bounded CHAR value, including all-blank fields.
 void CDBRecord::TrimTrailingSpaces(char* pszValue, int nSize)
 {
     if (!pszValue)
@@ -663,18 +664,11 @@ void CDBRecord::TrimTrailingSpaces(char* pszValue, int nSize)
         BSAssertFail();
         return;
     }
-    if (!nSize)
+    if (nSize <= 0)
         return;
     pszValue[nSize - 1] = 0;
-    if (nSize == 1)
-        return;
-    // BUG(SM-002): stops before the first character, so a blank value keeps one blank.
-    for (char* p = &pszValue[nSize - 2]; p != pszValue; --p)
-    {
-        if (*p != ' ')
-            break;
-        *p = 0;
-    }
+    for (int i = nSize - 2; i >= 0 && pszValue[i] == ' '; --i)
+        pszValue[i] = 0;
 }
 
 // SR_ShardManager 0x402c90
@@ -1420,15 +1414,25 @@ static void ClearNullValue(const DBColumnInfo& col, BYTE* pValue)
     }
 }
 
+// Each bound column includes a four-byte indicator. Check before multiplying.
+static int BoundRowSize(const CDBTableInfo* pInfo)
+{
+    if (!pInfo || pInfo->m_nRowSize <= 0 || pInfo->m_nColumns <= 0
+        || pInfo->m_nRowSize > DB_FETCH_BUFFER_SIZE
+        || pInfo->m_nColumns > (DB_FETCH_BUFFER_SIZE - pInfo->m_nRowSize) / 4)
+        return 0;
+    return pInfo->m_nRowSize + 4 * pInfo->m_nColumns;
+}
+
 int CDBTable::FetchBoundByOrdinal(int nConn, const char* pszSql, CDBRecordList* pList)
 {
     BYTE abBuffer[DB_FETCH_BUFFER_SIZE];
 
     // every value is followed by its 4-byte indicator
-    int nRowSize = m_pInfo->m_nRowSize + 4 * m_pInfo->m_nColumns;
-    SQLUINTEGER nRows = DB_FETCH_BUFFER_SIZE / (unsigned)nRowSize;
-    if (nRows == 0)
+    int nRowSize = BoundRowSize(m_pInfo);
+    if (!nRowSize)
         return 0;
+    SQLUINTEGER nRows = DB_FETCH_BUFFER_SIZE / (unsigned)nRowSize;
 #ifdef DB_FETCH_SINGLE_ROW
     // Not in the original: a rowset of more than one row makes the SQL Server drivers open a
     // server cursor with one round trip per rowset; one row gets the default result set, which
@@ -1505,10 +1509,10 @@ int CDBTable::FetchBoundSequential(int nConn, const char* pszSql, CDBRecordList*
 {
     BYTE abBuffer[DB_FETCH_BUFFER_SIZE];
 
-    int nRowSize = m_pInfo->m_nRowSize + 4 * m_pInfo->m_nColumns;
-    SQLUINTEGER nRows = DB_FETCH_BUFFER_SIZE / (unsigned)nRowSize;
-    if (nRows == 0)
+    int nRowSize = BoundRowSize(m_pInfo);
+    if (!nRowSize)
         return 0;
+    SQLUINTEGER nRows = DB_FETCH_BUFFER_SIZE / (unsigned)nRowSize;
 #ifdef DB_FETCH_SINGLE_ROW
     nRows = 1;      // see FetchBoundByOrdinal
 #endif
@@ -1621,30 +1625,32 @@ int CDBTable::FetchWithGetData(const char* pszSql, CDBTable* pTable, int nConn,
             DBColumnVector& vec = it->second.vecColumns;
             for (DBColumnVector::iterator col = vec.begin(); col != vec.end(); ++col)
             {
-                // The column name goes into the value buffer first.
-                SQLDescribeCol(hStmt, nColumn, abValue, DB_STATEMENT_SIZE, NULL, &nDataType,
-                                &nColumnSize, NULL, &nNullable);
-                if (col->nType == DBTYPE_STRING)
+                // SetField consumes the record width, not the driver's column precision.
+                if (nColumn > nColumns || col->nSize <= 0 || col->nSize > DB_STATEMENT_SIZE)
                 {
-                    if (nColumnSize > DB_STATEMENT_SIZE)
-                        nColumnSize = DB_STATEMENT_SIZE;
-                    nRet = SQLGetData(hStmt, nColumn, SQL_C_CHAR, abValue, nColumnSize,
-                                      &nIndicator);
-                    if (nIndicator == SQL_NULL_DATA)
-                        abValue[0] = 0;
+                    pTable->FreeRecord(pRecord);
+                    goto finish;
                 }
-                else
-                {
-                    nRet = SQLGetData(hStmt, nColumn, DB_ColumnTypeToCType(col->nType), abValue,
-                                      nColumnSize, &nIndicator);
-                    if (nIndicator == SQL_NULL_DATA)
-                        memset(abValue, 0, nColumnSize);
-                }
+                nRet = SQLDescribeCol(hStmt, nColumn, abValue, DB_STATEMENT_SIZE, NULL,
+                                      &nDataType, &nColumnSize, NULL, &nNullable);
                 if (!SQL_SUCCEEDED(nRet))
                 {
                     pTable->FreeRecord(pRecord);
                     goto finish;
                 }
+                memset(abValue, 0, col->nSize);
+                SQLSMALLINT nType = col->nType == DBTYPE_STRING
+                                     ? SQL_C_CHAR : DB_ColumnTypeToCType(col->nType);
+                nRet = SQLGetData(hStmt, nColumn, nType, abValue, sizeof(abValue), &nIndicator);
+                if (!SQL_SUCCEEDED(nRet))
+                {
+                    pTable->FreeRecord(pRecord);
+                    if (nRet == SQL_NO_DATA)
+                        nRet = SQL_ERROR;
+                    goto finish;
+                }
+                if (nIndicator == SQL_NULL_DATA)
+                    memset(abValue, 0, col->nSize);
                 pRecord->SetField(&*col, abValue);
                 ++nColumn;
             }
@@ -1970,6 +1976,5 @@ int CDBTable::DeleteByKey(int nConn, int nArgs, ...)
     std::string strDelete(m_pInfo->m_strDelete);
     strDelete.append(strSpace, 0, std::string::npos);
     strDelete.append(strWhere, 0, std::string::npos);
-    // BUG(DB-005): executes the formatted key clause alone instead of strDelete.
-    return CDatabase::ExecDirect(szSql, m_pSession, nConn);
+    return CDatabase::ExecDirect(strDelete.c_str(), m_pSession, nConn);
 }

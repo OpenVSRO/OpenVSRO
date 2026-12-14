@@ -150,9 +150,9 @@ inline sQuestRewardGroupItem* NewRewardGroupItem(const RefQuestRewardItemsRow* p
 // .. 5 of the block (the reward loaders of the CQSP_ALL_POTION_* quests, 0x88C4A0 / 0x88FD70).
 // The group of a key is looked up with find (0x5A2090, named STL_tree_LowerBound_3 in the
 // database); a missing group is made new. A row whose name (str0C) and dw28 an item of the group
-// already has is skipped. Group 0 is skipped; a group above 5 ends the load with 0
+// already has is skipped. Only POTION_2 uses group 0. A group above 5 ends the load with 0
 // (the reward block stays as filled so far). The row (TRUE) or 0 without a _RefQuestReward row.
-inline int LoadRewardGroups(DWORD dwQuestID, sQuestReward* pReward)
+inline int LoadRewardGroups(DWORD dwQuestID, sQuestReward* pReward, bool bIncludeGroupZero = false)
 {
     if (!g_pGameReferenceData)
         BSAssertFail();
@@ -172,7 +172,7 @@ inline int LoadRewardGroups(DWORD dwQuestID, sQuestReward* pReward)
     {
         BYTE byGroup = itGroup->first;
         CReferenceData::RefQuestRewardItemList* pList = itGroup->second;
-        if (!byGroup)
+        if (!byGroup && !bIncludeGroupZero)
             continue;
         if (byGroup > 5)
             return 0;
@@ -513,7 +513,7 @@ inline BOOL CreatePartyInstance(CBasicQuest* pQuest, IGObj* pLeader, DWORD dwDur
 
 // The pay page (3) of the talk of the item quests (slot 22 of CQNO_EU_EASTEU_1 (inline there),
 // CQNO_CA_WAREHOUSE_3, ...; one copy per quest in the binary, C127): without quest data the log
-// "don`t have QuestData" (BUG(GS-2464): the code name with %d); else pay step 1, saved, slot 65
+// "don`t have QuestData"; else pay step 1, saved, slot 65
 // (pNPC, 1): a failure logs "fail pay quest", a success takes the quest items (the class's own
 // slot 103, TakeQuestItems; a failure logs "fail Delete quest item"). TRUE when slot 65 paid.
 template <class TQuest>
@@ -522,7 +522,7 @@ inline BOOL PayAndTakeItems(TQuest* pQuest, IGObj* pPlayer, IGObj* pNPC)
     sBasicQuestData* pData = GetQuestData<sBasicQuestData>(pPlayer, pQuest->m_dwID);
     if (!pData)
     {
-        g_pEventGameServer->Log(0x2000000, "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+        g_pEventGameServer->Log(0x2000000, "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                 pQuest->m_strCodeName.c_str(), pQuest->m_dwID, pPlayer->GetCharName());
         return FALSE;
     }
@@ -543,9 +543,9 @@ inline BOOL PayAndTakeItems(TQuest* pQuest, IGObj* pPlayer, IGObj* pNPC)
 // Event 14 of the catch quests (slot 32, group Q075: CQNO_EU_EASTEU_11_1 / 17_1; one copy per
 // quest in the binary, C127; CQNO_EU_EASTEU_5's also resets the time limit): the BYTE +2 (the
 // fetch countdown) and the catch seconds (+4) counted down. At 0 pszEnd, the COS deleted (a
-// missing one logs "don`t have Catch Mob", BUG(GS-2464) %d), m_w0A 5, the status 1 (1, 1) and
-// slot 69; at 10 / 5 seconds psz10 / psz5. Every 10 seconds the time limit is resent. The binary
-// returns a char: 0 without quest data or catch time, else SaveQuestNow's low byte.
+// missing one logs "don`t have Catch Mob"), m_w0A 5, the status 1 (1, 1) and
+// slot 69; at 10 / 5 seconds psz10 / psz5. The last save returns its full result.
+// With no catch time, the timer load clears only AL of the previous result.
 // bClearTimeLimit (CQNO_TQ_FINDTHIEF_2, the CQNO_EU_EASTEU_5 shape): at 0 the time limit is
 // reset (0, 0) before the status. byResendEvery (C131, CQNO_TQ_BAEKRYOUNG_4 vf32 0x8E0640: the
 // CQNO_EU_EASTEU_5 shape with 5): the time limit is resent every byResendEvery seconds.
@@ -556,13 +556,14 @@ inline int CatchTimerTick(CBasicQuest* pQuest, IGObj* pPlayer, const char* pszEn
     sBasicQuestData* pData = GetQuestData<sBasicQuestData>(pPlayer, pQuest->m_dwID);
     if (!pData)
         return 0;
+    DWORD dwResult = (DWORD)(DWORD_PTR)pData;
     if (pData->m_byMissionMask)
     {
         --pData->m_byMissionMask;
-        pPlayer->SaveQuestNow(pQuest->m_dwID);
+        dwResult = (DWORD)pPlayer->SaveQuestNow(pQuest->m_dwID);
     }
     if (!pData->m_byRemainTime)
-        return 0;
+        return (int)(dwResult & ~0xFFu);
     BYTE byLeft = --pData->m_byRemainTime;
     if (!byLeft)
     {
@@ -570,7 +571,7 @@ inline int CatchTimerTick(CBasicQuest* pQuest, IGObj* pPlayer, const char* pszEn
         if (!pPlayer->SearchHaveCatchMob(pQuest->m_pCatchMonster->m_dwRefObjID))
         {
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
                                     pQuest->m_strCodeName.c_str(), pQuest->m_dwID,
                                     pPlayer->GetCharName());
         }
@@ -592,7 +593,7 @@ inline int CatchTimerTick(CBasicQuest* pQuest, IGObj* pPlayer, const char* pszEn
     BYTE byTime = pData->m_byRemainTime;
     if (!(byTime % byResendEvery))
         pPlayer->UpdateQuestTimeLimit(pQuest->m_dwID, byTime / 60, byTime % 60, 0);
-    return (BYTE)pPlayer->SaveQuestNow(pQuest->m_dwID);
+    return pPlayer->SaveQuestNow(pQuest->m_dwID);
 }
 
 // Event 25 of the catch quests (slot 39, group Q038: CQNO_EU_EASTEU_11_1 / 17_1; C127): the
@@ -661,8 +662,7 @@ inline int ResendCatchTime(CBasicQuest* pQuest, IGObj* pPlayer)
 // one copy per quest, C127): pOther a PC and the player holds pszItem: every stack of it removed
 // (QuestScript_RemoveItems), m_w0A 5, the time 0, the time limit 0, the status 1 (1, 1), saved,
 // slot 69, pszText. eax: the failing check's result, else the message's.
-// C132: CQNO_EU_GENERAL_1 (vf39 0x8B7D50) is the same; CQNO_CA_GORIA_6 (vf39 0x8C1330) stores
-// m_w0A 0 and m_byRemainTime 5 instead (wStep / byTime; BUG(GS-3850)).
+// GS-3850: GORIA_6 also uses the default step 5 and time 0 after a successful hand-in.
 inline int HandInTimedItem(CBasicQuest* pQuest, IGObj* pPlayer, IGObj* pOther, const char* pszItem,
                            const char* pszText, WORD wStep = 5, BYTE byTime = 0)
 {
@@ -984,9 +984,8 @@ inline int HwanItemTalk(TQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer,
         sBasicQuestData* pPayData = GetQuestData<sBasicQuestData>(pPlayer, dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     pQuest->m_strCodeName.c_str(), dwID, pPlayer->GetCharName());
             break;
         }
@@ -1057,14 +1056,10 @@ inline int ClearTimeBar(CBasicQuest* pQuest, IGObj* pPlayer)
     return pPlayer->SaveQuestNow(pQuest->m_dwID);
 }
 
-// Event 24 of the time bar item quests (slot 38, group Q073: CQNO_EU_EASTEU_1 (inline there,
-// C127), CQNO_TQ_ORNAMENT_3, C131 CQNO_CA_WAREHOUSE_1; one copy per quest): the time bar (+4)
-// counted down and saved; at 0 rand() % 101 at most nChance gives one pszItem (a WORD result 1:
-// slot 69 with the item code name in its fifth, unread argument), else pszMiss. The binary
-// returns a BYTE in al over the quest data pointer: eax is (pData & ~0xFF) | the low byte of the
-// last call's result. nChance -1 (C131 CQNO_EU_EASTEU_19): no roll, the item always;
-// bAtLeast (C131 CQNO_EU_IVY_2, the CQNO_CA_WAREHOUSE_3 test): the item when the roll is at
-// least nChance.
+// Event 24 decrements the time bar and saves it. On expiry, roll at most nChance
+// (at least nChance for Ivy 2) or always give the item for -1. Slot 69 receives the
+// item name in its fifth argument. Only an already idle timer leaves the upper
+// bytes of the quest data pointer in EAX. Later calls replace EAX entirely.
 inline int TimeBarItemRoll(CBasicQuest* pQuest, IGObj* pPlayer, int nChance, const char* pszItem,
                            const char* pszMiss, BOOL bAtLeast = FALSE)
 {
@@ -1077,9 +1072,9 @@ inline int TimeBarItemRoll(CBasicQuest* pQuest, IGObj* pPlayer, int nChance, con
     if (!byLeft)
         return (int)dwHigh;
     pData->m_byRemainTime = byLeft - 1;
-    BYTE byLow = (BYTE)pPlayer->SaveQuestNow(pQuest->m_dwID);
+    int nResult = pPlayer->SaveQuestNow(pQuest->m_dwID);
     if (pData->m_byRemainTime)
-        return (int)(dwHigh | byLow);
+        return nResult;
     BOOL bHit = TRUE;
     if (nChance >= 0)
     {
@@ -1088,15 +1083,15 @@ inline int TimeBarItemRoll(CBasicQuest* pQuest, IGObj* pPlayer, int nChance, con
     }
     if (bHit)
     {
-        byLow = (BYTE)pPlayer->AddItem_EXT(0, pszItem, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
+        nResult = pPlayer->AddItem_EXT(0, pszItem, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
         if ((WORD)dwResult == 1)
-            byLow = (BYTE)pQuest->CheckComplete(pPlayer, 0, 0, NULL, (int)(DWORD_PTR)pszItem);
+            nResult = pQuest->CheckComplete(pPlayer, 0, 0, NULL, (int)(DWORD_PTR)pszItem);
     }
     else
     {
-        byLow = (BYTE)pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszMiss, 1, 0);
+        nResult = pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszMiss, 1, 0);
     }
-    return (int)(dwHigh | byLow);
+    return nResult;
 }
 
 // A place with the members the catch quests zero (w0A is a stack value in the binary; 0 here).
@@ -1291,9 +1286,9 @@ inline int TombKill(CBasicQuest* pQuest, IGObj* pPlayer, int nEvent, int nKind, 
 // else once a game day (the BYTE m_by09 against the WORD of the day) the page 20; with a
 // reward the reward window (page 3) or the fail text; status 2 the reward window. Kind 2:
 // status 4 page 1 accepts with two free slots (the key and the use item given, the accept
-// page (t.pszAcceptAnswer), the game day); else by page. eax: the call results; the paths the
-// binary leaves without a call return 0. C131 CQNO_EU_EASTEU_21 (bMissionAccept /
-// bPayDeletesKey): the void slot's paths return 0 or the last call's result here.
+// page (t.pszAcceptAnswer), the game day); else by page. The three vf22 handlers preserve
+// the status, kind and page results on early exits. EASTEU_21 uses mission acceptance
+// and removes the key after payment.
 inline int TombTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer,
                     const sTombQuestTexts& t)
 {
@@ -1354,8 +1349,9 @@ inline int TombTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer,
             return ShowMenu(pPlayer, dwID, pQuest->m_pszTalkFail, &pQuest->m_apszAnswer[0], 1,
                             dwHandler);
         }
-        if (pPlayer->GetQuestStatus(dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(dwID, 4, (DWORD)(DWORD_PTR)pQuest->m_pszTalkReward,
                                          dwHandler);
@@ -1363,13 +1359,13 @@ inline int TombTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer,
     if (nKind == 1)
         return pQuest->UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return pQuest->UpdateSpots(pPlayer, pNPC);
         }
@@ -1383,7 +1379,7 @@ inline int TombTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer,
             BYTE byKinds = pQuest->GetMissionKinds(pPlayer);
             if ((byKinds & 2) &&
                 pQuest->GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds) == 2)
-                return 0;
+                return 2;
         }
         else
         {
@@ -1399,8 +1395,9 @@ inline int TombTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer,
                 return g_pEventGameServer->Log(0x2000000, "Failed to add item to player [JID: %d]",
                                                pPlayer->GetJID());
         }
-        if (pPlayer->PrepareQuestData(dwID, 0, 0) != 1)
-            return 0;
+        int nPrepared = pPlayer->PrepareQuestData(dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         pQuest->StartQuest(pPlayer);
         if (t.pszAcceptAnswer)
         {
@@ -1444,9 +1441,8 @@ inline int TombTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer,
         sBasicQuestData* pPayData = GetQuestData<sBasicQuestData>(pPlayer, dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     pQuest->m_strCodeName.c_str(), dwID, pPlayer->GetCharName());
             break;
         }
@@ -1565,8 +1561,8 @@ inline int ResetDialogQuest(CBasicQuest* pQuest, IGObj* pPlayer, const char* psz
 // window. Kind 1: the spots. Kind 2, status 4: page 1 accepts (answer 5) or shows the no-reward
 // text, page 2 closes and updates the spots. Otherwise pages 0 / 2 close and update the spots,
 // page 3 pays (the pay step 1 first; the proof item removed when there is one); then the menu
-// closed, COMMON_END after a pay (m_dw48C) and the spots. The binary returns void: eax is the
-// last call's result here (0 otherwise).
+// closed, COMMON_END after a pay (m_dw48C) and the spots. The port forwards the final call result
+// or kind/page subtraction.
 inline int DialogChainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer,
                            const char* pszProofItem, WORD wDoneCount)
 {
@@ -1631,8 +1627,9 @@ inline int DialogChainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nEvent, int nKi
             return ShowMenu(pPlayer, dwID, pQuest->m_pszTalkCannot, &pQuest->m_apszAnswer[0], 1,
                             dwHandler);
         }
-        if (pPlayer->GetQuestStatus(dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(dwID, 4, (DWORD)(DWORD_PTR)pQuest->m_pszTalkReward,
                                          dwHandler);
@@ -1640,7 +1637,7 @@ inline int DialogChainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nEvent, int nKi
     if (nKind == 1)
         return pQuest->UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(dwID) == 4)
     {
         if (pMenu->m_dwPage == 1)
@@ -1650,14 +1647,15 @@ inline int DialogChainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nEvent, int nKi
             if (dwResponse != 5)
                 return ShowMenu(pPlayer, dwID, pQuest->m_pszTalkNoReward, &pQuest->m_apszAnswer[0], 1,
                                 dwHandler);
-            if (pPlayer->PrepareQuestData(dwID, 0, 0) != 1)
-                return 0;
+            int nPrepared = pPlayer->PrepareQuestData(dwID, 0, 0);
+            if (nPrepared != 1)
+                return nPrepared;
             pQuest->StartQuest(pPlayer);
             return ShowMenu(pPlayer, dwID, pQuest->m_pszTalkAccept, &pQuest->m_apszAnswer[0], 1,
                             dwHandler);
         }
         if (pMenu->m_dwPage != 2)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return pQuest->UpdateSpots(pPlayer, pNPC);
     }
@@ -1675,9 +1673,8 @@ inline int DialogChainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nEvent, int nKi
         sBasicQuestData* pPayData = GetQuestData<sBasicQuestData>(pPlayer, dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     pQuest->m_strCodeName.c_str(), dwID, pPlayer->GetCharName());
         }
         else
@@ -1746,9 +1743,9 @@ inline int WakeLayerSoldier(CBasicQuest* pQuest, IGObj* pPlayer, IGObj* pMob,
 // identical code folding, QNO_EU_HWAN_2_1.cpp by address; the slots forward here): event 30 of
 // a running quest (1 / 7 / 8) whose instance runs (the started BYTE 2) while the player is in
 // the instance world (GetWorldID against m_570): the time left resent (UpdateQuestTimeLimit,
-// m_byRemainTime as minutes / seconds). eax (a WORD in the binary): the third status read, 0,
-// the quest data, the world WORD (the high bytes there are the stack address GetWorldID
-// returns; dropped here) or the call's result.
+// m_byRemainTime as minutes / seconds). EAX holds the third status read, 0,
+// the quest data pointer, the GetWorldID pointer with AX overwritten (0x9083BE), or the
+// time limit call's result.
 inline int ResendInstanceTime(CBasicQuest* pQuest, IGObj* pPlayer)
 {
     if (pPlayer->GetQuestStatus(pQuest->m_dwID) != 1 && pPlayer->GetQuestStatus(pQuest->m_dwID) != 7)
@@ -1761,9 +1758,10 @@ inline int ResendInstanceTime(CBasicQuest* pQuest, IGObj* pPlayer)
     if (!pData || pData->m_bStarted != 2)
         return (int)(DWORD_PTR)pData;
     GOBJ_POSITION pos;
-    WORD wWorld = pPlayer->GetWorldID(&pos)->wGameWorldID;
+    GOBJ_POSITION* pWorld = pPlayer->GetWorldID(&pos);
+    WORD wWorld = pWorld->wGameWorldID;
     if (wWorld != pQuest->m_570.wValue)
-        return wWorld;
+        return ((int)(DWORD_PTR)pWorld & ~0xFFFF) | wWorld;
     return pPlayer->UpdateQuestTimeLimit(pQuest->m_dwID, pData->m_byRemainTime / 60,
                                          pData->m_byRemainTime % 60, 0);
 }
@@ -1772,9 +1770,8 @@ inline int ResendInstanceTime(CBasicQuest* pQuest, IGObj* pPlayer)
 // by identical code folding, QNO_EU_HWAN_2_5.cpp by address; the slots forward here): event 14
 // in the quest's instance world (GetWorldID against m_570; no NULL test of the player, unlike
 // CQNO_CH_HWAN_2_1's vf32): a set mission mask and the seconds left are each counted down by one
-// and saved. eax (a char in the binary): 0 without quest data; the world WORD on another world
-// (the high bytes are the stack address GetWorldID returns; dropped here); else the low byte the
-// seconds BYTE over the last result, or the second save's result.
+// and saved. The world load replaces AX in the GetWorldID result. An idle timer clears
+// only AL of that value or the first save result. A running timer returns the full last save.
 //
 // sub_9055D0 (C132; slot 32 of CQNO_CH_HWAN_1_5 / 2_5 and CQNO_EU_HWAN_1_5, folded, in
 // QNO_EU_HWAN_2_1.cpp by address) is the same with pszTick: the seconds left 0, 10 or 5 after
@@ -1787,8 +1784,10 @@ inline int CountDownInWorld(CBasicQuest* pQuest, IGObj* pPlayer, const char* psz
     if (!pData)
         return 0;
     GOBJ_POSITION pos;
-    int nResult = pPlayer->GetWorldID(&pos)->wGameWorldID;
-    if ((WORD)nResult != pQuest->m_570.wValue)
+    GOBJ_POSITION* pWorld = pPlayer->GetWorldID(&pos);
+    WORD wWorld = pWorld->wGameWorldID;
+    int nResult = (int)(((DWORD)(DWORD_PTR)pWorld & 0xFFFF0000u) | wWorld);
+    if (wWorld != pQuest->m_570.wValue)
         return nResult;
     if (pData->m_byMissionMask)
     {
@@ -1923,8 +1922,7 @@ inline BOOL CreateInstanceUnchecked(CBasicQuest* pQuest, IGObj* pPlayer, DWORD d
 // and the reward window (page 3), without one pszNoReward (page 44); status 2 the reward window
 // (page 3). Kind 1: the spots. Kind 2 (not status 4): page 3 pays (slot 65 with 1; a failure or
 // missing quest data is logged), page 44 raises event 8 (the quest reset, slot 29), another
-// page asserts; then the menu is closed, COMMON_END after a pay (m_dw48C) and the spots. The
-// binary returns void: eax is the last call's here (0 where it ends on a test).
+// page asserts; then the menu is closed, COMMON_END after a pay (m_dw48C) and the spots.
 inline int InstanceRewardTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* pPlayer,
                               const char* pszNoReward)
 {
@@ -1937,7 +1935,7 @@ inline int InstanceRewardTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(dwID) == 4)
-            return 0;
+            return 4;
         if (IsInProgress(pPlayer, dwID))
         {
             if (!pQuest->HasReward(pPlayer))
@@ -1952,15 +1950,18 @@ inline int InstanceRewardTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj
             pMenu->m_dwPage = 3;
             return nResult;
         }
-        if (pPlayer->GetQuestStatus(dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(dwID, 4, (DWORD)(DWORD_PTR)pQuest->m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return pQuest->UpdateSpots(pPlayer, pNPC);
-    if (nKind != 2 || pPlayer->GetQuestStatus(dwID) == 4)
-        return 0;
+    if (nKind != 2)
+        return (int)((DWORD)nKind - 2);
+    if (pPlayer->GetQuestStatus(dwID) == 4)
+        return 4;
     DWORD dwPage = pMenu->m_dwPage;
     BOOL bPaid = FALSE;
     if (dwPage == 3)
@@ -1979,7 +1980,7 @@ inline int InstanceRewardTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj
         else
         {
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     pQuest->m_strCodeName.c_str(), dwID, pPlayer->GetCharName());
         }
     }
@@ -2054,32 +2055,33 @@ inline int RestartThenEvent05(TQuest* pQuest, IGObj* pObj, int nEvent, int nKind
 // sub_8EC2B0 (C133; slot 32 of CQNO_TQ_BAEKRYOUNG_14 / 16, one body by identical code folding,
 // QNO_TQ_BAEKRYOUNG_16.cpp by address; the slots forward here): event 14 in the quest's world
 // (m_570): the fetch countdown (+2) and the catch seconds (+4) counted down; at 0 the COS is
-// deleted (a missing one logs "don`t have Catch Mob", BUG(GS-2464) %d), the status 1 (1, 1) and
-// slot 69. The binary returns a char: 0 without quest data; in another world the world ID word
-// (the high word is the quest data's); the catch time 0: the byte 0; else SaveQuestNow's low
-// byte.
+// deleted (a missing one logs "don`t have Catch Mob"), the status 1 (1, 1) and
+// slot 69. The world load overwrites AX of GetWorldID's result. The idle timer
+// clears only AL. A running timer returns the full result of the last save.
 inline int InstanceCatchTick(CBasicQuest* pQuest, IGObj* pPlayer)
 {
     sBasicQuestData* pData = GetQuestData<sBasicQuestData>(pPlayer, pQuest->m_dwID);
     if (!pData)
         return 0;
     GOBJ_POSITION pos;
-    WORD wWorld = pPlayer->GetWorldID(&pos)->wGameWorldID;
+    GOBJ_POSITION* pWorld = pPlayer->GetWorldID(&pos);
+    WORD wWorld = pWorld->wGameWorldID;
+    DWORD dwResult = ((DWORD)(DWORD_PTR)pWorld & 0xFFFF0000u) | wWorld;
     if (wWorld != pQuest->m_570.wValue)
-        return (int)(((DWORD)(DWORD_PTR)pData & 0xFFFF0000u) | wWorld);
+        return (int)dwResult;
     if (pData->m_byMissionMask)
     {
         --pData->m_byMissionMask;
-        pPlayer->SaveQuestNow(pQuest->m_dwID);
+        dwResult = (DWORD)pPlayer->SaveQuestNow(pQuest->m_dwID);
     }
     if (!pData->m_byRemainTime)
-        return 0;   // eax: the byte 0 (the high bytes are the callee's)
+        return (int)(dwResult & ~0xFFu);
     if (!--pData->m_byRemainTime)
     {
         if (!pPlayer->SearchHaveCatchMob(pQuest->m_pCatchMonster->m_dwRefObjID))
         {
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
                                     pQuest->m_strCodeName.c_str(), pQuest->m_dwID,
                                     pPlayer->GetCharName());
         }
@@ -2087,14 +2089,12 @@ inline int InstanceCatchTick(CBasicQuest* pQuest, IGObj* pPlayer)
         pPlayer->UpdateQuestStatus(pQuest->m_dwID, 1, 1, 1);
         pQuest->CheckComplete(pPlayer, 0, 0, NULL, 0);
     }
-    return (BYTE)pPlayer->SaveQuestNow(pQuest->m_dwID);
+    return pPlayer->SaveQuestNow(pQuest->m_dwID);
 }
 
 // sub_8EC3E0 (C133; slot 39 of CQNO_TQ_BAEKRYOUNG_14 / 16, one body by identical code folding):
 // event 25, the COS pszCOS gone (pOther a COS of that code name): deleted, the catch time 0,
-// slot 69, the time limit 0, the status 1 (1, 1), saved. The folded body compares
-// "NPC_CH_QT_FLAMEMASTER_COS" for both quests (BUG(GS-3852): BAEKRYOUNG_16's COS is
-// NPC_CH_QT_MOONSHADOW_COS). eax: the failing check's result, else SaveQuestNow's.
+// slot 69, the time limit 0, the status 1 (1, 1), saved. eax: the failing check's result, else SaveQuestNow's.
 inline int InstanceCatchLost(CBasicQuest* pQuest, IGObj* pPlayer, IGObj* pOther, const char* pszCOS)
 {
     sBasicQuestData* pData = GetQuestData<sBasicQuestData>(pPlayer, pQuest->m_dwID);
@@ -2118,8 +2118,8 @@ inline int InstanceCatchLost(CBasicQuest* pQuest, IGObj* pPlayer, IGObj* pOther,
 // from the asm): event 30 of a running quest (1 / 7 / 8) with the started byte 2 in the quest's
 // world: a player who has no catch COS (else an assert) gets one: the catch monster spawned at
 // the player's place (kind 2, angle 0, radius 5, the player as owner) and made the player's
-// COS (m_byArg), then the time left resent. The binary returns a short: the value it tested
-// last, 0 for a failed spawn, else UpdateQuestTimeLimit's.
+// COS (m_byArg), then the time left resent. The world check preserves the high word
+// of GetWorldID's result, as in InstanceCatchTick.
 inline int InstanceCatchRespawn(CBasicQuest* pQuest, IGObj* pPlayer)
 {
     DWORD dwID = pQuest->m_dwID;
@@ -2133,14 +2133,13 @@ inline int InstanceCatchRespawn(CBasicQuest* pQuest, IGObj* pPlayer)
     if (!pData || pData->m_bStarted != 2)
         return (int)(DWORD_PTR)pData;
     GOBJ_POSITION pos;
-    WORD wWorld = pPlayer->GetWorldID(&pos)->wGameWorldID;
+    GOBJ_POSITION* pWorld = pPlayer->GetWorldID(&pos);
+    WORD wWorld = pWorld->wGameWorldID;
+    DWORD dwResult = ((DWORD)(DWORD_PTR)pWorld & 0xFFFF0000u) | wWorld;
     if (wWorld != pQuest->m_570.wValue)
-        return wWorld;
+        return (int)dwResult;
     if (pPlayer->SearchHaveCatchMob(pQuest->m_pCatchMonster->m_dwRefObjID) == 1)
-    {
-        BSAssertFail();
-        return 0;
-    }
+        return BSAssertFail();
     GOBJ_PLACE place;
     ClearPlace(&place);
     pQuest->GetObjPlace(pPlayer, &place);

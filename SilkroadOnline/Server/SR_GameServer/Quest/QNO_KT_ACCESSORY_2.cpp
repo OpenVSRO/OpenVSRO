@@ -163,8 +163,7 @@ int QuestScript::PlainTalk(CBasicQuest* pQuest, IGObj* pNPC, int nKind, IGObj* p
         sBasicQuestData* pPay = GetQuestData<sBasicQuestData>(pPlayer, dwID);
         if (!pPay)
         {
-            // BUG(GS-2464): the code name is passed for the %d.
-            g_pEventGameServer->Log(0x2000000, "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+            g_pEventGameServer->Log(0x2000000, "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     pQuest->m_strCodeName.c_str(), dwID, pPlayer->GetCharName());
         }
         else

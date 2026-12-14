@@ -14,29 +14,47 @@ DWORD   g_nFMInfoCount = 0;
 SFMInfo g_FMInfo[FM_INFO_MAX] = { 0 };
 #pragma data_seg()
 
+// The record of a container that finds no free entry (it is not listed by GFXFMInfo).
+static SFMInfo s_FMInfoUnlisted;
+
+// TRUE when the process that registered an entry still runs (or cannot be asked).
+static BOOL IsOwnerRunning(DWORD dwProcessId)
+{
+    if (dwProcessId == GetCurrentProcessId())
+        return TRUE;
+    HANDLE hProcess = OpenProcess(SYNCHRONIZE, FALSE, dwProcessId);
+    if (hProcess == NULL)
+        return GetLastError() == ERROR_ACCESS_DENIED;
+    BOOL bRunning = WaitForSingleObject(hProcess, 0) == WAIT_TIMEOUT;
+    CloseHandle(hProcess);
+    return bRunning;
+}
+
 // 0x10001B61
 SFMInfo* RegisterFMInfo(const char* pszContainerName)
 {
     // Counted also when the table is full.
     ++g_nFMInfoCount;
 
-    // BUG(GFX-002): a full table returns NULL; the callers keep it unchecked as m_pInfo and the
-    // first file open dereferences it. Entries of a process that died are never freed.
+    // An entry of a process that no longer runs is taken over; with the table full the
+    // container gets the unlisted record.
     int nIndex = 0;
-    while (g_FMInfo[nIndex].bUsed)
+    SFMInfo* pInfo = &s_FMInfoUnlisted;
+    for (; nIndex < FM_INFO_MAX; ++nIndex)
     {
-        ++nIndex;
-        if (nIndex >= FM_INFO_MAX)
-            return NULL;
+        if (!g_FMInfo[nIndex].bUsed || !IsOwnerRunning(g_FMInfo[nIndex].dwProcessId))
+        {
+            pInfo = &g_FMInfo[nIndex];
+            break;
+        }
     }
 
-    SFMInfo* pInfo = &g_FMInfo[nIndex];
     pInfo->nIndex = nIndex;
     pInfo->bUsed = 1;
+    pInfo->nOpenFiles = 0;
     pInfo->adwReserved[0] = 0;
     pInfo->adwReserved[1] = 0;
     pInfo->qwBytesTransferred = 0;
-    // BUG(GFX-003): nOpenFiles keeps the value of the previous user of the entry.
     strcpy(pInfo->szName, pszContainerName);
     GetLocalTime(&pInfo->stOpened);
     pInfo->dwProcessId = GetCurrentProcessId();

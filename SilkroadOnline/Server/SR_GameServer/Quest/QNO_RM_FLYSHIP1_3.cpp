@@ -116,9 +116,8 @@ int CQNO_RM_FLYSHIP1_3::OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* 
         SendFlyshipMessage(pPlayer, "SN_TALK_QNO_RM_FLYSHIP1_3_10");
         if (!pPlayer->SearchHaveCatchMob(m_pCatchMonster->m_dwRefObjID))
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         pPlayer->DeleteCatchCOS(m_pCatchMonster->m_dwRefObjID);
@@ -200,7 +199,7 @@ int CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
         {
             if (!HasReward(pPlayer))
             {
-                if (QuestScript::InquireItem(pPlayer, s_pszFlyshipItem, 2, (DWORD)-1) > 0)
+                if (QuestScript::InquireItem(pPlayer, s_pszFlyshipItem, 2, (DWORD)-1) != 0)
                 {
                     pMenu->m_dwPage = 0;
                     return ShowFlyshipMenu(pPlayer, m_dwID, m_pszTalkCannot, &m_apszAnswer[0], 1,
@@ -267,17 +266,16 @@ int CQNO_RM_FLYSHIP1_3::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPl
         sBasicQuestData* pPayData = FlyshipQuestData(pPlayer, m_dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             break;
         }
         if (!pPlayer->SearchHaveCatchMob(m_pCatchMonster->m_dwRefObjID))
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463). The menu stays.
+            // The menu stays.
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             return 0;
         }
@@ -402,12 +400,9 @@ int CQNO_RM_FLYSHIP1_3::OnEvent30(IGObj* pPlayer, int nEvent, int nKind, IGObj* 
     }
     sBasicQuestData* pData = FlyshipQuestData(pPlayer, m_dwID);
     if (!pData || pData->m_w0A != 10)
-        return 0;
+        return (int)(DWORD_PTR)pData;
     if (pPlayer->SearchHaveCatchMob(m_pCatchMonster->m_dwRefObjID) == 1)
-    {
-        BSAssertFail();
-        return 0;
-    }
+        return BSAssertFail();
     GOBJ_PLACE place;
     place.dw00 = 0;
     place.dw04 = 0;

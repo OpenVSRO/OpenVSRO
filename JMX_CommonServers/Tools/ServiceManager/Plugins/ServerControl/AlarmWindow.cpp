@@ -197,14 +197,13 @@ bool CAlarmWindow::InsertAlarmItem(WORD wBodyID, const char* pszModule, const ch
     ListView_SetItemTextF(m_hList, nItem, ALARM_COLUMN_ID, "%d", wBodyID);
     ListView_SetItemTextF(m_hList, nItem, ALARM_COLUMN_SHARD, "%s",
                           pBody->pShard ? pBody->pShard->szName : "###");
-    // BUG(SMCSC-001): the module name, the description and the time are passed as the format
-    // string.
-    ListView_SetItemTextF(m_hList, nItem, ALARM_COLUMN_MODULE, pszModule);
-    ListView_SetItemTextF(m_hList, nItem, ALARM_COLUMN_DESCRIPTION, pszDesc);
+    // The texts go through "%s" (the binary passes them as the format).
+    ListView_SetItemTextF(m_hList, nItem, ALARM_COLUMN_MODULE, "%s", pszModule);
+    ListView_SetItemTextF(m_hList, nItem, ALARM_COLUMN_DESCRIPTION, "%s", pszDesc);
     SYSTEMTIME stNow;
     GetLocalTime(&stNow);
     std::string strTime = Time_FormatLocalDateTime(&stNow);
-    ListView_SetItemTextF(m_hList, nItem, ALARM_COLUMN_TIME, strTime.c_str());
+    ListView_SetItemTextF(m_hList, nItem, ALARM_COLUMN_TIME, "%s", strTime.c_str());
     m_setAlarmBody.insert(wBodyID);
     return false;
 }
@@ -268,8 +267,8 @@ LRESULT CAlarmWindow::OnNotify(WPARAM wParam, LPARAM lParam)
         SetTextColor(pDraw->nmcd.hdc, RGB(255, 0, 0));
     else
         SetTextColor(pDraw->nmcd.hdc, RGB(0, 0, 0));
-    // BUG(SMCSC-001): the cell text is the format string.
-    Gdi_TextOutf(pDraw->nmcd.hdc, rc.left, rc.top, 0, szText);
+    // The texts go through "%s" (the binary passes them as the format).
+    Gdi_TextOutf(pDraw->nmcd.hdc, rc.left, rc.top, 0, "%s", szText);
     SetTextColor(pDraw->nmcd.hdc, RGB(0, 0, 0));
     return CDRF_SKIPDEFAULT;
 }

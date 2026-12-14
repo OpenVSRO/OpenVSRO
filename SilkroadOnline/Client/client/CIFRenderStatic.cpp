@@ -148,6 +148,9 @@ CIFRenderStatic::CIFRenderStatic()   // : CIFStatic() (0x64D5F0); m_camera (0xBA
 // are not freed), then ~CIFStatic (0x64D690).
 CIFRenderStatic::~CIFRenderStatic()
 {
+    // The entries are freed (their entities / models are left as the original leaves them).
+    for ( ModelVec::iterator it = m_vecModels.begin(); it != m_vecModels.end(); ++it )
+        delete *it;
 }
 
 // 0x561630
@@ -556,12 +559,11 @@ void CIFRenderStatic::RemoveModelByObjectId(DWORD dwRefObjId)
             if ( pEntry->pEntity->m_dwRefObjId != dwRefObjId )
                 continue;
             ReleaseModel(pEntry);
-            // BUG(CL-2142): the entry itself is not freed.
+            delete pEntry;
             m_vecModels.erase(it);
             return;
         }
-        // BUG(CL-2142): a bare model met on the way is released too.
-        ReleaseModel(pEntry);
+        // A bare model met on the way is left as it is (the original released it).
     }
 }
 
@@ -569,8 +571,10 @@ void CIFRenderStatic::RemoveModelByObjectId(DWORD dwRefObjId)
 void CIFRenderStatic::ClearModels()
 {
     for ( ModelVec::iterator it = m_vecModels.begin(); it != m_vecModels.end(); ++it )
+    {
         ReleaseModel(*it);
-    // BUG(CL-2142): the entries are not freed.
+        delete *it;
+    }
     m_vecModels.clear();
 }
 

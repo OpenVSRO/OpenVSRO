@@ -22,6 +22,8 @@ CChunkAllocatorST<sCertifyParam> g_CertifyParamPool;
 static void SendLoginAck(DWORD dwSessionID, BYTE byResult, BYTE byCode)
 {
     CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
+    if (!pReply)
+        return;
     pReply->SetOpcode(GATEWAY_MSG_LOGIN_ACK);
     pReply->WriteBytes(&byResult, 1);
     pReply->WriteBytes(&byCode, 1);
@@ -101,9 +103,9 @@ bool CUserCertifier_OverlapJob::Setup(CTask* pOwner, DWORD dwProcessIndex, DWORD
     m_wShardID = wShardID;
     if (m_pCertParam)
         m_pCertParam->Release();
-    m_pCertParam = NULL;
     m_pCertParam = CertParam_Alloc();
-    m_pCertParam->Clear();
+    if (!m_pCertParam)
+        return false;
     DWORD dwType = byContentID;
     m_pCertParam->dwType = dwType;
     m_pCertParam->strID.assign(pszID, strlen(pszID));
@@ -165,6 +167,13 @@ bool CUserCertifier_OverlapJob::OnComplete()
             g_pBSNet->GetSessionPeerAddress(m_pCertParam->dwSessionID, NULL,
                                             &m_pCertParam->dw258, &m_pCertParam->wPort);
             CMsg* pLogin = g_pBSNet->AllocMsg(FALSE);
+            if (!pLogin)
+            {
+                SendLoginAck(m_pCertParam->dwSessionID, 2, 6);
+                m_pCertParam->Release();
+                m_pCertParam = NULL;
+                return true;
+            }
             pLogin->SetOpcode(GATEWAY_MSG_LOGIN_GRANT_REQ);
             pLogin->WriteBytes(&m_pCertParam->dw258, 4);
             pLogin->WriteBytes(&m_pCertParam->dw0, 4);
@@ -248,11 +257,23 @@ bool CUserCertifier_OverlapJob::OnFail()
     m_dwCertifyElapsed = GetTickCount() - m_dwCertifyStart;
     UserCertifier_AddTimingStat(m_dwCertifyElapsed);
     if (!IsSessionStillValid())
+    {
+        if (m_pCertParam)
+            m_pCertParam->Release();
+        m_pCertParam = NULL;
         return false;
+    }
 
     if (m_nResult == CERTIFY_RESULT_WRONG_PASSWORD)
     {
         CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
+        if (!pMsg)
+        {
+            SendLoginAck(m_pCertParam->dwSessionID, 2, 6);
+            m_pCertParam->Release();
+            m_pCertParam = NULL;
+            return true;
+        }
         pMsg->SetOpcode(GATEWAY_MSG_VALIDATION_FAIL_REQ);
         BYTE byKind = 0;
         *pMsg << m_pCertParam->strID.c_str();
@@ -280,6 +301,8 @@ bool CUserCertifier_OverlapJob::OnFail()
 void CUserCertifier_OverlapJob::SendLoginFailure()
 {
     CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
+    if (!pReply)
+        return;
     pReply->SetOpcode(GATEWAY_MSG_LOGIN_ACK);
     BYTE byResult = 2;
     BYTE byCode;
@@ -328,7 +351,8 @@ void CUserCertifier_OverlapJob::SendLoginFailure()
 CUserCertifier_OverlapJob* UserCertifier_AllocJob()
 {
     CUserCertifier_OverlapJob* pJob = g_UserCertifierJobPool.Alloc();
-    pJob->AcquireId();
+    if (pJob)
+        pJob->AcquireId();
     return pJob;
 }
 
@@ -367,6 +391,8 @@ int UserCertifier_StartJob(CTask* pOwnerTask, DWORD dwSessionID, const char* psz
     DWORD dwTaskID;
     CTask* pTask = UserCertifier_NextProcess(&dwTaskID);
     CUserCertifier_OverlapJob* pJob = UserCertifier_AllocJob();
+    if (!pJob)
+        return CERTIFY_RESULT_ERROR;
     if (!pJob->Setup(pOwnerTask, dwTaskID - GATEWAY_TASK_CERTIFIER_FIRST, dwSessionID, pszID,
                      pszPassword, byContentID, wShardID))
     {
@@ -374,11 +400,9 @@ int UserCertifier_StartJob(CTask* pOwnerTask, DWORD dwSessionID, const char* psz
         return CERTIFY_RESULT_ERROR;
     }
     CServerProcessBase* pProcess = (CServerProcessBase*)pOwnerTask->GetJob();
+    // SendOverlapJob recycles the initialized job on allocation or queue failure.
     if (!pProcess->SendOverlapJob(pJob, pTask))
-    {
-        pJob->ReturnToPool();
         return CERTIFY_RESULT_ERROR;
-    }
     return 0;
 }
 

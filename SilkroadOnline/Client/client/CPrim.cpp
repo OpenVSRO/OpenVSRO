@@ -154,8 +154,8 @@ bool CPrim::CheckFileSignature(void* pLoader)
     if ((unsigned int)((FnRemaining)readerVtbl[35])(readerObj, ldr->context, 0) < 0xC)
         return false;                                                          // fewer than 12 header bytes
 
-    if ((DWORD)(ldr->cursor) + 12 > ldr->streamEnd)
-        ((CJArchiveFm*)pLoader)->Refill((DWORD)(ldr->cursor) + 12 - ldr->streamEnd);
+    if (!((CJArchiveFm*)pLoader)->EnsureBuffered(12))
+        return false;
 
     int* src = ldr->cursor;
     DWORD signature = (DWORD)src[1];

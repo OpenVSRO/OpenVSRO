@@ -163,9 +163,9 @@ void CIFSliderCtrl::SetPrimaryTextureName(LString strName, int nOption1, int nOp
     if ( strName.size() > 4 && g_pCGInterface )
     {
         LString strDisabled = strName.substr(0, strName.size() - 4);
-        if ( strDisabled.size() > 6 )
+        // Longer than the 8-character suffix (as in CIFButton).
+        if ( strDisabled.size() > 8 )
         {
-            // BUG(CL-1301): as in CIFButton, a base of 7 characters makes substr throw.
             LString strTail = strDisabled.substr(strDisabled.size() - 8, strName.size());
             if ( !(strTail == "_disable") )
             {

@@ -262,7 +262,10 @@ BOOL CBaseBillingMgr::CreateEventNotifier()
     for (unsigned i = 0; i < 1; ++i)
     {
         if (!m_pEventNotifier->CreateThread())
+        {
+            DeleteEventNotifier();
             return FALSE;
+        }
     }
     return TRUE;
 }
@@ -419,7 +422,7 @@ BOOL CBaseBillingMgr::ActivateNetwork()
 
 void CBaseBillingMgr::CloseSession()
 {
-    if (m_nState != BILLING_STATE_STOPPING)
+    if (m_nState != BILLING_STATE_STOPPING && m_nState != BILLING_STATE_ACTIVATED)
         return;
     if (!m_pINet)
         BSAssertFail();

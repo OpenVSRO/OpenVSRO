@@ -15,7 +15,7 @@ folders come from targets.py. A project whose code has no target of its own (BSL
 EngineCommon, NavMesh_new, ServerCommon, the quest scripts, ...: they are compiled into the
 targets that use them) is there for navigation only and is left out of the solution build;
 ServerFramework builds "all", the libraries. The built projects form a dependency chain, so the
-IDE never runs two builds at once. The Rust certification server runs cargo.
+IDE never runs two builds at once.
 
 Why the file lists are written out instead of using <ClCompile Include="...\**\*.cpp" />:
 Visual Studio cannot put wildcard items into folders (Solution Explorer shows one flat list per
@@ -66,7 +66,6 @@ PINNED = {
 SOURCES = 'cpp', 'c'
 HEADERS = 'h', 'hpp', 'inl'
 OTHERS = 'rc', 'def'
-RUST = 'rs', 'toml', 'xml', 'md'
 
 # What every compile of targets.py defines (CFLAGS), without the code generation switches; the
 # defines and include folders of a project beyond these come from its compiles in targets.py.
@@ -117,6 +116,7 @@ PROJECTS = [
     (FW, 'ClientNet', None, ['Common/Framework'], [], 'client'),
     (FW, 'ServerFramework', 'all', ['JMX_ServerFramework'], [], None),
     (COMMON, 'AgentServer', 'agent', ['JMX_CommonServers/AgentServer'], [], None),
+    (COMMON, 'CertificationServer', 'cert', ['JMX_CommonServers/CertificationServer'], [], None),
     (COMMON, 'DownloadServer', 'download', ['JMX_CommonServers/DownloadServer'], [], None),
     (COMMON, 'FarmManager', 'farm', ['JMX_CommonServers/FarmManager'], [], None),
     (COMMON, 'GatewayServer', 'gateway', ['JMX_CommonServers/GatewayServer'], [], None),
@@ -190,12 +190,8 @@ def project_settings(b, target, roots, flags_from):
     return output, defines, includes
 
 
-# The Rust certification / billing server: an MSBuild Makefile project that runs cargo (on PATH).
-CERT_FOLDER, CERT_NAME, CERT_ROOT = TOOLS, 'CertificationServer', 'tools/CertificationServer'
-
-# The two configurations: name, the macro build.cmd gets before the target, the build folder,
-# the cargo profile of the certification server.
-CONFIGS = [('Release', '', 'build', 'release'), ('Debug', 'FAST=1 ', 'build\\fast', 'debug')]
+# The two configurations: name, the macro build.cmd gets before the target, the build folder.
+CONFIGS = [('Release', '', 'build'), ('Debug', 'FAST=1 ', 'build\\fast')]
 
 VCXPROJ_TYPE = '{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}'
 FOLDER_TYPE = '{2150E333-8FDC-42A3-9474-1A3956D46DE8}'
@@ -213,10 +209,8 @@ def tracked(root):
     return [p for p in out.decode('utf-8').split('\0') if p]
 
 
-def classify(path, rust=False):
+def classify(path):
     ext = path.rsplit('.', 1)[-1].lower() if '.' in path else ''
-    if rust:
-        return 'None' if ext in RUST else None
     if ext in SOURCES:
         return 'ClCompile'
     if ext in HEADERS:
@@ -226,7 +220,7 @@ def classify(path, rust=False):
     return None
 
 
-def items(roots, exclude=(), rust=False):
+def items(roots, exclude=()):
     """[(item kind, path relative to ide\\, folder in Solution Explorer)], sorted.
 
     With one root the folders are the directories below it; with several roots each root is a
@@ -238,14 +232,14 @@ def items(roots, exclude=(), rust=False):
         label = None
         if isinstance(root, tuple):
             root, label = root
-        paths = [p for p in tracked(root) if classify(p, rust)
+        paths = [p for p in tracked(root) if classify(p)
                  and not any(p.startswith(x) for x in exclude)]
         label = label or root.rsplit('/', 1)[-1]
         for path in paths:
             parts = path[len(root) + 1:].split('/')[:-1]   # the directories, without the file
             if len(roots) > 1:
                 parts.insert(0, label)
-            found.append((classify(path, rust), '..\\' + path.replace('/', '\\'),
+            found.append((classify(path), '..\\' + path.replace('/', '\\'),
                           '\\'.join(parts)))
     return sorted(found, key=lambda i: (i[2].lower(), i[1].lower()))
 
@@ -328,7 +322,7 @@ def vcxproj(b, folder, name, target, roots, exclude, flags_from):
     comment.append('     Written by tools\\gen_ide_projects.py; run it again after adding or removing files. -->')
     project_header(out, name, comment)
 
-    for cfg, macro, build, _ in CONFIGS:
+    for cfg, macro, build in CONFIGS:
         cond = "'$(Configuration)|$(Platform)'=='%s|Win32'" % cfg
         exe = '$(RepoRoot)%s\\bin\\%s' % (build, output) if output else ''
         out.append('  <PropertyGroup Condition="%s">' % cond)
@@ -353,38 +347,6 @@ def vcxproj(b, folder, name, target, roots, exclude, flags_from):
 
     project_items(out, found)
     write(os.path.join(IDE, name + '.vcxproj'), '\n'.join(out) + '\n')
-    return found
-
-
-def cert_vcxproj():
-    found = items([CERT_ROOT], ('tools/CertificationServer/target/',), rust=True)
-    out = []
-    comment = ['<!-- %s (%s): the Rust certification / billing server (%s), built with cargo'
-               % (CERT_NAME, CERT_FOLDER, CERT_ROOT.replace('/', '\\')),
-               '     (cargo has to be on PATH). Written by tools\\gen_ide_projects.py. -->']
-    project_header(out, CERT_NAME, comment)
-    crate = '$(RepoRoot)%s' % CERT_ROOT.replace('/', '\\')
-    for cfg, _, _, profile in CONFIGS:
-        cond = "'$(Configuration)|$(Platform)'=='%s|Win32'" % cfg
-        flag = ' --release' if profile == 'release' else ''
-        exe = '%s\\target\\%s\\CertificationServer.exe' % (crate, profile)
-        out.append('  <PropertyGroup Condition="%s">' % cond)
-        out.append('    <OutDir>%s\\target\\%s\\</OutDir>' % (crate, profile))
-        out.append('    <IntDir>$(RepoRoot)build\\obj\\ide\\$(ProjectName)\\$(Configuration)\\</IntDir>')
-        out.append('    <NMakeBuildCommandLine>cargo build%s --manifest-path "%s\\Cargo.toml"'
-                   '</NMakeBuildCommandLine>' % (flag, crate))
-        out.append('    <NMakeReBuildCommandLine>cargo clean --manifest-path "%s\\Cargo.toml" &amp;&amp; '
-                   'cargo build%s --manifest-path "%s\\Cargo.toml"</NMakeReBuildCommandLine>'
-                   % (crate, flag, crate))
-        out.append('    <NMakeCleanCommandLine>cargo clean --manifest-path "%s\\Cargo.toml"'
-                   '</NMakeCleanCommandLine>' % crate)
-        out.append('    <NMakeOutput>%s</NMakeOutput>' % exe)
-        out.append('    <LocalDebuggerCommand>%s</LocalDebuggerCommand>' % exe)
-        out.append('    <LocalDebuggerWorkingDirectory>%s</LocalDebuggerWorkingDirectory>' % crate)
-        out.append('    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>')
-        out.append('  </PropertyGroup>')
-    project_items(out, found)
-    write(os.path.join(IDE, CERT_NAME + '.vcxproj'), '\n'.join(out) + '\n')
     return found
 
 
@@ -438,7 +400,6 @@ def props():
 def solution():
     # (solution folder, name, built by the solution build)
     projects = [(p[0], p[1], p[2] is not None) for p in PROJECTS]
-    projects.append((CERT_FOLDER, CERT_NAME, True))
     out = []
     out.append('')
     out.append('Microsoft Visual Studio Solution File, Format Version 12.00')
@@ -514,10 +475,6 @@ def main():
         filters(project[1], found)
         total += len(found)
         names.append(project[1])
-    found = cert_vcxproj()
-    filters(CERT_NAME, found)
-    total += len(found)
-    names.append(CERT_NAME)
     solution()
     # Project files of earlier layouts.
     for f in os.listdir(IDE):

@@ -167,17 +167,17 @@ bool CMainWindow::OnMsg(CMsg* pMsg, CMassiveMsg* pMassive)
 // 0x10001A90
 void CMainWindow::ClearArticles()
 {
-    // BUG(SMCNT-001): the walk asks for the next *selected* row (LVNI_SELECTED), so only the
-    // article of the selected row is freed; the others leak when the list is emptied.
-    LRESULT nItem = SendMessageA(m_hArticleList, LVM_GETNEXTITEM, (WPARAM)-1, LVNI_SELECTED);
-    do
+    // Every row's article is freed (the binary walks the *selected* rows, LVNI_SELECTED, so
+    // only the selected row's article is freed and the others leak).
+    LRESULT nItem = SendMessageA(m_hArticleList, LVM_GETNEXTITEM, (WPARAM)-1, LVNI_ALL);
+    while (nItem != -1)
     {
         NOTICE_ARTICLE* pArticle = (NOTICE_ARTICLE*)ListView_GetItemParam(m_hArticleList,
                                                                          (int)nItem);
         if (pArticle)
             delete pArticle;
-        nItem = SendMessageA(m_hArticleList, LVM_GETNEXTITEM, nItem, LVNI_SELECTED);
-    } while (nItem != -1);
+        nItem = SendMessageA(m_hArticleList, LVM_GETNEXTITEM, nItem, LVNI_ALL);
+    }
     SendMessageA(m_hArticleList, LVM_DELETEALLITEMS, 0, 0);
 }
 

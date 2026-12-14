@@ -105,8 +105,10 @@ namespace
             }
             DWORD dwField = dwKey - KEY_CONFIG_STRIDE * nConfig;
 
-            // BUG(CL-1406): nConfig is not checked against SDisplaySettings::CONFIG_COUNT; a key of
-            // 201..500 or above 700 writes past aConfig.
+            // A key of 201..500 or above 700 names no configuration: an unknown key (the original
+            // writes past aConfig).
+            if ( nConfig >= SDisplaySettings::CONFIG_COUNT )
+                return NULL;
             SDisplayConfig& config = pDisplay->aConfig[nConfig];
             if ( dwField >= KEY_CONFIG_LEVEL_FIRST && dwField <= KEY_CONFIG_LEVEL_LAST )
             {

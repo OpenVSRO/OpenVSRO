@@ -30,7 +30,8 @@ public:
     // and a new one taken (none when nWidth or nHeight is 0). 0.
     int ResizeRegion(int nWidth, int nHeight, STexDescEG* pDesc);
     // 0xBC47F0 (index AllocRegion_TexDesc): take a strip nWidth x nHeight (nHeight <= 512) for the
-    // released pDesc from a page of the power-of-two width with room for it. 0.
+    // released pDesc from a page of the power-of-two width with room for it. 0, or -1 without a page
+    // or a free run (pDesc stays released).
     int AllocRegion(int nWidth, int nHeight, STexDescEG* pDesc);
     // 0xBC4400: give back the strip of pDesc; a page with no strip left is dropped and freed.
     void ReleaseRegion(STexDescEG* pDesc);

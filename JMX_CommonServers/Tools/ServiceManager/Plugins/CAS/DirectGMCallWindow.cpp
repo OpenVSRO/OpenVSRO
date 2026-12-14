@@ -22,12 +22,14 @@ enum
 // 0x10001C60
 CDirectGMCallWindow::CDirectGMCallWindow()
 {
+    m_pPending = new PendingCalls;
     m_hShard = NULL;
 }
 
 // 0x10001CE0
 CDirectGMCallWindow::~CDirectGMCallWindow()
 {
+    delete m_pPending;
 }
 
 // 0x10001D30
@@ -43,8 +45,8 @@ bool CDirectGMCallWindow::Create(HINSTANCE hInstance, CWindowBase* pParent)
     for (CertShardList::iterator it = pList->begin(); it != pList->end(); ++it)
     {
         CERT_SHARD* pShard = *it;
-        // BUG(SMCCAS-001): the shard's name is the format string of the combo box item.
-        ComboBox_AddStringFmtWithData(m_hShard, pShard->wID, (const char*)pShard + 4);
+        // The name goes through "%s" (the binary passes it as the format).
+        ComboBox_AddStringFmtWithData(m_hShard, pShard->wID, "%s", (const char*)pShard + 4);
     }
     ComboBox_SetCurSel(m_hShard, 0);
     return true;
@@ -68,14 +70,27 @@ LRESULT CDirectGMCallWindow::OnCreateGMCall(WPARAM /*wParam*/, LPARAM /*lParam*/
         SMLog(SM_LOG_WARNING, "Type Character Name Plz..");
         return 0;
     }
+    // 0x800A echoes the exact name but no shard. Keep each name unambiguous.
+    if (!wManagerID || m_pPending->find(strCharName) != m_pPending->end())
+    {
+        SMLog(SM_LOG_WARNING, "Shard unavailable or lookup already pending for [%s].", strCharName.c_str());
+        return 0;
+    }
     CMsg* pMsg = g_pSMNet->AllocMsg(CAS_OP_RELAY_TO_BODY);
+    if (!pMsg)
+        return 0;
     WORD wOpcode = CAS_OP_ONLINE_CHAR_JID_REQ;
     BYTE byFor = CAS_JID_FOR_DIRECT_CALL;
     *pMsg << wManagerID;
     *pMsg << wOpcode;
     *pMsg << byFor;
     *pMsg << strCharName.c_str();
-    g_pSMNet->SendMsg(pMsg);
+    (*m_pPending)[strCharName] = wShardID;
+    if (!g_pSMNet->SendMsg(pMsg))
+    {
+        m_pPending->erase(strCharName);
+        return 0;
+    }
     SetItemText(IDC_CHAR_NAME, "");
     return 0;
 }
@@ -87,12 +102,15 @@ void CDirectGMCallWindow::OnOnlineCharJIDAck(CMassiveMsg* pMassive)
     DWORD dwJID;
     ReadMassiveString(pMassive, strCharName);
     pMassive->Read(&dwJID, 4);
+    PendingCalls::iterator it = m_pPending->find(strCharName);
+    if (it == m_pPending->end())
+        return;
+    WORD wShardID = it->second;
+    m_pPending->erase(it);
     if (dwJID == (DWORD)-1)
     {
         SMLog(SM_LOG_WARNING, "Character [%s] is not exists or offline.", strCharName.c_str());
         return;
     }
-    // BUG(SMCCAS-008): the shard is the one selected now, not the one the request went to.
-    WORD wShardID = (WORD)ComboBox_GetCurSelData(m_hShard);
     CGMCallManager::GetInstance()->Invite(strCharName, wShardID, m_hInstance, 0, dwJID);
 }

@@ -384,12 +384,12 @@ void CIFGGMenu::ClearGuideSlots()
 // 0x7675A0
 void CIFGGMenu::BuildGameGuideSlots()
 {
-    // BUG(CL-2176): a row whose column 4 is neither 0 (heading) nor 1 (entry) creates nothing, but the
-    // window of the previous row (an unset pointer for the first row) is listed again under its id.
-    CIFWnd* pSlot = NULL;
+    // A row whose column 4 is neither 0 (heading) nor 1 (entry) creates and lists nothing (the original
+    // lists the window of the previous row again).
     LList<CGameGuideData*>::Type& lstGuides = g_GlobalDataManager.m_listGameGuide;
     for ( LList<CGameGuideData*>::Type::iterator it = lstGuides.begin(); it != lstGuides.end(); ++it )
     {
+        CIFWnd* pSlot = NULL;
         const SGameGuideRecord* pRecord = (*it)->GetData();
         RECT rc = { 0, 0, ROW_WIDTH, ROW_HEIGHT };
         if ( pRecord->dwID >= EVENT_ID_BASE )
@@ -410,6 +410,8 @@ void CIFGGMenu::BuildGameGuideSlots()
             pEntry->SetGuideData(pRecord->dwID, COLOR_NORMAL);
             pSlot = pEntry;
         }
+        if ( !pSlot )
+            continue;
         m_lstSlots.push_back(pSlot);
         m_mapSlots.insert(SlotMap::value_type(pRecord->dwID, pSlot));
     }

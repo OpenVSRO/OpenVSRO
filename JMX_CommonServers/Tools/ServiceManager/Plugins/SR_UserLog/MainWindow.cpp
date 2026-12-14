@@ -33,12 +33,10 @@ bool CMainWindow::Create(HINSTANCE hInstance, HWND hParent)
     m_Tabs.AddTab("ServiceManager", m_SMLog.m_hWnd);
 
     const CertDivisionList* pDivisions = g_pSMArch->GetDivisionList();
-    // BUG(SMCUL-001): accessing the front of an empty division list throws.
-    if (pDivisions->empty())
-        throw std::out_of_range("invalid list<T> subscript");
+    // An empty division list gives an empty name (the binary's front() throws).
     char szName[MAX_PATH];
     sprintf_s(szName, _countof(szName), "Silkroad Online - %s",
-              pDivisions->front()->szName);
+              pDivisions->empty() ? "" : pDivisions->front()->szName);
     m_Tabs.AddTab(szName, m_GameLog.m_hWnd);
 
     if (!m_SiegeLog.Create(hInstance, m_Tabs.m_hWnd))

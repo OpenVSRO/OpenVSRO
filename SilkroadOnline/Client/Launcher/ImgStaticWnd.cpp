@@ -19,6 +19,8 @@ CImgStaticWnd::CImgStaticWnd()
     m_byState = 0;
     m_bHover = 0;
     m_bImageOnly = 0;
+    m_hFontBold = NULL;
+    m_hFontNormal = NULL;
 }
 
 BEGIN_MESSAGE_MAP(CImgStaticWnd, CStatic)
@@ -50,7 +52,7 @@ void CImgStaticWnd::PreSubclassWindow()
     ::SetWindowLongA(GetSafeHwnd(), GWL_STYLE, GetStyle() | SS_NOTIFY);
     char szText[MAX_PATH];
     GetWindowText(szText, MAX_PATH);
-    SetWinHelpHandCursor(m_hWnd, STM_SETIMAGE, m_hCursor, 2 * MAX_PATH);
+    SetHandCursor(m_hWnd, STM_SETIMAGE, m_hCursor);
     CStatic::PreSubclassWindow();
     ::SendMessageA(m_hWnd, STM_SETIMAGE, IMAGE_CURSOR, (LPARAM)m_hCursor);
 }
@@ -82,8 +84,6 @@ BOOL CImgStaticWnd::CalcRects()
                    pt.x - rcParent.left + nWidth, pt.y - rcParent.top + nHeight);
 }
 
-// BUG(LD-100): the back buffer and the images are deleted while selected (MemDC.h).
-// BUG(LD-126): the two fonts are never deleted.
 BOOL CImgStaticWnd::LoadImages(const char* pszNormal, const char* pszHover,
                                const char* pszSelected)
 {
@@ -130,8 +130,10 @@ void CImgStaticWnd::OnMouseMove(UINT nFlags, CPoint point)
     }
 }
 
-BOOL CImgStaticWnd::OnSetCursor(CWnd*, UINT, UINT)
+BOOL CImgStaticWnd::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 {
+    if (!m_hCursor)
+        return CStatic::OnSetCursor(pWnd, nHitTest, message);
     ::SetCursor(m_hCursor);
     return TRUE;
 }
@@ -203,19 +205,21 @@ HBRUSH CImgStaticWnd::CtlColor(CDC*, UINT)
     return (HBRUSH)GetStockObject(NULL_BRUSH);
 }
 
-// BUG(LD-125): the second DeleteDC is again the back buffer's instead of the normal image's;
-// the image DCs keep their bitmaps until the destructor deletes them.
 void CImgStaticWnd::OnClose()
 {
-    if (m_back.pOldBitmap)
+    DeleteMemDC(m_back.dc);
+    DeleteMemDC(m_normal.dc);
+    DeleteMemDC(m_hover.dc);
+    DeleteMemDC(m_selected.dc);
+    if (m_hFontBold)
     {
-        m_back.dc.SelectObject(m_back.pOldBitmap);
-        m_back.dc.DeleteDC();
+        DeleteObject(m_hFontBold);
+        m_hFontBold = NULL;
     }
-    if (m_normal.pOldBitmap)
+    if (m_hFontNormal)
     {
-        m_normal.dc.SelectObject(m_normal.pOldBitmap);
-        m_back.dc.DeleteDC();
+        DeleteObject(m_hFontNormal);
+        m_hFontNormal = NULL;
     }
     CStatic::OnClose();
 }

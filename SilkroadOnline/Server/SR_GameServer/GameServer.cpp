@@ -78,10 +78,13 @@ DWORD WINAPI CGameServer::EndlessLoopCheckerThread(LPVOID)
         volatile LONG lTick = 0;
         InterlockedExchange(&lTick, g_pMainProcess->m_dwLoopTick);
         DWORD dwTick = (DWORD)lTick;
-        // BUG(GS-001): until the main process' loop has turned once (tick 0) the thread spins
-        // without sleeping.
+        // Until the main process' loop has turned once (tick 0) the thread sleeps and checks
+        // again (the binary jumps back without sleeping and spins).
         if (!dwTick)
+        {
+            Sleep(1000);
             continue;
+        }
         if (dwStuckTick)
         {
             if (dwPrevStuckTick != dwTick)

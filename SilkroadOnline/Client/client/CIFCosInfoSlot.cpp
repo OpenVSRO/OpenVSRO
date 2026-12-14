@@ -156,9 +156,8 @@ void CIFCosInfoSlot::UpdateRemainingDuration(int nKind, int nSeconds)
     else if ( time.nHours != 0 )
         pTime->SetText(FormatToStaticWString(L"%d%s %d%s", time.nHours, Text(s_szHour), time.nMinutes,
                                              Text(s_szMinute)));
-    // BUG(CL-2178): the skill cooldown row (kind 0) skips the minutes step, so below an hour it shows
-    // only the seconds (and nothing new on a whole minute).
-    else if ( nKind == STATUS_INVENTORY && time.nMinutes != 0 )
+    // (The original has this step only for the inventory row, kind 1.)
+    else if ( time.nMinutes != 0 )
         pTime->SetText(FormatToStaticWString(L"%d%s", time.nMinutes, Text(s_szMinute)));
     else if ( time.nSeconds != 0 )
         pTime->SetText(FormatToStaticWString(L"%d%s", time.nSeconds, Text(s_szSecond)));

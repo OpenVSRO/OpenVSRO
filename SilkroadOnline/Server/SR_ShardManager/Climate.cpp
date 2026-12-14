@@ -129,8 +129,8 @@ bool CClimate::RollWeather()
     m_dwWeatherStart = dwNow;
 
     BYTE byProbSnow = m_pRef->ProbSnow;
-    BYTE byProbSnowOrRain = (BYTE)(m_pRef->ProbSnow + m_pRef->ProbRain);
-    BS_ASSERT(byProbSnowOrRain <= 100);
+    int nProbSnowOrRain = m_pRef->ProbSnow + m_pRef->ProbRain;
+    BS_ASSERT(nProbSnowOrRain <= 100);
     m_byTargetWeather = m_byWeather;
     m_byTargetAmount = m_byAmount;
     m_dwWeatherDuration = 0;
@@ -141,20 +141,15 @@ bool CClimate::RollWeather()
     {
         m_byTargetWeather = CLIMATE_SNOW;
         m_byStepFunc = CLIMATE_SNOW;
-        // BUG(SM-101): the sum wraps in a BYTE, so the clamp to 255 never applies.
-        byAmount = (BYTE)(m_pRef->Snowfall + abs(rand()) % (m_pRef->SnowfallVariance + 1));
-        m_byTargetAmount = byAmount;
-        if (byAmount >= 0xFF)
-            byAmount = 0xFF;
+        int nAmount = m_pRef->Snowfall + abs(rand()) % (m_pRef->SnowfallVariance + 1);
+        byAmount = (BYTE)(nAmount > 255 ? 255 : nAmount);
     }
-    else if (nRoll <= byProbSnowOrRain)
+    else if (nRoll <= nProbSnowOrRain)
     {
         m_byTargetWeather = CLIMATE_RAIN;
         m_byStepFunc = CLIMATE_RAIN;
-        byAmount = (BYTE)(m_pRef->Rainfall + abs(rand()) % (m_pRef->RainfallVariance + 1));
-        m_byTargetAmount = byAmount;
-        if (byAmount >= 0xFF)
-            byAmount = 0xFF;
+        int nAmount = m_pRef->Rainfall + abs(rand()) % (m_pRef->RainfallVariance + 1);
+        byAmount = (BYTE)(nAmount > 255 ? 255 : nAmount);
     }
     else
     {

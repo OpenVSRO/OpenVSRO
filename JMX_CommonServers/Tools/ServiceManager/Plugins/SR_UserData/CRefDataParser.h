@@ -7,11 +7,9 @@
 // 0x10040290: reads the whole UTF-16 file (its first code unit, the byte order mark, is skipped)
 // and returns it in the ANSI code page in a new[] buffer; NULL when the file cannot be opened or
 // the text is empty.
-// BUG(SMCUD-054): the UTF-16 buffer is not freed when the text is empty.
 char* RefText_LoadFile(const char* pszFile);
 // 0x100404A0: copies the field at pszSrc (up to a tab or a CR LF) into pszDst and returns the
 // start of the next field, NULL at the end of the text.
-// BUG(SMCUD-053): a field without tab or CR LF is read past the end of the text.
 char* RefText_NextField(char* pszSrc, char* pszDst);
 
 // Reads a reference text field by field (RTTI CRefDataParser, vftable 0x100A78BC, 1 slot: the

@@ -222,11 +222,12 @@ bool ServerBody_UpdateStatusAndNotify(DWORD dwCordID, DWORD dwStatus, DWORD dwEx
 // Sends pMassive to the notify bodies and sessions except dwExcludeSession, then frees it.
 void ServerBody_BroadcastToNotifySetsAndFree(ServerFramework::CMassiveMsg* pMassive,
                                              DWORD dwExcludeSession);
-// Sends pMsg through the body's route and releases it; false (message kept) without a route.
+// On success consumes the caller's reference. On any failure the caller keeps it.
 bool ServerBody_SendMsg(WORD wBodyID, CMsg* pMsg);
 
 // A session to a peer server is up: binds it to the matching cord. Returns the cord or NULL.
-SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleName);
+SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleName,
+                                      bool* pRefused = NULL);
 SERVER_CORD* ServerCord_OnClosed(DWORD dwSessionID);
 // Starts keep-alive connects for the cords this server opens.
 bool ServerCord_ConnectOutgoingCords();

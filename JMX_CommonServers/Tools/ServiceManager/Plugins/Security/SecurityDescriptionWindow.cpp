@@ -169,9 +169,9 @@ void CSecurityDescriptionWindow::AddDescriptionRow(CERT_DATA_SETTING* pDesc)
     int nItem = (int)ListView_AppendItemText(m_hDescList, pDesc->szName,
                                              (LPARAM)pDesc);
     ListView_SetItemTextF(m_hDescList, nItem, SD_COLUMN_INDEX, "%d", pDesc->dwValue);
-    // BUG(SMCSEC-001): the name and the description are used as format strings.
-    ListView_SetItemTextF(m_hDescList, nItem, SD_COLUMN_NAME, pDesc->szName);
-    ListView_SetItemTextF(m_hDescList, nItem, SD_COLUMN_DESCRIPTION, pDesc->szDesc);
+    // The texts go through "%s" (the binary passes them as the format).
+    ListView_SetItemTextF(m_hDescList, nItem, SD_COLUMN_NAME, "%s", pDesc->szName);
+    ListView_SetItemTextF(m_hDescList, nItem, SD_COLUMN_DESCRIPTION, "%s", pDesc->szDesc);
 }
 
 // 0x10001A00
@@ -180,10 +180,10 @@ void CSecurityDescriptionWindow::AddGroupRow(CERT_DATA_GROUP* pGroup)
     int nItem = (int)ListView_AppendItemText(m_hGroupList, pGroup->szName,
                                              (LPARAM)pGroup);
     ListView_SetItemTextF(m_hGroupList, nItem, SD_COLUMN_INDEX, "%d", pGroup->byID);
-    // BUG(SMCSEC-001): the name and the description are used as format strings.
-    ListView_SetItemTextF(m_hGroupList, nItem, SD_COLUMN_NAME, pGroup->szName);
+    // The texts go through "%s" (the binary passes them as the format).
+    ListView_SetItemTextF(m_hGroupList, nItem, SD_COLUMN_NAME, "%s", pGroup->szName);
     ListView_SetItemTextF(m_hGroupList, nItem, SD_COLUMN_DESCRIPTION,
-                          pGroup->szDesc);
+                          "%s", pGroup->szDesc);
 }
 
 // 0x10001A70: the item data is the assignment.
@@ -192,8 +192,8 @@ void CSecurityDescriptionWindow::AddAssignRow(CERT_DATA_GROUP_IP* pAssign,
 {
     int nItem = (int)ListView_AppendItemText(m_hAssignList, pDesc->szName,
                                              (LPARAM)pAssign);
-    // BUG(SMCSEC-001): the name is used as a format string.
-    ListView_SetItemTextF(m_hAssignList, nItem, 0, pDesc->szName);
+    // The texts go through "%s" (the binary passes them as the format).
+    ListView_SetItemTextF(m_hAssignList, nItem, 0, "%s", pDesc->szName);
 }
 
 // 0x10001C00: right click on a list opens its menu; a change in the group list shows the
@@ -300,12 +300,12 @@ LRESULT CSecurityDescriptionWindow::OnDescriptionMenu()
         {
             if ((*it)->dwIP == pDesc->dwValue)
             {
-                // BUG(SMCSEC-002): an assignment to an unknown group gives NULL + 1.
+                // An unknown group shows an empty name (the binary reads NULL + 1).
                 CERT_DATA_GROUP* pOwner = g_pSMArch->FindSecurityGroup((*it)->byGroupID);
                 SMLog(SM_LOG_WARNING,
                       "cannot delete security description : ^2description is assigned by "
                       "security group [^4%s^2]",
-                      (const char*)pOwner + 1);
+                      pOwner ? (const char*)pOwner + 1 : "");
                 return 0;
             }
         }

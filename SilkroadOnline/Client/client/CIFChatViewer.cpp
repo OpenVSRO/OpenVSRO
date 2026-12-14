@@ -556,9 +556,10 @@ void CIFChatViewer::OnChatTabClicked()
 // 0x7AC310
 void CIFChatViewer::OnChatLineClicked(const int* /*pInfo*/, const void* /*pArgument*/)
 {
-    // BUG(CL-2150): without a matching board the viewer itself is read as a list control.
+    // A click from no known board, or without a selected line, is ignored (the original reads the
+    // viewer itself as a list control and the selection without a test).
     const DWORD dwSenderId = (DWORD)CGWnd::GetMessageSenderId();
-    CIFListCtrl* pBoard = reinterpret_cast<CIFListCtrl*>(this);
+    CIFListCtrl* pBoard = NULL;
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         if ( m_apBoards[i]->GetWindowId() == dwSenderId )
@@ -568,8 +569,13 @@ void CIFChatViewer::OnChatLineClicked(const int* /*pInfo*/, const void* /*pArgum
         }
     }
 
+    if ( !pBoard )
+        return;
+    SIFListItem* pSelected = pBoard->GetSelectedItem();
+    if ( !pSelected )
+        return;
     LWString strLine;
-    pBoard->GetSelectedItem()->pFont->GetText(&strLine);
+    pSelected->pFont->GetText(&strLine);
     if ( strLine.empty() )
         return;
     const LWString::size_type nColon = strLine.find(L':');
@@ -863,9 +869,10 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
     }
     else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PARTY_EXPEL") )
     {
-        if ( g_charDependentData.IsPartyActive() && g_charDependentData.IsLocalPartyLeader() )
+        // The name is needed, as for the other commands (the original reads past the arguments).
+        if ( vecArgs.size() >= 2 && g_charDependentData.IsPartyActive()
+             && g_charDependentData.IsLocalPartyLeader() )
         {
-            // BUG(CL-2151): no argument count test: "/expel" alone reads past the arguments.
             SPartyMember* pMember = g_charDependentData.FindPartyPlayerByName(vecArgs[1]);
             if ( pMember )
             {

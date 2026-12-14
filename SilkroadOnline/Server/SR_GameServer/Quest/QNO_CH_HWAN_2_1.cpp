@@ -86,7 +86,7 @@ QUEST_ON_SETUP_INSTANCE_TIME_WORLD(QNO_CH_HWAN_2_1)
 // QNO_CH_HWAN_2_1::OnEnterWorld::vf01 (0x901150; C140 porter).
 QUEST_ON_ENTER_WORLD_SOLDIER(QNO_CH_HWAN_2_1, "DOCTOR")
 
-// QNO_CH_HWAN_2_1::OnUpdate::vf01 (0x900510; C140 porter; GS-3950 / GS-3995).
+// QNO_CH_HWAN_2_1::OnUpdate::vf01 (0x900510; C140 porter; GS-3995).
 QUEST_ON_UPDATE_HWAN_SOLDIER(QNO_CH_HWAN_2_1,
     "MOB_QT_CH_SOLDIER_02_1", 22966, 893.0f, 52.0f, 1087.0f, QNO_CH_HWAN_2_1::OnDeadForSoldier_2_1,
     "MOB_QT_CH_SOLDIER_02_2", 22966, 893.0f, 52.0f, 1087.0f, QNO_CH_HWAN_2_1::OnDeadForSoldier_2_2,
@@ -234,28 +234,12 @@ int CQNO_CH_HWAN_2_1::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
 
 // vf32 (0x902640; event 14). In the quest's instance world (the WORD of the player's world
 // against m_570): a set mission mask and the seconds left are each counted down by one and
-// saved. The binary returns void (0 here).
+// saved. After the null player check the AX world load and both saves match CountDownInWorld.
 int CQNO_CH_HWAN_2_1::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     if (!pPlayer)
         return 0;
-    sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    if (!pData)
-        return 0;
-    GOBJ_POSITION pos;
-    if (pPlayer->GetWorldID(&pos)->wGameWorldID != m_570.wValue)
-        return 0;
-    if (pData->m_byMissionMask)
-    {
-        --pData->m_byMissionMask;
-        pPlayer->SaveQuestNow(m_dwID);
-    }
-    if (pData->m_byRemainTime)
-    {
-        --pData->m_byRemainTime;
-        pPlayer->SaveQuestNow(m_dwID);
-    }
-    return 0;
+    return QuestScript::CountDownInWorld(this, pPlayer);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -303,9 +287,9 @@ const sQHwan141Text CQNO_EU_HWAN_1_4_1::s_Text =
         "SN_TALK_QNO_EU_HWAN_1_4_1_13",
         "SN_TALK_QNO_EU_HWAN_1_4_1_14"
     },
-    "SN_TALK_QNO_EU_EASTEU_14_1_11",
+    "SN_TALK_QNO_EU_HWAN_1_4_1_11",
     "ITEM_QNO_EU_HWAN_1_4_10",
-    TRUE        // BUG(GS-3871): every item but _04 is taken as the fetch item
+    FALSE       // GS-3871: only the registered _04 fetch item
 };
 
 // ---------------------------------------------------------------------------------------------

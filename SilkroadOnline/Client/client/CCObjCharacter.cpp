@@ -273,11 +273,9 @@ float CCObjCharacter::GetBodyScale() const
 {
     if (m_byBodyShape == 0xFF)
         return 0.0f;
-    const int nPreset = m_byBodyShape & 0xF;
-    // BUG(CL-1902): the original indexes its 5-entry table with the whole low nibble (5..15 read the
-    // bytes that follow it); those presets give 0 here.
+    int nPreset = m_byBodyShape & 0xF;
     if (nPreset >= 5)
-        return 0.0f;
+        nPreset = 0;    // as SetBodyShape
     return s_afBodyScales[nPreset];
 }
 
@@ -1190,9 +1188,10 @@ void CCObjCharacter::AddEquipmentSetSlot(BYTE nBit, DWORD dwItemId)
 void CCObjCharacter::RemoveEquipmentSetSlot(BYTE nBit, DWORD dwItemId)
 {
     g_GlobalDataManager.FindSetItemGroup(g_GlobalDataManager.GetItemData(dwItemId)->dwSetId);
-    // BUG(CL-1903): the set is assumed tracked (no end check), and an emptied tracker is erased
-    // without being freed.
+    // A set that is not tracked is left alone; an emptied tracker is freed (as ClearEquipmentSets).
     EquipSetMap::iterator it = m_mapEquipSets.find(g_GlobalDataManager.GetItemData(dwItemId)->dwSetId);
+    if (it == m_mapEquipSets.end())
+        return;
     SEquipSetTrack* pTrack = it->second;
     const DWORD dwBit = 1u << nBit;
     if (pTrack->dwSlotMask & dwBit)
@@ -1201,7 +1200,10 @@ void CCObjCharacter::RemoveEquipmentSetSlot(BYTE nBit, DWORD dwItemId)
         --pTrack->nCount;
     }
     if (!pTrack->dwSlotMask)
+    {
+        free(pTrack);   // allocated with operator new (malloc in this CRT)
         m_mapEquipSets.erase(it);
+    }
 }
 
 // 0xA60080
@@ -1239,8 +1241,10 @@ void CCObjCharacter::RemoveEquipmentSetItem(DWORD dwItemId)
 {
     const SItemRecord* pItem = g_GlobalDataManager.GetItemData(dwItemId);
     g_GlobalDataManager.FindSetItemGroup(pItem->dwSetId);
-    // BUG(CL-1903): as RemoveEquipmentSetSlot (no end check, the emptied tracker leaks).
+    // As RemoveEquipmentSetSlot: an untracked set is left alone, an emptied tracker is freed.
     EquipSetMap::iterator it = m_mapEquipSets.find(g_GlobalDataManager.GetItemData(dwItemId)->dwSetId);
+    if (it == m_mapEquipSets.end())
+        return;
     SEquipSetTrack* pTrack = it->second;
     const DWORD dwBit = 1u << GetEquipSlotFromTypeId(pItem->wTypeBits);
     if (pTrack->dwSlotMask & dwBit)
@@ -1249,7 +1253,10 @@ void CCObjCharacter::RemoveEquipmentSetItem(DWORD dwItemId)
         pTrack->dwSlotMask &= ~dwBit;
     }
     if (!pTrack->dwSlotMask)
+    {
+        free(pTrack);   // allocated with operator new (malloc in this CRT)
         m_mapEquipSets.erase(it);
+    }
 }
 
 // 0xA60220
@@ -1312,8 +1319,9 @@ void CCObjCharacter::ApplyEquipmentSetModels(BOOL bEquip, DWORD dwItemId)
                 if (!m_slots[nSlot].dwItemId)
                     continue;
                 SItemRecord* pPiece = g_GlobalDataManager.GetItemData(m_slots[nSlot].dwItemId);
-                // BUG(CL-1904): a piece without model files also takes this branch and reads file [1].
-                if (pPiece && pPiece->m_vecAssocFileObj.size() != 1)
+                // A piece with two or more model files takes file [1] (the original lets a piece
+                // without model files in too and reads its file [1]).
+                if (pPiece && pPiece->m_vecAssocFileObj.size() > 1)
                 {
                     pPiece->strModelFile = *pPiece->m_vecAssocFileObj.at(1);
                     RemoveEquipVisual(m_slots[nSlot].dwVisualId, 1);

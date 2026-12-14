@@ -42,11 +42,7 @@ struct GAME_USER_INFO_TAIL
 // sub_436EE0
 CByteStream* CByteStream::WriteStdString(const std::string& str)
 {
-    const char* psz = str.c_str();
-    WORD wLength = (WORD)lstrlenA(psz);
-    this->Write<WORD>(wLength);
-    if (wLength)
-        WriteBytes(psz, wLength);
+    WriteString(str.c_str());
     return this;
 }
 
@@ -274,7 +270,6 @@ BOOL CLobby::LoadCharData(LobbyEntry* pEntry)
         BSAssertFail();
     if (GetSingleton_CMainProcess()->PostJobToTask(pJob, pTask))
         return TRUE;
-    pJob->ReturnToPool();                       // a job that could not be posted
     return FALSE;
 }
 
@@ -452,7 +447,6 @@ int CLobby::OnPCLeftWorld(CGObjPC* pPC)
             nResult = GetSingleton_CMainProcess()->PostJobToTask(pJob, pTask) ? 1 : 0;
             if (nResult)
                 return nResult;
-            pJob->ReturnToPool();               // the entry is removed below
         }
     }
 
@@ -464,13 +458,16 @@ int CLobby::OnPCLeftWorld(CGObjPC* pPC)
     pMsg->WriteBytes(&dwJID, 4);
     pMsg->WriteBytes(&byResult, 1);
     CMainProcess::SendToShardManager(pMsg);
-    // BUG(GS-161): when CanEnter refused the JID because it has an entry already, Remove
-    // deletes that entry and the new one is never deleted.
-    if (!Remove(dwJID))
+    if (pOwnEntry)
     {
-        if (pOwnEntry)
-            delete pOwnEntry;
+        // A repeated callback can refer to the same PC already owned by the lobby.
+        LobbyEntryMap::iterator it = m_mapEntry.find(dwJID);
+        if (it != m_mapEntry.end() && it->second && it->second->m_pPC == pPC)
+            pOwnEntry->m_pPC = NULL;
+        delete pOwnEntry;
     }
+    else
+        Remove(dwJID);
     return nResult;
 }
 

@@ -64,11 +64,10 @@ int CQNO_EU_FERRY2_1::SetupConfig()
 // with the answer 5 prepares the quest data and starts the quest with the accept text, another
 // answer the no-reward text; page 2 closes and updates the spots. Kind 2 otherwise, by page:
 // 0 / 2 close the menu and update the spots twice; 3 pays (step 1, slot 65 with 1; the logs as
-// in the item quests, BUG(GS-2464)) and gives the item of the reward answer (5: _02, 6: _03;
-// another answer is not paid) with "_10" and COMMON_EXIT (page 2; else the give log, BUG(GS-2464)), the menu
+// in the item quests) and gives the item of the reward answer (5: _02, 6: _03;
+// another answer is not paid) with "_10" and COMMON_EXIT (page 2; else the give log), the menu
 // stays; 4 closes, updates the spots, sends COMMON_END, then closes and updates again; another
-// page (and a failed pay) closes and updates. The binary returns void: eax is the last call's
-// result here.
+// page (and a failed pay) closes and updates.
 int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -112,8 +111,9 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                          m_adwNPCHandler01[0]);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;       // eax: the status (its low byte)
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
                                          m_adwNPCHandler01[0]);
@@ -121,7 +121,7 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;           // eax: nKind - 2
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage == 1)
@@ -139,7 +139,7 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
                                          m_adwNPCHandler01[0]);
         }
         if (pMenu->m_dwPage != 2)
-            return 0;       // eax: the page - 2
+            return (int)(pMenu->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
@@ -154,9 +154,8 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
     {
         if (!pData)
         {
-            // BUG(GS-2464): %d with the code name.
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             break;
         }
@@ -183,9 +182,8 @@ int CQNO_EU_FERRY2_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_FERRY2_1_10", &pszExit, 1,
                                          m_adwNPCHandler01[0]);
         }
-        // BUG(GS-2464): %d with the code name.
         nResult = g_pEventGameServer->Log(0x2000000,
-                                          "fail pay quest. because fail give item : %d[%d] - >%s",
+                                          "fail pay quest. because fail give item : %s[%d] - >%s",
                                           m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         return nResult;
     }

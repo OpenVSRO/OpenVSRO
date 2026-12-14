@@ -29,6 +29,13 @@ namespace
     const float kSunMoveThreshold   = 10000.0f;
     const BYTE  kFogByteThreshold   = 2;
 
+    // TRUE when the byte at nShift of the two colours differs by more than kFogByteThreshold.
+    BOOL FogByteChanged(D3DCOLOR dwOld, D3DCOLOR dwNew, int nShift)
+    {
+        int nDelta = (int)((dwOld >> nShift) & 0xFF) - (int)((dwNew >> nShift) & 0xFF);
+        return nDelta > kFogByteThreshold || nDelta < -kFogByteThreshold;
+    }
+
     // 0x00EC5958 (8 colours; IDA files them as off_): the star colours (0xFF000000 added).
     const D3DCOLOR s_adwStarColor[8] =
     {
@@ -419,18 +426,14 @@ BOOL SAtmosphere::UpdateSkyColors(const D3DXVECTOR3* pHorizonColor, const D3DXVE
         bChanged = TRUE;
     if ( fabs(m_fLastSunGlowSize - fSunGlowSize) > kColorThreshold )
         bChanged = TRUE;
-    // BUG(CL-1071): the scale is stored before the test, so its own size is tested, not its change:
-    // with any gradient the colours are rebuilt every frame.
-    m_fGradientScale = fGradientScale;
-    if ( fabs(fGradientScale) > kColorThreshold )
+    // The original stores the new scale first and tests its size, and compares the fog bytes 3, 2
+    // and 0 as unsigned differences: the colours were rebuilt on every call.
+    if ( fabs(m_fGradientScale - fGradientScale) > kColorThreshold )
         bChanged = TRUE;
-    // BUG(CL-1072): the fog colour's bytes are compared as unsigned differences (a rise of any size
-    // counts, a fall of up to 2 does not) and its green byte not at all.
-    if ( (DWORD)((m_dwLastFogColor >> 24) - (dwFogColor >> 24)) > kFogByteThreshold )
+    if ( FogByteChanged(m_dwLastFogColor, dwFogColor, 24) || FogByteChanged(m_dwLastFogColor, dwFogColor, 16)
+         || FogByteChanged(m_dwLastFogColor, dwFogColor, 8) || FogByteChanged(m_dwLastFogColor, dwFogColor, 0) )
         bChanged = TRUE;
-    if ( (DWORD)(((m_dwLastFogColor >> 16) & 0xFF) - ((dwFogColor >> 16) & 0xFF)) > kFogByteThreshold )
-        bChanged = TRUE;
-    if ( (DWORD)((m_dwLastFogColor & 0xFF) - (dwFogColor & 0xFF)) <= kFogByteThreshold && !bChanged )
+    if ( !bChanged )
         return FALSE;
 
     m_vLastHorizonColor = *pHorizonColor;

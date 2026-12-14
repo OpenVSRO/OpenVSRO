@@ -84,8 +84,10 @@ char CIFBltImage::OnDestroy()
 {
     if ( m_pTexture )
         m_pTexture->Release();
+    m_pTexture = NULL;
     if ( m_pBitmap )
         free(m_pBitmap);   // operator new maps to malloc in this CRT
+    m_pBitmap = NULL;
     return 1;
 }
 
@@ -108,11 +110,22 @@ char CIFBltImage::LoadCompressedBitmap(int nWidth, int nHeight, int nPackedSize,
 {
     if ( !pData )
         return 0;
+    // A previous picture is let go, and a buffer that does not inflate is freed with its pointer
+    // cleared (the original leaks the previous buffer and texture and keeps the freed pointer, which
+    // OnDestroy frees again).
+    if ( m_pTexture )
+    {
+        m_pTexture->Release();
+        m_pTexture = NULL;
+    }
+    if ( m_pBitmap )
+        free(m_pBitmap);
     m_pBitmap = static_cast<BYTE*>(::operator new(nDataSize));
     uLongf nInflated = nDataSize;
     if ( uncompress(m_pBitmap, &nInflated, pData, nPackedSize) != Z_OK )
     {
-        free(m_pBitmap);   // operator new maps to malloc in this CRT; BUG(CL-2226): the pointer is kept
+        free(m_pBitmap);   // operator new maps to malloc in this CRT
+        m_pBitmap = NULL;
         return 0;
     }
 
@@ -167,8 +180,7 @@ char CIFBltImage::UploadMonochromeBitmap(const BYTE* pBits, size_t /*nSize*/)
         for ( int nColumn = 0; nColumn < m_nWidth; ++nColumn )
         {
             const int nBit = nColumn + nRow * m_nWidth;
-            // BUG(CL-2225): the bit inside the byte is taken from the column, not from nBit.
-            pPixels[nColumn] = ( pBits[nBit / 8] & (1 << (nColumn % 8)) ) ? PIXEL_SET : PIXEL_CLEAR;
+            pPixels[nColumn] = ( pBits[nBit / 8] & (1 << (nBit % 8)) ) ? PIXEL_SET : PIXEL_CLEAR;
         }
     }
     m_pTexture->UnlockRect(0);

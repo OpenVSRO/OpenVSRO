@@ -250,10 +250,14 @@ void CIItem::Despawn(int bImmediate)
     UnregisterGid();
     if (!bImmediate && m_pAnimation && m_pAnimation->m_pAnim)
     {
-        // BUG(CL-1021): the decoration is NULL while the entity manager is locked.
+        // While the entity manager is locked there is no fade-out and the item goes the deferred
+        // way (the original writes through the NULL entity).
         CIEntity* pDisappear = g_pEntityManager->CreateEntity(&g_CIDecoDisappearRuntimeClass, NULL);
-        static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(m_dwEntityId, kDespawnFadeSeconds);
-        return;
+        if (pDisappear)
+        {
+            static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(m_dwEntityId, kDespawnFadeSeconds);
+            return;
+        }
     }
     if (g_pEntityManager->FindEntity(m_dwEntityId))
         g_pEntityManager->DeferEntityRemoval(this);

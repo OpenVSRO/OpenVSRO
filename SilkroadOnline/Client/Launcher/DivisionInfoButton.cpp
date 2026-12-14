@@ -188,6 +188,9 @@ int CDivisionInfoButton::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 void CDivisionInfoButton::OnClose()
 {
+    DeleteMemDC(m_dcBack);
+    DeleteMemDC(m_dcBg);
+    DeleteMemDC(m_dcSelect);
     DeleteObject(m_hFont);
     CButton::OnClose();
 }

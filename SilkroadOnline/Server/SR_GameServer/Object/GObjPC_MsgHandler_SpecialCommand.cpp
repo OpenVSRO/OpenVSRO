@@ -1,4 +1,5 @@
 #include "SR_GameServer/Object/GObjPC_MsgHandler_SpecialCommand.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <list>
 #include <string>
@@ -227,7 +228,7 @@ void GMSummonMonster(CMsg* pMsg, CGObjPC* pPC, CMsg* pAck, WORD wCommand, char* 
     for (int i = 0; i < (int)byCount; ++i)
     {
         float fAngle = (float)((double)rand() / 32767.0);
-        fAngle = (float)(fAngle * 6.283185482025146 + 0.0);
+        fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
         if (!g_pGameWorldMgr)
             BSAssertFail();
         CGameWorldMgr* pWorldMgr = g_pGameWorldMgr;
@@ -287,8 +288,11 @@ void GMSetBodyMode(CGObjPC* pPC, CMsg* pAck, WORD wCommand, char* pszLog, const 
         pPC->SetBodyMode(byMode, 0xFF, 0.0f, 0);
         pPC->m_COSManager.SetBodyModeAll(byMode);
         WriteResult(pAck, 1, wCommand);
-        // BUG(GS-854): the log names the mode twice ("Invisible: To Invisible").
-        if (GMFormat(pszLog, *pcchLog, "%s: To %s", strMode.c_str(), strMode.c_str()))
+        // The log names the previous mode first (the binary names the new mode twice,
+        // "Invisible: To Invisible").
+        const char* pszFrom = byCurrent == 3 ? "Invincible"
+                            : byCurrent == 4 ? "Invisible" : "Normal";
+        if (GMFormat(pszLog, *pcchLog, "%s: To %s", pszFrom, strMode.c_str()))
             BSAssertFail();
     }
 }
@@ -385,7 +389,8 @@ float PopFloatParam(DBParamList* pParams)
 // sub_520350 (request in ecx, answer in edx; player, command, answer flag pushed;
 // CGObjPC::OnCommandMoveToNpc): the command 31 {code name}: the player moves to the NPC of the
 // code name: an NPC of rarity 3 / 8 is looked up in the game (unknown here: the command goes to
-// the shard manager, no answer), the others through _GetNPCPosByCodename. Not into a world whose
+// the shard manager, no answer), the others through _GetNPCPosByCodename (the code name goes into
+// the SQL text with its quotes doubled; the original puts it in as it is). Not into a world whose
 // reference has the BYTE +0x20 set ({2, command}). Always TRUE.
 BOOL GMMoveToNPC(CMsg* pMsg, CMsg* pAck, CGObjPC* pPC, WORD wCommand, BOOL* pbAnswer)
 {
@@ -433,9 +438,16 @@ BOOL GMMoveToNPC(CMsg* pMsg, CMsg* pAck, CGObjPC* pPC, WORD wCommand, BOOL* pbAn
     }
     else
     {
+        std::string strSqlName;
+        for (std::string::size_type i = 0; i < strCodeName.size(); ++i)
+        {
+            if (strCodeName[i] == '\'')
+                strSqlName += '\'';
+            strSqlName += strCodeName[i];
+        }
         char szQuery[0xC00];
         if (GMFormat(szQuery, 0xC00, "{CALL _GetNPCPosByCodename ('%s', ?, ?, ?, ?, ? )}",
-                     strCodeName.c_str()))
+                     strSqlName.c_str()))
         {
             LogPrintf(0x2000000, "[%s] Query Statement copy Failed",
                       "CGObjPC::OnCommandMoveToNpc");
@@ -879,7 +891,7 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         sGameWorldCreateParam param;
         param.m_dw0 = GetJID();
         param.m_b12 = 1;
-        *(DWORD*)&param.m_b4 = 2;
+        param.m_b4 = 2;
         DWORD dwKey = GameWorld_MakeKey(wWorld, wInstance);
         WORD wResult;
         if (!wInstance)
@@ -898,10 +910,14 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         // GM.
         DWORD dwGameID = pMsg->ReadForwardOnly<DWORD>();
         CGObj* pObj = CGame::FindObjectByID(dwGameID);
-        // BUG(GS-853): an unknown object or one that is not a monster leaves the handler
-        // without releasing the answer packet.
+        // An unknown object or one that is not a monster leaves the handler; the answer packet is
+        // released (the binary leaks it).
         if (!pObj || !pObj->IsMonster())
+        {
+            if (pAck)
+                g_pBSNet->ReleaseMsg(pAck);
             return;
+        }
         CGObjChar* pMob = (CGObjChar*)pObj;
         WriteResult(pAck, 1, wCommand);
         std::string strCodeName(pMob->GetCodeName() ? pMob->GetCodeName() : "Unknown");
@@ -1189,8 +1205,7 @@ BOOL ED_Job::Read(CMsg* pMsg)
         if (!pAction->Read(pMsg))
         {
             pMsg->m_wReadPos = pMsg->m_wWritePos;
-            // BUG(GS-870): as Clear.
-            delete pAction;
+            EDA_Delete(pAction);
             Clear();
             return FALSE;
         }

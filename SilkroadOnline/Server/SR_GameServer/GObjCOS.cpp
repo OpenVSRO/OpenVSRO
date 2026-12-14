@@ -446,10 +446,14 @@ WORD CGObjCOS::OnOwnerCommand(CMsg* pMsg)
             return 0x4407;
         }
         WORD wValue = pMsg->ReadForwardOnly<WORD>();
-        // BUG(GS-630): the command is not released when the source does not take it.
+        // A command the source does not take is released as in case 1 (the binary keeps it).
         CMsg* pCmd = m_pCmdSource->AllocCmdMsg(byCommand == 3 ? 0x7023 : 0x7024);
         *pCmd << wValue;
-        m_pCmdSource->PushCmd(pCmd);
+        if (!m_pCmdSource->PushCmd(pCmd))
+        {
+            pCmd->SkipRemaining();
+            m_pCmdSource->ReleaseCmdMsg(pCmd);
+        }
         return 1;
     }
 

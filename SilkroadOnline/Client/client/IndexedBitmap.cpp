@@ -35,9 +35,9 @@ int BmpToPaletteIndices(const char* pszPath, BYTE* pabyIndices, const BYTE* paby
     const DWORD dwHeaderBytes = fileHeader.bfOffBits - sizeof(BITMAPFILEHEADER);
     BITMAPINFOHEADER* pInfo = static_cast<BITMAPINFOHEADER*>(::operator new(dwHeaderBytes));
     ReadFile(hFile, pInfo, dwHeaderBytes, &dwRead, NULL);
-    // BUG(CL-2211): pInfo is not released on any path below.
     if (pInfo->biBitCount != 24 || pInfo->biWidth != kCrestBitmapSide || pInfo->biHeight != kCrestBitmapSide)
     {
+        free(pInfo);                    // ::operator new is malloc in this CRT
         CloseHandle(hFile);
         return 2;
     }
@@ -75,6 +75,7 @@ int BmpToPaletteIndices(const char* pszPath, BYTE* pabyIndices, const BYTE* paby
     }
 
     free(pabyPixels);                   // ::operator new is malloc in this CRT
+    free(pInfo);
     CloseHandle(hFile);
     return 0;
 }

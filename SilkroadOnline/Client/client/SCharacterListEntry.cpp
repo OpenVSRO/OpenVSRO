@@ -42,11 +42,19 @@ void SCharacterListEntry::Deserialize(CMsgStreamBuffer* pMsg)
     BYTE byCount = 0;
     *pMsg >> byCount;
     memset(aEquip, 0, sizeof(aEquip));
-    // BUG(CL-2036): the item count is not checked against the nine slots.
+    // Only the items that fit the nine slots are kept; the rest are read and dropped (the original
+    // writes them all).
     for ( int i = 0; i < byCount; ++i )
     {
-        *pMsg >> aEquip[i].dwRefItemId;
-        *pMsg >> aEquip[i].byPlus;
+        DWORD dwRefItemId;
+        BYTE byPlus;
+        *pMsg >> dwRefItemId;
+        *pMsg >> byPlus;
+        if ( i < (int)(sizeof(aEquip) / sizeof(aEquip[0])) )
+        {
+            aEquip[i].dwRefItemId = dwRefItemId;
+            aEquip[i].byPlus = byPlus;
+        }
     }
 
     *pMsg >> byCount;

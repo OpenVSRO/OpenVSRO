@@ -124,10 +124,15 @@ void CTimedJobManagerForPet::SendMsg(CMsg* pMsg)
         pOwner->SendMsgToPeer(pMsg);
 }
 
-// CTimedJobManagerForPet::vf09 (0x660710)
+// CTimedJobManagerForPet::vf09 (0x660710). Like GameDBJob_Post, a FALSE result leaves no job
+// to the caller: without the pet's owner the job goes back to its pool here (the original
+// leaves it to the caller, which also returns a job GameDBJob_Post has given back already).
 BOOL CTimedJobManagerForPet::PostInsertJob(AQ_TimedJob* pJob, int nArg2)
 {
     if (!PetOwner(m_pOwner))
+    {
+        pJob->ReturnToPool();
         return FALSE;
+    }
     return GameDBJob_Post(pJob, nArg2);
 }

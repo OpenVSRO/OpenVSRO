@@ -55,9 +55,10 @@ public:
     }
 
     // (Inline in SWorld::LoadEnvironmentAndObjectInfo 0xA291A0.) A new arena of nCapacity nodes, the
-    // tree empty. The previous arena is not freed.
+    // tree empty. The arena of a previous Create is freed.
     void Create(DWORD nCapacity)
     {
+        free(m_pPool);
         m_pPool = static_cast<SNode*>(operator new(sizeof(SNode) * nCapacity));
         m_pNext = m_pPool;
         m_nCapacity = nCapacity;
@@ -179,14 +180,16 @@ public:
     }
 
     // A new node of key, the tree rebalanced; its value is the caller's to set. NULL when the key is
-    // there already and duplicates are not allowed.
-    // BUG(CL-1066): with the arena full AllocateNode gives NULL and the node is written through it.
+    // there already and duplicates are not allowed, or when the arena is full (the original writes
+    // the node through the NULL of AllocateNode).
     SNode* InsertKey(const K& key)
     {
         SNode* pParent = m_pRoot;
         if ( !pParent )
         {
             SNode* pRoot = AllocateNode();
+            if ( !pRoot )
+                return NULL;
             InitNode(pRoot, NULL, key);
             m_pRoot = pRoot;
             return pRoot;
@@ -198,6 +201,8 @@ public:
                 if ( !pParent->pRight )
                 {
                     SNode* pNode = AllocateNode();
+                    if ( !pNode )
+                        return NULL;
                     InitNode(pNode, pParent, key);
                     pParent->pRight = pNode;
                     RebalanceAfterInsert(pParent, GROW_RIGHT);
@@ -213,6 +218,8 @@ public:
             pParent = pParent->pLeft;
         }
         SNode* pNode = AllocateNode();
+        if ( !pNode )
+            return NULL;
         InitNode(pNode, pParent, key);
         pParent->pLeft = pNode;
         RebalanceAfterInsert(pParent, GROW_LEFT);

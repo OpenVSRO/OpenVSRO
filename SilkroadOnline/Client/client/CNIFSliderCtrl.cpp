@@ -47,7 +47,8 @@ namespace
 
     // The picture strName (or strDefault when it does not load; strName then holds that name); its
     // top-level size into *pnWidth / *pnHeight when one loads, else they stay as they are.
-    void AcquireButtonPicture(LString& strName, const char* pszDefault, int* pnWidth, int* pnHeight)
+    // FALSE when neither the picture nor the default loads (*pnWidth / *pnHeight are left alone).
+    bool AcquireButtonPicture(LString& strName, const char* pszDefault, int* pnWidth, int* pnHeight)
     {
         IDirect3DTexture9* pTexture = AcquireCachedTextureByName(strName);
         if ( !pTexture )
@@ -62,6 +63,7 @@ namespace
             *pnWidth = desc.Width;
             *pnHeight = desc.Height;
         }
+        return pTexture != NULL;
     }
 }
 
@@ -190,16 +192,17 @@ void CNIFSliderCtrl::SetPrimaryTextureName(LString strName, int nOption1, int nO
         LString strNext = strBase + "_next.ddj";
         LString strThumb = strBase + "_thumb.ddj";
 
-        // BUG(CL-2009): when neither the "_prev" picture nor the default arrow loads, the original
-        // sizes the buttons with an uninitialised width / height (0 here).
+        // A button whose picture does not load keeps its size (the original sizes it with an
+        // uninitialised or the previous picture's width / height).
         int nWidth = 0;
         int nHeight = 0;
 
-        AcquireButtonPicture(strPrev, s_szDefaultPrevTexture, &nWidth, &nHeight);
+        bool bLoaded = AcquireButtonPicture(strPrev, s_szDefaultPrevTexture, &nWidth, &nHeight);
         m_pDecButton->SetPrimaryTextureName(LString(strPrev.c_str()), 0, 0);
-        m_pDecButton->SetExtentAlias(nWidth, nHeight);
+        if ( bLoaded )
+            m_pDecButton->SetExtentAlias(nWidth, nHeight);
 
-        AcquireButtonPicture(strNext, s_szDefaultNextTexture, &nWidth, &nHeight);
+        bLoaded = AcquireButtonPicture(strNext, s_szDefaultNextTexture, &nWidth, &nHeight);
         POINT ptInc;
         GetPosition(&ptInc);
         SIZE sizeSlider;
@@ -207,11 +210,13 @@ void CNIFSliderCtrl::SetPrimaryTextureName(LString strName, int nOption1, int nO
         ptInc.x += sizeSlider.cx - nWidth;
         m_pIncButton->SetPrimaryTextureName(LString(strNext.c_str()), 0, 0);
         m_pIncButton->MoveTo(ptInc.x, ptInc.y);
-        m_pIncButton->SetExtentAlias(nWidth, nHeight);
+        if ( bLoaded )
+            m_pIncButton->SetExtentAlias(nWidth, nHeight);
 
-        AcquireButtonPicture(strThumb, s_szDefaultThumbTexture, &nWidth, &nHeight);
+        bLoaded = AcquireButtonPicture(strThumb, s_szDefaultThumbTexture, &nWidth, &nHeight);
         m_pThumb->SetPrimaryTextureName(LString(strThumb.c_str()), 0, 0);
-        m_pThumb->SetExtentAlias(nWidth, nHeight);
+        if ( bLoaded )
+            m_pThumb->SetExtentAlias(nWidth, nHeight);
         SIZE sizeDec;
         m_pDecButton->GetSize(&sizeDec);
         POINT ptDec;

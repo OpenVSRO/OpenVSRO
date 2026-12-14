@@ -401,7 +401,9 @@ static void PrepareEffectTransforms(CEFEffect* pEffect)
 // 0xCAC6A0
 void CEFEffect::Render()
 {
-    if (!m_bStarted)
+    // A hidden effect is not drawn by either path (the original tests it only in the batched path,
+    // after the effect's states were set).
+    if (!m_bStarted || m_bHidden)
         return;
     if (!g_bEFBatchRender)
     {
@@ -412,10 +414,6 @@ void CEFEffect::Render()
     g_EFRenderSystem.SetRenderMode(1);
     BeginEffectStates();
     PrepareEffectTransforms(this);
-
-    // BUG(CL-2052): only the batched path honours m_bHidden.
-    if (m_bHidden)
-        return;
 
     g_EFRenderSystem.BeginRender();
     g_EFRenderSystem.SetTexture(NULL);
@@ -488,7 +486,7 @@ void CEFEffect::RenderUnbatched()
 }
 
 // 0xCAD560
-// BUG(CL-2053): the reference count is zeroed unconditionally (a looping effect's own reference too).
+// (The original zeroes the reference count here; Create sets it for the next user.)
 void CEFEffect::Release()
 {
     if (m_pUpdater)
@@ -496,7 +494,6 @@ void CEFEffect::Release()
         m_pUpdater->ReleaseHierarchy();
         m_pUpdater = NULL;
     }
-    m_referenceCount = 0;
     g_EFEffectList.Remove(this);
     ReleaseEFStoredEffect(m_pSource);
     CEFChunkObj<CEFEffect, 128>::ms_pool.Free(this);
@@ -542,16 +539,18 @@ void CEFEffect::Translate(const D3DXVECTOR3* pDelta)
 }
 
 // 0xCAA020
-// BUG(CL-2054): SetTransform / SetPosition divide by the scale without a zero check.
+// SetTransform / SetPosition keep the previous position for a zero scale (the original divides by it).
 void CEFEffect::SetTransform(const D3DXMATRIX* pTransform)
 {
     m_matLocal = *pTransform;
     m_matLocal._41 = 0.0f;
     m_matLocal._42 = 0.0f;
     m_matLocal._43 = 0.0f;
-    m_vPosition = D3DXVECTOR3(pTransform->_41, pTransform->_42, pTransform->_43);
     m_bMatrixChanged = 1;
     m_bTransformDirty = 1;
+    if (m_vScale.x == 0.0f || m_vScale.y == 0.0f || m_vScale.z == 0.0f)
+        return;
+    m_vPosition = D3DXVECTOR3(pTransform->_41, pTransform->_42, pTransform->_43);
     m_vPosition.x /= m_vScale.x;
     m_vPosition.y /= m_vScale.y;
     m_vPosition.z /= m_vScale.z;
@@ -560,6 +559,8 @@ void CEFEffect::SetTransform(const D3DXMATRIX* pTransform)
 // 0xCA9460
 void CEFEffect::SetPosition(const D3DXVECTOR3* pPosition)
 {
+    if (m_vScale.x == 0.0f || m_vScale.y == 0.0f || m_vScale.z == 0.0f)
+        return;
     m_vPosition = *pPosition;
     m_bTransformDirty = 1;
     m_vPosition.x /= m_vScale.x;

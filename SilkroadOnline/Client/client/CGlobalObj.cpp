@@ -189,8 +189,7 @@ void CGlobalObj::SelectBumpMapTextureFormat()
         m_bumpMapFormat = bX8L8V8U8 ? D3DFMT_X8L8V8U8 : D3DFMT_UNKNOWN;
 }
 
-// 0xBC13D0
-// BUG(CL-1501): a failed allocation of the renderer is not checked: its slot 1 is called on NULL.
+// 0xBC13D0. A failed allocation of the renderer gives FALSE (the original calls its slot 1 on NULL).
 BOOL CGlobalObj::CreateObjectRenderer()
 {
     if ( m_pRenderer )
@@ -199,6 +198,8 @@ BOOL CGlobalObj::CreateObjectRenderer()
         m_pRenderer = NULL;
     }
     m_pRenderer = new CObjRendererVS;   // 0x140 bytes (NULL when the allocation fails)
+    if ( !m_pRenderer )
+        return FALSE;
     if ( m_pRenderer->Create() )
         return TRUE;
     delete m_pRenderer;

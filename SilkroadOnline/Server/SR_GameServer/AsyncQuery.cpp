@@ -425,7 +425,11 @@ BOOL AQ_GameWorld::Init(int nKind, CGObjPC* pPC)
             return FALSE;
         }
     }
-    // BUG(GS-203): any other kind takes the uninitialized buffer as its statement.
+    else
+    {
+        // Another kind is refused (the binary takes the uninitialized buffer as its statement).
+        return FALSE;
+    }
     m_strQuery.assign(szSql, strlen(szSql));
     m_dwJID = GObj_Cast(pPC)->GetJID();
     return TRUE;
@@ -574,9 +578,7 @@ BOOL AQ_COSManipulator::Init(DWORD_PTR dwSubject, int nKind, CGObjPC* pPC, DWORD
 
             m_COS.SetColumn(&InstanceCOSData::RefCharID, pRef->ID);
             m_COS.SetColumn(&InstanceCOSData::HP, pRef->MaxHP);
-            // BUG(GS-201): the MP column of the new COS record gets MaxHP; the statement below
-            // writes MaxMP.
-            m_COS.SetColumn(&InstanceCOSData::MP, pRef->MaxHP);
+            m_COS.SetColumn(&InstanceCOSData::MP, pRef->MaxMP);
             m_COS.SetColumn(&InstanceCOSData::KeeperNPC, 0);
             m_COS.SetColumn(&InstanceCOSData::Lvl, pRef->Lvl);
             m_COS.SetColumn(&InstanceCOSData::State, (BYTE)3);
@@ -630,9 +632,9 @@ BOOL AQ_COSManipulator::Init(DWORD_PTR dwSubject, int nKind, CGObjPC* pPC, DWORD
         }
 
     case COS_OP_2:
-        // BUG(GS-202): no statement is formatted; the uninitialized buffer becomes the
-        // statement.
-        break;
+        // No statement of its own: refused (the binary takes the uninitialized buffer as the
+        // statement).
+        return FALSE;
 
     case COS_OP_LOAD:
         if (!dwSubject)
@@ -1044,7 +1046,10 @@ bool AQ_BrutalQuery::Post(const char* pszQuery)
         if (pMain->PostJobToTask(pJob, pMain->m_apOverlapTask[1]))
             return true;
     }
-    pJob->ReturnToPool();
+    else
+    {
+        pJob->ReturnToPool();
+    }
     return false;
 }
 

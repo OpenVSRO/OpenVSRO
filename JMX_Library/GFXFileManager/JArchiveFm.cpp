@@ -60,6 +60,7 @@ UINT CJArchiveFm::Read(char* pDst, UINT nSize)
         DWORD dwRead;
         do
         {
+            dwRead = 0;
             m_pFileManager->Read(m_hFile, pDst, nWant, &dwRead);
             nGot += dwRead;
             pDst += dwRead;
@@ -76,6 +77,7 @@ UINT CJArchiveFm::Read(char* pDst, UINT nSize)
             UINT nFilled = 0;
             do
             {
+                dwRead = 0;
                 m_pFileManager->Read(m_hFile, pFill, nFill, &dwRead);
                 nFilled += dwRead;
                 pFill += dwRead;
@@ -96,35 +98,26 @@ UINT CJArchiveFm::Read(char* pDst, UINT nSize)
 
 BYTE* CJArchiveFm::Refill(UINT nMissing)
 {
-    BYTE* pResult = m_pCur;
-    int nLeft = (int)(m_pEnd - m_pCur);
-    // BUG(GS-2151): nothing is read while the read position is still at the start of the
-    // buffer, and the loop stops once the buffered total reaches nMissing (the missing count,
-    // not the count the caller needs); the caller then reads past m_pEnd.
-    if (m_pCur > m_abBuffer)
+    const UINT nLeft = (UINT)(m_pEnd - m_pCur);
+    if (nLeft > sizeof(m_abBuffer) || nMissing > sizeof(m_abBuffer) - nLeft)
+        return NULL;
+    if (nLeft && m_pCur != m_abBuffer)
+        memmove(m_abBuffer, m_pCur, nLeft);
+    m_pCur = m_abBuffer;
+    m_pEnd = m_abBuffer + nLeft;
+    while (nMissing)
     {
-        if (nLeft > 0)
-        {
-            memcpy(m_abBuffer, m_pCur, nLeft);
-            m_pCur = m_abBuffer;
-            m_pEnd = m_abBuffer + nLeft;
-        }
-        UINT nBuffered = (UINT)nLeft;
-        UINT nRoom = 0x1000 - nLeft;
-        BYTE* pFill = m_abBuffer + nLeft;
-        DWORD dwRead;
-        do
-        {
-            m_pFileManager->Read(m_hFile, pFill, nRoom, &dwRead);
-            pFill += dwRead;
-            nBuffered += dwRead;
-            nRoom -= dwRead;
-        } while (dwRead && nRoom && nBuffered < nMissing);
-        m_pCur = m_abBuffer;
-        pResult = m_abBuffer + nBuffered;
-        m_pEnd = pResult;
+        DWORD dwRead = 0;
+        DWORD dwRoom = (DWORD)(m_abBuffer + sizeof(m_abBuffer) - m_pEnd);
+        m_pFileManager->Read(m_hFile, m_pEnd, dwRoom, &dwRead);
+        if (!dwRead || dwRead > dwRoom)
+            return NULL;
+        m_pEnd += dwRead;
+        if (dwRead >= nMissing)
+            break;
+        nMissing -= dwRead;
     }
-    return pResult;
+    return m_pEnd;
 }
 
 // sro_client 0x40EE60 (archive in ecx): the client build writes everything that does not fit
@@ -173,6 +166,26 @@ DWORD CJArchiveFm::SkipBlock()
     }
     Flush();
     return m_pFileManager->Seek(m_hFile, nSize, FILE_CURRENT);
+}
+
+bool CJArchiveFm::TryReadString(std::string& str)
+{
+    UINT nLeft;
+    if (!TryReadValue(nLeft))
+        return false;
+    std::string result;
+    while (nLeft)
+    {
+        // Grow only for data actually present, even if the length itself is corrupt.
+        const UINT n = nLeft < sizeof(m_abBuffer) ? nLeft : sizeof(m_abBuffer);
+        if (!EnsureBuffered(n))
+            return false;
+        result.append(reinterpret_cast<const char*>(m_pCur), n);
+        m_pCur += n;
+        nLeft -= n;
+    }
+    str.swap(result);
+    return true;
 }
 
 CJArchiveFm& CJArchiveFm::ReadString(std::string& str)

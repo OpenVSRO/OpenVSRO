@@ -316,16 +316,19 @@ BOOL RefServerEventReward_SpawnMonster::Read(CRefRow& row)
 
 // Service, the key, the columns; with bit 1 of the flags and a count of 1..5, five value
 // columns of which the first <count> are kept and the others skipped.
-int CRefRow::Read(RefRentItem& r, std::string& strKey)
+int CRefRow::Read(RefRentItem& r, std::string& strKey, DWORD& dwService)
 {
-    DWORD dwService;
     *this >> dwService;
     if (!dwService)
         return 0;
     BYTE bCount;
     *this >> strKey >> r.dw00 >> r.b04 >> r.b05 >> r.dwFlags >> r.ts0C >> r.ts1C >> bCount;
-    if ((r.dwFlags & 2) != 0 && bCount && bCount <= 5)
+    if ((r.dwFlags & 2) != 0)
     {
+        // GS 0x6AD795, SM 0x4993A5: reject the entire row for an invalid count.
+        if (!bCount || bCount > 5)
+            return 0;
+
         for (int i = 0; i < 5; ++i)
         {
             DWORD dwValue = 0;
@@ -589,15 +592,14 @@ int CRefInstanceGenerator::LoadSiegeVector(CDBRecord* pRecord)
 
 // LoadSiegeFortressGuard (0x4a4b50), LoadSiegeFortressItemForge (0x4a4bf0): keyed by
 // FortressID; a row without one is freed.
-template <class TRec, class T, std::multimap<int, T*> CReferenceData::*pMap>
+template <class TRec, class T, std::multimap<DWORD, T*> CReferenceData::*pMap>
 int CRefInstanceGenerator::LoadSiegeByFortress(CDBRecord* pRecord)
 {
     CReferenceData* pData = this;
     T* pRow = new T;
-    // BUG(SM-009): the Service column is not looked at.
-    int nFortressID = RefRec_Read(*static_cast<TRec*>(pRecord), *pRow);
-    if (nFortressID)
-        (pData->*pMap).insert(std::make_pair(nFortressID, pRow));
+    DWORD dwFortressID = (DWORD)RefRec_Read(*static_cast<TRec*>(pRecord), *pRow);
+    if (pRow->Service && dwFortressID)
+        (pData->*pMap).insert(std::make_pair(dwFortressID, pRow));
     else
         delete pRow;
     return 1;
@@ -610,11 +612,20 @@ int CRefInstanceGenerator::LoadSiegeLvlSummonMonster(CDBRecord* pRecord)
 {
     CReferenceData* pData = this;
     RefSiegeLvlSummonMonsterData* pRow = new RefSiegeLvlSummonMonsterData;
-    // BUG(SM-009): the Service column is not looked at.
     DWORD dwOrgObjID = (DWORD)RefRec_Read(*static_cast<CRefSiegeLvlSummonMonster*>(pRecord),
                                           *pRow);
-    if (!dwOrgObjID)
+    if (!pRow->Service)
     {
+        delete pRow;
+        return 1;
+    }
+    const int nMaxLevel = 140;
+    RefObjCommonRow* pObj = CReferenceData::GetInstance()->FindRefObj(pRow->RefObjID);
+    int nLevel = pObj && RefTypeID_Is(pObj->TypeID, 1, 1)
+        ? static_cast<const RefObjChar*>(pObj)->Lvl : 0;
+    if (!dwOrgObjID || nLevel < 1 || nLevel > nMaxLevel)
+    {
+        delete pRow;
         BSAssertFail();
         return 0;
     }
@@ -624,31 +635,33 @@ int CRefInstanceGenerator::LoadSiegeLvlSummonMonster(CDBRecord* pRecord)
     if (it == map.end())
     {
         pLevels = new CReferenceData::RefSiegeSummonByLevelVector;
-        pLevels->resize(140);
+        pLevels->resize(nMaxLevel);
         map.insert(std::make_pair(dwOrgObjID, pLevels));
     }
     else
     {
         pLevels = it->second;
     }
-    RefObjCommonRow* pObj = CReferenceData::GetInstance()->FindRefObj(pRow->RefObjID);
-    if (!pObj || pLevels->at(static_cast<const RefObjChar*>(pObj)->Lvl - 1))
+    if (pLevels->at(nLevel - 1))
     {
+        delete pRow;
         BSAssertFail();
         return 0;
     }
-    pLevels->at(static_cast<const RefObjChar*>(pObj)->Lvl - 1) = pRow;
+    pLevels->at(nLevel - 1) = pRow;
     return 1;
 }
 
-// LoadSiegeFortressRewards (0x4a50b0): every row, keyed by FortressID.
+// LoadSiegeFortressRewards (0x4a50b0): active rows, keyed by FortressID.
 int CRefInstanceGenerator::LoadSiegeFortressRewards(CDBRecord* pRecord)
 {
     CReferenceData* pData = this;
     RefSiegeFortressRewardsData* pRow = new RefSiegeFortressRewardsData;
-    // BUG(SM-009): the Service column is not looked at.
     RefRec_Read(*static_cast<CRefSiegeFortressRewards*>(pRecord), *pRow);
-    pData->m_mmapSiegeFortressRewards.insert(std::make_pair(pRow->FortressID, pRow));
+    if (pRow->Service)
+        pData->m_mmapSiegeFortressRewards.insert(std::make_pair(pRow->FortressID, pRow));
+    else
+        delete pRow;
     return 1;
 }
 
@@ -881,10 +894,14 @@ int CRefInstanceGenerator::LoadRentItem(CDBRecord* pRecord)
     CRefRow row(static_cast<CDBRecStream*>(pRecord));
     std::string strKey;
     RefRentItem* pRow = new RefRentItem;
-    // BUG(SM-011): a row out of service is not freed and fails the whole build.
-    if (!row.Read(*pRow, strKey))
-        return 0;
-    pData->m_hashRentItem.insert(std::make_pair(strKey, pRow));
+    DWORD dwService = 0;
+    if (!row.Read(*pRow, strKey, dwService))
+    {
+        delete pRow;
+        return dwService ? 0 : 1;
+    }
+    if (!pData->m_hashRentItem.insert(std::make_pair(strKey, pRow)).second)
+        delete pRow;
     return 1;
 }
 
@@ -894,9 +911,8 @@ int CRefInstanceGenerator::LoadQuestReward(CDBRecord* pRecord)
     CReferenceData* pData = this;
     CRefRow row(static_cast<CDBRecStream*>(pRecord));
     RefQuestReward* pRow = new RefQuestReward;
-    if (row.Read(*pRow))
-        pData->m_mapQuestReward.insert(std::make_pair(pRow->QuestID, pRow));
-    else
+    if (!row.Read(*pRow)
+        || !pData->m_mapQuestReward.insert(std::make_pair(pRow->QuestID, pRow)).second)
         delete pRow;
     return 1;
 }
@@ -1417,11 +1433,7 @@ DWORD RefMagicOpt::IsKnownParamCode(DWORD dwCode)
         RefMagicOpt_IsCodeIn(dwCode, s_adwRangeCodes, REF_COUNT_OF(s_adwRangeCodes)) ||
         RefMagicOpt_IsCodeIn(dwCode, s_adwSingleValueCodes, REF_COUNT_OF(s_adwSingleValueCodes)))
         return 1;
-    // The search leaves the code in EAX, except in the branch that subtracts its way through
-    // 'jtni' and 'vtni'.
-    if (dwCode > 0x696E7461 && dwCode < 0x6C756361)
-        return dwCode - 0x696E7476;
-    return dwCode;
+    return 0;
 }
 
 void RefMagicOptGroupByName::LoadFromRow(const RefMagicOpt& row)
@@ -1760,9 +1772,11 @@ void RefMagicOptTables::BuildMagicOptAssignTables(CDBRecordList& listRows)
             if (RefData_StrEqualNoCase(strName.c_str(), s_szUnusedName))
                 break;
             RefMagicOptGroupByName* pGroup = FindMagicOptByCodeName(strName);
-            // An unknown name asserts and is then dereferenced.
             if (!pGroup)
+            {
                 BSAssertFail();
+                continue;
+            }
             pSlots->AddUnique(pGroup);
         }
     }
@@ -1773,7 +1787,10 @@ MagOptEachLevelSlots* RefData_GetMagicOptAssignForItem(const RefObjCommonRow* pO
     if (!RefObj_IsEquipItem(pObj))
         return NULL;
     if (pObj->Country >= MAGOPT_EACH_LEVEL_TABLE_COUNT)
+    {
         BSAssertFail();
+        return NULL;
+    }
     return MagOptEachLevelTable_Find(g_aMagOptEachLevelTable[pObj->Country],
                                      RefObj_GetMagOptAssignKey(pObj));
 }
@@ -1782,11 +1799,12 @@ BOOL RefData_FindAssignedMagicOptEntry(WORD wID, const RefObjCommonRow* pObj,
                                        RefMagicOptGroupByName*& pGroup,
                                        RefMagicOptLevel*& pLevel, DWORD& dwIndex)
 {
-    if (!pObj)
+    if (!pObj || pObj->Country >= MAGOPT_EACH_LEVEL_TABLE_COUNT)
+    {
         BSAssertFail();
+        return FALSE;
+    }
     DWORD dwKey = RefObj_GetMagOptAssignKey(pObj);
-    if (pObj->Country >= MAGOPT_EACH_LEVEL_TABLE_COUNT)
-        BSAssertFail();
     MagOptEachLevelSlots* pSlots =
         MagOptEachLevelTable_Find(g_aMagOptEachLevelTable[pObj->Country], dwKey);
     if (!pSlots)
@@ -1815,7 +1833,10 @@ BOOL RefData_FindAssignedMagicOptEntry(WORD wID, const RefObjCommonRow* pObj,
 BOOL RefData_IsMagicOptEntryAllowed(const RefObjCommonRow* pObj, WORD wID)
 {
     if (!pObj)
+    {
         BSAssertFail();
+        return FALSE;
+    }
     if (!RefObj_IsEquipItem(pObj))
         return wID == 0;
     if (!RefData_GetMagicOptAssignForItem(pObj))
@@ -1969,13 +1990,21 @@ unsigned __int64 RefMagicOptByItemOptLevel::Read(CDBRecStream* pRow, CDBRecStrea
 
 CDBRecStream* CReferenceData::FindRowInTable(unsigned int nSlot, DWORD dwKey)
 {
-    RefTableEntry* pTable = m_pTables->at(nSlot);
-    if (!pTable)
+    if (!m_pTables || nSlot >= m_pTables->size() || !m_pTables->at(nSlot))
+    {
         BSAssertFail();
+        return NULL;
+    }
+    RefTableEntry* pTable = m_pTables->at(nSlot);
     for (CDBRecordList::iterator it = pTable->m_listRows.begin();
          it != pTable->m_listRows.end(); ++it)
     {
         CDBRecStream* pRow = static_cast<CDBRecStream*>(*it);
+        if (!pRow)
+        {
+            BSAssertFail();
+            continue;
+        }
         switch (nSlot)
         {
         case 3:
@@ -1986,24 +2015,18 @@ CDBRecStream* CReferenceData::FindRowInTable(unsigned int nSlot, DWORD dwKey)
         case 12:
         case 13:
         case 14:
-        {
-            // The first column, read past the reader's position (which is restored).
-            DWORD nReadPos = pRow->m_nReadPos;
-            DWORD nFieldCount = pRow->m_nFieldCount;
-            pRow->m_nFieldCount = 0;
-            pRow->m_nReadPos = 0;
-            if ((int)pRow->m_nWritePos < 4)
+            // Peek at the first column without moving the stream cursor.
+            if (!pRow->m_pBuffer || pRow->m_nWritePos < sizeof(DWORD))
+            {
                 BSAssertFail();
-            DWORD dwFirst = *(const DWORD*)(pRow->m_pBuffer + pRow->m_nReadPos);
-            pRow->m_nReadPos = nReadPos;
-            pRow->m_nFieldCount = nFieldCount;
-            if (dwFirst == dwKey)
+                continue;
+            }
+            if (*(const DWORD*)pRow->m_pBuffer == dwKey)
                 return pRow;
             break;
-        }
         default:
             BSAssertFail();
-            break;
+            return NULL;
         }
     }
     return NULL;
@@ -2151,16 +2174,46 @@ CReferenceData::CReferenceData()
     m_pTables = NULL;
 }
 
-// The containers below own their rows only here: everything else is either freed by its member
-// destructor (CRefOwnerMap) or left to the end of the process.
+void CReferenceData::ClearAlchemyMerit()
+{
+    for (size_t i = 0; i < m_vecGameWorldPosition.size(); ++i)
+        RefData_DeleteValues(m_vecGameWorldPosition[i]);
+    m_vecGameWorldPosition.clear();
+}
+
+// Release rows allocated by the loaders. CRefOwnerMap members clean themselves up.
 CReferenceData::~CReferenceData()
 {
-    for (unsigned int i = 0; i < m_vecLevel.size(); ++i)
-    {
-        if (m_vecLevel[i])
-            delete m_vecLevel[i];
-    }
-    m_vecLevel.clear();
+    RefData_DeleteElements(m_vecLevel);
+    RefData_DeleteElements(m_vecRegionBindAssocServer);
+    RefData_DeleteElements(m_vecInstanceWorldRegion);
+    RefData_DeleteElements(m_vecInstanceWorldStartPos);
+    RefData_DeleteElements(m_vecHWANLevel);
+
+    // BuildKeyed allocates one row per insert. Tactics only borrows the AI skill rows.
+    RefData_DeleteValues(m_mmapAISkill);
+    RefData_DeleteValues(m_mapShardContentConfig);
+    RefData_DeleteValues(m_mapObjCharExtraSkill);
+    RefData_DeleteValues(m_mapGameWorldConfig);
+    RefData_DeleteValues(m_mmapUIString);
+    RefData_DeleteValues(m_mmapGameWorldBindTriggerCategory);
+    RefData_DeleteValues(m_mapTriggerCategory);
+    RefData_DeleteValues(m_mmapTriggerCategoryBindTrigger);
+    RefData_DeleteValues(m_mapTrigger);
+    RefData_DeleteValues(m_mmapTriggerVariable);
+    RefData_DeleteValues(m_mmapTriggerBindEvent);
+    RefData_DeleteValues(m_mmapTriggerBindCondition);
+    RefData_DeleteValues(m_mmapTriggerBindAction);
+    RefData_DeleteValues(m_mapTriggerCommon);
+    RefData_DeleteValues(m_mapTriggerEvent);
+    RefData_DeleteValues(m_mapTriggerCondition);
+    RefData_DeleteValues(m_mapTriggerAction);
+    RefData_DeleteValues(m_mmapTriggerConditionParam);
+    RefData_DeleteValues(m_mmapTriggerActionParam);
+    RefData_DeleteValues(m_mapGameWorldBindGameWorldGroup);
+    RefData_DeleteValues(m_mapGameWorldGroup);
+    RefData_DeleteValues(m_mmapGameWorldGroupConfig);
+
     RefData_DeleteValues(m_mapConditionToBuyScrapItem);
     RefData_DeleteValues(m_mapRewardPolicyToSellScrapItem);
     RefData_DeleteValues(m_mapConditionToSellScrapItem);
@@ -2173,6 +2226,11 @@ CReferenceData::~CReferenceData()
     RefData_DeleteValues(m_mapShopTabByCodeName);
     RefData_DeleteValues(m_mapShopTabGroupByCodeName);
     m_set22C.clear();
+    RefData_DeleteElements(m_vecSiegeFortress);
+    RefData_DeleteValues(m_mmapSiegeFortressGuard);
+    RefData_DeleteValues(m_mmapSiegeFortressItemForge);
+    RefData_DeleteElements(m_vecSiegeFortressBattleRank);
+    RefData_DeleteElements(m_vecSiegeStructUpgrade);
     for (RefSiegeLvlSummonMonsterMap::iterator it = m_mapSiegeLvlSummonMonster.begin();
          it != m_mapSiegeLvlSummonMonster.end(); ++it)
     {
@@ -2203,19 +2261,7 @@ CReferenceData::~CReferenceData()
             }
         }
     }
-    // Each map of positions is copied and the rows are freed through the copy.
-    for (unsigned int nWorld = 0; nWorld < m_vecGameWorldPosition.size(); ++nWorld)
-    {
-        RefGameWorldPositionMap mapPosition = m_vecGameWorldPosition[nWorld];
-        for (RefGameWorldPositionMap::iterator it = mapPosition.begin(); it != mapPosition.end();
-             ++it)
-        {
-            if (it->second)
-                delete it->second;
-        }
-        mapPosition.clear();
-    }
-    m_vecGameWorldPosition.clear();
+    ClearAlchemyMerit();
     if (!m_mapServerEvent.empty())
         RefData_DeleteValues(m_mapServerEvent);
     // The event ID -> reward ID index is only cleared together with the rewards.
@@ -2224,6 +2270,7 @@ CReferenceData::~CReferenceData()
         RefData_DeleteValues(m_mapServerEventReward);
         m_mmapServerEventRewardID.clear();
     }
+    RefData_DeleteValues(m_hashRentItem);
     RefData_DeleteValues(m_mapQuestReward);
     for (RefQuestRewardItemsMap::iterator it = m_mapQuestRewardItems.begin();
          it != m_mapQuestRewardItems.end(); ++it)
@@ -2286,7 +2333,10 @@ CReferenceData* CReferenceData::GetInstance()
 BOOL CRefInstanceGenerator::BuildAllTables()
 {
     if (!m_pTables)
+    {
         BSAssertFail();
+        return FALSE;
+    }
     for (unsigned int i = 0; i < m_pTables->size(); ++i)
     {
         RefTableEntry* pTable = m_pTables->at(i);
@@ -2476,10 +2526,9 @@ BOOL RefRentItem::HasNoValueList() const
 DWORD RefRentItem::PickValue() const
 {
     DWORD dwCount = (DWORD)vecValue.size();
-    if (vecValue.empty() || !dwCount)
+    if (!dwCount)
         return 0;
-    // BUG(GS-2690): the branch is inverted; a count of at least 1 always takes index 0.
-    if (dwCount >= 1)
+    if (dwCount == 1)
         return vecValue[0];
     return vecValue[rand() % dwCount];
 }

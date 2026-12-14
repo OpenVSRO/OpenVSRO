@@ -111,11 +111,10 @@ int CNIFFrame::DispatchEnabledPhases()
     if ( m_apEdgeTex[EDGE_LEFT] )
         DrawEdgeTiles(EDGE_LEFT, true, fLeft, (float)(m_aEdgeSize[EDGE_LEFT].cx + (double)fLeft),
                       tl.cy + (double)fTop, rc.bottom - bl.cy - tl.cy, m_aEdgeSize[EDGE_LEFT].cy);
-    // Right: edge-width band at the right. BUG(CL-1040): the tiles start below the TOP-LEFT corner's
-    // height while their count uses the top-right corner's.
+    // Right: between the right corners, edge-width band at the right.
     if ( m_apEdgeTex[EDGE_RIGHT] )
         DrawEdgeTiles(EDGE_RIGHT, true, (float)(fRight - (double)m_aEdgeSize[EDGE_RIGHT].cx), fRight,
-                      tl.cy + (double)fTop, rc.bottom - br.cy - tr.cy, m_aEdgeSize[EDGE_RIGHT].cy);
+                      tr.cy + (double)fTop, rc.bottom - br.cy - tr.cy, m_aEdgeSize[EDGE_RIGHT].cy);
 
     // Alpha op / alpha arg1 of stage 0 back to D3DTOP_SELECTARG1 / D3DTA_TEXTURE (2).
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);

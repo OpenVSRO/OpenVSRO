@@ -132,10 +132,14 @@ void TRADE_INFO::AddItem(DWORD dwID, trade_item* pItem, BYTE* pbyIndex)
     TRADE_SIDE& side = aSide[dwID == aSide[1].dwID];
     if (side.listItem.size() > 12)
         BSAssertFail();
-    if (std::find(side.listItem.begin(), side.listItem.end(), pItem) != side.listItem.end())
+    // sub_476B20 compares the full item DBID across trade entries.
+    for (TRADE_SIDE::ItemList::const_iterator it = side.listItem.begin(); it != side.listItem.end(); ++it)
     {
-        *pbyIndex = 0;
-        return;
+        if ((*it)->m_nDBID == pItem->m_nDBID)
+        {
+            *pbyIndex = 0;
+            return;
+        }
     }
     *pbyIndex = (BYTE)side.listItem.size();
     side.listItem.push_back(pItem);
@@ -197,8 +201,8 @@ WORD FMARKET_SLOT::Set(CGObjPC* pOwner, BYTE byInvSlot, const FMARKET_INFO* pInf
         bySlot = byInvSlot;
         nSerial = nItemSerial;
         pMsg->Read(wCount);
-        if (wCount != (WORD)pItem->GetStockCount() || wCount > pItem->GetMaxStack()
-            || wCount > (WORD)pItem->GetStockCount())
+        if (wCount != pItem->GetStockCount() || wCount > pItem->GetMaxStack()
+            || wCount > pItem->GetStockCount())
         {
             wResult = 0x3C07;
         }
@@ -477,21 +481,20 @@ WORD CFleaMarket::SellFMarketItem(BYTE byIndex, CGObjPC* pBuyer)
         CTask* pTask = GetSingleton_CMainProcess()->m_apOverlapTask[1];
         if (GetSingleton_CMainProcess()->PostJobToTask(pJob, pTask))
             return 1;
-        // BUG(GS-314): the job that could not be posted is never given back to its pool.
+        LogPrintf(0x2000000,
+                  "SellFMarketItem(): failed to post AQ_ItemXChanger. both of participants will "
+                  "be logout! [CharDBIDs: %d, %d]",
+                  m_Trade.aSide[0].dwCharID, m_Trade.aSide[1].dwCharID);
     }
     else
     {
-        // BUG(GS-315): the failed initialisation is logged as a failed post as well.
+        // A failed initialisation is not logged as a failed post too (the binary logs both).
         LogPrintf(0x2000000,
                   "SellFMarketItem(): Failed To Initialize AQ_ItemXChanger. This stall session "
                   "will be terminated abnormaly! [CharDBIDs: %d, %d]",
                   m_Trade.aSide[0].dwCharID, m_Trade.aSide[1].dwCharID);
         pJob->ReturnToPool();
     }
-    LogPrintf(0x2000000,
-              "SellFMarketItem(): failed to post AQ_ItemXChanger. both of participants will be "
-              "logout! [CharDBIDs: %d, %d]",
-              m_Trade.aSide[0].dwCharID, m_Trade.aSide[1].dwCharID);
     m_pOwner->Disconnect(4);
     pBuyer->Disconnect(4);
     GetSingleton_CFMarketManager()->Close(m_Trade.dwContextID, 0x3C2F);
@@ -548,13 +551,13 @@ WORD CFleaMarket::OnChangeRequest(CMsg* pReq, CMsg* pAns)
             if (!slot.pItem)
                 return 0x3C10;
             WORD wCount = pReq->ReadForwardOnly<WORD>();
-            if ((int)wCount != (int)(WORD)slot.pItem->GetStockCount())
+            if ((int)wCount != slot.pItem->GetStockCount())
                 return 0x3C07;
             __int64 nPrice = pReq->ReadForwardOnly<__int64>();
             if ((unsigned __int64)nPrice > (unsigned __int64)FMARKET_MAX_PRICE)
                 return 0x3C08;
             if ((int)wCount > slot.pItem->GetMaxStack()
-                || (int)wCount > (int)(WORD)slot.pItem->GetStockCount())
+                || (int)wCount > slot.pItem->GetStockCount())
                 return 0x3C07;
             __int64 nOldPrice = slot.nPrice;
             slot.nPrice = nPrice;

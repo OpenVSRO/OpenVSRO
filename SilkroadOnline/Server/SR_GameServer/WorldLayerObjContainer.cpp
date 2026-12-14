@@ -122,8 +122,6 @@ struct MapDataCleaner
     ~MapDataCleaner() { MapData_Clear(); }
 };
 
-MapDataCleaner s_MapDataCleaner;
-
 }  // namespace
 
 // The regions of a game world (the world map +8 of the world, its map +0xC).
@@ -147,6 +145,8 @@ WORD CRegion::GetBodyID() const
 // The data 0xCD7DF0
 
 MapDataMap g_mapMapData;
+// Construct after the map so its entries are cleared before the map destructor.
+static MapDataCleaner s_MapDataCleaner;
 
 void MAP_DATA_ENTRY::FreeItems()
 {
@@ -353,10 +353,11 @@ void CMap::OnTimeChanged(BOOL bForced)
         for (RegionMap::iterator it = pRegions->begin(); it != pRegions->end(); ++it)
             it->second->WriteTime(1, pMsg);
         pMsg->m_wReadPos = pMsg->m_wWritePos;
-        g_pBSNet->ReleaseMsg(pMsg);
-        // BUG(GS-910): the reference count is read after the message went back to the pool.
-        if (pMsg->m_lRefCount)
+        // The message must be ours alone; its reference count is read before the release (the
+        // binary reads it after the message went back to the pool).
+        if (pMsg->m_lRefCount != 1)
             BSAssertFail();
+        g_pBSNet->ReleaseMsg(pMsg);
         return;
     }
 
@@ -460,10 +461,9 @@ void CMap::FitPlace(GOBJ_PLACE* pPlace2, DWORD* pdwWorldRegion, int nOne, GOBJ_P
     float fDist = vOffset.Length();
     for (int i = 0; i < 8; ++i)
     {
-        float fAngle = (float)((double)i * 0.7853981852531433);
+        float fAngle = (float)((double)i * EngineAngle::QuarterPi);
         GOBJ_PLACE test = *pPlace2;
-        test.x = (float)(cos((double)fAngle) * fDist + test.x);
-        test.z = (float)(sin((double)fAngle) * fDist + test.z);
+        GameMath_OffsetXZ(&test.pos, fAngle, fDist);
         RegionID::Normalize(&test.pos, &test.wRegionID);
         if (RegionData_IsOnline(GameWorld_FindRegion(pRegions, test.wRegionID)))
         {
@@ -516,9 +516,8 @@ void CMap::RandomOffset(Vector3* pPos, float fRadius, WORD* pwRegionID, float fM
     if (fMin > fDist)
         fDist = fMin;
     float fAngle = (float)((double)rand() / 32767.0);
-    fAngle = (float)(fAngle * 6.283185482025146 + 0.0);
-    pPos->x = (float)(cos((double)fAngle) * fDist + pPos->x);
-    pPos->z = (float)(sin((double)fAngle) * fDist + pPos->z);
+    fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
+    GameMath_OffsetXZ(pPos, fAngle, fDist);
     RegionID::Normalize(pPos, pwRegionID);
 }
 
@@ -770,10 +769,8 @@ void CMsgBlock::SendToLayerPCs(WORD wLayerID, CMsg* pMsg)
             if (i >= m_Layers.m_vecLayer.size() + 1)
                 break;
             WORLD_LAYER_OBJS* pLayer = m_Layers.GetLayer((WORD)i);
-            // BUG(GS-930): the first layer without players ends the loop; the players of the
-            // layers after it do not get the message.
             if (pLayer->mapPC.empty())
-                break;
+                continue;
             s_BlockAgentMsg.Reset();
             SendToPCs(pLayer, pMsg);
         }

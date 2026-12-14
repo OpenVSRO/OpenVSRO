@@ -77,8 +77,7 @@ private:
     {
         TIMER_HIGHLIGHT       = 10,
         HIGHLIGHT_FRAME_MS    = 100,
-        HIGHLIGHT_FRAME_COUNT = 13,     // frames played (the texture strip holds 1664 / 128 = 13)
-        HIGHLIGHT_FRAMES_CUT  = 12      // frames OnBindControls fills, see BUG(CL-2021)
+        HIGHLIGHT_FRAME_COUNT = 13      // frames cut and played (the texture strip holds 1664 / 128 = 13)
     };
 
     // The effect's SetUVRect (0x46D110) with the corners of frame nFrame (written out at both call

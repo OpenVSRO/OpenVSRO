@@ -175,8 +175,11 @@ void CIFTargetWindowFortressStructure::SetTargetObject(DWORD dwTargetId)
         m_pName->SetExtentAlias(NAME_WIDTH, NAME_HEIGHT);
     }
 
-    // BUG(CL-2188): the object is looked up again and used without a NULL check.
+    // The object is looked up again; a target that no longer resolves ends here (the original reads
+    // through NULL).
     CIGIDObject* pTarget = CIGIDObject::GetGidObject(m_dwTargetId);
+    if ( !pTarget )
+        return;
     const STypeID type = g_GlobalDataManager.GetTIDFromObjectID(pTarget->m_dwRefObjId);
     const BYTE byFortress = g_pLocalPlayer->QuerySiegeFortress();
     SGuildRecord* pGuild = g_pLocalPlayer->GetGuild();

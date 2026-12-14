@@ -791,9 +791,9 @@ void CICUser::ReadSpawnData(CMsgStreamBuffer* pMsg)
     {
         DWORD dwItemId;
         pMsg->ReadBytes(&dwItemId, 4);
-        // BUG(CL-1024): unknown item ids are not checked.
+        // An unknown item id counts as no equipment (the original reads through the NULL record).
         const SItemRecord* pItem = g_GlobalDataManager.GetItemData(dwItemId);
-        if (IsEquipItem(pItem->wTypeBits))
+        if (pItem && IsEquipItem(pItem->wTypeBits))
         {
             int nSlot = GetEquipSlotFromTypeId(pItem->wTypeBits);
             BYTE byPlus;
@@ -812,7 +812,8 @@ void CICUser::ReadSpawnData(CMsgStreamBuffer* pMsg)
     {
         DWORD dwItemId;
         pMsg->ReadBytes(&dwItemId, 4);
-        WORD wType = g_GlobalDataManager.GetItemData(dwItemId)->wTypeBits;   // BUG(CL-1024)
+        const SItemRecord* pItem = g_GlobalDataManager.GetItemData(dwItemId);
+        WORD wType = pItem ? pItem->wTypeBits : 0;          // an unknown item is no avatar part
         if (IsEquipItem(wType) && (GetTid3(wType) == 13 || GetTid3(wType) == 14))
         {
             BYTE byPlus;
@@ -829,7 +830,11 @@ void CICUser::ReadSpawnData(CMsgStreamBuffer* pMsg)
     if (bTransformed)
     {
         pMsg->ReadBytes(&dwTransformId, 4);
-        WORD wType = g_GlobalDataManager.FindObjectRecordById(dwTransformId)->wTypeBits;   // BUG(CL-1024)
+        // An unknown transform object is no transform (the original reads through NULL).
+        const SObjectDefinition* pTransform = g_GlobalDataManager.FindObjectRecordById(dwTransformId);
+        if (!pTransform)
+            bTransformed = 0;
+        WORD wType = pTransform ? pTransform->wTypeBits : 0;
         if ((wType & 0x0002) && (wType & 0x001C) == 0x0004 && (wType & 0x0060) == 0x0020)
         {
             BYTE byItemCount;
@@ -1186,8 +1191,9 @@ void CICUser::SetGuildByName(const LWString* pName, DWORD dwGuildId, DWORD dwCre
     g_guildManager.UpdateGuildEmblems(pName, dwGuildId, dwCrestRevision, dwUnionId,
                                      dwUnionCrestRevision);
     m_strGuildName.assign(*pName);
-    // BUG(CL-1023): the record is not null-checked for the local character.
-    if (IsExactKindOf(&g_CICPlayerRuntimeClass))
+    // The label of the local character's guild (none without a record; the original does not
+    // test it).
+    if (m_pGuild && IsExactKindOf(&g_CICPlayerRuntimeClass))
         m_pGuild->pNameLabel->SetAllColorSlots(kPlayerGuildLabelColor);
     if (m_pGuild && pOldGuild != m_pGuild)
     {
@@ -1488,7 +1494,9 @@ BYTE CICUser::GetJobKindFromItem(DWORD dwItemId)
     if (!dwItemId)
         return KIND_DEFAULT;
     const SItemRecord* pItem = g_GlobalDataManager.GetItemData(dwItemId);
-    WORD wType = pItem->wTypeBits;   // BUG(CL-1024): not null-checked
+    if (!pItem)
+        return KIND_DEFAULT;        // an unknown item (the original reads through NULL)
+    WORD wType = pItem->wTypeBits;
     if (IsEquipItem(wType) && GetTid3(wType) == 7 && GetTid4(wType) == 3)
         return 3;
     if (STypeID(wType).IsTraderSuit())

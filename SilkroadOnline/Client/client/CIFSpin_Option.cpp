@@ -125,8 +125,8 @@ void CIFSpin_Option::SetStyle(int nStyle)
     }
     else
     {
-        // BUG(CL-2228): for any other style the original places the bar from an unset stack rectangle;
-        // the port reads the window's rectangle.
+        // Another style takes the window's rectangle as well (the original places the bar from an unset
+        // stack rectangle).
         GetRect(&rcWindow);
     }
     m_pBar->MoveTo(rcWindow.left + BAR_TEXT_LEFT, rcWindow.top + 1);

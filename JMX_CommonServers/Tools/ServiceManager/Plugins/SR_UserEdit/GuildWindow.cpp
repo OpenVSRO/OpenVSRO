@@ -207,8 +207,8 @@ void CGuildWindow::OnUpdateReply(CMassiveMsg& message)
         std::string gatheredSP = GetItemText(IDC_1031);
         SetItemText(IDC_1027, newName.c_str());
         SetItemText(IDC_1029, level.c_str());
-        // BUG(SMCUE-046): el SP original (1028) no se actualiza; se reescribe el campo nuevo.
-        SetItemText(IDC_1031, gatheredSP.c_str());
+        // El SP original (1028); el original reescribe el campo nuevo (1031).
+        SetItemText(IDC_1028, gatheredSP.c_str());
         std::string lastCrestRev = GetItemText(IDC_1036);
         std::string curCrestRev = GetItemText(IDC_1035);
         SetItemText(IDC_1034, lastCrestRev.c_str());

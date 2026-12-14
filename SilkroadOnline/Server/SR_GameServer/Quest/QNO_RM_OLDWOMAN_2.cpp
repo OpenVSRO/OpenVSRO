@@ -25,25 +25,6 @@ const char* const s_pszOldwoman2NPC = "NPC_RM_VILLAGECHIEF";
 // The seconds of the timed choice (30 minutes).
 const WORD OLDWOMAN2_TIME = 1800;
 
-#pragma pack(push, 1)
-// The time mission of the setup (kind 11; operator new(0x1E) and its inlined constructor: the
-// head, +15 0, +16 0, +1A 1). BUG(GS-3751): CMissionTimeCheck reads its contents flag at +0x21
-// (sQuestMission11::m_dw21), past the end of this 0x1E-byte object.
-struct sOldwoman2TimeMission : public sQuestMissionHead
-{
-    sOldwoman2TimeMission()
-        : m_by15(0), m_dwMinutes(0), m_dw1A(1)
-    {
-    }
-
-    BYTE        m_by15;             // +15 0
-    DWORD       m_dwMinutes;        // +16 60
-    DWORD       m_dw1A;             // +1A 1
-};
-#pragma pack(pop)
-
-C_ASSERT(sizeof(sOldwoman2TimeMission) == 0x1E);
-
 inline sBasicQuestData* Oldwoman2Data(IGObj* pPlayer, DWORD dwQuestID)
 {
     return (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwQuestID);
@@ -93,7 +74,7 @@ int CQNO_RM_OLDWOMAN_2::SetupConfig()
     pGather->m_nItemNeed = 100;
     pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_RM_OLDWOMAN_2_01";
     m_vecMission.push_back(pGather);
-    sOldwoman2TimeMission* pTime = new sOldwoman2TimeMission;
+    sQuestMission11* pTime = new sQuestMission11;
     pTime->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
     pTime->m_dw04 = m_dwID;
     pTime->m_by08 = 0;
@@ -109,12 +90,12 @@ int CQNO_RM_OLDWOMAN_2::SetupConfig()
     return LoadReward(m_dwID, 1) != 0;
 }
 
-// vf32 (0x89E050, event 14). The quest data is not checked for NULL. eax: the quest data, else
+// vf32 (0x89E050, event 14). eax: the quest data, else
 // the save result.
 int CQNO_RM_OLDWOMAN_2::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     sBasicQuestData* pData = Oldwoman2Data(pPlayer, m_dwID);
-    if (pData->m_byRemainTime != 1 || pData->m_w0A)
+    if (!pData || pData->m_byRemainTime != 1 || pData->m_w0A)
         return (int)(DWORD_PTR)pData;
     if (pData->m_w0C)
     {
@@ -124,9 +105,6 @@ int CQNO_RM_OLDWOMAN_2::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
     }
     else
     {
-        // BUG(GS-3750): the completion chat of the quest object (every player's) is switched to
-        // the time-out text for good.
-        m_pszChatComplete = "SN_TALK_QNO_RM_OLDWOMAN_2_13";
         pData->m_w0A = 1;
         pData->m_byMissionMask = 100;
         CheckComplete(pPlayer, 0, 0, NULL, 0);
@@ -188,7 +166,7 @@ int CQNO_RM_OLDWOMAN_2::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* 
 }
 
 // vf69 (0x89E3B0; player, the status flag, bNoMission, the item code name or NULL, unread).
-// With a code name, the first gather mission of it with +0x245 set resets the player's key and
+// With a code name, the first gather mission of it with +0x249 set resets the player's key and
 // the status to 1. Without bNoMission the handlers refresh the contents of the chosen missions
 // (flag 1: not the gather missions after the timed choice (menu BYTE 2), not the time missions
 // after the gather choice (1); else by the data +4: the gather or the time missions skipped).
@@ -212,7 +190,7 @@ int CQNO_RM_OLDWOMAN_2::CheckComplete(IGObj* pPlayer, int nArg, int bNoMission,
             if (pMission->m_dw09 == QUEST_MISSION_GATHER_FROM_MONSTER &&
                 !g_pEventGameServer->CompareText((const char*)(DWORD_PTR)pMission->m_dwItemCodeName,
                                                  pszCodeName) &&
-                pMission->m_dw245)
+                pMission->m_bTakeAll)
             {
                 pData->m_byRewardKey = 0;
                 pPlayer->UpdateQuestStatus(m_dwID, 1, 1, 1);
@@ -252,8 +230,10 @@ int CQNO_RM_OLDWOMAN_2::CheckComplete(IGObj* pPlayer, int nArg, int bNoMission,
     int nReward = HasReward(pPlayer);
     if (!nReward)
         return nReward;
-    if (m_pszChatComplete && pPlayer->GetQuestStatus(m_dwID) != 8)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatComplete, 1, 0);
+    const char* pszComplete = pData->m_byRemainTime == 1 && pData->m_w0A == 1
+        ? "SN_TALK_QNO_RM_OLDWOMAN_2_13" : m_pszChatComplete;
+    if (pszComplete && pPlayer->GetQuestStatus(m_dwID) != 8)
+        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszComplete, 1, 0);
     SendNpcIDs2(pPlayer);
     pPlayer->UpdateQuestStatus(m_dwID, 8, (BYTE)nArg == 0, 1);
     if (pData->m_by08 == 1)
@@ -346,9 +326,8 @@ int CQNO_RM_OLDWOMAN_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
             }
             else
             {
-                // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
                 g_pEventGameServer->Log(0x2000000,
-                                        "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                        "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                         m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             }
             break;

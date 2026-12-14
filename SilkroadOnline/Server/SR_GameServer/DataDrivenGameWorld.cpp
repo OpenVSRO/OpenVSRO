@@ -782,6 +782,7 @@ void CDataDrivenGameWorld::ReleaseLayerObjects()
          ++it)
     {
         ReleaseObjects(it->second);
+        delete it->second;
     }
     m_mapLayerObject.clear();
 }
@@ -792,7 +793,6 @@ void CDataDrivenGameWorld::AddLayerObject(WORD wLayerID, CGObj* pObj)
     LayerObjectMap::iterator it = m_mapLayerObject.find(wLayerID);
     if (it == m_mapLayerObject.end())
     {
-        // BUG(GS-3350): the vector is never deleted (ReleaseLayerObjects only empties it).
         std::vector<CGObj*>* pVector = new std::vector<CGObj*>;
         pVector->push_back(pObj);
         m_mapLayerObject.insert(LayerObjectMap::value_type(wLayerID, pVector));
@@ -808,6 +808,7 @@ void CDataDrivenGameWorld::ReleaseLayerObjects(WORD wLayerID)
     if (it == m_mapLayerObject.end())
         return;
     ReleaseObjects(it->second);
+    delete it->second;
     m_mapLayerObject.erase(it);
 }
 

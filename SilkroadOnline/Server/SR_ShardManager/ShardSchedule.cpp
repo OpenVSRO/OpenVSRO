@@ -218,6 +218,23 @@ void CShard_ScheduleManager::BroadcastSchedule(const sScheduleInfo& info)
 // ---------------------------------------------------------------------------------------------
 // CShard_ScheduleExecutor
 
+CShard_ScheduleExecutor::~CShard_ScheduleExecutor()
+{
+    // The shared executor deletes through a non-virtual base. Release shard jobs here
+    // and leave the empty containers to the base destructor.
+    for (std::map<DWORD, NewSchedule::IScheduleJob*>::iterator it = m_mapJob.begin();
+         it != m_mapJob.end(); ++it)
+        delete static_cast<IShard_ScheduleJob*>(it->second);
+    m_mapJob.clear();
+    if (m_pJobList)
+    {
+        for (NewSchedule::ScheduleJobList::iterator it = m_pJobList->begin();
+             it != m_pJobList->end(); ++it)
+            delete static_cast<IShard_ScheduleJob*>(*it);
+        m_pJobList->clear();
+    }
+}
+
 // One prototype of RegisterDefaultJobs: a NULL job (failed allocation) fails the registration
 // as well.
 static void RegisterDefaultJob(NewSchedule::IScheduleJob* pJob, const char* pszClass)
@@ -322,6 +339,8 @@ BOOL CShard_ScheduleExecutor::OnScheduleMsg(CMsg* pMsg, DWORD /*dwParam*/)
 
 BOOL CShard_ScheduleExecutor::BeginScheduleJob(sScheduleInfo& info, DWORD dw1, DWORD dw2)
 {
+    if (FindJob(info.dwScheduleID))
+        return FALSE;
     NewSchedule::IScheduleJob* pPrototype = FindRegisteredJob(info.strDefine);
     if (!pPrototype)
     {
@@ -336,11 +355,21 @@ BOOL CShard_ScheduleExecutor::BeginScheduleJob(sScheduleInfo& info, DWORD dw1, D
                   info.strDefine.c_str());
         return FALSE;
     }
-    pJob->SetScheduleInfo(info);
+    // A prototype can have multiple schedule IDs. The running map owns each copy.
+    pPrototype->m_pInstance = NULL;
+    if (!pJob->SetScheduleInfo(info))
+    {
+        delete pJob;
+        return FALSE;
+    }
     pJob->OnBeginParam(dw1, dw2);
     if (AddJob(pJob, info) != 1)
+    {
         LogPrintf(0x2000001, "ScheduleExecutor : Instance Schedule Job Insert Failed - %s",
                   info.strDefine.c_str());
+        delete pJob;
+        return FALSE;
+    }
     return TRUE;
 }
 
@@ -357,9 +386,7 @@ BOOL CShard_ScheduleExecutor::EndScheduleJob(sScheduleInfo& info, DWORD dw1, DWO
     }
     pJob->OnEndParam(dw1, dw2);
     EndJob(info.dwScheduleID, info);
-    // BUG(SM-145): the running copy deletes its own m_pInstance, which is NULL (the prototype
-    // holds the copy), so the copy is never freed.
-    pJob->DeleteInstance();
+    delete pJob;
     return TRUE;
 }
 

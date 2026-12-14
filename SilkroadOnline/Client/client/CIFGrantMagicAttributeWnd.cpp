@@ -162,7 +162,7 @@ void CIFGrantMagicAttributeWnd::RefreshItemDescription()
     SItemRecord* pRecord = m_pItem->GetRefObjData();
     const int nFreePlaces = (int)pRecord->byExt534 - (int)m_pItem->GetPositiveParamNum();
 
-    // BUG(CL-2193): the original leaves the buffer uninitialised for a TypeID4 other than 1..3.
+    // Empty for a TypeID4 other than 1..3 (uninitialised in the original).
     wchar_t szLine[128] = { 0 };
     const BYTE byPart = STypeID(m_pItem->GetRefObjData()->wTypeBits).GetTID4();
     if ( byPart == AVATAR_HAT )

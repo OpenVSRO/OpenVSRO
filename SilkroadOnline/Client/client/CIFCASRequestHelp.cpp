@@ -80,6 +80,8 @@ namespace
 
 // 0x7F0490
 CIFCASRequestHelp::CIFCASRequestHelp()   // : CIFFrame() (0x8151E0)
+    : m_pTitle(NULL),
+      m_pDragArea(NULL)
 {
 }
 
@@ -171,8 +173,10 @@ char CIFCASRequestHelp::CloseWindow()
 // 0x7F03D0
 void CIFCASRequestHelp::LayoutTitleControls()
 {
-    // BUG(CL-2191): m_pTitle / m_pDragArea are never created or initialised; a resize calls through
-    // whatever the allocation left there.
+    // m_pTitle / m_pDragArea are never created: they start NULL and are left out (the original never
+    // initialises them, so a resize calls through whatever the allocation left there).
+    if ( !m_pTitle || !m_pDragArea )
+        return;
     RECT rcWindow;   // {x, y, cx, cy}
     GetRect(&rcWindow);
     const int nWidth = rcWindow.right - HEADER_RIGHT_MARGIN;

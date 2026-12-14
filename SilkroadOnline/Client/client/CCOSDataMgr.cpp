@@ -236,11 +236,10 @@ void CCOSDataMgr::DeleteCos(DWORD dwCosId)
         if (it->second)
             g_poolCosInfo.Delete(it->second);
         BSDebugOutput("g_sPoolSCOSInfo Free (DelMyCos)");
+        // An absent id is not erased (the original erases end(), which the checked STL refuses;
+        // CIFCOSManager::RemoveCOS calls DeleteCos after FindCos returned NULL).
+        m_mapCos.erase(it);
     }
-    // BUG(CL-0988): the erase runs unconditionally, so an absent id reaches erase(end()). Under the
-    // repo's MSVC8 _SECURE_SCL=1 STL that throws std::out_of_range, which the caller 0x8116F0 relies on
-    // (it calls DeleteCos after FindCos returned NULL). Preserved, not fixed.
-    m_mapCos.erase(it);
 }
 
 // 0x9a1ec0

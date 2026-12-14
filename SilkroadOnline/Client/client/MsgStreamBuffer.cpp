@@ -67,6 +67,8 @@ CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID, const void* pData, int nSize, in
     m_wMsgID = wMsgID;
     m_nMode = bCopy ? 0 : 2;
     m_nRead = 0;
+    if (nSize < 0)
+        nSize = 0;                // the original takes a negative size (a huge memcpy)
     m_nWritten = nSize;
 
     SMsgStreamNode* node = AllocNode();
@@ -74,8 +76,7 @@ CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID, const void* pData, int nSize, in
     m_pCur = node;
 
     const char* src = static_cast<const char*>(pData);
-    int remaining = nSize;    // BUG(CL-0960): a negative nSize is accepted; in copy mode the memcpy
-                              // size becomes a huge unsigned value.
+    int remaining = nSize;
     for (;;)
     {
         if (bCopy)
@@ -87,8 +88,9 @@ CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID, const void* pData, int nSize, in
         {
             m_pCur->pData = const_cast<char*>(src);     // borrow the source slice
         }
-        if (remaining <= 4096)
-            break;                // BUG(CL-0961): an exact multiple leaves NO trailing node, unlike WriteBytes.
+        // As WriteBytes, a full last node is followed by an empty one.
+        if (remaining < 4096)
+            break;
         src += 4096;
         remaining -= 4096;
         SMsgStreamNode* next = AllocNode();
@@ -109,14 +111,15 @@ CMsgStreamBuffer::~CMsgStreamBuffer()
         m_pCur = n->pNext;
         g_poolMsgStreamNode.FreeRaw(n);
     }
-    // BUG(CL-0962): m_pHead is left pointing at the freed first node.
+    m_pHead = NULL;
 }
 
 // 0x4F7220
 int CMsgStreamBuffer::ReadBytes(void* pDest, int nSize)
 {
-    // BUG(CL-0963): a negative nSize, or a signed overflow of nSize + m_nRead, bypasses this bound.
-    if (nSize + m_nRead > m_nWritten)
+    // A negative size, or one past the written data, is refused (the original's signed test
+    // nSize + m_nRead > m_nWritten lets a negative size or an overflowing sum through).
+    if (nSize < 0 || nSize > m_nWritten - m_nRead)
     {
         DumpContents();
         if (!BSAssertDialog(247, g_szAssertFile, g_szFmtOverflow, m_wMsgID, m_nRead, m_nWritten, nSize))
@@ -156,7 +159,14 @@ void* CMsgStreamBuffer::WriteBytes(const void* pSrc, int nSize)
 {
     void* result = const_cast<void*>(pSrc);
     const char* in = static_cast<const char*>(pSrc);
-    if (nSize > 0)      // BUG(CL-0964): a negative nSize is ignored silently; no W-overflow check.
+    if (nSize < 0)
+    {
+        DumpContents();
+        if (!BSAssertDialog(247, g_szAssertFile, g_szFmtOverflow, m_wMsgID, m_nRead, m_nWritten, nSize))
+            __debugbreak();
+        return NULL;
+    }
+    if (nSize > 0)
     {
         do
         {
@@ -164,6 +174,8 @@ void* CMsgStreamBuffer::WriteBytes(const void* pSrc, int nSize)
             int off = m_nWritten % 4096;
             SMsgStreamNode* cur = m_pCur;
             void* data = cur->pData;
+            // A write that fills the node moves on to the next one (allocated when absent), since
+            // the offset in the node is m_nWritten % 4096.
             if (nSize >= 4096 - off)   // BUG(CL-0965): writing exactly 4096 allocates an extra node.
             {
                 chunk = 4096 - off;
@@ -211,6 +223,7 @@ int CMsgStreamBuffer::DumpContents()
 {
     int remaining = m_nWritten;
     int saved = m_nRead;
+    SMsgStreamNode* pSavedCur = m_pCur;
     int result = m_nRead;
     m_nRead = 0;
     m_pCur = m_pHead;
@@ -227,7 +240,8 @@ int CMsgStreamBuffer::DumpContents()
         BSDebugOutput(text);
         remaining -= chunk;
     }
-    m_nRead = saved;   // BUG(CL-0966): only R is restored; m_pCur is left at the dump's last node.
+    m_nRead = saved;
+    m_pCur = pSavedCur;    // the current node goes back with R (the original restores R only)
     return result;
 }
 

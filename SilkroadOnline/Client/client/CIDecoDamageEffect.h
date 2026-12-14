@@ -25,8 +25,8 @@ struct SSkillResult;
 class CIDecoDamageEffect : public CIDeco
 {
 public:
-    // 0xA48F20 (the list of effects is cleared, its head freed, then ~CIDeco); scalar deleting thunk
-    // 0xA48FC0 (slot 2, frees via MemCacheFree 0xB96130). The effects themselves are not released here: BUG(CL-2201).
+    // 0xA48F20 (the running effects released, the list of effects cleared, its head freed, then ~CIDeco);
+    // scalar deleting thunk 0xA48FC0 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CIDecoDamageEffect();
 
     // 0xA49820 (slot 14): until the sound is played, count the frame time and play it once more than

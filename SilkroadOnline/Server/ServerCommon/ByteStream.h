@@ -7,19 +7,29 @@
 #include "BSLib/BSDebug.h"
 
 // The bounded byte stream the instance records are written to / read from (the ByteStream_*
-// functions of the analysis; the owner of the buffer is not part of the records). Writes past
-// the capacity assert and throw (int)0; reads past the written part assert and read anyway.
+// functions of the analysis). Reject incomplete fields before touching the buffer.
 class CByteStream
 {
+    void RequireRead(int nSize) const
+    {
+        if (!m_pBuffer || nSize < 0 || m_nReadPos < 0 || m_nReadPos > m_nWritePos
+            || m_nWritePos > m_nCapacity || nSize > m_nWritePos - m_nReadPos)
+            BSAssertFailAndThrow();
+    }
+
+    void RequireWrite(int nSize) const
+    {
+        if (!m_pBuffer || m_nWritePos < 0 || m_nWritePos > m_nCapacity
+            || nSize < 0 || nSize > m_nCapacity - m_nWritePos)
+            BSAssertFailAndThrow();
+    }
+
 public:
     // 0x445af0 (BYTE), 0x653d30 (WORD), 0x445b40 (DWORD), 0x532c10 (__int64)
     template <class T>
     CByteStream& Write(T value)
     {
-        if (m_pBuffer == NULL)
-            BSAssertFail();
-        if (m_nWritePos + (int)sizeof(T) > m_nCapacity)
-            BSAssertFailAndThrow();
+        RequireWrite((int)sizeof(T));
         *(T*)(m_pBuffer + m_nWritePos) = value;
         m_nWritePos += sizeof(T);
         return *this;
@@ -28,10 +38,7 @@ public:
     // 0x445ed0
     CByteStream& WriteBytes(const void* pData, WORD wSize)
     {
-        if (m_pBuffer == NULL)
-            BSAssertFail();
-        if (m_nWritePos + wSize > m_nCapacity)
-            BSAssertFailAndThrow();
+        RequireWrite(wSize);
         memcpy(m_pBuffer + m_nWritePos, pData, wSize);
         m_nWritePos += wSize;
         return *this;
@@ -40,7 +47,11 @@ public:
     // 0x445ea0: WORD length (lstrlenA), then the characters.
     CByteStream& WriteString(const char* psz)
     {
-        WORD wLength = (WORD)lstrlenA(psz);
+        int nLength = lstrlenA(psz);
+        if (nLength > 0xFFFF)
+            BSAssertFailAndThrow();
+        RequireWrite(2 + nLength);
+        WORD wLength = (WORD)nLength;
         Write<WORD>(wLength);
         if (wLength >= 1)
             WriteBytes(psz, wLength);
@@ -50,8 +61,7 @@ public:
     template <class T>
     CByteStream& Read(T& value)
     {
-        if (m_nReadPos + (int)sizeof(T) > m_nWritePos)
-            BSAssertFail();
+        RequireRead((int)sizeof(T));
         value = *(T*)(m_pBuffer + m_nReadPos);
         m_nReadPos += sizeof(T);
         return *this;
@@ -60,8 +70,7 @@ public:
     // A read whose value is not used.
     CByteStream& Skip(int nSize)
     {
-        if (m_nReadPos + nSize > m_nWritePos)
-            BSAssertFail();
+        RequireRead(nSize);
         m_nReadPos += nSize;
         return *this;
     }
@@ -69,20 +78,11 @@ public:
     // 0x61b6e0: WORD length, then the characters.
     CByteStream& ReadString16(std::string& str)
     {
-        if (m_nReadPos + 2 > m_nWritePos)
-            BSAssertFail();
+        RequireRead(2);
         WORD wLength = *(WORD*)(m_pBuffer + m_nReadPos);
-        m_nReadPos += 2;
-        if (wLength != 0)
-        {
-            if (wLength + m_nReadPos > m_nWritePos)
-                BSAssertFail();
-            str.resize(wLength);
-            if ((int)(wLength + m_nReadPos) > m_nWritePos)
-                BSAssertFail();
-            memcpy(&str[0], m_pBuffer + m_nReadPos, wLength);
-            m_nReadPos += wLength;
-        }
+        RequireRead(2 + wLength);
+        str.assign((const char*)m_pBuffer + m_nReadPos + 2, wLength);
+        m_nReadPos += 2 + wLength;
         return *this;
     }
 

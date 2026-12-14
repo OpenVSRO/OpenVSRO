@@ -500,8 +500,11 @@ void CIFNewItemMallShopSlot::BuildHotItems()
     CIFSlotView** ppList = m_apHotColumns;
     LMap<WORD, SMallHotItem*>::Type& hotItems = g_GlobalDataManager.m_mapMallHotItem;   // 0x8CB8E0 (inline)
     for ( LMap<WORD, SMallHotItem*>::Type::iterator itHot = hotItems.begin(); itHot != hotItems.end();
-          ++itHot, ++ppList )   // BUG(CL-2159): no bound on the six list slots
+          ++itHot, ++ppList )
     {
+        // Six list slots: the rows after them are left out (the original writes past them).
+        if ( ppList >= m_apHotColumns + HOT_COLUMN_COUNT )
+            break;
         if ( m_mapSpecialLists.empty() )
             return;
         SMallHotItem* pHotItem = itHot->second;

@@ -46,9 +46,6 @@ public:
     // reads nothing, a read past the capacity asserts and crashes.
     void Read(void* pDst, size_t nSize)
     {
-        // BUG(GS-570): checked against the size before the rewind of the first read.
-        if (m_dwPos + nSize > m_dwSize)
-            BSAssertFail();
         if (!m_bWritten)
         {
             BSAssertFail();
@@ -59,6 +56,10 @@ public:
             m_dwPos = 0;
             m_bLocked = 1;
         }
+        // Checked after the rewind of the first read (the binary checks before it and asserts
+        // on every first read).
+        if (m_dwPos + nSize > m_dwSize)
+            BSAssertFail();
         if (m_dwPos + nSize > m_dwCapacity)
         {
             BSAssertFail();

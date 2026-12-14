@@ -3,7 +3,9 @@
 #include <string.h>
 
 #include "BSLib/BSDebug.h"
+#include "BSNet/IBSNet.h"
 #include "BSNet/Msg.h"
+#include "Common/Framework/MassiveMsg.h"
 #include "SR_GameServer/CmdSrcNet.h"
 #include "SR_GameServer/GItemEquip.h"
 #include "ServerCommon/ByteStream.h"
@@ -352,9 +354,9 @@ BOOL CGObjChar::SendProxyChatArgs(DWORD dwText, DWORD dwArgs)
             *pMsg << it->strValue;
             break;
         default:
-            // BUG(GS-591): an unknown kind asserts and returns; the message is never sent nor
-            // released.
+            // An unknown kind asserts and returns; the message is released (the binary leaks it).
             BSAssertFail();
+            g_pBSNet->ReleaseMsg(pMsg);
             return 0;
         }
     }

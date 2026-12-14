@@ -262,8 +262,8 @@ void CNIFCollectionWnd::ShowTheme(DWORD dwThemeId, DWORD dwItemIndex)
         for ( size_t i = 0; i < m_vecThemeSlots.size(); ++i )
         {
             CNIFCollectionThemeSlot* pSlot = m_vecThemeSlots[i];
-            // BUG(CL-2022): an empty row (no theme) is dereferenced here.
-            if ( pSlot->m_pTheme->dwID == dwThemeId )
+            // An empty row (no theme) is passed over (the original reads through its NULL theme).
+            if ( pSlot->m_pTheme && pSlot->m_pTheme->dwID == dwThemeId )
             {
                 SelectThemeSlot(pSlot);
                 int nRows = (int)(dwItemIndex / ITEMS_PER_ROW) - VISIBLE_ITEM_ROWS;

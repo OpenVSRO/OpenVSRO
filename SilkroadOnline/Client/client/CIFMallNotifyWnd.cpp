@@ -170,8 +170,10 @@ bool CIFMallNotifyWnd::DecodeTextEscapes(const LWString& strSource)
         {
             m_wstrNotice.append(1, ch);
         }
-        // BUG(CL-2213): a text ending in a backslash leaves pChar on the terminator and this reads (and
-        // then steps) past it.
+        // A text ending in a backslash leaves pChar on the terminator: the text ends there (the
+        // original reads and steps past it).
+        if ( !*pChar )
+            break;
         ch = pChar[1];
     }
     return !m_wstrNotice.empty();

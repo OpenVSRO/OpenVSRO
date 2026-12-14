@@ -522,8 +522,8 @@ void CIFNewItemMallMessageBox::PurchaseBasketItems()
     }
     pMall->m_bBuyFromBasket = 1;
     pMall->TryLockPendingId((DWORD)nItemCount);
-    // BUG(CL-2155): the format has a second %d without an argument.
-    BSDebugOutput(s_szBasketDebug, m_nPendingCount);
+    // The sets and the pieces (the original passes only the sets).
+    BSDebugOutput(s_szBasketDebug, m_nPendingCount, nItemCount);
 
     const SMallItemSlotKey* pKey = pItem->GetSlotKey();
     CRefPackageItemData* pPackage = pItem->GetPackageItem()->GetPackage();

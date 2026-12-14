@@ -491,15 +491,14 @@ void CGameWorld::SetWorldMap(CWorldMap* pMap)
     m_pWorldMap = pMap;
 }
 
-// CGameWorld::vf10. Another kind is asserted; eax is then the assert's leftover (0 here).
+// 0x5EB7EF returns directly after the assertion for an unknown kind.
 int CGameWorld::Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2)
 {
     if (!wKind)
         return Slot11(pwWorldID, dwArg1, dwArg2);
     if (wKind == 1)
         return Slot12(pwWorldID, dwArg1, dwArg2);
-    BSAssertFail();
-    return 0;
+    return BSAssertFail();
 }
 
 // CGameWorld::vf13
@@ -662,7 +661,8 @@ void CGameWorld::SendToAll(CMsg* pMsg)
         s_WorldAgentMsg.Send(pMsg);
 }
 
-// CGameWorld::vf25
+// CGameWorld::vf25. The message is released on every path (the binary leaks it without the
+// layer).
 int CGameWorld::SendToInstance(WORD wLayerID, CMsg* pMsg)
 {
     s_WorldAgentMsg.Reset();
@@ -670,6 +670,7 @@ int CGameWorld::SendToInstance(WORD wLayerID, CMsg* pMsg)
     if (!pLayer)
     {
         BSAssertFail();
+        g_pBSNet->ReleaseMsg(pMsg);
         return 2;
     }
     int nCount = GameWorld_AddLayerClients(pLayer, SEND_ALL, 0,
@@ -798,11 +799,7 @@ CGameTriggerVariable* CGameWorld::FindTriggerVariable(WORD wLayerID, const std::
                                                       DWORD dwTriggerID)
 {
     if (TriggerScope_Equals(*pScope, "Gameworld"))
-    {
-        // BUG(GS-2172): the world's variable is looked up by the scope string ("Gameworld"),
-        // not by the name.
-        return CGameTriggerVariable::Find(&m_mapVariable, *pScope);
-    }
+        return CGameTriggerVariable::Find(&m_mapVariable, *pName);
     if (!TriggerScope_Equals(*pScope, "Layer") && !TriggerScope_Equals(*pScope, "Trigger"))
     {
         BSAssertFail();

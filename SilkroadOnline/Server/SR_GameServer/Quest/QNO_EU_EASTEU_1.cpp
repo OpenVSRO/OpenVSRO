@@ -87,8 +87,7 @@ int CQNO_EU_EASTEU_1::SetupConfig()
 
 // vf22 (0x8AA0C0; pNPC, event, the answer kind, player). One NPC (handler 0). Without a reward
 // the "cannot" text of the quest (m_pszTalkCannot, shared by every player) is switched by the
-// source items: "_05" with some (page 0), "_04" without (page 10). eax: the call results; the
-// paths the binary leaves without a call return 0.
+// source items: "_05" with some (page 0), "_04" without (page 10).
 int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -109,7 +108,7 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
                 return UpdateSpots(pPlayer, pNPC);
             }
             if (dwPage != 1)
-                return 0;
+                return (int)(dwPage - 2);
             DWORD dwResponse = pMenu->m_dwResponse;
             pMenu->m_dwPage = 2;
             if (dwResponse != 5)
@@ -134,9 +133,8 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
             sBasicQuestData* pPayData = East1Data(pPlayer, m_dwID);
             if (!pPayData)
             {
-                // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
                 g_pEventGameServer->Log(0x2000000,
-                                        "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                        "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                         m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             }
             else
@@ -164,7 +162,7 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         pMenu->m_dwPage = 1;
@@ -205,8 +203,9 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
         }
         return ShowEast1Menu(pPlayer, m_dwID, m_pszTalkCannot, &m_apszAnswer[0], 1, dwHandler);
     }
-    if (pPlayer->GetQuestStatus(m_dwID) != 2)
-        return 0;
+    BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+    if (byStatus != 2)
+        return byStatus;
     pMenu->m_dwPage = 3;
     return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
 }
@@ -217,36 +216,12 @@ int CQNO_EU_EASTEU_1::TakeQuestItems(IGObj* pPlayer)
     return QuestScript::DeleteStacksByCount(pPlayer, s_pszEast1Source);
 }
 
-// vf38 (0x8AA630, event 24; group Q073 with CQNO_TQ_ORNAMENT_3's 0x8D6B10). The binary returns a
-// BYTE in al over the quest data pointer: eax is (pData & ~0xFF) | the low byte of the last
-// call's result (or of the count read).
+// vf38 (0x8AA630, event 24; group Q073 with CQNO_TQ_ORNAMENT_3's 0x8D6B10).
+// Only the zero-timer path keeps the upper bytes of the data pointer.
 int CQNO_EU_EASTEU_1::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
-    DWORD dwResult = 0;
-    sBasicQuestData* pData = East1Data(pPlayer, m_dwID);
-    if (!pData)
-        return 0;
-    DWORD dwHigh = (DWORD)(DWORD_PTR)pData & ~0xFFu;
-    BYTE byLeft = pData->m_byRemainTime;
-    if (!byLeft)
-        return (int)dwHigh;
-    pData->m_byRemainTime = byLeft - 1;
-    BYTE byLow = (BYTE)pPlayer->SaveQuestNow(m_dwID);
-    if (pData->m_byRemainTime)
-        return (int)(dwHigh | byLow);
-    if (rand() % 101 <= 50)
-    {
-        byLow = (BYTE)pPlayer->AddItem_EXT(0, s_pszEast1Item, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
-        // The item code name goes in the fifth (unread) argument of slot 69, not the fourth.
-        if ((WORD)dwResult == 1)
-            byLow = (BYTE)CheckComplete(pPlayer, 0, 0, NULL, (int)(DWORD_PTR)s_pszEast1Item);
-    }
-    else
-    {
-        byLow = (BYTE)pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_1_12",
-                                                     1, 0);
-    }
-    return (int)(dwHigh | byLow);
+    return QuestScript::TimeBarItemRoll(this, pPlayer, 50, s_pszEast1Item,
+                                       "SN_TALK_QNO_EU_EASTEU_1_12");
 }
 
 // vf01 (0x8AA700; player, item). The target place's WORD +0x0A is not set by the binary (a

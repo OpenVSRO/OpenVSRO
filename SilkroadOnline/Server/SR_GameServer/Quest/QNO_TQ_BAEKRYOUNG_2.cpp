@@ -63,8 +63,7 @@ int CQNO_TQ_BAEKRYOUNG_2::SetupConfig()
 // (answer 5: prepared, started, the accept text; another answer the no-reward text; page 2);
 // page 2 closes. Kind 2 otherwise: page 2 sends the deliver chat; pages 0 / 2 close the menu
 // and update the spots twice, another page once (no pay page). The quest data read at the
-// start is not NULL-checked (as in the binary). The binary returns void: eax is the last
-// call's result here (0 where it ends on a test).
+// start is not NULL-checked (as in the binary).
 int CQNO_TQ_BAEKRYOUNG_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -94,9 +93,11 @@ int CQNO_TQ_BAEKRYOUNG_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* p
             pData->m_byPayStep = 1;
             pPlayer->SaveQuestNow(m_dwID);
         }
-        else if (pPlayer->GetQuestStatus(m_dwID) != 2)
+        else
         {
-            return 0;
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 2)
+                return byStatus;
         }
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
@@ -104,7 +105,7 @@ int CQNO_TQ_BAEKRYOUNG_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* p
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         switch (pMenu->m_dwPage)
@@ -116,8 +117,9 @@ int CQNO_TQ_BAEKRYOUNG_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* p
             if (dwResponse != 5)
                 return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0],
                                              1, dwHandler);
-            if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-                return 0;
+            int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+            if (nPrepared != 1)
+                return nPrepared;
             StartQuest(pPlayer);
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1,
                                          dwHandler);
@@ -130,7 +132,7 @@ int CQNO_TQ_BAEKRYOUNG_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* p
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_TQ_BAEKRYEONG_2_03",
                                          &m_apszAnswer[1], 2, dwHandler);
         default:
-            return 0;
+            return (int)(pMenu->m_dwPage - 10);
         }
     }
     DWORD dwPage = pMenu->m_dwPage;

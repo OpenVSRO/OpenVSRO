@@ -113,14 +113,15 @@ void SCameraScalarTrack::Serialize(CJArchiveFm& ar)
     {
         UINT nCount = (UINT)keys.size();
         ar.WriteValue(nCount);
-        // BUG(CL-1070): the first key is addressed through the checked subscript also when there is none.
-        ar.Write(reinterpret_cast<const char*>(&keys[0]), nCount * sizeof(SScalarKey));
+        // No block for a track without keys (the original addresses its first key anyway).
+        if ( nCount )
+            ar.Write(reinterpret_cast<const char*>(&keys[0]), nCount * sizeof(SScalarKey));
         return;
     }
     keys.clear();
     UINT nCount;
     ar.ReadValue(nCount);
     keys.resize(nCount);
-    // BUG(CL-1070): the same for a track read with no keys.
-    ar.Read(reinterpret_cast<char*>(&keys[0]), nCount * sizeof(SScalarKey));
+    if ( nCount )
+        ar.Read(reinterpret_cast<char*>(&keys[0]), nCount * sizeof(SScalarKey));
 }

@@ -72,7 +72,6 @@ bool CTrijobRankingWindow::Create(HINSTANCE hInstance, CWindowBase* pParent)
     CertShardList* pShards = g_pSMArch->GetShardList();
     for (CertShardList::iterator it = pShards->begin(); it != pShards->end(); ++it)
     {
-        // BUG(SMCUD-010): the shard name is the format of the combo text.
         ComboBox_AddStringFmtWithData(m_hShard, (*it)->wID, "%s", (*it)->szName);
     }
     ComboBox_SetCurSel(m_hShard, 0);
@@ -120,8 +119,6 @@ LRESULT CTrijobRankingWindow::OnQuery(WPARAM wParam, LPARAM lParam)
     BYTE byRankType = (BYTE)ComboBox_GetCurSelData(m_hRankType);
     CMsg* pMsg = g_pSMNet->AllocMsg(UD_RELAY);
     WORD wOpcode = UD_RANKING_REQUEST;
-    // BUG(SMCUD-012): no shard selected (an empty shard list) is not checked: the NULL shard is
-    // read.
     *pMsg << pShard->wManagerID << wOpcode << byJobType << byRankType;
     g_pSMNet->SendMsg(pMsg);
     EnableControls(false);

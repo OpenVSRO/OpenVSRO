@@ -209,8 +209,8 @@ int CObjChild::DisableTimer(DWORD dwTimerId)
     if (!dwTimerId)
         return 0;
 
-    // BUG(CL-0980): the original's checked-iterator fault path (a non-advancing diagnostic that could
-    // spin on a malformed list) is subsumed by std::list iteration and no longer reachable.
+    // The original's checked-iterator fault path (a non-advancing diagnostic that could spin on a
+    // malformed list) is not reproduced: the std::list walk always advances.
     for (LList<STimerEntry>::Type::iterator it = m_timers.begin(); it != m_timers.end(); ++it)
     {
         if (it->dwTimerId != dwTimerId)

@@ -261,10 +261,12 @@ int CIFBarWnd::DispatchEnabledPhases()
         const int nRest = nSpan % nTileWidth;
         SIFVertex* pQuad = m_aPartQuad[PART_MID];
         g_RStateMgr.SetTexture(0, m_apPartTex[PART_MID]);
+        // The full tiles take the whole picture again (the original keeps the previous frame's cut u, so
+        // every tile shows only the cut part, stretched).
+        pQuad[1].u = 1.0f;
+        pQuad[2].u = 1.0f;
         for ( int nTile = 0; nTile < nTiles; ++nTile )
         {
-            // BUG(CL-2112): the full tiles keep the texture coordinates of the previous cut tile, so
-            // after the first frame with a remainder every tile shows only that cut part, stretched.
             const float fTileLeft = fStart + (float)(nTile * nTileWidth);
             const float fTileRight = fStart + (float)(nTileWidth * (nTile + 1));
             pQuad[0].x = fTileLeft;

@@ -97,10 +97,9 @@ public:
     int  AddItemModel(DWORD dwRefObjId, const CCObjCharacter* pSource);
     // 0x561170: the entity nIndex becomes the character dwRefObjId.
     void SetModelAnimationMode(unsigned int nIndex, DWORD dwRefObjId);
-    // 0x561480: the entity of the character dwRefObjId is released and its entry removed (see
-    // BUG(CL-2142)).
+    // 0x561480: the entity of the character dwRefObjId is released and its entry removed and freed.
     void RemoveModelByObjectId(DWORD dwRefObjId);
-    // 0x561040: every entity / model released, the list emptied (see BUG(CL-2142)).
+    // 0x561040: every entity / model released, the entries freed, the list emptied.
     void ClearModels();
     // 0x55FE70: entry nIndex placed at *pPosition, turned by the current yaw.
     void SetModelPosition(unsigned int nIndex, const D3DXVECTOR3* pPosition);

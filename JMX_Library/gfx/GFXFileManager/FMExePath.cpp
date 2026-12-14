@@ -21,21 +21,13 @@ void InitExePath()
     char szFileName[256];
     char szExt[256];
 
-    // The command line without its leading quote; the arguments stay in the text.
-    // BUG(GFX-001): the whole command line goes into the MAX_PATH buffer: a command line of
-    // 260+ characters overruns it (the original then dies on its /GS check, 0xC0000409).
-    const char* pszCommandLine = GetCommandLineA();
-    if (*pszCommandLine == '"')
-        strcpy(szFullPath, pszCommandLine + 1);
-    else
-        strcpy(szFullPath, pszCommandLine);
+    // The path of the executable (the original took the whole command line, arguments
+    // included, without its leading quote).
+    if (!GetModuleFileNameA(NULL, szFullPath, MAX_PATH))
+        szFullPath[0] = '\0';
+    szFullPath[MAX_PATH - 1] = '\0';
 
     _splitpath(szFullPath, szDrive, szDir, szFileName, szExt);
-
-    // A quoted path without arguments leaves the closing quote at the end of the extension.
-    size_t nExtLen = strlen(szExt);
-    if (nExtLen != 0 && szExt[nExtLen - 1] == '"')
-        szExt[nExtLen - 1] = '\0';
 
     _makepath(g_szExeDir, szDrive, szDir, "", "");
     _makepath(g_szExeName, "", "", szFileName, szExt);

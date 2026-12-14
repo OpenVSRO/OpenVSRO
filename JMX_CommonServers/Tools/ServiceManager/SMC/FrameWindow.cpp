@@ -122,12 +122,16 @@ bool CFrameWindow::LoadPlugins()
             continue;
         char szName[MAX_PATH];
         _splitpath_s(fd.cFileName, NULL, 0, NULL, 0, szName, MAX_PATH, NULL, 0);
-        // BUG(SMC-003): meant for debug builds ("<name>d.dll"), but any plugin whose name ends
-        // in 'd' loses that letter (and then its permission name).
-        if (strstr(fd.cFileName, "d.dll"))
-            szName[strlen(szName) - 1] = 0;
         char szSecurityDesc[MAX_PATH];
         sprintf_s(szSecurityDesc, MAX_PATH, "SMC_Plugin_%s", szName);
+        // A debug build ("<name>d.dll") goes under the name without the 'd', but only when the
+        // full name has no permission (the original always cuts it, so a plugin whose name ends
+        // in 'd' loses that letter and its permission name).
+        if (!g_ServerArchitecture.HasPermission(szSecurityDesc) && strstr(fd.cFileName, "d.dll"))
+        {
+            szName[strlen(szName) - 1] = 0;
+            sprintf_s(szSecurityDesc, MAX_PATH, "SMC_Plugin_%s", szName);
+        }
         if (!g_ServerArchitecture.HasPermission(szSecurityDesc))
         {
             SMLog(SM_LOG_WARNING, "permission denied, plugin: %s, SecurityDesc: %s",
@@ -256,8 +260,8 @@ LRESULT CFrameWindow::OnNotify(WPARAM wParam, LPARAM lParam)
         Gdi_DrawRectFillOutline(pDraw->nmcd.hdc, &rc, RGB(255, 255, 255), RGB(255, 255, 255));
     if (pDraw->iSubItem == 1)
     {
-        // BUG(SMC-004): the log text is the format string.
-        Gdi_TextOutColoredf(pDraw->nmcd.hdc, rc.left, rc.top, 0, szText);
+        // The texts go through "%s" (the binary passes them as the format).
+        Gdi_TextOutColoredf(pDraw->nmcd.hdc, rc.left, rc.top, 0, "%s", szText);
     }
     else
     {

@@ -13,9 +13,9 @@ void InsertThousandsSeparators(LWString* pText, int nGroupDigits)
     if ( (*pText)[0] == L'-' )
     {
         ++nPos;
-        // BUG(CL-2103): the sign is counted as one more digit instead of one less, so a negative
-        // number is grouped from the wrong end and the insert loop can step past the end.
-        ++nCount;
+        // The sign is no digit (the original counts it as one more, groups a negative number from the
+        // wrong end and can step past the end).
+        --nCount;
     }
     if ( nCount <= nGroupDigits )
         return;

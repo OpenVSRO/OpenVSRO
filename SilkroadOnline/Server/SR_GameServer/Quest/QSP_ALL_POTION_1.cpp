@@ -12,7 +12,7 @@
 #include "ServerCommon/RefDataObj.h"            // RefObjItem::MaxStack (C141)
 #include "ServerCommon/ReferenceData.h"         // CReferenceData::FindRefObj (C141)
 #include "SR_GameServer/GameServerExtern.h"     // g_pGameReferenceData (C141)
-#include "SR_GameServer/Quest/QSP_ALL_POTION_2.h"   // QSP_DeleteItemCount, QSP_GivePotionItem
+#include "SR_GameServer/Quest/QSP_ALL_POTION_2.h"   // QSP_ExchangePotionStack
 
 // QSP_ALL_POTION_1.cpp: the quest object of QSP_ALL_POTION_1 (0x88B0C0 .. 0x88CBF0).
 
@@ -282,8 +282,7 @@ int CQSP_ALL_POTION_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
                     if (nHeld + nUnits > 30)
                         nUnits = 30 - nHeld;
                 }
-                // BUG(GS-3711): the potions are added with AddItem_EXT's dry-run mode (argument
-                // 7 = 1): the herbs are taken and no potion is given (as CQSP_ALL_POTION_2).
+                // Both operations only validate here. Page 4 performs the exchange.
                 BOOL bOk = TRUE;
                 int nDelete = 10 * nUnits;
                 DWORD dwCursor = 0;
@@ -469,9 +468,8 @@ int CQSP_ALL_POTION_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
     {
         if (!m_pReward)
             return 0;
-        // BUG(GS-2455): the chosen reward item is looked up by the quest ID (find, 0x5A2090), as
-        // in QNO_WC_PRIEST3_1 and CQSP_ALL_POTION_2 / 3.
-        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(m_dwID);
+        // GS-2455: event 60 supplies the selected item ID in dwKind.
+        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(dwKind);
         if (it == m_pReward->m_mapItem.end())
             return 1;   // eax: the iterator compare's TRUE
         sQuestRewardItem* pItem = it->second;
@@ -480,13 +478,15 @@ int CQSP_ALL_POTION_1::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         return (int)(DWORD_PTR)pItem;
     }
     default:
-        // eax: dwEvent - 1 (its low byte is returned).
-        return (int)(dwEvent - 1);
+        // For events 1..60, AL holds the default dispatch index from 0x88C0A4.
+        if (dwEvent - 1 > 0x3B)
+            return (int)(dwEvent - 1);
+        return 9;
     }
 }
 
 // sub_88C980 (C141). Group 5 is looked up with find (0x5A2090, named STL_tree_LowerBound_3 in the
-// database). The result of QSP_DeleteItemCount is not checked.
+// database). Give each stack only after removing its ingredients.
 int CQSP_ALL_POTION_1::ExchangeGroupItems(IGObj* pPlayer)
 {
     if (!m_pReward)
@@ -494,6 +494,7 @@ int CQSP_ALL_POTION_1::ExchangeGroupItems(IGObj* pPlayer)
     sQuestReward::GroupMap::iterator it = m_pReward->m_mapGroup.find(5);
     if (it == m_pReward->m_mapGroup.end())
         return 0;
+    bool bExchanged = false;
     std::vector<sQuestRewardGroupItem*>* pVec = it->second;
     for (std::vector<sQuestRewardGroupItem*>::iterator itItem = pVec->begin();
          itItem != pVec->end(); ++itItem)
@@ -510,30 +511,23 @@ int CQSP_ALL_POTION_1::ExchangeGroupItems(IGObj* pPlayer)
         const char* pszItem = pRef->CodeName128.c_str();
         int nMaxStack = pRef->MaxStack;
         int nPerUnit = (int)pItem->m_dw1C;
+        if (nPerUnit <= 0 || nMaxStack <= 0)
+            return 0;
         int nUnits = InquireItem(pPlayer, pszCodeName, 2, (DWORD)-1) / nPerUnit;
         int nHeld = InquireItem(pPlayer, s_pszItem01, 2, (DWORD)-1);
         if (nUnits >= 30 - nHeld)
             nUnits = 30 - nHeld;
-        int nStacks = nUnits / nMaxStack;
-        int nRest = nUnits % nMaxStack;
-        for (int i = 0; i < nStacks; ++i)
+        if (nUnits <= 0)
+            continue;
+        while (nUnits > 0)
         {
-            DWORD dwSlot;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+            int nStack = nUnits < nMaxStack ? nUnits : nMaxStack;
+            if (!QSP_ExchangePotionStack(pPlayer, pszCodeName, nStack * nPerUnit,
+                                         pszItem, nStack, pszRentCodeName))
                 return 0;
-            QSP_DeleteItemCount(nMaxStack * nPerUnit, pPlayer, pszCodeName);
-            if (!QSP_GivePotionItem(nMaxStack, pPlayer, pszItem, pszRentCodeName))
-                return 0;
+            nUnits -= nStack;
         }
-        if (nRest)
-        {
-            DWORD dwSlot;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
-                return 0;
-            QSP_DeleteItemCount(nPerUnit * nRest, pPlayer, pszCodeName);
-            if (!QSP_GivePotionItem(nRest, pPlayer, pszItem, pszRentCodeName))
-                return 0;
-        }
+        bExchanged = true;
     }
-    return 1;
+    return bExchanged ? 1 : 0;
 }

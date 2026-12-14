@@ -533,9 +533,10 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
                 if ( EndsWithWideSubstring(strReason.c_str(), L"#") )
                 {
                     // "reason#link#": the link goes to the "[Block Detail]" button.
-                    // BUG(CL-1203): FindWideSubstring returns a byte offset, used here as a character
-                    // index (the split lands at twice the '#' position; past the middle it throws).
-                    int nSplit = FindWideSubstring(strReason.c_str(), L"#");
+                    // FindWideSubstring returns a byte offset: the character index is half of it (the
+                    // original uses the byte offset, so the split lands at twice the '#' position and
+                    // past the middle it throws).
+                    int nSplit = FindWideSubstring(strReason.c_str(), L"#") / (int)sizeof(wchar_t);
                     if ( nSplit != (int)strReason.size() - 1 )
                     {
                         m_strBlockLink = strReason;
@@ -559,11 +560,17 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
                     {
                         m_pBlockDetailWnd = static_cast<CIFWnd*>(CGWnd::CreateWnd(this, &g_CIFButtonRuntimeClass,
                                                                                   &rcButton, CONTROL_BLOCK_DETAIL, 0));
-                        // BUG(CL-1202): the font record is a local: the button keeps a handle to it after
-                        // it is gone (and its GDI faces are never released).
-                        SNGFont font;
-                        font.CreateFaces(2, 10, WideToLString(GetUiText(L"UIC_STT_FONTNAME")).c_str(), 0, 0, 0);
-                        m_pBlockDetailWnd->SetFontHandle((int)(INT_PTR)&font);
+                        // The font record outlives the button: it is made once and kept (the original
+                        // builds it on the stack, so the button keeps a handle into a dead frame, and
+                        // leaks its GDI faces on every first block message).
+                        static SNGFont s_font;
+                        static bool s_bFontCreated = false;
+                        if ( !s_bFontCreated )
+                        {
+                            s_font.CreateFaces(2, 10, WideToLString(GetUiText(L"UIC_STT_FONTNAME")).c_str(), 0, 0, 0);
+                            s_bFontCreated = true;
+                        }
+                        m_pBlockDetailWnd->SetFontHandle((int)(INT_PTR)&s_font);
                         m_pBlockDetailWnd->SetLayoutValue1(0);
                         m_pBlockDetailWnd->SetText(L"[Block Detail]");
                     }
@@ -1021,8 +1028,7 @@ void CPSTitle::SelectServer()
 {
     const wchar_t* pszServer = FindControl(CONTROL_SERVER_NAME)->GetText();
     const wchar_t* pszAccount = FindControl(CONTROL_ACCOUNT_EDIT)->GetText();
-    // BUG(CL-1204): the server name is used as the format string.
-    swprintf_s(g_szServerName, 128, pszServer);
+    _snwprintf_s(g_szServerName, 128, _TRUNCATE, L"%s", pszServer);
     strcpy_s(g_szScreenShotTag, 128, WideToLString(pszServer).c_str());
     if ( g_pMsgHooker )
         g_pMsgHooker->Slot5((DWORD)(DWORD_PTR)pszAccount);
@@ -1039,12 +1045,11 @@ void CPSTitle::OnBlockDetailClicked()
     char szBrowser[MAX_PATH];
     sprintf_s(szBrowser, MAX_PATH, kBrowser);
     wchar_t szLink[MAX_PATH];
-    // BUG(CL-1204): the link is used as the format string.
-    swprintf_s(szLink, MAX_PATH, m_strBlockLink.c_str());
+    _snwprintf_s(szLink, MAX_PATH, _TRUNCATE, L"%s", m_strBlockLink.c_str());
     if ( m_strBlockLink.empty() )
         return;
-    // BUG(CL-1201): a second click tests an uninitialised result in the original; the link counts as
-    // opened here.
+    // A second click does nothing: the link counts as opened (the original tests an uninitialised
+    // result).
     if ( m_bBlockLinkOpened )
         return;
     HINSTANCE hResult = ShellExecuteA(NULL, "open", szBrowser, WideToLString(szLink).c_str(), NULL, SW_SHOWNORMAL);
@@ -1175,16 +1180,14 @@ bool CPSTitle::LoadServerList(const char* pszPath)
 
     DWORD dwSize = pFM->GetFileSize(hFile, NULL);                      // slot 35
     DWORD nChars = dwSize >> 1;                                        // UTF-16LE
-    // BUG(CL-1205): the buffer holds nChars characters and the terminator is written one past it; the
-    // buffer is never freed, and the reader gets the byte count as its character count.
-    wchar_t* pszText = static_cast<wchar_t*>(::operator new(2 * nChars));
-    pszText[nChars] = 0;
+    wchar_t* pszText = static_cast<wchar_t*>(::operator new(2 * (nChars + 1)));
     DWORD dwRead = 0;
     pFM->Read(hFile, pszText, dwSize, &dwRead);                        // slot 18
     pFM->Close(hFile);                                                 // slot 17
+    pszText[nChars] = 0;
 
     CStringLineReaderW reader(TRUE, TRUE);
-    reader.Attach(pszText + 1, (int)dwSize - 1);                      // past the byte-order mark
+    reader.Attach(pszText + 1, (int)nChars - 1);                      // past the byte-order mark
     LWString strToken;
     STRING_SEPARATORS_W separators;
     separators.AddSeparator(L'{').AddSeparator(L'}').AddSeparator(L',').AddSeparator(L' ').AddSeparator(L'"');
@@ -1199,7 +1202,10 @@ bool CPSTitle::LoadServerList(const char* pszPath)
             int bOpen = pLine->ReadInt(NULL, true);
             pLine->SkipTo(L'"', true);
             if ( !bOpen )
+            {
+                ::operator delete(pszText);
                 return false;
+            }
         }
         else if ( strToken.compare(L"ServerID") == 0 )
         {
@@ -1213,6 +1219,7 @@ bool CPSTitle::LoadServerList(const char* pszPath)
             g_GlobalDataManager.AddUnityServer(wServerId, strToken);
         }
     }
+    ::operator delete(pszText);
     return true;
 }
 

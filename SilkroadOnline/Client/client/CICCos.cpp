@@ -376,8 +376,8 @@ void CICCos::OnTimer(DWORD dwTimerId)
     }
     else if (dwTimerId == TIMER_COOLDOWNS)
     {
-        // BUG(CL-1026): g_pLocalPlayer is not checked here.
-        SCOSInfo* pInfo = g_pLocalPlayer->GetCosDataMgr()->FindCos(m_dwGID);
+        // Without a local character there are no cooldowns (the original reads through NULL).
+        SCOSInfo* pInfo = g_pLocalPlayer ? g_pLocalPlayer->GetCosDataMgr()->FindCos(m_dwGID) : NULL;
         if (pInfo)
         {
             DWORD dwElapsed = g_dwFrameTime - CObjChild::s_pCurrentTimer->dwLastFireTime;
@@ -441,22 +441,26 @@ void CICCos::ReadSpawnData(CMsgStreamBuffer* pMsg)
     {
         // A fellow looks like its owner (the local character when the packet names none), with the
         // gear of its skill's weapon kind at its level.
-        // BUG(CL-1027): both records are used after a failed assert.
+        // After a failed assert a missing skill counts as no weapon kind (as for the local
+        // character) and a missing owner record as the fellow's own record (the original reads
+        // through the NULL records).
         SSkillRecord* pSkill = g_GlobalDataManager.GetSkillData(pRecord->adwItemList[0]);
         if (!pSkill && !BSAssertDialog(345, s_szCosFile, "pSkill"))
             __debugbreak();
-        DWORD dwWeaponType = pSkill->adwReqCastWeapon[0];
+        DWORD dwWeaponType = pSkill ? pSkill->adwReqCastWeapon[0] : kWeaponNoSkillOwner;
         int nLevel = (int)pRecord->dwExt1C0;
         DWORD dwOwnerRefObjId = 0;
         pMsg->ReadBytes(&dwOwnerRefObjId, sizeof(dwOwnerRefObjId));
         if (!dwOwnerRefObjId)
         {
-            dwOwnerRefObjId = g_pLocalPlayer->m_dwRefObjId;
+            dwOwnerRefObjId = g_pLocalPlayer ? g_pLocalPlayer->m_dwRefObjId : 0;
             dwWeaponType = kWeaponNoSkillOwner;
         }
         SCharacterRecord* pOwnerData = g_GlobalDataManager.GetCharacterData(dwOwnerRefObjId);
         if (!pOwnerData && !BSAssertDialog(364, s_szCosFile, "pObjOwnerData"))
             __debugbreak();
+        if (!pOwnerData)
+            pOwnerData = pRecord;
         LString* pModelFile = &pOwnerData->strModelFile;
         if (pModelFile->empty() && pOwnerData->dwOrgObjID)
         {
@@ -517,8 +521,8 @@ void CICCos::ReadSpawnData(CMsgStreamBuffer* pMsg)
         SetAttachedEffect((int)kKind6EffectId);
 
     AddTimer(TIMER_OWNER_STALL, kOwnerStallTimerMs);
-    // BUG(CL-1026): g_pLocalPlayer is not checked here.
-    SCOSInfo* pInfo = g_pLocalPlayer->GetCosDataMgr()->FindCos(m_dwGID);
+    // Without a local character there are no cooldowns (the original reads through NULL).
+    SCOSInfo* pInfo = g_pLocalPlayer ? g_pLocalPlayer->GetCosDataMgr()->FindCos(m_dwGID) : NULL;
     if (pInfo && (pInfo->byType == COS_TRANSPORT || !pInfo->m_mapSkillCooldown.empty()
                   || !pInfo->m_mapCooldown.empty()))
     {
@@ -628,19 +632,23 @@ void CICCos::Despawn(int bImmediate)
 
     if (!bImmediate && m_pAnimation && m_pAnimation->m_pAnim)
     {
-        // Leave a fading copy of the model behind (and of the ride shown under it).
-        // BUG(CL-1014): the decorations are NULL while the entity manager is locked.
+        // Leave a fading copy of the model behind (and of the ride shown under it). While the
+        // entity manager is locked there is no fade-out and the object goes the deferred way, and
+        // a ride that is gone gets none (the original writes through the NULL pointers).
         CIEntity* pDisappear = g_pEntityManager->CreateEntity(&g_CIDecoDisappearRuntimeClass, NULL);
-        static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(m_dwEntityId, kDespawnFadeSeconds);
-        if (m_pLodData->pRideModelFile)
+        if (pDisappear)
         {
-            // BUG(CL-1026): the ride is not checked.
-            CICharactor* pRide = GetRideObject();
-            CIEntity* pRideDisappear = g_pEntityManager->CreateEntity(&g_CIDecoDisappearRuntimeClass,
-                                                                   NULL);
-            static_cast<CIDecoDisappear*>(pRideDisappear)->SetFadeFromFull(pRide->m_dwEntityId, kDespawnFadeSeconds);
+            static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(m_dwEntityId, kDespawnFadeSeconds);
+            if (m_pLodData->pRideModelFile)
+            {
+                CICharactor* pRide = GetRideObject();
+                CIEntity* pRideDisappear = pRide
+                    ? g_pEntityManager->CreateEntity(&g_CIDecoDisappearRuntimeClass, NULL) : NULL;
+                if (pRideDisappear)
+                    static_cast<CIDecoDisappear*>(pRideDisappear)->SetFadeFromFull(pRide->m_dwEntityId, kDespawnFadeSeconds);
+            }
+            return;
         }
-        return;
     }
 
     if (g_pEntityManager->FindEntity(m_dwEntityId))

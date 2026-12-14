@@ -971,9 +971,13 @@ BOOL CStringCheck::LoadFromFile(const char* pszFile, IFileManager* pFileManager)
                     szMultiByte[0] = (char)nCode;
                     szMultiByte[1] = 0;
                 }
-                // BUG(CL-1407): two bytes into a one-character buffer and the result is not
-                // checked; for a single-byte code the terminator does not fit and the call fails.
-                MultiByteToWideChar(CP_ACP, 0, szMultiByte, 2, &wch, 1);
+                // The first character of the conversion (the original converts into one
+                // character, which fails for a single-byte code after writing it); a code that
+                // converts to nothing is skipped.
+                WCHAR awch[2];
+                if (!MultiByteToWideChar(CP_ACP, 0, szMultiByte, 2, awch, 2))
+                    continue;
+                wch = awch[0];
                 m_byCharTable[wch >> 3] |= (BYTE)(1 << (wch & 7));
             }
             continue;
@@ -1042,10 +1046,10 @@ BOOL CStringCheck::ParseWords(const wchar_t* psz, CWordList* pList)
     memset(szWord, 0, sizeof(szWord));
     if (psz)
     {
-        // BUG(CL-2042): a word of 1024 characters or more overruns szWord (the servers' copy
-        // is bounded).
+        // At most 1023 characters of the word are kept, as in the servers' copy (the original
+        // overruns szWord with a longer word).
         wchar_t* pszOut = szWord;
-        while (*psz != L' ' && *psz)
+        while (*psz != L' ' && *psz && pszOut < szWord + 0x3FF)
             *pszOut++ = *psz++;
     }
     pList->m_listWord.push_back(LWString(szWord, wcslen(szWord)));

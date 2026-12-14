@@ -141,7 +141,8 @@ void CCharNameChangeWindow::OnCharacterList(CMassiveMsg& message)
         {
             const int row = static_cast<int>(ListView_AppendItemText(m_characters, "", index++));
             ListView_SetItemTextF(m_characters, row, 0, "%d", character.nCharID);
-            // BUG(SMCUE-061): el nombre no se termina en el búfer de 64 bytes.
+            // El nombre se termina en su búfer de 64 bytes (el binario no lo termina).
+            character.szCharName[sizeof(character.szCharName) - 1] = 0;
             ListView_SetItemTextF(m_characters, row, 1, "%s", character.szCharName);
         }
         message >> hasRow;

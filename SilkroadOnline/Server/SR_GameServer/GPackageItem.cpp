@@ -379,12 +379,11 @@ CGItem* CGPackageItem::GetFirstItem() const
 // ---------------------------------------------------------------------------------------------
 // CShopAppGroup (ServerCommon\ShopApp.h; its destructor lies in this file's range)
 
-// CShopAppGroup::dtor (0x616880, chunk 94): the stock quantity map is emptied in the body (the
-// inlined clear), then the members: the two maps and the vector's buffer (the shop
-// applications are not freed).
+// CShopAppGroup::dtor (0x616880). Build creates one shop for each reference row.
 CShopAppGroup::~CShopAppGroup()
 {
-    m_mapStockQuantity.clear();
+    for (std::vector<CShopApp*>::iterator it = m_vecShopApp.begin(); it != m_vecShopApp.end(); ++it)
+        delete *it;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -544,7 +543,7 @@ CGObjNPCNPC* CGShop::GetNPC() const
 CGPackageItem* CGShop::GetPackageItem(WORD wTab, BYTE bySlot)
 {
     ShopGoods* pGoods = m_pGoods;
-    if (pGoods->empty() || wTab >= (WORD)pGoods->size())
+    if (!pGoods || pGoods->empty() || wTab >= (WORD)pGoods->size())
         return NULL;
     ShopTabGoods* pTab = pGoods->at(wTab);
     if (!pTab)
@@ -764,7 +763,7 @@ WORD CGShop::CheckBuy(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPD
 {
     if (!pPC)
         return 2;
-    WORD wTabCount = m_pGoods->empty() ? 0 : (WORD)m_pGoods->size();
+    WORD wTabCount = GetTabCount();
     if ((WORD)pUpdate->m_by02 >= wTabCount)
         return 0x1806;
     if (!pStorage || (short)pUpdate->m_wCount <= 0)
@@ -772,8 +771,15 @@ WORD CGShop::CheckBuy(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPD
     if (nFirst < 0)
         BSAssertFail();
     CGPackageItem* pPackageItem = GetPackageItem(pUpdate->m_by02, pUpdate->m_bySrcSlot);
-    if (!pPackageItem)
+    if (!pPackageItem || !pPackageItem->HasValidScraps() || pPackageItem->m_vecItems.empty())
         return 0x1809;
+    for (std::vector<CGItem*>::const_iterator it = pPackageItem->m_vecItems.begin();
+         it != pPackageItem->m_vecItems.end(); ++it)
+    {
+        CGItem* pItem = *it;
+        if (!pItem || !pItem->GetRecord() || !pItem->GetRecord()->m_pRefObj)
+            return 0x1815;
+    }
     if (pUpdate->m_byOperation == 0x18 && pUpdate->m_str11C != pPackageItem->m_pRef->CodeName128)
         return 0x18AB;
 
@@ -811,6 +817,8 @@ WORD CGShop::CheckBuy(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPD
                         return 2;
                     if (nValue + price.aCost[0] > nLimit)
                     {
+                        if (nItemPrice <= 0)
+                            return 0x1893;
                         __int64 nCount = (nLimit - nValue) / nItemPrice;
                         if (nCount < 0)
                             return 0x1893;
@@ -844,12 +852,11 @@ WORD CGShop::CheckBuy(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPD
         CDateTime end = pPackageItem->GetStockPeriodEnd();
         if (pPackageItem->m_pStockPeriod->b64 == 1)
         {
-            // A yearly period: this year's begin and end. BUG(GS-2731): the hour argument of
-            // the date-time is the day of the month.
+            // GS-2731: keep the configured time of day when changing the year.
             int nYear = now.GetYear();
-            begin = CDateTime(nYear, begin.GetMonth(), begin.GetDay(), begin.GetDay(),
+            begin = CDateTime(nYear, begin.GetMonth(), begin.GetDay(), begin.GetHour(),
                               begin.GetMinute(), begin.GetSecond());
-            end = CDateTime(nYear, end.GetMonth(), end.GetDay(), end.GetDay(), end.GetMinute(),
+            end = CDateTime(nYear, end.GetMonth(), end.GetDay(), end.GetHour(), end.GetMinute(),
                             end.GetSecond());
         }
         if ((now - begin).GetTotalSeconds() < 0)
@@ -1038,6 +1045,11 @@ WORD CGShop::PayAndUpdateStock(STORAGE_UPDATE* pUpdate, CGObjPC* pPC, CGPackageI
     WORD wResult = CalcBuyPrice(&price, pPackageItem, pUpdate->m_wCount, pPC, TRUE);
     if (wResult != 1)
         return wResult;
+    // GS-696: reject depleted stock while BuyItem can still undo the reserved slots.
+    BYTE byCount = pPackageItem->ClampBuyCount((short)pUpdate->m_wCount);
+    CInstanceShopItemStockQuantity* pStock = pPackageItem->GetStockRecord();
+    if (pStock && (WORD)pStock->StockQuantity < byCount)
+        return 0x18CF;
     BYTE byReason = pPackageItem->m_pRef->m_bSpecialty ? 0x13 : 0;
     if (GetNPC())
     {
@@ -1052,13 +1064,9 @@ WORD CGShop::PayAndUpdateStock(STORAGE_UPDATE* pUpdate, CGObjPC* pPC, CGPackageI
     PayPrice(&price, pPC, pUpdate, byReason);
     pUpdate->m_adwParam[2] = (DWORD)(DWORD_PTR)GetNPC();
     pUpdate->m_dwGuildID = pPC->GetGuildID();
-    BYTE byCount = pPackageItem->ClampBuyCount((short)pUpdate->m_wCount);
-    if (!pPackageItem->GetStockRecord())
+    if (!pStock)
         return 1;
-    if ((WORD)pPackageItem->GetStockRecord()->StockQuantity < byCount)
-        BSAssertFail();
-    WORD wQuantity = pPackageItem->GetStockRecord() ? (WORD)pPackageItem->GetStockRecord()->StockQuantity : 0;
-    pPackageItem->SetStockQuantity((short)(wQuantity - byCount));
+    pPackageItem->ReduceStockQuantity(byCount);
     static_cast<CGShopAppGroup*>(GetGroup())->SendStockInfo(pPC);
     if (!GetNPC())
     {
@@ -1242,6 +1250,12 @@ WORD CGShop::BuyItem(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPDA
                     goto Failed;
                 }
             }
+            CDBTable* pRentTable = pRent && g_pShardDB ? g_pShardDB->GetTable(0x34) : NULL;
+            if (pRent && !pRentTable)
+            {
+                wResult = 0x1842;
+                goto Failed;
+            }
             GOBJ_POSITION pos;
             CGItem* pNew = (CGItem*)pItem->CloneItem((const DWORD*)pPC->GetWorldID(&pos));
             if (!pNew)
@@ -1249,28 +1263,21 @@ WORD CGShop::BuyItem(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPDA
                 wResult = 2;
                 goto Failed;
             }
-            if (pRent)
+            if (pRent && !pNew->GetRecord()->CreateRentInfo(pRentTable, pRent))
             {
-                CInstanceItem* pRecord = pNew->GetRecord();
-                if (!g_pShardDB)
-                    BSAssertFail();
-                if (!pRecord->CreateRentInfo(g_pShardDB->GetTable(0x34), pRent))
-                {
-                    // BUG(GS-2732): the item record goes back to the rent info table 0x34
-                    // instead of its own, and the copied item object is never released.
-                    if (!g_pShardDB)
-                        BSAssertFail();
-                    g_pShardDB->GetTable(0x34)->FreeRecord(pRecord);
-                    wResult = 0x1842;
-                    goto Failed;
-                }
+                // GS-2732: release the clone through its owner, including its item record.
+                GetSingleton_CGame()->RemoveObject(GObj_Cast(pNew));
+                wResult = 0x1842;
+                goto Failed;
             }
             wResult = PutBoughtItem(pNew, pStorage, pPC, bySlot, pUpdate, wItemCount);
             if (wResult != 1)
                 goto Failed;
         }
     }
-    return PayAndUpdateStock(pUpdate, pPC, pPackageItem);
+    wResult = PayAndUpdateStock(pUpdate, pPC, pPackageItem);
+    if (wResult == 1)
+        return wResult;
 
 Failed:
     for (std::vector<BYTE>::iterator itSlot = pUpdate->m_vec64.begin();
@@ -1408,11 +1415,13 @@ WORD CGShop::SellItem(CGStorage* pStorage, CGObjPC* pPC, STORAGE_UPDATE* pUpdate
 int CGShopAppGroup::SendStockInfo(CGObjPC* pPC)
 {
     if (!pPC)
-        BSAssertFail();
+        return 0;
     BYTE byCount = (BYTE)m_mapStockQuantity.size();
     if (!byCount)
         return 0;
     CMsg* pMsg = pPC->AllocMsgForPeer(0xB121);
+    if (!pMsg)
+        return 0;
     BYTE byOne = 1;
     DWORD dwGroupID = m_pRef->ID;
     pMsg->WriteBytes(&byOne, 1);
@@ -1443,7 +1452,7 @@ int CGShopAppGroup::SendStockInfo(CGObjPC* pPC)
 // goods list (0 for an empty vector). The callers read ax.
 WORD CShopApp::GetTabCount() const
 {
-    if (m_pGoods->empty())
+    if (!m_pGoods || m_pGoods->empty())
         return 0;
     return (WORD)m_pGoods->size();
 }

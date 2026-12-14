@@ -93,6 +93,7 @@ CIFAlchemyProcess::CIFAlchemyProcess()   // : CIFWnd() (0x654520), m_mapMaterial
     , m_dwRequested(0)
     , m_bProcessing(0)
     , m_bRequestPending(0)
+    , m_ppSlots(NULL)
 {
     // The slots, the slot table and the controls are set by OnCreate, as in the original.
 }
@@ -100,8 +101,11 @@ CIFAlchemyProcess::CIFAlchemyProcess()   // : CIFWnd() (0x654520), m_mapMaterial
 // 0x726720 (scalar deleting 0x7268A0)
 CIFAlchemyProcess::~CIFAlchemyProcess()
 {
-    // BUG(CL-1960): the material table's nodes go with the map, but its SAlchemyMaterial objects (and the
-    // slot table m_ppSlots) are never freed here. ~CIFWnd (0x653720) - implicit.
+    // The material objects and the slot table are freed (the slot windows are children of the pane).
+    // ~CIFWnd (0x653720) - implicit.
+    ClearItemCache();
+    ::operator delete(m_ppSlots);
+    m_ppSlots = NULL;
 }
 
 // 0x7268C0

@@ -409,8 +409,8 @@ int CAlchemyMgrReinforce::ValidateItem(CIFSlotWithHelp* pSource, CIFSlotWithHelp
             if ( pOption )
                 groups.insert(pOption->astrAvailItemGroup[i]);
         }
-        // BUG(CL-1948): the original reads the option's name without checking that the option exists
-        // (a NULL record for an unknown first param).
+        // The name test needs the option (the original reads the NULL record of an unknown first
+        // param).
         if ( pOption && pOption->strMOptName128 == L"MATTR_REPAIR" )
         {
             groups.clear();

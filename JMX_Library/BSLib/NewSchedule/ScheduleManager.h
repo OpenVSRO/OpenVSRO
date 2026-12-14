@@ -42,6 +42,15 @@ struct sScheduleInfo
 C_ASSERT(FIELD_OFFSET(sScheduleInfo, dwScheduleID) == 0x20);
 C_ASSERT(sizeof(sScheduleInfo) == 0x4C);
 
+inline void ZeroScheduleStruct(sScheduleInfo& info)
+{
+    info.strDefine.clear();
+    info.strName.clear();
+    info.dwGroupID = info.dwScheduleID = 0;
+    info.dwBegin = info.dwEnd = 0;
+    info.bBegin = FALSE;
+}
+
 // An entry of the event queue: the begin (bBegin 1) or the end (0) of a period.
 struct sScheduleEvent
 {
@@ -69,14 +78,13 @@ bool SchedulePeriodGreater(const sSchedulePeriod& left, const sSchedulePeriod& r
 class CScheduleGroup
 {
 public:
-    // The period is not cleared; the rule objects are not deleted with the group.
-    CScheduleGroup() : m_dwDefineID(0) {}                                       // 0x6c77f0
+    CScheduleGroup() : m_dwDefineID(0) { ZeroScheduleStruct(m_Period); }         // 0x6c77f0
+    ~CScheduleGroup();
 
     // A copy of the code name (an out-of-line copy at SR_ShardManager 0x663490).
     std::string GetDefineName() { return m_strName; }
 
-    // A rule of pData->nType with a copy of the row; active unless it already ended. A row
-    // with an ID that is already there leaves the new rule object behind.
+    // The first rule with this ID owns the slot. The active map only borrows that rule.
     void AddSchedule(const SCHEDULE_DATA* pData);                               // 0x6c7870
     void RemoveSchedule(DWORD dwScheduleID);                                    // 0x6c7910
     ISchedule* FindActiveSchedule(DWORD dwScheduleID);                          // 0x6c79b0
@@ -100,6 +108,10 @@ public:
     std::map<DWORD, ISchedule*>     m_mapActive;    // +34 rules that have not ended
     DWORD                           m_dwDefineID;   // +40
     std::string                     m_strName;      // +44 code name
+
+private:
+    CScheduleGroup(const CScheduleGroup&);
+    CScheduleGroup& operator=(const CScheduleGroup&);
 };
 
 C_ASSERT(FIELD_OFFSET(CScheduleGroup, m_mapSchedule) == 0x28);

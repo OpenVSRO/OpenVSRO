@@ -239,9 +239,9 @@ BYTE EquipGearByLevelImpl(CICharactor* pChar, BYTE byRace, int nGender, int nLev
         {
             L"CA", L"SA", L"BA", L"LA", L"AA", L"FA"     // off_D858FC .. off_D858D4
         };
-        // BUG(CL-1033): the helmet turns into the hat (HA, off_D858CC) for good on a coin flip.
-        if (rand() % 2 == 1)
-            s_astrArmorParts[0].assign(L"HA", 2);
+        // The head part is the helmet (CA) or, on a coin flip, the hat (HA, off_D858CC), per call
+        // (the original writes HA into the static for good).
+        s_astrArmorParts[0].assign(rand() % 2 == 1 ? L"HA" : L"CA", 2);
         wchar_t chGender = nGender ? L'M' : L'W';
         for (int nPart = 0; nPart < kArmorPartCount; ++nPart)
         {

@@ -24,7 +24,10 @@ static int WhisperManager_PostJob(int nOp, const std::string& strName, CGObjPC* 
         if (GetSingleton_CMainProcess()->PostJobToTask(pJob, pTask))
             return 0;
     }
-    pJob->ReturnToPool();
+    else
+    {
+        pJob->ReturnToPool();
+    }
     return 4;
 }
 

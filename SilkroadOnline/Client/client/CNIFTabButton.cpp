@@ -36,9 +36,15 @@ CNIFTabButton::~CNIFTabButton()
 {
     m_currentPrimaryTexture = NULL;
     m_savedPrimaryTexture = NULL;
-    // BUG(CL-2111): meant to release the three textures, but an empty base name changes nothing, so
-    // the cached textures keep their references.
+    // (An empty base name changes nothing; the original meant it to release the three textures.)
     SetTextureSetFromBaseName(LString(""));
+    // The three cached textures give back the references the tab took.
+    if ( m_pTexOn && !m_strOnName.empty() )
+        ReleaseCachedTextureByName(m_strOnName);
+    if ( m_pTexOff && !m_strOffName.empty() )
+        ReleaseCachedTextureByName(m_strOffName);
+    if ( m_pTexDisable && !m_strDisableName.empty() )
+        ReleaseCachedTextureByName(m_strDisableName);
     // the three names, then ~CNIFStatic / ~CNIFWnd (0x46C690) - implicit.
 }
 
@@ -194,8 +200,9 @@ void CNIFTabButton::SetTextureSetFromBaseName(LString strBaseName)
     }
     else if ( m_pTexOn )
     {
-        // BUG(CL-2110): an unnamed "on" texture releases the current primary texture instead.
-        static_cast<IUnknown*>(m_currentPrimaryTexture)->Release();
+        // (The original releases the current primary texture here instead.)
+        m_pTexOn->Release();
+        m_currentPrimaryTexture = NULL;
     }
     if ( !strOn.empty() )
     {

@@ -37,7 +37,10 @@ int sDataStream_ExtractToken(const LString& strData, int nPos, const char* pszPr
 DWORD sDataStream_PackFourCC(const LString& strText)
 {
     BYTE abPacked[4] = { 0, 0, 0, 0 };
-    // BUG(CL-2101): no length check; a tag longer than four characters writes in front of the buffer.
+    // An empty tag or one longer than four characters packs to 0, an unknown tag (the original has
+    // no length check and writes in front of the buffer).
+    if ( strText.empty() || strText.size() > 4 )
+        return 0;
     const unsigned int nOffset = 4 - strText.size();
     for ( unsigned int i = 0; i < strText.size(); ++i )
         abPacked[nOffset + i] = (BYTE)strText[i];

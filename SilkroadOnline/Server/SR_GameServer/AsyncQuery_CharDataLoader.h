@@ -1,6 +1,7 @@
 #pragma once
 
 #include <list>
+#include <vector>
 #include <string>
 
 #include "BSLib/DB/Database.h"
@@ -11,6 +12,8 @@
 #include "SR_GameServer/GStorageOP.h"
 
 class CGObjPC;
+class CGStorage;
+class CGItem;
 
 // What an AQ_CharDataLoader loads (+0x28).
 enum
@@ -175,10 +178,11 @@ struct TRADE_SIDE
     // (the result of the last loop compare).
     bool CopyTo(TRADE_SIDE* pDest) const;
     // sub_47EF00 (__stdcall; CTradeMgr::SendSideItems): the ID, the item count (BYTE) and per
-    // item of the list (found by its DBID in the inventory of the side's player, asserted) the
+    // item of the list (resolved by DBID before either player is notified) the
     // inventory slot (only with bWithSlot), the index and the item (mode 1), through the
     // shared stream g_PCDataStream.
-    void WriteItems(CMsg* pMsg, BOOL bWithSlot) const;
+    void WriteItems(CMsg* pMsg, BOOL bWithSlot, CGStorage* pInventory,
+                    const std::vector<CGItem*>& items) const;
 
     DWORD           dwID;       // +00
     std::string     strName;    // +04
@@ -215,6 +219,4 @@ class CFMarketManager;
 // Provided by the storage part
 
 class CGObjChar;
-
-class CGItem;
 

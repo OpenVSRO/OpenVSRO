@@ -224,10 +224,10 @@ void CIF_NPCWindow::CreateStorageWindow(WORD wServerId)
     static_cast<CTextBoard*>(pStorage)->SetPrimaryTextureName(LString("interface\\frame\\mframe_wnd_"), 0, 0);
     pStorage->FontTexture().SetAllColorSlots(0xFF12267F);
 
-    // The title: "<server name> storage" (an unknown server id fails the checked iterator of the
-    // original: BUG(CL-2135)).
+    // The title: "<server name> storage"; an unknown server id has an empty name (the original's
+    // checked iterator fails).
     LMap<WORD, LWString>::Type::iterator itServer = g_GlobalDataManager.m_map4F0.find(wServerId);
-    const LWString strServerName(itServer->second);
+    const LWString strServerName(itServer != g_GlobalDataManager.m_map4F0.end() ? itServer->second : LWString());
     wchar_t szTitle[128];
     swprintf_s(szTitle, 128,
                g_TextStringManager.GetText(L"UIIT_STT_UNITY_SERVER_OPEN_ANYSERVER_STORAGEROOM")->c_str(),

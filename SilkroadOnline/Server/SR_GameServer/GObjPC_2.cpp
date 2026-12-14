@@ -290,8 +290,8 @@ void LeaveRideAndTeleport(CGObjPC* pPC)
 }
 
 // The stall, then the trade / menu / market state (byte 6 of the state block) of a dying
-// player. bOpenMarket: state 9 ends the open market search (slot 306 only).
-void LeaveTradeStates(CGObjPC* pPC, BOOL bOpenMarket)
+// player.
+void LeaveTradeStates(CGObjPC* pPC)
 {
     if (pPC->IsFMarketOwner())
         pPC->CloseOwnFMarket(0x3C0E);
@@ -319,14 +319,7 @@ void LeaveTradeStates(CGObjPC* pPC, BOOL bOpenMarket)
         pPC->TerminateMenuReq();
         break;
     case 9:
-        if (bOpenMarket)
-        {
-            pPC->EndOpenMarketSearch();
-            break;
-        }
-        // BUG(GS-890): slot 307 has no case 9: a player who dies in a siege world while
-        // searching the open market asserts and stays in the search.
-        BSAssertFail();
+        pPC->EndOpenMarketSearch();
         break;
     default:
         BSAssertFail();
@@ -477,7 +470,7 @@ int CGObjPC::DieDefault()
     m_SkillBlock.Stop(1);                                               // sub_59FF80
     m_dw22A0 = dwKeep;
     SetStateByte0D(0);
-    LeaveTradeStates(this, 1);
+    LeaveTradeStates(this);
     CGObjChar::DieDefault();
     if (GetBodyMode() == 1)
         SetBodyMode(0, 0xFF, 0.0f, 0);
@@ -671,7 +664,7 @@ int CGObjPC::DieInSiege()
     m_SkillBlock.Stop(1);
     m_AbnormalStatus.SetClearPending(1);
     SetStateByte0D(0);
-    LeaveTradeStates(this, 0);
+    LeaveTradeStates(this);
     CGObjChar::DieInSiege();
     BackupData(-1, 0);
     BOOL bResult = SendDeathNotice(this);
@@ -1822,7 +1815,7 @@ int CGObjCOS::CheckAttackableInSiege(int nArg1, int nArg2, int nArg3)
     else if (!g_pRegionManager->CanSee((GOBJ_PLACE*)&m_WorldContext.m_dw08,
                                        (GOBJ_PLACE*)&pTarget->m_WorldContext.m_dw08, 1))
     {
-        // BUG(GS-894): out of sight is refused without an error code (*pwError is left).
+        *pwError = 0x3042;
         if (m_pCmdSource)
             m_pCmdSource->OnEvent(19, (DWORD)pTarget, *pwError);
         return 0;

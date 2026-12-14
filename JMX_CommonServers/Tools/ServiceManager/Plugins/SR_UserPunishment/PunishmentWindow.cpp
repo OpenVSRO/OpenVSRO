@@ -121,8 +121,8 @@ bool CPunishmentWindow::Create(HINSTANCE hInstance, HWND hParent)
     CertShardList* pShardList = g_pSMArch->GetShardList();
     for (CertShardList::iterator it = pShardList->begin(); it != pShardList->end(); ++it)
     {
-        // BUG(SMCUP-007): the shard name is used as the format string.
-        ComboBox_AddStringFmtWithData(m_hShard, (LPARAM)*it, ShardName(*it));
+        // The name goes through "%s" (the binary passes it as the format).
+        ComboBox_AddStringFmtWithData(m_hShard, (LPARAM)*it, "%s", ShardName(*it));
     }
     for (BYTE byType = PUNISHMENT_TYPE_BLOCK_LOGIN; byType <= PUNISHMENT_TYPE_COUNT; ++byType)
         ComboBox_AddStringFmtWithData(m_hType, byType, Punishment_GetTypeName(byType));
@@ -261,16 +261,17 @@ void CPunishmentWindow::OnQueryPunishmentAck(CMsg* /*pMsg*/, CMassiveMsg* pMassi
         }
         ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_STATUS, pszStatus, pRow->byStatus);
         ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_SERIAL_NO, "%d", pRow->dwSerialNo);
-        // BUG(SMCUP-002): the type name and the texts of the row are used as format strings.
-        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_TYPE, Punishment_GetTypeName(pRow->byType));
-        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_EXECUTOR, pRow->szExecutor);
+        // The texts go through "%s" (the binary passes them as the format).
+        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_TYPE, "%s",
+                              Punishment_GetTypeName(pRow->byType));
+        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_EXECUTOR, "%s", pRow->szExecutor);
         CERT_SHARD* pShard = g_pSMArch->FindShard(pRow->wShardID);
         if (pShard)
-            ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_SHARD, ShardName(pShard));
-        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_CHAR_NAME, pRow->szCharName);
-        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_CHAR_INFO, pRow->szCharInfo);
-        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_GUIDE, pRow->szGuide);
-        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_DESCRIPTION, pRow->szDescription);
+            ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_SHARD, "%s", ShardName(pShard));
+        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_CHAR_NAME, "%s", pRow->szCharName);
+        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_CHAR_INFO, "%s", pRow->szCharInfo);
+        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_GUIDE, "%s", pRow->szGuide);
+        ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_DESCRIPTION, "%s", pRow->szDescription);
         ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_RAISE_TIME,
                               Timestamp_Format(&pRow->RaiseTime).c_str());
         ListView_SetItemTextF(m_hLog, nItem, PN_COLUMN_BLOCK_START_TIME,
@@ -325,9 +326,7 @@ void CPunishmentWindow::ShowPunishment(const UP_PUNISHMENT_ROW* pRow)
     SetItemText(IDC_PN_EXECUTOR, pRow->szExecutor);
     Dlg_SetDateTimePickers(m_hWnd, IDC_PN_PUNISH_DATE, IDC_PN_PUNISH_TIME,
                            Timestamp_ToSystemTime(&st, &pRow->PunishTime));
-    // BUG(SMCUP-009): the begin goes to the end's time picker (and the end then overwrites it);
-    // the begin's time picker keeps its time.
-    Dlg_SetDateTimePickers(m_hWnd, IDC_PN_BEGIN_DATE, IDC_PN_END_TIME,
+    Dlg_SetDateTimePickers(m_hWnd, IDC_PN_BEGIN_DATE, IDC_PN_BEGIN_TIME,
                            Timestamp_ToSystemTime(&st, &pRow->BlockStartTime));
     Dlg_SetDateTimePickers(m_hWnd, IDC_PN_END_DATE, IDC_PN_END_TIME,
                            Timestamp_ToSystemTime(&st, &pRow->BlockEndTime));
@@ -482,8 +481,8 @@ LRESULT CPunishmentWindow::OnRegister(WPARAM /*wParam*/, LPARAM /*lParam*/)
     CERT_SHARD* pShard = (CERT_SHARD*)ComboBox_GetCurSelData(m_hShard);
     if (!dwUserJID)
         SMLog(SM_LOG_WARNING, "user jid is 0");
-    // BUG(SMCUP-008): the check is for 1, not for any serial number other than 0.
-    else if (dwSerialNo == 1)
+    // Any serial number other than 0 (the original refuses only 1).
+    else if (dwSerialNo != 0)
         SMLog(SM_LOG_WARNING, "SerialNo is not 0");
     else if (!byType)
         SMLog(SM_LOG_WARNING, "please select punishment type");
@@ -560,9 +559,11 @@ void CPunishmentWindow::OnPunishmentJobAck(CMsg* pMsg, CMassiveMsg* /*pMassive*/
     }
     BYTE byError;
     *pMsg >> byError;
-    // BUG(SMCUP-010): the job and the error are not checked against the table.
-    SMLog(SM_LOG_NOTIFY, "punishment job[^2%s^0] is failed : ^2%s", s_aszJobText[byJob],
-          s_aszJobText[1 + byError]);
+    // A job or an error outside the table shows an empty text (the binary reads past it).
+    const size_t nTexts = sizeof(s_aszJobText) / sizeof(s_aszJobText[0]);
+    SMLog(SM_LOG_NOTIFY, "punishment job[^2%s^0] is failed : ^2%s",
+          byJob < nTexts ? s_aszJobText[byJob] : "",
+          1 + (size_t)byError < nTexts ? s_aszJobText[1 + byError] : "");
     if (byJob == UP_PUNISHMENT_JOB_REGISTER)
         SetState(UP_STATE_REGISTER_FAILED);
     else if (byJob == UP_PUNISHMENT_JOB_UPDATE)

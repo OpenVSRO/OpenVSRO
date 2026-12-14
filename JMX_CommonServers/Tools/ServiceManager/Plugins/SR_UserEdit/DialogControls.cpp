@@ -30,8 +30,8 @@ void FillUserEditShards(HWND combo, int selection)
     {
         const CERT_SHARD* shard = *it;
         const char* name = shard->szName;
-        // BUG(SMCUE-004): el nombre del shard se pasa como cadena de formato.
-        ServerFramework::ComboBox_AddStringFmtWithData(combo, shard->wID, name);
+        // El nombre del shard pasa por "%s" (el binario lo pasa como cadena de formato).
+        ServerFramework::ComboBox_AddStringFmtWithData(combo, shard->wID, "%s", name);
     }
     SendMessageA(combo, CB_SETCURSEL, selection, 0);
 }

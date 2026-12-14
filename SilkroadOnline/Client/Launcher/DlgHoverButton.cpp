@@ -26,8 +26,6 @@ BEGIN_MESSAGE_MAP(CDlgHoverButton, CButton)
     ON_MESSAGE(WM_MOUSEHOVER, &CDlgHoverButton::OnMouseHover)
 END_MESSAGE_MAP()
 
-// BUG(LD-121): with nRows the row is counted from the bottom edge (y = height - nRow * row
-// height), so row 0 lies below the image. The launcher only passes nRows 0.
 void CDlgHoverButton::LoadButtonImage(const char* pszImage, int nRow, UINT nRows, BYTE byFlags)
 {
     m_byFlags = byFlags;
@@ -44,7 +42,7 @@ void CDlgHoverButton::LoadButtonImage(const char* pszImage, int nRow, UINT nRows
     if (nRows)
     {
         UINT nRowHeight = m_bm.bmHeight / nRows;
-        y = (WORD)(m_bm.bmHeight - nRow * nRowHeight);
+        y = (WORD)(nRow * nRowHeight);
         m_wHeight = (WORD)nRowHeight;
     }
     else
@@ -71,7 +69,7 @@ void CDlgHoverButton::LoadButtonImage(const char* pszImage, int nRow, UINT nRows
 
 void CDlgHoverButton::PreSubclassWindow()
 {
-    SetWinHelpHandCursor(m_hWnd, BM_SETIMAGE, m_hCursor, MAX_PATH);
+    SetHandCursor(m_hWnd, BM_SETIMAGE, m_hCursor);
 }
 
 void CDlgHoverButton::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
@@ -123,8 +121,10 @@ void CDlgHoverButton::OnMouseMove(UINT nFlags, CPoint point)
     CButton::OnMouseMove(nFlags, point);
 }
 
-BOOL CDlgHoverButton::OnSetCursor(CWnd*, UINT, UINT)
+BOOL CDlgHoverButton::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 {
+    if (!m_hCursor)
+        return CButton::OnSetCursor(pWnd, nHitTest, message);
     ::SetCursor(m_hCursor);
     return TRUE;
 }

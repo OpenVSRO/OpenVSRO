@@ -163,7 +163,7 @@ public:
     static BYTE s_byPullDeleteKind;
 
     BYTE                m_bSortAscending;   // +0x7BC the next sort direction (not set by the ctor)
-    BYTE                m_bySortColumn;     // +0x7BD 1..6: the column sorted last (not set by the ctor)
+    BYTE                m_bySortColumn;     // +0x7BD 1..7: the column sorted last (not set by the ctor)
     BYTE                m_abyReserved7BE[2];
     CIFMessageBox*      m_pRegisterBox;     // +0x7C0 control 100 (OnRegisterButton / OnEditButton)
     IdVector            m_vecShownIds;      // +0x7C4 the registrations shown (filtered / sorted)

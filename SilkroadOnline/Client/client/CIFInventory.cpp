@@ -1444,8 +1444,8 @@ void CIFInventory::RefreshSlot(int nSlot, CSOItem* pItem)
             if ( pRecord->IsTypeId_3_3_3_2() )
             {
                 SItemRecord* pScroll = g_GlobalDataManager.GetItemData(pItem->GetRefItemId());
-                // BUG(CL-2134): without a record the original walks the references of a NULL record.
-                if ( !pScroll || pScroll->astrParam[1] != L"" )
+                // Not without a record (the original walks the references of the NULL record).
+                if ( pScroll && pScroll->astrParam[1] != L"" )
                 {
                     const LVector<SItemReferenceEntry>::Type& refs = *pScroll->pSpecialItemRefs;
                     DWORD dwRefObjId = 0;

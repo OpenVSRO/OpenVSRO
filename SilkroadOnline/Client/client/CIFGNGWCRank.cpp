@@ -394,8 +394,8 @@ BOOL CIFGNGWCRank::SaveRankSnapshot()
         pArenaTimer->GetRemainingTime(&dwRemainingMs);
     const DWORD dwHours   = dwRemainingMs / 3600000;
     const DWORD dwMinutes = dwRemainingMs % 3600000 / 60000;
-    // BUG(CL-2194): the seconds are taken modulo 60 hours (216000000 ms), not modulo a minute.
-    const DWORD dwSeconds = dwRemainingMs % 216000000 / 1000;
+    // The seconds of the minute (the original takes them modulo 60 hours, 216000000 ms).
+    const DWORD dwSeconds = dwRemainingMs % 60000 / 1000;
     WriteLine(hFile, szLine, sizeof(szLine), "- Remain Battle Time [%d : %d : %d ]\r\n", dwHours, dwMinutes, dwSeconds);
 
     LString strName;
@@ -413,9 +413,12 @@ BOOL CIFGNGWCRank::SaveRankSnapshot()
     while ( it != vecRanks.end() )
     {
         SGuildPositionRecord* pRecord = *it;
-        // BUG(CL-2195): a NULL entry is skipped without advancing the iterator (endless loop).
+        // A NULL entry is skipped (the original does not advance the iterator: an endless loop).
         if ( !pRecord )
+        {
+            ++it;
             continue;
+        }
         WideToMulti(pRecord->strName.c_str(), &strName);
         WriteLine(hFile, szLine, sizeof(szLine), "\t %d \t %s ( %d )\r\n",
                   pRecord->byRank, strName.c_str(), pRecord->dwValue);

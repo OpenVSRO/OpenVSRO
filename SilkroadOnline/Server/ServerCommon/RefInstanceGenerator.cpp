@@ -10,13 +10,12 @@
 // the shard manager are in ReferenceData.cpp and the RefData*.cpp files; the members here are
 // the lookups only the game server has.
 
-// sub_6BBDE0: an out-of-range level is only asserted (the at() of the vector throws then).
+// sub_6BBDE0: use the spawner's missing-monster path for an invalid level too.
 RefObjCommonRow* CReferenceData::PickMonsterByLevel(int nLevel)
 {
-    int nIndex = nLevel - 1;
-    if (nIndex < 0 || nIndex >= 140)
-        BSAssertFail();
-    RefObjVector& vecMonster = m_vecMonsterByLevel.at(nIndex);
+    if (nLevel <= 0 || nLevel > 140 || (size_t)nLevel > m_vecMonsterByLevel.size())
+        return NULL;
+    RefObjVector& vecMonster = m_vecMonsterByLevel[nLevel - 1];
     if (vecMonster.empty())
         return NULL;
     unsigned int nPick = (unsigned int)(rand() % (int)vecMonster.size());
@@ -80,23 +79,19 @@ RefObjItem* CReferenceData::FindGradeItem(const ITEM_GRADE_INFO* pInfo)
     return NULL;
 }
 
-// sub_6BF560 (the map is copied (sub_6F43C0) and destroyed at the end (sub_6F4370); find, then
-// lower_bound with the step back from end()).
+// sub_6BF560 uses lower_bound after an exact lookup fails. A single lower_bound
+// also finds exact matches without copying the whole group on each item.
 float CReferenceData::GetAlchemyMerit(int nCategory, DWORD dwGroup, BYTE byValue)
 {
-    RefGameWorldPositionMap mapMerit = m_vecGameWorldPosition.at(dwGroup);
-    RefGameWorldPositionMap::iterator it = mapMerit.find(byValue);
+    if (nCategory < 0 || nCategory >= 4 || dwGroup >= m_vecGameWorldPosition.size())
+        return 0.0f;
+    const RefGameWorldPositionMap& mapMerit = m_vecGameWorldPosition[dwGroup];
+    if (mapMerit.empty())
+        return 0.0f;
+    RefGameWorldPositionMap::const_iterator it = mapMerit.lower_bound(byValue);
     if (it == mapMerit.end())
-    {
-        it = mapMerit.lower_bound(byValue);
-        // An empty map leaves it at end() (the binary reads the head node's value).
-        if (it != mapMerit.begin() && it == mapMerit.end())
-            --it;
-    }
-    const RefGameWorldPositionRow* pRow = it->second;
-    if (nCategory < 4)
-        return pRow->af20[nCategory];
-    return 0.0f;
+        --it;
+    return it->second ? it->second->af20[nCategory] : 0.0f;
 }
 
 // sub_6BC0E0 (std::map<std::string, RefObjVector>::operator[] sub_6C1DF0). The index is
@@ -115,38 +110,40 @@ RefObjCommonRow* CReferenceData::PickTrapMonster(const std::string& strKey)
 // without the empty check of the other kinds.
 RefObjCommonRow* CReferenceData::PickEventItem(int nKey, BYTE byKind)
 {
-    // BUG(GS-2270): operator[] inserts the keys it looks at; an unknown kind asserts per key.
-    RefObjVector* pVec = NULL;
-    if (!byKind)
+    // The keys are looked up with find and an unknown kind asserts once (the binary's
+    // operator[] inserts every key it looks at, and an unknown kind asserts per key).
+    RefObjListByIDMap* pMap;
+    switch (byKind)
     {
-        pVec = &m_map9CC[(DWORD)nKey];
+    case 0:
+        pMap = &m_map9CC;
+        break;
+    case 1:
+        pMap = &m_map9D8;
+        break;
+    case 2:
+        pMap = &m_map9E4;
+        break;
+    case 3:
+        pMap = &m_map9F0;
+        break;
+    default:
+        BSAssertFail();
+        return NULL;
     }
-    else
+    RefObjVector* pVec;
+    for (;;)
     {
-        for (;;)
-        {
-            switch (byKind)
-            {
-            case 1:
-                pVec = &m_map9D8[(DWORD)nKey];
-                break;
-            case 2:
-                pVec = &m_map9E4[(DWORD)nKey];
-                break;
-            case 3:
-                pVec = &m_map9F0[(DWORD)nKey];
-                break;
-            default:
-                BSAssertFail();
-                break;
-            }
-            if (pVec && !pVec->empty())
-                break;
-            if (!nKey)
-                return NULL;
-            --nKey;
-        }
+        RefObjListByIDMap::iterator it = pMap->find((DWORD)nKey);
+        pVec = it != pMap->end() ? &it->second : NULL;
+        if (!byKind || (pVec && !pVec->empty()))
+            break;
+        if (!nKey)
+            return NULL;
+        --nKey;
     }
+    if (!pVec)
+        return NULL;
     if (pVec->empty())
         return NULL;
     unsigned int nIndex = (unsigned int)rand() % (unsigned int)pVec->size();

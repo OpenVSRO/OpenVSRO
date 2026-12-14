@@ -834,19 +834,20 @@ void CIF_NPCTalk::AddShopEntries(int* pIndex)
     if ( !pGroup )
         return;
     LVector<CRefShopdata*>::Type* pShops = pGroup->GetShops();
+    bool bFirstTab = true;
     for ( LVector<CRefShopdata*>::Type::iterator itShop = pShops->begin(); itShop != pShops->end(); ++itShop )
     {
         LVector<CRefShopTabGroupData*>::Type* pTabGroups = (*itShop)->GetTabGroups();
-        int nTab = 0;
         for ( LVector<CRefShopTabGroupData*>::Type::iterator itTab = pTabGroups->begin(); itTab != pTabGroups->end();
-              ++itTab, ++nTab )
+              ++itTab )
         {
             const DWORD dwTabGroupId = (*itTab)->GetData()->nID;
             SNPCTalkOption* pOption = new SNPCTalkOption;
-            // The first tab of a shop keeps the number the caller gave (BUG(CL-2136): the first tab of
-            // the next shop repeats the last number).
-            if ( nTab )
+            // The first tab keeps the number the caller gave, every later one counts on (the original
+            // counts per shop, so the first tab of the next shop repeats the last number).
+            if ( !bFirstTab )
                 ++*pIndex;
+            bFirstTab = false;
             wchar_t szLine[128];
             swprintf_s(szLine, 128, L"%d. ", *pIndex);
             LWString strLine(szLine);
@@ -1219,10 +1220,16 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
         }
         case 3:
         {
-            // The fortress dungeon: create it (the remaining creations) / enter it. The reward record
-            // of the fortress must exist (BUG(CL-2137): the original's checked iterator fails without).
+            // The fortress dungeon: create it (the remaining creations) / enter it. Without the reward
+            // record of the fortress only the end of the talk is offered (the original's checked
+            // iterator fails).
             LMap<DWORD, SSiegeFortressReward*>::Type::iterator itReward =
                 g_GlobalDataManager.m_mapSiegeFortressReward.find(dwFortressId);
+            if ( itReward == g_GlobalDataManager.m_mapSiegeFortressReward.end() )
+            {
+                AddMenuOption(*pIndex, OPTION_END_TALK, 0);
+                break;
+            }
             SSiegeFortressReward* pReward = itReward->second;
             // nX of the reward place is the creation limit.
             const int nRemaining = pReward->nX - m_request.abyFieldC4[0];
@@ -1411,10 +1418,10 @@ BOOL CIF_NPCTalk::HandleFortressOption(const SNPCTalkOption* pOption)
         {
             if ( SObjectDefinition* pRecord = static_cast<CICharactor*>(pObject)->GetEffectiveReferenceData() )
             {
-                // BUG(CL-2138): an official NPC that names no fortress is dereferenced as NULL.
+                // An official NPC that names no fortress has none (the original reads through NULL).
                 SSiegeFortressRecord* pFortress =
                     g_GlobalDataManager.FindSiegeFortressByText20(LWString(pRecord->strCodeName));
-                dwFortressId = pFortress->dwID;
+                dwFortressId = pFortress ? pFortress->dwID : 0;
             }
         }
     }

@@ -35,14 +35,13 @@ namespace
         }
         if ( nTo & kOutcodeNear )
         {
-            // BUG(CL-1077): the far end is moved from the near end by the far end's own parameter, and
-            // its w is the near end's z plus the z step.
-            float fT = -pTo->z / vDelta.z;
+            // The far end moves to the cut at z = 0, w interpolated too (the original takes the
+            // parameter from the far end and sets w to the near end's z plus the z step).
+            float fT = -pFrom->z / vDelta.z;
             pTo->x = fT * vDelta.x + pFrom->x;
             pTo->y = fT * vDelta.y + pFrom->y;
-            float fStepZ = vDelta.z * fT;
-            pTo->z = pFrom->z + fStepZ;
-            pTo->w = fStepZ + pFrom->z;
+            pTo->z = fT * vDelta.z + pFrom->z;
+            pTo->w = fT * vDelta.w + pFrom->w;
         }
         return true;
     }

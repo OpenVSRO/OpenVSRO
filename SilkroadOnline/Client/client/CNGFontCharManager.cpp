@@ -347,8 +347,15 @@ int CNGFontCharManager::LoadGlyph(const DWORD* key, SNGFontChar** out)
     UINT srcPitch = (srcRowBytes + 3) & ~3u;   // GGO_BITMAP rows are DWORD-aligned
     int destRows = blackBoxY + font->tm[font->curStyle].tmAscent - gm.gmptGlyphOrigin.y;
 
-    // 16-bit alpha scratch, fixed pitch of 128 WORDs per row.
-    // BUG(CL-1001): glyphs wider than 128px, or taller than ~128 rows, overrun this buffer.
+    // 16-bit alpha scratch, fixed pitch of 128 WORDs per row. A glyph wider than 128 pixels or
+    // taller than 128 rows fails like an oversized one below (the original writes past the
+    // scratch).
+    if (blackBoxX > 128 || destRows > 128)
+    {
+        m_poolChar.Delete(*out);
+        *out = NULL;
+        return 0;
+    }
     WORD scratch[16386];
 
     if (destRows > 0)
@@ -356,7 +363,7 @@ int CNGFontCharManager::LoadGlyph(const DWORD* key, SNGFontChar** out)
         WORD* row = scratch;
         for (int r = destRows; r; --r)
         {
-            memset(row, 0, 2 * blackBoxX);   // BUG(CL-1001): may exceed the 256-byte row pitch
+            memset(row, 0, 2 * blackBoxX);
             row += 128;
         }
     }
@@ -370,7 +377,7 @@ int CNGFontCharManager::LoadGlyph(const DWORD* key, SNGFontChar** out)
             for (int x = 0; x < static_cast<int>(gm.gmBlackBoxX); ++x)
             {
                 if (((src[x / 8] >> (7 - x % 8)) & 1) != 0 && x >= 0 && destRow >= 0)
-                    scratch[x + destRow * 128] = 0xFFFF;   // BUG(CL-1001): x,destRow can overrun
+                    scratch[x + destRow * 128] = 0xFFFF;
             }
             src -= srcPitch;
             --destRow;

@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QNO_EU_ADVENTURER_1.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "SR_GameServer/Quest/QuestTemplates.h"
 
@@ -122,7 +123,7 @@ int CQNO_EU_ADVENTURER_1::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     }
     DWORD dwAI = g_pEventGameServer->GetAIOfCodeName(std::string(s_pszAdventurerMob), 0);
     float fUnit = (float)((double)rand() / 32767.0);
-    float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+    float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
     fUnit = (float)((double)rand() / 32767.0);
     float fRadius = (float)(fUnit * 80.0 + 20.0);
     DWORD dwAngle = (WORD)(int)fAngle;

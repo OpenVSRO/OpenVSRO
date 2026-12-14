@@ -13,6 +13,7 @@ namespace
     // runs; ReleaseDisplay restores them).
     STICKYKEYS s_stickyKeys = { sizeof(STICKYKEYS), 0 };   // 0x011113E8
     DWORD      s_dwSavedStickyKeysFlags = 0;                // 0x011113F0
+    BOOL       s_bStickyKeysSaved = FALSE;                  // not in the original: the flags are saved
 
     // Message 0x80A to the sink after SetResolution (wParam width, lParam height).
     const int GFXMSG_RESOLUTION_CHANGED = 0x80A;
@@ -102,12 +103,6 @@ void CGFXVideo3d::ReleaseDisplay()
         {
             ChangeDisplaySettingsWithLog(&m_savedDevMode, CDS_RESET);
             memset(&m_savedDevMode, 0, sizeof(m_savedDevMode));
-
-            // BUG(CL-1043): only this fullscreen path restores the Sticky Keys shortcut that
-            // InitializeDisplay switched off; a windowed client leaves it disabled after exit.
-            s_stickyKeys.cbSize = sizeof(STICKYKEYS);
-            s_stickyKeys.dwFlags = s_dwSavedStickyKeysFlags;
-            SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &s_stickyKeys, 0);
         }
 
         if (m_pD3D)
@@ -115,6 +110,16 @@ void CGFXVideo3d::ReleaseDisplay()
             m_pD3D->Release();
             m_pD3D = NULL;
         }
+    }
+
+    // The Sticky Keys shortcut InitializeDisplay switched off comes back in every display mode (the
+    // original restores it only with the fullscreen display mode).
+    if (s_bStickyKeysSaved)
+    {
+        s_stickyKeys.cbSize = sizeof(STICKYKEYS);
+        s_stickyKeys.dwFlags = s_dwSavedStickyKeysFlags;
+        SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &s_stickyKeys, 0);
+        s_bStickyKeysSaved = FALSE;
     }
 }
 
@@ -149,6 +154,7 @@ bool CGFXVideo3d::InitializeDisplay(HWND hWnd, CMsgHandler* pSink, DWORD dwUserP
     s_stickyKeys.cbSize = sizeof(STICKYKEYS);
     SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &s_stickyKeys, 0);
     s_dwSavedStickyKeysFlags = s_stickyKeys.dwFlags;
+    s_bStickyKeysSaved = TRUE;
     s_stickyKeys.dwFlags &= ~(SKF_AVAILABLE | SKF_HOTKEYACTIVE);
     SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &s_stickyKeys, 0);
 

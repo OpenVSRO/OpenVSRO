@@ -24,7 +24,8 @@ CRefShopGroupData::~CRefShopGroupData()
 {
 }
 
-// 0x9842E0. BUG(CL-1603): an unknown NPC code name is dereferenced.
+// 0x9842E0. An unknown NPC code name counts as no NPC (the original reads through the NULL
+// record).
 WORD CRefShopGroupData::ParseRecord(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators)
 {
     LWString strToken;
@@ -35,10 +36,13 @@ WORD CRefShopGroupData::ParseRecord(CStringProcessW* pLine, STRING_SEPARATORS_W*
     SetRefDataString(&strCodeName, strToken.c_str(), REFDATA_FOLDER_NONE);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
+    dwNpcID = 0;
     if (strToken.compare(0, strToken.size(), L"xxx", 3) != 0)
-        dwNpcID = g_GlobalDataManager.FindCharacterDataByCodeName(strToken)->GetRecord()->dwID;
-    else
-        dwNpcID = 0;
+    {
+        CCharacterData* pNpc = g_GlobalDataManager.FindCharacterDataByCodeName(strToken);
+        if (pNpc)
+            dwNpcID = pNpc->GetRecord()->dwID;
+    }
     if (!dwNpcID && strCodeName.compare(0, strCodeName.size(), L"GROUP_MALL", 10) == 0)
         bItemMall = 1;
 

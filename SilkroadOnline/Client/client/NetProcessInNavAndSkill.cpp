@@ -368,8 +368,10 @@ void CNetProcessIn::OnMonsterCapture(CMsgStreamBuffer* pMsg)
     {
         CIDecoSkill* pDeco = CIDecoSkill::CreateObject();
         pDeco->StartSkillActionById(0, pCaster, pSkillObject->m_dwSkillId, 0, 1, 0);
-        // BUG(CL-1928): the effect of the trap skill is deleted right after it starts (never attached).
-        DeleteDeco(pDeco);
+        if ( pCaster )
+            pCaster->AddAttachedEntity(pDeco);
+        else
+            DeleteDeco(pDeco);
     }
     else if ( pCaster )
     {
@@ -620,9 +622,7 @@ void CNetProcessIn::OnSkillCast(CMsgStreamBuffer* pMsg)
     DWORD dwSkillId = 0;
     DWORD dwToken = 0;
     DWORD dwStateFlag = 0;
-    // BUG(CL-1929): the original leaves the target id uninitialised when the skill has no target ('hitm')
-    // and still stores it into the decoration (+0x18C); 0 here.
-    DWORD dwTargetGID = 0;
+    DWORD dwTargetGID = 0;   // stays 0 for a skill without a target ('hitm')
     *pMsg >> dwCasterGID;
     *pMsg >> dwSkillId;
     *pMsg >> dwToken;

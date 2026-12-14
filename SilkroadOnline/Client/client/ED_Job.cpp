@@ -23,10 +23,8 @@ ED_Job::~ED_Job()
 void ED_Job::Clear()
 {
     m_strName.clear();
-    // BUG(CL-1975): the actions are freed without their destructors (the texts of an EDA_ShowMsg
-    // leak); ED_Action has no virtual destructor.
     for (unsigned int i = 0; i < m_vecAction.size(); ++i)
-        delete m_vecAction[i];
+        EDA_Delete(m_vecAction[i]);
     m_vecAction.clear();
 }
 
@@ -93,8 +91,7 @@ BOOL ED_Job::Read(CMsg* pMsg)
         if (!pAction->Read(pMsg))
         {
             pMsg->SkipRemaining();
-            // BUG(CL-1975): as Clear.
-            delete pAction;
+            EDA_Delete(pAction);
             Clear();
             return FALSE;
         }

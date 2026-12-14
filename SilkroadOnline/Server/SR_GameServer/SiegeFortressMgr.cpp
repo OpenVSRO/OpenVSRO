@@ -661,7 +661,7 @@ BOOL SiegeQuest_IsMemberInRange(CGObjPC* pMember, CGObjPC* pPC)
     const WORD* pPCRegion = GObj_Cast(pPC)->GetRegionID(&wPCRegion);
     Vector3 vOffset;
     RegionID::GetOffsetXZ(&vOffset, &vPC, &vMember, pPCRegion, pMemberRegion);
-    return vOffset.Length() <= 1000.0;
+    return SiegeParty_IsOffsetInRange(vOffset);
 }
 
 }  // namespace
@@ -771,18 +771,18 @@ void CSiegeFortressMgr::OnQuestKill(DWORD dwFortressID, CGObjChar* pAttacker, CG
         BSAssertFail();
         return;
     }
-    sSiegeQuestPCStatus* pCount = AddQuestKill(pTop->m_dwAttackerID, nQuestType);
+    // Use the same character for progress, reward and reset. The killer is the
+    // existing reward fallback when the top attacker has left the server.
+    CGObjPC* pPC = CGame::FindPCByCharID(pTop->m_dwAttackerID);
+    if (!pPC)
+        pPC = (CGObjPC*)pAttacker;
+    DWORD dwCreditID = (DWORD)pPC->GetID64();
+    sSiegeQuestPCStatus* pCount = AddQuestKill(dwCreditID, nQuestType);
     if (!pCount)
     {
         BSAssertFail();
         return;
     }
-    // BUG(GS-2332): with the top attacker offline the killer gets the rewards and the count
-    // reset below uses the killer's CharID: the top attacker's count stays (asserted when the
-    // killer has no count of the type).
-    CGObjPC* pPC = CGame::FindPCByCharID(pTop->m_dwAttackerID);
-    if (!pPC)
-        pPC = (CGObjPC*)pAttacker;
     ClearQuestDamage(pChar);
 
     CReferenceData* pRefData =
@@ -884,7 +884,7 @@ void CSiegeFortressMgr::OnQuestKill(DWORD dwFortressID, CGObjChar* pAttacker, CG
             }
         }
         if (!pQuest->IsAccumulation)
-            ResetQuestKills(nQuestType, (DWORD)pPC->GetID64());
+            ResetQuestKills(nQuestType, dwCreditID);
     }
 }
 
@@ -2247,19 +2247,14 @@ void CSiegeFortressMgr::Sub6352C0(DWORD dwFortressID, CGObjChar* pAttacker, int 
         return;
     }
     CGObjPC* pPC = static_cast<CGObjPC*>(pAttacker);
-    // BUG(GS-2352): the test is the stone state's AccumulateDamage, not the stone state itself:
-    // a guild whose stone state holds 0 damage gets one more stone state (and record) per hit.
-    if (!pFortress->GetStoneStateDamage(pPC->GetGuildID()))
+    SiegeFortressStoneState* pStoneState = pFortress->FindStoneState(pPC->GetGuildID());
+    if (!pStoneState)
     {
         pFortress->PostStoneStateAdd(nDamage, pPC);
         return;
     }
-    SiegeFortressStoneState* pStoneState = pFortress->FindStoneState(pPC->GetGuildID());
-    if (pStoneState)
-    {
-        pStoneState->AddDamage(nDamage);
-        pFortress->PostStoneStateUpdate(pStoneState);
-    }
+    pStoneState->AddDamage(nDamage);
+    pFortress->PostStoneStateUpdate(pStoneState);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2563,11 +2558,8 @@ int CSiegeFortressMgr::Sub6301A0(CGObjPC* pPC, CMsg* pMsg, CGObjChar* /*pNPC*/)
     {
         wError = 0x280B;
     }
-    // BUG(GS-3071): the alliance IDs are compared first: a player whose guild has no alliance
-    // passes when the owner guild has none either (0 == 0), so any guild member gets the dungeon
-    // answer and may reset the count.
-    else if (pFortress->GetOwnerAllianceID() != pPC->GetAllianceID() &&
-             pFortress->GetGuildID() != pPC->GetGuildID())
+    else if (pFortress->GetGuildID() != pPC->GetGuildID() &&
+             (!pPC->GetAllianceID() || pFortress->GetOwnerAllianceID() != pPC->GetAllianceID()))
     {
         wError = 0x283D;
     }
@@ -2681,8 +2673,9 @@ int CSiegeFortressMgr::Sub630760(CGObjPC* pPC, CMsg* pMsg, CGObjChar* /*pNPC*/)
             dwError = 0x2806;
             goto SendError;
         }
+        DWORD dwAllianceID = pGuild->GetAllianceIDChecked();
         if (pGuild->GetID() != pFortress->GetGuildID()
-            && pGuild->GetAllianceIDChecked() != pFortress->GetOwnerAllianceID())
+            && (!dwAllianceID || dwAllianceID != pFortress->GetOwnerAllianceID()))
         {
             dwError = 0x283D;
             goto SendError;

@@ -88,10 +88,20 @@ int IFile::AddUser(DWORD dwContext)
     if (m_mapPosition.find(dwContext) != m_mapPosition.end())
         return FILE_ERR_ALREADY_OPENED_BY_USER;
 
-    DWORD* pdwPos = new DWORD(0);
+    Position* pdwPos = new Position;
     m_mapPosition.insert(PositionMap::value_type(dwContext, pdwPos));
     ++m_nOpenCount;
     return 0;
+}
+
+void IFile::RetainCompletion()
+{
+    CSingleLockBS lock(&m_cs, TRUE);
+    PositionMap::iterator it = m_mapPosition.find(0);
+    if (it == m_mapPosition.end())
+        AddUser(0);
+    else
+        ++it->second->references;
 }
 
 DWORD* IFile::FindPosition(DWORD dwContext)
@@ -101,7 +111,7 @@ DWORD* IFile::FindPosition(DWORD dwContext)
     PositionMap::iterator it = m_mapPosition.find(dwContext);
     if (it == m_mapPosition.end())
         return NULL;
-    return it->second;
+    return &it->second->offset;
 }
 
 DWORD IFile::GetPosition(DWORD dwContext)
@@ -119,7 +129,7 @@ int IFile::RemoveUser(DWORD dwContext)
     CSingleLockBS lock(&m_cs, TRUE);
 
     PositionMap::iterator it = m_mapPosition.find(dwContext);
-    if (it != m_mapPosition.end())
+    if (it != m_mapPosition.end() && --it->second->references == 0)
     {
         delete it->second;
         m_mapPosition.erase(it);
@@ -233,6 +243,16 @@ int IFile::Write(DWORD dwContext, const void* pBuffer, int nSize)
     DWORD dwWritten = WriteAt(pdwPos, pBuffer, dwSize);
     *pdwPos += dwWritten;
     return (int)dwWritten;
+}
+
+bool IFile::Seek(DWORD dwContext, DWORD dwOffset)
+{
+    CSingleLockBS lock(&m_cs, TRUE);
+    DWORD* pdwPos = FindPosition(dwContext);
+    if (!pdwPos || dwOffset > m_dwSize)
+        return false;
+    *pdwPos = dwOffset;
+    return true;
 }
 
 int IFile::Seek(DWORD dwContext)

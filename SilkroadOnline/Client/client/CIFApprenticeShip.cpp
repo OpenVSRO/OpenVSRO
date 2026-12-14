@@ -564,11 +564,14 @@ void CIFApprenticeShip::RefreshMembers()
         }
         else if ( pMember->byValue44 == MEMBER_STUDENT )
         {
-            // BUG(CL-1950): the check tests the assistant count, not the student count: a sixth
-            // student goes past m_apSlots (into m_pHonorIcon) without the assert.
-            if ( nAssistants >= SLOT_COUNT
-                 && !BSAssertDialog(301, s_szSourceFile, "ApprenticeShip is Over than 5") )
-                __debugbreak();
+            // A student past the last row is left out (the original tests the assistant count and
+            // places a sixth student past m_apSlots).
+            if ( ASSISTANT_SLOT_COUNT + nStudents >= SLOT_COUNT )
+            {
+                if ( !BSAssertDialog(301, s_szSourceFile, "ApprenticeShip is Over than 5") )
+                    __debugbreak();
+                continue;
+            }
             m_apSlots[ASSISTANT_SLOT_COUNT + nStudents]->SetMember(pMember);
             ++nStudents;
         }

@@ -168,8 +168,9 @@ void CIGIDObject::UnregisterGid()
     if (it == g_sHashGID.end())
         if (!BSAssertDialog(282, s_szGIDObjectFile, "it != g_sHashGID.end()"))
             __debugbreak();
-    // BUG(CL-1012): a continued assertion erases end().
-    g_sHashGID.erase(it);
+    // A continued assertion erases nothing (the original erases end()).
+    if (it != g_sHashGID.end())
+        g_sHashGID.erase(it);
     m_dwGID = 0;
 }
 
@@ -196,7 +197,9 @@ CIGIDObject* CIGIDObject::GetGidObjectChecked(DWORD dwGID, const char* pszFile, 
     if (it == g_sHashGID.end())
         if (!BSAssertDialog(115, s_szGIDObjectFile, "it != g_sGID.end() %s(%d) - %d", pszFile, nLine, dwGID))
             __debugbreak();
-    // BUG(CL-1012): a continued assertion dereferences end().
+    // A continued assertion gives NULL (the original dereferences end()).
+    if (it == g_sHashGID.end())
+        return NULL;
     return it->second;
 }
 
@@ -293,7 +296,8 @@ CIGIDObject* CIGIDObject::CreateIGIDObjectByType(DWORD dwRefObjId)
 
     if (!BSAssertDialog(96, s_szGIDObjectFile, "false"))
         __debugbreak();
-    // BUG(CL-1013): the original then passes the TypeID word itself as the runtime class.
+    // NULL, and the spawn handlers skip the object (the original then passes the TypeID word
+    // itself as the runtime class).
     return NULL;
 }
 
@@ -437,9 +441,13 @@ void CIGIDObject::Despawn(int bImmediate)
         if (IsExactKindOf(&g_CICMonsterRuntimeClass)
             && static_cast<CICMonster*>(this)->m_dwSubstituted)
             fSeconds = 0.0f;
-        // BUG(CL-1014): pDisappear is NULL while the entity manager is locked.
-        static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(m_dwEntityId, fSeconds);
-        return;
+        // While the entity manager is locked there is no fade-out and the object goes the deferred
+        // way (the original writes through the NULL entity).
+        if (pDisappear)
+        {
+            static_cast<CIDecoDisappear*>(pDisappear)->SetFadeFromFull(m_dwEntityId, fSeconds);
+            return;
+        }
     }
 
     if (g_pEntityManager->FindEntity(m_dwEntityId))

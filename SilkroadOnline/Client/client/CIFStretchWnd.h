@@ -69,8 +69,8 @@ public:
     void SetCornerTexCoords1(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
     void SetCornerTexCoords2(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
     void SetCornerTexCoords3(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
-    // 0x817ED0 / 0x817F30 / 0x817F90 / 0x817FF0: the edge twins. BUG(CL-2108): all four write edge
-    // quad 0.
+    // 0x817ED0 / 0x817F30 / 0x817F90 / 0x817FF0: the edge twins, one per edge (the
+    // original's all write edge quad 0).
     void SetEdgeTexCoords0(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
     void SetEdgeTexCoords1(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
     void SetEdgeTexCoords2(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);

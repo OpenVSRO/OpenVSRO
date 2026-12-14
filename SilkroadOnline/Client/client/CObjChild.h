@@ -83,7 +83,6 @@ public:
     // 0xB93240: set TIMER_ENABLED on the first timer with this id. 0 for id 0 or no match, else 1.
     int EnableTimer(DWORD dwTimerId);
     // 0xB93290: clear TIMER_ENABLED on the first timer with this id. 0 for id 0 or no match, else 1.
-    // BUG(CL-0980).
     int DisableTimer(DWORD dwTimerId);
     // 0xB933D0: fire every alive+enabled timer whose interval has elapsed (OnTimer), purge the
     // killed ones, and unlink from the timer-owner list once the table is empty.

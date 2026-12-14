@@ -239,12 +239,9 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
                 if (nHeld + nUnits > 30)
                     nGive = 30 - nHeld;
             }
-            // BUG(GS-3711): ten herbs per unit are deleted even when the 30 cap gives fewer
-            // potions, and the potions are added with AddItem_EXT's dry-run mode (argument 7 = 1):
-            // the herbs are taken and no potion is given (with a potion stack to merge into, the
-            // dry run fails and the talk shows the failure page after the herbs are gone).
+            // GS-3711: both operations validate only the capped exchange here.
             BOOL bOk = TRUE;
-            int nDelete = 10 * nUnits;
+            int nDelete = 10 * nGive;
             DWORD dwCursor = 0;
             while (nDelete > 0)
             {
@@ -417,9 +414,8 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
     {
         if (!m_pReward)
             return 0;
-        // BUG(GS-2455): the chosen reward item is looked up by the quest ID (find, 0x5A2090), as
-        // in QNO_WC_PRIEST3_1 and CQSP_ALL_POTION_3.
-        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(m_dwID);
+        // GS-2455: event 60 supplies the selected item ID in dwKind.
+        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(dwKind);
         if (it == m_pReward->m_mapItem.end())
             return 1;   // eax: the iterator compare's TRUE
         sQuestRewardItem* pItem = it->second;
@@ -428,8 +424,10 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         return (int)(DWORD_PTR)pItem;
     }
     default:
-        // eax: dwEvent - 1 (its low byte is returned).
-        return (int)(dwEvent - 1);
+        // For events 1..60, AL holds the default dispatch index from 0x88DAE8.
+        if (dwEvent - 1 > 0x3B)
+            return (int)(dwEvent - 1);
+        return 9;
     }
 }
 
@@ -500,12 +498,10 @@ int CQSP_ALL_POTION_2::UpdateContents(IGObj* pPlayer, DWORD dwArg)
 // sub_88DE50
 int CQSP_ALL_POTION_2::LoadReward(DWORD dwQuestID, CQSP_ALL_POTION_2* pQuest)
 {
-    return LoadRewardGroups(dwQuestID, pQuest->m_pReward);
+    return LoadRewardGroups(dwQuestID, pQuest->m_pReward, true);
 }
 
-// sub_88E330. Group 0 is looked up with find (0x5A2090, named STL_tree_LowerBound_3 in the
-// database). BUG(GS-3712): LoadRewardGroups (sub_88DE50) skips group 0, so the group is never
-// there and the exchange of talk page 4 always fails (the quest is never closed there).
+// GS-3712: page 4 exchanges group 0, explicitly included by LoadReward.
 int CQSP_ALL_POTION_2::ExchangeGroupItems(IGObj* pPlayer)
 {
     if (!m_pReward)
@@ -513,6 +509,7 @@ int CQSP_ALL_POTION_2::ExchangeGroupItems(IGObj* pPlayer)
     sQuestReward::GroupMap::iterator it = m_pReward->m_mapGroup.find(0);
     if (it == m_pReward->m_mapGroup.end())
         return 0;
+    bool bExchanged = false;
     std::vector<sQuestRewardGroupItem*>* pVec = it->second;
     for (std::vector<sQuestRewardGroupItem*>::iterator itItem = pVec->begin();
          itItem != pVec->end(); ++itItem)
@@ -529,43 +526,49 @@ int CQSP_ALL_POTION_2::ExchangeGroupItems(IGObj* pPlayer)
         const char* pszItem = pRef->CodeName128.c_str();
         int nMaxStack = pRef->MaxStack;
         int nPerUnit = (int)pItem->m_dw1C;
+        if (nPerUnit <= 0 || nMaxStack <= 0)
+            return 0;
         int nUnits = InquireItem(pPlayer, pszCodeName, 2, (DWORD)-1) / nPerUnit;
         int nHeld = InquireItem(pPlayer, s_pszPotion1, 2, (DWORD)-1);
         if (nUnits >= 30 - nHeld)
             nUnits = 30 - nHeld;
-        int nStacks = nUnits / nMaxStack;
-        int nRest = nUnits % nMaxStack;
-        for (int i = 0; i < nStacks; ++i)
+        if (nUnits <= 0)
+            continue;
+        while (nUnits > 0)
         {
-            DWORD dwSlot;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+            int nStack = nUnits < nMaxStack ? nUnits : nMaxStack;
+            if (!QSP_ExchangePotionStack(pPlayer, pszCodeName, nStack * nPerUnit,
+                                         pszItem, nStack, pszRentCodeName))
                 return 0;
-            QSP_DeleteItemCount(nMaxStack * nPerUnit, pPlayer, pszCodeName);
-            if (!QSP_GivePotionItem(nMaxStack, pPlayer, pszItem, pszRentCodeName))
-                return 0;
+            nUnits -= nStack;
         }
-        if (nRest)
-        {
-            DWORD dwSlot;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
-                return 0;
-            QSP_DeleteItemCount(nPerUnit * nRest, pPlayer, pszCodeName);
-            if (!QSP_GivePotionItem(nRest, pPlayer, pszItem, pszRentCodeName))
-                return 0;
-        }
+        bExchanged = true;
     }
-    return 1;
+    return bExchanged ? 1 : 0;
 }
 
-// sub_88E5A0 (C137; count in ebx, player in edi, code name and rent code name pushed): CBasicQuest::
-// GiveItem's code (vf99) without the test flag: AddItem_EXT with the rent code name only when it
-// is a known binding option entry; 1 on the WORD result 1, else logged and 0. The result slot
-// is the stack slot of the code name argument (its low WORD is read when AddItem_EXT does not
-// write it).
+// Validate the actual configured output before consuming any inputs for this stack.
+// AddItem_EXT mode 1 checks the reference, binding and free slot without creating an item.
+BOOL QSP_ExchangePotionStack(IGObj* pPlayer, const char* pszInput, int nInput,
+                             const char* pszOutput, int nOutput, const char* pszRentCodeName)
+{
+    DWORD dwSlot = 0;
+    if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+        return FALSE;
+    DWORD dwResult = 0;
+    int nRent = GetSingleton_CGameReferenceData()->FindRentItem(pszRentCodeName)
+        ? (int)(DWORD_PTR)pszRentCodeName : 0;
+    pPlayer->AddItem_EXT(0, pszOutput, nOutput, &dwResult, 0, 0, 1, 0, 0, 1, 0, nRent);
+    if ((WORD)dwResult != 1 || !QSP_DeleteItemCount(nInput, pPlayer, pszInput))
+        return FALSE;
+    return QSP_GivePotionItem(nOutput, pPlayer, pszOutput, pszRentCodeName);
+}
+
+// sub_88E5A0
 int QSP_GivePotionItem(int nCount, IGObj* pPlayer, const char* pszCodeName,
                        const char* pszRentCodeName)
 {
-    DWORD dwResult = (DWORD)(DWORD_PTR)pszCodeName;
+    DWORD dwResult = 0;
     if (!GetSingleton_CGameReferenceData()->FindRentItem(pszRentCodeName))
         pPlayer->AddItem_EXT(0, pszCodeName, nCount, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
     else

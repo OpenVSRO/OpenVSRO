@@ -50,7 +50,7 @@ public:
     static bool BuildModuleExePath(char* pszPath, const char* pszName);
     // ServerProcess_CloseOrTerminate (0x401620): stops the running module pszName. Its window
     // (class and title pszName) gets WM_CLOSE; the process is terminated when it has not ended
-    // after ShutdownProcessTimeout ms (15000 by default). False when no such process was found.
+    // after ShutdownProcessTimeout ms (15000 by default). True only after the process exits.
     static bool CloseOrTerminateProcess(const char* pszName);
 };
 

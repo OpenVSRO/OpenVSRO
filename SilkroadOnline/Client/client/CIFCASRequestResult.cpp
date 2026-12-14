@@ -224,9 +224,8 @@ void CIFCASRequestResult::FillEmptySlots()
             CGWnd::CreateWnd(m_pList, &g_CIFCASResultSlotRuntimeClass, &rc, nRow + CONTROL_FIRST_SLOT, 0));
         pSlot->SetPrimaryTextureName(LString(s_szBarDeselect), 0, 0);
         m_pList->InsertItem(pSlot, LIST_APPEND, 0);
-        // BUG(CL-2190): every filler row is keyed 0 instead of its row number; the map keeps only the
-        // first, so the later ones are never found again by row number.
-        m_mapSlotsByControl.insert(SlotMap::value_type(0, pSlot));
+        // Keyed by its row number (the original keys every filler row 0).
+        m_mapSlotsByControl.insert(SlotMap::value_type(nRow, pSlot));
         m_listEmptySlots.push_back(pSlot);
     }
 }

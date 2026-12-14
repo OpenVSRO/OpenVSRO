@@ -228,8 +228,8 @@ void CUserListWindow::OnQueryAccountAck(CMsg* /*pMsg*/, CMassiveMsg* pMassive)
         ListView_SetItemTextF(m_hList, nItem, UL_COLUMN_STATUS,
                               AccountStatus(pAccount, m_byQuery, false));
         ListView_SetItemTextF(m_hList, nItem, UL_COLUMN_USER_JID, "%d", pAccount->dwJID);
-        // BUG(SMCUP-002): the user ID and the type name are used as format strings.
-        ListView_SetItemTextF(m_hList, nItem, UL_COLUMN_USER_ID, pAccount->szUserID);
+        // The texts go through "%s" (the binary passes them as the format).
+        ListView_SetItemTextF(m_hList, nItem, UL_COLUMN_USER_ID, "%s", pAccount->szUserID);
         if (pAccount->byBlockType)
         {
             ListView_SetItemTextF(m_hList, nItem, UL_COLUMN_BLOCK_TYPE,
@@ -287,27 +287,28 @@ LRESULT CUserListWindow::CopyToClipboard(int nMode)
     else if (nMode == UL_COPY_SELECTED)
     {
         strText.assign("Status\tUserJID\tUserID\tBlockType\ttimeBegin\ttimeEnd\r\n");
-        // BUG(SMCUP-003): without a selected row the row of item -1 (none) is dereferenced.
+        // Item -1 (no selected row) is tested before the loop, here and below (the binary reads
+        // its NULL row first).
         int nItem = (int)ListView_GetFirstSelectedItem(m_hList);
-        do
+        while (nItem != -1)
         {
             AppendAccountLine(strText,
                               (UP_CONTENT_ACCOUNT*)ListView_GetItemParam(m_hList, nItem),
                               m_byQuery);
             nItem = (int)SendMessageA(m_hList, LVM_GETNEXTITEM, nItem, LVNI_SELECTED);
-        } while (nItem != -1);
+        }
     }
     else if (nMode == UL_COPY_USER_ID)
     {
         int nItem = (int)ListView_GetFirstSelectedItem(m_hList);
-        do
+        while (nItem != -1)
         {
             const char* pszUserID =
                 ((UP_CONTENT_ACCOUNT*)ListView_GetItemParam(m_hList, nItem))->szUserID;
             strText.append(pszUserID, strlen(pszUserID));
             strText.append("\r\n", 2);
             nItem = (int)SendMessageA(m_hList, LVM_GETNEXTITEM, nItem, LVNI_SELECTED);
-        } while (nItem != -1);
+        }
     }
     Clipboard_SetText(strText.c_str());
     return 0;

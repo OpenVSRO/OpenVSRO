@@ -101,9 +101,7 @@ int CIFEventGuide::StubReturnZero29(int /*nFlags*/, int /*x*/, int /*y*/)
 // 0x7650A0
 int CIFEventGuide::SetGuideState(int nState)
 {
-    // BUG(CL-2113): the state bit is a 32-bit int sign-extended to the 64-bit mask, so state 32 also
-    // tests bits 32..63 and states above 32 wrap around (x86 shift count mod 32).
-    const __int64 qwBit = (__int64)(1 << (nState - 1));
+    const __int64 qwBit = (__int64)1 << (nState - 1);
     if ( (g_GlobalDataManager.GetShownGuideMask() & (unsigned __int64)qwBit) != 0 )
     {
         m_nGuideState = nState;

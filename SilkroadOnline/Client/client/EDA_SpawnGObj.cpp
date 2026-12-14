@@ -102,7 +102,10 @@ BOOL EDA_SpawnGObj::Read(CMsg* pMsg)
         break;
     case 1:
         *pMsg >> m_byCount;
-        // BUG(CL-1976): the count is not checked against the 140 entries of the array.
+        // More than the 140 entries of the array is refused, as by the game server (the original
+        // reads them all).
+        if (m_byCount > MAX_REF_OBJ)
+            return FALSE;
         for (int i = 0; i < m_byCount; ++i)
             *pMsg >> m_adwRefObj[i];
         break;

@@ -681,9 +681,8 @@ void CNetProcessIn::OnGameNotify(CMsgStreamBuffer* pMsg)
             *pMsg >> strName;
             LWString strNameW;
             MultiToWide(strName.c_str(), &strNameW);
-            // BUG(CL-1954): the original hands the LWString object itself to the format (by value
-            // through the varargs: the line shows a garbage / null name), and an unknown badge shows
-            // the uninitialized buffer. The name's text and an empty line here.
+            // The name's text, and an empty line for an unknown badge (the original hands the LWString
+            // object itself to the format and shows the uninitialized buffer).
             const wchar_t* pszFormat = NULL;
             if ( byBadge == 1 )
                 pszFormat = NoticeText(L"UIIT_MSG_EVENT_051021_BADGEGAIN_BLUEDRAGON");
@@ -875,8 +874,7 @@ void CNetProcessIn::OnGameNotify(CMsgStreamBuffer* pMsg)
                 pszZone = L"SN_ZONE_21836_11";
             else if ( strWorld == L"INS_PHARAOH_MASTER" )
                 pszZone = L"SN_ZONE_21836_12";
-            // BUG(CL-1955): another game world shows the uninitialized buffer in the original; an
-            // empty line here.
+            // Another game world gives an empty line (the original shows the uninitialized buffer).
             szText[0] = L'\0';
             if ( pszZone )
                 swprintf_s(szText, _countof(szText), NoticeText(L"UIIT_MSG_EGYPT_TOMB_ENTRANCE_CONDITION_ERROR_04"),
@@ -2291,8 +2289,8 @@ void CNetProcessIn::ApplyItemMove(CMsgStreamBuffer* pMsg, SItemOperation* pOp, B
                 item.SetQuantity(item.GetOverlapCount() - nQuantity);
             pCos->SetInventorySlotByIndex(byCosSlot, &item);
             CIFCOS* pCosWnd = static_cast<CIFCOS*>(InterfaceWindow(CONTROL_COS));
-            // BUG(CL-1957): the original reads the inventory page of the COS window before it checks
-            // that the window exists (a NULL window crashes here).
+            // The inventory page is read only when the COS window exists (the original reads it
+            // first, so a NULL window crashes).
             CIFCOSInventory* pCosInventory = pCosWnd ? pCosWnd->GetInventoryWnd() : NULL;
             DWORD dwShownId = 0;
             if ( pCosWnd && *pCosWnd->GetCosId(&dwShownId) == pCos->dwCosId && pCosInventory )

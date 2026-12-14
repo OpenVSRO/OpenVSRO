@@ -47,7 +47,8 @@ void CSkillRunTimeManager::ResetSkillCounts()
 void CSkillRunTimeManager::RegisterSkillUsage(DWORD dwSkillId)
 {
     CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId);
-    // BUG(CL-2032): the original tests the parameter block (skill + 4), never NULL.
+    // An unknown skill is not counted (the original tests the parameter block, skill + 4, never
+    // NULL).
     if ( !pSkill )
         return;
     const DWORD* pLinks = pSkill->m_params.pLnks;

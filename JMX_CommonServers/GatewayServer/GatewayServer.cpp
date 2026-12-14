@@ -76,9 +76,9 @@ void IPv4ToString(std::string* pstrOut, DWORD dwIP)
 
 DWORD GatewayStat_TakeAverage()
 {
+    CSingleLockBS lock(&g_CertifierProcessPool.csStat, TRUE);
     if (!g_CertifierProcessPool.dwElapsedCount)
         return 0;
-    CSingleLockBS lock(&g_CertifierProcessPool.csStat, TRUE);
     DWORD dwAverage = g_CertifierProcessPool.dwElapsedSum / g_CertifierProcessPool.dwElapsedCount;
     g_CertifierProcessPool.dwElapsedSum = 0;
     g_CertifierProcessPool.dwElapsedCount = 0;
@@ -450,6 +450,9 @@ bool CGatewayServer::OnLocalDataInitialized()
     else
         dwTolerance = 0;
     GetSingletonChecked<CIBUVIPBlockMgr>()->SetFailureIPTolerance(dwTolerance);
+    pszValue = ServerConfig_FindExtraValue("IBUVFailureIPExpirySeconds");
+    long nExpiry = pszValue ? atol(pszValue) : 0;
+    CIBUVIPBlockMgr::s_dwFailureExpirySeconds = nExpiry > 0 ? (DWORD)nExpiry : 0;
     LogPrintf(0, "IBUV Process Initialization Successfully Finished!");
     SetServerState(4);
     return true;

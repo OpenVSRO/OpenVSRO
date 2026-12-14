@@ -29,9 +29,11 @@ void SEESourceRecord::BindName(const char* name)
         m_pParam = NULL;
     }
 
-    // BUG(CL-2046): an unknown name leaves m_pType NULL and is dereferenced right away.
+    // An unknown name leaves the record unbound (m_pType NULL; the original dereferences it).
     m_pType = m_pRegistry->FindCommandType(LString(name));
     m_byOption = 0;
+    if (!m_pType)
+        return;
     LString parameterType(m_pType->m_parameterType);
     if (!parameterType.empty())
     {
@@ -53,10 +55,10 @@ int SEESourceRecord::GetFrameRange(int* pFirst, float* pStep, int* pLast)
     const int nFrameCount = m_pGlobalData->m_nFrameCount;
     const BYTE byMode = m_byRangeMode;
 
-    // BUG(CL-2045): the percent modes truncate the percentage before scaling (frameCount * (int)(p / 100)),
-    // so any percentage below 100 gives frame 0.
+    // The percent modes scale before they truncate (the original truncates the percentage first,
+    // frameCount * (int)(p / 100), so any percentage below 100 gives frame 0).
     if (byMode & 1)
-        *pFirst = nFrameCount * (int)(m_fStart / 100.0);
+        *pFirst = (int)(nFrameCount * m_fStart / 100.0);
     else
         *pFirst = (int)m_fStart;
 
@@ -71,13 +73,13 @@ int SEESourceRecord::GetFrameRange(int* pFirst, float* pStep, int* pLast)
         *pLast = (int)m_fEnd;
         break;
     case 1:
-        *pLast = nFrameCount * (int)(m_fEnd / 100.0);
+        *pLast = (int)(nFrameCount * m_fEnd / 100.0);
         break;
     case 2:
         *pLast = *pFirst + (int)m_fEnd;
         break;
     case 3:
-        *pLast = *pFirst - nFrameCount * (int)(m_fEnd / -100.0);
+        *pLast = *pFirst - (int)(nFrameCount * m_fEnd / -100.0);
         break;
     case 4:
         if (m_fEnd < 1.0)

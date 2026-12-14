@@ -77,10 +77,7 @@ C_ASSERT(sizeof(sEventReward) == 0x20);
 // constructor only touches globals; the original never writes the member itself.
 struct CEventScriptHost
 {
-    // sub_9307A0 (object pushed, ret 4; eax = the object): the event script state opened, the
-    // script functions registered (sub_933210), then the event script data 0xC82780 set to 0 and
-    // made again (operator new 0x3804, CQuestScriptData ctor; NULL when new fails).
-    // BUG(GS-2030): every event constructor makes a new data object; the previous one leaks.
+    // sub_9307A0. The first host registers the event functions and creates shared data.
     CEventScriptHost();
 
     DWORD   m_dw00;
@@ -91,12 +88,9 @@ C_ASSERT(sizeof(CEventScriptHost) == 4);
 class CNormalEvent : public CQuestBase
 {
 public:
-    // CNormalEvent::ctor (0x92DDD0, C130; the name in edx, the object pushed): the members, then
-    // a new Lua state for the event scripts (g_EventScriptState.OpenLibState) and the reward
-    // cleared.
+    // CNormalEvent::ctor (0x92DDD0). Lua state lifetime belongs to the shared script host.
     explicit CNormalEvent(const char* pszCodeName);
-    // CNormalEvent::dtor (0x92DF00, C130): g_EventScriptState.Close(), then the members; slot 20
-    // is the scalar deleting destructor (CNormalEvent::vf20 0x92DEE0).
+    // CNormalEvent::dtor (0x92DF00), scalar deleting destructor 0x92DEE0.
     virtual ~CNormalEvent();                                                // 20
 
     // 2 (vf02 0x92E800)
@@ -520,6 +514,22 @@ C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_pPlayer) == 0x2FD0);
 
 C_ASSERT(sizeof(sQuestScriptBlock) == 0x2FE0);
 
+// CQuestScriptData constructor unwind at 0xABCC18 tears down the vector at +37F4.
+// 0x92D490 walks 0x4C-byte elements. 0x92D5A0 destroys the two strings in reverse order.
+struct sQuestScriptEntry37F4
+{
+    std::string                 m_str00;
+    BYTE                        m_ab1C[4];
+    std::string                 m_str20;
+    BYTE                        m_ab3C[0x10];
+};
+
+C_ASSERT(FIELD_OFFSET(sQuestScriptEntry37F4, m_str00) == 0x00);
+
+C_ASSERT(FIELD_OFFSET(sQuestScriptEntry37F4, m_str20) == 0x20);
+
+C_ASSERT(sizeof(sQuestScriptEntry37F4) == 0x4C);
+
 class CQuestScriptData
 {
 public:
@@ -572,7 +582,7 @@ public:
     sQuestScriptListA           m_ListA;            // +3788
     sQuestScriptListB           m_ListB;            // +37B0
     std::string                 m_strKind;          // +37D8 "Event"
-    std::vector<DWORD>          m_vec37F4;          // +37F4 element type not known yet
+    std::vector<sQuestScriptEntry37F4> m_vec37F4;   // +37F4
 };
 
 C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_apszPayItem) == 0x48);
@@ -606,6 +616,8 @@ C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_ListA) == 0x3788);
 C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_ListB) == 0x37B0);
 
 C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_strKind) == 0x37D8);
+
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_vec37F4) == 0x37F4);
 
 C_ASSERT(sizeof(CQuestScriptData) == 0x3804);
 

@@ -15,8 +15,8 @@ CRefDataMgr* g_pRefDataMgr = NULL;  // 0x100BF39C
 // 0x10029200 RefSkillMastery, 0x10029340 RefQuest, 0x10029480 RefMagicOption,
 // 0x100295C0 RefMagicOptAssign, 0x10029730 RefLevelExpOffset, 0x10029860 RefSiegeFortress,
 // 0x10029AE0 RefServerEventID, 0x100322A0 RefObjItem, 0x100323E0 RefObjChar, 0x10032540 RefSkill.
-// BUG(SMCUD-055): the record of a row that cannot be read, and the record of an ID already in
-// the map, are not deleted.
+// The record of a row that cannot be read, and the record of an ID already in the map, are
+// deleted (the binary keeps them).
 template <class T>
 bool LoadRefData(const char* pszFile, CRefDataMap<T>& mapData)
 {
@@ -31,11 +31,14 @@ bool LoadRefData(const char* pszFile, CRefDataMap<T>& mapData)
         T* pData = new T;
         if (!pData->Parse(parser))
         {
+            delete pData;
             if (!BSAssertDialog(894, SR_GAMEREFDATA_H, "false"))
                 DebugBreak();
             return false;
         }
-        mapData.insert(typename CRefDataMap<T>::value_type(pData->GetRefDataKey(), pData));
+        if (!mapData.insert(typename CRefDataMap<T>::value_type(pData->GetRefDataKey(),
+                                                                 pData)).second)
+            delete pData;
     }
     return true;
 }
@@ -43,7 +46,7 @@ bool LoadRefData(const char* pszFile, CRefDataMap<T>& mapData)
 // An index file (ItemData.txt, CharacterData.txt, SkillData.txt) whose rows are the names of the
 // part files, in the index's folder. The instances: 0x100310D0 RefObjItem, 0x100313A0 RefObjChar,
 // 0x10031670 RefSkill.
-// BUG(SMCUD-055): the parser is not deleted when the index cannot be read.
+// The parser is deleted when the index cannot be read (the binary keeps it).
 template <class T>
 bool LoadRefDataIndex(std::string strFile, CRefDataMap<T>& mapData)
 {
@@ -56,6 +59,7 @@ bool LoadRefDataIndex(std::string strFile, CRefDataMap<T>& mapData)
     if (!pParser->Open(strFile.c_str()))
     {
         SMLog(SM_LOG_FATAL, "^2failed to load %s", strFile.c_str());
+        delete pParser;
         return false;
     }
     bool bFound = true;
@@ -64,18 +68,21 @@ bool LoadRefDataIndex(std::string strFile, CRefDataMap<T>& mapData)
     if (nPos == std::string::npos)
     {
         SMLog(SM_LOG_FATAL, "2failed to load %s", strFile.c_str());
+        delete pParser;
         return false;
     }
     while (pParser->IsValid())
     {
         const char* pszPart = pParser->ReadString(bFound);
         if (!bFound)
+            delete pParser;
             return false;
         strFile = strFolder;
         strFile += pszPart;
         if (!LoadRefData(strFile.c_str(), mapData))
         {
             SMLog(SM_LOG_FATAL, "^2failed to load %s", strFile.c_str());
+            delete pParser;
             return false;
         }
     }
@@ -257,15 +264,16 @@ void CRefDataMgr::MakeMagicOptionGroup()
         for (int i = 0; i < 25; ++i)
         {
             const std::string& strOption = pAssign->m_astrAvailMOpt[i];
-            // The end mark can only match an empty name, so the 25 names are always walked.
-            if (strOption.empty() && strOption == "xxx")
+            // The names end at the first "xxx"; only the options of the name go into the race's
+            // set (the original's end test can only match an empty name and it never compares the
+            // name: every option in service went into every set).
+            if (strOption == "xxx")
                 break;
-            // BUG(SMCUD-050): the name is never compared: every option in service goes into the
-            // race's set.
             for (CRefDataMap<RefMagicOption>::iterator itOption = m_mapMagicOption.begin();
                  itOption != m_mapMagicOption.end(); ++itOption)
             {
-                if (itOption->second->m_byService == 1)
+                if (itOption->second->m_byService == 1
+                    && itOption->second->m_strMOptName128 == strOption)
                     setOption.insert((WORD)itOption->second->m_dwID);
             }
         }

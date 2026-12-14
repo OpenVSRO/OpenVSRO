@@ -64,7 +64,7 @@ QUEST_ON_PARTY_STATUS_CHANGED(QNO_TQ_ORNAMENT_4, QUEST_PARTY_LEAVE_BAN)
 QUEST_ON_UPDATE_TQ(QNO_TQ_ORNAMENT_4, "MOB_QT_TQ_SNAKEGENERAL1", "MOB_QT_TQ_SNAKEGENERAL2", "MOB_QT_TQ_SNAKEGENERAL3", "MOB_QT_TQ_SNAKEGENERAL4", QUEST_TQ_RADIUS_WIDE,
                    "SN_TALK_QNO_TQ_ORNAMENT_4_06", "SN_TALK_QNO_TQ_ORNAMENT_4_09", "SN_TALK_QNO_TQ_ORNAMENT_4_12", "SN_TALK_QNO_TQ_ORNAMENT_4_15",
                    "SN_TALK_QNO_TQ_ORNAMENT_4_26", "SN_TALK_QNO_TQ_ORNAMENT_4_24", "SN_TALK_QNO_TQ_ORNAMENT_4_25",
-                   "SN_TALK_QNO_TQ_ORNAMENT_4_08", "SN_TALK_QNO_TQ_ORNAMENT_4_11", "SN_TALK_QNO_TQ_ORNAMENT_4_14", "SN_TALK_QNO_TQ_ORNAMENT_4_17")
+                   "SN_TALK_QNO_TQ_ORNAMENT_4_08", "SN_TALK_QNO_TQ_ORNAMENT_4_11", "SN_TALK_QNO_TQ_ORNAMENT_4_14", "SN_TALK_QNO_TQ_ORNAMENT_4_17", FALSE)
 
 // QNO_TQ_ORNAMENT_4::OnDeadForGeneral4::vf01 (0x8D7730; C139 porter, QUEST_ON_DEAD_FOR_GENERAL4).
 QUEST_ON_DEAD_FOR_GENERAL4(QNO_TQ_ORNAMENT_4, "MOB_QT_TQ_SNAKEGENERAL4", "SN_TALK_QNO_TQ_ORNAMENT_4_16", QUEST_TQ_POINT_RETURN)
@@ -136,8 +136,7 @@ int CQNO_TQ_ORNAMENT_3::SetupConfig()
 // Kind 2, status 4: page 1 accepts with a free slot (30 _01 given; the AddItem_EXT result goes
 // in the slot count's DWORD), page 2 closes; otherwise page 3 pays and removes _01 / _02, page
 // 10 gives 30 _01 again ("_07", the BYTE of the game day in m_w06), pages 0 / 2 close and update
-// the spots twice; then the menu closed, COMMON_END after a pay and the spots. The binary returns
-// void: eax is the last call's result here (0 otherwise).
+// the spots twice; then the menu closed, COMMON_END after a pay and the spots.
 int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -187,22 +186,23 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                          dwHandler);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         DWORD dwPage = pMenu->m_dwPage;
         if (dwPage != 1)
         {
             if (dwPage != 2)
-                return 0;
+                return (int)(dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -215,9 +215,12 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         if ((BYTE)pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) < 1)
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                          dwHandler);
-        pPlayer->AddItem_EXT(0, s_pszOrn3Source, 30, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
-        if ((WORD)dwResult != 1 || pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-            return 0;
+        int nAdded = pPlayer->AddItem_EXT(0, s_pszOrn3Source, 30, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
+        if ((WORD)dwResult != 1)
+            return nAdded;
+        int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         StartQuest(pPlayer);
         return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1,
                                      dwHandler);
@@ -235,9 +238,8 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         sBasicQuestData* pPayData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             break;
         }
@@ -261,9 +263,9 @@ int CQNO_TQ_ORNAMENT_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         if (!(BYTE)pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                          dwHandler);
-        pPlayer->AddItem_EXT(0, s_pszOrn3Source, 30, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
+        int nAdded = pPlayer->AddItem_EXT(0, s_pszOrn3Source, 30, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
         if ((WORD)dwResult != 1)
-            return 0;
+            return nAdded;
         if (pPlayer->PrepareQuestData(m_dwID, 0, 0) == 1)
         {
             QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_TQ_ORNAMENT_3_07",

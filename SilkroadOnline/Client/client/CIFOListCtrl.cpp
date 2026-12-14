@@ -252,9 +252,8 @@ void CIFOListCtrl::SetMaxVisibleRows(int nRows)
     m_nMaxVisibleRows = nRows;
     for ( int i = 0; i < (int)m_columns.size(); ++i )
     {
-        // BUG(CL-1304): AddColumn gives the columns m_nMaxVisibleRows as their visible-row count; this
-        // writes it into their item limit instead (a lower value deletes rows past it).
-        m_columns[i]->m_nMaxItems = nRows;
+        // The columns' visible-row count, as AddColumn sets it (the original writes their item limit).
+        m_columns[i]->m_nMaxVisibleRows = nRows;
     }
 }
 

@@ -50,9 +50,7 @@ public:
         return (CSession*)((BYTE*)pLink - FIELD_OFFSET(CSession, m_Link));
     }
 
-    // Under the session lock: binds the socket, the ID and the task, links the session, posts
-    // SESSION_EVENT_CONNECTED and attaches the socket to the I/O proactor (which starts
-    // receiving). FALSE when the task is unknown or the socket could not be attached.
+    // Attach before publishing. A failed bind leaves socket cleanup to the caller.
     BOOL Bind(CSockStream* pSock, DWORD dwID, DWORD dwTaskID);
     // Sets the socket's message task and remembers its ID; FALSE for unknown IDs.
     BOOL AttachTask(DWORD dwTaskID);
@@ -63,7 +61,7 @@ public:
     void DisconnectSocketIfAny();
     void ResetIoFields();
     // Allocates the event message and pushes it to the session's task (if it has a job).
-    void PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam);
+    BOOL PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam);
     // Under the session lock: FALSE when there is no usable socket, the socket is closing
     // (close state 6) or nothing was received for more than dwTimeout ms (-1: no limit).
     BOOL IsAlive(DWORD dwTimeout);

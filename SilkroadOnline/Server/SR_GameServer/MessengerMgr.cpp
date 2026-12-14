@@ -81,10 +81,9 @@ BYTE CMessenger::Load(CGObjPC* pPC)
     pJob->Init(dwJID, dwCharID, CHAR_DATA_LOAD_MESSENGER, 0);
     CMainProcess* pMain = GetSingleton_CMainProcess();
     CTask* pTask = pMain->m_apOverlapTask[0];
-    if (pTask && pMain->PostJobToTask(pJob, pTask))
+    if (pMain->PostJobToTask(pJob, pTask))
         return 1;
     BSAssertFail();
-    pJob->ReturnToPool();
     return 0;
 }
 

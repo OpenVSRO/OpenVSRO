@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include <string>
+#include <string.h>
 #include <stdlib.h>                               // _mbstrlen
 #ifdef SRO_CLIENT
 #include "BSLib/PoolStl.h"                      // LString (the client's pooled string)
@@ -34,10 +35,8 @@ public:
     // sub_9973E0 (archive in esi): nSize bytes into pDst - the buffered ones, whole 4 KB pages
     // straight from the file, then the rest through the refilled buffer; the bytes read.
     UINT Read(char* pDst, UINT nSize);
-    // sub_99DD30 (archive in esi): reading, when the read position is past the start of the
-    // buffer, the unread bytes move to the start and the rest of the buffer is filled from the
-    // file until a read returns nothing, the buffer is full or nMissing bytes are buffered.
-    // eax: the new end of data, or the old read position when nothing moved.
+    // GS-2151 (0x99DD30): nMissing counts additional bytes. A short file leaves
+    // the available bytes buffered and returns NULL without consuming them.
     BYTE* Refill(UINT nMissing);
     // sub_9A74F0 (size in eax, archive in ecx; the COMDAT copy in the RTNavEdgeGlobal.obj range):
     // nSize bytes from pSrc into the buffer; what does not fit is flushed, whole 4 KB pages go
@@ -51,7 +50,10 @@ public:
     // sub_99EDD0 (string in eax, archive in ecx): a DWORD length, the string resized to it (grown
     // with 0 characters) and the characters read into it. Returns the archive.
     CJArchiveFm& ReadString(std::string& str);
+    // Read a complete counted string, leaving str unchanged on a short read.
+    bool TryReadString(std::string& str);
 #ifdef SRO_CLIENT
+#if _MSC_VER < 1900   // build.cmd DIFF=1: LString is std::string, ReadString(std::string&) serves it
     // sro_client 0x43C250: ReadString into the client's pooled string (the same steps: a DWORD
     // length, the string resized with 0 characters, the characters read into it).
     CJArchiveFm& ReadString(LString& str)
@@ -63,6 +65,7 @@ public:
             Read(&str[0], nSize);
         return *this;
     }
+#endif
     // The inline string save of the objengine savers (SndTrack::Save, ModDataSound::Serialize; no repo
     // name in the binary): a DWORD length (_mbstrlen of the characters), then that many bytes.
     void WriteString(const LString& str)
@@ -72,17 +75,32 @@ public:
         Write(str.c_str(), (UINT)nLength);
     }
 #endif
+    bool EnsureBuffered(UINT nSize)
+    {
+        if (!m_pCur || m_pCur > m_pEnd || nSize > sizeof(m_abBuffer))
+            return false;
+        UINT nLeft = (UINT)(m_pEnd - m_pCur);
+        return nLeft >= nSize || Refill(nSize - nLeft) != NULL;
+    }
+    template <class T>
+    bool TryReadValue(T& value)
+    {
+        if (!EnsureBuffered(sizeof(T)))
+            return false;
+        memcpy(&value, m_pCur, sizeof(T));
+        m_pCur += sizeof(T);
+        return true;
+    }
     // The inline reads of the loaders (name ours): refill when fewer than sizeof(T) bytes are
     // buffered, then copy the value and move on. Returns the archive: the client's out-of-line
     // COMDAT copies return it in eax (sro_client 0x410F50 for a DWORD, objengine callers; 0x43CE60
     // for the 12-byte file signature, CMapLoader 0x429780); the server callers ignore it.
+    // Legacy callers receive a zero value on short input. Use TryReadValue for a status.
     template <class T>
     CJArchiveFm& ReadValue(T& value)
     {
-        if (m_pCur + sizeof(T) > m_pEnd)
-            Refill((UINT)(m_pCur - m_pEnd + sizeof(T)));
-        value = *reinterpret_cast<const T*>(m_pCur);
-        m_pCur += sizeof(T);
+        if (!TryReadValue(value))
+            memset(&value, 0, sizeof(T));
         return *this;
     }
     // The inline writes of the savers (rewrite helper; CRTNavMeshObj::Save): Flush when fewer

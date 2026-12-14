@@ -40,13 +40,14 @@ BOOL GetGold(__int64* pGold, int nID, const char* pszFormat)
     return TRUE;
 }
 
-// {?=CALL proc ('name')} with an INT return value.
+// {?=CALL proc ('name')} with an INT return value. The name goes in with its quotes doubled
+// (the name of a log request reaches here unchecked; the original puts it in as it is).
 int GetIDByName(const std::string& strName, const char* pszFormat)
 {
     if (strName.empty())
         return 0;
     char szQuery[0xC00];
-    if (StringCchPrintfA(szQuery, 0xC00, pszFormat, strName.c_str()) != S_OK)
+    if (StringCchPrintfA(szQuery, 0xC00, pszFormat, AQ_EscapeSqlQuotes(strName).c_str()) != S_OK)
     {
         BSAssertFail();
         return 0;
@@ -63,6 +64,18 @@ int GetIDByName(const std::string& strName, const char* pszFormat)
 }
 
 } // namespace
+
+std::string AQ_EscapeSqlQuotes(const std::string& str)
+{
+    std::string strOut;
+    for (std::string::size_type i = 0; i < str.size(); ++i)
+    {
+        if (str[i] == '\'')
+            strOut += '\'';
+        strOut += str[i];
+    }
+    return strOut;
+}
 
 BOOL AQ_DB_GetUserGold(__int64* pGold, int nJID)
 {
@@ -233,7 +246,7 @@ BYTE AQ_DB_LoadByItemDBID(__int64 qwItemDBID, CDBRecordList* pList)
     CDBTable* pTable = GetTable(SHARD_TABLE_ITEM_BY_DBID);
     char szClause[0xC00];
     memset(szClause, 0, sizeof(szClause));
-    if (StringCchPrintfA(szClause, 0xC00, "where nItemDBID = %d", (int)qwItemDBID) != S_OK)
+    if (StringCchPrintfA(szClause, 0xC00, "where nItemDBID = %I64d", qwItemDBID) != S_OK)
     {
         BSAssertFail();
         return 2;
@@ -300,8 +313,10 @@ BYTE AQ_DB_LoadCharSkills(int nCharID, CDBRecordList* pSkills, CDBRecordList* pM
         CDBObjectList_DetachAndClear(pSkills, pSkillTable);
         return 7;
     }
-    if (!pMasteryTable->SelectWhere(szClause, 4, pMasteries, 1))
+    if (!pMasteryTable->SelectWhere(szClause, 4, pMasteries, 1)
+        || pSkills->size() > 0xFFFF || pMasteries->size() > 0xFF)
     {
+        CDBObjectList_DetachAndClear(pSkills, pSkillTable);
         CDBObjectList_DetachAndClear(pMasteries, pMasteryTable);
         return 7;
     }

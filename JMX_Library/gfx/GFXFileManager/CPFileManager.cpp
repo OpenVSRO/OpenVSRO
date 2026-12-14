@@ -241,9 +241,8 @@ BOOL CPFileManager::RemoveDirectory(const char* pszName)
 {
     if (!m_bWritable)
     {
-        // BUG(GFX-012): the text states the opposite of the failed check.
-        // "Opened in write mode... RemoveDirectory is not possible." (sic: shown for read mode)
-        const char* pszText = "\xbe\xb2\xb1\xe2 \xb8\xf0\xb5\xe5\xb7\xce \xbf\xc0\xc7\xc2 \xc7\xcf\xb8\xe9 RemoveDirectory \xc7\xd2\xbc\xf6 \xbe\xf8\xb4\xd9.";
+        // "Opened in read mode, RemoveDirectory is not possible." (the original says "write mode")
+        const char* pszText = "\xc0\xd0\xb1\xe2 \xb8\xf0\xb5\xe5\xb7\xce \xbf\xc0\xc7\xc2 \xc7\xcf\xb8\xe9 RemoveDirectory \xc7\xd2\xbc\xf6 \xbe\xf8\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
             MessageBoxA(m_hWnd, pszText, "", 0);
         return FALSE;
@@ -305,9 +304,8 @@ BOOL CPFileManager::SetCurrentDirectory(const char* pszName)
 {
     if (m_bLocked)
     {
-        // BUG(GFX-012): the text states the opposite of the failed check.
-        // "Folder LOCK is not set but SetCurrentDirectory was tried." (sic: shown while locked)
-        const char* pszText = "\xc6\xfa\xb4\xf5 LOCK \xc0\xcc \xb0\xc9\xb7\xc1 \xc0\xd6\xc1\xf6 \xbe\xca\xb4\xc2\xb5\xa5 SetCurrentDirectory \xbd\xc3\xb5\xb5 \xc7\xdf\xb4\xd9.";
+        // "Folder LOCK is set but SetCurrentDirectory was tried." (the original says "is not set")
+        const char* pszText = "\xc6\xfa\xb4\xf5 LOCK \xc0\xcc \xb0\xc9\xb7\xc1 \xc0\xd6\xb4\xc2\xb5\xa5 SetCurrentDirectory \xbd\xc3\xb5\xb5 \xc7\xdf\xb4\xd9.";
         if (m_pfnCallback == NULL || !m_pfnCallback(1, pszText, "false"))
             MessageBoxA(m_hWnd, pszText, "", 0);
         return FALSE;
@@ -484,8 +482,9 @@ BOOL CPFileManager::MakeDirectoryPath(const char* pszPath)
             }
             if (findData.byType != PACK_OBJ_FILE)
             {
-                // BUG(GFX-013): "Of the same name ... did." - the original text is cut.
-                pszText = "\xb0\xb0\xc0\xba \xc0\xcc\xb8\xa7\xc0\xc7  \xc7\xdf\xb4\xd9.";
+                // "An entry of the same name cannot be used as a folder." (the original text is cut:
+                // "Of the same name ... did.")
+                pszText = "\xb0\xb0\xc0\xba \xc0\xcc\xb8\xa7\xc0\xc7 \xc7\xd7\xb8\xf1\xc0\xba \xc6\xfa\xb4\xf5\xb7\xce \xbe\xb5\xbc\xf6 \xbe\xf8\xb4\xd9.";
                 break;
             }
             // A file stands where the directory goes: deleted first.
@@ -1281,6 +1280,9 @@ static const char s_szFilesNotAFile[] =
 // 0x10032A70: "the folder does not exist."
 static const char s_szFilesNoFolder[] =
     "\xC6\xFA\xB4\xF5\xB0\xA1 \xC1\xB8\xC0\xE7 \xC7\xCF\xC1\xF6 \xBE\xCA\xB4\xC2\xB4\xD9.";
+// Not in the original (it shows s_szFilesNoFolder): "an unsupported access mode."
+static const char s_szFilesBadAccess[] =
+    "\xC1\xF6\xBF\xF8 \xC7\xCF\xC1\xF6 \xBE\xCA\xB4\xC2 \xC1\xA2\xB1\xD9 \xB8\xF0\xB5\xE5\xC0\xCC\xB4\xD9.";
 // 0x10032A8C: "the file name is too long."
 static const char s_szFilesNameTooLong[] =
     "\xC6\xC4\xC0\xCF \xC0\xCC\xB8\xA7\xC0\xCC \xB3\xCA\xB9\xAB \xB1\xE6\xB4\xD9.";
@@ -1325,9 +1327,6 @@ int CPFileManager::GetOpenFileCount()
 // 0x1000B260
 HANDLE CPFileManager::OpenFindData(FM_FIND_DATA* pData)
 {
-    // BUG(GFX-004): the id is taken (inserted into m_openFiles) before the type is checked, so
-    // a refused record leaves an unused entry behind.
-    int nId = NewFileId();
     if (pData->byType != PACK_OBJ_FILE)
     {
         if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesNotAFile, "false"))
@@ -1335,7 +1334,7 @@ HANDLE CPFileManager::OpenFindData(FM_FIND_DATA* pData)
         return INVALID_HANDLE_VALUE;
     }
 
-    // BUG(GFX-003): m_pInfo->nOpenFiles is not counted (Close decrements it); qwDirPos unset.
+    int nId = NewFileId();
     SOpenFile& file = m_openFiles[nId];
     file.bWrite = 0;
     file.qwEntryPos = pData->qwEntryPos;
@@ -1343,6 +1342,8 @@ HANDLE CPFileManager::OpenFindData(FM_FIND_DATA* pData)
     file.dwSize = pData->dwSize;
     file.qwCursor = pData->qwDataPos;
     file.dwCapacity = pData->dwSize;
+    file.qwDirPos = m_qwCurDirPos;
+    ++m_pInfo->nOpenFiles;
     return FilesIdToHandle(nId);
 }
 
@@ -1593,11 +1594,10 @@ BOOL CPFileManager::GetFileName(HANDLE hFile, char* pszOut, DWORD cchOut)
     }
 
     SOpenFile& file = it->second;
-    if (m_bLocked)
+    if (file.pszLockName != NULL)
     {
-        // BUG(GFX-006): the lock state of now, not of the open: a file opened outside this lock
-        // has no valid pszLockName (uninitialised, or a key of an earlier lock cache).
-        strcpy(pszOut, file.pszLockName);
+        // Opened through the lock cache (UnlockDirectory clears the pointer).
+        lstrcpynA(pszOut, file.pszLockName, (int)cchOut);
     }
     else
     {
@@ -1798,9 +1798,8 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
 
     if (dwAccess != GENERIC_WRITE)
     {
-        // BUG(GFX-005): an unknown access mode reports the "folder does not exist" text.
-        if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesNoFolder, "false"))
-            MessageBoxA(m_hWnd, s_szFilesNoFolder, s_szFilesNoCaption, 0);
+        if (m_pfnCallback == NULL || !m_pfnCallback(1, s_szFilesBadAccess, "false"))
+            MessageBoxA(m_hWnd, s_szFilesBadAccess, s_szFilesNoCaption, 0);
         return INVALID_HANDLE_VALUE;
     }
     if (!m_bWritable)
@@ -1957,24 +1956,17 @@ BOOL CPFileManager::ImportDirectory(const char* pszSrcDir, const char* pszDstDir
     if (!SetCurrentDirectory(pszDstDir))
         return FALSE;
 
-    PFN_FM_CALLBACK pfnSaved = m_pfnCallback;
-    // 0x10004996: accepts every error text, so the probe below shows no message box.
-    SetCallback(&CPFileManager::SilentCallback);
     if (!bContentsOnly)
     {
-        // BUG(GFX-010): an existing directory is entered by the test itself; with bOverwrite the
-        // original then creates and enters pszName once more below it.
-        if (SetCurrentDirectory(pszName) && !bOverwrite)
-        {
-            m_pfnCallback = pfnSaved;
+        PFN_FM_CALLBACK pfnSaved = m_pfnCallback;
+        // 0x10004996: suppress the message box while probing the pack.
+        SetCallback(&CPFileManager::SilentCallback);
+        const BOOL bEntered = SetCurrentDirectory(pszName);
+        const BOOL bReady = bEntered ? bOverwrite : CreateDirectory(pszName);
+        m_pfnCallback = pfnSaved;
+        if (!bReady || (!bEntered && !SetCurrentDirectory(pszName)))
             return FALSE;
-        }
-        CreateDirectory(pszName);
     }
-    m_pfnCallback = pfnSaved;
-
-    if (!bContentsOnly && !SetCurrentDirectory(pszName))
-        return FALSE;
 
     WIN32_FIND_DATAA findData;
     HANDLE hFind = ::FindFirstFileA("*.*", &findData);
@@ -2035,9 +2027,11 @@ BOOL CPFileManager::ImportFile(const char* pszSrcDir, const char* pszDstDir,
 
     if (findHandle.bFound)
     {
-        // BUG(GFX-009): the original returns here without closing hSrc.
         if (!bOverwrite)
+        {
+            ::CloseHandle(hSrc);
             return FALSE;
+        }
 
         BOOL bRemoved = TRUE;
         if (findData.byType == PACK_OBJ_DIRECTORY)
@@ -2109,12 +2103,14 @@ BOOL CPFileManager::ExportDirectory(const char* pszSrcDir, const char* pszDstDir
     strcat(szDstPath, pszName);
     strcat(szDstPath, "\\");
 
-    // BUG(GFX-010): an existing directory is entered by the test itself; with bOverwrite the
-    // original then creates and enters pszName once more below it.
-    if (!::SetCurrentDirectoryA(pszDstDir) || (::SetCurrentDirectoryA(pszName) && !bOverwrite))
+    if (!::SetCurrentDirectoryA(pszDstDir))
         return FALSE;
-    ::CreateDirectoryA(pszName, NULL);
-    if (!::SetCurrentDirectoryA(pszName))
+    if (::SetCurrentDirectoryA(pszName))
+    {
+        if (!bOverwrite)
+            return FALSE;
+    }
+    else if (!::CreateDirectoryA(pszName, NULL) || !::SetCurrentDirectoryA(pszName))
         return FALSE;
 
     FM_FIND_HANDLE findHandle;
@@ -2218,6 +2214,12 @@ BOOL CPFileManager::UnlockDirectory()
         return FALSE;
     }
 
+    // The files opened through the cache lose their key text with it.
+    for (stdext::hash_map<int, SOpenFile>::iterator it = m_openFiles.begin();
+         it != m_openFiles.end(); ++it)
+    {
+        it->second.pszLockName = NULL;
+    }
     m_bLocked = 0;
     m_lockCache.clear();
     return TRUE;

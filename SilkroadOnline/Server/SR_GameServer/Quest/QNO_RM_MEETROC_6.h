@@ -53,7 +53,7 @@ private:
     // The drop tail of slots 29 / 67 (inlined twice in the binary): DropQuest (1), the spots,
     // the items, the repeat count; then QNO_RM_MEETROC_2's quest data reset, its achievement
     // count 0, saved and event 8 raised. The RaiseEvent result (*pbFound TRUE); without that
-    // data the assert's (0 here, *pbFound FALSE).
+    // data the assert result (*pbFound FALSE).
     int DropAndResetMeetroc2(IGObj* pPlayer, BOOL* pbFound);
 };
 

@@ -174,7 +174,7 @@ public:
     UINT                    m_uTimerID;             // +50
     BOOL                    m_bIdentified;          // +54  0x2001 received on this session
     ServerFramework::CMassiveMsg* m_pMassive;       // +58  0x600D being reassembled
-    // BUG(LD-025) / BUG(CL-0972): room for 0xFFFF opcodes only; opcode 0xFFFF reads behind the
-    // object.
+    // Room for 0xFFFF opcodes only: Dispatch takes opcode 0xFFFF as unhandled (the original reads
+    // behind the object).
     PFN_HANDLER             m_aHandler[0xFFFF];     // +5C
 };

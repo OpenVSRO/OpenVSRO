@@ -97,18 +97,23 @@ BOOL CDIB::Load(const void* pBmpFile)
 {
     const BYTE* pData = (const BYTE*)pBmpFile;
 
-    // BUG(LD-103): the copy of the file header leaks when the data is rejected.
     BITMAPFILEHEADER* pFileHeader = (BITMAPFILEHEADER*)operator new(sizeof(BITMAPFILEHEADER));
     memcpy(pFileHeader, pData, sizeof(BITMAPFILEHEADER));
     if (pFileHeader->bfType != 0x4D42)     // "BM"
+    {
+        operator delete(pFileHeader);
         return FALSE;
+    }
 
     m_dwInfoSize = pFileHeader->bfOffBits - sizeof(BITMAPFILEHEADER);
     m_pInfo = (BITMAPINFO*)operator new(m_dwInfoSize);
     m_pInfoHeader = &m_pInfo->bmiHeader;
     memcpy(m_pInfo, pData + sizeof(BITMAPFILEHEADER), m_dwInfoSize);
     if (m_pInfoHeader->biBitCount < 8)
+    {
+        operator delete(pFileHeader);
         return FALSE;
+    }
 
     m_dwBitsSize = GetRowSize() * GetRowCount();
     m_pBits = (BYTE*)operator new(m_dwBitsSize);
@@ -116,8 +121,7 @@ BOOL CDIB::Load(const void* pBmpFile)
 
     if (GetHeight() < 0)
     {
-        // BUG(LD-104): the rows of a top-down bitmap are turned bottom-up, but biHeight stays
-        // negative, so the bitmap is drawn upside down.
+        // The rows of a top-down bitmap are turned bottom-up, and the header says so.
         BYTE* pRows = (BYTE*)operator new(m_dwBitsSize);
         BYTE* pDst = pRows;
         const BYTE* pSrc = m_pBits + m_dwBitsSize - GetRowSize();
@@ -131,6 +135,7 @@ BOOL CDIB::Load(const void* pBmpFile)
         }
         memcpy(m_pBits, pRows, m_dwBitsSize);
         operator delete(pRows);
+        m_pInfoHeader->biHeight = -m_pInfoHeader->biHeight;
     }
 
     operator delete(pFileHeader);

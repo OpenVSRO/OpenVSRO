@@ -174,8 +174,8 @@ public:
     // sub_6199A0 (group in eax, player pushed; CGShop::PayAndUpdateStock, the 0x7046 / 0x7045
     // handlers of the player): the stock quantities of the group to the player (0xB121: 1,
     // WORD group ID, BYTE count, then DWORD package item ID and WORD stock quantity, 0 without
-    // a record, per package item of m_mapStockQuantity). Asserts without a player (and goes
-    // on); 0 without stock package items (the count is the low byte of the map size), else 1.
+    // a record, per package item of m_mapStockQuantity). Returns 0 without a player,
+    // stock entries or a peer message.
     // Former placeholder SilkmallShop_SendTo.
     int SendStockInfo(CGObjPC* pPC);                                        // 0x6199A0
     // sub_619AF0 (group in eax; CShopAppFactory::FindGroupByNPC; ShopAppFactory.cpp): the
@@ -241,7 +241,7 @@ public:
     // sub_617A50 (__stdcall shop, player, storage, first slot, update): the checks of a
     // purchase (tab, count, package item, the item mall name of operation 0x18, the cart limit
     // of a trade good, the empty slots, the stock quantity and period, the price and the
-    // conditions to sell the package item). See BUG(GS-2731).
+    // conditions to sell the package item).
     WORD CheckBuy(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPDATE* pUpdate); // 0x617A50
     // sub_617EC0 (shop in eax, item in ecx, player pushed): the treat item conditions of the
     // _RefShop row for the item.
@@ -283,7 +283,7 @@ public:
     // of every item object of the package item per count into free slots (rent rows: the
     // period must not have ended, the copy gets its rent info), then PayAndUpdateStock. On
     // failure the slots of the update are emptied again. Former placeholder
-    // SilkmallChild_BuyItem. See BUG(GS-2732).
+    // SilkmallChild_BuyItem.
     WORD BuyItem(CGObjPC* pPC, CGStorage* pStorage, int nFirst, STORAGE_UPDATE* pUpdate); // 0x618FE0
     // sub_6194E0 (storage in edx, player in ecx; shop, update pushed): CheckSell and
     // CheckSellItem, then the sale price of the NPC (fortress tax, trade profit and job

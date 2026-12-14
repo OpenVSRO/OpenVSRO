@@ -92,7 +92,7 @@ public:
     char  GetItemData(int nIndex, DWORD* pOut);
     // 0x63A940: the selected row's record, NULL when there is none.
     SIFListItem* GetSelectedItem();
-    // 0x63A0A0: the text width of the rows. BUG(CL-1303): returns the last row's width, not the widest.
+    // 0x63A0A0: the text width of the widest row.
     int   MeasureItemWidths();
 
     // --- selection / hover ---

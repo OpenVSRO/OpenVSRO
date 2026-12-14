@@ -33,8 +33,8 @@ public:
     // selected afterwards.
     bool AddTab(const char* pszName, HWND hWnd);
     // 0x1000F210: measures the headers, makes a new memory DC of m_nRows rows, moves every page
-    // below the rows and shows only the selected one.
-    // BUG(SMCSH-001): the previous memory DC and bitmap are not deleted.
+    // below the rows and shows only the selected one; the previous memory DC and bitmap are
+    // deleted (the binary keeps them).
     void LayoutTabs();
     // 0x1000E9B0: the header rectangle of every tab (text width + 12, wrapping to a new row
     // when it does not fit in the client width) and the number of rows.

@@ -169,10 +169,9 @@ char CInterfaceResource::DestroyControlsFromLayout(LString strSection)
         CIFWnd* pWnd = FindValueByKey(pRes->m_dwID, true);
         if ( pWnd )
         {
-            // 0x8B5510: erase the key from the map (equal_range + erase).
-            // BUG(CL-1300): the key erased is the bare control id, without the id base FindValueByKey
-            // added; with a nonzero id base the entry stays and keeps the deleted window.
-            m_interfacemap.erase(pRes->m_dwID);
+            // 0x8B5510: erase the key from the map (equal_range + erase), with the id base as
+            // FindValueByKey (the original erases the bare control id).
+            m_interfacemap.erase(pRes->m_dwID + m_nIdBase);
             CGWnd::ScheduleWindowDelete(pWnd);
         }
     }

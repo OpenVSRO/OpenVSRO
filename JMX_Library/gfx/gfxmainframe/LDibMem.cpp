@@ -19,11 +19,10 @@ CLDibMem::CLDibMem()
     m_bCreated = FALSE;
 }
 
-// 0xBACF20. BUG(CL-012): the handles and buffers are cleared before Release, so Release finds
-// nothing to free: the DIB section, the DC, the palette and both palette buffers of a created
-// object leak when it is destroyed.
+// 0xBACF20
 CLDibMem::~CLDibMem()
 {
+    Release();
     m_nWidth = 0;
     m_nHeight = 0;
     m_nPitch = 0;
@@ -33,7 +32,6 @@ CLDibMem::~CLDibMem()
     m_pLogPalette = NULL;
     m_pColorTable = NULL;
     m_pBits = NULL;
-    Release();
 }
 
 // 0xBAC7B0 (the bitmap is deleted while still selected into the DC)
@@ -67,9 +65,7 @@ void CLDibMem::Release()
     }
 }
 
-// 0xBACF50. BUG(CL-010): the window DC from GetDC is only released on success (not when the
-// memory DC, the DIB section or SelectObject fails), and the palette buffer failures do not reach
-// it either way.
+// 0xBACF50
 BOOL CLDibMem::Create(HWND hWnd, int nWidth, int nHeight, int nBitCount, int nBackBuffers,
                       bool bFullScreen)
 {
@@ -101,12 +97,14 @@ BOOL CLDibMem::Create(HWND hWnd, int nWidth, int nHeight, int nBitCount, int nBa
     m_hDC = CreateCompatibleDC(hWndDC);
     if (!m_hDC)
     {
+        ReleaseDC(hWnd, hWndDC);
         delete[] (BYTE*)pInfo;
         return FALSE;
     }
     m_hBitmap = CreateDIBSection(hWndDC, pInfo, DIB_RGB_COLORS, &m_pBits, NULL, 0);
     if (!m_hBitmap)
     {
+        ReleaseDC(hWnd, hWndDC);
         delete[] (BYTE*)pInfo;
         DeleteDC(m_hDC);
         m_hDC = NULL;
@@ -114,6 +112,7 @@ BOOL CLDibMem::Create(HWND hWnd, int nWidth, int nHeight, int nBitCount, int nBa
     }
     if (!SelectObject(m_hDC, m_hBitmap))
     {
+        ReleaseDC(hWnd, hWndDC);
         delete[] (BYTE*)pInfo;
         DeleteDC(m_hDC);
         m_hDC = NULL;
@@ -231,10 +230,12 @@ BOOL CLDibMem::Unlock(SVideoLock* pLock)
     return TRUE;
 }
 
-// 0xBACBF0 (eax is left from the last timeGetTime; no caller). BUG(CL-011): nSteps 0 divides by
-// zero in the first frame.
+// 0xBACBF0 (eax is left from the last timeGetTime; no caller). nSteps 0 or less counts as 1 (the
+// original divides by zero in the first frame).
 void CLDibMem::FadeOut(HDC hDC, int nSteps)
 {
+    if (nSteps <= 0)
+        nSteps = 1;
     DWORD dwTime = timeGetTime();
     PALETTEENTRY aEntries[256];
     for (int i = nSteps; i >= 0; --i)

@@ -92,7 +92,7 @@ void CMainWindow::Destroy()
     m_GuildItemWindow.Clear();
 }
 
-// 0x100016B0. BUG(SMCUD-014): check the opcode before indexing the original table.
+// 0x100016B0. The opcode is checked before the table is indexed (the binary does not).
 bool CMainWindow::OnMsg(CMsg* pMsg, CMassiveMsg* pMassive)
 {
     if (pMsg)

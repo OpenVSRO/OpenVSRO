@@ -57,8 +57,7 @@ public:
     virtual void Dispatch(sScheduleInfo& info) = 0;                             // 0
 
     BOOL CreateJobList();                                                       // 0x6beb20
-    // Deletes the running jobs and the prototype list (not the prototypes); the list pointer
-    // is not reset.
+    // Releases running jobs and the list. The application owns the prototypes.
     void DeleteAllJobs();                                                       // 0x6bebf0
     // OnTick(now) of every running job.
     void TickAllJobs();                                                         // 0x6bed30

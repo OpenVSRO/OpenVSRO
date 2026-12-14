@@ -134,6 +134,11 @@ void CNIFQuestReward_ConfirmWnd::RefreshRewardPage()
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
         CIFSlotWithHelp* pSlot = HostSlot(m_apSlotHosts[i]);
+        if ( CSOItem* pOld = pSlot->GetSlotObject() )
+        {
+            pOld->~CSOItem();   // the item of the previous page
+            MemCacheFree(pOld);
+        }
         pSlot->SetSlotObject(NULL);
         HostSlot(m_apSlotHosts[i])->m_slotItem.SetRefItemId(0);
         HostSlot(m_apSlotHosts[i])->SetPrimaryTextureName(LString(kNoIcon), 0, 0);
@@ -146,7 +151,7 @@ void CNIFQuestReward_ConfirmWnd::RefreshRewardPage()
         if ( nItem >= m_pItemIds->size() )
             continue;
         const DWORD dwRefItemId = (*m_pItemIds)[nItem];
-        // The item object is not freed here (the slot keeps it); the original does not test the
+        // The slot keeps the item object (the next refresh frees it); the original does not test the
         // allocation before writing it.
         void* pBlock = MemCacheAlloc(sizeof(CSOItem));
         CSOItem* pItem = pBlock ? new (pBlock) CSOItem() : NULL;

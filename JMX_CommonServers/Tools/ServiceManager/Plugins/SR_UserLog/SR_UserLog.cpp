@@ -27,11 +27,15 @@ __declspec(dllexport) bool __cdecl CreatePlugin(sPluginCreateInfo* pInfo)
 bool CSR_UserLog::Create(sPluginCreateInfo* pInfo)
 {
     INITCOMMONCONTROLSEX controls = {sizeof(controls), 1343};
-    InitCommonControlsEx(&controls);
+    pInfo->pPlugin = NULL;
+    if (!InitCommonControlsEx(&controls) || !m_Window.Create(pInfo->hPlugin, pInfo->hParent))
+    {
+        if (::IsWindow(m_Window.m_hWnd))
+            ::DestroyWindow(m_Window.m_hWnd);
+        return false;
+    }
     pInfo->pPlugin = this;
     strcpy_s(pInfo->pszName, MAX_PATH, "SR_UserLog");
-    // BUG(SMCUL-002): CreatePlugin still reports success when the window fails to create.
-    m_Window.Create(pInfo->hPlugin, pInfo->hParent);
     return true;
 }
 

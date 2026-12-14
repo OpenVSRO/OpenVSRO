@@ -26,10 +26,7 @@ int CQEVChinsBox::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* p
         return nResult;
     float fFactor = 1.0f;
     if (!pObj->IsMonster())
-    {
-        BSAssertFail();
-        return 0;   // eax: BSAssertFail's
-    }
+        return BSAssertFail();
     if (pObj->IsPartySupportMonster() == 1)
         fFactor = 8.0f;
     float fPercent = m_afDropRatio[0] * fFactor;
@@ -70,7 +67,7 @@ int CQEVChinsBox::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlay
             pPlayer->TerminateMenu();
             return 0;   // eax: TerminateMenu's (void)
         }
-        return nKind - 2;
+        return (int)((DWORD)nKind - 2);
     }
     DWORD dwResult = 0;
     const char* pszText;

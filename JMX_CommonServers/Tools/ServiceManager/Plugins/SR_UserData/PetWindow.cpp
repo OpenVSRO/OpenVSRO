@@ -65,7 +65,6 @@ bool CPetWindow::Create(HINSTANCE hInstance, CWindowBase* pParent)
     CertShardList* pShards = g_pSMArch->GetShardList();
     for (CertShardList::iterator it = pShards->begin(); it != pShards->end(); ++it)
     {
-        // BUG(SMCUD-010): the shard name is the format of the combo text.
         ComboBox_AddStringFmtWithData(m_hShard, (*it)->wID, "%s", (*it)->szName);
     }
     ComboBox_SetCurSel(m_hShard, 0);
@@ -302,7 +301,7 @@ int CPetWindow::OnContextMenu(int nListID)
 // Selector 9: WORD summoned, WORD inventory, WORD chest (counts, in this order in the rows), then
 // per pet DWORD pet ID, DWORD character RefObjID, string name, BYTE state (bit 0 alive, bit 1
 // summoned), BYTE level, INT64 exp, WORD HGP, string rent end time.
-// Selector 10: BYTE count, then per item BYTE slot, DWORD RefItemID, INT64 serial, DWORD count or
+// Selector 10: BYTE count, then per item BYTE slot, DWORD RefItemID, INT64 ID, INT64 serial, DWORD count or
 // durability, string description.
 void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
 {
@@ -318,7 +317,8 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
         UserDataReadBytes(*pMassive, &wInventory, 2);
         UserDataReadBytes(*pMassive, &wChest, 2);
         DWORD dwCount = wInventory + wSummoned + wChest;
-        // The state text is not reset between the rows.
+        // The state text is reset for every row (the binary keeps the previous row's text when
+        // bit 0 is clear).
         char szState[1024] = { 0 };
         char szType[128];
         for (DWORD i = 0; i < dwCount; ++i)
@@ -343,7 +343,6 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
                 RefObjChar* pChar = it->second;
                 if (pChar)
                 {
-                    // BUG(SMCUD-031): the ObjName128 of CharacterData is the format.
                     _snprintf_s(szType, sizeof(szType), _TRUNCATE, "%s", pChar->m_strObjName128.c_str());
                 }
             }
@@ -353,10 +352,9 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
             UserDataReadBytes(*pMassive, &nExp, 8);
             UserDataReadBytes(*pMassive, &wHGP, 2);
             UserDataReadText(*pMassive, strRentEndTime);
+            szState[0] = 0;
             if (byState)
             {
-                // BUG(SMCUD-032): without bit 0 the text is the previous row's (uninitialised on
-                // the first one), and bit 1 formats the buffer into itself.
                 if (byState & 1)
                     sprintf_s(szState, 0x400, "alive");
                 if (byState & 2)
@@ -373,8 +371,8 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
             ListView_SetItemTextF(m_hPetList, nItem, 2, "%s", strName.c_str());
             ListView_SetItemTextF(m_hPetList, nItem, 3, "%s", szState);
             ListView_SetItemTextF(m_hPetList, nItem, 4, "%d", byLevel);
-            // BUG(SMCUD-033): "%ld" shows only the low 32 bits of the 64-bit exp.
-            ListView_SetItemTextF(m_hPetList, nItem, 5, "%ld", (long)nExp);
+            // The whole 64-bit exp (the original's "%ld" shows its low 32 bits).
+            ListView_SetItemTextF(m_hPetList, nItem, 5, "%I64d", nExp);
             ListView_SetItemTextF(m_hPetList, nItem, 6, "%d", wHGP);
             ListView_SetItemTextF(m_hPetList, nItem, 7, "%s", strRentEndTime.c_str());
             const char* pszLocation;
@@ -393,6 +391,7 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
         std::string strCodeName;
         std::string strDesc;
         DWORD dwRefItemID = 0;
+        __int64 nItemID = 0;
         __int64 nSerial = 0;
         DWORD dwCount;
         BYTE byItemCount;
@@ -408,6 +407,7 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
             BYTE bySlot;
             UserDataReadBytes(*pMassive, &bySlot, 1);
             UserDataReadBytes(*pMassive, &dwRefItemID, 4);
+            UserDataReadBytes(*pMassive, &nItemID, 8);
             UserDataReadBytes(*pMassive, &nSerial, 8);
             UserDataReadBytes(*pMassive, &dwCount, 4);
             UserDataReadText(*pMassive, strDesc);
@@ -436,8 +436,6 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
                     strItemName = pMgr->GetText(strCodeName.c_str());
                     if (strItemName.size() == 0)
                     {
-                        // BUG(SMCUD-030): the std::string itself (copied bitwise onto the stack)
-                        // is the argument of "%s".
                         SMLog(SM_LOG_FATAL, "^2Cannot find item name !!! (Item Code Name : %s)^0",
                               strCodeName.c_str());
                         strItemName = strCodeName;

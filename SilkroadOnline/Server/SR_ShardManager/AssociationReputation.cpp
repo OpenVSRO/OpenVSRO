@@ -97,8 +97,7 @@ int CAssociationReputationMgr::TempleIndexFromCode(const std::string& strCode)
 {
     if (strCode.compare("TEMPLE_ANUBIS") == 0)
         return ASSOC_TEMPLE_ANUBIS;
-    // BUG(SM-111): every code that is not TEMPLE_HAROERIS gives the Anubis index.
-    return strCode.compare("TEMPLE_HAROERIS") == 0 ? ASSOC_TEMPLE_HAROERIS : ASSOC_TEMPLE_ANUBIS;
+    return strCode.compare("TEMPLE_HAROERIS") == 0 ? ASSOC_TEMPLE_HAROERIS : -1;
 }
 
 void CAssociationReputationMgr::AddHunterPoint(const std::string& strCode, int nPoint)
@@ -182,12 +181,15 @@ BOOL CAssociationReputationMgr::QueueDBUpdate(const ASSOC_TEMPLE_POINTS* pHaroer
                                               const ASSOC_TEMPLE_POINTS* pAnubis)
 {
     AQ_AssociationReputation* pJob = AQ_AssociationReputation::Alloc();
+    if (!pJob)
+        return FALSE;
     if (!DB_UpdateAssociationReputation(pJob, &pAnubis->nHunter, &pHaroeris->nHunter))
     {
         pJob->ReturnToPool();
         return FALSE;
     }
-    g_pMainProcess->SendOverlapJob(pJob, g_pMainProcess->m_pOverlapProcessTask);
+    if (!g_pMainProcess->SendOverlapJob(pJob, g_pMainProcess->m_pOverlapProcessTask))
+        return FALSE;
     m_SavedAnubis = *pAnubis;
     m_SavedHaroeris = *pHaroeris;
     return TRUE;
@@ -240,7 +242,7 @@ BOOL CAssociationReputationMgr::DecideTempleWinner(int nTemple)
         else if (m_Haroeris.nHunter < m_Haroeris.nRobber)
             m_nHaroerisWinner = ASSOC_WINNER_ROBBER;
         else
-            m_nHaroerisWinner = ASSOC_WINNER_NONE;     // BUG(SM-112): a draw is 0, not 3
+            m_nHaroerisWinner = ASSOC_WINNER_DRAW;
     }
     else
     {

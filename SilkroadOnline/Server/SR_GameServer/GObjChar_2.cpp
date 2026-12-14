@@ -56,7 +56,7 @@ namespace
 // (WORD)angle / 65535 * 360 degrees in radians (0xB45C28, 0xB45C30, (float)pi / 180 0xB45E00).
 inline float WordToAngle(WORD wAngle)
 {
-    return (float)((double)wAngle / 65535.0 * 360.0 * (double)0.017453292f);
+    return (float)((double)wAngle / 65535.0 * 360.0 * EngineAngle::RadiansPerDegree);
 }
 
 }  // namespace
@@ -194,24 +194,14 @@ int CGObjChar::OnMoveRequest(CMsg* pMsg)
     CMsg* pAnswer = GameMsg_Alloc(0xB021);
     pAnswer->WriteBytes(&m_dwGameID, 4);
     m_Move.Write(pAnswer, FALSE);
+    // Not in the original (fix): the source position always goes with the answer. For a move by
+    // destination the original (0x4B1109) left it out when the normalized destination coordinates
+    // themselves (not the offset to them) were within pi / 4 of the direction, more or less at
+    // random; comparing the offset instead never sends it, because StartMove has already turned
+    // the direction to the destination. Without the source the clients keep moving from their
+    // own estimate and drift from the server's position (PR #27). The clients read the source
+    // for every move type (0x8A5750).
     BYTE bySource = 1;
-    if (m_Move.byType != GOBJ_MOVE_BY_CMD)
-    {
-        // BUG(GS-514): the destination coordinates themselves are normalized and compared with
-        // the direction, not the offset to them.
-        Vector3 vDest;
-        vDest.x = (float)m_Move.x;
-        vDest.y = (float)m_Move.y;
-        vDest.z = (float)m_Move.z;
-        Vector3 vDir;
-        vDir.x = m_vDir.x;
-        vDir.y = m_vDir.y;
-        vDir.z = m_vDir.z;
-        vDest.Normalize();
-        float fDot = vDir.y * vDest.y + vDir.x * vDest.x + vDir.z * vDest.z;
-        if (!(acos(fDot) > (double)0.78539819f))
-            bySource = 0;
-    }
     pAnswer->WriteBytes(&bySource, 1);
     if (bySource)
     {
@@ -449,10 +439,6 @@ int CGObjChar::OnChatRequest(CMsg* pMsg)
             pOut->WriteBytes(&m_dwGameID, 4);
             *pOut << strText.c_str();
             SendToRegion(this, pOut);
-            // BUG(GS-516): "@ResetQuestData" at the start of the text only calls the GM check
-            // (slot 335) and drops its result; nothing is reset.
-            if (strText.find("@ResetQuestData", 0) == 0 && IsPC())
-                IsGM();
         }
         break;
 
@@ -613,8 +599,7 @@ int CGObjChar::OnChatRequest(CMsg* pMsg)
                 wResult = 0x200E;
                 break;
             }
-            // BUG(GS-515): the alliance text is read without the 0x80 cut of the other types.
-            *pMsg >> strText;
+            ReadChatText(pMsg, strText);
             static_cast<CGuild*>(pGuild)->SendChat(strText, strName, 11);
         }
         break;

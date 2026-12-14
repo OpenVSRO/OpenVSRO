@@ -583,8 +583,14 @@ BOOL CGScript::LoadPackFile(wchar_t** ppszText, DWORD* pnChars, const LString& s
             __debugbreak();
         return FALSE;
     }
-    // UTF-16LE: the byte-order mark, then the text; the last character becomes the terminator.
+    // UTF-16LE: the byte-order mark, then the text; the last character becomes the terminator. A
+    // file of less than two bytes fails (the original writes the terminator before the buffer).
     const DWORD nChars = pFileManager->GetFileSize(hFile, NULL) >> 1;
+    if ( !nChars )
+    {
+        pFileManager->Close(hFile);
+        return FALSE;
+    }
     wchar_t* pszText = new wchar_t[nChars];
     *ppszText = pszText;
     pszText[nChars - 1] = 0;
@@ -638,8 +644,10 @@ BOOL CGScript::ParseStatement(CStringLineReaderW* pReader, CStringProcessW* pLin
 // 0x52CC00
 BOOL CGScript::ParseLoopBlock(CStringLineReaderW* pReader, LVector<SScriptLoopVar>::Type* pVars)
 {
-    // BUG(CL-1918): the end of the text (no line) is not checked here.
+    // The end of the text (no line) fails the block (the original reads through NULL).
     CStringProcessW* pLine = pReader->NextNonEmptyLine();
+    if ( !pLine )
+        return FALSE;
     const wchar_t* pszLine = pLine->m_pszLine;
     if ( !wcsncmp(pszLine, kBlockBegin, 1) )
     {
@@ -680,12 +688,12 @@ void CGScript::ParseLoopHeader(CStringProcessW* pLine, LVector<SScriptLoopVar>::
 // 0x528690
 void CGScript::ReadLoopBody(CStringLineReaderW* pReader, LVector<LWString>::Type* pBody)
 {
-    // BUG(CL-1918): a body without its "}" line reads past the end of the text.
-    const wchar_t* pszLine = pReader->NextNonEmptyLine()->m_pszLine;
-    while ( wcsncmp(pszLine, kBlockEnd, 1) )
+    // A body without its "}" line ends with the text (the original reads past it).
+    CStringProcessW* pLine = pReader->NextNonEmptyLine();
+    while ( pLine && wcsncmp(pLine->m_pszLine, kBlockEnd, 1) )
     {
-        pBody->push_back(LWString(pszLine));
-        pszLine = pReader->NextNonEmptyLine()->m_pszLine;
+        pBody->push_back(LWString(pLine->m_pszLine));
+        pLine = pReader->NextNonEmptyLine();
     }
 }
 
@@ -807,15 +815,17 @@ BOOL CGScript::ParseCommand(CStringProcessW* pSource)
     }
     CScriptCommandBase* pCommand = NULL;
     (this->*pfnParse)(&pCommand, &line, &separators);
+    if ( !pCommand )
+        return FALSE;   // the handler made no command (the original writes through the unset pointer)
 
     LWString strProcess(kProcessPrefix, wcslen(kProcessPrefix));
     strProcess.append(strToken, 0, LWString::npos);
     const PFN_SCRIPT_PROCESS pfnProcess = FindScriptFunction(strProcess).pfnProcess;
     if ( !pfnProcess )
     {
-        // BUG(CL-1917): the parsed command is leaked, and the message names the token instead of
-        // "Process_<token>".
+        // (The message names the token, not "Process_<token>".)
         ReportScriptError(this, (strToken + kNotFound).c_str());
+        delete pCommand;
         return FALSE;
     }
     pCommand->m_pfnProcess = pfnProcess;
@@ -883,6 +893,8 @@ BOOL CGScript::ExpandExpressions(CStringProcessW* pLine, LWString* pstrOut)
         const int nWanted = _wtol(strValue.c_str());
 
         LList<SPartyMember>::Type& members = g_charDependentData.GetParty()->listMembers;
+        if ( members.empty() )
+            break;                      // no member to name (the original dereferences the list end)
         LList<SPartyMember>::Type::iterator it = members.begin();
         int nIndex = 0;
         for ( ; it != members.end(); ++it )
@@ -891,13 +903,13 @@ BOOL CGScript::ExpandExpressions(CStringProcessW* pLine, LWString* pstrOut)
                 break;
             ++nIndex;
         }
-        if ( nIndex != nWanted )
+        if ( nIndex != nWanted || it == members.end() )
         {
-            // Past the last member: the last one.
+            // Past the last member (n equal to the member count too; the original dereferences the
+            // list end there): the last one.
             DebugLog(kPartyIndexClamped);
             --it;
         }
-        // BUG(CL-1919): n equal to the member count dereferences the list's end (checked-iterator abort).
         const LWString& strName = it->strName;
         wcscpy_s(&szLine[nMark], kExpandBufferChars - nMark, strName.c_str());
         wcscpy_s(&szLine[nMark + strName.size()], kExpandBufferChars - strName.size() - nMark,
@@ -2161,7 +2173,7 @@ void CGScript::Parse_S_TextBoxAniAdd(CScriptCommandBase** ppCommand, CStringProc
         return;
     const double dStartSeconds = _wtof(strArg.c_str());
     const DWORD dwStartMs = (DWORD)(__int64)(dStartSeconds * 1000.0);
-    // BUG(CL-1921): without the token no command is made and *ppCommand stays unset for ParseCommand.
+    // Without the token no command is made (ParseCommand fails the line).
     if ( !ReadArgument(pLine, pSeparators, strArg) )
         return;
     SC_TextBoxAniAdd* pCommand = new SC_TextBoxAniAdd;
@@ -3064,9 +3076,8 @@ void CGScript::Parse_S_Start(CScriptCommandBase** ppCommand, CStringProcessW* pL
             else
             {
                 strFlag.assign(strArg.substr(nPos, nBar - nPos), 0, LWString::npos);
-                // BUG(CL-1922): the next flag should start at nBar + 1; adding nBar skips every flag after
-                // the second one.
-                nPos += nBar + 1;
+                // The next flag starts after the bar (the original adds nBar to the position).
+                nPos = nBar + 1;
             }
             if ( !wcscmp(strFlag.c_str(), kHidePlayerFlag) )
                 dwFlags |= HIDE_PLAYER;
@@ -3218,6 +3229,8 @@ CICharactor* CGScript::SetupScriptCharacterView(DWORD dwRefObjId, const WORD* pw
         return NULL;
     SCharacterRecord* pRecord = pData->GetRecord();
     CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::CreateIGIDObjectByType(pRecord->dwID));
+    if ( !pCharactor )
+        return NULL;                            // an unhandled TypeID
     pCharactor->SetSpawnRegionId(pwRegionId);
     pCharactor->SetSpawnPosition(pvPosition);
     pCharactor->m_fSpawnAngle = (float)(fAngleDegrees * kDegreesToRadians);   // inline 0x9C7B00
@@ -3230,8 +3243,8 @@ CICharactor* CGScript::SetupScriptCharacterView(DWORD dwRefObjId, const WORD* pw
     const LWString strName(g_TextStringManager.GetText(pRecord->strNameStrID)->c_str());
     pCharactor->SetScale(fScale);
     pCharactor->m_dwUnknown464 |= kNoIdleFlag;                                 // inline 0x9C7A90
-    // BUG(CL-1029): the model keeps the CCharacterData object, not its record.
-    pCharactor->m_pAnimation->m_pResData = reinterpret_cast<SObjectDefinition*>(pData);
+    // The model keeps the record (the original stores the CCharacterData object itself).
+    pCharactor->m_pAnimation->m_pResData = pData->GetRecord();
     pCharactor->ResetReferenceData();
     pCharactor->SetScale(fScale);
     pCharactor->GetCompoundObj()->Update(kCharacterViewFadeMs, 1, 0.0f);
@@ -3406,10 +3419,9 @@ void CGScript::BuildArmorItemCodes(LVector<LWString>::Type* pCodes, BYTE byCount
 
     // 0x00EE76A0 (guard 0x00EE7748, atexit 0xD7BEC0): the armor parts (0xD858FC .. 0xD858D4).
     static LWString s_astrParts[] = { L"CA", L"SA", L"BA", L"LA", L"AA", L"FA" };
-    // BUG(CL-1923): the head part is swapped in the static table itself, so once a call picked the helmet
-    // ("HA", 0xD858CC) every later call keeps it.
-    if ( rand() % 2 == 1 )
-        s_astrParts[0].assign(L"HA", 2);
+    // The head part is CA or, on a coin flip, the helmet ("HA", 0xD858CC), per call (the original writes
+    // HA into the static table for good).
+    s_astrParts[0].assign(rand() % 2 == 1 ? L"HA" : L"CA", 2);
     const wchar_t wcGender = dwGender ? L'M' : L'W';
     for ( size_t i = 0; i < sizeof(s_astrParts) / sizeof(s_astrParts[0]); ++i )
     {
@@ -4264,9 +4276,9 @@ void CGScript::RenderLighting()
             pLighting->byAlpha = ClampAlpha(kFullAlpha - fRemaining * kFullAlpha);
             break;
         case sSLightingTime::MODE_TIMELINE:
-            // BUG(CL-1924): Update advances the timeline by the frame time again, so a timeline overlay
-            // runs at twice the speed against dwDurationMs.
-            pLighting->Update(g_dwElapsedTime);
+            // The position was advanced above (the original passes the frame time again, which runs the
+            // timeline at twice the speed).
+            pLighting->Update(0);
             break;
         }
         const DWORD dwColor = ((DWORD)pLighting->byAlpha << 24) | ((DWORD)pLighting->byRed << 16)
@@ -4695,9 +4707,14 @@ BOOL CGScript::LoadUtf16TextFile(wchar_t** ppszText, DWORD* pnChars, const LStri
         CloseHandle(hFile);
         return FALSE;
     }
-    // UTF-16LE: the byte-order mark, then the text; the last character becomes the terminator.
-    // BUG(CL-1925): a one-byte file gives nChars 0 and the terminator lands before the buffer.
+    // UTF-16LE: the byte-order mark, then the text; the last character becomes the terminator. A
+    // one-byte file fails like an empty one (the original writes the terminator before the buffer).
     const DWORD nChars = dwFileSize >> 1;
+    if ( !nChars )
+    {
+        CloseHandle(hFile);
+        return FALSE;
+    }
     wchar_t* pszText = new wchar_t[nChars];
     *ppszText = pszText;
     pszText[nChars - 1] = 0;

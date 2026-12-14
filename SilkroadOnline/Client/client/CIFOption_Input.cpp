@@ -298,10 +298,13 @@ int CIFOption_Input::AssignSelectedKey(int nKey, int /*nParam2*/, int /*nParam3*
     if ( IsReservedKey(nKey) )
         return 1;
 
-    // BUG(CL-2196): the history count is never bounded; after 256 assigned keys the write runs past
-    // m_abyKeyHistory into m_nSelectedSlot and the bindings.
-    m_abyKeyHistory[m_nKeyHistoryCount] = (BYTE)nKey;
-    ++m_nKeyHistoryCount;
+    // The history keeps the first KEY_HISTORY_SIZE keys (the original's count is never bounded: after
+    // 256 assigned keys the write runs into m_nSelectedSlot and the bindings).
+    if ( m_nKeyHistoryCount < KEY_HISTORY_SIZE )
+    {
+        m_abyKeyHistory[m_nKeyHistoryCount] = (BYTE)nKey;
+        ++m_nKeyHistoryCount;
+    }
     if ( m_nSelectedSlot < 0 )
         return 1;
 

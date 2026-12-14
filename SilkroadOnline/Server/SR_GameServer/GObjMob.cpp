@@ -403,7 +403,7 @@ void CGObjMob::Update(float fElapsed)
     CGObjNPC::Update(fElapsed);
     if (m_dwLifeTime != 0xFFFFFFFF && GetLifeState() == 1)
     {
-        DWORD dwElapsed = (DWORD)(int)(fElapsed * 1000.0);
+        DWORD dwElapsed = (DWORD)(__int64)(fElapsed * 1000.0);
         if (m_dwLifeTime > dwElapsed)
         {
             m_dwLifeTime -= dwElapsed;
@@ -506,7 +506,7 @@ int CGObjMob::REH_OnTrapped(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
     if (pwAngle)
     {
         float fAngle = GameMath_Atan2(m_vDir.z, m_vDir.x);
-        *pwAngle = (WORD)(int)(fAngle * 57.295780181884766);
+        *pwAngle = (WORD)(int)(fAngle * EngineAngle::DegreesPerRadian);
     }
     CMsg* pMsg = GameMsg_Alloc(0x330F);
     pMsg->WriteBytes(&dwArg1, 4);

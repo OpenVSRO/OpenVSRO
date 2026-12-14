@@ -103,9 +103,9 @@ protected:
     // 0x43d960
     void DeleteFiles();
     // 0x43dc00
-    void GetTotalSize(ULONGLONG* pqwSize);
+    void GetTotalSize(const ClientPatchFileList* pFiles, ULONGLONG* pqwSize);
     // 0x43dc80
-    BOOL CheckDiskSpace();
+    BOOL CheckDiskSpace(const ClientPatchFileList* pFiles);
 
 public:
     CWnd*               m_pParent;          // +4

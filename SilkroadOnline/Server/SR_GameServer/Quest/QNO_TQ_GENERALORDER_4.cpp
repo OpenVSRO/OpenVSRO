@@ -69,7 +69,7 @@ QUEST_ON_PARTY_STATUS_CHANGED(QNO_TQ_GENERALORDER_4, QUEST_PARTY_LEAVE_BAN)
 QUEST_ON_UPDATE_TQ(QNO_TQ_GENERALORDER_4, "MOB_QT_TQ_NORTHGUARDIAN", "MOB_QT_TQ_SOUTHGUARDIAN", "MOB_QT_TQ_WESTGUARDIAN", "MOB_QT_TQ_EASTGUARDIAN", QUEST_TQ_RADIUS_GENERAL,
                    "SN_TALK_QNO_TQ_GENERALORDER_4_06", "SN_TALK_QNO_TQ_GENERALORDER_4_09", "SN_TALK_QNO_TQ_GENERALORDER_4_12", "SN_TALK_QNO_TQ_GENERALORDER_4_15",
                    "SN_TALK_QNO_TQ_GENERALORDER_4_24", "SN_TALK_QNO_TQ_GENERALORDER_4_22", "SN_TALK_QNO_TQ_GENERALORDER_4_23",
-                   "SN_TALK_QNO_TQ_GENERALORDER_4_08", "SN_TALK_QNO_TQ_GENERALORDER_4_11", "SN_TALK_QNO_TQ_GENERALORDER_4_14", "SN_TALK_QNO_TQ_GENERALORDER_4_17")
+                   "SN_TALK_QNO_TQ_GENERALORDER_4_08", "SN_TALK_QNO_TQ_GENERALORDER_4_11", "SN_TALK_QNO_TQ_GENERALORDER_4_14", "SN_TALK_QNO_TQ_GENERALORDER_4_17", FALSE)
 
 // QNO_TQ_GENERALORDER_4::OnDeadForGeneral4::vf01 (0x8D27E0; C139 porter, QUEST_ON_DEAD_FOR_GENERAL4).
 QUEST_ON_DEAD_FOR_GENERAL4(QNO_TQ_GENERALORDER_4, "MOB_QT_TQ_EASTGUARDIAN", "SN_TALK_QNO_TQ_GENERALORDER_4_16", QUEST_TQ_POINT_GENERAL)
@@ -175,8 +175,7 @@ int CQNO_TQ_GENERALORDER_4::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGO
 // pays, page 10 gives the items again (2: page 0, else closed and the spots), page 20 with the
 // answer 5 enters the instance (slot 104) in a shared party (else the party text, page 2),
 // another answer "_29" (page 0); then the menu closed, COMMON_END after a pay and the spots.
-// The quest data read at the start is not NULL-checked (as in the binary). The binary returns
-// void: eax is the last call's result here (0 otherwise).
+// The quest data read at the start is not NULL-checked (as in the binary).
 int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -249,15 +248,16 @@ int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
             }
             return nResult;
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage == 1)
@@ -267,14 +267,15 @@ int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
             if (dwResponse != 5)
                 return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0],
                                              1, dwHandler);
-            if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-                return 0;
+            int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+            if (nPrepared != 1)
+                return nPrepared;
             StartQuest(pPlayer);
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1,
                                          dwHandler);
         }
         if (pMenu->m_dwPage != 2)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
@@ -291,9 +292,8 @@ int CQNO_TQ_GENERALORDER_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IG
         sBasicQuestData* pPayData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             break;
         }

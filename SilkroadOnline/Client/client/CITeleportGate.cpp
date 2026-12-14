@@ -143,12 +143,14 @@ void CITeleportGate::ReadSpawnData(CMsgStreamBuffer* pMsg)
             case 2: pszClassKey = s_szItemClass2; break;
             case 3: pszClassKey = s_szItemClass3; break;
             case 4: pszClassKey = s_szItemClass4; break;
-            default: break;   // BUG(CL-1031): szValue keeps the level range text
+            default: break;   // another class has no class line
             }
             if (pszClassKey)
+            {
                 swprintf_s(szValue, kShortBufferChars, L"%s", g_TextStringManager.GetText(pszClassKey)->c_str());
-            swprintf_s(szLine, kLineBufferChars, g_TextStringManager.GetText(s_szItemClass)->c_str(), szValue);
-            m_texts.strItemClass.assign(szLine, wcslen(szLine));
+                swprintf_s(szLine, kLineBufferChars, g_TextStringManager.GetText(s_szItemClass)->c_str(), szValue);
+                m_texts.strItemClass.assign(szLine, wcslen(szLine));
+            }
         }
     }
 

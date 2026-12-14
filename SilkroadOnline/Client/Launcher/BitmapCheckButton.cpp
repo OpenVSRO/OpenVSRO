@@ -20,9 +20,16 @@ END_MESSAGE_MAP()
 void CBitmapCheckButton::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
     CDC* pDC = CDC::FromHandle(lpDrawItemStruct->hDC);
-    if (m_bLoaded != 1)
+    if (m_bLoaded == 0)
     {
         LoadStateImage();
+        return;
+    }
+    if (m_bLoaded != 1)
+    {
+        // Without the image: a plain radio button.
+        DrawFrameControl(pDC->m_hDC, &lpDrawItemStruct->rcItem, DFC_BUTTON,
+                         DFCS_BUTTONRADIO | (m_bChecked == 1 ? DFCS_CHECKED : 0));
         return;
     }
     int nSrcX = m_bChecked == 1 ? m_nHalfWidth : 0;
@@ -30,11 +37,15 @@ void CBitmapCheckButton::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
                nSrcX, 0, m_nHalfWidth, m_nHeight, SRCCOPY);
 }
 
-// BUG(LD-108): when the image is not loaded m_bLoaded stays 0, and every WM_DRAWITEM attaches
-// new memory DCs and bitmaps over the old ones (which leak) and draws nothing.
+// A missing image sets m_bLoaded to 2: the load is not tried again.
 BOOL CBitmapCheckButton::LoadStateImage()
 {
     m_bLoaded = (BYTE)GetImageBitmap(m_pszImage, &m_bmpSize);
+    if (m_bLoaded != 1)
+    {
+        m_bLoaded = 2;
+        return ::InvalidateRect(m_hWnd, NULL, TRUE);
+    }
     GetObjectA(m_bmpSize.m_hObject, sizeof(BITMAP), &m_bm);
     m_nHalfWidth = m_bm.bmWidth / 2;
     m_nHeight = m_bm.bmHeight;

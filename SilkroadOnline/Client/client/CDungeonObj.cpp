@@ -239,9 +239,9 @@ int CDungeonObj::LoadArchive(CJArchiveFm& ar, const SDunFileHeader* header)
         ar.ReadValue(cnt2);
         if (cnt2 > 0)
         {
-            // BUG(CL-1000): the resize uses cnt1 (still live in ebx), not cnt2, while the read loop
-            // runs cnt2 times. cnt2 > cnt1 reads past the end; cnt2 < cnt1 leaves a stale tail.
-            m_stringListB.resize(cnt1);
+            // The list takes cnt2 strings (the original resizes it to cnt1, still live in ebx,
+            // while the read loop runs cnt2 times).
+            m_stringListB.resize(cnt2);
             for (int i = 0; i < cnt2; ++i)
                 ar.ReadString(m_stringListB[i]);
         }

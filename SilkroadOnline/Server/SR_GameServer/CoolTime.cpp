@@ -103,15 +103,19 @@ void CommitRecord(CInstanceTimedJob* pRecord, PC_BLOCK_1F40* pBlock, CInstanceTi
 // The entries of one cool time map in OnEnterWorld's packet.
 void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map)
 {
-    BYTE byCount = (BYTE)map.size();
+    BYTE byCount = 0;
+    for (PC_BLOCK_1F40::CoolTimeMap::iterator it = map.begin(); it != map.end() && byCount < 255; ++it)
+    {
+        if (it->second && it->second->pRecord)
+            ++byCount;
+    }
     pMsg->WriteBytes(&byCount, 1);
-    if (!byCount)
-        return;
-    for (PC_BLOCK_1F40::CoolTimeMap::iterator it = map.begin(); it != map.end(); ++it)
+    for (PC_BLOCK_1F40::CoolTimeMap::iterator it = map.begin(); it != map.end() && byCount; ++it)
     {
         sCoolTimeInfo* pInfo = it->second;
-        if (pInfo->pRecord)
+        if (pInfo && pInfo->pRecord)
         {
+            --byCount;
             DWORD dwKey = it->first;
             pMsg->WriteBytes(&dwKey, 4);
             pMsg->WriteBytes(&pInfo->dwDuration, 4);
@@ -518,7 +522,6 @@ void PC_BLOCK_1F40::Clear()
 void PC_BLOCK_1F40::OnEnterWorld()
 {
     CMsg* pMsg = m_pOwner->AllocMsgForPeer(0x3077);
-    // BUG(GS-2050): the count includes the entries that are skipped below.
     WriteCoolTimes(pMsg, m_mapItem);
     WriteCoolTimes(pMsg, m_mapSkill);
     m_pOwner->SendMsgToPeer(pMsg);

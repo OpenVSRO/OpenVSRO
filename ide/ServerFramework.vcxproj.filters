@@ -45,6 +45,7 @@
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\MonitorGraph.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\NTService.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\OverlapJob.h"><Filter>ServerFramework</Filter></ClInclude>
+    <ClInclude Include="..\JMX_ServerFramework\ServerFramework\PendingCertList.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerApp.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerArchitectureView.h"><Filter>ServerFramework</Filter></ClInclude>
     <ClInclude Include="..\JMX_ServerFramework\ServerFramework\ServerBody.h"><Filter>ServerFramework</Filter></ClInclude>

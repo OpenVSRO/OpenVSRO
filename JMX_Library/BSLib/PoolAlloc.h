@@ -80,8 +80,8 @@ private:
         return (cb + ALIGN - 1) & ~(size_t)(ALIGN - 1);
     }
 
-    // Free list heads indexed by (cb + 7) / 8. Slot 0 (0x50cfec) only serves zero-byte requests;
-    // slots 1..16 (0x50cff0) are the size classes 8..128.
+    // Free list heads indexed by (cb + 7) / 8. Slot 0 (0x50cfec) served the original's zero-byte
+    // requests and stays empty; slots 1..16 (0x50cff0) are the size classes 8..128.
     static FreeObj* volatile s_apFreeList[NFREELISTS + 1];
     static char*    s_pStartFree;       // 0x50d030
     static char*    s_pEndFree;         // 0x50d034
@@ -118,7 +118,12 @@ void* CPoolAlloc<bThreads>::Allocate(size_t cb)
         return malloc(cb);
     }
 
-    // BUG(LD-040): cb == 0 uses slot 0, which Refill fills with the start of the free region.
+    // A zero-byte request takes a block of the smallest class (slot 0 would get the start of the
+    // free region, which the next small block shares).
+    if (cb == 0)
+    {
+        cb = 1;
+    }
     FreeObj* volatile* ppList = s_apFreeList + FreeListIndex(cb);
     CLockGuard guard;
     FreeObj* pResult = *ppList;
@@ -146,6 +151,10 @@ void CPoolAlloc<bThreads>::Deallocate(void* p, size_t cb)
         return;
     }
 
+    if (cb == 0)
+    {
+        cb = 1;
+    }
     FreeObj* volatile* ppList = s_apFreeList + FreeListIndex(cb);
     CLockGuard guard;
     if (--s_nAllocCount == 0)
@@ -180,7 +189,7 @@ void* CPoolAlloc<bThreads>::Refill(size_t cb)
 {
     int nObjs = REFILL_OBJS;
     char* pChunk = ChunkAlloc(cb, nObjs);
-    if (nObjs == 1)
+    if (pChunk == NULL || nObjs == 1)
     {
         return pChunk;
     }
@@ -263,8 +272,15 @@ char* CPoolAlloc<bThreads>::ChunkAlloc(size_t cb, int& nObjs)
             }
 
             s_pEndFree = NULL;
-            // BUG(LD-041): this block is not put on the chunk list and NULL is not checked.
-            pStart = static_cast<char*>(malloc(cbToGet));
+            pNewChunk = static_cast<FreeObj*>(malloc(cbToGet + sizeof(FreeObj)));
+            if (pNewChunk == NULL)
+            {
+                s_pStartFree = NULL;
+                return NULL;
+            }
+            pNewChunk->pNext = s_pChunks;
+            s_pChunks = pNewChunk;
+            pStart = reinterpret_cast<char*>(pNewChunk) + sizeof(FreeObj);
         }
         s_cbHeapSize += cbToGet;
         s_pEndFree = pStart + cbToGet;

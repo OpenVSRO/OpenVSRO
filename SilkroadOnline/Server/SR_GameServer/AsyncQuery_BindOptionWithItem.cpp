@@ -72,8 +72,8 @@ BOOL AQ_BindOptionWithItem::Init(CGObjPC* pPC, int nKind, CInstanceBindingOption
     m_nKind = nKind;
     m_listOption.push_back(pOption);
     if (StringCchPrintfA(szSql, BIND_OPTION_SQL_SIZE,
-                         "{?=CALL _Bind_Option_Manager (%d, %I64d, %d, %d, %d, %d, %d, %d, %d)}",
-                         nKind, pOption->nItemDBID, pOption->bOptType, pOption->nSlot,
+                         "{?=CALL _Bind_Option_Manager (%d, %I64d, %d, ?, %d, %d, %d, %d, %d)}",
+                         nKind, pOption->nItemDBID, pOption->bOptType,
                          pOption->nOptID, pOption->nOptLvl, pOption->nOptValue,
                          pOption->nParam1, pOption->nParam2))
     {
@@ -110,7 +110,6 @@ bool AQ_BindOptionWithItem::DoWorkThis()
     const std::string& strQuery = m_listQuery.front();
     if (!g_pShardDB)
         BSAssertFail();
-    // BUG(GS-220): the statement has one parameter marker but two parameters are bound.
     int nResult = CDatabase::ExecDirectWithParams(g_pShardDB->GetSession(), 0, strQuery.c_str(),
                                                   &params);
     if (nResult & ~1)
@@ -142,7 +141,6 @@ bool AQ_BindOptionWithItem::DoWorkAll()
         BindOption_PushParams(&params, (*itOption)->nSlot);
         if (!g_pShardDB)
             BSAssertFail();
-        // BUG(GS-220): one parameter marker, two bound parameters (as in DoWorkThis).
         int nResult = CDatabase::ExecDirectWithParams(g_pShardDB->GetSession(), 0, it->c_str(),
                                                       &params);
         if (nResult & ~1)

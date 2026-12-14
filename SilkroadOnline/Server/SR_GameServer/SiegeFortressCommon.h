@@ -106,6 +106,11 @@ C_ASSERT(sizeof(SiegeFortressSubRecord) == 0x0C);
 struct SiegeFortressRequest : public SiegeFortressSubRecord
 {
 public:
+    ~SiegeFortressRequest() // 0x627B70
+    {
+        ResetForPool();
+    }
+
     // vf00 (0x627C40): PoolObject_Release (the double release logged and asserted).
     virtual void Release();                                                 // 0 (0x627C40)
 
@@ -142,6 +147,11 @@ public:
 struct SiegeFortressItemForge : public SiegeFortressSubRecord
 {
 public:
+    ~SiegeFortressItemForge() // 0x627BB0
+    {
+        ResetForPool();
+    }
+
     virtual void Release();                                                 // 0 (0x627EE0)
 
     CInstanceSiegeFortressItemForge* GetRecord() const
@@ -189,6 +199,11 @@ public:
 struct SiegeFortressBattleRecord : public SiegeFortressSubRecord
 {
 public:
+    ~SiegeFortressBattleRecord() // 0x627BD0
+    {
+        ResetForPool();
+    }
+
     virtual void Release();                                                 // 0 (0x628400)
 
     CInstanceSiegeFortressBattleRecord* GetRecord() const
@@ -221,6 +236,11 @@ public:
 struct SiegeFortressStoneState : public SiegeFortressSubRecord
 {
 public:
+    ~SiegeFortressStoneState() // 0x627BF0
+    {
+        ResetForPool();
+    }
+
     virtual void Release();                                                 // 0 (0x628760)
 
     CInstanceSiegeFortressStoneState* GetRecord() const
@@ -425,6 +445,8 @@ protected:
 };
 
 C_ASSERT(sizeof(CSiegeFortressCommon) == 0x78);
+
+BOOL SiegeParty_IsOffsetInRange(const Vector3& vOffset);
 
 // ---------------------------------------------------------------------------------------------
 // The dungeon parameters of a fortress (CSiegeFortress +0xBC, 0x44 bytes). The destructor
@@ -826,11 +848,12 @@ public:
     // sub_6232C0 (__fastcall fortress, job; OnQueryDone with 1): the success answers of the
     // kinds (see the definition).
     void OnQuerySucceeded(AQ_Siege* pJob);                                  // 0x6232C0
-    // The structure part of the STRUCT_ADD / STRUCT_UPGRADE answers (inlined twice there;
-    // rewrite helper): the new structure of the block in m_mapStruct, NULL on failure (the
-    // block back to its pool).
+    // STRUCT_ADD and STRUCT_UPGRADE construct CharData only after the record is ready.
+    struct QueryStructSpawn;
+    BOOL PrepareQueryStruct(SiegeFortressStruct*& pBlock, const char* pszPosLog,
+                            QueryStructSpawn& spawn);
     CGObjSiegeStruct* SpawnQueryStruct(SiegeFortressStruct*& pBlock, DWORD dwWorldLayer,
-                                       const char* pszPosLog, CharData* pData);
+                                       QueryStructSpawn& spawn, CharData* pData);
     // The TEMP_FINISHED / FINISHED answer of sub_6232C0 (one block there; rewrite helper).
     void OnSiegeFinishQueryDone(AQ_Siege* pJob);                                              // 0x61F1E0
 
@@ -879,6 +902,9 @@ C_ASSERT(sizeof(CSiegeFortress) == 0x100);
 // and frees into the pool of sub_62E550); earlier chunks had the two names swapped.
 struct sSiegeQuestPCStatus
 {
+    // 0x638B80: AddQuestKill increments the count on the first use of a pool entry.
+    sSiegeQuestPCStatus() : m_dwCharID(0), m_dwQuestType(0), m_byCount(0) {}
+
     // vf00 (0x62E580): an entry in use is cleared and goes back to the pool; else "why do you
     // about to delete already deleted !!! [sSiegeQuestPCStatus]" and an assert.
     virtual void Release();                                                 // 0
@@ -903,6 +929,9 @@ extern CChunkAllocatorST<sSiegeQuestPCStatus> g_SiegeQuestPCStatusPool;
 // C109: the RTTI name of this layout (vftable 0xB04544; see sSiegeQuestPCStatus).
 struct sSiegeQuestAccumulateDamage
 {
+    // 0x638EA0: initialize the three DWORDs when the pool allocates a block.
+    sSiegeQuestAccumulateDamage() : m_dwVictimGameID(0), m_dwAttackerID(0), m_dwDamage(0) {}
+
     // vf00 (0x62E600): the twin of sSiegeQuestPCStatus::Release (+04 .. +0C, in-use byte +10).
     virtual void Release();                                                 // 0
 

@@ -222,16 +222,19 @@ void CIDecoMoveObj::ApplyHitEffects(SSkillResult* pHit)
     CIObject* pAttacker = static_cast<CIObject*>(g_pEntityManager->FindEntity(m_dwAttackerId));
     if (pVictim && pAttacker)
     {
-        // BUG(CL-1964): the damage effect is used without checking its allocation.
+        // No damage effect when its allocation fails (the original uses the NULL).
         void* pBlock = MemCacheAlloc(sizeof(CIDecoDamageEffect));
         CIDecoDamageEffect* pDamage = pBlock ? new (pBlock) CIDecoDamageEffect() : NULL;
 
         const bool bAtProjectile = m_dwMainTargetId == pVictim->m_dwEntityId || m_pPhase->byType == TYPE_MULTI_TARGET;
         const int bCharacterHitEffect = m_pSkillDef ? m_pSkillDef->bColumnFA != 0 : 1;
         const D3DXVECTOR3* pvEffectPos = bAtProjectile ? &m_vWorldPos : &pVictim->m_vWorldPos;
-        pDamage->InitializeDamageEffects(NULL, pAttacker, pVictim, m_pHitEffectFile, pHit, m_nHitEffectId, 0,
-                                         bCharacterHitEffect, pvEffectPos);
-        pVictim->AddAttachedEntity(pDamage);
+        if (pDamage)
+        {
+            pDamage->InitializeDamageEffects(NULL, pAttacker, pVictim, m_pHitEffectFile, pHit, m_nHitEffectId, 0,
+                                             bCharacterHitEffect, pvEffectPos);
+            pVictim->AddAttachedEntity(pDamage);
+        }
     }
     pHit->ReleaseHealthUpdate();
 }
@@ -244,8 +247,9 @@ void CIDecoMoveObj::HandleImpact()
         g_pSoundBody->PlayOneShotSound(*m_pPhase->pSound9C, reinterpret_cast<const Vector3*>(&pAttacker->m_vWorldPos),
                                        kSoundScale);
 
-    // BUG(CL-1965): the test is made on the projectile itself, never a CICUser: the shake always runs.
-    if (!IsExactKindOf(&g_CICUserRuntimeClass))
+    // No shake for the impacts of another player's skill (the original tests the projectile itself, never
+    // a CICUser, so the shake always runs).
+    if (!(pAttacker && pAttacker->IsExactKindOf(&g_CICUserRuntimeClass)))
     {
         for (int i = 0; i < (int)(sizeof(s_aCameraShakes) / sizeof(s_aCameraShakes[0])); ++i)
         {

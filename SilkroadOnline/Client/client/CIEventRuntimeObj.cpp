@@ -124,9 +124,11 @@ void CIEventRuntimeObj::UpdateVisualState()
         g_setActiveEventZones.insert(m_dwZoneId);
 
         // BUG(CL-1020): the zone table is keyed by a BYTE, so only the low byte of the zone id is
-        // looked up. BUG(CL-2206): the record is dereferenced without a NULL check.
+        // looked up. An unknown zone has no model, fade or placement (the original reads through the
+        // NULL record).
         SEventZoneRecord* pZone = g_GlobalDataManager.FindEventZone((BYTE)m_dwZoneId);
-        CCharacterData* pCharacter = g_GlobalDataManager.FindCharacterDataByCodeName(pZone->astrText50[0]);
+        CCharacterData* pCharacter =
+            pZone ? g_GlobalDataManager.FindCharacterDataByCodeName(pZone->astrText50[0]) : NULL;
         if (pCharacter)
         {
             LString strModelPath(pCharacter->GetRecord()->strModelFile);
@@ -135,9 +137,10 @@ void CIEventRuntimeObj::UpdateVisualState()
                 // The old model is not released (the object has none yet).
                 m_pAnimation = new CCObjAnimation();
                 LoadModelWithFallback(&strModelPath, 1);
-                // BUG(CL-1021): the decoration is NULL while the entity manager is locked.
+                // No fade-in while the entity manager is locked (the original writes through NULL).
                 CIEntity* pAppear = g_pEntityManager->CreateEntity(&g_CIDecoAppearRuntimeClass, NULL);
-                static_cast<CIDecoAppear*>(pAppear)->SetFadeFromZero(m_dwEntityId, kSpawnFadeSeconds);
+                if (pAppear)
+                    static_cast<CIDecoAppear*>(pAppear)->SetFadeFromZero(m_dwEntityId, kSpawnFadeSeconds);
                 m_wRegionId = m_wSpawnRegionId;
                 m_vLocalPos = m_vSpawnPos;
                 SetAngle(m_fSpawnAngle);

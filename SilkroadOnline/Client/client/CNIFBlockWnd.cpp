@@ -70,10 +70,10 @@ namespace
     }
 }
 
-// 0x587980: the input box pointer is left as it is.
+// 0x587980: the input box pointer starts NULL (the original leaves +0x798 uninitialised).
 CNIFBlockWnd::CNIFBlockWnd()   // : CNIFFrame() (0x473600)
     : m_pScrollBar(NULL),
-      m_pInputBox(NULL),        // BUG(CL-2019): the original leaves +0x798 uninitialised
+      m_pInputBox(NULL),
       m_pSelectedSlot(NULL)
 {
 }

@@ -10,6 +10,19 @@ namespace
         ar.Write(reinterpret_cast<const char*>(&nLength), sizeof(nLength));
         ar.Write(pszText, nLength);
     }
+
+    // Reading: a DWORD length, then the characters; a text longer than the 40-character array
+    // keeps its first 39 characters and the rest is skipped, and the text is always terminated.
+    void ReadText(CJArchiveFm& ar, char* pachText, UINT nSize)
+    {
+        UINT nLength;
+        ar.ReadValue(nLength);
+        UINT nKeep = nLength < nSize ? nLength : nSize - 1;
+        ar.Read(pachText, nKeep);
+        pachText[nKeep] = 0;
+        if ( nLength > nKeep )
+            ar.Skip((int)(nLength - nKeep));
+    }
 }
 
 // 0xA1B650
@@ -45,14 +58,10 @@ void SEnvironmentRecord::Serialize(CJArchiveFm& ar, DWORD dwVersion)
     const float fOne = 1.0f;
 
     ar.ReadString(strName);     // the out-of-line copy 0xA09210
-    // BUG(CL-1069): the lengths are not checked against the 40-character texts, and the second text is
-    // not terminated.
-    UINT nLength;
-    ar.ReadValue(nLength);
-    ar.Read(achText1C, nLength);
-    achText1C[nLength] = 0;
-    ar.ReadValue(nLength);
-    ar.Read(achText44, nLength);
+    // The original does not check the lengths against the 40-character texts and does not
+    // terminate the second text.
+    ReadText(ar, achText1C, sizeof(achText1C));
+    ReadText(ar, achText44, sizeof(achText44));
 
     trackSunColor.Serialize(ar);
     trackSkyTopColor.Serialize(ar);

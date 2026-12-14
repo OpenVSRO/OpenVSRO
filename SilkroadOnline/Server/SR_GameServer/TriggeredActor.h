@@ -529,14 +529,15 @@ C_ASSERT(sizeof(CTriggeredMsgSender) == 0xA0);
 
 // sub_63EC40 (__cdecl, the name by value): the djb2 hash of the name (h = h * 33 + c, start
 // 5381, signed chars, 64 bits): the key of the actor maps.
-__int64 TriggeredActor_HashName(std::string strName);
+unsigned __int64 TriggeredActor_HashName(std::string strName);
 
 // The triggered actors of a game world layer (CGameWorldLayer +0xA4, 0x2C bytes; name ours;
 // ctor sub_63ED10, dtor sub_63EE20).
 class CTriggeredActorMgr
 {
 public:
-    typedef std::map<__int64, CTriggeredActor*> ActorMap;
+    // 0x63F7E5 compares the high DWORD unsigned. Update visits actors in this order.
+    typedef std::map<unsigned __int64, CTriggeredActor*> ActorMap;
 
     // sub_63ED10 (__stdcall this; the layer's constructor): the deque, then the two maps.
     CTriggeredActorMgr() {}

@@ -93,7 +93,11 @@ inline BOOL CIBStatic<T>::Create(const UINT* pCount, int mode)
         m_desc.Usage = D3DUSAGE_WRITEONLY | D3DUSAGE_SOFTWAREPROCESSING;   // 0x18
 
     IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
-    // BUG(CL-1009): an existing m_pIB is overwritten without Release on re-Create (resource leak).
+    if (this->m_pIB)
+    {
+        this->m_pIB->Release();   // the buffer of a previous Create
+        this->m_pIB = NULL;
+    }
     HRESULT hr = pDevice->CreateIndexBuffer((UINT)(sizeof(T) * this->m_nCapacity), m_desc.Usage,
                                             D3DFMT_INDEX16, D3DPOOL_MANAGED, &this->m_pIB, NULL);
     if (hr != 0)

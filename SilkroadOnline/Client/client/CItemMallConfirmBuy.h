@@ -119,8 +119,8 @@ public:
     __int64                 m_allPrice[PRICE_KIND_COUNT];   // +0x7C8 per row kind 0..10 (kind 4: the
                                                     //        silk points spent)
     __int64                 m_llSelectedPoints;     // +0x820 SetSelectedPoints
-    BYTE                    m_bFromInventory;       // +0x828 (ctor 0; never set): the stock of the
-                                                    //        inventory's shop group is shown
+    BYTE                    m_bFromInventory;       // +0x828 (ctor 0; set when opened by the inventory):
+                                                    //        the stock of the inventory's shop group is shown
     BYTE                    m_byPad829;             // +0x829
     WORD                    m_wShopGroup;           // +0x82A (inventory): the store's shop group
     CSOPackageItem*         m_pPackageItem;         // +0x82C

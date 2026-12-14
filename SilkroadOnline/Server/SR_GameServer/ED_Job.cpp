@@ -1,4 +1,5 @@
 #include "SR_GameServer/ED_Job.h"
+#include "SR_GameServer/EDA_ShowMsg.h"
 #include "SR_GameServer/Object/GObjPC_MsgHandler_SpecialCommand.h"
 
 #include "BSLib/BSDebug.h"
@@ -19,9 +20,7 @@ ED_Job::ED_Job()
 void ED_Job::Clear()
 {
     m_strName.clear();
-    // BUG(GS-870): the actions are freed without their destructors (the texts of an EDA_ShowMsg
-    // leak).
     for (unsigned int i = 0; i < m_vecAction.size(); ++i)
-        delete m_vecAction[i];
+        EDA_Delete(m_vecAction[i]);
     m_vecAction.clear();
 }

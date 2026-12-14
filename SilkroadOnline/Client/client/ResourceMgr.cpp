@@ -346,7 +346,6 @@ int CResourceMgr::AcquireResObject(DWORD dwPackedType, const LString& strKey, vo
 }
 
 // 0xBEBBD0
-// BUG(CL-1905): when the cache no longer holds the object's key, the object is never destroyed.
 int CResourceMgr::ReleaseResObjectRef(IResObject* pResource)
 {
     CResObject* pObject = static_cast<CResObject*>(pResource);
@@ -354,12 +353,20 @@ int CResourceMgr::ReleaseResObjectRef(IResObject* pResource)
     if (nRemaining)
         return nRemaining;
 
+    // The cache entry of the object is dropped and the object destroyed. When its own key does not lead
+    // to it, the entry is looked up by the object (and the object destroyed even without one).
     ResourceCache::iterator it = m_resCache.find(pObject->m_strCacheKey);
-    if (it != m_resCache.end())
+    if (it == m_resCache.end() || it->second != static_cast<void*>(pObject))
     {
-        m_resCache.erase(it);
-        DestroyResObject(pResource);
+        for (it = m_resCache.begin(); it != m_resCache.end(); ++it)
+        {
+            if (it->second == static_cast<void*>(pObject))
+                break;
+        }
     }
+    if (it != m_resCache.end())
+        m_resCache.erase(it);
+    DestroyResObject(pResource);
     return nRemaining;
 }
 
@@ -369,8 +376,9 @@ int CResourceMgr::ReleaseResObjectRef(IResObject* pResource)
 
 // 0xBE92B0: high word 2 or 3 selects the switch; the low word picks character (0), building (2) or simple
 // (the rest).
-// BUG(CL-1906): for high word 3 an out-of-range low word returns that signed low word as the pointer (the
-// movsx result is left in eax), not NULL.
+// For high word 3 the original compares the sign-extended low word unsigned (cmp eax,3 / ja 0xBE92F9), so
+// any low word outside 0..3, negative included, also creates a simple compound (0xBE92F9: mov ecx,0x11139A0;
+// jmp 0xBE8F70). For high word 2 an out-of-range low word returns 0 (eax cleared at 0xBE92B9).
 CCompoundObj* CreateCompoundByPackedType(DWORD dwPackedType)
 {
     WORD  wHigh = HIWORD(dwPackedType);
@@ -384,7 +392,7 @@ CCompoundObj* CreateCompoundByPackedType(DWORD dwPackedType)
         return 0;
 
     if (wLow < 0 || wLow > wLast)
-        return wHigh == 3 ? reinterpret_cast<CCompoundObj*>(static_cast<INT_PTR>(wLow)) : 0;
+        return wHigh == 3 ? g_poolCompSimple.New() : 0;
     switch (wLow)
     {
         case 0:  return g_poolCompChar.New();
@@ -543,8 +551,6 @@ void ExtractDirectory(const LString& strPath, LString& strOut)
 // resource attach it (+0x10C) / update (+0x6C). The resource's +8 virtual returns its own ObjGeneralInfo
 // (packedType, name, and the two trailing dwords, same layout), so the fields copy across directly and the
 // name copies through the real string assignment. The local's destructor frees the name on every path.
-// BUG(CL-0969): on the +0xA4 initialisation failure the created compound leaks - only the temporary string
-// is freed and 0 is returned (00BEC416..00BEC436). The later +0x10C failure releases correctly.
 void* CResourceMgr::CreateCompoundFromResource(void* pResource, int nOption)
 {
     // The original inlines the ObjGeneralInfo constructor (vptr, empty name, packedType 0x2FFFF, both
@@ -570,7 +576,10 @@ void* CResourceMgr::CreateCompoundFromResource(void* pResource, int nOption)
 
     CCompoundObj* pCompound = CreateCompoundByPackedType(dwType);
     if (!pCompound->ApplyGeneralInfo(&og))
-        return 0;                   // the compound leaks - BUG(CL-0969)
+    {
+        DestroyCompound(pCompound);
+        return 0;
+    }
     if (pSource)
     {
         if (!pCompound->AddResource(reinterpret_cast<CResObject*>(pSource), nOption, 0))
@@ -697,13 +706,15 @@ int CResourceMgr::DestroyFrustum(void* pFrustum)
 }
 
 // 15 0xBE7DE0: allocate a CVBDynamic and create it (slot 2) on the skinning mode's device; the IVBDynamic
-// interface on success.
-// BUG(CL-0970): a failed creation returns 0 without destroying the allocated object.
+// interface on success. A failed creation destroys the object (the original leaks it).
 void* CResourceMgr::CreateDynamicVertexBuffer(int nDesc, int nCountOption, int nFormat)
 {
     CVBDynamic* pBuffer = new CVBDynamic;
     if (!pBuffer->InitializeDescriptor(&nDesc, nCountOption, &nFormat, g_GlobalObj.IsSoftwareSkinning()))
+    {
+        delete pBuffer;
         return 0;
+    }
     return static_cast<IVBDynamic*>(pBuffer);
 }
 
@@ -714,12 +725,15 @@ int CResourceMgr::DestroyDynamicVertexBuffer(void* pInterface)
     return 0;
 }
 
-// 17 0xBE7E90: as slot 15 for a CVBStatic (the same leak, BUG(CL-0970)).
+// 17 0xBE7E90: as slot 15 for a CVBStatic.
 void* CResourceMgr::CreateStaticVertexBuffer(int nDesc, int nCountOption, int nFormat)
 {
     CVBStatic* pBuffer = new CVBStatic;
     if (!pBuffer->InitializeDescriptor(&nDesc, nCountOption, &nFormat, g_GlobalObj.IsSoftwareSkinning()))
+    {
+        delete pBuffer;
         return 0;
+    }
     return static_cast<IVBStatic*>(pBuffer);
 }
 
@@ -731,13 +745,15 @@ int CResourceMgr::DestroyStaticVertexBuffer(void* pInterface)
 }
 
 // 19 0xBE7F80: allocate a CIBDynamicW wrapper, get the device, initialise; return the wrapper or 0.
-// BUG(CL-0971): a failed initialisation returns 0 without destroying the allocated wrapper; a null
-// allocation is still used as the receiver.
+// A failed initialisation destroys the wrapper (the original leaks it).
 void* CResourceMgr::CreateDynamicIndexBuffer(const UINT* pnCount)
 {
     CIBDynamicW* pBuffer = new CIBDynamicW;
     int nMode = g_GlobalObj.IsSoftwareSkinning();
-    return pBuffer->InitializeBuffer(pnCount, nMode) ? pBuffer : 0;
+    if (pBuffer->InitializeBuffer(pnCount, nMode))
+        return pBuffer;
+    delete pBuffer;
+    return 0;
 }
 
 // 20 0xBE8720
@@ -750,13 +766,16 @@ int CResourceMgr::DestroyDynamicIndexBuffer(void* pWrapper)
     return 0;
 }
 
-// 21 0xBE8020: a CIBStaticW for *pnCount indices (the caller passes the count's address). The same
-// BUG(CL-0971) as slot 19: a failed initialisation leaks the wrapper.
+// 21 0xBE8020: a CIBStaticW for *pnCount indices (the caller passes the count's address). As slot
+// 19, a failed initialisation destroys the wrapper.
 void* CResourceMgr::CreateStaticIndexBuffer(const UINT* pnCount)
 {
     CIBStaticW* pBuffer = new CIBStaticW;
     int nMode = g_GlobalObj.IsSoftwareSkinning();
-    return pBuffer->InitializeBuffer(pnCount, nMode) ? pBuffer : 0;
+    if (pBuffer->InitializeBuffer(pnCount, nMode))
+        return pBuffer;
+    delete pBuffer;
+    return 0;
 }
 
 // 22 0xBE8740

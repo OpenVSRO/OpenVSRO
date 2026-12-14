@@ -61,6 +61,16 @@ static BOOL IsCharType(SQLSMALLINT nType)
 
 int CDBQuery::Execute()
 {
+    return ExecuteInternal(false);
+}
+
+int CDBQuery::ExecuteSingleSelect()
+{
+    return ExecuteInternal(true);
+}
+
+int CDBQuery::ExecuteInternal(bool bSingleSelect)
+{
     int nResult = -1;
     SQLHSTMT hStmt = NULL;
 
@@ -96,6 +106,13 @@ int CDBQuery::Execute()
         nLastRet = nRet;
         if (!SQL_SUCCEEDED(nRet))
         {
+            if (bSingleSelect)
+            {
+                if (nRet != SQL_NO_DATA)
+                    CDatabase::HandleSQLError(nRet, hStmt, DBQUERY_ERROR_TEXT);
+                nResult = nRet == SQL_NO_DATA ? 1 : -2;
+                __leave;
+            }
             // no row: look for a later result set with columns
             for (;;)
             {
@@ -251,8 +268,16 @@ int CDBQuery::Execute()
                     __leave;
                 }
             }
-            if (!SQL_SUCCEEDED(SQLFetch(hStmt)))
+            nRet = SQLFetch(hStmt);
+            if (!SQL_SUCCEEDED(nRet))
+            {
+                if (bSingleSelect && nRet != SQL_NO_DATA)
+                {
+                    CDatabase::HandleSQLError(nRet, hStmt, DBQUERY_ERROR_TEXT);
+                    nResult = -2;
+                }
                 __leave;
+            }
         }
     }
     __finally

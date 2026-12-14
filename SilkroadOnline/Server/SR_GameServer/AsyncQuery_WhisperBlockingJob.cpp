@@ -65,7 +65,11 @@ BOOL AQ_WhisperBlockingJob::Init(int nKind, const char* pszName, CGObjPC* pPC)
     else if (nKind == 2)
         strcpy_s(szProc, sizeof(szProc), "_BlockedWhisperer_Remove");
     else
-        BSAssertFail();     // BUG(GS-204): the uninitialized szProc goes into the statement.
+    {
+        // The binary goes on with the uninitialized szProc in the statement.
+        BSAssertFail();
+        return FALSE;
+    }
     if (StringCchPrintfA(szSql, sizeof(szSql), "{?=CALL %s (%d, '%s')}", szProc, dwCharID,
                          pszName))
     {

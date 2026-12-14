@@ -95,8 +95,8 @@ void SIFTVariable::SetFromString(const char* pszValue)
         UnescapeString(GetString());
         return;
     default:
-        // BUG(CL-2002): the original runs the component loop with uninitialised count / float
-        // locals here (the count register holds this); the parsed values are never stored.
+        // An untyped variable takes nothing (the original runs the component loop with uninitialised
+        // count / float locals here; the parsed values are never stored).
         return;
     }
 
@@ -232,8 +232,8 @@ LString SIFTVariable::ToString()
         return strText;
     }
     default:
-        // BUG(CL-2003): the original indexes the component count table with the untyped tag (-1
-        // reads the "GER" tail of the "INTEGER" literal before it) and formats garbage floats.
+        // An untyped variable gives an empty string (the original indexes the component count table
+        // with the untyped tag and formats garbage floats).
         return strResult;
     }
 

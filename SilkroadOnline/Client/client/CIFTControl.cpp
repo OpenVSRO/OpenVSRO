@@ -86,13 +86,16 @@ SIFTVariable* CIFTControl::FindVariableByName(const char* pszName)
     return &it->second;
 }
 
-// 0xB3C110: the lines carry two leading tabs. A line without '=' or ',' dereferences NULL
-// (BUG(CL-2004)); the "\t{" search does not stop at end of file either.
+// 0xB3C110: the lines carry two leading tabs. A line without '=' or ',' is skipped and the "\t{"
+// search stops at the end of the file (the original writes through NULL and searches on forever).
 int CIFTControl::ReadFromFile(IFileManager* pFileManager, HANDLE hFile)
 {
     char szLine[0x400];
     do
-        ReadLine(pFileManager, hFile, szLine);
+    {
+        if (!ReadLine(pFileManager, hFile, szLine))
+            return 0;
+    }
     while (strcmp(szLine, "\t{") != 0);
 
     int nResult;
@@ -105,8 +108,12 @@ int CIFTControl::ReadFromFile(IFileManager* pFileManager, HANDLE hFile)
 
         char* pszName = szLine + 2;
         char* pszType = strchr(pszName, '=');
+        if (!pszType)
+            continue;
         *pszType++ = 0;
         char* pszValue = strchr(pszType, ',');
+        if (!pszValue)
+            continue;
         *pszValue++ = 0;
 
         SIFTVariable* pVar = SetVariable(pszName, FindInterfaceTypeByName(pszType), NULL);

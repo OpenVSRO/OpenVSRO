@@ -45,6 +45,8 @@ CCharacter* LoadCharacterByID(DWORD dwCharID)
     if (!dwCharID)
         return NULL;
     CCharacter* pChar = GetSingleton_CClientManager()->m_CharPool.Alloc();
+    if (!pChar)
+        return NULL;
     if (pChar->DBLoad(dwCharID))
         return pChar;
     pChar->ReleaseDBRecords();
@@ -186,7 +188,8 @@ BOOL CUser::DeleteCharTemporal(const char* pszCharName)
         BSAssertFail();
         return FALSE;
     }
-    __int64 nResult = 0;
+    // Flag 3 binds a signed SQL_C_SLONG. Negative procedure results must fail.
+    int nResult = 0;
     if (CDatabase::ExecDirectWithReturnValue(GetSingleton_CShardDB()->GetSession(), 0,
                                              szQuery, 3, &nResult) & ~1)
         return FALSE;

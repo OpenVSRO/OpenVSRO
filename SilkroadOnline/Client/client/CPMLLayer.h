@@ -147,8 +147,8 @@ public:
         // 0x9AEDE0: the rows back to their pool.
         ~__PML_TABLE();
 
-        // 0x9AC630: copy the finished table data (its geometry and every row and cell) into this table.
-        // BUG(CL-2214): appends to the rows already here.
+        // 0x9AC630: copy the finished table data (its geometry and every row and cell) into this table,
+        // in place of its rows.
         void CopyFrom(const __PML_TABLE_DATA* pData);
 
         DWORD                        dwId;           // +0x00 the <table> tag id (its SPMLTableInfo key)
@@ -268,9 +268,9 @@ public:
     // 0x9AF8D0: finalize width/height from the measured extents (layout mode 3 subtracts the last line
     // spacing), then apply line alignment.
     void  FinalizeLayout();
-    // 0x9AF910: pop the current text style; see BUG(CL-0983) for the empty-stack path.
+    // 0x9AF910: pop the current text style (nothing on an empty stack).
     void  PopFontStyle();
-    // 0x9AF940: pop the current paragraph style; see BUG(CL-0983) for the empty-stack path.
+    // 0x9AF940: pop the current paragraph style (nothing on an empty stack).
     void  PopSpacingStyle();
     // 0x9AFAE0: a <layer> tag at **pTag: a child layer in its area (or anchored to a set_id resource).
     POINT LayoutLayerTag(LList<__PML_TAG_BASIC*>::Type::iterator* pTag, int x, int y);

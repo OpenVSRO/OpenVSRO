@@ -143,8 +143,8 @@ void SBlockCache::ResetForPool(int bAcquire)
         SLOD* pLayer = apLayer[nLayer];
         if ( !pLayer )
             continue;
-        // BUG(CL-1065): the original reads the layer's index buffer after the pool took the layer back
-        // (freed memory once the pool's last layer goes); the rewrite reads it first.
+        // The layer's index buffer is read before the pool takes the layer back (the original reads
+        // it after, freed memory once the pool's last layer goes).
         IIBStaticW* pIndexBuffer = pLayer->pIndexBuffer;
         g_World.m_lodObjectPool.Delete(pLayer);
         if ( pIndexBuffer )
@@ -300,8 +300,8 @@ void SBlockCache::BuildTerrainLayer(int nLayer)
                     if ( itObject->wValue <= rand() % 100 || !itObject->pModel )
                         continue;
 
-                    // BUG(CL-1074): the original leaves the rest of the fade (and +0x51) uninitialised;
-                    // the rewrite zeroes the record.
+                    // The record is zeroed first (the original leaves the rest of the fade, and +0x51,
+                    // uninitialised).
                     SBlockDetailEntry entry;
                     memset(&entry, 0, sizeof(entry));
                     entry.pModel = itObject->pModel;
@@ -355,6 +355,13 @@ void SBlockCache::BuildTerrainLayer(int nLayer)
         nTiles = SLOD::kMaxTiles;
     }
     int nLayout = SWorld::s_anTileAtlasLayoutByCount[nTiles];
+    if ( nLayout < 0 )
+    {
+        // The layouts are not filled yet (before SWorld::OnDeviceCreated): the layer stays without
+        // tiles (the original reads the record before the table).
+        pLayer->nTiles = 0;
+        return;
+    }
     pLayer->byAtlasLayout = (BYTE)nLayout;
     pLayer->nTiles = (BYTE)nTiles;
     const STileAtlasLayout& layout = SWorld::s_aTileAtlasLayout[nLayout];
@@ -386,8 +393,9 @@ void SBlockCache::BuildTerrainLayer(int nLayer)
                                                 layout.aLayer[nLayer].nHeight, 1, D3DFMT_A1R5G5B5,
                                                 D3DPOOL_MANAGED);
     D3DLOCKED_RECT lockedRect;
-    // BUG(CL-1073): neither the layout (-1 before OnDeviceCreated) nor the texture is checked.
-    if ( pLayer->pAlphaAtlas->LockRect(0, &lockedRect, NULL, 0) != D3D_OK )
+    // A texture that could not be created ends the layer like a failed lock (the original locks
+    // through NULL).
+    if ( !pLayer->pAlphaAtlas || pLayer->pAlphaAtlas->LockRect(0, &lockedRect, NULL, 0) != D3D_OK )
         return;
 
     const int nCells = kTileSide / nStep;       // tile cells along a side of the layer

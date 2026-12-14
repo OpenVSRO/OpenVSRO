@@ -44,8 +44,8 @@ bool CMainWindow::Create(HINSTANCE hInstance, HWND hParent)
     for (CertShardList::iterator it = pShardList->begin(); it != pShardList->end(); ++it)
     {
         CERT_SHARD* pShard = *it;
-        // BUG(SMCSN-001): the shard name is the format of the text.
-        ComboBox_AddStringFmtWithData(m_hShard, (LPARAM)pShard, pShard->szName);
+        // The name goes through "%s" (the binary passes it as the format).
+        ComboBox_AddStringFmtWithData(m_hShard, (LPARAM)pShard, "%s", pShard->szName);
     }
     ComboBox_AddStringFmtWithData(m_hShard, SR_NOTICE_ALL_SHARDS, "All");
     Show(SW_SHOW);
@@ -145,16 +145,17 @@ void CMainWindow::OnNoticeAck(CMsg* pMsg, CMassiveMsg* /*pMassive*/)
     WORD wShardID;
     *pMsg >> byResult;
     *pMsg >> wShardID;
-    // BUG(SMCSN-002): the shard is not checked; an unknown shard ID dereferences NULL.
+    // An unknown shard shows an empty name (the binary dereferences the NULL shard).
+    CERT_SHARD* pShard = g_pSMArch->FindShard(wShardID);
+    const char* pszShard = pShard ? pShard->szName : "";
     if (byResult == SR_NOTICE_RESULT_OK)
     {
         *pMsg >> strNotice;
         SMLog(SM_LOG_NOTIFY, "successfully sent notice [%s] : %s",
-              g_pSMArch->FindShard(wShardID)->szName, strNotice.c_str());
+              pszShard, strNotice.c_str());
     }
     else
     {
-        SMLog(SM_LOG_NOTIFY, "failed to send notice [%s]",
-              g_pSMArch->FindShard(wShardID)->szName);
+        SMLog(SM_LOG_NOTIFY, "failed to send notice [%s]", pszShard);
     }
 }

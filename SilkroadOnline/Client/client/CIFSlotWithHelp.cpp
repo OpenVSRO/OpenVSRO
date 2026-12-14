@@ -405,8 +405,8 @@ void CIFSlotWithHelp::OnTimer(DWORD dwTimerId)
     case TIMER_SKILL_LINK:
     {
         SSkillUsage* pRunning = g_pCGInterface->m_pSkillRunTime->FindSkill(GetHelpTargetId());
-        // BUG(CL-2114): the original tests the skill's parameter block (skill + 4), never NULL, so an
-        // unknown skill id that is not running reads the 'lnks' pointer of a NULL skill.
+        // An unknown skill that is not running leaves the number (the original tests the skill's
+        // parameter block, skill + 4, never NULL, and reads the 'lnks' pointer of the NULL skill).
         CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(GetHelpTargetId());
         if ( pRunning )
             SetShownNumber((int)(pRunning->nMaxCount - pRunning->nCount));
@@ -1802,8 +1802,7 @@ void CIFSlotWithHelp::RefreshSlotTexture()
     }
     if ( g_GlobalDataManager.IsItemOptSkill(GetHelpTargetId()) )
     {
-        // BUG(CL-2116): the original reads the icon of the NULL skill of an unknown id here; the
-        // port leaves the icon unchanged.
+        // A missing skill leaves the icon unchanged (the original reads the icon of the NULL skill).
         if ( pSkill )
             SetPrimaryTextureName(LString(pSkill->GetRecord()->strUIIconFile), 0, 0);
         return;
@@ -3466,9 +3465,11 @@ namespace
         swprintf_s(szLine, 127, L"%s", Text(pszHeadingKey));
         strLine = szLine;
         pBubble->AddTextLine(strLine, 0, kCosHeadingColor, 0, 2);
+        szLine[0] = 0;   // no time left: no line (the original shows the heading again)
         FormatCosTimeLeft(szLine, nSeconds);
         strLine = szLine;
-        pBubble->AddTextLine(strLine, 0, kColorWhite, 0, 1);
+        if ( !strLine.empty() )
+            pBubble->AddTextLine(strLine, 0, kColorWhite, 0, 1);
         memset(szLine, 0, 128 * sizeof(wchar_t));
     }
 }
@@ -3527,8 +3528,11 @@ void CIFSlotWithHelp::AppendCosItemHelp(CIFHelperBubbleWindow* pBubble)
                     const DWORD dwRest = (DWORD)(n64Remain % 86400000);
                     swprintf_s(szLine, 127, L"%d%s %d%s %d%s", nDays, Text(L"PARAM_DAY"), dwRest / 3600000,
                                Text(L"PARAM_HOUR"), dwRest % 3600000 / 60000, Text(L"PARAM_MINUTE"));
-                    // BUG(CL-2221): the rental time line stays in szLine below; it is printed a second
-                    // time when no timer line follows, and dropped when only the skill cool-down does.
+                    // The rental time line is shown here, once (the original leaves it in szLine: shown a
+                    // second time when no timer line follows, dropped when only the skill cool-down does).
+                    strLine = szLine;
+                    pBubble->AddTextLine(strLine, 0, kColorWhite, 0, 1);
+                    szLine[0] = 0;
                     CSOItem::TimedEffectVec* pEffects = pItem->GetTimedEffects();
                     if ( pEffects->empty() )
                     {
@@ -3624,11 +3628,10 @@ void CIFSlotWithHelp::AppendCosItemHelp(CIFHelperBubbleWindow* pBubble)
             strLine = szLine;
             pBubble->AddTextLine(strLine, 0, kCosHeadingColor, 0, 2);
             swprintf_s(szLine, 127, L"%d%s", pRecord->adwParamType[0] / 60 / 24, Text(L"PARAM_DAY"));
-        }
-        // BUG(CL-2222): for another state szLine still holds the type line, shown again in white.
-        strLine = szLine;
-        if ( !strLine.empty() )
+            // (The original prints the buffer for every state, the type line again for the others.)
+            strLine = szLine;
             pBubble->AddTextLine(strLine, 0, kColorWhite, 0, 1);
+        }
     }
 
     AppendItemRequirements(pBubble);
@@ -4500,6 +4503,8 @@ namespace
         {
             const SMagicOptGroupRecord* pGroup = *it;   // (0x97AF60 returns the node value itself)
             SMagicOptionRecord* pOption = g_GlobalDataManager.GetMagicOptionRecord(pGroup->dwValue24);
+            if ( !pOption )
+                continue;                       // an unknown magic option
             SMagicOptionRecord* pLevelled = g_GlobalDataManager.FindMagicOptionByNameAndLevel(
                 pOption->strMOptName128, pGroup->dwValue28);
             const SMagicAttributeText* pText = FindAvatarAttributeDescription(pLevelled->strMOptName128);
@@ -5133,9 +5138,10 @@ void CIFSlotWithHelp::AppendItemPriceInfo(CIFHelperBubbleWindow* pBubble)
         const DWORD   dwHours   = dwMinutes / 60;
         const DWORD   dwDays    = dwHours / 24;
         if ( dwDays )
-            // BUG(CL-2123): the minutes shown are the whole time in minutes, not the rest of the hour.
+            // The rest of the hour (the original shows the whole time in minutes).
             swprintf_s(szLine, 256, L"%s: %d%s %d%s %d%s", Text(L"UIIT_STT_ITEM_FORMAT_MAKEPERIOD"), dwDays,
-                       Text(L"PARAM_DAY"), dwHours % 24, Text(L"PARAM_HOUR"), dwMinutes, Text(L"PARAM_MINUTE"));
+                       Text(L"PARAM_DAY"), dwHours % 24, Text(L"PARAM_HOUR"), dwMinutes % 60,
+                       Text(L"PARAM_MINUTE"));
         else if ( dwHours )
             swprintf_s(szLine, 256, L"%s: %d%s %d%s", Text(L"UIIT_STT_ITEM_FORMAT_MAKEPERIOD"), dwHours,
                        Text(L"PARAM_HOUR"), dwMinutes - 60 * dwHours, Text(L"PARAM_MINUTE"));
@@ -6126,15 +6132,16 @@ char CIFSlotWithHelp::AppendItemRequirements(CIFHelperBubbleWindow* pBubble)
             pBubble->AddTextLine(strBlank, 0, 0, 0, 1);
     }
 
-    // the level / job / guild / mastery requirements: collected, then shown in one colour
-    // BUG(CL-2223): one met requirement turns every one of these lines white.
-    bool bMet = false;
+    // the level / job / guild / mastery requirements: collected, then shown, each in the colour of its
+    // own test (the original keeps one flag for all, so one met requirement turns every line white)
     LVector<LWString>::Type vecLines;
+    LVector<BYTE>::Type vecMet;
     for ( int i = 0; i < 4; ++i )
     {
         const DWORD dwType = pRecord->adwReqLevelType[i];
         if ( dwType == REQ_NONE )
             continue;
+        bool bMet = false;
         const int nLevel = (int)pRecord->adwReqLevel[i];
         if ( dwType == REQ_LEVEL )
         {
@@ -6178,11 +6185,12 @@ char CIFSlotWithHelp::AppendItemRequirements(CIFHelperBubbleWindow* pBubble)
         if ( !strLine.empty() )
         {
             vecLines.push_back(strLine);
+            vecMet.push_back(bMet ? 1 : 0);
             memset(szLine, 0, sizeof(szLine));
         }
     }
-    for ( LVector<LWString>::Type::iterator it = vecLines.begin(); it != vecLines.end(); ++it )
-        pBubble->AddTextLine(LWString(*it), 0, bMet ? kColorWhite : kColorUnmet, 0, 1);
+    for ( size_t nLine = 0; nLine < vecLines.size(); ++nLine )
+        pBubble->AddTextLine(LWString(vecLines[nLine]), 0, vecMet[nLine] ? kColorWhite : kColorUnmet, 0, 1);
     vecLines.clear();
 
     // strength / intellect
@@ -6196,8 +6204,8 @@ char CIFSlotWithHelp::AppendItemRequirements(CIFHelperBubbleWindow* pBubble)
     }
     if ( pRecord->dwExt1CC )
     {
-        // BUG(CL-2224): the intellect line shows the strength requirement (dwExt1C8).
-        swprintf_s(szLine, 512, L"%s %d", Text(L"PARAM_INT"), pRecord->dwExt1C8);
+        // The intellect requirement (the original shows the strength one, dwExt1C8).
+        swprintf_s(szLine, 512, L"%s %d", Text(L"PARAM_INT"), pRecord->dwExt1CC);
         strLine = szLine;
         pBubble->AddTextLine(strLine, 0, (int)g_pLocalPlayer->m_wIntellect < (int)pRecord->dwExt1CC ? kColorUnmet
                                                                                                      : kColorWhite, 0, 1);

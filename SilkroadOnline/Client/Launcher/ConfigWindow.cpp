@@ -258,8 +258,6 @@ void CConfigWindow::Refresh()
     DrawLabels();
 }
 
-// BUG(LD-105): an open failure is tested against 0 (Media.pk2 returns -1, CreateFileA
-// INVALID_HANDLE_VALUE), and the file is never closed.
 void CConfigWindow::LoadLanguages()
 {
     char szClient[MAX_PATH];
@@ -282,7 +280,7 @@ void CConfigWindow::LoadLanguages()
     if (pMedia)
     {
         hPackFile = pMedia->Open(szPath, GENERIC_READ, 0);
-        if (hPackFile == NULL)
+        if (hPackFile == INVALID_HANDLE_VALUE)
             return;
         dwSize = pMedia->GetFileSize(hPackFile, NULL);
     }
@@ -290,7 +288,7 @@ void CConfigWindow::LoadLanguages()
     {
         hFile = CreateFileA(szPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                             FILE_ATTRIBUTE_NORMAL, NULL);
-        if (hFile == NULL)
+        if (hFile == INVALID_HANDLE_VALUE)
             return;
         dwSize = ::GetFileSize(hFile, NULL);
     }
@@ -299,9 +297,15 @@ void CConfigWindow::LoadLanguages()
     WCHAR* pwszText = (WCHAR*)operator new(dwSize);
     DWORD dwRead;
     if (pMedia)
+    {
         pMedia->Read(hPackFile, pwszText, dwSize, &dwRead);
+        pMedia->Close(hPackFile);
+    }
     else
+    {
         ReadFile(hFile, pwszText, dwSize, &dwRead, NULL);
+        CloseHandle(hFile);
+    }
 
     int nChars = (int)(dwSize >> 1) - 1;
     int nLength = WideCharToMultiByte(CP_ACP, 0, pwszText + 1, nChars, NULL, 0, NULL, NULL);
@@ -426,10 +430,8 @@ void CConfigWindow::CreateBackBuffers()
     CBitmap* pOldImage = dcImage.SelectObject(&bmImage);
     REF_RECT refImage = GetRefRect(REF_OPTION_IMAGE);
     REF_RECT refPanel = GetRefRect(REF_CONFIG_WINDOW);
-    // BUG(LD-101): the width and height passed are the panel's x + image width and y + image
-    // height.
-    BitBlt(m_dcBg.m_hDC, refPanel.nX, refPanel.nY, refPanel.nX + refImage.nWidth,
-           refPanel.nY + refImage.nHeight, dcImage.m_hDC, 0, 0, SRCCOPY);
+    BitBlt(m_dcBg.m_hDC, refPanel.nX, refPanel.nY, refImage.nWidth, refImage.nHeight,
+           dcImage.m_hDC, 0, 0, SRCCOPY);
     dcImage.SelectObject(pOldImage);
     bmImage.DeleteObject();
     dcImage.DeleteDC();
@@ -575,14 +577,12 @@ BOOL CConfigWindow::OnEraseBkgnd(CDC* pDC)
 void CConfigWindow::OnDestroy()
 {
     CDialog::OnDestroy();
-    // Only the background's bitmap is selected back (see CreateBufferDC for the back buffer).
-    m_dcBg.SelectObject(m_pOldBitmapBg);
     DeleteObject(m_hFont);
     m_bmp14C.DeleteObject();
     m_bmp15C.DeleteObject();
     m_bmp154.DeleteObject();
-    m_dcBack.DeleteDC();
-    m_dcBg.DeleteDC();
+    DeleteMemDC(m_dcBack);
+    DeleteMemDC(m_dcBg);
     DeleteWindowObject(m_pSoundOn);
     DeleteWindowObject(m_pSoundOff);
     DeleteWindowObject(m_pResolution);

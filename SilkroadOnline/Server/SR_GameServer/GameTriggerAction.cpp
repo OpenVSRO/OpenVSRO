@@ -278,8 +278,12 @@ void CGameTriggerVariable::LoadOfTrigger(int nTriggerID, GameTriggerVariableMap*
         if (!TriggerString_Equals(pRow->Type.c_str(), pszScope))
             continue;
         CGameTriggerVariable* pVariable = PoolObject_Alloc<CGameTriggerVariable>();
+        // A variable whose Init fails goes back to its pool (the binary keeps it taken).
         if (pVariable->Init(pRow) != 1)
+        {
+            pVariable->Release();
             continue;
+        }
         // A second variable of the same CodeName128 is not inserted and goes back to its pool.
         if (!pMap->insert(GameTriggerVariableMap::value_type(pRow->CodeName128, pVariable)).second)
             pVariable->Release();
@@ -351,11 +355,10 @@ void CGameTrigger::Clear()
 // sub_67EB20 (chunk 111; checked iterators in the binary)
 void CGameTrigger::ReleaseTriggers(std::map<DWORD, CGameTrigger*>* pMap)
 {
-    // BUG(GS-3412): the triggers are only cleared, never deleted: every trigger of a layer
-    // (operator new 0x198 in LoadTriggers) leaks when the layer is reset, re-initialised or
-    // destroyed.
+    // The binary only clears the triggers (operator new 0x198 in LoadTriggers) and leaks them;
+    // the destructor runs the same Clear.
     for (std::map<DWORD, CGameTrigger*>::iterator it = pMap->begin(); it != pMap->end(); ++it)
-        it->second->Clear();
+        delete it->second;
     pMap->clear();
 }
 
@@ -413,6 +416,9 @@ int CGameTrigger::LoadTriggers(std::map<DWORD, CGameTrigger*>* pMap, DWORD dwWor
                 BSAssertFail();
                 return 0;
             }
+            // Several categories can bind the same trigger to this layer.
+            if (pMap->find((DWORD)itRef->second->ID) != pMap->end())
+                continue;
             CGameTrigger* pTrigger = new CGameTrigger(itRef->second, dwWorldLayer);
             if (!pTrigger)
                 return 0;
@@ -421,8 +427,6 @@ int CGameTrigger::LoadTriggers(std::map<DWORD, CGameTrigger*>* pMap, DWORD dwWor
                 delete pTrigger;
                 return 0;
             }
-            // BUG(GS-3110): a trigger whose ID is in the map already is not inserted and never
-            // deleted (bound through two categories of the world).
             pMap->insert(std::map<DWORD, CGameTrigger*>::value_type(
                 (DWORD)pTrigger->m_nRefTriggerID, pTrigger));
         }
@@ -534,15 +538,12 @@ int CGameTrigger::LoadEvents(GameTriggerEventMap* pEventMap)
         CGameTriggerEvent* pEvent = CGameTriggerEvent::Create(pRow, this);
         if (!pEvent)
             return 0;
-        // BUG(GS-2071): the events stay in the layer's event map when a later step of Load
-        // fails and sub_67EBD0 deletes the trigger.
-        if (m_Events.AddEvent(pEvent) != 1 || CGameTriggerEvent::Register(pEvent, pEventMap) != 1)
+        if (m_Events.AddEvent(pEvent) != 1)
         {
             BSAssertFail();
             return 0;
         }
     }
-    m_pEventMap = pEventMap;
     return 1;
 }
 
@@ -596,6 +597,11 @@ int CGameTrigger::Load(GameTriggerEventMap* pEventMap)
         BSAssertFail();
         return 0;
     }
+    // A failed load deletes the composite and its events. Publish the non-owning
+    // pointers only after all load steps succeed, in the original binding order.
+    for (size_t i = 0; i < m_Events.m_vecEvent.size(); ++i)
+        CGameTriggerEvent::Register(m_Events.m_vecEvent[i], pEventMap);
+    m_pEventMap = pEventMap;
     return nResult;
 }
 

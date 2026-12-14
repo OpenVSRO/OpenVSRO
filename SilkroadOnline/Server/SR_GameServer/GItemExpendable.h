@@ -266,9 +266,6 @@ inline CGuildCommon* GObjPC_GetGuild(CGObjPC* pPC)                  // +0x1CBC
 
 // sub_5B9E00: CGObjPC::RequestGuildRecall (GObjPC.h, Party.cpp).
 
-// CMsg_ReadStruct323_Either (buffer in eax, packet in esi): the 0x104-byte block of the packet.
-// GuildMsg_ReadStruct323: CMsg::Read<CDE_ITEM> (CMsg_ReadStruct323_Either 0x4A1B20, the 0x104-byte block; LINKGAP pass 3).
-
 // sub_5C7600 / sub_5C7690 / sub_5C7710 / sub_5C77D0: CGuildManager::RegisterGuildCrest /
 // UnregisterGuildCrest / RegisterAllianceCrest / UnregisterAllianceCrest, sub_5C7CC0
 // CGuildManager::ToItemResult, sub_5C5730 CGuild::HasFortress (Guild.h).

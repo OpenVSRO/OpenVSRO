@@ -192,9 +192,10 @@ BOOL CTimedJobManager::AddGuildLeaveJob(DWORD dwCharID)
         return FALSE;
     }
     pInsert->m_dwReleaseIfNoPC = 1;
+    // PostInsertJob gives a job it cannot post back to its pool itself (the original returns it
+    // a second time).
     if (!PostInsertJob(pInsert, 1))
     {
-        pInsert->ReturnToPool();
         pJob->ReturnToPool();
         return FALSE;
     }
@@ -312,9 +313,15 @@ int CTimedJobManager::AddJob(int nCategory, int nJobID, int nTimeToKeep, int nDa
         return 0;
     }
     AQ_TimedJob* pInsert = CreateInsertJob();
-    if (!pInsert->Init((CGObj*)m_pOwner, pJob) || !PostInsertJob(pInsert, 1))
+    if (!pInsert->Init((CGObj*)m_pOwner, pJob))
     {
         pInsert->ReturnToPool();
+        pJob->ReturnToPool();
+        return 0;
+    }
+    // As in AddGuildLeaveJob: a job PostInsertJob cannot post is back in its pool already.
+    if (!PostInsertJob(pInsert, 1))
+    {
         pJob->ReturnToPool();
         return 0;
     }

@@ -31,11 +31,9 @@ CGameTriggerVariable* CGameWorldLayer::FindTriggerVariable(const std::string* pN
                                                            const std::string* pScope,
                                                            DWORD dwTriggerID)
 {
-    // BUG(GS-2170): the branches are swapped: "Trigger" (any scope but "Layer") reads the
-    // layer's variables and "Layer" reads the trigger's.
-    if (!TriggerScope_Equals(*pScope, "Layer"))
+    if (TriggerScope_Equals(*pScope, "Layer"))
         return CGameTriggerVariable::Find(&m_mapTriggerVariable, *pName);
-    if (TriggerScope_Equals(*pScope, "Trigger"))
+    if (!TriggerScope_Equals(*pScope, "Trigger"))
     {
         BSAssertFail();
         return NULL;
@@ -152,7 +150,7 @@ CGameWorldLayer::CGameWorldLayer()
 
 // sub_5F2820: no body; the members in reverse order. The wrapped maps run their clears: the
 // variables back to their pool (sub_5EB210: ReleaseAll), the triggers cleared (sub_5F2590:
-// CGameTrigger::ReleaseTriggers, see BUG(GS-3412)), the event map emptied (sub_5F2480).
+// CGameTrigger::ReleaseTriggers), the event map emptied (sub_5F2480).
 CGameWorldLayer::~CGameWorldLayer()
 {
     CGameTriggerVariable::ReleaseAll(&m_mapTriggerVariable);
@@ -191,8 +189,8 @@ int CGameWorldLayer::Init(DWORD dwWorldID, DWORD dwInstanceID, WORD wLayerID, co
 }
 
 // CGameWorldLayer::vf05: the layer ID and +0x14 0, the objects and the layer data emptied, the
-// actors reset, the event map emptied, the triggers cleared (unconditionally; see
-// BUG(GS-3412)) and the variables back to their pool. The event handlers and the hive slots
+// actors reset, the event map emptied, the triggers cleared and deleted (unconditionally) and
+// the variables back to their pool. The event handlers and the hive slots
 // stay.
 void CGameWorldLayer::ResetForPool()
 {
@@ -352,8 +350,8 @@ void CGameWorldLayer::GiveExpToMembers(BOOL bAlliance, DWORD dwID, __int64 nMult
             return;
         }
         __int64 nExp = (__int64)*(const DWORD*)(pLevel + 0x1C) * nMultiplier;
-        // The sixth argument is a stale stack DWORD in the binary (slot 92 takes 0x18 bytes, five
-        // are pushed); 0 here.
+        // The last argument is pushed before the four __allmul arguments
+        // (0x5ECDE4 for a guild and 0x5ECF1E for an alliance).
         GObj_Cast(pPC)->OffsetExpPoint(0, 0, 0, (int)(DWORD)nExp, (int)(DWORD)(nExp >> 32), 0);
     }
 }

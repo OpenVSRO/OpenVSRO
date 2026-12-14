@@ -86,8 +86,8 @@ char CIFSimpleMsgBox::OnCreate(int nParam)
     GetPosition(&ptWindow);
     const RECT rcText = { ptWindow.x + TEXT_LEFT, ptWindow.y + TEXT_TOP, size.cx - TEXT_MARGIN_X,
                           size.cy - TEXT_MARGIN_Y };   // x, y, cx, cy
-    // BUG(CL-2227): the original creates the background from an uninitialised stack rectangle (the
-    // text rectangle above is built in another slot); the port gives it the text rectangle.
+    // The background gets the text rectangle (the original creates it from an uninitialised stack
+    // rectangle; the text rectangle above is built in another slot).
     m_pBackground = static_cast<CIFStatic*>(CGWnd::CreateWnd(this, &g_CIFStaticRuntimeClass, &rcText,
                                                              CONTROL_BACKGROUND, 0));
     m_pBackground->SetPrimaryTextureName(LString("interface\\ifcommon\\bg_tile\\com_bg_tile_k.ddj"), 0, 0);

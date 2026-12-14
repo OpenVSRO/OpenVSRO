@@ -35,8 +35,6 @@ int CUncompZlib::Uncompress(IFile* pFile, FILE_TRANS_ENTRY* pEntry)
     return nResult;
 }
 
-// BUG(LD-022): a failed write leaves the file of the pack file open.
-// BUG(LD-023): a container that is not loaded dereferences the end of the manager map.
 BOOL CPackerFM::Import(IFile* pFile)
 {
     LString strContainer;
@@ -44,7 +42,7 @@ BOOL CPackerFM::Import(IFile* pFile)
     if (!SplitPackPath(LString(pFile->m_strPath.c_str()), &strContainer, &strInner))
         return FALSE;
 
-    IFileManager* pManager = m_FileManager.m_mapManagers.find(strContainer)->second;
+    IFileManager* pManager = m_FileManager.Find(strContainer);
     if (!pManager)
         return FALSE;
 
@@ -53,7 +51,10 @@ BOOL CPackerFM::Import(IFile* pFile)
         return FALSE;
     DWORD dwWritten = 0;
     if (pManager->Write(hFile, pFile->GetMemory(), pFile->m_dwSize, &dwWritten) != 1)
+    {
+        pManager->Close(hFile);
         return FALSE;
+    }
     pManager->Close(hFile);
     return TRUE;
 }
@@ -101,8 +102,10 @@ int CFileTransMgr<CUncompZlib, CPackerFM>::SendFrontQueuedFile()
 template <>
 int CFileTransMgr<CUncompZlib, CPackerFM>::OnFileDone(IFile* pFile, DWORD dwSessionID)
 {
+    if (!pFile)
+        return -1;
     int nResult = -1;
-    DWORD dwFileHandle = pFile ? pFile->GetFileHandle() : 0;
+    DWORD dwFileHandle = pFile->GetFileHandle();
 
     switch (pFile->GetMode())
     {
@@ -112,6 +115,8 @@ int CFileTransMgr<CUncompZlib, CPackerFM>::OnFileDone(IFile* pFile, DWORD dwSess
             if (m_pEngine->GetSessionSocketState(dwSessionID) != -1)
             {
                 CMsg* pMsg = m_pEngine->AllocMsg(FALSE);
+                if (!pMsg)
+                    break; // Release the completion reference below.
                 pMsg->SetOpcode(FILETRANS_OPCODE_ACK);
                 BYTE bDone = 1;
                 pMsg->WriteBytes(&bDone, 1);
@@ -241,15 +246,17 @@ BOOL SplitPackPath(LString strPath, LString* pstrContainer, LString* pstrInner)
     char* pContext = NULL;
     strcpy_s(szBuf, sizeof(szBuf), strPath.c_str());
 
-    // BUG(LD-001): strtok_s returns NULL for a path without a part after the first directory
-    // (or for "\"), and the assignment takes the length of the NULL string.
     const char* pszToken = strtok_s(szBuf, "\\", &pContext);
+    if (!pszToken)
+        return FALSE;
     pstrContainer->assign(pszToken, strlen(pszToken));
     if (pstrContainer->size() == 0)
         return FALSE;
     pstrContainer->append(".pk2");
 
     pszToken = strtok_s(NULL, "", &pContext);
+    if (!pszToken)
+        return FALSE;
     pstrInner->assign(pszToken, strlen(pszToken));
     if (pstrInner->size() == 0)
         return FALSE;
@@ -291,7 +298,6 @@ LString GetGfxDllPath(LString strDir)
 
 } // namespace
 
-// BUG(LD-021): the FindFirstFileA handle is never closed.
 BOOL LoadPackFiles(const char* pszDir, CPackFileManager* pManager)
 {
     SetCurrentDirectoryA(pszDir);
@@ -336,13 +342,20 @@ BOOL LoadPackFiles(const char* pszDir, CPackFileManager* pManager)
                                                               LAUNCHER_PACK_KEY);
 #endif
         if (!pPack)
+        {
+            FindClose(hFind);
             return FALSE;
+        }
         StringToLowerMbcs(fd.cFileName, strLower);
         strcpy_s(fd.cFileName, MAX_PATH, strLower.c_str());
         pManager->m_mapManagers.insert(
             GFXFileManagerMap::value_type(LString(fd.cFileName), pPack));
 
         if (!FindNextFileA(hFind, &fd))
-            return GetLastError() == ERROR_NO_MORE_FILES;
+        {
+            BOOL bResult = GetLastError() == ERROR_NO_MORE_FILES;
+            FindClose(hFind);
+            return bResult;
+        }
     }
 }

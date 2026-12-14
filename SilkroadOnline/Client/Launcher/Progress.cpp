@@ -17,7 +17,6 @@ BEGIN_MESSAGE_MAP(CProgress, CWnd)
     ON_WM_DESTROY()
 END_MESSAGE_MAP()
 
-// BUG(LD-100): the background bitmap is deleted while selected.
 void CProgress::InitBuffer(UINT nBitmapID)
 {
     CDC* pDC = CDC::FromHandle(::GetDC(m_hWnd));
@@ -36,7 +35,7 @@ void CProgress::InitBuffer(UINT nBitmapID)
         PatBlt(m_bg.dc.m_hDC, 0, 0, m_rcClient.right - m_rcClient.left,
                m_rcClient.bottom - m_rcClient.top, BLACKNESS);
     }
-    bitmap.DeleteObject();
+    bitmap.Detach();
     ::ReleaseDC(m_hWnd, pDC->m_hDC);
     DrawBackground();
 }
@@ -97,7 +96,6 @@ BOOL CProgress::DrawBackground()
     return ::InvalidateRect(m_hWnd, NULL, TRUE);
 }
 
-// BUG(LD-126): the font is never deleted.
 int CProgress::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
     int nResult = CWnd::OnCreate(lpCreateStruct);
@@ -133,7 +131,9 @@ void CProgress::OnDestroy()
 {
     if (m_hOldFont)
         ::SelectObject(m_back.dc.m_hDC, m_hOldFont);
-    m_back.dc.DeleteDC();
-    m_bg.dc.DeleteDC();
-    m_gauge.dc.DeleteDC();
+    if (m_hFont)
+        DeleteObject(m_hFont);
+    DeleteMemDC(m_back.dc);
+    DeleteMemDC(m_bg.dc);
+    DeleteMemDC(m_gauge.dc);
 }

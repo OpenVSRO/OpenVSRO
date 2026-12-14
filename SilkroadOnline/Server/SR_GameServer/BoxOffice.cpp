@@ -212,9 +212,10 @@ BYTE CWicket::EnterInstance(CGObjChar* pChar, BYTE byActivated)
         pData->ClearAllDirty();
     // The binary passes the character as the player (the callers give players).
     pJob->Init(0, static_cast<CGObjPC*>(pChar));
+    // GameDBJob_Post gives a job it cannot post back to its pool itself (the original returns
+    // it a second time).
     if (GameDBJob_Post(pJob, 1))
         return 1;
-    pJob->ReturnToPool();
     return 0;
 }
 
@@ -443,9 +444,9 @@ BYTE CWicket::InsertInstanceWorld(CGObj* pObj, DWORD dwKeyID)
     record.SetColumn(&CharInstanceGameWorldData::WorldID, (int)m_Key.wWorldID);
     record.SetColumn(&CharInstanceGameWorldData::LayerID, (int)m_Key.wLayerID);   // sub_44A220
     pJob->Init(1, static_cast<CGObjPC*>(pObj));
+    // As in EnterInstance: a job that is not posted is back in its pool already.
     if (GameDBJob_Post(pJob, 1))
         return 1;
-    pJob->ReturnToPool();
     return 0;
 }
 
@@ -461,12 +462,9 @@ void CWicket::DeleteInstanceWorld(CGObj* pObj)
     if (!pObj->m_WorldContext.RemoveInstanceData(&m_Key.wWorldID))
         return;
     char szQuery[0xC00];
-    // BUG(GS-3070): the WorldID of the statement is the whole world key DWORD (world | layer <<
-    // 16), so for a layer other than 0 the row of the world is not deleted.
-    DWORD dwKey = *(const DWORD*)&m_Key;
     if (FAILED(StringCchPrintfA(szQuery, 0xC00,
                                 "delete _CharInstanceWorldData where CharID = %d and WorldID = %d",
-                                (DWORD)pObj->GetID64(), dwKey)))
+                                (DWORD)pObj->GetID64(), (int)m_Key.wWorldID)))
     {
         BSAssertFail();
         return;

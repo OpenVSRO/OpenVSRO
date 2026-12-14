@@ -127,21 +127,19 @@ void CArticleManager::Create(CWnd* pParent)
     m_pWindow->ShowWindow(SW_HIDE);
 }
 
-// BUG(LD-145): the title is formatted into a 1024-byte stack buffer without a length check.
 void CArticleManager::FormatTitle(const CLIENT_NOTICE* pNotice, CString* pstrTitle)
 {
-    char szTitle[1024];
-    sprintf(szTitle, "%d.%d %s", pNotice->Date.wMonth, pNotice->Date.wDay,
-            pNotice->strSubject.c_str());
-    *pstrTitle = szTitle;
+    pstrTitle->Format("%d.%d %s", pNotice->Date.wMonth, pNotice->Date.wDay,
+                      pNotice->strSubject.c_str());
 }
 
-// BUG(LD-144): m_byTabCount is never reset; the fifth notice in total (also over several calls)
-// indexes past the four tabs and the vector check throws.
+// The notices fill the tabs from the first one on; those past the last tab get none.
 void CArticleManager::SetNotices(ClientNoticeVector* pNotices)
 {
     CString strTitle;
-    for (ClientNoticeVector::iterator it = pNotices->begin(); it != pNotices->end(); ++it)
+    m_byTabCount = 0;
+    for (ClientNoticeVector::iterator it = pNotices->begin();
+         it != pNotices->end() && m_byTabCount < TAB_COUNT; ++it)
     {
         FormatTitle(*it, &strTitle);
         SetTabText(m_byTabCount, strTitle.GetBuffer());

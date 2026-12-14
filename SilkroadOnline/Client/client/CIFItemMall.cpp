@@ -609,7 +609,10 @@ CIFWnd* CIFItemMall::FindCategoryWindow(DWORD dwShopId)
     {
         if ( m_byCategory == CATEGORY_FEATURED )
             return m_pFeaturedPage;
-        // BUG(CL-2143): the silk lists and the event notice (10..12) index past the eight shop windows.
+        // The silk lists and the event notice (10..12) have no shop window: NULL (the original
+        // indexes past the eight shop windows).
+        if ( m_byCategory >= sizeof(m_apShopWindows) / sizeof(m_apShopWindows[0]) )
+            return NULL;
         return m_apShopWindows[m_byCategory];
     }
     for ( int i = 0; i < CATEGORY_COUNT; ++i )

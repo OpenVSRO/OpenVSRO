@@ -444,19 +444,8 @@ void CMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
                     LogPrintf(0x1000000, "Relay Punishment Req to division manager failed!!");
                     return;
                 case 0x631A:
-                    {
-                        // The silk query failed: 0xB91F {DWORD 1, BYTE 0xA1, the 8 bytes at
-                        // +0x10 of the job} to the one-by-one processor.
-                        CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
-                        pReply->SetOpcode(0xB91F);
-                        DWORD dwOne = 1;
-                        BYTE byError = 0xA1;
-                        pReply->WriteBytes(&dwOne, 4);
-                        pReply->WriteBytes(&byError, 1);
-                        pReply->WriteBytes((const BYTE*)(DWORD_PTR)dwContext + 16, 8);
-                        COneByOneProcessor::PostMsg(pReply);
-                        return;
-                    }
+                    COneByOneProcessor::NotifyRelayFailure(dwContext);
+                    return;
                 }
             }
         }
@@ -854,8 +843,13 @@ void CMainProcess::InitGameWorld()
         }
     }
 
-    g_ShardScheduleExecutor.CreateJobList();
-    CShard_ScheduleExecutor::RegisterDefaultJobs();
+    if (!g_ShardScheduleExecutor.CreateJobList())
+    {
+        LogPrintf(0x2000001, "Failed to initialize shard schedule job list");
+        return;
+    }
+    if (g_ShardScheduleExecutor.m_pJobList->empty())
+        CShard_ScheduleExecutor::RegisterDefaultJobs();
 
     char szSql[0xC00];
     if (StringCchPrintfA_wrap(szSql, 0xC00, "{?=CALL _ExistsServiceOffRentItem}"))

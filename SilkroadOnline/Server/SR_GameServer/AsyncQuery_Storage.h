@@ -338,6 +338,14 @@ public:
     // sub_45E490 (the row trigger of Execute, CClassTrigger slot 2)
     int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
 
+    // Zero on success, otherwise the diagnostic line of the failed item check.
+    int CollectPurchasedItems(CGObjPC* pOwner, CGItem* (&items)[256]) const;
+    bool IsPurchaseRejected() const
+    {
+        const DWORD result = (DWORD)m_n68;
+        return result == 0x80010002UL || result == 0x80010003UL;
+    }
+
 private:
     // sub_45E460 (__stdcall): a new row of 0x1B bytes, kept in m_vecRows.
     PACKAGE_ITEM_ROW* AllocRow();

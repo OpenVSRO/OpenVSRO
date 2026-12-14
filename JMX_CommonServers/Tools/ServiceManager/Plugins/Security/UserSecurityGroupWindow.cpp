@@ -50,8 +50,9 @@ enum
 // The name of a security group of the console.
 static const char* GroupName(BYTE byGroupID)
 {
-    // BUG(SMCSEC-002): an unknown group gives NULL + 1.
-    return (const char*)g_pSMArch->FindSecurityGroup(byGroupID) + 1;
+    // An empty text for an unknown group (the binary returns NULL + 1).
+    CERT_DATA_GROUP* pGroup = g_pSMArch->FindSecurityGroup(byGroupID);
+    return pGroup ? (const char*)pGroup + 1 : "";
 }
 
 // 0x10004B90
@@ -282,8 +283,9 @@ void CUserSecurityGroupWindow::OnQueryUserAck(CMsg* /*pMsg*/, CMassiveMsg* pMass
     {
         pMassive->Read(&byValue, 1);
         SMLog(SM_LOG_FATAL, "query user fail [%d]", byValue);
+        // The failure answer {2, 1} ends here (the binary reads on past its end).
+        return;
     }
-    // BUG(SMCSEC-003): the failure answer {2, 1} has no more bytes; this read runs past its end.
     pMassive->Read(&byValue, 1);
     while (byValue)
     {
@@ -292,15 +294,14 @@ void CUserSecurityGroupWindow::OnQueryUserAck(CMsg* /*pMsg*/, CMassiveMsg* pMass
         pMassive->Read(&byValue, 1);
         int nItem = (int)ListView_AppendItemText(m_hList, pUser->szUserID, (LPARAM)pUser);
         ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_SERIAL, "%d", pUser->dwID);
-        // BUG(SMCSEC-001): the user ID, the name, the organization and the role are used as
-        // format strings.
-        ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_USER_ID, pUser->szUserID);
+        // The texts go through "%s" (the binary passes them as the format).
+        ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_USER_ID, "%s", pUser->szUserID);
         ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_PASSWORD, "###");
-        ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_NAME, pUser->szName);
+        ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_NAME, "%s", pUser->szName);
         ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_SSNUMBER1, "###");
         ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_SSNUMBER2, "###");
-        ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_ORGANIZATION, pUser->szOrganization);
-        ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_ROLE, pUser->szRole);
+        ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_ORGANIZATION, "%s", pUser->szOrganization);
+        ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_ROLE, "%s", pUser->szRole);
         ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_PRIMARY_GROUP, "%s",
                               GroupName(pUser->byPrimaryGroup));
         ListView_SetItemTextF(m_hList, nItem, UG_COLUMN_CONTENT_GROUP, "%s",

@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QNO_RM_SLAVE2_2.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "SR_GameServer/Quest/QuestTemplates.h"
 
@@ -112,13 +113,13 @@ int CQNO_RM_SLAVE2_2::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
         QuestScript::ClearPlace(&place);
         GetObjPlace(pPlayer, &place);
         float fUnit = (float)((double)rand() / 32767.0);
-        float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+        float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
         fUnit = (float)((double)rand() / 32767.0);
         float fRadius = (float)(fUnit * 20.0 + 0.0);
         const BYTE* pRefMob = GetSingleton_CGameReferenceData()->FindObjByCodeName(std::string(s_pszSlave22Mob));
         if (!pRefMob)
         {
-            // BUG(GS-3872): the 14-byte position block is not freed on this path.
+            operator delete(pPos);
             return 0;
         }
         DWORD dwAI = g_pEventGameServer->GetAIOfCodeName(std::string(s_pszSlave22Mob), 0);
@@ -138,7 +139,7 @@ int CQNO_RM_SLAVE2_2::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
 // vf103 (0x8A5340; pNPC, event, the answer kind, player). Handler 0. The achievement count is
 // asked and not read. Kind 0: status 4 the progress page 1 (ACCEPT / DENY); running: the first
 // talk only marks the data started (menu closed, spots), later "_04" (page 0); status 2 the
-// text "SN_TALK_RM_SLAVE2_2_05" with REWARD (page 3). Kind 1: the spots (the menu stays). Kind 2
+// text "SN_TALK_QNO_RM_SLAVE2_2_05" with REWARD (page 3). Kind 1: the spots (the menu stays). Kind 2
 // (status 4 only; else page 0 closes): page 1 with the answer 5 (page 0) starts the quest and
 // shows "_02", then the deliver chat (also when the start failed); another answer "_03" (page
 // 2); page 2 closes. The binary returns void: eax is the last call's result here (0 on the
@@ -174,8 +175,7 @@ int CQNO_RM_SLAVE2_2::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        // BUG(GS-3873): the text code lacks "QNO_" (SN_TALK_QNO_RM_SLAVE2_2_05 is the quest's).
-        return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_RM_SLAVE2_2_05", &m_apszAnswer[5], 1,
+        return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_RM_SLAVE2_2_05", &m_apszAnswer[5], 1,
                                      dwHandler);
     }
     if (nKind == 1)
@@ -277,9 +277,8 @@ int CQNO_RM_SLAVE2_2::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IG
                 }
                 else
                 {
-                    // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
                     g_pEventGameServer->Log(
-                        0x2000000, "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                        0x2000000, "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                         m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
                 }
             }

@@ -49,7 +49,9 @@ void CEFCProgram::Load(CJArchiveFm* pArchive)
 // 0xCB94C0
 void CEFCProgram::Init()
 {
-    // BUG(CL-2048): Init also runs again for every re-load; the previous list is leaked.
+    // Init also runs again for every re-load; the previous list is deleted.
+    if (m_pSources)
+        delete m_pSources;
     m_pSources = new CEESourceList(&m_pOwner->m_globalData);
 }
 

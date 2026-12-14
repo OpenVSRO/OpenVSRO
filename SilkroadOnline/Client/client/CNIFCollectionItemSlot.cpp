@@ -99,7 +99,6 @@ void CNIFCollectionItemSlot::OnTimer(DWORD dwTimerId)
     }
     else
     {
-        // BUG(CL-2021): frame 12 was never cut by OnBindControls; its corners are uninitialised.
         ShowHighlightFrame(m_nHighlightFrame);
         ++m_nHighlightFrame;
     }
@@ -147,8 +146,8 @@ int CNIFCollectionItemSlot::OnBindControls(const int* /*pInfo*/, const void* /*p
     m_pEffect  = static_cast<CNIFWnd*>(FindChildById(CONTROL_EFFECT));
     static_cast<CNIFWnd*>(FindChildById(CONTROL_MOUSE_PASS))->m_bConsumeMouse = 0;
 
-    // BUG(CL-2021): only HIGHLIGHT_FRAMES_CUT (12) of the HIGHLIGHT_FRAME_COUNT (13) frames are cut.
-    for ( int nFrame = 0; nFrame < HIGHLIGHT_FRAMES_CUT; ++nFrame )
+    // All 13 frames are cut (the original cuts 12 and plays 13).
+    for ( int nFrame = 0; nFrame < HIGHLIGHT_FRAME_COUNT; ++nFrame )
     {
         const float uLeft  = (float)nFrame * HIGHLIGHT_FRAME_WIDTH / HIGHLIGHT_STRIP_WIDTH;
         const float uRight = (float)(nFrame + 1) * HIGHLIGHT_FRAME_WIDTH / HIGHLIGHT_STRIP_WIDTH;

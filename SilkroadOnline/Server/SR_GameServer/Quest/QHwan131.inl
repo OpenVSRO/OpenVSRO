@@ -81,8 +81,8 @@ int CQHwan131<TQuest>::SetupConfig()
 // 8 first) with a free slot (else the fail text): one _02 given (a failed AddItem_EXT is
 // logged), the quest started, the accept text and the save, then the deliver chat; page 2
 // closes. Otherwise: page 2 closes and updates the spots, page 3 pays; then the menu closed,
-// COMMON_END after a pay and the spots. The binary returns void: eax is the last call's result
-// here (0 otherwise).
+// COMMON_END after a pay and the spots. Early exits preserve the last result or the
+// kind/page subtraction.
 template <class TQuest>
 int CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
@@ -122,9 +122,11 @@ int CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                                              dwPriest);
             }
         }
-        else if (pPlayer->GetQuestStatus(m_dwID) != 2)
+        else
         {
-            return 0;
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 2)
+                return byStatus;
         }
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwSecond);
@@ -132,13 +134,13 @@ int CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -149,7 +151,7 @@ int CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                                          dwPriest);
         BYTE byKinds = GetMissionKinds(pPlayer);
         if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwPriest, byKinds) == 2)
-            return 0;
+            return 2;
         DWORD dwResult = 0;     // the free slot count, then the AddItem_EXT result
         if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
@@ -179,9 +181,8 @@ int CQHwan131<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         sBasicQuestData* pPayData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         else

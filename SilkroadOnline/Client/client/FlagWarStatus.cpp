@@ -216,8 +216,10 @@ int HandleFlagWarStatusPacket(CMsgStreamBuffer* pMsg)
         {
             DWORD dwElapsed = 0;
             pMsg->ReadBytes(&dwElapsed, sizeof(dwElapsed));
-            // BUG(CL-2306): the arena window is used without the null check the other kinds make.
+            // The arena window is tested as the other kinds do (the original uses it unchecked).
             CIFTimerWnd* pTimer = static_cast<CIFTimerWnd*>(pInterface->GetArenaWnd());
+            if ( !pTimer )
+                break;
             if ( !pTimer->IsVisible() )
                 pTimer->SetVisible(1);
             StartArenaTimer(pTimer, GAME_DURATION_MS - dwElapsed);

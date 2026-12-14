@@ -89,6 +89,8 @@ void CGuildMemberNickWindow::Destroy()
 void CGuildMemberNickWindow::OnQueryReply(CMassiveMsg& message)
 {
     ListView_DeleteAllItems(m_members);
+    // La copia de filas se vac�a con la lista (el binario la conserva y suma las filas nuevas).
+    m_nicknames.clear();
     BYTE hasRow = 0;
     message >> hasRow;
     while (hasRow)
@@ -98,7 +100,6 @@ void CGuildMemberNickWindow::OnQueryReply(CMassiveMsg& message)
         const int row = static_cast<int>(ListView_AppendItemText(m_members, "", 0));
         ListView_SetItemTextF(m_members, row, 0, "%s", member.charName);
         ListView_SetItemTextF(m_members, row, 1, "%s", member.nickName);
-        // BUG(SMCUE-051): las filas se añaden a las de consultas anteriores (no se vacía el mapa).
         m_nicknames.insert(MemberNickMap::value_type(member.charName, member.nickName));
         message >> hasRow;
     }
@@ -142,10 +143,9 @@ void CGuildMemberNickWindow::RefreshList()
         std::string character = it->first;
         std::string nickname = it->second;
         const int row = static_cast<int>(ListView_AppendItemText(m_members, "", 0));
-        // BUG(SMCUE-050): pasa los std::string por valor a "%s"; el formato lee como puntero el
-        // primer DWORD del objeto copiado (el hueco del asignador, sin inicializar).
-        ListView_SetItemTextF(m_members, row, 0, "%s", character);
-        ListView_SetItemTextF(m_members, row, 1, "%s", nickname);
+        // Los textos de los std::string van a "%s" (el binario pasa los objetos por valor).
+        ListView_SetItemTextF(m_members, row, 0, "%s", character.c_str());
+        ListView_SetItemTextF(m_members, row, 1, "%s", nickname.c_str());
     }
 }
 
@@ -184,8 +184,13 @@ LRESULT CGuildMemberNickWindow::OnQuery(WPARAM, LPARAM)
         SMLog(SM_LOG_WARNING, "please select shard");
         return 0;
     }
-    // BUG(SMCUE-054): el resultado de FindShard se usa sin comprobar si es NULL.
+    // Un shard desconocido se rechaza (el binario usa el NULL).
     const CERT_SHARD* shard = g_pSMArch->FindShard(m_shard);
+    if (!shard)
+    {
+        SMLog(SM_LOG_WARNING, "please select shard");
+        return 0;
+    }
     m_guild = GetItemText(IDC_GUILD_NAME);
     if (m_guild.empty())
     {
@@ -305,8 +310,13 @@ void CGuildMemberNickWindow::EditNick(const std::string& nickname, const std::st
         return;
     m_nickname = dialog.GetNewNickname();
     m_character = character;
-    // BUG(SMCUE-054): el resultado de FindShard se usa sin comprobar si es NULL.
+    // Un shard desconocido se rechaza (el binario usa el NULL).
     const CERT_SHARD* shard = g_pSMArch->FindShard(m_shard);
+    if (!shard)
+    {
+        SMLog(SM_LOG_WARNING, "please select shard");
+        return;
+    }
     CMsg* message = g_pSMNet->AllocMsg(OP_RELAY_TO_BODY);
     *message << shard->wManagerID << WORD(OP_EDIT_CHARACTER)
              << BYTE(1) << BYTE(EDIT_GUILD_MEMBER_NICK) << m_guild << m_character << m_nickname;

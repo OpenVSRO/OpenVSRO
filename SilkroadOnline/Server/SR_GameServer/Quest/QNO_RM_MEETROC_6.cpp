@@ -173,8 +173,7 @@ int CQNO_RM_MEETROC_6::DropAndResetMeetroc2(IGObj* pPlayer, BOOL* pbFound)
     if (!pData2)
     {
         *pbFound = FALSE;
-        BSAssertFail();
-        return 0;
+        return BSAssertFail();
     }
     *pbFound = TRUE;
     pData2->m_w0C = 0;
@@ -208,9 +207,7 @@ int CQNO_RM_MEETROC_6::StartQuest(IGObj* pPlayer)
         return 0;
     QuestScript::UpdateKindContents(pPlayer, this, QUEST_MISSION_KILL_MONSTER, pData->m_w06, TRUE,
                                     -1, 1);
-    return m_vecMissionHandler.empty()
-               ? 0
-               : (int)(DWORD_PTR)(&m_vecMissionHandler[0] + m_vecMissionHandler.size());
+    return MissionHandlerEnd();
 }
 
 // vf58 (0x90D090)

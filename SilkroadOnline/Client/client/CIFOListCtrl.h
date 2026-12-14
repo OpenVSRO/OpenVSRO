@@ -74,8 +74,8 @@ public:
     // 0x80E390 (index name SetColumnEnabled): the horizontal text alignment of column nColumn (CTextBoard
     // layout value 1: 1 centre, 2 right).
     void  SetColumnAlignment(int nColumn, int nAlign);
-    // 0x80E4D0 (index name SetColumnTextStyleAlternate): the rows shown at once. BUG(CL-1304): the
-    // existing columns get it as their item limit, not as their visible-row count.
+    // 0x80E4D0 (index name SetColumnTextStyleAlternate): the rows shown at once, also by the
+    // existing columns.
     void  SetMaxVisibleRows(int nRows);
     // 0x80E530: the row height of the list and its columns.
     void  SetRowHeight(int nHeight);

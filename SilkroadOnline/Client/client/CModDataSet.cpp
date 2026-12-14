@@ -107,7 +107,10 @@ BOOL CModDataSet::ReadFromArchive(CJArchiveFm* ar)
         // The original also passes m_pContext->m_dwFileVersion (the stream tag) to slot 4; the ported
         // IModData::DeserializePayload is single-argument across the ModData family (see WriteToArchive).
         pMod->DeserializePayload(reinterpret_cast<SModDataArchive*>(ar));
-        m_mods[nClassId] = pMod;   // BUG(CL-2058): a duplicate class id replaces the entry without freeing the old modifier
+        IModData*& pSlot = m_mods[nClassId];
+        if ( pSlot )
+            DestroyModData(pSlot);   // a duplicate class id: the later modifier replaces the earlier
+        pSlot = pMod;
     }
     return TRUE;
 }

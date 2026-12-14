@@ -221,7 +221,8 @@ void CGObjPC_COSManager::RemoveAll(BYTE byReason)
         ++it;
         if (GObj_Cast(m_pOwner)->GetLifeState() == 2)
         {
-            // BUG(GS-750): the entry of a cart that despawns with its dead owner is not destroyed.
+            // The despawn releases the cart through its owner (CGObjCOS::DieDefault ->
+            // ReleaseCOSByID), which erases the map node and destroys the entry.
             pData->m_pCOS->Despawn();
         }
         else
@@ -927,6 +928,8 @@ BYTE CGObjPC_COSManager::OnCOSLeave(COSData* pData, BOOL bKeepCOS)
     return 1;
 }
 
+// The entry of a failed release is destroyed (the binary has erased it from its map already and
+// loses it).
 BOOL CGObjPC_COSManager::ReleaseCOSByID(DWORD dwGameID, BOOL bKeepCOS, BYTE byKind,
                                         DWORD dwUnused)
 {
@@ -935,14 +938,20 @@ BOOL CGObjPC_COSManager::ReleaseCOSByID(DWORD dwGameID, BOOL bKeepCOS, BYTE byKi
     {
         COSData* pData = it->second;
         m_mapCart.erase(it);
-        return ReleaseCOS(pData, bKeepCOS, byKind, dwUnused);
+        if (ReleaseCOS(pData, bKeepCOS, byKind, dwUnused))
+            return TRUE;
+        COSData::Destroy(&pData);
+        return FALSE;
     }
     it = m_mapCOS.find(dwGameID);
     if (it != m_mapCOS.end())
     {
         COSData* pData = it->second;
         m_mapCOS.erase(it);
-        return ReleaseCOS(pData, bKeepCOS, byKind, dwUnused);
+        if (ReleaseCOS(pData, bKeepCOS, byKind, dwUnused))
+            return TRUE;
+        COSData::Destroy(&pData);
+        return FALSE;
     }
     return FALSE;
 }
@@ -1580,11 +1589,12 @@ WORD CGObjPC_COSManager::ReleaseMercenaries()
             DWORD dwUnused;
             if (!ReleaseCOS(pData, FALSE, 1, (DWORD)&dwUnused))
             {
-                // BUG(GS-752): the entry is not destroyed on this path; the erase below drops it.
+                // The entry is destroyed here (the binary drops it with the erase below).
                 BSAssertFail();
                 LogPrintf(0x2000001, "Release Mercenary failed!! OwnerCharID[%d] MercenaryDBID[%d]",
                           (DWORD)m_pOwner->GetID64(), dwCOSID);
                 pData->m_pCOS->DetachFromOwner();
+                COSData::Destroy(&pData);
             }
             m_mapCOS.erase(it);
             it = itNext;

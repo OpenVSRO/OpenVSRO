@@ -108,21 +108,10 @@ void CAgentMsg::Send(CMsg* pMsg)
             }
             else
             {
-                // The counter is the WORD of the original (compared signed).
-                short nLeft = (short)nCount;
-                for (;;)
+                int nLeft = nCount;
+                while (nLeft > 0)
                 {
-                    WORD wChunk;
-                    if (nLeft > MAX_LIST_CHUNK)
-                    {
-                        wChunk = MAX_LIST_CHUNK;
-                    }
-                    else
-                    {
-                        wChunk = (WORD)nLeft;
-                        if (nLeft <= 0)
-                            BSAssertFail();
-                    }
+                    WORD wChunk = (WORD)(nLeft > MAX_LIST_CHUNK ? MAX_LIST_CHUNK : nLeft);
                     CMsg* pList = g_pBSNet->AllocMsg(FALSE);
                     pList->SetOpcode(MSG_CLIENT_LIST_ADD);
                     pList->WriteBytes(&wOpcode, 2);
@@ -130,13 +119,8 @@ void CAgentMsg::Send(CMsg* pMsg)
                     pList->WriteBytes(pClient, (WORD)(4 * wChunk));
                     g_pBSNet->SendMsg(dwSession, pList);
                     g_pBSNet->ReleaseMsg(pList);
-                    nLeft = (short)(nLeft - wChunk);
-                    if (nLeft <= 0)
-                        break;
-                    // BUG(GS-004): the list pointer advances by 2 bytes per client instead of
-                    // 4; the second and later chunks repeat clients of the first and skip the
-                    // rest.
-                    pClient = (const DWORD*)((const BYTE*)pClient + 2 * (short)wChunk);
+                    pClient += wChunk;
+                    nLeft -= wChunk;
                 }
                 CMsg* pOut = g_pBSNet->AllocMsg(FALSE);
                 pOut->SetOpcode(MSG_CLIENT_LIST);

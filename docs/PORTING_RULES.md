@@ -8,7 +8,7 @@ Not 100% byte-identical. The bar is, in order:
 2. **Readable** — idiomatic C++: real library types, named structs/fields, semantic names.
 3. **Compiles clean** on the repo VC2005 SP1 toolchain (`cmd //c "build.cmd FAST=1 client_lib"`).
 
-Original **bugs/quirks** are catalogued in `docs/original-bugs/` (ID-tagged, e.g. `BUG(CL-0983)`), fixed LAST. If you spot one, add a `// BUG(ID)` comment and keep going — do not go out of your way to bit-reproduce it.
+Original **bugs/quirks** are catalogued in `docs/original-bugs/` (ID-tagged, e.g. `BUG(CL-0982)`), fixed LAST. If you spot one, add a `// BUG(ID)` comment and keep going — do not go out of your way to bit-reproduce it.
 
 ## THE META-RULE
 The decompiler INLINES library member operations (STL containers, `std::string`, pool allocators, smart pointers, iterators). The pseudocode shows those inlined bodies — sentinel node allocs, checked-iterator loops, SSO heap teardown, `operator new` thunks. **Do NOT hand-reconstruct an inlined library operation. Declare the real library type and let the compiler re-inline it.** Reinventing it as a raw struct + `sub_` thunks + hand-written loops is the #1 mistake. Every specific rule below is an instance of this.

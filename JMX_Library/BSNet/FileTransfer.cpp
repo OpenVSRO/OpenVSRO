@@ -49,10 +49,19 @@ BOOL CSession::OpenTransferFile(DWORD dwSize, int nFileType, std::string& strPat
 
     CFileSystem* pFS = CFileSystem::GetInstance();
     DWORD dwHandle = 0;
-    int nResult = pFS->OpenFile(&dwHandle, nFileType, strPath, dwSize, m_dwID);
+    if (dwSize && dwOffset)
+    {
+        // A new memory buffer has no previous data. Disk resumes require an existing prefix.
+        WIN32_FILE_ATTRIBUTE_DATA attr;
+        if (dwOffset >= dwSize || nFileType == FILE_TYPE_MEMORY ||
+            !GetFileAttributesExA(strPath.c_str(), GetFileExInfoStandard, &attr) ||
+            attr.nFileSizeHigh || attr.nFileSizeLow < dwOffset || attr.nFileSizeLow > dwSize)
+            return FALSE;
+    }
+    int nResult = pFS->OpenFile(&dwHandle, nFileType, strPath, dwSize, m_dwID, dwOffset);
     if (nResult == FILE_ERR_CREATE_FILE)
     {
-        if (!dwSize || !CreateDirectoryTreeForPath(strPath))
+        if (!dwSize || dwOffset || !CreateDirectoryTreeForPath(strPath))
             return FALSE;
         nResult = pFS->OpenFile(&dwHandle, nFileType, strPath, dwSize, m_dwID);
     }
@@ -63,16 +72,13 @@ BOOL CSession::OpenTransferFile(DWORD dwSize, int nFileType, std::string& strPat
     if (!m_pFile)
         return FALSE;
     m_dwTransferred = 0;
-    if ((int)dwOffset > 0)
+    if (dwOffset)
     {
-        if (dwOffset >= m_pFile->GetSize())
+        if (dwOffset >= m_pFile->GetSize() || !m_pFile->Seek(m_dwID, dwOffset))
         {
             CloseTransferFile();
             return FALSE;
         }
-        // BUG(NET-008): IFile::Seek only checks the context; the file position stays at 0
-        // while the transfer count starts at dwOffset.
-        m_pFile->Seek(m_dwID);
         m_dwTransferred = dwOffset;
     }
     return TRUE;
@@ -132,10 +138,11 @@ BOOL CSession::SendFile(DWORD dwOffset, int nFileType, std::string strPath)
 
     if (!m_pSocket)
     {
-        // "Socket Pointer is NULL!"; the file stays open.
+        // "Socket Pointer is NULL!".
         NetEngineLog(0x2000000,
                      "CSession::SendFile() - \xC4\xCA Socket Pointer\xB0\xA1 NULL "
                      "\xC0\xCC\xB4\xD9!");
+        FinishTransfer(0);
         return FALSE;
     }
 
@@ -151,10 +158,12 @@ BOOL CSession::SendFile(DWORD dwOffset, int nFileType, std::string strPath)
 // FileTransfer_GetPercent (0x492c60).
 DWORD CSession::GetTransferPercent()
 {
-    DWORD dwStep = m_pFile->GetSize() / 100;
-    if (dwStep)
-        return m_dwTransferred / dwStep;
-    return m_dwTransferred ? 100 : 0;
+    DWORD dwSize = m_pFile->GetSize();
+    if (!m_dwTransferred)
+        return 0;
+    if (m_dwTransferred >= dwSize)
+        return 100;
+    return (DWORD)(((unsigned __int64)m_dwTransferred * 100) / dwSize);
 }
 
 // FileTransfer_AddReceived (0x492c90): posts SESSION_EVENT_FILE_PROGRESS when the percentage
@@ -181,11 +190,14 @@ void CSession::FinishTransfer(int nResult)
 {
     if (nResult)
     {
-        // Context 0 keeps the file registered after the session's context is gone.
-        m_pFile->AddUser(0);
+        // Several senders may finish the same cached file before any callback runs.
         IFile* pFile = m_pFile;
+        DWORD dwHandle = pFile->GetFileHandle();
+        CFileSystem* pFS = CFileSystem::GetInstance();
+        pFS->RetainCompletion(pFile);
         CloseTransferFile();
-        PostEvent(SESSION_EVENT_FILE_DONE, m_dwID, (DWORD)(DWORD_PTR)pFile);
+        if (!PostEvent(SESSION_EVENT_FILE_DONE, m_dwID, (DWORD)(DWORD_PTR)pFile))
+            pFS->CloseFile(dwHandle, 0);
     }
     else
     {
@@ -212,7 +224,9 @@ int CSockStream::HandleFileTransferData(CMsg* pMsg)
             int nWritten = pFile->Write(pSock->GetOwnerSessionID(),
                                         pMsg->m_pData + pMsg->m_wReadPos,
                                         pMsg->GetPayloadSize());
-            if (pSession->AddReceived(nWritten) == TRUE)
+            if (nWritten != pMsg->GetPayloadSize())
+                pSession->FinishTransfer(0);
+            else if (pSession->AddReceived(nWritten) == TRUE)
                 pSession->FinishTransfer(1);
         }
         else
@@ -221,6 +235,8 @@ int CSockStream::HandleFileTransferData(CMsg* pMsg)
         }
     }
     pMsg->SkipRemaining();
-    g_pNetEngine->ReleaseMsg(pMsg);
+    // ProcessRecvData owns the message on a failed dispatch.
+    if (!nResult)
+        g_pNetEngine->ReleaseMsg(pMsg);
     return nResult;
 }

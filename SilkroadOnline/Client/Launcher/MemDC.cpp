@@ -12,7 +12,7 @@ CBitmap* CreateBufferDC(CDC& dc, HDC hRefDC, int nWidth, int nHeight)
     dc.Attach(CreateCompatibleDC(hRefDC));
     bitmap.Attach(CreateCompatibleBitmap(hRefDC, nWidth, nHeight));
     CBitmap* pOld = dc.SelectObject(&bitmap);
-    bitmap.DeleteObject();
+    bitmap.Detach();
     return pOld;
 }
 
@@ -24,8 +24,18 @@ CBitmap* CreateImageDC(CDC& dc, HDC hRefDC, const char* pszImage, BOOL* pbLoaded
     if (pbLoaded)
         *pbLoaded = bLoaded;
     CBitmap* pOld = dc.SelectObject(&bitmap);
-    bitmap.DeleteObject();
+    bitmap.Detach();
     return pOld;
+}
+
+void DeleteMemDC(CDC& dc)
+{
+    if (dc.m_hDC == NULL)
+        return;
+    HGDIOBJ hBitmap = ::GetCurrentObject(dc.m_hDC, OBJ_BITMAP);
+    dc.DeleteDC();
+    if (hBitmap)
+        ::DeleteObject(hBitmap);
 }
 
 void TrackMouseHover(HWND hWnd, BOOL& bTracking)
@@ -40,17 +50,10 @@ void TrackMouseHover(HWND hWnd, BOOL& bTracking)
     bTracking = TrackMouseEvent(&tme);
 }
 
-void SetWinHelpHandCursor(HWND hWnd, UINT uSetImage, HCURSOR& hCursor, UINT nDirSize)
+void SetHandCursor(HWND hWnd, UINT uSetImage, HCURSOR& hCursor)
 {
-    char szPath[2 * MAX_PATH];
-    GetWindowsDirectoryA(szPath, nDirSize);
-    strcat(szPath, "\\Winhlp32.exe");
-    HMODULE hModule = LoadLibraryA(szPath);
-    if (hModule)
-        hCursor = LoadCursorA(hModule, MAKEINTRESOURCEA(106));
+    hCursor = LoadCursor(NULL, IDC_HAND);
     ::SendMessageA(hWnd, uSetImage, IMAGE_CURSOR, (LPARAM)hCursor);
-    if (hModule)
-        FreeLibrary(hModule);
 }
 
 LRESULT SetStateAndRedraw(HWND hWnd, BOOL& bState)

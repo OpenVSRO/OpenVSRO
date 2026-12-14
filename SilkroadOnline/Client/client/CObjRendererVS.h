@@ -76,7 +76,7 @@ public:
 
     enum
     {
-        MAX_SCALED_SOCKETS = 200        // RenderScaledObject's saved socket scales (unchecked, BUG(CL-1080))
+        MAX_SCALED_SOCKETS = 200        // RenderScaledObject's saved socket scales (the sockets it scales)
     };
 
     // The material flags of the mesh passes (the material's / batch's dwMaterialFlags ORed with

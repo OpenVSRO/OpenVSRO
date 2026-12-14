@@ -1,6 +1,8 @@
 #include "SR_ShardManager/AQSiegeJobs.h"
 
 #include <strsafe.h>
+#include <vector>
+#include <utility>
 
 #include "BSLib/BSDebug.h"
 #include "ServerCommon/InstanceRecords.h"
@@ -55,7 +57,7 @@ bool AQ_SiegeDataSelector::ReadRequest(CMsg* pMsg, DWORD dwRelayID)
 bool AQ_SiegeDataSelector::Execute()
 {
     BeginResponse(AQ_OPCODE_SIEGE_DATA_SELECT);
-    m_pResponse->WriteString(m_strDesc.c_str());
+    m_pResponse->WriteString(m_strDesc);
     if (!g_pShardDB)
     {
         m_byResult = AQ_RESULT_FAILED;
@@ -158,22 +160,25 @@ void AQ_SiegeDataSelector::WriteFortressData(CDBRecordList* pFortresses,
         pMsg->Write(&byNone, 1);
     }
 
-    // BUG(SM-316): a request of a guild that is not loaded is left out, the count is not.
-    dwCount = (DWORD)pRequests->size();
-    pMsg->Write(&dwCount, 4);
+    // SM-316: count exactly the rows that will be written, in request order.
+    typedef std::pair<CInstanceSiegeFortressRequest*, CGuildCommon*> RequestRow;
+    std::vector<RequestRow> requests;
     for (it = pRequests->begin(); it != pRequests->end(); ++it)
     {
         CInstanceSiegeFortressRequest* pRequest = (CInstanceSiegeFortressRequest*)*it;
-        // The guild manager is asserted before the GuildID check here.
-        CGuildManager* pGuildMgr = GetSingleton_CGuildManager();
-        if (!pRequest->GuildID)
+        if (!pRequest || !pRequest->GuildID)
             continue;
-        CGuildCommon* pGuild = pGuildMgr->FindGuild(pRequest->GuildID);
-        if (!pGuild)
-            continue;
+        CGuildCommon* pGuild = GetSingleton_CGuildManager()->FindGuild(pRequest->GuildID);
+        if (pGuild)
+            requests.push_back(RequestRow(pRequest, pGuild));
+    }
+    dwCount = (DWORD)requests.size();
+    pMsg->Write(&dwCount, 4);
+    for (size_t i = 0; i < requests.size(); ++i)
+    {
         std::string strGuild;
-        pGuild->GetName(strGuild);
-        pMsg->Write(&pRequest->RequestType, 1);
+        requests[i].second->GetName(strGuild);
+        pMsg->Write(&requests[i].first->RequestType, 1);
         AQ_WriteText(pMsg, strGuild.c_str());
     }
 }
@@ -205,18 +210,22 @@ bool AQ_SiegeLogSelector::ReadRequest(CMsg* pMsg, DWORD dwRelayID)
 bool AQ_SiegeLogSelector::Execute()
 {
     BeginResponse(AQ_OPCODE_SIEGE_LOG_SELECT);
-    m_pResponse->WriteString(m_strDesc.c_str());
+    m_pResponse->WriteString(m_strDesc);
 
     if (!g_pShardDB)
         BSAssertFail();
     CDBTable* pTable = ShardDB_GetLogTable(SHARD_TABLE_LOG_SIEGE_FORTRESS);
 
+    // The dates of the request go in with their quotes doubled (the original puts them in as
+    // they are).
+    std::string strFrom = AQ_EscapeSqlQuotes(m_strFrom);
+    std::string strTo = AQ_EscapeSqlQuotes(m_strTo);
     char szQuery[0xC00];
     if (StringCchPrintfA(szQuery, 0xC00,
             "SELECT TOP %d FortressID, EventTime, EventID, CharID, Data1, Data2, strDesc FROM "
             "_LOGEVENTSIEGEFORTRESS WITH (NOLOCK) \t\t\t\t\t\t\t\t  WHERE FortressID = %d AND "
             "EventTime >= '%s' AND EventTime <= '%s' ",
-            50, m_dwFortressID, m_strFrom.c_str(), m_strTo.c_str()) != S_OK)
+            50, m_dwFortressID, strFrom.c_str(), strTo.c_str()) != S_OK)
     {
         BSAssertFail();
         return false;

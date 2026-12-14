@@ -47,7 +47,8 @@ void GameWorldLayer::Init(DWORD dwWorldID, const sGameWorldCreateParam* pParam,
     m_dwCloseTick = dwNow + m_Param.m_dwDuration;
     m_dwWorldID = dwWorldID;
     m_vecNotify.assign(vecNotify.begin(), vecNotify.end());
-    std::sort(m_vecNotify.begin(), m_vecNotify.end());
+    // The largest remaining-time threshold is reached first.
+    std::sort(m_vecNotify.rbegin(), m_vecNotify.rend());
 }
 
 void GameWorldLayer::WriteToMsg(CMsg* pMsg) const
@@ -60,11 +61,12 @@ void GameWorldLayer::WriteToMsg(CMsg* pMsg) const
 
 WORD GameWorldLayer::CountRecentReservations() const
 {
+    const DWORD dwNow = GetTickCount();
     WORD wCount = 0;
     for (ReservationMap::const_iterator it = m_mapReservation.begin();
          it != m_mapReservation.end(); ++it)
     {
-        if (it->second.dwTick + 10000 > GetTickCount())
+        if (dwNow - it->second.dwTick < 10000)
             ++wCount;
     }
     return wCount;
@@ -95,8 +97,7 @@ void CGameWorld::Tick()
         return;
 
     DWORD dwNow = GetTickCount();
-    WORD wCount = (WORD)m_vecLayer.size();
-    for (int i = 0; i < (int)wCount; ++i)
+    for (size_t i = 0; i < m_vecLayer.size(); ++i)
     {
         GameWorldLayer* pLayer = m_vecLayer.at(i);
         if (!pLayer)
@@ -149,8 +150,7 @@ void CGameWorld::CollectStartPositions()
 
 void CGameWorld::CloseAllLayers()
 {
-    WORD wCount = (WORD)m_vecLayer.size();
-    for (int i = 0; i < (int)wCount; ++i)
+    for (size_t i = 0; i < m_vecLayer.size(); ++i)
     {
         GameWorldLayer* pLayer = m_vecLayer.at(i);
         if (pLayer)
@@ -171,14 +171,20 @@ GameWorldLayer* CGameWorld::CreateLayer(const sGameWorldCreateParam* pParam, DWO
                                         BYTE* pbyResult)
 {
     // a world without instances has layer 1 only
-    if (!m_pRef->Type && m_vecLayer.at(1))
-        return m_vecLayer.at(1);
+    if (!m_pRef->Type && LayerAt(1))
+        return LayerAt(1);
 
     if (m_listFree.empty())
     {
         if (!m_pRef->WorldMaxCount)
         {
-            m_listFree.push_back(new GameWorldLayer((WORD)(m_vecLayer.size() + 1)));
+            // Slot zero is reserved. Never truncate the next ID to a live slot.
+            if (m_vecLayer.size() > 0xFFFF)
+            {
+                *pbyResult = 7;
+                return NULL;
+            }
+            m_listFree.push_back(new GameWorldLayer((WORD)m_vecLayer.size()));
         }
         else
         {
@@ -213,7 +219,7 @@ GameWorldLayer* CGameWorld::CreateLayer(const sGameWorldCreateParam* pParam, DWO
         GetDisappearanceTime(CReferenceData::GetInstance(), pRef->ConfigGroupCodeName128,
                              vecNotify);
     pLayer->Init((DWORD)pRef->ID, pParam, dwInstanceID, vecNotify);
-    LayerAt(pLayer->m_wLayerID) = pLayer;
+    m_vecLayer[pLayer->m_wLayerID] = pLayer;
     return pLayer;
 }
 
@@ -296,7 +302,7 @@ BYTE CGameWorld::CloseLayer(WORD wLayerID)
     DWORD dwKey = MAKELONG(wWorldID, pLayer->m_wLayerID);
     CGameWorldMgr::GetInstance()->UnregisterInstance(&dwKey);
 
-    LayerAt(wLayerID) = NULL;
+    m_vecLayer[wLayerID] = NULL;
     pLayer->m_dwCreateTime = 0;
     pLayer->m_mapMember.clear();
     for (GameWorldLayer::ReservationMap::iterator it = pLayer->m_mapReservation.begin();
@@ -313,15 +319,15 @@ void CGameWorld::WriteLayerList(CMsg* pMsg) const
 {
     WORD wWorldID = (WORD)m_pRef->ID;
     pMsg->WriteBytes(&wWorldID, 2);
-    WORD wSlots = (WORD)m_vecLayer.size();
+    size_t nSlots = m_vecLayer.size();
     WORD wOpen = 0;
-    for (WORD i = 1; i < wSlots; ++i)
+    for (size_t i = 1; i < nSlots; ++i)
     {
         if (m_vecLayer.at(i))
             ++wOpen;
     }
     pMsg->WriteBytes(&wOpen, 2);
-    for (WORD i = 1; i < wSlots; ++i)
+    for (size_t i = 1; i < nSlots; ++i)
     {
         const GameWorldLayer* pLayer = m_vecLayer.at(i);
         if (pLayer)
@@ -487,6 +493,8 @@ void CGameWorldMgr::Clear()
         delete pWorld;
     }
     m_mapWorld.clear();
+    m_mapInstance.clear();
+    m_mapReservation.clear();
 }
 
 bool CGameWorldMgr::IsCharInLayer(const CCharInstanceGameWorldData* pChar)
@@ -520,8 +528,11 @@ GameWorldLayer* CGameWorldMgr::OpenLayer(BYTE* pbyResult, WORD wWorldID,
         *pbyResult = 6;
         return NULL;
     }
-    ++m_dwInstanceCounter;
     *pbyResult = 1;
+    // Registering the same permanent layer twice would close it on rollback.
+    if (!pWorld->m_pRef->Type && pWorld->LayerAt(1))
+        return pWorld->LayerAt(1);
+    ++m_dwInstanceCounter;
     GameWorldLayer* pLayer = pWorld->CreateLayer(pParam, m_dwInstanceCounter, pbyResult);
     if (*pbyResult != 1)
         return NULL;
@@ -582,7 +593,7 @@ BYTE CGameWorldMgr::OnUserLogout(CUser* pUser)
 void CGameWorldMgr::ReserveEnter(const WORD* pwWorldLayer, CUser* pUser)
 {
     CGameWorld* pWorld = FindWorld(pwWorldLayer[0]);
-    if (!pWorld)
+    if (!pWorld || !pWorld->LayerAt(pwWorldLayer[1]))
         return;
     if (m_mapReservation.find(pUser->GetCharID()) != m_mapReservation.end())
         CancelReservation(pUser);

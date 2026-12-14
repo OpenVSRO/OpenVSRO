@@ -8,12 +8,14 @@ namespace
     const char kPartSeparator[]  = ",";     // 0x00DD2890
 
     // 0x82FC00 (index ConvertTextToFourCC2): the four-character code of a text, big-endian: the characters
-    // are right-aligned in four bytes (shorter texts are padded with zero bytes in front).
-    // BUG(CL-2208): a text of more than four characters writes in front of the four-byte buffer.
+    // are right-aligned in four bytes (shorter texts are padded with zero bytes in front). A text of
+    // more than four characters gives 0 (the original writes in front of the four-byte buffer).
     DWORD ConvertTextToFourCC(const LString& strText)
     {
         BYTE abyCode[4] = { 0, 0, 0, 0 };
         const size_t nLength = strText.size();
+        if (nLength > 4)
+            return 0;
         for (size_t i = 0; i < nLength; ++i)
             abyCode[4 - nLength + i] = (BYTE)strText[i];
         return ((DWORD)abyCode[0] << 24) | ((DWORD)abyCode[1] << 16) | ((DWORD)abyCode[2] << 8) | abyCode[3];

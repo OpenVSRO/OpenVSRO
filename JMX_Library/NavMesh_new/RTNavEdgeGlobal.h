@@ -26,6 +26,7 @@ struct NavEdgeLine
     // sub_9A77A0 (vector in esi): the vector scaled to length 1 (the length and its reciprocal
     // rounded to float; a zero vector stays zero).
     static void Normalize(Point2D* pv);
+    static void StepTowardCenter(Point2D* pPoint, float fCenterX, float fCenterZ);
     // sub_9A7750 (line in edi): the normal of the line (the direction p1 - p0 normalised, then
     // turned: (x, z) becomes (z, -x)); bNormal is set.
     void ComputeNormal();

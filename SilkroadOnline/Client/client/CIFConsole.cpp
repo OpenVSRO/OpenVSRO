@@ -348,8 +348,8 @@ char CIFConsole::OnCreate(int nParam)
         {
             char szLine[256];
             memset(szLine, 0, sizeof(szLine));
-            // BUG(CL-2166): fgets is given 512 for the 256-byte line buffer.
-            fgets(szLine, 512, pFile);
+            // fgets gets the size of the line buffer (the original gives 512 for its 256 bytes).
+            fgets(szLine, sizeof(szLine), pFile);
             MultiToWide(szLine, &m_astrMacros[i]);
         }
         fclose(pFile);
@@ -1221,7 +1221,10 @@ int CIFConsole::LoadHexByteResourceFile(const LString& strPath, WORD* pwOpcode, 
             if ( strToken.compare(0, 2, "0X", 2) == 0 || strToken.substr(0, 2) == "0x" )
                 strToken = strToken.substr(2, strToken.size() - 2);
             if ( !ParseHexString(strToken, &dwValue) )
-                return 0;   // BUG(CL-2167): pszText leaks on the malformed-file returns.
+            {
+                delete[] pszText;
+                return 0;
+            }
             *pwOpcode = (WORD)dwValue;
             bOpcode = false;
         }
@@ -1236,7 +1239,10 @@ int CIFConsole::LoadHexByteResourceFile(const LString& strPath, WORD* pwOpcode, 
             if ( !strToken.size() )
                 continue;
             if ( strToken.size() != 2 || !ParseHexString(strToken, &dwValue) )
+            {
+                delete[] pszText;
                 return 0;
+            }
             const BYTE byValue = (BYTE)dwValue;
             pMsg->WriteBytes(&byValue, 1);
         }
@@ -1372,7 +1378,9 @@ int CIFConsole::QueueTimedFileCommands(LVector<LWString>::Type& vecArgs)
         }
         delete[] pszText;
     }
-    // BUG(CL-2168): the front line is used without an empty check (a missing or empty file).
+    // A missing or empty file runs nothing (the original uses the front of the empty queue).
+    if ( m_dequeTimedCommands.empty() )
+        return 1;
     LWString strLine(m_dequeTimedCommands.front()->strLine);
     strLine = strLine.substr(0, strLine.size() - 1);
     g_pCGInterface->ShowSystemMessageColorFormat(255, COLOR_COMMAND_FILE, 1, L"[CF:%d] - %s",
@@ -1455,9 +1463,9 @@ int CIFConsole::CmdGetCurPosCam(LVector<LWString>::Type& vecArgs)
     if ( !g_pLocalPlayer || vecArgs.size() != 1 )
         return 0;
     const SGFXCamera& camera = g_pMainFrame->m_Camera;
-    wchar_t szText[100];
-    // BUG(CL-2169): the formatted text is longer than the 100-character buffer (swprintf_s fails).
-    swprintf_s(szText, 100, L"Region(rx=%d,rz=%d) Pos(%.2f, %.2f,%.2f) Rot(%.3f, %.3f, %.3f, %.3f) ",
+    // (The original's buffer has 100 characters, too few for the text: swprintf_s fails.)
+    wchar_t szText[256];
+    _snwprintf_s(szText, 256, _TRUNCATE, L"Region(rx=%d,rz=%d) Pos(%.2f, %.2f,%.2f) Rot(%.3f, %.3f, %.3f, %.3f) ",
                LOBYTE(g_pLocalPlayer->m_wRegionId), HIBYTE(g_pLocalPlayer->m_wRegionId),
                camera.vLookAt.x, camera.vLookAt.y, camera.vLookAt.z,
                camera.fPitch, camera.fYaw, camera.fRoll, camera.fDistance);
@@ -2443,8 +2451,10 @@ int CIFConsole::CmdLinerClear(LVector<LWString>::Type& vecArgs)
 {
     if ( vecArgs.size() != 1 )
         return 0;
-    // BUG(CL-2170): the pointer is not cleared; the destructor (or another Liner_Clear) frees it again.
+    // The pointer is cleared (the original keeps it, so the destructor or another Liner_Clear frees
+    // it again).
     delete[] m_pDebugVertices;
+    m_pDebugVertices = NULL;
     m_bDebugGrid = 0;
     return 1;
 }
@@ -2548,16 +2558,20 @@ int CIFConsole::SpawnMobAtPlayer(const LWString& strName)
         return 0;
     g_mapConsoleScriptObjects.insert(LHashMap<LWString, int>::Type::value_type(strName, nKey));
     const LWString strCodeName(L"MOB_CH_MANGNYANG");
-    // BUG(CL-2171): the yaw (already radians) is converted from degrees again.
+    // The yaw is in radians already (the original converts it from degrees again), and a failed set-up
+    // ends here (the original still sets up the removed object).
     const bool bFailed = pObject->SetupScriptCharacter(strCodeName, g_pLocalPlayer->m_wRegionId,
                                                       &g_pLocalPlayer->m_vLocalPos,
-                                                      g_pLocalPlayer->m_fYaw * 0.017453292f, 1.0f) == 0;
+                                                      g_pLocalPlayer->m_fYaw, 1.0f) == 0;
     if ( bFailed )
     {
-        // BUG(CL-2171): the object is removed, then still set up below.
         LHashMap<LWString, int>::Type::iterator it = g_mapConsoleScriptObjects.find(strName);
         if ( it != g_mapConsoleScriptObjects.end() )
+        {
             g_ICScriptObjManager.RemoveObjectByKey(it->second, 0);
+            g_mapConsoleScriptObjects.erase(it);
+        }
+        return 1;
     }
     pObject->m_movement.SetTargetHeading(g_pLocalPlayer->m_fYaw);
     pObject->m_movement.SetHeadingImmediate(g_pLocalPlayer->m_fYaw);
@@ -3196,7 +3210,7 @@ int CIFConsole::CmdEventCardOn(LVector<LWString>::Type& vecArgs)
         return 0;
     }
     pGate->RefreshTexts();
-    // BUG(CL-2172): the text buffer is not freed on success.
+    delete[] pszText;
     return 1;
 }
 
@@ -3225,8 +3239,7 @@ int CIFConsole::CmdCheckEventGuideID(LVector<LWString>::Type& vecArgs)
     char szText[260];
     memset(szText, 0, sizeof(szText));
     const int nId = _wtol(Arg(vecArgs, 1));
-    // BUG(CL-2173): a 32-bit shift (sign-extended) tests the 64-bit mask.
-    const ULONGLONG qwBit = (ULONGLONG)(__int64)(1 << ((nId - 50001) & 31));
+    const ULONGLONG qwBit = (ULONGLONG)1 << ((nId - 50001) & 63);
     if ( qwBit & g_GlobalDataManager.GetShownGuideMask() )
         sprintf_s(szText, 260, "[ %d ] EventGuideID is already action", nId);
     else
@@ -3245,8 +3258,7 @@ int CIFConsole::CmdSearchEventGuideID(LVector<LWString>::Type& vecArgs)
     memset(szText, 0, sizeof(szText));
     for ( unsigned int i = 0; i < 64; ++i )
     {
-        // BUG(CL-2173): the 32-bit shift repeats bits 0..31 for i >= 32.
-        const ULONGLONG qwBit = (ULONGLONG)(__int64)(1 << (i & 31));
+        const ULONGLONG qwBit = (ULONGLONG)1 << i;
         if ( qwBit & g_GlobalDataManager.GetShownGuideMask() )
         {
             sprintf_s(szText, 260, "EventGuideID [ %d ]", i + 50001);
@@ -3275,7 +3287,9 @@ int CIFConsole::CmdBattleArena(LVector<LWString>::Type& vecArgs)
         }
         return 1;
     }
-    // BUG(CL-2174): <b> is read even when only three words were given.
+    // <b> is needed for these kinds (the original reads it even when only three words were given).
+    if ( vecArgs.size() < 4 )
+        return 0;
     const BYTE bySecond = (BYTE)_wtol(Arg(vecArgs, 3));
     if ( BeginNetRequest(OPCODE_GM_COMMAND, FALSE) )
     {

@@ -18,12 +18,12 @@ public:
         InitializeCriticalSection(&m_cs);
     }
 
-    // BUG(CL-1045): the original leaves a critical section it has just deleted.
+    // The original leaves the critical section after it deleted it.
     ~CLockedQueue()
     {
         EnterCriticalSection(&m_cs);
-        DeleteCriticalSection(&m_cs);
         LeaveCriticalSection(&m_cs);
+        DeleteCriticalSection(&m_cs);
         // then the list destructor frees the nodes and the head
     }
 

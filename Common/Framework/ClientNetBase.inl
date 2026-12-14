@@ -15,9 +15,6 @@
 #include "Common/Framework/ClientNetBase.h"
 #include "Common/Framework/ClientProcessBase.h"
 
-// BUG(LD-005): a failure after the engine was initialised leaves it running and g_pBSNet set,
-// so the next Start skips the setup and works without a client task.
-// BUG(LD-006): pszClientPath is copied before the NULL test further down.
 template <class TData, class TShared>
 BYTE CClientNetBase<TData, TShared>::Start(DWORD dwStartMode, DWORD dwTaskParam, BYTE byLocale,
                                            const char* pszClientName, DWORD dwVersion,
@@ -44,25 +41,36 @@ BYTE CClientNetBase<TData, TShared>::Start(DWORD dwStartMode, DWORD dwTaskParam,
         if (!g_pBSNet->Initialize(param))
         {
             Shutdown();
+            g_pClientNetData->m_bConnecting = 0;
             return CLIENTNET_START_INIT_FAILED;
         }
         if (!g_pBSNet->StartProactorWorkers(g_dwNetIoTaskID, 1, 0, 0, 0, NULL))
         {
             Shutdown();
+            g_pClientNetData->m_bConnecting = 0;
             return CLIENTNET_START_IO_TASK_FAILED;
         }
         if (!g_pBSNet->RegisterProactor(g_dwClientTaskID, NULL,
                                         &CClientProcess::classCClientProcess,
                                         (void*)(DWORD_PTR)dwTaskParam))
         {
+            Shutdown();
+            g_pClientNetData->m_bConnecting = 0;
             return CLIENTNET_START_REGISTER_FAILED;
         }
         if (!g_pBSNet->StartProactorWorkers(g_dwClientTaskID, 1, 0, 0, 0, NULL))
+        {
+            Shutdown();
+            g_pClientNetData->m_bConnecting = 0;
             return CLIENTNET_START_TASK_FAILED;
+        }
     }
 
     g_pClientNetData->m_strClientName.assign(pszClientName, strlen(pszClientName));
-    g_ClientNetShared.strClientPath.assign(pszClientPath, strlen(pszClientPath));
+    if (pszClientPath)
+        g_ClientNetShared.strClientPath.assign(pszClientPath, strlen(pszClientPath));
+    else
+        g_ClientNetShared.strClientPath.erase();
 
     g_pClientNetData->m_byLocale = byLocale;
     g_pClientNetData->m_dwVersion = dwVersion;
@@ -71,10 +79,16 @@ BYTE CClientNetBase<TData, TShared>::Start(DWORD dwStartMode, DWORD dwTaskParam,
 
     hostent* pHost = gethostbyname("localhost");
     if (!pHost)
+    {
+        g_pClientNetData->m_bConnecting = 0;
         return CLIENTNET_START_NO_LOCALHOST;
+    }
     pHost = gethostbyname(pHost->h_name);
     if (!pHost)
+    {
+        g_pClientNetData->m_bConnecting = 0;
         return CLIENTNET_START_NO_LOCAL_HOST;
+    }
 
     DWORD dwLocalIP;
     memcpy(&dwLocalIP, *pHost->h_addr_list, pHost->h_length);
@@ -221,13 +235,15 @@ LONG CClientNetBase<TData, TShared>::ReleaseMsg(CMsg* pMsg)
     return g_pBSNet->ReleaseMsg(pMsg);
 }
 
-// BUG(LD-004): without a session the message is not released.
 template <class TData, class TShared>
 int CClientNetBase<TData, TShared>::SendMsg(CMsg* pMsg)
 {
     DWORD dwSessionID = g_pClientNetData->m_dwSessionID;
     if (!dwSessionID)
+    {
+        g_pBSNet->ReleaseMsg(pMsg);
         return -1;
+    }
 
     // The original calls an empty function when the send reports a result.
     int nResult = g_pBSNet->SendMsg(dwSessionID, pMsg);
@@ -290,7 +306,6 @@ CMsg* CClientNetBase<TData, TShared>::CreatePeerMsg(WORD wOpcode, BYTE bySlot)
     return pMsg;
 }
 
-// BUG(LD-004): a message that could not be sent, or that is for an empty slot, is not released.
 template <class TData, class TShared>
 int CClientNetBase<TData, TShared>::SendToPeer(BYTE bySlot, CMsg* pMsg)
 {
@@ -299,15 +314,16 @@ int CClientNetBase<TData, TShared>::SendToPeer(BYTE bySlot, CMsg* pMsg)
     {
         PEER_ENTRY* pEntry = g_pClientNetData->m_PeerTable.GetSlot(bySlot);
         if (!pEntry)
+        {
+            g_pBSNet->ReleaseMsg(pMsg);
             return CLIENTNET_ERR_NO_PEER;
+        }
         nResult = g_pBSNet->SendDatagram((const sockaddr*)&pEntry->m_Addr, pMsg);
     }
     else
     {
         nResult = g_pBSNet->SendDatagram((const sockaddr*)&g_pClientNetData->m_ServerAddr, pMsg);
     }
-    if (!nResult)
-        return 0;
     g_pBSNet->ReleaseMsg(pMsg);
     return nResult;
 }

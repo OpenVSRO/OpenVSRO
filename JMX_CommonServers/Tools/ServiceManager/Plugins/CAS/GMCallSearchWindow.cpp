@@ -84,8 +84,8 @@ bool CGMCallSearchWindow::Create(HINSTANCE hInstance, CWindowBase* pParent)
     for (CertShardList::iterator it = pList->begin(); it != pList->end(); ++it)
     {
         CERT_SHARD* pShard = *it;
-        // BUG(SMCCAS-001): the shard's name is the format string of the combo box item.
-        ComboBox_AddStringFmtWithData(m_hShard, pShard->wID, (const char*)pShard + 4);
+        // The name goes through "%s" (the binary passes it as the format).
+        ComboBox_AddStringFmtWithData(m_hShard, pShard->wID, "%s", (const char*)pShard + 4);
     }
     ComboBox_AddStringFmtWithData(m_hQueryBy, GS_QUERY_BY_GM, "GM");
     ComboBox_AddStringFmtWithData(m_hQueryBy, GS_QUERY_BY_CHARACTER, "Character");
@@ -193,9 +193,9 @@ void CGMCallSearchWindow::ShowChatLog(DWORD dwSerial)
 // 0x100082C0: a row that does not fit in memory ends the list.
 void CGMCallSearchWindow::OnSearchAck(CMassiveMsg* pMassive)
 {
-    // BUG(SMCCAS-007): the list is emptied, not the map, and the map keeps the first chat of a
-    // serial: a click on a chat found again shows the chat of the earlier search.
+    // The map is emptied with the list (the binary keeps the earlier search's chats).
     SendMessageA(m_hList, LVM_DELETEALLITEMS, 0, 0);
+    m_mapRow.clear();
     std::string strGM;
     std::string strCharName;
     std::string strChatLog;

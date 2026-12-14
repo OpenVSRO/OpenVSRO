@@ -46,7 +46,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 public:
-    BYTE                m_bLoaded;          // +54
+    BYTE                m_bLoaded;          // +54  0 not yet, 1 loaded, 2 the image is missing
     BYTE                m_bChecked;         // +55
     CRect               m_rcClient;         // +58
     CDC                 m_dcMem;            // +68  the image, 2 * client width

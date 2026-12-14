@@ -91,7 +91,7 @@ QUEST_ON_SETUP_INSTANCE_TIME_WORLD(QNO_EU_HWAN_1_1)
 // QNO_EU_HWAN_1_1::OnEnterWorld::vf01 (0x8F9930; C140 porter).
 QUEST_ON_ENTER_WORLD_SOLDIER(QNO_EU_HWAN_1_1, "ARCHER")
 
-// QNO_EU_HWAN_1_1::OnUpdate::vf01 (0x8F8DE0; C140 porter; GS-3950 / GS-3995).
+// QNO_EU_HWAN_1_1::OnUpdate::vf01 (0x8F8DE0; C140 porter; GS-3995).
 QUEST_ON_UPDATE_HWAN_SOLDIER(QNO_EU_HWAN_1_1,
     "MOB_QT_EU_SOLDIER_01_1", 22454, 1102.0f, 91.0f, 704.0f, QNO_EU_HWAN_1_1::OnDeadForSoldier_1_1,
     "MOB_QT_EU_SOLDIER_01_2", 22454, 1149.0f, 91.0f, 653.0f, QNO_EU_HWAN_1_1::OnDeadForSoldier_1_1,
@@ -289,8 +289,7 @@ int CQNO_EU_HWAN_1_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
 // vf103 (0x8FA850, group Q026): 12 minutes.
 BOOL CQNO_EU_HWAN_1_1::CreateInstance(IGObj* pPlayer)
 {
-    // BUG(GS-3870): the "no job" text of QNO_CH_HWAN_1_1, not this quest's.
-    return QuestScript::CreateJobInstance(this, pPlayer, 720000, "SN_TALK_QNO_CH_HWAN_1_1_10");
+    return QuestScript::CreateJobInstance(this, pPlayer, 720000, "SN_TALK_QNO_EU_HWAN_1_1_10");
 }
 
 // sub_902360 (slot 104, folded; QNO_CH_HWAN_2_1.cpp).

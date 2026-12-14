@@ -18,7 +18,7 @@
 // (0x1000A480 RefObjItem, 0x1000AAF0 RefObjChar, 0x1000AF90 RefSkill, 0x1000B540
 // RefSkillMastery, 0x1000BA50 RefQuest, 0x1000BFC0 RefMagicOption, 0x1000C560 RefMagicOptAssign,
 // 0x1000CA00 RefLevelExpOffset, 0x1000CDE0 RefSiegeFortress, 0x1000D590 RefServerEventID).
-// BUG(SMCUE-016): el destructor solo destruye el mapa; los registros no se borran nunca.
+// El destructor borra los registros también (el del binario solo destruye el mapa y los pierde).
 template <class T>
 class CRefRecordMap : public std::map<DWORD, T*>
 {
@@ -28,6 +28,11 @@ public:
         for (typename std::map<DWORD, T*>::iterator it = this->begin(); it != this->end(); ++it)
             delete it->second;
         this->clear();
+    }
+    ~CRefRecordMap()
+    {
+        for (typename std::map<DWORD, T*>::iterator it = this->begin(); it != this->end(); ++it)
+            delete it->second;
     }
 };
 

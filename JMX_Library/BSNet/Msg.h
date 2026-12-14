@@ -67,7 +67,7 @@ C_ASSERT(sizeof(CMsgException) == 0xC);
 
 #define MSG_READ_FAILED() throw CMsgException()
 #else
-#define MSG_READ_FAILED() BS_CRASH()
+#define MSG_READ_FAILED() throw 0  // Same failure as ReadBytes on legacy builds.
 #endif
 
 class CMsg
@@ -107,7 +107,7 @@ public:
     void AllocLargeBuffer(WORD wSize);
     void FreeExtBuffer();
 
-    // raw access; both throw (int)0 on overrun
+    // Raw writes throw int 0. Reads use the framework-specific MSG_READ_FAILED.
     void WriteBytes(const void* pSrc, WORD wLen);
     void ReadBytes(void* pDst, WORD wLen);
 
@@ -116,8 +116,7 @@ public:
     // pSrc as read. Throws (int)0 when this message has no room.
     void CopyPayloadFrom(CMsg* pSrc, int nMode);
 
-    // BUG(BSNET-002): a short packet crashes the process here and in PopBack (2011: throws
-    // CMsgException).
+    // Use the framework read exception so the dispatch loop can reject a short message.
     template <typename T> CMsg& Read(T& v)
     {
         if (m_bReadForward)
@@ -135,15 +134,11 @@ public:
     }
 
     // Forward read that ignores m_bReadForward (SR_ShardManager 0x40aa40 / 0x40b3a0 / 0x41b550,
-    // GlobalManager 0x40e2a0, inlined in application code): a short packet asserts and crashes
-    // in every framework version (no CMsgException).
+    // GlobalManager 0x40e2a0, inlined in application code).
     template <typename T> T ReadForwardOnly()
     {
         if (m_wReadPos + sizeof(T) > m_wWritePos)
-        {
-            BSAssertFail();
-            BS_CRASH();
-        }
+            MSG_READ_FAILED();
         T v = *(T*)(m_pData + m_wReadPos);
         m_wReadPos += sizeof(T);
         return v;
@@ -168,7 +163,16 @@ public:
     template <typename T> CMsg& operator>>(T& v)        { return Read(v); }
     template <typename T> CMsg& operator<<(const T& v)  { return Write(v); }
 
-    // length-prefixed strings (WORD count, no terminator)
+    // Length-prefixed strings (WORD count, no terminator). Reserve the prefix first.
+    WORD StringLength(size_t nChars, int nCharSize) const
+    {
+        int nAvailable = m_nCapacity - m_wWritePos - (int)sizeof(WORD);
+        if (nAvailable < 0)
+            throw 0;
+        size_t nMax = (size_t)nAvailable / nCharSize;
+        return (WORD)(nChars < nMax ? nChars : nMax);
+    }
+
     CMsg& operator<<(const char* psz);
     CMsg& operator<<(const wchar_t* psz);
     CMsg& operator<<(const std::string& s);
@@ -180,25 +184,20 @@ public:
     template <typename A>
     CMsg& operator<<(const std::basic_string<char, std::char_traits<char>, A>& s)
     {
-        WORD wLen = (WORD)s.size();
-        if (wLen + m_wWritePos >= m_nCapacity)
-            wLen = (WORD)(m_nCapacity - m_wWritePos - 1);
+        WORD wLen = StringLength(s.size(), 1);
         WriteBytes(&wLen, 2);
         if (wLen)
             WriteBytes(s.data(), wLen);
         return *this;
     }
 
-    // BUG(BSNET-003): as operator>>(std::string&).
+    // Prefix lengths cannot be decoded from the end of a payload.
     template <typename A>
     CMsg& operator>>(std::basic_string<char, std::char_traits<char>, A>& s)
     {
         WORD wLen = 0;
         if (!m_bReadForward)
-        {
-            BSAssertFail();
-            return *this;
-        }
+            throw 0;
         ReadBytes(&wLen, 2);
         if (!wLen)
         {
@@ -208,7 +207,8 @@ public:
         if (wLen >= GetUnreadSize())
             wLen = GetUnreadSize();
         s.resize(wLen);
-        ReadBytes(&s[0], wLen);
+        if (wLen)
+            ReadBytes(&s[0], wLen);
         return *this;
     }
 

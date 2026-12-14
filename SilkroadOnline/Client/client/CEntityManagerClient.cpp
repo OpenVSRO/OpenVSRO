@@ -72,7 +72,9 @@ int CEntityManagerClient::CollectActiveEntityIds()
         CIEntity* pEntity = EntityFromLink(pLink);
         if ( !pEntity->m_dwEntityId )
             continue;
-        if ( nCount >= m_nIdCapacity )
+        // Room for two ids (a rider puts its ride's id in front of its own; the original grows the
+        // buffer only when it is full and writes the second id past it).
+        if ( nCount + 2 > m_nIdCapacity )
         {
             m_nIdCapacity *= 2;
             DWORD* pGrown = static_cast<DWORD*>(::operator new(m_nIdCapacity * sizeof(DWORD)));
@@ -85,7 +87,6 @@ int CEntityManagerClient::CollectActiveEntityIds()
             CICharactor* pCharacter = static_cast<CICharactor*>(pEntity);
             if ( pCharacter->GetRideObject() )
             {
-                // BUG(CL-1051): with one free slot left the second id is written past the buffer.
                 m_pIdBuffer[nCount++] = pCharacter->GetRideObject()->m_dwEntityId;
             }
             else if ( pCharacter->GetRiderObject() )

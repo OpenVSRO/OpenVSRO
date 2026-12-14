@@ -29,10 +29,6 @@ namespace
 // The statement buffers of the fills and DoWork functions (0xC00 characters).
 enum { OPEN_MARKET_SQL_SIZE = 0xC00 };
 
-// The source file name the original passes to one log (see DoWorkReceipt).
-const char* const OPEN_MARKET_SOURCE_FILE =
-    "D:\\WORK2005\\Source\\SilkroadOnline\\Server\\SR_GameServer\\AsyncQuery_OpenMarket.cpp";
-
 // The parameters of a DoWork statement (sub_44C350 / sub_44C710): nCount int outputs with
 // nValue (the first is the return value of the procedure).
 void OpenMarket_PushParams(DBParamList* pParams, int nCount, int nValue)
@@ -506,9 +502,9 @@ bool AQ_OpenMarket::DoWorkReceipt()
         InterlockedIncrement(&g_lQueryCount);
         DBParamList params;
         OpenMarket_PushParams(&params, 1, -1);
-        // BUG(GS-231): the database error log gets the source file name as its line number.
-        if (!OpenMarket_Exec(*it, &params, "AQ_OpenMarket::DoWorkReceipt",
-                             (int)(INT_PTR)OPEN_MARKET_SOURCE_FILE, 571, NULL))
+        // The database error log gets a line number (the binary passes the source file name;
+        // 563 as the other DoWork functions, eight lines above the procedure check).
+        if (!OpenMarket_Exec(*it, &params, "AQ_OpenMarket::DoWorkReceipt", 563, 571, NULL))
             return false;
         GetSingleton_CLogBuilder()->LogOpenMarketGoods(0xA7, pPC, *itGoods);
     }

@@ -78,8 +78,7 @@ IDirect3DTexture9* CreateTextureFromDDJStream(IDirect3DDevice9* pDevice, IFileMa
 }
 
 // 0xB8C740
-// BUG(CL-1500): the header buffer starts as "JMXV" and the result of the header read is not checked,
-// so a file shorter than its magic (or a failed read) still passes the magic test.
+// The whole header must be read (the original pre-fills it with "JMXV" and does not check the read).
 IDirect3DTexture9* LoadJmxDdjTextureFromFileSystem(IDirect3DDevice9* pDevice, IFileManager* pFM,
                                                    const LString& strPath, BOOL bFlag)
 {
@@ -88,10 +87,10 @@ IDirect3DTexture9* LoadJmxDdjTextureFromFileSystem(IDirect3DDevice9* pDevice, IF
         return NULL;
 
     static const char kMagic[4] = { 'J', 'M', 'X', 'V' };
-    BYTE abyHeader[12] = { 'J', 'M', 'X', 'V' };   // "JMXVDDJ 1000"
-    DWORD dwRead;
-    pFM->Read(hFile, abyHeader, sizeof(abyHeader), &dwRead);
-    if ( memcmp(abyHeader, kMagic, sizeof(kMagic)) != 0 )
+    BYTE abyHeader[12] = { 0 };   // "JMXVDDJ 1000"
+    DWORD dwRead = 0;
+    if ( !pFM->Read(hFile, abyHeader, sizeof(abyHeader), &dwRead) || dwRead != sizeof(abyHeader)
+         || memcmp(abyHeader, kMagic, sizeof(kMagic)) != 0 )
     {
         pFM->Close(hFile);
         return NULL;

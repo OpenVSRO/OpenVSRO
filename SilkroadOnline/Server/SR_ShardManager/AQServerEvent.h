@@ -48,7 +48,7 @@ public:
     // statement of the event record.
     BOOL InitUpdate(CServerEvent* pEvent);
     // ServerEvent.cpp: the job to the overlap task of the main process.
-    void PostJob();
+    bool PostJob();
 };
 
 C_ASSERT(FIELD_OFFSET(AQ_ServerEvent, m_nEventType) == 0x5C);

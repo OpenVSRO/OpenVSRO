@@ -158,20 +158,23 @@ int CGuildManager::UpdateGuildEmblems(const LWString* pName, DWORD dwGuildId, DW
     StringCchPrintfA(szGuildFile, sizeof(szGuildFile), "G%u_%u_%u.crb", g_Game.m_settings.dwSelectedShardId,
                      dwGuildId, dwCrestRevision);
 
-    // BUG(CL-2202): the emblem a new revision (or "none") replaces is never released with
-    // ReleaseRequestObject; only ReleaseGuild releases the last one.
+    // The emblem a new revision (or "none") replaces is released (as ReleaseGuild releases the last).
     if (dwUnionCrestRevision != kEmblemKeep)
     {
         if (dwUnionCrestRevision)
         {
             if (pGuild->dwUnionCrestRevision != dwUnionCrestRevision)
             {
+                if (pGuild->pUnionEmblem)
+                    ReleaseRequestObject(pGuild->pUnionEmblem);
                 pGuild->pUnionEmblem = RequestRemoteTexture(szUnionFile, dwUnionCrestRevision);
                 pGuild->dwUnionCrestRevision = dwUnionCrestRevision;
             }
         }
         else
         {
+            if (pGuild->pUnionEmblem)
+                ReleaseRequestObject(pGuild->pUnionEmblem);
             pGuild->pUnionEmblem = NULL;
             pGuild->dwUnionCrestRevision = 0;
         }
@@ -182,12 +185,16 @@ int CGuildManager::UpdateGuildEmblems(const LWString* pName, DWORD dwGuildId, DW
         {
             if (pGuild->dwGuildCrestRevision != dwCrestRevision)
             {
+                if (pGuild->pGuildEmblem)
+                    ReleaseRequestObject(pGuild->pGuildEmblem);
                 pGuild->pGuildEmblem = RequestRemoteTexture(szGuildFile, dwCrestRevision);
                 pGuild->dwGuildCrestRevision = dwCrestRevision;
             }
         }
         else
         {
+            if (pGuild->pGuildEmblem)
+                ReleaseRequestObject(pGuild->pGuildEmblem);
             pGuild->pGuildEmblem = NULL;
             pGuild->dwGuildCrestRevision = 0;
         }

@@ -272,7 +272,8 @@ namespace
 
     // 0x745100 (index ReadCategoryHierarchy; thiscall on the tree): one refgachatreeforclientuidata
     // row with a nonzero service byte. A new category takes the row's TypeID and name; the item is
-    // filed in its category (BUG(CL-1602): a second item of an ID replaces the first, which leaks).
+    // filed in its category (a second item of an ID replaces the first, which is freed; the original
+    // leaks it).
     void ReadCategoryHierarchy(CGlobalDataManager::GhachaTree* pTree, CStringProcessW* pLine,
                                STRING_SEPARATORS_W* pSeparators)
     {
@@ -311,7 +312,9 @@ namespace
         pItem->wTypeID = wTypeID;
         pItem->strName = strItemName;
         pItem->byValue24 = byValue;
-        pCategory->mapItems[dwItemID] = pItem;
+        SGhachaTreeItem*& rpSlot = pCategory->mapItems[dwItemID];
+        delete rpSlot;
+        rpSlot = pItem;
     }
 }
 
@@ -859,10 +862,12 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
         case 34:
             if (ReadIntColumn(pLine))
             {
-                // BUG(CL-1060): only the record inside the object is filed; the object itself leaks.
-                CStallNetworkData* pGroup = new CStallNetworkData;
-                WORD wTidGroup = pGroup->ReadTidGroupMap(pLine, &separators);
-                m_mapFmnTidGroup.insert(std::make_pair(wTidGroup, pGroup->GetTidGroupData()));
+                // The row is read through a CStallNetworkData; only a copy of its record is filed.
+                CStallNetworkData group;
+                WORD wTidGroup = group.ReadTidGroupMap(pLine, &separators);
+                SFmnTidGroupMapRecord* pRecord = new SFmnTidGroupMapRecord(*group.GetTidGroupData());
+                if (!m_mapFmnTidGroup.insert(std::make_pair(wTidGroup, pRecord)).second)
+                    delete pRecord;
             }
             break;
 
@@ -901,13 +906,15 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
         case 38:
             if ((BYTE)ReadIntColumn(pLine))
             {
-                // BUG(CL-1059): the shop and the tab group are not checked for a miss.
+                // A row whose shop or tab group is unknown is skipped (the original does not test
+                // the lookups).
                 CRefMappingShopWithTabData mapping;
                 int nShopID = mapping.Parse(pLine, &separators);
                 LMap<DWORD, CRefShopdata*>::Type::iterator itShop = m_mapRefShop.find((DWORD)nShopID);
                 LMap<DWORD, CRefShopTabGroupData*>::Type::iterator itGroup =
                     m_mapRefShopTabGroup.find((DWORD)mapping.GetData()->nTabID);
-                itShop->second->AddTabGroup(itGroup->second);
+                if (itShop != m_mapRefShop.end() && itGroup != m_mapRefShopTabGroup.end())
+                    itShop->second->AddTabGroup(itGroup->second);
             }
             break;
 
@@ -924,35 +931,47 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
             if ((BYTE)ReadIntColumn(pLine))
             {
                 // The package goes into its tab's slot; the row object (and the package item it
-                // builds) is dropped. BUG(CL-1059): the tab and the package are not checked for a miss.
+                // builds) is dropped. A row whose tab or package is unknown fills no slot (the
+                // original does not test the lookups).
                 CRefShopGoodsData goods;
                 goods.ParseRecord(pLine, &separators);
-                CRefShopTabData* pTab = m_mapRefShopTab.find((DWORD)goods.GetData()->nTabID)->second;
-                CRefPackageItemData* pPackage = m_mapPackageItem.find((DWORD)goods.GetData()->nPackageID)->second;
-                pTab->SetGoodsSlot(pPackage, goods.GetData()->bySlotIndex);
-                goods.InitializeItem();
+                LMap<DWORD, CRefShopTabData*>::Type::iterator itTab =
+                    m_mapRefShopTab.find((DWORD)goods.GetData()->nTabID);
+                LMap<DWORD, CRefPackageItemData*>::Type::iterator itPackage =
+                    m_mapPackageItem.find((DWORD)goods.GetData()->nPackageID);
+                if (itTab != m_mapRefShopTab.end() && itPackage != m_mapPackageItem.end())
+                {
+                    itTab->second->SetGoodsSlot(itPackage->second, goods.GetData()->bySlotIndex);
+                    goods.InitializeItem();
+                }
             }
             break;
 
         case 41:
             if ((BYTE)ReadIntColumn(pLine))
             {
-                // BUG(CL-1059): the package is not checked for a miss.
+                // An unknown package gets no item (the original does not test the lookup).
                 CRefScrapOfPackageItemData* pScrap = new CRefScrapOfPackageItemData;
                 int nID = pScrap->Parse(pLine, &separators);
                 m_mapScrapOfPackageItem.insert(std::make_pair((DWORD)nID, pScrap));
-                m_mapPackageItem.find((DWORD)pScrap->m_Data.nPackageID)->second->AddItem(pScrap);
+                LMap<DWORD, CRefPackageItemData*>::Type::iterator itPackage =
+                    m_mapPackageItem.find((DWORD)pScrap->m_Data.nPackageID);
+                if (itPackage != m_mapPackageItem.end())
+                    itPackage->second->AddItem(pScrap);
             }
             break;
 
         case 42:
             if ((BYTE)ReadIntColumn(pLine))
             {
-                // BUG(CL-1059): the package is not checked for a miss.
+                // An unknown package gets no price (the original does not test the lookup).
                 CRefPricePolicyOfItem* pPrice = new CRefPricePolicyOfItem;
                 int nID = pPrice->Parse(pLine, &separators);
                 m_mapPricePolicyOfItem.insert(std::make_pair((DWORD)nID, pPrice));
-                m_mapPackageItem.find((DWORD)pPrice->GetData()->nPackageID)->second->ApplyPaymentData(pPrice);
+                LMap<DWORD, CRefPackageItemData*>::Type::iterator itPackage =
+                    m_mapPackageItem.find((DWORD)pPrice->GetData()->nPackageID);
+                if (itPackage != m_mapPackageItem.end())
+                    itPackage->second->ApplyPaymentData(pPrice);
             }
             break;
 
@@ -1052,11 +1071,16 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
         case 53:
             if ((BYTE)ReadIntColumn(pLine))
             {
-                // BUG(CL-1059): the group and the shop are not checked for a miss.
+                // A row whose group or shop is unknown is skipped (the original does not test the
+                // lookups).
                 CRefMappingShopGroup mapping;
                 WORD wGroupID = mapping.ParseRecord(pLine, &separators);
-                CRefShopGroupData* pGroup = m_mapRefShopGroup.find((DWORD)wGroupID)->second;
-                pGroup->AddShop(m_mapRefShop.find((DWORD)mapping.GetData()->nShopID)->second);
+                LMap<DWORD, CRefShopGroupData*>::Type::iterator itGroup =
+                    m_mapRefShopGroup.find((DWORD)wGroupID);
+                LMap<DWORD, CRefShopdata*>::Type::iterator itShop =
+                    m_mapRefShop.find((DWORD)mapping.GetData()->nShopID);
+                if (itGroup != m_mapRefShopGroup.end() && itShop != m_mapRefShop.end())
+                    itGroup->second->AddShop(itShop->second);
             }
             break;
 
@@ -1120,9 +1144,10 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
             {
                 if (IsToken(strToken, L"xxx") || IsToken(strToken, L""))
                     break;
-                // BUG(CL-1061): an unknown code name is not checked (NULL record).
+                // An unknown code name is skipped (the original reads through the NULL record).
                 CCharacterData* pStage = FindCharacterDataByCodeName(strToken);
-                m_mapStructUpgrade.insert(std::make_pair(dwStageKey, pStage->GetRecord()->dwID));
+                if (pStage)
+                    m_mapStructUpgrade.insert(std::make_pair(dwStageKey, pStage->GetRecord()->dwID));
             }
             break;
         }
@@ -1647,11 +1672,15 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
         {
             if (!ReadIntColumn(pLine))
                 break;
-            SCollectionBookItem* pItem = new SCollectionBookItem;
             LWString strToken;
             ReadTokenColumn(pLine, &strToken, &separators);
-            // BUG(CL-1062): an unknown object code name is not checked (NULL record).
-            pItem->dwObjectID = FindObjectRecordByCodeName(strToken)->dwID;
+            // A row naming an unknown object is skipped (the original reads through the NULL
+            // record).
+            SObjectDefinition* pObject = FindObjectRecordByCodeName(strToken);
+            if (!pObject)
+                break;
+            SCollectionBookItem* pItem = new SCollectionBookItem;
+            pItem->dwObjectID = pObject->dwID;
             ReadTokenColumn(pLine, &pItem->str04, &separators);
             ReadTokenColumn(pLine, &strToken, &separators);
             pItem->dwValue20 = (DWORD)ReadIntColumn(pLine);
@@ -1748,8 +1777,15 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
                 pEntry->n64MakePrice = ReadIntColumn(pLine);
                 pEntry->dwMakeGP     = (DWORD)ReadIntColumn(pLine);
                 pEntry->dwMakeMinutes = (DWORD)ReadIntColumn(pLine);
-                // BUG(CL-1602): an unknown item ID is dereferenced (GetItemData asserts and returns NULL).
-                bool bTypeId3332 = GetItemData(pEntry->dwItemID)->IsTypeId_3_3_3_2();
+                // A row of an unknown item is skipped (GetItemData asserts and returns NULL; the
+                // original reads through it).
+                const SItemRecord* pForgeItem = GetItemData(pEntry->dwItemID);
+                if (!pForgeItem)
+                {
+                    delete pEntry;
+                    break;
+                }
+                bool bTypeId3332 = pForgeItem->IsTypeId_3_3_3_2();
                 LMap<DWORD, SSiegeItemForgeRecord*>::Type::iterator it = m_mapSiegeItemForge.find(pEntry->dwFortressID);
                 if (it == m_mapSiegeItemForge.end())
                 {
@@ -1792,8 +1828,8 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
             if (ReadIntColumn(pLine))
             {
                 // The record of column 3 gets the slot of column 4 (column 2 in it); every row makes
-                // a level record for column 2 (BUG(CL-1602): a second one for a known key is not filed
-                // and leaks).
+                // a level record for column 2 unless the key has one (the original makes a second
+                // one, which is not filed and leaks).
                 DWORD dwLevelKey   = (DWORD)ReadIntColumn(pLine);
                 DWORD dwAbilityKey = (DWORD)ReadIntColumn(pLine);
                 BYTE  byIndex      = (BYTE)ReadIntColumn(pLine);
@@ -1812,7 +1848,8 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
                     pRecord->SetSlot(&slot, byIndex);
                     m_mapItemOptAbility.insert(std::make_pair(dwAbilityKey, pRecord));
                 }
-                m_mapItemOptLevel.insert(std::make_pair(dwLevelKey, new SItemOptLevelRecord));
+                if (m_mapItemOptLevel.find(dwLevelKey) == m_mapItemOptLevel.end())
+                    m_mapItemOptLevel.insert(std::make_pair(dwLevelKey, new SItemOptLevelRecord));
             }
             break;
 
@@ -1954,8 +1991,7 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
             else
             {
                 // The original prints the ANSI name through an empty debug function (0x49D620).
-                // BUG(CL-1611): the ids collected for the unknown name are not dropped; they go to
-                // the next name's quest as well.
+                listReferrers.clear();
             }
         }
     }
@@ -1993,12 +2029,14 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
     return TRUE;
 }
 
-// 0x8CB960. BUG(CL-1058): the whole file is read into the fixed 0x300-byte buffer without a size
-// check.
+// 0x8CB960. At most the 0x300 bytes of the buffer are read (the original reads the whole file into
+// it).
 void CGlobalDataManager::LoadBinaryData(IFileManager* pFM, const char* pszPath)
 {
     HANDLE hFile = pFM->Open(pszPath, GENERIC_READ, 0);                // slot 11
     DWORD dwSize = pFM->GetFileSize(hFile, NULL);                      // slot 35
+    if (dwSize > sizeof(m_abSilkData))
+        dwSize = sizeof(m_abSilkData);
     DWORD dwRead;
     pFM->Read(hFile, m_abSilkData, dwSize, &dwRead);                   // slot 18
     pFM->Close(hFile);                                                 // slot 17
@@ -2226,9 +2264,7 @@ namespace
     }
 }
 
-// 0x94DC00. BUG(CL-1063): the skill-id vectors of +0x190, the siege fortress rewards (+0x1F0), the
-// magic option assignments (+0x620) and the maps +0x19C..+0x1B4 / +0x5xx are not released here (the
-// destructor frees only their nodes).
+// 0x94DC00. The plain value maps (+0x19C..+0x1B4, +0x5xx, ...) are left to the destructor.
 void CGlobalDataManager::ReleaseAllData()
 {
     // The mastery slot tables first: their count is the mastery map's size.
@@ -2277,6 +2313,13 @@ void CGlobalDataManager::ReleaseAllData()
     DeleteMapValues(m_mapMessageTip);
 
     DeleteMapValues(m_mapSkillIdsByGroup);
+    DeleteMapValues(m_mapSkillIdsByMastery);
+    DeleteMapValues(m_mapSiegeFortressReward);
+    DeleteMapValues(m_mapSpecialItemRefs);
+    for (LList<SMagicOptionAssign*>::Type::iterator it = m_listMagicOptionAssign.begin();
+         it != m_listMagicOptionAssign.end(); ++it)
+        delete *it;
+    m_listMagicOptionAssign.clear();
     for (LMap<WORD, LVector<CSkillGroupData*>::Type*>::Type::iterator it = m_mapSkillGroups.begin();
          it != m_mapSkillGroups.end(); ++it)
     {
@@ -2305,6 +2348,7 @@ void CGlobalDataManager::ReleaseAllData()
     DeleteMapValues(m_mapMallHotItem);
     DeleteMapValues(m_mapLevelGold);
     DeleteMapValues(m_mapFmnCategoryTree);
+    DeleteMapValues(m_mapFmnTidGroup);
     DeleteMapValues(m_mapSiegeFortress);
     DeleteMapValues(m_mapEventZone);
     DeleteMapValues(m_mapStructure);
@@ -2735,10 +2779,11 @@ CMagicOptionData* CGlobalDataManager::FindMagicOption(DWORD dwId)
     return it != m_mapMagicOption.end() ? it->second : NULL;
 }
 
-// 0x938120. BUG(CL-1605): FindMagicOption's NULL is dereferenced.
+// 0x938120. NULL for an unknown id (the original dereferences FindMagicOption's NULL).
 SMagicOptionRecord* CGlobalDataManager::GetMagicOptionRecord(DWORD dwId)
 {
-    return FindMagicOption(dwId)->GetData();
+    CMagicOptionData* pOption = FindMagicOption(dwId);
+    return pOption ? pOption->GetData() : NULL;
 }
 
 // 0x926A20
@@ -2976,8 +3021,8 @@ void CGlobalDataManager::AllocateMasterySlotTables()
 }
 
 // 0x93FB50. The OrgObjCodeName of every item (2), character (5) or teleport building (20) record
-// becomes the ID of the record it names (dwOrgObjID); other data types do nothing. BUG(CL-1064): the
-// on-demand record of a known name is used without a NULL check.
+// becomes the ID of the record it names (dwOrgObjID); other data types do nothing. A known name whose
+// record cannot be read again is skipped (the original reads through the NULL record).
 void CGlobalDataManager::ResolveLinkedObjectIds(int nDataType)
 {
     if (nDataType == 2)
@@ -2989,8 +3034,10 @@ void CGlobalDataManager::ResolveLinkedObjectIds(int nDataType)
                 continue;
             LHashMap<LString, DWORD>::Type::iterator itName =
                 m_pItemIdByName->find(WideToLString(pRecord->strOrgObjCodeName));
-            if (itName != m_pItemIdByName->end())
-                pRecord->dwOrgObjID = FindItemDataOnDemand(itName->second)->GetRecord()->dwID;
+            if (itName == m_pItemIdByName->end())
+                continue;
+            if (CItemData* pOrg = FindItemDataOnDemand(itName->second))
+                pRecord->dwOrgObjID = pOrg->GetRecord()->dwID;
         }
     }
     else if (nDataType == 5)
@@ -3003,8 +3050,10 @@ void CGlobalDataManager::ResolveLinkedObjectIds(int nDataType)
                 continue;
             LHashMap<LString, DWORD>::Type::iterator itName =
                 m_pCharacterIdByName->find(WideToLString(pRecord->strOrgObjCodeName));
-            if (itName != m_pCharacterIdByName->end())
-                pRecord->dwOrgObjID = FindCharacterDataOnDemand(itName->second)->GetRecord()->dwID;
+            if (itName == m_pCharacterIdByName->end())
+                continue;
+            if (CCharacterData* pOrg = FindCharacterDataOnDemand(itName->second))
+                pRecord->dwOrgObjID = pOrg->GetRecord()->dwID;
         }
     }
     else if (nDataType == 20)
@@ -3024,8 +3073,8 @@ void CGlobalDataManager::ResolveLinkedObjectIds(int nDataType)
 }
 
 // 0x94CCB0. Rows with a nonzero service column: the object code name (its ID goes to *pdwResult),
-// two ANSI values and a priority, filed by the object's ID. BUG(CL-1064): an unknown code name is
-// only asserted, then dereferenced.
+// two ANSI values and a priority, filed by the object's ID. A row naming an unknown object is
+// skipped after the assert (the original reads through the NULL record).
 void CGlobalDataManager::ParseObjectVariant(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators,
                                             DWORD* pdwResult)
 {
@@ -3037,6 +3086,8 @@ void CGlobalDataManager::ParseObjectVariant(CStringProcessW* pLine, STRING_SEPAR
     SObjectDefinition* pObjData = FindObjectRecordByCodeName(strToken);
     if (!pObjData && !BSAssertDialog(__LINE__, __FILE__, "pObjData"))
         __debugbreak();
+    if (!pObjData)
+        return;
     *pdwResult = pObjData->dwID;
 
     SObjectVariant variant;
@@ -3177,8 +3228,7 @@ CLevelData* CGlobalDataManager::FindLevelData(BYTE byLevel)
 SLevelRecord* CGlobalDataManager::GetLevelData(BYTE byLevel)
 {
     CLevelData* pLevel = FindLevelData(byLevel);
-    // BUG(CL-2115): the original calls GetData on the NULL of an unknown level (a pointer to
-    // address 8); the port returns NULL.
+    // NULL for an unknown level (the original calls GetData on the NULL, a pointer to address 8).
     if (pLevel == NULL)
         return NULL;
     return pLevel->GetData();
@@ -3433,8 +3483,8 @@ void CGlobalDataManager::RebuildSkillLinks(SPlayerSkillLists* pLists)
     BuildSkillChains();
 }
 
-// 0x9509B0. BUG(CL-1600): the line of a required skill group and the slot table of a required
-// skill's mastery are used without a check (no learnable skill in that group / no such mastery).
+// 0x9509B0. A required skill group without a learnable skill and a required skill whose mastery has
+// no slot table are skipped (the original uses them unchecked).
 void CGlobalDataManager::BuildSkillLevelLinks()
 {
     // The learnable skills by group.
@@ -3479,7 +3529,10 @@ void CGlobalDataManager::BuildSkillLevelLinks()
             {
                 if (!pRecord->adwReqLearnSkill[nReq])
                     continue;
-                SkillsById* pLine = lines.find(pRecord->adwReqLearnSkill[nReq])->second;
+                SkillLines::iterator itLine = lines.find(pRecord->adwReqLearnSkill[nReq]);
+                if (itLine == lines.end())
+                    continue;
+                SkillsById* pLine = itLine->second;
                 for (SkillsById::iterator itReq = pLine->begin(); itReq != pLine->end(); ++itReq)
                 {
                     CSkillData* pRequired = itReq->second;
@@ -3488,7 +3541,7 @@ void CGlobalDataManager::BuildSkillLevelLinks()
                         continue;
                     pSkill->AddPreviousLevel(pRequired);
                     SMasterySlotTable* pTable = FindMasterySlotTable(pRequiredRecord->adwReqCommonMastery[0]);
-                    if (pTable->ContainsSkill(pRequiredRecord->dwID))
+                    if (pTable && pTable->ContainsSkill(pRequiredRecord->dwID))
                         pRequired->AddNextLevel(pSkill);
                 }
             }
@@ -3574,14 +3627,17 @@ CRefShopGroupData* CGlobalDataManager::FindShopGroupByNpcId(DWORD dwNpcId)
 }
 
 // 0x9413F0. NPC -> shop group -> shops -> tab groups -> tabs -> goods (up to the first empty slot)
-// -> package items. BUG(CL-1601): a special NPC without a shop group, and an item id without a
-// record, are dereferenced unchecked.
+// -> package items. A special NPC without a shop group and an item id without a record are skipped
+// (the original dereferences them unchecked).
 void CGlobalDataManager::AssignShopNpcIdsToItems()
 {
     for (size_t nNpc = 0; nNpc < m_vecSpecialNpc.size(); ++nNpc)
     {
         DWORD dwNpcId = *m_vecSpecialNpc[nNpc];
-        LVector<CRefShopdata*>::Type& vecShops = FindShopGroupByNpcId(dwNpcId)->GetData()->vecShops;
+        CRefShopGroupData* pShopGroup = FindShopGroupByNpcId(dwNpcId);
+        if (!pShopGroup)
+            continue;
+        LVector<CRefShopdata*>::Type& vecShops = pShopGroup->GetData()->vecShops;
         for (LVector<CRefShopdata*>::Type::iterator itShop = vecShops.begin(); itShop != vecShops.end(); ++itShop)
         {
             LVector<CRefShopTabGroupData*>::Type& vecTabGroups = (*itShop)->GetData()->vecTabGroups;
@@ -3597,7 +3653,11 @@ void CGlobalDataManager::AssignShopNpcIdsToItems()
                     {
                         CSOPackageItem::ItemVec& vecItems = *(*itGoods)->GetItems();
                         for (size_t i = 0; i < vecItems.size(); ++i)
-                            FindItemDataOnDemand(vecItems[i]->GetRefItemId())->GetRecord()->dwShopNpcID = dwNpcId;
+                        {
+                            CItemData* pItemData = FindItemDataOnDemand(vecItems[i]->GetRefItemId());
+                            if (pItemData)
+                                pItemData->GetRecord()->dwShopNpcID = dwNpcId;
+                        }
                     }
                 }
             }
@@ -3693,11 +3753,10 @@ void CGlobalDataManager::SetFortressStateFlag(BYTE byFlag, BOOL bSet)
 {
     for (LMap<DWORD, BYTE>::Type::iterator it = m_mapFortressState.begin(); it != m_mapFortressState.end(); ++it)
     {
-        // BUG(CL-1958): clearing toggles the bits (XOR), so a bit that was not set gets set.
         if (bSet)
             it->second |= byFlag;
         else
-            it->second ^= byFlag;
+            it->second &= (BYTE)~byFlag;
     }
 }
 

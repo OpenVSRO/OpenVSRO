@@ -10209,8 +10209,8 @@ SR_GameServer	0x5d13c0	sub_5D13C0	CGuild::HasMemberWithSiegeAuthority
 SR_GameServer	0x5cc840	sub_5CC840	CGuildManager::OnGPHistoryPopped
 SR_GameServer	0x5ca3b0	sub_5CA3B0	CGuildManager::OnGuildCreated
 SR_GameServer	0x5cb1e0	sub_5CB1E0	CGuildManager::OnGuildWarWon
-SR_GameServer	0x5d0090	sub_5D0090	GuildMember::SetCharName
-SR_GameServer	0x5c5570	sub_5C5570	CGuild::SetMemberCharName
+SR_GameServer	0x5d0090	sub_5D0090	GuildMember::SetNickname
+SR_GameServer	0x5c5570	sub_5C5570	CGuild::SetMemberNickname
 SR_GameServer	0x5d61e0	sub_5D61E0	CMessenger::FreePtr
 SR_GameServer	0x5d6380	sub_5D6380	CMessenger::Load
 SR_GameServer	0x5d6830	sub_5D6830	CMessenger::FindFriend
@@ -10333,7 +10333,7 @@ SR_GameServer	0x6bc4b0	sub_6BC4B0	CReferenceData::PickThiefMonster
 SR_GameServer	0x6bc760	sub_6BC760	CReferenceData::PickHunterMonster
 SR_GameServer	0x5cbb00	sub_5CBB00	CGuildManager::OnGuildRenamed
 SR_GameServer	0x5cbdd0	sub_5CBDD0	CGuildManager::OnMemberNameUpdated
-SR_GameServer	0x5cc070	sub_5CC070	CGuildManager::OnMemberCharRenamed
+SR_GameServer	0x5cc070	sub_5CC070	CGuildManager::OnMemberNicknameChanged
 SR_GameServer	0x5d7620	sub_5D7620	Messenger_RequestAddFriend
 SR_GameServer	0x5e0c80	sub_5E0C80	CTrainingCampManager::OnMemberNameUpdated
 SR_GameServer	0x865d50	sub_865D50	CPackageItem::ReduceStockQuantity
@@ -14295,6 +14295,7 @@ SR_ShardManager	0x40b4e0	CGlobalManager::CGlobalManager	CShardManager::CShardMan
 SR_ShardManager	0x4cf2c0	RefData_BuildRefEventZone	CRefInstanceGenerator::BuildLoaded<&CRefInstanceGenerator::AddRowUniqueStream<RefTeleportLinkedEvent,CRefOwnerMap<std::map<unsigned long,RefTeleportLinkedEvent *,std::less<unsigned long>,std::allocator<std::pair<unsigned long const ,RefTeleportLinkedEvent *> > > >,208> >
 SR_ShardManager	0x4d2380	RefData_AddRowRefEventZone	CRefInstanceGenerator::AddRowUniqueStream<RefTeleportLinkedEvent,CRefOwnerMap<std::map<unsigned long,RefTeleportLinkedEvent *,std::less<unsigned long>,std::allocator<std::pair<unsigned long const ,RefTeleportLinkedEvent *> > > >,208>
 SR_ShardManager	0x402af0	CMsg::Read_BYTE	CMsg::Read<unsigned char>
+SR_ShardManager	0x403b20	CASChat_Helper_40B650	ServerFramework::CMassiveMsg::WriteString
 SR_ShardManager	0x403e50	CMsg::Read_4076C0	CMsg::Read<unsigned char>
 SR_ShardManager	0x403e70	CMsg::Read_4076C0_403E70	CMsg::Read<unsigned long>
 SR_ShardManager	0x40b2a0	CMsg::Read_Crest256	CMsg::Read<CREST_DATA>

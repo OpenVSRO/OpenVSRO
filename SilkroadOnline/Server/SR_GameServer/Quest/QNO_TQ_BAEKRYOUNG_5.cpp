@@ -69,8 +69,8 @@ int CQNO_TQ_BAEKRYOUNG_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* p
 // shown. Kind 1: the spots. Kind 2, status 4: page 1 (page 2) with the answer 5 needs a free
 // inventory slot ("_05" without one), gives the item (AddItem_EXT), prepares the quest data and
 // starts the quest with "_02"; another answer "_03"; page 2 closes. Kind 2 otherwise: page 2
-// sends the chat "_09", then page 0 or 2 closes the menu and updates the spots. The binary
-// returns void: eax is the last call's result here (0 on the paths that end on a test).
+// sends the chat "_09", then page 0 or 2 closes the menu and updates the spots. When status is not 4,
+// other pages leave the status in AL (8E1B14 subtracts 2 from EBX, not EAX).
 int CQNO_TQ_BAEKRYOUNG_5::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -101,14 +101,15 @@ int CQNO_TQ_BAEKRYOUNG_5::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind,
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
-    if (pPlayer->GetQuestStatus(m_dwID) != 4)
+        return (int)((DWORD)nKind - 2);
+    BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+    if (byStatus != 4)
     {
         DWORD dwPage = pMenu->m_dwPage;
         if (dwPage)
         {
             if (dwPage != 2)
-                return 0;
+                return byStatus;
             pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_5_09", 1,
                                            0);
         }
@@ -118,7 +119,7 @@ int CQNO_TQ_BAEKRYOUNG_5::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind,
     if (pMenu->m_dwPage != 1)
     {
         if (pMenu->m_dwPage != 2)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
@@ -167,7 +168,7 @@ int CQNO_TQ_BAEKRYOUNG_5::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pMenu->m_dwPage == 1)
     {
         pMenu->m_dwPage = 3;

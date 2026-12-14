@@ -112,7 +112,7 @@ private:
 
     // The skinned vertex of source vertex nVertex (shared by 0xBE28D0 and 0xBE2F80): position, normal and
     // uv from m_vec44 and the bone slots / weight from its two influences, adding unknown bones to the
-    // palette. pnSocketIndex / anBoneSlots carry the original's stale locals (see the callers).
+    // palette. pnSocketIndex / anBoneSlots are the callers' per-vertex locals.
     void BuildSkinnedVertex(CRTBranch* pBranch, CPrimMesh* pMesh, int nVertex, int* pnSocketIndex,
                             int anBoneSlots[2], SkinnedVertex* pOut);
     // The LOD paths' remap lookup (inlined find 0xBD3DE0): the block vertex already made for dwKey, FALSE

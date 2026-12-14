@@ -88,7 +88,8 @@ public:                                                                         
     static T* Alloc()                                                                       \
     {                                                                                       \
         T* p = s_Pool.Alloc();                                                              \
-        p->m_bInUse = 1;                                                                    \
+        if (p)                                                                              \
+            p->m_bInUse = 1;                                                                \
         return p;                                                                           \
     }                                                                                       \
                                                                                             \

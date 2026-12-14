@@ -156,10 +156,10 @@ void CCamerWorkingObject::Render()
     IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
 
     // The states touched below, saved (texture-stage states from the cache, else from the device).
-    DWORD dwColorOp = g_RStateMgr.m_adwTextureStageState[D3DTSS_COLOROP];
+    DWORD dwColorOp = g_RStateMgr.GetCachedTextureStageState(0, D3DTSS_COLOROP);
     if (dwColorOp == CRStateMgr::kInvalidState)
         pDevice->GetTextureStageState(0, D3DTSS_COLOROP, &dwColorOp);
-    DWORD dwColorArg1 = g_RStateMgr.m_adwTextureStageState[D3DTSS_COLORARG1];
+    DWORD dwColorArg1 = g_RStateMgr.GetCachedTextureStageState(0, D3DTSS_COLORARG1);
     if (dwColorArg1 == CRStateMgr::kInvalidState)
         pDevice->GetTextureStageState(0, D3DTSS_COLORARG1, &dwColorArg1);
     DWORD dwLighting;

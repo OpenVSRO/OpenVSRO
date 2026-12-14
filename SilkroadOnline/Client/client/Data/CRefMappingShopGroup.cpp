@@ -5,15 +5,18 @@
 #include "client/Data/CRefShopGroupData.h"
 #include "client/Data/CRefShopdata.h"
 
-// 0x980730. BUG(CL-1603): an unknown group or shop code name is dereferenced.
+// 0x980730. An unknown group or shop code name gives the id 0xFFFF / -1, which the loader skips
+// (the original reads through the NULL record).
 WORD CRefMappingShopGroup::ParseRecord(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators)
 {
     LWString strToken;
 
     nService = pLine->ReadInt(NULL, true);
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    wGroupID = g_GlobalDataManager.FindShopGroupByName(strToken)->GetData()->wGroupID;
+    CRefShopGroupData* pGroup = g_GlobalDataManager.FindShopGroupByName(strToken);
+    wGroupID = pGroup ? pGroup->GetData()->wGroupID : 0xFFFF;
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    nShopID = g_GlobalDataManager.FindShopByName(strToken)->GetData()->nID;
+    CRefShopdata* pShop = g_GlobalDataManager.FindShopByName(strToken);
+    nShopID = pShop ? pShop->GetData()->nID : -1;
     return wGroupID;
 }

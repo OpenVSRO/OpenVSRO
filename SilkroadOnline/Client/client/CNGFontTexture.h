@@ -77,15 +77,14 @@ public:
     // 0x475D10: the colour of slot nSlot (SLOT_NORMAL also sets the current one).
     void SetColorSlot(int nSlot, DWORD dwColor);
     // 0x477430 / 0x4774F0 / 0x477690: set / add / remove style bits of slot nSlot; a change of the
-    // current style lays the text out again. BUG(CL-1312): ClearMaskSlot ignores SLOT_CURRENT (as the
-    // CGFontTexture twin).
+    // current style lays the text out again.
     void SetMaskSlot(int nSlot, DWORD dwMask);
     void AddMaskSlot(int nSlot, DWORD dwMask);
     void ClearMaskSlot(int nSlot, DWORD dwMask);
     // 0x4775B0: any of the bits dwMask set in slot nSlot (SLOT_ALL: in every state slot).
     bool HasMaskInSlot(int nSlot, DWORD dwMask) const;
-    // 0x475DD0: the colour and style of state nState (0..3) become the current ones; another value is
-    // taken as the style itself (BUG(CL-2008)). The text is laid out again when the style changed.
+    // 0x475DD0: the colour and style of state nState (0..3) become the current ones; another value
+    // changes nothing. The text is laid out again when the style changed.
     void SelectState(int nState);
 
     // 0x475C20: drop the laid-out glyphs (each back to the glyph cache); the extent 0.

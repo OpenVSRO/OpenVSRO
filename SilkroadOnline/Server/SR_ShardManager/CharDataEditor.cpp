@@ -1,6 +1,7 @@
 #include "SR_ShardManager/CharDataEditor.h"
 
 #include <stdarg.h>
+#include <string.h>
 #include <strsafe.h>
 
 #include "BSLib/BSDebug.h"
@@ -324,7 +325,7 @@ bool CCharDataSelector::Execute()
     }
     if (query.m_bNoRow == 1 && m_byQueryType != 20)
     {
-        m_pReply->WriteString((std::string("No Result")).c_str());
+        m_pReply->WriteString(std::string("No Result"));
         m_byResult = AQ_RESULT_NOT_FOUND;
         return false;
     }
@@ -636,7 +637,6 @@ struct CDE_ITEM_EDIT
     BYTE        byType;
     bool        bGuild;         // the owner check is "game servers stopped", not "offline"
     bool        bDeleteReadsID; // the deletion also reads the RefItemID and the serial
-    bool        bCheckRowOwner; // add / edit check the owner name of the item row
     const char* pszDelete;
     const char* pszDeleteDesc;
     const char* pszEdit;
@@ -654,7 +654,7 @@ struct CDE_ITEM_EDIT
 
 const CDE_ITEM_EDIT s_aItemEdit[] =
 {
-    { 9, false, true, false,
+    { 9, false, true,
       "exec _SMC_DEL_ITEM 0, '%s', %d",
       "Deleting Character[%s] Inventory Item[Slot: %d]",
       "exec _SMC_EDIT_ITEM 0, " CDE_EDIT_ITEM_ARGS,
@@ -662,7 +662,7 @@ const CDE_ITEM_EDIT s_aItemEdit[] =
       "exec _SMC_ADD_ITEM 0, " CDE_ADD_ITEM_ARGS,
       "Adding Character[%s] Inventory Item[RefID: %d]",
       NULL, NULL },
-    { 10, false, false, true,
+    { 10, false, false,
       "exec _SMC_DEL_ITEM 1, '%s', %d",
       "Deleting Character[%s] Chest Item[Slot: %d]",
       "exec _SMC_EDIT_ITEM 1, " CDE_EDIT_ITEM_ARGS,
@@ -672,7 +672,7 @@ const CDE_ITEM_EDIT s_aItemEdit[] =
       "exec _SMC_EDIT_USERGOLD '%s', %I64d",
       "Modifying Character[%s] Chest Gold[NewGold: %I64d]" },
     // The guild chest deletion uses the text of the character chest.
-    { 11, true, false, true,
+    { 11, true, false,
       "exec _SMC_DEL_ITEM 2, '%s', %d",
       "Deleting Character[%s] Chest Item[Slot: %d]",
       "exec _SMC_EDIT_ITEM 2, " CDE_EDIT_ITEM_ARGS,
@@ -682,7 +682,7 @@ const CDE_ITEM_EDIT s_aItemEdit[] =
       "exec _SMC_EDIT_GUILDGOLD '%s', %I64d",
       "Modifying Guild[%s] Chest Gold[NewGold: %I64d]" },
     // The avatar inventory uses the texts of the inventory.
-    { 19, false, true, false,
+    { 19, false, true,
       "exec _SMC_DEL_ITEM 3, '%s', %d",
       "Deleting Character[%s] Inventory Item[Slot: %d]",
       "exec _SMC_EDIT_ITEM 3, " CDE_EDIT_ITEM_ARGS,
@@ -707,7 +707,8 @@ bool ReadItemEdit(CCharDataEditor* pEditor, CMsg* pMsg, CDE_TEXT& text)
     std::string strName;
     *pMsg >> pEditor->m_byItemOp;
     *pMsg >> strName;
-    if (!IsValidName(strName))
+    if (!pEdit || strName.empty() || strName.find('\0') != std::string::npos ||
+        strName.find("'") != std::string::npos || !IsValidName(strName))
         return false;
     if (pEdit->bGuild ? !CCharDataEditor::CheckGameServersStopped(pEditor)
                       : !CCharDataEditor::CheckNotInGame(pEditor, strName))
@@ -734,12 +735,15 @@ bool ReadItemEdit(CCharDataEditor* pEditor, CMsg* pMsg, CDE_TEXT& text)
     }
     if (byOp == 3 || byOp == 2)
     {
-        // BUG(SM-341): the owner and creator names of the row go into the statement
-        // unchecked (the owner only for the chests is checked); the in-game check covers the
-        // message name only.
-        CDE_ITEM item;
+        // SM-341: the row must refer to the owner checked above.
+        CDE_ITEM item = { 0 };
         *pMsg >> item;
-        if (pEdit->bCheckRowOwner && !IsValidName(std::string(item.szOwner)))
+        if (!memchr(item.szOwner, 0, sizeof(item.szOwner)) ||
+            !memchr(item.szCreaterName, 0, sizeof(item.szCreaterName)) ||
+            strName != item.szOwner || item.byMagParamNum > _countof(item.aqwMagParam))
+            return false;
+        if (item.szCreaterName[0] &&
+            (strchr(item.szCreaterName, '\'') || !IsValidName(std::string(item.szCreaterName))))
             return false;
         if (byOp == 3)
         {
@@ -1136,18 +1140,21 @@ bool CCharDataEditor::BuildReply()
     {
         // The web DB keeps the character names: 0x6210 {shard, JID, new name, old name} to the
         // GlobalManager.
-        CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
-        pMsg->SetOpcode(0x6210);
-        // The shard ID of the body of this server (g_pSelfBody 0x8588B4).
-        pMsg->WriteBytes(&g_pSelfBody->pShard->wID, 2);
-        pMsg->WriteBytes(&m_dwJID, 4);
-        *pMsg << m_strNewName;
-        *pMsg << m_strOldName;
-        if (!g_pMainProcess)
-            BSAssertFail();
-        WORD wGlobalManagerID = g_pSelfBody->pDivision->wGlobalManagerID;
-        if (!ServerFramework::RelayMsgToBody_6008(g_pMainProcess, pMsg, wGlobalManagerID,
-                                                  0, 0, 0))
+        CMsg* pMsg = g_pMainProcess ? g_pBSNet->AllocMsg(FALSE) : NULL;
+        bool sent = false;
+        if (pMsg)
+        {
+            pMsg->SetOpcode(0x6210);
+            // The shard ID of the body of this server (g_pSelfBody 0x8588B4).
+            pMsg->WriteBytes(&g_pSelfBody->pShard->wID, 2);
+            pMsg->WriteBytes(&m_dwJID, 4);
+            *pMsg << m_strNewName;
+            *pMsg << m_strOldName;
+            WORD wGlobalManagerID = g_pSelfBody->pDivision->wGlobalManagerID;
+            sent = ServerFramework::RelayMsgToBody_6008(g_pMainProcess, pMsg, wGlobalManagerID,
+                                                        0, 0, 0);
+        }
+        if (!sent)
         {
             LogPrintf(0x2000001, "Failed To Change Character Name of WebDB[JID: %d, Old: %s, "
                       "New: %s]", m_dwJID, m_strOldName.c_str(), m_strNewName.c_str());

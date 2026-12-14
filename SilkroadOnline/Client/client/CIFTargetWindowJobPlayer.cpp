@@ -106,9 +106,7 @@ void CIFTargetWindowJobPlayer::SetTarget(DWORD dwTargetId)
         return;
     const SJobInfo& job = s_aJobs[byJobKind - 1];
     m_resource.FindValueByKey(CONTROL_JOB_ICON, true)->SetPrimaryTextureName(LString(job.pszIcon), 0, 0);
-    // BUG(CL-2186): a country other than 0 / 1 leaves the name key unset (the original formats an
-    // uninitialized buffer here as in CIFPlayerInfo).
-    wchar_t szNameKey[256] = L"";
+    wchar_t szNameKey[256] = L"";   // empty for a country other than 0 / 1
     if ( byCountry <= 1 )
         swprintf_s(szNameKey, 256, job.apszNameFormat[byCountry], pUser->GetJobLevel());
     m_resource.FindValueByKey(CONTROL_JOB_NAME, true)->SetText(g_TextStringManager.GetText(szNameKey)->c_str());

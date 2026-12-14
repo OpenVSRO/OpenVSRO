@@ -437,12 +437,12 @@ void CIFWnd::RebuildGeometry()
     m_aVertices[1].x = fRight; m_aVertices[1].y = fTop;
     m_aVertices[2].x = fRight; m_aVertices[2].y = fBottom;
     m_aVertices[3].x = fLeft;  m_aVertices[3].y = fBottom;
-    m_aVertices[4].x = fLeft;  m_aVertices[4].y = fBottom;   // BUG(CL-1036): does not close at the top
+    m_aVertices[4].x = fLeft;  m_aVertices[4].y = fTop;
     m_aVertices[5].x = fLeft;  m_aVertices[5].y = fTop;
     m_aVertices[6].x = fRight; m_aVertices[6].y = fTop;
     m_aVertices[7].x = fRight; m_aVertices[7].y = fBottom;
     m_aVertices[8].x = fLeft;  m_aVertices[8].y = fBottom;
-    m_aVertices[9].x = fLeft;  m_aVertices[9].y = fBottom;   // BUG(CL-1036)
+    m_aVertices[9].x = fLeft;  m_aVertices[9].y = fTop;
 
     OnContentChanged();
 }
@@ -833,7 +833,9 @@ void CIFWnd::SeekAnimationTime(DWORD dwTime)
     StopAnimationTimers();
     DWORD dwFrameTime = m_animSettings.dwFrameTime;
     DWORD dwCycle = dwFrameTime * m_animSettings.byFrameCount;
-    // BUG(CL-1037): a zero frame time or frame count divides by zero here.
+    // An animation without frames or frame time does not move (the original divides by zero).
+    if ( !dwCycle )
+        return;
     DWORD dwPos = m_animSettings.bDelayInCycle ? dwTime % (dwCycle + m_animSettings.dwRestartDelay)
                                                : dwTime % dwCycle;
     if ( dwPos >= dwCycle )

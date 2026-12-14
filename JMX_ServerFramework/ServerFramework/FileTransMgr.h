@@ -105,8 +105,7 @@ public:
     // and sends the 0x6004 request. Returns the queue length, 0 when empty, -1 when the engine
     // refused the transfer.
     int SendFrontQueuedFile();
-    // FileXfer_CheckQueueFrontValid (0x45b2a0): reads the queue front for a received file
-    // (throws when the queue is empty) and returns TRUE.
+    // FileXfer_CheckQueueFrontValid (0x45b2a0): reject a receive completion without a file.
     BOOL CheckQueueFront(IFile* pFile);
 
 public:
@@ -151,6 +150,7 @@ typedef CFileTransMgr<CUncompDummy, CPackerDummy> CFileTransMgrDefault;
 extern CFileTransMgrDefault g_FileTransMgr;
 // 0x53B9CC: the files to receive, built by BuildRecvQueueAndStart.
 extern FileTransEntryList g_FileTransPendingList;
+void FileXfer_ClearPendingFiles();
 // 0x4F8334: directory below the module directory that received files go to (also used by
 // ServerProcess_SendFileTo for served files).
 extern std::string g_strFileTransDir;

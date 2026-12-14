@@ -431,7 +431,8 @@ int CNIFUnderMenuBar::OnBindControls(const int* /*pInfo*/, const void* /*pArgume
     }
 
     // The scratch slot of DefaultReject's swap.
-    // BUG(CL-2024): the original allocates 0x6C0 bytes for the 0x6C8-byte CIFSlotWithHelp.
+    // The block is sizeof(CIFSlotWithHelp) (the original allocates 0x6C0 bytes for the 0x6C8-byte
+    // CIFSlotWithHelp).
     void* pBlock = MemCacheAlloc(sizeof(CIFSlotWithHelp));
     m_pScratchSlot = pBlock ? new (pBlock) CIFSlotWithHelp() : NULL;
     m_pScratchSlot->OnCreate(0);

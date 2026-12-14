@@ -217,7 +217,8 @@ void CIFPML::UnescapeQuotedString(LWString* pstrText)
         return;
     *pstrText = pstrText->substr(1, pstrText->size() - 2);
     // A doubled quote loses its second half (the character after it is not tested again).
-    // BUG(CL-2185): the original's checked iterator throws out_of_range when the text ends in "".
+    // The index loop stops at the end (the original's checked iterator throws out_of_range when the
+    // text ends in "").
     for ( LWString::size_type i = 0; i < pstrText->size(); ++i )
     {
         if ( (*pstrText)[i] != kQuote )

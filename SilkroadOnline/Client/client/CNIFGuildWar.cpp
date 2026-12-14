@@ -235,13 +235,13 @@ void CNIFGuildWar::ClearPendingWars()
     m_vecWarIds.clear();
 }
 
-// 0x5B2A20: the war record is not tested for NULL (BUG(CL-2016)).
+// 0x5B2A20: without a war record the timer is not started (the original reads through NULL).
 void CNIFGuildWar::AddPendingWar(DWORD dwWarId)
 {
     m_vecWarIds.push_back(dwWarId);
     SHostileGuildWar* pWar = static_cast<SHostileGuildWar*>(g_charDependentData.FindHostileGuild(dwWarId));
     RefreshEntryRows();
-    if ( !HasTimer(TIMER_TIME_LEFT) && pWar->dwField3C != TIME_UNLIMITED )
+    if ( pWar && !HasTimer(TIMER_TIME_LEFT) && pWar->dwField3C != TIME_UNLIMITED )
         AddTimer(TIMER_TIME_LEFT, 1000);
 }
 

@@ -126,7 +126,6 @@ bool CGuildWindow::Create(HINSTANCE hInstance, CWindowBase* pParent)
     CertShardList* pShards = g_pSMArch->GetShardList();
     for (CertShardList::iterator it = pShards->begin(); it != pShards->end(); ++it)
     {
-        // BUG(SMCUD-010): the shard name is the format of the combo text.
         ComboBox_AddStringFmtWithData(m_hShard, (*it)->wID, "%s", (*it)->szName);
     }
     ComboBox_SetCurSel(m_hShard, 0);
@@ -139,13 +138,13 @@ bool CGuildWindow::Create(HINSTANCE hInstance, CWindowBase* pParent)
     ListView_InsertColumnA_2(m_hMemberList, 5, "Member Class", 100, 0);
     ListView_InsertColumnA_2(m_hMemberList, 6, "Permission", 300, 0);
     ListView_InsertColumnA_2(m_hMemberList, 7, "GuildNick", 100, 0);
-    // BUG(SMCUD-041): the alliance list's columns go on with the member list's numbers (8..12)
-    // as their subitems, while its rows fill the subitems 0..4.
-    ListView_InsertColumnA_2(m_hAllianceList, 8, "Num", 50, 0);
-    ListView_InsertColumnA_2(m_hAllianceList, 9, "Name", 100, 0);
-    ListView_InsertColumnA_2(m_hAllianceList, 10, "Level", 50, 0);
-    ListView_InsertColumnA_2(m_hAllianceList, 11, "Foundation Date", 150, 0);
-    ListView_InsertColumnA_2(m_hAllianceList, 12, "Gathered SP", 100, 0);
+    // The alliance list's columns are its subitems 0..4, which its rows fill (the original goes
+    // on with the member list's numbers 8..12).
+    ListView_InsertColumnA_2(m_hAllianceList, 0, "Num", 50, 0);
+    ListView_InsertColumnA_2(m_hAllianceList, 1, "Name", 100, 0);
+    ListView_InsertColumnA_2(m_hAllianceList, 2, "Level", 50, 0);
+    ListView_InsertColumnA_2(m_hAllianceList, 3, "Foundation Date", 150, 0);
+    ListView_InsertColumnA_2(m_hAllianceList, 4, "Gathered SP", 100, 0);
     return true;
 }
 

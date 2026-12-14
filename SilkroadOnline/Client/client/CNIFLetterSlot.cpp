@@ -140,8 +140,6 @@ void CNIFLetterSlot::SetLetter(SStoredEntry* pLetter)
         nHour -= 12;
         strHalfDay = *g_TextStringManager.GetText(L"UIIT_STT_LETTER_AFTEMOON");
     }
-    // BUG(CL-2020): the original passes the address of the string's buffer union for %s, which is
-    // the text only while it is shorter than 8 characters (else the heap pointer is printed as text).
     m_pDate->SetTextFormatted(L"%0.2d-%0.2d-%0.2d %s %0.2d:%0.2d",
                               (int)(dwTime & 0x3F), (int)((dwTime >> 6) & 0x0F), (int)((dwTime >> 10) & 0x1F),
                               strHalfDay.c_str(), nHour, (int)((dwTime >> 20) & 0x3F));

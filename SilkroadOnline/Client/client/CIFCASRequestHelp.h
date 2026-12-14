@@ -89,8 +89,8 @@ public:
     LWString            m_strCharName;      // +0x7B4 edit 31
     LWString            m_strEmail;         // +0x7D0 edit 32
     LWString            m_strContents;      // +0x7EC edit 33
-    CIFStatic*          m_pTitle;           // +0x808 never set by the original
-    CIFWnd*             m_pDragArea;        // +0x80C never set by the original
+    CIFStatic*          m_pTitle;           // +0x808 never created (NULL; the original leaves it unset)
+    CIFWnd*             m_pDragArea;        // +0x80C never created (NULL; the original leaves it unset)
 
 private:
     CIFCASRequestHelp(const CIFCASRequestHelp&);            // not defined

@@ -1,4 +1,5 @@
 #include "SR_GameServer/Game.h"
+#include "EngineCommon/EngineMath.h"
 #include "SR_GameServer/GameEventArg.h"
 
 #include <hash_map>
@@ -122,7 +123,7 @@ void* CGameWorldMgr::SpawnMonsterAt(const char* pszCodeName, GOBJ_PLACE* pPlace,
     }
     float fRandom = (float)((double)rand() / 32767.0);
     double dDegrees = fRandom * 360.0;
-    float fAngle = (float)((dDegrees + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((dDegrees + 0.0) * EngineAngle::RadiansPerDegree);
     void* pAI = GetSingleton_CGameAI()->FindForRef(
         reinterpret_cast<const RefObjCommon*>(pRefObj), byFlags);
     return GetSingleton_CGameWorldMgr()->SpawnMonster(
@@ -732,13 +733,14 @@ int CGameWorldMgr::Sub5F8890(DWORD dwWorld)
 // ---------------------------------------------------------------------------------------------
 // Chunk 50
 
-// sub_5F86C0
+// sub_5F86C0. The message is released without the world too (the binary leaks it).
 BOOL CGameWorldMgr::SendToWorldLayer(DWORD dwWorldLayer, CMsg* pMsg)
 {
     CGameWorld* pWorld = FindWorld((WORD)dwWorldLayer);
     if (!pWorld)
     {
         BSAssertFail();
+        g_pBSNet->ReleaseMsg(pMsg);
         return 0;
     }
     return pWorld->SendToInstance((WORD)(dwWorldLayer >> 16), pMsg) != 0;
@@ -801,7 +803,7 @@ CGObjChar* CGameWorldMgr::SpawnGateStruct(const char* pszCodeName, GAME_GATE* pG
     place.y = pGate->point.y;
     place.z = pGate->point.z;
     float fRand = (float)((double)rand() / 32767.0);
-    float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRand * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     if (!pGObj->EnterWorld(pGate->point.dw00, place, place, fAngle, 1) ||
         !pGObj->AttachCustomTeleportCapability((DWORD)&pGate->info))
     {
@@ -845,7 +847,7 @@ CGObjChar* CGameWorldMgr::CreateTeleport(const char* pszCodeName, GAME_GATE* pGa
     place.y = pGate->point.y;
     place.z = pGate->point.z;
     float fRand = (float)((double)rand() / 32767.0);
-    float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRand * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     CGObj* pGObj = (CGObj*)pObj;
     if (pGObj->EnterWorld(pGate->point.dw00, place, place, fAngle, 1) &&
         pGObj->AttachCustomTeleportCapability((DWORD)&pGate->info))

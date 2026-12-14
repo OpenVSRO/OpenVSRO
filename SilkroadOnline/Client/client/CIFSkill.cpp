@@ -316,6 +316,7 @@ void CIFSkill::RebuildMasteryCategories()
 {
     m_pSkillBoard = static_cast<CIFSkillBoard*>(m_resource.FindValueByKey(CONTROL_SKILL_BOARD, true));
     LMap<int, LWString>::Type categoryNames;    // category -> its tab name key
+    const int nOldCategoryCount = m_byCategoryCount;   // the tabs of m_ppCategoryTabs
     m_byCategoryCount = 0;
     m_selectedMasteries.clear();
     for ( MasteryManagerMap::iterator it = m_masteryManagers.begin(); it != m_masteryManagers.end(); ++it )
@@ -346,15 +347,16 @@ void CIFSkill::RebuildMasteryCategories()
         ++m_byCategoryCount;
     }
 
-    // BUG(CL-2147): the old tabs are destroyed by the NEW category count, and the old array is never
-    // freed.
+    // The old tabs (by the old count) and their array go.
     if ( m_ppCategoryTabs )
     {
-        for ( int i = 0; i < m_byCategoryCount; ++i )
+        for ( int i = 0; i < nOldCategoryCount; ++i )
         {
             if ( m_ppCategoryTabs[i] )
                 CGWnd::DestroyWnd(m_ppCategoryTabs[i]);
         }
+        free(m_ppCategoryTabs);     // the reference pointer-array allocation uses the CRT heap
+        m_ppCategoryTabs = NULL;
     }
     // 0x6AB0EC: pointer arrays use the global CRT and retain the reference CRT free path.
     m_ppCategoryTabs = new CIFSelectableArea*[m_byCategoryCount];

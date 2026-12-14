@@ -22,8 +22,8 @@ class CDataDrivenGameWorld : public CGameWorld
 {
 public:
     // The objects a layer spawned (by layer ID). The vectors come from operator new in
-    // AddLayerObject and are never deleted (BUG(GS-3350)): ReleaseLayerObjects empties them
-    // and drops them with their map entries, the destructor only frees the map.
+    // AddLayerObject; ReleaseLayerObjects empties and deletes them with their map entries, the
+    // destructor only frees the map.
     typedef std::map<WORD, std::vector<CGObj*>*> LayerObjectMap;
 
     // CDataDrivenGameWorld::ctor (0x608370): the base, the map (cleared once more), the
@@ -119,10 +119,10 @@ public:
     // the vector of the layer; a layer without one gets a new vector (operator new).
     void AddLayerObject(WORD wLayerID, CGObj* pObj);
     // sub_60A470 (world in eax; slot 4): every object of every layer gets SetLifeState(3, 255,
-    // 0), its vector is emptied and the map cleared.
+    // 0), its vector is emptied and deleted and the map cleared.
     void ReleaseLayerObjects();
-    // sub_60A370 (world in eax, layer pushed; slot 17): the same for one layer (its map entry
-    // erased).
+    // sub_60A370 (world in eax, layer pushed; slot 17): the same for one layer (its vector
+    // deleted, its map entry erased).
     void ReleaseLayerObjects(WORD wLayerID);
     // sub_60A7F0 (player in esi; world, result pushed; slot 26): the party entry; see the
     // definition. 1, 15 (a new layer requested), 18, 2 or CreateInstanceWorld's result.

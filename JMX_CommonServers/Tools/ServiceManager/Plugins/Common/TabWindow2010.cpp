@@ -98,7 +98,12 @@ void CTabWindow::LayoutTabs()
     // Measured with the memory DC that is replaced next.
     MeasureTabs();
     HDC hDC = GetDC(m_hWnd);
-    // BUG(SMCSH-001): the previous memory DC and bitmap are lost (a GDI leak per layout).
+    // The previous memory DC and bitmap are deleted first (the binary loses them, a GDI leak
+    // per layout).
+    if (m_hMemDC)
+        DeleteDC(m_hMemDC);
+    if (m_hMemBitmap)
+        DeleteObject(m_hMemBitmap);
     m_hMemDC = CreateCompatibleDC(hDC);
     m_hMemBitmap = CreateCompatibleBitmap(hDC, GetSystemMetrics(SM_CXFULLSCREEN),
                                           m_nRows * SMC_TAB_STRIP_HEIGHT);

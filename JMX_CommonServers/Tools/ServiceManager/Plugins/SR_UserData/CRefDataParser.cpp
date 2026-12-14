@@ -49,7 +49,6 @@ char* RefText_NextField(char* pszSrc, char* pszDst)
     int n = 0;
     if (c != '\t')
     {
-        // BUG(SMCUD-053): stop at NUL and bound writes to the field buffer.
         while (c && n < 0x100000 - 1 && (c != '\r' || pszSrc[1] != '\n'))
         {
             ++pszSrc;

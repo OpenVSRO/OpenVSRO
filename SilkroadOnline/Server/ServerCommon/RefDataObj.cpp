@@ -611,7 +611,10 @@ void RefObjItemLinkTables::ParseDataStreams(const std::string& strDesc)
 BOOL RefObjItem::IsWithinMaxStack(WORD wCount) const
 {
     if (!this)
+    {
         BSAssertFail();
+        return FALSE;
+    }
     return (int)wCount <= this->MaxStack;
 }
 
@@ -640,7 +643,11 @@ BOOL RefObj_IsValidSlotForItem(const RefObjCommon* pObj, BYTE btSlot)
 void RefObjItem::GetDurabilityRange(int& nMin, int& nMax) const
 {
     if (!RefObj_IsEquipItem(this))
+    {
+        nMin = 0;
+        nMax = 0;
         return;
+    }
     if (RefObj_IsAccessoryType(this->TypeID))
     {
         nMin = 1;
@@ -691,7 +698,8 @@ BOOL RefObjItem::IsValidDurabilityOrStack(DWORD dwValue) const
 // characters.
 static BOOL RefObj_CodeNameStartsWith(const std::string& strCodeName, const char* psz, int cch)
 {
-    return CompareStringA(0x400, 0x10001, strCodeName.c_str(), cch, psz, cch) == CSTR_EQUAL;
+    return strCodeName.size() >= (size_t)cch &&
+           CompareStringA(0x400, 0x10001, strCodeName.c_str(), cch, psz, cch) == CSTR_EQUAL;
 }
 
 void RefObjItem::RegisterSpecialItem(const WORD& wTypeID, stdext::hash_set<int>& setID, int nID,
@@ -856,7 +864,7 @@ int RefObjStruct::Read(CRefRow& row, int nReserved)
     if (!pStructRow)
     {
         BSAssertFail();
-        return nID;
+        return 0;
     }
     CRefRow st(pStructRow);
     int nStructID;
@@ -875,45 +883,7 @@ int RefObjStruct::Read(CRefRow& row, int nReserved)
 
 CDBRecStream* CRefInstanceGenerator::FindRowInTableByID(unsigned int nSlot, int nID)
 {
-    CReferenceData* pData = this;
-    RefTableEntry* pTable = pData->m_pTables->at(nSlot);
-    if (!pTable)
-        BSAssertFail();
-    for (CDBRecordList::iterator it = pTable->m_listRows.begin(); it != pTable->m_listRows.end();
-         ++it)
-    {
-        CDBRecStream* pRow = static_cast<CDBRecStream*>(*it);
-        switch (nSlot)
-        {
-        case 3:
-        case 0x11:
-            if (*(const int*)((const BYTE*)pRow + 0x30) == nID)
-                return pRow;
-            break;
-        case 0xC:
-        case 0xD:
-        case 0xE:
-        {
-            // The first column, read without moving the row's position.
-            int nReadPos = pRow->m_nReadPos;
-            int nFieldCount = pRow->m_nFieldCount;
-            pRow->m_nFieldCount = 0;
-            pRow->m_nReadPos = 0;
-            if (pRow->m_nWritePos < 4)
-                BSAssertFail();
-            int nKey = *(const int*)(pRow->m_pBuffer + pRow->m_nReadPos);
-            pRow->m_nReadPos = nReadPos;
-            pRow->m_nFieldCount = nFieldCount;
-            if (nKey == nID)
-                return pRow;
-            break;
-        }
-        default:
-            BSAssertFail();
-            break;
-        }
-    }
-    return NULL;
+    return FindRowInTable(nSlot, (DWORD)nID);
 }
 
 int CRefInstanceGenerator::BuildRefObjCommon(RefTableEntry* pTable, unsigned int)
@@ -1127,7 +1097,10 @@ void CRefCharGen_AddItemToRaceList(CRefCharGenGender& gender, int nRefObjID)
 {
     RefObjCommon* pObj = RefObj_GetData()->FindRefObj(nRefObjID);
     if (!pObj)
+    {
         BSAssertFail();
+        return;
+    }
     WORD w = pObj->TypeID;
     std::vector<DWORD>* pVec = NULL;
     if (w & 2)

@@ -20,6 +20,8 @@ CImgComboBox::CImgComboBox()
 
 CImgComboBox::~CImgComboBox()
 {
+    DeleteMemDC(m_dcBox);
+    DeleteMemDC(m_aStates[0].dc);
     m_brBack.DeleteObject();
 }
 
@@ -41,8 +43,7 @@ BOOL CImgComboBox::Create(DWORD dwStyle, const RECT& rect, CWnd* pParentWnd, UIN
     return CComboBox::Create(dwStyle, rect, pParentWnd, nID);
 }
 
-// BUG(LD-122): when an image is missing the function returns without ReleaseDC, and the box
-// stays in the three-image mode whose images are never loaded.
+// When an image is missing the box stays in the three-image mode, whose images are never loaded.
 BOOL CImgComboBox::LoadImages(const char* pszBox, const char* pszButton)
 {
     COMBOBOXINFO cbi;
@@ -65,21 +66,27 @@ BOOL CImgComboBox::LoadImages(const char* pszBox, const char* pszButton)
     BITMAP bm;
     CDC* pDC = CDC::FromHandle(::GetDC(m_hWnd));
     if (!GetImageBitmap(pszBox, &bitmap))
+    {
+        ::ReleaseDC(m_hWnd, pDC->m_hDC);
         return FALSE;
-    // BUG(LD-100): both images are deleted while selected; the previous bitmaps are not kept.
+    }
+    // Both images stay selected; the destructor deletes them with the DCs.
     m_dcBox.Attach(CreateCompatibleDC(pDC ? pDC->m_hDC : NULL));
     m_dcBox.SelectObject(&bitmap);
     GetObjectA(bitmap.m_hObject, sizeof(BITMAP), &bm);
-    bitmap.DeleteObject();
+    bitmap.Detach();
     m_nBoxWidth = bm.bmWidth;
     m_nBoxHeight = bm.bmHeight;
 
     if (!GetImageBitmap(pszButton, &bitmap))
+    {
+        ::ReleaseDC(m_hWnd, pDC->m_hDC);
         return FALSE;
+    }
     m_aStates[0].dc.CreateCompatibleDC(pDC);
     m_aStates[0].dc.SelectObject(&bitmap);
     GetObjectA(bitmap.m_hObject, sizeof(BITMAP), &bm);
-    bitmap.DeleteObject();
+    bitmap.Detach();
     m_aStates[0].cx = bm.bmWidth;
     m_aStates[0].cy = bm.bmHeight;
     ::ReleaseDC(m_hWnd, pDC->m_hDC);

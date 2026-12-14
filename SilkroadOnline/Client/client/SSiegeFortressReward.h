@@ -13,7 +13,7 @@ struct STRING_SEPARATORS_W;
 // by its fortress ID in CGlobalDataManager's map at +0x1F0 and by its code name in the hash at +0x1FC.
 // refsiegedungeon.txt (data type 104) sets the world place of a fortress's reward (SetWorldPosition
 // 0x62A9F0). No vptr, name ours; the column meanings past the code names wait for the users of the
-// table. The record is never released (BUG CL-1063).
+// table. ReleaseAllData frees the record.
 struct SSiegeFortressReward
 {
     // 0x62AB30: the three strings, then 0x62AB00 zeroes the head (+0x00..+0x2B, over the first

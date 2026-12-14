@@ -67,10 +67,13 @@ void CPrimNode::Release()
         m_pBoneData = NULL;
     }
 
-    // BUG(CL-1004): the pose is freed without a null check. The destructor calls Release unconditionally,
-    // so a CPrimNode destroyed before Load ran frees a NULL pose into the pool and corrupts its free list.
-    g_poseMatrixPool192_1113A70.Free(m_pPose);
-    m_pPose = NULL;
+    // A CPrimNode destroyed before Load ran has no pose (the original frees the NULL pose into the
+    // pool and corrupts its free list).
+    if (m_pPose)
+    {
+        g_poseMatrixPool192_1113A70.Free(m_pPose);
+        m_pPose = NULL;
+    }
 }
 
 // 0xBF9E60

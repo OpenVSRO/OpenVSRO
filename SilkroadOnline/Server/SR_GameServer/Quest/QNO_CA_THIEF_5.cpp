@@ -72,10 +72,9 @@ int CQNO_CA_THIEF_5::SetupConfig()
 // "_05", QNO_CA_THIEF_6_1; the text is stored in m_pszTalkAccept of the shared quest object),
 // prepares and starts the quest with that text, then a closed follow-up quest with quest data
 // goes back to status 5 (saved); page 2 closes. Kind 2 otherwise: page 2 / 20 as kind 1, page
-// 4 pays (step 1, slot 65 with 1; the logs, BUG(GS-2464)), every other page closes (the end
+// 4 pays (step 1, slot 65 with 1; the logs), every other page closes (the end
 // chat after a pay) and updates the spots. The quest data read at the start is not tested
-// (NULL is dereferenced as in the binary). The binary returns void: eax is the last call's
-// result here (0 where it ends on a test).
+// (NULL is dereferenced as in the binary).
 int CQNO_CA_THIEF_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -120,8 +119,9 @@ int CQNO_CA_THIEF_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             pMenu->m_dwPage = 4;
             return nResult;
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 4;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
     }
@@ -136,7 +136,7 @@ int CQNO_CA_THIEF_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage == 2)
@@ -145,7 +145,7 @@ int CQNO_CA_THIEF_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
             return UpdateSpots(pPlayer, pNPC);
         }
         if (pMenu->m_dwPage != 1)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         const char* pszNext;
         if (pMenu->m_dwResponse == 5)
         {
@@ -199,9 +199,8 @@ int CQNO_CA_THIEF_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
         }
         else
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         break;
@@ -224,7 +223,7 @@ int CQNO_CA_THIEF_5::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pP
 // with quest data (6_1 first; none: the slot ends without the status change, eax 0; an unknown
 // code name asserts). The follow-up quest goes back to status 4 (flag 1), this quest to status
 // 6, both saved, logged 202 (an unknown follow-up ID asserts and ends the slot). eax: LogChar's
-// (void; 0 here); 0 after an assert.
+// (void; 0 here).
 int CQNO_CA_THIEF_5::DropQuest(IGObj* pPlayer, int /*nArg*/)
 {
     sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
@@ -257,10 +256,7 @@ int CQNO_CA_THIEF_5::DropQuest(IGObj* pPlayer, int /*nArg*/)
                     pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD)(DWORD_PTR)&dwResult,
                                          0, 0);
                     if ((WORD)dwResult != 1)
-                    {
-                        BSAssertFail();
-                        return 0;
-                    }
+                        return BSAssertFail();
                     nTotal -= nCount;
                 }
             }
@@ -282,18 +278,12 @@ int CQNO_CA_THIEF_5::DropQuest(IGObj* pPlayer, int /*nArg*/)
     {
         dwNext = g_pEventGameServer->GetQuestIDByCodeName(s_pszThief5Next1);
         if (!dwNext)
-        {
-            BSAssertFail();
-            return 0;
-        }
+            return BSAssertFail();
         if (!pPlayer->GetQuestData(dwNext))
         {
             dwNext = g_pEventGameServer->GetQuestIDByCodeName(s_pszThief5Next2);
             if (!dwNext)
-            {
-                BSAssertFail();
-                return 0;
-            }
+                return BSAssertFail();
             int nResult = pPlayer->GetQuestData(dwNext);
             if (!nResult)
                 return nResult;
@@ -309,10 +299,7 @@ int CQNO_CA_THIEF_5::DropQuest(IGObj* pPlayer, int /*nArg*/)
         // Another choice value is asserted like a follow-up quest that is not found.
         dwNext = pszNext ? g_pEventGameServer->GetQuestIDByCodeName(pszNext) : 0;
         if (!dwNext)
-        {
-            BSAssertFail();
-            return 0;
-        }
+            return BSAssertFail();
     }
     pPlayer->UpdateQuestStatus(dwNext, 4, 0, 1);
     pPlayer->SaveQuestNow(dwNext);

@@ -3,11 +3,13 @@
 #include "Launcher/BSClientDlg.h"
 
 #include <shellapi.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "BSNet/security/BlowFish.h"
+#include "Common/Framework/MassiveMsg.h"
 #include "Launcher/BSClientApp.h"
 #include "Launcher/ClientProcess.h"
 #include "Launcher/ConfigWindow.h"
@@ -19,6 +21,7 @@
 #include "Launcher/ImageResource.h"
 #include "Launcher/ImgStaticWnd.h"
 #include "Launcher/LauncherConfig.h"
+#include "Launcher/MemDC.h"
 #include "Launcher/MStream.h"
 #include "Launcher/TextStringManager.h"
 #include "Launcher/ToolBarManager.h"
@@ -75,19 +78,55 @@ namespace
         return g_TextStringManager.ConvertText(g_TextStringManager.GetText(pszKey).c_str());
     }
 
+    // TRUE when the conversions of pszFormat are, in order, the argument types of pszArgs ('d'
+    // an integer, 's' a string); "%%" is a literal percent sign.
+    BOOL HasConversions(const char* pszFormat, const char* pszArgs)
+    {
+        for (const char* p = pszFormat; *p; ++p)
+        {
+            if (*p != '%')
+                continue;
+            ++p;
+            if (*p == '%')
+                continue;
+            while (*p && strchr("-+ #0123456789.lh", *p))
+                ++p;
+            if (!*p || !*pszArgs)
+                return FALSE;
+            if (*pszArgs == 's' ? *p != 's' : !strchr("diouxXc", *p))
+                return FALSE;
+            ++pszArgs;
+        }
+        return *pszArgs == 0;
+    }
+
+    // The message box text of pszKey formatted with the arguments into pszBuf (cbBuf bytes,
+    // truncated); pszArgs gives their types as for HasConversions. A text whose conversions are
+    // not these is copied as it is.
+    void FormatUiText(char* pszBuf, size_t cbBuf, const char* pszKey, const char* pszArgs, ...)
+    {
+        LString strFormat = GetUiText(pszKey);
+        if (!HasConversions(strFormat.c_str(), pszArgs))
+        {
+            strncpy_s(pszBuf, cbBuf, strFormat.c_str(), _TRUNCATE);
+            return;
+        }
+        va_list args;
+        va_start(args, pszArgs);
+        _vsnprintf_s(pszBuf, cbBuf, _TRUNCATE, strFormat.c_str(), args);
+        va_end(args);
+    }
+
     // The link buttons (inline in each handler): Internet Explorer with URL nLink.
-    // BUG(LD-085): the URL is used as the format string of wsprintfA.
     void OpenLinkInExplorer(int nLink)
     {
         char szFile[MAX_PATH];
-        char szParameters[1024];
         wsprintfA(szFile, "IEXPLORE.EXE");
         LString strUrl = GetRefLinkUrl(nLink);
         if (strUrl.size() == 0)
             return;
-        wsprintfA(szParameters, strUrl.c_str());
-        if ((int)(INT_PTR)ShellExecuteA(NULL, "open", szFile, szParameters, NULL, SW_SHOWNORMAL)
-            < 32)
+        if ((int)(INT_PTR)ShellExecuteA(NULL, "open", szFile, strUrl.c_str(), NULL,
+                                        SW_SHOWNORMAL) < 32)
         {
             ::MessageBoxA(NULL, "Explorer Execute ERROR", "Silkroad Online", 0);
         }
@@ -276,8 +315,6 @@ BOOL CBSClientDlg::OnInitDialog()
     return TRUE;
 }
 
-// BUG(LD-083): when the key has to be created, the handle of RegCreateKeyExA is overwritten by
-// the second RegOpenKeyExA and never closed.
 bool CBSClientDlg::InitClientPath()
 {
     char szPath[MAX_PATH];
@@ -304,8 +341,6 @@ bool CBSClientDlg::InitClientPath()
         {
             return false;
         }
-        if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, strKey.c_str(), 0, KEY_ALL_ACCESS, &hKey))
-            return false;
     }
 
     DWORD dwType = REG_DWORD;
@@ -371,7 +406,6 @@ bool CBSClientDlg::LoadServerConfig()
     return true;
 }
 
-// BUG(LD-082): DIVISIONINFO.TXT is never closed.
 bool CBSClientDlg::LoadDivisionInfo()
 {
     HANDLE hFile = theApp.m_pMediaPk2->Open("DIVISIONINFO.TXT", GENERIC_READ, 0);
@@ -386,7 +420,10 @@ bool CBSClientDlg::LoadDivisionInfo()
     DWORD dwSizeHigh;
     DWORD dwSize = theApp.m_pMediaPk2->GetFileSize(hFile, &dwSizeHigh);
     if (dwSize == 0)
+    {
+        theApp.m_pMediaPk2->Close(hFile);
         return true;
+    }
 
     BYTE* pData = (BYTE*)operator new(dwSize + 1);
     memset(pData, 0, dwSize + 1);
@@ -395,15 +432,20 @@ bool CBSClientDlg::LoadDivisionInfo()
     {
         if (!theApp.m_pMediaPk2->Read(hFile, pData + dwOffset, 1024, &dwRead))
         {
+            theApp.m_pMediaPk2->Close(hFile);
             if (pData)
                 operator delete(pData);
             return false;
         }
     }
+    theApp.m_pMediaPk2->Close(hFile);
 
     CMStream stream;
     if (!stream.SetBuffer(pData, dwSize))
+    {
+        operator delete(pData);
         return false;
+    }
 
     m_vecDivisions.clear();
     stream.Read(&g_byContentID, 1);
@@ -457,8 +499,7 @@ bool CBSClientDlg::LoadDivisionInfo()
     return true;
 }
 
-// BUG(LD-084): the three bitmaps are deleted while they are selected into the memory DCs; the
-// deletion fails and the bitmaps are never freed.
+// The bitmaps stay selected into the memory DCs; ReleaseAll deletes them with the DCs.
 void CBSClientDlg::CreateBackBuffers()
 {
     CDC* pDC = CDC::FromHandle(::GetDC(m_hWnd));
@@ -469,7 +510,7 @@ void CBSClientDlg::CreateBackBuffers()
     m_dcBack.Attach(CreateCompatibleDC(pDC->GetSafeHdc()));
     bmBack.Attach(CreateCompatibleBitmap(pDC->m_hDC, nWidth, nHeight));
     m_pOldBitmapBack = m_dcBack.SelectObject(&bmBack);
-    bmBack.DeleteObject();
+    bmBack.Detach();
 
     CBitmap bmBg;
     m_dcBg.Attach(CreateCompatibleDC(pDC->m_hDC));
@@ -478,13 +519,13 @@ void CBSClientDlg::CreateBackBuffers()
     else
         GetImageBitmap("\\Launcher_Europe\\bg_4.dat", &bmBg);
     m_pOldBitmapBg = m_dcBg.SelectObject(&bmBg);
-    bmBg.DeleteObject();
+    bmBg.Detach();
 
     CBitmap bmPatch;
     m_dcPatch.Attach(CreateCompatibleDC(pDC->m_hDC));
     GetImageBitmap("\\Launcher\\patch.dat", &bmPatch);
     m_pOldBitmapPatch = m_dcPatch.SelectObject(&bmPatch);
-    bmPatch.DeleteObject();
+    bmPatch.Detach();
 
     ::ReleaseDC(m_hWnd, pDC->m_hDC);
 }
@@ -689,7 +730,6 @@ BYTE CBSClientDlg::ConnectGateway(DWORD* pdwUnused)
     return byResult;
 }
 
-// BUG(LD-085): the texts of the message boxes are used as sprintf format strings.
 bool CBSClientDlg::Connect()
 {
     if (g_byDivision >= 0xFF)
@@ -707,12 +747,13 @@ bool CBSClientDlg::Connect()
     char szText[1024];
     if (byResult == CLIENTNET_START_NO_GATEWAY)
     {
-        sprintf(szText, GetUiText("UILM_MSG_GATEWAY_NOT_IN_SERVICE").c_str(), "http://");
+        FormatUiText(szText, sizeof(szText), "UILM_MSG_GATEWAY_NOT_IN_SERVICE", "s", "http://");
         ::MessageBoxA(NULL, szText, "Silkroad Online", 0);
     }
     else
     {
-        sprintf(szText, GetUiText("UILM_MSG_FAILED_INIT_NETENGINE").c_str(), byResult, dwError);
+        FormatUiText(szText, sizeof(szText), "UILM_MSG_FAILED_INIT_NETENGINE", "dd", byResult,
+                     dwError);
         ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONEXCLAMATION);
     }
     ShowDivisionWindow();
@@ -733,7 +774,7 @@ void CBSClientDlg::CheckDirectX()
         || ((dwMajor < 9 || dwMinor != 0 || cLetter < 'b') && dwMajor < 10))
     {
         char szText[1024];
-        sprintf(szText, GetUiText("UILM_MSG_DETECTED_ABNORMAL_DIRECTX").c_str());
+        FormatUiText(szText, sizeof(szText), "UILM_MSG_DETECTED_ABNORMAL_DIRECTX", "");
         if (MessageBox(szText, "Silkroad Online", MB_YESNO | MB_ICONHAND) != IDYES)
         {
             ::SendMessageA(m_hWnd, WM_DESTROY, 0, 0);
@@ -741,11 +782,9 @@ void CBSClientDlg::CheckDirectX()
         }
 
         char szFile[256];
-        char szParameters[256];
         sprintf(szFile, "IEXPLORE.EXE");
         LString strUrl = GetRefLinkUrl(LINK_DIRECTX);
-        sprintf(szParameters, strUrl.c_str());
-        HINSTANCE hResult = ShellExecuteA(NULL, "open", szFile, szParameters, NULL,
+        HINSTANCE hResult = ShellExecuteA(NULL, "open", szFile, strUrl.c_str(), NULL,
                                           SW_SHOWNORMAL);
         if ((int)(INT_PTR)hResult < 32)
         {
@@ -783,9 +822,9 @@ void CBSClientDlg::ReleaseAll()
     }
     PostQuitMessage(0);
 
-    m_dcPatch.DeleteDC();
-    m_dcBg.DeleteDC();
-    m_dcBack.DeleteDC();
+    DeleteMemDC(m_dcPatch);
+    DeleteMemDC(m_dcBg);
+    DeleteMemDC(m_dcBack);
     if (m_hLauncherMutex)
         CloseLauncherMutex(m_hLauncherMutex);
 
@@ -806,7 +845,6 @@ void CBSClientDlg::ReleaseAll()
     }
 }
 
-// BUG(LD-086): the process and thread handles of Replacer.exe are never closed.
 void CBSClientDlg::RunReplacer()
 {
     CString strPath = m_strClientPath;
@@ -835,9 +873,13 @@ void CBSClientDlg::RunReplacer()
     {
         DWORD dwError = GetLastError();
         char szText[1024];
-        sprintf(szText, GetUiText("UILM_MSG_DETECTED_ABNORMAL_REPLACERFILE").c_str(), dwError);
+        FormatUiText(szText, sizeof(szText), "UILM_MSG_DETECTED_ABNORMAL_REPLACERFILE", "d",
+                     dwError);
         ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONHAND);
+        return;
     }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
 }
 
 void CBSClientDlg::SetLauncherMutex(HANDLE hMutex)
@@ -900,7 +942,6 @@ BOOL CBSClientDlg::OnEraseBkgnd(CDC* pDC)
     return TRUE;
 }
 
-// BUG(LD-086): the process and thread handles of sro_client.exe are never closed.
 void CBSClientDlg::OnBnClickedStart()
 {
     m_btnStart.ShowWindow(SW_HIDE);
@@ -925,9 +966,12 @@ void CBSClientDlg::OnBnClickedStart()
     {
         DWORD dwError = GetLastError();
         char szText[256];
-        sprintf(szText, GetUiText("UILM_MSG_FAILED_EXECUTE_CLIENT").c_str(), dwError);
+        FormatUiText(szText, sizeof(szText), "UILM_MSG_FAILED_EXECUTE_CLIENT", "d", dwError);
         ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONHAND);
+        return;
     }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
 }
 
 void CBSClientDlg::OnDestroy()
@@ -1008,13 +1052,16 @@ LRESULT CBSClientDlg::OnShowArticle(WPARAM wParam, LPARAM)
     return 0;
 }
 
-// BUG(LD-080): the CMsg / CMassiveMsg in lParam is not released.
-LRESULT CBSClientDlg::OnUnhandledMsg(WPARAM, LPARAM)
+// The message is not handled, only given back.
+LRESULT CBSClientDlg::OnUnhandledMsg(WPARAM wParam, LPARAM lParam)
 {
+    if (wParam == 0)
+        g_pClientNet->ReleaseMsg((CMsg*)lParam);
+    else
+        ((ServerFramework::CMassiveMsg*)lParam)->Free();
     return 0;
 }
 
-// BUG(LD-085): the texts of the message boxes and the URL are used as format strings.
 LRESULT CBSClientDlg::OnPatchResult(WPARAM wParam, LPARAM lParam)
 {
     char szText[1024];
@@ -1044,7 +1091,7 @@ LRESULT CBSClientDlg::OnPatchResult(WPARAM wParam, LPARAM lParam)
     }
 
     case 3:
-        sprintf(szText, GetUiText("UILM_MSG_GATEWAY_NOT_IN_SERVICE").c_str(), "http://");
+        FormatUiText(szText, sizeof(szText), "UILM_MSG_GATEWAY_NOT_IN_SERVICE", "s", "http://");
         ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONEXCLAMATION);
         break;
 
@@ -1060,11 +1107,9 @@ LRESULT CBSClientDlg::OnPatchResult(WPARAM wParam, LPARAM lParam)
         if (nAnswer == IDYES)
         {
             char szFile[MAX_PATH];
-            char szParameters[1024];
             wsprintfA(szFile, "IEXPLORE.EXE");
             LString strUrl = GetRefLinkUrl(LINK_PATCH_DISABLED);
-            wsprintfA(szParameters, strUrl.c_str());
-            if ((int)(INT_PTR)ShellExecuteA(NULL, "open", szFile, szParameters, NULL,
+            if ((int)(INT_PTR)ShellExecuteA(NULL, "open", szFile, strUrl.c_str(), NULL,
                                             SW_SHOWNORMAL) < 32)
             {
                 ::MessageBoxA(NULL, GetUiText("UILM_MSG_FAILED_EXECUTE_EXPLORER").c_str(),
@@ -1122,15 +1167,13 @@ LRESULT CBSClientDlg::OnDownloadDone(WPARAM, LPARAM lParam)
     return 0;
 }
 
-// BUG(LD-081): ExitInstance is called inside the handler without ending the process: the
-// dialog is deleted in its own message handler and MFC calls ExitInstance a second time.
+// ReleaseAll posts the quit message; MFC runs ExitInstance when the message loop ends.
 LRESULT CBSClientDlg::OnDownloadError(WPARAM wParam, LPARAM)
 {
     char szText[256];
-    sprintf(szText, GetUiText("UILM_MSG_FAILED_PATCH").c_str(), wParam);
+    FormatUiText(szText, sizeof(szText), "UILM_MSG_FAILED_PATCH", "d", wParam);
     ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONHAND);
     ReleaseAll();
-    theApp.ExitInstance();
     return 0;
 }
 

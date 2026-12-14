@@ -236,8 +236,8 @@ BOOL RefPrice::HasOnlyAllowedCurrencies(DWORD dwMask, const int* pTable)
 {
     for (int nKind = 0; nKind < 5; ++nKind)
     {
-        // BUG(SM-020): the prices cannot all be of kind 2 and of another kind at once, so the
-        // check never fails.
+        // SM-020: preserve the native all-of checks. A mixed mask alone is valid:
+        // PACKAGE_ITEM_COS_C_OSTRICH_SCROLL includes zero-cost gold alongside Silk.
         if (nKind != 2 && RefPrice::AllCurrenciesOfKind(2, dwMask, pTable) &&
             RefPrice::AllCurrenciesOfKind(nKind, dwMask, pTable))
             return FALSE;
@@ -583,7 +583,7 @@ DWORD CRefRow::Read(RefScrapOfPackageItem& r)
     r.m_pRefObjItem = pRefItem;
     if (r.Service)
     {
-        if (!(static_cast<const RefObjItem*>(pRefItem))->IsValidDurabilityOrStack(r.m_dwData))
+        if (!pRefItem || !static_cast<const RefObjItem*>(pRefItem)->IsValidDurabilityOrStack(r.m_dwData))
         {
             BSMessageBoxPrintf("error data that is a durability or maxstack of a item. "
                                "[PackageID: %s, ItemCode: %s]",

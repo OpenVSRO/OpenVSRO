@@ -30,7 +30,7 @@ namespace
 
     const wchar_t* const s_szLevelFormat = L"UIIT_STT_LV_LEVEL";     // 0xD8C838
     const wchar_t* const s_szGPFormat    = L"%s :  %d GP";           // 0xDAFC3C
-    const wchar_t* const s_szGoldFormat  = L"%s :  %d %s";           // 0xDAFBE4
+    const wchar_t* const s_szGoldFormat  = L"%s :  %I64u %s";        // 0xDAFBE4 holds "%s :  %d %s"
     const wchar_t* const s_szGoldKey     = L"UIIT_STT_GOLD";         // 0xD9209C
     const DWORD FONT_MASK_SLOT           = 5;
 
@@ -158,10 +158,11 @@ char CIFGuildLevelUp::OnCreate(int nParam)
     m_pName->SetText(pGuild->strName.c_str());
     m_pLevel->SetTextFormatted(g_TextStringManager.GetText(s_szLevelFormat)->c_str(), byLevel);
 
-    // The mark left of the centred name, the level right of it (BUG(CL-2304): the centre of {x, cx}).
+    // The mark left of the centred name, the level right of it (the original takes the centre as
+    // x + (cx - x) / 2).
     RECT rcName;   // {x, y, cx, cy}
     m_pName->GetRect(&rcName);
-    const int nCentre = rcName.left + (rcName.right - rcName.left) / 2;
+    const int nCentre = rcName.left + rcName.right / 2;
     const int nHalfName = m_pName->m_fontTexture.GetTextWidth() / 2;
     m_pMark->MoveTo(nCentre - nHalfName - 18, rcName.top - 2);
     m_pLevel->MoveTo(nHalfName + nCentre + 20, rcName.top);
@@ -170,10 +171,11 @@ char CIFGuildLevelUp::OnCreate(int nParam)
     m_pCondition->SetTextFormatted(g_TextStringManager.GetText(L"UIIT_MSG_GUILD_LEVEL_UP_CONDITION")->c_str(), nNextLevel);
     m_pGP->SetTextFormatted(s_szGPFormat, g_TextStringManager.GetText(L"UIIT_STT_NEED_GP")->c_str(),
                             s_adwLevelUpGP[byLevel]);
-    // BUG(CL-2304): the 64-bit gold goes to "%d %s": the high dword is read as the string.
+    // The 64-bit gold through %I64u (the original's "%d %s" reads the high dword as the string).
+    const unsigned __int64 qwGold = ((unsigned __int64)s_aLevelUpGold[byLevel].dwHigh << 32)
+                                    | s_aLevelUpGold[byLevel].dwLow;
     m_pGold->SetTextFormatted(s_szGoldFormat, g_TextStringManager.GetText(L"UIIT_STT_CIRCULATION_NEEDMONEY")->c_str(),
-                              s_aLevelUpGold[byLevel].dwLow, s_aLevelUpGold[byLevel].dwHigh,
-                              g_TextStringManager.GetText(s_szGoldKey)->c_str());
+                              qwGold, g_TextStringManager.GetText(s_szGoldKey)->c_str());
     m_pQuestion->SetTextFormatted(g_TextStringManager.GetText(L"UIIT_MSG_QUESTION_GUILD_LEVEL_UP")->c_str(),
                                   pGuild->strName.c_str(), nNextLevel);
     return 1;

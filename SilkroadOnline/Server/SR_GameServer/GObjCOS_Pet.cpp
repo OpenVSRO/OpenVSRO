@@ -409,19 +409,16 @@ WORD CGObjCOS_Pet::SelectPickReceiver(CGItem* pItem, STORAGE_UPDATE* pUpdate)
         DWORD dwJID = CParty::RotateMembers(pParty);
         if (!dwJID)
             break;
-        pReceiver = (CGObjChar*)CGame::FindPCByJID(dwJID);
-        if (!pReceiver)
-            continue;
-        // BUG(GS-631): a member that is not alive or in another world stays the candidate.
-        if (pReceiver->GetLifeState() != 1)
+        CGObjChar* pCandidate = (CGObjChar*)CGame::FindPCByJID(dwJID);
+        if (!pCandidate || pCandidate->GetLifeState() != 1)
             continue;
         GOBJ_POSITION ownerWorld;
         GOBJ_POSITION receiverWorld;
         const GOBJ_POSITION* pOwnerWorld = m_pOwner->GetWorldID(&ownerWorld);
-        if (*(const DWORD*)pReceiver->GetWorldID(&receiverWorld) != *(const DWORD*)pOwnerWorld)
+        if (*(const DWORD*)pCandidate->GetWorldID(&receiverWorld) != *(const DWORD*)pOwnerWorld)
             continue;
 
-        const GOBJ_PLACE& receiverPlace = pReceiver->GetPlace();
+        const GOBJ_PLACE& receiverPlace = pCandidate->GetPlace();
         const GOBJ_PLACE& petPlace = GetPlace();
         Vector3 vTo;
         Vector3 vFrom;
@@ -433,13 +430,15 @@ WORD CGObjCOS_Pet::SelectPickReceiver(CGItem* pItem, STORAGE_UPDATE* pUpdate)
         vFrom.z = petPlace.z;
         WORD wReceiverRegion;
         WORD wPetRegion;
-        const WORD* pReceiverRegion = pReceiver->GetRegionID(&wReceiverRegion);
+        const WORD* pReceiverRegion = pCandidate->GetRegionID(&wReceiverRegion);
         const WORD* pPetRegion = GetRegionID(&wPetRegion);
         Vector3 vOffset;
         RegionID::GetOffset(&vOffset, &vTo, &vFrom, pPetRegion, pReceiverRegion);
         if (vOffset.Length() <= 1000.0)
+        {
+            pReceiver = pCandidate;
             break;
-        pReceiver = NULL;
+        }
     }
 
     if (pReceiver && pReceiver != m_pOwner)
@@ -542,7 +541,7 @@ void CGObjCOS_Pet::StorageOperation(DWORD dwArg1)
                     RegionID::GetOffset(&vOffset, &itemPlace.pos, &vFrom, pPickerRegion,
                                      &itemPlace.wRegionID);
                     float fAngle = (float)(GameMath_Atan2(vOffset.z, vOffset.x)
-                                           * 57.29578018188477);
+                                           * EngineAngle::DegreesPerRadian);
                     BYTE byAngle = (BYTE)(int)(fAngle / 360.0 * 255.0);
                     CMsg* pTurn = GameMsg_Alloc(0x3036);
                     *pTurn << m_dwGameID;
@@ -831,7 +830,8 @@ void CGObjCOS_GoldPet::Update(float fElapsed)
     m_fHungerLoss = m_fHungerLoss + fLoss;
     if (!(1.0f <= m_fHungerLoss))
         return;
-    DWORD dwLoss = (DWORD)(int)m_fHungerLoss;
+    // 0x4D5EB9 truncates to a qword and takes its low DWORD.
+    DWORD dwLoss = (DWORD)(__int64)m_fHungerLoss;
     m_fHungerLoss -= (float)dwLoss;
 
     if (dwLoss >= (WORD)pRecord->HGP)

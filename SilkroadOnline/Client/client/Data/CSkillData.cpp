@@ -309,8 +309,8 @@ namespace
 // ------------------------------------------------------------------------------------------------
 // AppendEffectDescription 0x960B50: one line per parameter code of the skill, in a fixed code order.
 // The original formats every line into one 512-character stack buffer and appends it; a few codes
-// append the buffer without formatting it first (BUG(CL-2120)), so the buffer is shared by the
-// line groups below.
+// append the buffer without formatting it first (the previous line again). Here such a code adds no
+// line; the buffer is still shared by the line groups below.
 // ------------------------------------------------------------------------------------------------
 
 namespace
@@ -391,7 +391,8 @@ namespace
                     FormatEffectLine(pszLine, L"%s %d~%d (%d%%)", UiText(L"PARAM_PA"), pAtt[2], pAtt[3], pAtt[1]);
                 else if (pAtt[0] & 8)
                     FormatEffectLine(pszLine, L"%s %d~%d (%d%%)", UiText(L"PARAM_MA"), pAtt[2], pAtt[3], pAtt[1]);
-                AppendLine(pText, pszLine);
+                if (pAtt[0] & (4 | 8))
+                    AppendLine(pText, pszLine);
             }
         }
         if (const DWORD* pKo = params.pKo)
@@ -497,13 +498,15 @@ namespace
         }
         if (const DWORD* pEr = params.pEr)
             AppendFlatAndRatioLines(pText, pszLine, pEr, L"PARAM_ER", L"PARAM_ER", L"PARAM_INCREASE");
-        // 'onff': the MP a toggled skill consumes per period (its text is the format). Without the MP
-        // value the buffer is appended unformatted: BUG(CL-2120).
+        // 'onff': the MP a toggled skill consumes per period (its text is the format); nothing without
+        // the MP value.
         if (const DWORD* pOnff = params.pOnff)
         {
             if (pOnff[1])
+            {
                 FormatEffectLine(pszLine, UiText(L"PARAM_ONFF_CONSUME_MP"), pOnff[0] / 1000, pOnff[1]);
-            AppendLine(pText, pszLine);
+                AppendLine(pText, pszLine);
+            }
         }
         // 'mc': kind 2 hits the target pMc[1] times.
         if (const DWORD* pMc = params.pMc)
@@ -515,8 +518,8 @@ namespace
 
     // One 'efr' area line: the area kind (second value) picks the text; 1 near, 2 front (radius,
     // simultaneous targets), 3 / 4 piercing (count, damage decrease), 5 blank, 6 transition (distance,
-    // count). Other kinds leave the buffer as it is (BUG(CL-2120)).
-    void FormatAreaLine(wchar_t* pszLine, const DWORD* pEfr)
+    // count). Other kinds leave the buffer as it is and give false.
+    bool FormatAreaLine(wchar_t* pszLine, const DWORD* pEfr)
     {
         switch (pEfr[1])
         {
@@ -554,11 +557,14 @@ namespace
                 FormatEffectLine(pszLine, L"%s %s %.1fm", UiText(L"UIIT_STT_TRANSITION_RANGE"),
                                  UiText(L"UIIT_STT_DISTANCE"), (double)pEfr[2] / 10.0);
             break;
+        default:
+            return false;
         }
+        return true;
     }
 
-    // The three 'efr' area codes. A trap of the fire wizard skips its third area (first value 3); the
-    // first area code skips kind 7 entirely, the other two append the buffer for it.
+    // The three 'efr' area codes. A trap of the fire wizard skips its third area (first value 3); an
+    // unknown kind adds no line (the original appends the buffer for it, except kind 7 of the first).
     void AppendAreaLines(const SSkillParamPointers& params, const SSkillRecord& record, LWString* pText,
                          wchar_t* pszLine)
     {
@@ -570,8 +576,7 @@ namespace
             if (pEfr[0] == 3 && (record.strUISkillName == L"SN_SKILL_EU_WIZARD_FIREA_TRAP_A"
                                  || record.strUISkillName == L"SN_SKILL_EU_WIZARD_FIREA_TRAP_B"))
                 continue;
-            FormatAreaLine(pszLine, pEfr);
-            if (i != 0 || pEfr[1] != 7)
+            if (FormatAreaLine(pszLine, pEfr))
                 AppendLine(pText, pszLine);
         }
     }
@@ -620,9 +625,9 @@ namespace
             }
             if (pRhru[1])
             {
-                // BUG(CL-2121): the format has one %s too few; the "received amount" text pointer is
-                // printed as the number and the value lands in the last %s.
-                FormatEffectLine(pszLine, L"%s %d%% %s", UiText(L"PARAM_PSKILL_CONSUME_MP"),
+                // (The original's format has one %s too few: the text pointer is printed as the number
+                // and the value lands in the last %s.)
+                FormatEffectLine(pszLine, L"%s %s %d%% %s", UiText(L"PARAM_PSKILL_CONSUME_MP"),
                                  UiText(L"UIIT_STT_EU_RECEIVE_AMOUNT"), pRhru[1], UiText(L"PARAM_INCREASE"));
                 AppendLine(pText, pszLine);
             }
@@ -1231,10 +1236,9 @@ namespace
         }
     }
 
-    // The cure / resistance codes name the cured states by bit. A group bit set shows the group's
-    // name; only without any of the group bits are the members listed - which never happens, since
-    // the group mask is made of the member bits (the original tests "any" instead of "all"):
-    // BUG(CL-2122). The member lists are kept as the original has them.
+    // The cure / resistance codes name the cured states by bit. All bits of a group show the group's
+    // name, otherwise the members set are listed (the original shows the group for any of its bits,
+    // so the members were never listed). The member lists are kept as the original has them.
     struct SStateBit
     {
         DWORD           dwMask;
@@ -1298,12 +1302,12 @@ namespace
         AppendLine(pText, pszLine);
     }
 
-    // A group of state bits: the group line when any group bit is set, else the member lines.
+    // A group of state bits: the group line when every group bit is set, else the member lines.
     void AppendCureGroup(LWString* pText, wchar_t* pszLine, ECureLineStyle eStyle, const DWORD* pValues,
                          DWORD dwGroupMask, const wchar_t* pszGroupKey, const SStateBit* pMembers, int nMembers,
                          const wchar_t* pszActionKey)
     {
-        if (pValues[0] & dwGroupMask)
+        if ((pValues[0] & dwGroupMask) == dwGroupMask)
         {
             AppendCureLine(pText, pszLine, eStyle, pszGroupKey, pszActionKey, pValues);
             return;
@@ -1462,7 +1466,7 @@ namespace
 void CSkillData::AppendEffectDescription(LWString* pText, BYTE bExtended)
 {
     wchar_t szLine[kEffectLineSize];
-    szLine[0] = L'\0';      // the original's buffer is uninitialised (BUG(CL-2120))
+    szLine[0] = L'\0';      // the original's buffer is uninitialised
 
     AppendCombatEffectLines(m_params, pText, szLine);
     AppendAreaLines(m_params, m_record, pText, szLine);
@@ -1802,6 +1806,7 @@ void CSkillData::BuildSkillTooltip(BYTE nParts, SSkillTooltipInfo* pInfo, BYTE b
                 const wchar_t* pszAreaKey  = NULL;
                 const wchar_t* pszSizeKey  = NULL;
                 const wchar_t* pszCountKey = NULL;
+                bool bAreaLine = true;
                 switch (pArea[1])
                 {
                 case 1:
@@ -1833,14 +1838,16 @@ void CSkillData::BuildSkillTooltip(BYTE nParts, SSkillTooltipInfo* pInfo, BYTE b
                     swprintf_s(szLine, 128, L" ");
                     break;
                 default:
-                    // BUG(CL-2119): an unknown area kind appends the line buffer as it is: the previous
-                    // line of the tooltip (uninitialised in the original when none was written).
+                    // An unknown area kind adds no line (the original appends the line buffer as it is:
+                    // the previous line, or uninitialised text).
+                    bAreaLine = false;
                     break;
                 }
                 if (pszAreaKey)
                     swprintf_s(szLine, 128, L"%s %s %.1fm (%s %d)", UiText(pszAreaKey), UiText(pszSizeKey),
                                (double)pArea[2] / 10.0, UiText(pszCountKey), pArea[3]);
-                AppendLine(pEffect, szLine);
+                if (bAreaLine)
+                    AppendLine(pEffect, szLine);
             }
 
             const DWORD* pDamage = pLast->m_params.pDa;
@@ -1871,8 +1878,8 @@ void CSkillData::BuildSkillTooltip(BYTE nParts, SSkillTooltipInfo* pInfo, BYTE b
                 }
             }
 
-            // BUG(CL-2118): the original tests the last level's 'tnt2' but reads this (the first)
-            // level's, which is NULL when only the later levels taunt.
+            // The first level's 'tnt2' is read only when it exists (the original tests the last
+            // level's but reads this one, which is NULL when only the later levels taunt).
             const DWORD* pTaunt = m_params.pTnt2;
             if (pLast->m_params.pTnt2 && pTaunt)
             {
@@ -2200,8 +2207,8 @@ static int          s_nParamIndex  = 1;
 static const DWORD* s_pParamCursor = NULL;
 
 // 0x9BBCA0. Every code points its slot at the value after it and moves the position over its
-// values; a zero is skipped. BUG(CL-1604): a nonzero value that is not a known code (or a 'getv'
-// with an unknown tag) does not move the position, and the scan never ends.
+// values; a zero is skipped, and so is a nonzero value that is not a known code (or a 'getv' with an
+// unknown tag; the original does not move the position there, and the scan never ends).
 void BindSkillParameterPointers(CSkillData* pSkill)
 {
     SSkillParamPointers& params = pSkill->m_params;
@@ -2251,6 +2258,11 @@ void BindSkillParameterPointers(CSkillData* pSkill)
                 nIndex += 2;
                 pCursor += 2;
             }
+            else
+            {
+                ++nIndex;
+                ++pCursor;
+            }
         }
         else if (const SParamBinding* pBinding = FindParamBinding(dwCode))
         {
@@ -2263,6 +2275,11 @@ void BindSkillParameterPointers(CSkillData* pSkill)
             }
             nIndex += pBinding->nAdvance;
             pCursor += pBinding->nAdvance;
+        }
+        else
+        {
+            ++nIndex;
+            ++pCursor;
         }
     }
     s_nParamIndex  = nIndex;

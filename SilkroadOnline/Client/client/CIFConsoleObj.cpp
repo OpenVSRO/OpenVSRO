@@ -28,8 +28,9 @@ namespace
     const D3DCOLOR kClearYellow     = 0x00FFFF00;   // (alpha 0)
 
     // The four walls (two triangles each) of the box: top corners 0..3, bottom corners 4..7.
-    // BUG(CL-2175): the original fills its 72-byte index buffer from a 24-index (48-byte) stack array,
-    // so the last 12 indices are whatever follows it on the stack; only the first 24 are drawn.
+    // The array has all 36 entries of the index buffer, the last 12 zero (the original fills its
+    // 72-byte index buffer from a 24-index stack array, so they are whatever follows it on the stack);
+    // only the first 24 are drawn.
     const WORD s_awBoxIndices[CIFConsoleObj::INDEX_CAPACITY] =
     {
         0, 3, 7,   0, 7, 4,
@@ -120,10 +121,10 @@ void CIFConsoleObj::Render()
     IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
 
     // The states touched below, saved (texture-stage states from the cache, else from the device).
-    DWORD dwColorOp = g_RStateMgr.m_adwTextureStageState[D3DTSS_COLOROP];
+    DWORD dwColorOp = g_RStateMgr.GetCachedTextureStageState(0, D3DTSS_COLOROP);
     if ( dwColorOp == CRStateMgr::kInvalidState )
         pDevice->GetTextureStageState(0, D3DTSS_COLOROP, &dwColorOp);
-    DWORD dwColorArg1 = g_RStateMgr.m_adwTextureStageState[D3DTSS_COLORARG1];
+    DWORD dwColorArg1 = g_RStateMgr.GetCachedTextureStageState(0, D3DTSS_COLORARG1);
     if ( dwColorArg1 == CRStateMgr::kInvalidState )
         pDevice->GetTextureStageState(0, D3DTSS_COLORARG1, &dwColorArg1);
     DWORD dwLighting, dwCullMode, dwFillMode;

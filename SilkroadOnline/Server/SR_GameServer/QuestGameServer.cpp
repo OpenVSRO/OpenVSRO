@@ -208,8 +208,8 @@ int Quest::CGameServer::Log(DWORD dwFlags, const char* pszFormat, ...)
     {
         szText[0x3FF] = 0;
     }
-    // BUG(GS-1151): the formatted text is passed as the format of LogPrintf.
-    return LogPrintf(dwFlags, szText);
+    // The formatted text goes through "%s" (the binary passes it as the format of LogPrintf).
+    return LogPrintf(dwFlags, "%s", szText);
 }
 
 void Quest::CGameServer::AddTimer(DWORD dwQuestID, DWORD dwInterval)
@@ -278,7 +278,7 @@ int Quest::CGameServer::SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind,
             return 0;
     }
     void* pTactics = GetSingleton_CGameReferenceData()->FindTactics(dwTacticsID);
-    float fAngle = (float)((double)(WORD)dwAngle * 0.01745329238474369);
+    float fAngle = (float)((double)(WORD)dwAngle * EngineAngle::RadiansPerDegree);
     IGObj* pSpawnOwner = NULL;
     if (byKind == 2)
     {

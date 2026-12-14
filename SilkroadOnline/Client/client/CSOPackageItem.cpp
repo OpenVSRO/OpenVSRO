@@ -55,20 +55,27 @@ void CSOPackageItem::RefreshItems()
     }
 }
 
-// 0x8BF3A0. BUG(CL-1610): a failed MemCacheAlloc leaves a NULL item that is dereferenced; a package
-// that was not found (m_pPackage NULL) is dereferenced too.
+// 0x8BF3A0. A package that was not found builds nothing, and a scrap row whose item cannot be
+// allocated or is unknown is skipped (the original dereferences the NULLs).
 void CSOPackageItem::BuildItems()
 {
+    if (!m_pPackage)
+        return;
     LVector<CRefScrapOfPackageItemData*>::Type* pScraps = m_pPackage->GetItems();
     for (LVector<CRefScrapOfPackageItemData*>::Type::iterator it = pScraps->begin(); it != pScraps->end(); ++it)
     {
-        void* pMemory = MemCacheAlloc(sizeof(CSOItem));
-        CSOItem* pItem = pMemory ? new (pMemory) CSOItem : NULL;
-
         SRefScrapOfPackageItemData* pScrap = &(*it)->m_Data;
+        SItemRecord* pScrapItem = g_GlobalDataManager.GetItemData((DWORD)pScrap->nScrapItemID);
+        if (!pScrapItem)
+            continue;
+        void* pMemory = MemCacheAlloc(sizeof(CSOItem));
+        if (!pMemory)
+            continue;
+        CSOItem* pItem = new (pMemory) CSOItem;
+
         pItem->SetRefItemId((DWORD)pScrap->nScrapItemID);
         pItem->SetOptLevel(pScrap->byField);
-        pItem->ApplyAllStatRolls(g_GlobalDataManager.GetItemData((DWORD)pScrap->nScrapItemID)->wTypeBits);
+        pItem->ApplyAllStatRolls(pScrapItem->wTypeBits);
 
         // An expendable comes as a full stack; anything else as one piece with the row's durability.
         if (g_GlobalDataManager.GetTIDFromObjectID((DWORD)pScrap->nScrapItemID).IsExpendable())

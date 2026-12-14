@@ -33,7 +33,8 @@ static bool LoadRefDataFile(const char* pszFile, CRefRecordMap<T>& mapRecord)
         T* pRecord = new T;
         if (!pRecord->Read(parser))
         {
-            // BUG(SMCUE-012): el registro a medio leer no se borra.
+            // El registro a medio leer se borra (el binario lo pierde).
+            delete pRecord;
             if (!BSAssertDialog(REFDATA_ASSERT_LINE, s_pszRefDataHeader, "false"))
                 DebugBreak();
             return false;
@@ -55,10 +56,11 @@ static bool LoadRefDataList(std::string strFile, CRefRecordMap<T>& mapRecord)
         SMLog(SM_LOG_FATAL, "^2pParser is NULL");
         return false;
     }
-    // BUG(SMCUE-012): en las salidas con error pParser (con el archivo y su búfer) no se borra.
+    // En las salidas con error pParser se borra (el binario lo pierde con el archivo y su búfer).
     if (!pParser->Open(strFile.c_str()))
     {
         SMLog(SM_LOG_FATAL, "^2failed to load %s", strFile.c_str());
+        delete pParser;
         return false;
     }
     bool bOk = true;
@@ -66,20 +68,23 @@ static bool LoadRefDataList(std::string strFile, CRefRecordMap<T>& mapRecord)
     std::string strFolder = strFile.substr(0, nSlash + 1);
     if (nSlash == std::string::npos)
     {
-        // BUG(SMCUE-013): al texto le falta el "^" del código de color.
-        SMLog(SM_LOG_FATAL, "2failed to load %s", strFile.c_str());
+        // Con el "^" del código de color (al texto del original le falta).
+        SMLog(SM_LOG_FATAL, "^2failed to load %s", strFile.c_str());
+        delete pParser;
         return false;
     }
     while (pParser->m_pCursor)
     {
         const char* pszName = pParser->GetString(&bOk);
         if (!bOk)
+            delete pParser;
             return false;
         strFile = strFolder;
         strFile += pszName;
         if (!LoadRefDataFile<T>(strFile.c_str(), mapRecord))
         {
             SMLog(SM_LOG_FATAL, "^2failed to load %s", strFile.c_str());
+            delete pParser;
             return false;
         }
     }
@@ -210,12 +215,14 @@ bool CGameRefData::LoadTextData(const char* pszFile)
         SMLog(SM_LOG_WARNING, "Text RefData file %s missing!", pszFile);
         return false;
     }
-    // BUG(SMCUE-017): los dos textos no se vacían entre filas; a una fila sin la columna 1 o sin
-    // la 8 se le queda el valor de la fila anterior.
+    // Los dos textos se vacían en cada fila (en el binario una fila sin la columna 1 o sin la 8
+    // se queda con el valor de la fila anterior).
     std::string astrColumn[2];
     for (CLineParser::ColumnMap* pColumns = parser.ReadLine(); pColumns;
          pColumns = parser.ReadLine())
     {
+        astrColumn[0].clear();
+        astrColumn[1].clear();
         CLineParser::ColumnMap::iterator it = pColumns->find(nKeyColumn);
         if (it != pColumns->end())
             astrColumn[0] = it->second;
@@ -252,16 +259,17 @@ void CGameRefData::BuildMagicOptionSets()
         for (int nSlot = 0; nSlot < 25; ++nSlot)
         {
             const std::string& strOption = pAssign->AvailMOpt[nSlot];
-            // BUG(SMCUE-015): el corte exige una ranura vacía e igual a "xxx" a la vez, así que no
-            // se da nunca, y la ranura no se compara con las opciones: cada raza recibe todas las
-            // opciones con Service 1, una vez por ranura.
-            if (strOption.empty() && strOption == "xxx")
+            // Las ranuras acaban en el primer "xxx" y solo las opciones del nombre de la ranura
+            // entran en el conjunto de la raza (el corte del original exige una ranura vacía e
+            // igual a "xxx" a la vez y no compara la ranura: cada raza recibía todas las opciones
+            // con Service 1).
+            if (strOption == "xxx")
                 break;
             for (RefMagicOptionMap::iterator itOption = m_mapMagicOption.begin();
                  itOption != m_mapMagicOption.end(); ++itOption)
             {
                 RefMagicOption* pOption = itOption->second;
-                if (pOption->Service == 1)
+                if (pOption->Service == 1 && pOption->MOptName128 == strOption)
                     setOption.insert((WORD)pOption->ID);
             }
         }

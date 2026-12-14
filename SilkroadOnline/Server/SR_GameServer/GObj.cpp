@@ -838,8 +838,8 @@ void CGObj::AddDisplayEffect(const char* pszFormat, ...)
     }
     if (!g_pDisplayWindowGame)
         BSAssertFail();
-    // BUG(GS-383): the formatted text is passed as the format of the display call.
-    g_pDisplayWindowGame->AddEffect(GetPlace(), szText);
+    // The formatted text goes through "%s" (the binary passes it as the format).
+    g_pDisplayWindowGame->AddEffect(GetPlace(), "%s", szText);
 }
 
 RefTeleLink* CGObj::FindTeleportLink(DWORD dwTargetID)
@@ -1221,17 +1221,26 @@ int CGObj::IsChinsTombMonster()
 GOBJ_POS_ANGLE::GOBJ_POS_ANGLE(const Vector3* pPos, float fAngle)
 {
     if (fAngle < 0.0f)
-        fAngle = (float)(fAngle + 6.283185482025146);
+        fAngle = (float)(fAngle + EngineAngle::TwoPi);
     pos.x = pPos->x;
     pos.y = pPos->y;
     pos.z = pPos->z;
-    float fDegree = (float)(fAngle * 57.295780181884766);
+    float fDegree = (float)(fAngle * EngineAngle::DegreesPerRadian);
     wAngle = (WORD)(int)(fDegree / 360.0 * 65535.0);
 }
 
 float GameMath_Atan2(float fY, float fX)
 {
     return (float)atan2((double)fY, (double)fX);
+}
+
+void GameMath_OffsetXZ(Vector3* pPos, float fAngle, float fDistance)
+{
+    // 0x489490 and 0x4894B0 round to float before the distance multiply.
+    const float fCos = (float)cos((double)fAngle);
+    const float fSin = (float)sin((double)fAngle);
+    pPos->x = (float)((double)fCos * fDistance + pPos->x);
+    pPos->z = (float)((double)fSin * fDistance + pPos->z);
 }
 
 void CGObj::WritePosition(CMsg* pMsg)

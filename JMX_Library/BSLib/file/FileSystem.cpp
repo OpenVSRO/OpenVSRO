@@ -57,7 +57,7 @@ BOOL CFileSystem::Initialize(DWORD dwCacheLimit)
 }
 
 int CFileSystem::OpenFile(DWORD* pdwHandle, int nType, std::string& strPath, DWORD dwSize,
-                          DWORD dwContext)
+                          DWORD dwContext, DWORD dwOffset)
 {
     if (nType == -1)
         return 0;
@@ -89,7 +89,9 @@ int CFileSystem::OpenFile(DWORD* pdwHandle, int nType, std::string& strPath, DWO
         return FILE_ERR_TYPE_MISMATCH;
     }
 
-    int nResult = pFile->Open(strPath, dwSize, dwContext);
+    int nResult = dwSize && dwOffset && nType == FILE_TYPE_LEGACY
+        ? static_cast<CFileLegacy*>(pFile)->OpenAt(strPath, dwSize, dwContext, dwOffset)
+        : pFile->Open(strPath, dwSize, dwContext);
     if (nResult == 0)
     {
         BS_ASSERT(pFile->m_nMode != -1);
@@ -117,6 +119,13 @@ int CFileSystem::OpenFile(DWORD* pdwHandle, int nType, std::string& strPath, DWO
     if (pFile->m_dwHandle == 0)
         delete pFile;
     return nResult;
+}
+
+void CFileSystem::RetainCompletion(IFile* pFile)
+{
+    CSingleLockBS lock(&m_cs, TRUE);
+    pFile->RetainCompletion();
+    ++m_nOpenCount;
 }
 
 int CFileSystem::CloseFile(DWORD dwHandle, DWORD dwContext)
@@ -161,6 +170,8 @@ IFile* CFileSystem::GetFile(DWORD dwHandle)
 DWORD CFileSystem::RegisterOpenFile(IFile* pFile)
 {
     DWORD dwHandle = m_IDPool.Alloc();
+    if (!dwHandle)
+        return 0;
     pFile->m_dwHandle = dwHandle;
     m_mapOpenFile.insert(OpenFileMap::value_type(dwHandle, pFile));
 
@@ -216,7 +227,8 @@ void CFileSystem::ReleaseFileEntry(IFile* pFile)
         std::string strName(pFile->m_strPath.c_str());
         it = m_mapCachedName.find(strName);
     }
-    if (it != m_mapCachedName.end())
+    // An uncached reader can predate a mapped reader of the same path.
+    if (it != m_mapCachedName.end() && it->second == pFile->m_dwHandle)
         m_mapCachedName.erase(it);
 
     DWORD dwHandle = pFile->m_dwHandle;

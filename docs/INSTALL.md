@@ -193,9 +193,9 @@ the folders on disk keep the original source tree.
 |---|---|
 | `10-Library` | `BSLib`, `BSNet`, `EngineCommon`, `GFXFileManager` (`gfxfilemanager`), `gfxmainframe`, `NavMesh_new`, `ThirdParty` |
 | `20-Framework` | `ClientNet` (`Common\Framework`), `ServerFramework` (`all`, the libraries) |
-| `30-Common Servers` | `AgentServer` (`agent`), `DownloadServer` (`download`), `FarmManager` (`farm`), `GatewayServer` (`gateway`), `GlobalManager` (`global`), `MachineManager` (`machine`) |
+| `30-Common Servers` | `AgentServer` (`agent`), `CertificationServer` (`cert`), `DownloadServer` (`download`), `FarmManager` (`farm`), `GatewayServer` (`gateway`), `GlobalManager` (`global`), `MachineManager` (`machine`) |
 | `40-ContentsServers` | `SR_GameServer` (`gameserver`), `SR_Quest` (`SR_GameServer\Quest`), `SR_ShardManager` (`shard`), `ServerCommon` |
-| `50-Tools` | `CertificationServer` (cargo) |
+| `50-Tools` | `ServiceManager` (the SMC and its plugins) |
 | `60-Client` | `Client` (`client`), `Landscape`, `Launcher` (`launcher`) |
 
 The projects without a target are for navigation only: their code is compiled into the exes that
@@ -308,7 +308,7 @@ empty.
 
 | `Server.cfg` block / line | Must match | Without it |
 |---|---|---|
-| `SR_GameServer` / `SilkDataHashKey` | the billing side (`SilkHashKey` of `tools\CertificationServer`'s `Certification.xml`) | every silk answer is refused: *Failed to getting silk data: received md5 string is invalid* |
+| `SR_GameServer` / `SilkDataHashKey` | the billing side (`SilkDataHashKey` in the `Certification` block of the certification server's `Server.cfg`) | every silk answer is refused: *Failed to getting silk data: received md5 string is invalid* |
 | `GatewayServer` / `CertifyUserKey` | the `_CertifyUser` procedure of the account database | `_CertifyUser` gets an empty publisher key and refuses the logins |
 
 ```
@@ -356,21 +356,29 @@ Common
 Only a valid `a.b.c.d` value is taken; without the line the detected address is used, as in the
 original. The original servers ignore the line.
 
+### Certification server
+
+`CertificationServer.exe` (`build.cmd cert`) is the certification root and the billing side. It
+reads `Server.cfg` next to the exe: its own address in `common` (`certification "<ip>", <port>`)
+and a `Certification` block with `CertificationDBConfig` and `AccountDBConfig` (ODBC connection
+strings, a 32-bit driver such as `{SQL Server}`), `BillingIP` and `BillingPort` (the billing
+pages; no port: off), `BillingWhitelistIPs` / `BillingWhitelistHosts` and `SilkDataHashKey`.
+`build.cmd cert` also builds `ServerFrameworkRes.dll` (the window menu and the architecture icons).
+
 ### Crash reports
 
 Not in the originals. **Crash reporting is on by default** in the release builds: every program
-(the eight servers, `sro_client.exe`, `Silkroad.exe` and `CertificationServer.exe`) sends its
+(the nine servers, `CertificationServer.exe` included, `sro_client.exe` and `Silkroad.exe`) sends its
 crashes to the OpenVSRO crash intake (the Kestrel server, a Sentry / Breakpad compatible
 intake), so that they can be fixed. `GFXFileManager.dll` has no handler of its own: it runs
 inside these programs, and their reports cover it (its PDB is uploaded with the others).
 
 Where the URL comes from, for each program (the first that applies):
 
-1. its configuration: `CrashReportURL` in `Server.cfg`, `URL=` in `Setting\CrashReport.ini`,
-   `<CrashReportDsn>` in `Certification.xml` (see below); the value `off` (any case) or `0`
-   turns reporting off;
+1. its configuration: `CrashReportURL` in `Server.cfg`, `URL=` in `Setting\CrashReport.ini`
+   (see below); the value `off` (any case) or `0` turns reporting off;
 2. otherwise the URL compiled into the build: CI builds compile the project's intake in (the
-   repository secrets `KESTREL_MINIDUMP_URL` and, for the certification server, `KESTREL_DSN`).
+   repository secret `KESTREL_MINIDUMP_URL`).
    A local build has none unless you pass `build.cmd CRASH_REPORT_URL=<minidump URL>` (or set
    it in the environment; characters `A-Z a-z 0-9 : / ? = & . - _ %`), so a local build without
    it and without a configured URL sends nothing, as the originals.
@@ -403,11 +411,6 @@ Environment=production
 compiled-in URL. Note for players and server owners: a client dump holds memory of the game
 process (character and server name in the file name, what was loaded at the time of the crash).
 The release notes say that reporting is on and how to turn it off.
-
-**Certification server**: `<CrashReportDsn>off</CrashReportDsn>` in `Certification.xml` turns it
-off; another value is the Sentry DSN to use (`https://<public key>@<host>/<project>`); without the
-element the environment variable `OPENVSRO_SENTRY_DSN`, then the DSN compiled in. It reports
-panics (message and stack, release `openvsro@vX.Y.Z`) through the Sentry SDK; it writes no dumps.
 
 What the C++ programs send: one HTTP POST (`multipart/form-data`) per dump, the dump in the
 field `upload_file_minidump`, plus the fields `release` (`openvsro@vX.Y.Z` for a release build,

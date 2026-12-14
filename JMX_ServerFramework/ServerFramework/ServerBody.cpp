@@ -303,13 +303,17 @@ bool ServerBody_SendMsg(WORD wBodyID, CMsg* pMsg)
     DWORD dwSessionID = pRoute->dwSessionID;
     if (!dwSessionID)
         return false;
-    int nResult = g_pBSNet->SendMsg(dwSessionID, pMsg);
+    if (g_pBSNet->SendMsg(dwSessionID, pMsg) & 0x8000)
+        return false;
     g_pBSNet->ReleaseMsg(pMsg);
-    return (nResult & 0x8000) == 0;
+    return true;
 }
 
-SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleName)
+SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleName,
+                                      bool* pRefused)
 {
+    if (pRefused)
+        *pRefused = false;
     if (!g_pSelfBody)
         return NULL;
 
@@ -369,15 +373,15 @@ SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleNa
 
 #ifdef JMX_FRAMEWORK_2007
         // FarmManager 0x4134f0: the new session goes and the cord keeps the old one.
-        // BUG(FM-001): the cord is returned anyway, so the caller treats the closed session's
-        // cord as established.
         if (pCord->dwSessionID && pCord->dwSessionID != dwSessionID)
         {
             LogPrintf(0x1000000,
                       "server cord already established : created session overlapped : %d, %s(%d)",
                       dwSessionID, strIP.c_str(), (int)wPort);
+            if (pRefused)
+                *pRefused = true;
             g_pBSNet->DisconnectSession(dwSessionID, 1);
-            return pCord;
+            return NULL;
         }
 #else
         if (pCord->dwSessionID && pCord->dwSessionID != dwSessionID)

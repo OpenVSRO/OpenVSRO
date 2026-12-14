@@ -502,12 +502,11 @@ WORD CEnchant_EnchantMagicStone::BlessItem(DWORD* /*pdwFlags*/)
         }
         int nAttrCount = GetAttrCount(pTarget);
         int nTotal = nAttrCount + pTarget->GetMagParamNum();
+        if (nTotal <= 0)
+            return (bResult != 1) + 1;
         int nPick = rand() % nTotal;
-        // BUG(GS-771): the magic assimilation always takes parameter 0, not nPick - nAttrCount.
-        // BUG(GS-772): the pick counts the parameters after the bless, the test the count
-        // before it: a first parameter just added sends nPick == nAttrCount to the attributes.
-        if (nPick >= nAttrCount && byMagParamNum > 0)
-            SetEnchantMagicToAttrAssim(pTarget, 0);
+        if (nPick >= nAttrCount)
+            SetEnchantMagicToAttrAssim(pTarget, (BYTE)(nPick - nAttrCount));
         else
             SetEnchantAttrToAttrAssim(pTarget, (BYTE)nPick);
     }

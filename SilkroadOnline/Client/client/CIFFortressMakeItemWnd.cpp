@@ -372,8 +372,8 @@ void CIFFortressMakeItemWnd::FillEmptyRecipeSlots()
         return;
     for ( int i = VISIBLE_RECIPE_ROWS - nRows; i != 0; --i )
     {
-        // BUG(CL-2182): the empty rows are not filed in m_mapSlotsById, so every one of them gets the
-        // same unused id (several windows with one control id).
+        // The empty rows are filed in m_mapSlotsById, so each gets an id of its own (the original does
+        // not file them, and they all share one control id).
         const int nSlotId = FindUnusedSlotId();
         const RECT rc = { 0, 0, ROW_WIDTH, EMPTY_ROW_HEIGHT };
         CIFFortressMakeItemWndSlot* pSlot = static_cast<CIFFortressMakeItemWndSlot*>(
@@ -381,6 +381,7 @@ void CIFFortressMakeItemWnd::FillEmptyRecipeSlots()
                              nSlotId + RECIPE_SLOT_ID_BASE, 0));
         pSlot->SetPrimaryTextureName(LString(s_szRowPicture), 0, 0);
         m_pRecipeList->InsertItem(pSlot, 1, 0);
+        m_mapSlotsById.insert(std::make_pair(nSlotId, pSlot));
     }
 }
 
@@ -681,6 +682,6 @@ void CIFFortressMakeItemWnd::SetModeAndFillTabs(BYTE byMode)
     for ( unsigned int i = 0; i < pItemIds->size(); ++i )
         AddRecipeToCategory(0, (*pItemIds)[i]);
     SelectTab(0);
-    // BUG(CL-2182): both states are read from the cancel button.
-    UpdateActionAvailability(m_pCancelButton->IsEnabled(), m_pCancelButton->IsEnabled(), true);
+    // (The original reads both states from the cancel button.)
+    UpdateActionAvailability(m_pMakeButton->IsEnabled(), m_pCancelButton->IsEnabled(), true);
 }

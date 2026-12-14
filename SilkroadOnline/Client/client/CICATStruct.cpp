@@ -171,9 +171,10 @@ void CICATStruct::InitializeVisual(int bFadeIn)
 
     if (bFadeIn)
     {
-        // BUG(CL-1021): the decoration is NULL while the entity manager is locked.
+        // No fade-in while the entity manager is locked (the original writes through NULL).
         CIEntity* pAppear = g_pEntityManager->CreateEntity(&g_CIDecoAppearRuntimeClass, NULL);
-        static_cast<CIDecoAppear*>(pAppear)->SetFadeFromZero(m_dwEntityId, kSpawnFadeSeconds);
+        if (pAppear)
+            static_cast<CIDecoAppear*>(pAppear)->SetFadeFromZero(m_dwEntityId, kSpawnFadeSeconds);
     }
     else if (g_pLocalPlayer)
     {

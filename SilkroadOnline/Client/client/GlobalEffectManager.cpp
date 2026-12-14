@@ -423,10 +423,13 @@ static void ReleaseHitCountResources()
     if ( !g_ppCommonIconTextures )
         return;
     // The blocks came from operator new, which is malloc in this CRT; the original frees them with
-    // free. BUG(CL-2000): the three pointers keep their freed values.
+    // free (and leaves the three pointers set).
     free(g_pHitMarkTextures);
     free(g_paHitDigitTextures);
     free(g_ppCommonIconTextures);
+    g_pHitMarkTextures = NULL;
+    g_paHitDigitTextures = NULL;
+    g_ppCommonIconTextures = NULL;
 
     for ( int i = 0; i < kCommonIconCount; ++i )
         ReleaseCachedTextureByName(s_astrCommonIconNames[i]);
@@ -521,7 +524,8 @@ static void FinalizeSkillEffectTables()
             SSkillEffectPhaseTable* pTable = pDef->apPhaseTables[nPhase];
             if ( !pTable )
                 continue;
-            // BUG(CL-2005): the default group (pTable->pDefaultGroup) is not visited.
+            // The default group (pTable->pDefaultGroup) is not visited: nothing reads it, and its entries
+            // would take the last-entry marks from the indexed groups.
             for ( LVector<SSkillEffectPhaseGroup*>::Type::iterator itGroup = pTable->vecGroups.begin();
                   itGroup != pTable->vecGroups.end(); ++itGroup )
             {
@@ -667,8 +671,9 @@ static void ReadCharacterEffectRecord(CStringProcessW** ppLine)
     (*ppLine)->ReadToken(&strToken, &separators, true, false);
     if ( strToken == L"none" )
     {
-        // pHitEffectFile2 is left as operator new returned it.
+        // (The original leaves pHitEffectFile2 as operator new returned it.)
         pData->pHitEffectFile = NULL;
+        pData->pHitEffectFile2 = NULL;
     }
     else
     {
@@ -686,8 +691,7 @@ static void ReadCharacterEffectRecord(CStringProcessW** ppLine)
         wcscat_s(szPath, 512, strToken.c_str());
         wcscat_s(szPath, 512, L".efp");
         pData->pHitEffectFile2 = InternName(WideToLString(szPath).c_str());
-        // BUG(CL-2001): checks the first hit effect file again instead of the second.
-        CheckFileExistsOrReportError(pData->pHitEffectFile->c_str(), 2, NULL);
+        CheckFileExistsOrReportError(pData->pHitEffectFile2->c_str(), 2, NULL);
     }
 
     (*ppLine)->ReadToken(&strToken, &separators, true, false);
@@ -1311,8 +1315,9 @@ static void ReadSkillObjectEffectRecord(CStringProcessW** ppLine)
     SSkillEffectPhaseTable*& pTable = pDef->apPhaseTables[entry.byAniType];
     if ( !pTable )
         pTable = new SSkillEffectPhaseTable();
-    // BUG(CL-2006): group -1 is byte 0xFF here, so the group vector grows to 256 NULL entries.
-    while ( pTable->vecGroups.size() <= entry.byGroupIndex )
+    // Only a group of its own grows the group vector (the original grows it to 256 entries for group
+    // -1, byte 0xFF).
+    while ( nGroup >= 0 && pTable->vecGroups.size() <= entry.byGroupIndex )
         pTable->vecGroups.push_back(NULL);
     SSkillEffectPhaseGroup* pGroup;
     if ( nGroup < 0 )
@@ -1571,7 +1576,7 @@ void CGlobalEffectManager::LoadItemOptionVariantTable(const char* pszPath)
     }
     ShareWithOrgNameGroups(s_mapItemOptionVariant, mapIdByName, mapIdsByOrgName);
     ClearItemNameIndexes(mapIdByName, mapIdsByOrgName);
-    // BUG(CL-1409): the text buffer is never freed (LoadItemOptionAndTypeNumberTables frees its own).
+    delete[] pszText;
 }
 
 // 0xA95D30
@@ -1590,8 +1595,8 @@ SCharLodData* CGlobalEffectManager::FindCharLodData(DWORD dwRefObjId, const SObj
         }
         else
         {
-            // BUG(CL-1408): a default id without a record makes this loop forever.
-            if ( !s_dwDefaultCharLodId )
+            // NULL once the default id missed too (the original looks it up again forever).
+            if ( !s_dwDefaultCharLodId || dwKey == s_dwDefaultCharLodId )
                 return NULL;
             dwKey = s_dwDefaultCharLodId;
         }
@@ -1718,12 +1723,12 @@ void CGlobalEffectManager::ClearSkillEffectTables()
             SSkillEffectPhaseTable* pTable = pDef->apPhaseTables[nPhase];
             if ( !pTable )
                 continue;
-            // BUG(CL-2005): the default group (pTable->pDefaultGroup) is not visited.
             for ( LVector<SSkillEffectPhaseGroup*>::Type::iterator itGroup = pTable->vecGroups.begin();
                   itGroup != pTable->vecGroups.end(); ++itGroup )
             {
                 delete *itGroup;
             }
+            delete pTable->pDefaultGroup;
             delete pTable;
             pDef->apPhaseTables[nPhase] = NULL;
         }

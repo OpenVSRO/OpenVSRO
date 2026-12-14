@@ -141,25 +141,25 @@ void CIFBubbleFrame::SetEdgeTexCoords0(float uTL, float vTL, float uTR, float vT
     SetQuadTexCoords(m_aEdgeQuad[EDGE_LEFT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
 }
 
-// 0x62EF50. BUG(CL-2108): writes edge quad 0, not the top edge.
+// 0x62EF50 (the original writes edge quad 0)
 void CIFBubbleFrame::SetEdgeTexCoords1(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL,
                                        float uBR, float vBR)
 {
-    SetQuadTexCoords(m_aEdgeQuad[EDGE_LEFT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
+    SetQuadTexCoords(m_aEdgeQuad[EDGE_TOP], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
 }
 
-// 0x62EFB0. BUG(CL-2108): writes edge quad 0, not the right edge.
+// 0x62EFB0 (the original writes edge quad 0)
 void CIFBubbleFrame::SetEdgeTexCoords2(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL,
                                        float uBR, float vBR)
 {
-    SetQuadTexCoords(m_aEdgeQuad[EDGE_LEFT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
+    SetQuadTexCoords(m_aEdgeQuad[EDGE_RIGHT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
 }
 
-// 0x62F010. BUG(CL-2108): writes edge quad 0, not the bottom edge.
+// 0x62F010 (the original writes edge quad 0)
 void CIFBubbleFrame::SetEdgeTexCoords3(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL,
                                        float uBR, float vBR)
 {
-    SetQuadTexCoords(m_aEdgeQuad[EDGE_LEFT], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
+    SetQuadTexCoords(m_aEdgeQuad[EDGE_BOTTOM], uTL, vTL, uTR, vTR, uBL, vBL, uBR, vBR);
 }
 
 // 0x62F140

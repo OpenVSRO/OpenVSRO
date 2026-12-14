@@ -111,10 +111,17 @@ CEnchant* CreateEnchant(CGObjPC* pPC, BYTE byKind)
     return NULL;
 }
 
-// BUG(GS-790): the enchant objects are freed without a destructor (CEnchant has no virtual
-// one); the text of an avatar enchantment leaks.
+// CEnchant has no virtual destructor: the binary frees every enchant object with a plain
+// operator delete and leaks the text of an avatar enchantment. The avatar enchantment, the only
+// one with a member to destroy, is deleted through its own type.
 inline void FreeEnchant(CEnchant* pEnchant)
 {
+    CEnchant_EnchantAvatarItem* pAvatar = dynamic_cast<CEnchant_EnchantAvatarItem*>(pEnchant);
+    if (pAvatar)
+    {
+        delete pAvatar;
+        return;
+    }
     operator delete(pEnchant);
 }
 

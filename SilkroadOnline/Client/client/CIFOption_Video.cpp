@@ -436,14 +436,18 @@ void CIFOption_Video::SelectVideoProfile(BYTE byProfile)
     m_pBrightnessCombo->SetSelection(config.byOption21);
     m_apOptionSlot[OPTION_ROW_PRESET]->m_pCombo->SetSelection(config.byPreset);
 
-    // BUG(CL-2180): one row per looked-up mode (duplicates included) is tested and GetItemData's
-    // result is not checked: past the last row the previous row's mode is compared again.
+    // The walk ends with the resolution rows (the original tests one row per looked-up mode,
+    // duplicates included, without checking GetItemData: past the last row the previous row's mode
+    // is compared again).
     int nRow = 0;
     for ( LList<D3DDISPLAYMODE*>::Type::iterator it = m_listDisplayModes.begin(); it != m_listDisplayModes.end();
           ++it, ++nRow )
     {
-        m_resolutionList.GetItemData(nRow, &dwModeData);
+        if ( !m_resolutionList.GetItemData(nRow, &dwModeData) )
+            break;
         const D3DDISPLAYMODE* pRowMode = reinterpret_cast<const D3DDISPLAYMODE*>(dwModeData);
+        if ( !pRowMode )
+            continue;
         if ( config.nScreenWidth == (int)pRowMode->Width && config.nScreenHeight == (int)pRowMode->Height )
         {
             m_pResolutionCombo->SetSelection(nRow);
@@ -462,15 +466,18 @@ void CIFOption_Video::LoadSettings()
     m_pBrightnessCombo->SetSelection(config.byOption21);
     m_apOptionSlot[OPTION_ROW_PRESET]->m_pCombo->SetSelection(config.byPreset);
 
-    // BUG(CL-2180): as in SelectVideoProfile (the first compare may read an uninitialised pointer when
+    // As in SelectVideoProfile (the original's first compare may read an uninitialised pointer when
     // there is no row).
     DWORD dwModeData = 0;
     int nRow = 0;
     for ( LList<D3DDISPLAYMODE*>::Type::iterator it = m_listDisplayModes.begin(); it != m_listDisplayModes.end();
           ++it, ++nRow )
     {
-        m_resolutionList.GetItemData(nRow, &dwModeData);
+        if ( !m_resolutionList.GetItemData(nRow, &dwModeData) )
+            break;
         const D3DDISPLAYMODE* pRowMode = reinterpret_cast<const D3DDISPLAYMODE*>(dwModeData);
+        if ( !pRowMode )
+            continue;
         if ( config.nScreenWidth == (int)pRowMode->Width && config.nScreenHeight == (int)pRowMode->Height )
         {
             m_pResolutionCombo->SetSelection(nRow);

@@ -252,8 +252,8 @@ public:
     // a passive skill is engaged, the _skill_manage job (op 0) is posted, the skill points are
     // paid and logged (27). An error goes to the peer as 0xB0A1 {2, error}.
     void LearnSkill(DWORD dwSkillID);
-    // sub_59C4E0 (__thiscall; mastery ID, levels; CGObjPC::OnMasteryReq): the mastery rises by
-    // byAmount: the race limits (0: a sum of 330, 1: 240 and twice the level), the level, the
+    // sub_59C4E0 (__thiscall; mastery ID, levels; CGObjPC::OnMasteryReq): only byAmount 1 is
+    // accepted. The race limits (0: a sum of 330, 1: 240 and twice the level), the level, the
     // skill points of the levels (record), the _skill_manage job (op 1); the points are paid and
     // logged (26). 1; an error goes to the peer as 0xB0A2 {2, error} and returns 0.
     int RaiseMastery(DWORD dwMasteryID, BYTE byAmount);

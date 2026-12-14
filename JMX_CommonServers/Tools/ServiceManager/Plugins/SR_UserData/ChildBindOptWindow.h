@@ -66,7 +66,7 @@ public:
 public:
     HWND                        m_hList;        // +7C  list view (1140)
     std::vector<UD_BIND_OPTION> m_vecOption;    // +80
-    // BUG(SMCUD-025): the original never initializes the number of columns.
+    // The number of columns, 6 (the original never initializes it).
     int                         m_nColumn;      // +90
 };
 

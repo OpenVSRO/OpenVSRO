@@ -322,10 +322,10 @@ void CIFButton::SetPrimaryTextureName(LString strName, int nOption1, int nOption
         if ( g_pCGInterface )
         {
             LString strDisabled = strName.substr(0, strName.size() - 4);
-            if ( strDisabled.size() > 6 )
+            // The base must be longer than the 8-character suffix (the original tests > 6, and substr
+            // throws for a base of 7 characters).
+            if ( strDisabled.size() > 8 )
             {
-                // BUG(CL-1301): the length test is for 6 characters but the suffix has 8; a base of 7
-                // characters asks for the tail at position -1, and substr throws std::out_of_range.
                 LString strTail = strDisabled.substr(strDisabled.size() - 8, strName.size());
                 if ( !(strTail == "_disable") )
                 {

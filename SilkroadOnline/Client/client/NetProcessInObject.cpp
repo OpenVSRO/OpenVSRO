@@ -446,7 +446,7 @@ void CNetProcessIn::SpawnObject(CMsgStreamBuffer* pMsg, int bSingle)
         const STypeID type(wType);
         if ( type.GetTID1() != 5 || type.GetTID2() != 2 )
         {
-            // BUG(CL-1926): the original goes on with the bSingle flag as the object pointer.
+            // No object (the original goes on with the bSingle flag as the object pointer).
             return;
         }
         pObject = CIGIDObject::CreateGidObjectOfClass(&g_CISkillObjRuntimeClass, REFOBJ_SKILL_OBJECT);
@@ -457,12 +457,14 @@ void CNetProcessIn::SpawnObject(CMsgStreamBuffer* pMsg, int bSingle)
         WORD wType = 0;
         *pMsg >> dwUnused;
         *pMsg >> wType;
-        // BUG(CL-1926): as above, the original goes on with the bSingle flag as the object pointer.
+        // No object, as above.
         return;
     }
     else
     {
         pObject = CIGIDObject::CreateIGIDObjectByType(dwRefObjId);
+        if ( !pObject )
+            return;                             // an unhandled TypeID
     }
     if ( !bSingle )
         pObject->m_bSpawnedNew = 1;
@@ -937,8 +939,11 @@ void CNetProcessIn::OnEventState(CMsgStreamBuffer* pMsg)
     BYTE byState = 0;
     *pMsg >> dwEventId;
     *pMsg >> byState;
-    // BUG(CL-1937): an event id without an eventdata.txt record is a NULL dereference.
-    g_GlobalDataManager.FindEventData(dwEventId)->dwID = byState;   // the running state
+    // An event id without an eventdata.txt record is ignored (the original writes through NULL).
+    SEventData* pEvent = g_GlobalDataManager.FindEventData(dwEventId);
+    if ( !pEvent )
+        return;
+    pEvent->dwID = byState;   // the running state
     if ( byState == EVENT_STATE_ENDED )
     {
         if ( dwEventId == EVENT_SNOW )
@@ -1054,7 +1059,7 @@ SCameraData* CNetProcessIn::LoadCameraData(NavPlace place)
             linePlace.y = static_cast<float>(ReadTokenDouble(pLine, &strToken, &separators));
             linePlace.z = static_cast<float>(ReadTokenDouble(pLine, &strToken, &separators));
             ReadTokenDouble(pLine, &strToken, &separators);                  // the radius (not used)
-            // BUG(CL-1927): a second default line, or a matching line after it, leaks the earlier preset.
+            delete pCamera;   // the preset of an earlier default line
             pCamera = new SCameraData();
             ReadCameraColumns(pLine, &strToken, &separators, pCamera);
             continue;
@@ -1069,6 +1074,7 @@ SCameraData* CNetProcessIn::LoadCameraData(NavPlace place)
         float fRadius = static_cast<float>(ReadTokenDouble(pLine, &strToken, &separators));
         if ( fRadius < ComputeRegionDistance3D(&place, &linePlace, NULL) )
             continue;
+        delete pCamera;   // the default preset read before
         pCamera = new SCameraData();
         ReadCameraColumns(pLine, &strToken, &separators, pCamera);
         break;
@@ -1377,7 +1383,9 @@ void CNetProcessIn::OnItemUnequipped(CMsgStreamBuffer* pMsg)
     else
         pUser->SetEquipVisual(bySlot, 0, 0);
     pUser->RefreshModel();
-    // BUG(CL-1930): pItem is used here without the NULL test above (an unknown item id crashes).
+    // An unknown item id ends here (the original reads through the NULL record).
+    if ( !pItem )
+        return;
     if ( CItemEffect::GetInstance()->AttachEffect(ITEM_EFFECT_UNEQUIP, pItem->strCodeName, pItem->wTypeBits, pUser) )
         return;
 
@@ -1623,12 +1631,7 @@ void CNetProcessIn::OnCharacterPoints(CMsgStreamBuffer* pMsg)
             CIFInventory* pInventory = g_pCGInterface->GetMainPopup()->GetInventory();
             __int64 n64Gain = n64Gold - pInventory->m_n64Gold;
             if ( n64Gain >= kMaxShownGoldGain )
-            {
-                // BUG(CL-1931): the original clamps the shown gain by clearing the high dword of the new
-                // gold itself, so the inventory gets the truncated amount.
                 n64Gain = kMaxShownGoldGain;
-                n64Gold &= 0xFFFFFFFF;
-            }
             if ( n64Gain > 0 )
                 g_pCGInterface->ShowSystemMessageFormat(1, g_TextStringManager.GetText(L"UIIT_MSG_STATE_GAIN_GOLD")->c_str(),
                                                         static_cast<int>(n64Gain));
@@ -1815,8 +1818,7 @@ void CNetProcessIn::OnHealthManaUpdate(CMsgStreamBuffer* pMsg)
         }
         else if ( pCos )
         {
-            // BUG(CL-1932): the COS gets the health value of this message (0 without one), not the mana.
-            pCos->dwField0C = dwHealth;
+            pCos->dwField0C = dwMana;
         }
     }
     if ( byFields & HPMP_FIELD_HUNGER )

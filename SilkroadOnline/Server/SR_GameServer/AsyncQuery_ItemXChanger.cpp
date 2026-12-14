@@ -35,7 +35,8 @@ static CGObjChar* FindReceiver(const TRADE_INFO& trade, int i)
 // The traded item in the receiver's inventory (the exchange is done in memory first).
 static CGItem* FindTradedItem(CGObjChar* pReceiver, const trade_item* pEntry)
 {
-    return (((CGObjPC*)pReceiver)->GetInventory())->FindItemByDBID(pEntry->m_nDBID);
+    CGStorage* pInventory = pReceiver ? ((CGObjPC*)pReceiver)->GetInventory() : NULL;
+    return pInventory && pEntry ? pInventory->FindItemByDBID(pEntry->m_nDBID) : NULL;
 }
 
 // The _LogItem row of a traded item (log operations 57 / 58 / 115 / 116).
@@ -129,6 +130,8 @@ BOOL AQ_ItemXChanger::Init(const STORAGE_UPDATE* pUpdate, const TRADE_INFO* pTra
              it != side.listItem.end(); ++it)
         {
             const trade_item* pEntry = *it;
+            if (!pReceiver || !pEntry)
+                return FALSE;
             bool bEquipSlot;
             if (m_Trade.nContext == TRADE_CONTEXT_PC_3)
                 bEquipSlot = pEntry->m_bySlot < TRADE_FIRST_INVENTORY_SLOT;
@@ -180,11 +183,15 @@ BOOL AQ_ItemXChanger::Init(const STORAGE_UPDATE* pUpdate, const TRADE_INFO* pTra
         const TRADE_SIDE& side = m_Trade.aSide[i];
         CGObjChar* pGiver = CGame::FindObjectByID(side.dwID);
         CGObjChar* pReceiver = FindReceiver(m_Trade, i);
+        if (!pGiver || !pReceiver)
+            return FALSE;
         for (TRADE_SIDE::ItemList::const_iterator it = side.listItem.begin();
              it != side.listItem.end(); ++it)
         {
             const trade_item* pEntry = *it;
             CGItem* pItem = FindTradedItem(pReceiver, pEntry);
+            if (!pItem)
+                return FALSE;
             if (GObj_Cast(pGiver)->IsPC() == 1 && GObj_Cast(pReceiver)->IsPC() == 1)
             {
                 LogTradedItem(57, pGiver, pReceiver, pEntry, pItem);
@@ -199,8 +206,7 @@ BOOL AQ_ItemXChanger::Init(const STORAGE_UPDATE* pUpdate, const TRADE_INFO* pTra
                 LogTradedItem(116, pReceiver, pGiver, pEntry, pItem);
             }
         }
-        // BUG(GS-200): the gold of a side is logged only when it is negative, never for a
-        // real gold transfer.
+        // Exchange stores each player's net gain. Log both sides once from the payer.
         if (side.nGold < 0)
         {
             if (GObj_Cast(pGiver)->IsPC() != 1 || GObj_Cast(pReceiver)->IsPC() != 1)
@@ -232,13 +238,14 @@ bool AQ_ItemXChanger::Execute()
             BSAssertFail();
             return false;
         }
-        CGStorage* pInventory = ((CGObjPC*)pReceiver)->GetInventory();
         for (TRADE_SIDE::ItemList::const_iterator it = side.listItem.begin();
              it != side.listItem.end(); ++it)
         {
             const trade_item* pEntry = *it;
             // No NULL check: Init found every item.
-            CGItem* pItem = pInventory->FindItemByDBID(pEntry->m_nDBID);
+            CGItem* pItem = FindTradedItem(pReceiver, pEntry);
+            if (!pItem || !pItem->m_pRecord)
+                return false;
             BYTE byOperation;
             if ((unsigned int)(m_Trade.nContext - TRADE_CONTEXT_PC_3) > 1)
                 byOperation = 0x26;

@@ -16,6 +16,8 @@ static const char s_szRtLoadingFile[] = ".\\rtloading.cpp";
 CTextureLoadingManager* g_pRTTextureLoadingManager = NULL;   // 0x110F5E8
 HANDLE                   g_hTextureLoadEvent        = NULL;   // 0x110F5EC (auto-reset)
 volatile LONG            g_lTextureLoaderStopFlag   = 0;      // 0x110F5F0
+// The worker thread, kept so the destructor can wait for it (the original does not keep it).
+static HANDLE            s_hTextureLoadThread       = NULL;
 
 // ------------------------------------------------------------------------------------------------
 // Worker thread
@@ -54,7 +56,7 @@ void CTextureLoadingManager::StartTextureLoadingWorker()
     HANDLE hThread = CreateThread(NULL, 0, TextureLoadingThreadProc, NULL, 0, &dwThreadId);
     if (!hThread)
         BSAssertDialog(743, s_szRtLoadingFile, "hThread");
-    // The thread handle is intentionally not stored by the original.
+    s_hTextureLoadThread = hThread;
 }
 
 // 0xB8BBC0
@@ -79,6 +81,18 @@ CTextureLoadingManager::CTextureLoadingManager()
 CTextureLoadingManager::~CTextureLoadingManager()
 {
     WakeTextureLoadingWorker();
+    // The worker finishes its batch before the members go (the original does not wait for it).
+    if (s_hTextureLoadThread)
+    {
+        WaitForSingleObject(s_hTextureLoadThread, INFINITE);
+        CloseHandle(s_hTextureLoadThread);
+        s_hTextureLoadThread = NULL;
+    }
+    if (g_hTextureLoadEvent)
+    {
+        CloseHandle(g_hTextureLoadEvent);
+        g_hTextureLoadEvent = NULL;
+    }
     ClearQueuedTextures();
     if (m_pScratchBuffer)
     {
@@ -86,9 +100,9 @@ CTextureLoadingManager::~CTextureLoadingManager()
         m_pScratchBuffer   = NULL;
         m_nScratchCapacity = 0;
     }
-    // m_setRegistry and m_mapWork destroy themselves (member dtors free their nodes).
-    // BUG(CL-0996): the worker is never stopped/joined, the thread and event handles are never
-    // closed, neither critical section is deleted, and g_pRTTextureLoadingManager is left dangling.
+    // m_setRegistry and m_mapWork destroy themselves (member dtors free their nodes). The critical
+    // sections and g_pRTTextureLoadingManager stay as in the original: a CTextureRuntime destroyed
+    // after the manager still goes through them.
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -235,7 +249,10 @@ BOOL CTextureLoadingManager::CopyRegisteredLoadRequest(CTextureRuntime* pRT, STe
     }
     pRT->SnapshotLoadRequest(pOut);
     if (!pRT->IsLoading())
-        return FALSE;   // BUG(CL-0995): returns without LeaveCriticalSection -> registry CS leak / deadlock
+    {
+        LeaveCriticalSection(&m_csRegistry);    // the original keeps the section (a deadlock)
+        return FALSE;
+    }
     LeaveCriticalSection(&m_csRegistry);
     return TRUE;
 }
@@ -270,6 +287,7 @@ void CTextureLoadingManager::ProcessTextureWorkBatch()
     {
         IDirect3DDevice9* pDev = GetDevice();
         STextureLoadRequest req;
+        STextureLoadRequest reqNow;
         for (std::set<CTextureRuntime*>::iterator itl = setLoads.begin(); itl != setLoads.end(); ++itl)
         {
             CTextureRuntime* pRT = *itl;
@@ -279,10 +297,19 @@ void CTextureLoadingManager::ProcessTextureWorkBatch()
                 if (tex)
                 {
                     EnterCriticalSection(&m_csRegistry);
-                    if (m_setRegistry.find(pRT) == m_setRegistry.end())
+                    BOOL bSameRequest = FALSE;
+                    if (m_setRegistry.find(pRT) != m_setRegistry.end() && pRT->IsLoading())
                     {
-                        // BUG(CL-0997): address reuse (ABA) between the snapshot and this re-check can
-                        // publish a texture to a different runtime allocated at pRT's old address.
+                        // A runtime registered at pRT's old address meanwhile (or a new request of
+                        // the same runtime) gets the texture only when it asks for the same file.
+                        pRT->SnapshotLoadRequest(&reqNow);
+                        bSameRequest = reqNow.pFileManager == req.pFileManager
+                                    && reqNow.dwOffset == req.dwOffset
+                                    && reqNow.bFlag == req.bFlag
+                                    && reqNow.strPath == req.strPath;
+                    }
+                    if (!bSameRequest)
+                    {
                         LeaveCriticalSection(&m_csRegistry);
                         tex->Release();
                     }

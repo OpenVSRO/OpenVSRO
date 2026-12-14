@@ -359,10 +359,9 @@ void CIFChangePlayerModel::SetAppearance(BYTE byAppearance)
         m_byAppearance = byAppearance;
         return;
     }
-    // BUG(CL-1902): as CIFCharacterWnd::SetAppearance, the whole low nibble indexes the five-entry scale
-    // table (0xEC64B0).
+    // Presets 5..15 are preset 0, as CCObjCharacter::SetBodyShape.
     const int nPreset = byAppearance & 0xF;
-    const float fScale = nPreset < CCObjCharacter::BODY_SHAPE_COUNT ? CCObjCharacter::s_afBodyScales[nPreset] : 0.0f;
+    const float fScale = CCObjCharacter::s_afBodyScales[nPreset < CCObjCharacter::BODY_SHAPE_COUNT ? nPreset : 0];
     m_scaleBlend.SetTargetDefault(fScale);
     m_heightBlend.SetTargetDefault((float)(byAppearance >> 4));
     m_byAppearance = byAppearance;

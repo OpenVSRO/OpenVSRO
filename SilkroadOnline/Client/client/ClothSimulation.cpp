@@ -182,11 +182,13 @@ void UpdateAllClothInObject(int nSteps, CCompoundObj* pObject, LMap<DWORD, CRTGe
 }
 
 // The bone matrix a skinned vertex follows: the world matrix when the socket has one (flag 2), else
-// the third pose matrix.
+// the third pose matrix. NULL for an index past the branch's sockets (the caller skips the
+// influence; the original dereferences the NULL bone).
 static const D3DXMATRIX* GetBoneBlendMatrix(CRTBranch* pBranch, BYTE byBone)
 {
-    // BUG(CL-2059): an index past the branch's sockets yields NULL, which is then dereferenced.
     CRTSocket* pBone = (byBone < pBranch->m_sockets.size()) ? pBranch->m_sockets[byBone] : NULL;
+    if (!pBone)
+        return NULL;
     if (pBone->m_flags & 2)
         return pBone->m_pWorldMatrix;
     return &pBone->m_pPose[2];
@@ -218,6 +220,8 @@ void BlendBoneVertexPositions(CRTMeshDynamic* pMesh, MeshBlock* pBlock, MeshBloc
 
         // The first influence: weight0. The normal goes through the same transform minus the translation.
         const D3DXMATRIX* pMatrix = GetBoneBlendMatrix(pBranch, byBone0);
+        if (!pMatrix)
+            continue;
         const float fWeight0 = itSkin->weight0;
         D3DXVec3Transform(&transformed, &srcPos, pMatrix);
         D3DXVECTOR3 pos(transformed.x * fWeight0, transformed.y * fWeight0, transformed.z * fWeight0);
@@ -227,7 +231,7 @@ void BlendBoneVertexPositions(CRTMeshDynamic* pMesh, MeshBlock* pBlock, MeshBloc
 
         // The second influence (when present): 1 - weight0.
         const BYTE byBone1 = (BYTE)itSkin->bone[1];
-        if (byBone1 != 0xFF)
+        if (byBone1 != 0xFF && GetBoneBlendMatrix(pBranch, byBone1))
         {
             pMatrix = GetBoneBlendMatrix(pBranch, byBone1);
             const float fWeight1 = 1.0f - itSkin->weight0;

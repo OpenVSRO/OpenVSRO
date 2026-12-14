@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QNO_EU_IVY_1.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "SR_GameServer/Quest/QuestTemplates.h"
 
@@ -146,7 +147,7 @@ int CQNO_EU_IVY_1::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGOb
         place.y = pPos->y;
         place.z = pPos->z;
         float fUnit = (float)((double)rand() / 32767.0);
-        float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+        float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
         fUnit = (float)((double)rand() / 32767.0);
         float fRadius = (float)(fUnit * 20.0 + 0.0);
         const BYTE* pRefMob = GetSingleton_CGameReferenceData()->FindObjByCodeName(std::string(s_pszIvy1Punisher));
@@ -205,9 +206,8 @@ int CQNO_EU_IVY_1::OnEvent25(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGOb
 
 // vf22 (0x8BA080; pNPC, event, the answer kind, player). The single NPC's handler is
 // m_adwNPCHandler01[0]; slot 83 gets that DWORD as its NPC argument. The pay page (3) deletes
-// one item ITEM_QNO_EU_IVY_1_01 and every ITEM_QNO_EU_IVY_2_01. A quest that is not ready or a
-// kind other than 0 .. 2 returns the binary's leftover eax (0 here). The status 1 / 7 / 8 path
-// uses the quest data read at the start (NULL is dereferenced as in the binary).
+// one item ITEM_QNO_EU_IVY_1_01 and every ITEM_QNO_EU_IVY_2_01. An unready quest returns 0 here.
+// Statuses 1, 7 and 8 use the original quest data pointer without a NULL check.
 int CQNO_EU_IVY_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -247,21 +247,22 @@ int CQNO_EU_IVY_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPla
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_IVY_1_04",
                                          &m_apszAnswer[0], 1, dwHandler);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -272,9 +273,10 @@ int CQNO_EU_IVY_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPla
                                          dwHandler);
         BYTE byKinds = GetMissionKinds(pPlayer);
         if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds) == 2)
-            return 0;
-        if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-            return 0;
+            return 2;
+        int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         StartQuest(pPlayer);
         QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
         sBasicQuestData* pNewData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
@@ -299,19 +301,17 @@ int CQNO_EU_IVY_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPla
         sBasicQuestData* pPayData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             break;
         }
         if (!QuestScript::InquireItem(pPlayer, s_pszIvy1Item, 2, (DWORD)-1))
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463). The menu stays.
-            g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %d[%d] - >%s",
-                                    m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
-            return 0;
+            // The menu stays.
+            return g_pEventGameServer->Log(
+                0x2000000, "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
+                m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         pPayData->m_byPayStep = 1;
         pPlayer->SaveQuestNow(m_dwID);
@@ -346,12 +346,9 @@ int CQNO_EU_IVY_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPla
         }
         break;
     case 20:
-        // BUG(GS-3753): the menu of page 10 is shown, then closed by the common tail below
-        // (no return as in CQNO_EU_EASTEU_14_1), so the fetch page 10 is never answered.
         pMenu->m_dwPage = 10;
-        QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_IVY_1_13", &m_apszAnswer[0], 1,
-                              dwHandler);
-        break;
+        return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_IVY_1_13", &m_apszAnswer[0],
+                                     1, dwHandler);
     default:
         break;
     }

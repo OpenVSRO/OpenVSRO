@@ -108,7 +108,7 @@ public:
 public:
     HWND                    m_hLogList;         // +140
     HFONT                   m_hFont;            // +144
-    HANDLE                  m_hThread;          // +148 terminated by Destroy
+    HFONT                   m_hLogFont;         // +148 previously unused thread slot
     ServerChildWindowList   m_listChild;        // +152 owned views
     ServerChildWindowList   m_listMainView;     // +164 views selectable as main view
     HWND                    m_hMoniterView;     // +176

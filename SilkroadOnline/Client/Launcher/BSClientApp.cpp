@@ -238,7 +238,6 @@ void __cdecl CBSClientApp::SnapshotThreadProc(void* pArg)
     _endthread();
 }
 
-// BUG(LD-062): the result is only the last TerminateProcess; an earlier failure is forgotten.
 bool CBSClientApp::KillOtherLaunchers()
 {
     m_Snapshot.hThread = (HANDLE)_beginthread(SnapshotThreadProc, 0, &m_Snapshot);
@@ -269,7 +268,8 @@ bool CBSClientApp::KillOtherLaunchers()
             HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, pe.th32ProcessID);
             DWORD dwExitCode = 0;
             GetExitCodeProcess(hProcess, &dwExitCode);
-            bResult = TerminateProcess(hProcess, dwExitCode) == TRUE;
+            if (TerminateProcess(hProcess, dwExitCode) != TRUE)
+                bResult = false;
             CloseHandle(hProcess);
         }
     }

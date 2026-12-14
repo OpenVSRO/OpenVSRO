@@ -99,8 +99,8 @@ struct SNavObjGrid
     void Save(CJArchiveFm* pArchive) const;
     // sub_9B3270 (archive in eax; grid, edges pushed; CRTNavMeshObj::Load): the origin, the
     // size, the cell count, then per cell the entry count and the WORD index of every entry
-    // (its edge: &pEdges->at(index)). eax: the cell vector (void here).
-    void Load(CJArchiveFm* pArchive, std::vector<SNavBuildRecord3C>* pEdges);
+    // (its edge: &pEdges->at(index)). FALSE on incomplete records or bad edge indices.
+    BOOL Load(CJArchiveFm* pArchive, std::vector<SNavBuildRecord3C>* pEdges);
 
     float                       fOriginX;           // +00
     float                       fOriginZ;           // +04
@@ -195,15 +195,15 @@ struct SNavCollapseState
     std::vector<DWORD>          VNewMapsV;          // old vertex index -> new vertex index
 };
 
-// sub_9B6310 (a0 in ecx, b2 in ebx, a2 in edi, a1 in esi, b0 / b1 pushed): meant as "the two
-// triangles have the same corners". See BUG(GS-1970).
+// sub_9B6310 (a0 in ecx, b2 in ebx, a2 in edi, a1 in esi, b0 / b1 pushed): the two
+// triangles have the same corners, in any order.
 BOOL NavBuild_SameCorners(DWORD dwA0, DWORD dwA1, DWORD dwA2, DWORD dwB0, DWORD dwB1,
                           DWORD dwB2);
 
 // sub_9B6350 (pB1 in eax, pA1 in edx, pB0 in ecx, pA0 in esi): the segments A and B cross in
 // the X-Z plane (Line2D_Intersect 2). FALSE for a segment of length 0, for a shared end point
-// (A0 / B0, A0 / B1, B0 / A1, B1 / A1); collinear segments count as crossing when B0 lies in
-// the x (else z) range of A. See BUG(GS-2451).
+// (A0 / B0, A0 / B1, B0 / A1, B1 / A1); collinear segments count as crossing when
+// their x (else z) ranges overlap.
 BOOL NavBuild_SegmentsCross(const Vector3* pA0, const Vector3* pA1, const Vector3* pB0,
                             const Vector3* pB1);
 // sub_9B65B0 (__cdecl): the edge nIndex of pEdges crosses no edge of pOther and no other edge
@@ -313,7 +313,7 @@ public:
     // sub_9BA770 (__fastcall mesh, file manager; path pushed): rewrites the mesh of the file:
     // the header and the first dwKeepSize bytes of the old file are kept, Save writes the mesh
     // behind them, then the header (with the new flags) again at the start. FALSE for no mesh
-    // or when a file does not open (see BUG(GS-3310)).
+    // or when a file does not open.
     static BOOL SaveFile(CRTNavMeshObj* pMesh, IFileManager* pFileManager,
                          const char* pszPath);
     // sub_9B9EF0 (pC in ebx, pB in edi, pA in esi; the builder): the triangle is good: A and B
@@ -372,7 +372,7 @@ public:
     // event byte with flag 2), both edge vectors (each edge a side of its cells; the event byte
     // with flag 1), the event names with flag 4 (registered as object infos; while the region
     // manager registers (slot 21) only the infos are kept), then the grid. +94 is set for one
-    // event named "event" / "EVENT" on a mesh of two cells. 1.
+    // event named "event" / "EVENT" on a mesh of two cells. FALSE on incomplete input.
     BOOL Load(CJArchiveFm* pArchive, CMapLoader* pLoader, DWORD dwFlags);
     // sub_9B4C50 (position in eax, mesh pushed): a cell holds x / z of the position.
     BOOL ContainsPoint(const Vector3* pPos);

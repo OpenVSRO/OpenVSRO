@@ -53,13 +53,8 @@ template <class TBox>
 int CQEVChinsBoxT<TBox>::GiveEventItems(IGObj* pObj)
 {
     const sChinsBoxReward& reward = TBox::s_Reward;
-    // One DWORD takes every call's result.
     DWORD dwResult = 0;
-    // BUG(GS-3892): the key is checked only when FindEmptySlotNum gives more than 1; at 0 (no
-    // free slot) or 1 the box opens without a key (the reward is given, the key deletion then
-    // fails: logged, 0). Slot 30 tests the key before it calls this slot.
-    if (pObj->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) > 1 &&
-        !QuestScript::InquireItem(pObj, m_apszDropItem[0], 2, (DWORD)-1))
+    if (!QuestScript::InquireItem(pObj, m_apszDropItem[0], 2, (DWORD)-1))
         return 0;
     int nIndex = 0;
     float fDraw = (float)(rand() / 32767.0);

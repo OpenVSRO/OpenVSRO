@@ -138,10 +138,10 @@ char CPSVersionCheck::OnCreate(int nParam)
     AdjustWindowRect(&rcWindow, GetWindowLongA(hWnd, GWL_STYLE), FALSE);
     RECT rcDesktop;
     GetClientRect(GetDesktopWindow(), &rcDesktop);
-    // BUG(CL-1200): the adjusted right / bottom are taken as the outer size; the negative left / top of
-    // the frame are dropped, so the client area is smaller than 400x148 by the border and caption.
-    int cx = rcWindow.right;
-    int cy = rcWindow.bottom;
+    // The outer size of the adjusted rectangle (the original takes right / bottom, a client area smaller
+    // than 400x148 by the border and caption).
+    int cx = rcWindow.right - rcWindow.left;
+    int cy = rcWindow.bottom - rcWindow.top;
     int x = (rcDesktop.right - cx) / 2;
     int y = (rcDesktop.bottom - cy) / 2;
     SetWindowPos(hWnd, HWND_NOTOPMOST, x, y, cx, cy, SWP_SHOWWINDOW);

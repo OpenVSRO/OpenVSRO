@@ -113,10 +113,15 @@ void CEFUpdater::Update()
             pElement->m_bMatrixChanged = 1;
         }
 
-        // BUG(CL-2051): the displacement (a direction) is transformed as a point, translation included.
+        // The displacement is a direction: only the 3x3 part turns it (the original transforms it as a
+        // point, translation included).
         CEFElement* pDisplacementSource = pGroup->m_pDisplacementSource;
         if (pDisplacementSource && pDisplacementSource->m_bMatrixChanged)
-            TransformPoint3Affine(&pElement->m_vDisplacement, &pDisplacementSource->m_matResolved);
+        {
+            const D3DXVECTOR3 vDisplacement = pElement->m_vDisplacement;
+            D3DXVec3TransformNormal(&pElement->m_vDisplacement, &vDisplacement,
+                                    &pDisplacementSource->m_matResolved);
+        }
 
         if (pStored->m_bConcatenateExtraMatrix)
         {

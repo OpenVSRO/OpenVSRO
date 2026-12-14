@@ -204,8 +204,8 @@ void CIObject::SetAngle(float fYaw)
         fNormalized = (float)(fNormalized + kTwoPi);
 
     m_fYaw = fNormalized;
-    // BUG(CL-1010): m_pAnim is not null-checked (only m_pAnimation is).
-    if (m_pAnimation)
+    // A model that is not loaded yet is skipped (the original tests m_pAnimation only).
+    if (m_pAnimation && m_pAnimation->m_pAnim)
         GetCompoundObj()->SetYaw(m_fYaw);           // ICompoundObj slot 12
     OnTransformChanged(TRANSFORM_ANGLE, 0);
 }
@@ -239,8 +239,7 @@ void CIObject::UpdateWorldPosition(int bMoveModel)
     m_vWorldPos.y = m_vLocalPos.y + m_vWorldPos.y;
     m_vWorldPos.z = m_vLocalPos.z + m_vWorldPos.z;
 
-    // m_pAnim is not null-checked here either (same pattern as CL-1010).
-    if (bMoveModel && m_pAnimation)
+    if (bMoveModel && m_pAnimation && m_pAnimation->m_pAnim)
         GetCompoundObj()->SetPosition(&m_vWorldPos);    // ICompoundObj slot 10
     OnTransformChanged(TRANSFORM_POSITION, 0);
 }
@@ -357,9 +356,10 @@ void CIObject::Render()
                 {
                     LString strName = WideToLString(pGidObject->m_strName);
                     char szLine[512];
-                    // BUG(CL-1011): GetScaledHeight dereferences pLodData, which may be NULL here.
+                    // Without LOD data the scale prints as 0 (the original reads through NULL).
                     StringCchPrintfA(szLine, 512, "[%s] LOD Level Change [scale : %f ] (%d) => (%d)",
-                                     strName.c_str(), (double)pChar->GetScaledHeight(),
+                                     strName.c_str(),
+                                     pChar->m_pLodData ? (double)pChar->GetScaledHeight() : 0.0,
                                      nLevelBefore, nLevelAfter);
                     g_Game.m_settings.strDebugText = szLine;
                 }

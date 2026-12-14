@@ -24,7 +24,7 @@ enum
 {
     COS_OP_ADD_NEW          = 0,    // target: the RefObjChar, subject: the summon item
     COS_OP_DELETE           = 1,    // target: the COS ID, subject: an object (or NULL)
-    COS_OP_2                = 2,    // no statement of its own (see GS-202)
+    COS_OP_2                = 2,    // no statement of its own (refused by Init)
     COS_OP_LOAD             = 3,    // target: the COS ID, subject: an object; then its storage
     COS_OP_CHANGE_STATE     = 4,    // target: +0C the COS object, subject: the state (BYTE)
     COS_OP_UPDATE           = 5,    // target: an object, subject: the record (all groups)
@@ -189,11 +189,14 @@ public:
     int             m_nResult;      // +38 the return value of the procedure
     DWORD           m_dw3C;         // +3C
     std::string     m_strQuery;     // +40
+    BYTE            m_abPad5C[4];   // 0x445AD0 uses a 0x60-byte stride for the job array.
 };
 
 C_ASSERT(FIELD_OFFSET(AQ_GuildQuery, m_nResult) == 0x38);
 
 C_ASSERT(FIELD_OFFSET(AQ_GuildQuery, m_strQuery) == 0x40);
+
+C_ASSERT(sizeof(AQ_GuildQuery) == 0x60);
 
 AQ_JOB_POOL_DECL(AQ_GuildQuery);
 

@@ -102,8 +102,8 @@ void CIFPopupWnd::PlacePopupWithinFrame()
     RECT rcAnchor;   // {x, y, cx, cy}
     m_pAnchor->GetRect(&rcAnchor);
     const int nScreenWidth = GetCurrentDisplayConfig()->nScreenWidth;
-    // BUG(CL-2144): the vertical limit is the screen width as well.
-    const int nScreenBottom = GetCurrentDisplayConfig()->nScreenWidth;
+    // (The original takes the screen width as the vertical limit as well.)
+    const int nScreenBottom = GetCurrentDisplayConfig()->nScreenHeight;
     SIZE size;
     GetSize(&size);
     int x;

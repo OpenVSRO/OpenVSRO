@@ -522,8 +522,6 @@ POINT* CIFEdit::GetCharacterPosition(POINT* pOut, int nIndex)
     if ( HasEditStyle(EDIT_STYLE_MULTILINE) )
     {
         nScrolled = m_pScrollBar->m_nPos * (font.m_nLineSpacing + font.GetFont()->pointSize);
-        // BUG(CL-1308): the scrolled height is taken off the text rect itself, once per call.
-        m_fTextTop = m_fTextTop - (float)nScrolled;
     }
     CGFontTexture::SExtent16 extent;
     font.MeasureText(&extent, nIndex);
@@ -729,7 +727,8 @@ void CIFEdit::PositionImeCandidateWindow()
 // slot 45 (0x635EA0)
 char CIFEdit::SetText(const wchar_t* pszText)
 {
-    if ( !pszText && !HasEditStyle(EDIT_STYLE_NUMERIC) )
+    // NULL gives 0 for every box (the original goes on with it in a numeric box).
+    if ( !pszText )
         return 0;
 
     m_strMultiByte.clear();
@@ -1075,9 +1074,9 @@ char CIFEdit::DispatchInputTree(MSG* pMsg)
     case WM_RBUTTONUP:
         if ( pMsg->pt.x < nLeft || pMsg->pt.x > nRight || pMsg->pt.y < nTop || pMsg->pt.y > nBottom )
         {
-            // BUG(CL-1309): no test for a missing focus window.
+            // Without a focus window there is nothing to leave (the original reads through NULL).
             CGWnd* pFocus = CGWnd::GetFocusWindow();
-            if ( pFocus->GetWindowId() == GetWindowId() )
+            if ( pFocus && pFocus->GetWindowId() == GetWindowId() )
             {
                 ::SetFocus(g_pMainFrame->GetHWnd());
                 GetParent()->SetFocusWindow();

@@ -220,9 +220,7 @@ void CNIFAlchemyWnd::StartEffect()
     m_pEffect->MoveToAlias(x, y);
     AddTimer(TIMER_EFFECT, TIMER_TICK_MS);
     AddTimer(TIMER_PROGRESS, TIMER_TICK_MS);
-    // BUG(CL-1949): the original restarts the progress of the dismantling manager (key 1), not the
-    // active one, at every start.
-    m_mapManagers[PAGE_DISMANTLING]->ResetProgress();
+    pManager->ResetProgress();
 }
 
 // 0x59C680
@@ -654,7 +652,7 @@ void CNIFAlchemyWnd::OnActionClicked()
             s_strReinforceParam = pReinforce->m_strIngredientParam;
             AddTimer(TIMER_EFFECT, TIMER_TICK_MS);
             AddTimer(TIMER_PROGRESS, TIMER_TICK_MS);
-            m_mapManagers[PAGE_DISMANTLING]->ResetProgress();      // BUG(CL-1949)
+            pReinforce->ResetProgress();
             g_pSoundBody->PlayUiSound(L"snd_elixir_use");
         }
         break;

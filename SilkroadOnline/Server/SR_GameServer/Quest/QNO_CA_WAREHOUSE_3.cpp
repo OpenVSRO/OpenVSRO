@@ -75,7 +75,7 @@ int CQNO_CA_WAREHOUSE_3::SetupConfig()
 // vf22 (0x8CA170; pNPC, event, the answer kind, player). One NPC (handler 0). The first talk of
 // a player who can take the quest switches the accept text of the quest object (m_pszTalkAccept,
 // shared by every player) by the achievement count: "_04" after an earlier run, else "_03"
-// (as CQNO_EU_EASTEU_1). eax: the call results; the paths without a call return 0.
+// (as CQNO_EU_EASTEU_1).
 int CQNO_CA_WAREHOUSE_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -96,14 +96,15 @@ int CQNO_CA_WAREHOUSE_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
                 return UpdateSpots(pPlayer, pNPC);
             }
             if (dwPage != 1)
-                return 0;
+                return (int)(dwPage - 2);
             DWORD dwResponse = pMenu->m_dwResponse;
             pMenu->m_dwPage = 2;
             if (dwResponse != 5)
                 return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1,
                                              dwHandler);
-            if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-                return 0;
+            int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+            if (nPrepared != 1)
+                return nPrepared;
             StartQuest(pPlayer);
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1,
                                          dwHandler);
@@ -125,7 +126,7 @@ int CQNO_CA_WAREHOUSE_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         WORD wDone = pPlayer->GetQuestAchievementCount(m_dwID);
@@ -165,8 +166,9 @@ int CQNO_CA_WAREHOUSE_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj
         }
         return QuestScript::ShowMenu(pPlayer, m_dwID, pszText, &m_apszAnswer[0], 1, dwHandler);
     }
-    if (pPlayer->GetQuestStatus(m_dwID) != 2)
-        return 0;
+    BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+    if (byStatus != 2)
+        return byStatus;
     pMenu->m_dwPage = 3;
     return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
 }
@@ -178,8 +180,7 @@ int CQNO_CA_WAREHOUSE_3::TakeQuestItems(IGObj* pPlayer)
 }
 
 // vf38 (0x8CA6E0, event 24): the CQNO_EU_EASTEU_1 shape (group Q073) with the chance the other
-// way round (rand() % 101 >= 50 gives the item) and slot 69 without the code name. eax is
-// (pData & ~0xFF) | the low byte of the last call's result.
+// way round (rand() % 101 >= 50 gives the item) and slot 69 without the code name.
 int CQNO_CA_WAREHOUSE_3::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     DWORD dwResult = 0;
@@ -191,21 +192,21 @@ int CQNO_CA_WAREHOUSE_3::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/
     if (!byLeft)
         return (int)dwHigh;
     pData->m_byRemainTime = byLeft - 1;
-    BYTE byLow = (BYTE)pPlayer->SaveQuestNow(m_dwID);
+    int nResult = pPlayer->SaveQuestNow(m_dwID);
     if (pData->m_byRemainTime)
-        return (int)(dwHigh | byLow);
+        return nResult;
     if (rand() % 101 >= 50)
     {
-        byLow = (BYTE)pPlayer->AddItem_EXT(0, s_pszWh3Item, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
+        nResult = pPlayer->AddItem_EXT(0, s_pszWh3Item, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
         if ((WORD)dwResult == 1)
-            byLow = (BYTE)CheckComplete(pPlayer, 0, 0, NULL, 0);
+            nResult = CheckComplete(pPlayer, 0, 0, NULL, 0);
     }
     else
     {
-        byLow = (BYTE)pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_WAREHOUSE_3_08",
+        nResult = pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_WAREHOUSE_3_08",
                                                      1, 0);
     }
-    return (int)(dwHigh | byLow);
+    return nResult;
 }
 
 // vf01 (0x8CA7B0; player, item). Not running: 0 without a message. The binary leaves the WORD

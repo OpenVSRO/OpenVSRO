@@ -300,11 +300,10 @@ bool CDropItemManager::UpdatePetPickup(int nDtMs)
             msg.WriteBytes(&dwGid, 4);
             SendNetMessage(&msg);
 
-            // BUG(CL-0992): the original re-looks-up the GID here and ORs flag 0x2 without checking for
-            // end(); the item was just confirmed present, so it is safe in practice, but there is no
-            // guard. Reproduced faithfully.
+            // The GID is looked up again here; a miss is skipped (the original has no end() test).
             DropItemMap::iterator itItem = m_mapDropItems.find(dwGid);
-            itItem->second->dwFlags |= 0x2;
+            if (itItem != m_mapDropItems.end())
+                itItem->second->dwFlags |= 0x2;
             pCos->dwField163B4 |= 0x1;
         }
     }

@@ -105,15 +105,15 @@ void CPSilkroad::OnTimer(DWORD dwTimerId)
         CIGIDObject* pObject = CONTAINING_RECORD(pLink, CIGIDObject, m_gidLink);
         if ( !pObject )
             continue;
-        // BUG(CL-1041): the limit tests the PLAYER index count, which this timer neither resets nor
-        // fills; the camera index itself is never bounded here.
-        if ( g_distanceToPlayerIndex.GetCount() >= kDistanceIndexLimit )
+        if ( g_distanceToCameraIndex.GetCount() >= kDistanceIndexLimit )
             break;
         pObject->m_fLodDistance = Distance(vCamera, pObject->m_vWorldPos);
         if ( pObject->IsExactKindOf(&g_CICScriptObjRuntimeClass) )
             pObject->m_bVisible = pObject->m_fLodDistance <= kScriptObjVisibleRange;
         DWORD dwKey = (DWORD)(__int64)(pObject->m_fLodDistance * 10.0);
-        g_distanceToCameraIndex.InsertKey(dwKey)->value = pObject->m_dwEntityId;       // 0x84A350
+        // A full index takes no more nodes (InsertKey gives NULL).
+        if ( fast_multi_map<DWORD, DWORD>::SNode* pNode = g_distanceToCameraIndex.InsertKey(dwKey) )  // 0x84A350
+            pNode->value = pObject->m_dwEntityId;
     }
     g_GlobalObj.m_bManyCharacters = CharLink::ms_nCount >= kCrowdCharacterCount;
 }

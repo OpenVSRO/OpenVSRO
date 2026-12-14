@@ -33,12 +33,16 @@ size_t CLineParser::SetLine(const char* pszLine)
 {
     if (*pszLine == 0)
         return 0;
-    // BUG(SMCUE-010): busca el CRLF sin mirar el 0 final ni el tamaño de m_pLine; una última fila
-    // sin CRLF hace leer y copiar más allá del texto.
+    // La búsqueda del CRLF se detiene en el 0 final y en el tamaño de m_pLine (el binario lee y
+    // copia más allá del texto con una última fila sin CRLF).
     int nLen = 0;
-    for (const char* pch = pszLine; pch[0] != '\r' || pch[1] != '\n'; ++pch)
+    const char* pch = pszLine;
+    while (pch[0] && (pch[0] != '\r' || pch[1] != '\n') && nLen < REFDATA_PARSER_BUFFER_SIZE - 3)
+    {
+        ++pch;
         ++nLen;
-    size_t nSize = nLen + 2;
+    }
+    size_t nSize = pch[0] == '\r' && pch[1] == '\n' ? nLen + 2 : nLen;
     memcpy(m_pLine, pszLine, nSize);
     m_pLine[nSize] = 0;
     m_pCursor = m_pLine;

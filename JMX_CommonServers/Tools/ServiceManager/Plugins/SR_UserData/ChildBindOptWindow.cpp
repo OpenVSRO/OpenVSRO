@@ -151,7 +151,7 @@ LRESULT CChildBindOptWindow::OnSize(WPARAM /*wParam*/, LPARAM /*lParam*/)
 // 0x10014900
 LRESULT CChildBindOptWindow::OnCopy(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    // BUG(SMCUD-025): the original leaves m_nColumn uninitialized.
+    // m_nColumn is the 6 of the constructor (the original leaves it uninitialized).
     ListView_CopyAllToClipboard(m_hList, m_nColumn);
     SMLog(SM_LOG_NOTIFY, "Log data copy to clipboard");
     return 0;

@@ -18,8 +18,8 @@ enum
     ED_ACTION_SHOW_MSG      = 1,
 };
 
-// The common part of the actions. No virtual destructor in either binary: ED_Job frees its actions
-// through this type (the derived members are not destroyed).
+// The common part of the actions. No virtual destructor in either binary: each program frees its
+// actions through its EDA_Delete, which destroys a show-message action through its own type.
 struct ED_Action
 {
 public:

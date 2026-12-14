@@ -230,7 +230,7 @@ int AI_ChaseToSquadPlace(AI::CTactics* pTactics, CGObjChar* pTarget, bool bDetou
     if (bDetour && !pTactics->m_pOwner->IsMoving())
         pTactics->CheckDetour(&vDir, &ownerPlace, &fLen);
     pTactics->m_pSkill->Slot09(1);
-    float fAngle = (float)(Vector3::Angle(&pTactics->m_pOwner->m_vDir, &vDir) * 57.29578018188477);
+    float fAngle = (float)(Vector3::Angle(&pTactics->m_pOwner->m_vDir, &vDir) * EngineAngle::DegreesPerRadian);
     return AI_FinishChase(pTactics, &vDir, fLen, fAngle, &ownerPlace, true,
                           AI_MOVE_CHECK_NEAR_3D);
 }
@@ -611,11 +611,10 @@ BYTE AI::CTactics::GetWanderDirection(Vector3* pvDir, float* pfDist)
     int nSign = rand() % 2;
     int nDistance = rand() % 40;
     *pfDist = (float)((double)((nSign != 0 ? 1 : -1) * nDistance) + 85.0);
-    // BUG(GS-971): the Z component of the owner's direction (+2C) is taken as its angle.
-    float fBase = m_pOwner->m_vDir.z;
+    float fBase = (float)atan2((double)m_pOwner->m_vDir.z, (double)m_pOwner->m_vDir.x);
     int nDegree = abs(rand()) % 91 + 45;
     int nTurn = (rand() % 2 != 0) ? 1 : -1;
-    float fTurn = (float)((double)(nDegree * nTurn) * (double)0.017453292f);
+    float fTurn = (float)((double)(nDegree * nTurn) * EngineAngle::RadiansPerDegree);
     const Vector3* pvOwnerDir = &m_pOwner->m_vDir;
     float fAngle = fBase + fTurn;
     float fCos = (float)cos(fAngle);
@@ -1736,9 +1735,9 @@ int AI::CTactics::Act_5488B0(DWORD dwParam1, DWORD dwParam2)
 int AI::CTactics::Act_548950(DWORD dwParam1, DWORD dwParam2)
 {
     DWORD dwKind = m_pRef->dw90;
-    // BUG(GS-991): the HP grade is never negative, so the call for help never happens.
+    // Only the lowest HP grade (below 20 percent) requests help.
     if ((dwKind & 4) || (dwKind & 0x80) || m_pRef->ab20[1] == 2 || m_bAC
-        || !FindValidTarget(m_aTarget[0].dwID) || GetHPGrade() >= 0)
+        || !FindValidTarget(m_aTarget[0].dwID) || GetHPGrade() > 0)
     {
         return 1;
     }
@@ -1898,9 +1897,7 @@ int AI::CTactics::Act_5496C0(DWORD dwParam1, DWORD dwParam2)
     RegionID::GetOffsetXZ(&vPlaceHome, &m_Place16C.pos, &home.pos, &m_Place16C.wRegionID,
                        &home.wRegionID);
     float fOwnerHome = AI_LengthXZ(&vOwnerHome);
-    float fSquare = vPlaceHome.y * vPlaceHome.y + vPlaceHome.x * vPlaceHome.x
-                  + vPlaceHome.z * vPlaceHome.z;
-    if (sqrt((double)fSquare) > (double)fOwnerHome)
+    if (AI_LengthXZ(&vPlaceHome) > fOwnerHome)
         return 2;
     if (fOwnerHome > m_fHomeRadius)
     {
@@ -1958,9 +1955,7 @@ int AI::CTactics::Act_549AC0(DWORD dwParam1, DWORD dwParam2)
     Vector3 vOffset;
     RegionID::GetOffsetXZ(&vOffset, &ownerPlace.pos, &place.pos, &ownerPlace.wRegionID,
                        &place.wRegionID);
-    float fSquare = vOffset.y * vOffset.y + vOffset.x * vOffset.x
-                  + vOffset.z * vOffset.z;
-    if ((double)m_fBCRadius + 50.0 > sqrt((double)fSquare))
+    if ((double)m_fBCRadius + 50.0 > AI_LengthXZ(&vOffset))
         return 1;
 
     Vector3 vHeading;
@@ -2004,7 +1999,7 @@ int AI::CTactics::Act_549AC0(DWORD dwParam1, DWORD dwParam2)
                        &place.wRegionID);
     float fLen = AI_LengthXZ(&vDir);
     vDir.Normalize();
-    float fAngle = (float)(Vector3::Angle(&vHeading, &vDir) * 57.29578018188477);
+    float fAngle = (float)(Vector3::Angle(&vHeading, &vDir) * EngineAngle::DegreesPerRadian);
     UpdateRunMode(fLen);
     return AI_FinishChase(this, &vDir, fLen, fAngle, &ownerPlace, false, AI_MOVE_CHECK_XZ);
 }
@@ -2069,7 +2064,7 @@ int AI::CTactics::Act_549F80(DWORD dwParam1, DWORD dwParam2)
             fLen = fLen + fMasterWay;
     }
     vDir.Normalize();
-    float fAngle = (float)(Vector3::Angle(&m_pOwner->m_vDir, &vDir) * 57.29578018188477);
+    float fAngle = (float)(Vector3::Angle(&m_pOwner->m_vDir, &vDir) * EngineAngle::DegreesPerRadian);
     return AI_FinishChase(this, &vDir, fLen, fAngle, &ownerPlace, true, AI_MOVE_CHECK_NEAR_XZ);
 }
 

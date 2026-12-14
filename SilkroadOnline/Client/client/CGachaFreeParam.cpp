@@ -30,8 +30,8 @@ CGachaFreeParam::~CGachaFreeParam()
 }
 
 // 0x830A70
-// BUG(CL-2205): a term equal to a kept one is dropped without being freed (a leak of 0x10 bytes per duplicate).
-// An unclosed term makes the search start over at the beginning of the text (endless loop).
+// A term equal to a kept one is dropped and freed; an unclosed term ends the parse (the original starts
+// the search over at the beginning of the text, an endless loop).
 void CGachaFreeParam::ParseExpressionText(const LString* pstrText)
 {
     if (pstrText->find(kExpressionMarker, 0, 6) == LString::npos)
@@ -42,6 +42,8 @@ void CGachaFreeParam::ParseExpressionText(const LString* pstrText)
     {
         size_t nStart = nOpen + 1;
         size_t nClose = pstrText->find(kTermClose, nStart, 1);
+        if (nClose == LString::npos)
+            break;
         LString strTerm = pstrText->substr(nStart, nClose - nStart);
 
         SGachaExprToken* pToken = static_cast<SGachaExprToken*>(operator new(sizeof(SGachaExprToken)));
@@ -60,6 +62,8 @@ void CGachaFreeParam::ParseExpressionText(const LString* pstrText)
         }
         if (!bKnown)
             m_terms.push_back(pToken);
+        else
+            free(pToken);       // operator new (malloc), as the destructor frees the kept terms
 
         nOpen = pstrText->find(kTermOpen, nClose + 1, 1);
     }

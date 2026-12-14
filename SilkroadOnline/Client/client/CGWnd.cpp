@@ -233,8 +233,9 @@ char CGWnd::BubbleMessageToParent(int nId, DWORD dwMessage, const MSG* pMsg, int
         s_pMessageSender = this;
     if ( m_pParent )
         return m_pParent->BubbleMessage(nId, dwMessage, pMsg, pDepth);
-    // BUG(CL-1035): without a parent the sender recorded above is never cleared, so the next bubbled
-    // message keeps reporting this window as its sender.
+    // Without a parent the sender is cleared as BubbleMessage would (the original keeps it, so the
+    // next bubbled message reports this window as its sender).
+    s_pMessageSender = NULL;
     return 0;
 }
 

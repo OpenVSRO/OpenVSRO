@@ -142,7 +142,8 @@ BOOL AppendScreenshotChecksum(LPCSTR pszPath)
     if ( dwTransferred != dwSize )
     {
         CloseHandle(hFile);
-        return FALSE;   // BUG(CL-2060): pData leaks.
+        ::operator delete(pData);
+        return FALSE;
     }
 
     SScreenshotChecksum checksum;
@@ -193,7 +194,9 @@ BOOL SaveJpegWithMetadata(const char* pszPath, const BYTE* pRgb, UINT nWidth, UI
         jpeg_destroy_compress(&cinfo);
         if ( !bColor )
             free(pGray);
-        return FALSE;   // BUG(CL-2060): pFile stays open.
+        if ( pFile )    // (its address is taken, so it is not kept in a register across the jump)
+            fclose(pFile);
+        return FALSE;
     }
 
     // The original passes JPEG_LIB_VERSION 61 (it was built against libjpeg 6a) and the struct size 0x158.
@@ -203,7 +206,10 @@ BOOL SaveJpegWithMetadata(const char* pszPath, const BYTE* pRgb, UINT nWidth, UI
         // The message is formatted but never shown (the original's message box is gone).
         char szMessage[250];
         sprintf_s(szMessage, sizeof(szMessage), "JpegFile :\nCan't open %s\n", pszPath);
-        return FALSE;   // BUG(CL-2060): cinfo and pGray leak.
+        jpeg_destroy_compress(&cinfo);
+        if ( !bColor )
+            free(pGray);
+        return FALSE;
     }
 
     jpeg_stdio_dest(&cinfo, pFile);

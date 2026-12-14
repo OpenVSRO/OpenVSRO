@@ -11,6 +11,7 @@
 #include "BSLib/DB/DBQuery.h"
 #include "BSLib/DB/Database.h"
 #include "ServerFramework/ServerDataExtern.h"
+#include "SR_ShardManager/AQDBLoaders.h"         // AQ_EscapeSqlQuotes
 #include "SR_ShardManager/MainProcess.h"
 #include "SR_ShardManager/ShardDBQueries.h"
 #include "SR_ShardManager/ShardExtern.h"
@@ -75,7 +76,8 @@ int CUser_DBBindRecord(CDBRecordList* pList, DWORD dwJID)
 }
 
 // DB_AddNewUser (0x4049f0): _AddNewUser for a JID without _User rows, then the rows of the JID
-// (CUser_DBBindRecord). 0 when the account ID is missing or the procedure fails.
+// (CUser_DBBindRecord). 0 when the account ID is missing or the procedure fails. The account ID
+// goes in with its quotes doubled (the original puts it in as it is).
 int DB_AddNewUser(DWORD dwJID, const char* pszAccountID, CDBRecordList* pList)
 {
     if (!pszAccountID)
@@ -90,7 +92,7 @@ int DB_AddNewUser(DWORD dwJID, const char* pszAccountID, CDBRecordList* pList)
     }
     char szSql[0xC00];
     if (StringCchPrintfA_wrap(szSql, 0xC00, "{?=CALL _AddNewUser (%d,'%s')}", dwJID,
-                              pszAccountID))
+                              AQ_EscapeSqlQuotes(pszAccountID).c_str()))
     {
         BSAssertFail();
         return 0;

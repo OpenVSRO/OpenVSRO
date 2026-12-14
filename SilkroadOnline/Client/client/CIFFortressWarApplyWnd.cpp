@@ -266,14 +266,14 @@ void CIFFortressWarApplyWnd::FillEmptyApplicationSlots()
         return;
     for ( int i = VISIBLE_ROWS - nRows; i != 0; --i )
     {
-        // (As in CIFFortressMakeItemWnd, BUG(CL-2182): the empty rows are not filed, so they share one
-        // control id.)
+        // Filed as in CIFFortressMakeItemWnd, so each empty row gets an id of its own.
         const int nSlotId = FindUnusedSlotId();
         const RECT rc = { 0, 0, ROW_WIDTH, ROW_HEIGHT };
         CIFFortressWarApplyWndSlot* pSlot = static_cast<CIFFortressWarApplyWndSlot*>(
             CGWnd::CreateWnd(m_pList, &g_CIFFortressWarApplyWndSlotRuntimeClass, &rc, nSlotId + ROW_ID_BASE, 0));
         pSlot->SetPrimaryTextureName(LString(s_szRowPicture), 0, 0);
         m_pList->InsertItem(pSlot, 1, 0);
+        m_mapSlotsById.insert(std::make_pair(nSlotId, pSlot));
     }
 }
 

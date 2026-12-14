@@ -173,9 +173,10 @@ CGItem* CGObjFactory::CreateItem(void* pSource, DWORD dwPosition, int nZero, int
     {
         try
         {
-            // BUG(GS-390): the ID is read from the missing reference object (NULL + 8).
+            // The ID of the item record's row (the binary reads it from the missing reference
+            // object, NULL + 8).
             LogPrintf(0x2000001, "someone about to create unknown object [reference id: %d]",
-                      pRecord->GetRefObjID());
+                      ((CInstanceItem*)pRecord)->RefItemID);
         }
         catch (...)
         {

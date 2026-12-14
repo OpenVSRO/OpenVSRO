@@ -133,8 +133,8 @@ void CScheduleLog::FillShardCombo()
     for (CertShardList::iterator it = pShardList->begin(); it != pShardList->end(); ++it)
     {
         CERT_SHARD* pShard = *it;
-        // BUG(SMCSH-004): the shard name is the format of the text.
-        ComboBox_AddStringFmtWithData(m_hShard, pShard->wID, pShard->szName);
+        // The name goes through "%s" (the binary passes it as the format).
+        ComboBox_AddStringFmtWithData(m_hShard, pShard->wID, "%s", pShard->szName);
     }
     ShowWindow(m_hShard, SW_SHOW);
 }
@@ -220,16 +220,20 @@ void CScheduleLog::OnScheduleLogAck(CMsg* /*pMsg*/, CMassiveMsg* pMassive)
     pMassive->Read(&byMore, 1);
     if (byResult != 1)
     {
-        // BUG(SMCSH-009): "Query" is not enabled again.
+        // "Query" is enabled again (the original leaves it disabled).
         SMLog(SM_LOG_FATAL, "^2Result is Failed !! ");
+        EnableItem(IDC_SL_QUERY, true);
         return;
     }
     SendMessageA(m_hList, LVM_DELETEALLITEMS, 0, 0);
     while (byMore)
     {
-        // BUG(SMCSH-007): the row with its three strings is cleared with memset; a text longer
-        // than 15 characters leaves its buffer behind at the next row.
-        memset((void*)&row, 0, sizeof(row));
+        // The plain fields are cleared one by one (the binary memsets the row over its three
+        // strings and leaks a text longer than 15 characters).
+        row.dwLogIdx = 0;
+        row.dwServerBodyID = 0;
+        row.dwScheduleIdx = 0;
+        memset(&row.tsOccurrence, 0, sizeof(row.tsOccurrence));
         pMassive->Read(&row.dwLogIdx, 4);
         ReadMassiveString(pMassive, row.strServerType);
         pMassive->Read(&row.dwServerBodyID, 4);
@@ -240,17 +244,19 @@ void CScheduleLog::OnScheduleLogAck(CMsg* /*pMsg*/, CMassiveMsg* pMassive)
         int nItem = (int)ListView_AppendItemText(m_hList, "", 0);
         sprintf_s(szText, sizeof(szText), "%d", row.dwLogIdx);
         ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_LOG_IDX, szText);
-        // BUG(SMCSH-005): the texts of the row are the formats of the cells.
-        ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_SERVER_TYPE, row.strServerType.c_str());
+        // The texts go through "%s" (the binary passes them as the format).
+        ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_SERVER_TYPE,
+                              "%s", row.strServerType.c_str());
         sprintf_s(szText, sizeof(szText), "%d", row.dwServerBodyID);
-        ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_SERVER_BODY_ID, szText);
-        ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_DEFINE_NAME, row.strDefineName.c_str());
+        ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_SERVER_BODY_ID, "%s", szText);
+        ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_DEFINE_NAME,
+                              "%s", row.strDefineName.c_str());
         sprintf_s(szText, sizeof(szText), "%d", row.dwScheduleIdx);
-        ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_SCHEDULE_IDX, szText);
+        ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_SCHEDULE_IDX, "%s", szText);
         ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_OCCURRENCE_TYPE,
-                              row.strOccurrenceType.c_str());
+                              "%s", row.strOccurrenceType.c_str());
         ListView_SetItemTextF(m_hList, nItem, SL_COLUMN_OCCURRENCE_TIME,
-                              Timestamp_Format(&row.tsOccurrence).c_str());
+                              "%s", Timestamp_Format(&row.tsOccurrence).c_str());
         pMassive->Read(&byMore, 1);
     }
     EnableItem(IDC_SL_QUERY, true);

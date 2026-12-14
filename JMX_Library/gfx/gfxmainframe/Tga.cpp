@@ -44,8 +44,7 @@ BYTE* CTga::Create(int nWidth, int nHeight)
     return m_pData;
 }
 
-// 0xBB96B0. BUG(CL-007): the old pixels are not released (Release is only called when the
-// allocation fails), so loading into a filled image leaks them. BUG(CL-008): the row order
+// 0xBB96B0. BUG(CL-008): the row order
 // tests descriptor bit 0x10 (right-to-left) instead of 0x20 (top-to-bottom), and a run-length
 // packet that crosses the end of a row goes on writing behind it (behind the buffer for the first
 // row of a bottom-up image); every other bit depth than 24 is read as 32-bit runs.
@@ -67,6 +66,7 @@ BOOL CTga::Load(LPCSTR pszFileName)
     if (hdr.byIdLength)
         SetFilePointer(hFile, hdr.byIdLength, NULL, FILE_CURRENT);
 
+    Release();   // the pixels of a previous load
     m_nBitCount = hdr.byBitCount;
     m_nPitch = hdr.wWidth * (m_nBitCount / 8);
     m_nWidth = hdr.wWidth;
@@ -191,10 +191,13 @@ BOOL CTga::Load(LPCSTR pszFileName)
     return TRUE;
 }
 
-// 0xBB9AF0. BUG(CL-009): every row is written as 4 * width bytes whatever the bit depth (a
-// 24-bit or converted 16-bit image reads behind its rows and the pixels).
+// 0xBB9AF0. The file is 32 bits: a 24-bit image is widened row by row (opaque), a 16-bit one is
+// refused (the original writes every row as 4 * width bytes whatever the bit depth, reading behind
+// its rows and the pixels).
 BOOL CTga::Save(LPCSTR pszFileName)
 {
+    if (!m_pData || (m_nBitCount != 32 && m_nBitCount != 24))
+        return FALSE;
     HANDLE hFile = CreateFileA(pszFileName, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
                                FILE_ATTRIBUTE_ARCHIVE, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
@@ -205,11 +208,24 @@ BOOL CTga::Save(LPCSTR pszFileName)
     hdr.wHeight = (WORD)m_nHeight;
     DWORD dwWritten;
     WriteFile(hFile, &hdr, sizeof(hdr), &dwWritten, NULL);
+    BYTE* pRow = (m_nBitCount == 24) ? new BYTE[4 * m_nWidth] : NULL;
     for (int i = 0; i < m_nHeight; ++i)
     {
-        WriteFile(hFile, m_pData + 4 * m_nWidth * (m_nHeight - i - 1), 4 * m_nWidth, &dwWritten,
-                  NULL);
+        const BYTE* pSource = m_pData + m_nPitch * (m_nHeight - i - 1);
+        if (pRow)
+        {
+            for (int x = 0; x < m_nWidth; ++x)
+            {
+                pRow[4 * x]     = pSource[3 * x];
+                pRow[4 * x + 1] = pSource[3 * x + 1];
+                pRow[4 * x + 2] = pSource[3 * x + 2];
+                pRow[4 * x + 3] = 0xFF;
+            }
+            pSource = pRow;
+        }
+        WriteFile(hFile, pSource, 4 * m_nWidth, &dwWritten, NULL);
     }
+    delete[] pRow;
     CloseHandle(hFile);
     return TRUE;
 }
@@ -473,7 +489,7 @@ BOOL CTga::ConvertTo32()
 
 // 0xBBA720. The archive's inline constructor, reads (CJArchiveFm::ReadValue), Skip (out-of-line
 // 0x43CE10) and destructor (inline at the early returns, 0x425D70 after the failed allocation).
-// BUG(CL-007) / BUG(CL-008) as in Load. The version check's result is not used.
+// BUG(CL-008) as in Load. The version check's result is not used.
 BOOL CTga::LoadFromArchive(const char* pszName, IFileManager* pFileManager)
 {
     pFileManager->CheckVersion(GFXDLL_INTERFACE_VERSION);
@@ -488,6 +504,7 @@ BOOL CTga::LoadFromArchive(const char* pszName, IFileManager* pFileManager)
     if (hdr.byIdLength)
         ar.Skip(hdr.byIdLength);
 
+    Release();   // the pixels of a previous load
     m_nBitCount = hdr.byBitCount;
     m_nHeight = hdr.wHeight;
     m_nWidth = hdr.wWidth;

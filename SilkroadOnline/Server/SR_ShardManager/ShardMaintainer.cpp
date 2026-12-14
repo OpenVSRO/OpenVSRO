@@ -211,7 +211,7 @@ void CShardMaintainer::ProcessExpiredBucket()
         DeletedChar* pEntry = itCur->second;
         CTimeSpan span = GetRemainUntilPermanentDelete(m_dtNow,
                                                                        pEntry->dtDeleted);
-        if (span.GetTotalSeconds() <= 1)
+        if (span.GetTotalSeconds() <= 0)
         {
             m_listDelete.push_back(pEntry);
             bucket.erase(itCur);
@@ -347,23 +347,17 @@ void CShardMaintainer::OnReviveChar(CMsg* pMsg)
     DWORD dwJID = pMsg->ReadForwardOnly<DWORD>();
     DWORD dwCharID = pMsg->ReadForwardOnly<DWORD>();
     DWORD dwData = pMsg->ReadForwardOnly<DWORD>();
-    RemoveFromDeleteBuckets((int)dwCharID);
-
     char szQuery[0xC00];
-    if (FAILED(StringCchPrintfA(szQuery, 0xC00, "{?=CALL _ReviveChar (%d)}", dwCharID)))
-        BSAssertFail();
-
-    WORD wCode = REVIVE_RESULT_OK;
+    WORD wCode = REVIVE_RESULT_FAILED;
     int nReturn = 0;
-    if (!g_pShardDB)
-        BSAssertFail();
-    int nResult = CDatabase::ExecDirectWithReturnValue(g_pShardDB->GetSession(), 2,
-                                                       szQuery, 3, &nReturn);
-    // BUG(SM-302): a failed statement leaves the code at "restored".
-    if ((nResult & ~1) == 0)
+    if (g_pShardDB && SUCCEEDED(StringCchPrintfA(szQuery, 0xC00, "{?=CALL _ReviveChar (%d)}", dwCharID)))
     {
-        if (nReturn > 0)
+        int nResult = CDatabase::ExecDirectWithReturnValue(g_pShardDB->GetSession(), 2,
+                                                           szQuery, 3, &nReturn);
+        if (!(nResult & ~1) && nReturn > 0)
         {
+            wCode = REVIVE_RESULT_OK;
+            RemoveFromDeleteBuckets((int)dwCharID);
             LogPrintf(0, "successfully character restored!!! [JID: %d, CharID: %d, ErrorCode: %d]",
                       dwJID, dwCharID, nReturn);
             DB_AddLogChar((int)dwCharID, (int)dwJID, 0, 7, (int)dwData);
@@ -374,7 +368,6 @@ void CShardMaintainer::OnReviveChar(CMsg* pMsg)
                       "failed to restore temporarily deleted character !!! [JID: %d, CharID: %d, "
                       "ErrorCode: %d]",
                       dwJID, dwCharID, nReturn);
-            wCode = REVIVE_RESULT_FAILED;
         }
     }
 

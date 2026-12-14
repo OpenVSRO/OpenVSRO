@@ -39,11 +39,14 @@ CScreenDistortion::~CScreenDistortion()
 void CScreenDistortion::ReleaseBuffers()
 {
     // operator new/free pairing (operator new maps to malloc in this CRT).
+    // The pointers are nulled afterwards (the original leaves them, a second release frees them
+    // again).
     if (m_pVs)
         free(m_pVs);
+    m_pVs = NULL;
     if (m_pIndices)
         free(m_pIndices);
-    // quirk 3 / BUG(CL-0993): the pointers are NOT nulled afterwards.
+    m_pIndices = NULL;
 }
 
 WORD* CScreenDistortion::GetIndices() const

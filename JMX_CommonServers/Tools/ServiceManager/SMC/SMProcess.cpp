@@ -197,12 +197,15 @@ void CSMProcess::OnMsg_600D(CMsg* pMsg, CMassiveMsg*)
         WORD wOpcode;
         *pMsg >> wPartCount;
         *pMsg >> wOpcode;
-        // BUG(SMC-002): a header while a massive message is incomplete drops (leaks) it.
+        // A massive message still incomplete is freed (the binary drops it).
+        if (m_pMassive)
+            m_pMassive->Free();
         m_pMassive = CMassiveMsg::Alloc(ServerFramework::MASSIVE_MODE_READ);
         m_pMassive->SetRecvHeader(wOpcode, wPartCount);
         return;
     }
-    if (!m_pMassive->AddRecvPart(pMsg))
+    // A part without a header is ignored (the binary reads the NULL massive message).
+    if (!m_pMassive || !m_pMassive->AddRecvPart(pMsg))
         return;
     m_pMassive->m_dw36 = pMsg->m_dwSessionID;
     PFN_SM_MSG_HANDLER pfnHandler = m_aHandler[m_pMassive->m_wOpcode];

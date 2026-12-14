@@ -49,9 +49,10 @@ void SGFXCamera::UpdatePose(D3DXMATRIX* pOutRotation)
     }
     else
     {
-        // BUG(CL-1044): the orthographic branch never builds matRoll, and the product below reads it
-        // uninitialised (whatever the stack held).
+        // The orthographic branch has no roll: identity (the original never builds matRoll and the
+        // product below reads it uninitialised).
         D3DXMatrixRotationZ(&matYaw, -fYaw);
+        D3DXMatrixIdentity(&matRoll);
         D3DXMatrixIdentity(&matBase);
     }
 

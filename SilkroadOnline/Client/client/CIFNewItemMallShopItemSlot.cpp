@@ -404,12 +404,10 @@ void CIFNewItemMallShopItemSlot::CreateItemBadges()
             CIFStatic* pBadge = static_cast<CIFStatic*>(CGWnd::CreateWnd(pSlot, &g_CIFStaticRuntimeClass, pRect,
                 CIFNewItemMallShopItemSlot::CONTROL_BADGE_BASE + *pnBadge, 0));
             pRect->left += 13;
+            // A sixth badge is not kept (the original writes its pointer past the five badge slots,
+            // over m_tmSaleBegin.tm_sec).
             if ( *pnBadge < CIFNewItemMallShopItemSlot::BADGE_SLOT_COUNT )
                 pSlot->m_apBadges[*pnBadge] = pBadge;
-            else
-                // BUG(CL-2153): the sixth badge pointer lands past the five badge slots, on the first
-                // field of the stock period copy (m_tmSaleBegin.tm_sec).
-                pSlot->m_tmSaleBegin.tm_sec = (int)pBadge;
             pBadge->SetPrimaryTextureName(LString(pszPicture), 0, 0);
             ++*pnBadge;
         }
@@ -490,16 +488,17 @@ void CIFNewItemMallShopItemSlot::RefreshSaleCountdown()
 bool CIFNewItemMallShopItemSlot::IsSalePeriodActive()
 {
     CShopItemStockPeriod* pPeriod = g_GlobalDataManager.FindStockPeriod(m_pPackageItem->GetPackage()->GetData()->nID);
+    // The record's times are converted when they are copied (the original converts the kept times on
+    // every call, so without a stock period they drift back further each time).
     if ( pPeriod )
     {
         m_tmSaleBegin = pPeriod->GetData()->tmBegin;
         m_tmSaleEnd = pPeriod->GetData()->tmEnd;
+        m_tmSaleBegin.tm_year -= 1900;
+        m_tmSaleEnd.tm_year -= 1900;
+        --m_tmSaleBegin.tm_mon;
+        --m_tmSaleEnd.tm_mon;
     }
-    // BUG(CL-2153): without a stock period the kept times are converted again on every call.
-    m_tmSaleBegin.tm_year -= 1900;
-    m_tmSaleEnd.tm_year -= 1900;
-    --m_tmSaleBegin.tm_mon;
-    --m_tmSaleEnd.tm_mon;
     struct tm tmNow;
     memset(&tmNow, 0, sizeof(tmNow));
     g_Game.GetCurrentServerTime(&tmNow);
@@ -582,8 +581,7 @@ void CIFNewItemMallShopItemSlot::ShowAddToBasketDialog()
         return;
     CIFNewItemMallMessageBox* pDialog = static_cast<CIFNewItemMallMessageBox*>(
         CreateMallDialog(&g_CIFNewItemMallMessageBoxRuntimeClass, &kBasketDialogRect, CONTROL_BASKET_ADD));
-    // BUG(CL-2153): the tile instead of the new dialog is brought to the front.
-    RequestTailReorder();
+    pDialog->RequestTailReorder();   // the original brings the tile to the front
     pDialog->ShowBasketItem(m_pSlotData, 1);
     ItemMall()->m_bModalActive = 1;
 }

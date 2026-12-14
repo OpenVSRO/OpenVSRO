@@ -56,8 +56,8 @@ struct SAtmosphere
     // 0xA39340 (index ReleaseGfxBuffers; SWorld::OnDeviceDeleted): the buffers back to the resource
     // manager (the pointers are kept).
     void ReleaseGfxBuffers();
-    // 0xA3EB40 (1583 bytes; index UpdateSkyColors; SWorld::Draw): when the environment changed (see
-    // BUG(CL-1071) / BUG(CL-1072)), the dome's vertex colours again: the gradient from the horizon
+    // 0xA3EB40 (1583 bytes; index UpdateSkyColors; SWorld::Draw): when the environment changed, the
+    // dome's vertex colours again: the gradient from the horizon
     // colour to the top colour by height, towards the sun glow colour near the sun (within 80000 *
     // fSunGlowSize). TRUE when the colours were rebuilt.
     BOOL UpdateSkyColors(const D3DXVECTOR3* pHorizonColor, const D3DXVECTOR3* pTopColor,

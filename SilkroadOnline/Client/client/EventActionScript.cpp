@@ -131,10 +131,17 @@ int LoadEventActionScript(const char* pszFile)
         return 0;
     }
 
-    // BUG(CL-2307): the reader is given the byte size as its character count (and the byte-order
-    // mark is not skipped); the terminator ends the reading.
+    // The characters after the byte-order mark (the original gives the reader the byte size and keeps
+    // the mark in the first token).
+    wchar_t* pszStart = pszText;
+    int nChars = (int)(dwSize >> 1);
+    if ( nChars > 0 && pszStart[0] == 0xFEFF )
+    {
+        ++pszStart;
+        --nChars;
+    }
     CStringLineReaderW reader(TRUE, TRUE);
-    reader.Attach(pszText, (int)dwSize);
+    reader.Attach(pszStart, nChars);
     LWString strToken;
     STRING_SEPARATORS_W separators;
     separators.Add(L'\t', 0);

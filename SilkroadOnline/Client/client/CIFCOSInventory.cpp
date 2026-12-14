@@ -269,9 +269,10 @@ void CIFCOSInventory::DestroyQuantityDialog()
 // 0x7A6970
 void CIFCOSInventory::SetGradeStars(BYTE byGrade)
 {
-    // BUG(CL-2124): the COS is not checked for NULL (also UpdateInventoryValue / SellNextItem).
+    // Nothing without the COS (the original reads through NULL here, in UpdateInventoryValue and in
+    // SellNextItem).
     SCOSInfo* pCos = FindCos(m_dwCosId);
-    if ( pCos->byType != COS_TYPE_TRADE )
+    if ( !pCos || pCos->byType != COS_TYPE_TRADE )
         return;
 
     m_byGradeStars = byGrade;
@@ -450,18 +451,18 @@ bool CIFCOSInventory::SellNextItem()
         return false;
 
     SCOSInfo* pCos = FindCos(m_dwCosId);
-    // BUG(CL-2124): the original's test is "no COS and not a trade pet", which reads the type of the
-    // missing COS (a NULL dereference); with a COS it always goes on.
-    if ( !pCos && pCos->byType != COS_TYPE_TRADE )
+    // No COS ends the selling; with a COS it always goes on, whatever its type, as in the original
+    // (whose test "no COS and not a trade pet" reads the type of the missing COS).
+    if ( !pCos )
         return false;
 
     int nPage  = m_nSellPage;
     int nIndex = m_nSellIndex;
     if ( nPage >= m_nPageCount )
     {
-        // BUG(CL-2125): the original stores the COS pointer as the slot cursor here, so the "all sold"
-        // test below never matches and only the timeout ends the sell-all.
-        nIndex = (int)pCos;
+        // Every page is done (the original stores the COS pointer as the slot cursor here, so the "all
+        // sold" test below never matches and only the timeout ends the sell-all).
+        nIndex = SLOTS_PER_PAGE;
     }
     else
     {
@@ -634,8 +635,7 @@ void CIFCOSInventory::OnSellAllClicked()
 void CIFCOSInventory::UpdateInventoryValue()
 {
     SCOSInfo* pCos = FindCos(m_dwCosId);
-    // BUG(CL-2124): without a COS the original sums the slots of a NULL record.
-    if ( pCos && pCos->byType != COS_TYPE_TRADE )
+    if ( !pCos || pCos->byType != COS_TYPE_TRADE )
         return;
 
     unsigned __int64 qwTotal = 0;
@@ -647,8 +647,8 @@ void CIFCOSInventory::UpdateInventoryValue()
         if ( SItemRecord* pRecord = g_GlobalDataManager.GetItemData(item.GetRefItemId()) )
             qwTotal += (unsigned __int64)item.GetOverlapCount() * pRecord->qwPrice;
     }
-    // BUG(CL-2124): the 64-bit total is printed with "%d" (only its low half is shown).
-    m_pTradeValue->SetTextFormatted(L"%d", (int)qwTotal);
+    // The whole 64-bit total is printed (the original prints its low half with "%d").
+    m_pTradeValue->SetTextFormatted(L"%I64u", qwTotal);
     UpdateSellAllButton(false);
 }
 

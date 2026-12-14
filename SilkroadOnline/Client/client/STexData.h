@@ -19,7 +19,7 @@ struct STexData
 
     // 0xBC2260: release the page texture.
     void ReleaseTexture();
-    // 0xBC3FD0: take nRows rows (first fit) and return their first row.
+    // 0xBC3FD0: take nRows rows (first fit) and return their first row; -1 when no run fits.
     int AllocRegion(int nRows);
     // 0xBC4150: give back nRows rows at nOffset, merged with the neighbouring free runs.
     void FreeRegion(int nOffset, int nRows);

@@ -71,7 +71,6 @@ public:
     char AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
                   DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue);
     // 0x480F80: AddTextW of source's text, value, colour (in the three colour slots) and state value.
-    // BUG(CL-2109): the original copies the source's text bitwise and frees the copy's buffer.
     char AddLine(const SIFTextBoxLine& source);
     // 0x4807A0 (this in EDI, dwColor in ESI): Clear, then AddTextW with dwColor in the colour slots 0..2.
     // 1.

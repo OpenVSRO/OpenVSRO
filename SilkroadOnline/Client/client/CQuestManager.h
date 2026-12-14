@@ -29,8 +29,8 @@ public:
     // owner's job before the delete).
     virtual ~CQuestManager();
 
-    // 0x8B8F00: free every quest state, delete every quest, empty the quest map.
-    // BUG(CL-2104): the NPC index keeps pointers to the freed states until the next state change.
+    // 0x8B8F00: free every quest state, delete every quest, empty the quest map and the NPC index (the
+    // original keeps the NPC index pointing at the freed states).
     void ClearQuests();
     // 0x8B9070: rebuild the NPC index from the states that name an NPC (FLAG_HAS_EXTRA: dwExtra is the
     // NPC's GID; the first state of a GID wins).
@@ -45,8 +45,8 @@ public:
     // 0x8B9820: a copy of *pRecord filed under dwQuestId (kept: an id already there), then the NPC
     // index rebuilt.
     void AddQuestState(DWORD dwQuestId, const SQuestStateRecord* pRecord);
-    // 0x8B98A0: the state of dwQuestId freed and dropped, then the NPC index rebuilt.
-    // BUG(CL-2106): no check that the id is there (the end node's value would be freed).
+    // 0x8B98A0: the state of dwQuestId freed and dropped, then the NPC index rebuilt; nothing for an
+    // unknown id (the original frees the end node's value).
     void RemoveQuestState(DWORD dwQuestId);
     // 0x8B9B00: byKind 0 adds the state of dwQuestId, 1 removes it; other kinds are ignored.
     void UpdateQuestState(BYTE byKind, DWORD dwQuestId, const SQuestStateRecord* pRecord);

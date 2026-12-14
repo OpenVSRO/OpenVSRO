@@ -270,6 +270,7 @@ void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
                         strAnswer.c_str(), (int)strAnswer.size(), szAnswer, 255);
     if (wstrCode.compare(0, wstrCode.size(), szAnswer, wcslen(szAnswer)) == 0)
     {
+        CSingletonT<CIBUVIPBlockMgr>::GetInstance()->ClearFailures(pParam->dw258);
         CMsg* pAck = g_pBSNet->AllocMsg(FALSE);
         pAck->SetOpcode(GATEWAY_MSG_IBUV_ANSWER_ACK);
         WriteByte(pAck, 1);

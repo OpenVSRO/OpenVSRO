@@ -322,7 +322,11 @@ void CRTNavMeshTerrain::ResetForPool(int nValue)
     {
         SNavMeshInst* pInst = *it;
         if (CMapLoader::GetInstance())
+        {
+            if (pInst->m_pMesh->m_pLinkedMesh == this)
+                pInst->m_pMesh->m_pLinkedMesh = NULL;
             CMapLoader::GetInstance()->ReleaseInstance(pInst);
+        }
     }
     m_vecObject.erase(m_vecObject.begin(), m_vecObject.end());
 }
@@ -437,33 +441,43 @@ int CRTNavMeshTerrain::Activate()
 BOOL CRTNavMeshTerrain::Load(CJArchiveFm* pArchive)
 {
     WORD wObjectCount;
-    pArchive->ReadValue(wObjectCount);
+    if (!pArchive->TryReadValue(wObjectCount))
+        return FALSE;
     int nObjectCount = wObjectCount;
-    m_vecObject.resize(nObjectCount);
+    m_vecObject.reserve(nObjectCount);
     for (int i = 0; i < nObjectCount; ++i)
     {
         SNvmObjEntry entry;
-        pArchive->Read((char*)&entry, sizeof(entry));
+        if (!pArchive->TryReadValue(entry))
+            return FALSE;
         SNavMeshInst* pInst = CMapLoader::GetInstance()->LoadInstance(&entry);
-        // BUG(GS-3652): after the assert a NULL instance (an object mesh that does not load) is
-        // dereferenced.
-        if (!pInst && !BSAssertDialog(105, s_szRTNavMeshTerrainFile, "pNMI"))
-            DebugBreak();
+        if (!pInst)
+        {
+            // Links use file indices. Fail the region and let the pool release the loaded prefix.
+            return FALSE;
+        }
         pInst->m_pTerrain = this;
-        m_vecObject.at(i) = pInst;
+        m_vecObject.push_back(pInst);
         if (pInst->m_pMesh->m_nType == 3)
+        {
             pInst->m_pBlock->LoadMesh();
+            if (!pInst->m_pBlock->m_pNMO)
+            {
+                return FALSE;
+            }
+        }
         else
             pInst->m_pMesh->m_pLinkedMesh = this;
         WORD wLinkCount;
-        pArchive->ReadValue(wLinkCount);
+        if (!pArchive->TryReadValue(wLinkCount))
+            return FALSE;
         if (wLinkCount)
         {
             SNavMeshInstLink link = {0};
             pInst->m_vecLink.resize(wLinkCount, link);
             SNavMeshInstLink* pFirst = &pInst->m_vecLink.at(0);
-            if (6 * wLinkCount)
-                pArchive->Read((char*)pFirst, 6 * wLinkCount);
+            if (pArchive->Read((char*)pFirst, 6 * wLinkCount) != 6u * wLinkCount)
+                return FALSE;
         }
         else if (pInst->m_vecLink.size())
         {
@@ -472,8 +486,11 @@ BOOL CRTNavMeshTerrain::Load(CJArchiveFm* pArchive)
     }
 
     int nCellCount;
-    pArchive->ReadValue(nCellCount);
-    pArchive->ReadValue(m_dw12058);
+    if (!pArchive->TryReadValue(nCellCount) || nCellCount < 0
+        || (size_t)nCellCount > m_vecCell.max_size())
+        return FALSE;
+    if (!pArchive->TryReadValue(m_dw12058))
+        return FALSE;
     m_vecCell.resize(nCellCount);
     for (int i = 0; i < nCellCount; ++i)
     {
@@ -483,34 +500,47 @@ BOOL CRTNavMeshTerrain::Load(CJArchiveFm* pArchive)
         cell.m_fCenterZ = 0.0f;
         cell.m_dw04 = (DWORD)this;
         cell.m_dw08 = i;
-        cell.Load(pArchive);
+        if (!cell.TryLoad(pArchive))
+            return FALSE;
     }
 
     int nGlobalCount;
-    pArchive->ReadValue(nGlobalCount);
+    if (!pArchive->TryReadValue(nGlobalCount) || nGlobalCount < 0
+        || (size_t)nGlobalCount > m_vecEdgeGlobal.max_size())
+        return FALSE;
     m_vecEdgeGlobal.resize(nGlobalCount);
     for (int i = 0; i < nGlobalCount; ++i)
     {
+        if (!pArchive->EnsureBuffered(27)) // Line, three bytes and four WORDs.
+            return FALSE;
         CRTNavEdgeGlobal& edge = m_vecEdgeGlobal.at(i);
         edge.ReadNavEdge(pArchive);
         edge.m_pMesh = this;
     }
 
     int nInternalCount;
-    pArchive->ReadValue(nInternalCount);
+    if (!pArchive->TryReadValue(nInternalCount) || nInternalCount < 0
+        || (size_t)nInternalCount > m_vecEdgeInternal.max_size())
+        return FALSE;
     m_vecEdgeInternal.resize(nInternalCount);
     for (int i = 0; i < nInternalCount; ++i)
     {
+        if (!pArchive->EnsureBuffered(23)) // Line, three bytes and two WORDs.
+            return FALSE;
         CRTNavEdgeInternal& edge = m_vecEdgeInternal.at(i);
         edge.ReadNavEdge(pArchive);
         edge.m_pMesh = this;
     }
     LinkEdges(1);
 
-    pArchive->Read((char*)m_aTile, sizeof(m_aTile));
-    pArchive->Read((char*)m_afHeight, sizeof(m_afHeight));
-    pArchive->Read((char*)m_abBlockFlag, sizeof(m_abBlockFlag));
-    pArchive->Read((char*)m_afBlockHeight, sizeof(m_afBlockHeight));
+    if (pArchive->Read((char*)m_aTile, sizeof(m_aTile)) != sizeof(m_aTile))
+        return FALSE;
+    if (pArchive->Read((char*)m_afHeight, sizeof(m_afHeight)) != sizeof(m_afHeight))
+        return FALSE;
+    if (pArchive->Read((char*)m_abBlockFlag, sizeof(m_abBlockFlag)) != sizeof(m_abBlockFlag))
+        return FALSE;
+    if (pArchive->Read((char*)m_afBlockHeight, sizeof(m_afBlockHeight)) != sizeof(m_afBlockHeight))
+        return FALSE;
 
     // The high WORD of a tile value is the index of its tile2d.ifo entry; it becomes the ID.
     CMapLoader* pLoader = CMapLoader::GetInstance();
@@ -520,6 +550,8 @@ BOOL CRTNavMeshTerrain::Load(CJArchiveFm* pArchive)
         {
             STile& tile = m_aTile[z * TILE_COUNT + x];
             WORD wIndex = HIWORD(tile.dwValue);
+            if (wIndex >= pLoader->m_vecTile2D.size())
+                return FALSE;
             tile.dwValue &= 0xFFFF;
             tile.dwValue |= pLoader->m_vecTile2D.at(wIndex).dwID << 16;
         }

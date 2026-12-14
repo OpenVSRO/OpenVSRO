@@ -201,8 +201,7 @@ bool CModulePatchWindow::Create(const sPluginCreateInfo& info)
     SMLog(SM_LOG_NOTIFY, "DestPath : ^2%s", m_destination.c_str());
     m_fileTransfer.m_pEngine = g_pBSNet;
     m_fileTransfer.m_dwFlags = FILETRANS_FLAG_SEND;
-    // BUG(SMCMP-001): AL is zero even after the successful setup.
-    return false;
+    return true;
 }
 
 // 0x10002430

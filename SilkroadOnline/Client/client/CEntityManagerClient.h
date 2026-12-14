@@ -17,7 +17,7 @@ public:
     virtual ~CEntityManagerClient();
     // slot 11 (0x9C4770): as CEntityManager::CollectActiveEntityIds, but a character that rides another
     // (GetRideObject) puts the ride's id in front of its own, and a ride that has a rider (GetRiderObject)
-    // is left to its rider. BUG(CL-1051): the buffer grows only before the first of the two ids.
+    // is left to its rider. The buffer grows when fewer than two slots are free.
     virtual int CollectActiveEntityIds();
 
 public:

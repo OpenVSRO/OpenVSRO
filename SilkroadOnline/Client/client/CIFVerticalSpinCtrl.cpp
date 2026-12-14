@@ -172,8 +172,11 @@ void CIFVerticalSpinCtrl::RefreshValueLabel()
     if ( !m_pValueLabel || m_byDecimals > MAX_DECIMALS )
         return;
     const float fShown = (float)m_nValue / m_fDivisor;
-    // BUG(CL-2301): with 0 decimals the double goes to "%d".
-    m_pValueLabel->SetText(FormatToStaticWString(s_apszValueFormats[m_byDecimals], (double)fShown));
+    // "%d" takes an int (the original passes the double for every format).
+    if ( m_byDecimals == 0 )
+        m_pValueLabel->SetText(FormatToStaticWString(s_apszValueFormats[0], (int)fShown));
+    else
+        m_pValueLabel->SetText(FormatToStaticWString(s_apszValueFormats[m_byDecimals], (double)fShown));
 }
 
 // 0x6585C0

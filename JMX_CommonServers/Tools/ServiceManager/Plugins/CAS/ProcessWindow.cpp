@@ -56,20 +56,16 @@ enum
     PR_MENU_ITEM = 1,
 };
 
-// 0x1000CC30: the text into the field: at most cchMax characters, then the terminator.
-// BUG(SMCCAS-002): a text of cchMax characters or more puts its terminator one byte after the
-// field (the first byte of the next field: the state after the statement, the "user deleted"
-// flag after the answer, and one byte after the item after the chat log).
+// 0x1000CC30: the text into the field: at most cchMax - 1 characters, then the terminator (the
+// binary copies cchMax characters and puts the terminator one byte after the field).
 static void CopyItemText(char* pszDest, const std::string& strSrc, unsigned int cchMax)
 {
     const char* pszSrc = strSrc.c_str();
     char* p = pszDest;
-    while (*pszSrc)
+    while (*pszSrc && cchMax > 1)
     {
         --cchMax;
         *p++ = *pszSrc++;
-        if (!cchMax)
-            break;
     }
     *p = 0;
 }
@@ -369,8 +365,9 @@ LRESULT CProcessWindow::OnConfirm(WPARAM /*wParam*/, LPARAM /*lParam*/)
             std::string strAnswer = GetItemText(IDC_ANSWER);
             if (strAnswer.size() == 0)
             {
-                // BUG(SMCCAS-004): the massive message is not freed.
+                // The massive message is freed (the binary keeps it).
                 SMLog(SM_LOG_WARNING, "You must fill answer to complete item!");
+                pMassive->Free();
                 return 0;
             }
             byUpdate = CAS_UPDATE_PROCESSED;
@@ -403,8 +400,9 @@ LRESULT CProcessWindow::OnConfirm(WPARAM /*wParam*/, LPARAM /*lParam*/)
         }
         break;
     default:
-        // BUG(SMCCAS-004): the massive message is not freed.
+        // The massive message is freed (the binary keeps it).
         SMLog(SM_LOG_WARNING, "Invalid Action!");
+        pMassive->Free();
         return 0;
     }
     pMassive->SendTo(g_pSMNet->GetDivisionManagerSessionID(), FALSE);
@@ -617,7 +615,7 @@ static void ReadItemFields(CMassiveMsg* pMassive, CAS_ITEM* pItem, std::string* 
     ReadMassiveString(pMassive, *pstrChatLog);
 }
 
-// The item on the stack with the byte after it that SMCCAS-002 may write.
+// The item on the stack with the byte after it (the binary's CopyItemText could write there).
 struct CAS_ITEM_BUFFER
 {
     CAS_ITEM    item;
@@ -729,15 +727,16 @@ void CProcessWindow::OnUpdateItemNotify(CMassiveMsg* pMassive)
             memset(&item, 0, sizeof(item));
             ReadItemFields(pMassive, &item, &strReporter, &strTarget, &strAccount,
                            &strStatement, &strGM, &strMemo, &strAnswer, &strChatLog);
-            // BUG(SMCCAS-003): the texts of the item are the format strings of sprintf_s.
-            sprintf_s(item.szReporter, CAS_CHAR_NAME_LEN, strReporter.c_str());
-            sprintf_s(item.szTarget, CAS_CHAR_NAME_LEN, strTarget.c_str());
-            sprintf_s(item.szAccount, CAS_ACCOUNT_LEN, strAccount.c_str());
-            sprintf_s(item.szStatement, CAS_STATEMENT_LEN, strStatement.c_str());
-            sprintf_s(item.szGM, CAS_GM_NAME_LEN, strGM.c_str());
-            sprintf_s(item.szMemo, CAS_MEMO_LEN, strMemo.c_str());
-            sprintf_s(item.szAnswer, CAS_ANSWER_LEN, strAnswer.c_str());
-            sprintf_s(item.szChatLog, CAS_CHAT_LOG_LEN, strChatLog.c_str());
+            // The texts are copied, cut to their fields (the binary takes them as the format
+            // strings of sprintf_s).
+            strncpy_s(item.szReporter, CAS_CHAR_NAME_LEN, strReporter.c_str(), _TRUNCATE);
+            strncpy_s(item.szTarget, CAS_CHAR_NAME_LEN, strTarget.c_str(), _TRUNCATE);
+            strncpy_s(item.szAccount, CAS_ACCOUNT_LEN, strAccount.c_str(), _TRUNCATE);
+            strncpy_s(item.szStatement, CAS_STATEMENT_LEN, strStatement.c_str(), _TRUNCATE);
+            strncpy_s(item.szGM, CAS_GM_NAME_LEN, strGM.c_str(), _TRUNCATE);
+            strncpy_s(item.szMemo, CAS_MEMO_LEN, strMemo.c_str(), _TRUNCATE);
+            strncpy_s(item.szAnswer, CAS_ANSWER_LEN, strAnswer.c_str(), _TRUNCATE);
+            strncpy_s(item.szChatLog, CAS_CHAT_LOG_LEN, strChatLog.c_str(), _TRUNCATE);
             AddRow(&item);
             m_mapItem.insert(std::make_pair(item.dwSerial, item));
             SMLog(SM_LOG_NOTIFY, "A new CasItem[%d] issued!", item.dwSerial);
@@ -812,13 +811,14 @@ void CProcessWindow::OnUpdateItemNotify(CMassiveMsg* pMassive)
             {
                 CAS_ITEM& item = it->second;
                 item.byStatus = CAS_STATUS_ISSUED;
+                // The GM name is compared before it is cleared (the binary compares the cleared
+                // name, so the form of the GM who dropped the item is never cleared).
+                BOOL bOwnItem = !strcmp(g_pSMSetting->szUserID, item.szGM);
                 strcpy_s(item.szMemo, CAS_MEMO_LEN, strMemo.c_str());
                 memset(item.szGM, 0, sizeof(item.szGM));
                 memset(&item.timeCharge, 0, sizeof(item.timeCharge));
                 UpdateRow(&item);
-                // BUG(SMCCAS-005): the GM name was cleared just above: the form of the GM who
-                // dropped the item is never cleared (only with an empty user ID).
-                if (!strcmp(g_pSMSetting->szUserID, item.szGM))
+                if (bOwnItem)
                     ClearForm();
                 SMLog(SM_LOG_NOTIFY, "GM[%s] dropped charge of CasItem[%d]!", strGM.c_str(),
                       dwSerial);

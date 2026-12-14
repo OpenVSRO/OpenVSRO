@@ -67,20 +67,32 @@ CTextStringManager::~CTextStringManager()
 
 void CTextStringManager::Load(const char* pszPath, int nLanguage, IFileManager* pMedia)
 {
-    // BUG(LD-140): the file is not checked to have opened.
+    // A table that does not open or is shorter than its byte order mark is not loaded.
     HANDLE hPackFile = NULL;
     HANDLE hFile = NULL;
     DWORD dwSize;
     if (pMedia)
     {
         hPackFile = pMedia->Open(pszPath, GENERIC_READ, 0);
+        if (hPackFile == INVALID_HANDLE_VALUE)
+            return;
         dwSize = pMedia->GetFileSize(hPackFile, NULL);
     }
     else
     {
         hFile = CreateFileA(pszPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                             FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hFile == INVALID_HANDLE_VALUE)
+            return;
         dwSize = ::GetFileSize(hFile, NULL);
+    }
+    if (dwSize < 2 || dwSize == INVALID_FILE_SIZE)
+    {
+        if (pMedia)
+            pMedia->Close(hPackFile);
+        else
+            CloseHandle(hFile);
+        return;
     }
 
     // UTF-16 with byte order mark.

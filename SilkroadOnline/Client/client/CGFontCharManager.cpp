@@ -111,20 +111,28 @@ bool CGFontCharManager::RenderGlyphToTexture(const DWORD* pKey, SGFontChar** ppG
         SetFallbackMetrics(&gm);
     }
     BYTE abBitmap[5000];
-    // BUG(CL-1502): when GDI cannot outline the character, the 7 x 9 fallback cell is filled from
-    // whatever the stack buffer holds.
     if ( GetGlyphOutlineW(g_hEngineDC_110FAB0, wChar, GGO_BITMAP, &gm, dwSize, abBitmap, &mat2) == GDI_ERROR )
+    {
+        // A character GDI cannot outline gets an empty 7 x 9 cell.
+        memset(abBitmap, 0, sizeof(abBitmap));
         SetFallbackMetrics(&gm);
+    }
 
     UINT nRowBytes = (gm.gmBlackBoxX + 7) >> 3;
     if ( nRowBytes <= 1 )
         nRowBytes = 1;
     const UINT nSourcePitch = (nRowBytes + 3) & ~3u;   // GGO_BITMAP rows are DWORD aligned
     int nRows = gm.gmBlackBoxY + pFont->tm[pFont->curStyle].tmAscent - gm.gmptGlyphOrigin.y;
-    // BUG(CL-1503): a glyph wider than 64 pixels is copied (and its atlas slot made) only 2 pixels wide.
-    int nWidth = (gm.gmBlackBoxX > 64) ? 2 : (int)gm.gmBlackBoxX;
+    int nWidth = (int)gm.gmBlackBoxX;
 
-    // 16-bit alpha scratch, kScratchPitch WORDs per row. BUG(CL-1001): no bound on the rows / columns.
+    // 16-bit alpha scratch, kScratchPitch WORDs per row and 128 rows. A glyph that does not fit
+    // fails like an oversized one below (the original writes past the scratch).
+    if ( (int)gm.gmBlackBoxX > kScratchPitch || nRows > 128 )
+    {
+        m_poolChar.Delete(*ppGlyph);
+        *ppGlyph = NULL;
+        return false;
+    }
     WORD awScratch[kScratchPitch * 128];
     for ( int nRow = 0; nRow < nRows; ++nRow )
         memset(&awScratch[nRow * kScratchPitch], 0, 2 * nWidth);

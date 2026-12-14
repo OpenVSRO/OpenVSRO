@@ -119,8 +119,6 @@ void CDownloadWindow::ShowProgress()
     }
 }
 
-// BUG(LD-107): the directory and the name of the file (MAX_PATH each) are formatted into a
-// 256-byte buffer.
 BOOL CDownloadWindow::UpdateProgress(const CLIENTNET_SHARED* pShared)
 {
     if (pShared && m_pTotalProgress && m_pFileProgress)
@@ -131,7 +129,7 @@ BOOL CDownloadWindow::UpdateProgress(const CLIENTNET_SHARED* pShared)
         else
             m_pTotalProgress->SetPos(pShared->byTotalPercent);
 
-        char szPath[256];
+        char szPath[2 * MAX_PATH];
         sprintf(szPath, "%s\\%s", pShared->pCurrentFile->szPath, pShared->pCurrentFile->szName);
         CString strText(m_pFileProgress->GetText());
         if (strcmp(strText.GetBuffer(), szPath))
@@ -145,15 +143,9 @@ void CDownloadWindow::OnClose()
 {
     ReleaseProgress();
     if (m_pOldBitmapBg)
-    {
-        m_dcBg.SelectObject(m_pOldBitmapBg);
-        m_dcBg.DeleteDC();
-    }
+        DeleteMemDC(m_dcBg);
     if (m_pOldBitmapBack)
-    {
-        m_dcBack.SelectObject(m_pOldBitmapBack);
-        m_dcBack.DeleteDC();
-    }
+        DeleteMemDC(m_dcBack);
     CDialog::OnClose();
 }
 

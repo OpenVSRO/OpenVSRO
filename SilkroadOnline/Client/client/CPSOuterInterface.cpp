@@ -224,8 +224,10 @@ void CPSOuterInterface::ShowErrorMessage(const wchar_t* pszText, DWORD dwColor)
         }
         else
         {
-            // BUG(CL-1042): the scan restarts AT the same backslash, which is found again forever.
-            nStart = nSlash;
+            // The backslash stays and the search goes on after it (the original restarts at the
+            // same backslash and never ends).
+            strText.append(1, L'\\');
+            nStart = nSlash + 1;
         }
         nSlash = strSource.find(L'\\', nStart);
     }

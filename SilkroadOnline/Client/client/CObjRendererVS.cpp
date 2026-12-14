@@ -734,8 +734,11 @@ void CObjRendererVS::RenderScaledObject(ICompoundObj* pModel, float fScale, D3DC
             LVector<CRTSocket*>::Type& sockets = itBranch->second->m_sockets;
             for (LVector<CRTSocket*>::Type::iterator it = sockets.begin(); it != sockets.end(); ++it, ++nSocket)
             {
+                // Only the sockets the array holds are scaled (the original has no bound).
+                if (nSocket >= MAX_SCALED_SOCKETS)
+                    continue;
                 CRTSocket* pSocket = *it;
-                afSavedScale[nSocket] = pSocket->m_scale;   // BUG(CL-1080): no bound on the socket count
+                afSavedScale[nSocket] = pSocket->m_scale;
                 pSocket->SetScale(pSocket->m_scale * fScale);   // 0xC4AAF0
             }
         }
@@ -782,7 +785,10 @@ void CObjRendererVS::RenderScaledObject(ICompoundObj* pModel, float fScale, D3DC
         {
             LVector<CRTSocket*>::Type& sockets = itBranch->second->m_sockets;
             for (LVector<CRTSocket*>::Type::iterator it = sockets.begin(); it != sockets.end(); ++it, ++nSocket)
-                (*it)->SetScale(afSavedScale[nSocket]);   // 0xC4AAF0
+            {
+                if (nSocket < MAX_SCALED_SOCKETS)
+                    (*it)->SetScale(afSavedScale[nSocket]);   // 0xC4AAF0
+            }
         }
         pMixer->ApplyAnimations(0, 0);   // 0xC54200
         if (g_GlobalObj.IsDynamicBatchEnabled())
@@ -1079,8 +1085,10 @@ void CObjRendererVS::RenderStaticMeshes()
 void CObjRendererVS::RenderLightmapPass(const D3DXMATRIX* pWorld, BOOL bSingleObject)
 {
     UNREFERENCED_PARAMETER(pWorld);
-    // BUG(CL-1081): the shader is unbound but m_nCurrentShaderKey still names it.
+    // The shader is unbound and its key forgotten (the original keeps the key, so the next pass of
+    // the same permutation binds nothing).
     g_RStateMgr.SetVertexShader(NULL);
+    m_nCurrentShaderKey = NO_SHADER;
     g_RStateMgr.SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX2);
     SetSoftwareVertexProcessing(FALSE);
     DWORD dwFlags = 0;
@@ -1424,8 +1432,9 @@ void CObjRendererVS::RenderDynamicMeshPass(BOOL bSingleObject)
 void CObjRendererVS::RenderLightmappedMeshesFixedFunction()
 {
     CCompoundObj* pObject = static_cast<CCompoundObj*>(m_pCurrentObject);
-    // BUG(CL-1081): the shader is unbound but m_nCurrentShaderKey still names it.
+    // The shader is unbound and its key forgotten, as in RenderLightmapPass.
     g_RStateMgr.SetVertexShader(NULL);
+    m_nCurrentShaderKey = NO_SHADER;
     g_RStateMgr.SetFVF(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX2);
     SetSoftwareVertexProcessing(FALSE);
     BeginLightmapStages();

@@ -142,11 +142,19 @@ UINT Gdi_TextOutColoredf(HDC hDC, int x, int y, UINT uAlign, const char* pszForm
     return SetTextAlign(hDC, uOldAlign);
 }
 
+// GatewayServer and SR_GameServer leave the last DeleteObject result in EAX.
+// Restore in reverse selection order, just as the scoped destructors do.
+static BOOL FinishDrawing(BOOL /*drawn*/, CGdiScopedPen& pen, CGdiScopedBrush* brush = NULL)
+{
+    BOOL result = pen.RestoreAndDelete();
+    return brush ? brush->RestoreAndDelete() : result;
+}
+
 BOOL Gdi_DrawRectFillOutline(HDC hDC, const RECT* pRect, COLORREF clrFill, COLORREF clrLine)
 {
     CGdiScopedBrush brush(hDC, clrFill);
     CGdiScopedPen pen(hDC, PS_SOLID, 1, clrLine);
-    return Rectangle(hDC, pRect->left, pRect->top, pRect->right, pRect->bottom);
+    return FinishDrawing(Rectangle(hDC, pRect->left, pRect->top, pRect->right, pRect->bottom), pen, &brush);
 }
 
 BOOL Gdi_DrawRectFillOutlineXY(HDC hDC, int x, int y, int cx, int cy, COLORREF clrFill,
@@ -176,7 +184,8 @@ BOOL Gdi_DrawRoundRect(HDC hDC, int nLeft, int nTop, int nRight, int nBottom, in
 {
     CGdiScopedBrush brush(hDC, clrFill);
     CGdiScopedPen pen(hDC, nStyle, nLineWidth, clrLine);
-    return RoundRect(hDC, nLeft, nTop, nRight, nBottom, nWidth, nHeight);
+    return FinishDrawing(RoundRect(hDC, nLeft, nTop, nRight, nBottom, nWidth, nHeight),
+                         pen, &brush);
 }
 
 BOOL Gdi_DrawRoundRect_wrap(HDC hDC, const RECT* pRect, int nWidth, int nHeight,
@@ -190,14 +199,14 @@ BOOL Gdi_DrawLine(HDC hDC, int nWidth, int x1, int y1, int x2, int y2, COLORREF 
 {
     CGdiScopedPen pen(hDC, nStyle, nWidth, clr);
     MoveToEx(hDC, x1, y1, NULL);
-    return LineTo(hDC, x2, y2);
+    return FinishDrawing(LineTo(hDC, x2, y2), pen);
 }
 
 BOOL Gdi_DrawCircleMarker10(HDC hDC, int x, int y)
 {
     CGdiScopedBrush brush(hDC, 0xFFFF);
     CGdiScopedPen pen(hDC, PS_SOLID, 1, 0);
-    return Ellipse(hDC, x, y, x + 10, y + 10);
+    return FinishDrawing(Ellipse(hDC, x, y, x + 10, y + 10), pen, &brush);
 }
 
 BOOL Gdi_DrawEllipseFillOutline(HDC hDC, int x, int y, int cx, int cy, COLORREF clrFill,
@@ -205,7 +214,7 @@ BOOL Gdi_DrawEllipseFillOutline(HDC hDC, int x, int y, int cx, int cy, COLORREF 
 {
     CGdiScopedBrush brush(hDC, clrFill);
     CGdiScopedPen pen(hDC, PS_SOLID, 1, clrLine);
-    return Ellipse(hDC, x, y, x + cx, cy + y);
+    return FinishDrawing(Ellipse(hDC, x, y, x + cx, cy + y), pen, &brush);
 }
 
 BOOL Gdi_DrawEllipseOutline(HDC hDC, int x, int y, int cx, int cy, COLORREF clr)
@@ -213,7 +222,7 @@ BOOL Gdi_DrawEllipseOutline(HDC hDC, int x, int y, int cx, int cy, COLORREF clr)
     // The null brush stays selected.
     SelectObject(hDC, GetStockObject(NULL_BRUSH));
     CGdiScopedPen pen(hDC, PS_SOLID, 1, clr);
-    return Ellipse(hDC, x, y, cx + x, y + cy);
+    return FinishDrawing(Ellipse(hDC, x, y, cx + x, y + cy), pen);
 }
 
 BOOL Gdi_DrawRectOutline(HDC hDC, int nWidth, int x, int y, int cx, int cy, COLORREF clr,
@@ -224,7 +233,7 @@ BOOL Gdi_DrawRectOutline(HDC hDC, int nWidth, int x, int y, int cx, int cy, COLO
     LineTo(hDC, cx + x, y);
     LineTo(hDC, cx + x, y + cy);
     LineTo(hDC, x, y + cy);
-    return LineTo(hDC, x, y);
+    return FinishDrawing(LineTo(hDC, x, y), pen);
 }
 
 int Gdi_DrawText(HDC hDC, const char* pszText, RECT* pRect, UINT uFormat)
@@ -271,28 +280,44 @@ bool Geom_SegmentsIntersect2D(int x1, int y1, int x2, int y2, int x3, int y3, in
 
 BOOL Clipboard_SetText(const char* pszText)
 {
-    BOOL bResult = OpenClipboard(NULL);
-    if (!bResult)
-        return bResult;
+    HWND hOwner = GetActiveWindow();
+    if (!hOwner || !pszText)
+        return FALSE;
 
-    EmptyClipboard();
-    HGLOBAL hMem = GlobalAlloc(GMEM_DDESHARE, strlen(pszText) + 1);
-    char* pDst = (char*)GlobalLock(hMem);
     size_t cch = strlen(pszText) + 1;
-    if (cch > 0x7FFFFFFF || StringCchCopyA(pDst, cch, pszText) != S_OK)
-        BSAssertFail();
+    HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE, cch);
+    if (!hMem)
+        return FALSE;
+    void* pDst = GlobalLock(hMem);
+    if (!pDst)
+    {
+        GlobalFree(hMem);
+        return FALSE;
+    }
+    memcpy(pDst, pszText, cch);
     GlobalUnlock(hMem);
-    SetClipboardData(CF_TEXT, hMem);
-    return CloseClipboard();
+    if (!OpenClipboard(hOwner))
+    {
+        GlobalFree(hMem);
+        return FALSE;
+    }
+    BOOL bSet = EmptyClipboard() && SetClipboardData(CF_TEXT, hMem) != NULL;
+    if (!bSet)
+        GlobalFree(hMem);
+    return CloseClipboard() && bSet;
 }
 
 void Clipboard_SetTextStripColorCodes(const char* pszText)
 {
-    int nLen = (int)strlen(pszText);
+    if (!pszText)
+        return;
+    size_t nLen = strlen(pszText);
     char* pszCopy = (char*)malloc(nLen + 1);
+    if (!pszCopy)
+        return;
     memset(pszCopy, 0, nLen + 1);
     char* pOut = pszCopy;
-    for (int i = 0; i < nLen; ++i)
+    for (size_t i = 0; i < nLen; ++i)
     {
         char c = pszText[i];
         if (c == '^' && (unsigned char)(pszText[i + 1] - '0') <= 9)
@@ -370,14 +395,14 @@ void ListView_CopyAllToClipboard(HWND hList, int nColumns)
     std::string strAll;
     for (int i = 0; i < nColumns; ++i)
     {
-        char szText[260];
+        char szText[260] = { 0 };
         LVCOLUMNA col;
         memset(&col, 0, sizeof(col));
         col.mask = LVCF_TEXT;
         col.pszText = szText;
         col.cchTextMax = sizeof(szText);
         SendMessageA(hList, LVM_GETCOLUMNA, i, (LPARAM)&col);
-        if (!strAll.empty())
+        if (i > 0)
             strAll.append("\t", 1);
         strAll.append(std::string(szText));
     }
@@ -391,7 +416,7 @@ void ListView_CopyAllToClipboard(HWND hList, int nColumns)
         for (int nSub = 0; nSub < nColumns; ++nSub)
         {
             std::string strText = ListView_GetItemTextString(hList, nItem, nSub);
-            if (!strLine.empty())
+            if (nSub > 0)
                 strLine.append("\t", 1);
             strLine.append(strText);
         }

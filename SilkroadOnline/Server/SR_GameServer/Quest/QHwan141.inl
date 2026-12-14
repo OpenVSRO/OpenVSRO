@@ -100,7 +100,7 @@ int CQHwan141<TQuest>::SetupConfig()
 // hands out the daily fetch item _04, the second NPC (handler 1) pays.
 // Kind 0: status 4 page 1 (the progress text, answers 1 / 2). Running (1 / 7 / 8) with a reward
 // and _01 held: at the first NPC "_13" (page 2); elsewhere the pay step saved, then without _01
-// the "cannot" text (page 0), a full inventory "SN_TALK_QNO_EU_IVY_1_05" (page 0), else the
+// the "cannot" text (page 0), a full inventory m_pszTalkFail (page 0), else the
 // reward window of handler 1 (page 3). Running otherwise: at the second NPC "_12" (handler 1,
 // page 2); elsewhere with _04 held the "cannot" text (page 0), on the day of the last fetch
 // "_05" (page 0), else "_04" with the answer "SN_TALK_QNO_EU_EASTEU_14_1_12" (page 20) and the
@@ -111,7 +111,7 @@ int CQHwan141<TQuest>::SetupConfig()
 // otherwise: page 0 closes (the spots), 2 closes, 3 pays (_01 needed), 10 gives the fetch item
 // (the day saved; a refused give sets page 0), 20 shows "SN_TALK_QNO_EU_EASTEU_14_1_13" (page
 // 10); then the menu closed, COMMON_END after a pay, and the spots. Every ShowMenu answer list
-// is m_apszAnswer. The binary returns void: eax is the last call's result here (0 otherwise).
+// is m_apszAnswer. Early exits preserve the status, kind/page difference or item result.
 // The running paths use the quest data read at the start (NULL is dereferenced as in the
 // binary).
 template <class TQuest>
@@ -155,8 +155,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                 if (!CanPayQuest(pPlayer))
                 {
                     pMenu->m_dwPage = 0;
-                    // The "cannot pay" text of QNO_EU_IVY_1 (as GS-3752).
-                    return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_IVY_1_05",
+                    return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail,
                                                  &m_apszAnswer[0], 1, dwFirst);
                 }
                 int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
@@ -189,21 +188,22 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             pData->m_w0C = wDay;
             return pPlayer->SaveQuestNow(m_dwID);
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwSecond);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -214,7 +214,7 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                                          dwFirst);
         BYTE byKinds = GetMissionKinds(pPlayer);
         if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwFirst, byKinds) == 2)
-            return 0;
+            return 2;
         if (pPlayer->PrepareQuestData(m_dwID, 0, 0) == 1)
         {
             StartQuest(pPlayer);
@@ -240,17 +240,16 @@ int CQHwan141<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         sBasicQuestData* pPayData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
         if (!pPayData)
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463).
             g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+                                    "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
             break;
         }
         if (!QuestScript::InquireItem(pPlayer, s_pszHwan141Catch, 2, (DWORD)-1))
         {
-            // BUG(GS-2464): the code name is formatted with %d (as GS-2463). The menu stays.
+            // The menu stays.
             return g_pEventGameServer->Log(0x2000000,
-                                           "fail pay quest. because don`t have Catch Mob : %d[%d] - >%s",
+                                           "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
                                            m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         pPayData->m_byPayStep = 1;
@@ -346,7 +345,7 @@ int CQHwan141<TQuest>::OnEvent29(IGObj* pPlayer, int /*nEvent*/, int nKind, IGOb
     return pPlayer->SaveQuestNow(m_dwID);
 }
 
-// vf01 (player, item). The fetch item _04 used (EU: any other item, see bOtherItemRings) by a
+// vf01 (player, item). The fetch item _04 used by a
 // player with quest data: without a free slot pszNoSlot; with _01 held pszFetchHeld (an item
 // code name sent as the message text, as the binary). Always 0.
 template <class TQuest>
@@ -356,7 +355,6 @@ int CQHwan141<TQuest>::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
     IGObj* pItem = (IGObj*)(DWORD_PTR)dwItem;
     int nOther = g_pEventGameServer->CompareText(s_pszHwan141Fetch, pItem->GetCodeName());
-    // BUG(GS-3871): the EU copy goes on for every item but _04 (bOtherItemRings).
     if (t.bOtherItemRings ? !nOther : nOther)
         return 0;
     if (!pPlayer->GetQuestData(m_dwID))

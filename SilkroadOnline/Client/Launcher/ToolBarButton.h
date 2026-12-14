@@ -10,7 +10,7 @@ public:
     // 0x452880. The destructor (0x4527f0, deleting 0x452900) is the generated one.
     explicit CToolBarButton(BYTE byIndex);
 
-    // 0x452920: the hand cursor of Winhlp32.exe (BUG LD-120).
+    // 0x452920: the hand cursor.
     virtual void PreSubclassWindow();                                       // 20
     // 0x452db0
     virtual void DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct);              // 78

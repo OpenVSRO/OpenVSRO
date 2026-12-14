@@ -362,6 +362,10 @@ void CIFApprenticeShipSlot::SetMember(STrainingCampMember* pMember)
     m_pName->SetVisible(1);
     m_pName->FontTexture().SetAllColorSlots(COLOR_WHITE);
 
+    // The face shows the slot's own render buffer, except in the local player's row below (the original
+    // leaves the player mini info's face in a row that shows another member later).
+    m_pFace->SetTexture(m_pBufRender->m_pTexture);
+
     // The action button: the master bans / graduates every member, a member leaves / graduates himself.
     if ( IsLocalCampMaster() )
     {
@@ -377,8 +381,6 @@ void CIFApprenticeShipSlot::SetMember(STrainingCampMember* pMember)
         m_pActionButton->FontTexture().SetAllColorSlots(COLOR_BUTTON);
         m_pActionButton->SetVisible(1);
         // The local player's own row shows the face of his player mini info.
-        // BUG(CL-1951): the face keeps that texture when the slot later shows another member (only a
-        // device reset puts the slot's own render buffer back).
         m_pFace->SetTexture(static_cast<CIFPlayerMiniInfo*>(
             g_pCGInterface->GetChildById(WND_PLAYER_MINI_INFO))->GetFaceRender()->m_pTexture);
     }

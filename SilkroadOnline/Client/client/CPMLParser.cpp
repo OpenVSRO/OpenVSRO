@@ -434,7 +434,10 @@ DWORD CPMLParser::ParseMarkupTag(const LWString* pToken)
         // whatever its name.
         __PML_TAG_COMMAND* pOpenTag = PopOpenTag();
         if (!pOpenTag)
-            return 0;   // BUG(CL-2220): the closing tag is neither appended nor given back
+        {
+            pTag->Destroy(TRUE);   // an unmatched closing tag goes back, as a tag that fails to parse
+            return 0;
+        }
         pTag->m_mapAttrs[1] = pOpenTag->m_dwId;
     }
     m_pDocument->m_listTags.push_back(pTag);

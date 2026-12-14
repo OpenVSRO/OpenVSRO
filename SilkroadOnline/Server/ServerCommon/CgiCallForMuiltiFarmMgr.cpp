@@ -232,10 +232,10 @@ BOOL CCgiCallForMuiltiFarmMgr::GetSilkData(DWORD dwJID, int* pnSilk, int* pnSilk
         *pnSilkPoint = anValues[2];
         return TRUE;
     }
-    // BUG(GS-2490): "recv" shows the text of the third value, not the received MD5.
+    // "recv" shows the received MD5 (the binary shows the text of the third value).
     LogPrintf(0x2000000,
               "Failed to getting silk data: received md5 string is invalid [recv: %s, gen: %s]",
-              strThird.c_str(), strHash.c_str());
+              strAnswer.c_str(), strHash.c_str());
     return FALSE;
 }
 

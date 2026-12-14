@@ -33,24 +33,10 @@ using namespace ServerFramework;
 // ---------------------------------------------------------------------------------------------
 // Machine helpers
 
-// BUG(FWAPP-003): the address is "private" when its bits are a subset of one of the masks, not
-// when it has one of the prefixes (10.x is caught, but so are 2.x, 8.x and 0.x, while 172.16.x
-// to 172.31.x only partly).
+// Network byte order on x86 places the first octet in the low byte.
 bool Net_IsPrivateIPv4(DWORD dwIP)
 {
-#ifdef JMX_FRAMEWORK_2007
-    // FarmManager 0x40a4d0: 192.168.0.0/16 is not private.
-    DWORD adwMask[2] = { 0xFFFFFF0A, 0xFFFF1FAC };
-    for (DWORD i = 0; i < 2; ++i)
-#else
-    DWORD adwMask[3] = { 0xFFFFFF0A, 0xFFFF1FAC, 0xFFFFA8C0 };
-    for (DWORD i = 0; i < 3; ++i)
-#endif
-    {
-        if (dwIP == (dwIP & adwMask[i]))
-            return true;
-    }
-    return false;
+    return (dwIP & 0xFF) == 10 || (dwIP & 0xF0FF) == 0x10AC || (dwIP & 0xFFFF) == 0xA8C0;
 }
 
 // Not in the originals: the PublicIP line of Server.cfg ("common" block or the module's own
@@ -70,7 +56,7 @@ static const char* ConfiguredPublicIP()
     {
         int nValue = 0;
         int nDigits = 0;
-        while (*p >= '0' && *p <= '9' && nDigits < 4)
+        while (*p >= '0' && *p <= '9' && nDigits < 3)
         {
             nValue = nValue * 10 + (*p++ - '0');
             ++nDigits;
@@ -142,17 +128,11 @@ bool Net_GetPublicIPv4Address(char* pszIP, DWORD* pdwIP)
             bool bPrivate = Net_IsPrivateIPv4(dwIP);
             *pdwIP = dwIP;
             if (!bPrivate)
-            {
-                if (pszIP && !FormatIPv4(pszIP, dwIP))
-                    return false;
                 break;
-            }
-            if (pszIP && !FormatIPv4(pszIP, dwIP))
-                return false;
         }
     }
     operator delete(pTable);
-    return *pdwIP != 0;
+    return *pdwIP != 0 && (!pszIP || FormatIPv4(pszIP, *pdwIP));
 }
 
 #ifdef JMX_FRAMEWORK_2011
@@ -224,7 +204,6 @@ DWORD FindOtherProcessByExeName(const char* pszExeName)
     return dwProcessID;
 }
 
-// BUG(FWAPP-011): the "<module>_<x>" directory is formatted but never appended.
 bool PatchFile_BuildFullPath(std::string* pPath, const char* pszSubDir, DWORD dwFileID)
 {
     stdext::hash_map<DWORD, MODULE_VERSION_FILE*>::iterator it =
@@ -248,6 +227,7 @@ bool PatchFile_BuildFullPath(std::string* pPath, const char* pszSubDir, DWORD dw
         BSAssertFail();
         return false;
     }
+    pPath->append(szDir);
     if (strlen(pFile->szPath))
     {
         pPath->append("\\", 1);

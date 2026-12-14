@@ -298,7 +298,7 @@ BOOL CRegion::CreateRefNPCs(WORD wWorldLayer)
         place.x = (float)*(const short*)(pPos + 6);
         place.y = (float)*(const short*)(pPos + 8);
         place.z = (float)*(const short*)(pPos + 10);
-        float fAngle = (float)((double)*(const WORD*)(pPos + 4) * 0.01745329238474369);
+        float fAngle = (float)((double)*(const WORD*)(pPos + 4) * EngineAngle::RadiansPerDegree);
         if (!pNPC->EnterWorld(wWorldLayer, place, place, fAngle, 1))
         {
             if (!g_pGame)

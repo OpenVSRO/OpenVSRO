@@ -135,10 +135,9 @@ namespace
     // 0x769610 / 0x769670: the race.
     MENTOR_MATCH_ORDER(RaceLess, pLeft->byCountry < pRight->byCountry)
     MENTOR_MATCH_ORDER(RaceGreater, pLeft->byCountry > pRight->byCountry)
-    // 0x7696D0 / 0x769740: the master's name. BUG(CL-1941): both compare left < right, so the second
-    // click on the name column sorts ascending again.
+    // 0x7696D0 / 0x769740: the master's name (the original's second order is ascending as well).
     MENTOR_MATCH_ORDER(MasterLess, WStringLessNoCase(&pLeft->strName, &pRight->strName) != 0)
-    MENTOR_MATCH_ORDER(MasterLess2, WStringLessNoCase(&pLeft->strName, &pRight->strName) != 0)
+    MENTOR_MATCH_ORDER(MasterGreater, WStringLessNoCase(&pRight->strName, &pLeft->strName) != 0)
     // 0x7697B0 / 0x769810: the value +0x14.
     MENTOR_MATCH_ORDER(Value14Less, pLeft->dwValue14 < pRight->dwValue14)
     MENTOR_MATCH_ORDER(Value14Greater, pLeft->dwValue14 > pRight->dwValue14)
@@ -633,16 +632,15 @@ void CIFMentorMatch::OnSortColumn()
     typedef bool (*Order)(DWORD, DWORD);
     struct SColumn { int nControl; BYTE byColumn; Order pfnFirst; Order pfnSecond; };
     // The order used while m_bSortAscending is set / clear (the id column uses std::less / greater).
-    // BUG(CL-1942): the honor column 67 reuses column number 2 (the level column 61), so switching
-    // between those two keeps the direction.
+    // The honor column has a number of its own (the original reuses 2, the level column's).
     static const SColumn s_aColumns[] =
     {
         { 61, 2, LevelLess,   LevelGreater },
         { 62, 3, RaceLess,    RaceGreater },
-        { 63, 4, MasterLess,  MasterLess2 },
+        { 63, 4, MasterLess,  MasterGreater },
         { 65, 5, Value14Less, Value14Greater },
         { 66, 6, MembersLess, MembersGreater },
-        { 67, 2, HonorLess,   HonorGreater },
+        { 67, 7, HonorLess,   HonorGreater },
     };
     if ( FindPartyProposalBox() || m_vecShownIds.empty() )
         return;

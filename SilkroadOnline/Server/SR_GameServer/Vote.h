@@ -166,7 +166,7 @@ public:
     // sub_5E8400 (packet in edi, manager pushed; kind 3): vote ID, result (forward only); for a
     // known master vote of a known guild CGuild::OnVoteNotify kind 3 (result, and with result 1
     // a DWORD read), then RemoveVote. Asserted: an unknown vote (nothing else), another kind
-    // (RemoveVote), an unknown guild (see BUG(GS-2911)).
+    // (RemoveVote), an unknown guild (RemoveVote once).
     void OnVoteFinishedMsg(CMsg* pMsg);
     // sub_5E8140 (packet in eax, manager in ecx; CGame's 0x3908): the kind BYTE: 1
     // OnVoteCreatedMsg, 2 OnBallotMsg, 3 OnVoteFinishedMsg, 5 OnVoteValueChanged; another kind

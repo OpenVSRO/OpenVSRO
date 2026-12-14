@@ -62,8 +62,7 @@ int CQNO_EU_EASTEU_4::SetupConfig()
 // the spots. Kind 2, another status: pages 0 / 2 close the menu and update the spots first; page
 // 3 pays (pay step 1, saved, slot 65 with 1; the logs of QuestScript::PayAndTakeItems); then the
 // menu closed, COMMON_END after a pay (m_dw48C) and the spots. The binary keeps the pay flag in
-// the player argument's slot. It returns void: eax is the last call's result here (0
-// otherwise).
+// the player argument's slot.
 int CQNO_EU_EASTEU_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -100,15 +99,16 @@ int CQNO_EU_EASTEU_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
             pMenu->m_dwPage = 3;
             return nResult;
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         switch (pMenu->m_dwPage)
@@ -134,7 +134,7 @@ int CQNO_EU_EASTEU_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
             pMenu->m_dwPage = 1;
             return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkProgress, &m_apszAnswer[1], 2, dwHandler);
         default:
-            return 0;
+            return (int)(pMenu->m_dwPage - 3);
         }
     }
     BOOL bPaid = FALSE;
@@ -149,8 +149,7 @@ int CQNO_EU_EASTEU_4::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
         sBasicQuestData* pPay = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
         if (!pPay)
         {
-            // BUG(GS-2464): the code name is passed for the %d.
-            g_pEventGameServer->Log(0x2000000, "fail pay quest. because don`t have QuestData : %d[%d] - >%s",
+            g_pEventGameServer->Log(0x2000000, "fail pay quest. because don`t have QuestData : %s[%d] - >%s",
                                     m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         else

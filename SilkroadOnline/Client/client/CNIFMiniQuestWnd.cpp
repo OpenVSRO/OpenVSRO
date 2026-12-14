@@ -142,10 +142,11 @@ void CNIFMiniQuestWnd::AddTrackedQuests(LVector<DWORD>::Type& vecQuestIds)
         return;
     for ( size_t i = 0; i < vecQuestIds.size(); ++i )
     {
-        // BUG(CL-2025): a saved id the quest manager does not know gives NULL, which is tracked like a
-        // quest; RemoveActiveQuest / GetTrackedQuestIds read its id through the NULL pointer later.
+        // A saved id the quest manager does not know is not tracked (the original tracks its NULL,
+        // which RemoveActiveQuest / GetTrackedQuestIds read through later).
         SQuest* pQuest = g_pLocalPlayer->GetQuestManager()->FindQuest(vecQuestIds[i]);
-        AddActiveQuest(pQuest);
+        if ( pQuest )
+            AddActiveQuest(pQuest);
     }
 }
 

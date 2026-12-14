@@ -185,10 +185,10 @@ void MeshDataBlock::BuildSkinnedVertex(CRTBranch* pBranch, CPrimMesh* pMesh, int
     {
         const MeshSkinWeights2::Influence& influence = weights.inf[k];
         if (influence.nameIdx == 0xFF)
-            continue;   // BUG(CL-1910): the slot keeps whatever the caller's local held
+            continue;   // the slot stays 0 (the callers clear both per vertex)
         const float fWeight = UnpackWeight(influence.weight);
         const LString& strBone = pMesh->m_vec28[influence.nameIdx];
-        // BUG(CL-1910): a failed lookup leaves *pnSocketIndex at the last socket found.
+        *pnSocketIndex = -1;   // FindSocketByName writes the index only when it finds the bone
         pBranch->FindSocketByName(&strBone, pnSocketIndex);
         if (*pnSocketIndex < 0)
         {
@@ -221,11 +221,10 @@ int MeshDataBlock::ConvertMeshVerticesAndPalette(CRTBranch* pBranch, CPrimMesh* 
     const int nBase = GetVertexCount();
     if (nKind == KIND_SKINNED)
     {
-        // BUG(CL-1910): the original initialises these once for the whole mesh, not per vertex.
-        int nSocketIndex = -1;
-        int anBoneSlots[2] = { 0, 0 };
         for (int nVertex = 0; nVertex < static_cast<int>(pMesh->m_vec44.size()); ++nVertex)
         {
+            int nSocketIndex = -1;
+            int anBoneSlots[2] = { 0, 0 };
             SkinnedVertex vertex;
             BuildSkinnedVertex(pBranch, pMesh, nVertex, &nSocketIndex, anBoneSlots, &vertex);
             m_vecSkinnedVertices.push_back(vertex);

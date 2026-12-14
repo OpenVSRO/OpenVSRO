@@ -963,13 +963,13 @@ void CGame::OnUnhandledMsg(CMsg* pMsg)
     }
     catch (...)
     {
-        // The opcode is read but the log gets 0.
+        unsigned int uOpcode = 0;
         if (pMsg)
         {
             pMsg->SkipRemaining();
-            pMsg->GetOpcode();
+            uOpcode = pMsg->GetOpcode();
         }
-        LogPrintf(0x2000001, " An Exception occurred in CGame::ProcessMessage() MsgID : %x", 0);
+        LogPrintf(0x2000001, " An Exception occurred in CGame::ProcessMessage() MsgID : %x", uOpcode);
     }
 }
 
@@ -2015,8 +2015,9 @@ void CGame::RunCharDataQueries(std::list<std::string>* pList)
             ++nDone;
             if (nSinceLog >= nStep)
             {
-                // BUG(GS-060): "% p" of the format reads an argument the call does not pass.
-                LogPrintf(0x2000000, "Saving CharData [%d % progress...]", ++nPercent);
+                // The binary's format has "% p" here, which reads an argument the call does not
+                // pass.
+                LogPrintf(0x2000000, "Saving CharData [%d %% progress...]", ++nPercent);
                 nSinceLog = 0;
             }
         }
@@ -2322,7 +2323,9 @@ void GameMsg_3C92_ChinsTombGate(CMsg* pMsg)
         CPublicInstance* pInst5 = g_pPublicInstanceWorldMgr->Find(&dwKey5);
         if (!pInst5)
         {
+            // The notice is released (the binary leaks it here and below).
             BSAssertFail();
+            g_pBSNet->ReleaseMsg(pOut);
             return;
         }
         if (pInst5 != GetSingleton_CPublicInstanceWorldMgr()->BindWorldLayer(LOWORD(dwKey5),
@@ -2349,6 +2352,7 @@ void GameMsg_3C92_ChinsTombGate(CMsg* pMsg)
             (pInst6 = GetSingleton_CPublicInstanceWorldMgr()->Find(&dwKey6)) == NULL)
         {
             BSAssertFail();
+            g_pBSNet->ReleaseMsg(pOut);
             return;
         }
         if (pInst6 != GetSingleton_CPublicInstanceWorldMgr()->BindWorldLayer(LOWORD(dwKey6),
@@ -2575,8 +2579,8 @@ BOOL TempleGate_StartHaroeris(CGameWorldLayer* pLayer, DWORD dwKey, DWORD dwWorl
 //    also its wave spawner), the notice 0xC18 goes to every player.
 // 3: {WORD world A, WORD layer A} (and {WORD world B, WORD layer B} but for Haroeris), {BYTE
 //    temple, BYTE state}: the layers are unbound; the notice 0xC19 for the temples 0 / 1.
-// BUG(GS-4100): the notice leaks on every path that does not send it (kind 2 / 3 failures, the
-// close of Selkis and Neith, an unknown kind).
+// Every path that does not send the notice releases it (kind 2 / 3 failures, the close of Selkis
+// and Neith, an unknown kind; the binary leaks it there).
 // A world ID without reference row drops the message (asserted).
 void GameMsg_3CDE_TempleGate(CMsg* pMsg)
 {
@@ -2587,7 +2591,10 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
     CGameWorld* pTemplate =
         GetSingleton_CGameWorldMgr()->FindByCodeName(std::string("INS_TEMPLE_DEFAULT", 18));
     if (!pTemplate || !pTemplate->GetRefRow())
+    {
+        g_pBSNet->ReleaseMsg(pOut);
         return;
+    }
     WORD wTemplateWorld = pTemplate->GetID();
 
     if (byKind == 1)
@@ -2599,6 +2606,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
         if (byTemple > 2)
         {
             BSAssertFail();
+            g_pBSNet->ReleaseMsg(pOut);
             return;
         }
         WORD wNotice = 0xC17;
@@ -2631,6 +2639,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
         if (!pRefA)
         {
             BSAssertFail();
+            g_pBSNet->ReleaseMsg(pOut);
             return;
         }
         BOOL bHaroeris = !Util_StrCompareLocale(TempleWorldName(pRefA), "INS_TEMPLE_HARO");
@@ -2650,6 +2659,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
                 if (GetSingleton_CMainProcess()->m_ShardInfo.bTeenage != 1)
                 {
                     BSAssertFail();
+                    g_pBSNet->ReleaseMsg(pOut);
                     return;
                 }
                 nKind = GOBJ_SPAWN_NOT_IN_SET;
@@ -2665,6 +2675,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
                                         wLayerA))
             {
                 BSAssertFail();
+                g_pBSNet->ReleaseMsg(pOut);
                 return;
             }
             BYTE byNotifyKind = 1;
@@ -2685,6 +2696,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
             if (byGateKind == 0 || !pRefB)
             {
                 BSAssertFail();
+                g_pBSNet->ReleaseMsg(pOut);
                 return;
             }
             int nKind = TempleGate_SpawnKind(byGateKind);
@@ -2699,6 +2711,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
                                         wLayerB))
             {
                 BSAssertFail();
+                g_pBSNet->ReleaseMsg(pOut);
                 return;
             }
             if (!Util_StrCompareLocale(TempleWorldName(pRefA), "INS_TEMPLE_SELK")
@@ -2723,6 +2736,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
             else
             {
                 BSAssertFail();
+                g_pBSNet->ReleaseMsg(pOut);
                 return;
             }
         }
@@ -2734,16 +2748,19 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
         if (!pInstA)
         {
             BSAssertFail();
+            g_pBSNet->ReleaseMsg(pOut);
             return;
         }
         TempleGate_AddTeleports(pInstA, &aGate[0], &dwKeyA, wTemplateWorld, byGateKind != 0);
         if (!Util_StrCompareLocale(TempleWorldName(pRefA), "INS_TEMPLE_HARO"))
         {
-            // The world object is not checked again here (NULL crashes in GetLayer).
-            CGameWorldLayer* pLayer = pInstA->m_pWorld->GetLayer(wLayerA);
+            // Without a world object there is no layer (the binary does not check it again and
+            // crashes in GetLayer).
+            CGameWorldLayer* pLayer = pInstA->m_pWorld ? pInstA->m_pWorld->GetLayer(wLayerA) : NULL;
             if (pLayer && !TempleGate_StartHaroeris(pLayer, dwKeyA, dwWorldA, wLayerA))
             {
                 BSAssertFail();
+                g_pBSNet->ReleaseMsg(pOut);
                 return;
             }
         }
@@ -2754,6 +2771,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
             if (!pInstB)
             {
                 BSAssertFail();
+                g_pBSNet->ReleaseMsg(pOut);
                 return;
             }
             TempleGate_AddTeleports(pInstB, &aGate[2], &dwKeyB, wTemplateWorld, TRUE);
@@ -2782,6 +2800,7 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
         if (!pRefA)
         {
             BSAssertFail();
+            g_pBSNet->ReleaseMsg(pOut);
             return;
         }
         GetSingleton_CPublicInstanceWorldMgr()->UnbindWorldLayer(wWorldA, wLayerA);
@@ -2815,15 +2834,18 @@ void GameMsg_3CDE_TempleGate(CMsg* pMsg)
         case 2:
             strName = "Selkis And Neith";
             LogPrintf(0, "[%s] Temple gate is now closed!!", strName.c_str());
+            g_pBSNet->ReleaseMsg(pOut);
             break;
         default:
             BSAssertFail();
+            g_pBSNet->ReleaseMsg(pOut);
             break;
         }
         return;
     }
 
     BSAssertFail();
+    g_pBSNet->ReleaseMsg(pOut);
 }
 
 // sub_41A9C0 (0xBCE6): {BYTE 2: WORD world, WORD instance, WORD target world, WORD target
@@ -2931,6 +2953,7 @@ void GameMsg_BCE6_TempleTeleport(CMsg* pMsg)
             WORD wError;
             GetSingleton_CGameWorldMgr()->ToErrorCode(&wError, &dwResult);
             pPC->SendError(0xB05A, wError);
+            return;
         }
         pPC->OnTeleportRequest(pMsg);
     }
@@ -3518,8 +3541,13 @@ BOOL CGame::Initialize()
     charData.Clear();
 
     g_GameScheduleExecutor.m_dw14 = g_bEnableScheduleJobLogFatal;
-    g_GameScheduleExecutor.CreateJobList();                         // sub_9757C0
-    g_GameScheduleExecutor.RegisterDefaultJobs();                   // sub_676490
+    if (!g_GameScheduleExecutor.CreateJobList())                    // sub_9757C0
+    {
+        LogPrintf(0x2000001, "Failed to initialize game schedule job list");
+        return FALSE;
+    }
+    if (g_GameScheduleExecutor.m_pJobList->empty())
+        g_GameScheduleExecutor.RegisterDefaultJobs();               // sub_676490
 
     if (GetSingleton_CMainProcess()->GetShardInfo().bFlagEvent == 1
         && !GetSingleton_CFlagWorldManager()->Initialize())

@@ -107,13 +107,13 @@ namespace
     const char* const s_szGoldIcon         = "interface\\minipopup\\mini_gold_icon.ddj";
     const char* const s_szNoImage          = "";   // 0xE16204 (an empty name: no texture)
 
-    // The layout sections of SwitchBoxType, by LAYOUT_* (index 0 unused). The make-item-cancel layout
-    // is removed as "MsgBoxMakeItem" (BUG(CL-1400)).
+    // The layout sections of SwitchBoxType, by LAYOUT_* (index 0 unused). (The original removes the
+    // make-item-cancel layout as "MsgBoxMakeItem".)
     const char* const s_aszLayoutSection[] =
     {
         NULL, "MsgBoxINIF", "MsgBoxStore", "MsgBoxStoreMoney", "MsgBoxInsertMsg", "MsgBoxDivideCount",
         "MsgBoxStoreConfirm", "MsgBoxInsertCouponNumber", "MentorMatchRegister", "MsgBoxSimple",
-        "MsgBoxTaxModify", "MsgBoxTaxLevy", "MsgBoxMakeItem", "MsgBoxMakeItem",
+        "MsgBoxTaxModify", "MsgBoxTaxLevy", "MsgBoxMakeItem", "MsgBoxMakeItemCancel",
     };
 
     const wchar_t s_emptyWide[] = L"";     // word_E17460
@@ -350,8 +350,8 @@ void CIFMessageBox::UpdateChildrenAndOrder()
         if ( m_pMaximumEdit && m_pMaximumEdit->GetClampToMax()
              && m_nMaximumQuantity > m_pMaximumEdit->GetMaxNumber() )
         {
-            // BUG(CL-1401): the limit is cut to its low 32 bits (cdq of the low dword).
-            m_nMaximumQuantity = (int)m_pMaximumEdit->GetMaxNumber();
+            // The whole 64-bit limit (the original cuts it to its low 32 bits, cdq of the low dword).
+            m_nMaximumQuantity = m_pMaximumEdit->GetMaxNumber();
         }
 
         switch ( m_nTotalMode )   // inlined getter 0x63BD20
@@ -1105,7 +1105,7 @@ void CIFMessageBox::SetContext(SUIEventInfo info)
 void CIFMessageBox::SwitchBoxType(BYTE byLayout)
 {
     if ( m_byLayout >= LAYOUT_INFORMATION && m_byLayout <= LAYOUT_MAKE_ITEM_CANCEL )
-        m_resource.DestroyControlsFromLayout(LString(s_aszLayoutSection[m_byLayout]));   // BUG(CL-1400)
+        m_resource.DestroyControlsFromLayout(LString(s_aszLayoutSection[m_byLayout]));
 
     ResetDialogState();
     m_byLayout = byLayout;
@@ -1897,7 +1897,7 @@ void CIFMessageBox::SetupMessageBox(int nType, DWORD dwParam)
         m_pButtonOk->MoveTo(pos.x + 98, pos.y + 114);
         m_pButtonCancel->MoveTo(pos.x + 186, pos.y + 114);
         m_pButtonOk->SetText(UIText(L"UIIT_STT_ACCEPT"));
-        m_pButtonThird->SetText(UIText(L"UIIT_STT_REFUSE"));   // BUG(CL-1402): the hidden third button
+        m_pButtonCancel->SetText(UIText(L"UIIT_STT_REFUSE"));   // the original sets the hidden third button
         m_pButtonThird->SetVisible(0);
         StartAutoCloseTimer();
         return;
@@ -2094,9 +2094,9 @@ void CIFMessageBox::ConfigureTextDialog(LWString strText, LWString strTitleKey, 
     }
     SIZE size;
     GetSize(&size);
-    // BUG(CL-1403): the button row is placed at the box height, without the box's y position.
+    // The button row in screen coordinates (the original leaves out the box's y position).
     PlaceTextDialogButtons(m_pButtonOk, m_pButtonCancel, byListButtons, pos.x, size.cx,
-                           size.cy - TEXT_DIALOG_BUTTON_Y);
+                           pos.y + size.cy - TEXT_DIALOG_BUTTON_Y);
 }
 
 // --- input box --------------------------------------------------------------------------------------
@@ -2543,17 +2543,25 @@ void CIFMessageBox::SetMessageType(int nType)
             swprintf_s(szBuffer, 256, L"%s", m_awstrRowTexts[nRow].c_str());
             m_apRowName[nRow]->SetText(szBuffer);
             m_apRowName[nRow]->SetVisible(1);
-            // BUG(CL-1404): the original passes the 64-bit price to "%d %s" (two dwords: the
-            // currency text is read from the price's high dword).
-            swprintf_s(szBuffer, 256, L"%d %s", (int)m_anRowPrice[nRow], UIText(L"UIIT_STT_ROLL_OF_CLOTH"));
+            // The 64-bit price, then the currency (the original passes the 64-bit price to "%d %s",
+            // so the currency text is read from the price's high dword).
+            swprintf_s(szBuffer, 256, L"%I64d %s", m_anRowPrice[nRow], UIText(L"UIIT_STT_ROLL_OF_CLOTH"));
             m_apRowValue[nRow]->SetText(szBuffer);
             m_apRowValue[nRow]->SetVisible(1);
         }
 
-        // BUG(CL-1405): the row after the last one is the anchor; with LIST_ROW_COUNT rows the index
-        // runs past m_apRowName.
+        // The row after the last one is the anchor; with LIST_ROW_COUNT rows it is one row step
+        // (16) below the last row (the original indexes past m_apRowName).
         POINT ptRow;
-        m_apRowName[m_nRowCount]->GetPosition(&ptRow);
+        if ( m_nRowCount < LIST_ROW_COUNT )
+        {
+            m_apRowName[m_nRowCount]->GetPosition(&ptRow);
+        }
+        else
+        {
+            m_apRowName[LIST_ROW_COUNT - 1]->GetPosition(&ptRow);
+            ptRow.y += 16;
+        }
         POINT ptBox;
         GetPosition(&ptBox);
         SetExtentAlias(300, ptRow.y - ptBox.y + 100);

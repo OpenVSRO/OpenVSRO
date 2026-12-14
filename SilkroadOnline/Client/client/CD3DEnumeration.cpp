@@ -134,8 +134,19 @@ HRESULT CD3DEnumeration::Enumerate()
     if (!m_pD3D)
         return E_FAIL;
 
-    // BUG(CL-1007): re-entry overwrites m_pAdapterInfoList / m_pAllowedAdapterFormatList without freeing
-    // the previous lists (SDK leak; the client has no ResetAdapterInfoList).
+    // A previous enumeration's lists are freed as the destructor frees them.
+    if (m_pAdapterInfoList)
+    {
+        for (UINT i = 0; i < m_pAdapterInfoList->Count(); ++i)
+        {
+            D3DAdapterInfo* pAdapterInfo = (D3DAdapterInfo*)m_pAdapterInfoList->GetPtr(i);
+            if (pAdapterInfo)
+                delete pAdapterInfo;
+        }
+        delete m_pAdapterInfoList;
+    }
+    if (m_pAllowedAdapterFormatList)
+        delete m_pAllowedAdapterFormatList;
     m_pAdapterInfoList          = new CArrayList(AL_REFERENCE, 0);
     m_pAllowedAdapterFormatList = new CArrayList(AL_VALUE, sizeof(D3DFORMAT));
     if (!m_pAllowedAdapterFormatList)

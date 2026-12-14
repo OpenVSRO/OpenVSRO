@@ -177,6 +177,16 @@ namespace
     const BYTE  JOB_TYPE_TRADER = 1;                   // CICUser::GetJobType
     const BYTE  JOB_TYPE_THIEF  = 2;
     const BYTE  JOB_TYPE_HUNTER = 3;
+    // The job experience of a whole level in the level table column of the job type.
+    int LevelJobExp(const SLevelRecord* pLevel, BYTE byJobType)
+    {
+        switch ( byJobType )
+        {
+        case JOB_TYPE_THIEF:  return pLevel->nJobExp_Robber;
+        case JOB_TYPE_HUNTER: return pLevel->nJobExp_Hunter;
+        default:              return pLevel->nJobExp_Trader;
+        }
+    }
     const DWORD NIF_QUEST_RE    = 188;                 // g_NInterfaceResource: CNIFQuestReward
     const int   CONTROL_PLAYER_MINI_INFO = 11;      // CGInterface child: CIFPlayerMiniInfo
     const UINT  CONTROL_SPECIALTY_STORE = 15;       // CGInterface panel: CIFStoreForPackage
@@ -2532,10 +2542,9 @@ void CNetProcessIn::OnJobExpUpdate(CMsgStreamBuffer* pMsg)
         g_pCGInterface->ShowNotificationIfNonEmpty(&strNotice);
 
         swprintf_s(szKey, 256, L"UIIT_STT_JOB_EXP_%s_GET", strJob.c_str());
-        // BUG(CL-1935): the trader column whatever the job type.
         SLevelRecord* pOldLevel = g_GlobalDataManager.GetLevelData(byOldLevel);
         swprintf_s(szText, 512, g_TextStringManager.GetText(szKey)->c_str(),
-                   dwJobExp + pOldLevel->nJobExp_Trader - dwOldExp);
+                   dwJobExp + LevelJobExp(pOldLevel, g_pLocalPlayer->GetJobType()) - dwOldExp);
         g_pCGInterface->ShowSystemMessageByType(1, szText);
         return;
     }
@@ -2543,10 +2552,9 @@ void CNetProcessIn::OnJobExpUpdate(CMsgStreamBuffer* pMsg)
     if ( byJobLevel < byOldLevel )
     {
         swprintf_s(szKey, 256, L"UIIT_STT_JOB_EXP_%s_LOST", strJob.c_str());
-        // BUG(CL-1935): the robber column whatever the job type.
         SLevelRecord* pNewLevel = g_GlobalDataManager.GetLevelData(byJobLevel);
         swprintf_s(szText, 256, g_TextStringManager.GetText(szKey)->c_str(),
-                   dwOldExp + pNewLevel->nJobExp_Robber - dwJobExp);
+                   dwOldExp + LevelJobExp(pNewLevel, g_pLocalPlayer->GetJobType()) - dwJobExp);
     }
     else if ( dwJobExp > dwOldExp )
     {
@@ -2584,8 +2592,8 @@ void CNetProcessIn::OnControllerFlags(CMsgStreamBuffer* pMsg)
     if ( !g_pLocalPlayer )
         return;
     // The number of the highest set flag bit (1-based; 0 for no flag).
-    // BUG(CL-1936): an arithmetic shift: with bit 63 set the value never reaches 0 (endless loop).
-    __int64 nFlags = (__int64)(((unsigned __int64)dwFlagsHigh << 32) | dwFlagsLow);
+    // A logical shift (the original's arithmetic shift never reaches 0 with bit 63 set).
+    unsigned __int64 nFlags = ((unsigned __int64)dwFlagsHigh << 32) | dwFlagsLow;
     DWORD dwBits = 0;
     while ( nFlags )
     {
@@ -2949,10 +2957,13 @@ void CNetProcessIn::OnJobRanking(CMsgStreamBuffer* pMsg)
         *pMsg >> byJobType;
         *pMsg >> byRanking;
         *pMsg >> byRowCount;
-        // BUG(CL-1938): a job type outside 1 .. 3 has no list (NULL), which the original dereferences.
+        // A job type outside 1 .. 3 has no list (NULL): no rows and no window (the original
+        // dereferences it).
         if ( byRanking == JOB_RANKING_ACTIVE )
         {
             LList<SGInterfaceTextRowA>::Type* pRows = g_pCGInterface->GetTextRowListA(byJobType);
+            if ( !pRows )
+                return;
             pRows->clear();
             for ( int nRow = 0; nRow < byRowCount; ++nRow )
             {
@@ -2969,6 +2980,8 @@ void CNetProcessIn::OnJobRanking(CMsgStreamBuffer* pMsg)
         else if ( byRanking == JOB_RANKING_CONTRIBUTION )
         {
             LList<SGInterfaceTextRowB>::Type* pRows = g_pCGInterface->GetTextRowListB(byJobType);
+            if ( !pRows )
+                return;
             pRows->clear();
             for ( int nRow = 0; nRow < byRowCount; ++nRow )
             {
@@ -4755,8 +4768,12 @@ void CNetProcessIn::OnElixirResult(CMsgStreamBuffer* pMsg)
                 else
                 {
                     CNIFEnchantWnd::ShowReinforceResult(bySlotIndex, REINFORCE_SUCCESS, 0, 0);
-                    // BUG(CL-1944): without the alchemy pane the item copy is never deleted.
                     CNIFEnchantWnd::ShowItemStatChangeMessages(pItem);
+                    if ( pItem )
+                    {
+                        pItem->~CSOItem();
+                        MemCacheFree(pItem);
+                    }
                 }
             }
             else
@@ -4840,9 +4857,7 @@ void CNetProcessIn::OnItemRemainTime(CMsgStreamBuffer* pMsg)
     BYTE byKind = 0;
     *pMsg >> byKind;
     BYTE bySlot = byKind;
-    // BUG(CL-1945): for a kind other than 1..3 the original takes the kind byte as the slot and an
-    // uninitialised stack value as the seconds; 0 here.
-    DWORD dwSeconds = 0;
+    DWORD dwSeconds = 0;   // another kind keeps the kind byte as the slot and 0 seconds
     switch ( byKind )
     {
     case 1:
@@ -5539,7 +5554,7 @@ void CNetProcessIn::OnChatMessage(CMsgStreamBuffer* pMsg)
         MultiToWide(strMessage.c_str(), &strWideText);
         strWideText.assign(*g_TextStringManager.GetText(strWideText), 0, LWString::npos);
         // A player's text-key line is shown as an "all" line.
-        // BUG(CL-1952): the original asks a missing speaker (unknown GID) too, through a NULL pointer.
+        // Only a speaker in sight is asked (the original asks a missing one too, through NULL).
         if ( pSpeaker && pSpeaker->IsKindOf(&g_CICUserRuntimeClass) )
             byChatType = CHAT_ALL;
         break;

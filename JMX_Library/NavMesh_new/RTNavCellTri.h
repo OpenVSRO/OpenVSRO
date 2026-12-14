@@ -88,7 +88,7 @@ public:
     // sub_9C0250 (side 0 in ecx, side 1 in edx, side 2 pushed): the three side values. eax: this.
     CRTNavCellTri* SetSides(DWORD dwSide0, DWORD dwSide1, DWORD dwSide2);  // 0x9C0250
     // sub_9C0300 (value in edx): a non-zero value joins the side values at the count +24, which
-    // grows. See BUG(GS-2770). eax: this.
+    // grows, up to three. eax: this.
     CRTNavCellTri* AddSide(DWORD dwSide);                                   // 0x9C0300
     // sub_9B6750 (cell in eax; RTNavMeshObj.cpp range, the edge collapse of the builder): +20
     // and the event byte +8B are both 0 (was SNavBuildRecord8C::IsFree, chunk 106b).

@@ -36,11 +36,11 @@ inline BOOL TypeID_IsSilkPet(WORD wTypeID)
 
 // The time of the rent end of the COS record minus now (the CTimeSpan of the inlined
 // CDateTime ctor sub_6C1E30 and sub_975530).
-LONG COS_GetRemainingRentSeconds(const CInstanceCOS* pCOS, int nSecond)
+LONG COS_GetRemainingRentSeconds(const CInstanceCOS* pCOS)
 {
     CDateTime now = CDateTime::GetCurrent();
     const TIMESTAMP_STRUCT& end = pCOS->RentEndTime;
-    CDateTime timeEnd(end.year, end.month, end.day, end.hour, end.minute, nSecond);
+    CDateTime timeEnd(end.year, end.month, end.day, end.hour, end.minute, end.second);
     return (timeEnd - now).m_lSpan;
 }
 
@@ -171,8 +171,7 @@ void CGItemCOSSummoner::WriteToStream(CByteStream* pStream, int nMode)
     else if (TypeID_IsSilkPet(wTypeID) == TRUE)
     {
         pStream->WriteString(pCOS->CharName.c_str());
-        // BUG(GS-430): the rent end is built with 0 seconds (the other COS checks pass them).
-        LONG lSeconds = COS_GetRemainingRentSeconds(pCOS, 0);
+        LONG lSeconds = COS_GetRemainingRentSeconds(pCOS);
         if (lSeconds < 0)
             lSeconds = 0;
         else if (lSeconds >= 0x7FFFFFFF)
@@ -256,7 +255,7 @@ void CGItemCOSSummoner::RefreshEngagedCOS(std::vector<CharData>* pvecData)
     WORD wTypeID = pCOS->GetTypeID();
     if (InstanceRecord_IsCOSTypeID4_3(wTypeID) == TRUE ||
         (TypeID_IsSilkPet(wTypeID) == TRUE &&
-         COS_GetRemainingRentSeconds(pCOS, pCOS->RentEndTime.second) > 0))
+         COS_GetRemainingRentSeconds(pCOS) > 0))
     {
         // 0x49393F: CGObjPC::AddPetData (0x511EF0, IDA's "NoOp_4"; owner in ecx, data in edi)
         // hands the data to the COS manager, whose SpawnLoaded summons the pet again on login /
@@ -411,7 +410,7 @@ void CGItemCOSSummoner::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD nArg
     // A rented COS (TypeID4 2) needs rent time left.
     if ((*GetTID(&wTypeID) & 0xF800) == 0x1000 && m_CharData.m_pRecord)
     {
-        if (COS_GetRemainingRentSeconds(pCOS, pCOS->RentEndTime.second) <= 0)
+        if (COS_GetRemainingRentSeconds(pCOS) <= 0)
         {
             *pwResult = 0x18A4;
             return;

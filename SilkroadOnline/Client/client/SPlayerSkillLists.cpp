@@ -124,7 +124,11 @@ void SPlayerSkillLists::RemoveSkill(DWORD dwSkillId)
     EntryMap::iterator it = skills.find(dwSkillId);
     if ( it == skills.end() && !BSAssertDialog(ASSERT_LINE_REMOVE_NOT_LEARNED, kSourceFile, "Not Learned Skill ID, Can't Delete") )
         __debugbreak();
-    skills.erase(it);                   // BUG(CL-1934): the entry is not freed
+    if ( it != skills.end() )
+    {
+        delete it->second;
+        skills.erase(it);
+    }
 }
 
 // 0x9C12B0
@@ -208,7 +212,11 @@ void SPlayerSkillLists::ReplaceSkill(DWORD dwLearnedSkillId, DWORD dwNewSkillId)
     EntryMap::iterator it = skills.find(dwLearnedSkillId);
     if ( it == skills.end() && !BSAssertDialog(ASSERT_LINE_REPLACE_NOT_LEARNED, kSourceFile, "Not Learned Skill ID, Can't Delete") )
         __debugbreak();
-    skills.erase(it);                   // BUG(CL-1934): the entry is not freed
+    if ( it != skills.end() )
+    {
+        delete it->second;
+        skills.erase(it);
+    }
     if ( dwNewSkillId )
         AddSkill(dwNewSkillId);
 }

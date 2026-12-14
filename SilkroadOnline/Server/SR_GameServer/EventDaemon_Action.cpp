@@ -1,4 +1,5 @@
 #include "SR_GameServer/EventDaemon_Action.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -28,6 +29,7 @@
 #include "SR_GameServer/GEventDaemon.h"
 #include "SR_GameServer/GItem.h"                // CGItem::DropToGround
 #include "SR_GameServer/GItemMonsterCapsule.h"  // CReferenceData::FindSkillByCodeName
+#include "SR_GameServer/GObj.h"
 #include "SR_GameServer/GObjChar.h"             // DBTable_ReleaseRecord
 #include "SR_GameServer/GObjMob.h"
 #include "SR_GameServer/ZoeZoeRnd.h"            // CGCharSkillBlock::UseSkill
@@ -190,9 +192,8 @@ BOOL CEDA_ObjSpawner::GetRandomPlace(const NavPlace* pFrom, NavPlace* pOut, floa
     fRand = fRand * fThird;
     float fDist = fRand + fBase;
     float fAngle = (float)((double)rand() / 32767.0);
-    fAngle = (float)(fAngle * 6.283185482025146 + 0.0);
-    pOut->pos.x = (float)(cos((double)fAngle) * fDist + pOut->pos.x);
-    pOut->pos.z = (float)(sin((double)fAngle) * fDist + pOut->pos.z);
+    fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
+    GameMath_OffsetXZ(&pOut->pos, fAngle, fDist);
     if (!g_pRegionManager->ResolveMove(0, 1, const_cast<NavPlace*>(pFrom), pOut, NULL, NULL))
         return TRUE;
     *pOut = *pFrom;
@@ -371,11 +372,8 @@ void CEDA_ObjSpawner::SpawnMonsters(int nTick, int nTickCount)
     memset(&moveTarget, 0, sizeof(moveTarget));
     for (int i = 0; i < pSpawn->m_by19; ++i)
     {
-        // BUG(GS-2333): the height step is overwritten by GetRandomPlace's copy of the place;
-        // it has no effect.
-        spawnPlace.pos.y = (float)(spawnPlace.pos.y + 15.0);
         float fAngle = (float)((double)rand() / 32767.0);
-        fAngle = (float)(fAngle * 6.283185482025146 + 0.0);
+        fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
         GetRandomPlace(&genPlace, &spawnPlace, 50.0f);
         CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
         GOBJ_POSITION pos;
@@ -571,7 +569,6 @@ void CEDA_ObjSpawner::SpawnItems()
 // position in the daemon's world. Flag 1 rolls the variance (CInstanceItem::InitVariance), flag
 // 2 adds MATTR_NOT_REPARABLE (level 1, its random value) as the only magic parameter. 1, or 0
 // on failure (the record released, or the item removed when it does not drop).
-// BUG(GS-3353): without MATTR_NOT_REPARABLE or its level 1 the new record is not released.
 int CEDA_ObjSpawner::SpawnEquipItem(const ED_POS* pPos, const RefObjCommon* pRef, BYTE byPlus,
                                     BYTE byFlags)
 {
@@ -600,10 +597,16 @@ int CEDA_ObjSpawner::SpawnEquipItem(const ED_POS* pPos, const RefObjCommon* pRef
         RefMagicOptTables& magicOpt = ((CReferenceData*)g_pGameReferenceData)->m_MagicOpt;
         RefMagicOptGroupByName* pGroup = magicOpt.FindMagicOptByCodeName(strName);
         if (!pGroup)
+        {
+            g_pShardDB->GetTable(4)->FreeRecord(pRecord);
             return 0;
+        }
         RefMagicOptLevel* pLevel = MagOptEachLevel_FindByID(pGroup, 1);    // sub_492730
         if (!pLevel)
+        {
+            g_pShardDB->GetTable(4)->FreeRecord(pRecord);
             return 0;
+        }
         DWORD dwValue = pLevel->pDesc->Random();
         __int64 nParam = (__int64)(((unsigned __int64)dwValue << 32) | pLevel->ID);
         DBRecord_SetColumn(pRecord, info, pRecord->MagParam[0], nParam, 5);

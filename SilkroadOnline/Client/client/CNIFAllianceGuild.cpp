@@ -45,8 +45,7 @@ namespace
     // original's entry 0 is the dword before the table).
     const int kMemberCapByLevel[] = { 0, 15, 20, 25, 35, 50 };
 
-    // BUG(CL-2018): the original indexes 0xD8C434 with the level unchecked; a level of 0 or above 5
-    // reads the neighbouring data (a message-map pointer, then text). The port shows 0 there.
+    // A level of 0 or above 5 has a cap of 0.
     int MemberCapOfLevel(BYTE byLevel)
     {
         if ( byLevel < sizeof(kMemberCapByLevel) / sizeof(kMemberCapByLevel[0]) )

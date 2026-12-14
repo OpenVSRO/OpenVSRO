@@ -195,9 +195,8 @@ void CNIFQuestReward::SetQuestRewards(CMsgStreamBuffer* pMsg, DWORD dwRewardId, 
                 }
                 m_pGoldWnd->AddRewardValues(pValues);
             }
-            // BUG(CL-2027): the original frees the block inside the loop, after the first pair, and keeps
-            // writing to and reading the freed block for the following pairs (and frees it again). The
-            // port frees it once after the loop.
+            // The block is freed once after the loop (the original frees it inside the loop, after the
+            // first pair, and keeps writing to and reading the freed block).
             delete pValues;
         }
         else

@@ -59,8 +59,7 @@ public:
     // ES_PASSWORD; then CIFStatic's.
     virtual void OnWndMessage(const MSG* pMsg);
     // slot 45 (0x635EA0): the text into the buffer and the window (numeric boxes: grouped number and its
-    // colour), caret at the end; a change notifies the parent (2). NULL: 0, or for a numeric box
-    // BUG(CL-1307) a NULL dereference. 1.
+    // colour), caret at the end; a change notifies the parent (2). NULL: 0. 1.
     virtual char SetText(const wchar_t* pszText);
     // slot 46 (0x634DA0, index name GetTextBuffer): the edit buffer.
     virtual const wchar_t* GetText();
@@ -167,7 +166,7 @@ private:
     // 0x634DF0 (index name EnsureCaretVisible): scroll a multi-line box to the caret's line.
     void EnsureCaretVisible();
     // 0x635580: the screen position of character nIndex: the aligned text rect plus the extent of the
-    // first nIndex glyphs (multi-line: minus the scrolled lines - BUG(CL-1308) it also moves m_fTextTop).
+    // first nIndex glyphs (multi-line: minus the scrolled lines).
     POINT* GetCharacterPosition(POINT* pOut, int nIndex);
     // 0x635460 (index name GetUtf16CharacterWidth): the length (1 or 2) of the character at nIndex,
     // counted from the start of the buffer (surrogate pairs).

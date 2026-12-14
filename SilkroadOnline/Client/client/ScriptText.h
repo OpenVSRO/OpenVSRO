@@ -14,8 +14,8 @@
 // end becomes CR LF, the text inside spaces). 0 on a "/*" without its "*/", else 1.
 int StripScriptComments(wchar_t* pszText);
 
-// 0x4EFDF0: StripScriptComments for narrow text. BUG(CL-2209): a "//" comment on the last line,
-// without a CR LF after it, never ends the loop.
+// 0x4EFDF0: StripScriptComments for narrow text (a "//" comment on the last line without a CR LF
+// after it ends with the text; the original never ends the loop there).
 int StripComments(char* pszText);
 
 // 0x4EDFC0 (thiscall on the result's DWORD, returns it): the date packed into one DWORD from bit 0:

@@ -152,15 +152,16 @@ int CQHwan23<TQuest>::CheckRaise(DWORD dwPlayer, DWORD dwItem)
 }
 
 // vf27 (event 9: player, event, kind, the deleted item). With both objects and quest data, the
-// item _01 sends _07 and runs CBasicQuest::OnEvent09. The binary returns void: the base's
-// result, else 0 (the binary leaves the last call's eax).
+// item _01 sends _07 and runs CBasicQuest::OnEvent09. A mismatch returns CompareText's
+// result directly (0x9032F1, 0x909021).
 template <class TQuest>
 int CQHwan23<TQuest>::OnEvent09(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem)
 {
     if (!pPlayer || !pItem || !pPlayer->GetQuestData(m_dwID))
         return 0;
-    if (g_pEventGameServer->CompareText(s_pszHwan23Item1, pItem->GetCodeName()))
-        return 0;
+    int nCompare = g_pEventGameServer->CompareText(s_pszHwan23Item1, pItem->GetCodeName());
+    if (nCompare)
+        return nCompare;
     pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)Text().apszTalk[7], 1, 0);
     return CBasicQuest::OnEvent09(pPlayer, nEvent, nKind, pItem);
 }
@@ -268,18 +269,19 @@ int CQHwan24<TQuest>::OnEvent23(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
 // vf38 (event 24, the player first; the quest data is not tested). A running time bar
 // (m_byRemainTime) counts down; when it reaches 0 the roll rand() % 101 up to 10 gives one _02
 // (a WORD result 1: slot 69 with 2 and the item), "_08", the reward key and the pay step 1,
-// saved, slot 69; a higher roll "_10". eax: al the remaining time (0 when none ran; the high
-// bytes are the binary's), else the message's or slot 69's result.
+// saved, slot 69; a higher roll "_10". The timer reads and decrements AL only (0x9038F4,
+// 0x909624). EAX retains the upper bytes of the quest data pointer until the expiry calls.
 template <class TQuest>
 int CQHwan24<TQuest>::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
+    int nHigh = (int)(DWORD_PTR)pData & ~0xFF;
     BYTE byLeft = pData->m_byRemainTime;
     if (!byLeft)
-        return 0;
+        return nHigh;
     pData->m_byRemainTime = --byLeft;
     if (byLeft)
-        return byLeft;
+        return nHigh | byLeft;
     if (rand() % 101 > 10)
         return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)Text().apszTalk[10], 1, 0);
     DWORD dwResult = 0;

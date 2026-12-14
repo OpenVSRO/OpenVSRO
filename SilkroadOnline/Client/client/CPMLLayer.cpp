@@ -126,18 +126,25 @@ void CPMLLayer::__PML_TABLE::CopyFrom(const __PML_TABLE_DATA* pData)
     byBorder      = pData->byBorder;
     dwBorderColor = pData->dwBorderColor;
 
-    // BUG(CL-2214): the rows are appended without emptying the table first (its only caller hands it a
-    // fresh table) and an exhausted pool is not checked.
+    // The rows already here go back to their pool first, and an exhausted pool ends the copy (the
+    // original appends to the rows and does not check the pool).
+    for (LList<__CELL_LIST*>::Type::iterator itOld = rows.begin(); itOld != rows.end(); ++itOld)
+        g_pmlRowPool.Delete(*itOld);
+    rows.clear();
     for (LList<__CELL_LIST*>::Type::const_iterator itRow = pData->rows.begin(); itRow != pData->rows.end(); ++itRow)
     {
         const __CELL_LIST* pSourceRow = *itRow;
         __CELL_LIST* pRow = g_pmlRowPool.New();
+        if (!pRow)
+            return;
         pRow->nY      = pSourceRow->nY;
         pRow->nHeight = pSourceRow->nHeight;
         for (LList<__CELL*>::Type::const_iterator itCell = pSourceRow->cells.begin();
              itCell != pSourceRow->cells.end(); ++itCell)
         {
             __CELL* pCell = g_pmlCellPool.New();
+            if (!pCell)
+                break;
             *pCell = **itCell;   // the cell part of the __TD (the content layer pointer is shared)
             pRow->cells.push_back(pCell);
         }
@@ -279,10 +286,10 @@ void CPMLLayer::Draw(int nScrollY)
                 bool bVisible;
                 if (pResImage->bAbsolute)
                 {
-                    // BUG(CL-2215): an absolute image is culled scrolled but drawn unscrolled.
-                    y = nBaseY + pResource->nY;
+                    // Culled and drawn scrolled (the original draws it unscrolled).
+                    y = nBaseY + pResource->nY - nScrollY;
                     pImage->GetSize(&size);
-                    bVisible = y + size.cy - nScrollY >= rcOwner.top && y <= nViewBottom;
+                    bVisible = y + size.cy >= rcOwner.top && y <= nViewBottom;
                 }
                 else
                 {
@@ -429,7 +436,7 @@ SIZE CPMLLayer::ComputeTableLayout(DWORD dwTableId)
     std::vector<short> rowSpanLeft(nColumns, 0);   // rows a cell above still covers, per column
 
     // Pass 1: the widest cell of each column and the tallest of each row (a spanning cell split evenly).
-    // BUG(CL-2217): a colspan / rowspan of 0 divides by zero.
+    // (AddTableCell takes a colspan / rowspan of 0 as 1.)
     unsigned int nRow = 0;
     for (LList<__PML_TABLE::__CELL_LIST*>::Type::iterator itRow = pTable->rows.begin(); itRow != pTable->rows.end(); ++itRow)
     {
@@ -477,8 +484,9 @@ SIZE CPMLLayer::ComputeTableLayout(DWORD dwTableId)
         nSumHeights = (short)(nSumHeights + *it);
         nTotalHeight = (short)(nTotalHeight + nCellPad2 + *it + byBorder);
     }
-    // BUG(CL-2217): an empty column / row vector divides by zero when the table asks for more room.
-    if (pTable->nWidth - nSumWidths > 0)
+    // The extra room goes to the columns / rows there are (the original divides by an empty vector's
+    // zero size).
+    if (pTable->nWidth - nSumWidths > 0 && !columnWidths.empty())
     {
         unsigned int nExtra = (unsigned int)(pTable->nWidth - nSumWidths) / columnWidths.size();
         for (std::vector<short>::iterator it = columnWidths.begin(); it != columnWidths.end(); ++it)
@@ -487,7 +495,7 @@ SIZE CPMLLayer::ComputeTableLayout(DWORD dwTableId)
             nTotalWidth = (short)(nTotalWidth + nExtra);
         }
     }
-    if (pTable->nHeight - nSumHeights > 0)
+    if (pTable->nHeight - nSumHeights > 0 && !rowHeights.empty())
     {
         unsigned int nExtra = (unsigned int)(pTable->nHeight - nSumHeights) / rowHeights.size();
         for (std::vector<short>::iterator it = rowHeights.begin(); it != rowHeights.end(); ++it)
@@ -835,8 +843,7 @@ void CPMLLayer::FinalizeLayout()
 // 0x9AF910
 void CPMLLayer::PopFontStyle()
 {
-    // BUG(CL-0983): the original returns an uninitialized value on the empty-stack path; no caller uses
-    // the result.
+    // The original returns an uninitialized value on the empty-stack path; no caller uses it.
     if (!m_fontStyles.empty())
         m_fontStyles.pop_front();
 }
@@ -844,7 +851,6 @@ void CPMLLayer::PopFontStyle()
 // 0x9AF940
 void CPMLLayer::PopSpacingStyle()
 {
-    // BUG(CL-0983): same empty-stack path as PopFontStyle.
     if (!m_spacingStyles.empty())
         m_spacingStyles.pop_front();
 }
@@ -1331,8 +1337,9 @@ void CPMLLayer::AddTableCell(const __PML_TAG_COMMAND* pCell, PMLTagIterator* pTa
         case 2:  pData->nWidth      = (short)it->second; break;
         case 3:  pData->nHeight     = (short)it->second; break;
         case 4:  pData->dwBackColor = it->second;        break;
-        case 19: pData->nColSpan    = (short)it->second; break;   // BUG(CL-2217): 0 is taken as is
-        case 20: pData->nRowSpan    = (short)it->second; break;
+        // A span of 0 is taken as 1 (the original keeps it, and ComputeTableLayout divides by it).
+        case 19: pData->nColSpan    = it->second ? (short)it->second : 1; break;
+        case 20: pData->nRowSpan    = it->second ? (short)it->second : 1; break;
         case 7:  pData->byAlign     = (BYTE)it->second;  break;
         case 8:  pData->byVAlign    = (BYTE)it->second;  break;
         }

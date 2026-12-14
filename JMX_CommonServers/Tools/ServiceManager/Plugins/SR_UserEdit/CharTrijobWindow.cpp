@@ -162,8 +162,8 @@ void CCharTrijobWindow::OnUpdateReply(CMassiveMsg& message)
         error = "Not Existing Name";
     else
         error = "Unknown Error!";
-    // BUG(SMCUE-045): el texto es el de la página Char PK.
-    SMLog(SM_LOG_FATAL, "Failed To Update Character PK Data: %s", error.c_str());
+    // El texto nombra la ocupación (el original usa el de la página Char PK).
+    SMLog(SM_LOG_FATAL, "Failed To Update Character Occupation: %s", error.c_str());
 }
 
 // 0x1001BF10
@@ -248,8 +248,8 @@ LRESULT CCharTrijobWindow::OnClear(WPARAM, LPARAM)
     SetItemText(IDC_1088, "");
     SetItemText(IDC_1090, "");
     SendMessageA(m_jobTypes, CB_SETCURSEL, 0, 0);
-    // BUG(SMCUE-044): el elemento 1 es el nivel "2".
-    SendMessageA(m_levels, CB_SETCURSEL, 1, 0);
+    // El elemento 0, el nivel "1" (el original elige el 1, que es el nivel "2").
+    SendMessageA(m_levels, CB_SETCURSEL, 0, 0);
     SetItemText(IDC_1084, "");
     SetItemText(IDC_1089, "");
     SetItemText(IDC_1091, "");

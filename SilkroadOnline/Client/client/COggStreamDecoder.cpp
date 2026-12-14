@@ -108,12 +108,11 @@ int COggStreamDecoder::CreateSoundBuffer(IDirectSoundBuffer** ppBuffer, const DS
     return m_pDirectSound->CreateSoundBuffer(pDesc, ppBuffer, NULL) >= 0 ? 0 : -10;
 }
 
-// 0xBB7280
-// BUG(CL-1052): the silence fill writes dwFillBytes from the start of the first locked region
-// although only dwLockBytes were locked (the player locks the remaining track bytes but fills a whole
-// quarter / the whole buffer); a Lock that fails with another error than DSERR_BUFFERLOST is not
-// checked (the fill then writes through a NULL region pointer), and after a Restore the region is only
-// filled with silence, nothing is decoded into it.
+// 0xBB7280. The silence after the decoded bytes stays within the locked regions, a failed Lock
+// returns -12 and a region locked again after a Restore is decoded too (the original fills
+// dwFillBytes from the first region although only dwLockBytes were locked, writes through the NULL
+// region of a Lock that fails with another error than DSERR_BUFFERLOST, and only silences a region
+// locked after a Restore).
 int COggStreamDecoder::DecodeIntoLockedBuffer(IDirectSoundBuffer* pBuffer, SOggStream* pStream, DWORD dwOffset,
                                               DWORD dwLockBytes, DWORD dwFillBytes, DWORD dwLockFlags,
                                               DWORD* pdwDecoded)
@@ -128,15 +127,18 @@ int COggStreamDecoder::DecodeIntoLockedBuffer(IDirectSoundBuffer* pBuffer, SOggS
     if ( !pBuffer )
         return -33;
 
-    if ( pBuffer->Lock(dwOffset, dwLockBytes, &pPart1, &dwBytes1, &pPart2, &dwBytes2, dwLockFlags)
-         == DSERR_BUFFERLOST )
+    HRESULT hr = pBuffer->Lock(dwOffset, dwLockBytes, &pPart1, &dwBytes1, &pPart2, &dwBytes2, dwLockFlags);
+    if ( hr == DSERR_BUFFERLOST )
     {
         pBuffer->Restore();
-        if ( pBuffer->Lock(dwOffset, dwLockBytes, &pPart1, &dwBytes1, &pPart2, &dwBytes2, dwLockFlags)
-             == DSERR_BUFFERLOST )
-            return -12;
+        hr = pBuffer->Lock(dwOffset, dwLockBytes, &pPart1, &dwBytes1, &pPart2, &dwBytes2, dwLockFlags);
     }
-    else if ( pPart1 )
+    if ( FAILED(hr) || !pPart1 )
+    {
+        if ( pdwDecoded )
+            *pdwDecoded = 0;
+        return -12;
+    }
     {
         // The two regions of the lock (the second one only when it wraps around).
         BYTE* pRegion = static_cast<BYTE*>(pPart1);
@@ -172,8 +174,23 @@ int COggStreamDecoder::DecodeIntoLockedBuffer(IDirectSoundBuffer* pBuffer, SOggS
 
     if ( pdwDecoded )
         *pdwDecoded = dwDecoded;
-    if ( dwFillBytes != dwDecoded )
-        memset(static_cast<BYTE*>(pPart1) + dwDecoded, 0, dwFillBytes - dwDecoded);
+    // Silence after the decoded bytes, up to dwFillBytes but within the two locked regions.
+    DWORD dwFill = dwFillBytes;
+    if ( dwFill > dwBytes1 + dwBytes2 )
+        dwFill = dwBytes1 + dwBytes2;
+    if ( dwDecoded < dwFill )
+    {
+        if ( dwDecoded < dwBytes1 )
+        {
+            DWORD dwEnd1 = dwFill < dwBytes1 ? dwFill : dwBytes1;
+            memset(static_cast<BYTE*>(pPart1) + dwDecoded, 0, dwEnd1 - dwDecoded);
+        }
+        if ( dwFill > dwBytes1 && pPart2 )
+        {
+            DWORD dwStart2 = dwDecoded > dwBytes1 ? dwDecoded - dwBytes1 : 0;
+            memset(static_cast<BYTE*>(pPart2) + dwStart2, 0, dwFill - dwBytes1 - dwStart2);
+        }
+    }
     return pBuffer->Unlock(pPart1, dwBytes1, pPart2, dwBytes2) >= 0 ? 0 : -13;
 }
 

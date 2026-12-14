@@ -119,10 +119,7 @@ int CQNO_CA_WAREHOUSE_2::OnEvent11(IGObj* pNPC, int /*nEvent*/, int /*nKind*/, I
         return pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID), 0);
     CReferenceData* pRefData = GetSingleton_CGameReferenceData();
     if (!pRefData->FindRefObj((int)pPlayer->GetRefObjID()))
-    {
-        BSAssertFail();
-        return 0;   // eax: the assert's
-    }
+        return BSAssertFail();
     if (!pPlayer->GetQuestAchievementCount(
             g_pEventGameServer->GetQuestIDByCodeName("QNO_CA_WAREHOUSE_1")) ||
         pPlayer->GetQuestAchievementCount(m_dwID) >= 1)
@@ -254,8 +251,8 @@ int CQNO_CA_WAREHOUSE_2::ResumeQuest(IGObj* pPlayer)
 // vf85 (0x8C8E60; pNPC, event, kind, player; checked in the asm). The first dialog mission of
 // the NPC (CompareText of +15 with the NPC's code name; 1 when none or no quest data): a page
 // 150 closes the menu and updates the spots first; the mission's handler (+19 the NPC's handler)
-// runs. Potion counted: _01 removed, a free slot gets _02 (m_w0C 1, the text _16) or the
-// full-inventory menu _13; saved, closed, the spots, RefreshMissionNPC. Horse (after the first
+// runs. Potion counted: exchange _01 for _02 (m_w0C 1, the text _16), then save, close and
+// refresh spots. A failed exchange keeps _01 for retry on page 150. Horse (after the first
 // step) counted: _02 removed, paid at once (pay step 1, reward key 3, CanPayQuest, PayQuest),
 // achieved, status 4, CloseQuest, "SN_TALK_COMMON_END". Not counted: pages 10 / 9 / 40 keep the
 // menu, else closed and the spots. 0 then.
@@ -288,34 +285,30 @@ int CQNO_CA_WAREHOUSE_2::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj
     pMission->m_dw19 = m_adwNPCHandler01[pMission->m_by08 + 1];
     if (!g_pEventGameServer->CompareText((const char*)(DWORD_PTR)pMission->m_dw15, s_pszPotionNPC))
     {
+        BYTE byStarted = pData->m_bStarted;
+        BYTE byMask = pData->m_byMissionMask;
         if (pHandler->OnEvent(pMission, pNPC, nEvent, nKind, pPlayer))
         {
-            // The FindEmptySlotNum count and the AddItem_EXT result share one DWORD (the asm;
-            // IDA's sp delta is off by 8 at the push).
+            DWORD dwSlot = 0;
             DWORD dwResult = 0;
-            QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszWarehouse2Item1, pPlayer);
-            if (pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
-            {
+            if (pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
                 pPlayer->AddItem_EXT(0, s_pszWarehouse2Item2, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
-                if ((WORD)dwResult != 1)
-                    return 0;
-                pData->m_w0C = 1;
-                pPlayer->SaveQuestNow(m_dwID);
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_WAREHOUSE_2_16", 1, 0);
-            }
-            else
+            if ((WORD)dwResult != 1)
             {
-                // BUG(GS-3832): the full-inventory path writes the page 150 into the quest data
-                // (bytes 1 .. 4: pay step, mission mask, reward key, remain time) instead of the
-                // menu context, and takes the NPC index from byte +8 of the mission handler (a
-                // static CMissionBase of 4 bytes, so a byte of the next object) instead of the
-                // mission.
-                *(DWORD*)((BYTE*)pData + 1) = 150;
-                BYTE byIndex = ((const BYTE*)pHandler)[8];
+                // GS-3832: restore the pending dialog bit saved by OnEvent and keep _01.
+                pData->m_bStarted = byStarted;
+                pData->m_byMissionMask = byMask;
+                pPlayer->SaveQuestNow(m_dwID);
+                pHandler->UpdateContents(pMission, pPlayer, 0, 0, 0);
+                pMenu->m_dwPage = 150;
                 QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_CA_WAREHOUSE_2_13", &m_apszAnswer[0],
-                                      1, m_adwNPCHandler01[byIndex + 1]);
+                                      1, m_adwNPCHandler01[pMission->m_by08 + 1]);
+                return 0;
             }
+            QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszWarehouse2Item1, pPlayer);
+            pData->m_w0C = 1;
             pPlayer->SaveQuestNow(m_dwID);
+            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CA_WAREHOUSE_2_16", 1, 0);
             pPlayer->TerminateMenu();
             UpdateSpots(pPlayer, pNPC);
             RefreshMissionNPC(pPlayer);
@@ -394,8 +387,12 @@ int CQNO_CA_WAREHOUSE_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pP
             return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_CA_WAREHOUSE_2_01", &pszAnswer,
                                          1, dwHandler);
         }
-        if (!QuestScript::IsInProgress(pPlayer, m_dwID))
-            return 0;   // eax: the status compared last (1 / 7 / 8 failed)
+        if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
+        {
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 8)
+                return byStatus;
+        }
         nResult = HasReward(pPlayer);
         if (nResult)
             return nResult;
@@ -405,7 +402,7 @@ int CQNO_CA_WAREHOUSE_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pP
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return nResult;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         DWORD dwPage = pMenu->m_dwPage;
@@ -451,7 +448,7 @@ int CQNO_CA_WAREHOUSE_2::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pP
                                          m_adwNPCHandler01[0]);
         }
         if (dwPage != 2)
-            return (int)dwPage - 2;
+            return (int)(dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }

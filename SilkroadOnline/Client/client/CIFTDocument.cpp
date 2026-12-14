@@ -186,8 +186,10 @@ char CIFTDocument::LoadFromFile(IFileManager* pFileManager, const char* pszFileN
             continue;
 
         char* pszSectionName = szLine + 10;
-        // BUG(CL-1003): a "Section = " line without a comma dereferences NULL here.
+        // A "Section = " line without a comma is skipped (the original writes through NULL).
         char* pszComma = strchr(pszSectionName, ',');
+        if (!pszComma)
+            continue;
         *pszComma = 0;
 
         CIFTSection* pSection = CreateSection(pszSectionName);           // virtual slot 1

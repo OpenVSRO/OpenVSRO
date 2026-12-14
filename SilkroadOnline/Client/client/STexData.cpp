@@ -49,9 +49,14 @@ int STexData::AllocRegion(int nRows)
     LList<STexEmptyBlock>::Type::iterator itFind = Empties.begin();
     while ( itFind != Empties.end() && itFind->wLength < nRows )
         ++itFind;
-    // BUG(CL-1504): past the assert the end of the list is used as the run.
-    if ( itFind == Empties.end() && !BSAssertDialog(57, kSourceFile, "itFind != Empties.end()") )
-        __debugbreak();
+    // Without a run the strip fails with -1 (the original goes on with the end of the list).
+    if ( itFind == Empties.end() )
+    {
+        if ( !BSAssertDialog(57, kSourceFile, "itFind != Empties.end()") )
+            __debugbreak();
+        --nUseCount;
+        return -1;
+    }
 
     const int nOffset = itFind->wOffset;
     const int nFoundLength = itFind->wLength;

@@ -137,8 +137,8 @@ int CGStorage::Init(int nAvailable, int nCapacity, int nType, CGObjChar* pOwner,
     CGObj* pOwnerObj = GObj_Cast(pOwner);
     if (pOwnerObj->IsPC() && pItems->size() > (DWORD)m_nSize)
     {
-        // BUG(GS-530): pEntry is read here without the NULL test the rest of Init makes.
-        int nUsed = pEntry->vecValue.size() ? (int)pEntry->vecValue.size() : -1;
+        // -1 also without an entry (the binary reads pEntry here without a NULL test).
+        int nUsed = pEntry && pEntry->vecValue.size() ? (int)pEntry->vecValue.size() : -1;
         LogPrintf(0x2000001,
                   "OBJDBID[%I64d] (Item RowCnt:%d / Available size:%d / Used Slot size:%d)",
                   pOwnerObj->GetID64(), (int)pItems->size(), m_nSize, nUsed);

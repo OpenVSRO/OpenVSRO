@@ -68,8 +68,7 @@ public:
     // slot 36 (0x47C6E0): a multi-line box scrolls one line step per notch (nDelta > 0: up). 1.
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);
     // slot 47 (0x47C7C0): the text into the buffer and the window (numeric boxes: grouped number and its
-    // colour), caret at the end; a change notifies the parent (2). NULL: 0, or for a numeric box
-    // BUG(CL-1307) a NULL dereference. 1.
+    // colour), caret at the end; a change notifies the parent (2). NULL: 0. 1.
     virtual char SetText(const wchar_t* pszText);
     // slot 48 (0x47CCC0): the edit buffer.
     virtual const wchar_t* GetText();
@@ -178,7 +177,7 @@ private:
     void EnsureCaretVisible();
     // 0x47B040 (index name GetCaretScreenPosition): the screen position of character nIndex: the
     // aligned content rect plus the extent of the first nIndex glyphs (multi-line: minus the scrolled
-    // lines - BUG(CL-1308) it also moves m_fTextTop).
+    // lines).
     POINT* GetCharacterPosition(POINT* pOut, int nIndex);
     // 0x47DEB0 (index name GetCodePointLength): the length (1 or 2) of the character at nIndex, counted
     // from the start of the buffer (surrogate pairs).

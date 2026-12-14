@@ -105,9 +105,13 @@ WORD CGStorage::MoveItemInside(STORAGE_UPDATE* pUpdate)
 
 BYTE CGObjPC::FindStackSlotByCodeName(const char* pszCodeName, int nCount)
 {
-    CGStorage* pInventory = GetInventory();
-    int nLast = pInventory->m_nSize;
-    int nFirst = pInventory->GetFirstItemSlot();
+    return GetInventory()->FindStackSlotByCodeName(pszCodeName, nCount);
+}
+
+BYTE CGStorage::FindStackSlotByCodeName(const char* pszCodeName, int nCount)
+{
+    int nLast = m_nSize;
+    int nFirst = GetFirstItemSlot();
     BYTE bySlot = 0xFF;
     std::string strCodeName(pszCodeName, strlen(pszCodeName));
     const BYTE* pRefObj = GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
@@ -120,10 +124,9 @@ BYTE CGObjPC::FindStackSlotByCodeName(const char* pszCodeName, int nCount)
     for (int n = nFirst; n < nLast; ++n)
     {
         bySlot = 0xFF;
-        CGItem* pItem = pInventory->FindItemHasSameRefObj(nFirst, nLast,
-                                                       (RefObjCommon*)pRefObj, &bySlot);
+        CGItem* pItem = FindItemHasSameRefObj(nFirst, nLast, (RefObjCommon*)pRefObj, &bySlot);
         if (!pItem)
-            continue;
+            return 0xFF;
         CInstanceItem* pRecord = pItem->GetRecord();
         if (!pRecord->m_pRefObj)
             BSAssertFail();

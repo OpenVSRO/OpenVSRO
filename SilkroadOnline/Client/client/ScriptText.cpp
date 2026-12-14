@@ -91,11 +91,11 @@ int StripComments(char* pszText)
     size_t nComment = strText.find("//", 0, 2);
     while (nComment != LString::npos)
     {
-        // BUG(CL-2209): without a CR LF the end is taken as position 0 and the search starts over
-        // at the beginning of the text, finding this comment again.
+        // Without a CR LF the comment ends with the text, as in StripScriptComments (the original
+        // takes position 0 and finds this comment again forever).
         size_t nLineEnd = strText.find("\r\n", nComment, 2);
         if (nLineEnd == LString::npos)
-            nLineEnd = 0;
+            nLineEnd = strText.size();
         pszText[nComment] = '\r';
         pszText[nComment + 1] = '\n';
         if (nComment + 2 < nLineEnd)

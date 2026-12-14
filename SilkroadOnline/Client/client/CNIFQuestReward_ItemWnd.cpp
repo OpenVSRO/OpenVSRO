@@ -50,6 +50,15 @@ namespace
         return pItem;
     }
 
+    // A reward item of NewRewardItem freed (NULL is ignored).
+    void FreeRewardItem(CSOItem* pItem)
+    {
+        if ( !pItem )
+            return;
+        pItem->~CSOItem();
+        MemCacheFree(pItem);
+    }
+
     // The system message and the notice of the text pszKey.
     void AnnounceText(const wchar_t* pszKey)
     {
@@ -198,7 +207,6 @@ void CNIFQuestReward_ItemWnd::SetRewardList(SQuestRewardItemList* pList)
         bool bAllowed = true;
         if ( pList->bFlag0 )
         {
-            // BUG(CL-2028): the item object made for the checks is never freed.
             CSOItem* pItem = NewRewardItem(pList->vecTexts[i]->dwValue1);
             // bFlag3: the item's race (+0x1C4) must be the player's.
             if ( pList->bFlag3 )
@@ -207,6 +215,7 @@ void CNIFQuestReward_ItemWnd::SetRewardList(SQuestRewardItemList* pList)
             if ( pList->bFlag1 )
                 bAllowed = g_pLocalPlayer->GetEffectiveReferenceData()->byCountry
                         == pItem->GetRefObjData()->byCountryCopy;
+            FreeRewardItem(pItem);
         }
         if ( bAllowed )
             m_vecRewards.push_back(pList->vecTexts[i]);
@@ -234,6 +243,7 @@ void CNIFQuestReward_ItemWnd::RefreshRewardPage()
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
         CIFSlotWithHelp* pSlot = HostSlot(m_apSlotHosts[i]);
+        FreeRewardItem(pSlot->GetSlotObject());   // the item of the previous page
         pSlot->SetSlotObject(NULL);
         pSlot->m_slotItem.SetRefItemId(0);
         HostSlot(m_apSlotHosts[i])->SetPrimaryTextureName(LString(kNoIcon), 0, 0);
@@ -246,7 +256,7 @@ void CNIFQuestReward_ItemWnd::RefreshRewardPage()
     {
         if ( nEntry >= m_vecRewards.size() )
             continue;
-        // BUG(CL-2028): the item object is never freed (the next refresh only drops the pointer).
+        // The slot keeps the item object; the next refresh frees it.
         CSOItem* pItem = NewRewardItem(m_vecRewards[nEntry]->dwValue1);
         pItem->m_bValid = 1;
         m_apSlotHosts[i] = static_cast<CNIFWnd*>(FindChildById(CONTROL_SLOT_FIRST + (int)i));

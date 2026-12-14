@@ -79,7 +79,7 @@ public:
     // mastery tabs from the learned masteries; then the selected category's mastery.
     void RefreshSkills();
     // 0x6AACF0: rebuild the categories from the learned masteries: one mastery tab manager and one
-    // tab per category; category 0 selected. BUG(CL-2147).
+    // tab per category (the old tabs and their array freed); category 0 selected.
     void RebuildMasteryCategories();
 
     // Window types (m_byWindowType).

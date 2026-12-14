@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <new>         // ::operator new (scalar; maps onto malloc in this CRT)
 #include <stdlib.h>    // free
+#include <string.h>    // memcpy
 
 #include "GFXFileManager/JArchiveFm.h"   // real CJArchiveFm reader + IFileManager (OpenArchive/Seek)
 #include <strsafe.h>   // StringCchPrintfA (0x0049EBF0; last: it deprecates the unsafe CRT names)
@@ -225,14 +226,22 @@ void CTaga::Resize(int newW, int newH)
 // 0x00C651D0
 CTaga& CTaga::operator=(const CTaga& rhs)
 {
-    // BUG(CL-0991): shallow copy - the five scalars and the pixel POINTER are copied, so both
-    // objects share one buffer (double-free if both destruct). The vptr is not copied. Reproduced.
+    // The pixels are copied into a buffer of its own (the original copies the pointer, so both
+    // objects free one buffer). The vptr is not copied.
+    if (this == &rhs)
+        return *this;
+    Release();
     m_fmt     = rhs.m_fmt;
     m_width   = rhs.m_width;
     m_height  = rhs.m_height;
     m_bpp     = rhs.m_bpp;
     m_pitch   = rhs.m_pitch;
-    m_pPixels = rhs.m_pPixels;
+    if (rhs.m_pPixels && m_height > 0 && m_pitch > 0)
+    {
+        size_t nBytes = (size_t)m_height * m_pitch;
+        m_pPixels = (BYTE*)::operator new(nBytes);  // operator new == malloc
+        memcpy(m_pPixels, rhs.m_pPixels, nBytes);
+    }
     return *this;
 }
 

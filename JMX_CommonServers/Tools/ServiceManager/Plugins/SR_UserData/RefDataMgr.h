@@ -25,12 +25,17 @@
 
 // A map of ID to record that owns its records (12 bytes, a std::map). Its constructor deletes
 // the records of the (empty) map, as the original's (0x1000A6D0, 0x1000AD50, 0x1000B1F0...); its
-// destructor is the map's and does not delete them.
+// destructor deletes them too (the original's is the map's and loses them).
 template <class T>
 class CRefDataMap : public std::map<DWORD, T*>
 {
 public:
     CRefDataMap()
+    {
+        DeleteAll();
+    }
+
+    ~CRefDataMap()
     {
         DeleteAll();
     }
@@ -55,7 +60,6 @@ public:
     typedef stdext::hash_map<std::string, std::string> TextMap;
 
     // 0x1000A580 (members 0x1000A5D0) and destructor 0x10003C30 (delete 0x10003B80): the members'.
-    // BUG(SMCUD-051): the destructor does not delete the records of the maps.
 
     // 0x10028070: every reference file; false when one of them fails (the others are still
     // read).
@@ -115,7 +119,6 @@ extern CRefDataMgr* g_pRefDataMgr;
 
 // 0x1000A4C0: the manager, created and loaded on the first call; NULL when a file failed (the
 // next call tries again).
-// BUG(SMCUD-052): the pages use the result without checking it.
 CRefDataMgr* GetRefDataMgr();
 
 // The release CMainWindow::Shutdown (0x10001660) does in line: the texts emptied and the manager

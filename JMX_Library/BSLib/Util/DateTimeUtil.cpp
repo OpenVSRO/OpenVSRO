@@ -69,13 +69,12 @@ std::string Time_FormatLocalDateTime(const SYSTEMTIME* pst)
 
 DWORD GetLocalTimeAsSmallDateTime()
 {
-    __time32_t tNow = 0;
-    _time32(&tNow);
-    long lBias = 0;
-    _get_timezone(&lBias);
-    // BUG(FWUTIL-007): only the standard time bias is applied, daylight saving time is ignored.
-    // 36816480 = minutes from 1900-01-01 to 1970-01-01.
-    DWORD dwMinutes = (DWORD)((tNow - lBias) / 60 + 36816480);
+    __time64_t tNow = _time64(NULL);
+    struct tm local;
+    if (_localtime64_s(&local, &tNow))
+        return 0;
+    // Convert local calendar fields to minutes without reapplying the time zone.
+    DWORD dwMinutes = (DWORD)(_mkgmtime64(&local) / 60 + 36816480);
     DWORD dwDays = dwMinutes / 1440;
     DWORD dwMinuteOfDay = dwMinutes - dwDays * 1440;
     return ((DWORD)(WORD)dwDays << 16) | (WORD)dwMinuteOfDay;

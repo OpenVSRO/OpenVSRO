@@ -199,8 +199,9 @@ char CNIFTextBox::AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor,
 char CNIFTextBox::AddLine(const SIFTextBoxLine& source)
 {
     // Only the text, value, colour and state value of the source are read (a 0x28-byte record).
-    // BUG(CL-2109): the original copies the text bitwise into its local record and frees the copy's
-    // heap buffer on return, so a source text of 8 or more characters loses its buffer. Copied here.
+    // The text is copied with the string's assignment (the original copies it bitwise into its local
+    // record and frees the copy's heap buffer on return, so a source text of 8 or more characters
+    // loses its buffer).
     SIFTextBoxLine line;
     line.strText = source.strText;
     line.dwData = source.dwData;

@@ -239,13 +239,11 @@ void CNIFOpenMarketAlramWnd::FillRows(BYTE bExpanded, BYTE bySection, BYTE byFir
         break;
     case CNIFOpenMarketAlramSlot::SECTION_EXPIRED:
     {
-        // BUG(CL-2029): the expanded expired section counts the headers against the settlement pages.
-        BYTE byMaxBalance = (BYTE)(10 * pMarket->m_pBalanceWnd->m_byPageCount);
-        m_vecSlots[0]->SetSectionHeader(CNIFOpenMarketAlramSlot::SECTION_ON_SALE, byOnSale, byMaxBalance);
+        m_vecSlots[0]->SetSectionHeader(CNIFOpenMarketAlramSlot::SECTION_ON_SALE, byOnSale, byMaxRegistration);
         m_vecSlots[0]->ShowCollapsedButton();
-        m_vecSlots[1]->SetSectionHeader(CNIFOpenMarketAlramSlot::SECTION_SOLD, bySold, byMaxBalance);
+        m_vecSlots[1]->SetSectionHeader(CNIFOpenMarketAlramSlot::SECTION_SOLD, bySold, byMaxRegistration);
         m_vecSlots[1]->ShowCollapsedButton();
-        m_vecSlots[2]->SetSectionHeader(CNIFOpenMarketAlramSlot::SECTION_EXPIRED, byExpired, byMaxBalance);
+        m_vecSlots[2]->SetSectionHeader(CNIFOpenMarketAlramSlot::SECTION_EXPIRED, byExpired, byMaxRegistration);
         FillItems(m_vecSlots, 3, m_vecExpired, byFirstItem, CNIFOpenMarketAlramSlot::SECTION_EXPIRED);
         break;
     }

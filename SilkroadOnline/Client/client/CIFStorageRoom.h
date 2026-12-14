@@ -89,7 +89,7 @@ public:
     unsigned int FindEmptySlotNear(unsigned int nSlot);
     // 0x6CD220: no item in the storage.
     char IsEmpty();
-    // 0x6CCF00: the items whose reinforce charge ran out are refreshed (see BUG(CL-2139)).
+    // 0x6CCF00: the items whose reinforce charge ran out are refreshed (their slots on the page shown).
     void RefreshChangedItems();
     // 0x6CC470: the gold, shown thousands-grouped in its colour.
     void SetGold(__int64 n64Gold);

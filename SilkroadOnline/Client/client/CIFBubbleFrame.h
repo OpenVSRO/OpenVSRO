@@ -39,8 +39,8 @@ public:
     void SetCornerTexCoords1(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
     void SetCornerTexCoords2(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
     void SetCornerTexCoords3(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
-    // 0x62EEF0 / 0x62EF50 / 0x62EFB0 / 0x62F010: the edge twins. BUG(CL-2108) (as CIFStretchWnd's
-    // copy): all four write edge quad 0.
+    // 0x62EEF0 / 0x62EF50 / 0x62EFB0 / 0x62F010: the edge twins, one per edge (the
+    // original's all write edge quad 0, as CIFStretchWnd's copy).
     void SetEdgeTexCoords0(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
     void SetEdgeTexCoords1(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);
     void SetEdgeTexCoords2(float uTL, float vTL, float uTR, float vTR, float uBL, float vBL, float uBR, float vBR);

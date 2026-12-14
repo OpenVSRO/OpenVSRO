@@ -22,6 +22,7 @@ void CQuestManager::ClearQuests()
     for ( StateMap::iterator it = m_mapStates.begin(); it != m_mapStates.end(); ++it )
         free(it->second);
     m_mapStates.clear();
+    m_mapNpcQuests.clear();     // its states are gone (the original keeps the pointers)
 
     for ( QuestList::iterator it = m_listQuests.begin(); it != m_listQuests.end(); ++it )
     {
@@ -103,6 +104,8 @@ void CQuestManager::AddQuestState(DWORD dwQuestId, const SQuestStateRecord* pRec
 void CQuestManager::RemoveQuestState(DWORD dwQuestId)
 {
     StateMap::iterator it = m_mapStates.find(dwQuestId);
+    if ( it == m_mapStates.end() )
+        return;                 // an unknown id (the original frees the end node's value)
     free(it->second);
     m_mapStates.erase(it);
     RebuildActiveQuestIndex();

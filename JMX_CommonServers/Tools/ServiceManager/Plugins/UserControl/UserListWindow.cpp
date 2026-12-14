@@ -9,10 +9,11 @@
 
 using namespace ServerFramework;
 
-// The name of a shard of the architecture (CERT_SHARD +4).
+// The name of a shard of the architecture (CERT_SHARD +4); an empty text for an unknown shard
+// (the binary reads NULL + 4).
 static const char* ShardName(CERT_SHARD* pShard)
 {
-    return (const char*)pShard + 4;
+    return pShard ? (const char*)pShard + 4 : "";
 }
 
 // Inlined in 0x10004530: the column of the list view (mask 0xF, left aligned).
@@ -101,8 +102,9 @@ LRESULT CUserListWindow::AddUser(UC_CONTENT_USER* pUser)
     s_item.cchTextMax = (int)pUser->strUserID.size();
     SendMessageA(m_hWnd, LVM_SETITEMA, 0, (LPARAM)&s_item);
 
-    // BUG(SMCUC-001): an unknown content or shard is dereferenced.
-    const char* pszContent = g_pSMArch->FindContent(pUser->byContentID)->szName;
+    // An unknown content or shard shows an empty text (the binary dereferences NULL).
+    CERT_CONTENT* pContent = g_pSMArch->FindContent(pUser->byContentID);
+    const char* pszContent = pContent ? pContent->szName : "";
     s_item.mask = LVIF_TEXT;
     s_item.iItem = nItem;
     s_item.iSubItem = 2;

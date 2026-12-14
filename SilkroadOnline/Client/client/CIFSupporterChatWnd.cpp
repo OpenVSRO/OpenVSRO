@@ -470,9 +470,11 @@ int CIFSupporterChatWnd::OnKeyDown(UINT nChar, UINT /*nRepeat*/, UINT /*nFlags*/
         }
         if ( g_Game.m_settings.bForceWindowed )
         {
-            // BUG(CL-2183): the wide line is passed to the ANSI AppendChatMessage (strlen of a UTF-16
-            // text), so only its first character is shown.
-            AppendChatMessage(reinterpret_cast<const char*>(pszText), (DWORD)-1, 1);
+            // The narrow line for the ANSI AppendChatMessage (the original passes the UTF-16 text, so
+            // only its first character is shown).
+            LString strLine;
+            WideToMulti(pszText, &strLine);
+            AppendChatMessage(strLine.c_str(), (DWORD)-1, 1);
         }
     }
     m_pInput->SetText(L"");

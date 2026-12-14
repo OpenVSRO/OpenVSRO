@@ -225,9 +225,8 @@ LWString* CAlchemyMgrManufacturing::GetStatusText()
     LVector<SItemReferenceEntry>::Type* pRefs = pTablet->GetRefObjData()->pSpecialItemRefs;
     for ( LVector<SItemReferenceEntry>::Type::iterator it = pRefs->begin(); it != pRefs->end(); ++it )
     {
-        // BUG(CL-1947): the original walks all five ids of an entry, so an element at index 4 writes
-        // one name and one count past the four-element arrays (over m_adwElementCounts and the end of
-        // the object). Only the four that fit are stored here.
+        // Only the four ids that fit the arrays are stored (the original walks all five, so an
+        // element at index 4 writes one name and one count past the four-element arrays).
         for ( int i = 0; i < ELEMENT_COUNT; ++i )
         {
             DWORD dwRefId = it->adwRefObjIds[i];

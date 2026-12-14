@@ -168,9 +168,10 @@ void SObjectDefinition::ParseObjectDefinition(CStringProcessW* pLine, STRING_SEP
         SetRefDataString(pElem, WideToLString(part).c_str(), REFDATA_FOLDER_RES);
         m_vecAssocFileObj.push_back(pElem);
     }
-    // BUG(CL-0994): no empty-list check -- front() on an empty vector is UB when AssocFileObj128
-    // is a truly empty column (quirk 1).
-    strModelFile.assign(m_vecAssocFileObj.front()->c_str());
+    // A truly empty AssocFileObj128 column leaves the model file as it is (the original reads
+    // front() of the empty vector).
+    if (!m_vecAssocFileObj.empty())
+        strModelFile.assign(m_vecAssocFileObj.front()->c_str());
 
     pLine->ReadToken(&tok, pSeparators, true, false);
     _wcslwr_s(&tok[0], tok.size() + 1);

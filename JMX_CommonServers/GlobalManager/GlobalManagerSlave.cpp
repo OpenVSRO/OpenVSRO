@@ -115,7 +115,8 @@ void CGlobalManagerSlave::DecodeText(char* pszText)
 static void PostToMainTask(CMsg* pMsg)
 {
     CTask* pTask = (CTask*)g_pGlobalManagerProcess->GetOwner();
-    pTask->m_pQueue->Push(pMsg);
+    if (!pTask->m_pQueue->Push(pMsg))
+        g_pBSNet->ReleaseMsg(pMsg);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -308,11 +309,9 @@ int CGlobalManagerSlave::OnIPStatisticsRow(DWORD dwQuery, DWORD)
         return 1;
     }
     const DWORD* pRow = (const DWORD*)pQuery->m_pBuffer;
-    std::string strCode;
-    strCode.clear();
-    char szCode[4] = { 0 };
+    char szCode[8] = { 0 };
     CIPCountryTable::GetInstance()->FindCountryCode(szCode, pRow[1]);
-    // BUG(GM-022): the code found is never put into strCode; every row counts for "".
+    std::string strCode(szCode);
     IPStatisticsMap::iterator it = m_mapIPStatistics.find(strCode);
     if (it == m_mapIPStatistics.end())
     {
@@ -329,6 +328,21 @@ int CGlobalManagerSlave::OnIPStatisticsRow(DWORD dwQuery, DWORD)
     return 1;
 }
 
+// The text with its quotes doubled, for a '%s' of a statement.
+static std::string SqlQuoted(const std::string& str)
+{
+    std::string strOut;
+    for (std::string::size_type i = 0; i < str.size(); ++i)
+    {
+        if (str[i] == '\'')
+            strOut += '\'';
+        strOut += str[i];
+    }
+    return strOut;
+}
+
+// The two dates of the request go in with their quotes doubled (the original puts them in as
+// they are).
 void CGlobalManagerSlave::IPStatistics(CMsg* pMsg)
 {
     CClassTrigger<CGlobalManagerSlave> trigger(this);
@@ -351,8 +365,8 @@ void CGlobalManagerSlave::IPStatistics(CMsg* pMsg)
     query.m_nSession = 2;
     CMsg* pAnswer = g_pBSNet->AllocMsg(FALSE);
     pAnswer->SetOpcode(0xA319);
-    if (query.ExecuteFormat("exec _IPStatistics\t'%s', '%s'", strFrom.c_str(), strTo.c_str())
-        < 0)
+    if (query.ExecuteFormat("exec _IPStatistics\t'%s', '%s'", SqlQuoted(strFrom).c_str(),
+                            SqlQuoted(strTo).c_str()) < 0)
     {
         LogPrintf(0x2000000, "CGlobalManagerSlave::OnUSER_IPRANGE_STATISTICS_RESULT_REQ (%s)",
                   query.m_szQuery);
@@ -361,7 +375,7 @@ void CGlobalManagerSlave::IPStatistics(CMsg* pMsg)
         pAnswer->WriteBytes(&byDetail, 1);
         pAnswer->WriteBytes(&dwRequest, 4);
         pAnswer->WriteBytes(&byError, 1);
-        // BUG(GM-023): the failure answer is never sent (nor released).
+        PostToMainTask(pAnswer);
         return;
     }
     DWORD dwCount = (DWORD)m_mapIPStatistics.size();
@@ -415,6 +429,8 @@ void CGlobalManagerSlave::GetSilkHistory(CMsg* pMsg)
     *pMsg >> wTargetBody;
     *pMsg >> req;
     CMsg* pAnswer = g_pBSNet->AllocMsg(FALSE);
+    if (!pAnswer)
+        return;
     pAnswer->SetOpcode(0xA31A);
     DWORD dwValue = 1;
     pAnswer->WriteBytes(&dwValue, 4);
@@ -432,15 +448,17 @@ void CGlobalManagerSlave::GetSilkHistory(CMsg* pMsg)
     query.m_dwParam = (DWORD)&row;
     query.m_pUserData = &vecEntry;
     query.m_nSession = 2;
-    if (query.ExecuteFormat("exec _GetSilkHistory %d, %d, %d", req.dw4, req.byC, req.byD) < 0)
+    // Leave room for the 6008 relay prefix, result byte and WORD entry count.
+    const size_t maxRows = (MSG_INLINE_BUF_SIZE - pAnswer->GetWritePos() - 8 - 3)
+                           / sizeof(SILK_HISTORY_ENTRY);
+    if (query.ExecuteFormat("exec _GetSilkHistory %d, %d, %d", req.dw4, req.byC, req.byD) < 0 ||
+        vecEntry.size() > maxRows)
     {
         BYTE byResult = 0xF6;
         pAnswer->WriteBytes(&byResult, 1);
     }
     else
     {
-        if (!vecEntry.empty() && vecEntry.size() > 0xFFFF)
-            BSAssertFail();
         dwValue = (WORD)vecEntry.size();
         BYTE byResult = 0;
         pAnswer->WriteBytes(&byResult, 1);
@@ -452,6 +470,8 @@ void CGlobalManagerSlave::GetSilkHistory(CMsg* pMsg)
     }
     if (m_pMainProcess)
         RelayMsgToBody_6008(m_pMainProcess, pAnswer, wTargetBody, 0, 0, 0);
+    else
+        g_pBSNet->ReleaseMsg(pAnswer);
 }
 
 void CGlobalManagerSlave::SetSilkHistoryParam(CMsg* pMsg)
@@ -477,7 +497,7 @@ BOOL CGlobalManagerSlave::IsSilkHistoryDue()
 
 void CGlobalManagerSlave::PollSilkHistory()
 {
-    if (!IsSilkHistoryDue() || !g_pSilkDBSession)
+    if (!m_pMainProcess || !IsSilkHistoryDue() || !g_pSilkDBSession)
         return;
     // A failed query waits for the poll interval too (the original ran it again on every pass
     // of the loop, because m_qwLastSilkPoll is set only after the queries).
@@ -518,15 +538,15 @@ void CGlobalManagerSlave::PollSilkHistory()
                   "You cannot support Silk History Function for User... (ErrCode:0x71)");
         return;
     }
+    CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
+    if (!pMsg)
+        return;
     if (row.dwLastBuyNo)
         m_qwLastBuyNo = row.dwLastBuyNo;
     row.dwLastBuyNo = (DWORD)m_qwLastBuyNo;
-    CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
     pMsg->SetOpcode(0x231B);
     pMsg->WriteBytes(&g_pSelfBody->byDivisionID, 1);
     pMsg->WriteBytes(&row, sizeof(row));
-    if (!m_pMainProcess)
-        return;
     m_qwLastSilkPoll = GMSlave_GetPerfCounterMs(GMSlave_GetPerfFrequency());
     s_dwLastFailTick = 0;
     if (!RelayMsgToBody_6008(m_pMainProcess, pMsg, g_pSelfBody->wParentID, 0, 0, 0))

@@ -16,9 +16,16 @@ CModulePatch::~CModulePatch()
 // 0x10001140
 bool CModulePatch::Create(sPluginCreateInfo* info)
 {
+    info->pPlugin = NULL;
+    if (!m_window.Create(*info))
+    {
+        if (::IsWindow(m_window.GetHWnd()))
+            ::DestroyWindow(m_window.GetHWnd());
+        m_window.Destroy();
+        return false;
+    }
     info->pPlugin = this;
     strcpy_s(info->pszName, MAX_PATH, "ModulePatch");
-    m_window.Create(*info);
     return true;
 }
 

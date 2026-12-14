@@ -366,9 +366,7 @@ void CIFQuickPartySlot::SetMember(int nPartySlotIndex, BYTE bShowBuffs)
     }
     else
     {
-        // BUG(CL-1940): the second icon is hidden instead of the first one, which keeps the mastery
-        // of the previous member.
-        m_pMastery2->SetVisible(0);
+        m_pMastery1->SetVisible(0);   // the original hides the second icon here
     }
     BYTE bShowMastery2 = 0;
     if ( pMastery2 )
@@ -410,8 +408,7 @@ void CIFQuickPartySlot::Clear()
     m_dwPlayerId = 0;
     m_strName.assign(L"", (size_t)0);
     m_dwModelId = 0;
-    // BUG(CL-1940): the second mastery icon is hidden twice; the first one stays.
-    m_pMastery2->SetVisible(0);
+    m_pMastery1->SetVisible(0);   // the original hides the second icon twice
     m_pMastery2->SetVisible(0);
 }
 

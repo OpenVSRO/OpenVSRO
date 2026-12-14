@@ -1,6 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<!-- CertificationServer (50-Tools): the Rust certification / billing server (tools\CertificationServer), built with cargo
-     (cargo has to be on PATH). Written by tools\gen_ide_projects.py. -->
+<!-- CertificationServer (30-Common Servers): "build.cmd cert" of the repository (targets.py), driven from the IDE.
+     ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
+     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     Written by tools\gen_ide_projects.py; run it again after adding or removing files. -->
 <Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Release|Win32">
@@ -27,47 +29,43 @@
     <Import Project="OpenVSRO.props" />
   </ImportGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>$(RepoRoot)tools\CertificationServer\target\release\</OutDir>
+    <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>cargo build --release --manifest-path "$(RepoRoot)tools\CertificationServer\Cargo.toml"</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>cargo clean --manifest-path "$(RepoRoot)tools\CertificationServer\Cargo.toml" &amp;&amp; cargo build --release --manifest-path "$(RepoRoot)tools\CertificationServer\Cargo.toml"</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>cargo clean --manifest-path "$(RepoRoot)tools\CertificationServer\Cargo.toml"</NMakeCleanCommandLine>
-    <NMakeOutput>$(RepoRoot)tools\CertificationServer\target\release\CertificationServer.exe</NMakeOutput>
-    <LocalDebuggerCommand>$(RepoRoot)tools\CertificationServer\target\release\CertificationServer.exe</LocalDebuggerCommand>
-    <LocalDebuggerWorkingDirectory>$(RepoRoot)tools\CertificationServer</LocalDebuggerWorkingDirectory>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) cert</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean cert</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\CertificationServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <LocalDebuggerCommand>$(RepoRoot)build\bin\CertificationServer.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(RepoRoot)tools\CertificationServer\target\debug\</OutDir>
+    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>cargo build --manifest-path "$(RepoRoot)tools\CertificationServer\Cargo.toml"</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>cargo clean --manifest-path "$(RepoRoot)tools\CertificationServer\Cargo.toml" &amp;&amp; cargo build --manifest-path "$(RepoRoot)tools\CertificationServer\Cargo.toml"</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>cargo clean --manifest-path "$(RepoRoot)tools\CertificationServer\Cargo.toml"</NMakeCleanCommandLine>
-    <NMakeOutput>$(RepoRoot)tools\CertificationServer\target\debug\CertificationServer.exe</NMakeOutput>
-    <LocalDebuggerCommand>$(RepoRoot)tools\CertificationServer\target\debug\CertificationServer.exe</LocalDebuggerCommand>
-    <LocalDebuggerWorkingDirectory>$(RepoRoot)tools\CertificationServer</LocalDebuggerWorkingDirectory>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 cert</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean cert</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\CertificationServer.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\CertificationServer.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="..\tools\CertificationServer\Cargo.toml" />
-    <None Include="..\tools\CertificationServer\README.md" />
-    <None Include="..\tools\CertificationServer\Config\Certification.example.xml" />
-    <None Include="..\tools\CertificationServer\src\billing.rs" />
-    <None Include="..\tools\CertificationServer\src\cert_server.rs" />
-    <None Include="..\tools\CertificationServer\src\config.rs" />
-    <None Include="..\tools\CertificationServer\src\constants.rs" />
-    <None Include="..\tools\CertificationServer\src\crash_report.rs" />
-    <None Include="..\tools\CertificationServer\src\db.rs" />
-    <None Include="..\tools\CertificationServer\src\lib.rs" />
-    <None Include="..\tools\CertificationServer\src\logging.rs" />
-    <None Include="..\tools\CertificationServer\src\main.rs" />
-    <None Include="..\tools\CertificationServer\src\massive.rs" />
-    <None Include="..\tools\CertificationServer\src\packet.rs" />
-    <None Include="..\tools\CertificationServer\src\security.rs" />
-    <None Include="..\tools\CertificationServer\src\topology.rs" />
-    <None Include="..\tools\CertificationServer\tests\crash_report.rs" />
-    <None Include="..\tools\CertificationServer\tests\loopback.rs" />
-    <None Include="..\tools\CertificationServer\tests\original_binaries.rs" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\BillingServer.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\CertDB.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\CertificationMainProcess.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\CertificationServer.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\CertificationServer\WinMain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\JMX_CommonServers\CertificationServer\BillingServer.h" />
+    <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertDB.h" />
+    <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertificationMainProcess.h" />
+    <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertificationServer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

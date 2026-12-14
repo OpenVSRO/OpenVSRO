@@ -117,9 +117,12 @@ void CRTSocket::ResolveSocketHierarchy()
     for (LList<CPrimNode*>::Type::iterator it = m_pPrimitive->m_children.begin();
          it != m_pPrimitive->m_children.end(); ++it)
     {
+        // A child primitive without a socket in the branch is left out (the original files the NULL
+        // and recurses into it).
         CRTSocket* pChild = m_pBranch->FindSocket(*(*it)->GetName());
+        if (!pChild)
+            continue;
         m_children.push_back(pChild);
-        // BUG(CL-1966): a child primitive without a socket in the branch recurses into NULL.
         pChild->ResolveSocketHierarchy();
     }
 }

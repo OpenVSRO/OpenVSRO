@@ -7,14 +7,18 @@
 // The ancestor nDepth levels up from pStart: depth 1 is pStart itself, every further level is the
 // source element of the current element's group; depth 0 selects nothing. A negative depth is
 // taken as 1 (no climb) by the callers that pass it here.
-// BUG(CL-2049): a chain shorter than the requested depth dereferences null; no bounds check.
+// A chain shorter than the requested depth selects nothing (the original dereferences NULL).
 static CEFElement* SelectAncestor(CEFElement* pStart, int nDepth)
 {
     if (nDepth == 0)
         return NULL;
     CEFElement* pElement = pStart;
     for (int nLevel = nDepth - 1; nLevel > 0; --nLevel)
+    {
+        if (!pElement || !pElement->m_pGroup)
+            return NULL;
         pElement = pElement->m_pGroup->m_pSourceElement;
+    }
     return pElement;
 }
 
@@ -45,11 +49,13 @@ char CEFGroup::RequestRetirement()
 }
 
 // 0xC879F0
-// BUG(CL-2050): the source element's count drops without a zero check.
+// The source element's count drops only above 0, and its retirement is dispatched once (the original
+// has neither check).
 void CEFGroup::OnRetirementReady()
 {
     CEFElement* pSource = m_pSourceElement;
-    if (pSource->m_referenceCount-- == 1 && pSource->m_retirementRequested == 1)
+    if (pSource->m_referenceCount != 0 && pSource->m_referenceCount-- == 1
+        && pSource->m_retirementRequested == 1 && !pSource->m_retirementDispatched)
     {
         pSource->m_retirementDispatched = 1;
         pSource->OnRetirementReady();

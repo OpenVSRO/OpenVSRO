@@ -130,7 +130,7 @@ static void CollectCharacterConditions(DWORD dwSub, LVector<int>::Type& out)
         out.push_back(4);
 
     // quirk: HP ratio divides by the max-HP stat (+0x458) with no zero check. When it is 0 the result
-    // is +inf/NaN; the <= 0.99 compare is false either way, so the branch is simply skipped. BUG(CL-1002).
+    // is +inf/NaN; the <= 0.99 compare is false either way, so the branch is simply skipped.
     double dRatio = static_cast<double>(g_pLocalPlayer->GetClampedHealth())
                   / static_cast<double>(g_pLocalPlayer->m_dwMaxHealth);
     if (dRatio <= 0.99)
@@ -263,9 +263,10 @@ BOOL CEventGuideManagerCore::AddCondition(SEventGuideCondition* pEntry)
     if (!pEntry)
         return TRUE;
     // map[category][condition] = pEntry. The inner map is created on demand; the insert is a unique
-    // insert, so a duplicate (category, condition) leaves the new record unowned. BUG(CL-1002).
-    m_mapConditions[pEntry->dwCategory].insert(
-        std::make_pair(pEntry->dwCondition, pEntry));
+    // insert, so a duplicate (category, condition) keeps the first record and frees the new one.
+    if (!m_mapConditions[pEntry->dwCategory].insert(
+            std::make_pair(pEntry->dwCondition, pEntry)).second)
+        free(pEntry);
     return TRUE;
 }
 

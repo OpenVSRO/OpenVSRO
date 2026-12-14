@@ -267,7 +267,6 @@ LRESULT CAlarmWindow::OnNotify(WPARAM control, LPARAM notification)
     SetTextColor(dc, RGB(0, 0, 0));
     const UINT alignment = SetTextAlign(dc, TA_LEFT | TA_TOP);
     // The original draws at the subitem index along Y (0x10001C5B).
-    // BUG(SMCCG-001): keep the displayed list text literal.
     TextOutA(dc, bounds.left, item.iSubItem, text, static_cast<int>(strlen(text)));
     SetTextAlign(dc, alignment);
     SetTextColor(dc, RGB(0, 0, 0));
@@ -308,7 +307,6 @@ void CAlarmWindow::SetItemTextToList(int index, int column, const char* format, 
     if (static_cast<unsigned>(_vsnprintf_s(text, sizeof(text), sizeof(text) - 1, format, args)) > 4094)
         text[4095] = '\0';
     va_end(args);
-    // BUG(SMCCG-001): keep the formatted result literal when passing it to the control.
     LVITEMA item = {0};
     item.mask = LVIF_TEXT;
     item.iItem = index;

@@ -14,8 +14,9 @@ enum
     HONOR_POINT_MAX = 2000000000
 };
 
-// 0x1002CCD0: los puntos de honor quedan sin inicializar (los fija quien abre el diálogo).
+// 0x1002CCD0
 CTrainingCampMemberHonorPointEditDlg::CTrainingCampMemberHonorPointEditDlg()
+    : m_honorPoint(0), m_newHonorPoint(0)
 {
     m_dwParam = IDD_HONOR_POINT_EDIT;
 }
@@ -38,12 +39,13 @@ LRESULT CTrainingCampMemberHonorPointEditDlg::OnInitDialog(WPARAM wParam, LPARAM
 // 0x1002CC00
 LRESULT CTrainingCampMemberHonorPointEditDlg::OnOK(WPARAM wParam, LPARAM lParam)
 {
-    // BUG(SMCUE-053): el resultado de la lectura se ignora y el diálogo se cierra con IDOK
-    // aunque el valor no sea numérico o pase del máximo (solo avisa de lo segundo).
-    ReadUserEditNumber(GetItemText(IDC_NEW_HONOR_POINT), m_newHonorPoint);
-    if (m_newHonorPoint > static_cast<DWORD>(HONOR_POINT_MAX))
+    if (!ReadUserEditNumber(GetItemText(IDC_NEW_HONOR_POINT), m_newHonorPoint)
+        || m_newHonorPoint > static_cast<DWORD>(HONOR_POINT_MAX))
+    {
         MessageBoxA(NULL, "Invalid Honor Point Value! 0 ~ 2000000000", "HonorPoint Check!",
                     MB_ICONWARNING);
+        return 0;
+    }
     return CWin32Dialog::OnOK(wParam, lParam);
 }
 

@@ -164,17 +164,18 @@ DWORD CThreadManager::NextThreadKey()
 // Stops and deletes every thread, last key first.
 void CThreadManager::DestroyAllThreads()
 {
-    if (m_mapThreads.empty())
-        return;
-
-    for (ThreadMap::reverse_iterator it = m_mapThreads.rbegin(); it != m_mapThreads.rend(); ++it)
+    // Do not expose already deleted controls to workers finishing their last job.
+    ThreadMap threads;
+    {
+        CSingleLockBS lock(&m_cs, TRUE);
+        threads.swap(m_mapThreads);
+    }
+    for (ThreadMap::reverse_iterator it = threads.rbegin(); it != threads.rend(); ++it)
     {
         CThreadControl* pThread = it->second;
         pThread->Stop();
-        if (pThread)
-            delete pThread;
+        delete pThread;
     }
-    m_mapThreads.clear();
 }
 
 // Called with m_cs held.
@@ -333,10 +334,15 @@ BOOL CThreadManager::StopThreads(CTask* pOwner)
             ++it;
             continue;
         }
+        // Detach before joining. A worker may use the manager while leaving its job.
+        const DWORD dwKey = it->first;
+        m_mapThreads.erase(it);
+        lock.Unlock();
         if (!StopOne(pThread))
             BS_THREAD_TRACE(pThread);
-        m_mapThreads.erase(it++);
         delete pThread;
+        lock.Lock();
+        it = m_mapThreads.upper_bound(dwKey);
     }
     return TRUE;
 }

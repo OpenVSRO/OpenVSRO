@@ -104,12 +104,11 @@ CBuyBackList::~CBuyBackList()
 // sub_42AF00
 BYTE CBuyBackList::Add(CInstanceItem* pItem, __int64 nPrice, short nCount, __int64 nValue)
 {
-    // BUG(GS-100): the oldest item of a full list is dropped before the new one is checked.
-    if (!m_vecItems.empty() && (int)m_vecItems.size() == MAX_ITEMS)
-        m_vecItems.erase(m_vecItems.begin());
     CBuyBackItem item;
     if (!item.Init(pItem, nCount, nPrice, nValue))
         return 0xFF;
+    if (m_vecItems.size() == MAX_ITEMS)
+        m_vecItems.erase(m_vecItems.begin());
     m_vecItems.push_back(item);
     return (BYTE)m_vecItems.size();
 }
@@ -156,14 +155,18 @@ WORD CBuyBackList::BuyBack(CGObjPC* pPC, CMsg* pMsg)
     m_vecItems.erase(m_vecItems.begin() + byIndex);
 
     AQ_StorageUpdater* pJob = AQ_StorageUpdater::Alloc();
-    if (pJob->Init(&updater) && GameDBJob_Post(pJob, 1))
+    // Only a job that fails its Init goes back to the pool here: GameDBJob_Post gives a job it
+    // cannot post back itself (the original returns it a second time).
+    BOOL bInit = pJob->Init(&updater);
+    if (bInit && GameDBJob_Post(pJob, 1))
     {
         GetSingleton_CLogBuilder()->LogStorageUpdate(&updater);
         return 1;
     }
     updater.m_byOperation = 0xFF;
     pInventory->RemoveItemByUpdate(&updater, 1);
-    pJob->ReturnToPool();
+    if (!bInit)
+        pJob->ReturnToPool();
     return 0x1811;
 }
 

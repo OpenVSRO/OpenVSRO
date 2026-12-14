@@ -602,8 +602,6 @@ POINT* CNIFEdit::GetCharacterPosition(POINT* pOut, int nIndex)
     if ( HasEditStyle(EDIT_STYLE_MULTILINE) )
     {
         nScrolled = m_pScrollBar->m_nPos * (m_font.m_nLineSpacing + m_font.m_pFont->pointSize);
-        // BUG(CL-1308): the scrolled height is taken off the text rect itself, once per call.
-        m_fTextTop = m_fTextTop - (float)nScrolled;
     }
     CNGFontTexture::SExtent16 extent;
     m_font.MeasureText(&extent, nIndex);
@@ -800,7 +798,8 @@ void CNIFEdit::PositionImeCandidateWindow()
 // slot 47 (0x47C7C0)
 char CNIFEdit::SetText(const wchar_t* pszText)
 {
-    if ( !pszText && !HasEditStyle(EDIT_STYLE_NUMERIC) )
+    // NULL gives 0 for every box (the original goes on with it in a numeric box).
+    if ( !pszText )
         return 0;
 
     m_strMultiByte.clear();
@@ -813,7 +812,6 @@ char CNIFEdit::SetText(const wchar_t* pszText)
             ImmReleaseContext(m_hEdit, hImc);
         }
     }
-    // BUG(CL-1307): a NULL text of a numeric box is dereferenced here.
     const bool bChanged = m_wstrText.compare(0, m_wstrText.size(), pszText, wcslen(pszText)) != 0;
     LWString strText(pszText);
     if ( HasEditStyle(EDIT_STYLE_GROUPED) && HasEditStyle(EDIT_STYLE_NUMERIC) && wcslen(pszText) )
@@ -1137,9 +1135,9 @@ char CNIFEdit::DispatchInputTree(MSG* pMsg)
     case WM_RBUTTONUP:
         if ( pMsg->pt.x < nLeft || pMsg->pt.x > nRight || pMsg->pt.y < nTop || pMsg->pt.y > nBottom )
         {
-            // BUG(CL-1309): no test for a missing focus window.
+            // Without a focus window there is nothing to leave (the original reads through NULL).
             CGWnd* pFocus = CGWnd::GetFocusWindow();
-            if ( pFocus->GetWindowId() == GetWindowId() )
+            if ( pFocus && pFocus->GetWindowId() == GetWindowId() )
             {
                 ::SetFocus(GetGameWindow());
                 GetParent()->SetFocusWindow();

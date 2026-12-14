@@ -189,8 +189,7 @@ int AJStateChanger::Update(float fElapsed)
         {
         case AJ_TARGET_TOWN:
             pOwner->ReturnToTown(0);
-            // BUG(GS-005): 1 keeps the job; the town return runs again on every later pass.
-            return 1;
+            return 0;
         case AJ_TARGET_RECORD_48:
             if (!m_pTarget)
                 return 0;

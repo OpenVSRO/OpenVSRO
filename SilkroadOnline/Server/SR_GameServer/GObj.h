@@ -922,6 +922,7 @@ C_ASSERT(sizeof(GOBJ_POS_ANGLE) == 0x0E);
 
 // sub_4885A0 (__cdecl; CGObjCOS_Pet::vf386, sub_526090): atan2(fY, fX) as a float.
 float GameMath_Atan2(float fY, float fX);
+void GameMath_OffsetXZ(Vector3* pPos, float fAngle, float fDistance);
 
 // ---------------------------------------------------------------------------------------------
 // GObjFactory.cpp

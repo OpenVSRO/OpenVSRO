@@ -52,10 +52,12 @@ HRESULT CArrayList::Add(void* pEntry)
     return S_OK;
 }
 
-// 0xBAFAF0. eax: memmove's destination (void here). BUG(CL-013): no range check: an entry at or
-// past the end (or any entry of an empty list) wraps the unsigned byte count of the move.
+// 0xBAFAF0. eax: memmove's destination (void here). An entry at or past the end is ignored (the
+// original has no range check and wraps the unsigned byte count of the move).
 void CArrayList::Remove(UINT Entry)
 {
+    if (Entry >= m_NumEntries)
+        return;
     m_NumEntries--;
     BYTE* pData = (BYTE*)m_pData + Entry * m_BytesPerEntry;
     memmove(pData, pData + m_BytesPerEntry, (m_NumEntries - Entry) * m_BytesPerEntry);

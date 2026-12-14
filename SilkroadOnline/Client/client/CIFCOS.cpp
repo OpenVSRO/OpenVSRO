@@ -228,8 +228,8 @@ void CIFCOS::SelectTab(BYTE nTab)
         break;
     }
 
-    // BUG(CL-2129): the original reads the "disabled" byte of m_apTabs[nTab] unchecked; for TAB_NONE (a
-    // first SetCosId with TAB_NONE) that is the info page pointer stored after the array.
+    // The "disabled" byte is read only for a tab in the array (the original reads it for TAB_NONE too,
+    // the info page pointer stored after the array).
     if ( nTab < TAB_COUNT && m_apTabs[nTab]->IsDisabled() )
         nTab = TAB_INFO;
     switch ( nTab )

@@ -541,6 +541,8 @@ void CMainProcess::OnMsg_B80B(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 void CMainProcess::StartAdminQueryJob(AQ_Base* pJob, WORD wOpcode, CMsg* pMsg, DWORD dwRelayID)
 {
+    if (!pJob)
+        return;
     if (pJob->ReadRequest(pMsg, dwRelayID))
     {
         GetSingleton_CMainProcess()->SendOverlapJob(pJob, m_pOverlapProcessTask);

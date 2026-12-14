@@ -45,7 +45,7 @@ END_MESSAGE_MAP()
 
 void CToolBarButton::PreSubclassWindow()
 {
-    SetWinHelpHandCursor(m_hWnd, BM_SETIMAGE, m_hCursor, MAX_PATH);
+    SetHandCursor(m_hWnd, BM_SETIMAGE, m_hCursor);
 }
 
 void CToolBarButton::CreateBackBuffers()
@@ -141,15 +141,19 @@ int CToolBarButton::OnCreate(LPCREATESTRUCT lpCreateStruct)
     return 0;
 }
 
-// BUG(LD-164): the underlined font is never deleted.
 void CToolBarButton::OnClose()
 {
+    DeleteMemDC(m_dcBack);
+    DeleteMemDC(m_dcBg);
     DeleteObject(m_hFont);
+    DeleteObject(m_hFontHover);
     CButton::OnClose();
 }
 
-BOOL CToolBarButton::OnSetCursor(CWnd*, UINT, UINT)
+BOOL CToolBarButton::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 {
+    if (!m_hCursor)
+        return CButton::OnSetCursor(pWnd, nHitTest, message);
     ::SetCursor(m_hCursor);
     return TRUE;
 }

@@ -24,9 +24,9 @@ extern SGWndRuntimeClass g_CPSMissionRuntimeClass;   // 0x00EED874  the game
 const wchar_t* CPSQuickStart::s_pszServer   = L"\ub0b4\ubd80\ud14c\uc2a4\ud2b8";
 const wchar_t* CPSQuickStart::s_pszAccount  = L"\uc804\ubcd1\uaddc";
 const wchar_t* CPSQuickStart::s_pszPassword = L"1";
-// 0x00EECC1C: no string; the original holds 0xFFFFFFFF here (nothing writes it).
-// BUG(CL-2040): the character list answer builds a string from this pointer and faults.
-const wchar_t* CPSQuickStart::s_pszCharacter = reinterpret_cast<const wchar_t*>(~(UINT_PTR)0);
+// 0x00EECC1C: the original holds 0xFFFFFFFF here (nothing writes it), so the character list answer
+// faults building a string from it; the rewrite joins with an empty name.
+const wchar_t* CPSQuickStart::s_pszCharacter = L"";
 
 namespace
 {
@@ -265,7 +265,6 @@ int CPSQuickStart::ReturnZeroForArgument(void* pArg)
         }
         else if ( byAction == CHARACTER_LIST )
         {
-            // BUG(CL-2041): the entries are never deleted (only the vector is freed).
             LVector<SCharacterListEntry*>::Type vecCharacters;
             vecCharacters.clear();
             BYTE byCount = 0;
@@ -300,6 +299,8 @@ int CPSQuickStart::ReturnZeroForArgument(void* pArg)
                 msg.WriteWideString(strName.c_str());
                 SendNetMessage(&msg);
             }
+            for ( int i = 0; i < nCount; ++i )
+                delete vecCharacters.at(i);
             AdjustInputLockCount(1);
         }
         AdjustInputLockCount(0);

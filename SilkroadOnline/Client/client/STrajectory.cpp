@@ -41,12 +41,13 @@ void STrajectory::Initialize(const Vector3* pFrom, const Vector3* pTo, float fAn
 {
     vPos = *pFrom;
     // The direction away from the target in the X-Z plane, turned by fAngle.
-    // BUG(CL-2044): the second line of the rotation uses the already rotated x.
+    // (The original's second line reads the already rotated x.)
     D3DXVECTOR3 vDirection(pFrom->x - pTo->x, 0.0f, pFrom->z - pTo->z);
     const float fSin = (float)sin(fAngle);
     const float fCos = (float)cos(fAngle);
-    vDirection.x = vDirection.z * fSin + vDirection.x * fCos;
-    vDirection.z = -fSin * vDirection.x + fCos * vDirection.z;
+    const float fX = vDirection.x;
+    vDirection.x = vDirection.z * fSin + fX * fCos;
+    vDirection.z = -fSin * fX + fCos * vDirection.z;
     vDirection.y = 0.0f;
     D3DXVec3Normalize(&vDirection, &vDirection);   // Vector3::Normalize 0x410CD0
     vDirection.y = (float)((double)(rand() % 400) / 1000.0 + 0.1f);

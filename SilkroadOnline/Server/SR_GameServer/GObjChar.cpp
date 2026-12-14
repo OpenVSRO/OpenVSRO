@@ -628,12 +628,9 @@ void CGObjChar::OnRelationNotify(CGObjChar* pChar, DWORD dwFlags)
 {
     if (IsPC() != 1)
         BSAssertFail();
-    if (dwFlags & 2)
+    if ((dwFlags & 2) && pChar->IsPC() != 1)
     {
         // A COS only for its owner.
-        // BUG(GS-490): a player returns here, so bit 0 (the position) is never sent for it.
-        if (pChar->IsPC() == 1)
-            return;
         if (pChar->IsCOS() == 1 && static_cast<CGObjCOS*>(pChar)->GetOwner() != this)
             return;
         CMsg* pMsg = AllocMsgForPeer(0x3057);
@@ -1798,12 +1795,13 @@ void CGObjChar::DistributePartyEvent(GOBJ_PARTY_SHARE* pShare, CGObjChar* pTarge
         {
             for (int i = 0; i < (int)byCount; ++i)
             {
-                // BUG(GS-491): byNext only moves on for a member found on this server; a member
-                // whose turn it is and who is not here keeps the turn, so nobody gets the event.
                 CGObjChar* pMember =
                     (CGObjChar*)GObj_Cast(CGame::FindPCByJID(pShare->vecMemberJID.at(pShare->byNext)));
                 if (!pMember)
+                {
+                    pShare->byNext = NextShareIndex(pShare->byNext, byCount);
                     continue;
+                }
                 if (IsInShareRange(pTarget, pMember))
                 {
                     pMember->RaiseEvent2(byKind, dwEventID, this);

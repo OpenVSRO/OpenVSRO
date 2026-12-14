@@ -203,7 +203,7 @@ struct RefCustomizingReservedItemDropEntry
 {
     BYTE             b00;                        // +0   below 9
     DWORD            dw04;                       // +4   at most 4
-    BYTE             GroupID;                    // +8   0..16
+    BYTE             GroupID;                    // +8   0..15
     DWORD            adw0C[5];                   // +C
 };
 
@@ -221,7 +221,7 @@ C_ASSERT(sizeof(RefCustomizingReservedItemDropRow) == 0x24);
 
 enum
 {
-    REF_CUSTOMIZING_DROP_GROUP_COUNT = 16,      // the vectors of RefObjChar; the rows allow 0..16
+    REF_CUSTOMIZING_DROP_GROUP_COUNT = 16,      // the vectors of RefObjChar
 };
 
 // The drop vectors of a monster (RefObjChar +0x288 / +0x298 / +0x2A8).

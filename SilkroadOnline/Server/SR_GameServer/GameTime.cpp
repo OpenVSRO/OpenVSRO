@@ -171,7 +171,10 @@ const BYTE* CReferenceData::Find0D0(DWORD dwID)
 // sub_425E30 (the map +0xC3C)
 const BYTE* CReferenceData::FindWorld(WORD wWorldID)
 {
-    return FindByID(reinterpret_cast<RefByIDMap&>(m_mapGameWorldBindGameWorldGroup), wWorldID);
+    RefTriggerBindUniqueMap::const_iterator it = m_mapGameWorldBindGameWorldGroup.find(wWorldID);
+    if (it == m_mapGameWorldBindGameWorldGroup.end())
+        return NULL;
+    return reinterpret_cast<const BYTE*>(it->second);
 }
 
 // sub_425E10

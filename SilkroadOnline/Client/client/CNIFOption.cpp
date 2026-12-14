@@ -83,7 +83,6 @@ namespace
     const int   kDefaultVolume = 50;
     const LONG  kMutedVolume = -10000;
     const int   kVolumeTrackLength = 452;
-    const BYTE  kBeginnerMarkMaxLevel = 19;    // the beginner mark is on by default up to this level
 
     // pRoot's child nId1, then that one's child nId2 (both CNIFWnd::FindChildById).
     template <class T>
@@ -586,10 +585,9 @@ void CNIFOption::RefreshGraphicsRows()
 
 // The resolution combo selects the row whose display mode has the current configuration's resolution;
 // the row, or -1 when none matches (LoadGraphicsSettings 0x5FE330 also takes it as the applied row).
-// BUG(CL-2023): the original walks m_listDisplayModes (every looked-up mode, duplicates included) and
-// reads the row's item data without testing GetItemData: past the last row it compares the previous
-// row's (or, without rows, an uninitialised) pointer, and with no matching row its checked list
-// iterator runs past the end.
+// The walk ends with the rows (the original walks m_listDisplayModes, every looked-up mode with
+// duplicates, and reads the row's item data without testing GetItemData: past the last row it
+// compares the previous row's, or an uninitialised, pointer).
 int CNIFOption::SelectConfigResolution()
 {
     const SDisplayConfig& config = GetCurrentConfig();
@@ -598,8 +596,11 @@ int CNIFOption::SelectConfigResolution()
     for ( LList<D3DDISPLAYMODE*>::Type::iterator it = m_listDisplayModes.begin(); it != m_listDisplayModes.end();
           ++it, ++nRow )
     {
-        m_listCtrl.GetItemData(nRow, &dwModeData);
+        if ( !m_listCtrl.GetItemData(nRow, &dwModeData) )
+            break;
         const D3DDISPLAYMODE* pMode = reinterpret_cast<const D3DDISPLAYMODE*>(dwModeData);
+        if ( !pMode )
+            continue;
         if ( config.nScreenWidth == (int)pMode->Width && config.nScreenHeight == (int)pMode->Height )
         {
             m_pResolutionCombo->SetSelection(nRow);
@@ -1112,7 +1113,8 @@ void CNIFOption::LoadGameSettings()
     m_aViewOption[2].bChecked = options.bShowMonsterNames;
     m_aViewOption[3].bChecked = options.bShowNpcNames;
     m_aViewOption[4].bChecked = options.bShowGuildNames;
-    m_aViewOption[VIEW_BEGINNER_MARK].bChecked = g_pLocalPlayer->HasNameFlag();
+    m_aViewOption[VIEW_BEGINNER_MARK].bChecked = g_pLocalPlayer && g_pLocalPlayer->HasNameFlag();
+    m_aViewOption[VIEW_BEGINNER_MARK].bEnabled = SGameOptions::CanEnableBeginnerMark();
     m_aViewOption[6].bChecked = options.bShowSiegeIcons;
     m_aViewOption[7].bChecked = options.bShowOwnBars;
     m_aViewOption[8].bChecked = options.bShowCosBars;
@@ -1177,7 +1179,7 @@ void CNIFOption::ResetGameOptions()
 {
     for ( int i = 0; i <= 4; ++i )
         m_aViewOption[i].bChecked = 1;
-    const BYTE bBeginner = g_pLocalPlayer->GetMaxLevel() > kBeginnerMarkMaxLevel ? 0 : 1;
+    const BYTE bBeginner = SGameOptions::CanEnableBeginnerMark();
     m_aViewOption[VIEW_BEGINNER_MARK].bChecked = bBeginner;
     m_aViewOption[VIEW_BEGINNER_MARK].bEnabled = bBeginner;
     m_aGameOption[6].bChecked = 0;

@@ -198,7 +198,10 @@ void CGFontTexture::ClearMaskSlot(int nSlot, DWORD dwMask)
     case SLOT_DISABLED:
         m_adwMaskSlot[(BYTE)nSlot] &= ~dwMask;
         break;
-    // BUG(CL-1312): no SLOT_CURRENT case: removing bits from the current style alone does nothing.
+    case SLOT_CURRENT:   // not in the original (the call did nothing)
+        m_nStyle &= ~dwMask;
+        RefreshText();
+        break;
     case SLOT_ALL:
         ClearMaskSlot(SLOT_NORMAL, dwMask);
         ClearMaskSlot(SLOT_HOVER, dwMask);
@@ -330,8 +333,13 @@ void CGFontTexture::RefreshText()
 void CGFontTexture::GetText(LWString* pOut)
 {
     pOut->clear();
+    // A character without a glyph (NULL) is skipped, as in the other walks (the original reads
+    // through it).
     for ( LList<SGFontChar*>::Type::iterator it = m_listGlyphs.begin(); it != m_listGlyphs.end(); ++it )
-        pOut->append(1, (*it)->wChar);   // BUG(CL-1311): a NULL glyph (character without a glyph) crashes
+    {
+        if ( *it )
+            pOut->append(1, (*it)->wChar);
+    }
 }
 
 // 0x8B4600

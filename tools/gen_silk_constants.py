@@ -9,8 +9,8 @@ your own copy of SR_GameServer.exe and writes that line:
     py tools\gen_silk_constants.py <path to SR_GameServer.exe> [path to Server.cfg]
 
 Without a Server.cfg path it uses the Server.cfg next to the exe. Any build of SR_GameServer.exe
-whose GetSilkData has the same shape is accepted. The billing side (tools/CertificationServer,
-SilkHashKey of Certification.xml) must use the same key.
+whose GetSilkData has the same shape is accepted. The billing side (CertificationServer,
+SilkDataHashKey of its Certification block) must use the same key.
 
 Where the value is: GetSilkData formats "%d.%d.%d.%d.%s" with the key as the last argument, so the
 key string is pushed (push imm32) a few instructions before the format string (0x6A19CE and

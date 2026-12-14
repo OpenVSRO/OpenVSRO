@@ -89,3 +89,17 @@ C_ASSERT(FIELD_OFFSET(EDA_ShowMsg, m_by08) == 0x08);
 C_ASSERT(FIELD_OFFSET(EDA_ShowMsg, m_vecText) == 0x0C);
 
 C_ASSERT(sizeof(EDA_ShowMsg) == 0x1C);
+
+// The actions are freed through their common base, which has no virtual destructor: the binary
+// hands them to free and leaks the texts of an EDA_ShowMsg. A show-message action, the only one
+// with members to destroy, is deleted through its own type.
+inline void EDA_Delete(ED_Action* pAction)
+{
+    EDA_ShowMsg* pShowMsg = dynamic_cast<EDA_ShowMsg*>(pAction);
+    if (pShowMsg)
+    {
+        delete pShowMsg;
+        return;
+    }
+    delete pAction;
+}

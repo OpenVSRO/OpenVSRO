@@ -22,6 +22,8 @@ static const char* const s_aszPunishmentType[PUNISHMENT_TYPE_COUNT] =
 // 0x1001E530
 const char* Punishment_GetTypeName(BYTE byType)
 {
+    if (byType < 1 || byType > PUNISHMENT_TYPE_COUNT)
+        return "";
     return s_aszPunishmentType[byType - 1];
 }
 

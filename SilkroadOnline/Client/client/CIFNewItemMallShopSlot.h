@@ -185,7 +185,7 @@ public:
     CIFSlotView*                m_apTabColumns[TAB_COLUMN_COUNT];       // +0x420 BuildSubcategoryItems'
                                                         //        pages from [1] (scratch)
     CIFSlotView*                m_apSpecialColumns[SPECIAL_LIST_COUNT]; // +0x820
-    CIFSlotView*                m_apHotColumns[HOT_COLUMN_COUNT];       // +0x838 (see BUG(CL-2159))
+    CIFSlotView*                m_apHotColumns[HOT_COLUMN_COUNT];       // +0x838
     CIFSlotView*                m_pSearchColumn;        // +0x850 control 0x1FFFFFF
     CIFSlotView*                m_pHotColumn;           // +0x854
     CIFSlotView*                m_pBasketColumn;        // +0x858

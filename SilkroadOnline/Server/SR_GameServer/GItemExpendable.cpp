@@ -79,6 +79,12 @@
 namespace
 {
 
+// 0x4A1B20 reads the same 256 bytes in either direction for guild and alliance crests.
+struct GuildCrestData
+{
+    BYTE ab[0x100];
+};
+
 const char s_szGItemExpendableFile[] =
     "D:\\WORK2005\\Source\\SilkroadOnline\\Server\\SR_GameServer\\GItemExpendable.cpp";
 
@@ -404,7 +410,7 @@ void CPotionRecovery::Add(BOOL bOverTime, int nHP, int nMP)
     {
         int nMaxHP = pOwner->GetMaxHP();
         int nCurHP = pOwner->GetCurHP();
-        if (nCurHP + GetQueued(0) <= nMaxHP)
+        if (nCurHP + GetQueued(0) < nMaxHP)
         {
             POTION_RECOVERY entry(nHP);
             nGiveHP = entry.nAmount;
@@ -415,7 +421,6 @@ void CPotionRecovery::Add(BOOL bOverTime, int nHP, int nMP)
     {
         int nMaxMP = pOwner->GetMaxMP();
         int nCurMP = pOwner->GetCurMP();
-        // BUG(GS-450): MP is queued only below the maximum, HP up to and at it.
         if (nCurMP + GetQueued(1) < nMaxMP)
         {
             POTION_RECOVERY entry(nMP);
@@ -1014,15 +1019,13 @@ void CGItemExpendable::UseGuildItem(WORD* pwResult, CMsg* pMsg)
             return;
         }
         WORD wResult = 2;
-        // The 0x104-byte block of the packet (CMsg::Read<CDE_ITEM>, 0x4A1B20).
-        struct CDE_ITEM { BYTE ab[0x104]; };
-        BYTE abBlock[0x104];
+        GuildCrestData crest;
         if (nOp1 == 1)
         {
             if (nOp2 == 1)
             {
-                pMsg->Read(*(CDE_ITEM*)abBlock);
-                wResult = GetSingleton_CGuildManager()->RegisterGuildCrest(pPC, abBlock);
+                pMsg->Read(crest);
+                wResult = GetSingleton_CGuildManager()->RegisterGuildCrest(pPC, crest.ab);
             }
             else if (nOp2 == 2)
             {
@@ -1033,8 +1036,8 @@ void CGItemExpendable::UseGuildItem(WORD* pwResult, CMsg* pMsg)
         {
             if (nOp2 == 1)
             {
-                pMsg->Read(*(CDE_ITEM*)abBlock);
-                wResult = GetSingleton_CGuildManager()->RegisterAllianceCrest(pPC, abBlock);
+                pMsg->Read(crest);
+                wResult = GetSingleton_CGuildManager()->RegisterAllianceCrest(pPC, crest.ab);
             }
             else if (nOp2 == 2)
             {
@@ -1817,16 +1820,12 @@ void CGItemExpendable::SummonSiegeMonster(WORD* pwResult)
                                                     byRarity, 0, 0, 0.0f, 1))
     {
         BSAssertFail();
-        // BUG(GS-452): the code name goes to "%s" as the std::string object itself (0x1C
-        // bytes by value): the format reads its first DWORD, not the text.
-        struct STRING_COPY
-        {
-            DWORD adw[7];
-        } codeName;
-        memcpy(&codeName, pMonster + 0x10, sizeof(codeName));
+        // The text of the code name for "%s" (the binary passes the std::string object itself,
+        // 0x1C bytes by value, and the format reads its first DWORD).
         LogPrintf(0x2000001,
                   "Failed to SpawnNPC. It's Siege Summon Monster. RefObjID : %d, CodeName : %s",
-                  *(const DWORD*)(pMonster + 8), codeName);
+                  *(const DWORD*)(pMonster + 8),
+                  ((const std::string*)(pMonster + 0x10))->c_str());
         *pwResult = 5;
         return;
     }
@@ -3082,6 +3081,7 @@ WORD CGItemExpendable::UseDataStreams(CGObjPC* pPC, int* pnMinutes)
         switch (dwTag)
         {
         case DATA_STREAM_BCS1:
+        case DATA_STREAM_BFI1:
             pItem->NotifyTimedJob(pPC, 0x79, dwTag, 0, dwID);
             break;
         case DATA_STREAM_PSU1:
@@ -3089,10 +3089,8 @@ WORD CGItemExpendable::UseDataStreams(CGObjPC* pPC, int* pnMinutes)
             pItem->NotifyTimedJob(pPC, 0x6E, dwTag, 0, dwID);
             break;
         case DATA_STREAM_UIL1:
-        case DATA_STREAM_BFI1:
         case DATA_STREAM_UQL1:
             // The low byte of UsedObjectLimit::m_nValue2 (+0x2C).
-            // BUG(GS-473): a BFI1 tag is a BUFF_ITEM of 0x2C bytes; the byte is read past it.
             pItem->NotifyTimedJob(pPC, 0x79, dwTag, *((const BYTE*)pStream + 0x2C),
                                  dwID);
             break;
@@ -3108,13 +3106,16 @@ WORD CGItemExpendable::UseResurrection(DWORD dwAmount, CGObjChar* pPC, DWORD dwE
     if (GObj_Cast(pPC)->GetLifeState() != 2)
         return 6279;
 
-    DWORD dwLostExp = (DWORD)abs((int)static_cast<CGObjPC*>(pPC)->m_dwLostExp); // +0x1CE0
+    DWORD dwLostExp = static_cast<CGObjPC*>(pPC)->m_dwLostExp;
+    if (dwLostExp & 0x80000000u)
+        dwLostExp = 0u - dwLostExp;
     pPC->ReturnToTown(1);
     float fRate = (float)((double)dwExpRate / 100.0);
     if (GObj_Cast(pPC)->m_pLifeState[0x0C] == 2)
         fRate = (float)(fRate * 0.5);
     float fExp = (float)((double)dwLostExp * fRate);
-    DWORD dwExp = (DWORD)(int)fExp;
+    // 0x49FFC2 truncates to a signed qword before taking the low DWORD.
+    DWORD dwExp = (DWORD)(__int64)fExp;
     float fRest = (float)(fExp - (double)dwExp);
     if (fRest > 0.000001f)
         ++dwExp;
@@ -3538,9 +3539,7 @@ DWORD RefValueListMap_Get(const std::string& strKey, RefValueListMap* pMap, BYTE
     if (it == pMap->end())
         return 0;
     std::vector<DWORD>* pList = it->second;
-    // BUG(GS-471): the size is checked against byIndex, the entry read is byIndex - 1: the last
-    // entry is never returned and byIndex 0 throws out_of_range.
-    if (pList->size() <= byIndex)
+    if (!pList || !byIndex || byIndex > pList->size())
         return 0;
     return pList->at(byIndex - 1);
 }
