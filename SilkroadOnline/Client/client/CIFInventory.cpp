@@ -1653,7 +1653,10 @@ char CIFInventory::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
         break;
     }
 
-    if ( !bSourceKnown )   // Not in the original (fix): return 1;
+    // Not in the original (fix): no source slot was resolved for this drag, so nothing is sent
+    // (the original sent the unset stack value as the source slot of 0x7034).
+    if ( !bSourceKnown )
+        return 1;
     g_pCGInterface->SendItemMovePacket(nKind, nSrcSlot, pTarget->GetSlotKind(), pTarget->m_nSourceIndex, 1, 0);
     return 1;
 }
