@@ -3,7 +3,9 @@
 #include <string.h>
 
 // 0x10016AF0
-CVersionCheck::CVersionCheck() : m_module(NULL), m_getPakName(NULL)
+CVersionCheck::CVersionCheck()
+    : m_module(NULL), m_getPakName(NULL), m_pfnGetFileVersion(NULL),
+      m_pfnGetFileExtVersion(NULL), m_pfnGetPathName(NULL)
 {
 }
 
@@ -30,6 +32,10 @@ bool CVersionCheck::Load()
     }
 
     m_getPakName = reinterpret_cast<GetPakName>(GetProcAddress(m_module, "VDDLL_GetPakName"));
+    // The original Load resolves the other three entries too (and never calls them).
+    m_pfnGetPathName = GetProcAddress(m_module, "VDDLL_GetPathName");
+    m_pfnGetFileVersion = GetProcAddress(m_module, "VDDLL_GetFileVersion");
+    m_pfnGetFileExtVersion = GetProcAddress(m_module, "VDDLL_GetFileExtVersion");
 
     for (int index = 0; ; ++index)
     {
