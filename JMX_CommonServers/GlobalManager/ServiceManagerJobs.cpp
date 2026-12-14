@@ -1182,9 +1182,13 @@ bool COverlapJob_QueryPunishment::Execute()
         if (query.ExecuteFormat("exec _GetUserInfo %d", dwJID) >= 0)
         {
             m_pReply->Write(&dwJID, 4);
-            // Packed SQL text can fill its entire field without a terminator.
-            // GM-006: keep the native TelP/Tel mapping until the second offset is known.
-            static const size_t bounds[] = { 0, 0x14, 0x2A, 0x3A, sizeof(info.ab) };
+            // The _GetUserInfo row is packed at each column's descriptor width:
+            // convert(varchar(20), Name), convert(varchar(6), ''), convert(varchar(16), phone),
+            // convert(varchar(16), mobile), convert(varchar(70), email) -- 128 bytes in all.
+            // The five strings the SMC reads (Name, TelP, Tel, Mobile, Email) are those columns
+            // in order; the original sent the TelP text twice and never sent the phone column
+            // at offset 0x1A. Packed SQL text can fill its entire field without a terminator.
+            static const size_t bounds[] = { 0, 0x14, 0x1A, 0x2A, 0x3A, sizeof(info.ab) };
             char field[sizeof(info.ab) + 1];
             for (size_t i = 0; i + 1 < _countof(bounds); ++i)
             {
@@ -1192,8 +1196,6 @@ bool COverlapJob_QueryPunishment::Execute()
                 memcpy(field, info.ab + bounds[i], width);
                 field[width] = 0;
                 m_pReply->WriteString(field);
-                if (i == 1)
-                    m_pReply->WriteString(field);
             }
             SM_PUNISHMENT_ROW row;
             memset(&query, 0, sizeof(query));
