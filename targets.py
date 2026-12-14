@@ -10,6 +10,7 @@ IDE projects from here as well.
     build.cmd client            sro_client.exe
     build.cmd launcher          Silkroad.exe
     build.cmd replacer          Replacer.exe
+    build.cmd smcinit          SMCInit.exe
     build.cmd gfxfilemanager    GFXFileManager.dll
     build.cmd clean             deletes the configuration's output folder
 
@@ -515,6 +516,27 @@ def describe(b, o):
                'JMX_Library\\BSNet\\security\\BlowFish.cpp']) + [REPLACER_RES] + REPLACER_SYSLIBS,
            manifest=1)
     b.alias('replacer', BIN + '\\Replacer.exe')
+
+    # ------------------------------------------------------------------ SMCInit
+    # SMCInit.exe (tools\SMCInit): the standalone SMC helper. It asks
+    # for the Silkroad client folder and writes the InstallPath registry value SR_UserEdit
+    # reads (HKLM\SOFTWARE\Joymax\Silkroad), and it creates SMC_ServerControl.cfg (the
+    # ServerControl architecture layout, version 2) with the plugin's own figure defaults
+    # for a told shard/machine count.
+    smcinit = b.compiler(CFLAGS, OBJ, {'tools\\SMCInit': 'SMCInit'})
+    SMCINIT_RES = OBJ + '\\SMCInit\\SMCInit.res'
+    b.command(SMCINIT_RES, ['tools\\SMCInit\\SMCInit.rc',
+                              'tools\\SMCInit\\resource.h',
+                              'tools\\SMCInit\\SMCInit.manifest'],
+              'rc /fo%s tools\\SMCInit\\SMCInit.rc' % SMCINIT_RES, 'RC')
+    SMCINIT_SYSLIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib',
+                        'shell32.lib', 'shlwapi.lib', 'ole32.lib', 'uuid.lib']
+    # No manifest=1: SMCInit.rc embeds SMCInit.manifest (requireAdministrator, so
+    # every launch passes the UAC prompt and the HKLM write needs no relaunch).
+    b.link(BIN + '\\SMCInit.exe', LDFLAGS,
+           smcinit(['tools\\SMCInit\\SMCInit.cpp']) +
+           [SMCINIT_RES] + SMCINIT_SYSLIBS)
+    b.alias('smcinit', BIN + '\\SMCInit.exe')
 
     # ------------------------------------------------------------------ GFXFileManager.dll
     # JMX_Library\gfx\GFXFileManager, Joymax build 1.0.0.7 of 2006-07-11: the pack file / plain

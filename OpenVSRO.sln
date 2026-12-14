@@ -55,6 +55,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DownloadServer", "ide\Downl
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Replacer", "ide\Replacer.vcxproj", "{18C6CA7B-0BA1-4F86-B51C-264065C38357}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SMCInit", "ide\SMCInit.vcxproj", "{763E91D6-5A89-47F6-B929-D82819FDDEAF}"
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FarmManager", "ide\FarmManager.vcxproj", "{E7F48A4A-C60E-5611-A3DC-627ED608F567}"
 	ProjectSection(ProjectDependencies) = postProject
 		{D95D79BF-E292-5784-9C10-ED08353F6F12} = {D95D79BF-E292-5784-9C10-ED08353F6F12}

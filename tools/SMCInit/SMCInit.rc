@@ -1,0 +1,38 @@
+// SMCInit.rc: the dialog of SMCInit, the standalone SMC helper. It writes
+// the Silkroad client InstallPath registry value (what SR_UserEdit reads for
+// Setting\gmwpfort.dat) and creates SMC_ServerControl.cfg (the ServerControl
+// architecture layout) with the plugin's own defaults.
+#include "resource.h"
+#include "afxres.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+// requireAdministrator on purpose: every run writes HKLM, so the shell shows
+// the UAC prompt on launch and the writes never need a second elevation.
+1 24 "SMCInit.manifest"
+
+IDD_MAIN DIALOGEX 0, 0, 340, 150
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_DLGMODALFRAME
+CAPTION "SMC Init"
+FONT 8, "MS Shell Dlg", 400, 0, 0x01
+BEGIN
+    LTEXT "Silkroad client folder (sro_client.exe)", IDC_STATIC, 7, 7, 200, 8
+    EDITTEXT IDC_CLIENT_PATH, 7, 17, 260, 14, ES_AUTOHSCROLL
+    PUSHBUTTON "Browse...", IDC_BROWSE_CLIENT, 273, 17, 60, 14
+    LTEXT "SMC folder (SMC_ServerControl.cfg goes here)", IDC_STATIC, 7, 37, 240, 8
+    EDITTEXT IDC_SMC_PATH, 7, 47, 260, 14, ES_AUTOHSCROLL
+    PUSHBUTTON "Browse...", IDC_BROWSE_SMC, 273, 47, 60, 14
+    LTEXT "Shards:", IDC_STATIC, 7, 70, 60, 8
+    EDITTEXT IDC_SHARDS, 67, 67, 40, 14, ES_NUMBER
+    LTEXT "Machines (7 per figure):", IDC_STATIC, 120, 70, 110, 8
+    EDITTEXT IDC_MACHINES, 230, 67, 40, 14, ES_NUMBER
+    CONTROL "Write InstallPath (HKLM\\SOFTWARE\\Joymax\\Silkroad)",
+            IDC_CHK_REGISTRY, "BUTTON", BS_AUTOCHECKBOX | WS_TABSTOP,
+            7, 90, 230, 10
+    CONTROL "Create SMC_ServerControl.cfg (version 2 layout)",
+            IDC_CHK_CFG, "BUTTON", BS_AUTOCHECKBOX | WS_TABSTOP,
+            7, 103, 230, 10
+    PUSHBUTTON "Apply", IDC_APPLY, 223, 123, 50, 14
+    PUSHBUTTON "Close", IDCANCEL, 279, 123, 54, 14
+END
