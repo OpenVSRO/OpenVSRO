@@ -1907,7 +1907,7 @@ void CGObjPC::OnCampBoardRemoveReq(CMsg* pMsg)
 }
 
 // sub_519D10 (__thiscall player): the 0x747F request goes to the shard manager (0xBC00 relay).
-// BUG(GS-877): the relay carries the opcode of the 0x747E answer (0xB47E), not 0xB47F.
+// The original relay uses the 0xB47E answer code. Its protocol is unchanged by the guild chest fix.
 void CGObjPC::OnCampRelayReq(CMsg* pMsg)
 {
     GetSingleton_CGame();
@@ -4548,9 +4548,10 @@ void CGObjPC::OnPartyInviteReq(CMsg* pMsg)
     if (wResult != 1)
     {
         pMsg->SkipRemaining();
-        // BUG(GS-833): the refusal of the party manager goes out with the opcode of the
+        // Not in the original (fix): Use the party invitation response for an invitation refusal.
+        // Original: the refusal of the party manager goes out with the opcode of the
         // party creation answer.
-        SendError(MSG_PARTY_CREATE_ACK, wResult);
+        SendError(MSG_PARTY_INVITE_ACK, wResult);
     }
 }
 
@@ -4826,15 +4827,16 @@ void CGObjPC::OnGuildDisbandReq(CMsg* pMsg)
 {
     if (!m_pGuildMember)
         return;
-    // BUG(GS-834): the refusals before the NPC check go out with the opcode of the kick answer.
+    // Not in the original (fix): Use the guild disband response for permission and fortress refusals.
+    // Original: the refusals before the NPC check go out with the opcode of the kick answer.
     if (!Guild()->IsMemberMaster(CharID()))
     {
-        SendError(MSG_GUILD_KICK_ACK, GUILD_ERROR_PERMISSION);
+        SendError(MSG_GUILD_DISBAND_ACK, GUILD_ERROR_PERMISSION);
         return;
     }
     if (CGuild::HasFortress(Guild()))
     {
-        SendRefused(this, pMsg, MSG_GUILD_KICK_ACK, GUILD_ERROR_DISBAND);
+        SendRefused(this, pMsg, MSG_GUILD_DISBAND_ACK, GUILD_ERROR_DISBAND);
         return;
     }
     // Without the siege test of the other requests: sub_635470 decides alone.
@@ -5208,8 +5210,9 @@ void CGObjPC::OnFMarketEnterReq(CMsg* pMsg)
     }
     if (QB_IsBlocked(QB_BLOCK_FMARKET))
     {
-        // BUG(GS-832): the refusal goes out with the opcode of the open answer.
-        SendRefused(this, pMsg, MSG_FMARKET_OPEN_ACK, FMARKET_ERROR_BLOCKED2);
+        // Not in the original (fix): Use the stall entry response when entry is blocked.
+        // Original: the refusal goes out with the opcode of the open answer.
+        SendRefused(this, pMsg, MSG_FMARKET_ENTER_ACK, FMARKET_ERROR_BLOCKED2);
         return;
     }
     DWORD dwTargetID = 0;
@@ -5993,8 +5996,9 @@ void CGObjPC::OnCampReqB471(CMsg* pMsg)
     }
     if (wResult != 1)
     {
-        // BUG(GS-850): the refusal of the check is answered with the create opcode 0xB470.
-        SendRefused(this, pMsg, MSG_CAMP_CREATE_ACK, wResult);
+        // Not in the original (fix): Use the B471 response for its own training camp validation errors.
+        // Original: the refusal of the check is answered with the create opcode 0xB470.
+        SendRefused(this, pMsg, MSG_CAMP_B471_ACK, wResult);
         return;
     }
     AssertCampManager();
@@ -6116,8 +6120,9 @@ void CGObjPC::OnCampLeaveReq(CMsg* pMsg)
     }
     if (!pMember->IsPastFirstDay())
     {
-        // BUG(GS-851): this refusal is answered with the kick opcode 0xB473.
-        SendError(MSG_CAMP_KICK_ACK, CAMP_ERROR_LEAVE);
+        // Not in the original (fix): Use the training camp leave response for a first-day refusal.
+        // Original: this refusal is answered with the kick opcode 0xB473.
+        SendError(MSG_CAMP_LEAVE_ACK, CAMP_ERROR_LEAVE);
         return;
     }
     GetSingleton_CTrainingCampManager();

@@ -1437,8 +1437,9 @@ QUERY_RESULT OnPackageItemBought(CGObjPC* pPC, AQ_Base* pBase)
         {
             BSAssertFail();
         }
-        // BUG(GS-697): only the low byte of the result goes out as the error code.
-        pPC->SendError(0xB034, (BYTE)pJob->m_n68);
+        // Not in the original (fix): Send the full WORD package failure code to the client.
+        // Original: only the low byte of the result goes out as the error code.
+        pPC->SendError(0xB034, (WORD)pJob->m_n68);
         return QUERY_DONE;
     }
 
@@ -6123,7 +6124,7 @@ BOOL CGObjPC::SendError(WORD wOpcode, WORD wError)
 // player in the relation map of the NPC): 1, else 0x1C0D; otherwise the result of the find.
 WORD CGObjPC::FindInteractionNPC(CGObjChar** ppNPC, DWORD dwTargetID)
 {
-    // BUG(GS-692): the original sets only the low word of the pushed filter.
+    // The original set only the low word of the pushed filter; the whole DWORD is set here.
     DWORD dwFilter = INTERACTION_NPC_TYPE_FILTER;
     *ppNPC = NULL;
     WORD wResult = FindTarget(dwTargetID, ppNPC, dwFilter);

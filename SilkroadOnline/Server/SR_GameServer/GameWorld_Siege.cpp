@@ -786,8 +786,8 @@ namespace ROCFRONT_WORLD_EVENT_HANDLERS
 // Tahomet Roc is spawned with OnDead; the layer gets OnLeaveWorld (event 4) and
 // OnPartyStatusChanged (kind 1, event 22); the Roc front data starts at step 0. 2 without a
 // player, 0 when initialised or the monster did not spawn, 1 after the spawn.
-// BUG(GS-3072): the WORD after the region of the spawn place is uninitialised stack in the
-// binary (the player's place WORD here).
+// The original left the WORD after the region of the spawn place as uninitialised stack; it is the
+// player's place WORD here.
 int OnUpdate_InitialSpawn::Handle(CGameEventArg* pArg)
 {
     DWORD dwObj = 0;
@@ -964,8 +964,8 @@ const DWORD s_adwRocTopMessageDelay[6] =
     10801000, 11701000, 12001000, 12301000, 12421000, 12541000
 };
 
-// The layer data value of slot 13: only the low DWORD is set.
-// BUG(GS-2471): the binary leaves the high DWORD as the stack had it; 0 here.
+// The layer data value of slot 13: only the low DWORD is set; the original left the high DWORD as
+// the stack had it, the high DWORD is 0 here.
 inline void SetRocTopData(CGameWorldLayer* pLayer, const char* pszName, DWORD dwValue)
 {
     __int64 nValue = 0;

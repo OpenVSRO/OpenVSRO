@@ -337,8 +337,10 @@ BOOL CGObjChar::SendProxyChatArgs(DWORD dwText, DWORD dwArgs)
             break;
         case 4:
         case 5:
-            // BUG(GS-590): kinds 4 and 5 go out as kind 3 (a WORD) followed by one BYTE.
-            byValue = 3;
+            // Not in the original (fix): the original wrote kind 3 (a WORD) before the one BYTE of kinds 4 and 5,
+            // which shifted every later argument for a reader. The argument's own kind is written.
+            // (The vSRO 1.188 client has no case for chat type 15 and does not read the arguments.)
+            byValue = (BYTE)it->dwKind;
             pMsg->WriteBytes(&byValue, 1);
             byValue = (BYTE)it->dwValue;
             pMsg->WriteBytes(&byValue, 1);
