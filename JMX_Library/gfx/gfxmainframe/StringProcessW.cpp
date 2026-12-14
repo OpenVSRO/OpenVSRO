@@ -41,9 +41,9 @@ bool CStringProcessW::SkipBlanks()
     return bMoved;
 }
 
-// 0xB9CBF0. BUG(CL-004): the sign test looks at the low byte of the character only (any
-// character xx2D / xx2B counts as '-' / '+'), and isdigit gets the low byte of a first
-// non-sign character.
+// 0xB9CBF0. Not in the original (fix): the sign and the digit tests look at the whole character, as IsRealAhead
+// does (the original compared the low byte only, so any character xx2D / xx2B counted as a sign and
+// a character whose low byte is a digit as a number start).
 bool CStringProcessW::IsNumberAhead(bool bSkipBlanks)
 {
     bool bNumber = false;
@@ -57,7 +57,7 @@ bool CStringProcessW::IsNumberAhead(bool bSkipBlanks)
     {
         wchar_t ch = m_pszLine[nPos];
         m_nPos = ++nPos;
-        if ((BYTE)ch == '-' || (BYTE)ch == '+')
+        if (ch == L'-' || ch == L'+')
         {
             wchar_t chNext;
             if (nPos < nLen)
@@ -69,11 +69,11 @@ bool CStringProcessW::IsNumberAhead(bool bSkipBlanks)
             {
                 chNext = 0;
             }
-            nDigit = isdigit(chNext);
+            nDigit = chNext >= L'0' && chNext <= L'9';
         }
         else
         {
-            nDigit = isdigit((BYTE)ch);
+            nDigit = ch >= L'0' && ch <= L'9';
         }
     }
     else

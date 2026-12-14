@@ -181,7 +181,7 @@ void CIFSkill::UpdateChildrenAndOrder()
 }
 
 // slot 23 (0x6AA6F0)
-int CIFSkill::SetVisible(unsigned char bVisible)
+INT_PTR CIFSkill::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {
@@ -370,7 +370,7 @@ void CIFSkill::RebuildMasteryCategories()
             CGWnd::CreateWnd(this, &g_CIFSelectableAreaRuntimeClass, &rcTab, i + CONTROL_CATEGORY_TAB_BASE, 0));
         m_ppCategoryTabs[i] = pTab;
         pTab->SetClientMargins(&rcNoMargins);
-        pTab->SetFontHandle((int)m_fontContextHandle);
+        pTab->SetFontHandle(m_fontContextHandle);
         pTab->SetStateTextures(LString(s_szTabOn), LString(s_szTabOff), LString(""));
         pTab->SetLayoutValue1(1);
         pTab->SetLayoutValue2(1);

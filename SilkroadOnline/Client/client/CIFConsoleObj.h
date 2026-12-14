@@ -78,13 +78,13 @@ private:
     CIFConsoleObj& operator=(const CIFConsoleObj&); // not defined
 };
 
-C_ASSERT(sizeof(SConsoleDebugVertex) == 0x10);
-C_ASSERT(offsetof(CIFConsoleObj, m_pVertexBuffer) == 0x0DC);
-C_ASSERT(offsetof(CIFConsoleObj, m_pIndexBuffer)  == 0x0E0);
-C_ASSERT(offsetof(CIFConsoleObj, m_aVertices)     == 0x0E4);
-C_ASSERT(offsetof(CIFConsoleObj, m_wRegionId)     == 0x164);
-C_ASSERT(offsetof(CIFConsoleObj, m_matWorld)      == 0x168);
-C_ASSERT(sizeof(CIFConsoleObj) == 0x1A8);
+C_ASSERT(sizeof(SConsoleDebugVertex) == 16);
+C_ASSERT(offsetof(CIFConsoleObj, m_pVertexBuffer) == (sizeof(void*) == 8 ? 304 : 0x0DC));
+C_ASSERT(offsetof(CIFConsoleObj, m_pIndexBuffer) == (sizeof(void*) == 8 ? 312 : 0x0E0));
+C_ASSERT(offsetof(CIFConsoleObj, m_aVertices) == (sizeof(void*) == 8 ? 320 : 0x0E4));
+C_ASSERT(offsetof(CIFConsoleObj, m_wRegionId) == (sizeof(void*) == 8 ? 448 : 0x164));
+C_ASSERT(offsetof(CIFConsoleObj, m_matWorld) == (sizeof(void*) == 8 ? 452 : 0x168));
+C_ASSERT(sizeof(CIFConsoleObj) == (sizeof(void*) == 8 ? 520 : 0x1A8));
 
 // 0x00EE7888: the CIFConsoleObj runtime-class record (defined in CIFConsoleObj.cpp).
 extern SGWndRuntimeClass g_CIFConsoleObjRuntimeClass;

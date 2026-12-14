@@ -140,15 +140,15 @@ private:
     CIFPageManager& operator=(const CIFPageManager&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPageManager) == 0x3A8);
-C_ASSERT(offsetof(CIFPageManager, m_nPageCount)      == 0x36C);
-C_ASSERT(offsetof(CIFPageManager, m_byGroupSize)     == 0x378);
-C_ASSERT(offsetof(CIFPageManager, m_byAlign)         == 0x37A);
-C_ASSERT(offsetof(CIFPageManager, m_nButtonWidth)    == 0x37C);
-C_ASSERT(offsetof(CIFPageManager, m_dwNormalColor)   == 0x380);
-C_ASSERT(offsetof(CIFPageManager, m_pPrevButton)     == 0x38C);
-C_ASSERT(offsetof(CIFPageManager, m_pFirstMark)      == 0x394);
-C_ASSERT(offsetof(CIFPageManager, m_ppPageButtons)   == 0x39C);
+C_ASSERT(sizeof(CIFPageManager) == (sizeof(void*) == 8 ? 1088 : 0x3A8));
+C_ASSERT(offsetof(CIFPageManager, m_nPageCount) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFPageManager, m_byGroupSize) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFPageManager, m_byAlign) == (sizeof(void*) == 8 ? 1022 : 0x37A));
+C_ASSERT(offsetof(CIFPageManager, m_nButtonWidth) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFPageManager, m_dwNormalColor) == (sizeof(void*) == 8 ? 1028 : 0x380));
+C_ASSERT(offsetof(CIFPageManager, m_pPrevButton) == (sizeof(void*) == 8 ? 1040 : 0x38C));
+C_ASSERT(offsetof(CIFPageManager, m_pFirstMark) == (sizeof(void*) == 8 ? 1056 : 0x394));
+C_ASSERT(offsetof(CIFPageManager, m_ppPageButtons) == (sizeof(void*) == 8 ? 1072 : 0x39C));
 
 // 0x00EE95C0: the CIFPageManager runtime-class record (defined in CIFPageManager.cpp).
 extern SGWndRuntimeClass g_CIFPageManagerRuntimeClass;

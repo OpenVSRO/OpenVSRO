@@ -55,9 +55,9 @@ private:
     CIFStaticWithPictureClip& operator=(const CIFStaticWithPictureClip&); // not defined
 };
 
-C_ASSERT(sizeof(CIFStaticWithPictureClip) == 0x3A4);
-C_ASSERT(offsetof(CIFStaticWithPictureClip, m_pClipTexture)   == 0x380);
-C_ASSERT(offsetof(CIFStaticWithPictureClip, m_strClipTexture) == 0x388);
+C_ASSERT(sizeof(CIFStaticWithPictureClip) == (sizeof(void*) == 8 ? 1080 : 0x3A4));
+C_ASSERT(offsetof(CIFStaticWithPictureClip, m_pClipTexture) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFStaticWithPictureClip, m_strClipTexture) == (sizeof(void*) == 8 ? 1048 : 0x388));
 
 // 0xEE9740: the CIFStaticWithPictureClip runtime-class record (defined in CIFStaticWithPictureClip.cpp).
 extern SGWndRuntimeClass g_CIFStaticWithPictureClipRuntimeClass;

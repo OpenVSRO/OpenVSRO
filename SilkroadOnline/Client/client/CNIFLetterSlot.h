@@ -73,11 +73,11 @@ private:
     CNIFLetterSlot& operator=(const CNIFLetterSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFLetterSlot) == 0x4F4);
-C_ASSERT(offsetof(CNIFLetterSlot, m_pTitle)      == 0x4E4);
-C_ASSERT(offsetof(CNIFLetterSlot, m_pDate)       == 0x4E8);
-C_ASSERT(offsetof(CNIFLetterSlot, m_pLetter)     == 0x4EC);
-C_ASSERT(offsetof(CNIFLetterSlot, m_byRowNumber) == 0x4F0);
+C_ASSERT(sizeof(CNIFLetterSlot) == (sizeof(void*) == 8 ? 1440 : 0x4F4));
+C_ASSERT(offsetof(CNIFLetterSlot, m_pTitle) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
+C_ASSERT(offsetof(CNIFLetterSlot, m_pDate) == (sizeof(void*) == 8 ? 1416 : 0x4E8));
+C_ASSERT(offsetof(CNIFLetterSlot, m_pLetter) == (sizeof(void*) == 8 ? 1424 : 0x4EC));
+C_ASSERT(offsetof(CNIFLetterSlot, m_byRowNumber) == (sizeof(void*) == 8 ? 1432 : 0x4F0));
 
 // 0x00EE8850: the CNIFLetterSlot runtime-class record (defined in CNIFLetterSlot.cpp).
 extern SGWndRuntimeClass g_CNIFLetterSlotRuntimeClass;

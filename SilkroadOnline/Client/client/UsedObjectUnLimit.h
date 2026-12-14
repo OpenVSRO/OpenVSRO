@@ -11,4 +11,4 @@ public:
     virtual BOOL Parse(const LString& strData, int* pnPos);
 };
 
-C_ASSERT(sizeof(UsedObjectUnLimit) == 0x28);
+C_ASSERT(sizeof(UsedObjectUnLimit) == (sizeof(void*) == 8 ? 56 : 0x28));

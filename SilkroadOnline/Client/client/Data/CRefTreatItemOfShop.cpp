@@ -22,15 +22,19 @@ int CRefTreatItemOfShop::Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pSep
     m_Data.nID = pLine->ReadInt(NULL, true);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): shop lookup result dereferenced without a null check.
-    m_Data.nShopID = g_GlobalDataManager.FindShopByName(strToken)->GetData()->nID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    CRefShopdata* pShop = g_GlobalDataManager.FindShopByName(strToken);
+    m_Data.nShopID = pShop ? pShop->GetData()->nID : 0;
 
     for (int i = 0; i < 5; ++i)
         m_Data.abyCond[i] = (BYTE)pLine->ReadInt(NULL, true);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): item lookup result dereferenced without a null check.
-    m_Data.nItemID = g_GlobalDataManager.FindObjectRecordByCodeName(strToken)->dwID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    SObjectDefinition* pItem = g_GlobalDataManager.FindObjectRecordByCodeName(strToken);
+    m_Data.nItemID = pItem ? pItem->dwID : 0;
 
     m_Data.byFlag = (BYTE)pLine->ReadInt(NULL, true);
     m_Data.nValue = pLine->ReadInt(NULL, true);

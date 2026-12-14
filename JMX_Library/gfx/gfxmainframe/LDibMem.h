@@ -60,4 +60,4 @@ public:
     BOOL            m_bCreated;         // +28
 };
 
-C_ASSERT(sizeof(CLDibMem) == 0x2C);
+C_ASSERT(sizeof(CLDibMem) == (sizeof(void*) == 8 ? 80 : 0x2C));

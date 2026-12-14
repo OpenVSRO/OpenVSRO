@@ -190,20 +190,20 @@ private:
     CIFStallNetwork& operator=(const CIFStallNetwork&); // not defined
 };
 
-C_ASSERT(offsetof(CIFStallNetwork, m_vecCategories)     == 0x7BC);
-C_ASSERT(offsetof(CIFStallNetwork, m_vecSlots)          == 0x7DC);
-C_ASSERT(offsetof(CIFStallNetwork, m_pCurrentPage)      == 0x7EC);
-C_ASSERT(offsetof(CIFStallNetwork, m_vecPages)          == 0x7F0);
-C_ASSERT(offsetof(CIFStallNetwork, m_vecRequestedPages) == 0x800);
-C_ASSERT(offsetof(CIFStallNetwork, m_vecSortedEntries)  == 0x810);
-C_ASSERT(offsetof(CIFStallNetwork, m_pSelectedSlot)     == 0x820);
-C_ASSERT(offsetof(CIFStallNetwork, m_pGoldLabel)        == 0x830);
-C_ASSERT(offsetof(CIFStallNetwork, m_apSortButtons)     == 0x838);
-C_ASSERT(offsetof(CIFStallNetwork, m_pSellerCaption)    == 0x850);
-C_ASSERT(offsetof(CIFStallNetwork, m_byCurrentPage)     == 0x858);
-C_ASSERT(offsetof(CIFStallNetwork, m_dwSearchGroupId)   == 0x85C);
-C_ASSERT(offsetof(CIFStallNetwork, m_bSearchPending)    == 0x860);
-C_ASSERT(sizeof(CIFStallNetwork) == 0x864);
+C_ASSERT(offsetof(CIFStallNetwork, m_vecCategories) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFStallNetwork, m_vecSlots) == (sizeof(void*) == 8 ? 2240 : 0x7DC));
+C_ASSERT(offsetof(CIFStallNetwork, m_pCurrentPage) == (sizeof(void*) == 8 ? 2264 : 0x7EC));
+C_ASSERT(offsetof(CIFStallNetwork, m_vecPages) == (sizeof(void*) == 8 ? 2272 : 0x7F0));
+C_ASSERT(offsetof(CIFStallNetwork, m_vecRequestedPages) == (sizeof(void*) == 8 ? 2296 : 0x800));
+C_ASSERT(offsetof(CIFStallNetwork, m_vecSortedEntries) == (sizeof(void*) == 8 ? 2320 : 0x810));
+C_ASSERT(offsetof(CIFStallNetwork, m_pSelectedSlot) == (sizeof(void*) == 8 ? 2344 : 0x820));
+C_ASSERT(offsetof(CIFStallNetwork, m_pGoldLabel) == (sizeof(void*) == 8 ? 2376 : 0x830));
+C_ASSERT(offsetof(CIFStallNetwork, m_apSortButtons) == (sizeof(void*) == 8 ? 2392 : 0x838));
+C_ASSERT(offsetof(CIFStallNetwork, m_pSellerCaption) == (sizeof(void*) == 8 ? 2440 : 0x850));
+C_ASSERT(offsetof(CIFStallNetwork, m_byCurrentPage) == (sizeof(void*) == 8 ? 2456 : 0x858));
+C_ASSERT(offsetof(CIFStallNetwork, m_dwSearchGroupId) == (sizeof(void*) == 8 ? 2460 : 0x85C));
+C_ASSERT(offsetof(CIFStallNetwork, m_bSearchPending) == (sizeof(void*) == 8 ? 2464 : 0x860));
+C_ASSERT(sizeof(CIFStallNetwork) == (sizeof(void*) == 8 ? 2472 : 0x864));
 
 // 0x00EEAAB0: the CIFStallNetwork runtime-class record (defined in CIFStallNetwork.cpp).
 extern SGWndRuntimeClass g_CIFStallNetworkRuntimeClass;

@@ -71,8 +71,8 @@ private:
     CIFFortressBusiness& operator=(const CIFFortressBusiness&); // not defined
 };
 
-C_ASSERT(offsetof(CIFFortressBusiness, m_info) == 0x7C0);
-C_ASSERT(sizeof(CIFFortressBusiness) == 0x8A8);
+C_ASSERT(offsetof(CIFFortressBusiness, m_info) == (sizeof(void*) == 8 ? 2192 : 0x7C0));
+C_ASSERT(sizeof(CIFFortressBusiness) == (sizeof(void*) == 8 ? 2448 : 0x8A8));
 
 // 0x00EEBAF8: the CIFFortressBusiness runtime-class record (defined in CIFFortressBusiness.cpp).
 extern SGWndRuntimeClass g_CIFFortressBusinessRuntimeClass;

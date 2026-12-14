@@ -52,7 +52,7 @@ private:
     CIFEventGuideSecond& operator=(const CIFEventGuideSecond&); // not defined
 };
 
-C_ASSERT(sizeof(CIFEventGuideSecond) == 0x428);
+C_ASSERT(sizeof(CIFEventGuideSecond) == (sizeof(void*) == 8 ? 1208 : 0x428));
 
 // 0x00EEBE80: the CIFEventGuideSecond runtime-class record (defined in CIFEventGuideSecond.cpp).
 extern SGWndRuntimeClass g_CIFEventGuideSecondRuntimeClass;

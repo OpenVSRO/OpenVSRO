@@ -25,8 +25,8 @@ union UScriptFunction
     PFN_SCRIPT_PARSE   pfnParse;
     PFN_SCRIPT_PROCESS pfnProcess;
 };
-C_ASSERT(sizeof(PFN_SCRIPT_PROCESS) == 4);
-C_ASSERT(sizeof(UScriptFunction) == 4);
+C_ASSERT(sizeof(PFN_SCRIPT_PROCESS) == (sizeof(void*) == 8 ? 8 : 4));
+C_ASSERT(sizeof(UScriptFunction) == (sizeof(void*) == 8 ? 8 : 4));
 
 // CScriptCommandBase (RTTI .?AVCScriptCommandBase@@, vftable 0xD82FA0 with one slot: the virtual
 // destructor). The base of the 53 SC_* script commands a CGScript parses from a script line
@@ -42,6 +42,6 @@ public:
     DWORD              m_dwTimeMs;     // +0x08 the script time the command runs at (ms)
 };
 
-C_ASSERT(offsetof(CScriptCommandBase, m_pfnProcess) == 0x04);
-C_ASSERT(offsetof(CScriptCommandBase, m_dwTimeMs)   == 0x08);
-C_ASSERT(sizeof(CScriptCommandBase) == 0x0C);
+C_ASSERT(offsetof(CScriptCommandBase, m_pfnProcess) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CScriptCommandBase, m_dwTimeMs) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(sizeof(CScriptCommandBase) == (sizeof(void*) == 8 ? 24 : 0x0C));

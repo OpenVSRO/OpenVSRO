@@ -27,6 +27,6 @@ public:
     LVector<int>::Type   m_vecStatus;   // +0x2C
 };
 
-C_ASSERT(offsetof(BUF_CHARACTER_STATUS, m_nValue)    == 0x28);
-C_ASSERT(offsetof(BUF_CHARACTER_STATUS, m_vecStatus) == 0x2C);
-C_ASSERT(sizeof(BUF_CHARACTER_STATUS) == 0x3C);
+C_ASSERT(offsetof(BUF_CHARACTER_STATUS, m_nValue) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(offsetof(BUF_CHARACTER_STATUS, m_vecStatus) == (sizeof(void*) == 8 ? 64 : 0x2C));
+C_ASSERT(sizeof(BUF_CHARACTER_STATUS) == (sizeof(void*) == 8 ? 88 : 0x3C));

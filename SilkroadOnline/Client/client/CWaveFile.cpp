@@ -2,8 +2,18 @@
 #include "CGlobalObj.h"                  // g_GlobalObj (0x01112FB0): the file managers
 #include "GFXFileManager/JArchiveFm.h"   // CJArchiveFm (the .wav image reader)
 #include "GFXFileManager/FileManager.h"  // IFileManager (OpenArchive 10 / Close 17 / GetFileSize 35)
-#include <stdlib.h>                      // free
+#include <memory>
 #include <string.h>                      // memset, memcpy
+
+namespace
+{
+DWORD ReadWaveDword(const BYTE* bytes)
+{
+    DWORD value;
+    memcpy(&value, bytes, sizeof(value));
+    return value;
+}
+}
 
 // ------------------------------------------------------------------------------------------------
 // Lifecycle
@@ -18,6 +28,8 @@ CWaveFile::CWaveFile()
     m_pResourceBuffer = NULL;
     m_pbData = NULL;
     m_pbDataCur = NULL;
+    m_ulDataSize = 0;
+    m_dwFlags = WAVEFILE_READ;
     m_bIsReadingFromMemory = FALSE;
 }
 
@@ -27,8 +39,7 @@ CWaveFile::~CWaveFile()
     Close();
     if (!m_bIsReadingFromMemory && m_pwfx)
     {
-        free(m_pwfx);   // operator new (= malloc in this CRT) allocated it
-        m_pwfx = NULL;
+        delete[] reinterpret_cast<BYTE*>(m_pwfx);
     }
 }
 
@@ -39,66 +50,87 @@ CWaveFile::~CWaveFile()
 // 0xC66770
 HRESULT CWaveFile::OpenFromArchive(const LString& strFileName, WAVEFORMATEX* /*pwfx*/, DWORD dwFlags)
 {
-    HRESULT hr = E_FAIL;
-    CJArchiveFm ar;
+    Close();
+    if (!m_bIsReadingFromMemory)
+        delete[] reinterpret_cast<BYTE*>(m_pwfx);
+    m_pwfx = NULL;
     m_dwFlags = dwFlags;
     m_bIsReadingFromMemory = FALSE;
+    if (dwFlags != WAVEFILE_READ)
+        return E_FAIL;
 
-    if (dwFlags == WAVEFILE_READ)
+    CJArchiveFm ar;
+    IFileManager* pFileManager = g_GlobalObj.GetFileManager(2);
+    if (!pFileManager || !pFileManager->OpenArchive(&ar, strFileName.c_str(), GENERIC_READ, 0))
+        return E_FAIL;
+
+    const DWORD fileSize = ar.m_pFileManager->GetFileSize(ar.m_hFile, NULL);
+    if (fileSize < 12 || fileSize == INVALID_FILE_SIZE)
+        return E_FAIL;
+    std::unique_ptr<BYTE[]> image(new BYTE[fileSize]);
+    if (ar.Read(reinterpret_cast<char*>(image.get()), fileSize) != fileSize
+        || ReadWaveDword(image.get()) != mmioFOURCC('R', 'I', 'F', 'F')
+        || ReadWaveDword(image.get() + 8) != mmioFOURCC('W', 'A', 'V', 'E'))
+        return E_FAIL;
+
+    const DWORD riffSize = ReadWaveDword(image.get() + 4);
+    if (riffSize < 4 || riffSize > fileSize - 8)
+        return E_FAIL;
+    const DWORD riffEnd = riffSize + 8;
+    const BYTE* formatBytes = NULL;
+    DWORD formatSize = 0;
+    BYTE* samples = NULL;
+    DWORD sampleSize = 0;
+    for (DWORD offset = 12; offset < riffEnd;)
     {
-        IFileManager* pFileManager = g_GlobalObj.GetFileManager(2);   // 0xBC1530
-        if (pFileManager->OpenArchive(&ar, strFileName.c_str(), GENERIC_READ, 0))
+        if (riffEnd - offset < 8)
+            return E_FAIL;
+        const DWORD chunkId = ReadWaveDword(image.get() + offset);
+        const DWORD chunkSize = ReadWaveDword(image.get() + offset + 4);
+        offset += 8;
+        if (chunkSize > riffEnd - offset)
+            return E_FAIL;
+        if (chunkId == mmioFOURCC('f', 'm', 't', ' ') && !formatBytes)
         {
-            // The whole file into m_pResourceBuffer.
-            m_dwSize = ar.m_pFileManager->GetFileSize(ar.m_hFile, NULL);
-            m_pResourceBuffer = static_cast<BYTE*>(::operator new(m_dwSize));
-            memset(m_pResourceBuffer, 0, m_dwSize);
-            ar.Read(reinterpret_cast<char*>(m_pResourceBuffer), m_dwSize);   // 0x410F90
-
-            // "RIFF" <size> "WAVE", then the chunks up to the RIFF end.
-            const DWORD* pRiff = reinterpret_cast<const DWORD*>(m_pResourceBuffer);
-            if (pRiff[0] == mmioFOURCC('R', 'I', 'F', 'F') && pRiff[2] == mmioFOURCC('W', 'A', 'V', 'E'))
-            {
-                const BYTE* pChunk = reinterpret_cast<const BYTE*>(pRiff + 3);
-                const BYTE* pEnd = reinterpret_cast<const BYTE*>(pRiff + 3) + pRiff[1] - 4;
-                hr = S_OK;
-                while (pChunk < pEnd)
-                {
-                    const DWORD dwChunkId = reinterpret_cast<const DWORD*>(pChunk)[0];
-                    const DWORD dwChunkSize = reinterpret_cast<const DWORD*>(pChunk)[1];
-                    const BYTE* pChunkData = pChunk + 8;
-                    if (dwChunkId == mmioFOURCC('f', 'm', 't', ' '))
-                    {
-                        if (dwChunkSize < 14)
-                        {
-                            hr = E_FAIL;
-                            break;
-                        }
-                        if (m_pwfx)
-                        {
-                            free(m_pwfx);   // operator new (= malloc in this CRT) allocated it
-                            m_pwfx = NULL;
-                        }
-                        m_pwfx = static_cast<WAVEFORMATEX*>(::operator new(sizeof(WAVEFORMATEX)));
-                        memcpy(m_pwfx, pChunkData, sizeof(WAVEFORMATEX));   // 18 bytes, cbSize included
-                    }
-                    else if (dwChunkId == mmioFOURCC('d', 'a', 't', 'a'))
-                    {
-                        m_pbData = const_cast<BYTE*>(pChunkData);
-                        m_ulDataSize = dwChunkSize;
-                    }
-                    pChunk = pChunkData + ((dwChunkSize + 1) & ~1u);   // chunks are word aligned
-                }
-            }
+            formatBytes = image.get() + offset;
+            formatSize = chunkSize;
         }
-        if (ar.m_hFile != INVALID_HANDLE_VALUE)
+        else if (chunkId == mmioFOURCC('d', 'a', 't', 'a') && !samples)
         {
-            ar.Flush();
-            ar.m_pFileManager->Close(ar.m_hFile);
+            samples = image.get() + offset;
+            sampleSize = chunkSize;
         }
+        offset += chunkSize;
+        // Some assets exclude the final chunk's padding from the RIFF length.
+        if ((chunkSize & 1) && offset < riffEnd)
+            ++offset;
     }
-    ar.m_hFile = INVALID_HANDLE_VALUE;
-    return hr;
+
+    if (!formatBytes || formatSize < sizeof(PCMWAVEFORMAT) || !samples || !sampleSize)
+        return E_FAIL;
+    WAVEFORMATEX format = {};
+    memcpy(&format, formatBytes, sizeof(PCMWAVEFORMAT));
+    if (format.wFormatTag != WAVE_FORMAT_PCM)
+    {
+        if (formatSize < sizeof(format))
+            return E_FAIL;
+        memcpy(&format, formatBytes, sizeof(format));
+        if (format.cbSize > formatSize - sizeof(format))
+            return E_FAIL;
+    }
+    if (!format.nChannels || !format.nSamplesPerSec || !format.nAvgBytesPerSec || !format.nBlockAlign)
+        return E_FAIL;
+
+    BYTE* fullFormat = new BYTE[sizeof(format) + format.cbSize];
+    memcpy(fullFormat, &format, sizeof(format));
+    if (format.cbSize)
+        memcpy(fullFormat + sizeof(format), formatBytes + sizeof(format), format.cbSize);
+    m_pwfx = reinterpret_cast<WAVEFORMATEX*>(fullFormat);
+    m_pResourceBuffer = image.release();
+    m_dwSize = fileSize;
+    m_pbData = samples;
+    m_ulDataSize = sampleSize;
+    return S_OK;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -194,10 +226,20 @@ HRESULT CWaveFile::Read(BYTE* pBuffer, DWORD dwSizeToRead, DWORD* pdwSizeRead)
 // 0xC66260
 HRESULT CWaveFile::ReadFromData(BYTE* pBuffer, DWORD dwSizeToRead, DWORD* pdwSizeRead)
 {
+    if (pdwSizeRead)
+        *pdwSizeRead = 0;
+    if (!m_pbData || !pBuffer)
+        return E_INVALIDARG;
+    // Not in the original (fix): the original capped the copy by the whole file size, not the sample chunk's, so
+    // past the samples it read the header's length beyond the buffer; the samples cap it too.
     if (dwSizeToRead > m_dwSize)
         dwSizeToRead = m_dwSize;
-    memcpy(pBuffer, m_pbData, dwSizeToRead);
-    *pdwSizeRead = dwSizeToRead;
+    if (dwSizeToRead > m_ulDataSize)
+        dwSizeToRead = m_ulDataSize;
+    if (dwSizeToRead)
+        memcpy(pBuffer, m_pbData, dwSizeToRead);
+    if (pdwSizeRead)
+        *pdwSizeRead = dwSizeToRead;
     return S_OK;
 }
 
@@ -210,13 +252,15 @@ HRESULT CWaveFile::Close()
 {
     if (m_dwFlags == WAVEFILE_READ)
     {
-        mmioClose(m_hmmio, 0);
+        if (m_hmmio)
+            mmioClose(m_hmmio, 0);
         m_hmmio = NULL;
-        if (m_pResourceBuffer)
-        {
-            free(m_pResourceBuffer);   // operator new (= malloc in this CRT) allocated it
-            m_pResourceBuffer = NULL;
-        }
+        delete[] m_pResourceBuffer;
+        m_pResourceBuffer = NULL;
+        m_pbData = NULL;
+        m_pbDataCur = NULL;
+        m_dwSize = 0;
+        m_ulDataSize = 0;
         return S_OK;
     }
 

@@ -85,7 +85,7 @@ public:
     DWORD               m_dwInterval;                   // +38 ms (a multiple of 100 from the packet)
 };
 
-C_ASSERT(FIELD_OFFSET(CAutoPotion, m_aConfig) == 0x04);
-C_ASSERT(FIELD_OFFSET(CAutoPotion, m_bCustomInterval) == 0x34);
-C_ASSERT(FIELD_OFFSET(CAutoPotion, m_dwInterval) == 0x38);
-C_ASSERT(sizeof(CAutoPotion) == 0x3C);
+C_ASSERT(FIELD_OFFSET(CAutoPotion, m_aConfig) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CAutoPotion, m_bCustomInterval) == (sizeof(void*) == 8 ? 56 : 0x34));
+C_ASSERT(FIELD_OFFSET(CAutoPotion, m_dwInterval) == (sizeof(void*) == 8 ? 60 : 0x38));
+C_ASSERT(sizeof(CAutoPotion) == (sizeof(void*) == 8 ? 64 : 0x3C));

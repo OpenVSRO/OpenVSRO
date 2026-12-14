@@ -46,5 +46,5 @@ public:
     SLevelGoldRecord m_Data;    // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CLevelGoldData, m_Data) == 0x04);
-C_ASSERT(sizeof(CLevelGoldData) == 0x10);
+C_ASSERT(FIELD_OFFSET(CLevelGoldData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CLevelGoldData) == (sizeof(void*) == 8 ? 24 : 0x10));

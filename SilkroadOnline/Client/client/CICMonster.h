@@ -47,7 +47,7 @@ public:
 
     // 0x9D3E70 (slot 15): with kind TRANSFORM_STATUS, draw the marker icon left of the name label;
     // then CICharactor's handler.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x9D3C90 (slot 19): remove the monster: OnTransformChanged(REMOVED), UnregisterGid, then a
     // CIDecoDisappear fade-out of the model and of its ride (1.5 s; 0 s for a substituted monster),
     // or, with bImmediate or no model, the entity manager's deferred removal.
@@ -62,7 +62,7 @@ public:
     // 0x9D3020 (slot 42, `retn 4`): false.
     virtual bool CanAttack(int nUnused);
     // 0x534B50 (slot 51): m_dwEventData.
-    virtual int HandleEvent();
+    virtual INT_PTR HandleEvent();
 
     // --- new slot ---
     // 0x9D3160 (slot 55): false when the local character's job (GetObjectKind 1 / 2 / 3) is the side
@@ -108,13 +108,13 @@ private:
     CICMonster& operator=(const CICMonster&);   // not defined
 };
 
-C_ASSERT(sizeof(CClassLink<CICMonster>) == 0x10);
-C_ASSERT(offsetof(CICMonster, m_monsterLink)   == 0x79C);
-C_ASSERT(offsetof(CICMonster, m_byRarity)      == 0x7AC);
-C_ASSERT(offsetof(CICMonster, m_byMarker)      == 0x7AD);
-C_ASSERT(offsetof(CICMonster, m_dwSubstituted) == 0x7B0);
-C_ASSERT(offsetof(CICMonster, m_dwEventData)   == 0x7B4);
-C_ASSERT(sizeof(CICMonster) == 0x7B8);
+C_ASSERT(sizeof(CClassLink<CICMonster>) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CICMonster, m_monsterLink)   == (sizeof(void*) == 8 ? 2320 : 0x79C));
+C_ASSERT(offsetof(CICMonster, m_byRarity)      == (sizeof(void*) == 8 ? 2352 : 0x7AC));
+C_ASSERT(offsetof(CICMonster, m_byMarker)      == (sizeof(void*) == 8 ? 2353 : 0x7AD));
+C_ASSERT(offsetof(CICMonster, m_dwSubstituted) == (sizeof(void*) == 8 ? 2356 : 0x7B0));
+C_ASSERT(offsetof(CICMonster, m_dwEventData)   == (sizeof(void*) == 8 ? 2360 : 0x7B4));
+C_ASSERT(sizeof(CICMonster) == (sizeof(void*) == 8 ? 2368 : 0x7B8));
 
 // 0x00EF1A84: the CICMonster runtime-class record (defined in CICMonster.cpp).
 struct SGWndRuntimeClass;

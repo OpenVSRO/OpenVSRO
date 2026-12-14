@@ -42,7 +42,7 @@ public:
     // slot 4 (0x57ABB0, `retn 4`): -1.
     virtual int ReturnMinusOneForArgument(void* arg);
     // slot 23 (0x580600): on show, rebuild the guild list and refresh the panel for the selection.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 36 (0x57E7D0): the wheel scrolls the list by one step; the rows and the selection are
     // refreshed; handled.
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);
@@ -160,18 +160,18 @@ private:
     CNIFAllianceGuild& operator=(const CNIFAllianceGuild&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFAllianceGuild) == 0x80C);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_pMasterName)       == 0x78C);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_pGuildCount)       == 0x7A8);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_pInvite)           == 0x7B4);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_pScrollBar)        == 0x7C0);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_dwSelectedGuildId) == 0x7C4);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_bySortMode)        == 0x7C8);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_dwSimpleMsgBoxId)  == 0x7CC);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_vecSlots)          == 0x7D0);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_listSlots)         == 0x7E0);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_vecSortedGuildIds) == 0x7EC);
-C_ASSERT(offsetof(CNIFAllianceGuild, m_vecGuildIds)       == 0x7FC);
+C_ASSERT(sizeof(CNIFAllianceGuild) == (sizeof(void*) == 8 ? 2344 : 0x80C));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_pMasterName) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_pGuildCount) == (sizeof(void*) == 8 ? 2184 : 0x7A8));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_pInvite) == (sizeof(void*) == 8 ? 2208 : 0x7B4));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_pScrollBar) == (sizeof(void*) == 8 ? 2232 : 0x7C0));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_dwSelectedGuildId) == (sizeof(void*) == 8 ? 2240 : 0x7C4));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_bySortMode) == (sizeof(void*) == 8 ? 2244 : 0x7C8));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_dwSimpleMsgBoxId)  == (sizeof(void*) == 8 ? 2248 : 0x7CC));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_vecSlots) == (sizeof(void*) == 8 ? 2256 : 0x7D0));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_listSlots) == (sizeof(void*) == 8 ? 2280 : 0x7E0));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_vecSortedGuildIds) == (sizeof(void*) == 8 ? 2296 : 0x7EC));
+C_ASSERT(offsetof(CNIFAllianceGuild, m_vecGuildIds) == (sizeof(void*) == 8 ? 2320 : 0x7FC));
 
 // 0x00EE8070: the CNIFAllianceGuild runtime-class record (defined in CNIFAllianceGuild.cpp).
 struct SGWndRuntimeClass;

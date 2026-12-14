@@ -142,7 +142,7 @@ void* CIFParty::GetSharedDispatchMetadata()
 // slot 4 (0x6D58E0)
 int CIFParty::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     for ( int i = 0; i < MEMBER_ROW_COUNT; ++i )
     {
         if ( m_apMemberSlots[i] && nId == m_apMemberSlots[i]->GetControlId() )

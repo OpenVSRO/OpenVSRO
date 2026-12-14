@@ -1,3 +1,4 @@
+#include "project/client_runtime_report.h"
 #include "client/Data/CSkillData.h"
 
 #include <stdarg.h>                             // va_list (FormatEffectLine)
@@ -2222,6 +2223,7 @@ void BindSkillParameterPointers(CSkillData* pSkill)
     while (nIndex < PARAM_COUNT)
     {
         DWORD dwCode = *pCursor;
+        const int nRemaining = PARAM_COUNT - nIndex;
         if (!dwCode)
         {
             ++nIndex;
@@ -2229,6 +2231,8 @@ void BindSkillParameterPointers(CSkillData* pSkill)
         }
         else if (dwCode == PARAM_CODE_EFR)
         {
+            if (nRemaining < 7)
+                break;
             DWORD dwKind = pCursor[1];
             if (dwKind >= 1 && dwKind <= 3)
                 params.apEfr[dwKind - 1] = &pCursor[1];
@@ -2237,36 +2241,32 @@ void BindSkillParameterPointers(CSkillData* pSkill)
         }
         else if (dwCode == PARAM_CODE_SETV || dwCode == PARAM_CODE_REQI)
         {
-            ++nIndex;
-            ++pCursor;
             bool bSetv = (dwCode == PARAM_CODE_SETV);
+            const int nFields = bSetv ? 4 : 3;
+            if (nRemaining < nFields)
+                break;
             const DWORD** ppSlot = FindFreeSlot(bSetv ? params.apSetv : params.apReqi);
             if (ppSlot)
-            {
-                *ppSlot = pCursor;
-                int nValues = bSetv ? 3 : 2;
-                nIndex += nValues;
-                pCursor += nValues;
-            }
+                *ppSlot = pCursor + 1;
+            nIndex += nFields;
+            pCursor += nFields;
         }
         else if (dwCode == PARAM_CODE_GETV)
         {
+            if (nRemaining < 2)
+                break;
             const SGetvBinding* pGetv = FindGetvBinding(pCursor[1]);
             if (pGetv)
-            {
                 params.*(pGetv->pSlot) = &pCursor[1];
-                nIndex += 2;
-                pCursor += 2;
-            }
-            else
-            {
-                ++nIndex;
-                ++pCursor;
-            }
+            nIndex += 2;
+            pCursor += 2;
         }
         else if (const SParamBinding* pBinding = FindParamBinding(dwCode))
         {
-            params.*(pBinding->pSlot) = &pCursor[1];
+            const int nFields = pBinding->nAdvance == PARAM_BIND_LAST ? 2 : pBinding->nAdvance;
+            if (nRemaining < nFields)
+                break;
+            params.*(pBinding->pSlot) = nRemaining == 1 ? pCursor : pCursor + 1;
             if (pBinding->nAdvance == PARAM_BIND_LAST)
             {
                 s_nParamIndex  = nIndex + 1;
@@ -2278,6 +2278,7 @@ void BindSkillParameterPointers(CSkillData* pSkill)
         }
         else
         {
+            ClientRuntimeReport::Event("SKILL_UNKNOWN_PARAMETER",pSkill->GetRecord()->dwID,nIndex,(int)dwCode,_ReturnAddress());
             ++nIndex;
             ++pCursor;
         }

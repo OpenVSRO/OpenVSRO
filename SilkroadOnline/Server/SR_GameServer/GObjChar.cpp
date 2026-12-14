@@ -1,5 +1,6 @@
 #include "SR_GameServer/GObjChar.h"
 #include "SR_GameServer/WorldContextController.h"
+#include "SR_GameServer/SkillData.h"
 
 #include <algorithm>
 #include <list>
@@ -155,9 +156,9 @@ BOOL CGObjChar::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRe
 {
     if (!CGObjMobile::Initialize(dwWorldLayer, dwGameID, pRecord, dwArg4, dwArg5))
         return FALSE;
-    if (!CreateInventory(dwArg5))
+    if (!CreateInventory(reinterpret_cast<CharData*>(dwArg5)))
         return FALSE;
-    if (!CreateAvatarInventory(dwArg5))
+    if (!CreateAvatarInventory(reinterpret_cast<CharData*>(dwArg5)))
         return FALSE;
 
     m_AsyncJobMgr.ResetTick();
@@ -235,11 +236,11 @@ void CGObjChar::Update(float fElapsed)
         }
 
         // A moving character stops while its cast (+0x18 -> +8, BYTE +0x65) is of kind 2.
-        BYTE* pCasting = (BYTE*)m_SkillBlock.m_pCasting;
-        if (IsMoving() && pCasting && *(BYTE**)(pCasting + 0x18))
+        Skill::sSkillActor* pCasting = m_SkillBlock.m_pCasting;
+        if (IsMoving() && pCasting && pCasting->pData)
         {
-            BYTE* pSkill = *(BYTE**)(*(BYTE**)(pCasting + 0x18) + 8);
-            if (pSkill && pSkill[0x65] == 2)
+            const RefSkill* pSkill = pCasting->pData->pSkill;
+            if (pSkill && pSkill->Basic_Activity == 2)
                 StopMove(GetMoveAngle(), 1);
         }
         if (IsPC() && m_pLifeState[4] != 1)
@@ -337,7 +338,7 @@ WORD CGObjChar::GetBCRadius()
 }
 
 BOOL CGObjChar::OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                               int nArg6)
+                               DWORD_PTR nArg6)
 {
     // Returns what the assert leaves in eax.
     BSAssertFail();
@@ -628,12 +629,9 @@ void CGObjChar::OnRelationNotify(CGObjChar* pChar, DWORD dwFlags)
 {
     if (IsPC() != 1)
         BSAssertFail();
-    if (dwFlags & 2)
+    if ((dwFlags & 2) && pChar->IsPC() != 1)
     {
         // A COS only for its owner.
-        // BUG(GS-490): a player returns here, so bit 0 (the position) is never sent for it.
-        if (pChar->IsPC() == 1)
-            return;
         if (pChar->IsCOS() == 1 && static_cast<CGObjCOS*>(pChar)->GetOwner() != this)
             return;
         CMsg* pMsg = AllocMsgForPeer(0x3057);
@@ -777,7 +775,7 @@ int CGObjChar::OffsetItemDurability(DWORD dwArg1, DWORD dwArg2)
     return 0;
 }
 
-void CGObjChar::StorageOperation(DWORD dwArg1)
+void CGObjChar::StorageOperation(CMsg* pMsg)
 {
     BSAssertFail();
 }
@@ -858,6 +856,30 @@ BOOL CGObjChar::InventoryHasItem()
 CGItem* CGObjChar::GetAvatarInventoryItem(int nSlot)
 {
     return m_AvatarInventory.GetItem(nSlot);
+}
+
+CGItem* CGObjChar::FindEquippedDevilSpirit(DWORD dwSkillID, const CGItem* excludedItem)
+{
+    // Avatar storage positions depend on equip order, unlike the visible slot.
+    for (int slot = 0; slot < 5; ++slot)
+    {
+        CGItem* item = GetAvatarInventoryItem(slot);
+        if (!item || item == excludedItem || !item->IsDevilSpirit())
+            continue;
+        if (!dwSkillID)
+            return item;
+        CInstanceItem* record = item->GetRecord();
+        if (!record || !item->IsAvatarPeriodValid() || !g_pGameReferenceData)
+            continue;
+        CReferenceData::RefItemOptLevelVector rows;
+        g_pGameReferenceData->FindItemOptLevelRows128(record->OptLevel, record->RefItemID, rows);
+        for (size_t index = 0; index < rows.size(); ++index)
+        {
+            if (static_cast<const RefSkillByItemOptLevel*>(rows[index])->SkillID == dwSkillID)
+                return item;
+        }
+    }
+    return NULL;
 }
 
 BOOL CGObjChar::AvatarInventoryHasItem()
@@ -1797,12 +1819,13 @@ void CGObjChar::DistributePartyEvent(GOBJ_PARTY_SHARE* pShare, CGObjChar* pTarge
         {
             for (int i = 0; i < (int)byCount; ++i)
             {
-                // BUG(GS-491): byNext only moves on for a member found on this server; a member
-                // whose turn it is and who is not here keeps the turn, so nobody gets the event.
                 CGObjChar* pMember =
                     (CGObjChar*)GObj_Cast(CGame::FindPCByJID(pShare->vecMemberJID.at(pShare->byNext)));
                 if (!pMember)
+                {
+                    pShare->byNext = NextShareIndex(pShare->byNext, byCount);
                     continue;
+                }
                 if (IsInShareRange(pTarget, pMember))
                 {
                     pMember->RaiseEvent2(byKind, dwEventID, this);

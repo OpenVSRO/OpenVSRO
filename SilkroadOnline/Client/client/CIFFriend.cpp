@@ -134,7 +134,7 @@ void* CIFFriend::GetSharedDispatchMetadata()
 // slot 4 (0x70D050)
 int CIFFriend::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     if ( nId >= CONTROL_FIRST_SLOT && nId < CONTROL_FIRST_SLOT + MAX_FRIENDS )
         return CONTROL_FIRST_SLOT;
     return -1;

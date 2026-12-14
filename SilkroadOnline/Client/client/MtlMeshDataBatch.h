@@ -40,11 +40,11 @@ struct MtlMeshDataBatch
     LVector<CPrimMesh*>::Type m_vecMeshes;   // +0x20 borrowed, parallel to m_listFaces
     DWORD         m_dw30;          // +0x30 the constructor sets 0; no reader found
 };
-C_ASSERT(offsetof(MtlMeshDataBatch, m_vecBlocks) == 0x04);
-C_ASSERT(offsetof(MtlMeshDataBatch, m_listFaces) == 0x14);
-C_ASSERT(offsetof(MtlMeshDataBatch, m_vecMeshes) == 0x20);
-C_ASSERT(offsetof(MtlMeshDataBatch, m_dw30)      == 0x30);
-C_ASSERT(sizeof(MtlMeshDataBatch) == 0x34);
+C_ASSERT(offsetof(MtlMeshDataBatch, m_vecBlocks) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(MtlMeshDataBatch, m_listFaces) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(MtlMeshDataBatch, m_vecMeshes) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(MtlMeshDataBatch, m_dw30) == (sizeof(void*) == 8 ? 72 : 0x30));
+C_ASSERT(sizeof(MtlMeshDataBatch) == (sizeof(void*) == 8 ? 80 : 0x34));
 
 // 0x01113420: the MtlMeshDataBatch pool ("S00059"; static initialiser 0xD79310).
 extern CMemPool<0x5330303035390000ui64, MtlMeshDataBatch, 1000, 1> g_poolMtlMeshDataBatch;

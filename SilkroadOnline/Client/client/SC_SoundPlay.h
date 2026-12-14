@@ -18,5 +18,5 @@ public:
     LWString m_strFile;                     // +0x0C
 };
 
-C_ASSERT(offsetof(SC_SoundPlay, m_strFile) == 0x0C);
-C_ASSERT(sizeof(SC_SoundPlay) == 0x28);
+C_ASSERT(offsetof(SC_SoundPlay, m_strFile) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(sizeof(SC_SoundPlay) == (sizeof(void*) == 8 ? 56 : 0x28));

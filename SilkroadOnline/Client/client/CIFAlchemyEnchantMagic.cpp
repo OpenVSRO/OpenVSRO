@@ -166,7 +166,7 @@ char CIFAlchemyEnchantMagic::OnCreate(int /*nParam*/)
 }
 
 // slot 23 (0x7230E0)
-int CIFAlchemyEnchantMagic::SetVisible(unsigned char bVisible)
+INT_PTR CIFAlchemyEnchantMagic::SetVisible(unsigned char bVisible)
 {
     int nResult = CIFWnd::SetVisible(bVisible);
     if ( bVisible )
@@ -287,7 +287,7 @@ void CIFAlchemyEnchantMagic::BeginEnchant()
 }
 
 // slot 28 (0x723470)
-char CIFAlchemyEnchantMagic::DefaultReject(CGWnd* pSourceWnd, int /*nArg2*/, int /*nDepth*/)
+char CIFAlchemyEnchantMagic::DefaultReject(CGWnd* pSourceWnd, INT_PTR /*nArg2*/, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSource = static_cast<CIFSlotWithHelp*>(pSourceWnd);
     CIFInventory* pInventory = Inventory();

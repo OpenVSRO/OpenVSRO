@@ -89,10 +89,10 @@ private:
     CIFTimeDrivenWnd& operator=(const CIFTimeDrivenWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTimeDrivenWnd) == 0x7D4);
-C_ASSERT(offsetof(CIFTimeDrivenWnd, m_dwRemainingMs) == 0x7B0);
-C_ASSERT(offsetof(CIFTimeDrivenWnd, m_dwFlags) == 0x7B4);
-C_ASSERT(offsetof(CIFTimeDrivenWnd, m_strText) == 0x7B8);
+C_ASSERT(sizeof(CIFTimeDrivenWnd) == (sizeof(void*) == 8 ? 2208 : 0x7D4));
+C_ASSERT(offsetof(CIFTimeDrivenWnd, m_dwRemainingMs) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFTimeDrivenWnd, m_dwFlags) == (sizeof(void*) == 8 ? 2172 : 0x7B4));
+C_ASSERT(offsetof(CIFTimeDrivenWnd, m_strText) == (sizeof(void*) == 8 ? 2176 : 0x7B8));
 
 // 0x00EE75A4: the CIFTimeDrivenWnd runtime-class record (defined in CIFTimeDrivenWnd.cpp).
 struct SGWndRuntimeClass;

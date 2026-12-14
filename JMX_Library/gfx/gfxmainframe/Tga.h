@@ -71,4 +71,4 @@ public:
     BYTE*   m_pData;        // +18
 };
 
-C_ASSERT(sizeof(CTga) == 0x1C);
+C_ASSERT(sizeof(CTga) == (sizeof(void*) == 8 ? 40 : 0x1C));

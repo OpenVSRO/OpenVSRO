@@ -33,6 +33,7 @@ class CICharactor;
 class CIFExchange : public CIFMainFrame
 {
 public:
+    static int RunContractCheck();
     enum { SLOT_COUNT = 12 };
 
     // --- CIFMainFrame slot overrides ---
@@ -55,10 +56,10 @@ public:
     // slot 23 (0x7B3790): shown: the start line, the names, the deception warning, the enchant window
     // closed, everything reset; hidden: the inventory slots released, the log cleared. Then CIFWnd's
     // (directly while the hide-all-windows mode keeps windows, unless m_bKeepWhileHidden).
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 28 (0x7B2600): an inventory item dropped here (while the partner has not locked) opens the
     // inventory's exchange dialog. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x7B2660): cancel the exchange; 1.
     virtual char CloseWindow();
 
@@ -186,25 +187,25 @@ private:
     CIFExchange& operator=(const CIFExchange&); // not defined
 };
 
-C_ASSERT(sizeof(CIFExchange) == 0x3738);
-C_ASSERT(offsetof(CIFExchange, m_bConfirmed)         == 0x7BC);
-C_ASSERT(offsetof(CIFExchange, m_bSelfLocked)        == 0x7BE);
-C_ASSERT(offsetof(CIFExchange, m_pSelfName)          == 0x7C0);
-C_ASSERT(offsetof(CIFExchange, m_pConfirmButton)     == 0x7C8);
-C_ASSERT(offsetof(CIFExchange, m_apSelfSlots)        == 0x7D4);
-C_ASSERT(offsetof(CIFExchange, m_apPartnerSlots)     == 0x804);
-C_ASSERT(offsetof(CIFExchange, m_aSelfItems)         == 0x838);
-C_ASSERT(offsetof(CIFExchange, m_aPartnerItems)      == 0x1DF8);
-C_ASSERT(offsetof(CIFExchange, m_pSelfGoldText)      == 0x33B8);
-C_ASSERT(offsetof(CIFExchange, m_n64SelfGold)        == 0x33C0);
-C_ASSERT(offsetof(CIFExchange, m_n64PartnerGold)     == 0x33C8);
-C_ASSERT(offsetof(CIFExchange, m_pWarningIcon)       == 0x33D0);
-C_ASSERT(offsetof(CIFExchange, m_pPartnerTip)        == 0x33E0);
-C_ASSERT(offsetof(CIFExchange, m_selfPreview)        == 0x33E4);
-C_ASSERT(offsetof(CIFExchange, m_partnerPreview)     == 0x3588);
-C_ASSERT(offsetof(CIFExchange, m_pPartner)           == 0x372C);
-C_ASSERT(offsetof(CIFExchange, m_pLog)               == 0x3730);
-C_ASSERT(offsetof(CIFExchange, m_bKeepWhileHidden)   == 0x3734);
+C_ASSERT(sizeof(CIFExchange) == (sizeof(void*) == 8 ? 16424 : 0x3738));
+C_ASSERT(offsetof(CIFExchange, m_bConfirmed) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFExchange, m_bSelfLocked) == (sizeof(void*) == 8 ? 2194 : 0x7BE));
+C_ASSERT(offsetof(CIFExchange, m_pSelfName) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFExchange, m_pConfirmButton) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
+C_ASSERT(offsetof(CIFExchange, m_apSelfSlots) == (sizeof(void*) == 8 ? 2240 : 0x7D4));
+C_ASSERT(offsetof(CIFExchange, m_apPartnerSlots) == (sizeof(void*) == 8 ? 2336 : 0x804));
+C_ASSERT(offsetof(CIFExchange, m_aSelfItems) == (sizeof(void*) == 8 ? 2440 : 0x838));
+C_ASSERT(offsetof(CIFExchange, m_aPartnerItems) == (sizeof(void*) == 8 ? 8872 : 0x1DF8));
+C_ASSERT(offsetof(CIFExchange, m_pSelfGoldText) == (sizeof(void*) == 8 ? 15304 : 0x33B8));
+C_ASSERT(offsetof(CIFExchange, m_n64SelfGold) == (sizeof(void*) == 8 ? 15320 : 0x33C0));
+C_ASSERT(offsetof(CIFExchange, m_n64PartnerGold) == (sizeof(void*) == 8 ? 15328 : 0x33C8));
+C_ASSERT(offsetof(CIFExchange, m_pWarningIcon) == (sizeof(void*) == 8 ? 15336 : 0x33D0));
+C_ASSERT(offsetof(CIFExchange, m_pPartnerTip) == (sizeof(void*) == 8 ? 15368 : 0x33E0));
+C_ASSERT(offsetof(CIFExchange, m_selfPreview) == (sizeof(void*) == 8 ? 15376 : 0x33E4));
+C_ASSERT(offsetof(CIFExchange, m_partnerPreview) == (sizeof(void*) == 8 ? 15888 : 0x3588));
+C_ASSERT(offsetof(CIFExchange, m_pPartner) == (sizeof(void*) == 8 ? 16400 : 0x372C));
+C_ASSERT(offsetof(CIFExchange, m_pLog) == (sizeof(void*) == 8 ? 16408 : 0x3730));
+C_ASSERT(offsetof(CIFExchange, m_bKeepWhileHidden) == (sizeof(void*) == 8 ? 16416 : 0x3734));
 
 // 0x00EEC1E8: the CIFExchange runtime-class record (defined in CIFExchange.cpp).
 extern SGWndRuntimeClass g_CIFExchangeRuntimeClass;

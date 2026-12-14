@@ -284,6 +284,8 @@ CNIFWorldMap::~CNIFWorldMap()
             ReleaseCachedTextureByName(LString(szName));
         }
     }
+    // Not in the original (fix): 0x621ED0 frees the list nodes without releasing the markers.
+    ClearMapDestinationMarkers(m_listDestinationMarkers);
     CGWnd::ScheduleWindowDelete(m_pDestinationPopup);
 
     if ( m_pDungeonInfo )
@@ -806,7 +808,7 @@ SMapMarker* CNIFWorldMap::FindPressedMarkerAt(LList<SMapMarker*>::Type* pList, i
 }
 
 // slot 23 (0x624550)
-int CNIFWorldMap::SetVisible(unsigned char bVisible)
+INT_PTR CNIFWorldMap::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {
@@ -1816,6 +1818,8 @@ void CNIFWorldMap::ClearMapOverlays()
 // 0x6192F0
 void CNIFWorldMap::LoadDestinationMarkers()
 {
+    // Not in the original (fix): 0x6192F0 rebuilds the list without releasing the old markers.
+    ClearMapDestinationMarkers(m_listDestinationMarkers);
     g_GlobalDataManager.BuildMapDisplayRecords(&m_listDestinationMarkers);
     for ( LList<SMapMarker*>::Type::iterator it = m_listDestinationMarkers.begin(); it != m_listDestinationMarkers.end(); ++it )
     {
@@ -2889,7 +2893,8 @@ void CNIFWorldMap::LoadMapOverlays(DWORD dwMapId)
         {
             pOverlay->font.SetFontHandle(g_pMainFrame->GetFontHandle(pLocal->anPlacement[7]));
             pOverlay->font.SetAllColorSlots(pLocal->dwColor);
-            if ( pLocal->abyFlag[0] )
+            // worldmap_localinfo marks the third flag as Blur. Map fonts only have regular and bold faces.
+            if ( pLocal->abyFlag[0] || pLocal->abyFlag[2] )
                 pOverlay->font.AddMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_SHADOW);
             else
                 pOverlay->font.ClearMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_SHADOW);
@@ -2897,11 +2902,6 @@ void CNIFWorldMap::LoadMapOverlays(DWORD dwMapId)
                 pOverlay->font.AddMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_BOLD);
             else
                 pOverlay->font.ClearMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_BOLD);
-            // The third flag is the italic bit (the original sets the shadow bit again).
-            if ( pLocal->abyFlag[2] )
-                pOverlay->font.AddMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_ITALIC);
-            else
-                pOverlay->font.ClearMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_ITALIC);
             pOverlay->strName = pLocal->strNameCode;
 
             // The label, with an arrow before (1) or after (2) it.
@@ -3045,8 +3045,8 @@ void CNIFWorldMap::LoadGuildMarks()
         const DWORD dwX = pFortress->anValue1C[2];
         const DWORD dwY = pFortress->anValue1C[3];
         pGroup->SetRegionId(MAKEWORD((BYTE)dwRegionX, (BYTE)dwRegionZ));
-        // BUG(CL-2030): the world z takes the region z column instead of the position.
-        pGroup->SetWorldPosition((float)dwX, 0.0f, (float)dwRegionZ);
+        // Not in the original (fix): the world z is the position column (the original passed the region z column).
+        pGroup->SetWorldPosition((float)dwX, 0.0f, (float)dwY);
         POINT ptMap;
         ptMap.x = dwX + kRegionPixels * (dwRegionX - nRegionLeft);
         ptMap.y = dwY + kRegionPixels * (nRegionTop - dwRegionZ);

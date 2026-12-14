@@ -50,10 +50,10 @@ private:
     CIDecoDisappear& operator=(const CIDecoDisappear&);   // not defined
 };
 
-C_ASSERT(sizeof(CIDecoDisappear) == 0x60);
-C_ASSERT(offsetof(CIDecoDisappear, m_fAlpha)           == 0x54);
-C_ASSERT(offsetof(CIDecoDisappear, m_fAlphaPerSecond)  == 0x58);
-C_ASSERT(offsetof(CIDecoDisappear, m_dwTargetEntityId) == 0x5C);
+C_ASSERT(sizeof(CIDecoDisappear) == (sizeof(void*) == 8 ? 144 : 0x60));
+C_ASSERT(offsetof(CIDecoDisappear, m_fAlpha) == (sizeof(void*) == 8 ? 128 : 0x54));
+C_ASSERT(offsetof(CIDecoDisappear, m_fAlphaPerSecond) == (sizeof(void*) == 8 ? 132 : 0x58));
+C_ASSERT(offsetof(CIDecoDisappear, m_dwTargetEntityId) == (sizeof(void*) == 8 ? 136 : 0x5C));
 
 // 0x0110A790: the CIDecoDisappear runtime-class record (defined in CIDecoDisappear.cpp).
 struct SGWndRuntimeClass;

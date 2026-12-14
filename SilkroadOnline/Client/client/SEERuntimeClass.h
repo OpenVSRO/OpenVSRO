@@ -28,4 +28,4 @@ struct SEERuntimeClass
     }
 };
 
-C_ASSERT(sizeof(SEERuntimeClass) == 0x10);
+C_ASSERT(sizeof(SEERuntimeClass) == (sizeof(void*) == 8 ? 32 : 0x10));

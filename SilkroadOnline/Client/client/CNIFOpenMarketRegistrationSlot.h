@@ -46,7 +46,7 @@ public:
     virtual void OnWndMessage(const MSG* pMsg);
     // slot 28 (0x5F39A0): a drop on the row goes to the registration page (the grandparent) with this
     // row as the target. Its answer.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x5F49D0
@@ -157,18 +157,18 @@ public:
 
 };
 
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_entryUnused)    == 0x348);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pDetailsButton) == 0x5A8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pItemSlotHost)  == 0x5B4);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pEntry)         == 0x5B8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pNameLabel)     == 0x5C0);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pStateLabel)    == 0x5CC);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_nSlotIndex)     == 0x5D0);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_bHasWaitingItem)== 0x5D4);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_bySourceSlot)   == 0x5D7);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_n64Price)       == 0x5D8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_dwQuantity)     == 0x5E0);
-C_ASSERT(sizeof(CNIFOpenMarketRegistrationSlot) == 0x5E8);
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_entryUnused) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pDetailsButton) == (sizeof(void*) == 8 ? 1664 : 0x5A8));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pItemSlotHost) == (sizeof(void*) == 8 ? 1688 : 0x5B4));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pEntry) == (sizeof(void*) == 8 ? 1696 : 0x5B8));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pNameLabel) == (sizeof(void*) == 8 ? 1712 : 0x5C0));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pStateLabel) == (sizeof(void*) == 8 ? 1736 : 0x5CC));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_nSlotIndex) == (sizeof(void*) == 8 ? 1744 : 0x5D0));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_bHasWaitingItem) == (sizeof(void*) == 8 ? 1748 : 0x5D4));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_bySourceSlot) == (sizeof(void*) == 8 ? 1751 : 0x5D7));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_n64Price) == (sizeof(void*) == 8 ? 1752 : 0x5D8));
+C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_dwQuantity) == (sizeof(void*) == 8 ? 1760 : 0x5E0));
+C_ASSERT(sizeof(CNIFOpenMarketRegistrationSlot) == (sizeof(void*) == 8 ? 1768 : 0x5E8));
 
 // 0x00EE9158: the CNIFOpenMarketRegistrationSlot runtime-class record (defined in
 // CNIFOpenMarketRegistrationSlot.cpp).

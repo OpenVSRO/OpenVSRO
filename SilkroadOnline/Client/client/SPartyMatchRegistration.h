@@ -32,7 +32,7 @@ struct SPartyMatchRegistration
     LString strTitle;       // +0x0C the title (narrow)
 };
 
-C_ASSERT(sizeof(SPartyMatchRegistration) == 0x28);
-C_ASSERT(offsetof(SPartyMatchRegistration, byPartyMode) == 0x08);
-C_ASSERT(offsetof(SPartyMatchRegistration, byMaxLevel)  == 0x0B);
-C_ASSERT(offsetof(SPartyMatchRegistration, strTitle)    == 0x0C);
+C_ASSERT(sizeof(SPartyMatchRegistration) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SPartyMatchRegistration, byPartyMode) == 8);
+C_ASSERT(offsetof(SPartyMatchRegistration, byMaxLevel)  == 11);
+C_ASSERT(offsetof(SPartyMatchRegistration, strTitle)    == (sizeof(void*) == 8 ? 16 : 0x0C));

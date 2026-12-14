@@ -26,7 +26,7 @@ int CBattleArenaContextController::CheckAttackable(CGObjChar* pChar, INT_PTR nAr
 int CBattleArenaContextController::CanEnterJobMode(CGObjChar* pChar, DWORD dwKind,
                                                    WORD* pwResult)
 {
-    return static_cast<CGObjPC*>(pChar)->vf413(dwKind, (DWORD)pwResult);
+    return static_cast<CGObjPC*>(pChar)->vf413(dwKind, (DWORD_PTR)pwResult);
 }
 
 // CBattleArenaContextController::vf07

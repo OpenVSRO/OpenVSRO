@@ -59,7 +59,7 @@ public:
     }
     // 2: the event raise: the first object of the event, the event ID, the kind and the player
     // (the quest manager pushes them; CNormalEvent::RaiseEvent dispatches on the event ID).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer) = 0; // 2
+    virtual int RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer) = 0; // 2
     // 3: the object was accepted by the player.
     virtual int OnAccepted(CGObjPC* pPC) = 0;                               // 3
     // 4: the object is taken down (CNormalEvent::Uninitialize).

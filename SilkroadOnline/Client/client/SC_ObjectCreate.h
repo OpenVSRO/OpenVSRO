@@ -33,10 +33,10 @@ public:
     float m_fScale;                         // +0x28
 };
 
-C_ASSERT(offsetof(SC_ObjectCreate, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectCreate, m_dwRefObjId) == 0x10);
-C_ASSERT(offsetof(SC_ObjectCreate, m_wRegionId) == 0x14);
-C_ASSERT(offsetof(SC_ObjectCreate, m_vPosition) == 0x18);
-C_ASSERT(offsetof(SC_ObjectCreate, m_fAngle) == 0x24);
-C_ASSERT(offsetof(SC_ObjectCreate, m_fScale) == 0x28);
-C_ASSERT(sizeof(SC_ObjectCreate) == 0x2C);
+C_ASSERT(offsetof(SC_ObjectCreate, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_ObjectCreate, m_dwRefObjId) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_ObjectCreate, m_wRegionId) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_ObjectCreate, m_vPosition) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(offsetof(SC_ObjectCreate, m_fAngle) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(SC_ObjectCreate, m_fScale) == (sizeof(void*) == 8 ? 52 : 0x28));
+C_ASSERT(sizeof(SC_ObjectCreate) == (sizeof(void*) == 8 ? 56 : 0x2C));

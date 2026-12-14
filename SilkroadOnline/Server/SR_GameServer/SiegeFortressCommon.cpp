@@ -1,4 +1,5 @@
 #include "SR_GameServer/SiegeFortressCommon.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "ServerFramework/ServerBody.h"           // g_pSelfBody
 #include "ServerCommon/ByteStream.h"
@@ -70,24 +71,20 @@ inline CInstanceSiegeFortress* AssertedRecord(CInstanceSiegeFortress* pRecord)
     return pRecord;
 }
 
-// sub_6BED10 / sub_6BEDB0: upper_bound of the key, one node back (checked decrement), then the
-// rows of that node. The ends 0 and ~0 that LoadByItemOptLevelTables inserts keep the node
-// valid, so the end branch is not reached with a loaded table.
+// Resolve the highest configured tier at or below the item's level, like the client.
 BOOL RefData_FindItemOptLevelRows(CReferenceData::RefItemOptLevelMap& map, BYTE byOptLevel,
                                   DWORD dwRefItemID,
                                   CReferenceData::RefItemOptLevelVector& vecRow)
 {
     unsigned __int64 qwKey = ((unsigned __int64)dwRefItemID << 32) | byOptLevel;
-    CReferenceData::RefItemOptLevelMap::iterator it = map.upper_bound(qwKey);
-    // BUG(GS-1610): a key without rows takes the rows of the nearest lower key, which can be
-    // another option level or another item.
-    --it;
-    if (it == map.end())
+    CReferenceData::RefItemOptLevelMap::const_iterator it = map.upper_bound(qwKey);
+    vecRow.clear();
+    if (it != map.begin())
     {
-        BSAssertFail();
-        return FALSE;
+        --it;
+        if ((it->first >> 32) == dwRefItemID)
+            vecRow = it->second;
     }
-    vecRow = it->second;
     return TRUE;
 }
 
@@ -793,10 +790,10 @@ void CSiegeFortress::Save(BYTE byFlag)
         __int64 nDiff = AssertedRecord(m_pRecord)->Tax - m_nTaxIncome;
         if (nDiff >= 0 && nDiff > 10000)
         {
-            // BUG(GS-2075): the saved amount moves on even when the statement was not posted.
-            if (!PostTaxAccumulate())
+            if (PostTaxAccumulate())
+                m_nTaxIncome = AssertedRecord(m_pRecord)->Tax;
+            else
                 LogPrintf(0x2000001, "Failed Update Accumulated Tax[ACCUMUlATE_TAX]");
-            m_nTaxIncome = AssertedRecord(m_pRecord)->Tax;
         }
     }
     else if (byFlag == 1)
@@ -929,13 +926,18 @@ int CSiegeFortress::PostModifyIntroduction(CGObjPC* pPC, const std::string* pTex
         BSAssertFail();
         return 0;
     }
-    // BUG(GS-2074): m_str takes the text before the statement is posted; after a failure the
-    // same text is answered with 1 and never saved.
-    m_str.assign(*pText, 0, std::string::npos);
-    return InitAndPostJob(pJob, pPC, QUERY_SIEGE_MODIFY_GUILD_INTRODUCTION,
-                          (DWORD)AssertedRecord(m_pRecord)->FortressID, 0,
-                          "Initialize(): Failed To Initialize AQ_Siege::QUERY_SIEGE_MODIFY_GUILD_INTRODUCTION",
-                          TRUE);
+    // The SQL formatter reads m_str during Init. Restore the old text on a rejected post.
+    std::string previous(*pText);
+    m_str.swap(previous);
+    if (!InitAndPostJob(pJob, pPC, QUERY_SIEGE_MODIFY_GUILD_INTRODUCTION,
+                        (DWORD)AssertedRecord(m_pRecord)->FortressID, 0,
+                        "Initialize(): Failed To Initialize AQ_Siege::QUERY_SIEGE_MODIFY_GUILD_INTRODUCTION",
+                        TRUE))
+    {
+        m_str.swap(previous);
+        return 0;
+    }
+    return 1;
 }
 
 // sub_621640
@@ -1004,19 +1006,20 @@ BOOL AQ_Siege::InsertCollectForgedItemToInventory()
     CGObjPC* pPC = GetPlayer();
     if (!pPC)
         return 1;
-    if (!pForge->m_pRecord)
+    if (!pForge || !pForge->m_pRecord)
+    {
         BSAssertFail();
+        return 0;
+    }
     int nItemRefID = pForge->GetRecord()->ItemRefID;
     const RefObjItem* pRef = (const RefObjItem*)GetSingleton_CGameReferenceData()->FindRefObj(nItemRefID);
     if (!pRef)
     {
         BSAssertFail();
         DWORD dwFortressID = m_dwFortressID;
-        if (!pForge->m_pRecord)
-            BSAssertFail();
         LogPrintf(0x2000001,
                   "Failed to InsertCollectForgedItemToInventory, RefItemID : %d, FortressID : %d",
-                  pForge->GetRecord()->ItemRefID, dwFortressID);
+                  nItemRefID, dwFortressID);
         return 0;
     }
     int nData;
@@ -1031,21 +1034,6 @@ BOOL AQ_Siege::InsertCollectForgedItemToInventory()
     {
         int nMin;
         pRef->GetDurabilityRange(nMin, nData);
-    }
-    // 0x61CFFD: the binary tests &pPC->m_Inventory for NULL (never true). Its branch passes
-    // the 64-bit ID as two arguments (BUG(GS-4120): RefItemID prints the high half of the ID,
-    // FortressID the item ID).
-    if (!&pPC->m_Inventory)
-    {
-        BSAssertFail();
-        DWORD dwFortressID = m_dwFortressID;
-        if (!pForge->m_pRecord)
-            BSAssertFail();
-        LogPrintf(0x2000001,
-                  "Failed to InsertCollectForgedItemToInventory, ObjDBID : %d, RefItemID : %d, "
-                  "FortressID : %d",
-                  pPC->GetID64(), pForge->GetRecord()->ItemRefID, dwFortressID);
-        return 0;
     }
     BYTE bySlot = m_byOut4;
     if (!pForge->m_pRecord)
@@ -1705,9 +1693,8 @@ BOOL CSiegeFortress::GetStructTeleportPos(DWORD dwGuildID, WORD* pwWorld, WORD* 
         return FALSE;
     NavPlace dest = place;
     float fRandom = (float)((double)rand() / 32767.0);
-    float fAngle = (float)(fRandom * 6.283185482025146 + 0.0);
-    dest.x = (float)(cos(fAngle) * 250.0 + dest.x);
-    dest.z = (float)(sin(fAngle) * 250.0 + dest.z);
+    float fAngle = (float)(fRandom * EngineAngle::TwoPi + 0.0);
+    GameMath_OffsetXZ(&dest.pos, fAngle, 250.0f);
     g_pRegionManager->ResolveMove(0, 1, &place, &dest, NULL, NULL);
     *pwRegion = dest.wRegionID;
     *pPos = dest.pos;
@@ -2472,11 +2459,7 @@ BOOL CSiegeFortressCommon::LoadStructs()
     return TRUE;
 }
 
-// sub_629C60 (chunk 96). One place serves every record: only its cell (+0) is cleared per
-// record, the DWORD +4 stays what ResolveCell left. The WORD +0A is a stale stack value in the
-// binary; 0 here. The spot entries of the map +0xD0 are read by offset like the structure jobs
-// of SiegeFortressMgr.cpp: the code name (std::string +0x08) and the event zone (+0xDC: region
-// WORD +0x0C, position +0x10, angle +0x1C).
+// sub_629C60: spawn fortress NPCs and structures at their registered positions.
 int CSiegeFortressCommon::SpawnObjects()
 {
     WORD wWorldID = m_w10;
@@ -2524,8 +2507,8 @@ int CSiegeFortressCommon::SpawnObjects()
             CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
             float fExcept = (float)(DWORD)pRef->Except[0].Value;
             CGObjSiegeObject* pObj = (CGObjSiegeObject*)pWorldMgr->SpawnMonster(
-                &place, dwWorldLayer, 0, (const BYTE*)pRef, 0, (int)pAI, pRecord->Direction,
-                0.0f, 0, (int)&data, 0, fExcept, 1);
+                &place, dwWorldLayer, 0, (const BYTE*)pRef, 0, (DWORD_PTR)pAI, pRecord->Direction,
+                0.0f, 0, (DWORD_PTR)&data, 0, fExcept, 1);
             if (!pObj)
             {
                 BSAssertFail();
@@ -2548,22 +2531,26 @@ int CSiegeFortressCommon::SpawnObjects()
                 BSAssertFail();
                 return 0;
             }
-            const BYTE* pSpot = GetSingleton_CGameReferenceData()->Find0D0((DWORD)pRecord->RefEventStructID);
-            if (!pSpot)
+            const RefTeleportLinkedEvent* pSpot = MapFindValue(
+                GetSingleton_CGameReferenceData()->m_mapEventZone, (DWORD)pRecord->RefEventStructID);
+            if (!pSpot || !pSpot->dwDC)
             {
-                BSAssertFail();
+                LogPrintf(0x2000001, "Fortress %u has no navigation marker for structure %u",
+                          wWorldID, (DWORD)pRecord->RefEventStructID);
                 return 0;
             }
-            const BYTE* pZone = *(const BYTE* const*)(pSpot + 0xDC);
+            const SNavCallBack* pZone = reinterpret_cast<const SNavCallBack*>(pSpot->dwDC);
             place.dw00 = 0;
-            place.wRegionID = *(const WORD*)(pZone + 0x0C);
-            place.pos = *(const Vector3*)(pZone + 0x10);
+            place.wRegionID = pZone->m_wRegionID;
+            place.pos.x = pZone->m_fX;
+            place.pos.y = pZone->m_fY;
+            place.pos.z = pZone->m_fZ;
             if (!g_pRegionManager->ResolveCell(&place, NULL))
             {
                 LogPrintf(0x2000000,
                           "invalid Register Siege Struct gen position is designated! [%s] : "
                           "[%d, %f, %f, %f]",
-                          ((const std::string*)(pSpot + 0x08))->c_str(), place.wRegionID,
+                          pSpot->CodeName128.c_str(), place.wRegionID,
                           (double)place.pos.x, (double)place.pos.y, (double)place.pos.z);
                 m_list54.erase(m_list54.begin());
                 continue;
@@ -2579,8 +2566,8 @@ int CSiegeFortressCommon::SpawnObjects()
             CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
             float fExcept = (float)(DWORD)pRef->Except[0].Value;
             CGObjSiegeStruct* pStruct = (CGObjSiegeStruct*)pWorldMgr->SpawnMonster(
-                &place, dwWorldLayer, 0, (const BYTE*)pRef, 0, (int)pAI,
-                *(const float*)(pZone + 0x1C), 0.0f, 0, (int)&data, 0, fExcept, 1);
+                &place, dwWorldLayer, 0, (const BYTE*)pRef, 0, (DWORD_PTR)pAI,
+                pZone->m_fRadius, 0.0f, 0, (DWORD_PTR)&data, 0, fExcept, 1);
             if (!pStruct)
             {
                 BSAssertFail();
@@ -2737,18 +2724,18 @@ int CSiegeFortress::SetRecord(CInstanceSiegeFortress* pRecord)
         BSAssertFail();
         return 0;
     }
-    const BYTE* pWorldRef = GetSingleton_CGameReferenceData()->FindWorldRef((DWORD)pDungeon->WorldID);
+    const RefGameWorld* pWorldRef = pRefData->FindGameWorld((DWORD)pDungeon->WorldID);
     int nRegion = 0;
     Vector3 vGate;
     if (!pWorldRef
         || !GetSingleton_CGameReferenceData()->GetParamInt("ENTER_GATE_TARGAET_REGION",
-                                                           pWorldRef + 0x34, &nRegion)
+                                                           reinterpret_cast<const BYTE*>(&pWorldRef->ConfigGroupCodeName128), &nRegion)
         || !GetSingleton_CGameReferenceData()->GetParamFloat("ENTER_GATE_TARGAET_X",
-                                                             pWorldRef + 0x34, &vGate.x)
+                                                             reinterpret_cast<const BYTE*>(&pWorldRef->ConfigGroupCodeName128), &vGate.x)
         || !GetSingleton_CGameReferenceData()->GetParamFloat("ENTER_GATE_TARGAET_Y",
-                                                             pWorldRef + 0x34, &vGate.y)
+                                                             reinterpret_cast<const BYTE*>(&pWorldRef->ConfigGroupCodeName128), &vGate.y)
         || !GetSingleton_CGameReferenceData()->GetParamFloat("ENTER_GATE_TARGAET_Z",
-                                                             pWorldRef + 0x34, &vGate.z))
+                                                             reinterpret_cast<const BYTE*>(&pWorldRef->ConfigGroupCodeName128), &vGate.z))
     {
         BSAssertFail();
         return 0;
@@ -2756,16 +2743,16 @@ int CSiegeFortress::SetRecord(CInstanceSiegeFortress* pRecord)
 
     sGameWorldCreateParam param;
     param.m_dw0 = 0;
-    param.m_b4 = pWorldRef[0x26];
+    param.m_b4 = pWorldRef->WorldEntryType;
     param.m_dw8 = GetFortressID();
-    param.m_b12 = pWorldRef[0x27];
-    param.m_b13 = pWorldRef[0x28];
-    param.m_dwDuration = *(const DWORD*)(pWorldRef + 0x2C);
-    param.m_dwEmptyRemainTime = *(const DWORD*)(pWorldRef + 0x30);
+    param.m_b12 = pWorldRef->WorldEntranceType;
+    param.m_b13 = pWorldRef->WorldLeaveType;
+    param.m_dwDuration = pWorldRef->WorldDurationTime;
+    param.m_dwEmptyRemainTime = pWorldRef->WorldEmptyRemainTime;
     param.m_b24 = 0;
     m_Dungeon.m_w00 = (WORD)nRegion;
     m_Dungeon.m_vPos = vGate;
-    m_Dungeon.m_dw04 = GameWorld_MakeKey(*(const DWORD*)pWorldRef, 0xFFFF);
+    m_Dungeon.m_dw04 = GameWorld_MakeKey(pWorldRef->ID, 0xFFFF);
     param.CopyTo(m_Dungeon.m_Param);
     m_Dungeon.m_by40 = 0;
 
@@ -2776,26 +2763,11 @@ int CSiegeFortress::SetRecord(CInstanceSiegeFortress* pRecord)
         LogPrintf(0x2000001, "NULL == pRefFortress");
         return 0;
     }
-    // The teleports of the reference data (map +0xB8), walked with a counter against the size.
-    DwordPtrMap* pTeleports =
-        (DwordPtrMap*)((BYTE*)GetSingleton_CGameReferenceData() + 0xB8);
-    size_t nCount = pTeleports->size();
-    if (nCount)
+    const RefTeleportRow* teleport = pRefData->FindTeleportByCodeName(pRef->LinkedTeleportCodeName);
+    if (teleport)
     {
-        size_t nIndex = 0;
-        for (DwordPtrMap::iterator it = pTeleports->begin();;)
-        {
-            const AJ_POINT_RECORD* pPoint = (const AJ_POINT_RECORD*)it->second;
-            if (!_stricmp(pPoint->strCodeName.c_str(), pRef->LinkedTeleportCodeName.c_str()))
-            {
-                m_dw78 = pPoint->dwID;
-                return 1;
-            }
-            ++nIndex;
-            ++it;
-            if (nIndex >= nCount)
-                break;
-        }
+        m_dw78 = teleport->ID;
+        return 1;
     }
     LogPrintf(0x1000000, "Can't find Linked Village Teleport (%s)",
               pRef->LinkedTeleportCodeName.c_str());
@@ -3628,6 +3600,18 @@ int CSiegeFortress::OnBattleKill(CGObjPC* pKiller)
     return 1;
 }
 
+// 0x405270 rounds the sum before 0x405250 rounds the square root.
+// 0x61F520, 0x631527 and 0x631751 skip only ordered distances above 1000.
+BOOL SiegeParty_IsOffsetInRange(const Vector3& vOffset)
+{
+    const double x = vOffset.x;
+    const double y = vOffset.y;
+    const double z = vOffset.z;
+    const float fSquare = (float)(y * y + x * x + z * z);
+    const float fDistance = (float)sqrt((double)fSquare);
+    return !(fDistance > 1000.0f);
+}
+
 // sub_61F3C0. A member with the killer's JID (slot 2) is skipped; the distance is the X / Z
 // offset from the killer to the member.
 int CSiegeFortress::CreditPartyKills(CGObjPC* pKiller)
@@ -3669,7 +3653,7 @@ int CSiegeFortress::CreditPartyKills(CGObjPC* pKiller)
         const WORD* pKillerRegion = GObj_Cast(pKiller)->GetRegionID(&wKillerRegion);
         Vector3 vOffset;
         RegionID::GetOffsetXZ(&vOffset, &vKiller, &vMember, pKillerRegion, pMemberRegion);
-        if (vOffset.Length() <= 1000.0 && AddBattleKill(pPC) == 1)
+        if (SiegeParty_IsOffsetInRange(vOffset) && AddBattleKill(pPC) == 1)
             pPC->SendFortressInfoC(GetFortressID());
     }
     return 1;
@@ -4030,7 +4014,7 @@ void* SiegeQuery_Spawn(GOBJ_PLACE* pPlace, DWORD dwWorldLayer, const RefObjChar*
     float fExcept = (float)(DWORD)pRef->Except[0].Value;
     return GetSingleton_CGameWorldMgr()->SpawnMonster(pPlace, dwWorldLayer, 0,
                                                        (const BYTE*)pRef, 0, 0, fAngle, 0.0f, 0,
-                                                       (int)pData, 0, fExcept, 1);
+                                                       (DWORD_PTR)pData, 0, fExcept, 1);
 }
 
 // The structure record of STRUCT_ADD / STRUCT_UPGRADE (table 0x2A): FortressID (group 2),
@@ -4051,29 +4035,33 @@ void SiegeQuery_FillStructRecord(CInstanceSiegeFortressStruct* pRecord, DWORD dw
 
 }  // namespace
 
-// The structure part of STRUCT_ADD / STRUCT_UPGRADE (inlined twice in sub_6232C0): the reference
-// object and the spot of the block (asserted without one), the place of the spot's event zone
-// (pszPosLog when it has no cell), the record and the structure; the structure joins m_mapStruct
-// by its RefEventStructID. The block goes back to its pool on every failure (and the record to
-// its table when the spawn fails). NULL on failure.
-CGObjSiegeStruct* CSiegeFortress::SpawnQueryStruct(SiegeFortressStruct*& pBlock,
-                                                   DWORD dwWorldLayer, const char* pszPosLog,
-                                                   CharData* pData)
+// 0x624FCA and 0x625876 construct CharData after the final record setter.
+struct CSiegeFortress::QueryStructSpawn
 {
-    const RefObjChar* pRef = (const RefObjChar*)SiegeQuery_FindItemRef(pBlock->dwRefObjID);
+    const RefObjChar* pRef;
+    const BYTE* pZone;
+    GOBJ_PLACE place;
+    CInstanceSiegeFortressStruct* pRecord;
+};
+
+BOOL CSiegeFortress::PrepareQueryStruct(SiegeFortressStruct*& pBlock, const char* pszPosLog,
+                                        QueryStructSpawn& spawn)
+{
+    spawn.pRef = (const RefObjChar*)SiegeQuery_FindItemRef(pBlock->dwRefObjID);
     const BYTE* pSpot = NULL;
-    if (pRef)
+    if (spawn.pRef)
         pSpot = GetSingleton_CGameReferenceData()->Find0D0(pBlock->dwRefEventStructID);      // sub_425CD0
-    if (!pRef || !pSpot)
+    if (!spawn.pRef || !pSpot)
     {
         BSAssertFail();
         SiegeFortressStruct::Free(pBlock);
-        return NULL;
+        return FALSE;
     }
     // The event zone of the spot entry (+0xDC; region WORD +0x0C, position +0x10, angle +0x1C),
     // read by offset like CSiegeFortressCommon::SpawnObjects.
     const BYTE* pZone = *(const BYTE* const*)(pSpot + 0xDC);
-    GOBJ_PLACE place;
+    spawn.pZone = pZone;
+    GOBJ_PLACE& place = spawn.place;
     place.dw00 = 0;
     place.dw04 = 0;
     place.w0A = 0;
@@ -4084,7 +4072,7 @@ CGObjSiegeStruct* CSiegeFortress::SpawnQueryStruct(SiegeFortressStruct*& pBlock,
         LogPrintf(0x2000000, pszPosLog, place.wRegionID, (double)place.pos.x,
                   (double)place.pos.y, (double)place.pos.z);
         SiegeFortressStruct::Free(pBlock);
-        return NULL;
+        return FALSE;
     }
     CInstanceSiegeFortressStruct* pRecord = static_cast<CInstanceSiegeFortressStruct*>(
         GetSingleton_CShardDB()->GetTable(0x2A)->CreateRecord());
@@ -4092,12 +4080,21 @@ CGObjSiegeStruct* CSiegeFortress::SpawnQueryStruct(SiegeFortressStruct*& pBlock,
     {
         BSAssertFail();
         SiegeFortressStruct::Free(pBlock);
-        return NULL;
+        return FALSE;
     }
     SiegeQuery_FillStructRecord(pRecord, GetFortressID(), pBlock);
+    spawn.pRecord = pRecord;
+    return TRUE;
+}
+
+CGObjSiegeStruct* CSiegeFortress::SpawnQueryStruct(SiegeFortressStruct*& pBlock,
+                                                   DWORD dwWorldLayer, QueryStructSpawn& spawn,
+                                                   CharData* pData)
+{
+    CInstanceSiegeFortressStruct* pRecord = spawn.pRecord;
     pData->m_pRecord = pRecord;
     CGObjSiegeStruct* pStruct = (CGObjSiegeStruct*)SiegeQuery_Spawn(
-        &place, dwWorldLayer, pRef, *(const float*)(pZone + 0x1C), pData);
+        &spawn.place, dwWorldLayer, spawn.pRef, *(const float*)(spawn.pZone + 0x1C), pData);
     if (!pStruct)
     {
         BSAssertFail();
@@ -4638,10 +4635,12 @@ void CSiegeFortress::OnQuerySucceeded(AQ_Siege* pJob)
         if (!pBlock)
             BSAssertFail();
         DWORD dwWorldLayer = GameWorld_MakeKey(m_w10, 1);
+        QueryStructSpawn spawn;
+        if (!PrepareQueryStruct(pBlock,
+                "invalid Add Siege Struct gen position is designated! [%d, %f, %f, %f]", spawn))
+            return;
         CharData data;
-        CGObjSiegeStruct* pStruct = SpawnQueryStruct(
-            pBlock, dwWorldLayer,
-            "invalid Add Siege Struct gen position is designated! [%d, %f, %f, %f]", &data);
+        CGObjSiegeStruct* pStruct = SpawnQueryStruct(pBlock, dwWorldLayer, spawn, &data);
         if (!pStruct)
             return;
         DWORD dwCharID = 0;
@@ -4676,7 +4675,7 @@ void CSiegeFortress::OnQuerySucceeded(AQ_Siege* pJob)
             return;
         }
         CGObjPC* pPC = pJob->GetPlayer();
-        if (pPC)
+        if (pPC && (pJob->m_nValue == 21 || pJob->m_nValue == 12))
         {
             CMsg* pMsg = pPC->AllocMsgForPeer(MSG_SIEGE_ANSWER);
             BYTE byResult = 1;
@@ -4707,11 +4706,6 @@ void CSiegeFortress::OnQuerySucceeded(AQ_Siege* pJob)
                 DWORD dwCharID = (DWORD)pPC->GetID64();
                 GetSingleton_CLogBuilder()->LogSiegeFortress(
                     GetFortressID(), pStruct->GetCodeName(), 7, dwCharID, 0, 0);
-            }
-            else
-            {
-                // BUG(GS-3372): another value is asserted and the empty packet is sent anyway.
-                BSAssertFail();
             }
             pPC->SendMsgToPeer(pMsg);
         }
@@ -4796,10 +4790,12 @@ void CSiegeFortress::OnQuerySucceeded(AQ_Siege* pJob)
             m_mapStruct.erase(it);
         }
         DWORD dwWorldLayer = GameWorld_MakeKey(m_w10, 1);
+        QueryStructSpawn spawn;
+        if (!PrepareQueryStruct(pBlock,
+                "invalid Upgrade Siege Struct gen position is designated! [%d, %f, %f, %f]", spawn))
+            return;
         CharData data;
-        CGObjSiegeStruct* pStruct = SpawnQueryStruct(
-            pBlock, dwWorldLayer,
-            "invalid Upgrade Siege Struct gen position is designated! [%d, %f, %f, %f]", &data);
+        CGObjSiegeStruct* pStruct = SpawnQueryStruct(pBlock, dwWorldLayer, spawn, &data);
         if (!pStruct)
             return;
         DWORD dwCharID = 0;

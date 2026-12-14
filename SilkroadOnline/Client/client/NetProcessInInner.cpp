@@ -2050,7 +2050,7 @@ void CNetProcessIn::ApplyItemMove(CMsgStreamBuffer* pMsg, SItemOperation* pOp, B
         }
         case SItemOperation::AREA_EXCHANGE:
             if ( op.byOperation == ITEM_OP_EXCHANGE_GOLD )
-                pExchange->SetPartnerGold(op.payment.allPrice[GOLD_DEVICE]);
+                pExchange->SetSelfGold(op.payment.allPrice[GOLD_DEVICE]);
             return;
         case SItemOperation::AREA_INVENTORY:
         {

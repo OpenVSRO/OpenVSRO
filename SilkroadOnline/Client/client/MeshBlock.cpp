@@ -32,14 +32,17 @@ void MeshBlock::Clear()
 }
 
 // 0xC1B040. Parameter is the geometry block S (CPrimMesh+0x3C); here the flat CPrimMesh.
-// BUG(CL-MESHBLOCK-VEC44): the builder always reads the non-skinned vertex list m_vec44 and sizes by
-// VertexCount(); for a 0x400 (skinned) or 0x800 mesh m_vec44 is empty, so BindSkeleton is only valid on
-// the non-skinned weighted meshes (the original's checked iterator would otherwise terminate).
+// Not in the original (fix): the builder always reads the non-skinned vertex list m_vec44 and sizes by
+// VertexCount(); for a 0x400 (skinned) or 0x800 mesh m_vec44 is empty, and the original's checked
+// iterator terminated. Only the vertices m_vec44 holds are copied; the rest stay zeroed.
 void MeshBlock::BuildVerticesAndIndices(const CPrimMesh& geom)
 {
     int vertexCount = geom.VertexCount();
     m_verts.resize(vertexCount);
-    for (int i = 0; i < vertexCount; ++i)
+    int copyCount = vertexCount;
+    if (copyCount > (int)geom.m_vec44.size())
+        copyCount = (int)geom.m_vec44.size();
+    for (int i = 0; i < copyCount; ++i)
     {
         const CPrimMesh::Elem44& src = geom.m_vec44[i];
         MeshBlockVertex& dst = m_verts[i];

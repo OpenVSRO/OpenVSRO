@@ -38,17 +38,17 @@ public:
     BYTE  m_bBottomAlign;                   // +0x30
 };
 
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_byScreenAnchorX) == 0x10);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_byScreenAnchorY) == 0x11);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bySelfAnchorX) == 0x12);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bySelfAnchorY) == 0x13);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nWidth) == 0x14);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nHeight) == 0x18);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nOffsetX) == 0x1C);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nOffsetY) == 0x20);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nAlign) == 0x24);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nRows) == 0x28);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nRowHeight) == 0x2C);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bBottomAlign) == 0x30);
-C_ASSERT(sizeof(SC_TextBoxAniCreateEx) == 0x34);
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_dwId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_byScreenAnchorX) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_byScreenAnchorY) == (sizeof(void*) == 8 ? 29 : 0x11));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bySelfAnchorX) == (sizeof(void*) == 8 ? 30 : 0x12));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bySelfAnchorY) == (sizeof(void*) == 8 ? 31 : 0x13));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nWidth) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nHeight) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nOffsetX) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nOffsetY) == (sizeof(void*) == 8 ? 44 : 0x20));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nAlign) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nRows) == (sizeof(void*) == 8 ? 52 : 0x28));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nRowHeight) == (sizeof(void*) == 8 ? 56 : 0x2C));
+C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bBottomAlign) == (sizeof(void*) == 8 ? 60 : 0x30));
+C_ASSERT(sizeof(SC_TextBoxAniCreateEx) == (sizeof(void*) == 8 ? 64 : 0x34));

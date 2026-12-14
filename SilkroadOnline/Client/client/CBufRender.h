@@ -52,13 +52,13 @@ public:
     IDirect3DSurface9* m_pSavedDepth;  // +0x24  saved device depth/stencil surface
 };
 
-C_ASSERT(offsetof(CBufRender, m_pTexture)      == 0x04);
-C_ASSERT(offsetof(CBufRender, m_pSurface)      == 0x08);
-C_ASSERT(offsetof(CBufRender, m_pDepthSurface) == 0x0C);
-C_ASSERT(offsetof(CBufRender, m_field10)       == 0x10);
-C_ASSERT(offsetof(CBufRender, m_field14)       == 0x14);
-C_ASSERT(offsetof(CBufRender, m_blRendering)   == 0x18);
-C_ASSERT(offsetof(CBufRender, m_blOldRendring) == 0x1C);
-C_ASSERT(offsetof(CBufRender, m_pSavedTarget)  == 0x20);
-C_ASSERT(offsetof(CBufRender, m_pSavedDepth)   == 0x24);
-C_ASSERT(sizeof(CBufRender)                    == 0x28);
+C_ASSERT(offsetof(CBufRender, m_pTexture) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CBufRender, m_pSurface) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CBufRender, m_pDepthSurface) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CBufRender, m_field10) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CBufRender, m_field14) == (sizeof(void*) == 8 ? 36 : 0x14));
+C_ASSERT(offsetof(CBufRender, m_blRendering) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(CBufRender, m_blOldRendring) == (sizeof(void*) == 8 ? 44 : 0x1C));
+C_ASSERT(offsetof(CBufRender, m_pSavedTarget) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(CBufRender, m_pSavedDepth) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(sizeof(CBufRender) == (sizeof(void*) == 8 ? 64 : 0x28));

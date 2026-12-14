@@ -28,7 +28,7 @@ struct GIGInterface
     // slot 5: destroy / queue-close a window.
     virtual BOOL DestroyObject(CGWnd* pWnd) = 0;
 };
-C_ASSERT(sizeof(GIGInterface) == 4);
+C_ASSERT(sizeof(GIGInterface) == (sizeof(void*) == 8 ? 8 : 4));
 
 // GIG (RTTI .?AUGIG@@, vftable 0xDD4184). The host-side implementation of GIGInterface: a stateless
 // facade (no own data, sizeof 4). The sole instance g_GIG at 0xEC2644 is pre-initialised in .data, so
@@ -53,7 +53,7 @@ struct GIG : public GIGInterface
     // 0x8498B0 (slot 5).
     virtual BOOL DestroyObject(CGWnd* pWnd);
 };
-C_ASSERT(sizeof(GIG) == 4);
+C_ASSERT(sizeof(GIG) == (sizeof(void*) == 8 ? 8 : 4));
 
 // The single host-side instance passed to the plug-in DLL's CreateObject export.
 extern GIG g_GIG;   // 0xEC2644 (vftable 0xDD4184, data-initialised)

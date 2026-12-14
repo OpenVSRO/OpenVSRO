@@ -70,9 +70,9 @@ private:
     CIFMallNotifyWnd& operator=(const CIFMallNotifyWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFMallNotifyWnd) == 0x38C);
-C_ASSERT(offsetof(CIFMallNotifyWnd, m_pText)       == 0x36C);
-C_ASSERT(offsetof(CIFMallNotifyWnd, m_wstrNotice)  == 0x370);
+C_ASSERT(sizeof(CIFMallNotifyWnd) == (sizeof(void*) == 8 ? 1048 : 0x38C));
+C_ASSERT(offsetof(CIFMallNotifyWnd, m_pText) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFMallNotifyWnd, m_wstrNotice) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0x00EEC4E8: the CIFMallNotifyWnd runtime-class record (defined in CIFMallNotifyWnd.cpp).
 extern SGWndRuntimeClass g_CIFMallNotifyWndRuntimeClass;

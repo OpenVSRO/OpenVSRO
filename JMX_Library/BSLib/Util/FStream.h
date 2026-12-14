@@ -36,5 +36,5 @@ public:
     size_t  m_nWritePos;        // +118
 };
 
-C_ASSERT(FIELD_OFFSET(CFStream, m_lSize) == 0x110);
-C_ASSERT(sizeof(CFStream) == 0x11C);
+C_ASSERT(FIELD_OFFSET(CFStream, m_lSize) == (sizeof(void*) == 8 ? 280 : 0x110));
+C_ASSERT(sizeof(CFStream) == (sizeof(void*) == 8 ? 304 : 0x11C));

@@ -238,7 +238,7 @@ void CNIFButton::OnWndMessage(const MSG* pMsg)
 }
 
 // slot 23 (0x4721F0)
-int CNIFButton::SetVisible(unsigned char bVisible)
+INT_PTR CNIFButton::SetVisible(unsigned char bVisible)
 {
     m_currentPrimaryTexture = m_savedPrimaryTexture;
     // The rest is CNIFWnd's SetVisible, inlined.

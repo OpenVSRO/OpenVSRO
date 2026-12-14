@@ -75,17 +75,14 @@ struct SCompoundGeometryView
     DWORD field88[4];
     DWORD visible;                                    // +0x98
 };
-C_ASSERT(offsetof(SCompoundGeometryView, resource) == 0x28);
-C_ASSERT(offsetof(SCompoundGeometryView, filterClass) == 0x84);
-C_ASSERT(offsetof(SCompoundGeometryView, visible) == 0x98);
+C_ASSERT(offsetof(SCompoundGeometryView, resource) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SCompoundGeometryView, filterClass) == (sizeof(void*) == 8 ? 144 : 0x84));
+C_ASSERT(offsetof(SCompoundGeometryView, visible) == (sizeof(void*) == 8 ? 164 : 0x98));
 
 // The mixer holds a callback pointer at +0x14 (distinct interface from the attachment callbacks).
-struct SCompoundMixerView { DWORD field00[5]; void* callback; };
-C_ASSERT(offsetof(SCompoundMixerView, callback) == 0x14);
 
 // An attached-operation entry: the operation index is at +0x0C.
-struct SCompoundOperationEntryView { DWORD field00, field04, field08; int operationIndex; };
-C_ASSERT(offsetof(SCompoundOperationEntryView, operationIndex) == 0x0C);
+
 
 
 
@@ -239,7 +236,7 @@ CCompoundObj::CCompoundObj()
     m_animationSpeed = 1.0f;
 
     m_yaw = 0.0f;
-    m_auxiliaryValue = 0;
+    m_pAuxiliaryLight = 0;
     m_flags = 0;
     m_dwLightmapColorOp = 5;
     m_emptyParameter = 0;
@@ -369,7 +366,7 @@ char CCompoundObj::GetBehaviorByte() { return (char)m_behaviorByte; }
 // slot 58 (0xC1F160)
 char CCompoundObj::SetBehaviorByte(char value) { m_behaviorByte = (BYTE)value; return value; }
 // slot 25 (0xC1F120)
-int CCompoundObj::SetAuxiliaryValue(int value) { m_auxiliaryValue = (DWORD)value; return value; }
+D3DLIGHT9* CCompoundObj::SetAuxiliaryValue(D3DLIGHT9* value) { m_pAuxiliaryLight = value; return value; }
 // slot 75 (0xC1F140)
 int CCompoundObj::ReturnNoSpecialObject() { return 0; }
 // slot 68 (0xC1F0F0)
@@ -588,14 +585,14 @@ void CCompoundObj::SetAnimationSpeed(float speed)
 void CCompoundObj::SetAttachedCallback(void* callback)
 {
     if (m_pMixer)
-        reinterpret_cast<SCompoundMixerView*>(m_pMixer)->callback = callback;
+        m_pMixer->m_pEventSink = static_cast<SRTAnimationApplySink*>(callback);
 }
 
 // slot 28 (0xC255A0). Attached operation index, or -1.
 int CCompoundObj::GetAttachedOperationIndex(void* entry)
 {
     if (m_pMixer && entry)
-        return reinterpret_cast<SCompoundOperationEntryView*>(entry)->operationIndex;
+        return static_cast<CRTAnimation*>(entry)->m_animationKind;
     return -1;
 }
 
@@ -604,7 +601,7 @@ int CCompoundObj::InvokeAttachedCallback(int event)
 {
     if (m_pMixer)
     {
-        void* callback = reinterpret_cast<SCompoundMixerView*>(m_pMixer)->callback;
+        void* callback = m_pMixer->m_pEventSink;
         if (callback)
             return reinterpret_cast<IMixerCallback*>(callback)->Invoke(event, 0, 0);
     }
@@ -808,7 +805,8 @@ BOOL CCompoundObj::CreateModDriver()
 }
 
 // slot 78 (0xC2B930). Ensure skeleton / mixer / mod driver as required by the resource; aggregate the
-// resource flags. BUG(CL-skeleton-null): a skeleton setup failure releases but does not null m_pSkeleton.
+// resource flags. Not in the original (fix): the original released m_pSkeleton on a setup failure without
+// clearing it; it is cleared.
 int CCompoundObj::EnsureAnimationControllers(CResObject* resource)
 {
     if (resource->m_pSkeleton)
@@ -816,9 +814,10 @@ int CCompoundObj::EnsureAnimationControllers(CResObject* resource)
         if (!m_pSkeleton)
         {
             m_pSkeleton = g_skeletonPool.New();
-            if (!m_pSkeleton->SetOwner((DWORD)this))
+            if (!m_pSkeleton->SetOwner((DWORD_PTR)this))
             {
                 g_skeletonPool.Delete(m_pSkeleton);
+                m_pSkeleton = NULL;
                 return 0;
             }
         }
@@ -1010,34 +1009,47 @@ int CCompoundObj::CountGeometryVertices()
     return total;
 }
 
-// 0xC299A0 (nonvirtual). Ungated geometry intersection: first hit wins.
-int CCompoundObj::IntersectGeometry(DWORD a, DWORD b, DWORD c, DWORD d)
+namespace
 {
-    for (LMap<DWORD, CRTGeometry*>::Type::iterator it = m_geometry.begin(); it != m_geometry.end(); ++it)
+    // The geometry map is ordered by key, not by distance from the camera focus.
+    int FindClosestGeometryHit(const LMap<DWORD, CRTGeometry*>::Type& geometry,
+                               const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd,
+                               SSegmentHit* pHit, int mode, bool requireSerializedMesh)
     {
-        if (it->second->IntersectSegment(reinterpret_cast<const D3DXVECTOR3*>(a), reinterpret_cast<const D3DXVECTOR3*>(b),
-                                         reinterpret_cast<SSegmentHit*>(c), (int)d) == 1)
-            return 1;
+        bool found = false;
+        for (LMap<DWORD, CRTGeometry*>::Type::const_iterator it = geometry.begin(); it != geometry.end(); ++it)
+        {
+            CRTGeometry* pGeometry = it->second;
+            if (!pGeometry || !pGeometry->m_resource ||
+                (requireSerializedMesh && !pGeometry->m_resource->m_bHasSerializedMesh))
+                continue;
+            SSegmentHit candidate;
+            const D3DXVECTOR3* pLimit = found ? &pHit->point : pEnd;
+            if (pGeometry->IntersectSegment(pStart, pLimit, &candidate, mode) &&
+                (!found || candidate.distance < pHit->distance))
+            {
+                *pHit = candidate;
+                found = true;
+            }
+        }
+        return found;
     }
-    return 0;
 }
 
-// slot 40 (0xC29A40). Gated geometry intersection: require the geometry resource's auxiliary handle
-// (+0x310) then the intersection helper with d=1.
-int CCompoundObj::TestGeometryIntersection(int a, int b, int c)
+// 0xC299A0 (nonvirtual). Dungeon geometry.
+int CCompoundObj::IntersectGeometry(DWORD_PTR a, DWORD_PTR b, DWORD_PTR c, DWORD d)
 {
-    for (LMap<DWORD, CRTGeometry*>::Type::iterator it = m_geometry.begin(); it != m_geometry.end(); ++it)
-    {
-        SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(it->second);
-        if (!gv->resource)
-            continue;
-        if (!gv->resource->m_bHasSerializedMesh)
-            continue;
-        if (it->second->IntersectSegment(reinterpret_cast<const D3DXVECTOR3*>(a), reinterpret_cast<const D3DXVECTOR3*>(b),
-                                         reinterpret_cast<SSegmentHit*>(c), 1) == 1)
-            return 1;
-    }
-    return 0;
+    return FindClosestGeometryHit(m_geometry, reinterpret_cast<const D3DXVECTOR3*>(a),
+                                  reinterpret_cast<const D3DXVECTOR3*>(b), reinterpret_cast<SSegmentHit*>(c),
+                                  (int)d, false);
+}
+
+// Slot 40 (0xC29A40). Outdoor objects require a serialized mesh.
+int CCompoundObj::TestGeometryIntersection(INT_PTR a, INT_PTR b, INT_PTR c)
+{
+    return FindClosestGeometryHit(m_geometry, reinterpret_cast<const D3DXVECTOR3*>(a),
+                                  reinterpret_cast<const D3DXVECTOR3*>(b), reinterpret_cast<SSegmentHit*>(c),
+                                  1, true);
 }
 
 // 0xC29E20 (nonvirtual). BUG(CL-bounds-overwrite): ComputeTransformedBounds re-initializes *outBounds
@@ -1064,7 +1076,7 @@ int CCompoundObj::AreAllGeometryBuffersReady()
 }
 
 // slot 65 (0xC2B1D0). Find geometry then forward three words to SetMaterialPairOverride.
-int CCompoundObj::QueryGeometryTransform(DWORD key, DWORD first, DWORD second, DWORD value)
+int CCompoundObj::QueryGeometryTransform(DWORD key, DWORD first, DWORD second, DWORD_PTR value)
 {
     CRTGeometry* geom = FindRuntimeGeometry(key);
     if (!geom)
@@ -1096,7 +1108,7 @@ void CCompoundObj::SetAttachmentVisibility(int filter, int suppress)
         SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(it->second);
         if (filter && gv->filterClass != (BYTE)filter)
             continue;
-        gv->visible = suppress ? 0u : 1u;
+        it->second->m_field98 = suppress ? 0u : 1u;
     }
     if (m_pModDriver)
         m_pModDriver->ReactivateAllModSets();
@@ -1110,7 +1122,7 @@ void CCompoundObj::RefreshResourceAnimations()
     for (LMap<DWORD, CRTGeometry*>::Type::iterator it = m_geometry.begin(); it != m_geometry.end(); ++it)
     {
         SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(it->second);
-        CResObject* resource = gv->resource;
+        CResObject* resource = it->second->m_resource;
         if (resource->m_bHasClothMesh)
         {
             resource->UpdateMeshKinds();                    // 0xBD2CD0
@@ -1132,7 +1144,7 @@ int CCompoundObj::SetResourceModifier(DWORD key, DWORD deactivateParam, void* ef
         return m_pModDriver ? m_pModDriver->DeactivateProgramModSet(key, deactivateParam) : 0;
     if (!m_pModDriver && !CreateModDriver())
         return 0;
-    return m_pModDriver->ActivateProgramModSet(key, (DWORD)effect) != 0;
+    return m_pModDriver->ActivateProgramModSet(key, (DWORD_PTR)effect) != 0;
 }
 
 // ==================================================================================================
@@ -1178,7 +1190,7 @@ void CCompoundObj::RemoveQueuedCommandsForGeometry(CRTGeometry* geometry)
 
 // 0xC2A410 (nonvirtual). Erase commands matching an optional resource/pointer filter and a mode
 // (-1 all, 1 nonzero class, 2 zero class) tested against the geometry's filter class (+0x84).
-void CCompoundObj::RemoveQueuedCommandsByFilter(int filter, int mode)
+void CCompoundObj::RemoveQueuedCommandsByFilter(INT_PTR filter, int mode)
 {
     for (LList<SCCompoundObjCommandElem>::Type::iterator it = m_commands.begin(); it != m_commands.end(); )
     {
@@ -1189,7 +1201,7 @@ void CCompoundObj::RemoveQueuedCommandsByFilter(int filter, int mode)
             SCompoundGeometryView* gv = reinterpret_cast<SCompoundGeometryView*>(geom);
             bool filterMatch = (filter == 0) ||
                                (it->resourceFilter == (DWORD)filter) ||
-                               (reinterpret_cast<DWORD>(gv->resource) == (DWORD)filter);
+                               (reinterpret_cast<DWORD_PTR>(geom->m_resource) == static_cast<DWORD_PTR>(filter));
             if (filterMatch)
             {
                 if (mode == -1)
@@ -1380,13 +1392,14 @@ void CCompoundObj::UpdatePaletteModifiers(int dt)
 }
 
 // 0xC2BC80 (nonvirtual). Reset palettes whose associated geometry is visible (virtual +0x0C).
-// BUG(CL-palette-reset-null): the geometry lookup is dereferenced without a null check.
+// Not in the original (fix): the original dereferenced the geometry lookup without a null check; an
+// entry without its geometry is skipped.
 void CCompoundObj::ResetActivePaletteModifiers()
 {
     for (LMap<DWORD, CRTModParticle*>::Type::iterator it = m_paletteModifiers.begin(); it != m_paletteModifiers.end(); ++it)
     {
         CRTGeometry* geom = FindRuntimeGeometry(it->first);
-        if (reinterpret_cast<SCompoundGeometryView*>(geom)->visible)
+        if (geom && reinterpret_cast<SCompoundGeometryView*>(geom)->visible)
             it->second->Reserved03();   // slot 3: render the entries
     }
 }
@@ -1419,7 +1432,7 @@ void CCompoundObj::OnRegionShift(const D3DXVECTOR3* pOffset)
     for (LList<SCompoundCallbackView*>::Type::iterator c = m_callbacks.begin(); c != m_callbacks.end(); ++c)
         reinterpret_cast<IAttachmentCallback*>(*c)->OnRegionShift(pOffset);
     for (LMap<DWORD, CRTModParticle*>::Type::iterator p = m_paletteModifiers.begin(); p != m_paletteModifiers.end(); ++p)
-        p->second->Reserved13(reinterpret_cast<int>(pOffset));   // slot 13: forwarded to every entry's runtime
+        p->second->Reserved13(reinterpret_cast<INT_PTR>(pOffset));   // slot 13: forwarded to every entry's runtime
 }
 
 // ==================================================================================================
@@ -1466,8 +1479,8 @@ int CCompoundObj::SetNodeRotation(const LString& name, float x, float y, float z
     if (!m_pSkeleton->FindBranchContainingSocket(name, &socket) || !socket)
         return FALSE;
 
-    DWORD socketKey = reinterpret_cast<DWORD>(socket);
-    LMap<DWORD, SCCompoundObjRotationElem>::Type::iterator it = m_rotations.find(socketKey);
+    DWORD_PTR socketKey = reinterpret_cast<DWORD_PTR>(socket);
+    LMap<DWORD_PTR, SCCompoundObjRotationElem>::Type::iterator it = m_rotations.find(socketKey);
     if (it == m_rotations.end())
     {
         SCCompoundObjRotationElem rot;
@@ -1497,8 +1510,8 @@ int CCompoundObj::StopNodeRotation(const LString& name, int immediate)
     if (!m_pSkeleton->FindBranchContainingSocket(name, &socket) || !socket)
         return FALSE;
 
-    LMap<DWORD, SCCompoundObjRotationElem>::Type::iterator it =
-        m_rotations.find(reinterpret_cast<DWORD>(socket));
+    LMap<DWORD_PTR, SCCompoundObjRotationElem>::Type::iterator it =
+        m_rotations.find(reinterpret_cast<DWORD_PTR>(socket));
     if (it == m_rotations.end())
         return FALSE;
     if (immediate)
@@ -1750,15 +1763,13 @@ int CCompoundObj::RemoveResource(DWORD dwKey)
 
     ReleaseEmptyAnimationControllers();
 
-    // Recompute the AABB over the remaining resources. The original's early-exit flag is nonzero on both
-    // paths, so only the first (primary) resource contributes. BUG(CL-remove-bounds-primary-only).
+    // Recompute the AABB over the remaining resources. Not in the original (fix): the original
+    // reuses the slot of the resolved resource pointer as its "primary only" flag ([ebp-20h], set to 1 when
+    // the primary resource's packed type is 0), so the flag is always nonzero and only the first resource
+    // contributed. The flag now means what AddResource does: merge every resource unless the primary
+    // resource's packed type is 0.
     CResObject* primary = FindResourceByKey(1);
-    bool primaryBoundsOnly = true;
-    if (primary)
-    {
-        if (static_cast<WORD>(primary->GetGeneralInfo()->packedType) == 0)
-            primaryBoundsOnly = true;
-    }
+    const bool primaryBoundsOnly = primary && static_cast<WORD>(primary->GetGeneralInfo()->packedType) == 0;
     m_bounds.min.x = m_bounds.min.y = m_bounds.min.z = 9.9999997e37f;
     m_bounds.max.x = m_bounds.max.y = m_bounds.max.z = -9.9999997e37f;
     for (LMap<DWORD, CResObject*>::Type::iterator it = m_resources.begin(); it != m_resources.end(); ++it)
@@ -1787,10 +1798,10 @@ void* CCompoundObj::FindOrCreateAnimation(DWORD key, const LString& name, int ar
     if (!geom)
         return NULL;
 
-    DWORD animation = geom->FindNamedGeometryValueA(name, (DWORD)arg4);
+    DWORD_PTR animation = geom->FindNamedGeometryValueA(name, (DWORD)arg4);
     if (!animation)
     {
-        animation = reinterpret_cast<DWORD>(m_pMixer->CreateAnimation(key, name, (DWORD)arg4, m_pSkeleton));
+        animation = reinterpret_cast<DWORD_PTR>(m_pMixer->CreateAnimation(key, name, (DWORD)arg4, m_pSkeleton));
         if (animation)
             geom->SetNamedGeometryCacheValueA(name, (DWORD)arg4, animation);
     }
@@ -1967,7 +1978,7 @@ void CCompoundObj::ApplyFogState(DWORD* pFogParameter)
 
 // slot 51 (0xC30C20). Find or pool-create the palette for the resource id (initializing a new one),
 // then create/configure its particle runtime effect.
-int CCompoundObj::ConfigurePaletteModifier(int arg2, int arg3, int arg4, int arg5, int arg6, float arg7, int arg8)
+int CCompoundObj::ConfigurePaletteModifier(int arg2, INT_PTR arg3, INT_PTR arg4, INT_PTR arg5, int arg6, float arg7, int arg8)
 {
     CRTModParticle* pParticles;
     LMap<DWORD, CRTModParticle*>::Type::iterator it = m_paletteModifiers.find((DWORD)arg2);
@@ -1975,7 +1986,7 @@ int CCompoundObj::ConfigurePaletteModifier(int arg2, int arg3, int arg4, int arg
     {
         pParticles = g_modParticlePool.New();
         m_paletteModifiers[(DWORD)arg2] = pParticles;
-        pParticles->Initialize(0, reinterpret_cast<int>(this), arg2, 0, 0);
+        pParticles->Initialize(0, reinterpret_cast<INT_PTR>(this), arg2, 0, 0);
     }
     else
     {
@@ -2000,7 +2011,7 @@ void CCompoundObj::UpdateNodeRotations(int dt)
     if (!m_pSkeleton || !m_pSkeleton->GetPrimaryBranch() || m_rotations.empty())
         return;
 
-    for (LMap<DWORD, SCCompoundObjRotationElem>::Type::iterator it = m_rotations.begin(); it != m_rotations.end(); )
+    for (LMap<DWORD_PTR, SCCompoundObjRotationElem>::Type::iterator it = m_rotations.begin(); it != m_rotations.end(); )
     {
         SCompoundSocketView* socket = reinterpret_cast<SCompoundSocketView*>(it->first);
         SCCompoundObjRotationElem& rot = it->second;
@@ -2035,7 +2046,7 @@ void CCompoundObj::UpdateNodeRotations(int dt)
 
         if (rot.stopWhenReached && doneX && doneY && doneZ)
         {
-            LMap<DWORD, SCCompoundObjRotationElem>::Type::iterator dead = it++;
+            LMap<DWORD_PTR, SCCompoundObjRotationElem>::Type::iterator dead = it++;
             m_rotations.erase(dead);
         }
         else
@@ -2125,7 +2136,7 @@ void CCompoundObj::BindAfterimageEndpoints()
 // allocate the 0xB8 trail, reset both splines, (re)allocate the vertex buffer for the selected format and
 // seed its v-texcoords, and enable sampling. Returns FALSE when the branch or either socket is absent.
 BOOL CCompoundObj::StartAfterimage(unsigned channel, DWORD resourceKey, DWORD lifetime,
-                                   DWORD arg5, DWORD arg6, DWORD arg7, int colored)
+                                   DWORD_PTR arg5, DWORD arg6, DWORD arg7, int colored)
 {
     if (channel >= 2 && !BSAssertDialog(2740, s_szCompoundFile,
                                         "( nPos >= 0 ) && ( nPos < AFTERIMAGE_POS_NUM)"))
@@ -2148,7 +2159,7 @@ BOOL CCompoundObj::StartAfterimage(unsigned channel, DWORD resourceKey, DWORD li
     SCCompoundObjAfterimageElem* trail = m_pTrails[channel];
     if (!trail)
     {
-        trail = new (::operator new(0xB8)) SCCompoundObjAfterimageElem;   // 0xC2C970
+        trail = new SCCompoundObjAfterimageElem;   // 0xC2C970
         m_pTrails[channel] = trail;
         trail->vertexCapacity = 0;
         trail->vertices = NULL;
@@ -2218,12 +2229,12 @@ BOOL CCompoundObj::StartAfterimage(unsigned channel, DWORD resourceKey, DWORD li
 }
 
 // slot 33 (0xC30CF0). StartAfterimage on channel 0.
-int CCompoundObj::StartFirstAfterimage(DWORD key, DWORD lifetime, DWORD arg4, DWORD arg5, DWORD arg6, int colored)
+int CCompoundObj::StartFirstAfterimage(DWORD key, DWORD lifetime, DWORD_PTR arg4, DWORD arg5, DWORD arg6, int colored)
 {
     return StartAfterimage(0, key, lifetime, arg4, arg5, arg6, colored);
 }
 // slot 34 (0xC30D20). StartAfterimage on channel 1.
-int CCompoundObj::StartSecondAfterimage(DWORD key, DWORD lifetime, DWORD arg4, DWORD arg5, DWORD arg6, int colored)
+int CCompoundObj::StartSecondAfterimage(DWORD key, DWORD lifetime, DWORD_PTR arg4, DWORD arg5, DWORD arg6, int colored)
 {
     return StartAfterimage(1, key, lifetime, arg4, arg5, arg6, colored);
 }
@@ -2297,19 +2308,19 @@ unsigned int CCompoundObj::UpdateAfterimageChannel(unsigned int channel, unsigne
     result = channel;
     if (m_trailPositionActive[channel])
     {
-        // Each socket's world matrix is the matrix after its transform (transform + 1).
-        const SCompoundMatrix& startWorld = trail->startSocket->transform[1];
+        // Read the native socket pose; the legacy socket view has x86 member offsets.
+        const D3DXMATRIX& startWorld = reinterpret_cast<CRTSocket*>(trail->startSocket)->m_pPose[1];
         Vector3 startPos;
-        startPos.x = startWorld.m[12];
-        startPos.y = startWorld.m[13];
-        startPos.z = startWorld.m[14];
+        startPos.x = startWorld._41;
+        startPos.y = startWorld._42;
+        startPos.z = startWorld._43;
         trail->startSpline.AddPoint(startPos, (int)trail->pointLifetimeMs);
 
-        const SCompoundMatrix& endWorld = trail->endSocket->transform[1];
+        const D3DXMATRIX& endWorld = reinterpret_cast<CRTSocket*>(trail->endSocket)->m_pPose[1];
         Vector3 endPos;
-        endPos.x = endWorld.m[12];
-        endPos.y = endWorld.m[13];
-        endPos.z = endWorld.m[14];
+        endPos.x = endWorld._41;
+        endPos.y = endWorld._42;
+        endPos.z = endWorld._43;
         trail->endSpline.AddPoint(endPos, (int)trail->pointLifetimeMs);   // (its eax result is not modelled)
     }
     else if (trail->startSpline.pointCount == 0)
@@ -2482,7 +2493,8 @@ int CCompoundObj::SaveCompoundArchive(void* archivePtr)
     header.nameOffset = archive->m_pFileManager->Seek(archive->m_hFile, 0, FILE_CURRENT);
     {
         const char* name = m_name.c_str();
-        DWORD nameLen = (DWORD)_mbstrlen(name);
+        // Not in the original (fix): the original wrote the _mbstrlen character count, then that many bytes.
+        DWORD nameLen = (DWORD)strlen(name);
         archive->Write(reinterpret_cast<const char*>(&nameLen), 4);
         archive->Write(name, nameLen);
     }
@@ -2498,8 +2510,9 @@ int CCompoundObj::SaveCompoundArchive(void* archivePtr)
         LString path;
         path.assign(*reinterpret_cast<const LString*>(reinterpret_cast<char*>(it->second) + 0x258), 0, (size_t)-1);
         const char* p = path.c_str();
-        // BUG(CL-save-mbstrlen): writes _mbstrlen (character) count but that many BYTES.
-        DWORD pathLen = (DWORD)_mbstrlen(p);
+        // Not in the original (fix): the original wrote the _mbstrlen (character) count but that many BYTES,
+        // truncating DBCS paths; the byte length is written.
+        DWORD pathLen = (DWORD)strlen(p);
         archive->Write(reinterpret_cast<const char*>(&pathLen), 4);
         archive->Write(p, pathLen);
     }

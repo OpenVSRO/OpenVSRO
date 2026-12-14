@@ -98,8 +98,7 @@ DWORD CRefBlock::GetPortalPoints(DWORD dwCurCellID, DWORD dwDestCellID)
     if (dwCurCellID < m_dwCellCount && dwDestCellID < m_dwCellCount)
         return m_pdwPortalPoints[dwCurCellID + dwDestCellID * m_dwCellCount];
     BSAssertFail();
-    // BUG(GS-1031): the current cell ID comes back where the callers expect -1.
-    return dwCurCellID;
+    return 0xFFFFFFFF;
 }
 
 REF_PORTAL* CRefBlock::GetPortal(DWORD dwCellID)

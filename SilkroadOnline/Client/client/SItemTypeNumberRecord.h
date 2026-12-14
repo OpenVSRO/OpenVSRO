@@ -26,9 +26,9 @@ struct SItemTypeNumberRecord
     DWORD   dwColumn9;        // +0x44 column 9 (atol)
     bool    bColumn10;        // +0x48 column 10 (atol != 0)
 };
-C_ASSERT(sizeof(SItemTypeNumberRecord) == 0x4C);
-C_ASSERT(offsetof(SItemTypeNumberRecord, strColumn4) == 0x0C);
-C_ASSERT(offsetof(SItemTypeNumberRecord, byColumn5)  == 0x28);
-C_ASSERT(offsetof(SItemTypeNumberRecord, afColumn7)  == 0x2C);
-C_ASSERT(offsetof(SItemTypeNumberRecord, dwColumn9)  == 0x44);
-C_ASSERT(offsetof(SItemTypeNumberRecord, bColumn10)  == 0x48);
+C_ASSERT(sizeof(SItemTypeNumberRecord) == (sizeof(void*) == 8 ? 88 : 0x4C));
+C_ASSERT(offsetof(SItemTypeNumberRecord, strColumn4) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SItemTypeNumberRecord, byColumn5)  == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SItemTypeNumberRecord, afColumn7)  == (sizeof(void*) == 8 ? 52 : 0x2C));
+C_ASSERT(offsetof(SItemTypeNumberRecord, dwColumn9)  == (sizeof(void*) == 8 ? 76 : 0x44));
+C_ASSERT(offsetof(SItemTypeNumberRecord, bColumn10)  == (sizeof(void*) == 8 ? 80 : 0x48));

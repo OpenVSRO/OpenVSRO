@@ -5,9 +5,8 @@
 // 0x4F9D45: set once the crash dump filter ran.
 extern BYTE g_bCrashDumpWritten;
 
-// CrashDump_TopLevelExceptionFilter (0x452fd0): writes
-// <module dir>\<service>_[YYYY-MM-DD hh-mm-ss].dmp with MiniDumpWriteDump (DBGHELP.DLL next to
-// the exe first, then the system one). Returns EXCEPTION_EXECUTE_HANDLER.
+// Write a local Report/*.txt and Report/*.dmp pair using the matching Windows dbghelp.
+// Returns EXCEPTION_EXECUTE_HANDLER. Stack overflow capture uses a separate worker stack.
 LONG WINAPI CrashDump_TopLevelExceptionFilter(EXCEPTION_POINTERS* pExceptionInfo);
 
 #ifdef JMX_FRAMEWORK_2011

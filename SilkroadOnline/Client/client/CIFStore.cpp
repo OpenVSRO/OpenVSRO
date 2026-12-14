@@ -84,7 +84,7 @@ namespace
         DWORD   dwParam1;        // +0x1D8
         DWORD   dwParam2;        // +0x1DC
     };
-    C_ASSERT(sizeof(SBuybackItemView) == 0x1E0);
+    C_ASSERT(sizeof(SBuybackItemView) == (sizeof(void*) == 8 ? 552 : 0x1E0));
 
     bool HasInterfaceState(BYTE byState)
     {
@@ -178,7 +178,7 @@ void* CIFStore::GetSharedDispatchMetadata()
 // slot 4 (0x6CEA10)
 int CIFStore::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         if ( nId == CONTROL_TAB + i )
@@ -274,7 +274,7 @@ char CIFStore::OnCreate(int nParam)
             CGWnd::CreateWnd(this, &g_CIFSelectableAreaRuntimeClass, &rcTab, CONTROL_TAB + i, 0));
         RECT rcMargins = { 4, 4, 7, 4 };
         m_apTabs[i]->SetClientMargins(&rcMargins);
-        m_apTabs[i]->SetFontHandle((int)m_fontContextHandle);
+        m_apTabs[i]->SetFontHandle(m_fontContextHandle);
         m_apTabs[i]->SetLayoutValue1(1);
         m_apTabs[i]->SetLayoutValue2(1);
         m_apTabs[i]->SetStateTextures(LString(s_szTabOn), LString(s_szTabOff), LString());
@@ -394,7 +394,7 @@ void CIFStore::ClearStore()
 }
 
 // slot 23 (0x6CFF20)
-int CIFStore::SetVisible(unsigned char bVisible)
+INT_PTR CIFStore::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {
@@ -432,7 +432,7 @@ int CIFStore::SetVisible(unsigned char bVisible)
 }
 
 // slot 28 (0x6D1400): the target and the depth are not used.
-char CIFStore::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFStore::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSlot = static_cast<CIFSlotWithHelp*>(pSource);
 

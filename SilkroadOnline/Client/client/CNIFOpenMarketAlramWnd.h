@@ -119,16 +119,16 @@ public:
     BYTE                                        m_byPad807;
 };
 
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_vecSlots)          == 0x798);
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_vecOnSale)         == 0x7A8);
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_vecSold)           == 0x7B8);
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_vecExpired)        == 0x7C8);
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_listUnused)        == 0x7D8);
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_listSlots)         == 0x7E4);
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_pScroll)           == 0x7F4);
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_byScrollMax)       == 0x804);
-C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_byExpandedSection) == 0x806);
-C_ASSERT(sizeof(CNIFOpenMarketAlramWnd) == 0x808);
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_vecSlots) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_vecOnSale) == (sizeof(void*) == 8 ? 2176 : 0x7A8));
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_vecSold) == (sizeof(void*) == 8 ? 2200 : 0x7B8));
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_vecExpired) == (sizeof(void*) == 8 ? 2224 : 0x7C8));
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_listUnused) == (sizeof(void*) == 8 ? 2248 : 0x7D8));
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_listSlots) == (sizeof(void*) == 8 ? 2264 : 0x7E4));
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_pScroll) == (sizeof(void*) == 8 ? 2288 : 0x7F4));
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_byScrollMax) == (sizeof(void*) == 8 ? 2312 : 0x804));
+C_ASSERT(offsetof(CNIFOpenMarketAlramWnd, m_byExpandedSection) == (sizeof(void*) == 8 ? 2314 : 0x806));
+C_ASSERT(sizeof(CNIFOpenMarketAlramWnd) == (sizeof(void*) == 8 ? 2320 : 0x808));
 
 // 0x00EE8910: the CNIFOpenMarketAlramWnd runtime-class record (defined in CNIFOpenMarketAlramWnd.cpp).
 extern SGWndRuntimeClass g_CNIFOpenMarketAlramWndRuntimeClass;

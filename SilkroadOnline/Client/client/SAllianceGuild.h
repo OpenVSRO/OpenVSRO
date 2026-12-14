@@ -22,9 +22,9 @@ struct SAllianceGuild
     BYTE     byMemberCount;     // +0x44 the member count (CNIFAllianceGuild: "count/cap")
     BYTE     abyReserved45[3];  // +0x45
 };
-C_ASSERT(sizeof(SAllianceGuild) == 0x48);
-C_ASSERT(offsetof(SAllianceGuild, strName)       == 0x04);
-C_ASSERT(offsetof(SAllianceGuild, byLevel)       == 0x20);
-C_ASSERT(offsetof(SAllianceGuild, strMasterName) == 0x24);
-C_ASSERT(offsetof(SAllianceGuild, dwMasterRefObjId) == 0x40);
-C_ASSERT(offsetof(SAllianceGuild, byMemberCount) == 0x44);
+C_ASSERT(sizeof(SAllianceGuild) == (sizeof(void*) == 8 ? 88 : 0x48));
+C_ASSERT(offsetof(SAllianceGuild, strName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SAllianceGuild, byLevel) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SAllianceGuild, strMasterName) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(SAllianceGuild, dwMasterRefObjId) == (sizeof(void*) == 8 ? 80 : 0x40));
+C_ASSERT(offsetof(SAllianceGuild, byMemberCount) == (sizeof(void*) == 8 ? 84 : 0x44));

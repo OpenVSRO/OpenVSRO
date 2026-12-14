@@ -1,5 +1,7 @@
 #include "SR_GameServer/OverlappedJobMgr.h"
 
+#include <vector>
+
 #include "BSNet/Msg.h"
 #include "ServerFramework/ServerDataExtern.h"
 #include "SR_GameServer/Transaction.h"
@@ -31,25 +33,27 @@ void COverlappedJobMgr::Update()
     DWORD dwElapsed = dwNow - m_dwLastTick;
     m_dwLastTick = dwNow;
     float fSeconds = (float)(dwElapsed / 1000.0);
-    // BUG(GS-312): nothing links the transactions (the auto link flag of
-    // CClassLink<transaction> is never set), so the list is empty and no job ever times out.
-    for (CClassLink<transaction>* pLink = CClassLink<transaction>::IterFirst(); pLink;
-         pLink = CClassLink<transaction>::IterNext())
+    // Only registered jobs belong to this manager. Detach expired jobs before callbacks
+    // can remove owners, start other transactions or invalidate map iterators.
+    std::vector<transaction*> expired;
+    for (JobMap::iterator it = m_mapJob.begin(); it != m_mapJob.end(); )
     {
-        transaction* pJob = transaction::FromLink(pLink);
+        transaction* pJob = it->second;
         pJob->m_fElapsed += fSeconds;
         if (pJob->m_fTimeout < pJob->m_fElapsed)
         {
-            pJob->OnTimeout();
-            pJob->Unlock();
-            if (!Remove(pJob->m_dwOwnerID))
-            {
-                LogPrintf(0x2000000,
-                          "dangling overlap trs obj detected! will be removed. dump is...");
-                pJob->Dump();
-                delete pJob;
-            }
+            expired.push_back(pJob);
+            m_mapJob.erase(it++);
         }
+        else
+            ++it;
+    }
+    for (size_t i = 0; i < expired.size(); ++i)
+    {
+        transaction* pJob = expired[i];
+        pJob->OnTimeout();
+        pJob->Unlock();
+        delete pJob;
     }
 }
 
@@ -57,12 +61,14 @@ BOOL COverlappedJobMgr::OnJobResult(DWORD dwJobID, CMsg* pMsg)
 {
     if (!dwJobID)
         BSAssertFail();
-    transaction* pJob = Find(dwJobID, 1);
-    if (!pJob)
+    // A delayed reply for another job type must not consume the new owner's job.
+    transaction* pJob = Find(dwJobID, 0);
+    if (!pJob || pMsg->GetOpcode() != pJob->m_wOpcode)
     {
         pMsg->SkipRemaining();
         return FALSE;
     }
+    Find(dwJobID, 1);
     BYTE byResult;
     *pMsg >> byResult;
     if (byResult == 1)
@@ -109,6 +115,8 @@ int COverlappedJobMgr::Start(transaction* pJob)
     int nResult = pJob->Request();
     if (nResult == 1)
         pJob->Lock();
+    else
+        Find(pJob->m_dwOwnerID, 1); // Caller handles failure and deletes the job.
     return nResult;
 }
 

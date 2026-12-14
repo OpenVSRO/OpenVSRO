@@ -60,8 +60,8 @@ public:
     static const SEERuntimeClass classCEFController;
 };
 
-C_ASSERT(offsetof(CEFController, m_sortKey) == 0x04);
-C_ASSERT(offsetof(CEFController, m_pOwner)  == 0x08);
-C_ASSERT(offsetof(CEFController, m_pPrev)   == 0x0C);
-C_ASSERT(offsetof(CEFController, m_pNext)   == 0x10);
-C_ASSERT(sizeof(CEFController) == 0x14);
+C_ASSERT(offsetof(CEFController, m_sortKey) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CEFController, m_pOwner) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CEFController, m_pPrev) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CEFController, m_pNext) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(CEFController) == (sizeof(void*) == 8 ? 40 : 0x14));

@@ -77,12 +77,17 @@ DWORD CProactorIOCP::Run(volatile LONG* pbStop, int /*nIndex*/)
     LPOVERLAPPED pOverlapped = NULL;
     while (!*pbStop)
     {
+        ulKey = 0;
+        pOverlapped = NULL;
         BOOL bOk = GetQueuedCompletionStatus(m_hPort, &dwBytes, &ulKey, &pOverlapped, INFINITE);
+        if (!pOverlapped)
+            break;
         CBaseSocket* pHandler = (CBaseSocket*)ulKey;
         if (pHandler == NULL)
             break;
 
         BS_OVERLAPPED* pIo = (BS_OVERLAPPED*)pOverlapped;
+        const bool pooled = pIo->dwNotPooled == 0;
         if (pIo->dwIoType == 3)
         {
             CloseHandler(pHandler, 6);
@@ -92,21 +97,21 @@ DWORD CProactorIOCP::Run(volatile LONG* pbStop, int /*nIndex*/)
         if (!bOk)
         {
             // A failed pooled CMsg is released once here and not dispatched.
-            if (pIo->dwNotPooled == 0)
+            if (pooled)
                 NetEngine_ReleaseMsg(pOverlapped);
             if (pHandler->m_nKind == SOCK_KIND_STREAM)
             {
                 CloseHandler(pHandler, 3);
                 continue;
             }
-            if (pIo->dwNotPooled == 0)
+            if (pooled)
                 continue;
         }
 
         int nResult = pHandler->OnIOCompletion(dwBytes, pOverlapped);
         if (nResult)
         {
-            if (pOverlapped && ((BS_OVERLAPPED*)pOverlapped)->dwNotPooled == 0)
+            if (pooled)
                 NetEngine_ReleaseMsg(pOverlapped);
             if (nResult & 0x8000)
                 CloseHandler(pHandler, (DWORD)(WORD)nResult << 16);
@@ -125,12 +130,13 @@ BOOL CProactorIOCP::PostStopPacket()
 
 BOOL CProactorIOCP::PostStopPackets(int nCount)
 {
+    BOOL bPosted = TRUE;
     for (int i = 0; i < nCount; ++i)
     {
         if (!PostStopPacket())
-            return FALSE;
+            bPosted = FALSE;
     }
-    return TRUE;
+    return bPosted;
 }
 
 int CProactorIOCP::SignalStop()
@@ -139,13 +145,8 @@ int CProactorIOCP::SignalStop()
     int nActive = m_nActive;
     if (nActive)
         return PostStopPackets(nActive);
-#if defined(JMX_FRAMEWORK_2011_08) || defined(SRO_CLIENT)
-    // SR_GameServer 0x982390 and SR_ShardManager 0x6d3710 (the same code), sro_client 0x4C0E40: 1
-    // without active workers. The other builds keep 0 (their binaries were not checked again).
+    // No workers to stop: all eight server builds and sro_client return success.
     return 1;
-#else
-    return 0;
-#endif
 }
 
 int CProactorIOCP::CloseHandler(CEventHandler* pHandler, DWORD dwReason)

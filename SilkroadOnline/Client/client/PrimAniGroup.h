@@ -30,10 +30,10 @@ struct SAniTypeEntry
     CurveVector     vecCurve;     // +0x10 the blend curve (x, y) points; written as (0,0)-(1,1) when empty
     float           fCurveScale;  // +0x20 stored with the curve
 };
-C_ASSERT(offsetof(SAniTypeEntry, mapEvents)   == 0x04);
-C_ASSERT(offsetof(SAniTypeEntry, vecCurve)    == 0x10);
-C_ASSERT(offsetof(SAniTypeEntry, fCurveScale) == 0x20);
-C_ASSERT(sizeof(SAniTypeEntry)                == 0x24);
+C_ASSERT(offsetof(SAniTypeEntry, mapEvents) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SAniTypeEntry, vecCurve) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(SAniTypeEntry, fCurveScale) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(sizeof(SAniTypeEntry) == (sizeof(void*) == 8 ? 56 : 0x24));
 
 // PrimAniGroup (RTTI .?AUPrimAniGroup@@, a struct; no vftable): a named animation group of a resource
 // object (CResObject::m_vecAnimGroups / m_hashAnimGroups): the animation of each animation type.
@@ -65,8 +65,8 @@ struct PrimAniGroup
     LString strName;    // +0x00 the group name (the key in m_hashAnimGroups)
     TypeMap mapTypes;   // +0x1C the entries by animation type
 };
-C_ASSERT(offsetof(PrimAniGroup, mapTypes) == 0x1C);
-C_ASSERT(sizeof(PrimAniGroup)             == 0x28);
+C_ASSERT(offsetof(PrimAniGroup, mapTypes) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(sizeof(PrimAniGroup) == (sizeof(void*) == 8 ? 48 : 0x28));
 
 // The pools (static initialisers 0xD79250 / 0xD79C30).
 extern CMemPool<0x5330303035360000ui64, PrimAniGroup,  1000, 1> g_poolPrimAniGroup;   // 0x1113318 "S00056"

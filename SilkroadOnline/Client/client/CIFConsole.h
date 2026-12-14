@@ -68,7 +68,7 @@ public:
     virtual int DispatchEnabledPhases();
     // slot 23 (0x5416C0): on a change: CIFWnd's, then create (shown) or delete (hidden, its text kept)
     // the edit box.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x558410
@@ -350,28 +350,28 @@ private:
     CIFConsole& operator=(const CIFConsole&); // not defined
 };
 
-C_ASSERT(sizeof(CIFConsole) == 0x5A4);
-C_ASSERT(offsetof(CIFConsole, m_pOutputList)         == 0x36C);
-C_ASSERT(offsetof(CIFConsole, m_pInputEdit)          == 0x370);
-C_ASSERT(offsetof(CIFConsole, m_pWidgetTree)         == 0x378);
-C_ASSERT(offsetof(CIFConsole, m_lstHistory)          == 0x37C);
-C_ASSERT(offsetof(CIFConsole, m_strSavedInput)       == 0x388);
-C_ASSERT(offsetof(CIFConsole, m_nHistoryCursor)      == 0x3A4);
-C_ASSERT(offsetof(CIFConsole, m_rcInput)             == 0x3A8);
-C_ASSERT(offsetof(CIFConsole, m_nSlideState)         == 0x3B8);
-C_ASSERT(offsetof(CIFConsole, m_bFocusPending)       == 0x3BC);
-C_ASSERT(offsetof(CIFConsole, m_pDebugVertices)      == 0x3C0);
-C_ASSERT(offsetof(CIFConsole, m_bDebugGrid)          == 0x3C4);
-C_ASSERT(offsetof(CIFConsole, m_nDebugTriangles)     == 0x3C8);
-C_ASSERT(offsetof(CIFConsole, m_mapTempPositions)    == 0x3CC);
-C_ASSERT(offsetof(CIFConsole, m_mapScriptCharacters) == 0x3F4);
-C_ASSERT(offsetof(CIFConsole, m_astrMacros)          == 0x41C);
-C_ASSERT(offsetof(CIFConsole, m_strCompletionPrefix) == 0x4FC);
-C_ASSERT(offsetof(CIFConsole, m_strCompletionSuffix) == 0x518);
-C_ASSERT(offsetof(CIFConsole, m_mapCompletionRows)   == 0x534);
-C_ASSERT(offsetof(CIFConsole, m_mapWaypoints)        == 0x540);
-C_ASSERT(offsetof(CIFConsole, m_dequeTimedCommands)  == 0x568);
-C_ASSERT(offsetof(CIFConsole, m_mapCommands)         == 0x57C);
+C_ASSERT(sizeof(CIFConsole) == (sizeof(void*) == 8 ? 1768 : 0x5A4));
+C_ASSERT(offsetof(CIFConsole, m_pOutputList) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFConsole, m_pInputEdit) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFConsole, m_pWidgetTree) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFConsole, m_lstHistory) == (sizeof(void*) == 8 ? 1040 : 0x37C));
+C_ASSERT(offsetof(CIFConsole, m_strSavedInput) == (sizeof(void*) == 8 ? 1056 : 0x388));
+C_ASSERT(offsetof(CIFConsole, m_nHistoryCursor) == (sizeof(void*) == 8 ? 1088 : 0x3A4));
+C_ASSERT(offsetof(CIFConsole, m_rcInput) == (sizeof(void*) == 8 ? 1092 : 0x3A8));
+C_ASSERT(offsetof(CIFConsole, m_nSlideState) == (sizeof(void*) == 8 ? 1108 : 0x3B8));
+C_ASSERT(offsetof(CIFConsole, m_bFocusPending) == (sizeof(void*) == 8 ? 1112 : 0x3BC));
+C_ASSERT(offsetof(CIFConsole, m_pDebugVertices) == (sizeof(void*) == 8 ? 1120 : 0x3C0));
+C_ASSERT(offsetof(CIFConsole, m_bDebugGrid) == (sizeof(void*) == 8 ? 1128 : 0x3C4));
+C_ASSERT(offsetof(CIFConsole, m_nDebugTriangles) == (sizeof(void*) == 8 ? 1132 : 0x3C8));
+C_ASSERT(offsetof(CIFConsole, m_mapTempPositions) == (sizeof(void*) == 8 ? 1136 : 0x3CC));
+C_ASSERT(offsetof(CIFConsole, m_mapScriptCharacters) == (sizeof(void*) == 8 ? 1200 : 0x3F4));
+C_ASSERT(offsetof(CIFConsole, m_astrMacros) == (sizeof(void*) == 8 ? 1264 : 0x41C));
+C_ASSERT(offsetof(CIFConsole, m_strCompletionPrefix) == (sizeof(void*) == 8 ? 1520 : 0x4FC));
+C_ASSERT(offsetof(CIFConsole, m_strCompletionSuffix) == (sizeof(void*) == 8 ? 1552 : 0x518));
+C_ASSERT(offsetof(CIFConsole, m_mapCompletionRows) == (sizeof(void*) == 8 ? 1584 : 0x534));
+C_ASSERT(offsetof(CIFConsole, m_mapWaypoints) == (sizeof(void*) == 8 ? 1600 : 0x540));
+C_ASSERT(offsetof(CIFConsole, m_dequeTimedCommands) == (sizeof(void*) == 8 ? 1664 : 0x568));
+C_ASSERT(offsetof(CIFConsole, m_mapCommands) == (sizeof(void*) == 8 ? 1704 : 0x57C));
 
 // 0x00EE78A8: the CIFConsole runtime-class record (defined in CIFConsole.cpp).
 extern SGWndRuntimeClass g_CIFConsoleRuntimeClass;

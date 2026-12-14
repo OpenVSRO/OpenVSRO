@@ -24,6 +24,6 @@ struct SHostileGuildWar : public SHostileGuildInfo
     DWORD   dwField3C;          // +3C def+4
 };
 
-C_ASSERT(FIELD_OFFSET(SHostileGuildWar, byWarFlag) == 0x2C);
-C_ASSERT(FIELD_OFFSET(SHostileGuildWar, dwScoreMine) == 0x30);
-C_ASSERT(sizeof(SHostileGuildWar) == 0x40);
+C_ASSERT(FIELD_OFFSET(SHostileGuildWar, byWarFlag) == (sizeof(void*) == 8 ? 56 : 0x2C));
+C_ASSERT(FIELD_OFFSET(SHostileGuildWar, dwScoreMine) == (sizeof(void*) == 8 ? 60 : 0x30));
+C_ASSERT(sizeof(SHostileGuildWar) == (sizeof(void*) == 8 ? 80 : 0x40));

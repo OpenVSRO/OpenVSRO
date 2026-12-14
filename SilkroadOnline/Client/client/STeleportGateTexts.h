@@ -15,7 +15,7 @@ struct STeleportGateTexts
     LWString strItemClass;     // +0x54 the required item's class
 };
 
-C_ASSERT(offsetof(STeleportGateTexts, strUnknown1C)  == 0x1C);
-C_ASSERT(offsetof(STeleportGateTexts, strLevelRange) == 0x38);
-C_ASSERT(offsetof(STeleportGateTexts, strItemClass)  == 0x54);
-C_ASSERT(sizeof(STeleportGateTexts) == 0x70);
+C_ASSERT(offsetof(STeleportGateTexts, strUnknown1C) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(STeleportGateTexts, strLevelRange) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(offsetof(STeleportGateTexts, strItemClass) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(sizeof(STeleportGateTexts) == (sizeof(void*) == 8 ? 128 : 0x70));

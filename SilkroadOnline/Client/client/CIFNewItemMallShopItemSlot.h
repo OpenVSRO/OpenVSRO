@@ -163,20 +163,20 @@ private:
     CIFNewItemMallShopItemSlot& operator=(const CIFNewItemMallShopItemSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFNewItemMallShopItemSlot) == 0x5E0);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_displayItem)    == 0x370);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_pSlotData)      == 0x540);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_pIconSlot)      == 0x548);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_bHasSaleInfo)   == 0x550);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_bBasketMode)    == 0x552);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_bIsPackage)     == 0x555);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_pNameList)      == 0x558);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_pStatusText)    == 0x564);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_apBadges)       == 0x56C);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_tmSaleBegin)    == 0x580);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_tmSaleEnd)      == 0x5A4);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_tSaleBegin)     == 0x5C8);
-C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_nRemainMinutes) == 0x5DC);
+C_ASSERT(sizeof(CIFNewItemMallShopItemSlot) == (sizeof(void*) == 8 ? 1768 : 0x5E0));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_displayItem) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_pSlotData) == (sizeof(void*) == 8 ? 1552 : 0x540));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_pIconSlot) == (sizeof(void*) == 8 ? 1568 : 0x548));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_bHasSaleInfo) == (sizeof(void*) == 8 ? 1580 : 0x550));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_bBasketMode) == (sizeof(void*) == 8 ? 1582 : 0x552));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_bIsPackage) == (sizeof(void*) == 8 ? 1585 : 0x555));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_pNameList) == (sizeof(void*) == 8 ? 1592 : 0x558));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_pStatusText) == (sizeof(void*) == 8 ? 1616 : 0x564));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_apBadges) == (sizeof(void*) == 8 ? 1632 : 0x56C));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_tmSaleBegin) == (sizeof(void*) == 8 ? 1672 : 0x580));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_tmSaleEnd) == (sizeof(void*) == 8 ? 1708 : 0x5A4));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_tSaleBegin) == (sizeof(void*) == 8 ? 1744 : 0x5C8));
+C_ASSERT(offsetof(CIFNewItemMallShopItemSlot, m_nRemainMinutes) == (sizeof(void*) == 8 ? 1764 : 0x5DC));
 
 // 0x00EEC668: the CIFNewItemMallShopItemSlot runtime-class record (defined in
 // CIFNewItemMallShopItemSlot.cpp).

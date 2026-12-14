@@ -99,13 +99,13 @@ private:
     CIFCOSStatus& operator=(const CIFCOSStatus&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCOSStatus) == 0x38C);
-C_ASSERT(offsetof(CIFCOSStatus, m_pMessageBox)   == 0x36C);
-C_ASSERT(offsetof(CIFCOSStatus, m_bShowDetails)  == 0x370);
-C_ASSERT(offsetof(CIFCOSStatus, m_dwCosId)       == 0x374);
-C_ASSERT(offsetof(CIFCOSStatus, m_pIcon)         == 0x378);
-C_ASSERT(offsetof(CIFCOSStatus, m_pHungerGauge)  == 0x380);
-C_ASSERT(offsetof(CIFCOSStatus, m_pDetailsFrame) == 0x388);
+C_ASSERT(sizeof(CIFCOSStatus) == (sizeof(void*) == 8 ? 1064 : 0x38C));
+C_ASSERT(offsetof(CIFCOSStatus, m_pMessageBox) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFCOSStatus, m_bShowDetails) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFCOSStatus, m_dwCosId) == (sizeof(void*) == 8 ? 1020 : 0x374));
+C_ASSERT(offsetof(CIFCOSStatus, m_pIcon) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFCOSStatus, m_pHungerGauge) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFCOSStatus, m_pDetailsFrame) == (sizeof(void*) == 8 ? 1056 : 0x388));
 
 // 0x00EEC108: the CIFCOSStatus runtime-class record (defined in CIFCOSStatus.cpp).
 extern SGWndRuntimeClass g_CIFCOSStatusRuntimeClass;

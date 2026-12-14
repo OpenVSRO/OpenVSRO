@@ -339,18 +339,18 @@ private:
     CIF_NPCTalk& operator=(const CIF_NPCTalk&); // not defined
 };
 
-C_ASSERT(sizeof(CIF_NPCTalk) == 0x8E8);
-C_ASSERT(offsetof(CIF_NPCTalk, m_pTalkList)              == 0x7B0);
-C_ASSERT(offsetof(CIF_NPCTalk, m_pSimpleMsgBox)          == 0x7B8);
-C_ASSERT(offsetof(CIF_NPCTalk, m_dwSimpleMsgBoxId)       == 0x7BC);
-C_ASSERT(offsetof(CIF_NPCTalk, m_setNpcFunctions)        == 0x7C0);
-C_ASSERT(offsetof(CIF_NPCTalk, m_dw7D0)                  == 0x7D0);
-C_ASSERT(offsetof(CIF_NPCTalk, m_strDialogText)          == 0x7D4);
-C_ASSERT(offsetof(CIF_NPCTalk, m_bRequestSent)           == 0x7F0);
-C_ASSERT(offsetof(CIF_NPCTalk, m_bAppendEndLine)         == 0x7F1);
-C_ASSERT(offsetof(CIF_NPCTalk, m_request)                == 0x7F8);
-C_ASSERT(offsetof(CIF_NPCTalk, m_wGateUsersHunterSide)   == 0x8E0);
-C_ASSERT(offsetof(CIF_NPCTalk, m_byShrineEntranceCurrent) == 0x8E4);
+C_ASSERT(sizeof(CIF_NPCTalk) == (sizeof(void*) == 8 ? 2528 : 0x8E8));
+C_ASSERT(offsetof(CIF_NPCTalk, m_pTalkList) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIF_NPCTalk, m_pSimpleMsgBox) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
+C_ASSERT(offsetof(CIF_NPCTalk, m_dwSimpleMsgBoxId) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIF_NPCTalk, m_setNpcFunctions) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIF_NPCTalk, m_dw7D0) == (sizeof(void*) == 8 ? 2220 : 0x7D0));
+C_ASSERT(offsetof(CIF_NPCTalk, m_strDialogText) == (sizeof(void*) == 8 ? 2224 : 0x7D4));
+C_ASSERT(offsetof(CIF_NPCTalk, m_bRequestSent) == (sizeof(void*) == 8 ? 2256 : 0x7F0));
+C_ASSERT(offsetof(CIF_NPCTalk, m_bAppendEndLine) == (sizeof(void*) == 8 ? 2257 : 0x7F1));
+C_ASSERT(offsetof(CIF_NPCTalk, m_request) == (sizeof(void*) == 8 ? 2264 : 0x7F8));
+C_ASSERT(offsetof(CIF_NPCTalk, m_wGateUsersHunterSide) == (sizeof(void*) == 8 ? 2520 : 0x8E0));
+C_ASSERT(offsetof(CIF_NPCTalk, m_byShrineEntranceCurrent) == (sizeof(void*) == 8 ? 2524 : 0x8E4));
 
 // 0x00EEB19C: the CIF_NPCTalk runtime-class record (defined in CIF_NPCTalk.cpp).
 extern SGWndRuntimeClass g_CIF_NPCTalkRuntimeClass;

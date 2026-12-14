@@ -87,14 +87,14 @@ private:
     CNIFHelperBubbleWindow& operator=(const CNIFHelperBubbleWindow&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFHelperBubbleWindow) == 0x7C8);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pTextBox)        == 0x7A0);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nTextWidth)      == 0x7A4);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nTextHeight)     == 0x7A8);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pTargetWnd)      == 0x7B4);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pItemSign1)      == 0x7B8);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pDiamond)        == 0x7C0);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nDiamondOffsetY) == 0x7C4);
+C_ASSERT(sizeof(CNIFHelperBubbleWindow) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pTextBox) == (sizeof(void*) == 8 ? 2144 : 0x7A0));
+C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nTextWidth) == (sizeof(void*) == 8 ? 2152 : 0x7A4));
+C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nTextHeight) == (sizeof(void*) == 8 ? 2156 : 0x7A8));
+C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pTargetWnd) == (sizeof(void*) == 8 ? 2168 : 0x7B4));
+C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pItemSign1) == (sizeof(void*) == 8 ? 2176 : 0x7B8));
+C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pDiamond) == (sizeof(void*) == 8 ? 2192 : 0x7C0));
+C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nDiamondOffsetY) == (sizeof(void*) == 8 ? 2200 : 0x7C4));
 
 // 0x0115E260: the CNIFHelperBubbleWindow runtime-class record (defined in CNIFHelperBubbleWindow.cpp).
 struct SGWndRuntimeClass;

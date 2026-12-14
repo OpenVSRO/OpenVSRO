@@ -112,17 +112,17 @@ private:
     CIFSkillSlot& operator=(const CIFSkillSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSkillSlot) == 0x3E0);
-C_ASSERT(offsetof(CIFSkillSlot, m_bySlotKind)       == 0x394);
-C_ASSERT(offsetof(CIFSkillSlot, m_dwSkillId)        == 0x398);
-C_ASSERT(offsetof(CIFSkillSlot, m_byLevel)          == 0x39C);
-C_ASSERT(offsetof(CIFSkillSlot, m_dwUpgradeSkillId) == 0x3A0);
-C_ASSERT(offsetof(CIFSkillSlot, m_pButton)          == 0x3A8);
-C_ASSERT(offsetof(CIFSkillSlot, m_pIcon)            == 0x3AC);
-C_ASSERT(offsetof(CIFSkillSlot, m_strUnused)        == 0x3B0);
-C_ASSERT(offsetof(CIFSkillSlot, m_anUnused3CC)      == 0x3CC);
-C_ASSERT(offsetof(CIFSkillSlot, m_nSlotIndex)       == 0x3D4);
-C_ASSERT(offsetof(CIFSkillSlot, m_pSkillData)       == 0x3DC);
+C_ASSERT(sizeof(CIFSkillSlot) == (sizeof(void*) == 8 ? 1144 : 0x3E0));
+C_ASSERT(offsetof(CIFSkillSlot, m_bySlotKind) == (sizeof(void*) == 8 ? 1048 : 0x394));
+C_ASSERT(offsetof(CIFSkillSlot, m_dwSkillId) == (sizeof(void*) == 8 ? 1052 : 0x398));
+C_ASSERT(offsetof(CIFSkillSlot, m_byLevel) == (sizeof(void*) == 8 ? 1056 : 0x39C));
+C_ASSERT(offsetof(CIFSkillSlot, m_dwUpgradeSkillId) == (sizeof(void*) == 8 ? 1060 : 0x3A0));
+C_ASSERT(offsetof(CIFSkillSlot, m_pButton) == (sizeof(void*) == 8 ? 1072 : 0x3A8));
+C_ASSERT(offsetof(CIFSkillSlot, m_pIcon) == (sizeof(void*) == 8 ? 1080 : 0x3AC));
+C_ASSERT(offsetof(CIFSkillSlot, m_strUnused) == (sizeof(void*) == 8 ? 1088 : 0x3B0));
+C_ASSERT(offsetof(CIFSkillSlot, m_anUnused3CC) == (sizeof(void*) == 8 ? 1120 : 0x3CC));
+C_ASSERT(offsetof(CIFSkillSlot, m_nSlotIndex) == (sizeof(void*) == 8 ? 1128 : 0x3D4));
+C_ASSERT(offsetof(CIFSkillSlot, m_pSkillData) == (sizeof(void*) == 8 ? 1136 : 0x3DC));
 
 // 0x00EEA69C: the CIFSkillSlot runtime-class record (defined in CIFSkillSlot.cpp).
 extern SGWndRuntimeClass g_CIFSkillSlotRuntimeClass;

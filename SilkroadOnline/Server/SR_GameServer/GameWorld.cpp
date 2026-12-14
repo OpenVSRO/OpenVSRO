@@ -13,10 +13,12 @@
 #include "ServerFramework/ServerDataExtern.h"   // LogPrintf
 #include "ServerCommon/InstanceRecords.h"   // InstanceRecord_IsCOSTypeID4_3or4
 #include "ServerCommon/RefDataObj.h"
+#include "ServerCommon/RefDataTeleport.h"
 #include "SR_GameServer/GameExtern.h"          // g_wGameServerIndex
 #include "SR_GameServer/GameServerExtern.h"    // GetSingleton_CMap
 #include "SR_GameServer/GameWorld.h"
 #include "SR_GameServer/WorldMap.h"             // CWorldMap::m_wServerIndex
+#include "SR_GameServer/Region.h"
 #include "SR_GameServer/GameWorldExtern.h"     // g_pRegionManager, CGObj::GetPlace
 #include "SR_GameServer/GItem.h"               // CMap::FitPlace
 #include "SR_GameServer/GObj.h"
@@ -282,10 +284,15 @@ void CGameWorld::ResetLayers()
 
 // CGameWorld::vf06. The spawn kind is narrowed by the level of the reference (below 40 only
 // some kinds stay; up to level 10 kind 4 becomes 1).
-void* CGameWorld::SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj, int nArg6,
-                              int nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
-                              int nArg11, float f3)
+void* CGameWorld::SpawnObject(DWORD dwWorldRegion, DWORD_PTR nOwner, const BYTE* pRefObj, DWORD_PTR nArg6,
+                              DWORD_PTR nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
+                              DWORD_PTR nArg11, float f3)
 {
+    // A neighboring proxy can route a player across servers. It never owns spawn objects.
+    CRegion* pRegion = pPlace && m_pWorldMap ? m_pWorldMap->FindRegion(pPlace->wRegionID) : NULL;
+    if (!pRegion || !pRegion->IsActive() || !pRegion->m_pRef
+        || pRegion->m_pRef->AssocServer != g_wGameServerIndex)
+        return NULL;
     const RefObjChar* pRef = (const RefObjChar*)pRefObj;
     CGObj* pOwner = (CGObj*)(DWORD_PTR)nOwner;
     const int* pNestKey = (const int*)(DWORD_PTR)nArg6;
@@ -491,15 +498,14 @@ void CGameWorld::SetWorldMap(CWorldMap* pMap)
     m_pWorldMap = pMap;
 }
 
-// CGameWorld::vf10. Another kind is asserted; eax is then the assert's leftover (0 here).
+// 0x5EB7EF returns directly after the assertion for an unknown kind.
 int CGameWorld::Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2)
 {
     if (!wKind)
         return Slot11(pwWorldID, dwArg1, dwArg2);
     if (wKind == 1)
         return Slot12(pwWorldID, dwArg1, dwArg2);
-    BSAssertFail();
-    return 0;
+    return BSAssertFail();
 }
 
 // CGameWorld::vf13
@@ -514,9 +520,25 @@ CGameWorldLayer* CGameWorld::CreateLayer(DWORD dwInstanceID, WORD wLayerID, cons
         *pbyResult = 8;
         return NULL;
     }
-    if (!m_listLayer.size())
+    const bool bLimited = (WORD)m_pRef->WorldMaxCount != 0;
+    if (wLayerID >= m_vecLayer.size())
     {
-        if ((WORD)m_pRef->WorldMaxCount)
+        if (bLimited)
+        {
+            *pbyResult = 8;
+            return NULL;
+        }
+        m_vecLayer.resize((size_t)wLayerID + 1);
+    }
+    if (m_vecLayer[wLayerID])
+    {
+        *pbyResult = 8;
+        return NULL;
+    }
+
+    if (m_listLayer.empty())
+    {
+        if (bLimited)
         {
             for (DWORD i = 1; i < m_vecLayer.size(); ++i)
             {
@@ -540,7 +562,7 @@ CGameWorldLayer* CGameWorld::CreateLayer(DWORD dwInstanceID, WORD wLayerID, cons
     }
     CGameWorldLayer* pLayer = m_listLayer.front();
     m_listLayer.erase(m_listLayer.begin());                                 // sub_5ED490
-    if (m_vecLayer.at(wLayerID) || pLayer->GetUsers()->size())
+    if (!pLayer->GetUsers()->empty())
         BSAssertFail();
     pLayer->Init(m_pRef->ID, dwInstanceID, wLayerID, pdw14, pParam);
     m_vecLayer.at(wLayerID) = pLayer;
@@ -800,11 +822,7 @@ CGameTriggerVariable* CGameWorld::FindTriggerVariable(WORD wLayerID, const std::
                                                       DWORD dwTriggerID)
 {
     if (TriggerScope_Equals(*pScope, "Gameworld"))
-    {
-        // BUG(GS-2172): the world's variable is looked up by the scope string ("Gameworld"),
-        // not by the name.
-        return CGameTriggerVariable::Find(&m_mapVariable, *pScope);
-    }
+        return CGameTriggerVariable::Find(&m_mapVariable, *pName);
     if (!TriggerScope_Equals(*pScope, "Layer") && !TriggerScope_Equals(*pScope, "Trigger"))
     {
         BSAssertFail();

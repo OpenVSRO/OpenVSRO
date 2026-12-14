@@ -30,8 +30,8 @@ public:
     WORD        m_nIndices;     // +0x10
 };
 
-C_ASSERT(offsetof(CEFMesh, m_pVertices) == 0x04);
-C_ASSERT(offsetof(CEFMesh, m_nVertices) == 0x08);
-C_ASSERT(offsetof(CEFMesh, m_pIndices)  == 0x0C);
-C_ASSERT(offsetof(CEFMesh, m_nIndices)  == 0x10);
-C_ASSERT(sizeof(CEFMesh) == 0x14);
+C_ASSERT(offsetof(CEFMesh, m_pVertices) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CEFMesh, m_nVertices) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CEFMesh, m_pIndices) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CEFMesh, m_nIndices) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(CEFMesh) == (sizeof(void*) == 8 ? 40 : 0x14));

@@ -65,16 +65,16 @@ public:
     // --- texts ---
     // 0x64F8A0: keep strText (with its row values and colours) and add its wrapped rows. Over the item
     // limit the oldest text goes (its rows stay until the next rebuild). The result of AppendWrappedLine.
-    char AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
-                  DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue);
+    char AddTextW(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
+                  DWORD dwSelectedColor, DWORD_PTR dw30, DWORD dwMaskValue);
     // 0x64F660: AddTextW of the narrow text strText (converted with MultiToWide).
-    char AddTextA(const LString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
-                  DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue);
+    char AddTextA(const LString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
+                  DWORD dwSelectedColor, DWORD_PTR dw30, DWORD dwMaskValue);
     // 0x64F9D0 (index name SetStyledText): Clear, then AddTextW. 1.
-    char SetTextStyled(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
-                       DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue);
+    char SetTextStyled(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
+                       DWORD dwSelectedColor, DWORD_PTR dw30, DWORD dwMaskValue);
     // 0x64FA10 (index name AddTextDefaultColors): SetTextStyled with dwColor in the colour slots 0..2.
-    char SetTextColored(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwMaskValue);
+    char SetTextColored(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwMaskValue);
     // 0x64EE40: delete every row and every kept text. 1.
     char Clear();
     // 0x64F570 (message 5): rebuild the rows from the kept texts.
@@ -117,14 +117,14 @@ private:
     CIFTextBox& operator=(const CIFTextBox&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTextBox) == 0x3E0);
-C_ASSERT(offsetof(CIFTextBox, m_bIndentWrappedLines) == 0x3CC);
-C_ASSERT(offsetof(CIFTextBox, m_bySelectionOption)   == 0x3CD);
-C_ASSERT(offsetof(CIFTextBox, m_byInputOption)       == 0x3CE);
-C_ASSERT(offsetof(CIFTextBox, m_byTextFlag)          == 0x3CF);
-C_ASSERT(offsetof(CIFTextBox, m_bTrimWrappedLines)   == 0x3D0);
-C_ASSERT(offsetof(CIFTextBox, m_bWrapToWidth)        == 0x3D1);
-C_ASSERT(offsetof(CIFTextBox, m_lines)               == 0x3D4);
+C_ASSERT(sizeof(CIFTextBox) == (sizeof(void*) == 8 ? 1144 : 0x3E0));
+C_ASSERT(offsetof(CIFTextBox, m_bIndentWrappedLines) == (sizeof(void*) == 8 ? 1120 : 0x3CC));
+C_ASSERT(offsetof(CIFTextBox, m_bySelectionOption) == (sizeof(void*) == 8 ? 1121 : 0x3CD));
+C_ASSERT(offsetof(CIFTextBox, m_byInputOption) == (sizeof(void*) == 8 ? 1122 : 0x3CE));
+C_ASSERT(offsetof(CIFTextBox, m_byTextFlag) == (sizeof(void*) == 8 ? 1123 : 0x3CF));
+C_ASSERT(offsetof(CIFTextBox, m_bTrimWrappedLines) == (sizeof(void*) == 8 ? 1124 : 0x3D0));
+C_ASSERT(offsetof(CIFTextBox, m_bWrapToWidth) == (sizeof(void*) == 8 ? 1125 : 0x3D1));
+C_ASSERT(offsetof(CIFTextBox, m_lines) == (sizeof(void*) == 8 ? 1128 : 0x3D4));
 
 // 0x00EE9760: the CIFTextBox runtime-class record (defined in CIFTextBox.cpp).
 extern SGWndRuntimeClass g_CIFTextBoxRuntimeClass;

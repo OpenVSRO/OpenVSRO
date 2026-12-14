@@ -50,7 +50,7 @@ namespace
         int*  pArgument;   // +0x00 (not set)
         int*  pInfo;       // +0x04 pInfo[3] = the page, pInfo[5] = the page count
     };
-    C_ASSERT(sizeof(SPageMessage) == 8);
+    C_ASSERT(sizeof(SPageMessage) == (sizeof(void*) == 8 ? 16 : 8));
 
     // The window rect minus the content margins ({x, y, cx, cy} in left/top/right/bottom).
     RECT GetContentRect(const CNIFWnd* pWnd)

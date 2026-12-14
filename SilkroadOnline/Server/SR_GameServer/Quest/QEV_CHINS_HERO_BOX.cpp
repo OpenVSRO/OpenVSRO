@@ -26,10 +26,7 @@ int CQEVChinsBox::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* p
         return nResult;
     float fFactor = 1.0f;
     if (!pObj->IsMonster())
-    {
-        BSAssertFail();
-        return 0;   // eax: BSAssertFail's
-    }
+        return BSAssertFail();
     if (pObj->IsPartySupportMonster() == 1)
         fFactor = 8.0f;
     float fPercent = m_afDropRatio[0] * fFactor;
@@ -45,7 +42,7 @@ int CQEVChinsBox::OnEvent06(IGObj* pObj, int /*nEvent*/, int /*nKind*/, IGObj* p
 int CQEVChinsBox::GiveItemCount(IGObj* pPlayer, const char* pszCodeName, unsigned int nCount)
 {
     DWORD dwResult = 0;
-    if (!nCount || !pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+    if (!nCount || !pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwResult))
         return 0;
     pPlayer->AddItem_EXT(0, pszCodeName, (int)nCount, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
     if ((WORD)dwResult == 1)
@@ -70,7 +67,7 @@ int CQEVChinsBox::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlay
             pPlayer->TerminateMenu();
             return 0;   // eax: TerminateMenu's (void)
         }
-        return nKind - 2;
+        return (int)((DWORD)nKind - 2);
     }
     DWORD dwResult = 0;
     const char* pszText;
@@ -78,7 +75,7 @@ int CQEVChinsBox::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlay
     {
         pszText = m_psz854;
     }
-    else if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+    else if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwResult))
     {
         pszText = m_psz858;
     }
@@ -89,7 +86,7 @@ int CQEVChinsBox::OnEvent30(IGObj* pObj, int /*nEvent*/, int nKind, IGObj* pPlay
         return 0;   // eax: TerminateMenu's (void)
     }
     pContext->m_dwPage = 0;
-    return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)pszText, (DWORD)(DWORD_PTR)&m_adw878[1], 1,
+    return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)pszText, (DWORD_PTR)(DWORD_PTR)&m_adw878[1], 1,
                              m_aadwNPCHandler[nIndex][0], 0, 0);
 }
 
@@ -115,7 +112,7 @@ int CQEV_CHINS_HERO_BOX::SetupConfig()
     m_apszPayItem[8] = "ITEM_ETC_HP_SPOTION_01";
     m_afRatio[6] = 1.0625f;
     m_dwID = 10144;
-    m_dwTalkMenuItem = (DWORD)(DWORD_PTR)"SN_QET_TQ_TREASUREBOX4";
+    m_dwTalkMenuItem = (DWORD_PTR)"SN_QET_TQ_TREASUREBOX4";
     m_afRatio[7] = 0.5666f;
     m_byGlobalEvent = 1;
     m_apszNPCCodeName[0] = "NPC_TQ_TREASUREBOX4";
@@ -124,7 +121,7 @@ int CQEV_CHINS_HERO_BOX::SetupConfig()
     m_adw878[0] = (DWORD)(DWORD_PTR)"SN_TALK_QEV_CH_EVENT_KISAENG_070214_B";
     m_afDropRatio[0] = 0.025f;
     m_adw878[1] = (DWORD)(DWORD_PTR)"SN_TALK_COMMON_EXIT";
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_TQ_TREASUREBOX4_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_TQ_TREASUREBOX4_QS";
     m_psz854 = "SN_TALK_QET_TQ_TREASUREBOX_04";
     m_psz858 = "SN_TALK_QET_TQ_TREASUREBOX_05";
     return 1;
@@ -227,7 +224,7 @@ int CQEV_CHINS_CHALLENGE_BOX::SpawnRewardGuards(IGObj* pPlayer)
                 break;
             if (++byCount >= 1)
             {
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QET_TQ_TREASUREBOX_03", 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_QET_TQ_TREASUREBOX_03", 1, 0);
                 return 1;
             }
         }

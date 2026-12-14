@@ -20,4 +20,4 @@ public:
                                      float fRadius, float fStrength) = 0;                // slot 5
 };
 
-C_ASSERT(sizeof(IScreenDistortion) == 4);
+C_ASSERT(sizeof(IScreenDistortion) == (sizeof(void*) == 8 ? 8 : 4));

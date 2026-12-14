@@ -112,7 +112,7 @@ void* CIFWhisperBlocking::GetSharedDispatchMetadata()
 // slot 4 (0x71FBE0)
 int CIFWhisperBlocking::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     if ( nId < CONTROL_SLOT_BASE || nId >= CONTROL_SLOT_BASE + MAX_BLOCKED )
         return -1;
     return CONTROL_SLOT_BASE;

@@ -29,7 +29,7 @@ struct SIFTreeNode
 };
 
 C_ASSERT(offsetof(SIFTreeNode, m_strName)      == 0x08);
-C_ASSERT(offsetof(SIFTreeNode, m_dwWindowId)   == 0x24);
-C_ASSERT(offsetof(SIFTreeNode, m_nVisibleRows) == 0x28);
-C_ASSERT(offsetof(SIFTreeNode, m_lstChildren)  == 0x2C);
-C_ASSERT(sizeof(SIFTreeNode) == 0x38);
+C_ASSERT(offsetof(SIFTreeNode, m_dwWindowId) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(SIFTreeNode, m_nVisibleRows) == (sizeof(void*) == 8 ? 44 : 0x28));
+C_ASSERT(offsetof(SIFTreeNode, m_lstChildren) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(sizeof(SIFTreeNode) == (sizeof(void*) == 8 ? 64 : 0x38));

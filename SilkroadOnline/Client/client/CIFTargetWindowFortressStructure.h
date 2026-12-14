@@ -120,14 +120,14 @@ private:
     CIFTargetWindowFortressStructure& operator=(const CIFTargetWindowFortressStructure&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTargetWindowFortressStructure) == 0x388);
-C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_dwTargetId)       == 0x36C);
-C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_pName)            == 0x370);
-C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_pHealthGauge)     == 0x374);
-C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_pActionButton)    == 0x378);
-C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_pMsgBox)          == 0x37C);
-C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_dwSimpleMsgBoxID) == 0x380);
-C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_dwActionId)       == 0x384);
+C_ASSERT(sizeof(CIFTargetWindowFortressStructure) == (sizeof(void*) == 8 ? 1056 : 0x388));
+C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_dwTargetId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_pName) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_pHealthGauge) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_pActionButton) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_pMsgBox) == (sizeof(void*) == 8 ? 1040 : 0x37C));
+C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_dwSimpleMsgBoxID) == (sizeof(void*) == 8 ? 1048 : 0x380));
+C_ASSERT(offsetof(CIFTargetWindowFortressStructure, m_dwActionId) == (sizeof(void*) == 8 ? 1052 : 0x384));
 
 // 0x00EE7B00: the CIFTargetWindowFortressStructure runtime-class record (defined in
 // CIFTargetWindowFortressStructure.cpp).

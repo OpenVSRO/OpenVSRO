@@ -1,6 +1,7 @@
 #include "VersionCheck.h"
 
 #include <string.h>
+#include "project/smc/patch_catalog.h"
 
 // 0x10016AF0
 CVersionCheck::CVersionCheck() : m_module(NULL), m_getPakName(NULL)
@@ -17,21 +18,21 @@ CVersionCheck::~CVersionCheck()
 bool CVersionCheck::Load()
 {
     typedef int (WINAPI *GetFileExtList)(int, char*, int, char*, int, int*);
+    Release();
+#ifndef _WIN64
     m_module = LoadLibraryA("VerData.dll");
-    if (!m_module)
-        return false;
+#endif
 
     GetFileExtList enumerate = reinterpret_cast<GetFileExtList>(
-        GetProcAddress(m_module, "VDDLL_GetFileExtList"));
-    if (!enumerate)
+        m_module ? GetProcAddress(m_module, "VDDLL_GetFileExtList") : NULL);
+    if (m_module && !enumerate)
     {
         Release();
-        return false;
     }
 
-    m_getPakName = reinterpret_cast<GetPakName>(GetProcAddress(m_module, "VDDLL_GetPakName"));
+    m_getPakName = reinterpret_cast<GetPakName>(m_module ? GetProcAddress(m_module, "VDDLL_GetPakName") : NULL);
 
-    for (int index = 0; ; ++index)
+    for (int index = 0; enumerate && index < 200; ++index)
     {
         FileGroup group = {0};
         char extension[MAX_PATH];
@@ -43,6 +44,16 @@ bool CVersionCheck::Load()
         _strlwr_s(group.extension);
         m_groups.push_back(group);
     }
+    if (m_groups.empty())
+        for (size_t i = 0; i < _countof(kNativePatchGroups); ++i)
+        {
+            FileGroup group = {0};
+            group.id = static_cast<DWORD>(i + 1);
+            strcpy_s(group.extension, kNativePatchGroups[i].extension);
+            strcpy_s(group.description, kNativePatchGroups[i].description);
+            group.version = kNativePatchGroups[i].version;
+            m_groups.push_back(group);
+        }
 
     FileGroup config = {0};
     config.id = static_cast<DWORD>(m_groups.size() + 1);
@@ -86,9 +97,19 @@ const CVersionCheck::FileGroup* CVersionCheck::FindGroup(const char* filename) c
 // 0x100172C0
 bool CVersionCheck::IsPackPath(const char* directory) const
 {
+    if (!directory) return false;
+    while (*directory == '\\' || *directory == '/') ++directory;
     if (!m_getPakName)
+    {
+        for (size_t i = 0; i < _countof(kNativePatchPacks); ++i)
+        {
+            size_t length = strlen(kNativePatchPacks[i]);
+            if (_strnicmp(directory, kNativePatchPacks[i], length) == 0 &&
+                (!directory[length] || directory[length] == '\\' || directory[length] == '/')) return true;
+        }
         return false;
-    for (int index = 0; ; ++index)
+    }
+    for (int index = 0; index < 64; ++index)
     {
         char name[512] = "";
         m_getPakName(index, name, _countof(name));
@@ -96,7 +117,10 @@ bool CVersionCheck::IsPackPath(const char* directory) const
         if (!name[0])
             return false;
         _strlwr_s(name);
-        if (strstr(directory, name) == directory)
+        size_t length=strlen(name);
+        if (_strnicmp(directory,name,length)==0 &&
+            (!directory[length] || directory[length]=='\\' || directory[length]=='/'))
             return true;
     }
+    return false;
 }

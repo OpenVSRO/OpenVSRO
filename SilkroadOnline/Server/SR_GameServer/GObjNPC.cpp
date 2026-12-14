@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "BSLib/BSDebug.h"
+#include "ServerFramework/ServerDataExtern.h"
 #include "BSNet/IBSNet.h"
 #include "BSNet/Msg.h"
 #include "Common/Framework/MassiveMsg.h"
@@ -216,8 +217,9 @@ void CGObjNPC::WriteVitalInfo(BYTE byMode, CMsg* pMsg)
 
 void CGObjNPC::LoadRefParams(DWORD dwArg1)
 {
-    // The record's RefObjID column (+0x28) must name its reference object.
-    if (*(int*)((BYTE*)m_pRecord + 0x28) != m_pRecord->m_pRefObj->ID)
+    // Spawned NPCs and companions use the character reference column in _CharCOS.
+    const CInstanceCOS* pCOS = dynamic_cast<const CInstanceCOS*>(m_pRecord);
+    if (pCOS && pCOS->RefCharID != m_pRecord->m_pRefObj->ID)
         BSAssertFail();
     IsVehicle();                                    // the result is not used (as the original)
 
@@ -279,9 +281,8 @@ void CGObjNPC::RegenerateHPMP()
 
 // sub_4C48D0 / sub_4C4940: one body each for CGObjNPC and CGObjPC (slots 169 / 170 of both
 // vftables; the linker folded the identical code).
-BOOL CGObjChar::SendProxyChat(DWORD dwText)
+BOOL CGObjChar::SendProxyChat(const std::string* pText)
 {
-    const std::string* pText = (const std::string*)dwText;
     if (pText->size())
     {
         CMsg* pMsg = GameMsg_Alloc(0x3026);                             // sub_430A00
@@ -296,11 +297,10 @@ BOOL CGObjChar::SendProxyChat(DWORD dwText)
     return 0;
 }
 
-BOOL CGObjChar::SendProxyChatArgs(DWORD dwText, DWORD dwArgs)
+BOOL CGObjChar::SendProxyChatArgs(const std::string* pText, const std::vector<GOBJ_PROXY_CHAT_ARG>* pArgs)
 {
-    const std::string* pText = (const std::string*)dwText;
     const std::vector<GOBJ_PROXY_CHAT_ARG>& vecArg =
-        *(const std::vector<GOBJ_PROXY_CHAT_ARG>*)dwArgs;
+        *pArgs;
     if (!pText->size() || vecArg.empty())
         return 0;
 
@@ -337,8 +337,10 @@ BOOL CGObjChar::SendProxyChatArgs(DWORD dwText, DWORD dwArgs)
             break;
         case 4:
         case 5:
-            // BUG(GS-590): kinds 4 and 5 go out as kind 3 (a WORD) followed by one BYTE.
-            byValue = 3;
+            // Not in the original (fix): the original wrote kind 3 (a WORD) before the one BYTE of kinds 4 and 5,
+            // which shifted every later argument for a reader. The argument's own kind is written.
+            // (The vSRO 1.188 client has no case for chat type 15 and does not read the arguments.)
+            byValue = (BYTE)it->dwKind;
             pMsg->WriteBytes(&byValue, 1);
             byValue = (BYTE)it->dwValue;
             pMsg->WriteBytes(&byValue, 1);
@@ -364,25 +366,25 @@ BOOL CGObjChar::SendProxyChatArgs(DWORD dwText, DWORD dwArgs)
     return 0;
 }
 
-BOOL CGObjNPC::ChattingByProxy(DWORD dwText)
+BOOL CGObjNPC::ChattingByProxy(const std::string* pText)
 {
-    return SendProxyChat(dwText);
+    return SendProxyChat(pText);
 }
 
-BOOL CGObjNPC::ChattingByProxyArg(DWORD dwText, DWORD dwArgs)
+BOOL CGObjNPC::ChattingByProxyArg(const std::string* pText, const std::vector<GOBJ_PROXY_CHAT_ARG>* pArgs)
 {
-    return SendProxyChatArgs(dwText, dwArgs);
+    return SendProxyChatArgs(pText, pArgs);
 }
 
 // CGObjPC slots 169 / 170: the same bodies (0x4C48D0 / 0x4C4940).
-BOOL CGObjPC::ChattingByProxy(DWORD dwText)
+BOOL CGObjPC::ChattingByProxy(const std::string* pText)
 {
-    return SendProxyChat(dwText);
+    return SendProxyChat(pText);
 }
 
-BOOL CGObjPC::ChattingByProxyArg(DWORD dwText, DWORD dwArgs)
+BOOL CGObjPC::ChattingByProxyArg(const std::string* pText, const std::vector<GOBJ_PROXY_CHAT_ARG>* pArgs)
 {
-    return SendProxyChatArgs(dwText, dwArgs);
+    return SendProxyChatArgs(pText, pArgs);
 }
 
 void CGObjNPC::OnDeath(DWORD_PTR dwArg1)
@@ -410,7 +412,10 @@ int CGObjNPC::DropItems(CGObjChar* pKiller)
     if (strName.find("_QT_", 0, 4) != std::string::npos)
         return 0;
     if (!m_Inventory.m_pOwner || m_Inventory.m_nType == -1)
+    {
+        LogPrintf(0, "Loot: monster=%u has no generated inventory", GetRefObjID());
         return 0;
+    }
 
     BOOL bRoc = CompareStringA(0x400, 0x10001, strName.c_str(), lstrlenA(strName.c_str()),
                                "MOB_RM_ROC", lstrlenA("MOB_RM_ROC")) == CSTR_EQUAL;
@@ -427,6 +432,9 @@ int CGObjNPC::DropItems(CGObjChar* pKiller)
     }
 
     int nResult = 0;
+    int nRejected = 0;
+    int nSpawned = 0;
+    int nFailed = 0;
     for (int i = 0; i < nCount; ++i)
     {
         CGItem* pItem = m_Inventory.PopItem(i);                         // sub_4B7F10
@@ -435,12 +443,13 @@ int CGObjNPC::DropItems(CGObjChar* pKiller)
         CGObj* pItemObj = GObj_Cast(pItem);
         if (!CanDropItem(pKiller, pItem))                               // slot 397
         {
+            ++nRejected;
             GetSingleton_CGame()->RemoveObject(pItemObj);                                // sub_485E50
             continue;
         }
         if (pItemObj->IsGold() && fGoldBonus > 0.000001f)
         {
-            DWORD dwGold = *(const DWORD*)((const BYTE*)pItemObj->m_pRecord + 0x38);
+            DWORD dwGold = static_cast<CInstanceItem*>(pItemObj->m_pRecord)->Data;
             pItem->SetCount((int)((fGoldBonus + 1.0) * (double)dwGold)); // sub_49A090
         }
         nResult = 1;
@@ -451,8 +460,17 @@ int CGObjNPC::DropItems(CGObjChar* pKiller)
         GOBJ_POSITION pos;
         if (!pItem->DropToGround(*(DWORD*)GetWorldID(&pos), place.dw00, place.dw04,
                                  place.wRegionID, place.x, place.y, place.z, 5))
+        {
+            ++nFailed;
             GetSingleton_CGame()->RemoveObject(pItemObj);
+        }
+        else
+            ++nSpawned;
     }
+    LogPrintf(0, "Loot: monster=%u slots=%d spawned=%d rejected=%d failed=%d killerLevel=%u monsterLevel=%u meterRate=%.2f",
+              GetRefObjID(), nCount, nSpawned, nRejected, nFailed,
+              pKiller ? pKiller->GetMaxLevel() : 0, GetLevel(),
+              pKiller && pKiller->IsPC() ? static_cast<CGObjPC*>(pKiller)->m_fDropRate : 0.0f);
     m_Inventory.Clear2();                                               // sub_4B7DE0
     m_AvatarInventory.Clear2();
     return nResult;

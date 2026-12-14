@@ -28,7 +28,7 @@ struct SBillboardElement
     IDirect3DBaseTexture9* pTextureFirst;   // +0x2C first draw: modulated by the colour's alpha only
     IDirect3DBaseTexture9* pTextureSecond;  // +0x30 second draw: modulated by the whole colour
 };
-C_ASSERT(sizeof(SBillboardElement) == 0x34);
+C_ASSERT(sizeof(SBillboardElement) == (sizeof(void*) == 8 ? 64 : 0x34));
 C_ASSERT(offsetof(SBillboardElement, fOffsetX)       == 0x00);
 C_ASSERT(offsetof(SBillboardElement, fOffsetY)       == 0x04);
 C_ASSERT(offsetof(SBillboardElement, dw08)           == 0x08);
@@ -38,5 +38,5 @@ C_ASSERT(offsetof(SBillboardElement, dw14)           == 0x14);
 C_ASSERT(offsetof(SBillboardElement, vPosition)      == 0x18);
 C_ASSERT(offsetof(SBillboardElement, fScaledWidth)   == 0x24);
 C_ASSERT(offsetof(SBillboardElement, fScaledHeight)  == 0x28);
-C_ASSERT(offsetof(SBillboardElement, pTextureFirst)  == 0x2C);
-C_ASSERT(offsetof(SBillboardElement, pTextureSecond) == 0x30);
+C_ASSERT(offsetof(SBillboardElement, pTextureFirst) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(offsetof(SBillboardElement, pTextureSecond) == (sizeof(void*) == 8 ? 56 : 0x30));

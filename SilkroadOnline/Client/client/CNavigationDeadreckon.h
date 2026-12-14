@@ -100,16 +100,16 @@ public:
     DWORD    m_dwPendingAction;     // +0x4C the action of MoveToPositionWithAction (0: none)
 };
 
-C_ASSERT(sizeof(CNavigationDeadreckon) == 0x50);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_place)            == 0x04);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_bPendingMove)     == 0x1C);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_dwTargetGID)      == 0x20);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_byTargetKind)     == 0x24);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_bTargetMoving)    == 0x28);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_bResendPending)   == 0x2C);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_fApproachDot)     == 0x30);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_vApproachDir)     == 0x34);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_fLastSentHeading) == 0x40);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_bApproaching)     == 0x44);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_dwSendDelay)      == 0x48);
-C_ASSERT(offsetof(CNavigationDeadreckon, m_dwPendingAction)  == 0x4C);
+C_ASSERT(sizeof(CNavigationDeadreckon) == (sizeof(void*) == 8 ? 96 : 0x50));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_place) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_bPendingMove) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_dwTargetGID) == (sizeof(void*) == 8 ? 44 : 0x20));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_byTargetKind) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_bTargetMoving) == (sizeof(void*) == 8 ? 52 : 0x28));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_bResendPending) == (sizeof(void*) == 8 ? 56 : 0x2C));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_fApproachDot) == (sizeof(void*) == 8 ? 60 : 0x30));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_vApproachDir) == (sizeof(void*) == 8 ? 64 : 0x34));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_fLastSentHeading) == (sizeof(void*) == 8 ? 76 : 0x40));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_bApproaching) == (sizeof(void*) == 8 ? 80 : 0x44));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_dwSendDelay) == (sizeof(void*) == 8 ? 84 : 0x48));
+C_ASSERT(offsetof(CNavigationDeadreckon, m_dwPendingAction) == (sizeof(void*) == 8 ? 88 : 0x4C));

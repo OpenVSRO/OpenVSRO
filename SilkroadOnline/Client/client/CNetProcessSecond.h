@@ -146,6 +146,6 @@ private:
     CNetProcessSecond& operator=(const CNetProcessSecond&);   // not defined
 };
 
-C_ASSERT(offsetof(CNetProcessSecond, m_hashHandlers) == 0x20);
-C_ASSERT(offsetof(CNetProcessSecond, m_pChunkStream) == 0x48);
-C_ASSERT(sizeof(CNetProcessSecond) == 0x50);
+C_ASSERT(offsetof(CNetProcessSecond, m_hashHandlers) == (sizeof(void*) == 8 ? 56 : 0x20));
+C_ASSERT(offsetof(CNetProcessSecond, m_pChunkStream) == (sizeof(void*) == 8 ? 120 : 0x48));
+C_ASSERT(sizeof(CNetProcessSecond) == (sizeof(void*) == 8 ? 136 : 0x50));

@@ -202,11 +202,28 @@ bool ServerConfig_Load()
                                FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return false;
-    DWORD dwSize = GetFileSize(hFile, NULL);
-    char* pText = new char[dwSize + 1];
-    pText[dwSize] = 0;
-    ReadFile(hFile, pText, dwSize, &dwSize, NULL);
+    LARGE_INTEGER size;
+    if (!GetFileSizeEx(hFile, &size) || size.HighPart || size.LowPart == MAXDWORD)
+    {
+        CloseHandle(hFile);
+        return false;
+    }
+    char* pText = new char[size.LowPart + 1];
+    DWORD total = 0;
+    while (total < size.LowPart)
+    {
+        DWORD count = 0;
+        if (!ReadFile(hFile, pText + total, size.LowPart - total, &count, NULL) || !count)
+            break;
+        total += count;
+    }
     CloseHandle(hFile);
+    if (total != size.LowPart)
+    {
+        delete[] pText;
+        return false;
+    }
+    pText[total] = 0;
 
     char szToken[SERVER_CONFIG_TOKEN_SIZE];
     bool bResult = ServerConfig_Parse(pText, szToken);
@@ -383,4 +400,24 @@ void Cfg_InitDefaultsFromFlags(BSNET_INIT_PARAM* pParam, DWORD dwFlags)
     pParam->aSocket[1].dwSendMode = 1;
     pParam->aSocket[0].dwSendMode = 0;
     pParam->dw90 = (dwFlags & BSNET_FLAG_SERVER) ? 0x201 : 0x12A;
+}
+
+// MyPort is fixed-width protocol data, independent of the process architecture.
+bool ServerConfig_ReadMyPort(WORD* port)
+{
+    *port = 0;
+    std::map<std::string, std::string>::const_iterator it = g_ServerGlobals.mapExtra.find("MyPort");
+    if (it == g_ServerGlobals.mapExtra.end()) return true;
+    const char* text = it->second.c_str();
+    if (!*text) return false;
+    unsigned long value = 0;
+    for (; *text; ++text)
+    {
+        if (*text < '0' || *text > '9') return false;
+        value = value * 10 + (*text - '0');
+        if (value > 65535) return false;
+    }
+    if (!value) return false;
+    *port = static_cast<WORD>(value);
+    return true;
 }

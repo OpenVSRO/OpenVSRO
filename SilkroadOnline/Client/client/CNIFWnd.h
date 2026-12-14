@@ -77,7 +77,7 @@ public:
     virtual int SetExtent(int cx, int cy);
     // slot 23 (0x46D760): on a change: CGWndBase show/hide, RebuildGeometry, refresh the interface
     // manager's windows.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 37 (0x46CA00): geometry changed -> RebuildGeometry.
     virtual void OnGeometryChanged();
 
@@ -267,29 +267,29 @@ private:
     CNIFWnd& operator=(const CNIFWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFWnd) == 0x348);
-C_ASSERT(offsetof(CNIFWnd, m_bNoInheritedAlpha)  == 0x188);
-C_ASSERT(offsetof(CNIFWnd, m_nFadeMode)          == 0x18C);
-C_ASSERT(offsetof(CNIFWnd, m_dwStyle)            == 0x190);
-C_ASSERT(offsetof(CNIFWnd, m_rcMargins)          == 0x194);
-C_ASSERT(offsetof(CNIFWnd, m_wstrText)           == 0x1A4);
-C_ASSERT(offsetof(CNIFWnd, m_bConsumeMouse)      == 0x1C0);
-C_ASSERT(offsetof(CNIFWnd, m_dwPreOverlayColor)  == 0x1C4);
-C_ASSERT(offsetof(CNIFWnd, m_dwPostOverlayColor) == 0x1C8);
-C_ASSERT(offsetof(CNIFWnd, m_fScaleX)            == 0x1CC);
-C_ASSERT(offsetof(CNIFWnd, m_fScaleY)            == 0x1D0);
-C_ASSERT(offsetof(CNIFWnd, m_dwTooltipAnchor)    == 0x1D4);
-C_ASSERT(offsetof(CNIFWnd, m_wstrTooltip)        == 0x1D8);
-C_ASSERT(offsetof(CNIFWnd, m_byFlag1F4)          == 0x1F4);
-C_ASSERT(offsetof(CNIFWnd, m_pLayoutRoot)        == 0x1F8);
-C_ASSERT(offsetof(CNIFWnd, m_strPath)            == 0x1FC);
-C_ASSERT(offsetof(CNIFWnd, m_nPathKey)           == 0x218);
-C_ASSERT(offsetof(CNIFWnd, m_uvQuad)             == 0x21C);
-C_ASSERT(offsetof(CNIFWnd, m_aVertices)          == 0x23C);
-C_ASSERT(offsetof(CNIFWnd, m_vecBorderWnds)      == 0x32C);
-C_ASSERT(offsetof(CNIFWnd, m_bBorderWndsVisible) == 0x33C);
-C_ASSERT(offsetof(CNIFWnd, m_n340)               == 0x340);
-C_ASSERT(offsetof(CNIFWnd, m_dw344)              == 0x344);
+C_ASSERT(sizeof(CNIFWnd) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFWnd, m_bNoInheritedAlpha) == (sizeof(void*) == 8 ? 480 : 0x188));
+C_ASSERT(offsetof(CNIFWnd, m_nFadeMode) == (sizeof(void*) == 8 ? 484 : 0x18C));
+C_ASSERT(offsetof(CNIFWnd, m_dwStyle) == (sizeof(void*) == 8 ? 488 : 0x190));
+C_ASSERT(offsetof(CNIFWnd, m_rcMargins) == (sizeof(void*) == 8 ? 492 : 0x194));
+C_ASSERT(offsetof(CNIFWnd, m_wstrText) == (sizeof(void*) == 8 ? 512 : 0x1A4));
+C_ASSERT(offsetof(CNIFWnd, m_bConsumeMouse) == (sizeof(void*) == 8 ? 544 : 0x1C0));
+C_ASSERT(offsetof(CNIFWnd, m_dwPreOverlayColor) == (sizeof(void*) == 8 ? 548 : 0x1C4));
+C_ASSERT(offsetof(CNIFWnd, m_dwPostOverlayColor) == (sizeof(void*) == 8 ? 552 : 0x1C8));
+C_ASSERT(offsetof(CNIFWnd, m_fScaleX) == (sizeof(void*) == 8 ? 556 : 0x1CC));
+C_ASSERT(offsetof(CNIFWnd, m_fScaleY) == (sizeof(void*) == 8 ? 560 : 0x1D0));
+C_ASSERT(offsetof(CNIFWnd, m_dwTooltipAnchor) == (sizeof(void*) == 8 ? 564 : 0x1D4));
+C_ASSERT(offsetof(CNIFWnd, m_wstrTooltip) == (sizeof(void*) == 8 ? 568 : 0x1D8));
+C_ASSERT(offsetof(CNIFWnd, m_byFlag1F4) == (sizeof(void*) == 8 ? 600 : 0x1F4));
+C_ASSERT(offsetof(CNIFWnd, m_pLayoutRoot) == (sizeof(void*) == 8 ? 608 : 0x1F8));
+C_ASSERT(offsetof(CNIFWnd, m_strPath) == (sizeof(void*) == 8 ? 616 : 0x1FC));
+C_ASSERT(offsetof(CNIFWnd, m_nPathKey) == (sizeof(void*) == 8 ? 648 : 0x218));
+C_ASSERT(offsetof(CNIFWnd, m_uvQuad) == (sizeof(void*) == 8 ? 652 : 0x21C));
+C_ASSERT(offsetof(CNIFWnd, m_aVertices) == (sizeof(void*) == 8 ? 684 : 0x23C));
+C_ASSERT(offsetof(CNIFWnd, m_vecBorderWnds) == (sizeof(void*) == 8 ? 928 : 0x32C));
+C_ASSERT(offsetof(CNIFWnd, m_bBorderWndsVisible) == (sizeof(void*) == 8 ? 952 : 0x33C));
+C_ASSERT(offsetof(CNIFWnd, m_n340) == (sizeof(void*) == 8 ? 956 : 0x340));
+C_ASSERT(offsetof(CNIFWnd, m_dw344) == (sizeof(void*) == 8 ? 960 : 0x344));
 
 // 0x0115DEA0: the CNIFWnd runtime-class record (defined in CNIFWnd.cpp).
 struct SGWndRuntimeClass;

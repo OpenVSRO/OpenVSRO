@@ -27,11 +27,27 @@ There are no separate competing build configurations in project/ or the IDE.
 ```
 
 The default `complete` target includes the full source build: eight original server modules,
-SMC with all 16 plugins, its GUI DLL, the framework resource DLL, GFXFileManager.dll,
+SMC with all 16 plugins, smc_independent.exe, SMCReplacer.exe, its GUI DLL, the framework
+resource DLL, GFXFileManager.dll,
 sro_client.exe, Silkroad.exe and the Rust CertificationServer.exe.
 `server_suite` includes servers, GameServer, SMC/plugins, GFXFileManager and framework resources.
 `client_suite` includes sro_client.exe, Silkroad.exe and GFXFileManager.dll.
 The program is named sro_client.exe in the source; there is no sto_client.exe target.
+The dedicated Rigid-derived vSRO188 manager is built with `./build.ps1 -Target server_manager`
+and included in `complete`; see [tools/ServerManager/README.md](../tools/ServerManager/README.md).
+
+`build.cmd -Target smc_all` builds both SMC executables, the replacer, and the plugins.
+`smc_independent.exe` starts the existing console directly and reads ServiceManager.cfg and
+SMPlugins from its own directory. The console still uses the normal SMC login and permissions.
+`smc_independent.exe --check-config` checks the local DivisionManager settings without logging in.
+Opening `SMCReplacer.exe` shows the update installer. Enter the version and select Apply update.
+The `--apply <version>` command provides the same non-interactive installation of flat files from
+the adjacent temppath directory and records a four-byte version in SMC_Version.dat.
+Close SMC before applying. The legacy
+invocation accepts an inherited updater handle followed by the version, waits for that process,
+and restarts the adjacent SMCUpdater.exe. The updater is supplied separately.
+Staged EXEs and DLLs must match the replacer's architecture. If a move fails partway through,
+the remaining files stay in temppath and the version is not advanced.
 
 Build outputs live only under `build/x64` and `build/x86`.
 Each contains ServerFiles, SMC, Certificate and Client product folders.
@@ -58,19 +74,22 @@ Ninja/D3DX/ATL/MFC/Rust dependencies when needed. ATL/MFC payload URLs and SHA25
 setup verifies the original Microsoft packages before extracting them locally.
 Visual Studio C++ and a Windows SDK must be installed.
 
-An actual full C++ x64 build is still blocked by unported source/ABI assumptions and external
-libraries. See X64-STATUS.md. Do not disable layout assertions to manufacture a successful build.
+SR_GameServer.exe and sro_client.exe now compile and link as AMD64, alongside the native
+server/SMC components. Build reports verify actual PE architecture. Live database/gameplay
+integration and binary-only external dependencies remain separate checks; see X64-STATUS.md.
+Layout assertions remain enabled for both architectures.
 
 ## Private runtime configuration and DLLs
 
 ```bat
 Prepare-Runtime.cmd
 Prepare-Runtime.cmd --architecture x86
+Prepare-Runtime.cmd --server-address 127.0.0.1
 ```
 
 The command preserves existing private configuration, otherwise copies the user's Server.cfg and
 SMC .cfg files into ignored runtime/<architecture>. If originals are unavailable, it uses the
-placeholder examples in config/. Missing publisher/silk keys are extracted from the user's own
+placeholder examples in config/. Missing publisher keys are extracted from the user's own
 original executables into the private file; keys are not logged or committed.
 The Server.cfg writer supports both brace styles and quoted URLs/braces.
 The Rust certification XML is copied from an existing local configuration or the supplied
@@ -86,6 +105,69 @@ The report is build/<architecture>/_Build/reports/runtime-dependencies.json. It 
 source builds from legacy binary-only inputs. XTrap4Server.dll is a concrete in-process x86
 external dependency with no implementation source in this repository. Server.cfg cannot change
 an executable's architecture. No original server configuration or sibling game files are overwritten.
+
+## Runtime reports and internal billing
+
+Every server writes `ServerFiles/Report/<module>.exe-<pid>.txt`, starting before resource DLL
+loading. Entries include time, thread, startup errors, normal framework messages and dispatch
+exceptions. Each file rotates at 16 MiB into one `.previous` file. `ReportPackets 1` in Common
+enables incoming packet opcode/session/size metadata; packet bodies are not recorded. The
+default is off. Crashes and caught dispatch exceptions write a paired text report and Windows
+minidump in the same Report folder. Failed local-data initialization writes a process snapshot
+and exits with failure. Reports identify intentional self-tests separately from real exceptions.
+The system dbghelp is loaded by its full path, so an adjacent legacy x86 DLL cannot break AMD64
+capture. The exception-information structure retains Windows' required four-byte packing.
+
+Servers resolve relative data paths from their executable directory. Builds seed missing Data,
+Script, Crest, download_files, icon, maps, schedule and filter assets from the original ServerFiles.
+Existing staged assets are preserved; executable/DLL files are excluded from that data copy.
+`--server-address` updates Certification addresses and PublicIP in the private configuration,
+preserving certifier ports. It must match ServerMachine in the certification database. The original
+config is not changed. Normal builds never start servers or perform SQL migrations.
+
+GameServer now calls `[BillingAccountDatabase].dbo._GetSilkDataForGameServer` using the certified
+shard SQL connection. `BillingAccountDatabase` defaults to `SRO_VT_ACCOUNT` and accepts only a
+database identifier. Own, gift and point silk remain signed 32-bit SQL values. Query failures
+fail character loading; they do not invent a zero balance. Runtime preparation backs up and
+removes BILLING_SERVER_URL from the private Server.cfg. There is no HTTP request or HTTP
+health watchdog on this path. SQL permissions must allow the cross-database procedure call.
+Purchase/debit procedures retain their existing transaction behavior.
+
+GatewayServer renders captcha images in source using GDI and the existing client-compatible
+zlib/monochrome packet format. ImageTrans.dll is no longer required by GatewayServer.
+`native_tests` checks the actual renderer, header, decompression, differing challenges and bounds,
+alongside local job pointer messages and report rotation.
+
+Operational evidence and remaining blockers are recorded in X64-STATUS.md. An initialized
+AgentServer with XTrap deactivated is not evidence that anti-cheat protection is available.
+
+## Deploy and capture the active runtime
+
+The user's active directory is `C:\Joymax_Bins_VT\ServerFiles`. Builds alone do not update it.
+The explicit deployment command validates all eight EXEs and both shared DLLs, preserves the
+original files/configuration under `ServerFiles/_Backup/BeforeDiagnostics-*`, installs the
+selected package and verifies SHA256 hashes. Replacement failures roll back completed changes.
+Matching installed PDBs are preserved in the backup's InstalledSymbols directory for dump analysis.
+The certificate's cert_work directory, runtime assets and existing Report files are preserved.
+
+```bat
+Deploy-ServerFiles.cmd
+Deploy-ServerFiles.cmd --apply
+```
+
+The first command previews the files; the second applies them. Servers in that directory must
+be closed before deployment. The default architecture is AMD64; use --architecture x86 only
+for the comparison package. Build commands remain the only build entry points.
+
+The deployed directory includes `Capture-Report.cmd`. Run it while a server is frozen to capture
+thread stacks from an external process; the application does not need to respond. It creates
+`Report/<module>-hang-<pid>-<time>.txt` and `.dmp` pairs for running servers in that directory.
+`Capture-Report.cmd -Name SR_GameServer` captures one module. It does not send files anywhere.
+From the source directory, the root Capture-Report.cmd uses the same active ServerFiles default.
+
+Each server also accepts `--diagnostics-self-test`. It creates an intentional exception report
+and dump, verifies capture and exits before loading configuration, SQL or network services.
+The self-test exception code is `0xE0421880`; it is not a startup failure.
 
 ## Cleanup
 
@@ -156,3 +238,30 @@ network/file/database fields must not be blindly widened with in-memory pointers
 Keep formatting, behavior fixes and ABI changes in separate commits. Preserve upstream folder
 layout to keep future merges reviewable. Build success does not establish live DB or gameplay
 compatibility; no game server is launched as part of the build.
+
+## Spawn and academy diagnostics
+
+ASGS configuration and instance deployment are documented in [CLUSTER.md](CLUSTER.md).
+
+`SR_GameServer.exe --gameplay-self-test` exercises native population arithmetic,
+safe-region retention, region-online assignment, camp ID comparisons and honor
+point storage without starting server services. Run the runtime server normally
+for real spawn/AI checks; its text report includes per-world configured nest
+capacity and periodic AI/object population totals. Object pools grow on demand.
+Configured nest counts are population targets, not a promise of unlimited
+hardware capacity. Valid safe-region monsters now remain alive; event lifetimes
+and death cleanup still apply.
+
+Run `sro_client.exe --map-data-check` with the Client directory as the working
+directory. It opens Media through the production file manager, loads the normal
+text tables and world map overlays, and writes Report/MapDataCheck.txt. Exit 0
+requires at least one label and no missing label. Source fallback labels in
+project/client_map_labels.h cover the supplied media's missing English labels;
+nonempty resource translations take precedence. This command checks lookup,
+not the final rendered screen.
+
+Academy creation keeps the normal level/gold and membership checks. Honor skills
+require a ranked camp; an empty camp database gives an empty ranking. Source
+reports record academy eligibility, request type and errors. SQL integration
+validation used a transaction rolled back after creation, join and graduation;
+it did not leave test camps or members in the database.

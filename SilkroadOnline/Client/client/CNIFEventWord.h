@@ -88,13 +88,13 @@ private:
     CNIFEventWord& operator=(const CNIFEventWord&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFEventWord::SLetterCell) == 8);
-C_ASSERT(sizeof(CNIFEventWord) == 0x394);
-C_ASSERT(offsetof(CNIFEventWord, m_strBoxTexture)     == 0x348);
-C_ASSERT(offsetof(CNIFEventWord, m_mapLetterTextures) == 0x364);
-C_ASSERT(offsetof(CNIFEventWord, m_by370)             == 0x370);
-C_ASSERT(offsetof(CNIFEventWord, m_vecCells)          == 0x374);
-C_ASSERT(offsetof(CNIFEventWord, m_vecLetterCodes)    == 0x384);
+C_ASSERT(sizeof(CNIFEventWord::SLetterCell) == (sizeof(void*) == 8 ? 16 : 8));
+C_ASSERT(sizeof(CNIFEventWord) == (sizeof(void*) == 8 ? 1072 : 0x394));
+C_ASSERT(offsetof(CNIFEventWord, m_strBoxTexture) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFEventWord, m_mapLetterTextures) == (sizeof(void*) == 8 ? 1000 : 0x364));
+C_ASSERT(offsetof(CNIFEventWord, m_by370) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CNIFEventWord, m_vecCells) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CNIFEventWord, m_vecLetterCodes) == (sizeof(void*) == 8 ? 1048 : 0x384));
 
 // 0x00EE85A8: the CNIFEventWord runtime-class record (defined in CNIFEventWord.cpp).
 extern SGWndRuntimeClass g_CNIFEventWordRuntimeClass;

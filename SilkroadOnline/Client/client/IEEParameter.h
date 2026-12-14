@@ -37,4 +37,4 @@ struct IEEParameter
     virtual void Load(CJArchiveFm* pArchive) = 0;
 };
 
-C_ASSERT(sizeof(IEEParameter) == 4);
+C_ASSERT(sizeof(IEEParameter) == (sizeof(void*) == 8 ? 8 : 4));

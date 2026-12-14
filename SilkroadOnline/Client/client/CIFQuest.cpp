@@ -86,7 +86,7 @@ void* CIFQuest::GetSharedDispatchMetadata()
 // slot 4 (0x6DBEC0)
 int CIFQuest::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     if ( nId < ROW_ID_BASE || nId >= ROW_ID_END )
         return -1;
     return ROW_ID_BASE;
@@ -108,7 +108,7 @@ char CIFQuest::OnCreate(int /*nParam*/)
 }
 
 // slot 23 (0x6E12D0)
-int CIFQuest::SetVisible(unsigned char bVisible)
+INT_PTR CIFQuest::SetVisible(unsigned char bVisible)
 {
     const int nResult = CIFWnd::SetVisible(bVisible);
     if ( bVisible )

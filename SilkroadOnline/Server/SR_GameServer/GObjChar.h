@@ -29,6 +29,9 @@ struct sSkillActorData;
 struct sSkillPreEngageData;
 }
 
+struct CharData;
+struct PC_TRANSFORM;
+
 class CTimedJobManager;
 struct RefSkill;
 class CGStorageOP;
@@ -159,7 +162,7 @@ public:
     virtual void OutputChatMsg(const char* pszFormat, ...) {} // 87 (nullsub 0x66B100)
     // CGObjChar::vf92 (0x4AABF0): asserts.
     virtual BOOL OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                                int nArg6);                 // 92
+                                DWORD_PTR nArg6);                 // 92
     // CGObjChar::vf124 (0x4A9C80)
     virtual BYTE SetLifeState(BYTE byState, BYTE byArg2, float fTime); // 124
     // CGObjChar::vf125 (0x4A81D0): event 15 to the command source of a non-player.
@@ -176,7 +179,7 @@ public:
     // CGObjChar::vf172 (0x4A8260): CGObj::EnterWorld, then the last place.
     virtual BOOL EnterWorld(DWORD dwWorldRegion, GOBJ_PLACE place, GOBJ_PLACE place2, float f,
                             DWORD dwFlag);                  // 172
-    virtual int REH_OnTrapped(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3) { return 0; } // 184
+    virtual int REH_OnTrapped(DWORD dwArg1, GOBJ_PLACE* pPlace, WORD* pwAngle) { return 0; } // 184
     // CGObjChar::vf194 (0x4A8770)
     virtual BOOL ConsumeHpMp(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 194
     // CGObjChar::vf197 (0x4A9F40)
@@ -247,20 +250,20 @@ public:
     virtual BOOL IsInShareRange(CGObj* pObj1, CGObj* pObj2); // 327
     // CGObjChar::vf328 (0x4A81B0): the next member, 0 after the last.
     virtual BYTE NextShareIndex(BYTE byIndex, BYTE byCount); // 328
-    virtual int vf329(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3) { return 0; } // 329 (0x4A66C0)
-    virtual int vf330(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3) { return 0; } // 330 (0x4A66C0)
+    virtual int vf329(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD_PTR dwArg3) { return 0; } // 329 (0x4A66C0)
+    virtual int vf330(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD_PTR dwArg3) { return 0; } // 330 (0x4A66C0)
     virtual void vf331(DWORD dwArg1, DWORD dwArg2) {}       // 331 (nullsub 0x9371F0)
     // CGObjChar::vf332 (0x4A68B0): slot 13 of the record.
     virtual int GetRefObjDword250();                        // 332
-    virtual int vf333(DWORD dwArg1) = 0;                    // 333
+    virtual void vf333(PC_TRANSFORM* pTransform) = 0;                    // 333
     virtual void SendCharStats() {}                         // 334 (nullsub 0x66B100)
     virtual int IsGM() { return 0; }                        // 335 (0x559C70)
     virtual int IsRiding() { return 0; }                    // 336 (0x559C70)
     virtual int IsTraderSideJob() { return 0; }             // 337 (0x559C70)
     virtual int IsThiefSideJob() { return 0; }              // 338 (0x559C70)
-    virtual int IsJobEnemy(DWORD dwArg1) { return 0; }      // 339 (0x537ED0)
-    virtual int GetUserExtra4(DWORD dwArg1) { return 0; }   // 340 (0x537ED0)
-    virtual int GetUserExtra3(DWORD dwArg1) { return 0; }   // 341 (0x537ED0)
+    virtual int IsJobEnemy(DWORD_PTR dwArg1) { return 0; }      // 339 (0x537ED0)
+    virtual int GetUserExtra4(DWORD_PTR dwArg1) { return 0; }   // 340 (0x537ED0)
+    virtual int GetUserExtra3(DWORD_PTR dwArg1) { return 0; }   // 341 (0x537ED0)
     // CGObjChar::vf342 (0x4A9DF0): byte 4 of the life state block.
     virtual void SetAsyncQueryPending(BYTE byValue);        // 342
     // CGObjChar::vf343 (0x4A9D00)
@@ -273,14 +276,15 @@ public:
     virtual int vf347() { return 0; }                       // 347 (0x559C70)
     // CGObjChar::vf348 (0x4AA340)
     virtual void StopActions(BYTE byValue);                 // 348
-    virtual int CreateInventory(DWORD dwArg1) { return 1; } // 349 (0x677A00)
+    virtual int CreateInventory(CharData* pData) { return 1; } // 349 (0x677A00)
     // CGObjChar::vf350 .. vf354 (0x4A68E0 .. 0x4A6930): the two storages of the character:
     // the item of a slot (sub_4B8000 CGStorage::GetItem) and CGStorage::ItemExists (sub_4B8970)
     // from slot 0.
     virtual CGItem* GetInventoryItem(int nSlot);            // 350
     virtual BOOL InventoryHasItem();                        // 351
-    virtual int CreateAvatarInventory(DWORD dwArg1) { return 1; } // 352 (0x677A00)
+    virtual int CreateAvatarInventory(CharData* pData) { return 1; } // 352 (0x677A00)
     virtual CGItem* GetAvatarInventoryItem(int nSlot);      // 353
+    CGItem* FindEquippedDevilSpirit(DWORD dwSkillID = 0, const CGItem* excludedItem = NULL);
     virtual BOOL AvatarInventoryHasItem();                  // 354
     // CGObjChar::vf355 (0x4A98A0)
     virtual int IsEnemy(INT_PTR nArg, BYTE byValue);            // 355
@@ -321,7 +325,7 @@ public:
     virtual int OnEmotionRequest(CMsg* pMsg);               // 384
     virtual int OnAutoCommandRequest(CMsg* pMsg);           // 385
     // sub_825E50 (0x825E50): asserts.
-    virtual void StorageOperation(DWORD dwArg1);            // 386
+    virtual void StorageOperation(CMsg* pMsg);            // 386
     virtual WORD CheckPickItem(DWORD dwArg1) { return 2; }  // 387 (0x4A6980)
     // CGObjChar::vf388 (0x4AA310): the message filter.
     virtual int FilterMsg(CMsg* pMsg);                      // 388
@@ -331,7 +335,7 @@ public:
     virtual void OnRemoveRequested();                       // 390
     // CGObjChar::vf391 (0x4A73D0): linked in the class list; 1.
     virtual int OnTownGuardCreated();                       // 391
-    virtual int vf392(DWORD dwArg1) { return 1; }           // 392 (0x677A00)
+    virtual int vf392(const Vector3* pStep) { return 1; }           // 392 (0x677A00)
     // CGObjChar::vf393 (0x4AA640): slot 5 of the world context controller.
     virtual int CheckAttackable(INT_PTR nArg1, int nArg2, INT_PTR nArg3); // 393
     virtual int CheckAttackableDefault(INT_PTR nArg1, int nArg2, INT_PTR nArg3); // 394 GS45 (0x5291D0)
@@ -560,8 +564,8 @@ protected:
     // the linker; GObjNPC.cpp): 0x3026 {13, game ID, text} / {15, game ID, text, the arguments}
     // to the region; nothing for an empty text (or no arguments). The slots return the 0 left
     // in eax.
-    BOOL SendProxyChat(DWORD dwText);
-    BOOL SendProxyChatArgs(DWORD dwText, DWORD dwArgs);
+    BOOL SendProxyChat(const std::string* pText);
+    BOOL SendProxyChatArgs(const std::string* pText, const std::vector<GOBJ_PROXY_CHAT_ARG>* pArgs);
 };
 
 C_ASSERT(FIELD_OFFSET(CGObjChar, m_Link) == (sizeof(void*) == 8 ? 544 : 0x178));
@@ -619,7 +623,9 @@ extern std::vector<DWORD> g_vecGlobalEventID;
 // sub_4F0420 (count in eax, player in ecx, the items pushed): the talk menu to the player.
 struct GOBJ_TALK_MENU_ITEM
 {
-    DWORD   adw[3];
+    const char* pszText;
+    DWORD_PTR dwHandler;
+    DWORD dwEnabled;
 };
 // CGObjNPC (GS37 ..): sub_4C93D0 (__stdcall NPC, player), sub_4C95C0 (NPC in eax, out
 // pushed), slot 400 (+0x640, CGObjNPCNPC::OnTalkStart). The talk menu items are

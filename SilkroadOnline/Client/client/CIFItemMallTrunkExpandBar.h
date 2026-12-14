@@ -63,13 +63,13 @@ private:
     CIFItemMallTrunkExpandBar& operator=(const CIFItemMallTrunkExpandBar&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallTrunkExpandBar) == 0x3B0);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_pIcon)           == 0x36C);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_pCaption)        == 0x370);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_strIcon)         == 0x374);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_strIconDisabled) == 0x390);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_bExpanded)       == 0x3AC);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_bHasRemaining)   == 0x3AD);
+C_ASSERT(sizeof(CIFItemMallTrunkExpandBar) == (sizeof(void*) == 8 ? 1096 : 0x3B0));
+C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_pIcon) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_pCaption) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_strIcon) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_strIconDisabled) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_bExpanded) == (sizeof(void*) == 8 ? 1088 : 0x3AC));
+C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_bHasRemaining) == (sizeof(void*) == 8 ? 1089 : 0x3AD));
 
 // 0x00EEC568: the CIFItemMallTrunkExpandBar runtime-class record (defined in CIFItemMallTrunkExpandBar.cpp).
 extern SGWndRuntimeClass g_CIFItemMallTrunkExpandBarRuntimeClass;

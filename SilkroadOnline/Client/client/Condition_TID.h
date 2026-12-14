@@ -20,5 +20,5 @@ struct CharacterVisualChange::Condition_TID : public CharacterVisualChange::Cond
     DWORD m_dwTypeId;   // +0x0C  packed type id this condition matches
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_TID)                         == 0x10);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_TID, m_dwTypeId)           == 0x0C);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_TID) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_TID, m_dwTypeId) == (sizeof(void*) == 8 ? 16 : 0x0C));

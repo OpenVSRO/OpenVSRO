@@ -14,6 +14,6 @@ public:
     int m_nValue2;  // +0x2C
 };
 
-C_ASSERT(offsetof(UsedObjectLimit, m_nValue1) == 0x28);
-C_ASSERT(offsetof(UsedObjectLimit, m_nValue2) == 0x2C);
-C_ASSERT(sizeof(UsedObjectLimit) == 0x30);
+C_ASSERT(offsetof(UsedObjectLimit, m_nValue1) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(offsetof(UsedObjectLimit, m_nValue2) == (sizeof(void*) == 8 ? 60 : 0x2C));
+C_ASSERT(sizeof(UsedObjectLimit) == (sizeof(void*) == 8 ? 64 : 0x30));

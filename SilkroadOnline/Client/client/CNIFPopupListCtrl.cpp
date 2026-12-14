@@ -41,7 +41,7 @@ namespace
         void* pArgument;   // +0x00 an unset local of the original
         int*  pInfo;       // +0x04 pInfo[3] = the selected row
     };
-    C_ASSERT(sizeof(SSelectMessage) == 8);
+    C_ASSERT(sizeof(SSelectMessage) == (sizeof(void*) == 8 ? 16 : 8));
 
     enum { SEL_INFO_DWORDS = 4, SEL_INFO_ROW = 3 };
     enum { POS_INFO_POSITION = 3 };

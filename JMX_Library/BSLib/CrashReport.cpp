@@ -141,11 +141,11 @@ struct WININET_API
     PFN_INTERNETCLOSEHANDLE pfnInternetCloseHandle;
 };
 
-WININET_API s_net;  // filled under s_hUploadMutex
+WININET_API s_wininet;  // filled under s_hUploadMutex
 
 bool LoadWinInet()
 {
-    if (s_net.pfnInternetCloseHandle)
+    if (s_wininet.pfnInternetCloseHandle)
         return true;
     HMODULE h = LoadLibraryA("wininet.dll");
     if (!h)
@@ -170,7 +170,7 @@ bool LoadWinInet()
     {
         return false;
     }
-    s_net = api;
+    s_wininet = api;
     return true;
 }
 
@@ -196,7 +196,7 @@ bool CrackURL(TARGET_URL* pTarget)
     uc.dwUrlPathLength = sizeof(szPath);
     uc.lpszExtraInfo = szExtra;
     uc.dwExtraInfoLength = sizeof(szExtra);
-    if (!s_net.pfnInternetCrackUrlA(s_szURL, 0, 0, &uc))
+    if (!s_wininet.pfnInternetCrackUrlA(s_szURL, 0, 0, &uc))
         return false;
     if (uc.nScheme != INTERNET_SCHEME_HTTP && uc.nScheme != INTERNET_SCHEME_HTTPS)
         return false;
@@ -332,7 +332,7 @@ DWORD UploadDump(HINTERNET hConnect, const TARGET_URL& target, const char* pszDu
                   | INTERNET_FLAG_KEEP_CONNECTION;
     if (target.bSecure)
         dwFlags |= INTERNET_FLAG_SECURE;
-    HINTERNET hRequest = s_net.pfnHttpOpenRequestA(hConnect, "POST", target.szObject, NULL, NULL,
+    HINTERNET hRequest = s_wininet.pfnHttpOpenRequestA(hConnect, "POST", target.szObject, NULL, NULL,
                                                    NULL, dwFlags, 0);
     if (hRequest)
     {
@@ -342,10 +342,10 @@ DWORD UploadDump(HINTERNET hConnect, const TARGET_URL& target, const char* pszDu
         ib.lpcszHeader = szHeaders;
         ib.dwHeadersLength = (DWORD)lstrlenA(szHeaders);
         ib.dwBufferTotal = dwHead + dwFileSize + dwTail;
-        if (s_net.pfnHttpSendRequestExA(hRequest, &ib, NULL, 0, 0))
+        if (s_wininet.pfnHttpSendRequestExA(hRequest, &ib, NULL, 0, 0))
         {
             DWORD dwWritten = 0;
-            bool bOK = s_net.pfnInternetWriteFile(hRequest, szHead, dwHead, &dwWritten)
+            bool bOK = s_wininet.pfnInternetWriteFile(hRequest, szHead, dwHead, &dwWritten)
                     && dwWritten == dwHead;
             char buf[16384];
             DWORD dwLeft = dwFileSize;
@@ -358,30 +358,30 @@ DWORD UploadDump(HINTERNET hConnect, const TARGET_URL& target, const char* pszDu
                     bOK = false;
                     break;
                 }
-                bOK = s_net.pfnInternetWriteFile(hRequest, buf, dwRead, &dwWritten)
+                bOK = s_wininet.pfnInternetWriteFile(hRequest, buf, dwRead, &dwWritten)
                    && dwWritten == dwRead;
                 dwLeft -= dwRead;
             }
             if (bOK)
             {
-                bOK = s_net.pfnInternetWriteFile(hRequest, szTail, dwTail, &dwWritten)
+                bOK = s_wininet.pfnInternetWriteFile(hRequest, szTail, dwTail, &dwWritten)
                    && dwWritten == dwTail;
             }
-            if (bOK && s_net.pfnHttpEndRequestA(hRequest, NULL, 0, 0))
+            if (bOK && s_wininet.pfnHttpEndRequestA(hRequest, NULL, 0, 0))
             {
                 DWORD dwSize = sizeof(dwStatus);
-                if (!s_net.pfnHttpQueryInfoA(hRequest, HTTP_QUERY_STATUS_CODE
+                if (!s_wininet.pfnHttpQueryInfoA(hRequest, HTTP_QUERY_STATUS_CODE
                                              | HTTP_QUERY_FLAG_NUMBER, &dwStatus, &dwSize, NULL))
                 {
                     dwStatus = 0;
                 }
                 // drain the answer, so the connection can be reused
                 DWORD dwRead = 0;
-                while (s_net.pfnInternetReadFile(hRequest, buf, sizeof(buf), &dwRead) && dwRead)
+                while (s_wininet.pfnInternetReadFile(hRequest, buf, sizeof(buf), &dwRead) && dwRead)
                     ;
             }
         }
-        s_net.pfnInternetCloseHandle(hRequest);
+        s_wininet.pfnInternetCloseHandle(hRequest);
     }
     CloseHandle(hFile);
     return dwStatus;
@@ -406,19 +406,19 @@ void UploadPending(DWORD dwMutexWait)
     TARGET_URL target;
     if (hFind != INVALID_HANDLE_VALUE && LoadWinInet() && CrackURL(&target))
     {
-        HINTERNET hNet = s_net.pfnInternetOpenA("OpenVSRO-CrashReport/1.0",
+        HINTERNET hNet = s_wininet.pfnInternetOpenA("OpenVSRO-CrashReport/1.0",
                                                 INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
         HINTERNET hConnect = NULL;
         if (hNet)
         {
             DWORD dwTimeout = CRASHREPORT_TIMEOUT_MS;
-            s_net.pfnInternetSetOptionA(hNet, INTERNET_OPTION_CONNECT_TIMEOUT, &dwTimeout, 4);
-            s_net.pfnInternetSetOptionA(hNet, INTERNET_OPTION_SEND_TIMEOUT, &dwTimeout, 4);
-            s_net.pfnInternetSetOptionA(hNet, INTERNET_OPTION_RECEIVE_TIMEOUT, &dwTimeout, 4);
-            s_net.pfnInternetSetOptionA(hNet, INTERNET_OPTION_DATA_SEND_TIMEOUT, &dwTimeout, 4);
-            s_net.pfnInternetSetOptionA(hNet, INTERNET_OPTION_DATA_RECEIVE_TIMEOUT, &dwTimeout,
+            s_wininet.pfnInternetSetOptionA(hNet, INTERNET_OPTION_CONNECT_TIMEOUT, &dwTimeout, 4);
+            s_wininet.pfnInternetSetOptionA(hNet, INTERNET_OPTION_SEND_TIMEOUT, &dwTimeout, 4);
+            s_wininet.pfnInternetSetOptionA(hNet, INTERNET_OPTION_RECEIVE_TIMEOUT, &dwTimeout, 4);
+            s_wininet.pfnInternetSetOptionA(hNet, INTERNET_OPTION_DATA_SEND_TIMEOUT, &dwTimeout, 4);
+            s_wininet.pfnInternetSetOptionA(hNet, INTERNET_OPTION_DATA_RECEIVE_TIMEOUT, &dwTimeout,
                                         4);
-            hConnect = s_net.pfnInternetConnectA(hNet, target.szHost, target.nPort, NULL, NULL,
+            hConnect = s_wininet.pfnInternetConnectA(hNet, target.szHost, target.nPort, NULL, NULL,
                                                  INTERNET_SERVICE_HTTP, 0, 0);
         }
         if (hConnect)
@@ -462,10 +462,10 @@ void UploadPending(DWORD dwMutexWait)
                     break;
                 }
             } while (FindNextFileA(hFind, &fd));
-            s_net.pfnInternetCloseHandle(hConnect);
+            s_wininet.pfnInternetCloseHandle(hConnect);
         }
         if (hNet)
-            s_net.pfnInternetCloseHandle(hNet);
+            s_wininet.pfnInternetCloseHandle(hNet);
     }
     if (hFind != INVALID_HANDLE_VALUE)
         FindClose(hFind);

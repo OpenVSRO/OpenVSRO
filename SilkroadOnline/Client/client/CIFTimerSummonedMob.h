@@ -71,10 +71,10 @@ private:
     CIFTimerSummonedMob& operator=(const CIFTimerSummonedMob&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTimerSummonedMob) == 0x378);
-C_ASSERT(offsetof(CIFTimerSummonedMob, m_nSecondsLeft) == 0x36C);
-C_ASSERT(offsetof(CIFTimerSummonedMob, m_bBlinkRed)    == 0x370);
-C_ASSERT(offsetof(CIFTimerSummonedMob, m_pTimeText)    == 0x374);
+C_ASSERT(sizeof(CIFTimerSummonedMob) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFTimerSummonedMob, m_nSecondsLeft) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFTimerSummonedMob, m_bBlinkRed) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFTimerSummonedMob, m_pTimeText) == (sizeof(void*) == 8 ? 1016 : 0x374));
 
 // 0xEEC288: the CIFTimerSummonedMob runtime-class record (defined in CIFTimerSummonedMob.cpp).
 extern SGWndRuntimeClass g_CIFTimerSummonedMobRuntimeClass;

@@ -129,6 +129,7 @@ void GlobalManagerMain_SetLastPlayTimeReset(DWORD dwTime)
 // Process
 
 CGlobalManagerMainProcess::CGlobalManagerMainProcess()
+    : m_pBillingMgr(NULL), m_dwCashTick(0), m_dwShardStatusTick(0), m_dwLastPlayTimeReset(0)
 {
 }
 
@@ -287,10 +288,13 @@ void CGlobalManagerMainProcess::OnCordEstablished(SERVER_CORD*, SERVER_BODY* pPe
             bAllUp = false;
             break;
         }
-        // Checked for every connected cord before the first one that is not.
-        if (pPeer->pModule == CertModule_FindByName("FarmManager") && IsPlayTimeResetDue())
-            g_pGlobalManagerProcess->OnPlayTimeResetTimer(0x21);
+        // The original checks the reset here, for every connected cord before the
+        // first one that is not, so a list that starts with a cord still down skips it.
     }
+    // Not in the original (fix): check the play time reset once when the FarmManager connects, whatever the
+    // order of the cord list (it follows pointer order in the CertificationServer's set).
+    if (pPeer->pModule == CertModule_FindByName("FarmManager") && IsPlayTimeResetDue())
+        g_pGlobalManagerProcess->OnPlayTimeResetTimer(0x21);
     ServerBody_SetStateAndBroadcast2005(bAllUp ? 5 : 4, g_pSelfBody->wID, 0);
 }
 
@@ -901,8 +905,9 @@ void CGlobalManagerMainProcess::SchedulePlayTimeReset(BOOL bUpdate)
 bool CGlobalManagerMainProcess::IsPlayTimeResetDue()
 {
     CGlobalManagerMainProcess* pMain = g_pGlobalManagerProcess;
+    // A fresh account database has no reset row yet. Its first reset is due.
     if (!pMain->m_dwLastPlayTimeReset)
-        BSAssertFail();
+        return true;
     CDateTime dtLast(pMain->m_dwLastPlayTimeReset);
     CDateTime dtNow = CDateTime::GetCurrent();
     int nDay = dtNow.GetDay();

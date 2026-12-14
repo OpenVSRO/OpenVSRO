@@ -80,14 +80,14 @@ private:
     CIFItemMallInventory& operator=(const CIFItemMallInventory&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallInventory) == 0x3A0);
-C_ASSERT(offsetof(CIFItemMallInventory, m_pInventory)    == 0x36C);
-C_ASSERT(offsetof(CIFItemMallInventory, m_pExpandButton) == 0x370);
-C_ASSERT(offsetof(CIFItemMallInventory, m_pPageSpin)     == 0x374);
-C_ASSERT(offsetof(CIFItemMallInventory, m_ppExpandBars)  == 0x378);
-C_ASSERT(offsetof(CIFItemMallInventory, m_vecSlots)      == 0x37C);
-C_ASSERT(offsetof(CIFItemMallInventory, m_byCurrentPage) == 0x38C);
-C_ASSERT(offsetof(CIFItemMallInventory, m_vecTabs)       == 0x390);
+C_ASSERT(sizeof(CIFItemMallInventory) == (sizeof(void*) == 8 ? 1096 : 0x3A0));
+C_ASSERT(offsetof(CIFItemMallInventory, m_pInventory) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFItemMallInventory, m_pExpandButton) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFItemMallInventory, m_pPageSpin) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFItemMallInventory, m_ppExpandBars) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFItemMallInventory, m_vecSlots) == (sizeof(void*) == 8 ? 1040 : 0x37C));
+C_ASSERT(offsetof(CIFItemMallInventory, m_byCurrentPage) == (sizeof(void*) == 8 ? 1064 : 0x38C));
+C_ASSERT(offsetof(CIFItemMallInventory, m_vecTabs) == (sizeof(void*) == 8 ? 1072 : 0x390));
 
 // 0x00EEC508: the CIFItemMallInventory runtime-class record (defined in CIFItemMallInventory.cpp).
 extern SGWndRuntimeClass g_CIFItemMallInventoryRuntimeClass;

@@ -45,29 +45,27 @@ void CPeerProcessIOCP::Close()
     }
 }
 
-DWORD CPeerProcessIOCP::Run(volatile LONG* /*pbStop*/, int /*nIndex*/)
+DWORD CPeerProcessIOCP::Run(volatile LONG* pbStop, int /*nIndex*/)
 {
     InterlockedIncrement(&m_nWorkers);
-    DWORD dwBytes = 0;
-    ULONG_PTR ulKey = 0;
-    LPOVERLAPPED pOverlapped = NULL;
-    BOOL bOk = GetQueuedCompletionStatus(m_hPort, &dwBytes, &ulKey, &pOverlapped, INFINITE);
-    while (ulKey)
+    // SignalStop may have sampled zero workers before this thread started.
+    while (!pbStop || !*pbStop)
     {
+        DWORD dwBytes = 0;
+        ULONG_PTR ulKey = 0;
+        LPOVERLAPPED pOverlapped = NULL;
+        BOOL bOk = GetQueuedCompletionStatus(m_hPort, &dwBytes, &ulKey, &pOverlapped, INFINITE);
+        if (!ulKey || (!bOk && !pOverlapped))
+            break;
         CEventHandler* pHandler = (CEventHandler*)ulKey;
-        // A failed pooled CMsg is released once and not dispatched.
-        if (!bOk && pOverlapped && ((BS_OVERLAPPED*)pOverlapped)->dwNotPooled == 0)
+        const bool pooled = pOverlapped && ((BS_OVERLAPPED*)pOverlapped)->dwNotPooled == 0;
+        if (!bOk && pooled)
         {
             NetEngine_ReleaseMsg(pOverlapped);
-            bOk = GetQueuedCompletionStatus(m_hPort, &dwBytes, &ulKey, &pOverlapped, INFINITE);
             continue;
         }
-        if (pHandler->OnIOCompletion(dwBytes, pOverlapped) && pOverlapped
-            && ((BS_OVERLAPPED*)pOverlapped)->dwNotPooled == 0)
-        {
+        if (pHandler->OnIOCompletion(dwBytes, pOverlapped) && pooled)
             NetEngine_ReleaseMsg(pOverlapped);
-        }
-        bOk = GetQueuedCompletionStatus(m_hPort, &dwBytes, &ulKey, &pOverlapped, INFINITE);
     }
     InterlockedDecrement(&m_nWorkers);
     return 0;
@@ -82,12 +80,13 @@ BOOL CPeerProcessIOCP::PostStopPacket()
 
 BOOL CPeerProcessIOCP::PostStopPackets(int nCount)
 {
+    BOOL bPosted = TRUE;
     for (int i = 0; i < nCount; ++i)
     {
         if (!PostStopPacket())
-            return FALSE;
+            bPosted = FALSE;
     }
-    return TRUE;
+    return bPosted;
 }
 
 int CPeerProcessIOCP::SignalStop()
@@ -96,12 +95,9 @@ int CPeerProcessIOCP::SignalStop()
     int nWorkers = m_nWorkers;
     if (nWorkers)
         return PostStopPackets(nWorkers);
-#ifdef SRO_CLIENT
-    // sro_client 0x4C6CA0: 1 without workers.
+    // SR_GameServer 0x985BCB, SR_ShardManager 0x6D892B, GatewayServer 0x49C98F and
+    // sro_client 0x4C6CA0: no workers to stop is also success.
     return 1;
-#else
-    return 0;
-#endif
 }
 
 BOOL CPeerProcessIOCP::AssociateHandle(HANDLE hHandle, CEventHandler* pHandler)
@@ -200,8 +196,12 @@ SOCK_OVERLAPPED* CPeerProcessOverlapped::GetSlotOverlapped(int nIndex)
 
 int CPeerProcessOverlapped::SignalStop()
 {
-    m_pSendQueue->Stop();
-    WSASetEvent(m_ahEvents[0]);
+    if (m_pSendQueue)
+        m_pSendQueue->Stop();
+    if (m_ahEvents[0])
+        WSASetEvent(m_ahEvents[0]);
+    if (!m_pSendQueue)
+        return 1;
     // A stopped CQueMT9x hands out its messages but returns FALSE: the pointer ends the loop.
     CMsg* pMsg = NULL;
     m_pSendQueue->Pop(&pMsg, 1, TRUE);

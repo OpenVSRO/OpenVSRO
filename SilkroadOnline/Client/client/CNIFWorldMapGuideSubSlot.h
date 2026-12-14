@@ -73,11 +73,11 @@ public:
     BYTE         m_pad355[3];
 };
 
-C_ASSERT(sizeof(CNIFWorldMapGuideSubSlot) == 0x358);
-C_ASSERT(offsetof(CNIFWorldMapGuideSubSlot, m_pBackground) == 0x348);
-C_ASSERT(offsetof(CNIFWorldMapGuideSubSlot, m_pText)       == 0x34C);
-C_ASSERT(offsetof(CNIFWorldMapGuideSubSlot, m_pLamp)       == 0x350);
-C_ASSERT(offsetof(CNIFWorldMapGuideSubSlot, m_bSelected)   == 0x354);
+C_ASSERT(sizeof(CNIFWorldMapGuideSubSlot) == (sizeof(void*) == 8 ? 1000 : 0x358));
+C_ASSERT(offsetof(CNIFWorldMapGuideSubSlot, m_pBackground) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFWorldMapGuideSubSlot, m_pText) == (sizeof(void*) == 8 ? 976 : 0x34C));
+C_ASSERT(offsetof(CNIFWorldMapGuideSubSlot, m_pLamp) == (sizeof(void*) == 8 ? 984 : 0x350));
+C_ASSERT(offsetof(CNIFWorldMapGuideSubSlot, m_bSelected) == (sizeof(void*) == 8 ? 992 : 0x354));
 
 // 0x00EE939C: the CNIFWorldMapGuideSubSlot runtime-class record (defined in CNIFWorldMapGuideSubSlot.cpp).
 struct SGWndRuntimeClass;

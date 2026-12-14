@@ -22,4 +22,4 @@ struct SPMLTableInfo
 C_ASSERT(offsetof(SPMLTableInfo, nColumnCount) == 0x04);
 C_ASSERT(offsetof(SPMLTableInfo, nCurrentRow)  == 0x06);
 C_ASSERT(offsetof(SPMLTableInfo, mapRowCells)  == 0x08);
-C_ASSERT(sizeof(SPMLTableInfo) == 0x14);
+C_ASSERT(sizeof(SPMLTableInfo) == (sizeof(void*) == 8 ? 24 : 0x14));

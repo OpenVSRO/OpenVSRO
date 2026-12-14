@@ -1,6 +1,7 @@
 // Compile the production layout guards with each architecture's real server toolchain.
 #include <winsock2.h>
 #include <windows.h>
+#include "project/server_theme.h"
 #include "SR_GameServer/Quest/NormalEvent.h"
 #include "SR_GameServer/GameTriggerCondition_2.h"
 #include "SR_GameServer/QuestGameServer.h"
@@ -9,3 +10,10 @@
 #include "SR_GameServer/AISquad.h"
 #include "SR_GameServer/RefBlock.h"
 #include "SR_GameServer/EventDaemon_Action.h"
+#include "SR_GameServer/GameTriggerAction.h"
+#include "SR_GameServer/GameTriggerEvent_WORLD_ENTRANCE.h"
+#include "SR_GameServer/EDA_ShowMsg.h"
+#include "SR_GameServer/GObjPC.h"
+#include "SR_GameServer/Enchant_Reinforce.h"
+#include "NavMesh_new/RTNavMeshObj.h"
+#include "NavMesh_new/RTNavMeshTerrain.h"

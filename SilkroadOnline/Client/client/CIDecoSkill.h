@@ -256,7 +256,7 @@ public:
     LString*                         m_pAnimationName;    // +0x130 the definition's animation set (pFile04)
     int                              m_anAnimation[6];    // +0x134 per phase (PHASE_*; [4] the ready animation),
                                                           //        -1 for none
-    DWORD                            m_dwAnimHandle;      // +0x14C the caster's play handle of the running animation
+    DWORD_PTR                            m_dwAnimHandle;      // +0x14C the caster's play handle of the running animation
     const SSkillAfterimage*          m_pAfterimage;       // +0x150 &definition->afterimage
     CSkillData*                      m_pSkillData;        // +0x154 the skill record (NULL for client-side effects)
     NavPlace                         m_moveTarget;        // +0x158 the place of the skill motion / packet
@@ -274,42 +274,42 @@ private:
     CIDecoSkill& operator=(const CIDecoSkill&);   // not defined
 };
 
-C_ASSERT(sizeof(CIDecoSkill::PFN_STEP) == 4);
-C_ASSERT(sizeof(CIDecoSkill) == 0x190);
-C_ASSERT(offsetof(CIDecoSkill, m_nState)           == 0x054);
-C_ASSERT(offsetof(CIDecoSkill, m_pEffectDef)       == 0x060);
-C_ASSERT(offsetof(CIDecoSkill, m_vSoundPosition)   == 0x068);
-C_ASSERT(offsetof(CIDecoSkill, m_strName)          == 0x074);
-C_ASSERT(offsetof(CIDecoSkill, m_listEffects)      == 0x090);
-C_ASSERT(offsetof(CIDecoSkill, m_vecResultGroups)  == 0x09C);
-C_ASSERT(offsetof(CIDecoSkill, m_listDelayedSounds) == 0x0AC);
-C_ASSERT(offsetof(CIDecoSkill, m_nResultCount)     == 0x0B8);
-C_ASSERT(offsetof(CIDecoSkill, m_byPhase)          == 0x0BE);
-C_ASSERT(offsetof(CIDecoSkill, m_nGroupIndex)      == 0x0C0);
-C_ASSERT(offsetof(CIDecoSkill, m_bKeepEffectsOnEnd) == 0x0C4);
-C_ASSERT(offsetof(CIDecoSkill, m_dwParamC8)        == 0x0C8);
-C_ASSERT(offsetof(CIDecoSkill, m_bFinished)        == 0x0D0);
-C_ASSERT(offsetof(CIDecoSkill, m_byUnknown0DC)     == 0x0DC);
-C_ASSERT(offsetof(CIDecoSkill, m_dwInstanceId)     == 0x0E0);
-C_ASSERT(offsetof(CIDecoSkill, m_byRandomSeed)     == 0x0E4);
-C_ASSERT(offsetof(CIDecoSkill, m_dwHasteValue)     == 0x0E8);
-C_ASSERT(offsetof(CIDecoSkill, m_bCancelled)       == 0x0EC);
-C_ASSERT(offsetof(CIDecoSkill, m_bNoInitialGroup)  == 0x0F0);
-C_ASSERT(offsetof(CIDecoSkill, m_bAimSpine)        == 0x0F4);
-C_ASSERT(offsetof(CIDecoSkill, m_fAimHeightOffset) == 0x0F8);
-C_ASSERT(offsetof(CIDecoSkill, m_dwFlags)          == 0x0FC);
-C_ASSERT(offsetof(CIDecoSkill, m_adwLinkedEntity)  == 0x100);
-C_ASSERT(offsetof(CIDecoSkill, m_pFallbackTarget)  == 0x128);
-C_ASSERT(offsetof(CIDecoSkill, m_pAnimationName)   == 0x130);
-C_ASSERT(offsetof(CIDecoSkill, m_anAnimation)      == 0x134);
-C_ASSERT(offsetof(CIDecoSkill, m_dwAnimHandle)     == 0x14C);
-C_ASSERT(offsetof(CIDecoSkill, m_pSkillData)       == 0x154);
-C_ASSERT(offsetof(CIDecoSkill, m_moveTarget)       == 0x158);
-C_ASSERT(offsetof(CIDecoSkill, m_fMoveSpeed)       == 0x170);
-C_ASSERT(offsetof(CIDecoSkill, m_pCurrentPhase)    == 0x17C);
-C_ASSERT(offsetof(CIDecoSkill, m_pfnUpdate)        == 0x184);
-C_ASSERT(offsetof(CIDecoSkill, m_pfnOnEnd)         == 0x188);
-C_ASSERT(offsetof(CIDecoSkill, m_dwCastTargetGID)  == 0x18C);
+C_ASSERT(sizeof(CIDecoSkill::PFN_STEP) == (sizeof(void*) == 8 ? 8 : 4));
+C_ASSERT(sizeof(CIDecoSkill) == (sizeof(void*) == 8 ? 536 : 0x190));
+C_ASSERT(offsetof(CIDecoSkill, m_nState) == (sizeof(void*) == 8 ? 128 : 0x054));
+C_ASSERT(offsetof(CIDecoSkill, m_pEffectDef) == (sizeof(void*) == 8 ? 152 : 0x060));
+C_ASSERT(offsetof(CIDecoSkill, m_vSoundPosition) == (sizeof(void*) == 8 ? 164 : 0x068));
+C_ASSERT(offsetof(CIDecoSkill, m_strName) == (sizeof(void*) == 8 ? 176 : 0x074));
+C_ASSERT(offsetof(CIDecoSkill, m_listEffects) == (sizeof(void*) == 8 ? 208 : 0x090));
+C_ASSERT(offsetof(CIDecoSkill, m_vecResultGroups) == (sizeof(void*) == 8 ? 224 : 0x09C));
+C_ASSERT(offsetof(CIDecoSkill, m_listDelayedSounds) == (sizeof(void*) == 8 ? 248 : 0x0AC));
+C_ASSERT(offsetof(CIDecoSkill, m_nResultCount) == (sizeof(void*) == 8 ? 264 : 0x0B8));
+C_ASSERT(offsetof(CIDecoSkill, m_byPhase) == (sizeof(void*) == 8 ? 270 : 0x0BE));
+C_ASSERT(offsetof(CIDecoSkill, m_nGroupIndex) == (sizeof(void*) == 8 ? 272 : 0x0C0));
+C_ASSERT(offsetof(CIDecoSkill, m_bKeepEffectsOnEnd) == (sizeof(void*) == 8 ? 276 : 0x0C4));
+C_ASSERT(offsetof(CIDecoSkill, m_dwParamC8) == (sizeof(void*) == 8 ? 280 : 0x0C8));
+C_ASSERT(offsetof(CIDecoSkill, m_bFinished) == (sizeof(void*) == 8 ? 288 : 0x0D0));
+C_ASSERT(offsetof(CIDecoSkill, m_byUnknown0DC) == (sizeof(void*) == 8 ? 300 : 0x0DC));
+C_ASSERT(offsetof(CIDecoSkill, m_dwInstanceId) == (sizeof(void*) == 8 ? 304 : 0x0E0));
+C_ASSERT(offsetof(CIDecoSkill, m_byRandomSeed) == (sizeof(void*) == 8 ? 308 : 0x0E4));
+C_ASSERT(offsetof(CIDecoSkill, m_dwHasteValue) == (sizeof(void*) == 8 ? 312 : 0x0E8));
+C_ASSERT(offsetof(CIDecoSkill, m_bCancelled) == (sizeof(void*) == 8 ? 316 : 0x0EC));
+C_ASSERT(offsetof(CIDecoSkill, m_bNoInitialGroup) == (sizeof(void*) == 8 ? 320 : 0x0F0));
+C_ASSERT(offsetof(CIDecoSkill, m_bAimSpine) == (sizeof(void*) == 8 ? 324 : 0x0F4));
+C_ASSERT(offsetof(CIDecoSkill, m_fAimHeightOffset) == (sizeof(void*) == 8 ? 328 : 0x0F8));
+C_ASSERT(offsetof(CIDecoSkill, m_dwFlags) == (sizeof(void*) == 8 ? 332 : 0x0FC));
+C_ASSERT(offsetof(CIDecoSkill, m_adwLinkedEntity) == (sizeof(void*) == 8 ? 336 : 0x100));
+C_ASSERT(offsetof(CIDecoSkill, m_pFallbackTarget) == (sizeof(void*) == 8 ? 376 : 0x128));
+C_ASSERT(offsetof(CIDecoSkill, m_pAnimationName) == (sizeof(void*) == 8 ? 392 : 0x130));
+C_ASSERT(offsetof(CIDecoSkill, m_anAnimation) == (sizeof(void*) == 8 ? 400 : 0x134));
+C_ASSERT(offsetof(CIDecoSkill, m_dwAnimHandle) == (sizeof(void*) == 8 ? 424 : 0x14C));
+C_ASSERT(offsetof(CIDecoSkill, m_pSkillData) == (sizeof(void*) == 8 ? 440 : 0x154));
+C_ASSERT(offsetof(CIDecoSkill, m_moveTarget) == (sizeof(void*) == 8 ? 448 : 0x158));
+C_ASSERT(offsetof(CIDecoSkill, m_fMoveSpeed) == (sizeof(void*) == 8 ? 480 : 0x170));
+C_ASSERT(offsetof(CIDecoSkill, m_pCurrentPhase) == (sizeof(void*) == 8 ? 496 : 0x17C));
+C_ASSERT(offsetof(CIDecoSkill, m_pfnUpdate) == (sizeof(void*) == 8 ? 512 : 0x184));
+C_ASSERT(offsetof(CIDecoSkill, m_pfnOnEnd) == (sizeof(void*) == 8 ? 520 : 0x188));
+C_ASSERT(offsetof(CIDecoSkill, m_dwCastTargetGID) == (sizeof(void*) == 8 ? 528 : 0x18C));
 
 // 0x0110A808: the CIDecoSkill runtime-class record (defined in CIDecoSkill.cpp).
 struct SGWndRuntimeClass;

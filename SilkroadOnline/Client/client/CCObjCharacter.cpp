@@ -644,10 +644,10 @@ void CCObjCharacter::RebuildEquipmentVisuals()
 // 0xA60A90
 int CCObjCharacter::AttachVisualObject(DWORD dwVisualId)
 {
-    BS_ASSERT_DIALOG(m_pAnim);   // "GetCompoundObj()"
+    if (!m_pAnim)
+        return 0;
     CharacterVisualChange::CObject* pObject = g_charVisualChangeData.GetObject(dwVisualId);
-    BS_ASSERT_DIALOG(pObject);
-    if (!pObject->AcceptRequest(this))
+    if (!pObject || !pObject->AcceptRequest(this))
         return 0;
     BS_ASSERT_DIALOG(pObject->m_pVisualData);   // "pAttachData"
 
@@ -662,6 +662,8 @@ int CCObjCharacter::AttachVisualObject(DWORD dwVisualId)
         return 0;
 
     SEquipVisual visual = LoadVisualAttachment(&output);
+    if (!visual.dwVisualId && output.nField04 != 1)
+        return 0;
     if (output.nField04 == 1)
     {
         // An item visual: its glow and palette effects on both resources.
@@ -681,7 +683,7 @@ CCObjCharacter::SEquipVisual CCObjCharacter::LoadVisualAttachment(const Characte
                                               reinterpret_cast<const SItemRecord*>(pVisual->nField10),
                                               pVisual->byFlag, (DWORD)pVisual->dwID);
     CharacterVisualChange::CObject* pObject = g_charVisualChangeData.GetObject(pVisual->dwID);
-    if (pObject)
+    if (pObject && visual.dwVisualId)
         pObject->ApplyVisualChange(m_pOwner);
     return visual;
 }
@@ -698,11 +700,13 @@ CCObjCharacter::SEquipVisual CCObjCharacter::LoadEquipmentVisual(const LString* 
     if (!pItem && dwVisualId)
     {
         // A visual-change model.
+        const CharacterVisualChange::VisualData* pVisual = g_charVisualChangeData.GetVisualData(dwVisualId);
+        if (!pResourceManager || !pVisual || pstrVisual->empty())
+            return visual;
         void* pResource = NULL;
         pResourceManager->AcquireResourceObject(const_cast<LString*>(pstrVisual), 0, &pResource);
-        BS_ASSERT_DIALOG(pResource);   // "pIResItem"
-        const CharacterVisualChange::VisualData* pVisual = g_charVisualChangeData.GetVisualData(dwVisualId);
-        BS_ASSERT_DIALOG(pVisual);     // "pVisualData"
+        if (!pResource)
+            return visual;
         const int nResource = pVisual->nValue10 ? m_pAnim->DispatchResourceOperation(pResource, pVisual->nValue10, 0)
                                                 : AttachResource(pResource);
         visual.dwSlot     = dwSlot;
@@ -805,9 +809,9 @@ void CCObjCharacter::ApplyItemVisualEffects(DWORD dwItemId, int nResource, BYTE 
         if (byPlus >= it->byMinPlus && byPlus <= it->byMaxPlus)
         {
             // ICompoundObj slot 51 takes its pointer arguments as words.
-            m_pAnim->ConfigurePaletteModifier(nResource, reinterpret_cast<int>(&it->strColumn2),
-                                              reinterpret_cast<int>(&it->strColumn4),
-                                              reinterpret_cast<int>(it->afColumn5), 1, it->fColumn3Percent, 0);
+            m_pAnim->ConfigurePaletteModifier(nResource, reinterpret_cast<INT_PTR>(&it->strColumn2),
+                                              reinterpret_cast<INT_PTR>(&it->strColumn4),
+                                              reinterpret_cast<INT_PTR>(it->afColumn5), 1, it->fColumn3Percent, 0);
         }
     }
 }

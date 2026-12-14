@@ -42,11 +42,11 @@ struct SActiveEffect : public SEffectSlot
     LVector<SEffectSlot>::Type* pChildren;      // +0x38 the child effects (heap vector; NULL when none)
 };
 
-C_ASSERT(sizeof(LVector<SEffectSlot>::Type) == 0x10);
-C_ASSERT(sizeof(SActiveEffect) == 0x3C);
-C_ASSERT(offsetof(SActiveEffect, pPhase)      == 0x28);
-C_ASSERT(offsetof(SActiveEffect, w2C)         == 0x2C);
-C_ASSERT(offsetof(SActiveEffect, wRandomValue) == 0x2E);
-C_ASSERT(offsetof(SActiveEffect, byFlag30)    == 0x30);
-C_ASSERT(offsetof(SActiveEffect, fHeightOffset) == 0x34);
-C_ASSERT(offsetof(SActiveEffect, pChildren)   == 0x38);
+C_ASSERT(sizeof(LVector<SEffectSlot>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(SActiveEffect) == (sizeof(void*) == 8 ? 88 : 0x3C));
+C_ASSERT(offsetof(SActiveEffect, pPhase) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(offsetof(SActiveEffect, w2C) == (sizeof(void*) == 8 ? 64 : 0x2C));
+C_ASSERT(offsetof(SActiveEffect, wRandomValue) == (sizeof(void*) == 8 ? 66 : 0x2E));
+C_ASSERT(offsetof(SActiveEffect, byFlag30) == (sizeof(void*) == 8 ? 68 : 0x30));
+C_ASSERT(offsetof(SActiveEffect, fHeightOffset) == (sizeof(void*) == 8 ? 72 : 0x34));
+C_ASSERT(offsetof(SActiveEffect, pChildren) == (sizeof(void*) == 8 ? 80 : 0x38));

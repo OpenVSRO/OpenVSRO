@@ -38,7 +38,7 @@ public:
     // slot 21 (0x705DE0): CIFTileWnd's resize, then the title and the drag area follow the width.
     virtual int SetExtentAlias(int cx, int cy);
     // slot 23 (0x705E00, a jump to CIFWnd::SetVisible).
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 45 (0x705E10): the text goes to the title line.
     virtual char SetText(const wchar_t* pszText);
     // --- new slot ---
@@ -72,10 +72,10 @@ private:
     CIFPractice& operator=(const CIFPractice&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPractice) == 0x7C0);
-C_ASSERT(offsetof(CIFPractice, m_nMode)     == 0x7B0);
-C_ASSERT(offsetof(CIFPractice, m_pTitle)    == 0x7B8);
-C_ASSERT(offsetof(CIFPractice, m_pDragArea) == 0x7BC);
+C_ASSERT(sizeof(CIFPractice) == (sizeof(void*) == 8 ? 2192 : 0x7C0));
+C_ASSERT(offsetof(CIFPractice, m_nMode) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFPractice, m_pTitle) == (sizeof(void*) == 8 ? 2176 : 0x7B8));
+C_ASSERT(offsetof(CIFPractice, m_pDragArea) == (sizeof(void*) == 8 ? 2184 : 0x7BC));
 
 // 0x00EEB1DC: the CIFPractice runtime-class record (defined in CIFPractice.cpp).
 extern SGWndRuntimeClass g_CIFPracticeRuntimeClass;

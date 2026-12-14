@@ -27,5 +27,5 @@ struct SEventData
     LWString    strColumn3;                 // +04 column 3
 };
 
-C_ASSERT(FIELD_OFFSET(SEventData, strColumn3) == 0x04);
-C_ASSERT(sizeof(SEventData) == 0x20);
+C_ASSERT(FIELD_OFFSET(SEventData, strColumn3) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(SEventData) == (sizeof(void*) == 8 ? 40 : 0x20));

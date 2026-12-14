@@ -38,19 +38,19 @@ int CQNO_EU_EASTEU_3::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_UNION2"));
     m_dw484 = 1;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 20.0f;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
     pGather->m_nMonsterCount = 1;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)"NPC_EU_UNION2";
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_3";
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_EU_DOWB_CLON";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)"NPC_EU_UNION2";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_3";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_EU_DOWB_CLON";
     pGather->m_nItemNeed = 20;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_EU_EASTEU_3_01";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_EU_EASTEU_3_01";
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_UNION2_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_UNION2_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_EASTEU_3_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_EASTEU_3_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_EASTEU_3_03";
@@ -75,15 +75,14 @@ int CQNO_EU_EASTEU_3::SetupConfig()
 // / 2 close the menu and update the spots first; page 3 pays (pay step 1, saved, slot 65 with
 // 1; the logs of QuestScript::PayAndTakeItems); then the menu closed, COMMON_END after a pay
 // (m_dw48C) and the spots. The binary keeps the quest data, then the pay flag, in the player
-// argument's slot (the AddItem_EXT result starts as the data pointer). It returns void: eax is
-// the last call's result here (0 otherwise).
+// argument's slot (the AddItem_EXT result starts as the data pointer).
 int CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -128,19 +127,20 @@ int CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
                 return QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkFail, &m_apszAnswer[0], 1,
                                              dwHandler);
             }
-            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkReward, dwHandler);
             pMenu->m_dwPage = 3;
             return nResult;
         }
-        if (pPlayer->GetQuestStatus(m_dwID) != 2)
-            return 0;
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 2)
+            return byStatus;
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         switch (pMenu->m_dwPage)
@@ -157,7 +157,7 @@ int CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
                 StartQuest(pPlayer);
                 QuestScript::ShowMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
             }
-            return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+            return pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatDeliver, 1, 0);
         }
         case 2:
             pPlayer->TerminateMenu();
@@ -165,7 +165,7 @@ int CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
         case 20:
         {
             DWORD dwSlot = 0;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+            if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwSlot))
             {
                 pMenu->m_dwPage = 2;
                 return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_EASTEU_3_06", &m_apszAnswer[0],
@@ -182,7 +182,7 @@ int CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
                                          dwHandler);
         }
         default:
-            return 0;
+            return (int)(pMenu->m_dwPage - 20);
         }
     }
     BOOL bPaid = FALSE;
@@ -213,6 +213,6 @@ int CQNO_EU_EASTEU_3::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }

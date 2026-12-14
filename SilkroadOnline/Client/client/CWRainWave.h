@@ -57,8 +57,8 @@ private:
     CWRainWave& operator=(const CWRainWave&);   // not defined
 };
 
-C_ASSERT(sizeof(CWRainWave) == 0x84);
-C_ASSERT(offsetof(CWRainWave, m_waveLink) == 0x74);
+C_ASSERT(sizeof(CWRainWave) == (sizeof(void*) == 8 ? 208 : 0x84));
+C_ASSERT(offsetof(CWRainWave, m_waveLink) == (sizeof(void*) == 8 ? 176 : 0x74));
 
 // 0x0110A470: the CWRainWave runtime-class record (defined in CWRainWave.cpp).
 struct SGWndRuntimeClass;

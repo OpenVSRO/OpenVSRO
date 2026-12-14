@@ -62,9 +62,9 @@ private:
     CIFGrantMagicAttributeSlot& operator=(const CIFGrantMagicAttributeSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGrantMagicAttributeSlot) == 0x38C);
-C_ASSERT(offsetof(CIFGrantMagicAttributeSlot, m_pLabel)       == 0x36C);
-C_ASSERT(offsetof(CIFGrantMagicAttributeSlot, m_strAttribute) == 0x370);
+C_ASSERT(sizeof(CIFGrantMagicAttributeSlot) == (sizeof(void*) == 8 ? 1048 : 0x38C));
+C_ASSERT(offsetof(CIFGrantMagicAttributeSlot, m_pLabel) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFGrantMagicAttributeSlot, m_strAttribute) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0x00EEC9C8: the CIFGrantMagicAttributeSlot runtime-class record (defined in CIFGrantMagicAttributeSlot.cpp).
 extern SGWndRuntimeClass g_CIFGrantMagicAttributeSlotRuntimeClass;

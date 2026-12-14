@@ -132,10 +132,10 @@ WORD SetEquipOrMagicStone(CEnchant* pEnchant, DWORD dwSlot, CGItem* pItem)
         nIndex = 1;
     }
     PC_MAKESTUFF_ENTRY* pEntry = pEnchant->GetEntries() + nIndex;
-    if (pEntry->dw4)
+    if (pEntry->pItem)
         return ENCHANT_ERR_ENTRY_USED;
     pEntry->dwSlot = dwSlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->pItem = pItem;
     pEntry->dw8 = 1;
     return 1;
 }
@@ -207,10 +207,10 @@ WORD CEnchant_EnchantAttrStone::SetItem(DWORD dwSlot, CGItem* pItem)
     else
         return ENCHANT_ERR_WRONG_ITEM;          // as the magic stone and the avatar item
     PC_MAKESTUFF_ENTRY* pEntry = GetEntries() + nIndex;
-    if (pEntry->dw4)
+    if (pEntry->pItem)
         return ENCHANT_ERR_ENTRY_USED;
     pEntry->dwSlot = dwSlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->pItem = pItem;
     pEntry->dw8 = 1;
     return 1;
 }
@@ -390,7 +390,7 @@ WORD CEnchant_EnchantMagicStone::BlessItem(DWORD* /*pdwFlags*/)
     if (byMagParamNum > pTarget->GetMagParamCapacity())
         return 2;
     PC_MAKESTUFF_ENTRY* pStoneEntry = GetEntry(1);
-    std::string strName(GetRefParamDesc(GetRefItem((CGItem*)pStoneEntry->dw4), 0));
+    std::string strName(GetRefParamDesc(GetRefItem((CGItem*)pStoneEntry->pItem), 0));
     if (!strName.size())
         return 2;
     RefMagicOptGroupByName* pGroup = GameRef_GetMagicOpt().FindMagicOptByCodeName(strName);
@@ -402,7 +402,7 @@ WORD CEnchant_EnchantMagicStone::BlessItem(DWORD* /*pdwFlags*/)
                   strName.c_str());
         return 2;
     }
-    int nDegree = GetRefParam(GetRefItem((CGItem*)pStoneEntry->dw4), 0);
+    int nDegree = GetRefParam(GetRefItem((CGItem*)pStoneEntry->pItem), 0);
     if (pTarget->GetDegree() != nDegree)
         return ENCHANT_ERR_MAGIC_DEGREE;
     if (!GameRef_GetMagicOpt().IsApplicableByName(strName,
@@ -480,7 +480,7 @@ WORD CEnchant_EnchantMagicStone::BlessItem(DWORD* /*pdwFlags*/)
                                             NULL, 0);
     }
 
-    CGItem* pStone = (CGItem*)pStoneEntry->dw4;
+    CGItem* pStone = (CGItem*)pStoneEntry->pItem;
     if (!pStone)
         return 2;
     int nRoll = rand() % 101;
@@ -502,12 +502,11 @@ WORD CEnchant_EnchantMagicStone::BlessItem(DWORD* /*pdwFlags*/)
         }
         int nAttrCount = GetAttrCount(pTarget);
         int nTotal = nAttrCount + pTarget->GetMagParamNum();
+        if (nTotal <= 0)
+            return (bResult != 1) + 1;
         int nPick = rand() % nTotal;
-        // BUG(GS-771): the magic assimilation always takes parameter 0, not nPick - nAttrCount.
-        // BUG(GS-772): the pick counts the parameters after the bless, the test the count
-        // before it: a first parameter just added sends nPick == nAttrCount to the attributes.
-        if (nPick >= nAttrCount && byMagParamNum > 0)
-            SetEnchantMagicToAttrAssim(pTarget, 0);
+        if (nPick >= nAttrCount)
+            SetEnchantMagicToAttrAssim(pTarget, (BYTE)(nPick - nAttrCount));
         else
             SetEnchantAttrToAttrAssim(pTarget, (BYTE)nPick);
     }

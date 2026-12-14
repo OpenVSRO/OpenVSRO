@@ -21,8 +21,8 @@ struct SOptionalTeleport
     BYTE        byValue54;      // +54 column 11
 };
 
-C_ASSERT(FIELD_OFFSET(SOptionalTeleport, strName) == 0x20);
-C_ASSERT(FIELD_OFFSET(SOptionalTeleport, wValue3C) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SOptionalTeleport, dwRegion) == 0x50);
-C_ASSERT(FIELD_OFFSET(SOptionalTeleport, byValue54) == 0x54);
-C_ASSERT(sizeof(SOptionalTeleport) == 0x58);
+C_ASSERT(FIELD_OFFSET(SOptionalTeleport, strName) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(FIELD_OFFSET(SOptionalTeleport, wValue3C) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(FIELD_OFFSET(SOptionalTeleport, dwRegion) == (sizeof(void*) == 8 ? 92 : 0x50));
+C_ASSERT(FIELD_OFFSET(SOptionalTeleport, byValue54) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(sizeof(SOptionalTeleport) == (sizeof(void*) == 8 ? 104 : 0x58));

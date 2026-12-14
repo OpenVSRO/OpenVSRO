@@ -30,8 +30,8 @@ struct SGuildVote
     DWORD                            dwValue10;   // +0x10
     LList<SGuildVoteChoice>::Type    listChoices; // +0x14
 };
-C_ASSERT(sizeof(SGuildVote) == 0x20);
+C_ASSERT(sizeof(SGuildVote) == (sizeof(void*) == 8 ? 40 : 0x20));
 C_ASSERT(offsetof(SGuildVote, dwVoteId)    == 0x04);
 C_ASSERT(offsetof(SGuildVote, byType)      == 0x08);
 C_ASSERT(offsetof(SGuildVote, dwValue0C)   == 0x0C);
-C_ASSERT(offsetof(SGuildVote, listChoices) == 0x14);
+C_ASSERT(offsetof(SGuildVote, listChoices) == (sizeof(void*) == 8 ? 24 : 0x14));

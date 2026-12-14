@@ -56,7 +56,7 @@ public:
     virtual void Render();
     // 0x9C6820 (slot 15, OnMessage): the status-bar pass also draws the owner name 20 px above the
     // labels; then CICharactor's handler.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x9C66E0 (slot 19): keep the last position in the local COS record, then CIGIDObject's despawn
     // with a fade of the model (and of the ride, when the record shows one).
     virtual void Despawn(int bImmediate);
@@ -112,14 +112,14 @@ private:
     CICCos& operator=(const CICCos&);   // not defined
 };
 
-C_ASSERT(sizeof(CClassLink<CICCos>) == 0x10);
-C_ASSERT(sizeof(LString) == 0x1C);
-C_ASSERT(offsetof(CICCos, m_cosLink)      == 0x79C);
-C_ASSERT(offsetof(CICCos, m_byUnknown7AC) == 0x7AC);
-C_ASSERT(offsetof(CICCos, m_dwOwnerGID)   == 0x7B0);
-C_ASSERT(offsetof(CICCos, m_strOwnerName) == 0x7B4);
-C_ASSERT(offsetof(CICCos, m_ownerFont)  == 0x7D0);
-C_ASSERT(sizeof(CICCos) == 0x838);
+C_ASSERT(sizeof(CClassLink<CICCos>) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(LString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(CICCos, m_cosLink)      == (sizeof(void*) == 8 ? 2320 : 0x79C));
+C_ASSERT(offsetof(CICCos, m_byUnknown7AC) == (sizeof(void*) == 8 ? 2352 : 0x7AC));
+C_ASSERT(offsetof(CICCos, m_dwOwnerGID)   == (sizeof(void*) == 8 ? 2356 : 0x7B0));
+C_ASSERT(offsetof(CICCos, m_strOwnerName) == (sizeof(void*) == 8 ? 2360 : 0x7B4));
+C_ASSERT(offsetof(CICCos, m_ownerFont)  == (sizeof(void*) == 8 ? 2392 : 0x7D0));
+C_ASSERT(sizeof(CICCos) == (sizeof(void*) == 8 ? 2512 : 0x838));
 
 // 0x00EEF6F0: the CICCos runtime-class record (defined in CICCos.cpp).
 struct SGWndRuntimeClass;

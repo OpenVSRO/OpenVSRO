@@ -36,4 +36,4 @@ public:
     BYTE DispatchItemTargetAction(const MSG* pMsg);
 };
 
-C_ASSERT(sizeof(CPreUseItem) == 0x20);
+C_ASSERT(sizeof(CPreUseItem) == (sizeof(void*) == 8 ? 56 : 0x20));

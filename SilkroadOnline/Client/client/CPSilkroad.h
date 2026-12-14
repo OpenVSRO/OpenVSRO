@@ -67,8 +67,8 @@ private:
 // 0x00EED84C: the CPSilkroad runtime-class record (defined in CPSilkroad.cpp).
 extern SGWndRuntimeClass g_CPSilkroadRuntimeClass;
 
-C_ASSERT(sizeof(CPSilkroad) == 0xE0);
-C_ASSERT(offsetof(CPSilkroad, m_resource) == 0xB0);
+C_ASSERT(sizeof(CPSilkroad) == (sizeof(void*) == 8 ? 296 : 0xE0));
+C_ASSERT(offsetof(CPSilkroad, m_resource) == (sizeof(void*) == 8 ? 232 : 0xB0));
 
 class CIFWnd;
 

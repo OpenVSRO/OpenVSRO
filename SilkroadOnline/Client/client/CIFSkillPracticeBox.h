@@ -93,12 +93,12 @@ private:
     CIFSkillPracticeBox& operator=(const CIFSkillPracticeBox&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSkillPracticeBox) == 0x7F4);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_dwCost)       == 0x7C0);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_pSkillIcon)   == 0x7C8);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_pDescription) == 0x7DC);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_pQuestion)    == 0x7E8);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_pCost)        == 0x7F0);
+C_ASSERT(sizeof(CIFSkillPracticeBox) == (sizeof(void*) == 8 ? 2296 : 0x7F4));
+C_ASSERT(offsetof(CIFSkillPracticeBox, m_dwCost) == (sizeof(void*) == 8 ? 2192 : 0x7C0));
+C_ASSERT(offsetof(CIFSkillPracticeBox, m_pSkillIcon) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFSkillPracticeBox, m_pDescription) == (sizeof(void*) == 8 ? 2248 : 0x7DC));
+C_ASSERT(offsetof(CIFSkillPracticeBox, m_pQuestion) == (sizeof(void*) == 8 ? 2272 : 0x7E8));
+C_ASSERT(offsetof(CIFSkillPracticeBox, m_pCost) == (sizeof(void*) == 8 ? 2288 : 0x7F0));
 
 // 0x00EEB1FC: the CIFSkillPracticeBox runtime-class record (defined in CIFSkillPracticeBox.cpp).
 extern SGWndRuntimeClass g_CIFSkillPracticeBoxRuntimeClass;

@@ -44,9 +44,9 @@ struct SCameraScalarTrack
 
 C_ASSERT(offsetof(SCameraScalarTrack, m_initZero0)     == 0x04);
 C_ASSERT(offsetof(SCameraScalarTrack, m_initZero1)     == 0x08);
-C_ASSERT(offsetof(SCameraScalarTrack, pfnPrepare)     == 0x0C);
-C_ASSERT(offsetof(SCameraScalarTrack, pfnInterpolate) == 0x10);
-C_ASSERT(offsetof(SCameraScalarTrack, keys)           == 0x14);
-C_ASSERT(offsetof(SCameraScalarTrack, cursor)         == 0x24);
-C_ASSERT(offsetof(SCameraScalarTrack, result)         == 0x28);
-C_ASSERT(sizeof(SCameraScalarTrack)                   == 0x2C);
+C_ASSERT(offsetof(SCameraScalarTrack, pfnPrepare) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SCameraScalarTrack, pfnInterpolate) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(SCameraScalarTrack, keys) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SCameraScalarTrack, cursor) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(SCameraScalarTrack, result) == (sizeof(void*) == 8 ? 60 : 0x28));
+C_ASSERT(sizeof(SCameraScalarTrack) == (sizeof(void*) == 8 ? 64 : 0x2C));

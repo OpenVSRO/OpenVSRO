@@ -39,15 +39,15 @@ struct SNetSnmpExtension
     // pEntries; returns the number of accepted entries.
     int  EnumerateCpuInfo(int nOption1, int nOption2);
     // 0xB41AA0: dedupes / filters the entries of 0xB41EF0 into pDest.
-    void FillCpuInfoArray(SCpuInfoEntry* pDest);
+    void FillCpuInfoArray(SCpuInfoEntry* pDest, int nMax);
 };
 
-C_ASSERT(sizeof(SNetSnmpExtension) == 0x34);
-C_ASSERT(offsetof(SNetSnmpExtension, pfnInit) == 0x04);
-C_ASSERT(offsetof(SNetSnmpExtension, pfnTrap) == 0x10);
-C_ASSERT(offsetof(SNetSnmpExtension, nEntryCount) == 0x18);
-C_ASSERT(offsetof(SNetSnmpExtension, pArray1) == 0x1C);
-C_ASSERT(offsetof(SNetSnmpExtension, pArray3) == 0x24);
-C_ASSERT(offsetof(SNetSnmpExtension, pEntries) == 0x28);
-C_ASSERT(offsetof(SNetSnmpExtension, nOption1) == 0x2C);
-C_ASSERT(offsetof(SNetSnmpExtension, nOption2) == 0x30);
+C_ASSERT(sizeof(SNetSnmpExtension) == (sizeof(void*) == 8 ? 88 : 0x34));
+C_ASSERT(offsetof(SNetSnmpExtension, pfnInit) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SNetSnmpExtension, pfnTrap) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(SNetSnmpExtension, nEntryCount) == (sizeof(void*) == 8 ? 44 : 0x18));
+C_ASSERT(offsetof(SNetSnmpExtension, pArray1) == (sizeof(void*) == 8 ? 48 : 0x1C));
+C_ASSERT(offsetof(SNetSnmpExtension, pArray3) == (sizeof(void*) == 8 ? 64 : 0x24));
+C_ASSERT(offsetof(SNetSnmpExtension, pEntries) == (sizeof(void*) == 8 ? 72 : 0x28));
+C_ASSERT(offsetof(SNetSnmpExtension, nOption1) == (sizeof(void*) == 8 ? 80 : 0x2C));
+C_ASSERT(offsetof(SNetSnmpExtension, nOption2) == (sizeof(void*) == 8 ? 84 : 0x30));

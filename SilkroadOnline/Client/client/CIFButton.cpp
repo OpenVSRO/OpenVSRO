@@ -260,7 +260,7 @@ void CIFButton::OnWndMessage(const MSG* pMsg)
 }
 
 // slot 23 (0x656040)
-int CIFButton::SetVisible(unsigned char bVisible)
+INT_PTR CIFButton::SetVisible(unsigned char bVisible)
 {
     m_currentPrimaryTexture = m_savedPrimaryTexture;
     return CIFStatic::SetVisible(bVisible);

@@ -44,7 +44,7 @@ public:
     LList<SMemBufData>::Type    m_listData;     // +04
 };
 
-C_ASSERT(sizeof(CMemBufManager) == 0x10);
+C_ASSERT(sizeof(CMemBufManager) == (sizeof(void*) == 8 ? 24 : 0x10));
 
 #ifndef SRO_CLIENT
 // Launcher 0x4b9004 (dynamic initialiser 0x490c90, destruction 0x491260).

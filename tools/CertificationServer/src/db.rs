@@ -177,14 +177,19 @@ pub async fn load_topology(client: &mut SqlClient, cert_module: &str) -> Result<
                                         public_ip: r.str(3), private_ip: r.str(4),
                                         machine_manager_id: 0 });
     }
-    for r in rows(client, "SELECT ID, DivisionID, FarmID, ShardID, MachineID, ModuleID, \
-                           ModuleType, CertifierID, BindPort FROM ServerBody", "ServerBody").await? {
+    for r in rows(client, "IF COL_LENGTH('dbo.ServerBody','OpenVSROEnabled') IS NULL \
+        SELECT ID,DivisionID,FarmID,ShardID,MachineID,ModuleID,ModuleType,CertifierID,BindPort FROM dbo.ServerBody \
+        ELSE EXEC(N'SELECT ID,DivisionID,FarmID,ShardID,MachineID,ModuleID,ModuleType,CertifierID,BindPort \
+        FROM dbo.ServerBody WHERE OpenVSROEnabled=1')", "ServerBody").await? {
         t.bodies.push(ServerBody { id: r.u16(0)?, division_id: r.u8(1)?, farm_id: r.u8(2)?,
                                    shard_id: r.u16(3)?, machine_id: r.u32(4)?,
                                    module_id: r.u8(5)?, module_type: r.u8(6)?,
                                    certifier_id: r.u16(7)?, bind_port: r.u16(8)?, state: 0 });
     }
-    for r in rows(client, "SELECT ID, ChildID, ParentID, BindType FROM ServerCord",
+    for r in rows(client, "IF COL_LENGTH('dbo.ServerBody','OpenVSROEnabled') IS NULL \
+        SELECT ID,ChildID,ParentID,BindType FROM dbo.ServerCord ELSE EXEC(N'SELECT c.ID,c.ChildID,c.ParentID,c.BindType \
+        FROM dbo.ServerCord c JOIN dbo.ServerBody child ON child.ID=c.ChildID JOIN dbo.ServerBody parent ON parent.ID=c.ParentID \
+        WHERE child.OpenVSROEnabled=1 AND parent.OpenVSROEnabled=1')",
                   "ServerCord").await? {
         t.cords.push(ServerCord { id: r.u32(0)?, child_id: r.u16(1)?, parent_id: r.u16(2)?,
                                   bind_type: r.u8(3)?, state: 0 });
@@ -252,4 +257,27 @@ mod tests {
     fn database_name_only() {
         assert_eq!(database_name("Data Source=x;Initial Catalog=SRO_X;Password=secret"), "SRO_X");
     }
+}
+
+/// Execute the local, operator-configured ADO.NET adapter without placing credentials
+/// on the command line. Its JSON output is consumed internally, never logged.
+pub fn local_ado_call(config: &std::path::Path, bridge: &std::path::Path, args: &[String]) -> Result<Vec<u8>, String> {
+    let mut command = std::process::Command::new("powershell.exe");
+    command.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"])
+        .arg(bridge).arg("-ConfigPath").arg(config).args(args);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    let output = command.output().map_err(|e| format!("local SQL adapter could not start: {}", e))?;
+    if !output.status.success() { return Err("local SQL adapter failed; verify its configuration and SQL access".into()); }
+    Ok(output.stdout)
+}
+
+pub fn load_topology_ado(config: &std::path::Path, bridge: &std::path::Path) -> Result<Topology, String> {
+    let output = local_ado_call(config, bridge, &["-Operation".into(), "Export".into()])?;
+    let text = String::from_utf8_lossy(&output);
+    serde_json::from_str(text.trim_start_matches('\u{feff}').trim())
+        .map_err(|e| format!("local SQL adapter returned an invalid topology: {}", e))
 }

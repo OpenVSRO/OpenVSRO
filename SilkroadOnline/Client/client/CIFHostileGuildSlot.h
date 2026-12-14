@@ -57,11 +57,11 @@ private:
     CIFHostileGuildSlot& operator=(const CIFHostileGuildSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFHostileGuildSlot) == 0x518);
-C_ASSERT(offsetof(CIFHostileGuildSlot, m_dwGuildId) == 0x508);
-C_ASSERT(offsetof(CIFHostileGuildSlot, m_pMark)     == 0x50C);
-C_ASSERT(offsetof(CIFHostileGuildSlot, m_pName)     == 0x510);
-C_ASSERT(offsetof(CIFHostileGuildSlot, m_pInfo)     == 0x514);
+C_ASSERT(sizeof(CIFHostileGuildSlot) == (sizeof(void*) == 8 ? 1480 : 0x518));
+C_ASSERT(offsetof(CIFHostileGuildSlot, m_dwGuildId) == (sizeof(void*) == 8 ? 1448 : 0x508));
+C_ASSERT(offsetof(CIFHostileGuildSlot, m_pMark) == (sizeof(void*) == 8 ? 1456 : 0x50C));
+C_ASSERT(offsetof(CIFHostileGuildSlot, m_pName) == (sizeof(void*) == 8 ? 1464 : 0x510));
+C_ASSERT(offsetof(CIFHostileGuildSlot, m_pInfo) == (sizeof(void*) == 8 ? 1472 : 0x514));
 
 // 0x00EEB3E8: the CIFHostileGuildSlot runtime-class record (defined in CIFHostileGuildSlot.cpp).
 extern SGWndRuntimeClass g_CIFHostileGuildSlotRuntimeClass;

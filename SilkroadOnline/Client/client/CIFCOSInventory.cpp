@@ -550,7 +550,7 @@ int CIFCOSInventory::OnSimpleMsgBoxResult(DWORD wParam, int nResult)
 }
 
 // slot 28 (0x7A7780): arg2 is the slot the item was dropped on.
-char CIFCOSInventory::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
+char CIFCOSInventory::DefaultReject(CGWnd* pSource, INT_PTR arg2, int /*nDepth*/)
 {
     CIFSlotWithHelp* pTarget = reinterpret_cast<CIFSlotWithHelp*>(arg2);
     if ( !pTarget || IsSellingAll() )

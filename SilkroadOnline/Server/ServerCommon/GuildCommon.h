@@ -40,6 +40,12 @@ public:
         m_pUser = NULL;
     }
 
+    // GS 0x5CFE50, Shard 0x43FAD0: pool destruction also releases any retained record.
+    ~GuildMember()
+    {
+        ReleaseRecord();
+    }
+
     // GuildMember::vf00 (0x43fb40): back to the pool ("why do you about to delete already
     // deleted !!!" when it is not taken).
     virtual void Release();                                                 // 0
@@ -84,11 +90,9 @@ public:
             return NULL;
         return m_pRecord->Nickname.c_str();
     }
-    // GuildMember_SetNickname (0x43fca0): record only, asserts without a record.
+    // Shard 0x43FCA0 and game 0x5D0090. The game setter at 0x5D6120 writes
+    // Nickname (+0x64, dirty group 9), leaving CharName (+0x20) unchanged.
     void SetNickname(const std::string& strNickname);
-    // sub_5D0090 (game server, ServerCommon\Guild.cpp; __thiscall member, name pushed): the
-    // record's CharName (dirty group 9; the setter is sub_5D6120), asserts without a record.
-    void SetCharName(const std::string& strName);
     // GuildMember_WriteToMsgWithState (0x43fbe0) / GuildMember_Serialize_43FBC0 (0x43fbc0):
     // the record and the state byte.
     void WriteToMsg(CMsg* pMsg) const;
@@ -218,7 +222,7 @@ public:
     }
     // GuildMemberCursor_Find (0x440910) / GuildMemberCursor_Reset (0x440930): the member that
     // holds the guild lock (permission 8).
-    void SetLockMember(DWORD dwCharID);
+    BOOL SetLockMember(DWORD dwCharID);
     void ResetLockMember()
     {
         m_pLockMember = NULL;

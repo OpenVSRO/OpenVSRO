@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/QNO_RM_SLAVE2_2.h"
+#include "EngineCommon/EngineMath.h"
 
 #include "SR_GameServer/Quest/QuestTemplates.h"
 
@@ -46,17 +47,17 @@ int CQNO_RM_SLAVE2_2::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_RM_SLAVE1"));
     m_dw484 = 1;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_SLAVE2_2";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_RM_SLAVE2_2";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)s_pszSlave22Mob;
+    pKill->m_adwMonster[0] = (DWORD_PTR)s_pszSlave22Mob;
     pKill->m_dw149 = 10;
     m_vecMission.push_back(pKill);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_RM_SLAVE2_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_RM_SLAVE1_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_RM_SLAVE2_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_RM_SLAVE1_QS";
     m_pszTalkProgress = "SN_TALK_QNO_RM_SLAVE2_2_01";
     m_pszTalkAccept = "SN_TALK_QNO_RM_SLAVE2_2_02";
     m_pszTalkNoReward = "SN_TALK_QNO_RM_SLAVE2_2_03";
@@ -112,7 +113,7 @@ int CQNO_RM_SLAVE2_2::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
         QuestScript::ClearPlace(&place);
         GetObjPlace(pPlayer, &place);
         float fUnit = (float)((double)rand() / 32767.0);
-        float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+        float fAngle = (float)(fUnit * EngineAngle::TwoPi + 0.0);
         fUnit = (float)((double)rand() / 32767.0);
         float fRadius = (float)(fUnit * 20.0 + 0.0);
         const BYTE* pRefMob = GetSingleton_CGameReferenceData()->FindObjByCodeName(std::string(s_pszSlave22Mob));
@@ -138,7 +139,7 @@ int CQNO_RM_SLAVE2_2::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
 // vf103 (0x8A5340; pNPC, event, the answer kind, player). Handler 0. The achievement count is
 // asked and not read. Kind 0: status 4 the progress page 1 (ACCEPT / DENY); running: the first
 // talk only marks the data started (menu closed, spots), later "_04" (page 0); status 2 the
-// text "SN_TALK_RM_SLAVE2_2_05" with REWARD (page 3). Kind 1: the spots (the menu stays). Kind 2
+// text "SN_TALK_QNO_RM_SLAVE2_2_05" with REWARD (page 3). Kind 1: the spots (the menu stays). Kind 2
 // (status 4 only; else page 0 closes): page 1 with the answer 5 (page 0) starts the quest and
 // shows "_02", then the deliver chat (also when the start failed); another answer "_03" (page
 // 2); page 2 closes. The binary returns void: eax is the last call's result here (0 on the
@@ -150,7 +151,7 @@ int CQNO_RM_SLAVE2_2::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     pPlayer->GetQuestAchievementCount(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -174,8 +175,7 @@ int CQNO_RM_SLAVE2_2::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
         if (pPlayer->GetQuestStatus(m_dwID) != 2)
             return 0;
         pMenu->m_dwPage = 3;
-        // BUG(GS-3873): the text code lacks "QNO_" (SN_TALK_QNO_RM_SLAVE2_2_05 is the quest's).
-        return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_RM_SLAVE2_2_05", &m_apszAnswer[5], 1,
+        return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_RM_SLAVE2_2_05", &m_apszAnswer[5], 1,
                                      dwHandler);
     }
     if (nKind == 1)
@@ -209,7 +209,7 @@ int CQNO_RM_SLAVE2_2::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGO
         QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_RM_SLAVE2_2_02", &m_apszAnswer[0], 1,
                               dwHandler);
     }
-    return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+    return pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatDeliver, 1, 0);
 }
 
 // vf104 (0x8A55A0; pNPC, event, the answer kind, player; checked in the asm). Handler 1. The
@@ -226,7 +226,7 @@ int CQNO_RM_SLAVE2_2::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IG
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     pPlayer->GetQuestAchievementCount(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[1];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[1];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 8)
@@ -247,7 +247,7 @@ int CQNO_RM_SLAVE2_2::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IG
                                          &m_apszAnswer[5], 1, dwHandler);
         }
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)"SN_TALK_QNO_RM_SLAVE2_2_06",
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)"SN_TALK_QNO_RM_SLAVE2_2_06",
                                          dwHandler);
     }
     if (nKind == 2)
@@ -284,7 +284,7 @@ int CQNO_RM_SLAVE2_2::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IG
             }
             pPlayer->TerminateMenu();
             if (bPaid && m_dw48C)
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         }
         else
         {

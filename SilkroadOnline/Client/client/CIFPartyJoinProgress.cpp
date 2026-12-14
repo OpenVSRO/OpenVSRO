@@ -184,14 +184,35 @@ int CIFPartyJoinProgress::LayoutHeader()
     return m_pDragArea->SetExtentAlias(cxHeader, DRAG_AREA_HEIGHT);
 }
 
+LWString CIFPartyJoinProgress::FormatPartyMatchMessage(const wchar_t* text, const LWString& requester,
+                                                      const LWString& master)
+{
+    // The localized text can contain one or two names. Treat it as text, not a printf format.
+    const LWString pattern(text);
+    const size_t first = pattern.find(L"%s");
+    if (first == LWString::npos)
+        return pattern;
+    const size_t second = pattern.find(L"%s", first + 2);
+    if (second == LWString::npos)
+        return pattern.substr(0, first) + requester + pattern.substr(first + 2);
+    return pattern.substr(0, first) + master + pattern.substr(first + 2, second - first - 2)
+        + requester + pattern.substr(second + 2);
+}
+
 // 0x732000
-void CIFPartyJoinProgress::SetJoinState(BYTE byState, const LWString* pRequester, const LWString* /*pMaster*/)
+void CIFPartyJoinProgress::SetJoinState(BYTE byState, const LWString* pRequester, const LWString* pMaster)
 {
     m_byJoinState = byState;
     if ( byState == STATE_PARTY_MATCH )
     {
         CIFWnd* pMessage = m_resource.FindValueByKey(CONTROL_MESSAGE, true);
-        pMessage->SetText(FormatToStaticWString(Text(L"UIIT_STT_PARTYMATCH_JOIN_PROGRESS"), pRequester->c_str()));
+        if (pMessage)
+        {
+            const LWString empty;
+            const LWString message = FormatPartyMatchMessage(Text(L"UIIT_STT_PARTYMATCH_JOIN_PROGRESS"),
+                pRequester ? *pRequester : empty, pMaster ? *pMaster : empty);
+            pMessage->SetText(message.c_str());
+        }
     }
     else if ( byState == STATE_MENTOR_MATCH )
     {

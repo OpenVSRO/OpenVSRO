@@ -20,11 +20,11 @@ struct SRefConditionToSellPackageItem
     int      nPackageID;            // +8C  resolved package id (the key, Parse's return)
 };
 
-C_ASSERT(sizeof(SRefConditionToSellPackageItem) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, nID) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, nPackageID) == 0x8C);
+C_ASSERT(sizeof(SRefConditionToSellPackageItem) == (sizeof(void*) == 8 ? 160 : 0x90));
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, anParam) == 8);
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, astrParamDesc) == 24);
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, nID) == (sizeof(void*) == 8 ? 152 : 0x88));
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, nPackageID) == (sizeof(void*) == 8 ? 156 : 0x8C));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -46,5 +46,5 @@ public:
     SRefConditionToSellPackageItem m_Data;  // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CRefConditionToSellPackageItem, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefConditionToSellPackageItem) == 0x94);
+C_ASSERT(FIELD_OFFSET(CRefConditionToSellPackageItem, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CRefConditionToSellPackageItem) == (sizeof(void*) == 8 ? 168 : 0x94));

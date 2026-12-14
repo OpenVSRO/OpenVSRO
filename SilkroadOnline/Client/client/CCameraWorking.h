@@ -51,13 +51,13 @@ public:
     WORD               regionId;         // +0x114 low byte = x sector, high byte = z sector
 };
 
-C_ASSERT(offsetof(CCameraWorking, posTrack)     == 0x04);
-C_ASSERT(offsetof(CCameraWorking, scalarTrack)  == 0x38);
-C_ASSERT(offsetof(CCameraWorking, curTime)      == 0xE8);
-C_ASSERT(offsetof(CCameraWorking, loop)         == 0xEC);
-C_ASSERT(offsetof(CCameraWorking, duration)     == 0xF0);
-C_ASSERT(offsetof(CCameraWorking, baseRegionId) == 0xF4);
-C_ASSERT(offsetof(CCameraWorking, pos)          == 0xF8);
-C_ASSERT(offsetof(CCameraWorking, trackValue)   == 0x104);
-C_ASSERT(offsetof(CCameraWorking, regionId)     == 0x114);
-C_ASSERT(sizeof(CCameraWorking)                 == 0x118);
+C_ASSERT(offsetof(CCameraWorking, posTrack) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CCameraWorking, scalarTrack) == (sizeof(void*) == 8 ? 80 : 0x38));
+C_ASSERT(offsetof(CCameraWorking, curTime) == (sizeof(void*) == 8 ? 336 : 0xE8));
+C_ASSERT(offsetof(CCameraWorking, loop) == (sizeof(void*) == 8 ? 340 : 0xEC));
+C_ASSERT(offsetof(CCameraWorking, duration) == (sizeof(void*) == 8 ? 344 : 0xF0));
+C_ASSERT(offsetof(CCameraWorking, baseRegionId) == (sizeof(void*) == 8 ? 348 : 0xF4));
+C_ASSERT(offsetof(CCameraWorking, pos) == (sizeof(void*) == 8 ? 352 : 0xF8));
+C_ASSERT(offsetof(CCameraWorking, trackValue) == (sizeof(void*) == 8 ? 364 : 0x104));
+C_ASSERT(offsetof(CCameraWorking, regionId) == (sizeof(void*) == 8 ? 380 : 0x114));
+C_ASSERT(sizeof(CCameraWorking) == (sizeof(void*) == 8 ? 384 : 0x118));

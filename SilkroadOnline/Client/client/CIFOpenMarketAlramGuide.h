@@ -51,7 +51,7 @@ private:
     CIFOpenMarketAlramGuide& operator=(const CIFOpenMarketAlramGuide&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOpenMarketAlramGuide) == 0x420);
+C_ASSERT(sizeof(CIFOpenMarketAlramGuide) == (sizeof(void*) == 8 ? 1200 : 0x420));
 
 // 0x00EE7960: the CIFOpenMarketAlramGuide runtime-class record (defined in CIFOpenMarketAlramGuide.cpp).
 extern SGWndRuntimeClass g_CIFOpenMarketAlramGuideRuntimeClass;

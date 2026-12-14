@@ -100,7 +100,7 @@ char CNIFFortressMapFrame::DispatchInputTree(MSG* pMsg)
 }
 
 // slot 23 (0x5A3A90)
-int CNIFFortressMapFrame::SetVisible(unsigned char bVisible)
+INT_PTR CNIFFortressMapFrame::SetVisible(unsigned char bVisible)
 {
     const int nResult = CNIFWorldMap::SetVisible(bVisible);
     if ( !bVisible )

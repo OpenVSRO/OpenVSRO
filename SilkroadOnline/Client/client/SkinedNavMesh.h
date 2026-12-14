@@ -43,6 +43,6 @@ public:
     LVector<MeshSkinWeights2>::Type m_skin;      // +0x20  per-vertex skin weights (stride 6)
 };
 
-C_ASSERT(sizeof(SkinedNavMesh)              == 0x30);
-C_ASSERT(offsetof(SkinedNavMesh, m_indices) == 0x10);
-C_ASSERT(offsetof(SkinedNavMesh, m_skin)    == 0x20);
+C_ASSERT(sizeof(SkinedNavMesh) == (sizeof(void*) == 8 ? 72 : 0x30));
+C_ASSERT(offsetof(SkinedNavMesh, m_indices) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(SkinedNavMesh, m_skin) == (sizeof(void*) == 8 ? 48 : 0x20));

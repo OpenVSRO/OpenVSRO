@@ -48,5 +48,5 @@ public:
     SDropGoldRecord m_Data;     // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CDropGoldData, m_Data) == 0x04);
-C_ASSERT(sizeof(CDropGoldData) == 0x10);
+C_ASSERT(FIELD_OFFSET(CDropGoldData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CDropGoldData) == (sizeof(void*) == 8 ? 24 : 0x10));

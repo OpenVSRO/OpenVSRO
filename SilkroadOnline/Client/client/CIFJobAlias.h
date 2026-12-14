@@ -105,13 +105,13 @@ private:
     CIFJobAlias& operator=(const CIFJobAlias&); // not defined
 };
 
-C_ASSERT(sizeof(CIFJobAlias) == 0x7E4);
-C_ASSERT(offsetof(CIFJobAlias, m_byMode)           == 0x7B0);
-C_ASSERT(offsetof(CIFJobAlias, m_dwNpcId)          == 0x7B4);
-C_ASSERT(offsetof(CIFJobAlias, m_bValidated)       == 0x7B8);
-C_ASSERT(offsetof(CIFJobAlias, m_strAlias)         == 0x7BC);
-C_ASSERT(offsetof(CIFJobAlias, m_pTitle)           == 0x7D8);
-C_ASSERT(offsetof(CIFJobAlias, m_dwSimpleMsgBoxID) == 0x7E0);
+C_ASSERT(sizeof(CIFJobAlias) == (sizeof(void*) == 8 ? 2240 : 0x7E4));
+C_ASSERT(offsetof(CIFJobAlias, m_byMode) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFJobAlias, m_dwNpcId) == (sizeof(void*) == 8 ? 2172 : 0x7B4));
+C_ASSERT(offsetof(CIFJobAlias, m_bValidated) == (sizeof(void*) == 8 ? 2176 : 0x7B8));
+C_ASSERT(offsetof(CIFJobAlias, m_strAlias) == (sizeof(void*) == 8 ? 2184 : 0x7BC));
+C_ASSERT(offsetof(CIFJobAlias, m_pTitle) == (sizeof(void*) == 8 ? 2216 : 0x7D8));
+C_ASSERT(offsetof(CIFJobAlias, m_dwSimpleMsgBoxID) == (sizeof(void*) == 8 ? 2232 : 0x7E0));
 
 // 0x00EEB9F4: the CIFJobAlias runtime-class record (defined in CIFJobAlias.cpp).
 extern SGWndRuntimeClass g_CIFJobAliasRuntimeClass;

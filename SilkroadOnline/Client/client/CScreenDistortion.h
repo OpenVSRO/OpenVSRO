@@ -47,15 +47,15 @@ public:
     LList<SDistortionEffect>::Type m_listEffects;  // +0x1C (0x0C) active ripples
 };
 
-C_ASSERT(sizeof(LList<SDistortionEffect>::Type) == 0x0C);
-C_ASSERT(sizeof(CScreenDistortion) == 0x28);
-C_ASSERT(offsetof(CScreenDistortion, m_pVs) == 0x04);
-C_ASSERT(offsetof(CScreenDistortion, m_pIndices) == 0x08);
-C_ASSERT(offsetof(CScreenDistortion, m_nVCountLine) == 0x0C);
-C_ASSERT(offsetof(CScreenDistortion, m_nFaceCount) == 0x10);
-C_ASSERT(offsetof(CScreenDistortion, m_nScreenW) == 0x14);
-C_ASSERT(offsetof(CScreenDistortion, m_nScreenH) == 0x18);
-C_ASSERT(offsetof(CScreenDistortion, m_listEffects) == 0x1C);
+C_ASSERT(sizeof(LList<SDistortionEffect>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(CScreenDistortion) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(offsetof(CScreenDistortion, m_pVs) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CScreenDistortion, m_pIndices) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CScreenDistortion, m_nVCountLine) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CScreenDistortion, m_nFaceCount) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(CScreenDistortion, m_nScreenW) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(CScreenDistortion, m_nScreenH) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(offsetof(CScreenDistortion, m_listEffects) == (sizeof(void*) == 8 ? 40 : 0x1C));
 
 // 0xBBDDD0: the only creator - allocate, construct, build the grid, return as the interface.
 IScreenDistortion* CreateScreenDistortion(int nVCountLine);

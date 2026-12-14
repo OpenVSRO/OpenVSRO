@@ -30,5 +30,5 @@ private:
     CGachaFreeParam& operator=(const CGachaFreeParam&);   // not defined
 };
 
-C_ASSERT(sizeof(CGachaFreeParam) == 0x14);
-C_ASSERT(offsetof(CGachaFreeParam, m_terms) == 0x04);
+C_ASSERT(sizeof(CGachaFreeParam) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(CGachaFreeParam, m_terms) == (sizeof(void*) == 8 ? 8 : 0x04));

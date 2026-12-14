@@ -42,16 +42,16 @@ struct ParticleKeyframe
     unsigned int  m_dw5C;        // +0x5C
 };
 
-C_ASSERT(offsetof(ParticleKeyframe, m_nameA)     == 0x04);
-C_ASSERT(offsetof(ParticleKeyframe, m_nameB)     == 0x20);
-C_ASSERT(offsetof(ParticleKeyframe, m_f3C)       == 0x3C);
-C_ASSERT(offsetof(ParticleKeyframe, m_scratch48) == 0x48);
-C_ASSERT(offsetof(ParticleKeyframe, m_dw4C)      == 0x4C);
-C_ASSERT(offsetof(ParticleKeyframe, m_b50)       == 0x50);
-C_ASSERT(offsetof(ParticleKeyframe, m_hasExtra)  == 0x53);
-C_ASSERT(offsetof(ParticleKeyframe, m_dw54)      == 0x54);
-C_ASSERT(offsetof(ParticleKeyframe, m_dw5C)      == 0x5C);
-C_ASSERT(sizeof(ParticleKeyframe) == 0x60);
+C_ASSERT(offsetof(ParticleKeyframe, m_nameA) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(ParticleKeyframe, m_nameB) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(ParticleKeyframe, m_f3C) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(offsetof(ParticleKeyframe, m_scratch48) == (sizeof(void*) == 8 ? 84 : 0x48));
+C_ASSERT(offsetof(ParticleKeyframe, m_dw4C) == (sizeof(void*) == 8 ? 88 : 0x4C));
+C_ASSERT(offsetof(ParticleKeyframe, m_b50) == (sizeof(void*) == 8 ? 92 : 0x50));
+C_ASSERT(offsetof(ParticleKeyframe, m_hasExtra) == (sizeof(void*) == 8 ? 95 : 0x53));
+C_ASSERT(offsetof(ParticleKeyframe, m_dw54) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(offsetof(ParticleKeyframe, m_dw5C) == (sizeof(void*) == 8 ? 104 : 0x5C));
+C_ASSERT(sizeof(ParticleKeyframe) == (sizeof(void*) == 8 ? 112 : 0x60));
 
 struct ModDataParticle : public IModData
 {
@@ -70,5 +70,5 @@ struct ModDataParticle : public IModData
     LVector<ParticleKeyframe>::Type m_keyframes;   // +0x24 (proxy +0x24, first +0x28, last +0x2C, end +0x30)
 };
 
-C_ASSERT(offsetof(ModDataParticle, m_keyframes) == 0x24);
-C_ASSERT(sizeof(ModDataParticle) == 0x34);
+C_ASSERT(offsetof(ModDataParticle, m_keyframes) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(sizeof(ModDataParticle) == (sizeof(void*) == 8 ? 64 : 0x34));

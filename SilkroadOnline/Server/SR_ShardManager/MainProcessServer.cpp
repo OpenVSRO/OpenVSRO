@@ -100,8 +100,6 @@ struct PUNISHMENT_BLOCK
 
 void Punishment_SetSlot(CUser* pUser, BYTE bySlot, const PUNISHMENT_DATA& data)
 {
-    if (bySlot > 4)
-        BSAssertFail();
     BYTE* pSlot = PunishmentSlot(pUser, bySlot);
     memcpy(pSlot + 1, data.ab, sizeof(data.ab));
     pSlot[0] = 1;
@@ -287,7 +285,7 @@ void CMainProcess::OnMsg_400A(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
     Msg_ReadString(pMsg, strName);
     CMassiveMsg* pReply = CMassiveMsg::Alloc(MASSIVE_MODE_WRITE);
     pReply->SetOpcode(0x800A);
-    pReply->WriteString(std::string("QueryOnlineCharJidReq").c_str());
+    pReply->WriteString(std::string("QueryOnlineCharJidReq"));
     CUser* pUser = GetSingleton_CClientManager()->FindUserByCharName(strName);
     DWORD dwJID = pUser ? pUser->m_LoginInfo.dwJID : (DWORD)-1;
     pReply->Write(&by, 1);
@@ -310,7 +308,7 @@ void CMainProcess::OnMsg_4009(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
     Msg_ReadString(pMsg, strName);
     CMassiveMsg* pReply = CMassiveMsg::Alloc(MASSIVE_MODE_WRITE);
     pReply->SetOpcode(0x8009);
-    pReply->WriteString(std::string("QueryCharOnlineStatusReq").c_str());
+    pReply->WriteString(std::string("QueryCharOnlineStatusReq"));
     BYTE byOnline = 0;
     CUser* pUser = GetSingleton_CClientManager()->FindUserByCharName(strName);
     if (pUser)
@@ -393,7 +391,16 @@ void CMainProcess::OnMsg_4021(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
     pMsg->Read(stNew.wHour);
     pMsg->Read(stNew.wMinute);
     pMsg->Read(stNew.wSecond);
-    SetLocalTime(&stNew);
+    if (!SetLocalTime(&stNew))
+    {
+        DWORD dwError = GetLastError();
+        CMsg* pReply = AllocMsg(0x8021);
+        Msg_WriteString(pReply, "Schedule Prepare");
+        WriteByte(pReply, 2);
+        SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);
+        LogPrintf(0x2000001, "SetLocalTime failed (%lu)", dwError);
+        return;
+    }
     GetLocalTime(&stNew);
 
     CMsg* pTime = AllocMsg(0x3C03);
@@ -429,36 +436,48 @@ void CMainProcess::PostAdminQueryJob(AQ_Base* pJob, BOOL bRequestRead)
 void CMainProcess::OnMsg_4019(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
 {
     AQ_ScheduleInit* pJob = AQ_ScheduleInit::Alloc();
+    if (!pJob)
+        return;
     PostAdminQueryJob(pJob, pJob->ReadRequestParam(pMsg, dwRelayID, pMsg->m_dwSessionID));
 }
 
 void CMainProcess::OnMsg_401A(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
 {
     AQ_ScheduleDefine* pJob = AQ_ScheduleDefine::Alloc();
+    if (!pJob)
+        return;
     PostAdminQueryJob(pJob, pJob->ReadRequestDefine(pMsg, dwRelayID, pMsg->m_dwSessionID));
 }
 
 void CMainProcess::OnMsg_401B(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
 {
     AQ_ScheduleChange* pJob = AQ_ScheduleChange::Alloc();
+    if (!pJob)
+        return;
     PostAdminQueryJob(pJob, pJob->ReadRequestChange(pMsg, dwRelayID));
 }
 
 void CMainProcess::OnMsg_4020(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
 {
     AQ_ScheduleLog* pJob = AQ_ScheduleLog::Alloc();
+    if (!pJob)
+        return;
     PostAdminQueryJob(pJob, pJob->ReadRequestRange(pMsg, dwRelayID));
 }
 
 void CMainProcess::OnMsg_4022(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
 {
     AQ_StandardShardScheduleInfo* pJob = AQ_StandardShardScheduleInfo::Alloc();
+    if (!pJob)
+        return;
     PostAdminQueryJob(pJob, pJob->ReadRequestParam(pMsg, dwRelayID, pMsg->m_dwSessionID));
 }
 
 void CMainProcess::OnMsg_4023(CMsg*, DWORD dwRelayID, DWORD, CMassiveMsg* pMassive)
 {
     AQ_ScheduleChangeStandardShard* pJob = AQ_ScheduleChangeStandardShard::Alloc();
+    if (!pJob)
+        return;
     PostAdminQueryJob(pJob, pJob->ReadRequestList(pMassive, dwRelayID, pMassive->m_dw36));
 }
 
@@ -489,35 +508,27 @@ void CMainProcess::OnMsg_380E(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             pMsg->Read(dwGuildID);
             Msg_ReadString(pMsg, strName);
             CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
-            if (pUser)
+            // A connected account may not have loaded its lobby list yet. The maintainer
+            // captured the name before deleting the row, so GlobalManager still needs 620F.
+            if (pUser && pUser->RemoveCharacterByID(dwCharID, strRemovedName) == 1)
             {
-                if (pUser->RemoveCharacterByID(dwCharID, strRemovedName) == 1)
+                if (pUser->m_dwState == MAKELONG(USER_STATE_LOBBY, 0))
                 {
-                    if (pUser->m_dwState == MAKELONG(USER_STATE_LOBBY, 0))
-                    {
-                        CMsg* pAck = Msg_Build2209(SHARD_MSG_CHAR_LOBBY_ACK,
-                                                   pUser->m_LoginInfo.dwClientSessionID);
-                        WriteByte(pAck, 6);
-                        WriteByte(pAck, 1);
-                        Msg_WriteString(pAck, strRemovedName.c_str());
-                        SendAndRelease(pUser->m_LoginInfo.dwAgentSessionID, pAck);
-                    }
-                    CMsg* pRemoved = AllocMsg(0x620F);
-                    pRemoved->WriteBytes(ShardIDPtr(), 2);
-                    pRemoved->WriteBytes(&dwJID, 4);
-                    Msg_WriteString(pRemoved, strRemovedName.c_str());
-                    RelayMsgToBody_6008(this, pRemoved, GlobalManagerID(), 0, 0, dwJID);
+                    CMsg* pAck = Msg_Build2209(SHARD_MSG_CHAR_LOBBY_ACK,
+                                               pUser->m_LoginInfo.dwClientSessionID);
+                    WriteByte(pAck, 6);
+                    WriteByte(pAck, 1);
+                    Msg_WriteString(pAck, strRemovedName.c_str());
+                    SendAndRelease(pUser->m_LoginInfo.dwAgentSessionID, pAck);
                 }
+                strName = strRemovedName;
             }
-            else
-            {
-                CMsg* pRemoved = AllocMsg(0x620F);
-                pRemoved->WriteBytes(ShardIDPtr(), 2);
-                pRemoved->WriteBytes(&dwJID, 4);
-                Msg_WriteString(pRemoved, strName.c_str());
-                if (!RelayMsgToBody_6008(this, pRemoved, GlobalManagerID(), 0, 0, dwJID))
-                    LogPrintf(0x2000000, "Division Manager Relay Msg Failed!!! (%d)", 5881);
-            }
+            CMsg* pRemoved = AllocMsg(0x620F);
+            pRemoved->WriteBytes(ShardIDPtr(), 2);
+            pRemoved->WriteBytes(&dwJID, 4);
+            Msg_WriteString(pRemoved, strName.c_str());
+            if (!RelayMsgToBody_6008(this, pRemoved, GlobalManagerID(), 0, 0, dwJID))
+                LogPrintf(0x2000000, "Division Manager Relay Msg Failed!!! (%d)", 5881);
             if (dwGuildID)
             {
                 Asserted(g_pGuildManager);
@@ -689,7 +700,12 @@ void CMainProcess::OnMsg_6317(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
     pMsg->Read(dwJID);
     pMsg->Read(bySlot);
     CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
-    if (pUser)
+    // Match GlobalManager's active slots and the game server's byKind - 3 indexing.
+    if (!pUser || bySlot < 3 || bySlot > 4)
+    {
+        pMsg->SkipRemaining();
+    }
+    else
     {
         CMsg* pOut = NULL;
         if (byType == 0)
@@ -705,8 +721,6 @@ void CMainProcess::OnMsg_6317(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
         }
         else if (byType == 1)
         {
-            if (bySlot > 4)
-                BSAssertFail();
             PunishmentSlot(pUser, bySlot)[0] = 0;
             pOut = AllocMsg(0x3C04);
             pOut->WriteBytes(&dwJID, 4);
@@ -759,16 +773,7 @@ void CMainProcess::OnMsg_711B(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pMsg->Read(by1);
     pMsg->Read(byOperation);
     CMsg* pOut = AllocMsg(0x791F);
-#pragma pack(push, 1)
-    struct
-    {
-        DWORD   dwSessionID;
-        DWORD   dw1;
-        DWORD   dw2;
-        BYTE    by1;
-        BYTE    byOperation;
-    } req;
-#pragma pack(pop)
+    SilkHistoryRequest req;
     req.dwSessionID = pMsg->m_dwSessionID;
     req.dw1 = dw1;
     req.dw2 = dw2;
@@ -777,7 +782,7 @@ void CMainProcess::OnMsg_711B(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     DWORD dwType = 1;
     pOut->WriteBytes(&dwType, 4);
     WriteByte(pOut, (BYTE)(byOperation == 0xFF ? 0xFF : 0));
-    pOut->WriteBytes(&req, 14);
+    pOut->WriteBytes(&req, sizeof(req));
     COneByOneProcessor::PostMsg(pOut);
 }
 
@@ -812,6 +817,8 @@ void CMainProcess::OnMsg_A31A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     SendAndRelease(dwSession, pOut);
 
     CMsg* pResult = AllocMsg(0xB91F);
+    // Local queue metadata only. The original result payload stays unchanged.
+    pResult->m_dwSessionID = dwSession;
     DWORD adwKey[2] = { dw1, dw2 };
     pResult->WriteBytes(&dwRequest, 4);
     WriteByte(pResult, 0xA0);

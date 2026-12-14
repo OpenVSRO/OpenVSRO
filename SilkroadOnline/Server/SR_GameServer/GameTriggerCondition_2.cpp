@@ -367,24 +367,18 @@ DWORD CGameTriggerCondition_MONSTER_HIVE_KILL::Test(const DWORD* pdwType, CGameE
     CGObj* pObj = GetSingleton_CGame()->FindObject(dwGameID);
     if (!pObj || !pObj->IsMonster() || ((CGObjMob*)pObj)->m_dw1D20 != m_dwHiveID)
         return m_dwOnFalse;
-    // BUG(GS-2591): the slot of the first counted kill's layer is kept for good; kills in other
-    // layers count there, and the pointer into the layer's vector is never refreshed.
-    if (!m_pSlot)
-    {
-        WORD wWorldID = awWorldLayer[0];
-        m_pHive = GetSingleton_CGameAI()->FindHive(wWorldID, m_dwHiveID);
-        CGameWorld* pWorld = GetSingleton_CGameWorldMgr()->FindWorld(wWorldID);
-        if (!m_pHive || !pWorld)
-            return m_dwOnFalse;
-        CGameWorldLayer* pLayer = pWorld->GetLayer(awWorldLayer[1]);
-        if (!pLayer)
-            return m_dwOnFalse;
-        m_pSlot = &pLayer->m_vecHiveSlot.at(m_pHive->m_dwIndex);
-        if (!m_pSlot)
-            return m_dwOnFalse;
-        m_dwMaxCount = m_pHive->GetNestMaxTotalCount();
-    }
-    if (++m_pSlot->dw34 < m_dwMaxCount)
+    // A layer can rebuild its hive slot vector between kills.
+    WORD wWorldID = awWorldLayer[0];
+    m_pHive = GetSingleton_CGameAI()->FindHive(wWorldID, m_dwHiveID);
+    CGameWorld* pWorld = GetSingleton_CGameWorldMgr()->FindWorld(wWorldID);
+    if (!m_pHive || !pWorld)
+        return m_dwOnFalse;
+    CGameWorldLayer* pLayer = pWorld->GetLayer(awWorldLayer[1]);
+    if (!pLayer || m_pHive->m_dwIndex >= pLayer->m_vecHiveSlot.size())
+        return m_dwOnFalse;
+    m_dwMaxCount = m_pHive->GetNestMaxTotalCount();
+    AI::AI_HIVE_SLOT& slot = pLayer->m_vecHiveSlot.at(m_pHive->m_dwIndex);
+    if (++slot.dw34 < m_dwMaxCount)
         return m_dwOnFalse;
     return m_dwOnTrue;
 }
@@ -810,9 +804,8 @@ DWORD CGameTriggerCondition_MONSTER_LEVEL_KILL::Test(const DWORD* pdwType, CGame
 
 // CGameTriggerCondition_VARIABLE_SINGLE::vf05: VARIABLE_SELECT (the name of a variable of the
 // trigger's _RefTriggerVariable rows), SIGN_SELECT, NUM_INPUT. The variable of the row's
-// CodeName128 and Type in the trigger's world / layer is kept (CGameWorldMgr::
-// FindTriggerVariable). A missing parameter or a non-STRING name is asserted: 0; no trigger,
-// no row, no variable or a wrong sign / value type: 0.
+// CodeName128 and Type identifies the variable. The layer and its triggers are still being
+// loaded here, so resolve those scopes when the condition is first tested.
 int CGameTriggerCondition_VARIABLE_SINGLE::Init(const RefTriggerCondition* pRef,
                                                CGameTrigger* pTrigger)
 {
@@ -839,24 +832,47 @@ int CGameTriggerCondition_VARIABLE_SINGLE::Init(const RefTriggerCondition* pRef,
                                    ->FindTriggerVariable(pOwner->m_nRefTriggerID, strName);
     if (!pRow)
         return 0;
-    m_pVariable = GetSingleton_CGameWorldMgr()->FindTriggerVariable(
-        m_pTrigger->m_dwWorldLayer, &pRow->CodeName128, &pRow->Type,
-        (DWORD)m_pTrigger->m_nRefTriggerID);
-    if (!m_pVariable)
+    m_pVariable = NULL;
+    if (TriggerScope_Equals(pRow->Type, "Gameworld"))
+    {
+        m_pVariable = GetSingleton_CGameWorldMgr()->FindTriggerVariable(
+            pOwner->m_dwWorldLayer, &pRow->CodeName128, &pRow->Type, (DWORD)pOwner->m_nRefTriggerID);
+        if (!m_pVariable)
+            return 0;
+    }
+    else if (!TriggerScope_Equals(pRow->Type, "Layer") && !TriggerScope_Equals(pRow->Type, "Trigger"))
+    {
         return 0;
+    }
     if (pSign->GetString(&m_strSign) && pValue->GetInt(&m_nValue))
         return 1;
     return 0;
 }
 
 // CGameTriggerCondition_VARIABLE_SINGLE::vf03: two DWORDs of the argument (not used); the
-// variable's value against m_nValue with the sign (m_pVariable is not checked for NULL).
+// variable's value against m_nValue with the sign.
 DWORD CGameTriggerCondition_VARIABLE_SINGLE::Test(const DWORD* /*pdwType*/, CGameEventArg* pArg)
 {
     DWORD dwWorldLayer = MAKELONG(1, 1);
     pArg->Read(&dwWorldLayer, 4);
     DWORD dwUnused;
     pArg->Read(&dwUnused, 4);
+    if (!m_pVariable)
+    {
+        CGameTriggerParam* pName = m_mapParam["VARIABLE_SELECT"];
+        std::string strName;
+        if (!pName || !pName->GetString(&strName))
+            return m_dwOnFalse;
+        RefTriggerVariable* pRow = GetSingleton_CGameReferenceData()->FindTriggerVariable(
+            m_pTrigger->m_nRefTriggerID, strName);
+        if (!pRow)
+            return m_dwOnFalse;
+        m_pVariable = GetSingleton_CGameWorldMgr()->FindTriggerVariable(
+            m_pTrigger->m_dwWorldLayer, &pRow->CodeName128, &pRow->Type,
+            (DWORD)m_pTrigger->m_nRefTriggerID);
+        if (!m_pVariable)
+            return m_dwOnFalse;
+    }
     if (TriggerSign_Test(m_strSign, m_pVariable->m_nValue, m_nValue))
         return m_dwOnTrue;
     return m_dwOnFalse;

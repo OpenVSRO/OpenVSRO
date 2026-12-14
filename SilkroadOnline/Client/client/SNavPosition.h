@@ -15,6 +15,6 @@ struct SNavPosition
     float    fAngle;   // +0x18 heading in radians
 };
 
-C_ASSERT(sizeof(NavPlace) == 0x18);
-C_ASSERT(sizeof(SNavPosition) == 0x1C);
-C_ASSERT(offsetof(SNavPosition, fAngle) == 0x18);
+C_ASSERT(sizeof(NavPlace) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(sizeof(SNavPosition) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SNavPosition, fAngle) == (sizeof(void*) == 8 ? 32 : 0x18));

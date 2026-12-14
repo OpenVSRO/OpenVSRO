@@ -58,15 +58,15 @@ struct SCharacterListEntry
 };
 
 C_ASSERT(sizeof(SCharacterListEntry::SEquipItem) == 0x0C);
-C_ASSERT(offsetof(SCharacterListEntry, strName)              == 0x04);
-C_ASSERT(offsetof(SCharacterListEntry, byBodyShape)          == 0x20);
-C_ASSERT(offsetof(SCharacterListEntry, nExp)                 == 0x28);
-C_ASSERT(offsetof(SCharacterListEntry, wStatPoints)          == 0x34);
-C_ASSERT(offsetof(SCharacterListEntry, dwHP)                 == 0x38);
-C_ASSERT(offsetof(SCharacterListEntry, bDeleting)            == 0x40);
-C_ASSERT(offsetof(SCharacterListEntry, dwDeleteMinutesLeft)  == 0x44);
-C_ASSERT(offsetof(SCharacterListEntry, byGuildMemberClass)   == 0x48);
-C_ASSERT(offsetof(SCharacterListEntry, strGuildName)         == 0x4C);
-C_ASSERT(offsetof(SCharacterListEntry, aEquip)               == 0x68);
-C_ASSERT(offsetof(SCharacterListEntry, vecAvatars)           == 0xD4);
-C_ASSERT(sizeof(SCharacterListEntry)                         == 0xE8);
+C_ASSERT(offsetof(SCharacterListEntry, strName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SCharacterListEntry, byBodyShape) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SCharacterListEntry, nExp) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SCharacterListEntry, wStatPoints) == (sizeof(void*) == 8 ? 60 : 0x34));
+C_ASSERT(offsetof(SCharacterListEntry, dwHP) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(offsetof(SCharacterListEntry, bDeleting) == (sizeof(void*) == 8 ? 72 : 0x40));
+C_ASSERT(offsetof(SCharacterListEntry, dwDeleteMinutesLeft) == (sizeof(void*) == 8 ? 76 : 0x44));
+C_ASSERT(offsetof(SCharacterListEntry, byGuildMemberClass) == (sizeof(void*) == 8 ? 80 : 0x48));
+C_ASSERT(offsetof(SCharacterListEntry, strGuildName) == (sizeof(void*) == 8 ? 88 : 0x4C));
+C_ASSERT(offsetof(SCharacterListEntry, aEquip) == (sizeof(void*) == 8 ? 120 : 0x68));
+C_ASSERT(offsetof(SCharacterListEntry, vecAvatars) == (sizeof(void*) == 8 ? 232 : 0xD4));
+C_ASSERT(sizeof(SCharacterListEntry) == (sizeof(void*) == 8 ? 256 : 0xE8));

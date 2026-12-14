@@ -26,6 +26,7 @@ class CRegion;
 class CGObj;
 
 class CMsg;
+struct GOBJ_PROXY_CHAT_ARG;
 
 // The gates and teleports the game builds for its instance worlds (Chin's tomb, the temple):
 // the description of a spawned structure and the reference parameters of its gates.
@@ -81,6 +82,7 @@ inline void GAME_POINT::InitTarget()
 }
 
 class CMsg;
+struct GOBJ_PROXY_CHAT_ARG;
 
 struct GOBJ_SPAWN_INFO;
 
@@ -363,17 +365,17 @@ public:
     virtual int GetPartyInfo(void* dwArg1);                 // 76
     virtual int AttachCustomTeleportCapability(const GOBJ_SPAWN_INFO* pInfo); // 77
     virtual void* RegisterEventHandler(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 78
-    virtual int UnregisterEventHandler(DWORD dwArg1);       // 79
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4); // 80
+    virtual int UnregisterEventHandler(DWORD_PTR dwArg1);       // 79
+    virtual int RaiseEvent(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD_PTR dwArg4); // 80
     // 81 second RaiseEvent of the log strings
     virtual int RaiseEvent2(int nEvent, int nArg2, void* pParam);
     virtual int SetEventResult(DWORD dwArg1);               // 82
-    virtual void* RaiseEventSingle(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 83
+    virtual void* RaiseEventSingle(DWORD_PTR dwArg1, DWORD dwArg2, DWORD_PTR dwArg3); // 83
     // 84
-    virtual int ShowMenu(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4, DWORD dwArg5,
-                         DWORD dwArg6, DWORD dwArg7, DWORD dwArg8);
+    virtual int ShowMenu(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD_PTR dwArg4, DWORD dwArg5,
+                         DWORD_PTR dwArg6, DWORD_PTR dwArg7, DWORD dwArg8);
     virtual void TerminateMenu();                           // 85
-    virtual int GetMenuContext();                           // 86
+    virtual INT_PTR GetMenuContext();                           // 86
     virtual void OutputChatMsg(const char* pszFormat, ...); // 87
     virtual BOOL SetCharName(const char* pszName);          // 88
     virtual int AddAvailableInteraction(DWORD dwArg1);      // 89
@@ -381,40 +383,40 @@ public:
     virtual BOOL OffsetGold(__int64 nAmount, int nReason, int nArg3, int nArg4); // 91
     // 92
     virtual BOOL OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                                int nArg6);
+                                DWORD_PTR nArg6);
     virtual BOOL OffsetSkillPoint(DWORD dwArg1, DWORD dwArg2); // 93
     virtual BOOL GetGuildName(std::string* pstrName);       // 94
     virtual int GetPCGuildMemberAverageLevel();             // 95
     virtual int GetPCGuildMemberHighestLevel();             // 96
-    virtual int GetQuestData(DWORD dwArg1);                 // 97
+    virtual INT_PTR GetQuestData(DWORD dwArg1);                 // 97
     virtual int PrepareQuestData(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 98
     virtual int PrepareClosedQuestData(DWORD dwArg1);       // 99
     virtual int SaveClearQuestNow(DWORD dwArg1);            // 100
     virtual BYTE GetQuestStatus(DWORD dwArg1);              // 101
-    virtual BYTE GetQuestStatusByName(DWORD dwArg1);        // 102
+    virtual BYTE GetQuestStatusByName(DWORD_PTR dwArg1);        // 102
     virtual BOOL UpdateQuestStatus(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4); // 103
     virtual BOOL SaveQuestNow(DWORD dwArg1);                // 104
     virtual WORD GetQuestAchievementCount(DWORD dwArg1);    // 105
-    virtual int GetQuestEndDate(DWORD dwArg1, DWORD dwArg2); // 106
+    virtual INT_PTR GetQuestEndDate(DWORD_PTR dwArg1, DWORD dwArg2); // 106
     virtual WORD GetQuestAchievementCountByName(const char* pszCodeName); // 107
     virtual BOOL AddQuestAchievementCount(DWORD dwArg1);    // 108
     virtual BOOL SetQuestAchievementCount(DWORD dwArg1, DWORD dwArg2); // 109
     virtual BYTE GetRecvQuestCount();                       // 110
     // 111
-    virtual BOOL UpdateQuestContentsString(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
+    virtual BOOL UpdateQuestContentsString(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD dwArg4,
                                            DWORD dwArg5, DWORD dwArg6, DWORD dwArg7, DWORD dwArg8,
                                            DWORD dwArg9);
     virtual BOOL UpdateQuestStartDataAll(DWORD dwArg1);     // 112
     // 113
     virtual BOOL UpdateQuestTimeLimit(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
     virtual BOOL UpdateQuestNpcID(DWORD dwArg1, DWORD dwArg2); // 114
-    virtual BOOL SendQuestEventMessage(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 115
-    virtual BOOL SendQuestNpcChat(DWORD dwArg1, DWORD dwArg2); // 116
+    virtual BOOL SendQuestEventMessage(DWORD_PTR dwArg1, DWORD dwArg2, DWORD dwArg3); // 115
+    virtual BOOL SendQuestNpcChat(DWORD_PTR dwArg1, DWORD_PTR dwArg2); // 116
     virtual BOOL SendQuestStartTimeBar(DWORD dwArg1, DWORD dwArg2); // 117
     virtual BOOL SendQuestCatchMobResult(DWORD dwArg1, DWORD dwArg2); // 118
-    virtual int IsCatchMob(DWORD dwArg1);                   // 119
-    virtual int DeleteMobForCatchQuest(DWORD dwArg1, DWORD dwArg2); // 120
-    virtual int SpawnCatchCOSForCatchQuest(DWORD dwArg1, DWORD dwArg2); // 121
+    virtual int IsCatchMob(DWORD_PTR dwArg1);                   // 119
+    virtual int DeleteMobForCatchQuest(DWORD_PTR dwArg1, DWORD_PTR dwArg2); // 120
+    virtual int SpawnCatchCOSForCatchQuest(DWORD_PTR dwArg1, DWORD dwArg2); // 121
     virtual int SearchHaveCatchMob(DWORD dwArg1);           // 122
     virtual BOOL DeleteCatchCOS(DWORD dwArg1);              // 123
     virtual BYTE SetLifeState(BYTE byState, BYTE byArg2, float fTime); // 124
@@ -424,8 +426,8 @@ public:
     virtual BOOL SetEventResultInfo(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 128
     virtual BYTE GetEventResultInfo(DWORD dwArg1, DWORD dwArg2); // 129
     virtual int Zoe(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4); // 130
-    virtual int GetVolatileQuestData(DWORD dwArg1);         // 131
-    virtual int GetVolatileEventData(DWORD dwArg1);         // 132
+    virtual INT_PTR GetVolatileQuestData(DWORD dwArg1);         // 131
+    virtual INT_PTR GetVolatileEventData(DWORD dwArg1);         // 132
     // 133
     virtual int RegisterSpot_Object(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
                                     DWORD dwArg5);
@@ -435,22 +437,22 @@ public:
     virtual BOOL UnregisterSpot(DWORD dwArg1);              // 135
     virtual BOOL UnregisterSpotByQuest(DWORD dwArg1);       // 136
     // 137
-    virtual int InquireSameItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
+    virtual int InquireSameItem(DWORD dwArg1, DWORD_PTR dwArg2, DWORD dwArg3, DWORD dwArg4,
                                 DWORD dwArg5);
-    virtual BYTE FindEmptySlotNum(DWORD dwArg1, DWORD dwArg2); // 138
+    virtual BYTE FindEmptySlotNum(DWORD dwArg1, DWORD_PTR dwArg2); // 138
     // 139
-    virtual int AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* pdwResult,
-                            int nArg5, int nArg6, int nArg7, int nArg8, int nArg9, int nArg10,
-                            int nArg11, int nArg12);
+    virtual INT_PTR AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* pdwResult,
+                            int nArg5, int nArg6, int nArg7, int nArg8, DWORD_PTR nArg9, int nArg10,
+                            int nArg11, DWORD_PTR nArg12);
     // 140
-    virtual int DelItem_EXT(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4, DWORD dwArg5,
+    virtual INT_PTR DelItem_EXT(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, WORD* pwResult, DWORD dwArg5,
                             DWORD dwArg6);
-    virtual int MutateItemAt(DWORD dwArg1, DWORD dwArg2);   // 141
+    virtual int MutateItemAt(DWORD dwArg1, DWORD_PTR dwArg2);   // 141
     virtual int CompareMyAndGuildMaster();                  // 142
     virtual BOOL QB_ForceBlockOperation(DWORD dwArg1);      // 143
     virtual BOOL QB_ReleaseBlockedJob(DWORD dwArg1);        // 144
     virtual int QB_IsBlocked(DWORD dwFlag);                 // 145
-    virtual BYTE GetCurArmorType(DWORD dwArg1);             // 146
+    virtual BYTE GetCurArmorType(DWORD_PTR dwArg1);             // 146
     virtual BYTE GetGender();                               // 147
     virtual void AddDisplayEffect(const char* pszFormat, ...); // 148
     // 149
@@ -460,23 +462,23 @@ public:
     virtual void SetWorldLayerData(const char* pszName, const __int64* pValue); // 151
     virtual GObjUserMap* GetInstanceWorldUsers();           // 152
     virtual void SaveCurPosAsLastTelPosition();             // 153
-    virtual BOOL GetEquipedWeaponType(DWORD dwArg1, DWORD dwArg2); // 154
+    virtual BOOL GetEquipedWeaponType(DWORD_PTR dwArg1, DWORD_PTR dwArg2); // 154
     virtual void RefreshEventGuideData();                   // 155
     virtual BOOL SetAvailableInteractionPerGObj(DWORD dwArg1); // 156
     virtual BOOL BackupData(int nArg1, int nArg2);          // 157
     virtual CMsg* AllocMsgForPeer(WORD wOpcode);            // 158
     virtual BOOL SendMsgToPeer(CMsg* pMsg);                 // 159
-    virtual BOOL SetTalkMenuTitle(DWORD dwArg1);            // 160
-    virtual BOOL RegisterTalkMenuItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 161
+    virtual BOOL SetTalkMenuTitle(DWORD_PTR dwArg1);            // 160
+    virtual BOOL RegisterTalkMenuItem(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3); // 161
     virtual int IsFirstTalkMenuEnable();                    // 162
     virtual void ShowFirstTalkMenu();                       // 163
-    virtual BOOL EnableTalkMenuItem(DWORD dwArg1, DWORD dwArg2); // 164
+    virtual BOOL EnableTalkMenuItem(DWORD_PTR dwArg1, DWORD dwArg2); // 164
     virtual void ResetQuestBlock();                         // 165
-    virtual int RegisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2); // 166
-    virtual int UnregisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2); // 167
-    virtual int IsInteractionAble(DWORD dwArg1);            // 168
-    virtual BOOL ChattingByProxy(DWORD dwArg1);             // 169
-    virtual BOOL ChattingByProxyArg(DWORD dwArg1, DWORD dwArg2); // 170
+    virtual int RegisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2); // 166
+    virtual int UnregisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2); // 167
+    virtual int IsInteractionAble(DWORD_PTR dwArg1);            // 168
+    virtual BOOL ChattingByProxy(const std::string* pText);             // 169
+    virtual BOOL ChattingByProxyArg(const std::string* pText, const std::vector<GOBJ_PROXY_CHAT_ARG>* pArgs); // 170
     virtual BOOL SetCharacterState(DWORD dwArg1, DWORD dwArg2); // 171
     // 172
     virtual BOOL EnterWorld(DWORD dwWorldRegion, GOBJ_PLACE place, GOBJ_PLACE place2, float f,
@@ -492,8 +494,8 @@ public:
     virtual CEventHandlers* GetEventHandlers();             // 181
     virtual CEventHandlers* GetWorldLayerEventHandlers();   // 182
     virtual WORD LeaveWorldReq();                           // 183
-    virtual int REH_OnTrapped(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 184
-    virtual int GetCurSelectedObj();                        // 185
+    virtual int REH_OnTrapped(DWORD dwArg1, GOBJ_PLACE* pPlace, WORD* pwAngle); // 184
+    virtual INT_PTR GetCurSelectedObj();                        // 185
     virtual int IHaveTradeItem();                           // 186
     virtual int IHaveCart();                                // 187
     // 188 IGObj stub, log string GetWorldLayerEventHandlers
@@ -505,19 +507,19 @@ public:
     virtual int IsPartySupportMonster();                    // 193
     virtual BOOL ConsumeHpMp(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 194
     virtual int IsChinsTombMonster();                       // 195
-    virtual int EnterScriptMode(DWORD dwArg1, DWORD dwArg2); // 196
+    virtual int EnterScriptMode(DWORD_PTR dwArg1, DWORD dwArg2); // 196
     virtual BOOL UpdateHwanLevel(DWORD dwArg1);             // 197
     virtual BOOL SetBodyMode(BYTE byArg1, BYTE byArg2, float fArg3, DWORD dwArg4); // 198
-    virtual int CountEmptyInventory(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4); // 199
-    virtual BOOL EngageBuffSkill(DWORD dwArg1, DWORD dwArg2); // 200
+    virtual int CountEmptyInventory(DWORD dwArg1, DWORD_PTR dwArg2, DWORD dwArg3, DWORD dwArg4); // 199
+    virtual BOOL EngageBuffSkill(DWORD_PTR dwArg1, DWORD dwArg2); // 200
     virtual int PostTempleReputationSetReq(std::string strArg1, DWORD dwArg2); // 201
     virtual int PostTempleReputationCheckReq(std::string strArg1); // 202
     virtual void NotifyClientAPIconStatus();                // 203
-    virtual int IsActiveBuff(DWORD dwArg1);                 // 204
+    virtual int IsActiveBuff(DWORD_PTR dwArg1);                 // 204
     virtual int GetRemainSkillPoint();                      // 205
-    virtual int ShowRewardWindow(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4); // 206
+    virtual int ShowRewardWindow(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD_PTR dwArg4); // 206
     virtual int IsAccomplishedCollectionBook_Theme(DWORD dwArg1); // 207
-    virtual int IsAccomplishedCollectionBook_Theme2(DWORD dwArg1); // 208 second of the log name
+    virtual int IsAccomplishedCollectionBook_Theme2(DWORD_PTR dwArg1); // 208 second of the log name
     virtual int IsRegisteredCollectionBook_Item(DWORD dwArg1, DWORD dwArg2); // 209
     virtual int IsRegisteredCollectionBook_Item2(const char* pszCodeName); // 210 second of the log name
 };
@@ -602,11 +604,11 @@ public:
     virtual int GetPartyInfo(void* dwArg1) { return 0; }    // 76
     virtual int AttachCustomTeleportCapability(const GOBJ_SPAWN_INFO* pInfo); // 77 (GOBJ_SPAWN_INFO*)
     virtual void* RegisterEventHandler(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 78
-    virtual int UnregisterEventHandler(DWORD dwArg1);       // 79
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4); // 80
+    virtual int UnregisterEventHandler(DWORD_PTR dwArg1);       // 79
+    virtual int RaiseEvent(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD_PTR dwArg4); // 80
     virtual int RaiseEvent2(int nEvent, int nArg2, void* pParam); // 81
     virtual int SetEventResult(DWORD dwArg1);               // 82
-    virtual void* RaiseEventSingle(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 83
+    virtual void* RaiseEventSingle(DWORD_PTR dwArg1, DWORD dwArg2, DWORD_PTR dwArg3); // 83
     virtual int AddAvailableInteraction(DWORD dwArg1);      // 89
     virtual BYTE SetLifeState(BYTE byState, BYTE byArg2, float fTime); // 124
     virtual void AddDisplayEffect(const char* pszFormat, ...); // 148
@@ -922,6 +924,7 @@ C_ASSERT(sizeof(GOBJ_POS_ANGLE) == 0x0E);
 
 // sub_4885A0 (__cdecl; CGObjCOS_Pet::vf386, sub_526090): atan2(fY, fX) as a float.
 float GameMath_Atan2(float fY, float fX);
+void GameMath_OffsetXZ(Vector3* pPos, float fAngle, float fDistance);
 
 // ---------------------------------------------------------------------------------------------
 // GObjFactory.cpp

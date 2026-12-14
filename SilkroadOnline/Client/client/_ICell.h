@@ -21,4 +21,4 @@ public:
 };
 
 // Only the vptr is a proven field; the complete-object size is unproven (G64 proves a 4-byte extent).
-C_ASSERT(sizeof(_ICell) == 0x04);
+C_ASSERT(sizeof(_ICell) == (sizeof(void*) == 8 ? 8 : 0x04));

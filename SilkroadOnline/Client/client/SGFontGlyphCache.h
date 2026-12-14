@@ -48,10 +48,10 @@ private:
     SGFontGlyphCache(const SGFontGlyphCache&);              // not defined
     SGFontGlyphCache& operator=(const SGFontGlyphCache&);   // not defined
 };
-C_ASSERT(sizeof(SGFontGlyphCache::PFN_LOAD) == 4);
-C_ASSERT(sizeof(SGFontGlyphCache) == 0x28);
-C_ASSERT(offsetof(SGFontGlyphCache, m_map)          == 0x0C);
-C_ASSERT(offsetof(SGFontGlyphCache, m_pOwner)       == 0x18);
-C_ASSERT(offsetof(SGFontGlyphCache, m_pfnLoad)      == 0x1C);
-C_ASSERT(offsetof(SGFontGlyphCache, m_pfnFree)      == 0x20);
-C_ASSERT(offsetof(SGFontGlyphCache, m_dwMaxEntries) == 0x24);
+C_ASSERT(sizeof(SGFontGlyphCache::PFN_LOAD) == (sizeof(void*) == 8 ? 8 : 4));
+C_ASSERT(sizeof(SGFontGlyphCache) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(offsetof(SGFontGlyphCache, m_map) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SGFontGlyphCache, m_pOwner) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(SGFontGlyphCache, m_pfnLoad) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SGFontGlyphCache, m_pfnFree) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(SGFontGlyphCache, m_dwMaxEntries) == (sizeof(void*) == 8 ? 56 : 0x24));

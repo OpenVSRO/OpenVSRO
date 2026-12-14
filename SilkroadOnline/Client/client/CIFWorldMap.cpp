@@ -255,6 +255,7 @@ CIFWorldMap::~CIFWorldMap()
             ReleaseCachedTextureByName(LString(szName));
         }
     }
+    ClearMapDestinationMarkers(m_listDestinationMarkers);   // Not in the original (fix): 0x692560 frees the nodes only
     CGWnd::ScheduleWindowDelete(m_pDestinationPopup);
 }
 
@@ -399,7 +400,7 @@ int CIFWorldMap::DispatchEnabledPhases()
 }
 
 // slot 23 (0x698000)
-int CIFWorldMap::SetVisible(unsigned char bVisible)
+INT_PTR CIFWorldMap::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {
@@ -965,6 +966,7 @@ void CIFWorldMap::CenterOnPlayer()
 // 0x692180
 void CIFWorldMap::LoadDestinationMarkers()
 {
+    ClearMapDestinationMarkers(m_listDestinationMarkers);   // Not in the original (fix): as CNIFWorldMap (0x692180)
     g_GlobalDataManager.BuildMapDisplayRecords(&m_listDestinationMarkers);
     for ( LList<SMapMarker*>::Type::iterator it = m_listDestinationMarkers.begin(); it != m_listDestinationMarkers.end(); ++it )
     {
@@ -1422,7 +1424,8 @@ void CIFWorldMap::LoadMapOverlays(DWORD dwMapId)
         {
             pOverlay->font.SetFontHandle(g_pMainFrame->GetFontHandle(pLocal->anPlacement[7]));
             pOverlay->font.SetAllColorSlots(pLocal->dwColor);
-            if ( pLocal->abyFlag[0] )
+            // worldmap_localinfo marks the third flag as Blur. Map fonts only have regular and bold faces.
+            if ( pLocal->abyFlag[0] || pLocal->abyFlag[2] )
                 pOverlay->font.AddMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_SHADOW);
             else
                 pOverlay->font.ClearMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_SHADOW);
@@ -1430,11 +1433,6 @@ void CIFWorldMap::LoadMapOverlays(DWORD dwMapId)
                 pOverlay->font.AddMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_BOLD);
             else
                 pOverlay->font.ClearMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_BOLD);
-            // The third flag is the italic bit (the original sets the shadow bit again).
-            if ( pLocal->abyFlag[2] )
-                pOverlay->font.AddMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_ITALIC);
-            else
-                pOverlay->font.ClearMaskSlot(CGFontTexture::SLOT_ALL, CGFontTexture::STYLE_ITALIC);
             pOverlay->strName = pLocal->strNameCode;
 
             // The label, with an arrow before (1) or after (2) it.

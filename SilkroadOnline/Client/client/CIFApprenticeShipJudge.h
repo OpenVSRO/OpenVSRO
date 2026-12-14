@@ -72,8 +72,8 @@ private:
     CIFApprenticeShipJudge& operator=(const CIFApprenticeShipJudge&); // not defined
 };
 
-C_ASSERT(sizeof(CIFApprenticeShipJudge) == 0x7D4);
-C_ASSERT(offsetof(CIFApprenticeShipJudge, m_byAppraisal) == 0x7D0);
+C_ASSERT(sizeof(CIFApprenticeShipJudge) == (sizeof(void*) == 8 ? 2216 : 0x7D4));
+C_ASSERT(offsetof(CIFApprenticeShipJudge, m_byAppraisal) == (sizeof(void*) == 8 ? 2212 : 0x7D0));
 
 // 0x00EEC9A8: the CIFApprenticeShipJudge runtime-class record (defined in CIFApprenticeShipJudge.cpp).
 extern SGWndRuntimeClass g_CIFApprenticeShipJudgeRuntimeClass;

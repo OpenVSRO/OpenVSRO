@@ -31,7 +31,7 @@ public:
     virtual BOOL Start();                                                   // 12
 };
 
-C_ASSERT(sizeof(CTJ_EnterWorldGroupKeeper) == 0x14);
+C_ASSERT(sizeof(CTJ_EnterWorldGroupKeeper) == (sizeof(void*) == 8 ? 40 : 0x14));
 
 // The pool of the world group keepers (0xD15DB8). Provided by the chunk of its initializer.
 extern CChunkAllocatorST<CTJ_EnterWorldGroupKeeper> g_TJEnterWorldGroupKeeperPool;

@@ -174,7 +174,7 @@ void CGObjPC::ExecuteSocketInsert()
                 CMsgStream& stream = PCDataStream_Attach(pMsg);
                 PC_MAKESTUFF_ENTRY* pEntries = pEnchant->GetEntries();
                 stream.Write<BYTE>((BYTE)pEntries->dwSlot);
-                ((CGItem*)pEntries->dw4)->WriteToStream(&stream, 1);
+                ((CGItem*)pEntries->pItem)->WriteToStream(&stream, 1);
                 stream.Detach(pMsg);
                 pEnchant->ConsumeItems(FALSE);
                 BOOL bLast = ++state.dw0E == state.dw0A;
@@ -345,7 +345,7 @@ void CGObjPC::SocketMakeOrErase(BYTE byKind, CMsg* pMsg)
                     }
                     CMsgStream& stream = PCDataStream_Attach(pAns);
                     stream.Write<BYTE>((BYTE)pEnchant->m_aEntry[0].dwSlot);
-                    ((CGItem*)pEnchant->m_aEntry[0].dw4)->WriteToStream(&stream, 1);
+                    ((CGItem*)pEnchant->m_aEntry[0].pItem)->WriteToStream(&stream, 1);
                     stream.Detach(pAns);
                     pEnchant->ConsumeItems(FALSE);
                     FreeEnchant(pEnchant);

@@ -64,7 +64,7 @@ public:
     virtual void OnTimer(DWORD dwTimerId);
     // slot 28 (0x59DCA0): an inventory item (slot kind 70) dropped on the page is loaded by the
     // active manager. 0 while busy or when the item was refused.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x591540): remove interface 5. 1.
     virtual char CloseWindow();
 
@@ -194,17 +194,17 @@ private:
     CNIFAlchemyWnd& operator=(const CNIFAlchemyWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFAlchemyWnd) == 0x7B8);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_mapManagers)     == 0x78C);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_pType2Page)      == 0x798);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_pType1Page)      == 0x79C);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_pEffect)         == 0x7A0);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_pActionButton)   == 0x7A4);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_pConfirmBox)     == 0x7A8);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_bBusy)           == 0x7AC);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_bFailEffect)     == 0x7AF);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_byResultKind)    == 0x7B0);
-C_ASSERT(offsetof(CNIFAlchemyWnd, m_nResultValue)    == 0x7B4);
+C_ASSERT(sizeof(CNIFAlchemyWnd) == (sizeof(void*) == 8 ? 2200 : 0x7B8));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_mapManagers) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_pType2Page) == (sizeof(void*) == 8 ? 2144 : 0x798));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_pType1Page) == (sizeof(void*) == 8 ? 2152 : 0x79C));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_pEffect) == (sizeof(void*) == 8 ? 2160 : 0x7A0));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_pActionButton) == (sizeof(void*) == 8 ? 2168 : 0x7A4));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_pConfirmBox) == (sizeof(void*) == 8 ? 2176 : 0x7A8));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_bBusy) == (sizeof(void*) == 8 ? 2184 : 0x7AC));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_bFailEffect) == (sizeof(void*) == 8 ? 2187 : 0x7AF));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_byResultKind) == (sizeof(void*) == 8 ? 2188 : 0x7B0));
+C_ASSERT(offsetof(CNIFAlchemyWnd, m_nResultValue) == (sizeof(void*) == 8 ? 2192 : 0x7B4));
 
 // 0x00EE82F4: the CNIFAlchemyWnd runtime-class record (defined in CNIFAlchemyWnd.cpp).
 extern SGWndRuntimeClass g_CNIFAlchemyWndRuntimeClass;

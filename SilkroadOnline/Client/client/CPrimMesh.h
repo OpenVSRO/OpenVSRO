@@ -112,7 +112,7 @@ public:
 
     // vtable slot 1 (0xC1C170) overrides CPrim::OnQueryName: open the .bms named by the argument and
     // load the whole mesh (header, geometry, bones, bounds, navigation), then build the LOD / bounds.
-    virtual int OnQueryName(void* pNamePath, int nContext);
+    virtual int OnQueryName(void* pNamePath, INT_PTR nContext);
 
     // vtable slot 2 (0xC16940) overrides CPrim::ClearElements: release the base children, the resource
     // handle, the LOD / bounds vectors and the pooled nav node (own vectors/strings keep stale data).
@@ -204,41 +204,41 @@ public:
     LVector<unsigned short>::Type m_wideVec[5]; // +0x1A8 five 16-bit LOD index buffers (0x50 total)
     int         m_serializedFlag; // +0x1F8 ctor = 1; written by WriteToArchive, read by ReadFromArchive
     CPrim*      m_pTexture;       // +0x1FC ctor = 0: the texture primitive (cache kind 4) named by m_str3
-    int         m_field200;       // +0x200 ctor = 0 (bound skeleton CPrim*, set by BindSkeleton)
+    INT_PTR         m_field200;       // +0x200 ctor = 0 (bound skeleton CPrim*, set by BindSkeleton)
     MeshBlock   m_meshBlock;      // +0x204 runtime vertex/index/skin buffers
     LVector<Elem24>::Type m_vec24;  // +0x244 per-vertex bounds (stride 24)
     SkinedNavMesh* m_node254;     // +0x254 ctor = 0 (pooled nav sub-mesh)
 };
 
-C_ASSERT(sizeof(CPrimMesh)                      == 0x258);
-C_ASSERT(offsetof(CPrimMesh, m_nMaterialIndex)         == 0x38);
-C_ASSERT(offsetof(CPrimMesh, m_str1)            == 0x44);
-C_ASSERT(offsetof(CPrimMesh, m_str2)            == 0x60);
-C_ASSERT(offsetof(CPrimMesh, m_field7C)         == 0x7C);
-C_ASSERT(offsetof(CPrimMesh, m_vec44)           == 0x80);
-C_ASSERT(offsetof(CPrimMesh, m_vec52)           == 0x90);
-C_ASSERT(offsetof(CPrimMesh, m_vec80)           == 0xA0);
-C_ASSERT(offsetof(CPrimMesh, m_vec6a)           == 0xB0);
-C_ASSERT(offsetof(CPrimMesh, m_vec6b)           == 0xC0);
-C_ASSERT(offsetof(CPrimMesh, m_vec8)            == 0xD0);
-C_ASSERT(offsetof(CPrimMesh, m_vec12)           == 0xE0);
-C_ASSERT(offsetof(CPrimMesh, m_vec4)            == 0xF0);
-C_ASSERT(offsetof(CPrimMesh, m_bOwnWind)        == 0x100);
-C_ASSERT(offsetof(CPrimMesh, m_gravity)         == 0x110);
-C_ASSERT(offsetof(CPrimMesh, m_windChance)      == 0x120);
-C_ASSERT(offsetof(CPrimMesh, m_boundMinX)       == 0x124);
-C_ASSERT(offsetof(CPrimMesh, m_boundMaxX)       == 0x130);
-C_ASSERT(offsetof(CPrimMesh, m_geoSub)          == 0x13C);
-C_ASSERT(offsetof(CPrimMesh, m_vec28)           == 0x178);
-C_ASSERT(offsetof(CPrimMesh, m_str3)            == 0x188);
-C_ASSERT(offsetof(CPrimMesh, m_field1A4)        == 0x1A4);
-C_ASSERT(offsetof(CPrimMesh, m_wideVec)         == 0x1A8);
-C_ASSERT(offsetof(CPrimMesh, m_serializedFlag)  == 0x1F8);
-C_ASSERT(offsetof(CPrimMesh, m_pTexture)         == 0x1FC);
-C_ASSERT(offsetof(CPrimMesh, m_field200)        == 0x200);
-C_ASSERT(offsetof(CPrimMesh, m_meshBlock)       == 0x204);
-C_ASSERT(offsetof(CPrimMesh, m_vec24)           == 0x244);
-C_ASSERT(offsetof(CPrimMesh, m_node254)         == 0x254);
+C_ASSERT(sizeof(CPrimMesh) == (sizeof(void*) == 8 ? 832 : 0x258));
+C_ASSERT(offsetof(CPrimMesh, m_nMaterialIndex) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(offsetof(CPrimMesh, m_str1) == (sizeof(void*) == 8 ? 88 : 0x44));
+C_ASSERT(offsetof(CPrimMesh, m_str2) == (sizeof(void*) == 8 ? 120 : 0x60));
+C_ASSERT(offsetof(CPrimMesh, m_field7C) == (sizeof(void*) == 8 ? 152 : 0x7C));
+C_ASSERT(offsetof(CPrimMesh, m_vec44) == (sizeof(void*) == 8 ? 160 : 0x80));
+C_ASSERT(offsetof(CPrimMesh, m_vec52) == (sizeof(void*) == 8 ? 184 : 0x90));
+C_ASSERT(offsetof(CPrimMesh, m_vec80) == (sizeof(void*) == 8 ? 208 : 0xA0));
+C_ASSERT(offsetof(CPrimMesh, m_vec6a) == (sizeof(void*) == 8 ? 232 : 0xB0));
+C_ASSERT(offsetof(CPrimMesh, m_vec6b) == (sizeof(void*) == 8 ? 256 : 0xC0));
+C_ASSERT(offsetof(CPrimMesh, m_vec8) == (sizeof(void*) == 8 ? 280 : 0xD0));
+C_ASSERT(offsetof(CPrimMesh, m_vec12) == (sizeof(void*) == 8 ? 304 : 0xE0));
+C_ASSERT(offsetof(CPrimMesh, m_vec4) == (sizeof(void*) == 8 ? 328 : 0xF0));
+C_ASSERT(offsetof(CPrimMesh, m_bOwnWind) == (sizeof(void*) == 8 ? 352 : 0x100));
+C_ASSERT(offsetof(CPrimMesh, m_gravity) == (sizeof(void*) == 8 ? 368 : 0x110));
+C_ASSERT(offsetof(CPrimMesh, m_windChance) == (sizeof(void*) == 8 ? 384 : 0x120));
+C_ASSERT(offsetof(CPrimMesh, m_boundMinX) == (sizeof(void*) == 8 ? 388 : 0x124));
+C_ASSERT(offsetof(CPrimMesh, m_boundMaxX) == (sizeof(void*) == 8 ? 400 : 0x130));
+C_ASSERT(offsetof(CPrimMesh, m_geoSub) == (sizeof(void*) == 8 ? 416 : 0x13C));
+C_ASSERT(offsetof(CPrimMesh, m_vec28) == (sizeof(void*) == 8 ? 496 : 0x178));
+C_ASSERT(offsetof(CPrimMesh, m_str3) == (sizeof(void*) == 8 ? 520 : 0x188));
+C_ASSERT(offsetof(CPrimMesh, m_field1A4) == (sizeof(void*) == 8 ? 552 : 0x1A4));
+C_ASSERT(offsetof(CPrimMesh, m_wideVec) == (sizeof(void*) == 8 ? 560 : 0x1A8));
+C_ASSERT(offsetof(CPrimMesh, m_serializedFlag) == (sizeof(void*) == 8 ? 680 : 0x1F8));
+C_ASSERT(offsetof(CPrimMesh, m_pTexture) == (sizeof(void*) == 8 ? 688 : 0x1FC));
+C_ASSERT(offsetof(CPrimMesh, m_field200) == (sizeof(void*) == 8 ? 696 : 0x200));
+C_ASSERT(offsetof(CPrimMesh, m_meshBlock) == (sizeof(void*) == 8 ? 704 : 0x204));
+C_ASSERT(offsetof(CPrimMesh, m_vec24) == (sizeof(void*) == 8 ? 800 : 0x244));
+C_ASSERT(offsetof(CPrimMesh, m_node254) == (sizeof(void*) == 8 ? 824 : 0x254));
 C_ASSERT(sizeof(CPrimMesh::Elem44) == 44 && sizeof(CPrimMesh::Elem52) == 52);
 C_ASSERT(sizeof(CPrimMesh::Elem80) == 80 && sizeof(CPrimMesh::Elem6)  == 6);
 C_ASSERT(sizeof(CPrimMesh::Elem8)  == 8  && sizeof(CPrimMesh::Elem12) == 12);

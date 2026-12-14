@@ -19,5 +19,5 @@ struct SGhachaTreeItem
 };
 
 C_ASSERT(offsetof(SGhachaTreeItem, strName)   == 0x08);
-C_ASSERT(offsetof(SGhachaTreeItem, byValue24) == 0x24);
-C_ASSERT(sizeof(SGhachaTreeItem) == 0x28);
+C_ASSERT(offsetof(SGhachaTreeItem, byValue24) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(sizeof(SGhachaTreeItem) == (sizeof(void*) == 8 ? 48 : 0x28));

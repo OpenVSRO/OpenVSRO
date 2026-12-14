@@ -30,8 +30,8 @@ struct D3DDeviceInfo
 };
 
 C_ASSERT(sizeof(D3DCAPS9) == 0x130);
-C_ASSERT(offsetof(D3DDeviceInfo, AdapterOrdinal)   == 0x004);
-C_ASSERT(offsetof(D3DDeviceInfo, DeviceType)       == 0x008);
-C_ASSERT(offsetof(D3DDeviceInfo, Caps)             == 0x00C);
-C_ASSERT(offsetof(D3DDeviceInfo, pDeviceComboList) == 0x13C);
-C_ASSERT(sizeof(D3DDeviceInfo) == 0x140);
+C_ASSERT(offsetof(D3DDeviceInfo, AdapterOrdinal) == (sizeof(void*) == 8 ? 8 : 0x004));
+C_ASSERT(offsetof(D3DDeviceInfo, DeviceType) == (sizeof(void*) == 8 ? 12 : 0x008));
+C_ASSERT(offsetof(D3DDeviceInfo, Caps) == (sizeof(void*) == 8 ? 16 : 0x00C));
+C_ASSERT(offsetof(D3DDeviceInfo, pDeviceComboList) == (sizeof(void*) == 8 ? 320 : 0x13C));
+C_ASSERT(sizeof(D3DDeviceInfo) == (sizeof(void*) == 8 ? 328 : 0x140));

@@ -69,7 +69,7 @@ public:
     DWORD  m_dwField14;        // +14  uninitialised by the ctor; read by the CIFMain handler 0x8116F0
 };
 
-C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_mapCos) == 0x04);
-C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_dwCurrentCosId) == 0x10);
-C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_dwField14) == 0x14);
-C_ASSERT(sizeof(CCOSDataMgr) == 0x18);
+C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_mapCos) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_dwCurrentCosId) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_dwField14) == (sizeof(void*) == 8 ? 28 : 0x14));
+C_ASSERT(sizeof(CCOSDataMgr) == (sizeof(void*) == 8 ? 32 : 0x18));

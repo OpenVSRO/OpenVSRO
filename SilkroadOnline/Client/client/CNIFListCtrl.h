@@ -71,7 +71,7 @@ public:
     // --- rows ---
     // 0x4845A0: add a text row (a heap CNGFontTexture with the window's font, the colour dwColor or, for
     // 0, the list's three state colours) at nIndex (negative: append); see InsertItem. Returns its row.
-    int   AddItem(int nIndex, LWString strText, DWORD dwData, DWORD dwColor);
+    int   AddItem(int nIndex, LWString strText, DWORD_PTR dwData, DWORD dwColor);
     // 0x484340 (this in EDI): insert *pItem before row nIndex (past the end: append). A negative nIndex
     // appends and gives a group-start row the index as its id. Keeps the first visible row and the
     // selection on their rows, then syncs the scroll bar (or trims). Returns the row (the id for a
@@ -85,7 +85,16 @@ public:
     // 0x484240: the text of row nIndex into *pOut; 0 without such a row.
     char  GetItemText(int nIndex, LWString* pOut);
     // 0x4842B0: the value of row nIndex into *pOut; 0 without such a row.
-    char  GetItemData(int nIndex, DWORD* pOut);
+    char  GetItemData(int nIndex, DWORD_PTR* pOut);
+#ifdef _WIN64
+    char GetItemData(int nIndex, DWORD* pOut)
+    {
+        DWORD_PTR value = 0;
+        char result = GetItemData(nIndex, &value);
+        if (result) *pOut = static_cast<DWORD>(value);
+        return result;
+    }
+#endif
 
     // --- selection / hover ---
     // 0x484310 (this in EDI, nRow in ESI): select row nRow (out of range: none, 0).
@@ -154,26 +163,26 @@ private:
     CNIFListCtrl& operator=(const CNIFListCtrl&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFListCtrl) == 0x3A4);
-C_ASSERT(offsetof(CNIFListCtrl, m_pLinked)            == 0x34C);
-C_ASSERT(offsetof(CNIFListCtrl, m_nSelectedRow)        == 0x350);
-C_ASSERT(offsetof(CNIFListCtrl, m_nHoverRow)           == 0x354);
-C_ASSERT(offsetof(CNIFListCtrl, m_bFullRowHitTest)     == 0x358);
-C_ASSERT(offsetof(CNIFListCtrl, m_nFirstVisibleRow)    == 0x35C);
-C_ASSERT(offsetof(CNIFListCtrl, m_bFullRowHeightRect)  == 0x360);
-C_ASSERT(offsetof(CNIFListCtrl, m_bShowSelectionRect)  == 0x363);
-C_ASSERT(offsetof(CNIFListCtrl, m_dwDefaultTextColor)  == 0x368);
-C_ASSERT(offsetof(CNIFListCtrl, m_dwHoverTextColor)    == 0x370);
-C_ASSERT(offsetof(CNIFListCtrl, m_nRowHeight)          == 0x374);
-C_ASSERT(offsetof(CNIFListCtrl, m_nMaxItems)           == 0x378);
-C_ASSERT(offsetof(CNIFListCtrl, m_nMaxVisibleRows)     == 0x37C);
-C_ASSERT(offsetof(CNIFListCtrl, m_bBottomAlign)        == 0x380);
-C_ASSERT(offsetof(CNIFListCtrl, m_bTrackHover)         == 0x382);
-C_ASSERT(offsetof(CNIFListCtrl, m_nTextOffsetX)        == 0x384);
-C_ASSERT(offsetof(CNIFListCtrl, m_items)               == 0x38C);
-C_ASSERT(offsetof(CNIFListCtrl, m_nItemCount)          == 0x398);
-C_ASSERT(offsetof(CNIFListCtrl, m_dwSelectionRectColor) == 0x39C);
-C_ASSERT(offsetof(CNIFListCtrl, m_dwHoverRectColor)    == 0x3A0);
+C_ASSERT(sizeof(CNIFListCtrl) == (sizeof(void*) == 8 ? 1080 : 0x3A4));
+C_ASSERT(offsetof(CNIFListCtrl, m_pLinked) == (sizeof(void*) == 8 ? 976 : 0x34C));
+C_ASSERT(offsetof(CNIFListCtrl, m_nSelectedRow) == (sizeof(void*) == 8 ? 984 : 0x350));
+C_ASSERT(offsetof(CNIFListCtrl, m_nHoverRow) == (sizeof(void*) == 8 ? 988 : 0x354));
+C_ASSERT(offsetof(CNIFListCtrl, m_bFullRowHitTest) == (sizeof(void*) == 8 ? 992 : 0x358));
+C_ASSERT(offsetof(CNIFListCtrl, m_nFirstVisibleRow) == (sizeof(void*) == 8 ? 996 : 0x35C));
+C_ASSERT(offsetof(CNIFListCtrl, m_bFullRowHeightRect) == (sizeof(void*) == 8 ? 1000 : 0x360));
+C_ASSERT(offsetof(CNIFListCtrl, m_bShowSelectionRect) == (sizeof(void*) == 8 ? 1003 : 0x363));
+C_ASSERT(offsetof(CNIFListCtrl, m_dwDefaultTextColor) == (sizeof(void*) == 8 ? 1008 : 0x368));
+C_ASSERT(offsetof(CNIFListCtrl, m_dwHoverTextColor) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CNIFListCtrl, m_nRowHeight) == (sizeof(void*) == 8 ? 1020 : 0x374));
+C_ASSERT(offsetof(CNIFListCtrl, m_nMaxItems) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CNIFListCtrl, m_nMaxVisibleRows) == (sizeof(void*) == 8 ? 1028 : 0x37C));
+C_ASSERT(offsetof(CNIFListCtrl, m_bBottomAlign) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CNIFListCtrl, m_bTrackHover) == (sizeof(void*) == 8 ? 1034 : 0x382));
+C_ASSERT(offsetof(CNIFListCtrl, m_nTextOffsetX) == (sizeof(void*) == 8 ? 1036 : 0x384));
+C_ASSERT(offsetof(CNIFListCtrl, m_items) == (sizeof(void*) == 8 ? 1048 : 0x38C));
+C_ASSERT(offsetof(CNIFListCtrl, m_nItemCount) == (sizeof(void*) == 8 ? 1064 : 0x398));
+C_ASSERT(offsetof(CNIFListCtrl, m_dwSelectionRectColor) == (sizeof(void*) == 8 ? 1068 : 0x39C));
+C_ASSERT(offsetof(CNIFListCtrl, m_dwHoverRectColor) == (sizeof(void*) == 8 ? 1072 : 0x3A0));
 
 // 0x0115E0F0: the CNIFListCtrl runtime-class record (defined in CNIFListCtrl.cpp).
 struct SGWndRuntimeClass;

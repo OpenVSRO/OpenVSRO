@@ -75,11 +75,11 @@ private:
     CIFGauge& operator=(const CIFGauge&);   // not defined
 };
 
-C_ASSERT(offsetof(CIFGauge, m_fCurrent)       == 0x380);
-C_ASSERT(offsetof(CIFGauge, m_fEaseSpeed)     == 0x38C);
-C_ASSERT(offsetof(CIFGauge, m_bShowBase)      == 0x394);
-C_ASSERT(offsetof(CIFGauge, m_pTexture)       == 0x398);
-C_ASSERT(offsetof(CIFGauge, m_strTextureName) == 0x39C);
-C_ASSERT(sizeof(CIFGauge) == 0x3B8);
+C_ASSERT(offsetof(CIFGauge, m_fCurrent) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFGauge, m_fEaseSpeed) == (sizeof(void*) == 8 ? 1044 : 0x38C));
+C_ASSERT(offsetof(CIFGauge, m_bShowBase) == (sizeof(void*) == 8 ? 1052 : 0x394));
+C_ASSERT(offsetof(CIFGauge, m_pTexture) == (sizeof(void*) == 8 ? 1056 : 0x398));
+C_ASSERT(offsetof(CIFGauge, m_strTextureName) == (sizeof(void*) == 8 ? 1064 : 0x39C));
+C_ASSERT(sizeof(CIFGauge) == (sizeof(void*) == 8 ? 1096 : 0x3B8));
 
 extern SGWndRuntimeClass g_CIFGaugeRuntimeClass;

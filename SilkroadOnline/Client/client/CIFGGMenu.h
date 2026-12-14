@@ -133,13 +133,13 @@ private:
     CIFGGMenu& operator=(const CIFGGMenu&); // not defined
 };
 
-C_ASSERT(offsetof(CIFGGMenu, m_nCategory)       == 0x7B0);
-C_ASSERT(offsetof(CIFGGMenu, m_mapSlots)        == 0x7B8);
-C_ASSERT(offsetof(CIFGGMenu, m_lstSlots)        == 0x7C4);
-C_ASSERT(offsetof(CIFGGMenu, m_lstShownEntries) == 0x7D0);
-C_ASSERT(offsetof(CIFGGMenu, m_ppTabs)          == 0x7DC);
-C_ASSERT(offsetof(CIFGGMenu, m_pScroll)         == 0x7E0);
-C_ASSERT(sizeof(CIFGGMenu) == 0x7E4);
+C_ASSERT(offsetof(CIFGGMenu, m_nCategory) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFGGMenu, m_mapSlots) == (sizeof(void*) == 8 ? 2176 : 0x7B8));
+C_ASSERT(offsetof(CIFGGMenu, m_lstSlots) == (sizeof(void*) == 8 ? 2192 : 0x7C4));
+C_ASSERT(offsetof(CIFGGMenu, m_lstShownEntries) == (sizeof(void*) == 8 ? 2208 : 0x7D0));
+C_ASSERT(offsetof(CIFGGMenu, m_ppTabs) == (sizeof(void*) == 8 ? 2224 : 0x7DC));
+C_ASSERT(offsetof(CIFGGMenu, m_pScroll) == (sizeof(void*) == 8 ? 2232 : 0x7E0));
+C_ASSERT(sizeof(CIFGGMenu) == (sizeof(void*) == 8 ? 2240 : 0x7E4));
 
 // 0x00EEBEE0: the CIFGGMenu runtime-class record (defined in CIFGGMenu.cpp).
 extern SGWndRuntimeClass g_CIFGGMenuRuntimeClass;

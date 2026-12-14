@@ -73,9 +73,9 @@ private:
     CIFWhisperList& operator=(const CIFWhisperList&); // not defined
 };
 
-C_ASSERT(sizeof(CIFWhisperList) == 0x374);
-C_ASSERT(offsetof(CIFWhisperList, m_pScrollBar) == 0x36C);
-C_ASSERT(offsetof(CIFWhisperList, m_pList)      == 0x370);
+C_ASSERT(sizeof(CIFWhisperList) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFWhisperList, m_pScrollBar) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFWhisperList, m_pList) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0x00EEC2A8: the CIFWhisperList runtime-class record (defined in CIFWhisperList.cpp).
 extern SGWndRuntimeClass g_CIFWhisperListRuntimeClass;

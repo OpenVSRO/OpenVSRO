@@ -102,11 +102,11 @@ private:
     CIFGameGuide& operator=(const CIFGameGuide&); // not defined
 };
 
-C_ASSERT(offsetof(CIFGameGuide, m_pMenu)       == 0x7BC);
-C_ASSERT(offsetof(CIFGameGuide, m_pScroll)     == 0x7C4);
-C_ASSERT(offsetof(CIFGameGuide, m_pContent)    == 0x7C8);
-C_ASSERT(offsetof(CIFGameGuide, m_pSideButton) == 0x7CC);
-C_ASSERT(sizeof(CIFGameGuide) == 0x7D0);
+C_ASSERT(offsetof(CIFGameGuide, m_pMenu) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFGameGuide, m_pScroll) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
+C_ASSERT(offsetof(CIFGameGuide, m_pContent) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
+C_ASSERT(offsetof(CIFGameGuide, m_pSideButton) == (sizeof(void*) == 8 ? 2224 : 0x7CC));
+C_ASSERT(sizeof(CIFGameGuide) == (sizeof(void*) == 8 ? 2232 : 0x7D0));
 
 // 0x00EEBEA0: the CIFGameGuide runtime-class record (defined in CIFGameGuide.cpp).
 extern SGWndRuntimeClass g_CIFGameGuideRuntimeClass;

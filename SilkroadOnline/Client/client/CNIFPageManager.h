@@ -143,13 +143,13 @@ private:
     CNIFPageManager& operator=(const CNIFPageManager&); // not defined
 };
 
-C_ASSERT(offsetof(CNIFPageManager, m_nPageCount)    == 0x348);
-C_ASSERT(offsetof(CNIFPageManager, m_byGroupSize)   == 0x354);
-C_ASSERT(offsetof(CNIFPageManager, m_nButtonWidth)  == 0x358);
-C_ASSERT(offsetof(CNIFPageManager, m_dwNormalColor) == 0x35C);
-C_ASSERT(offsetof(CNIFPageManager, m_pPrevButton)   == 0x368);
-C_ASSERT(offsetof(CNIFPageManager, m_ppPageButtons) == 0x378);
-C_ASSERT(sizeof(CNIFPageManager) == 0x384);
+C_ASSERT(offsetof(CNIFPageManager, m_nPageCount) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFPageManager, m_byGroupSize) == (sizeof(void*) == 8 ? 980 : 0x354));
+C_ASSERT(offsetof(CNIFPageManager, m_nButtonWidth) == (sizeof(void*) == 8 ? 984 : 0x358));
+C_ASSERT(offsetof(CNIFPageManager, m_dwNormalColor) == (sizeof(void*) == 8 ? 988 : 0x35C));
+C_ASSERT(offsetof(CNIFPageManager, m_pPrevButton) == (sizeof(void*) == 8 ? 1000 : 0x368));
+C_ASSERT(offsetof(CNIFPageManager, m_ppPageButtons) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(sizeof(CNIFPageManager) == (sizeof(void*) == 8 ? 1048 : 0x384));
 
 // 0x0115E110: the CNIFPageManager runtime-class record (defined in CNIFPageManager.cpp).
 extern SGWndRuntimeClass g_CNIFPageManagerRuntimeClass;

@@ -56,13 +56,13 @@ public:
     // slot 19 (0x68C860): CIFWnd's (a jump thunk in the original).
     virtual void OnWndMessage(const MSG* pMsg);
     // slot 23 (0x68C850, `ret 4`): nothing; the window is never shown or hidden.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 26 (0x68D140): a quick-bar slot dragged off the bar (nParam: the slot) is cleared and saved,
     // unless a drop on the bar (DefaultReject) cleared the flag first.
-    virtual void OnDragEnd(int nParam);
+    virtual void OnDragEnd(INT_PTR nParam);
     // slot 28 (0x68DD10): pSource (a slot) dropped on the quick-bar slot nTarget (a CIFSlotWithHelp): a
     // quick-bar slot swaps places, a skill / item / command / action is copied. 1.
-    virtual char DefaultReject(CGWnd* pSource, int nTarget, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR nTarget, int nDepth);
 
 public:
     // 0x68C420
@@ -147,15 +147,15 @@ private:
     CIFUnderBar& operator=(const CIFUnderBar&); // not defined
 };
 
-C_ASSERT(sizeof(CIFUnderBar) == 0x484);
-C_ASSERT(offsetof(CIFUnderBar, m_pPageLabel)        == 0x38C);
-C_ASSERT(offsetof(CIFUnderBar, m_pActivationEffect) == 0x3A0);
-C_ASSERT(offsetof(CIFUnderBar, m_nPage)             == 0x3A4);
-C_ASSERT(offsetof(CIFUnderBar, m_byReserved3A8)     == 0x3A8);
-C_ASSERT(offsetof(CIFUnderBar, m_dwReserved3AC)     == 0x3AC);
-C_ASSERT(offsetof(CIFUnderBar, m_bClearOnDragEnd)   == 0x3B1);
-C_ASSERT(offsetof(CIFUnderBar, m_apSlots)           == 0x3B4);
-C_ASSERT(offsetof(CIFUnderBar, m_pScratchSlot)      == 0x480);
+C_ASSERT(sizeof(CIFUnderBar) == (sizeof(void*) == 8 ? 1504 : 0x484));
+C_ASSERT(offsetof(CIFUnderBar, m_pPageLabel) == (sizeof(void*) == 8 ? 1040 : 0x38C));
+C_ASSERT(offsetof(CIFUnderBar, m_pActivationEffect) == (sizeof(void*) == 8 ? 1064 : 0x3A0));
+C_ASSERT(offsetof(CIFUnderBar, m_nPage) == (sizeof(void*) == 8 ? 1072 : 0x3A4));
+C_ASSERT(offsetof(CIFUnderBar, m_byReserved3A8) == (sizeof(void*) == 8 ? 1076 : 0x3A8));
+C_ASSERT(offsetof(CIFUnderBar, m_dwReserved3AC) == (sizeof(void*) == 8 ? 1080 : 0x3AC));
+C_ASSERT(offsetof(CIFUnderBar, m_bClearOnDragEnd) == (sizeof(void*) == 8 ? 1085 : 0x3B1));
+C_ASSERT(offsetof(CIFUnderBar, m_apSlots) == (sizeof(void*) == 8 ? 1088 : 0x3B4));
+C_ASSERT(offsetof(CIFUnderBar, m_pScratchSlot) == (sizeof(void*) == 8 ? 1496 : 0x480));
 
 // 0x00EEA538: the CIFUnderBar runtime-class record (defined in CIFUnderBar.cpp).
 extern SGWndRuntimeClass g_CIFUnderBarRuntimeClass;

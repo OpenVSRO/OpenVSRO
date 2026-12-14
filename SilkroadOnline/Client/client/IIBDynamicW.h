@@ -23,4 +23,4 @@ public:
     virtual BOOL SetData(const void* pSrc, size_t nBytes, DWORD* pOutStartIndex) = 0;
 };
 
-C_ASSERT(sizeof(IIBDynamicW) == 4);
+C_ASSERT(sizeof(IIBDynamicW) == (sizeof(void*) == 8 ? 8 : 4));

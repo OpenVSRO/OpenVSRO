@@ -290,8 +290,8 @@ void LeaveRideAndTeleport(CGObjPC* pPC)
 }
 
 // The stall, then the trade / menu / market state (byte 6 of the state block) of a dying
-// player. bOpenMarket: state 9 ends the open market search (slot 306 only).
-void LeaveTradeStates(CGObjPC* pPC, BOOL bOpenMarket)
+// player.
+void LeaveTradeStates(CGObjPC* pPC)
 {
     if (pPC->IsFMarketOwner())
         pPC->CloseOwnFMarket(0x3C0E);
@@ -319,14 +319,7 @@ void LeaveTradeStates(CGObjPC* pPC, BOOL bOpenMarket)
         pPC->TerminateMenuReq();
         break;
     case 9:
-        if (bOpenMarket)
-        {
-            pPC->EndOpenMarketSearch();
-            break;
-        }
-        // BUG(GS-890): slot 307 has no case 9: a player who dies in a siege world while
-        // searching the open market asserts and stays in the search.
-        BSAssertFail();
+        pPC->EndOpenMarketSearch();
         break;
     default:
         BSAssertFail();
@@ -477,7 +470,7 @@ int CGObjPC::DieDefault()
     m_SkillBlock.Stop(1);                                               // sub_59FF80
     m_dw22A0 = dwKeep;
     SetStateByte0D(0);
-    LeaveTradeStates(this, 1);
+    LeaveTradeStates(this);
     CGObjChar::DieDefault();
     if (GetBodyMode() == 1)
         SetBodyMode(0, 0xFF, 0.0f, 0);
@@ -671,7 +664,7 @@ int CGObjPC::DieInSiege()
     m_SkillBlock.Stop(1);
     m_AbnormalStatus.SetClearPending(1);
     SetStateByte0D(0);
-    LeaveTradeStates(this, 0);
+    LeaveTradeStates(this);
     CGObjChar::DieInSiege();
     BackupData(-1, 0);
     BOOL bResult = SendDeathNotice(this);
@@ -1822,7 +1815,7 @@ int CGObjCOS::CheckAttackableInSiege(INT_PTR nArg1, int nArg2, INT_PTR nArg3)
     else if (!g_pRegionManager->CanSee((GOBJ_PLACE*)&m_WorldContext.m_dw08,
                                        (GOBJ_PLACE*)&pTarget->m_WorldContext.m_dw08, 1))
     {
-        // BUG(GS-894): out of sight is refused without an error code (*pwError is left).
+        *pwError = 0x3042;
         if (m_pCmdSource)
             m_pCmdSource->OnEvent(19, (DWORD_PTR)pTarget, *pwError);
         return 0;
@@ -2146,7 +2139,7 @@ BOOL SiegeWorldContext_RefuseJobMode(WORD* pwError)
 // timed jobs, event 24, the stored alchemy job (+0x2210: lost by a dead player, run at the third
 // tick), and the berserk bonus of a party with the flags 1 | 2: a member within 200 in body mode
 // 1 with a hwan level turns the bonus (state byte 5) on.
-int CGObjPC::vf415()
+INT_PTR CGObjPC::vf415()
 {
     if (m_dw2180)
         m_dw2180--;
@@ -2220,8 +2213,8 @@ int CGObjPC::vf415()
 
     if (m_pLifeState[0x11] == 4)
     {
-        m_adw2018[5]--;
-        if ((int)m_adw2018[5] <= 0)
+        m_MenuContext.m_dwCountdown--;
+        if ((int)m_MenuContext.m_dwCountdown <= 0)
         {
             CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
             pMsg->SetOpcode(0x7808);
@@ -2299,12 +2292,12 @@ int CGObjPC::vf415()
             return 0;
         }
         // The party flags not set: eax is still the party.
-        return (int)pParty;
+        return (INT_PTR)pParty;
     }
     if (m_pLifeState[5] == 1)
         return SetBodyMode(1, 0xFF, 0.0f, 0);
     // No party: eax is still the life state block.
-    return (int)m_pLifeState;
+    return (INT_PTR)m_pLifeState;
 }
 
 // CGObjPC::vf416 (0x52D9B0; the tick of the siege world): slot 415; a dead player in a running

@@ -40,7 +40,7 @@ public:
     CLDibMem    m_TextDib;          // +17FC the 1000 x 64 text DIB of Init
 };
 
-C_ASSERT(sizeof(CLVIDEO) == 0x1828);
+C_ASSERT(sizeof(CLVIDEO) == (sizeof(void*) == 8 ? 6344 : 0x1828));
 
 // 0x110FBC0 (dynamic initializer 0xD78FE0, atexit destructor 0xD7E550); name ours.
 extern CLVIDEO g_LVideo;

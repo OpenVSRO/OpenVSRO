@@ -30,9 +30,9 @@ struct SShardInfo
     // 0x8664D0: the implicit member-wise copy constructor.
 };
 
-C_ASSERT(sizeof(SShardInfo) == 0x28);
-C_ASSERT(offsetof(SShardInfo, strName)       == 0x04);
-C_ASSERT(offsetof(SShardInfo, wCurrentUsers) == 0x20);
-C_ASSERT(offsetof(SShardInfo, wMaxUsers)     == 0x22);
-C_ASSERT(offsetof(SShardInfo, bOperating)    == 0x24);
-C_ASSERT(offsetof(SShardInfo, byFarmId)      == 0x25);
+C_ASSERT(sizeof(SShardInfo) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SShardInfo, strName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SShardInfo, wCurrentUsers) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SShardInfo, wMaxUsers) == (sizeof(void*) == 8 ? 42 : 0x22));
+C_ASSERT(offsetof(SShardInfo, bOperating) == (sizeof(void*) == 8 ? 44 : 0x24));
+C_ASSERT(offsetof(SShardInfo, byFarmId) == (sizeof(void*) == 8 ? 45 : 0x25));

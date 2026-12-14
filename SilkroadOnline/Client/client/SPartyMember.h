@@ -37,14 +37,14 @@ struct SPartyMember
     DWORD    dwState1;         // +0x6C SetPartyMemberState
     DWORD    dwState2;         // +0x70
 };
-C_ASSERT(sizeof(SPartyMember) == 0x74);
-C_ASSERT(offsetof(SPartyMember, strGuildName) == 0x1C);
-C_ASSERT(offsetof(SPartyMember, dwPlayerId)   == 0x3C);
-C_ASSERT(offsetof(SPartyMember, nHealth)      == 0x44);
-C_ASSERT(offsetof(SPartyMember, nMaxMana)     == 0x50);
-C_ASSERT(offsetof(SPartyMember, nSlotIndex)   == 0x54);
-C_ASSERT(offsetof(SPartyMember, bDead)        == 0x58);
-C_ASSERT(offsetof(SPartyMember, wRegionId)    == 0x5A);
-C_ASSERT(offsetof(SPartyMember, fPosX)        == 0x5C);
-C_ASSERT(offsetof(SPartyMember, dwState1)     == 0x6C);
-C_ASSERT(offsetof(SPartyMember, dwState2)     == 0x70);
+C_ASSERT(sizeof(SPartyMember) == (sizeof(void*) == 8 ? 128 : 0x74));
+C_ASSERT(offsetof(SPartyMember, strGuildName) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SPartyMember, dwPlayerId) == (sizeof(void*) == 8 ? 68 : 0x3C));
+C_ASSERT(offsetof(SPartyMember, nHealth) == (sizeof(void*) == 8 ? 76 : 0x44));
+C_ASSERT(offsetof(SPartyMember, nMaxMana) == (sizeof(void*) == 8 ? 88 : 0x50));
+C_ASSERT(offsetof(SPartyMember, nSlotIndex) == (sizeof(void*) == 8 ? 92 : 0x54));
+C_ASSERT(offsetof(SPartyMember, bDead) == (sizeof(void*) == 8 ? 96 : 0x58));
+C_ASSERT(offsetof(SPartyMember, wRegionId) == (sizeof(void*) == 8 ? 98 : 0x5A));
+C_ASSERT(offsetof(SPartyMember, fPosX) == (sizeof(void*) == 8 ? 100 : 0x5C));
+C_ASSERT(offsetof(SPartyMember, dwState1) == (sizeof(void*) == 8 ? 116 : 0x6C));
+C_ASSERT(offsetof(SPartyMember, dwState2) == (sizeof(void*) == 8 ? 120 : 0x70));

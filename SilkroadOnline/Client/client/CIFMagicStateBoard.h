@@ -165,12 +165,12 @@ private:
     CIFMagicStateBoard& operator=(const CIFMagicStateBoard&); // not defined
 };
 
-C_ASSERT(sizeof(CIFMagicStateBoard) == 0x3A0);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_pSkillData)     == 0x36C);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_listTimed)      == 0x370);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_listLower)      == 0x37C);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_mapSkillStates) == 0x388);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_mapItemStates)  == 0x394);
+C_ASSERT(sizeof(CIFMagicStateBoard) == (sizeof(void*) == 8 ? 1080 : 0x3A0));
+C_ASSERT(offsetof(CIFMagicStateBoard, m_pSkillData) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFMagicStateBoard, m_listTimed) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFMagicStateBoard, m_listLower) == (sizeof(void*) == 8 ? 1032 : 0x37C));
+C_ASSERT(offsetof(CIFMagicStateBoard, m_mapSkillStates) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFMagicStateBoard, m_mapItemStates) == (sizeof(void*) == 8 ? 1064 : 0x394));
 
 // 0x7FDAB0 (IFMagicStateBoard.cpp range): the icon file (nField 0), the name key (1) or the parameter
 // group key (2) of the abnormal-state bit dwStateBit; NULL for an unknown bit.

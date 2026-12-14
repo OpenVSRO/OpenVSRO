@@ -23,7 +23,7 @@ public:
     DWORD   m_nPosition;        // +18
 };
 
-C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_bOwnBuffer) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_pBuffer) == 0x10);
-C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_nSize) == 0x14);
-C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_nPosition) == 0x18);
+C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_bOwnBuffer) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_pBuffer) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_nSize) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_nPosition) == (sizeof(void*) == 8 ? 40 : 0x18));

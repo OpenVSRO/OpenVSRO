@@ -45,7 +45,7 @@ public:
     // 0x4D4810: the timed job manager of the pet (the CTimedJobManager of OpenMarket.h).
     virtual CTimedJobManager* vf374();                      // 374
     // 0x4D4F60: the pick-up of an item (operation 0x11 of the storage update in the message).
-    virtual void StorageOperation(DWORD dwArg1);            // 386
+    virtual void StorageOperation(CMsg* pMsg);            // 386
     // 0x4D4EE0: an item the pet may pick up (1), a speciality good (0x18B1) or the check result.
     virtual WORD CheckPickItem(DWORD dwArg1);               // 387
     virtual int OnTownGuardCreated();                       // 391 (0x4D4A20)
@@ -91,7 +91,7 @@ public:
     virtual void Reset();                                   // 0
     // 0x4D6370: the experience of the pet (nExp / nSkillExp as two DWORDs each).
     virtual BOOL OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                                int nArg6);                 // 92
+                                DWORD_PTR nArg6);                 // 92
     // 0x4D5E00: the hunger grows by the seconds; the HGP drops by whole points.
     virtual void Update(float fElapsed);                    // 211
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
@@ -107,7 +107,7 @@ public:
     virtual void OnDeath(DWORD_PTR dwArg1);                     // 311
     // 0x4D6180: jumps to CGObjCOS_Pet::BackupDB.
     virtual void BackupDB(std::list<std::string>* pQueries, int nArg2, DWORD dwGameID); // 320
-    virtual int CreateInventory(DWORD dwArg1) { return 1; } // 349 (ReturnConst_1_4)
+    virtual int CreateInventory(CharData* pData) { return 1; } // 349 (ReturnConst_1_4)
     // 0x4D68C0: the experience of the attackers (a party shares its part); the attacker with
     // the most damage.
     virtual CGObjChar* DistributeExp(DWORD_PTR dwArg1);         // 399
@@ -164,7 +164,7 @@ public:
     // j_CGObjCOS_Pet::vf214 (0x4D6F30, folded with CGObjCOS_GoldPet's slot 214).
     virtual void Release();                                 // 214
     // 0x4D6F70: 28 usable slots of the reference inventory size.
-    virtual int CreateInventory(DWORD dwArg1);              // 349
+    virtual int CreateInventory(CharData* pData);              // 349
     // 0x4D6FF0: the rent of the pet ends: logged (0xD5) and despawned.
     virtual void OnTick30s();                               // 368
 

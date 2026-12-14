@@ -154,12 +154,12 @@ private:
     CIFSystemMessage& operator=(const CIFSystemMessage&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSystemMessage) == 0x38C);
-C_ASSERT(offsetof(CIFSystemMessage, m_bControlsVisible) == 0x36C);
-C_ASSERT(offsetof(CIFSystemMessage, m_nSizeStep)        == 0x370);
-C_ASSERT(offsetof(CIFSystemMessage, m_pFilterButton)    == 0x378);
-C_ASSERT(offsetof(CIFSystemMessage, m_pFilterBoard)     == 0x380);
-C_ASSERT(offsetof(CIFSystemMessage, m_pScroll)          == 0x388);
+C_ASSERT(sizeof(CIFSystemMessage) == (sizeof(void*) == 8 ? 1064 : 0x38C));
+C_ASSERT(offsetof(CIFSystemMessage, m_bControlsVisible) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFSystemMessage, m_nSizeStep) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFSystemMessage, m_pFilterButton) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFSystemMessage, m_pFilterBoard) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFSystemMessage, m_pScroll) == (sizeof(void*) == 8 ? 1056 : 0x388));
 
 // 0x00EEC268: the CIFSystemMessage runtime-class record (defined in CIFSystemMessage.cpp).
 extern SGWndRuntimeClass g_CIFSystemMessageRuntimeClass;

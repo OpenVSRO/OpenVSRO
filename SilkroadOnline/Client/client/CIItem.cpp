@@ -367,8 +367,8 @@ void CIItem::ReadSpawnData(CMsgStreamBuffer* pMsg)
     }
 
     SDropSpawnPos spawnPos;
-    spawnPos.reserved00 = m_dwUnknown74;
-    spawnPos.reserved04 = m_dwUnknown78;
+    spawnPos.reserved00 = 0;
+    spawnPos.reserved04 = 0;
     spawnPos.wRegionID  = m_wRegionId;
     spawnPos.reserved0A = m_wPad7E;
     spawnPos.fPosX      = m_vLocalPos.x;
@@ -402,7 +402,7 @@ float CIItem::IntersectRay(const D3DXVECTOR3* pOrigin, const D3DXVECTOR3* pDir)
 }
 
 // 0x9E1390 (CAnimationCallback slot 0)
-int CIItem::OnAnimationEvent(int nKind, int /*nParam*/, int /*nExtra*/)
+int CIItem::OnAnimationEvent(int nKind, INT_PTR /*nParam*/, INT_PTR /*nExtra*/)
 {
     if (nKind == kAnimEventDropEnded && m_pDroppedModel)
         AddTimer(TIMER_SHOW_DROPPED_MODEL, kShowModelDelayMs);

@@ -43,7 +43,7 @@ public:
     virtual char OnCreate(int nParam);
     // slot 28 (0x80A320): an inventory item dropped on the window: an avatar item lists its grantable
     // attributes, anything else is reported. AL=1.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x808C90): close through the interface toggle and end the NPC talk. AL=0.
     virtual char CloseWindow();
 
@@ -93,13 +93,13 @@ private:
     CIFGrantMagicAttributeWnd& operator=(const CIFGrantMagicAttributeWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGrantMagicAttributeWnd) == 0x7DC);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_slots) == 0x7BC);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pItemSlot) == 0x7C8);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pScroll) == 0x7CC);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pDescription) == 0x7D0);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_nSelectedId) == 0x7D4);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pItem) == 0x7D8);
+C_ASSERT(sizeof(CIFGrantMagicAttributeWnd) == (sizeof(void*) == 8 ? 2248 : 0x7DC));
+C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_slots) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pItemSlot) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pScroll) == (sizeof(void*) == 8 ? 2216 : 0x7CC));
+C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pDescription) == (sizeof(void*) == 8 ? 2224 : 0x7D0));
+C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_nSelectedId) == (sizeof(void*) == 8 ? 2232 : 0x7D4));
+C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pItem) == (sizeof(void*) == 8 ? 2240 : 0x7D8));
 
 // 0x00EEC9E8: the CIFGrantMagicAttributeWnd runtime-class record (defined in CIFGrantMagicAttributeWnd.cpp).
 struct SGWndRuntimeClass;

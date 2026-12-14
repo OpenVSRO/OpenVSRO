@@ -26,10 +26,10 @@ struct SPrimMtrlData
     DWORD            dwFlags;    // +0x60  MTRL_* render flags
     SPrimMtrlTexture texture;    // +0x64
 };
-C_ASSERT(offsetof(SPrimMtrlData, name) == 0x44);
-C_ASSERT(offsetof(SPrimMtrlData, dwFlags) == 0x60);
-C_ASSERT(offsetof(SPrimMtrlData, texture) == 0x64);
-C_ASSERT(sizeof(SPrimMtrlData) == 0x8C);
+C_ASSERT(offsetof(SPrimMtrlData, name) == (sizeof(void*) == 8 ? 72 : 0x44));
+C_ASSERT(offsetof(SPrimMtrlData, dwFlags) == (sizeof(void*) == 8 ? 104 : 0x60));
+C_ASSERT(offsetof(SPrimMtrlData, texture) == (sizeof(void*) == 8 ? 112 : 0x64));
+C_ASSERT(sizeof(SPrimMtrlData) == (sizeof(void*) == 8 ? 160 : 0x8C));
 
 // 0xBF9270 (cdecl, index ReadMaterialData): read one .bmt material record -- name, then the ambient,
 // diffuse, specular and emissive colours (in that file order), the power, the flags and the texture part.

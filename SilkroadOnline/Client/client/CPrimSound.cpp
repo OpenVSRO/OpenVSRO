@@ -26,7 +26,8 @@ typedef HRESULT (__stdcall* FnBufPlay)(void*, DWORD, DWORD, DWORD);            /
 typedef HRESULT (__stdcall* FnBufStop)(void*);                                 // slot 18 (+0x48)
 typedef HRESULT (__stdcall* FnBufSetCurrentPosition)(void*, DWORD);            // slot 13 (+0x34)
 typedef HRESULT (__stdcall* FnBufSetVolume)(void*, LONG);                       // slot 15 (+0x3C)
-typedef HRESULT (__stdcall* FnBufSetFrequency)(void*, DWORD);                   // slot 16 (+0x40)
+typedef HRESULT (__stdcall* FnBufSetFrequency)(void*, DWORD);
+typedef HRESULT (__stdcall* FnBufSetPan)(void*, LONG);                   // slot 16 (+0x40)
 typedef HRESULT (__stdcall* FnBufLock)(void*, DWORD, DWORD, void**, DWORD*, void**, DWORD*, DWORD); // slot 11 (+0x2C)
 typedef HRESULT (__stdcall* FnBufUnlock)(void*, void*, DWORD, void*, DWORD);   // slot 19 (+0x4C)
 typedef HRESULT (__stdcall* FnBufRestore)(void*);                              // slot 20 (+0x50)
@@ -35,7 +36,7 @@ typedef HRESULT (__stdcall* FnBufGetCaps)(void*, void*);                        
 typedef HRESULT (__stdcall* FnDsCreateSoundBuffer)(void*, void*, void**, void*);      // slot 3 (+0x0C)
 typedef HRESULT (__stdcall* FnDsDuplicate)(void*, void*, void**);                     // slot 5 (+0x14)
 typedef void*   (__thiscall* FnEngineGetDevice)(void*);                               // engine vtable +0x14 (slot 5)
-typedef int     (__thiscall* FnEngineReady)(void*);                                   // engine vtable +0x14 (slot 5)
+typedef void*   (__thiscall* FnEngineReady)(void*);                                   // engine vtable +0x14 (slot 5)
 
 typedef HRESULT (__stdcall* Fn3DGetAllParams)(void*, void*);                          // IDirectSound3DBuffer slot 3  (+0x0C)
 typedef HRESULT (__stdcall* Fn3DSetAllParams)(void*, void*, DWORD);                   // slot 12 (+0x30)
@@ -115,7 +116,7 @@ void CPrimSound::ClearElements()
 // ------------------------------------------------------------------------------------------------
 
 // Primary vtable slot 1 (0xC1EE40 as well): the name and the load context (the sound descriptor).
-int CPrimSound::OnQueryName(void* pName, int nContext)
+int CPrimSound::OnQueryName(void* pName, INT_PTR nContext)
 {
     return OnCreateFromArchive(static_cast<const LString*>(pName), reinterpret_cast<const void*>(nContext));
 }
@@ -130,7 +131,7 @@ int CPrimSound::OnCreateFromArchive(const LString* pName, const void* pDesc)
     }
 
     // Store the base prim name, then copy the 0x30 serialized 3D descriptor and force the flag byte to 0xC0.
-    if (!CPrim::OnQueryName((void*)pName, (int)pDesc))
+    if (!CPrim::OnQueryName((void*)pName, (INT_PTR)pDesc))
         return 0;
     ClearElements();                       // release any previous buffers (primary slot 2)
     m_desc = *static_cast<const SPrimSoundDesc*>(pDesc);
@@ -173,7 +174,8 @@ int CPrimSound::Update3D(int channel, float* pListener)
     if (finalFreq <= g_GlobalObj.m_nSoundVolumeMin)
         return 0;
 
-    SetChannelFrequency(channel, (int)pan);
+    if ((m_desc.dwFlags & DSBCAPS_CTRLPAN) != 0)
+        ((FnBufSetPan)VtblOf(m_soundBuffers[channel])[16])(m_soundBuffers[channel], (LONG)pan);
     SetChannelVolume(channel, finalFreq);
     return 1;
 }
@@ -206,18 +208,15 @@ int CPrimSound::Play(int nPriority, int bRestart, int nFlags, const float* pPosi
         state = (char)status;
     }
 
-    if (state & 4)       // DSBSTATUS_BUFFERLOST path forced closed
-        return -1;
-
     if (state & 2)       // buffer lost: restore it and refill from the wave file
     {
-        if (RestoreBuffer((int)buf) < 0)
+        if (!RestoreBuffer(buf))
             return -1;
 
         CWaveFile wave;   // 0xC65E50; its destructor 0xC66580 runs on every way out
         if (!OpenWaveFormat(&wave, &m_name, (char)m_desc.dwFlags))
             return -1;
-        if (FillBufferWithSound(this, &wave, (int)buf, 0) < 0)
+        if (!FillBufferWithSound(this, &wave, buf, 0))
             return -1;
         ResetChannel(channel);
     }
@@ -274,12 +273,12 @@ void CPrimSound::SetAttenuation(LONG lVolume)
 // 0xC1DC30 (secondary vtable slot 8)
 int CPrimSound::Stop()
 {
-    int result = (int)g_GlobalObj.GetAudioDevice();
+    int result = g_GlobalObj.GetAudioDevice() != NULL;
     if (!result)
         return result;
 
     void* engine = g_GlobalObj.GetAudioDevice();
-    result = ((FnEngineReady)VtblOf(engine)[5])(engine);
+    result = ((FnEngineReady)VtblOf(engine)[5])(engine) != NULL;
     if (!result)
         return result;
 
@@ -342,10 +341,9 @@ int CPrimSound::PickChannel()
     if (!m_soundBuffers)
         return -1;
     int channel = 0;
-    // BUG(CL-SND-PICK0): when m_desc.dwBufferCount is 0 the original returns rand() % 0; count is non-zero in
-    // practice (a created sound always has at least one channel), so the path is never taken.
+    // No channel is available when the buffer count is zero.
     if (!m_desc.dwBufferCount)
-        return (int)((unsigned)rand() % m_desc.dwBufferCount);
+        return -1;
     for (;;)
     {
         void* buf = m_soundBuffers[channel];
@@ -357,7 +355,7 @@ int CPrimSound::PickChannel()
                 break;
         }
         if ((unsigned)++channel >= m_desc.dwBufferCount)
-            return (int)((unsigned)rand() % m_desc.dwBufferCount);
+            return -1;
     }
     return channel;
 }
@@ -403,8 +401,8 @@ int CPrimSound::ResetChannel(int channel)
 int CPrimSound::SetChannelFrequency(int channel, int value)
 {
     void* buf = m_soundBuffers[channel];
-    if (buf && (m_desc.dwFlags & 0x40) != 0)
-        return (int)((FnBufSetFrequency)VtblOf(buf)[16])(buf, (DWORD)value);
+    if (buf && (m_desc.dwFlags & DSBCAPS_CTRLFREQUENCY) != 0)
+        return (int)((FnBufSetFrequency)VtblOf(buf)[17])(buf, (DWORD)value);
     return channel;
 }
 
@@ -412,7 +410,7 @@ int CPrimSound::SetChannelFrequency(int channel, int value)
 int CPrimSound::SetChannelVolume(int channel, int value)
 {
     void* buf = m_soundBuffers[channel];
-    if (buf && (m_desc.dwFlags & 0x80) != 0)
+    if (buf && (m_desc.dwFlags & DSBCAPS_CTRLVOLUME) != 0)
         return (int)((FnBufSetVolume)VtblOf(buf)[15])(buf, (LONG)value);
     return channel;
 }
@@ -424,8 +422,8 @@ int CPrimSound::SetChannelVolume(int channel, int value)
 // 0xC1E310
 int CPrimSound::CreateSound3DBuffers()
 {
-    m_sound3DBuffers = (void**)malloc(4 * (size_t)m_desc.dwBufferCount);
-    memset(m_sound3DBuffers, 0, 4 * (size_t)m_desc.dwBufferCount);
+    m_sound3DBuffers = (void**)malloc(sizeof(void*) * (size_t)m_desc.dwBufferCount);
+    memset(m_sound3DBuffers, 0, sizeof(void*) * (size_t)m_desc.dwBufferCount);
 
     for (unsigned i = 0; i < m_desc.dwBufferCount; ++i)
     {
@@ -471,33 +469,27 @@ int CPrimSound::CreateSoundBuffer(const LString* pName, int nLoop)
     if (!OpenWaveFormat(&wave, pName, (char)m_desc.dwFlags))
         return 0;
 
-    m_soundBuffers = (void**)malloc(4 * (size_t)m_desc.dwBufferCount);
-    memset(m_soundBuffers, 0, 4 * (size_t)m_desc.dwBufferCount);
+    m_soundBuffers = (void**)malloc(sizeof(void*) * (size_t)m_desc.dwBufferCount);
+    memset(m_soundBuffers, 0, sizeof(void*) * (size_t)m_desc.dwBufferCount);
 
-    // Derive the playback length (ms) from the data size and the sample rate (wfx->nSamplesPerSec).
-    int dataSize = wave.GetSize();
+    // The sound buffer and playback duration are based on sample bytes.
+    const DWORD dataSize = wave.GetSize();
     m_bufferBytes = dataSize;
-    double size = (double)dataSize;
-    if (dataSize < 0)
-        size += 4294967300.0;
-    m_durationMs = (int)(size / (double)wave.GetFormat()->nSamplesPerSec * 1000.0);
+    m_durationMs = (int)((double)dataSize / wave.GetFormat()->nAvgBytesPerSec * 1000.0);
 
     // Fill a DSBUFFERDESC block: dwSize, dwFlags, dwBufferBytes, dwReserved, lpwfxFormat, then the 3D
     // parameter block (or the module default when the 3D flag bit is clear).
-    DWORD desc[9] = {0};
-    desc[0] = 36;                        // dwSize
-    desc[1] = m_desc.dwFlags;            // dwFlags
-    desc[2] = (DWORD)dataSize;           // dwBufferBytes
-    desc[3] = 0;                         // dwReserved
-    desc[4] = (DWORD)(DWORD_PTR)wave.GetFormat(); // lpwfxFormat
-    const GUID* pAlgorithm = &m_desc.guid3DAlgorithm;   // DSBUFFERDESC::guid3DAlgorithm
-    if ((m_desc.dwFlags & 0x10) == 0)
-        pAlgorithm = &DS3DALG_DEFAULT;     // 0x00E12930 (GUID_NULL) of a non-3D buffer
-    memcpy(&desc[5], pAlgorithm, sizeof(GUID));
+    DSBUFFERDESC desc = {0};
+    desc.dwSize = sizeof(desc);
+    desc.dwFlags = m_desc.dwFlags;
+    desc.dwBufferBytes = dataSize;
+    desc.lpwfxFormat = wave.GetFormat();
+    desc.guid3DAlgorithm = (m_desc.dwFlags & 0x10) != 0
+        ? m_desc.guid3DAlgorithm : DS3DALG_DEFAULT;
 
     void* engine = g_GlobalObj.GetAudioDevice();
     void* device = (void*)((FnEngineReady)VtblOf(engine)[5])(engine);
-    HRESULT hr = ((FnDsCreateSoundBuffer)VtblOf(device)[3])(device, desc, &m_soundBuffers[0], 0);
+    HRESULT hr = ((FnDsCreateSoundBuffer)VtblOf(device)[3])(device, &desc, &m_soundBuffers[0], 0);
     if (hr < 0)
     {
         if (hr != (HRESULT)0x88780034 && (m_desc.dwFlags & 0x10) != 0)
@@ -521,7 +513,7 @@ int CPrimSound::CreateSoundBuffer(const LString* pName, int nLoop)
             }
         }
 
-        if (!FillBufferWithSound(this, &wave, (int)m_soundBuffers[0], nLoop))
+        if (!FillBufferWithSound(this, &wave, m_soundBuffers[0], nLoop))
         {
             // Dev assert "Sound Buffer Fill Failed"; suppressed in retail.
             return 0;
@@ -535,19 +527,19 @@ void CPrimSound::Compute3DPan(float* pSelf, float* pListenerPos, int* pOutRange,
 {
     CPrimSound* self = (CPrimSound*)pSelf;
 
-    float* camera = (float*)g_GlobalObj.GetAudioDevice();
-    float* cam = camera + 44;   // camera position / 3D params block
+    CDxSound* camera = static_cast<CDxSound*>(g_GlobalObj.GetAudioDevice());
+    const float* cam = reinterpret_cast<const float*>(&camera->m_pose);   // camera position / 3D params block
 
-    float dx = pListenerPos[0] - camera[44];
-    float dy = pListenerPos[1] - camera[45];
-    float dz = pListenerPos[2] - camera[46];
+    float dx = pListenerPos[0] - cam[0];
+    float dy = pListenerPos[1] - cam[1];
+    float dz = pListenerPos[2] - cam[2];
     float distance = (float)sqrt((double)(dx * dx + dy * dy + dz * dz)) * self->m_volumeDistScale;
 
-    if (camera[56] < (double)distance)
+    if (camera->m_fDistanceMin < (double)distance)
     {
-        if (camera[57] > (double)distance)
+        if (camera->m_fDistanceMax > (double)distance)
         {
-            float t = (float)((1.0 - (distance - camera[56]) / (camera[57] - camera[56]))
+            float t = (float)((1.0 - (distance - camera->m_fDistanceMin) / (camera->m_fDistanceMax - camera->m_fDistanceMin))
                               * (double)(g_GlobalObj.m_nSoundVolumeMax - g_GlobalObj.m_nSoundVolumeMin));
             *pOutRange = g_GlobalObj.m_nSoundVolumeMin + (int)t;
         }
@@ -574,7 +566,7 @@ void CPrimSound::Compute3DPan(float* pSelf, float* pListenerPos, int* pOutRange,
         panValue    = num / (float)sqrt((double)(1.0f + slope * slope));
     }
 
-    *pOutPan = (DWORD)abs((int)(panValue / cam[13] * 10000.0f));
+    *pOutPan = (DWORD)abs((int)(panValue / (camera->m_fDistanceMax > 0.0f ? camera->m_fDistanceMax : 1.0f) * 10000.0f));
     // 0x45C590 (Vector3::Angle, receiver cam + 9: the camera's direction vector).
     Vector3 probe = { dx, dy, dz };
     if (Vector3::Angle(reinterpret_cast<const Vector3*>(&cam[9]), &probe) < 1.570796370506287)
@@ -582,7 +574,7 @@ void CPrimSound::Compute3DPan(float* pSelf, float* pListenerPos, int* pOutRange,
 }
 
 // 0xC1E460
-int CPrimSound::FillBufferWithSound(CPrimSound* pSelf, CWaveFile* pWaveFile, int pBuffer, int loop)
+int CPrimSound::FillBufferWithSound(CPrimSound* pSelf, CWaveFile* pWaveFile, void* pBuffer, int loop)
 {
     void* buffer = (void*)pBuffer;
     if (!pBuffer)
@@ -591,52 +583,35 @@ int CPrimSound::FillBufferWithSound(CPrimSound* pSelf, CWaveFile* pWaveFile, int
     if (!RestoreBuffer(pBuffer))
         return 0;   // dev assert "Failed to Restore buffer!" suppressed
 
-    void*  locked = 0;
-    size_t lockedSize = 0;
-    size_t read = 0;
+    void* locked = NULL;
+    DWORD lockedSize = 0;
 
     // Lock the whole buffer (m_bufferBytes bytes from offset 0).
     if (((FnBufLock)VtblOf(buffer)[11])(buffer, 0, (DWORD)pSelf->m_bufferBytes,
-                                        &locked, (DWORD*)&lockedSize, 0, 0, 0) < 0)
+                                        &locked, &lockedSize, NULL, NULL, 0) < 0)
         return 0;   // dev assert "Failed to lock buffer!" suppressed
 
-    pWaveFile->ResetFile();   // 0xC66050: rewind the wave file
-    if (pWaveFile->ReadFromData(static_cast<BYTE*>(locked), (DWORD)lockedSize, (DWORD*)&read) < 0)   // 0xC66260
-        return 0;   // dev assert "Failed to read!" suppressed
-
-    const WAVEFORMATEX* wfx = pWaveFile->GetFormat();
-    BYTE silence = (wfx->wBitsPerSample != 8) ? 0 : 0x80;
-
-    size_t filled = read;
-    if (read == 0)
+    BYTE* samples = static_cast<BYTE*>(locked);
+    if (!samples || !lockedSize)
     {
-        memset(locked, silence, lockedSize);
+        ((FnBufUnlock)VtblOf(buffer)[19])(buffer, locked, lockedSize, NULL, 0);
+        return 0;
     }
-    else if (read < lockedSize)
+    DWORD filled = 0;
+    DWORD read = 0;
+    HRESULT hr;
+    do
     {
-        if (!loop)
-        {
-            memset((char*)locked + read, silence, lockedSize - read);
-        }
-        else
-        {
-            // Loop the wave until the buffer is full.
-            for (;;)
-            {
-                HRESULT hr = pWaveFile->ResetFile();   // 0xC66050
-                if (hr < 0)
-                    return 0;   // dev assert "Failed to ResetFile()!" suppressed
-                if (pWaveFile->Read(static_cast<BYTE*>(locked) + filled, (DWORD)(lockedSize - filled), (DWORD*)&read) < 0)   // 0xC66100
-                    return 0;   // dev assert "Failed to read from wavefile()!" suppressed
-                filled += read;
-                if (filled >= lockedSize)
-                    break;
-            }
-        }
+        hr = pWaveFile->ReadFromData(samples + filled, lockedSize - filled, &read);
+        filled += read;
+    } while (SUCCEEDED(hr) && loop && read && filled < lockedSize);
+    if (SUCCEEDED(hr) && filled < lockedSize)
+    {
+        const BYTE silence = pWaveFile->GetFormat()->wBitsPerSample == 8 ? 0x80 : 0;
+        memset(samples + filled, silence, lockedSize - filled);
     }
-
-    ((FnBufUnlock)VtblOf(buffer)[19])(buffer, locked, (DWORD)lockedSize, 0, 0);
-    return 1;
+    const HRESULT unlock = ((FnBufUnlock)VtblOf(buffer)[19])(buffer, locked, lockedSize, NULL, 0);
+    return SUCCEEDED(hr) && SUCCEEDED(unlock);
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -663,7 +638,7 @@ int CPrimSound::OpenWaveFormat(CWaveFile* pWaveFile, const LString* pName, char 
 }
 
 // 0xC1DB10
-int CPrimSound::RestoreBuffer(int pBuffer)
+int CPrimSound::RestoreBuffer(void* pBuffer)
 {
     void* buffer = (void*)pBuffer;
     DWORD status = 0;

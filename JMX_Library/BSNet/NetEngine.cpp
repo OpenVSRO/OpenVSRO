@@ -227,6 +227,7 @@ DWORD CNetEngine::ConnectSockAddr(const sockaddr* pTo, const sockaddr* pBind, DW
                                   int nKeepAlive)
 {
     DWORD dwSessionID = 0;
+    CSingleLockBS tableLock(&m_SessionTable.m_cs);
     CSockStream* pSock = m_ConnectPool.Alloc();
     if (pSock)
     {
@@ -240,7 +241,12 @@ DWORD CNetEngine::ConnectSockAddr(const sockaddr* pTo, const sockaddr* pBind, DW
             // The default task only reaches the keep-alive entry on this path.
             if (!dwTaskID)
                 dwTaskID = m_Config.aSocket[SOCK_ROLE_CONNECTED].dwSessionParam;
+            // Match the reconnect path: publish before Close can clear the new ID.
+            if (nKeepAlive == 1)
+                tableLock.Lock();
             dwSessionID = m_SessionTable.CreateNewSession(pSock, dwTaskID);
+            if (!dwSessionID)
+                pSock->ReleaseToConnectPool(this);
         }
     }
 
@@ -268,7 +274,8 @@ DWORD CNetEngine::Connect(const char* pszHost, u_short wPort, const char* pszBin
     to.sin_family = AF_INET;
     to.sin_port = htons(wPort);
     to.sin_addr.s_addr = ulHost;
-    // BUG(NET-003): the resolved bind address is never stored, so no bind address is passed.
+    bind.sin_family = AF_INET;
+    bind.sin_addr.s_addr = ulBind;
     return ConnectSockAddr((const sockaddr*)&to,
                            bind.sin_addr.s_addr ? (const sockaddr*)&bind : NULL, dwTaskID,
                            nKeepAlive);
@@ -506,11 +513,8 @@ CMsg* CNetEngine::AllocMsg(BOOL bEncrypted)
 {
     CSingleLockBS lock(&m_csMsg, TRUE);
     CMsg* pMsg = m_MsgPool.Alloc();
-#ifdef JMX_FRAMEWORK_2011
-    // AgentServer 0x46c110
     if (!pMsg)
         return NULL;
-#endif
     if (bEncrypted == TRUE)
         pMsg->SetEncryptFlag();
     InterlockedIncrement(&pMsg->m_lRefCount);
@@ -536,16 +540,10 @@ int CNetEngine::SendMsg(DWORD dwSessionID, CMsg* pMsg)
     if (!pSession)
         return SOCK_ERR_NULL;
 
-    LONG lRefCount = pMsg->m_lRefCount;
+    // The socket owns its send reference, including on immediate failure.
     int nResult = pSession->SendMsg(pMsg);
-    if (nResult)
-    {
-        // The socket took a reference it will not give back.
-        if (pMsg->m_lRefCount > lRefCount)
-            ReleaseMsg(pMsg);
-        if (nResult & 0x8000)
-            DisconnectSession(pSession->m_dwID, 1);
-    }
+    if (nResult & 0x8000)
+        DisconnectSession(dwSessionID, 1);
     return nResult;
 }
 
@@ -676,7 +674,7 @@ void CNetEngine::SetDebugAsserted(BYTE bAsserted)
 
 void CNetEngine::CleanupDisconnectedSessions()
 {
-    CSingleLockBS lock(&m_csKeepAlive, TRUE);
+    // ReapClosedSessions locks the session table and visits accepted sockets only.
     m_SessionTable.ReapClosedSessions();
 }
 
@@ -703,7 +701,11 @@ BOOL CNetEngine::GetSessionLocalMacAddress(DWORD dwSessionID, BYTE* pMac)
         pAdapters = (IP_ADAPTER_INFO*)new BYTE[ulSize];
         if (!pAdapters)
             return FALSE;
-        GetAdaptersInfo(pAdapters, &ulSize);
+        if (GetAdaptersInfo(pAdapters, &ulSize) != ERROR_SUCCESS)
+        {
+            delete[] (BYTE*)pAdapters;
+            return FALSE;
+        }
     }
 
     for (IP_ADAPTER_INFO* p = pAdapters; p; p = p->Next)

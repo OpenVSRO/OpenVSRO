@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include <utility>
+#include <math.h>
 
 #include "BSLib/BSDebug.h"
 #include "BSNet/NetEngineLog.h"
@@ -9,7 +10,8 @@
 #include "SR_GameServer/AINest.h"
 #include "SR_GameServer/GameExtern.h"              // GetSingleton_D6A9B4
 #include "SR_GameServer/GameServerExtern.h"        // GetSingleton_CGameReferenceData, GetSingleton_CMap
-#include "SR_GameServer/GameWorldExtern.h"         // GameWorld_FindRegion
+#include "SR_GameServer/Region.h"
+#include "SR_GameServer/WorldMap.h"
 #include "SR_GameServer/GObjChar.h"
 #include "SR_GameServer/GPackageItem.h"
 #include "SR_GameServer/WorldLayerObjContainer.h"
@@ -27,9 +29,9 @@ namespace
 // One monster more in a hive slot (asserted at the limit).
 inline void HiveSlot_IncSpawned(AI::AI_HIVE_SLOT* pSlot)
 {
-    if (pSlot->dwSpawned == 0xFFFFFFFF)
+    if (pSlot->dwSpawned == static_cast<SIZE_T>(-1))
         BSAssertFail();
-    if (pSlot->dwSpawned != 0xFFFFFFFF)
+    if (pSlot->dwSpawned != static_cast<SIZE_T>(-1))
         ++pSlot->dwSpawned;
 }
 
@@ -80,7 +82,7 @@ int AI::CAIHive::Init(const RefHiveRow* pRef, WORD wWorldID, DWORD dwIndex)
     }
     if (m_pRef->KeepMonsterCountType == 1)
     {
-        m_dwMaxCount = (DWORD)(__int64)((double)m_dwMaxCount / m_pRef->MonsterCountPerPC);
+        m_dwMaxCount = (SIZE_T)((double)m_dwMaxCount / m_pRef->MonsterCountPerPC);
     }
     if (!m_mapNest.size())
         return 0;
@@ -122,8 +124,8 @@ int AI::CAIHive::CreateNest(const RefNestRow* pNestRef, WORD wWorldID, DWORD dwI
     }
     CNest* pNest = new CNest;
     CWorldMap* pWorldMap = GetSingleton_CMap()->FindWorldMap(wWorldID);
-    const BYTE* pRegion = GameWorld_FindRegion(pWorldMap, pNestRef->RegionDBID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    const CRegion* pRegion = pWorldMap ? pWorldMap->FindRegion(pNestRef->RegionDBID) : NULL;
+    if (!pRegion || !pRegion->m_dw0C)
     {
         if (pNest)
             delete pNest;
@@ -179,9 +181,9 @@ void AI::CAIHive::Update(AI_HIVE_SLOT* pSlot, WORD wWorldID, WORD wInstanceID)
     (this->*m_apfnStep[m_bOverwriteMax])(wWorldID, wInstanceID, pSlot);
 }
 
-DWORD AI::CAIHive::GetNestMaxTotalCount()
+SIZE_T AI::CAIHive::GetNestMaxTotalCount()
 {
-    DWORD dwTotal = 0;
+    SIZE_T dwTotal = 0;
     for (std::map<DWORD, CNest*>::iterator it = m_mapNest.begin(); it != m_mapNest.end(); ++it)
         dwTotal += it->second->m_pRef->MaxTotalCount;
     return dwTotal;
@@ -206,9 +208,9 @@ int AI::CAIHive::SpawnNests(WORD wWorldID, WORD wInstanceID, AI_HIVE_SLOT* pSlot
         AI_NEST_SLOT& nest = pSlot->vecNest.at(pNest->m_dwIndex);
         if (!nest.bNoRespawnType)
             continue;
-        if (!nest.dwRespawn && (int)nest.dwMaxTotalCount <= 0)
+        if (!nest.dwRespawn && !nest.dwMaxTotalCount)
             continue;
-        if (g_dwAITick < nest.dwLastTime + nest.dwDelay)
+        if ((DWORD)(g_dwAITick - nest.dwLastTime) < nest.dwDelay)
             continue;
         if (nest.dwCount >= pNest->m_pRef->MaxTotalCount)
             continue;
@@ -243,7 +245,7 @@ int AI::CAIHive::SpawnNestsOverwrite(WORD wWorldID, WORD wInstanceID, AI_HIVE_SL
         {
             CNest* pNest = *it;
             AI_NEST_SLOT& nest = pSlot->vecNest.at(pNest->m_dwIndex);
-            if (g_dwAITick >= nest.dwLastTime + nest.dwDelay
+            if ((DWORD)(g_dwAITick - nest.dwLastTime) >= nest.dwDelay
                 && nest.dwCount < pNest->m_pRef->MaxTotalCount)
             {
                 if (pNest->Spawn(wWorldID, wInstanceID, &nest))
@@ -255,7 +257,7 @@ int AI::CAIHive::SpawnNestsOverwrite(WORD wWorldID, WORD wInstanceID, AI_HIVE_SL
         return 0;
     }
     AI_NEST_SLOT& nest = pSlot->vecNest.at(pSpawnNest->m_dwIndex);
-    if (g_dwAITick < nest.dwLastTime + nest.dwDelay
+    if ((DWORD)(g_dwAITick - nest.dwLastTime) < nest.dwDelay
         || nest.dwCount >= pSpawnNest->m_pRef->MaxTotalCount
         || !pSpawnNest->Spawn(wWorldID, wInstanceID, &nest))
         return 0;
@@ -269,12 +271,8 @@ BYTE AI::CAIHive::OnNestLeave(AI_HIVE_SLOT* pSlot)
     {
         // The hive was full: every nest restarts; with a count of 1 a random one becomes the
         // spawn nest.
-        DWORD dwCount = (DWORD)m_mapNest.size();
-        DWORD dwPick = (DWORD)abs(rand()) % (dwCount + 1);
-        // BUG(GS-1071): the pick of 0 .. count is clamped to count - 1; the last nest is
-        // picked twice as often.
-        if (dwPick >= dwCount - 1)
-            dwPick = dwCount - 1;
+        DWORD dwCount = (DWORD)m_vecNest.size();
+        DWORD dwPick = dwCount ? (DWORD)rand() % dwCount : 0;
         DWORD i = 0;
         for (std::vector<CNest*>::iterator it = m_vecNest.begin(); it != m_vecNest.end();
              ++it, ++i)
@@ -298,19 +296,10 @@ BYTE AI::CAIHive::OnNestLeave(AI_HIVE_SLOT* pSlot)
 
 AI::CNest* AI::CAIHive::GetSlotValue()
 {
-    DWORD dwCount = (DWORD)m_mapNest.size();
-    if (!m_pRef || m_pRef->OverwriteMaxTotalCount != 1 || dwCount < 1)
+    DWORD dwCount = (DWORD)m_vecNest.size();
+    if (!m_pRef || m_pRef->OverwriteMaxTotalCount != 1 || !dwCount)
         return NULL;
-    if (dwCount == 1)
-        return *m_vecNest.begin();
-    int nPick = (int)((DWORD)abs(rand()) % dwCount);
-    // BUG(GS-1070): a pick of 0 gives no spawn nest instead of the first one.
-    if (nPick <= 0)
-        return NULL;
-    std::vector<CNest*>::iterator it = m_vecNest.begin();
-    for (int i = 0; i != nPick; ++i)
-        ++it;
-    return *it;
+    return m_vecNest[dwCount == 1 ? 0 : (DWORD)rand() % dwCount];
 }
 
 AI::CNest* AI::CAIHive::FindNest(DWORD dwNestID)
@@ -349,10 +338,11 @@ void AI::CAIHive::UpdateSpawnRate(DWORD dwPCCount, AI_HIVE_SLOT* pSlot)
         pSlot->dwPCSamples = 0;
     }
     pSlot->dwPCCount = pSlot->dwPCAverage;
-    // BUG(GS-1073): a hive whose nests have a MaxTotalCount of 0 divides by 0 here (the x87
-    // integer indefinite in the original; undefined in C++).
-    DWORD dwSteps = (int)((double)pSlot->dwPCAverage / (double)m_dwMaxCount);
-    float fRate = (float)(m_pRef->SpawnSpeed * dwSteps);
+    // Empty hives and per-player ratios rounded to zero have no acceleration.
+    // Native-width totals avoid wrapping the sum of large nest populations on AMD64.
+    const double steps = m_dwMaxCount
+        ? floor((double)pSlot->dwPCAverage / (double)m_dwMaxCount) : 0.0;
+    float fRate = (float)(m_pRef->SpawnSpeed * steps);
 
     // CLAMP(fRate, 0, MaxIncrease) of the original file, line 572.
     if (0.0 > (double)m_pRef->MaxIncrease)

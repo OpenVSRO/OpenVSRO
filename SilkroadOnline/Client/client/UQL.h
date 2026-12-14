@@ -12,4 +12,4 @@ public:
     }
 };
 
-C_ASSERT(sizeof(UQL) == 0x30);
+C_ASSERT(sizeof(UQL) == (sizeof(void*) == 8 ? 64 : 0x30));

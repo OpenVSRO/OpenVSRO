@@ -123,7 +123,7 @@ void CNIFGuildWar::OnTimer(DWORD dwTimerId)
 }
 
 // slot 23 (0x5B3980): the base call is CNIFWnd::SetVisible (0x46D760).
-int CNIFGuildWar::SetVisible(unsigned char bVisible)
+INT_PTR CNIFGuildWar::SetVisible(unsigned char bVisible)
 {
     RefreshEntryRows();
     RefreshSelectedInfoPanel(m_dwSelectedWarId);

@@ -62,18 +62,18 @@ public:
     LList<DWORD>::Type m_listReferrerIds; // +0xB8  AssignReferenceList (12-byte nodes)
 };
 
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(sizeof(LList<DWORD>::Type) == 0xC);
-C_ASSERT(offsetof(CQuestData, m_dwId)    == 0x04);
-C_ASSERT(offsetof(CQuestData, m_strCodeName) == 0x08);
-C_ASSERT(offsetof(CQuestData, m_byType)  == 0x24);
-C_ASSERT(offsetof(CQuestData, m_str1)    == 0x28);
-C_ASSERT(offsetof(CQuestData, m_str2)    == 0x44);
-C_ASSERT(offsetof(CQuestData, m_str3)    == 0x60);
-C_ASSERT(offsetof(CQuestData, m_str4)    == 0x7C);
-C_ASSERT(offsetof(CQuestData, m_str5)    == 0x98);
-C_ASSERT(offsetof(CQuestData, m_byFlagA) == 0xB4);
-C_ASSERT(offsetof(CQuestData, m_byFlagB) == 0xB5);
-C_ASSERT(offsetof(CQuestData, m_byFlagC) == 0xB6);
-C_ASSERT(offsetof(CQuestData, m_listReferrerIds) == 0xB8);
-C_ASSERT(sizeof(CQuestData) == 0xC4);
+C_ASSERT(sizeof(LWString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(sizeof(LList<DWORD>::Type) == (sizeof(void*) == 8 ? 16 : 0xC));
+C_ASSERT(offsetof(CQuestData, m_dwId) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CQuestData, m_strCodeName) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CQuestData, m_byType) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(CQuestData, m_str1) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(offsetof(CQuestData, m_str2) == (sizeof(void*) == 8 ? 88 : 0x44));
+C_ASSERT(offsetof(CQuestData, m_str3) == (sizeof(void*) == 8 ? 120 : 0x60));
+C_ASSERT(offsetof(CQuestData, m_str4) == (sizeof(void*) == 8 ? 152 : 0x7C));
+C_ASSERT(offsetof(CQuestData, m_str5) == (sizeof(void*) == 8 ? 184 : 0x98));
+C_ASSERT(offsetof(CQuestData, m_byFlagA) == (sizeof(void*) == 8 ? 216 : 0xB4));
+C_ASSERT(offsetof(CQuestData, m_byFlagB) == (sizeof(void*) == 8 ? 217 : 0xB5));
+C_ASSERT(offsetof(CQuestData, m_byFlagC) == (sizeof(void*) == 8 ? 218 : 0xB6));
+C_ASSERT(offsetof(CQuestData, m_listReferrerIds) == (sizeof(void*) == 8 ? 224 : 0xB8));
+C_ASSERT(sizeof(CQuestData) == (sizeof(void*) == 8 ? 240 : 0xC4));

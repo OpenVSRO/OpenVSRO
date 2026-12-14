@@ -109,7 +109,7 @@ public:
 
     std::string m_strItem;      // +24 the item code name of the place (_04 / _03 / _02)
 };
-C_ASSERT(sizeof(OnDeadForEventMonster) == 0x40);
+C_ASSERT(sizeof(OnDeadForEventMonster) == (sizeof(void*) == 8 ? 88 : 0x40));
 }  // namespace QNO_EU_IVY_3
 
 // The event handler of the quest scripts of QNO_CA_TREASURE_5 (RTTI namespace QNO_CA_TREASURE_5;

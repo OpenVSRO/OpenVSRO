@@ -45,6 +45,8 @@ CCharacter* LoadCharacterByID(DWORD dwCharID)
     if (!dwCharID)
         return NULL;
     CCharacter* pChar = GetSingleton_CClientManager()->m_CharPool.Alloc();
+    if (!pChar)
+        return NULL;
     if (pChar->DBLoad(dwCharID))
         return pChar;
     pChar->ReleaseDBRecords();
@@ -186,7 +188,8 @@ BOOL CUser::DeleteCharTemporal(const char* pszCharName)
         BSAssertFail();
         return FALSE;
     }
-    __int64 nResult = 0;
+    // Flag 3 binds a signed SQL_C_SLONG. Negative procedure results must fail.
+    int nResult = 0;
     if (CDatabase::ExecDirectWithReturnValue(GetSingleton_CShardDB()->GetSession(), 0,
                                              szQuery, 3, &nResult) & ~1)
         return FALSE;
@@ -280,7 +283,7 @@ BOOL CUser::SelectCharacter(const char* pszCharName, CMsg* pExtra, BYTE byMode, 
     m_GameWorld.Write(pExtra);
 
     RefRegionRow* pRegion = Asserted(g_pReferenceData)->FindRegion(m_GameWorld.m_wRegionID);
-    if (!pRegion || !pRegion->AssocServer)
+    if (!pRegion || pRegion->AssocServer <= 0 || pRegion->AssocServer > 255)
     {
         LogPrintf(0x1000000, "REGION[%d] has NO managing GAMESERVER!!!", m_GameWorld.m_wRegionID);
         *pwResult = SELECT_ERR_NO_SERVER;
@@ -300,6 +303,8 @@ BOOL CUser::SelectCharacter(const char* pszCharName, CMsg* pExtra, BYTE byMode, 
         *pwResult = SELECT_ERR_SERVER;
         return FALSE;
     }
+    LogPrintf(0, "Character region routing: region=%u ownerGS=%u destinationBody=%u",
+              m_GameWorld.m_wRegionID, pRegion->AssocServer, wServerID);
     ReleaseAllCharacters();
     return TRUE;
 }

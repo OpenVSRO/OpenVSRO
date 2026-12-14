@@ -13,5 +13,5 @@ struct SNIFComboItem
 
     SNIFComboItem() : dwData(0) {}
 };
-C_ASSERT(sizeof(SNIFComboItem) == 0x70);
-C_ASSERT(offsetof(SNIFComboItem, font) == 0x04);
+C_ASSERT(sizeof(SNIFComboItem) == (sizeof(void*) == 8 ? 136 : 0x70));
+C_ASSERT(offsetof(SNIFComboItem, font) == (sizeof(void*) == 8 ? 8 : 0x04));

@@ -26,6 +26,6 @@ struct __PML_TAG_IMAGE : __PML_TAG_COMMAND
     float    m_fUV[8];      // +0x3C four (u,v) corners, filled from uv="..." (attribute id 22)
 };
 
-C_ASSERT(sizeof(__PML_TAG_IMAGE) == 0x5C);
-C_ASSERT(offsetof(__PML_TAG_IMAGE, m_strSrc) == 0x20);
-C_ASSERT(offsetof(__PML_TAG_IMAGE, m_fUV)    == 0x3C);
+C_ASSERT(sizeof(__PML_TAG_IMAGE) == (sizeof(void*) == 8 ? 104 : 0x5C));
+C_ASSERT(offsetof(__PML_TAG_IMAGE, m_strSrc) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(__PML_TAG_IMAGE, m_fUV) == (sizeof(void*) == 8 ? 72 : 0x3C));

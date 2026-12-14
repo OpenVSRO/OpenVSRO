@@ -230,9 +230,9 @@ void CDataDrivenGameWorld::Release()
 }
 
 // CDataDrivenGameWorld::vf06
-void* CDataDrivenGameWorld::SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj,
-                                        int nArg6, int nAI, GOBJ_PLACE* pPlace, float fAngle,
-                                        DWORD dwFlags, int nArg11, float f3)
+void* CDataDrivenGameWorld::SpawnObject(DWORD dwWorldRegion, DWORD_PTR nOwner, const BYTE* pRefObj,
+                                        DWORD_PTR nArg6, DWORD_PTR nAI, GOBJ_PLACE* pPlace, float fAngle,
+                                        DWORD dwFlags, DWORD_PTR nArg11, float f3)
 {
     if (!m_bPartyMonsterSpawn)
     {
@@ -766,7 +766,7 @@ int CDataDrivenGameWorld::SpawnWorldNPCs(const DWORD* pdwWorldLayer,
         place.y = (float)(short)it->aw1C[2];
         place.z = (float)(short)it->aw1C[3];
         GetSingleton_CGameWorldMgr()->SpawnMonster(&place, *pdwWorldLayer, 0,
-                                                   (const BYTE*)pRefObj, 0, (int)pTactics,
+                                                   (const BYTE*)pRefObj, 0, (DWORD_PTR)pTactics,
                                                    0.0f, 0.0f, (BYTE)(pRefObj->Rarity & 0x0F),
                                                    0, 0, 0.0f, 1);
     }

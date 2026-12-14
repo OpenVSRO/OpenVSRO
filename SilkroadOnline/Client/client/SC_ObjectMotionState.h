@@ -21,6 +21,6 @@ public:
     BYTE  m_byState;                        // +0x10
 };
 
-C_ASSERT(offsetof(SC_ObjectMotionState, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectMotionState, m_byState) == 0x10);
-C_ASSERT(sizeof(SC_ObjectMotionState) == 0x14);
+C_ASSERT(offsetof(SC_ObjectMotionState, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_ObjectMotionState, m_byState) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(sizeof(SC_ObjectMotionState) == (sizeof(void*) == 8 ? 32 : 0x14));

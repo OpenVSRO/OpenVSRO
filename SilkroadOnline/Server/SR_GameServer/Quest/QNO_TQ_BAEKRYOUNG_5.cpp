@@ -37,22 +37,22 @@ int CQNO_TQ_BAEKRYOUNG_5::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_POTION"));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_adw1A[0] = 1;
     pDeliver->m_adw6B[0] = 1;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_BEGGARBOY";
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_TQ_BAEKRYOUNG_5_01";
+    pDeliver->m_dw15 = (DWORD_PTR)"NPC_CH_BEGGARBOY";
+    pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_TQ_BAEKRYOUNG_5_01";
     pDeliver->m_by110 = 1;
     pDeliver->m_by19 = 1;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)s_pszBaek5Item;
+    pDeliver->m_adw42[0] = (DWORD_PTR)s_pszBaek5Item;
     pDeliver->m_by6A = 1;
-    pDeliver->m_adw93[0] = (DWORD)(DWORD_PTR)s_pszBaek5Item;
+    pDeliver->m_adw93[0] = (DWORD_PTR)s_pszBaek5Item;
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_CH_POTION_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_CH_BEGGARBOY_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_CH_POTION_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_CH_BEGGARBOY_QS";
     m_pszTalkAccept = "SN_TALK_QNO_TQ_BAEKRYEONG_5_02";
     return LoadReward(m_dwID, 0) != 0;
 }
@@ -69,8 +69,8 @@ int CQNO_TQ_BAEKRYOUNG_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* p
 // shown. Kind 1: the spots. Kind 2, status 4: page 1 (page 2) with the answer 5 needs a free
 // inventory slot ("_05" without one), gives the item (AddItem_EXT), prepares the quest data and
 // starts the quest with "_02"; another answer "_03"; page 2 closes. Kind 2 otherwise: page 2
-// sends the chat "_09", then page 0 or 2 closes the menu and updates the spots. The binary
-// returns void: eax is the last call's result here (0 on the paths that end on a test).
+// sends the chat "_09", then page 0 or 2 closes the menu and updates the spots. When status is not 4,
+// other pages leave the status in AL (8E1B14 subtracts 2 from EBX, not EAX).
 int CQNO_TQ_BAEKRYOUNG_5::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
@@ -101,15 +101,16 @@ int CQNO_TQ_BAEKRYOUNG_5::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind,
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
-    if (pPlayer->GetQuestStatus(m_dwID) != 4)
+        return (int)((DWORD)nKind - 2);
+    BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+    if (byStatus != 4)
     {
         DWORD dwPage = pMenu->m_dwPage;
         if (dwPage)
         {
             if (dwPage != 2)
-                return 0;
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_5_09", 1,
+                return byStatus;
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_5_09", 1,
                                            0);
         }
         pPlayer->TerminateMenu();
@@ -118,7 +119,7 @@ int CQNO_TQ_BAEKRYOUNG_5::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind,
     if (pMenu->m_dwPage != 1)
     {
         if (pMenu->m_dwPage != 2)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
@@ -128,7 +129,7 @@ int CQNO_TQ_BAEKRYOUNG_5::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind,
         return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_TQ_BAEKRYEONG_5_03",
                                      &m_apszAnswer[0], 1, m_adwNPCHandler01[0]);
     DWORD dwResult = 0;
-    if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+    if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwResult))
         return QuestScript::ShowMenu(pPlayer, m_dwID, "SN_TALK_QNO_TQ_BAEKRYEONG_5_05",
                                      &m_apszAnswer[0], 1, m_adwNPCHandler01[0]);
     int nResult = pPlayer->AddItem_EXT(0, s_pszBaek5Item, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
@@ -156,7 +157,7 @@ int CQNO_TQ_BAEKRYOUNG_5::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     if (nKind == 0)
     {
-        int nItems = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)s_pszBaek5Item, 2, (DWORD)-1, 1);
+        int nItems = pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)s_pszBaek5Item, 2, (DWORD)-1, 1);
         if (pData->m_bStarted != 1 || !nItems)
             return nItems;
         pMenu->m_dwPage = 1;
@@ -167,12 +168,12 @@ int CQNO_TQ_BAEKRYOUNG_5::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pMenu->m_dwPage == 1)
     {
         pMenu->m_dwPage = 3;
         return pPlayer->ShowRewardWindow(m_dwID, 4,
-                                         (DWORD)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_5_08",
+                                         (DWORD_PTR)(DWORD_PTR)"SN_TALK_QNO_TQ_BAEKRYEONG_5_08",
                                          m_adwNPCHandler01[1]);
     }
     BOOL bPaid = FALSE;
@@ -190,6 +191,6 @@ int CQNO_TQ_BAEKRYOUNG_5::OnSecondNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind
     }
     pPlayer->TerminateMenu();
     if (bPaid && m_dw48C)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
     return UpdateSpots(pPlayer, pNPC);
 }

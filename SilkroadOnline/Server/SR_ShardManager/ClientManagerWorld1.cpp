@@ -418,7 +418,7 @@ bool CClientManager::SerializeUserList(ServerFramework::CMassiveMsg* pMsg)
         sUserLoginInfo& info = it->second->m_LoginInfo;
         pMsg->Write(&info.dw018, 4);
         pMsg->Write(&info.dwJID, 4);
-        pMsg->WriteString(info.strAccountID.c_str());
+        pMsg->WriteString(info.strAccountID);
         pMsg->Write(&info.wAgentBodyID, 2);
         pMsg->Write(&info.dw170, 6);
         pMsg->Write(&info.wPlayTime, 2);

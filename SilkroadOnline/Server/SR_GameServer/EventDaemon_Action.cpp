@@ -1,4 +1,5 @@
 #include "SR_GameServer/EventDaemon_Action.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -28,6 +29,7 @@
 #include "SR_GameServer/GEventDaemon.h"
 #include "SR_GameServer/GItem.h"                // CGItem::DropToGround
 #include "SR_GameServer/GItemMonsterCapsule.h"  // CReferenceData::FindSkillByCodeName
+#include "SR_GameServer/GObj.h"
 #include "SR_GameServer/GObjChar.h"             // DBTable_ReleaseRecord
 #include "SR_GameServer/GObjMob.h"
 #include "SR_GameServer/ZoeZoeRnd.h"            // CGCharSkillBlock::UseSkill
@@ -195,9 +197,8 @@ BOOL CEDA_ObjSpawner::GetRandomPlace(const NavPlace* pFrom, NavPlace* pOut, floa
     fRand = fRand * fThird;
     float fDist = fRand + fBase;
     float fAngle = (float)((double)rand() / 32767.0);
-    fAngle = (float)(fAngle * 6.283185482025146 + 0.0);
-    pOut->pos.x = (float)(cos((double)fAngle) * fDist + pOut->pos.x);
-    pOut->pos.z = (float)(sin((double)fAngle) * fDist + pOut->pos.z);
+    fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
+    GameMath_OffsetXZ(&pOut->pos, fAngle, fDist);
     if (!g_pRegionManager->ResolveMove(0, 1, const_cast<NavPlace*>(pFrom), pOut, NULL, NULL))
         return TRUE;
     *pOut = *pFrom;
@@ -207,7 +208,7 @@ BOOL CEDA_ObjSpawner::GetRandomPlace(const NavPlace* pFrom, NavPlace* pOut, floa
 // sub_60F450: the box is not checked before its pointer is read.
 void CEDA_ObjSpawner::RegisterPandora()
 {
-    CGObjMob* pBox = (CGObjMob*)GetSpawnData()->m_dw278;
+    CGObjMob* pBox = GetSpawnData()->GetSpawnedObject();
     if (!pBox)
     {
         BSAssertFail();
@@ -233,11 +234,11 @@ void CEDA_ObjSpawner::FinishPandora()
         BSAssertFail();
     if (pSpawn->m_dw270 != 1)
         return;
-    CGObjMob* pBox = (CGObjMob*)pSpawn->m_dw278;
+    CGObjMob* pBox = pSpawn->GetSpawnedObject();
     if (!pBox)
         return;
     pBox->TakeDamage(0, pBox->GetMaxHP(), 0, 1, 0);
-    pSpawn->m_dw278 = 0;
+    pSpawn->SetSpawnedObject(NULL);
 }
 
 // sub_60F4F0: the per mille values are integer divisions; the damage goes to slot 194
@@ -249,7 +250,7 @@ void CEDA_ObjSpawner::UpdatePandoraHP(int nTickCount, int nTick)
         BSAssertFail();
     if (pSpawn->m_dw270 != 1)
         return;
-    CGObjMob* pBox = (CGObjMob*)pSpawn->m_dw278;
+    CGObjMob* pBox = pSpawn->GetSpawnedObject();
     if (!pBox)
         return;
     if (!GObj_Cast(pBox)->m_pRecord)
@@ -262,7 +263,7 @@ void CEDA_ObjSpawner::UpdatePandoraHP(int nTickCount, int nTick)
         LogPrintf(0x2000001, "Invalid Pandora (%d, %d) World(%d, %d)", nTick, nTickCount,
                   pWorld->wGameWorldID, pLayer->wRegionID);
         if (pSpawn->m_dw270 == 1)
-            pSpawn->m_dw278 = 0;
+            pSpawn->SetSpawnedObject(NULL);
         return;
     }
     int nLimit = 1000 - 1000 * nTick / nTickCount;
@@ -291,7 +292,7 @@ void CEDA_ObjSpawner::CastPandoraSkill()
         BSAssertFail();
         return;
     }
-    CGObjMob* pBox = (CGObjMob*)pSpawn->m_dw278;
+    CGObjMob* pBox = pSpawn->GetSpawnedObject();
     if (pBox)
         pBox->m_SkillBlock.UseSkill(pSkill, 0, 0);
 }
@@ -304,7 +305,7 @@ void CEDA_ObjSpawner::SpawnMonsters(int nTick, int nTickCount)
         BSAssertFail();
     if (pSpawn->m_dw270 == 1)
     {
-        if (!pSpawn->m_dw278)
+        if (!pSpawn->GetSpawnedObject())
             return;
         if (nTick == 1)
         {
@@ -376,11 +377,8 @@ void CEDA_ObjSpawner::SpawnMonsters(int nTick, int nTickCount)
     memset(&moveTarget, 0, sizeof(moveTarget));
     for (int i = 0; i < pSpawn->m_by19; ++i)
     {
-        // BUG(GS-2333): the height step is overwritten by GetRandomPlace's copy of the place;
-        // it has no effect.
-        spawnPlace.pos.y = (float)(spawnPlace.pos.y + 15.0);
         float fAngle = (float)((double)rand() / 32767.0);
-        fAngle = (float)(fAngle * 6.283185482025146 + 0.0);
+        fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
         GetRandomPlace(&genPlace, &spawnPlace, 50.0f);
         CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
         GOBJ_POSITION pos;

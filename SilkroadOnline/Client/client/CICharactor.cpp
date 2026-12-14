@@ -26,6 +26,7 @@
 #include "SSkillEffectDef.h"
 #include "CICMonster.h"                         // CICMonster rarity (SetName)
 #include "CICUser.h"                            // the user fields CICharactor reads after IsKindOf(CICUser)
+#include "SGuildRecord.h"
 #include "CCharacterDependentData.h"
 #include "CICPlayer.h"                          // g_pLocalPlayer and its members
 #include "SNavCellView.h"
@@ -165,7 +166,7 @@ namespace
         return g_GlobalObj.m_pRenderer;
     }
 
-    SNavCellView* AsNavCell(DWORD dwCell)
+    SNavCellView* AsNavCell(DWORD_PTR dwCell)
     {
         return reinterpret_cast<SNavCellView*>(dwCell);
     }
@@ -518,10 +519,10 @@ void CICharactor::Render()
 }
 
 // 0x9C74F0 (slot 13)
-int CICharactor::OnEntityMessage(DWORD dwMessage, DWORD dwParam)
+INT_PTR CICharactor::OnEntityMessage(DWORD dwMessage, DWORD dwParam)
 {
     if (dwMessage == kModelInterfaceQuery && m_pAnimation)
-        return reinterpret_cast<int>(m_pAnimation->m_pAnim);   // the slot returns the model as an int
+        return reinterpret_cast<INT_PTR>(m_pAnimation->m_pAnim);   // the slot returns the model as an int
     return 0;
 }
 
@@ -534,7 +535,7 @@ void CICharactor::OnRegionShift(const D3DXVECTOR3* pOffset)
 }
 
 // 0x9CF1B0 (slot 15)
-void CICharactor::OnTransformChanged(int nKind, int nParam)
+void CICharactor::OnTransformChanged(int nKind, INT_PTR nParam)
 {
     switch (nKind)
     {
@@ -1036,7 +1037,7 @@ void CICharactor::ResetAnimation()
 }
 
 // 0x52EA30 (slot 51)
-int CICharactor::HandleEvent()
+INT_PTR CICharactor::HandleEvent()
 {
     return 0;
 }
@@ -1074,7 +1075,7 @@ void CICharactor::OnPendingStateLeft(DWORD dwStateBit)
 }
 
 // 0x9CB980 (CAnimationCallback slot 0)
-int CICharactor::OnAnimationEvent(int nKind, int nParam, int nExtra)
+int CICharactor::OnAnimationEvent(int nKind, INT_PTR nParam, INT_PTR nExtra)
 {
     enum { EVENT_SOUND = 0, EVENT_LIGHT_ON = 5, EVENT_LIGHT_OFF = 6 };
 
@@ -1435,7 +1436,7 @@ namespace
 // --- states --------------------------------------------------------------------------------------------
 
 // 0x9C9920
-BYTE CICharactor::TryEnterState(BYTE nState, int nParam)
+BYTE CICharactor::TryEnterState(BYTE nState, INT_PTR nParam)
 {
     if (nState == STATE_MOVING)
     {
@@ -1762,7 +1763,7 @@ void CICharactor::DrawNameLabels()
         {
             m_nameFont.RenderBackground(&m_vLabelPos, 255);
         }
-        OnTransformChanged(TRANSFORM_STATUS, reinterpret_cast<int>(&m_vLabelPos));   // slot 15: the bars
+        OnTransformChanged(TRANSFORM_STATUS, reinterpret_cast<INT_PTR>(&m_vLabelPos));   // slot 15: the bars
     }
 
     // The chat label above the rest (the inlined emptiness test 0x8B2D20 always answers 0).
@@ -1913,11 +1914,9 @@ BOOL CICharactor::ShouldDrawName()
             return g_Game.m_gameOptions.bShowOwnName != 0;
         if (g_Game.m_gameOptions.bShowPlayerNames)
             return TRUE;
-        bool bSameGuild = false;
-        if (g_pLocalPlayer)
-            bSameGuild = g_pLocalPlayer->m_pGuild == AsUser(this)->m_pGuild;
-        if (g_Game.m_gameOptions.bShowGuildNames && bSameGuild)
-            return TRUE;
+        const SGuildRecord* pGuild = AsUser(this)->m_pGuild;
+        return g_Game.m_gameOptions.bShowGuildNames && g_pLocalPlayer &&
+               pGuild && pGuild->dwGuildId && pGuild == g_pLocalPlayer->m_pGuild;
     }
     return FALSE;
 }
@@ -2163,6 +2162,7 @@ void CICharactor::SetHwanMode(BYTE byMode)
 {
     m_bHwanMode = byMode;
     SCharacterRecord* pRecord = g_GlobalDataManager.GetCharacterData(GetRefObjId());
+    if (!pRecord) return;
     BYTE byCountry = pRecord->byCountryCopy;
     LWString strTitle = g_GlobalDataManager.GetHwanTitle(byMode, byCountry);
     SetTitle(&strTitle, 1);   // slot 30
@@ -2572,11 +2572,14 @@ void CICharactor::ClearEffects()
     }
     m_decoList.clear();
 
-    // BUG(CL-1018): updates still waiting for their hits are dropped without being returned.
+    // Not in the original (fix): the original dropped the updates still waiting for their hits without returning
+    // them to the pool; they go back without being applied.
     for (LList<SHealthUpdate*>::Type::iterator it = m_healthUpdates.begin(); it != m_healthUpdates.end(); ++it)
     {
         if (!(*it)->nPendingHits)
             (*it)->ReturnToPool(this);
+        else
+            (*it)->ReturnToPool(NULL);
     }
     m_healthUpdates.clear();
 }
@@ -2849,9 +2852,11 @@ void CICharactor::ProcessHealthUpdates(SHealthUpdate* pUpdate)
             if (g_dwFrameTime - m_dwHealthUpdateTime > kHealthQueueTimeout)
             {
                 m_dwHealthUpdateTime = g_dwFrameTime;
-                // BUG(CL-1018): the dropped update is not returned to its pool.
+                // Not in the original (fix): the original did not return the dropped update to its pool; it goes
+                // back without being applied.
                 m_healthUpdates.pop_front();
                 BSDebugOutput(s_szHealthDropped, pFront->nPendingHits, (int)m_healthUpdates.size());
+                pFront->ReturnToPool(NULL);
             }
             return;
         }

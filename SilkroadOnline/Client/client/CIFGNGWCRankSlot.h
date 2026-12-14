@@ -73,12 +73,12 @@ private:
     CIFGNGWCRankSlot& operator=(const CIFGNGWCRankSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGNGWCRankSlot) == 0x3A0);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pRank)      == 0x36C);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pName)      == 0x370);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pScore)     == 0x374);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pHighlight) == 0x378);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_record)     == 0x37C);
+C_ASSERT(sizeof(CIFGNGWCRankSlot) == (sizeof(void*) == 8 ? 1080 : 0x3A0));
+C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pRank) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pName) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pScore) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pHighlight) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFGNGWCRankSlot, m_record) == (sizeof(void*) == 8 ? 1040 : 0x37C));
 
 // 0x00EE78F8: the CIFGNGWCRankSlot runtime-class record (defined in CIFGNGWCRankSlot.cpp).
 extern SGWndRuntimeClass g_CIFGNGWCRankSlotRuntimeClass;

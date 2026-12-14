@@ -9,8 +9,6 @@ static void SoundDebugPrint(const char* /*pszMsg*/)
 {
 }
 
-static const char s_szDxSoundFile[] = "DxSound.cpp";
-
 // 0xBF7AC0: the IDxSound base and the embedded listener/pose construct first; then the pose basis is
 // seeded and the device pointer cleared. m_pose.vPos, m_fDistanceMin/Max and m_reserved are left
 // uninitialised exactly as the original (operator new does not zero).
@@ -60,13 +58,13 @@ BOOL CDxSound::Create(HWND hWnd, DWORD dwCoopLevel, int nRateCode,
     if (dwCoopLevel != DSSCL_NORMAL)
         SetPrimaryBufferFormat(nRateCode, wBitsPerSample, wChannels);   // result ignored
 
-    if (!m_listener.Create(this))
-        return FALSE;   // quirk: DirectSound object left created (freed only by Release/dtor)
-
-    HRESULT hr = DS_OK;
-    if (m_listener.m_p3DListener)
-        hr = m_listener.m_p3DListener->SetDistanceFactor(fDistanceFactor, DS3D_IMMEDIATE);
-    return hr == DS_OK;
+    if (m_listener.Create(this) && m_listener.m_p3DListener)
+    {
+        const HRESULT hr = m_listener.m_p3DListener->SetDistanceFactor(fDistanceFactor, DS3D_IMMEDIATE);
+        if (FAILED(hr))
+            LogDirectSoundError(hr);
+    }
+    return TRUE;
 }
 
 // 0xBF7FF0: create the primary buffer and set its PCM format (private).
@@ -74,14 +72,14 @@ BOOL CDxSound::SetPrimaryBufferFormat(int nRateCode, WORD wBitsPerSample, WORD w
 {
     DSBUFFERDESC desc;
     ZeroMemory(&desc, sizeof(desc));
-    desc.dwSize  = 36;   // DSBUFFERDESC1 (pre-DX8) layout
+    desc.dwSize  = sizeof(desc);
     desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRLVOLUME;   // 0x81
 
     IDirectSoundBuffer* pPrimary = NULL;
-    if (m_pDirectSound->CreateSoundBuffer(&desc, &pPrimary, NULL))   // nonzero = fail
+    HRESULT hr = m_pDirectSound->CreateSoundBuffer(&desc, &pPrimary, NULL);
+    if (FAILED(hr))
     {
-        if (!BSAssertDialog(73, s_szDxSoundFile, "Failed to create DirectSound primary buffer"))
-            __debugbreak();
+        LogDirectSoundError(hr);
         return FALSE;
     }
 
@@ -100,7 +98,7 @@ BOOL CDxSound::SetPrimaryBufferFormat(int nRateCode, WORD wBitsPerSample, WORD w
     wf.nAvgBytesPerSec = dwRate * wf.nBlockAlign;
     wf.cbSize          = 0;
 
-    HRESULT hr = pPrimary->SetFormat(&wf);
+    hr = pPrimary->SetFormat(&wf);
     if (hr < 0)
     {
         LogDirectSoundError(hr);
@@ -122,22 +120,19 @@ BOOL CDxSound::Get3DListenerInterface(IDirectSound3DListener8** ppListener)
 
     DSBUFFERDESC desc;
     ZeroMemory(&desc, sizeof(desc));
-    desc.dwSize  = 36;
-    // quirk: 0xC1 lacks DSBCAPS_CTRL3D, so the QueryInterface below normally fails and the 3D
-    // listener stays NULL, yet the function still returns TRUE.
-    desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLPAN;   // 0xC1
+    desc.dwSize  = sizeof(desc);
+    desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRL3D;
 
     IDirectSoundBuffer* pPrimary = NULL;
-    if (m_pDirectSound->CreateSoundBuffer(&desc, &pPrimary, NULL) < 0)
+    HRESULT hr = m_pDirectSound->CreateSoundBuffer(&desc, &pPrimary, NULL);
+    if (SUCCEEDED(hr))
     {
-        if (!BSAssertDialog(153, s_szDxSoundFile, "Get3DListenerInterface() -  Failed to create PrimaryBuffer"))
-            __debugbreak();
-        return FALSE;
-    }
-    pPrimary->QueryInterface(IID_IDirectSound3DListener8, (void**)ppListener);   // result ignored
-    if (pPrimary)
+        hr = pPrimary->QueryInterface(IID_IDirectSound3DListener8, (void**)ppListener);
         pPrimary->Release();
-    return TRUE;
+    }
+    if (FAILED(hr))
+        LogDirectSoundError(hr);
+    return SUCCEEDED(hr);
 }
 
 // 0xBF79F0 (slot 3).

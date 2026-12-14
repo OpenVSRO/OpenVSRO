@@ -149,10 +149,10 @@ void CIFGuildNotifyContents::OnClose()
 }
 
 // 0x70B130
-int CIFGuildNotifyContents::OnScrollMessage(const MSG* pMsg, int /*nParam*/)
+int CIFGuildNotifyContents::OnScrollMessage(const int* pInfo, const void* /*pArgument*/)
 {
     CIFTextBox* pText = static_cast<CIFTextBox*>(m_resource.FindValueByKey(CONTROL_TEXT, true));
     if ( pText )
-        pText->OnScrollPos((int)pMsg->lParam);   // CLinkedScroll slot 1
+        pText->OnScrollPos(pInfo[3]);   // CLinkedScroll slot 1
     return 0;
 }

@@ -17,13 +17,15 @@ int   g_nEFRandomCursor = 0;    // 0x01119E10
 
 namespace
 {
-    // 0xC94730: a pooled stored effect loaded from the file (it stays cached even when the file is not
-    // an effect file).
+    // 0xC94730: load a pooled effect before publishing it to the cache.
     BOOL LoadStoredEffect(void* /*pOwner*/, const LString& path, CEFStoredEffect** ppStored)
     {
         *ppStored = CEFChunkObj<CEFStoredEffect, 256>::Allocate();
-        (*ppStored)->LoadFromFile(path);
-        return TRUE;
+        if ((*ppStored)->LoadFromFile(path))
+            return TRUE;
+        (*ppStored)->DetachAndRelease();
+        *ppStored = NULL;
+        return FALSE;
     }
 
     // 0xC8F920: a stored effect the cache drops goes back into its pool.
@@ -90,11 +92,14 @@ bool CEFSystem::CreateEffect(const LString* pPath, IEasyFxEffect** ppEffect)
 {
     if (!ppEffect)
         return false;
+    *ppEffect = NULL;
     CEFStoredEffect* pStored = g_EFStoredEffectCache.Acquire(*pPath);
+    if (!pStored)
+        return false;
     g_EFStoredEffectNames[pStored] = *pPath;
     CEFEffect* pEffect = pStored->CreateEffect();
     *ppEffect = pEffect ? static_cast<IEasyFxEffect*>(pEffect) : NULL;
-    return true;
+    return *ppEffect != NULL;
 }
 
 // 0xC908B0

@@ -107,11 +107,11 @@ public:
     CNIFStretchWnd*             m_pBackFrame;      // +0x388 control 2
     CNIFStatic*                 m_pLabel;          // +0x38C control 3, the selected entry's text
 };
-C_ASSERT(sizeof(CNIFComboBox) == 0x390);
-C_ASSERT(offsetof(CNIFComboBox, m_nVisibleRows)    == 0x368);
-C_ASSERT(offsetof(CNIFComboBox, m_listItems)       == 0x370);
-C_ASSERT(offsetof(CNIFComboBox, m_bReporting)      == 0x37C);
-C_ASSERT(offsetof(CNIFComboBox, m_dwDropDownColor) == 0x380);
-C_ASSERT(offsetof(CNIFComboBox, m_pLabel)          == 0x38C);
+C_ASSERT(sizeof(CNIFComboBox) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CNIFComboBox, m_nVisibleRows) == (sizeof(void*) == 8 ? 1000 : 0x368));
+C_ASSERT(offsetof(CNIFComboBox, m_listItems) == (sizeof(void*) == 8 ? 1008 : 0x370));
+C_ASSERT(offsetof(CNIFComboBox, m_bReporting) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CNIFComboBox, m_dwDropDownColor) == (sizeof(void*) == 8 ? 1028 : 0x380));
+C_ASSERT(offsetof(CNIFComboBox, m_pLabel) == (sizeof(void*) == 8 ? 1048 : 0x38C));
 
 extern SGWndRuntimeClass g_CNIFComboBoxRuntimeClass;   // 0x0115E130

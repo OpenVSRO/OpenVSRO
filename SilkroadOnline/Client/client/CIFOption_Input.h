@@ -49,7 +49,7 @@ public:
     // slot 10 (0x6F21A0): CIFFrame's, the layout, the wheel modes, the 33 rows and their labels. AL=1.
     virtual char OnCreate(int nParam);
     // slot 23 (0x6F1790): CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6F16F0
@@ -100,15 +100,15 @@ private:
     CIFOption_Input& operator=(const CIFOption_Input&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOption_Input) == 0x94C);
-C_ASSERT(offsetof(CIFOption_Input, m_nKeyHistoryCount) == 0x7B0);
-C_ASSERT(offsetof(CIFOption_Input, m_abyKeyHistory)    == 0x7B4);
-C_ASSERT(offsetof(CIFOption_Input, m_nSelectedSlot)    == 0x8B4);
-C_ASSERT(offsetof(CIFOption_Input, m_adwKeyBindings)   == 0x8B8);
-C_ASSERT(offsetof(CIFOption_Input, m_byReserved93C)    == 0x93C);
-C_ASSERT(offsetof(CIFOption_Input, m_pMouseMode)       == 0x940);
-C_ASSERT(offsetof(CIFOption_Input, m_pKeyList)         == 0x944);
-C_ASSERT(offsetof(CIFOption_Input, m_ppKeySlots)       == 0x948);
+C_ASSERT(sizeof(CIFOption_Input) == (sizeof(void*) == 8 ? 2592 : 0x94C));
+C_ASSERT(offsetof(CIFOption_Input, m_nKeyHistoryCount) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFOption_Input, m_abyKeyHistory) == (sizeof(void*) == 8 ? 2172 : 0x7B4));
+C_ASSERT(offsetof(CIFOption_Input, m_nSelectedSlot) == (sizeof(void*) == 8 ? 2428 : 0x8B4));
+C_ASSERT(offsetof(CIFOption_Input, m_adwKeyBindings) == (sizeof(void*) == 8 ? 2432 : 0x8B8));
+C_ASSERT(offsetof(CIFOption_Input, m_byReserved93C) == (sizeof(void*) == 8 ? 2564 : 0x93C));
+C_ASSERT(offsetof(CIFOption_Input, m_pMouseMode) == (sizeof(void*) == 8 ? 2568 : 0x940));
+C_ASSERT(offsetof(CIFOption_Input, m_pKeyList) == (sizeof(void*) == 8 ? 2576 : 0x944));
+C_ASSERT(offsetof(CIFOption_Input, m_ppKeySlots) == (sizeof(void*) == 8 ? 2584 : 0x948));
 
 // 0x00EEB0B8: the CIFOption_Input runtime-class record (defined in CIFOption_Input.cpp).
 extern SGWndRuntimeClass g_CIFOption_InputRuntimeClass;

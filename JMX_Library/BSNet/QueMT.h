@@ -123,7 +123,9 @@ public:
         if (m_bActive)
         {
             m_bActive = 0;
-            for (int i = 0; i < m_nConcurrency; ++i)
+            // IOCP concurrency limits running threads, not the number blocked in Pop.
+            const int nWake = m_nWaiters > m_nConcurrency ? m_nWaiters : m_nConcurrency;
+            for (int i = 0; i < nWake; ++i)
                 PostQueuedCompletionStatus(m_hIOCP, 0, 0, NULL);
         }
         return TRUE;

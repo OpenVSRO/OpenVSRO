@@ -40,7 +40,7 @@ private:
     CIFStatRemovalBox& operator=(const CIFStatRemovalBox&); // not defined
 };
 
-C_ASSERT(sizeof(CIFStatRemovalBox) == 0x7C0);
+C_ASSERT(sizeof(CIFStatRemovalBox) == (sizeof(void*) == 8 ? 2192 : 0x7C0));
 
 // 0xEEB23C: the CIFStatRemovalBox runtime-class record (defined in CIFStatRemovalBox.cpp).
 extern SGWndRuntimeClass g_CIFStatRemovalBoxRuntimeClass;

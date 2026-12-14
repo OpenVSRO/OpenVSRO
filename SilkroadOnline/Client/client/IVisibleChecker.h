@@ -19,4 +19,4 @@ public:
     virtual void CheckVectorVisibility(LVector<D3DXVECTOR3>::Type* pVector) = 0;
 };
 
-C_ASSERT(sizeof(IVisibleChecker) == 4);
+C_ASSERT(sizeof(IVisibleChecker) == (sizeof(void*) == 8 ? 8 : 4));

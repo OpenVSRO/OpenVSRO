@@ -32,7 +32,7 @@ public:
     virtual void* GetSharedDispatchMetadata();
     // slot 23 (0x58EC40): the guild window's guild pages take the opposite state; then
     // CNIFWnd::SetVisible.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x58EBF0
@@ -75,7 +75,7 @@ private:
     CNIFCommunityWnd& operator=(const CNIFCommunityWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFCommunityWnd) == 0x348);
+C_ASSERT(sizeof(CNIFCommunityWnd) == (sizeof(void*) == 8 ? 968 : 0x348));
 
 // 0x00EE8270: the CNIFCommunityWnd runtime-class record (defined in CNIFCommunityWnd.cpp).
 extern SGWndRuntimeClass g_CNIFCommunityWndRuntimeClass;

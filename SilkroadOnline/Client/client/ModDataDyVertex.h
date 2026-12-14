@@ -18,4 +18,4 @@ struct ModDataDyVertex : public IModData
     virtual int DeserializePayload(SModDataArchive* ar);
 };
 
-C_ASSERT(sizeof(ModDataDyVertex) == 0x24);
+C_ASSERT(sizeof(ModDataDyVertex) == (sizeof(void*) == 8 ? 40 : 0x24));

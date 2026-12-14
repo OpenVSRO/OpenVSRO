@@ -58,7 +58,7 @@ namespace
     // The reference object of the record (record +0x18).
     inline const BYTE* NPCNPC_GetRef(CGObj* pObj)
     {
-        return *(const BYTE**)((const BYTE*)pObj->m_pRecord + 0x18);
+        return reinterpret_cast<const BYTE*>(pObj->m_pRecord->m_pRefObj);
     }
 
     // CompareStringA (LOCALE_USER_DEFAULT, NORM_IGNORECASE | NORM_IGNOREKANATYPE) == CSTR_EQUAL.
@@ -220,7 +220,7 @@ namespace
     // The reference object of a record (record +0x18).
     inline const BYTE* NPCReq_GetRef(CGObj* pObj)
     {
-        return *(const BYTE* const*)((const BYTE*)pObj->m_pRecord + 0x18);
+        return reinterpret_cast<const BYTE*>(pObj->m_pRecord->m_pRefObj);
     }
 
     // sub_4C7D20 / sub_4C7DA0: the storage load of the player for the NPC.
@@ -232,7 +232,7 @@ namespace
             BSAssertFail();
         AQ_CharDataLoader* pJob = AQ_CharDataLoader::Alloc();           // sub_43D100
         DWORD dwCharID = (DWORD)pPC->GetID64();
-        pJob->Init(pPC->GetJID(), dwCharID, nTarget, (DWORD)pNPC);      // sub_43D140
+        pJob->Init(pPC->GetJID(), dwCharID, nTarget, pNPC);      // sub_43D140
         return GameDBJob_Post(pJob, 0) ? 1 : 2;                         // sub_4E7350
     }
 
@@ -242,7 +242,7 @@ namespace
     // The reference object of a record (record +0x18).
     inline const BYTE* NPCQuot_GetRef(CGObj* pObj)
     {
-        return *(const BYTE* const*)((const BYTE*)pObj->m_pRecord + 0x18);
+        return reinterpret_cast<const BYTE*>(pObj->m_pRecord->m_pRefObj);
     }
 
 }  // namespace
@@ -259,12 +259,10 @@ namespace
 {
 
 
-// CompareStringA(0x400, 0x10001) == CSTR_EQUAL over the length of the constant for both
-// strings: a prefix test.
-inline BOOL HasPrefixNoCase(const char* psz, const char* pszPrefix)
+// Gacha control codes are whole names. Keep the existing case-insensitive comparison.
+inline BOOL GachaCodeEquals(const char* psz, const char* pszCode)
 {
-    int nLength = lstrlenA(pszPrefix);
-    return CompareStringA(0x400, 0x10001, psz, nLength, pszPrefix, nLength) == CSTR_EQUAL;
+    return CompareStringA(0x400, 0x10001, psz, -1, pszCode, -1) == CSTR_EQUAL;
 }
 
 }  // namespace
@@ -441,7 +439,6 @@ WORD CGObjNPCNPC::OnGachaRequest(CGObjChar* pPC, CMsg* pMsg)
     if (!pReward)
         return 2;
     BOOL bWin = wRoll < *(const WORD*)(pReward + 0x0C);
-    DWORD dwWinItemID = *(const DWORD*)(pReward + 8);
     if (!bWin)
     {
         WORD wLoseRoll = (WORD)(rand() % 10000);
@@ -450,14 +447,13 @@ WORD CGObjNPCNPC::OnGachaRequest(CGObjChar* pPC, CMsg* pMsg)
         if (!pReward)                                                   // sub_4CC5D0
             return 2;
     }
-    if (!static_cast<CGObjPC*>(pPC)->ExchangeGachaItem(bWin, bySlot, *(const DWORD*)(pReward + 8),
-                                  *(const WORD*)(pReward + 0x0E),
-                                  (const RefGachaItemSetRow*)pReward))  // sub_4EDD20
+    DWORD dwItemID = *(const DWORD*)(pReward + 8);
+    WORD wCount = *(const WORD*)(pReward + 0x0E);
+    if (!static_cast<CGObjPC*>(pPC)->ExchangeGachaItem(bWin, bySlot, dwItemID, wCount,
+                                                       (const RefGachaItemSetRow*)pReward))
         return 5;
-    // BUG(GS-592): the log names the win reward's item even when a lose reward was given.
-    GetSingleton_CLogBuilder()->LogItem(pPC, NULL, 0x70, bySlot, (BYTE)bWin,
-                                        *(const WORD*)(pReward + 0x0E), dwWinItemID, NULL, NULL,
-                                        0);
+    GetSingleton_CLogBuilder()->LogItem(pPC, NULL, 0x70, bySlot, (BYTE)bWin, wCount, dwItemID,
+                                        NULL, NULL, 0);
     return 1;
 }
 
@@ -524,10 +520,15 @@ void CGObjNPCNPC::LoadQuotations()
             BSAssertFail();
         if (!g_pGameReferenceData)
             BSAssertFail();
-        // A missing reference item is not checked (the original reads +0x9C of NULL).
-        DWORD dwRefPrice =
-            *(const DWORD*)((const BYTE*)((CReferenceData*)(g_pGameReferenceData))->FindRefObj(pRecord->RefItemID)
-                            + 0x9C);
+        const RefObjCommon* pRefItem = g_pGameReferenceData->FindRefObj(pRecord->RefItemID);
+        if (!pRefItem)
+        {
+            LogPrintf(0x1000000, "NPC quotation has missing item: npc=%u item=%u",
+                      GetRefObjID(), pRecord->RefItemID);
+            BSAssertFail();
+            return;
+        }
+        DWORD dwRefPrice = pRefItem->Price;
 
         NPC_ITEM_QUOTATION quot;
         quot.pRecord = pRecord;
@@ -561,11 +562,10 @@ void CGObjNPCNPC::LoadQuotations()
         m_mapQuotation.insert(NPCQuotationMap::value_type(pRecord->RefItemID, quot)); // sub_4C9780
     }
 
-    // Every item of the reference set +0x22C needs a quotation unless the shop lists it.
+    // Validate the native reference set; x86 container offsets do not apply on AMD64.
     if (!g_pGameReferenceData)
         BSAssertFail();
-    const std::set<DWORD>& setItem =
-        *(const std::set<DWORD>*)((const BYTE*)g_pGameReferenceData + 0x22C);
+    const std::set<DWORD>& setItem = g_pGameReferenceData->m_set22C;
     std::set<DWORD>::const_iterator itItem = setItem.begin();
     if (!g_pGameReferenceData)
         BSAssertFail();
@@ -579,13 +579,15 @@ void CGObjNPCNPC::LoadQuotations()
 
         if (!g_pGameReferenceData)
             BSAssertFail();
-        // sub_426110: the object hash +0x68; a missing object is read at NULL as the original.
-        typedef stdext::hash_map<DWORD, const BYTE*> RefObjHash;
-        const RefObjHash& hashObj =
-            *(const RefObjHash*)((const BYTE*)g_pGameReferenceData + 0x68);
-        RefObjHash::const_iterator itObj = hashObj.find(dwRefItemID);
-        const BYTE* pObj = (itObj == hashObj.end()) ? NULL : itObj->second;
-        const std::string& strCodeName = *(const std::string*)(pObj + 0x10);
+        const RefObjCommon* pObj = g_pGameReferenceData->FindRefObj(dwRefItemID);
+        if (!pObj)
+        {
+            LogPrintf(0x1000000, "NPC quotation reference is missing: npc=%u item=%u",
+                      GetRefObjID(), dwRefItemID);
+            BSAssertFail();
+            return;
+        }
+        const std::string& strCodeName = pObj->CodeName128;
         BSMessageBoxPrintf("Insert %s to the _ItemQuotation table", strCodeName.c_str());
         if (!BSAssertDialog(1596, s_szNPCNPCFile, "FALSE"))
             DebugBreak();
@@ -826,7 +828,7 @@ void CGObjNPCNPC::GetSpecialTradeQuestName(std::string* pstrName)
         *pstrName = "QNO_TRADE_AM_SPECIAL_1";
 }
 
-BOOL CGObjNPCNPC::SetTalkMenuTitle(DWORD dwTitle)
+BOOL CGObjNPCNPC::SetTalkMenuTitle(DWORD_PTR dwTitle)
 {
     if (!dwTitle)
     {
@@ -834,17 +836,17 @@ BOOL CGObjNPCNPC::SetTalkMenuTitle(DWORD dwTitle)
         return 0;
     }
     m_dwTalkMenuTitle = dwTitle;
-    return dwTitle;
+    return TRUE;
 }
 
-BOOL CGObjNPCNPC::RegisterTalkMenuItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+BOOL CGObjNPCNPC::RegisterTalkMenuItem(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3)
 {
     if (!dwArg1)
         BSAssertFail();
     GOBJ_TALK_MENU_ITEM item;
-    item.adw[0] = dwArg1;
-    item.adw[1] = dwArg2;
-    item.adw[2] = dwArg3;
+    item.pszText = (const char*)dwArg1;
+    item.dwHandler = dwArg2;
+    item.dwEnabled = dwArg3;
     m_vecTalkMenu.push_back(item);                                      // sub_4C99A0
     // The original returns eax of the push_back helper (an address, never 0).
     return TRUE;
@@ -870,15 +872,14 @@ BOOL CGObjNPCNPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* p
     InitParams();                                                       // slot 345
     PostInitialize();                                                   // slot 215
 
-    // The interactions of the reference object (the set +0x90, when +0x190 is set).
-    const BYTE* pRef = NPCNPC_GetRef(this);
-    if (*(const DWORD*)(pRef + 0x190))
+    const RefObjCommon* pRef = m_pRecord->m_pRefObj;
+    if (pRef->pTeleport)
     {
-        const std::set<BYTE>& setKind = *(const std::set<BYTE>*)(pRef + 0x90);
+        const std::set<BYTE>& setKind = pRef->TeleportFlags;
         for (std::set<BYTE>::const_iterator it = setKind.begin(); it != setKind.end(); ++it)
         {
             if (!HasAvailableInteraction(*it))
-                m_setInteraction.insert(*it);                           // sub_486FE0
+                m_setInteraction.insert(*it);
         }
     }
 
@@ -916,22 +917,13 @@ BOOL CGObjNPCNPC::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* p
             SetBodyMode(4, 0xFF, 0.0f, 0);
 
         // A link of the reference object to "GATE_TD" removes interaction 8.
-        const BYTE* pLinks = *(const BYTE* const*)(pRef + 0x190);
-        if (pLinks)
+        if (pRef->pTeleport)
         {
-            const std::vector<const BYTE*>& vecLink =
-                *(const std::vector<const BYTE*>*)(pLinks + 0x38);
-            int nCount = (int)vecLink.size();
-            for (int i = 0; i < nCount; ++i)
+            const std::vector<RefTeleLink*>& links = pRef->pTeleport->vecLink;
+            for (size_t i = 0; i < links.size(); ++i)
             {
-                const BYTE* pLink = vecLink[i];
-                if (!pLink)
-                    continue;
-                const BYTE* pTarget = *(const BYTE* const*)pLink;
-                if (!pTarget)
-                    continue;
-                const std::string& strName = *(const std::string*)(pTarget + 4);
-                if (NPCNPC_IsSameName(strName.c_str(), "GATE_TD"))
+                const RefTeleportRow* target = links[i] ? links[i]->pTargetTeleport : NULL;
+                if (target && NPCNPC_IsSameName(target->CodeName128.c_str(), "GATE_TD"))
                 {
                     RemoveAvailableInteraction(8);
                     break;
@@ -1193,16 +1185,16 @@ void CInstanceQuot::SetCurStockAmount(int nAmount)
     SetColumn(&InstanceQuotData::CurStockAmount, nAmount);
 }
 
-// sub_4CC780. BUG(GS-611): only the first four characters are compared ("LOSE..." matches).
+// sub_4CC780
 BOOL RefGachaCode::IsLose() const
 {
-    return HasPrefixNoCase(this->CodeName128.c_str(), "LOSE");
+    return GachaCodeEquals(this->CodeName128.c_str(), "LOSE");
 }
 
-// sub_4CCA10 (the constant "WIN" 0xAEFCCC). BUG(GS-611): a prefix test as RefGachaCode_IsLose.
+// sub_4CCA10 (the constant "WIN" 0xAEFCCC)
 BOOL RefGachaCode::IsWin() const
 {
-    return HasPrefixNoCase(this->CodeName128.c_str(), "WIN");
+    return GachaCodeEquals(this->CodeName128.c_str(), "WIN");
 }
 
 // sub_4CC5D0. The lookups are MapFindValue instances (sub_4CC650 the gacha codes, sub_4CC7C0 the

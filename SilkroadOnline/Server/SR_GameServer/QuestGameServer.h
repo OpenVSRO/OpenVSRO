@@ -113,7 +113,7 @@ public:
                          int nMode, int* pnOut1, int* pnOut2, BOOL bCheckOnly);  // 18
     // 19 .. 25 (0x57BAB0 ..): the quest manager's functions of part 59.
     // 19: CQuestManager::RegisterQuest (the quest ID, the quest object).
-    virtual void RegisterQuest(DWORD dwQuestID, DWORD dwQuest);             // 19
+    virtual void RegisterQuest(DWORD dwQuestID, DWORD_PTR dwQuest);             // 19
     // 20 (0x57BAE0): TRUE when the places are at most the distance apart.
     virtual BOOL IsInRange(const GOBJ_PLACE* pPlace1, const GOBJ_PLACE* pPlace2,
                            DWORD dwDistance);                               // 20

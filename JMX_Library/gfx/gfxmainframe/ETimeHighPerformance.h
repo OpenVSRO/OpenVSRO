@@ -27,5 +27,5 @@ public:
     double  m_dSecondCount;     // +70 counter at the last frames-per-second sample
 };
 
-C_ASSERT(FIELD_OFFSET(CETimeHighPerformance, m_dLastCount) == 0x68);
-C_ASSERT(sizeof(CETimeHighPerformance) == 0x78);
+C_ASSERT(FIELD_OFFSET(CETimeHighPerformance, m_dLastCount) == (sizeof(void*) == 8 ? 112 : 0x68));
+C_ASSERT(sizeof(CETimeHighPerformance) == (sizeof(void*) == 8 ? 128 : 0x78));

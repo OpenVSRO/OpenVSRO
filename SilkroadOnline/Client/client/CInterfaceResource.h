@@ -61,7 +61,7 @@ private:
     CInterfaceResource& operator=(const CInterfaceResource&); // not defined
 };
 
-C_ASSERT(sizeof(CInterfaceResource) == 0x30);
-C_ASSERT(offsetof(CInterfaceResource, m_pGroup)  == 0x0C);
-C_ASSERT(offsetof(CInterfaceResource, m_strName) == 0x10);
-C_ASSERT(offsetof(CInterfaceResource, m_nIdBase) == 0x2C);
+C_ASSERT(sizeof(CInterfaceResource) == (sizeof(void*) == 8 ? 64 : 0x30));
+C_ASSERT(offsetof(CInterfaceResource, m_pGroup) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CInterfaceResource, m_strName) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CInterfaceResource, m_nIdBase) == (sizeof(void*) == 8 ? 56 : 0x2C));

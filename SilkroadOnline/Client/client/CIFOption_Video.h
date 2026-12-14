@@ -63,7 +63,7 @@ public:
     // slot 11 (0x6F2FA0): the looked-up display modes are forgotten. AL=1.
     virtual char OnDestroy();
     // slot 23 (0x6F2CC0): CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6F3090
@@ -131,15 +131,15 @@ private:
     CIFOption_Video& operator=(const CIFOption_Video&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOption_Video) == 0xC40);
-C_ASSERT(offsetof(CIFOption_Video, m_pResolutionCombo)   == 0x7B0);
-C_ASSERT(offsetof(CIFOption_Video, m_apProfileTab)       == 0x7B8);
-C_ASSERT(offsetof(CIFOption_Video, m_nDefaultResolution) == 0x7C0);
-C_ASSERT(offsetof(CIFOption_Video, m_pScroll)            == 0x7C8);
-C_ASSERT(offsetof(CIFOption_Video, m_apOptionSlot)       == 0x7CC);
-C_ASSERT(offsetof(CIFOption_Video, m_settings)           == 0x80C);
-C_ASSERT(offsetof(CIFOption_Video, m_listDisplayModes)   == 0x868);
-C_ASSERT(offsetof(CIFOption_Video, m_resolutionList)     == 0x874);
+C_ASSERT(sizeof(CIFOption_Video) == (sizeof(void*) == 8 ? 3576 : 0xC40));
+C_ASSERT(offsetof(CIFOption_Video, m_pResolutionCombo) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFOption_Video, m_apProfileTab) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
+C_ASSERT(offsetof(CIFOption_Video, m_nDefaultResolution) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFOption_Video, m_pScroll) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFOption_Video, m_apOptionSlot) == (sizeof(void*) == 8 ? 2216 : 0x7CC));
+C_ASSERT(offsetof(CIFOption_Video, m_settings) == (sizeof(void*) == 8 ? 2344 : 0x80C));
+C_ASSERT(offsetof(CIFOption_Video, m_listDisplayModes) == (sizeof(void*) == 8 ? 2440 : 0x868));
+C_ASSERT(offsetof(CIFOption_Video, m_resolutionList) == (sizeof(void*) == 8 ? 2456 : 0x874));
 
 // 0x00EEB0F8: the CIFOption_Video runtime-class record (defined in CIFOption_Video.cpp).
 extern SGWndRuntimeClass g_CIFOption_VideoRuntimeClass;

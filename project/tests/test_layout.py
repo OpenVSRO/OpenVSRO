@@ -50,6 +50,19 @@ def main():
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_text('TEST_ONLY')
     layout.stage_configuration(arch, private)
+    assets = fixture / 'assets'
+    for file in ('Data/navmesh/test.nvm', 'Script/VIETNAM/test.lua', 'AbuseFilter.txt', 'Data/Legacy.dll'):
+        path = assets / file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('source asset')
+    layout.stage_configuration(arch, private, assets)
+    assert (arch/'ServerFiles/Data/navmesh/test.nvm').read_text() == 'source asset'
+    assert (arch/'ServerFiles/Script/VIETNAM/test.lua').exists()
+    assert (arch/'ServerFiles/AbuseFilter.txt').exists()
+    assert not (arch/'ServerFiles/Data/Legacy.dll').exists()
+    (arch/'ServerFiles/Data/navmesh/test.nvm').write_text('staged edit')
+    layout.stage_configuration(arch, private, assets)
+    assert (arch/'ServerFiles/Data/navmesh/test.nvm').read_text() == 'staged edit'
     assert (arch/'ServerFiles/Server.cfg').read_text() == 'TEST_ONLY'
     assert (arch/'SMC/ServiceManager.cfg').read_text() == 'TEST_ONLY'
     assert (arch/'Certificate/Config/Certification.xml').read_text() == 'TEST_ONLY'

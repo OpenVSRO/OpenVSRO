@@ -17,7 +17,7 @@ struct SCollectionBookItem
     LString     str44;          // +44 column 8 (converted to ANSI)
 };
 
-C_ASSERT(FIELD_OFFSET(SCollectionBookItem, dwValue20) == 0x20);
-C_ASSERT(FIELD_OFFSET(SCollectionBookItem, str28) == 0x28);
-C_ASSERT(FIELD_OFFSET(SCollectionBookItem, str44) == 0x44);
-C_ASSERT(sizeof(SCollectionBookItem) == 0x60);
+C_ASSERT(FIELD_OFFSET(SCollectionBookItem, dwValue20) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(FIELD_OFFSET(SCollectionBookItem, str28) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(FIELD_OFFSET(SCollectionBookItem, str44) == (sizeof(void*) == 8 ? 80 : 0x44));
+C_ASSERT(sizeof(SCollectionBookItem) == (sizeof(void*) == 8 ? 112 : 0x60));

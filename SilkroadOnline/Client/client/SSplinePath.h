@@ -66,13 +66,13 @@ struct SSplinePath
     float             out[4];      // +0x34  Evaluate result buffer
 };
 
-C_ASSERT(offsetof(SSplinePath, preXform)   == 0x0C);
-C_ASSERT(offsetof(SSplinePath, interp)     == 0x10);
-C_ASSERT(offsetof(SSplinePath, cacheProxy) == 0x14);
-C_ASSERT(offsetof(SSplinePath, cacheNode)  == 0x18);
-C_ASSERT(offsetof(SSplinePath, maxPoints)  == 0x1C);
-C_ASSERT(offsetof(SSplinePath, pointCount) == 0x20);
-C_ASSERT(offsetof(SSplinePath, points)     == 0x24);
-C_ASSERT(offsetof(SSplinePath, cacheIndex) == 0x30);
-C_ASSERT(offsetof(SSplinePath, out)        == 0x34);
-C_ASSERT(sizeof(SSplinePath)               == 0x44);
+C_ASSERT(offsetof(SSplinePath, preXform) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SSplinePath, interp) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(SSplinePath, cacheProxy) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SSplinePath, cacheNode) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(SSplinePath, maxPoints) == (sizeof(void*) == 8 ? 48 : 0x1C));
+C_ASSERT(offsetof(SSplinePath, pointCount) == (sizeof(void*) == 8 ? 52 : 0x20));
+C_ASSERT(offsetof(SSplinePath, points) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(SSplinePath, cacheIndex) == (sizeof(void*) == 8 ? 72 : 0x30));
+C_ASSERT(offsetof(SSplinePath, out) == (sizeof(void*) == 8 ? 76 : 0x34));
+C_ASSERT(sizeof(SSplinePath) == (sizeof(void*) == 8 ? 96 : 0x44));

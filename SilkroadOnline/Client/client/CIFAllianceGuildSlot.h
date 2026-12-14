@@ -56,11 +56,11 @@ private:
     CIFAllianceGuildSlot& operator=(const CIFAllianceGuildSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFAllianceGuildSlot) == 0x518);
-C_ASSERT(offsetof(CIFAllianceGuildSlot, m_dwGuildId) == 0x508);
-C_ASSERT(offsetof(CIFAllianceGuildSlot, m_pMark)     == 0x50C);
-C_ASSERT(offsetof(CIFAllianceGuildSlot, m_pName)     == 0x510);
-C_ASSERT(offsetof(CIFAllianceGuildSlot, m_pInfo)     == 0x514);
+C_ASSERT(sizeof(CIFAllianceGuildSlot) == (sizeof(void*) == 8 ? 1480 : 0x518));
+C_ASSERT(offsetof(CIFAllianceGuildSlot, m_dwGuildId) == (sizeof(void*) == 8 ? 1448 : 0x508));
+C_ASSERT(offsetof(CIFAllianceGuildSlot, m_pMark) == (sizeof(void*) == 8 ? 1456 : 0x50C));
+C_ASSERT(offsetof(CIFAllianceGuildSlot, m_pName) == (sizeof(void*) == 8 ? 1464 : 0x510));
+C_ASSERT(offsetof(CIFAllianceGuildSlot, m_pInfo) == (sizeof(void*) == 8 ? 1472 : 0x514));
 
 // 0x00EEB3C8: the CIFAllianceGuildSlot runtime-class record (defined in CIFAllianceGuildSlot.cpp).
 extern SGWndRuntimeClass g_CIFAllianceGuildSlotRuntimeClass;

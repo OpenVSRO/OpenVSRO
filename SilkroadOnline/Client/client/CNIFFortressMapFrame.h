@@ -43,7 +43,7 @@ public:
     virtual char DispatchInputTree(MSG* pMsg);
     // slot 23 (0x5A3A90): the world map's show / hide; hidden: the refresh timer stops; shown with
     // +0x7B5 set: it runs.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 51 (0x5A3B00): in the large size the view is 608 x 386 at (3, 2) inside the window.
     virtual void UpdateViewport();
 
@@ -74,9 +74,9 @@ private:
     CNIFFortressMapFrame& operator=(const CNIFFortressMapFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFFortressMapFrame) == 0x22A08);
-C_ASSERT(offsetof(CNIFFortressMapFrame, m_map229F4)        == 0x229F4);
-C_ASSERT(offsetof(CNIFFortressMapFrame, m_pLastSelection) == 0x22A00);
+C_ASSERT(sizeof(CNIFFortressMapFrame) == (sizeof(void*) == 8 ? 147752 : 0x22A08));
+C_ASSERT(offsetof(CNIFFortressMapFrame, m_map229F4) == (sizeof(void*) == 8 ? 147720 : 0x229F4));
+C_ASSERT(offsetof(CNIFFortressMapFrame, m_pLastSelection) == (sizeof(void*) == 8 ? 147736 : 0x22A00));
 
 // 0x00EE85C8: the CNIFFortressMapFrame runtime-class record (defined in CNIFFortressMapFrame.cpp).
 extern SGWndRuntimeClass g_CNIFFortressMapFrameRuntimeClass;

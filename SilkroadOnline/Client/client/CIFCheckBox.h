@@ -72,9 +72,9 @@ private:
     CIFCheckBox& operator=(const CIFCheckBox&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCheckBox) == 0x370);
-C_ASSERT(offsetof(CIFCheckBox, m_bChecked) == 0x36C);
-C_ASSERT(offsetof(CIFCheckBox, m_bEnabled) == 0x36D);
+C_ASSERT(sizeof(CIFCheckBox) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFCheckBox, m_bChecked) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFCheckBox, m_bEnabled) == (sizeof(void*) == 8 ? 1009 : 0x36D));
 
 // 0x00EE9848: the CIFCheckBox runtime-class record (defined in CIFCheckBox.cpp).
 extern SGWndRuntimeClass g_CIFCheckBoxRuntimeClass;

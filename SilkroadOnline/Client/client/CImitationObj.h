@@ -46,7 +46,7 @@ public:
     // flag, MESSAGE_SELECTION with the display flags.
     virtual void Update();
     // slot 15 (0x9C3BC0): MESSAGE_SELECTION: non-zero parameter starts the pulse, zero stops it.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // slot 27 (0x9C3D90): stop the pulse, recompute the world position and model height, set the
     // placement matrix (the yaw and the world position) and take over the model's bounding box.
     virtual void ApplySpawnPosition();
@@ -99,18 +99,18 @@ private:
     CImitationObj& operator=(const CImitationObj&); // not defined
 };
 
-C_ASSERT(sizeof(CImitationObj) == 0x2C4);
-C_ASSERT(offsetof(CImitationObj, m_bounds)          == 0x254);
-C_ASSERT(offsetof(CImitationObj, m_matTransform)    == 0x26C);
-C_ASSERT(offsetof(CImitationObj, m_dwPulseFlags)    == 0x2AC);
-C_ASSERT(offsetof(CImitationObj, m_dwUnknown2B0)    == 0x2B0);
-C_ASSERT(offsetof(CImitationObj, m_dwPulseInterval) == 0x2B4);
-C_ASSERT(offsetof(CImitationObj, m_byPulseValue)    == 0x2B8);
-C_ASSERT(offsetof(CImitationObj, m_byPulseMax)      == 0x2B9);
-C_ASSERT(offsetof(CImitationObj, m_byPulseMin)      == 0x2BA);
-C_ASSERT(offsetof(CImitationObj, m_byPulseStep)     == 0x2BB);
-C_ASSERT(offsetof(CImitationObj, m_pEventZone)      == 0x2BC);
-C_ASSERT(offsetof(CImitationObj, m_nItemSlot)       == 0x2C0);
+C_ASSERT(sizeof(CImitationObj) == (sizeof(void*) == 8 ? 872 : 0x2C4));
+C_ASSERT(offsetof(CImitationObj, m_bounds) == (sizeof(void*) == 8 ? 752 : 0x254));
+C_ASSERT(offsetof(CImitationObj, m_matTransform) == (sizeof(void*) == 8 ? 776 : 0x26C));
+C_ASSERT(offsetof(CImitationObj, m_dwPulseFlags) == (sizeof(void*) == 8 ? 840 : 0x2AC));
+C_ASSERT(offsetof(CImitationObj, m_dwUnknown2B0) == (sizeof(void*) == 8 ? 844 : 0x2B0));
+C_ASSERT(offsetof(CImitationObj, m_dwPulseInterval) == (sizeof(void*) == 8 ? 848 : 0x2B4));
+C_ASSERT(offsetof(CImitationObj, m_byPulseValue) == (sizeof(void*) == 8 ? 852 : 0x2B8));
+C_ASSERT(offsetof(CImitationObj, m_byPulseMax) == (sizeof(void*) == 8 ? 853 : 0x2B9));
+C_ASSERT(offsetof(CImitationObj, m_byPulseMin) == (sizeof(void*) == 8 ? 854 : 0x2BA));
+C_ASSERT(offsetof(CImitationObj, m_byPulseStep) == (sizeof(void*) == 8 ? 855 : 0x2BB));
+C_ASSERT(offsetof(CImitationObj, m_pEventZone) == (sizeof(void*) == 8 ? 856 : 0x2BC));
+C_ASSERT(offsetof(CImitationObj, m_nItemSlot) == (sizeof(void*) == 8 ? 864 : 0x2C0));
 
 // 0x00EEF64C: the CImitationObj runtime-class record (defined in CImitationObj.cpp).
 struct SGWndRuntimeClass;

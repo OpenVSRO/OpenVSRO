@@ -22,7 +22,7 @@ struct SShopGroupRecord
     LWString    strNameStrID;   // +20 UIIT_STT_SILKMALL_CONSUMPTION (text table key)
 };
 
-C_ASSERT(sizeof(SShopGroupRecord) == 0x3C);
+C_ASSERT(sizeof(SShopGroupRecord) == (sizeof(void*) == 8 ? 72 : 0x3C));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -46,4 +46,4 @@ public:
     SShopGroupRecord m_Data;     // +04
 };
 
-C_ASSERT(sizeof(CShopGroupData) == 0x40);
+C_ASSERT(sizeof(CShopGroupData) == (sizeof(void*) == 8 ? 80 : 0x40));

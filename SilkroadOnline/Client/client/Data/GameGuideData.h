@@ -30,9 +30,9 @@ struct SGameGuideRecord
 };
 
 C_ASSERT(FIELD_OFFSET(SGameGuideRecord, dwColumn5) == 0x08);
-C_ASSERT(FIELD_OFFSET(SGameGuideRecord, strColumn6) == 0x0C);
-C_ASSERT(FIELD_OFFSET(SGameGuideRecord, strTitleStrID) == 0x28);
-C_ASSERT(sizeof(SGameGuideRecord) == 0x44);
+C_ASSERT(FIELD_OFFSET(SGameGuideRecord, strColumn6) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(FIELD_OFFSET(SGameGuideRecord, strTitleStrID) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(sizeof(SGameGuideRecord) == (sizeof(void*) == 8 ? 80 : 0x44));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -55,5 +55,5 @@ public:
     SGameGuideRecord m_Data;    // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CGameGuideData, m_Data) == 0x04);
-C_ASSERT(sizeof(CGameGuideData) == 0x48);
+C_ASSERT(FIELD_OFFSET(CGameGuideData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CGameGuideData) == (sizeof(void*) == 8 ? 88 : 0x48));

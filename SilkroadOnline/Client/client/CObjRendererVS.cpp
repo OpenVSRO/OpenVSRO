@@ -880,8 +880,8 @@ void CObjRendererVS::RenderObjects(int nCount, const LVector<SRenderItem>::Type*
                                                           : static_cast<const D3DXMATRIX*>(pObject->GetTransform());
             if (pObject->m_flags & 4)
                 g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
-            else if (!(nCallbackFlags & 1) && pObject->m_auxiliaryValue)
-                SetLight(reinterpret_cast<const D3DLIGHT9*>(pObject->m_auxiliaryValue));   // the model's own light
+            else if (!(nCallbackFlags & 1) && pObject->m_pAuxiliaryLight)
+                SetLight(reinterpret_cast<const D3DLIGHT9*>(pObject->m_pAuxiliaryLight));   // the model's own light
             if (m_pModDriver)
                 ResetRenderPassCounter();
 

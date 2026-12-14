@@ -55,7 +55,7 @@ public:
     // vtable slot 1 (0xBFB580) — overrides CPrim::OnQueryName: open the archive named by the base, read the
     // bone-branch record set, instantiate each child primitive (CPrim::CreatePrimByFormat) into
     // CPrim::m_elements, then link the hierarchy. Returns 1 on success, 0 on failure.
-    virtual int OnQueryName(void* pNamePath, int nContext);
+    virtual int OnQueryName(void* pNamePath, INT_PTR nContext);
 
     // vtable slot 3 (0xBFA0F0) — overrides CPrim::WriteToArchive: write the base prim name, then append
     // the mesh-name string (length prefix + bytes). Returns 1.
@@ -104,7 +104,7 @@ public:
     static DWORD* InitTreeNodeD(DWORD* pNode);
 
     // 0xBF9EC0: checked std::vector<int>::operator[] (returns element a2, validating the index).
-    static int VectorAt(DWORD* pVec, unsigned int index);
+    static INT_PTR VectorAt(const CPrim* pPrim, unsigned int index);
 
     // 0xBF9F80 / 0xBFA0C0 / 0xBFA0E0 / 0xBF9F40: trivial emitted template bodies (iterator/allocator
     // constructs that return their object). Retained at their original addresses for coverage.

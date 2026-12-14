@@ -17,4 +17,4 @@ public:
     virtual ~CEFGlobal();
 };
 
-C_ASSERT(sizeof(CEFGlobal) == 4);
+C_ASSERT(sizeof(CEFGlobal) == (sizeof(void*) == 8 ? 8 : 4));

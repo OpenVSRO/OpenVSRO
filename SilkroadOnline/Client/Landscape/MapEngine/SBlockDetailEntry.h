@@ -46,4 +46,4 @@ C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, fade)        == 0x44);
 C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, ab51)        == 0x51);
 C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, fBrightness) == 0x55);
 C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, pModel)      == 0x59);
-C_ASSERT(sizeof(SBlockDetailEntry) == 93);
+C_ASSERT(sizeof(SBlockDetailEntry) == (sizeof(void*) == 8 ? 97 : 93));

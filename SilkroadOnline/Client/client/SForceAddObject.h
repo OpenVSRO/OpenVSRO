@@ -22,9 +22,9 @@ struct SForceAddObject
     DWORD       dwKey;          // +38 dwFortressID | byValue30 << 24 | byValue31 << 16
 };
 
-C_ASSERT(FIELD_OFFSET(SForceAddObject, byRegionX) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SForceAddObject, vPos) == 0x20);
-C_ASSERT(FIELD_OFFSET(SForceAddObject, fAngle) == 0x2C);
-C_ASSERT(FIELD_OFFSET(SForceAddObject, byValue30) == 0x30);
-C_ASSERT(FIELD_OFFSET(SForceAddObject, dwFortressID) == 0x34);
-C_ASSERT(sizeof(SForceAddObject) == 0x3C);
+C_ASSERT(FIELD_OFFSET(SForceAddObject, byRegionX) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(FIELD_OFFSET(SForceAddObject, vPos) == (sizeof(void*) == 8 ? 36 : 0x20));
+C_ASSERT(FIELD_OFFSET(SForceAddObject, fAngle) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(FIELD_OFFSET(SForceAddObject, byValue30) == (sizeof(void*) == 8 ? 52 : 0x30));
+C_ASSERT(FIELD_OFFSET(SForceAddObject, dwFortressID) == (sizeof(void*) == 8 ? 56 : 0x34));
+C_ASSERT(sizeof(SForceAddObject) == (sizeof(void*) == 8 ? 64 : 0x3C));

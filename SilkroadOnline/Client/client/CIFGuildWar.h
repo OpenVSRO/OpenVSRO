@@ -128,15 +128,15 @@ private:
     CIFGuildWar& operator=(const CIFGuildWar&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGuildWar) == 0x3A4);
-C_ASSERT(offsetof(CIFGuildWar, m_mapHostileSlots)      == 0x36C);
-C_ASSERT(offsetof(CIFGuildWar, m_dwSelectedSlotId)     == 0x378);
-C_ASSERT(offsetof(CIFGuildWar, m_bSortHostileByName)   == 0x37C);
-C_ASSERT(offsetof(CIFGuildWar, m_pHostileList)         == 0x384);
-C_ASSERT(offsetof(CIFGuildWar, m_mapContributionSlots) == 0x388);
-C_ASSERT(offsetof(CIFGuildWar, m_bySortMode)           == 0x398);
-C_ASSERT(offsetof(CIFGuildWar, m_ppSortButtons)        == 0x39C);
-C_ASSERT(offsetof(CIFGuildWar, m_pContributionList)    == 0x3A0);
+C_ASSERT(sizeof(CIFGuildWar) == (sizeof(void*) == 8 ? 1088 : 0x3A4));
+C_ASSERT(offsetof(CIFGuildWar, m_mapHostileSlots) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFGuildWar, m_dwSelectedSlotId) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFGuildWar, m_bSortHostileByName) == (sizeof(void*) == 8 ? 1028 : 0x37C));
+C_ASSERT(offsetof(CIFGuildWar, m_pHostileList) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CIFGuildWar, m_mapContributionSlots) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFGuildWar, m_bySortMode) == (sizeof(void*) == 8 ? 1068 : 0x398));
+C_ASSERT(offsetof(CIFGuildWar, m_ppSortButtons) == (sizeof(void*) == 8 ? 1072 : 0x39C));
+C_ASSERT(offsetof(CIFGuildWar, m_pContributionList) == (sizeof(void*) == 8 ? 1080 : 0x3A0));
 
 // 0x00EEB4F0: the CIFGuildWar runtime-class record (defined in CIFGuildWar.cpp).
 extern SGWndRuntimeClass g_CIFGuildWarRuntimeClass;

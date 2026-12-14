@@ -123,11 +123,11 @@ private:
 // 0x00EED954: the CPSOuterInterface runtime-class record (defined in CPSOuterInterface.cpp).
 extern SGWndRuntimeClass g_CPSOuterInterfaceRuntimeClass;
 
-C_ASSERT(sizeof(CPSOuterInterface) == 0x10C);
-C_ASSERT(offsetof(CPSOuterInterface, m_pCamera)              == 0xE0);
-C_ASSERT(offsetof(CPSOuterInterface, m_nState)               == 0xE4);
-C_ASSERT(offsetof(CPSOuterInterface, m_nEntryMode)           == 0xE8);
-C_ASSERT(offsetof(CPSOuterInterface, m_unusedList)           == 0xEC);
-C_ASSERT(offsetof(CPSOuterInterface, m_nInputBlockDepth)     == 0xF8);
-C_ASSERT(offsetof(CPSOuterInterface, m_nInputLockCount)      == 0xFC);
-C_ASSERT(offsetof(CPSOuterInterface, m_inputBlockExceptions) == 0x100);
+C_ASSERT(sizeof(CPSOuterInterface) == (sizeof(void*) == 8 ? 352 : 0x10C));
+C_ASSERT(offsetof(CPSOuterInterface, m_pCamera) == (sizeof(void*) == 8 ? 296 : 0xE0));
+C_ASSERT(offsetof(CPSOuterInterface, m_nState) == (sizeof(void*) == 8 ? 304 : 0xE4));
+C_ASSERT(offsetof(CPSOuterInterface, m_nEntryMode) == (sizeof(void*) == 8 ? 308 : 0xE8));
+C_ASSERT(offsetof(CPSOuterInterface, m_unusedList) == (sizeof(void*) == 8 ? 312 : 0xEC));
+C_ASSERT(offsetof(CPSOuterInterface, m_nInputBlockDepth) == (sizeof(void*) == 8 ? 328 : 0xF8));
+C_ASSERT(offsetof(CPSOuterInterface, m_nInputLockCount) == (sizeof(void*) == 8 ? 332 : 0xFC));
+C_ASSERT(offsetof(CPSOuterInterface, m_inputBlockExceptions) == (sizeof(void*) == 8 ? 336 : 0x100));

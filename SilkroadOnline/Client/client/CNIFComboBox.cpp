@@ -46,7 +46,7 @@ namespace
         int*  pArgument;   // +0x00 (not set)
         int*  pInfo;       // +0x04 pInfo[3] = the selected entry
     };
-    C_ASSERT(sizeof(SSelectionMessage) == 8);
+    C_ASSERT(sizeof(SSelectionMessage) == (sizeof(void*) == 8 ? 16 : 8));
 
     enum { SEL_INFO_DWORDS = 4, SEL_INFO_VALUE = 3 };
 

@@ -4,6 +4,8 @@
 #include "ServerFramework/Trigger.h"            // ServerFramework::CClassTrigger
 #include "SR_GameServer/TimedJob.h"
 
+struct RefSkill;
+
 // ---------------------------------------------------------------------------------------------
 // CTJ_SkillKeeper (vftable 0xB04F2C, 15 slots, 0x30 bytes; ctor 0x6500C0; pool 0xD15A58): a
 // timed skill of a player (a mall buff): Start casts the skill on the owner for the time left,
@@ -14,6 +16,8 @@
 class CTJ_SkillKeeper : public CTimedJob
 {
 public:
+    enum { DEVIL_SPIRIT_JOB = 0x44565350 }; // _TimedJob.Data1; Serial64 stores the equipped item ID.
+    static bool IsDevilSpiritBuff(const RefSkill* skill);
     // 0x6500C0 (__thiscall); the trigger's constructor (CClassTrigger_CTJ_SkillKeeper::ctor
     // 0x656960, chunk 59) sets its slot 1 target to OnTrigger.
     CTJ_SkillKeeper();

@@ -20,4 +20,4 @@ public:
     virtual void Write(const void* pSrc, size_t nSize) = 0;    // slot 8
 };
 
-C_ASSERT(sizeof(IVBStatic) == 4);
+C_ASSERT(sizeof(IVBStatic) == (sizeof(void*) == 8 ? 8 : 4));

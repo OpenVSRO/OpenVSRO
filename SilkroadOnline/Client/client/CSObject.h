@@ -40,6 +40,6 @@ public:
     BYTE    m_abyPad25[3];      // +0x25
 };
 
-C_ASSERT(offsetof(CSObject, m_dwObjectFlags) == 0x20);
-C_ASSERT(offsetof(CSObject, m_byState24)     == 0x24);
-C_ASSERT(sizeof(CSObject) == 0x28);
+C_ASSERT(offsetof(CSObject, m_dwObjectFlags) == (sizeof(void*) == 8 ? 56 : 0x20));
+C_ASSERT(offsetof(CSObject, m_byState24) == (sizeof(void*) == 8 ? 60 : 0x24));
+C_ASSERT(sizeof(CSObject) == (sizeof(void*) == 8 ? 64 : 0x28));

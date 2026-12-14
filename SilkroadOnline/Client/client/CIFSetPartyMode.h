@@ -100,11 +100,11 @@ private:
     CIFSetPartyMode& operator=(const CIFSetPartyMode&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSetPartyMode) == 0x7C8);
-C_ASSERT(offsetof(CIFSetPartyMode, m_pExpMode)  == 0x7B0);
-C_ASSERT(offsetof(CIFSetPartyMode, m_pAutoJoin) == 0x7B8);
-C_ASSERT(offsetof(CIFSetPartyMode, m_pTitle)    == 0x7C0);
-C_ASSERT(offsetof(CIFSetPartyMode, m_pDragArea) == 0x7C4);
+C_ASSERT(sizeof(CIFSetPartyMode) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
+C_ASSERT(offsetof(CIFSetPartyMode, m_pExpMode) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFSetPartyMode, m_pAutoJoin) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
+C_ASSERT(offsetof(CIFSetPartyMode, m_pTitle) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFSetPartyMode, m_pDragArea) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
 
 // 0x00EEAE50: the CIFSetPartyMode runtime-class record (defined in CIFSetPartyMode.cpp).
 extern SGWndRuntimeClass g_CIFSetPartyModeRuntimeClass;

@@ -1,3 +1,4 @@
+#include "project/game_server_paths.h"
 #include "SR_GameServer/AINavDataManager.h"
 
 #include <stdlib.h>
@@ -88,8 +89,8 @@ BYTE CAINavDataManager::LoadNavData()
     char szPattern[0x104];
     char szPath[0x104];
     WIN32_FIND_DATAA findData;
-    GetCurrentDirectoryA(0x104, szDir);
-    _makepath_s(szDir, 0x104, NULL, szDir, "DATA\\navmesh", NULL);
+    const std::string navDirectory = GameServerDataDirectory() + "navmesh";
+    if (StringCchCopyA(szDir, sizeof(szDir), navDirectory.c_str()) != S_OK) return FALSE;
     _makepath_s(szPattern, 0x104, NULL, szDir, "AINavData*.*", NULL);
     HANDLE hFind = FindFirstFileA(szPattern, &findData);
     if (hFind == INVALID_HANDLE_VALUE)
@@ -180,8 +181,8 @@ BYTE CAINavDataManager::LoadSimpleDungeonData(std::vector<WORD>& vecRegionID)
     char szDir[0x104];
     char szFileName[0x104];
     char szPath[0x104];
-    GetCurrentDirectoryA(0x104, szDir);
-    _makepath_s(szDir, 0x104, NULL, szDir, "DATA\\navmesh", NULL);
+    const std::string navDirectory = GameServerDataDirectory() + "navmesh";
+    if (StringCchCopyA(szDir, sizeof(szDir), navDirectory.c_str()) != S_OK) return FALSE;
     CFStream file;
     BYTE byVersion = 0;
     DWORD dwOffset = 0;

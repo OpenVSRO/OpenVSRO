@@ -43,18 +43,15 @@ public:
     // lua_newstate with the default allocator, then the panic function sub_9C2680 stored in the
     // global state +0x58). Both members point to it.
     void Open();
-    // sub_976590 (state in esi, returns it): the constructor; its only callers are the dynamic
-    // initializers of the two global states (0xACF520 g_QuestScriptState, 0xAD1060
-    // g_EventScriptState). Like Open, but only m_pMainState gets the new state (luaL_newstate
-    // inlined), and every standard library is opened into it (luaL_openlibs). The members are
-    // not set first: the check relies on the zero-filled static storage of the globals.
+    // Initialize both owners before opening the standard libraries. Global accessors below
+    // construct the interpreter on first use, avoiding cross-translation-unit init order.
     CScriptState();
     // sub_9765C0 (state in eax; the atexit destructors 0xAD3940 / 0xAD7AD0 of the two globals):
-    // lua_close of m_pMainState when there is one (m_pState is left alone).
+    // Owns the main and temporary states; each interpreter is closed exactly once.
     ~CScriptState();
 
     // 0x976640 (__cdecl, only for the event scripts' state 0xD67548: the object is a constant
-    // in the original): lua_close of m_pState. Members stay as they are.
+    // in the original): closes the temporary state and clears aliases; repeated calls are safe.
     void Close();
 
     // sub_976C20 (function in eax, state in ebx, name in edi): lua_register of the function
@@ -97,16 +94,18 @@ public:
     lua_State*  m_pState;       // +04
 };
 
-C_ASSERT(sizeof(CScriptState) == 8);
+C_ASSERT(sizeof(CScriptState) == (sizeof(void*) == 8 ? 16 : 8));
 
 // 0xD67548: the event scripts' state (dynamic initializer 0xAD1060: constructed with the standard
 // libraries in m_pMainState; atexit destructor 0xAD7AD0).
-extern CScriptState g_EventScriptState;
+CScriptState& GetEventScriptState();
+#define g_EventScriptState (GetEventScriptState())
 
 // 0xD23718: the quest scripts' state (QuestManager / QuestScriptLua; dynamic initializer
 // 0xACF520: constructed with the standard libraries in m_pMainState; atexit destructor
 // 0xAD3940).
-extern CScriptState g_QuestScriptState;
+CScriptState& GetQuestScriptState();
+#define g_QuestScriptState (GetQuestScriptState())
 
 // sub_976670: the script file of a path: <drive><dir><name>.LUA when it exists, else
 // <drive><dir><name>.sct.

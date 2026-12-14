@@ -1199,15 +1199,15 @@ void CLogBuilder::FillItemSerial(_LogItem* pLog, CGItem* pItem, CGItem* pFrom, C
         break;
     case 122:
     case 123:
-        // BUG(GS-382): the original stores edx:eax of the BOOL slot 37; the high DWORD is
-        // register garbage there and 0 here.
+        // The composite job passes its record as the parameter. Slot 37 returns both
+        // halves of Serial64 (0x8240A0) for character and pet records.
         if (pParam)
-            SetLogSerial(pLog, GObj_Cast(pParam)->IsTeleportGate());
+            SetLogSerial(pLog, reinterpret_cast<ITimedJobCommonData*>(pParam)->GetSerial64());
         break;
     case 100: case 101: case 102: case 103: case 104: case 111:
-        // BUG(GS-382): as above.
+        // Premium and skill jobs pass their record in the item argument.
         if (pItem)
-            SetLogSerial(pLog, GObj_Cast(pItem)->IsTeleportGate());
+            SetLogSerial(pLog, reinterpret_cast<ITimedJobCommonData*>(pItem)->GetSerial64());
         break;
     case 151:
     case 152:
@@ -1430,6 +1430,9 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
                              GetRemainGold(pChar)) != S_OK)
             return AssertFalse();
         CopyValueToGold(pLog);
+        // Not in the original (fix): the original leaves the STORAGE_UPDATE address LogStorageUpdate passes in
+        // the data field; a gold move of the chest or the guild chest has no item, so 0 is logged.
+        pLog->m_dwData = 0;
         break;
     }
 
@@ -1623,7 +1626,10 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
     case 42:
         if (!pTo)
             return AssertFalse();
-        pLog->m_dwRefItemID = GObj_Cast(pTo)->GetRefObjID();
+        // Not in the original (fix): the original sets only the reference ID, so the data field keeps the
+        // STORAGE_UPDATE address LogStorageUpdate passes in it (read by case 32). The bought-back
+        // item's Data column is logged, as for most item operations.
+        SetItemRefAndData(pLog, pTo);
         break;
 
     case 50:
@@ -1705,7 +1711,7 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
         }
         else
         {
-            if (StringCchPrintfA(szText, sizeof(szText), "%d", (WORD)pFrom->GetStockCount()) != S_OK)
+            if (StringCchPrintfA(szText, sizeof(szText), "%d", pFrom->GetStockCount()) != S_OK)
                 return AssertFalse();
         }
         pLog->m_dwRefItemID = GObj_Cast(pFrom)->GetRefObjID();
@@ -1957,54 +1963,62 @@ BOOL CLogBuilder::FillItemLog(CGItem* pItem, const void* pParam, _LogItem* pLog,
     }
 
     case 100: case 102: case 103: case 104:
-        if (!pItem)
+    {
+        ITimedJobCommonData* pJob = reinterpret_cast<ITimedJobCommonData*>(pItem);
+        if (!pJob)
             break;
-        pLog->m_dwRefItemID = GObj_Cast(pItem)->IsBolt();
-        pLog->m_dwData = GObj_Cast(pItem)->IsMPPotion();
+        pLog->m_dwRefItemID = pJob->GetJobID();
+        pLog->m_dwData = pJob->GetData1();
         pLog->m_abyStorageOpFromTo[2] = (BYTE)pLog->m_dw64;
         break;
+    }
 
     case 101:
     {
-        if (!pItem)
+        ITimedJobCommonData* pJob = reinterpret_cast<ITimedJobCommonData*>(pItem);
+        if (!pJob)
             break;
-        const BYTE* pRefObj = (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(GObj_Cast(pItem)->IsBolt());
-        pLog->m_dwRefItemID = GObj_Cast(pItem)->IsBolt();
-        pLog->m_dwData = GObj_Cast(pItem)->IsMPPotion();
+        const BYTE* pRefObj = (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(pJob->GetJobID());
+        pLog->m_dwRefItemID = pJob->GetJobID();
+        pLog->m_dwData = pJob->GetData1();
         DWORD dwPacked;
         if (pLog->m_abyStorageOpFromTo[2] <= 1)
-            dwPacked = MakeLong((WORD)GObj_Cast(pItem)->IsElixir(), 0);
+            dwPacked = MakeLong((WORD)pJob->GetData2(), 0);
         else
-            dwPacked = MakeLong((WORD)GObj_Cast(pItem)->IsElixir(),
+            dwPacked = MakeLong((WORD)pJob->GetData2(),
                                 (WORD)(*(const int*)(pRefObj + 0x2E0) / 1000));
         if ((int)pLog->m_abyStorageOpFromTo[2] > (int)pLog->m_dw64)
             pLog->m_abyStorageOpFromTo[3] = (BYTE)(pLog->m_abyStorageOpFromTo[2] - (BYTE)pLog->m_dw64);
         else
             pLog->m_abyStorageOpFromTo[3] = 0;
-        if (StringCchPrintfA(szText, sizeof(szText), "%d,%d(%I64d)", GObj_Cast(pItem)->IsElixir(),
+        if (StringCchPrintfA(szText, sizeof(szText), "%d,%d(%I64d)", pJob->GetData2(),
                              dwPacked, pLog->m_n68) != S_OK)
             return AssertFalse();
         break;
     }
 
     case 111:
-        if (!pItem)
+    {
+        ITimedJobCommonData* pJob = reinterpret_cast<ITimedJobCommonData*>(pItem);
+        if (!pJob)
             break;
         pLog->m_dwRefItemID = (DWORD)pLog->m_n68;
         pLog->m_n68 = 0;
-        pLog->m_dwData = GObj_Cast(pItem)->IsHPPotion();
+        pLog->m_dwData = pJob->GetTimeToKeep();
         break;
+    }
 
     case 125:
     case 126:
     case 127:
     {
-        if (!pItem)
+        ITimedJobCommonData* pJob = reinterpret_cast<ITimedJobCommonData*>(pItem);
+        if (!pJob)
             break;
-        pLog->m_dwRefItemID = GObj_Cast(pItem)->IsBolt();
-        pLog->m_dwData = GObj_Cast(pItem)->IsMPPotion();
-        DWORD dwParamValue = GObj_Cast(pItem)->IsElixir();
-        DWORD dwEndTime = GObj_Cast(pItem)->IsHPPotion();
+        pLog->m_dwRefItemID = pJob->GetJobID();
+        pLog->m_dwData = pJob->GetData1();
+        DWORD dwParamValue = pJob->GetData2();
+        DWORD dwEndTime = pJob->GetTimeToKeep();
         if (StringCchPrintfA(szText, sizeof(szText), "ParamValue : %d, End Time : %d",
                              dwParamValue, GetSecondsUntil(dwEndTime)) != S_OK)
             return AssertFalse();
@@ -2229,9 +2243,8 @@ void trs_wait_response::Fail(WORD wError)
         CGuildManager::OnTrsFailed(this, wError);
         break;
     case 9:
-        // BUG(GS-311): the error is cut to its low byte (0x680E of the timeout becomes 0x0E).
         GetSingleton_CTrainingCampManager();
-        CTrainingCampManager::OnTrsFailed(this, (WORD)(BYTE)wError);
+        CTrainingCampManager::OnTrsFailed(this, wError);
         break;
     default:
         BSAssertFail();

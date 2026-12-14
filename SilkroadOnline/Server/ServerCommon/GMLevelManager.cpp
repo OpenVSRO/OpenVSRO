@@ -68,7 +68,7 @@ BYTE CGMLevelManager::FindGMLevelByIP(DWORD dwIP)
     // second (the address looked up in that group).
     for (int i = 5; i >= 0; --i)
     {
-        if (PrivIPMap_ContainsIP((BYTE)dwIP, m_adwIPGroup[i]))
+        if (m_adwIPGroup[i] && PrivIPMap_ContainsIP((BYTE)dwIP, m_adwIPGroup[i]))
             return (BYTE)(i + 1);
     }
     return 0;

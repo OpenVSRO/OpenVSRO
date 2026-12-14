@@ -19,5 +19,5 @@ struct SSkillEffectPhaseTable
     LVector<SSkillEffectPhaseGroup*>::Type  vecGroups;       // +0x00
     SSkillEffectPhaseGroup*                 pDefaultGroup;   // +0x10 never finalised (nothing reads it); freed with the table
 };
-C_ASSERT(sizeof(SSkillEffectPhaseTable) == 0x14);
-C_ASSERT(offsetof(SSkillEffectPhaseTable, pDefaultGroup) == 0x10);
+C_ASSERT(sizeof(SSkillEffectPhaseTable) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SSkillEffectPhaseTable, pDefaultGroup) == (sizeof(void*) == 8 ? 24 : 0x10));

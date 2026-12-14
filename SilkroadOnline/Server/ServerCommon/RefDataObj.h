@@ -296,7 +296,7 @@ public:
     // equipment, 0 for everything else.
     BOOL IsValidDurabilityOrStack(DWORD dwValue) const;     // 0x51ADC0
     // RefObjItem::GetDurabilityRange (0x51ae20): accessories 1..1, TypeID 3/1/13/4 0..0, other
-    // equipment the Dur bounds (truncated); nothing for a non-equipment object.
+    // equipment the Dur bounds (truncated); 0..0 for a non-equipment object.
     void GetDurabilityRange(int& nMin, int& nMax) const;    // 0x51AE20
     // RefObjItem::IsValidDurability (0x51aef0).
     BOOL IsValidDurability(DWORD dwValue) const;            // 0x51AEF0

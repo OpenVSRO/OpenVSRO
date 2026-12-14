@@ -77,6 +77,8 @@ public:
             AllocItemBlock();
             p = PopFree();
         }
+        if (!p)
+            return NULL;
         ++m_nInUse;
         return p;
     }
@@ -104,7 +106,7 @@ public:
     // Adds one block when the free list is empty.
     BOOL AllocItemBlock()
     {
-        if (m_FreeQue.GetSize())
+        if (m_nItemsPerBlock <= 0 || m_FreeQue.GetSize())
             return FALSE;
 
         int n = m_nItemsPerBlock;
@@ -126,6 +128,9 @@ public:
         for (typename BlockList::iterator it = m_Blocks.begin(); it != m_Blocks.end(); ++it)
             delete[] *it;
         m_Blocks.clear();
+        m_FreeQue.m_Que.clear();
+        m_nInUse = 0;
+        m_nCapacity = 0;
     }
 
     void GetStats(DWORD& dwTotal, DWORD& dwUsed, DWORD& dwFree)
@@ -134,7 +139,7 @@ public:
         dwUsed = m_nInUse;
         if (m_nInUse > m_nCapacity)
             BSAssertFail();
-        dwFree = dwTotal - dwUsed;
+        dwFree = dwTotal >= dwUsed ? dwTotal - dwUsed : 0;
     }
 
     typedef std::list<T*, typename BSAlloc<T*>::Type> BlockList;

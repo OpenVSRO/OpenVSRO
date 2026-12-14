@@ -46,7 +46,7 @@ public:
     virtual void* GetSharedDispatchMetadata();
     // slot 23 (0x5BF6D0): on show, ask for the letter list (unless loaded) and switch the letter alarm
     // icon off; the guild letter buttons by the guild level; then CNIFWnd::SetVisible.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 36 (0x5C3670): the wheel scrolls the list by one step, the rows and the selection are
     // refreshed (also for a zero delta); handled.
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);
@@ -182,20 +182,20 @@ private:
     CNIFLetter& operator=(const CNIFLetter&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFLetter) == 0x7F8);
-C_ASSERT(offsetof(CNIFLetter, m_pCount)            == 0x78C);
-C_ASSERT(offsetof(CNIFLetter, m_byComposeMode)     == 0x790);
-C_ASSERT(offsetof(CNIFLetter, m_pDetail)           == 0x794);
-C_ASSERT(offsetof(CNIFLetter, m_pMultiLetter)      == 0x7A0);
-C_ASSERT(offsetof(CNIFLetter, m_pScrollBar)        == 0x7AC);
-C_ASSERT(offsetof(CNIFLetter, m_by7B0)             == 0x7B0);
-C_ASSERT(offsetof(CNIFLetter, m_bDateDescending)   == 0x7B2);
-C_ASSERT(offsetof(CNIFLetter, m_pSelectedSlot)     == 0x7B4);
-C_ASSERT(offsetof(CNIFLetter, m_dwSelectedIndex)   == 0x7B8);
-C_ASSERT(offsetof(CNIFLetter, m_listSlots)         == 0x7BC);
-C_ASSERT(offsetof(CNIFLetter, m_vecSlots)          == 0x7C8);
-C_ASSERT(offsetof(CNIFLetter, m_vecLetters)        == 0x7D8);
-C_ASSERT(offsetof(CNIFLetter, m_vecSortedLetters)  == 0x7E8);
+C_ASSERT(sizeof(CNIFLetter) == (sizeof(void*) == 8 ? 2312 : 0x7F8));
+C_ASSERT(offsetof(CNIFLetter, m_pCount) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFLetter, m_byComposeMode) == (sizeof(void*) == 8 ? 2136 : 0x790));
+C_ASSERT(offsetof(CNIFLetter, m_pDetail) == (sizeof(void*) == 8 ? 2144 : 0x794));
+C_ASSERT(offsetof(CNIFLetter, m_pMultiLetter) == (sizeof(void*) == 8 ? 2168 : 0x7A0));
+C_ASSERT(offsetof(CNIFLetter, m_pScrollBar) == (sizeof(void*) == 8 ? 2192 : 0x7AC));
+C_ASSERT(offsetof(CNIFLetter, m_by7B0) == (sizeof(void*) == 8 ? 2200 : 0x7B0));
+C_ASSERT(offsetof(CNIFLetter, m_bDateDescending) == (sizeof(void*) == 8 ? 2202 : 0x7B2));
+C_ASSERT(offsetof(CNIFLetter, m_pSelectedSlot) == (sizeof(void*) == 8 ? 2208 : 0x7B4));
+C_ASSERT(offsetof(CNIFLetter, m_dwSelectedIndex) == (sizeof(void*) == 8 ? 2216 : 0x7B8));
+C_ASSERT(offsetof(CNIFLetter, m_listSlots) == (sizeof(void*) == 8 ? 2224 : 0x7BC));
+C_ASSERT(offsetof(CNIFLetter, m_vecSlots) == (sizeof(void*) == 8 ? 2240 : 0x7C8));
+C_ASSERT(offsetof(CNIFLetter, m_vecLetters) == (sizeof(void*) == 8 ? 2264 : 0x7D8));
+C_ASSERT(offsetof(CNIFLetter, m_vecSortedLetters) == (sizeof(void*) == 8 ? 2288 : 0x7E8));
 
 // 0x00EE8830: the CNIFLetter runtime-class record (defined in CNIFLetter.cpp).
 extern SGWndRuntimeClass g_CNIFLetterRuntimeClass;

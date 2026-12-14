@@ -236,22 +236,22 @@ private:
     CNIFStallNetwork& operator=(const CNIFStallNetwork&); // not defined
 };
 
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecCategories)     == 0x798);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecSubcategories)  == 0x7A8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecSlots)          == 0x7B8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_listSlots)         == 0x7C8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_pCurrentPage)      == 0x7D4);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecPages)          == 0x7D8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecRequestedPages) == 0x7E8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecSortedEntries)  == 0x7F8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_pSelectedSlot)     == 0x808);
-C_ASSERT(offsetof(CNIFStallNetwork, m_pGoldLabel)        == 0x818);
-C_ASSERT(offsetof(CNIFStallNetwork, m_apSortButtons)     == 0x824);
-C_ASSERT(offsetof(CNIFStallNetwork, m_pBuyBox)           == 0x840);
-C_ASSERT(offsetof(CNIFStallNetwork, m_byCurrentPage)     == 0x844);
-C_ASSERT(offsetof(CNIFStallNetwork, m_dwSearchGroupId)   == 0x848);
-C_ASSERT(offsetof(CNIFStallNetwork, m_bSearchPending)    == 0x84C);
-C_ASSERT(sizeof(CNIFStallNetwork) == 0x850);
+C_ASSERT(offsetof(CNIFStallNetwork, m_vecCategories) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFStallNetwork, m_vecSubcategories) == (sizeof(void*) == 8 ? 2176 : 0x7A8));
+C_ASSERT(offsetof(CNIFStallNetwork, m_vecSlots) == (sizeof(void*) == 8 ? 2200 : 0x7B8));
+C_ASSERT(offsetof(CNIFStallNetwork, m_listSlots) == (sizeof(void*) == 8 ? 2224 : 0x7C8));
+C_ASSERT(offsetof(CNIFStallNetwork, m_pCurrentPage) == (sizeof(void*) == 8 ? 2240 : 0x7D4));
+C_ASSERT(offsetof(CNIFStallNetwork, m_vecPages) == (sizeof(void*) == 8 ? 2248 : 0x7D8));
+C_ASSERT(offsetof(CNIFStallNetwork, m_vecRequestedPages) == (sizeof(void*) == 8 ? 2272 : 0x7E8));
+C_ASSERT(offsetof(CNIFStallNetwork, m_vecSortedEntries) == (sizeof(void*) == 8 ? 2296 : 0x7F8));
+C_ASSERT(offsetof(CNIFStallNetwork, m_pSelectedSlot) == (sizeof(void*) == 8 ? 2320 : 0x808));
+C_ASSERT(offsetof(CNIFStallNetwork, m_pGoldLabel) == (sizeof(void*) == 8 ? 2352 : 0x818));
+C_ASSERT(offsetof(CNIFStallNetwork, m_apSortButtons) == (sizeof(void*) == 8 ? 2376 : 0x824));
+C_ASSERT(offsetof(CNIFStallNetwork, m_pBuyBox) == (sizeof(void*) == 8 ? 2432 : 0x840));
+C_ASSERT(offsetof(CNIFStallNetwork, m_byCurrentPage) == (sizeof(void*) == 8 ? 2440 : 0x844));
+C_ASSERT(offsetof(CNIFStallNetwork, m_dwSearchGroupId) == (sizeof(void*) == 8 ? 2444 : 0x848));
+C_ASSERT(offsetof(CNIFStallNetwork, m_bSearchPending) == (sizeof(void*) == 8 ? 2448 : 0x84C));
+C_ASSERT(sizeof(CNIFStallNetwork) == (sizeof(void*) == 8 ? 2456 : 0x850));
 
 // 0x00EEA82C: the CNIFStallNetwork runtime-class record (defined in CNIFStallNetwork.cpp).
 extern SGWndRuntimeClass g_CNIFStallNetworkRuntimeClass;

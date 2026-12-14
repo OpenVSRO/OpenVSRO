@@ -23,7 +23,7 @@ struct SHostileGuildInfo
     BYTE        bActive;                // +28 factory writes 1
 };
 
-C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, dwHostileGuildID) == 0x08);
-C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, strHostileGuildName) == 0x0C);
-C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, bActive) == 0x28);
-C_ASSERT(sizeof(SHostileGuildInfo) == 0x2C);
+C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, dwHostileGuildID) == (sizeof(void*) == 8 ? 12 : 0x08));
+C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, strHostileGuildName) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, bActive) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(sizeof(SHostileGuildInfo) == (sizeof(void*) == 8 ? 56 : 0x2C));

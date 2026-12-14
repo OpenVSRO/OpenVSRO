@@ -29,10 +29,10 @@ public:
     BYTE     m_byBlue;                      // +0x2F
 };
 
-C_ASSERT(offsetof(SC_TextBoxAdd, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_strText) == 0x10);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_byFont) == 0x2C);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_byRed) == 0x2D);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_byGreen) == 0x2E);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_byBlue) == 0x2F);
-C_ASSERT(sizeof(SC_TextBoxAdd) == 0x30);
+C_ASSERT(offsetof(SC_TextBoxAdd, m_dwId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_TextBoxAdd, m_strText) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(SC_TextBoxAdd, m_byFont) == (sizeof(void*) == 8 ? 64 : 0x2C));
+C_ASSERT(offsetof(SC_TextBoxAdd, m_byRed) == (sizeof(void*) == 8 ? 65 : 0x2D));
+C_ASSERT(offsetof(SC_TextBoxAdd, m_byGreen) == (sizeof(void*) == 8 ? 66 : 0x2E));
+C_ASSERT(offsetof(SC_TextBoxAdd, m_byBlue) == (sizeof(void*) == 8 ? 67 : 0x2F));
+C_ASSERT(sizeof(SC_TextBoxAdd) == (sizeof(void*) == 8 ? 72 : 0x30));

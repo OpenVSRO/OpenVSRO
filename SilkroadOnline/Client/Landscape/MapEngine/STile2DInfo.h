@@ -18,7 +18,7 @@ struct STile2DInfo
     LVector<STile2DObject>::Type    vecObjects;     // +0x3C the "{name index, value}" pairs with a model
 };
 
-C_ASSERT(FIELD_OFFSET(STile2DInfo, strTexture) == 0x1C);
-C_ASSERT(FIELD_OFFSET(STile2DInfo, dwId)       == 0x38);
-C_ASSERT(FIELD_OFFSET(STile2DInfo, vecObjects) == 0x3C);
-C_ASSERT(sizeof(STile2DInfo) == 0x4C);
+C_ASSERT(FIELD_OFFSET(STile2DInfo, strTexture) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(FIELD_OFFSET(STile2DInfo, dwId) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(FIELD_OFFSET(STile2DInfo, vecObjects) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(sizeof(STile2DInfo) == (sizeof(void*) == 8 ? 96 : 0x4C));

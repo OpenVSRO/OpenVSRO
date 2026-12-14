@@ -77,13 +77,13 @@ private:
     CIFStatic& operator=(const CIFStatic&); // not defined
 };
 
-C_ASSERT(sizeof(CIFStatic) == 0x380);
+C_ASSERT(sizeof(CIFStatic) == (sizeof(void*) == 8 ? 1032 : 0x380));
 
 // 0x00EE9720: the CIFStatic runtime-class record (defined in CIFStatic.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIFStaticRuntimeClass;
-C_ASSERT(offsetof(CIFStatic, m_dwOverlayColor) == 0x36C);
-C_ASSERT(offsetof(CIFStatic, m_fTextLeft)      == 0x370);
-C_ASSERT(offsetof(CIFStatic, m_fTextTop)       == 0x374);
-C_ASSERT(offsetof(CIFStatic, m_fTextRight)     == 0x378);
-C_ASSERT(offsetof(CIFStatic, m_fTextBottom)    == 0x37C);
+C_ASSERT(offsetof(CIFStatic, m_dwOverlayColor) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFStatic, m_fTextLeft) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFStatic, m_fTextTop) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFStatic, m_fTextRight) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFStatic, m_fTextBottom) == (sizeof(void*) == 8 ? 1024 : 0x37C));

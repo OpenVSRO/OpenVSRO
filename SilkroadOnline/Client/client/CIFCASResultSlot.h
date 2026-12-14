@@ -71,13 +71,13 @@ private:
     CIFCASResultSlot& operator=(const CIFCASResultSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCASResultSlot) == 0x3CC);
-C_ASSERT(offsetof(CIFCASResultSlot, m_dwRequestId) == 0x36C);
-C_ASSERT(offsetof(CIFCASResultSlot, m_pText)       == 0x370);
-C_ASSERT(offsetof(CIFCASResultSlot, m_pDate)       == 0x374);
-C_ASSERT(offsetof(CIFCASResultSlot, m_strReserved) == 0x378);
-C_ASSERT(offsetof(CIFCASResultSlot, m_strDate)     == 0x394);
-C_ASSERT(offsetof(CIFCASResultSlot, m_strText)     == 0x3B0);
+C_ASSERT(sizeof(CIFCASResultSlot) == (sizeof(void*) == 8 ? 1128 : 0x3CC));
+C_ASSERT(offsetof(CIFCASResultSlot, m_dwRequestId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFCASResultSlot, m_pText) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFCASResultSlot, m_pDate) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFCASResultSlot, m_strReserved) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFCASResultSlot, m_strDate) == (sizeof(void*) == 8 ? 1064 : 0x394));
+C_ASSERT(offsetof(CIFCASResultSlot, m_strText) == (sizeof(void*) == 8 ? 1096 : 0x3B0));
 
 // 0x00EEC848: the CIFCASResultSlot runtime-class record (defined in CIFCASResultSlot.cpp).
 extern SGWndRuntimeClass g_CIFCASResultSlotRuntimeClass;

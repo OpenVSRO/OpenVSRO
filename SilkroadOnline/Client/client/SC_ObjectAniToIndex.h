@@ -25,8 +25,8 @@ public:
     float m_fBlend;                         // +0x18
 };
 
-C_ASSERT(offsetof(SC_ObjectAniToIndex, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectAniToIndex, m_dwAnimation) == 0x10);
-C_ASSERT(offsetof(SC_ObjectAniToIndex, m_bMix) == 0x14);
-C_ASSERT(offsetof(SC_ObjectAniToIndex, m_fBlend) == 0x18);
-C_ASSERT(sizeof(SC_ObjectAniToIndex) == 0x1C);
+C_ASSERT(offsetof(SC_ObjectAniToIndex, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_ObjectAniToIndex, m_dwAnimation) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_ObjectAniToIndex, m_bMix) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_ObjectAniToIndex, m_fBlend) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(sizeof(SC_ObjectAniToIndex) == (sizeof(void*) == 8 ? 40 : 0x1C));

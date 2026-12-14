@@ -368,7 +368,7 @@ void CMainProcess::CheckLoginGameWorld(CGObjPC* pPC, BYTE byMode)
                   GObj_Cast(pPC)->GetCharName(), dwJID, dwCharID);
         return;
     }
-    if (pWorld->CheckEnter(pPC, GObj_Cast(pPC)->GetWorldID(&pos)->wRegionID) == 1)
+    if ((WORD)pWorld->CheckEnter(pPC, GObj_Cast(pPC)->GetWorldID(&pos)->wRegionID) == 1)
         return;
     WORD wWorldID;
     GOBJ_ENTRY_POINT point;

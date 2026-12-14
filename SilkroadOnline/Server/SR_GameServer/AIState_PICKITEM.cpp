@@ -70,7 +70,7 @@ int CAIState_FLEE::Update()
     }
     CGObjChar* pTarget = AI_FindTarget(m_pTactics);
     if ((m_pTactics->CheckValidTarget(pTarget) || OnAIEvent(35, 0, 0) != 2)
-        && AI_Act(m_pTactics, 14, (DWORD)(DWORD_PTR)pTarget, 0) == 1)
+        && AI_Act(m_pTactics, 14, (DWORD_PTR)pTarget, 0) == 1)
     {
         m_dwDuration = 1;
     }
@@ -177,7 +177,7 @@ int CAIState_FOLLOW::Update()
     {
         CGObjChar* pLeader = CGame::FindObjectByID(m_pTactics->m_dw14C);
         if (pLeader && pLeader->GetLifeState() == 1
-            && AI_Act(m_pTactics, 13, (DWORD)(DWORD_PTR)pLeader, 0))
+            && AI_Act(m_pTactics, 13, (DWORD_PTR)pLeader, 0))
         {
             OnAIEvent(36, 0, 0);
         }
@@ -219,7 +219,7 @@ int CAIState_PATROL::Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
 
 int CAIState_PATROL::Update()
 {
-    if (AI_Act(m_pTactics, 15, (DWORD)(DWORD_PTR)&m_aPlace[m_byPlace], 0) == 2)
+    if (AI_Act(m_pTactics, 15, (DWORD_PTR)&m_aPlace[m_byPlace], 0) == 2)
         m_byPlace = (BYTE)((m_byPlace + 1) % 2);
     return 0;
 }

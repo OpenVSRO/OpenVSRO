@@ -7,6 +7,6 @@
 struct SGInterfaceValuePair
 {
     int nFirst;             // +0x00
-    int nSecond;            // +0x04
+    INT_PTR nSecond;            // +0x04
 };
-C_ASSERT(sizeof(SGInterfaceValuePair) == 0x08);
+C_ASSERT(sizeof(SGInterfaceValuePair) == (sizeof(void*) == 8 ? 16 : 0x08));

@@ -1,3 +1,4 @@
+#include "project/game_server_paths.h"
 #include "SR_GameServer/Game.h"
 
 #include "ServerFramework/MonitorGraph.h"          // MonitorGraph_AddCounterLocked
@@ -393,7 +394,7 @@ BOOL ReadGate(const GATE_PARAM_NAMES& names, GAME_POINT* pTarget, const BYTE* pW
     if (!pWorldRef)
         return FALSE;
     int nRegion = 0;
-    const BYTE* pParams = pWorldRef + 0x34;
+    const BYTE* pParams = reinterpret_cast<const BYTE*>(&reinterpret_cast<const RefGameWorld*>(pWorldRef)->ConfigGroupCodeName128);
     if (!GetSingleton_CGameReferenceData()->GetParamInt(names.pszRegion, pParams, &nRegion))
         return FALSE;
     pGate->wRegionID = (WORD)nRegion;
@@ -616,7 +617,8 @@ void CGame::CollectGameServerIDs()
          it != g_pServerBodyList->end(); ++it)
     {
         SERVER_BODY* pBody = *it;
-        if (CompareNoCase(pBody->pModule->szName, "SR_GameServer") == CSTR_EQUAL)
+        if (pBody->pShard == g_pSelfBody->pShard &&
+            CompareNoCase(pBody->pModule->szName, "SR_GameServer") == CSTR_EQUAL)
             mapID.insert(std::make_pair(pBody->wID, 0));
     }
     int nIndex = 1;
@@ -963,13 +965,12 @@ void CGame::OnUnhandledMsg(CMsg* pMsg)
     }
     catch (...)
     {
-        // The opcode is read but the log gets 0.
+        const WORD wOpcode = pMsg ? pMsg->GetOpcode() : 0;
+        const WORD wUnread = pMsg ? pMsg->GetUnreadSize() : 0;
+        LogPrintf(0x2000001, "Game message dispatch failed: opcode=0x%04X unread=%u",
+                  wOpcode, wUnread);
         if (pMsg)
-        {
             pMsg->SkipRemaining();
-            pMsg->GetOpcode();
-        }
-        LogPrintf(0x2000001, " An Exception occurred in CGame::ProcessMessage() MsgID : %x", 0);
     }
 }
 
@@ -1801,7 +1802,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
         nIntegrity = 1;
     if (!MapFindValue(m_mapPCByJID, pEntry->m_Info.dwJID))
         nIntegrity += 2;
-    if (!FindObject(*(DWORD*)((BYTE*)pPC + 8)))
+    if (!FindObject(pPC->GetGameID()))
         nIntegrity += 4;
     if (nIntegrity != 7)
     {
@@ -1816,13 +1817,23 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
     float fEntry = pPC->PrepareWorldEntry();
     GOBJ_PLACE place = ((CGObj*)pPC)->GetPlace();
 
+    const RefRegionRow* pEntryRegion = GetSingleton_CGameReferenceData()->FindRegion(place.wRegionID);
+    LogPrintf(0, "Character region routing: CharID=%u region=%u ownerGS=%u localGS=%u localBody=%u",
+              pPC->GetCharID(), place.wRegionID, pEntryRegion ? pEntryRegion->AssocServer : 0,
+              g_wGameServerIndex, g_pSelfBody->wID);
+    if (!pEntryRegion || pEntryRegion->AssocServer != g_wGameServerIndex)
+    {
+        LogPrintf(0x2000000, "Character entry rejected: region is not owned by this GameServer");
+        return FALSE;
+    }
+
     DWORD dwWorldRegion;
     GOBJ_POSITION pos;
     CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
     if (pWorldMgr->CanReturnTo(GObj_Cast(pPC)->GetWorldID(&pos)->wGameWorldID))
     {
-        // The world of the player's data (+0x34, WORD +0xEC), sub-ID 1.
-        WORD wWorldID = *(WORD*)(*(BYTE**)((BYTE*)pPC + 0x34) + 0xEC);
+        // Restore the saved world with sub-ID 1 through the native record layout.
+        WORD wWorldID = static_cast<CInstancePC*>(pPC->m_pRecord)->WorldID;
         dwWorldRegion = MAKELONG(wWorldID, 1);
     }
     else
@@ -1833,7 +1844,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
 
     if (pEntry->m_byMode == 2 || pEntry->m_byMode == 3)
         GetSingleton_CPartyManager()->RejoinParty(pEntry->m_dwPartyID, pPC);
-    *(DWORD*)((BYTE*)pPC + 0x1CD0) = pEntry->m_dwPartyMatchingID;
+    pPC->m_dwPartyMatchingID = pEntry->m_dwPartyMatchingID;
 
     BYTE byFlag = pEntry->GetEnterFlag();
     if (!GObj_Cast((CGObj*)pPC)->EnterWorld(dwWorldRegion, place, place, fEntry, byFlag))
@@ -1855,7 +1866,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
 
     MapInsertIfAbsent(m_mapPCByCharID, pPC->GetCharID(), pPC);
     MapInsertIfAbsent(m_mapPCByJID, pEntry->m_Info.dwJID, pPC);
-    AddObject((CGObj*)pPC, *(DWORD*)((BYTE*)pPC + 8));
+    AddObject((CGObj*)pPC, pPC->GetGameID());
     m_mapPCByName.insert(GamePCNameMap::value_type(strName, pPC));
     if (lstrlenA(pPC->GetName2()) > 0)
     {
@@ -1864,7 +1875,7 @@ BOOL CGame::EnterWorld(LobbyEntry* pEntry)
     }
     if (pPC->IsGM() == 1)
     {
-        MapInsertIfAbsent(m_map22A8, *(DWORD*)((BYTE*)pPC + 8), pPC);
+        MapInsertIfAbsent(m_map22A8, pPC->GetGameID(), pPC);
         pPC->m_SkillBlock.AddHarmonySkills();
     }
     pPC->OnEnteredWorld();
@@ -1892,7 +1903,7 @@ int CGame::OnPCDisconnected(CGObjPC* pPC)
     if (!pPC)
         return 0;
     DWORD dwJID = GObj_Cast(pPC)->GetJID();
-    DWORD dwID = *(DWORD*)((BYTE*)pPC + 8);
+    DWORD dwID = pPC->GetGameID();
     std::string strName(GObj_Cast(pPC)->GetCharName());
 
     // The player must have left the lobby.
@@ -2191,7 +2202,7 @@ void GameMsg_B11B_RelayToClient(CMsg* pMsg)
         LogPrintf(0x2000001, "pPC is NULL");
         return;
     }
-    if (dwID != *(DWORD*)((BYTE*)pPC + 8))
+    if (dwID != pPC->GetGameID())
     {
         LogPrintf(0x2000001, "PC is not same");
         return;
@@ -2953,6 +2964,7 @@ void GameMsg_BCE6_TempleTeleport(CMsg* pMsg)
             WORD wError;
             GetSingleton_CGameWorldMgr()->ToErrorCode(&wError, &dwResult);
             pPC->SendError(0xB05A, wError);
+            return;
         }
         pPC->OnTeleportRequest(pMsg);
     }
@@ -3335,8 +3347,15 @@ void CGame::InitializeMonitors()
 BOOL CGame::LoadInitialResources()
 {
     // The data path of the map.
-    std::string strPath(g_ServerGlobals.szModuleDir);
-    strPath.append("\\");
+    std::string strPath = GameServerConfiguredRoot("MapDataPath");
+    const std::string mapInfo = strPath + "Data\\navmesh\\mapinfo.mfo";
+    if (strPath.empty() || GetFileAttributesA(mapInfo.c_str()) == INVALID_FILE_ATTRIBUTES)
+    {
+        LogPrintf(0x2000000, "MapDataPath has no Data/navmesh/mapinfo.mfo: %s", strPath.c_str());
+        return FALSE;
+    }
+    LogPrintf(0, "Shared game data: map_root=%s script_root=%s", strPath.c_str(),
+              GameServerScriptDirectory().c_str());
 
     if (!m_Map.Initialize(strPath.c_str()))
     {
@@ -3403,6 +3422,15 @@ BOOL CGame::Initialize()
 
     CollectGameServerIDs();
     g_wGameServerIndex = GetGameServerIndex(g_pSelfBody->wID);
+    const char* expectedIndex = GameConfig_GetValue("GameServerIndex");
+    if (expectedIndex && atoi(expectedIndex) != g_wGameServerIndex)
+    {
+        LogPrintf(0x2000000, "GameServerIndex mismatch: configured=%s certified=%u body=%u",
+                  expectedIndex, g_wGameServerIndex, g_pSelfBody->wID);
+        return FALSE;
+    }
+    LogPrintf(0, "Game instance identity: index=%u body=%u MyPort=%u peers=%Iu",
+              g_wGameServerIndex, g_pSelfBody->wID, g_pSelfBody->wPort, g_mapShardGameServerIndex.size());
     GameInit_ParamDefs();
     GameConfig_LoadRates();
     if (g_pServerFrameWindow && g_bGObjCountEnabled == 1)
@@ -3518,30 +3546,36 @@ BOOL CGame::Initialize()
         }
     }
 
-    // The town guard.
-    const BYTE* pRefObj;
+    const RefObjChar* guard = dynamic_cast<const RefObjChar*>(
+        GetSingleton_CGameReferenceData()->FindRefObjByCodeName("NPC_CH_SOLDIER_EM1"));
+    CDBTable* cosTable = GetSingleton_CShardDB()->GetTable(7);
+    CInstanceCOS* pCOS = guard && cosTable
+        ? static_cast<CInstanceCOS*>(cosTable->CreateRecord()) : NULL;
+    if (pCOS)
     {
-        std::string strCodeName("NPC_CH_SOLDIER_EM1");
-        pRefObj = GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
+        CharData charData;
+        pCOS->InitData();
+        pCOS->SetColumn(&InstanceCOSData::RefCharID, guard->ID);
+        pCOS->SetColumn(&InstanceCOSData::HP, guard->MaxHP);
+        pCOS->SetColumn(&InstanceCOSData::MP, guard->MaxMP);
+        m_pTownGuard = CGObjFactory::CreateNPC(1, pCOS, 0, &charData, 1);
+        if (!m_pTownGuard)
+            cosTable->FreeRecord(pCOS);
+        charData.Clear();
     }
-    CharData charData;
-    CInstanceCOS* pCOS = static_cast<CInstanceCOS*>(
-        GetSingleton_CShardDB()->GetTable(7)->CreateRecord());
-    pCOS->InitData();
-    pCOS->SetColumn(&InstanceCOSData::RefCharID, *(const int*)(pRefObj + 0x08));
-    pCOS->SetColumn(&InstanceCOSData::HP, *(const int*)(pRefObj + 0x19C));
-    pCOS->SetColumn(&InstanceCOSData::MP, *(const int*)(pRefObj + 0x1A0));
-    m_pTownGuard = CGObjFactory::CreateNPC(1, pCOS, 0, &charData, 1);
-    // A guard that could not be made is not used (the original calls it through NULL).
-    if (!m_pTownGuard)
-        LogPrintf(0x2000000, "Can't instantiate town guard [NPC_CH_SOLDIER_MOVE_EM1]");
+    if (m_pTownGuard)
+        static_cast<CGObjChar*>(m_pTownGuard)->OnTownGuardCreated();
     else
-        ((CGObjChar*)((CGObj*)m_pTownGuard))->OnTownGuardCreated();
-    charData.Clear();
+        LogPrintf(0x2000000, "Can't instantiate town guard [NPC_CH_SOLDIER_EM1]");
 
     g_GameScheduleExecutor.m_dw14 = g_bEnableScheduleJobLogFatal;
-    g_GameScheduleExecutor.CreateJobList();                         // sub_9757C0
-    g_GameScheduleExecutor.RegisterDefaultJobs();                   // sub_676490
+    if (!g_GameScheduleExecutor.CreateJobList())                    // sub_9757C0
+    {
+        LogPrintf(0x2000001, "Failed to initialize game schedule job list");
+        return FALSE;
+    }
+    if (g_GameScheduleExecutor.m_pJobList->empty())
+        g_GameScheduleExecutor.RegisterDefaultJobs();               // sub_676490
 
     if (GetSingleton_CMainProcess()->GetShardInfo().bFlagEvent == 1
         && !GetSingleton_CFlagWorldManager()->Initialize())

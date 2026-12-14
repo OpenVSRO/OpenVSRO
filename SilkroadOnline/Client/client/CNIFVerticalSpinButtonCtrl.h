@@ -91,15 +91,15 @@ private:
     CNIFVerticalSpinButtonCtrl& operator=(const CNIFVerticalSpinButtonCtrl&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFVerticalSpinButtonCtrl) == 0x368);
-C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_pDownButton) == 0x348);
-C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_pUpButton)   == 0x34C);
-C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_pLabel)      == 0x350);
-C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_nMax)        == 0x354);
-C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_nMin)        == 0x358);
-C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_nValue)      == 0x35C);
-C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_chUnit)      == 0x360);
-C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_nFormat)     == 0x364);
+C_ASSERT(sizeof(CNIFVerticalSpinButtonCtrl) == (sizeof(void*) == 8 ? 1016 : 0x368));
+C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_pDownButton) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_pUpButton) == (sizeof(void*) == 8 ? 976 : 0x34C));
+C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_pLabel) == (sizeof(void*) == 8 ? 984 : 0x350));
+C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_nMax) == (sizeof(void*) == 8 ? 992 : 0x354));
+C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_nMin) == (sizeof(void*) == 8 ? 996 : 0x358));
+C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_nValue) == (sizeof(void*) == 8 ? 1000 : 0x35C));
+C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_chUnit) == (sizeof(void*) == 8 ? 1004 : 0x360));
+C_ASSERT(offsetof(CNIFVerticalSpinButtonCtrl, m_nFormat) == (sizeof(void*) == 8 ? 1008 : 0x364));
 
 // 0x00EE9318: the CNIFVerticalSpinButtonCtrl runtime-class record (defined in
 // CNIFVerticalSpinButtonCtrl.cpp).

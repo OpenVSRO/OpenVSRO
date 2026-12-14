@@ -283,6 +283,10 @@ bool CGlobalManager::LoadSecurityDescriptions()
     }
     if (query.Execute() < 0)
         return FailSecurityDescriptions(pSettings, pGroups, pGroupIPs);
+    // The account database owns division permissions, including SMC and GM command groups.
+    // The architecture packet may already have supplied records for the same group IDs.
+    CSingleLockBS lock(&g_csCertData, TRUE);
+    CertData_FreeRecordListsAndIPMaps();
     CertData_BuildPrivilegedIPMaps(pGroups, pSettings, pGroupIPs);
     return true;
 }

@@ -86,7 +86,7 @@ int QTutorial2::GiveReward(CBasicQuest* pQuest, IGObj* pPlayer, IGObj* pNPC,
         {
             BYTE abWeapon[4];
             int nIndex = 0;
-            pPlayer->GetEquipedWeaponType((DWORD)(DWORD_PTR)abWeapon, (DWORD)(DWORD_PTR)&nIndex);
+            pPlayer->GetEquipedWeaponType((DWORD_PTR)(DWORD_PTR)abWeapon, (DWORD_PTR)(DWORD_PTR)&nIndex);
             pPlayer->AddItem_EXT(0, RewardSlotItem(pReward, nSlot, nIndex), nCount, &dwResult, 0, 0,
                                  0, 0, 0, 1, 0, 0);
         }
@@ -147,7 +147,7 @@ int QTutorial2::CanPayReward(CBasicQuest* pQuest, IGObj* pPlayer)
         {
             BYTE abWeapon[4];
             int nIndex = 0;
-            pPlayer->GetEquipedWeaponType((DWORD)(DWORD_PTR)abWeapon, (DWORD)(DWORD_PTR)&nIndex);
+            pPlayer->GetEquipedWeaponType((DWORD_PTR)(DWORD_PTR)abWeapon, (DWORD_PTR)(DWORD_PTR)&nIndex);
             pPlayer->AddItem_EXT(0, RewardSlotItem(pReward, nSlot, nIndex), nCount, &dwResult, 0, 0,
                                  1, 0, 0, 1, 0, 0);
         }
@@ -160,7 +160,7 @@ int QTutorial2::CanPayReward(CBasicQuest* pQuest, IGObj* pPlayer)
             return 0;
         ++nStacks;
     }
-    return pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) >= nStacks + 1;
+    return pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwResult) >= nStacks + 1;
 }
 
 // sub_87F200

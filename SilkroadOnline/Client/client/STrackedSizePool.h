@@ -42,10 +42,10 @@ struct STrackedSizePool
     size_t          m_cbLastFreed;      // +0x2C Free
 };
 
-C_ASSERT(offsetof(STrackedSizePool, m_mapLive)        == 0x0C);
-C_ASSERT(offsetof(STrackedSizePool, m_map18)          == 0x18);
-C_ASSERT(offsetof(STrackedSizePool, m_pLastAllocated) == 0x24);
-C_ASSERT(offsetof(STrackedSizePool, m_cbLastFreed)    == 0x2C);
+C_ASSERT(offsetof(STrackedSizePool, m_mapLive) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(STrackedSizePool, m_map18) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(STrackedSizePool, m_pLastAllocated) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(STrackedSizePool, m_cbLastFreed) == (sizeof(void*) == 8 ? 64 : 0x2C));
 
 extern STrackedSizePool g_TrackedSizePool;   // 0x00EE93BC
 

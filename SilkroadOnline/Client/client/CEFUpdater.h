@@ -85,15 +85,15 @@ public:
     CEELinkedList<CEFElement>   m_transformElements;    // +0xB0
 };
 
-C_ASSERT(sizeof(CEELinkedList<CEFUpdater>) == 0x18);
-C_ASSERT(offsetof(CEFUpdater, m_pStoredObject)        == 0x04);
-C_ASSERT(offsetof(CEFUpdater, m_pEffect)              == 0x08);
-C_ASSERT(offsetof(CEFUpdater, m_pPrevSibling)         == 0x0C);
-C_ASSERT(offsetof(CEFUpdater, m_children)             == 0x14);
-C_ASSERT(offsetof(CEFUpdater, m_groups)               == 0x2C);
-C_ASSERT(offsetof(CEFUpdater, m_elements)             == 0x48);
-C_ASSERT(offsetof(CEFUpdater, m_retiredElements)      == 0x78);
-C_ASSERT(offsetof(CEFUpdater, m_pGroupTailSnapshot)   == 0xA8);
-C_ASSERT(offsetof(CEFUpdater, m_pElementTailSnapshot) == 0xAC);
-C_ASSERT(offsetof(CEFUpdater, m_transformElements)    == 0xB0);
-C_ASSERT(sizeof(CEFUpdater) == 0xE0);
+C_ASSERT(sizeof(CEELinkedList<CEFUpdater>) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(CEFUpdater, m_pStoredObject) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CEFUpdater, m_pEffect) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CEFUpdater, m_pPrevSibling) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CEFUpdater, m_children) == (sizeof(void*) == 8 ? 40 : 0x14));
+C_ASSERT(offsetof(CEFUpdater, m_groups) == (sizeof(void*) == 8 ? 80 : 0x2C));
+C_ASSERT(offsetof(CEFUpdater, m_elements) == (sizeof(void*) == 8 ? 120 : 0x48));
+C_ASSERT(offsetof(CEFUpdater, m_retiredElements) == (sizeof(void*) == 8 ? 176 : 0x78));
+C_ASSERT(offsetof(CEFUpdater, m_pGroupTailSnapshot) == (sizeof(void*) == 8 ? 232 : 0xA8));
+C_ASSERT(offsetof(CEFUpdater, m_pElementTailSnapshot) == (sizeof(void*) == 8 ? 240 : 0xAC));
+C_ASSERT(offsetof(CEFUpdater, m_transformElements) == (sizeof(void*) == 8 ? 248 : 0xB0));
+C_ASSERT(sizeof(CEFUpdater) == (sizeof(void*) == 8 ? 304 : 0xE0));

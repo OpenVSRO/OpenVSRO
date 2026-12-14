@@ -131,25 +131,25 @@ private:
     CIFEventGate& operator=(const CIFEventGate&); // not defined
 };
 
-C_ASSERT(offsetof(CIFEventGate, m_by36C)            == 0x36C);
-C_ASSERT(offsetof(CIFEventGate, m_pTitle)           == 0x370);
-C_ASSERT(offsetof(CIFEventGate, m_pText)            == 0x374);
-C_ASSERT(offsetof(CIFEventGate, m_nTitleFont)       == 0x378);
-C_ASSERT(offsetof(CIFEventGate, m_dwTitleColor)     == 0x37C);
-C_ASSERT(offsetof(CIFEventGate, m_ptTitle)          == 0x380);
-C_ASSERT(offsetof(CIFEventGate, m_sizeTitle)        == 0x388);
-C_ASSERT(offsetof(CIFEventGate, m_strTitle)         == 0x390);
-C_ASSERT(offsetof(CIFEventGate, m_nTextFont)        == 0x3AC);
-C_ASSERT(offsetof(CIFEventGate, m_dwTextColor)      == 0x3B0);
-C_ASSERT(offsetof(CIFEventGate, m_ptText)           == 0x3B4);
-C_ASSERT(offsetof(CIFEventGate, m_sizeText)         == 0x3BC);
-C_ASSERT(offsetof(CIFEventGate, m_nTextMargin)      == 0x3C4);
-C_ASSERT(offsetof(CIFEventGate, m_strText)          == 0x3C8);
-C_ASSERT(offsetof(CIFEventGate, m_strBackground)    == 0x3E4);
-C_ASSERT(offsetof(CIFEventGate, m_strButtonTexture) == 0x400);
-C_ASSERT(offsetof(CIFEventGate, m_rcButton)         == 0x41C);
-C_ASSERT(offsetof(CIFEventGate, m_bHasButtonRect)   == 0x42C);
-C_ASSERT(sizeof(CIFEventGate) == 0x430);
+C_ASSERT(offsetof(CIFEventGate, m_by36C) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFEventGate, m_pTitle) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFEventGate, m_pText) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFEventGate, m_nTitleFont) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFEventGate, m_dwTitleColor) == (sizeof(void*) == 8 ? 1036 : 0x37C));
+C_ASSERT(offsetof(CIFEventGate, m_ptTitle) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFEventGate, m_sizeTitle) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFEventGate, m_strTitle) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CIFEventGate, m_nTextFont) == (sizeof(void*) == 8 ? 1088 : 0x3AC));
+C_ASSERT(offsetof(CIFEventGate, m_dwTextColor) == (sizeof(void*) == 8 ? 1092 : 0x3B0));
+C_ASSERT(offsetof(CIFEventGate, m_ptText) == (sizeof(void*) == 8 ? 1096 : 0x3B4));
+C_ASSERT(offsetof(CIFEventGate, m_sizeText) == (sizeof(void*) == 8 ? 1104 : 0x3BC));
+C_ASSERT(offsetof(CIFEventGate, m_nTextMargin) == (sizeof(void*) == 8 ? 1112 : 0x3C4));
+C_ASSERT(offsetof(CIFEventGate, m_strText) == (sizeof(void*) == 8 ? 1120 : 0x3C8));
+C_ASSERT(offsetof(CIFEventGate, m_strBackground) == (sizeof(void*) == 8 ? 1152 : 0x3E4));
+C_ASSERT(offsetof(CIFEventGate, m_strButtonTexture) == (sizeof(void*) == 8 ? 1184 : 0x400));
+C_ASSERT(offsetof(CIFEventGate, m_rcButton) == (sizeof(void*) == 8 ? 1216 : 0x41C));
+C_ASSERT(offsetof(CIFEventGate, m_bHasButtonRect) == (sizeof(void*) == 8 ? 1232 : 0x42C));
+C_ASSERT(sizeof(CIFEventGate) == (sizeof(void*) == 8 ? 1240 : 0x430));
 
 // 0x00EE9A08: the CIFEventGate runtime-class record (defined in CIFEventGate.cpp).
 extern SGWndRuntimeClass g_CIFEventGateRuntimeClass;

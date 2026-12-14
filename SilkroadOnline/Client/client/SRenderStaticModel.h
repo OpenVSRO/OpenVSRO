@@ -34,10 +34,10 @@ struct SRenderStaticModel
     DWORD               dw60;           // +0x60 (0)
 };
 
-C_ASSERT(sizeof(SRenderStaticModel) == 0x64);
-C_ASSERT(offsetof(SRenderStaticModel, pModel)      == 0x04);
-C_ASSERT(offsetof(SRenderStaticModel, pEntity)     == 0x08);
-C_ASSERT(offsetof(SRenderStaticModel, fYaw)        == 0x0C);
-C_ASSERT(offsetof(SRenderStaticModel, vPosition)   == 0x14);
-C_ASSERT(offsetof(SRenderStaticModel, matRotation) == 0x20);
-C_ASSERT(offsetof(SRenderStaticModel, dw60)        == 0x60);
+C_ASSERT(sizeof(SRenderStaticModel) == (sizeof(void*) == 8 ? 112 : 0x64));
+C_ASSERT(offsetof(SRenderStaticModel, pModel) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SRenderStaticModel, pEntity) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(SRenderStaticModel, fYaw) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SRenderStaticModel, vPosition) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SRenderStaticModel, matRotation) == (sizeof(void*) == 8 ? 44 : 0x20));
+C_ASSERT(offsetof(SRenderStaticModel, dw60) == (sizeof(void*) == 8 ? 108 : 0x60));

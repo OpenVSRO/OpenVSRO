@@ -76,8 +76,8 @@ private:
     CIFConfirmbox& operator=(const CIFConfirmbox&); // not defined
 };
 
-C_ASSERT(sizeof(CIFConfirmbox) == 0x384);
-C_ASSERT(offsetof(CIFConfirmbox, m_bSubmitted) == 0x380);
+C_ASSERT(sizeof(CIFConfirmbox) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CIFConfirmbox, m_bSubmitted) == (sizeof(void*) == 8 ? 1032 : 0x380));
 
 // 0x00EE940C: the CIFConfirmbox runtime-class record (defined in CIFConfirmbox.cpp).
 struct SGWndRuntimeClass;

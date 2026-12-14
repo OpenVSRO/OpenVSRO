@@ -50,8 +50,8 @@ private:
     CIFLoading& operator=(const CIFLoading&); // not defined
 };
 
-C_ASSERT(offsetof(CIFLoading, m_dwReserved36C) == 0x36C);
-C_ASSERT(sizeof(CIFLoading) == 0x370);
+C_ASSERT(offsetof(CIFLoading, m_dwReserved36C) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(sizeof(CIFLoading) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0x00EE9AA8: the CIFLoading runtime-class record (defined in CIFLoading.cpp).
 extern SGWndRuntimeClass g_CIFLoadingRuntimeClass;

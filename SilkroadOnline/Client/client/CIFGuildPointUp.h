@@ -76,9 +76,9 @@ private:
     CIFGuildPointUp& operator=(const CIFGuildPointUp&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGuildPointUp) == 0x7C8);
-C_ASSERT(offsetof(CIFGuildPointUp, m_pDragArea) == 0x7B0);
-C_ASSERT(offsetof(CIFGuildPointUp, m_pAmount)   == 0x7C4);
+C_ASSERT(sizeof(CIFGuildPointUp) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
+C_ASSERT(offsetof(CIFGuildPointUp, m_pDragArea) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFGuildPointUp, m_pAmount) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
 
 // 0xEEB388: the CIFGuildPointUp runtime-class record (defined in CIFGuildPointUp.cpp).
 extern SGWndRuntimeClass g_CIFGuildPointUpRuntimeClass;

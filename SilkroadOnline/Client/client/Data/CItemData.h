@@ -98,12 +98,12 @@ struct SItemRecord : public SObjectDefinition
     DWORD       dwPad554;           // +554 never written
 };
 
-C_ASSERT(FIELD_OFFSET(SItemRecord, dwExt1C0) == 0x1C0);
-C_ASSERT(FIELD_OFFSET(SItemRecord, dwSetId) == 0x1D4);
-C_ASSERT(FIELD_OFFSET(SItemRecord, adwParamType) == 0x2B4);
-C_ASSERT(FIELD_OFFSET(SItemRecord, astrParam) == 0x304);
-C_ASSERT(FIELD_OFFSET(SItemRecord, dwItemCategoryMask) == 0x544);
-C_ASSERT(sizeof(SItemRecord) == 0x558);
+C_ASSERT(FIELD_OFFSET(SItemRecord, dwExt1C0) == (sizeof(void*) == 8 ? 504 : 0x1C0));
+C_ASSERT(FIELD_OFFSET(SItemRecord, dwSetId) == (sizeof(void*) == 8 ? 524 : 0x1D4));
+C_ASSERT(FIELD_OFFSET(SItemRecord, adwParamType) == (sizeof(void*) == 8 ? 748 : 0x2B4));
+C_ASSERT(FIELD_OFFSET(SItemRecord, astrParam) == (sizeof(void*) == 8 ? 832 : 0x304));
+C_ASSERT(FIELD_OFFSET(SItemRecord, dwItemCategoryMask) == (sizeof(void*) == 8 ? 1488 : 0x544));
+C_ASSERT(sizeof(SItemRecord) == (sizeof(void*) == 8 ? 1520 : 0x558));
 
 class CItemData
 {
@@ -135,5 +135,5 @@ public:
 };
 
 C_ASSERT(FIELD_OFFSET(CItemData, m_pExtra) == 0x08);
-C_ASSERT(FIELD_OFFSET(CItemData, m_record) == 0x10);
-C_ASSERT(sizeof(CItemData) == 0x568);
+C_ASSERT(FIELD_OFFSET(CItemData, m_record) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CItemData) == (sizeof(void*) == 8 ? 1544 : 0x568));

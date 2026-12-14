@@ -26,14 +26,14 @@ struct SShopDataRecord
     LWString strField88;        // +88  name unproven
 };
 
-C_ASSERT(sizeof(SShopDataRecord) == 0xA4);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, strCodeName) == 0x04);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField20) == 0x20);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, nField3C) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, nField40) == 0x40);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, anTabID) == 0x44);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField6C) == 0x6C);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField88) == 0x88);
+C_ASSERT(sizeof(SShopDataRecord) == (sizeof(void*) == 8 ? 184 : 0xA4));
+C_ASSERT(FIELD_OFFSET(SShopDataRecord, strCodeName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField20) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(FIELD_OFFSET(SShopDataRecord, nField3C) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(FIELD_OFFSET(SShopDataRecord, nField40) == (sizeof(void*) == 8 ? 76 : 0x40));
+C_ASSERT(FIELD_OFFSET(SShopDataRecord, anTabID) == (sizeof(void*) == 8 ? 80 : 0x44));
+C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField6C) == (sizeof(void*) == 8 ? 120 : 0x6C));
+C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField88) == (sizeof(void*) == 8 ? 152 : 0x88));
 
 // CShopData (vftable 0xDDFA60, 1 slot: scalar deleting dtor 0x95EC20), size 0xDC. No base class.
 class CStringProcessW;
@@ -68,7 +68,7 @@ public:
     SShopDataRecord m_Data;             // +38 (0xA4)
 };
 
-C_ASSERT(FIELD_OFFSET(CShopData, m_mapTabsByGroup) == 0x04);
-C_ASSERT(FIELD_OFFSET(CShopData, m_adwUnused) == 0x10);
-C_ASSERT(FIELD_OFFSET(CShopData, m_Data) == 0x38);
-C_ASSERT(sizeof(CShopData) == 0xDC);
+C_ASSERT(FIELD_OFFSET(CShopData, m_mapTabsByGroup) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CShopData, m_adwUnused) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(FIELD_OFFSET(CShopData, m_Data) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(sizeof(CShopData) == (sizeof(void*) == 8 ? 248 : 0xDC));

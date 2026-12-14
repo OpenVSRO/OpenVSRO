@@ -71,14 +71,14 @@ private:
     CIFMainFrame& operator=(const CIFMainFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CIFMainFrame) == 0x7BC);
+C_ASSERT(sizeof(CIFMainFrame) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
 
 // 0x00EECB54: the CIFMainFrame runtime-class record (defined in CIFMainFrame.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIFMainFrameRuntimeClass;
-C_ASSERT(offsetof(CIFMainFrame, m_pTitle)       == 0x7B0);
-C_ASSERT(offsetof(CIFMainFrame, m_pDragArea)    == 0x7B4);
-C_ASSERT(offsetof(CIFMainFrame, m_pCloseButton) == 0x7B8);
+C_ASSERT(offsetof(CIFMainFrame, m_pTitle) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFMainFrame, m_pDragArea) == (sizeof(void*) == 8 ? 2176 : 0x7B4));
+C_ASSERT(offsetof(CIFMainFrame, m_pCloseButton) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
 
 // 0x00DD1ED0: the CIFMainFrame message map (CIFMainFrame.cpp), the base map of its derived classes' maps.
 extern SMsgMap g_CIFMainFrameMessageMap;

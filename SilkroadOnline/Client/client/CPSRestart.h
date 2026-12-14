@@ -77,4 +77,4 @@ private:
 // CPSOuterInterface; defined in CPSRestart.cpp).
 extern SGWndRuntimeClass g_CPSRestartRuntimeClass;
 
-C_ASSERT(sizeof(CPSRestart) == 0x10C);
+C_ASSERT(sizeof(CPSRestart) == (sizeof(void*) == 8 ? 352 : 0x10C));

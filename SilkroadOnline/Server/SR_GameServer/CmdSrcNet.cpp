@@ -2,6 +2,7 @@
 
 #include "BSNet/IBSNet.h"
 #include "BSNet/Msg.h"
+#include "ServerFramework/ServerDataExtern.h"
 #include "SR_GameServer/GameServerExtern.h"
 #include "SR_GameServer/GObjChar.h"
 #include "ServerCommon/GMLevelManager.h"
@@ -253,6 +254,14 @@ BOOL CGMLevelManager::HasCommandLevel(WORD wCommand, BYTE bySecLevel)
 {
     GMCommandLevelMap::iterator it = m_mapCommandLevel.find(wCommand);
     if (it == m_mapCommandLevel.end())
+    {
+        LogPrintf(0x2000000, "GM command rejected: unknown command %u", unsigned(wCommand));
         return FALSE;
-    return FindGMLevelByIP(bySecLevel) >= it->second;
+    }
+    const BYTE rank = FindGMLevelByIP(bySecLevel);
+    if (rank >= it->second)
+        return TRUE;
+    LogPrintf(0x2000000, "GM command rejected: command=%u content_group=%u rank=%u required=%u",
+              unsigned(wCommand), unsigned(bySecLevel), unsigned(rank), unsigned(it->second));
+    return FALSE;
 }

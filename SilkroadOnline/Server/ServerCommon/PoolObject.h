@@ -10,7 +10,8 @@ template <class T>
 T* PoolObject_Alloc()
 {
     T* p = T::s_Pool.Alloc();
-    p->m_bInUse = 1;
+    if (p)
+        p->m_bInUse = 1;
     return p;
 }
 

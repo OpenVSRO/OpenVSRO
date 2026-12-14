@@ -45,7 +45,7 @@ public:
 
 /// CGObj declares no data member of its own, so its size equals the inherited 0x20 prefix (the factory
 // CreateObject 0xBA9930 allocates 32 bytes).
-C_ASSERT(sizeof(CGObj) == 0x20);
+C_ASSERT(sizeof(CGObj) == (sizeof(void*) == 8 ? 56 : 0x20));
 
 // 0x0110FA90: the CGObj runtime-class record (defined in CGObj.cpp).
 struct SGWndRuntimeClass;

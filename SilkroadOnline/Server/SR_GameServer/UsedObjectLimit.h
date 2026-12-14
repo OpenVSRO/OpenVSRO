@@ -63,5 +63,5 @@ public:
     WORD    m_awOpcode[4];  // +14
 };
 
-C_ASSERT(FIELD_OFFSET(CUsedObjectLimit, m_awOpcode) == 0x14);
-C_ASSERT(sizeof(CUsedObjectLimit) == 0x1C);
+C_ASSERT(FIELD_OFFSET(CUsedObjectLimit, m_awOpcode) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(sizeof(CUsedObjectLimit) == (sizeof(void*) == 8 ? 40 : 0x1C));

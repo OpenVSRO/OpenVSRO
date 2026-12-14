@@ -203,7 +203,7 @@ void CGObjPC_COSManager::RemoveAll(BYTE byReason)
         if (byReason == 4 && pData->m_pCOS->IsVehicle() == 1)
         {
             DWORD dwReason = byReason;
-            ReleaseCOS(pData, FALSE, 1, (DWORD)&dwReason);
+            ReleaseCOS(pData, FALSE, 1, (DWORD_PTR)&dwReason);
         }
         else
         {
@@ -350,7 +350,7 @@ void CGObjPC_COSManager::AddCOS(COSData* pData)
     }
 }
 
-BOOL CGObjPC_COSManager::ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, DWORD dwUnused)
+BOOL CGObjPC_COSManager::ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, DWORD_PTR dwUnused)
 {
     CGObjChar* pItem = CGame::FindObjectByID(pData->m_dwItemID);
     if (pItem)
@@ -420,7 +420,7 @@ BOOL CGObjPC_COSManager::ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, 
     return TRUE;
 }
 
-BOOL CGObjPC_COSManager::PostLoadJob(DWORD dwTarget, DWORD dwSubject)
+BOOL CGObjPC_COSManager::PostLoadJob(DWORD dwTarget, DWORD_PTR dwSubject)
 {
     AQ_COSManipulator* pJob = AQ_COSManipulator::Alloc();
     if (!pJob->Init(dwSubject, COS_OP_LOAD, m_pOwner, dwTarget))
@@ -876,9 +876,9 @@ CGObjCOS* CGObjPC_COSManager::SpawnCOS(const RefObjCommon* pRef, CharData* pData
     CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
     GOBJ_POSITION worldPos;
     DWORD dwWorld = *(DWORD*)GObj_Cast(m_pOwner)->GetWorldID(&worldPos);
-    CGObjCOS* pCOS = (CGObjCOS*)pWorldMgr->SpawnMonster(&place, dwWorld, (int)m_pOwner,
-                                                        (const BYTE*)pRef, 0, (int)pAI, fAngle,
-                                                        fDistance, 0, (int)pData, 0, 0.0f, 1);
+    CGObjCOS* pCOS = (CGObjCOS*)pWorldMgr->SpawnMonster(&place, dwWorld, (DWORD_PTR)m_pOwner,
+                                                        (const BYTE*)pRef, 0, (DWORD_PTR)pAI, fAngle,
+                                                        fDistance, 0, (DWORD_PTR)pData, 0, 0.0f, 1);
     if (!pCOS)
         return NULL;
 
@@ -931,7 +931,7 @@ BYTE CGObjPC_COSManager::OnCOSLeave(COSData* pData, BOOL bKeepCOS)
 // The entry of a failed release is destroyed (the binary has erased it from its map already and
 // loses it).
 BOOL CGObjPC_COSManager::ReleaseCOSByID(DWORD dwGameID, BOOL bKeepCOS, BYTE byKind,
-                                        DWORD dwUnused)
+                                        DWORD_PTR dwUnused)
 {
     COSDataMap::iterator it = m_mapCart.find(dwGameID);
     if (it != m_mapCart.end())
@@ -1587,7 +1587,7 @@ WORD CGObjPC_COSManager::ReleaseMercenaries()
             ++itNext;
             DWORD dwCOSID = (DWORD)pData->m_pCOS->GetID64();
             DWORD dwUnused;
-            if (!ReleaseCOS(pData, FALSE, 1, (DWORD)&dwUnused))
+            if (!ReleaseCOS(pData, FALSE, 1, (DWORD_PTR)&dwUnused))
             {
                 // The entry is destroyed here (the binary drops it with the erase below).
                 BSAssertFail();

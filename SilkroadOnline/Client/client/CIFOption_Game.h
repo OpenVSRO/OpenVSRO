@@ -98,10 +98,10 @@ private:
     CIFOption_Game& operator=(const CIFOption_Game&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOption_Game) == 0x7C0);
-C_ASSERT(offsetof(CIFOption_Game, m_pViewList)   == 0x7B0);
-C_ASSERT(offsetof(CIFOption_Game, m_ppViewSlots) == 0x7B8);
-C_ASSERT(offsetof(CIFOption_Game, m_ppGameSlots) == 0x7BC);
+C_ASSERT(sizeof(CIFOption_Game) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFOption_Game, m_pViewList) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFOption_Game, m_ppViewSlots) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
+C_ASSERT(offsetof(CIFOption_Game, m_ppGameSlots) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
 
 // 0x00EEB098: the CIFOption_Game runtime-class record (defined in CIFOption_Game.cpp).
 extern SGWndRuntimeClass g_CIFOption_GameRuntimeClass;

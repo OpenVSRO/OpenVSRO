@@ -28,5 +28,5 @@ public:
 public:
     SAttachmentInfo     m_attachInfo;   // +0x314
 };
-C_ASSERT(offsetof(CResAttachable, m_attachInfo) == 0x314);
-C_ASSERT(sizeof(CResAttachable) == 0x330);
+C_ASSERT(offsetof(CResAttachable, m_attachInfo) == (sizeof(void*) == 8 ? 1072 : 0x314));
+C_ASSERT(sizeof(CResAttachable) == (sizeof(void*) == 8 ? 1112 : 0x330));

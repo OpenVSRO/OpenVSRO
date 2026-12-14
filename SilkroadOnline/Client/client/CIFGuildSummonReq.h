@@ -87,11 +87,11 @@ private:
     CIFGuildSummonReq& operator=(const CIFGuildSummonReq&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGuildSummonReq) == 0x83C);
-C_ASSERT(offsetof(CIFGuildSummonReq, m_pTitle)        == 0x7B0);
-C_ASSERT(offsetof(CIFGuildSummonReq, m_dwWaitTime)    == 0x7BC);
-C_ASSERT(offsetof(CIFGuildSummonReq, m_dwRequesterId) == 0x7C0);
-C_ASSERT(offsetof(CIFGuildSummonReq, m_request)       == 0x7C8);
+C_ASSERT(sizeof(CIFGuildSummonReq) == (sizeof(void*) == 8 ? 2336 : 0x83C));
+C_ASSERT(offsetof(CIFGuildSummonReq, m_pTitle) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFGuildSummonReq, m_dwWaitTime) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFGuildSummonReq, m_dwRequesterId) == (sizeof(void*) == 8 ? 2196 : 0x7C0));
+C_ASSERT(offsetof(CIFGuildSummonReq, m_request) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
 
 // 0x00EE9A88: the CIFGuildSummonReq runtime-class record (defined in CIFGuildSummonReq.cpp).
 extern SGWndRuntimeClass g_CIFGuildSummonReqRuntimeClass;

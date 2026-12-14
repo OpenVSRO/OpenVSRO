@@ -35,6 +35,7 @@ class CShard_ScheduleExecutor : public NewSchedule::CScheduleExecutor
 public:
     // 0x6645c0 (dynamic initializer): the verbose flag is cleared.
     CShard_ScheduleExecutor() { m_bVerboseLog = FALSE; }
+    ~CShard_ScheduleExecutor();
 
     // The begin (bBegin 1) or end (0) of a schedule event; asserts on another state. The
     // original returns the result of the slot it calls (the base declares no result).
@@ -44,11 +45,10 @@ public:
     // state. dwParam is not used.
     virtual BOOL OnScheduleMsg(CMsg* pMsg, DWORD dwParam);                      // 1  0x667420
     // The running copy of the registered job: CreateInstance, SetScheduleInfo, slot 8, AddJob
-    // (a failed insert is logged, the copy stays). FALSE without a prototype or copy.
+    // The executor owns the copy after successful insertion.
     virtual BOOL BeginScheduleJob(NewSchedule::sScheduleInfo& info, DWORD dw1,
                                   DWORD dw2);                                   // 2  0x6675c0
-    // Slot 10 of the running job, CScheduleExecutor::EndJob (OnEnd), then DeleteInstance on
-    // the running copy (BUG(SM-145)). FALSE when the job does not run.
+    // Slot 10, EndJob (OnEnd), then release the running copy. FALSE if absent.
     virtual BOOL EndScheduleJob(NewSchedule::sScheduleInfo& info, DWORD dw1,
                                 DWORD dw2);                                     // 3  0x667690
     // Slot 9 of the running job (not OnTick). FALSE when the job does not run.

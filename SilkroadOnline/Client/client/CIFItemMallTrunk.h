@@ -58,9 +58,9 @@ private:
     CIFItemMallTrunk& operator=(const CIFItemMallTrunk&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallTrunk) == 0x374);
-C_ASSERT(offsetof(CIFItemMallTrunk, m_pInventory) == 0x36C);
-C_ASSERT(offsetof(CIFItemMallTrunk, m_pStorage)   == 0x370);
+C_ASSERT(sizeof(CIFItemMallTrunk) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFItemMallTrunk, m_pInventory) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFItemMallTrunk, m_pStorage) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0xEEC548: the CIFItemMallTrunk runtime-class record (defined in CIFItemMallTrunk.cpp).
 extern SGWndRuntimeClass g_CIFItemMallTrunkRuntimeClass;

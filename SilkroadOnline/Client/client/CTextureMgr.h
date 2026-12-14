@@ -47,8 +47,8 @@ private:
     CTextureMgr(const CTextureMgr&);              // not defined
     CTextureMgr& operator=(const CTextureMgr&);   // not defined
 };
-C_ASSERT(sizeof(CTextureMgr)             == 0x10);
-C_ASSERT(offsetof(CTextureMgr, m_pages)  == 0x04);
+C_ASSERT(sizeof(CTextureMgr) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CTextureMgr, m_pages) == (sizeof(void*) == 8 ? 8 : 0x04));
 
 // 0x011131A0 ("S00077"): the pool of the texture pages.
 extern CMemPool<0x5330303037370000ui64, STexData, 1000, 1> g_texDataPool;

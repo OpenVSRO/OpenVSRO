@@ -20,7 +20,7 @@ namespace
         int*  pUnused;   // +0x00 points at an uninitialised local of the original
         int*  pInfo;     // +0x04 pInfo[3] = the new position
     };
-    C_ASSERT(sizeof(SScrollPosMessage) == 8);
+    C_ASSERT(sizeof(SScrollPosMessage) == (sizeof(void*) == 8 ? 16 : 8));
 
     enum { POS_INFO_DWORDS = 6, POS_INFO_POSITION = 3 };
 }

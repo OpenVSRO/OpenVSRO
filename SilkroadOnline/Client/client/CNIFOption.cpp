@@ -83,7 +83,6 @@ namespace
     const int   kDefaultVolume = 50;
     const LONG  kMutedVolume = -10000;
     const int   kVolumeTrackLength = 452;
-    const BYTE  kBeginnerMarkMaxLevel = 19;    // the beginner mark is on by default up to this level
 
     // pRoot's child nId1, then that one's child nId2 (both CNIFWnd::FindChildById).
     template <class T>
@@ -360,6 +359,8 @@ void CNIFOption::OnAccept()
 // 0x5F6490
 void CNIFOption::OnCancel()
 {
+    // Not in the original (fix): 0x5F6490 closes the dialog without reverting the audio preview.
+    g_Game.ApplyAudioOptions(&g_Game.m_audioOptions);
     CloseWindow();
 }
 
@@ -568,14 +569,22 @@ void CNIFOption::AddGameOptionSlot(CNIFGameOptionSlot* pSlot)
 
 void CNIFOption::StoreQualityLevels(SDisplayQuality* pQuality) const
 {
-    for ( int i = 1; i <= 13; ++i )
-        pQuality->abEntry[i] = m_aVideoOption[i].bySelection;
+    // Not in the original (fix): 0x005FD5F0 omits the visible graphics option at index 15.
+    for ( int i = 1; i <= 15; ++i )
+    {
+        if ( i != 14 )
+            pQuality->abEntry[i] = m_aVideoOption[i].bySelection;
+    }
 }
 
 void CNIFOption::LoadQualityLevels(const SDisplayQuality& quality)
 {
-    for ( int i = 1; i <= 13; ++i )
-        m_aVideoOption[i].bySelection = quality.abEntry[i];
+    // Not in the original (fix): 0x005FE330 omits the visible graphics option at index 15.
+    for ( int i = 1; i <= 15; ++i )
+    {
+        if ( i != 14 )
+            m_aVideoOption[i].bySelection = quality.abEntry[i];
+    }
 }
 
 void CNIFOption::RefreshGraphicsRows()
@@ -592,7 +601,7 @@ void CNIFOption::RefreshGraphicsRows()
 int CNIFOption::SelectConfigResolution()
 {
     const SDisplayConfig& config = GetCurrentConfig();
-    DWORD dwModeData = 0;
+    DWORD_PTR dwModeData = 0;
     int nRow = 0;
     for ( LList<D3DDISPLAYMODE*>::Type::iterator it = m_listDisplayModes.begin(); it != m_listDisplayModes.end();
           ++it, ++nRow )
@@ -669,7 +678,7 @@ void CNIFOption::InitializeGraphicsOptions()
                 continue;
             ++nModeRows;
             m_pResolutionCombo->AppendItem(szText);
-            m_listCtrl.AddItem(-1, LWString(szText), reinterpret_cast<DWORD>(pMode), 0);
+            m_listCtrl.AddItem(-1, LWString(szText), reinterpret_cast<DWORD_PTR>(pMode), 0);
             if ( pMode->Width == 1280 && pMode->Height == 1024 )
                 m_nDefaultModeIndex = m_listCtrl.GetContentExtent() - 1;
         }
@@ -810,7 +819,7 @@ void CNIFOption::ApplyGraphicsSettings()
     {
         // (The original first walks m_listDisplayModes to the row, only for the iterator check.)
         m_nAppliedModeIndex = nModeRow;
-        DWORD dwModeData = 0;
+        DWORD_PTR dwModeData = 0;
         m_listCtrl.GetItemData(nModeRow, &dwModeData);
         D3DDISPLAYMODE* pMode = reinterpret_cast<D3DDISPLAYMODE*>(dwModeData);
         pMode->RefreshRate = 0;
@@ -877,8 +886,9 @@ void CNIFOption::SelectDisplayMode(BYTE byConfig)
     if ( m_vecVideoSlots[0]->m_pCombo->GetSelection() == SDisplayConfig::PRESET_CUSTOM )
         StoreQualityLevels(&config.custom);
 
+    // Not in the original (fix): 0x5FD5F0 uses the mode data even when its lookup fails.
     // Both configurations take the chosen resolution and brightness.
-    DWORD dwModeData = 0;
+    DWORD_PTR dwModeData = 0;
     if ( !m_listCtrl.GetItemData(m_pResolutionCombo->GetSelection(), &dwModeData) )
         BSAssertDialog(0x3DF, kOptionSourceFile, "NULL");
     D3DDISPLAYMODE* pMode = reinterpret_cast<D3DDISPLAYMODE*>(dwModeData);
@@ -918,6 +928,7 @@ void CNIFOption::SelectGraphicsPreset(BYTE byPreset)
 // 0x5FB820
 void CNIFOption::UpdateCustomGraphicsPreset()
 {
+    // Not in the original (fix): 0x005FB820 omits the visible graphics option at index 15.
     SDisplayConfig& config = GetCurrentConfig();
     bool bChanged = false;
     for ( int i = 1; i <= 13; ++i )
@@ -1114,7 +1125,8 @@ void CNIFOption::LoadGameSettings()
     m_aViewOption[2].bChecked = options.bShowMonsterNames;
     m_aViewOption[3].bChecked = options.bShowNpcNames;
     m_aViewOption[4].bChecked = options.bShowGuildNames;
-    m_aViewOption[VIEW_BEGINNER_MARK].bChecked = g_pLocalPlayer->HasNameFlag();
+    m_aViewOption[VIEW_BEGINNER_MARK].bChecked = g_pLocalPlayer && g_pLocalPlayer->HasNameFlag();
+    m_aViewOption[VIEW_BEGINNER_MARK].bEnabled = SGameOptions::CanEnableBeginnerMark();
     m_aViewOption[6].bChecked = options.bShowSiegeIcons;
     m_aViewOption[7].bChecked = options.bShowOwnBars;
     m_aViewOption[8].bChecked = options.bShowCosBars;
@@ -1179,7 +1191,7 @@ void CNIFOption::ResetGameOptions()
 {
     for ( int i = 0; i <= 4; ++i )
         m_aViewOption[i].bChecked = 1;
-    const BYTE bBeginner = g_pLocalPlayer->GetMaxLevel() > kBeginnerMarkMaxLevel ? 0 : 1;
+    const BYTE bBeginner = SGameOptions::CanEnableBeginnerMark();
     m_aViewOption[VIEW_BEGINNER_MARK].bChecked = bBeginner;
     m_aViewOption[VIEW_BEGINNER_MARK].bEnabled = bBeginner;
     m_aGameOption[6].bChecked = 0;
@@ -1261,12 +1273,15 @@ void CNIFOption::SaveOptions()
     record.nRequestedWidth = g_Game.m_nRequestedWidth;
     record.nRequestedHeight = g_Game.m_nRequestedHeight;
     memcpy(record.abOption, g_Game.m_abSilkCfgOption, sizeof(record.abOption));
-    HKEY hKey;
-    DWORD dwDisposition;
-    RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_Game.m_settings.strRegistryKey.c_str(), 0, "", 0, KEY_ALL_ACCESS, NULL,
-                    &hKey, &dwDisposition);
-    RegSetValueExA(hKey, "Option", 0, REG_BINARY, reinterpret_cast<const BYTE*>(&record), sizeof(record));
-    RegCloseKey(hKey);
+    // Not in the original (fix): 0x5F7CE0 writes and closes the registry key even when RegCreateKeyExA fails.
+    HKEY hKey = NULL;
+    DWORD dwDisposition = 0;
+    if ( RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_Game.m_settings.strRegistryKey.c_str(), 0, "", 0, KEY_ALL_ACCESS, NULL,
+                         &hKey, &dwDisposition) == ERROR_SUCCESS && hKey )
+    {
+        RegSetValueExA(hKey, "Option", 0, REG_BINARY, reinterpret_cast<const BYTE*>(&record), sizeof(record));
+        RegCloseKey(hKey);
+    }
 }
 
 // 0x5F6BE0

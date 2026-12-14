@@ -23,7 +23,7 @@ struct SShopTabRecord
     LWString    strNameStrID;   // +24 SN_TAB_WEAPON (text table key)
 };
 
-C_ASSERT(sizeof(SShopTabRecord) == 0x40);
+C_ASSERT(sizeof(SShopTabRecord) == (sizeof(void*) == 8 ? 80 : 0x40));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -47,4 +47,4 @@ public:
     SShopTabRecord m_Data;     // +04
 };
 
-C_ASSERT(sizeof(CShopTabData) == 0x44);
+C_ASSERT(sizeof(CShopTabData) == (sizeof(void*) == 8 ? 88 : 0x44));

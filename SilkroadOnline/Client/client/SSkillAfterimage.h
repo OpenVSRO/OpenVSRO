@@ -20,7 +20,7 @@ struct SSkillAfterimage
     LString*           pTextureName;   // +0x10 "textures\<name>" of Particles.pk2, NULL for "none"
     IDirect3DTexture9* pTexture;       // +0x14 held in the particle texture cache
 };
-C_ASSERT(sizeof(SSkillAfterimage) == 0x18);
-C_ASSERT(offsetof(SSkillAfterimage, dwColor)      == 0x08);
-C_ASSERT(offsetof(SSkillAfterimage, pTextureName) == 0x10);
-C_ASSERT(offsetof(SSkillAfterimage, pTexture)     == 0x14);
+C_ASSERT(sizeof(SSkillAfterimage) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(SSkillAfterimage, dwColor) == (sizeof(void*) == 8 ? 12 : 0x08));
+C_ASSERT(offsetof(SSkillAfterimage, pTextureName) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(SSkillAfterimage, pTexture) == (sizeof(void*) == 8 ? 32 : 0x14));

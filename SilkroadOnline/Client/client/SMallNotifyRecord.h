@@ -42,10 +42,10 @@ struct SMallNotifyRecord
 C_ASSERT(offsetof(SMallNotifyRecord, nButtonX)          == 0x04);
 C_ASSERT(offsetof(SMallNotifyRecord, nMainTabIndex)     == 0x14);
 C_ASSERT(offsetof(SMallNotifyRecord, nSubTabIndex)      == 0x18);
-C_ASSERT(offsetof(SMallNotifyRecord, strFrontImage)     == 0x1C);
-C_ASSERT(offsetof(SMallNotifyRecord, strButtonImage)    == 0x38);
-C_ASSERT(offsetof(SMallNotifyRecord, wstrButtonText)    == 0x54);
-C_ASSERT(offsetof(SMallNotifyRecord, wstrManItemText)   == 0x70);
-C_ASSERT(offsetof(SMallNotifyRecord, wstrWomanItemText) == 0x8C);
-C_ASSERT(offsetof(SMallNotifyRecord, wstrSellingTime)   == 0xA8);
-C_ASSERT(sizeof(SMallNotifyRecord) == 0xC4);
+C_ASSERT(offsetof(SMallNotifyRecord, strFrontImage) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SMallNotifyRecord, strButtonImage) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(offsetof(SMallNotifyRecord, wstrButtonText) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(offsetof(SMallNotifyRecord, wstrManItemText) == (sizeof(void*) == 8 ? 128 : 0x70));
+C_ASSERT(offsetof(SMallNotifyRecord, wstrWomanItemText) == (sizeof(void*) == 8 ? 160 : 0x8C));
+C_ASSERT(offsetof(SMallNotifyRecord, wstrSellingTime) == (sizeof(void*) == 8 ? 192 : 0xA8));
+C_ASSERT(sizeof(SMallNotifyRecord) == (sizeof(void*) == 8 ? 224 : 0xC4));

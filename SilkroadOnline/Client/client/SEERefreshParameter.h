@@ -8,6 +8,24 @@
 
 struct SEESourceRecord;
 
+template <class T>
+inline void LoadRefreshValue(CJArchiveFm& archive, T& value) { archive >> value; }
+template <class T>
+inline void LoadRefreshValue(CJArchiveFm& archive, T*& value)
+{
+    DWORD legacyPointer;
+    archive >> legacyPointer;
+    value = NULL; // Runtime graph pointers are rebuilt by Evaluate, never restored from disk.
+}
+template <class T>
+inline void SaveRefreshValue(IEESaveArchive& archive, const T& value) { archive << value; }
+template <class T>
+inline void SaveRefreshValue(IEESaveArchive& archive, T* const&)
+{
+    const DWORD legacyPointer = 0;
+    archive << legacyPointer;
+}
+
 // SEERefreshParameter<T> (RTTI .?AU?$SEERefreshParameter@...@@, base IEEParameter; 6 slots; sizeof
 // 8 + sizeof(T)). A parameter whose value is rebuilt from its source by Evaluate through the refresh
 // function its factory installs (the frame tables of a program source, the graph pointer of
@@ -55,13 +73,13 @@ struct SEERefreshParameter : public IEEParameter
     // slot 4
     virtual void Save(IEESaveArchive* pArchive)
     {
-        *pArchive << m_value;
+        SaveRefreshValue(*pArchive, m_value);
     }
 
     // slot 5
     virtual void Load(CJArchiveFm* pArchive)
     {
-        *pArchive >> m_value;
+        LoadRefreshValue(*pArchive, m_value);
     }
 
     PFN_Refresh m_pfnRefresh;   // +0x04

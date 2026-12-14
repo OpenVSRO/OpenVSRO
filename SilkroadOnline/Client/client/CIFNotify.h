@@ -77,12 +77,12 @@ private:
     CIFNotify& operator=(const CIFNotify&); // not defined
 };
 
-C_ASSERT(sizeof(CIFNotify) == 0x7DC);
-C_ASSERT(offsetof(CIFNotify, m_pText)         == 0x7C4);
-C_ASSERT(offsetof(CIFNotify, m_dwRemainingMs) == 0x7C8);
-C_ASSERT(offsetof(CIFNotify, m_bActive)       == 0x7CC);
-C_ASSERT(offsetof(CIFNotify, m_nPosY)         == 0x7D4);
-C_ASSERT(offsetof(CIFNotify, m_byRed)         == 0x7D8);
+C_ASSERT(sizeof(CIFNotify) == (sizeof(void*) == 8 ? 2216 : 0x7DC));
+C_ASSERT(offsetof(CIFNotify, m_pText) == (sizeof(void*) == 8 ? 2184 : 0x7C4));
+C_ASSERT(offsetof(CIFNotify, m_dwRemainingMs) == (sizeof(void*) == 8 ? 2192 : 0x7C8));
+C_ASSERT(offsetof(CIFNotify, m_bActive) == (sizeof(void*) == 8 ? 2196 : 0x7CC));
+C_ASSERT(offsetof(CIFNotify, m_nPosY) == (sizeof(void*) == 8 ? 2204 : 0x7D4));
+C_ASSERT(offsetof(CIFNotify, m_byRed) == (sizeof(void*) == 8 ? 2208 : 0x7D8));
 
 // 0xEEC208: the CIFNotify runtime-class record (defined in CIFNotify.cpp).
 extern SGWndRuntimeClass g_CIFNotifyRuntimeClass;

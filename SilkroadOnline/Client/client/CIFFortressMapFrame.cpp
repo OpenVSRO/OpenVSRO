@@ -132,7 +132,7 @@ char CIFFortressMapFrame::DispatchInputTree(MSG* pMsg)
 }
 
 // slot 23 (0x75D7D0)
-int CIFFortressMapFrame::SetVisible(unsigned char bVisible)
+INT_PTR CIFFortressMapFrame::SetVisible(unsigned char bVisible)
 {
     const int nResult = CIFWorldMap::SetVisible(bVisible);
     if ( !bVisible )

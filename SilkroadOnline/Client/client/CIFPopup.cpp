@@ -92,9 +92,9 @@ char CIFPopup::DispatchInputTree(MSG* pMsg)
 }
 
 // 0x64C6E0
-int CIFPopup::OnListScrollMessage(const MSG* pMsg, int /*nParam*/)
+int CIFPopup::OnListScrollMessage(const int* pInfo, const void* /*pArgument*/)
 {
     CIFListCtrl* pList = static_cast<CIFListCtrl*>(GetChildById(CONTROL_LIST));   // inlined 0x64C6C0
-    pList->OnScrollPos((int)pMsg->lParam);
+    pList->OnScrollPos(pInfo[3]);
     return 0;
 }

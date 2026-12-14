@@ -81,10 +81,10 @@ private:
     CIFJobRank& operator=(const CIFJobRank&); // not defined
 };
 
-C_ASSERT(sizeof(CIFJobRank) == 0x7EC);
-C_ASSERT(offsetof(CIFJobRank, m_byJobType) == 0x7BC);
-C_ASSERT(offsetof(CIFJobRank, m_apRows)    == 0x7C0);
-C_ASSERT(offsetof(CIFJobRank, m_pPageSpin) == 0x7E8);
+C_ASSERT(sizeof(CIFJobRank) == (sizeof(void*) == 8 ? 2288 : 0x7EC));
+C_ASSERT(offsetof(CIFJobRank, m_byJobType) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFJobRank, m_apRows) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFJobRank, m_pPageSpin) == (sizeof(void*) == 8 ? 2280 : 0x7E8));
 
 // 0x00EEBA54: the CIFJobRank runtime-class record (defined in CIFJobRank.cpp).
 extern SGWndRuntimeClass g_CIFJobRankRuntimeClass;

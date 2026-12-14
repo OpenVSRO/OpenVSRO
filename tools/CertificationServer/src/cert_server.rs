@@ -32,16 +32,35 @@ const LOG: &str = "ServerInterface";
 /// Database used for the shard updates (0x6310).
 pub struct ShardDb {
     connection_string: String,
+    local_ado: Option<(std::path::PathBuf, std::path::PathBuf)>,
     client: tokio::sync::Mutex<Option<db::SqlClient>>,
 }
 
 impl ShardDb {
     pub fn new(connection_string: String) -> Self {
-        ShardDb { connection_string, client: tokio::sync::Mutex::new(None) }
+        ShardDb { connection_string, local_ado: None, client: tokio::sync::Mutex::new(None) }
+    }
+
+    pub fn new_local_ado(config: std::path::PathBuf, bridge: std::path::PathBuf) -> Self {
+        ShardDb { connection_string: String::new(), local_ado: Some((config, bridge)), client: tokio::sync::Mutex::new(None) }
     }
 
     async fn update(&self, shard: u16, name: Option<&str>, max_user: Option<i16>)
                     -> Result<u64, String> {
+        if let Some((config, bridge)) = &self.local_ado {
+            let mut args = vec!["-Operation".into(), "Update".into(), "-ShardID".into(), shard.to_string()];
+            if let Some(name) = name {
+                let encoded = name.as_bytes().iter().map(|b| format!("{:02x}", b)).collect::<String>();
+                args.extend(["-NameHex".into(), encoded]);
+            } else if let Some(limit) = max_user {
+                args.extend(["-MaxUser".into(), limit.to_string()]);
+            } else { return Ok(0); }
+            let config = config.clone(); let bridge = bridge.clone();
+            let output = tokio::task::spawn_blocking(move || db::local_ado_call(&config, &bridge, &args))
+                .await.map_err(|e| format!("local SQL adapter task failed: {}", e))??;
+            return String::from_utf8_lossy(&output).trim().parse::<u64>()
+                .map_err(|_| "local SQL adapter returned an invalid affected-row count".into());
+        }
         let mut guard = self.client.lock().await;
         for attempt in 0..2 {
             if guard.is_none() {

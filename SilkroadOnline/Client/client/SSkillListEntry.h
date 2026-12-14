@@ -14,4 +14,4 @@ struct SSkillListEntry
 };
 C_ASSERT(offsetof(SSkillListEntry, byLevel) == 0x04);
 C_ASSERT(offsetof(SSkillListEntry, pRecord) == 0x08);
-C_ASSERT(sizeof(SSkillListEntry) == 0x0C);
+C_ASSERT(sizeof(SSkillListEntry) == (sizeof(void*) == 8 ? 16 : 0x0C));

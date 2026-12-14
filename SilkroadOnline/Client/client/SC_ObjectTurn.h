@@ -24,7 +24,7 @@ public:
     DWORD m_dwObjectId;                     // +0x14
 };
 
-C_ASSERT(offsetof(SC_ObjectTurn, m_fDegrees) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectTurn, m_bWithPlayer) == 0x10);
-C_ASSERT(offsetof(SC_ObjectTurn, m_dwObjectId) == 0x14);
-C_ASSERT(sizeof(SC_ObjectTurn) == 0x18);
+C_ASSERT(offsetof(SC_ObjectTurn, m_fDegrees) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_ObjectTurn, m_bWithPlayer) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_ObjectTurn, m_dwObjectId) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(sizeof(SC_ObjectTurn) == (sizeof(void*) == 8 ? 40 : 0x18));

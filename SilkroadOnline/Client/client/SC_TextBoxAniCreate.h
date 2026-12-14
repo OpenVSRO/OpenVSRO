@@ -31,13 +31,13 @@ public:
     int   m_nAlign;                         // +0x24 0 left, 1 centre, 2 right
 };
 
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nX) == 0x10);
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nY) == 0x14);
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nWidth) == 0x18);
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nHeight) == 0x1C);
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_byRows) == 0x20);
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_byRowHeight) == 0x21);
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_bBottomAlign) == 0x22);
-C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nAlign) == 0x24);
-C_ASSERT(sizeof(SC_TextBoxAniCreate) == 0x28);
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_dwId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nX) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nY) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nWidth) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nHeight) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_byRows) == (sizeof(void*) == 8 ? 44 : 0x20));
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_byRowHeight) == (sizeof(void*) == 8 ? 45 : 0x21));
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_bBottomAlign) == (sizeof(void*) == 8 ? 46 : 0x22));
+C_ASSERT(offsetof(SC_TextBoxAniCreate, m_nAlign) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(sizeof(SC_TextBoxAniCreate) == (sizeof(void*) == 8 ? 56 : 0x28));

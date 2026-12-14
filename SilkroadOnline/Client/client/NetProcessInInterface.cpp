@@ -475,7 +475,7 @@ void CNetProcessIn::OnStatusMessage(CMsgStreamBuffer* pMsg)
 // 0x87FCB0 [0x3086]
 void CNetProcessIn::OnExchangeSelfLocked(CMsgStreamBuffer* /*pMsg*/)
 {
-    GetExchangeWnd()->SetSelfLocked(1);
+    GetExchangeWnd()->SetPartnerLocked(1);
 }
 
 // 0x87FD00 [0x3102]
@@ -570,7 +570,7 @@ void CNetProcessIn::OnExchangePartnerLocked(CMsgStreamBuffer* pMsg)
     *pMsg >> byResult;
     if ( byResult == 1 )
     {
-        GetExchangeWnd()->SetPartnerLocked(1);
+        GetExchangeWnd()->SetSelfLocked(1);
     }
     else if ( byResult == 2 )
     {
@@ -592,6 +592,8 @@ void CNetProcessIn::OnExchangeConfirmed(CMsgStreamBuffer* pMsg)
     }
     else if ( byResult == 2 )
     {
+        GetExchangeWnd()->SetConfirmed(0);
+        GetExchangeWnd()->m_pConfirmButton->SetEnabled(true);
         WORD wError = 0;
         *pMsg >> wError;
         g_pCGInterface->ShowSystemMessage(1, wError, kSystemMessageColor, 0, 1);
@@ -1021,6 +1023,10 @@ void CNetProcessIn::OnExchangeRequested(CMsgStreamBuffer* pMsg)
 {
     DWORD dwRequesterGID = 0;
     *pMsg >> dwRequesterGID;
+    CIGIDObject* pRequester = CIGIDObject::GetGidObject(dwRequesterGID);
+    if (!pRequester || !pRequester->IsKindOf(&g_CICUserRuntimeClass))
+        return;
+    GetExchangeWnd()->SetPartner(static_cast<CICharactor*>(pRequester));
     GetExchangeWnd()->SetKeepWhileHidden(1);
     g_pCGInterface->ToggleExchangeWnd(1);
 }
@@ -2214,13 +2220,13 @@ void CNetProcessIn::OnExchangeOwnOffer(CMsgStreamBuffer* pMsg)
         BYTE bySlot = 0;
         *pMsg >> bySlot;
         item.Read(pMsg, 1);
-        GetExchangeWnd()->SetSlotItem(false, bySlot, &item);
+        GetExchangeWnd()->SetSlotItem(true, bySlot, &item);
     }
     else if ( byKind == EXCHANGE_OFFER_GOLD )
     {
         __int64 n64Gold = 0;
         *pMsg >> n64Gold;
-        GetExchangeWnd()->SetSelfGold(n64Gold);
+        GetExchangeWnd()->SetPartnerGold(n64Gold);
     }
 }
 
@@ -2397,12 +2403,12 @@ void CNetProcessIn::OnExchangeItems(CMsgStreamBuffer* pMsg)
     {
         bOwnList = true;
         pInventory->SetAllSlotsEnabled(1);
-        pExchange->ClearPartnerSlots();
+        pExchange->ClearSelfSlots();
     }
     else
     {
         bOwnList = false;
-        pExchange->ClearSelfSlots();
+        pExchange->ClearPartnerSlots();
     }
     for ( int nLeft = byCount; nLeft > 0; --nLeft )
     {
@@ -2419,7 +2425,7 @@ void CNetProcessIn::OnExchangeItems(CMsgStreamBuffer* pMsg)
         CSOItem item;
         item.Read(pMsg, 1);
         item.SetSlot(nInventorySlot);
-        pExchange->SetSlotItem(bOwnList, byIndex, &item);
+        pExchange->SetSlotItem(!bOwnList, byIndex, &item);
     }
 }
 
@@ -2588,6 +2594,9 @@ void CNetProcessIn::OnControllerFlags(CMsgStreamBuffer* pMsg)
     DWORD dwFlagsHigh = 0;
     *pMsg >> dwFlagsLow;
     *pMsg >> dwFlagsHigh;
+    // A late reply to the first welcome request can arrive after a retry.
+    if ( dwFlagsLow == 1 && dwFlagsHigh == 0 && (g_GlobalDataManager.GetShownGuideMask() & 1) )
+        return;
     g_GlobalDataManager.AddShownGuideMask(dwFlagsLow, dwFlagsHigh);
     if ( !g_pLocalPlayer )
         return;
@@ -5033,6 +5042,8 @@ void CNetProcessIn::OnGmCommandResult(CMsgStreamBuffer* pMsg)
     const WORD GM_TRIGGER_ACTION = 55;
     const DWORD CONSOLE_COLOR    = 0xFFFFFFFF;
 
+    if ( !g_pCGInterface || pMsg->m_nWritten - pMsg->m_nRead < 3 )
+        return;
     BYTE byResult = 0;
     *pMsg >> byResult;
     if ( byResult == 1 )
@@ -5052,6 +5063,8 @@ void CNetProcessIn::OnGmCommandResult(CMsgStreamBuffer* pMsg)
         }
         case GM_OBJECT_COUNTS:
         {
+            if ( pMsg->m_nWritten - pMsg->m_nRead < 3 * sizeof(DWORD) )
+                return;
             DWORD dwPlayers = 0;
             DWORD dwMonsters = 0;
             DWORD dwItems = 0;
@@ -5063,6 +5076,8 @@ void CNetProcessIn::OnGmCommandResult(CMsgStreamBuffer* pMsg)
         case GM_MOVE_TO_USER:
         case GM_RECALL_USER:
         {
+            if ( pMsg->m_nWritten - pMsg->m_nRead < 2 * sizeof(WORD) )
+                return;
             LString strNameNarrow;
             *pMsg >> strNameNarrow;
             LWString strName;
@@ -5074,6 +5089,12 @@ void CNetProcessIn::OnGmCommandResult(CMsgStreamBuffer* pMsg)
         case GM_SIEGE_MANAGER:
         case GM_SIEGE_MANAGER2:
             g_pCGInterface->ShowSystemMessageByType(0, L"SiegeManager MSG Result - Ok.");
+            break;
+        case 21:
+            g_pCGInterface->ShowSystemMessageByType(0, L"Event started.");
+            break;
+        case 22:
+            g_pCGInterface->ShowSystemMessageByType(0, L"Event stopped.");
             break;
         default:
             break;
@@ -5102,6 +5123,24 @@ void CNetProcessIn::OnGmCommandResult(CMsgStreamBuffer* pMsg)
             break;
         case GM_TRIGGER_ACTION:
             g_pCGInterface->ShowSystemMessageByType(0, L"Trigger Action MSG Result - Fail.");
+            break;
+        case 21:
+            g_pCGInterface->ShowSystemMessageByType(0, L"The event could not be started.");
+            break;
+        case 22:
+            g_pCGInterface->ShowSystemMessageByType(0, L"The event is not running on this GameServer.");
+            break;
+        case 5:
+            g_pCGInterface->ShowSystemMessageByType(0, L"Invalid arguments or unavailable GM command.");
+            break;
+        case 0x1402:
+            g_pCGInterface->ShowSystemMessageByType(0, L"The destination is unavailable.");
+            break;
+        case 0x1403:
+            g_pCGInterface->ShowSystemMessageByType(0, L"Your GM rank does not allow this command.");
+            break;
+        case 0x1404:
+            g_pCGInterface->ShowSystemMessageByType(0, L"The target player is unavailable.");
             break;
         default:
             g_pCGInterface->ShowSystemMessage(0, wError, kSystemMessageColor, 0, 1);
@@ -5633,7 +5672,8 @@ void CNetProcessIn::OnExchangeCompleted(CMsgStreamBuffer* /*pMsg*/)
         CSOItem item(*pOffered);
         item.m_bValid = 1;
         pInventory->RefreshSlot(-1, &item);
-        pEventWord->AddLetterByCodeName(item.GetRefObjData()->strCodeName);
+        if (pEventWord && item.GetRefObjData())
+            pEventWord->AddLetterByCodeName(item.GetRefObjData()->strCodeName);
     }
 
     // The own items leave the inventory: a stack keeps what was not given, anything else empties its
@@ -5658,7 +5698,8 @@ void CNetProcessIn::OnExchangeCompleted(CMsgStreamBuffer* /*pMsg*/)
         }
         static_cast<CNIFUnderMenuBar*>(g_NInterfaceResource.GetInterface(NIF_UNDER_MENU_BAR))
             ->RefreshItemShortcuts(nSlot, pGiven->GetRefItemId(), 0);
-        pEventWord->RemoveLetterByCodeName(pGiven->GetRefObjData()->strCodeName);
+        if (pEventWord)
+            pEventWord->RemoveLetterByCodeName(pGiven->GetRefObjData()->strCodeName);
     }
 
     // The window closes (kept for the partner's name meanwhile); the end message and notice.

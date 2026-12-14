@@ -23,4 +23,4 @@ public:
     CLDibMem    m_DibMem;           // +13AC the window frame buffer
 };
 
-C_ASSERT(sizeof(CLDIBVIDEO) == 0x13D8);
+C_ASSERT(sizeof(CLDIBVIDEO) == (sizeof(void*) == 8 ? 5176 : 0x13D8));

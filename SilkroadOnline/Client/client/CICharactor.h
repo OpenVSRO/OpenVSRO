@@ -79,12 +79,12 @@ public:
     // 0x9D20D0 (slot 10): draw the character (and its ride), its attached decorations and labels.
     virtual void Render();
     // 0x9C74F0 (slot 13, QueryModelInterface): message 0x10000001 returns the engine model.
-    virtual int OnEntityMessage(DWORD dwMessage, DWORD dwParam);
+    virtual INT_PTR OnEntityMessage(DWORD dwMessage, DWORD dwParam);
     // 0x9CD390 (slot 14, SetEffectOption): shift the model by the region-change offset, then every
     // attached decoration.
     virtual void OnRegionShift(const D3DXVECTOR3* pOffset);
     // 0x9CF1B0 (slot 15, OnMessage).
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x9D11C0 (slot 20, CanSelect): selectable = visible, not hidden, ride not hidden, and drawn in
     // capture mode.
     virtual bool IsVisible();
@@ -145,7 +145,7 @@ public:
     // 0x9CFCF0 (slot 50): stop every animation command of the ride, the rider and self.
     virtual void ResetAnimation();
     // 0x52EA30 (slot 51): 0.
-    virtual int HandleEvent();
+    virtual INT_PTR HandleEvent();
     // 0x9CA510 (slot 52).
     virtual void ResetReferenceData();
     // 0x52EA40 (slot 53, shared nullsub `retn 4`): TryEnterState calls it before the enter handler
@@ -160,7 +160,7 @@ public:
 
     // CAnimationCallback slot 0 (0x9CB980, this = the callback base at +0x54): kind 0 plays the event
     // sound, 5 / 6 switch the point light, 1 / 2 / 100 go to the active state handlers.
-    virtual int OnAnimationEvent(int nKind, int nParam, int nExtra);
+    virtual int OnAnimationEvent(int nKind, INT_PTR nParam, INT_PTR nExtra);
 
 public:
     // 0x9D2AD0
@@ -212,7 +212,7 @@ public:
     // --- states -----------------------------------------------------------------------------------
     // 0x9C9920: enter state nState with nParam: check the masks of its handler entry, leave the
     // states of its clear mask, run its enter handler, then OnStateEntered (slot 35). 0 = refused.
-    BYTE TryEnterState(BYTE nState, int nParam);
+    BYTE TryEnterState(BYTE nState, INT_PTR nParam);
     // 0x9C8810: leave state nState when it is active.
     void ClearState(int nState);
     // 0x9CA2F0: riding (state 12) on / off.
@@ -233,11 +233,11 @@ public:
     // (nKind 1 / 2 / 100, nParam the play handle, nExtra the SAnimationEventKey of a kind-2 event).
     // State 1: 0xA59CC0 / 0xA59E30 / 0xA59400.
     void State1_Enter(int nPrevStates);
-    void State1_AnimEvent(int nZero, int nKind, int nParam, int nExtra);
+    void State1_AnimEvent(int nZero, int nKind, INT_PTR nParam, INT_PTR nExtra);
     void State1_Leave();
     // State 2 (a skill cast; the slot parameter is the CIDecoSkill): 0xA59FC0 / 0xA59970 / 0xA599D0.
     void State2_Enter(int nPrevStates);
-    void State2_AnimEvent(int nZero, int nKind, int nParam, int nExtra);
+    void State2_AnimEvent(int nZero, int nKind, INT_PTR nParam, INT_PTR nExtra);
     void State2_Leave();
     // State 3: 0xA5A160 / 0xA59430.
     void State3_Enter(int nPrevStates);
@@ -255,7 +255,7 @@ public:
     void State6_Leave();
     // State 7 (an idle emote): 0xA59460 / 0xA59540 / 0xA59560.
     void State7_Enter(int nPrevStates);
-    void State7_AnimEvent(int nZero, int nKind, int nParam, int nExtra);
+    void State7_AnimEvent(int nZero, int nKind, INT_PTR nParam, INT_PTR nExtra);
     void State7_Leave();
     // State 8 (standing): 0xA59640 / 0xA59660.
     void State8_Enter(int nPrevStates);
@@ -263,22 +263,22 @@ public:
     // State 9 (moving): 0xA59680 / 0xA59710 / 0xA5A3F0 (footsteps) / 0xA5A6B0.
     void State9_Enter(int nPrevStates);
     void State9_Update();
-    void State9_AnimEvent(int nZero, int nKind, int nParam, int nExtra);
+    void State9_AnimEvent(int nZero, int nKind, INT_PTR nParam, INT_PTR nExtra);
     void State9_Leave();
     // State 10: 0xA59A00 / 0xA59A60 / 0xA59AA0.
     void State10_Enter(int nPrevStates);
-    void State10_AnimEvent(int nZero, int nKind, int nParam, int nExtra);
+    void State10_AnimEvent(int nZero, int nKind, INT_PTR nParam, INT_PTR nExtra);
     void State10_Leave();
     // State 11: 0xA59B10 / 0xA59B70 / 0xA59B90 (empty).
     void State11_Enter(int nPrevStates);
-    void State11_AnimEvent(int nZero, int nKind, int nParam, int nExtra);
+    void State11_AnimEvent(int nZero, int nKind, INT_PTR nParam, INT_PTR nExtra);
     void State11_Leave();
     // State 12 (riding): 0xA59BA0 / 0xA59BB0 (both empty).
     void State12_Enter(int nPrevStates);
     void State12_Leave();
     // State 13 (the slot parameter is a motion offset): 0xA59BC0 / 0xA59C30 / 0xA59C40.
     void State13_Enter(int nPrevStates);
-    void State13_AnimEvent(int nZero, int nKind, int nParam, int nExtra);
+    void State13_AnimEvent(int nZero, int nKind, INT_PTR nParam, INT_PTR nExtra);
     void State13_Leave();
     // State 14: 0xA59AC0 / 0xA59AF0.
     void State14_Enter(int nPrevStates);
@@ -528,87 +528,87 @@ private:
     CICharactor& operator=(const CICharactor&); // not defined
 };
 
-C_ASSERT(sizeof(CClassLink<CICharactor>) == 0x10);
-C_ASSERT(sizeof(LList<CIEntity*>::Type) == 0x0C);
-C_ASSERT(sizeof(LSet<CIEntity*>::Type) == 0x0C);
-C_ASSERT(sizeof(LMap<DWORD, SAbnormalState>::Type) == 0x0C);
-C_ASSERT(sizeof(LVector<SAbnormalState>::Type) == 0x10);
-C_ASSERT(sizeof(D3DLIGHT9) == 0x68);
-C_ASSERT(sizeof(CICharactor) == 0x78C);
+C_ASSERT(sizeof(CClassLink<CICharactor>) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(LList<CIEntity*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(LSet<CIEntity*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(LMap<DWORD, SAbnormalState>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(LVector<SAbnormalState>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(D3DLIGHT9) == 104);
+C_ASSERT(sizeof(CICharactor) == (sizeof(void*) == 8 ? 2288 : 0x78C));
 
 // 0x00EF1A5C: the CICharactor runtime-class record (defined in CICharactor.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CICharactorRuntimeClass;
-C_ASSERT(offsetof(CICharactor, walkSpeed)            == 0x254);
-C_ASSERT(offsetof(CICharactor, m_charLink)           == 0x274);
-C_ASSERT(offsetof(CICharactor, m_decoList)           == 0x284);
-C_ASSERT(offsetof(CICharactor, m_healthUpdates)      == 0x290);
-C_ASSERT(offsetof(CICharactor, m_dwHealthUpdateTime)  == 0x29C);
-C_ASSERT(offsetof(CICharactor, m_dwOverrideRefObjId) == 0x2A0);
-C_ASSERT(offsetof(CICharactor, m_dwUnknown2A4)       == 0x2A4);
-C_ASSERT(offsetof(CICharactor, m_byUnknown2A8)       == 0x2A8);
-C_ASSERT(offsetof(CICharactor, m_dwRideEntityId)     == 0x2AC);
-C_ASSERT(offsetof(CICharactor, m_dwRiderEntityId)    == 0x2B0);
-C_ASSERT(offsetof(CICharactor, m_attachedEntities)   == 0x2B4);
-C_ASSERT(offsetof(CICharactor, m_bDrawnByRide)       == 0x2C0);
-C_ASSERT(offsetof(CICharactor, m_byVisibilityMode)   == 0x2C2);
-C_ASSERT(offsetof(CICharactor, m_dwAbnormalMask)     == 0x2C4);
-C_ASSERT(offsetof(CICharactor, m_abnormalStates)     == 0x2C8);
-C_ASSERT(offsetof(CICharactor, m_abnormalSlots)      == 0x2D4);
-C_ASSERT(offsetof(CICharactor, m_bNormalPending)     == 0x2E4);
-C_ASSERT(offsetof(CICharactor, m_normalBlend)        == 0x2E8);
-C_ASSERT(offsetof(CICharactor, m_scaleBlend)         == 0x328);
-C_ASSERT(offsetof(CICharactor, m_avScalePreset)      == 0x358);
-C_ASSERT(offsetof(CICharactor, m_bPointLightActive)  == 0x368);
-C_ASSERT(offsetof(CICharactor, m_pointLight)         == 0x36C);
-C_ASSERT(offsetof(CICharactor, m_adwUnknown3D4)      == 0x3D4);
-C_ASSERT(offsetof(CICharactor, m_aLightFade)         == 0x3E0);
-C_ASSERT(offsetof(CICharactor, m_bMovementFrozen)    == 0x440);
-C_ASSERT(offsetof(CICharactor, m_fUnknown444)        == 0x444);
-C_ASSERT(offsetof(CICharactor, m_byUnknown448)       == 0x448);
-C_ASSERT(offsetof(CICharactor, m_fUnknown44C)        == 0x44C);
-C_ASSERT(offsetof(CICharactor, m_dwUnknown450)       == 0x450);
-C_ASSERT(offsetof(CICharactor, m_dwMaxHealth)        == 0x458);
-C_ASSERT(offsetof(CICharactor, m_dwMaxMana)          == 0x45C);
-C_ASSERT(offsetof(CICharactor, m_dwHealth)           == 0x460);
-C_ASSERT(offsetof(CICharactor, m_dwUnknown46C)       == 0x46C);
-C_ASSERT(offsetof(CICharactor, m_bySpawnVisibility)  == 0x470);
-C_ASSERT(offsetof(CICharactor, m_byStance)           == 0x471);
-C_ASSERT(offsetof(CICharactor, m_labelFont)        == 0x474);
-C_ASSERT(offsetof(CICharactor, m_dwLabelColor)       == 0x4DC);
-C_ASSERT(offsetof(CICharactor, m_nActionDelayMs)     == 0x4E0);
-C_ASSERT(offsetof(CICharactor, m_fHwanSpeed)         == 0x4E8);
-C_ASSERT(offsetof(CICharactor, m_fHwanSpeedRatio)    == 0x4EC);
-C_ASSERT(offsetof(CICharactor, m_vLabelPos)          == 0x4F0);
-C_ASSERT(offsetof(CICharactor, m_byUnknown4FC)       == 0x4FC);
-C_ASSERT(offsetof(CICharactor, m_customFlags)        == 0x500);
-C_ASSERT(offsetof(CICharactor, m_byPkState)          == 0x50C);
-C_ASSERT(offsetof(CICharactor, m_byObjectKind)       == 0x50D);
-C_ASSERT(offsetof(CICharactor, m_nIdleEmoteTimer)    == 0x510);
-C_ASSERT(offsetof(CICharactor, m_nUnknown514)        == 0x514);
-C_ASSERT(offsetof(CICharactor, m_pCurrentStateSlot)  == 0x518);
-C_ASSERT(offsetof(CICharactor, m_aStateSlot)         == 0x51C);
-C_ASSERT(offsetof(CICharactor, m_wActiveStates)      == 0x65C);
-C_ASSERT(offsetof(CICharactor, m_pCharRecord)        == 0x660);
-C_ASSERT(offsetof(CICharactor, m_pSoundClass)        == 0x664);
-C_ASSERT(offsetof(CICharactor, m_movement)           == 0x668);
-C_ASSERT(offsetof(CICharactor, m_pLodData)           == 0x728);
-C_ASSERT(offsetof(CICharactor, m_animSpeedBlend)     == 0x72C);
-C_ASSERT(offsetof(CICharactor, m_dwSpawnScalePercents) == 0x74C);
-C_ASSERT(offsetof(CICharactor, m_bNormalDirty)       == 0x750);
-C_ASSERT(offsetof(CICharactor, m_dwAttachedEffectId) == 0x754);
-C_ASSERT(offsetof(CICharactor, m_bHidden)            == 0x758);
-C_ASSERT(offsetof(CICharactor, m_abyPendingHit)      == 0x759);
-C_ASSERT(offsetof(CICharactor, m_byUnknown75C)       == 0x75C);
-C_ASSERT(offsetof(CICharactor, m_dwUnknown760)       == 0x760);
-C_ASSERT(offsetof(CICharactor, m_bHwanMode)          == 0x764);
-C_ASSERT(offsetof(CICharactor, m_dwActionFlags)      == 0x768);
-C_ASSERT(offsetof(CICharactor, m_dwVisualId)         == 0x76C);
-C_ASSERT(offsetof(CICharactor, m_byUnknown770)       == 0x770);
-C_ASSERT(offsetof(CICharactor, m_dwPendingStateMask) == 0x774);
-C_ASSERT(offsetof(CICharactor, m_dwModelVariant)     == 0x778);
-C_ASSERT(offsetof(CICharactor, m_dwRefreshSkillId)   == 0x77C);
-C_ASSERT(offsetof(CICharactor, m_dwRefreshRequested) == 0x780);
-C_ASSERT(offsetof(CICharactor, m_bRefreshPlain)      == 0x784);
-C_ASSERT(offsetof(CICharactor, m_bRefreshPending)    == 0x785);
-C_ASSERT(offsetof(CICharactor, m_pRefreshSkill)      == 0x788);
+C_ASSERT(offsetof(CICharactor, walkSpeed) == (sizeof(void*) == 8 ? 752 : 0x254));
+C_ASSERT(offsetof(CICharactor, m_charLink) == (sizeof(void*) == 8 ? 784 : 0x274));
+C_ASSERT(offsetof(CICharactor, m_decoList) == (sizeof(void*) == 8 ? 816 : 0x284));
+C_ASSERT(offsetof(CICharactor, m_healthUpdates) == (sizeof(void*) == 8 ? 832 : 0x290));
+C_ASSERT(offsetof(CICharactor, m_dwHealthUpdateTime) == (sizeof(void*) == 8 ? 848 : 0x29C));
+C_ASSERT(offsetof(CICharactor, m_dwOverrideRefObjId) == (sizeof(void*) == 8 ? 852 : 0x2A0));
+C_ASSERT(offsetof(CICharactor, m_dwUnknown2A4) == (sizeof(void*) == 8 ? 856 : 0x2A4));
+C_ASSERT(offsetof(CICharactor, m_byUnknown2A8) == (sizeof(void*) == 8 ? 860 : 0x2A8));
+C_ASSERT(offsetof(CICharactor, m_dwRideEntityId) == (sizeof(void*) == 8 ? 864 : 0x2AC));
+C_ASSERT(offsetof(CICharactor, m_dwRiderEntityId) == (sizeof(void*) == 8 ? 868 : 0x2B0));
+C_ASSERT(offsetof(CICharactor, m_attachedEntities) == (sizeof(void*) == 8 ? 872 : 0x2B4));
+C_ASSERT(offsetof(CICharactor, m_bDrawnByRide) == (sizeof(void*) == 8 ? 888 : 0x2C0));
+C_ASSERT(offsetof(CICharactor, m_byVisibilityMode) == (sizeof(void*) == 8 ? 890 : 0x2C2));
+C_ASSERT(offsetof(CICharactor, m_dwAbnormalMask) == (sizeof(void*) == 8 ? 892 : 0x2C4));
+C_ASSERT(offsetof(CICharactor, m_abnormalStates) == (sizeof(void*) == 8 ? 896 : 0x2C8));
+C_ASSERT(offsetof(CICharactor, m_abnormalSlots) == (sizeof(void*) == 8 ? 912 : 0x2D4));
+C_ASSERT(offsetof(CICharactor, m_bNormalPending) == (sizeof(void*) == 8 ? 936 : 0x2E4));
+C_ASSERT(offsetof(CICharactor, m_normalBlend) == (sizeof(void*) == 8 ? 940 : 0x2E8));
+C_ASSERT(offsetof(CICharactor, m_scaleBlend) == (sizeof(void*) == 8 ? 1004 : 0x328));
+C_ASSERT(offsetof(CICharactor, m_avScalePreset) == (sizeof(void*) == 8 ? 1052 : 0x358));
+C_ASSERT(offsetof(CICharactor, m_bPointLightActive) == (sizeof(void*) == 8 ? 1068 : 0x368));
+C_ASSERT(offsetof(CICharactor, m_pointLight) == (sizeof(void*) == 8 ? 1072 : 0x36C));
+C_ASSERT(offsetof(CICharactor, m_adwUnknown3D4) == (sizeof(void*) == 8 ? 1176 : 0x3D4));
+C_ASSERT(offsetof(CICharactor, m_aLightFade) == (sizeof(void*) == 8 ? 1188 : 0x3E0));
+C_ASSERT(offsetof(CICharactor, m_bMovementFrozen) == (sizeof(void*) == 8 ? 1284 : 0x440));
+C_ASSERT(offsetof(CICharactor, m_fUnknown444) == (sizeof(void*) == 8 ? 1288 : 0x444));
+C_ASSERT(offsetof(CICharactor, m_byUnknown448) == (sizeof(void*) == 8 ? 1292 : 0x448));
+C_ASSERT(offsetof(CICharactor, m_fUnknown44C) == (sizeof(void*) == 8 ? 1296 : 0x44C));
+C_ASSERT(offsetof(CICharactor, m_dwUnknown450) == (sizeof(void*) == 8 ? 1300 : 0x450));
+C_ASSERT(offsetof(CICharactor, m_dwMaxHealth) == (sizeof(void*) == 8 ? 1308 : 0x458));
+C_ASSERT(offsetof(CICharactor, m_dwMaxMana) == (sizeof(void*) == 8 ? 1312 : 0x45C));
+C_ASSERT(offsetof(CICharactor, m_dwHealth) == (sizeof(void*) == 8 ? 1316 : 0x460));
+C_ASSERT(offsetof(CICharactor, m_dwUnknown46C) == (sizeof(void*) == 8 ? 1328 : 0x46C));
+C_ASSERT(offsetof(CICharactor, m_bySpawnVisibility) == (sizeof(void*) == 8 ? 1332 : 0x470));
+C_ASSERT(offsetof(CICharactor, m_byStance) == (sizeof(void*) == 8 ? 1333 : 0x471));
+C_ASSERT(offsetof(CICharactor, m_labelFont) == (sizeof(void*) == 8 ? 1336 : 0x474));
+C_ASSERT(offsetof(CICharactor, m_dwLabelColor) == (sizeof(void*) == 8 ? 1456 : 0x4DC));
+C_ASSERT(offsetof(CICharactor, m_nActionDelayMs) == (sizeof(void*) == 8 ? 1460 : 0x4E0));
+C_ASSERT(offsetof(CICharactor, m_fHwanSpeed) == (sizeof(void*) == 8 ? 1468 : 0x4E8));
+C_ASSERT(offsetof(CICharactor, m_fHwanSpeedRatio) == (sizeof(void*) == 8 ? 1472 : 0x4EC));
+C_ASSERT(offsetof(CICharactor, m_vLabelPos) == (sizeof(void*) == 8 ? 1476 : 0x4F0));
+C_ASSERT(offsetof(CICharactor, m_byUnknown4FC) == (sizeof(void*) == 8 ? 1488 : 0x4FC));
+C_ASSERT(offsetof(CICharactor, m_customFlags) == (sizeof(void*) == 8 ? 1496 : 0x500));
+C_ASSERT(offsetof(CICharactor, m_byPkState) == (sizeof(void*) == 8 ? 1512 : 0x50C));
+C_ASSERT(offsetof(CICharactor, m_byObjectKind) == (sizeof(void*) == 8 ? 1513 : 0x50D));
+C_ASSERT(offsetof(CICharactor, m_nIdleEmoteTimer) == (sizeof(void*) == 8 ? 1516 : 0x510));
+C_ASSERT(offsetof(CICharactor, m_nUnknown514) == (sizeof(void*) == 8 ? 1520 : 0x514));
+C_ASSERT(offsetof(CICharactor, m_pCurrentStateSlot) == (sizeof(void*) == 8 ? 1528 : 0x518));
+C_ASSERT(offsetof(CICharactor, m_aStateSlot) == (sizeof(void*) == 8 ? 1536 : 0x51C));
+C_ASSERT(offsetof(CICharactor, m_wActiveStates) == (sizeof(void*) == 8 ? 1920 : 0x65C));
+C_ASSERT(offsetof(CICharactor, m_pCharRecord) == (sizeof(void*) == 8 ? 1928 : 0x660));
+C_ASSERT(offsetof(CICharactor, m_pSoundClass) == (sizeof(void*) == 8 ? 1936 : 0x664));
+C_ASSERT(offsetof(CICharactor, m_movement) == (sizeof(void*) == 8 ? 1944 : 0x668));
+C_ASSERT(offsetof(CICharactor, m_pLodData) == (sizeof(void*) == 8 ? 2176 : 0x728));
+C_ASSERT(offsetof(CICharactor, m_animSpeedBlend) == (sizeof(void*) == 8 ? 2184 : 0x72C));
+C_ASSERT(offsetof(CICharactor, m_dwSpawnScalePercents) == (sizeof(void*) == 8 ? 2216 : 0x74C));
+C_ASSERT(offsetof(CICharactor, m_bNormalDirty) == (sizeof(void*) == 8 ? 2220 : 0x750));
+C_ASSERT(offsetof(CICharactor, m_dwAttachedEffectId) == (sizeof(void*) == 8 ? 2224 : 0x754));
+C_ASSERT(offsetof(CICharactor, m_bHidden) == (sizeof(void*) == 8 ? 2228 : 0x758));
+C_ASSERT(offsetof(CICharactor, m_abyPendingHit) == (sizeof(void*) == 8 ? 2229 : 0x759));
+C_ASSERT(offsetof(CICharactor, m_byUnknown75C) == (sizeof(void*) == 8 ? 2232 : 0x75C));
+C_ASSERT(offsetof(CICharactor, m_dwUnknown760) == (sizeof(void*) == 8 ? 2236 : 0x760));
+C_ASSERT(offsetof(CICharactor, m_bHwanMode) == (sizeof(void*) == 8 ? 2240 : 0x764));
+C_ASSERT(offsetof(CICharactor, m_dwActionFlags) == (sizeof(void*) == 8 ? 2244 : 0x768));
+C_ASSERT(offsetof(CICharactor, m_dwVisualId) == (sizeof(void*) == 8 ? 2248 : 0x76C));
+C_ASSERT(offsetof(CICharactor, m_byUnknown770) == (sizeof(void*) == 8 ? 2252 : 0x770));
+C_ASSERT(offsetof(CICharactor, m_dwPendingStateMask) == (sizeof(void*) == 8 ? 2256 : 0x774));
+C_ASSERT(offsetof(CICharactor, m_dwModelVariant) == (sizeof(void*) == 8 ? 2260 : 0x778));
+C_ASSERT(offsetof(CICharactor, m_dwRefreshSkillId) == (sizeof(void*) == 8 ? 2264 : 0x77C));
+C_ASSERT(offsetof(CICharactor, m_dwRefreshRequested) == (sizeof(void*) == 8 ? 2268 : 0x780));
+C_ASSERT(offsetof(CICharactor, m_bRefreshPlain) == (sizeof(void*) == 8 ? 2272 : 0x784));
+C_ASSERT(offsetof(CICharactor, m_bRefreshPending) == (sizeof(void*) == 8 ? 2273 : 0x785));
+C_ASSERT(offsetof(CICharactor, m_pRefreshSkill) == (sizeof(void*) == 8 ? 2280 : 0x788));

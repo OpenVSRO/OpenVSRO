@@ -31,7 +31,7 @@ public:
     LString               m_strName;     // +0x14 the layer name (empty after the constructor)
 };
 
-C_ASSERT(sizeof(LVector<DWORD>::Type) == 0x10);
-C_ASSERT(sizeof(CLayerEntity) == 0x30);
-C_ASSERT(offsetof(CLayerEntity, m_dwId)    == 0x10);
-C_ASSERT(offsetof(CLayerEntity, m_strName) == 0x14);
+C_ASSERT(sizeof(LVector<DWORD>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CLayerEntity) == (sizeof(void*) == 8 ? 64 : 0x30));
+C_ASSERT(offsetof(CLayerEntity, m_dwId) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CLayerEntity, m_strName) == (sizeof(void*) == 8 ? 32 : 0x14));

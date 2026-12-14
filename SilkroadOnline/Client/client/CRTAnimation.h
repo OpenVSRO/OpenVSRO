@@ -43,9 +43,9 @@ struct SCRTAnimationSocketBindingElem
     CRTSocket* socket;                 // +0x00  the skeleton socket named like the track
     DWORD trackIndex;                  // +0x04  source 44-byte-record index
 };
-C_ASSERT(sizeof(SCRTAnimationSocketBindingElem) == 0x08);
+C_ASSERT(sizeof(SCRTAnimationSocketBindingElem) == (sizeof(void*) == 8 ? 16 : 0x08));
 C_ASSERT(offsetof(SCRTAnimationSocketBindingElem, socket) == 0x00);
-C_ASSERT(offsetof(SCRTAnimationSocketBindingElem, trackIndex) == 0x04);
+C_ASSERT(offsetof(SCRTAnimationSocketBindingElem, trackIndex) == (sizeof(void*) == 8 ? 8 : 0x04));
 
 typedef LVector<SCRTAnimationSocketBindingElem>::Type CRTAnimationSocketBindings;
 
@@ -77,20 +77,20 @@ public:
     ~CRTAnimation();                                    // 0xC75AC0 (NON-virtual, per vtable analysis)
 
     // slot 0 (0xC74F10): bind to a resolved binding/target-set, copy the name, then BindTargets.
-    virtual int InitializeBound(DWORD field04, DWORD bindingKey, SAniTypeEntry* binding,
+    virtual int InitializeBound(DWORD_PTR field04, DWORD bindingKey, SAniTypeEntry* binding,
                                 CRTModSet* modSet, const LString& name, int bindingId);
 
     // slot 1 (0xC74170): reset playback scalars; if a modifier set is bound, slot 10 then slot 7 on each modifier.
     virtual void Reset();
 
     // slot 2: abstract per-frame advance (__purecall in this root; derived classes supply the body).
-    virtual int Update(int delta, float* output, DWORD context) = 0;
+    virtual int Update(int delta, float* output, DWORD_PTR context) = 0;
 
     // slot 3 (0xC75BB0): return the status/cursor word.
     virtual DWORD GetStatus();
 
     // slot 4 (0xC72FE0): bind to a resource without a target set.
-    virtual int InitializeUnbound(DWORD field04, DWORD bindingKey, CPrimAnimation* resource);
+    virtual int InitializeUnbound(DWORD_PTR field04, DWORD bindingKey, CPrimAnimation* resource);
 
     // 0xC741F0 (non-virtual): hand &m_registeredTargets to every modifier of the set (slot 9), then set
     // m_hasRegisteredTargets when the registry became non-empty.
@@ -126,7 +126,7 @@ public:
 
 public:
     // vptr occupies +0x00.
-    DWORD                        m_field04;               // +0x04  first initialization argument
+    DWORD_PTR                        m_field04;               // +0x04  first initialization argument
     CPrimAnimation*              m_resource;              // +0x08  borrowed: the played animation (binding->pAnimation when bound)
     int                          m_animationKind;         // +0x0C  ctor -1; derived resets write 0/1
     DWORD                        m_state;                 // +0x10  Reset writes 3
@@ -151,32 +151,36 @@ public:
     BYTE                         m_padding85[3];          // +0x85  four-byte tail alignment
 };
 
+#ifdef _WIN64
+C_ASSERT(sizeof(void*) == 8);
+#else
 C_ASSERT(sizeof(void*) == 4);
+#endif
 C_ASSERT(sizeof(DWORD) == 4);
 C_ASSERT(sizeof(float) == 4);
-C_ASSERT(sizeof(CRTAnimationSocketBindings) == 0x10);
-C_ASSERT(sizeof(CRTModRegistry) == 0x0C);
-C_ASSERT(sizeof(LString) == 0x1C);
-C_ASSERT(offsetof(CRTAnimation, m_field04) == 0x04);
-C_ASSERT(offsetof(CRTAnimation, m_resource) == 0x08);
-C_ASSERT(offsetof(CRTAnimation, m_animationKind) == 0x0C);
-C_ASSERT(offsetof(CRTAnimation, m_state) == 0x10);
-C_ASSERT(offsetof(CRTAnimation, m_field14) == 0x14);
-C_ASSERT(offsetof(CRTAnimation, m_socketBindings) == 0x18);
-C_ASSERT(offsetof(CRTAnimation, m_bindingKey) == 0x28);
-C_ASSERT(offsetof(CRTAnimation, m_status) == 0x2C);
-C_ASSERT(offsetof(CRTAnimation, m_fractionalTime) == 0x30);
-C_ASSERT(offsetof(CRTAnimation, m_playbackRate) == 0x34);
-C_ASSERT(offsetof(CRTAnimation, m_blendWeight) == 0x38);
-C_ASSERT(offsetof(CRTAnimation, m_field3C) == 0x3C);
-C_ASSERT(offsetof(CRTAnimation, m_hasRegisteredTargets) == 0x40);
-C_ASSERT(offsetof(CRTAnimation, m_modSet) == 0x44);
-C_ASSERT(offsetof(CRTAnimation, m_registeredTargets) == 0x48);
-C_ASSERT(offsetof(CRTAnimation, m_blendElapsed) == 0x54);
-C_ASSERT(offsetof(CRTAnimation, m_blendDuration) == 0x58);
-C_ASSERT(offsetof(CRTAnimation, m_binding) == 0x5C);
-C_ASSERT(offsetof(CRTAnimation, m_field60) == 0x60);
-C_ASSERT(offsetof(CRTAnimation, m_name) == 0x64);
-C_ASSERT(offsetof(CRTAnimation, m_bindingId) == 0x80);
-C_ASSERT(offsetof(CRTAnimation, m_flag84) == 0x84);
-C_ASSERT(sizeof(CRTAnimation) == 0x88);
+C_ASSERT(sizeof(CRTAnimationSocketBindings) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CRTModRegistry) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(LString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(CRTAnimation, m_field04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CRTAnimation, m_resource) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CRTAnimation, m_animationKind) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CRTAnimation, m_state) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(CRTAnimation, m_field14) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(CRTAnimation, m_socketBindings) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(CRTAnimation, m_bindingKey) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(offsetof(CRTAnimation, m_status) == (sizeof(void*) == 8 ? 68 : 0x2C));
+C_ASSERT(offsetof(CRTAnimation, m_fractionalTime) == (sizeof(void*) == 8 ? 72 : 0x30));
+C_ASSERT(offsetof(CRTAnimation, m_playbackRate) == (sizeof(void*) == 8 ? 76 : 0x34));
+C_ASSERT(offsetof(CRTAnimation, m_blendWeight) == (sizeof(void*) == 8 ? 80 : 0x38));
+C_ASSERT(offsetof(CRTAnimation, m_field3C) == (sizeof(void*) == 8 ? 84 : 0x3C));
+C_ASSERT(offsetof(CRTAnimation, m_hasRegisteredTargets) == (sizeof(void*) == 8 ? 88 : 0x40));
+C_ASSERT(offsetof(CRTAnimation, m_modSet) == (sizeof(void*) == 8 ? 96 : 0x44));
+C_ASSERT(offsetof(CRTAnimation, m_registeredTargets) == (sizeof(void*) == 8 ? 104 : 0x48));
+C_ASSERT(offsetof(CRTAnimation, m_blendElapsed) == (sizeof(void*) == 8 ? 120 : 0x54));
+C_ASSERT(offsetof(CRTAnimation, m_blendDuration) == (sizeof(void*) == 8 ? 124 : 0x58));
+C_ASSERT(offsetof(CRTAnimation, m_binding) == (sizeof(void*) == 8 ? 128 : 0x5C));
+C_ASSERT(offsetof(CRTAnimation, m_field60) == (sizeof(void*) == 8 ? 136 : 0x60));
+C_ASSERT(offsetof(CRTAnimation, m_name) == (sizeof(void*) == 8 ? 144 : 0x64));
+C_ASSERT(offsetof(CRTAnimation, m_bindingId) == (sizeof(void*) == 8 ? 176 : 0x80));
+C_ASSERT(offsetof(CRTAnimation, m_flag84) == (sizeof(void*) == 8 ? 180 : 0x84));
+C_ASSERT(sizeof(CRTAnimation) == (sizeof(void*) == 8 ? 184 : 0x88));

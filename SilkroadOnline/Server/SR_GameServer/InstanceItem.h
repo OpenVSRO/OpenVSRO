@@ -14,6 +14,7 @@
 #include "SR_GameServer/BuyBackItem.h"
 
 class CGObjPC;
+class CPackageItem;
 
 class CGObjPC;
 
@@ -72,7 +73,7 @@ struct STORAGE_UPDATE
     DWORD               m_adwParam[6];  // +38
     __int64             m_nValue;       // +50
     __int64             m_nItemSerial;  // +58
-    DWORD               m_dwPackageOrder; // +60
+    CPackageItem*       m_pPackageOrder; // +60
     std::vector<BYTE>   m_vec64;        // +64
     std::vector<DWORD>  m_vec74;        // +74
     STORAGE_UPDATE_LIST m_List;         // +88

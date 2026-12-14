@@ -76,10 +76,10 @@ private:
     CIFRegionView& operator=(const CIFRegionView&); // not defined
 };
 
-C_ASSERT(sizeof(CIFRegionView) == 0x390);
-C_ASSERT(offsetof(CIFRegionView, m_strRegionName) == 0x36C);
-C_ASSERT(offsetof(CIFRegionView, m_dwTitleTime)   == 0x388);
-C_ASSERT(offsetof(CIFRegionView, m_pGame)         == 0x38C);
+C_ASSERT(sizeof(CIFRegionView) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CIFRegionView, m_strRegionName) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFRegionView, m_dwTitleTime) == (sizeof(void*) == 8 ? 1040 : 0x388));
+C_ASSERT(offsetof(CIFRegionView, m_pGame) == (sizeof(void*) == 8 ? 1048 : 0x38C));
 
 // 0x00EE9AE8: the CIFRegionView runtime-class record (defined in CIFRegionView.cpp).
 extern SGWndRuntimeClass g_CIFRegionViewRuntimeClass;

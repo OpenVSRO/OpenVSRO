@@ -89,14 +89,14 @@ private:
     CCameraScenario& operator=(const CCameraScenario&);   // not defined
 };
 
-C_ASSERT(offsetof(CCameraScenario, m_pPreviewPath)  == 0x04);
-C_ASSERT(offsetof(CCameraScenario, m_nSubdivisions) == 0x08);
-C_ASSERT(offsetof(CCameraScenario, m_lstEntries)    == 0x0C);
-C_ASSERT(offsetof(CCameraScenario, m_lstFrames)     == 0x18);
-C_ASSERT(offsetof(CCameraScenario, m_matCurrent)    == 0x24);
-C_ASSERT(offsetof(CCameraScenario, m_pCurrentEntry) == 0x64);
-C_ASSERT(offsetof(CCameraScenario, m_pLastEntry)    == 0x68);
-C_ASSERT(sizeof(CCameraScenario) == 0x6C);
+C_ASSERT(offsetof(CCameraScenario, m_pPreviewPath) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CCameraScenario, m_nSubdivisions) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CCameraScenario, m_lstEntries) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CCameraScenario, m_lstFrames) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(CCameraScenario, m_matCurrent) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(CCameraScenario, m_pCurrentEntry) == (sizeof(void*) == 8 ? 120 : 0x64));
+C_ASSERT(offsetof(CCameraScenario, m_pLastEntry) == (sizeof(void*) == 8 ? 128 : 0x68));
+C_ASSERT(sizeof(CCameraScenario) == (sizeof(void*) == 8 ? 136 : 0x6C));
 
 // 0x4DFF90 (code outside any IDA function): the position *pvPosition (relative to region 0) carried into
 // its region cell of fRegionSize (the sector bytes wrap), then expressed relative to the region

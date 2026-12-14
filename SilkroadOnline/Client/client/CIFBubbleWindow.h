@@ -54,8 +54,8 @@ private:
     CIFBubbleWindow& operator=(const CIFBubbleWindow&); // not defined
 };
 
-C_ASSERT(sizeof(CIFBubbleWindow) == 0x7D8);
-C_ASSERT(offsetof(CIFBubbleWindow, m_frame) == 0x380);
+C_ASSERT(sizeof(CIFBubbleWindow) == (sizeof(void*) == 8 ? 2216 : 0x7D8));
+C_ASSERT(offsetof(CIFBubbleWindow, m_frame) == (sizeof(void*) == 8 ? 1032 : 0x380));
 
 // 0x00EE9498: the CIFBubbleWindow runtime-class record (defined in CIFBubbleWindow.cpp).
 struct SGWndRuntimeClass;

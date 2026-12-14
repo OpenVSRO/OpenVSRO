@@ -322,33 +322,33 @@ private:
 // CPSOuterInterface; defined in CPSTitle.cpp).
 extern SGWndRuntimeClass g_CPSTitleRuntimeClass;
 
-C_ASSERT(sizeof(CPSTitle::SPingServer) == 0x28);
+C_ASSERT(sizeof(CPSTitle::SPingServer) == (sizeof(void*) == 8 ? 48 : 0x28));
 C_ASSERT(offsetof(CPSTitle::SPingServer, strLatency)     == 0x08);
-C_ASSERT(offsetof(CPSTitle::SPingServer, dwRefreshStamp) == 0x24);
-C_ASSERT(sizeof(CPSTitle::SServerEntry) == 0x48);
-C_ASSERT(offsetof(CPSTitle::SServerEntry, bTaggedServer)  == 0x28);
-C_ASSERT(offsetof(CPSTitle::SServerEntry, strDisplayName) == 0x2C);
+C_ASSERT(offsetof(CPSTitle::SPingServer, dwRefreshStamp) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(sizeof(CPSTitle::SServerEntry) == (sizeof(void*) == 8 ? 88 : 0x48));
+C_ASSERT(offsetof(CPSTitle::SServerEntry, bTaggedServer) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(CPSTitle::SServerEntry, strDisplayName) == (sizeof(void*) == 8 ? 56 : 0x2C));
 C_ASSERT(offsetof(CPSTitle::SControlNotify, nValue) == 0x0C);
 
-C_ASSERT(sizeof(CPSTitle) == 0x1C8);
-C_ASSERT(offsetof(CPSTitle, m_unusedNameMap)        == 0x10C);
-C_ASSERT(offsetof(CPSTitle, m_bChannelListShown)    == 0x118);
-C_ASSERT(offsetof(CPSTitle, m_strSelectedChannel)   == 0x11C);
-C_ASSERT(offsetof(CPSTitle, m_bServerListReceived)  == 0x138);
-C_ASSERT(offsetof(CPSTitle, m_bServerListRequested) == 0x139);
-C_ASSERT(offsetof(CPSTitle, m_bServerListPending)   == 0x13A);
-C_ASSERT(offsetof(CPSTitle, m_fServerListRefresh)   == 0x13C);
-C_ASSERT(offsetof(CPSTitle, m_fPingTimer)           == 0x140);
-C_ASSERT(offsetof(CPSTitle, m_fLoginCooldown)       == 0x144);
-C_ASSERT(offsetof(CPSTitle, m_pingClient)           == 0x148);
-C_ASSERT(offsetof(CPSTitle, reserved_180)         == 0x180);
-C_ASSERT(offsetof(CPSTitle, m_pingServers)          == 0x184);
-C_ASSERT(offsetof(CPSTitle, m_dwPingStamp)          == 0x190);
-C_ASSERT(offsetof(CPSTitle, m_strBlockLink)         == 0x194);
-C_ASSERT(offsetof(CPSTitle, m_servers)              == 0x1B0);
-C_ASSERT(offsetof(CPSTitle, m_pBlockDetailWnd)      == 0x1BC);
-C_ASSERT(offsetof(CPSTitle, m_bBlockLinkOpened)     == 0x1C0);
-C_ASSERT(offsetof(CPSTitle, m_bLoginPending)        == 0x1C1);
+C_ASSERT(sizeof(CPSTitle) == (sizeof(void*) == 8 ? 600 : 0x1C8));
+C_ASSERT(offsetof(CPSTitle, m_unusedNameMap) == (sizeof(void*) == 8 ? 352 : 0x10C));
+C_ASSERT(offsetof(CPSTitle, m_bChannelListShown) == (sizeof(void*) == 8 ? 368 : 0x118));
+C_ASSERT(offsetof(CPSTitle, m_strSelectedChannel) == (sizeof(void*) == 8 ? 376 : 0x11C));
+C_ASSERT(offsetof(CPSTitle, m_bServerListReceived) == (sizeof(void*) == 8 ? 408 : 0x138));
+C_ASSERT(offsetof(CPSTitle, m_bServerListRequested) == (sizeof(void*) == 8 ? 409 : 0x139));
+C_ASSERT(offsetof(CPSTitle, m_bServerListPending) == (sizeof(void*) == 8 ? 410 : 0x13A));
+C_ASSERT(offsetof(CPSTitle, m_fServerListRefresh) == (sizeof(void*) == 8 ? 412 : 0x13C));
+C_ASSERT(offsetof(CPSTitle, m_fPingTimer) == (sizeof(void*) == 8 ? 416 : 0x140));
+C_ASSERT(offsetof(CPSTitle, m_fLoginCooldown) == (sizeof(void*) == 8 ? 420 : 0x144));
+C_ASSERT(offsetof(CPSTitle, m_pingClient) == (sizeof(void*) == 8 ? 424 : 0x148));
+C_ASSERT(offsetof(CPSTitle, reserved_180) == (sizeof(void*) == 8 ? 504 : 0x180));
+C_ASSERT(offsetof(CPSTitle, m_pingServers) == (sizeof(void*) == 8 ? 512 : 0x184));
+C_ASSERT(offsetof(CPSTitle, m_dwPingStamp) == (sizeof(void*) == 8 ? 528 : 0x190));
+C_ASSERT(offsetof(CPSTitle, m_strBlockLink) == (sizeof(void*) == 8 ? 536 : 0x194));
+C_ASSERT(offsetof(CPSTitle, m_servers) == (sizeof(void*) == 8 ? 568 : 0x1B0));
+C_ASSERT(offsetof(CPSTitle, m_pBlockDetailWnd) == (sizeof(void*) == 8 ? 584 : 0x1BC));
+C_ASSERT(offsetof(CPSTitle, m_bBlockLinkOpened) == (sizeof(void*) == 8 ? 592 : 0x1C0));
+C_ASSERT(offsetof(CPSTitle, m_bLoginPending) == (sizeof(void*) == 8 ? 593 : 0x1C1));
 
 // 0x00EED9BC: the shard of the last login request (CPSTitle::RequestLogin, CPSQuickStart).
 extern int g_nSelectedShardId;

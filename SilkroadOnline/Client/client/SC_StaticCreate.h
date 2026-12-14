@@ -40,15 +40,15 @@ public:
     BYTE     m_byBlue;                      // +0x46
 };
 
-C_ASSERT(offsetof(SC_StaticCreate, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_StaticCreate, m_strText) == 0x10);
-C_ASSERT(offsetof(SC_StaticCreate, m_nWidth) == 0x2C);
-C_ASSERT(offsetof(SC_StaticCreate, m_nHeight) == 0x30);
-C_ASSERT(offsetof(SC_StaticCreate, m_nFont) == 0x34);
-C_ASSERT(offsetof(SC_StaticCreate, m_nX) == 0x38);
-C_ASSERT(offsetof(SC_StaticCreate, m_nY) == 0x3C);
-C_ASSERT(offsetof(SC_StaticCreate, m_nAlign) == 0x40);
-C_ASSERT(offsetof(SC_StaticCreate, m_byRed) == 0x44);
-C_ASSERT(offsetof(SC_StaticCreate, m_byGreen) == 0x45);
-C_ASSERT(offsetof(SC_StaticCreate, m_byBlue) == 0x46);
-C_ASSERT(sizeof(SC_StaticCreate) == 0x48);
+C_ASSERT(offsetof(SC_StaticCreate, m_dwId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_StaticCreate, m_strText) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(SC_StaticCreate, m_nWidth) == (sizeof(void*) == 8 ? 64 : 0x2C));
+C_ASSERT(offsetof(SC_StaticCreate, m_nHeight) == (sizeof(void*) == 8 ? 68 : 0x30));
+C_ASSERT(offsetof(SC_StaticCreate, m_nFont) == (sizeof(void*) == 8 ? 72 : 0x34));
+C_ASSERT(offsetof(SC_StaticCreate, m_nX) == (sizeof(void*) == 8 ? 76 : 0x38));
+C_ASSERT(offsetof(SC_StaticCreate, m_nY) == (sizeof(void*) == 8 ? 80 : 0x3C));
+C_ASSERT(offsetof(SC_StaticCreate, m_nAlign) == (sizeof(void*) == 8 ? 84 : 0x40));
+C_ASSERT(offsetof(SC_StaticCreate, m_byRed) == (sizeof(void*) == 8 ? 88 : 0x44));
+C_ASSERT(offsetof(SC_StaticCreate, m_byGreen) == (sizeof(void*) == 8 ? 89 : 0x45));
+C_ASSERT(offsetof(SC_StaticCreate, m_byBlue) == (sizeof(void*) == 8 ? 90 : 0x46));
+C_ASSERT(sizeof(SC_StaticCreate) == (sizeof(void*) == 8 ? 96 : 0x48));

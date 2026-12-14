@@ -31,15 +31,19 @@ void CSystem::ReleaseSubsystems()
         m_pSockSystem->Cleanup();
     if (m_pTaskManager)
         m_pTaskManager->StopAllQueues();
+    // Join workers in reverse key order while all jobs still exist. Task destructors
+    // also use the manager when a proactor is removed at run time.
     if (m_pThreadManager)
-    {
-        delete m_pThreadManager;
-        m_pThreadManager = NULL;
-    }
+        m_pThreadManager->DestroyAllThreads();
     if (m_pTaskManager)
     {
         delete m_pTaskManager;
         m_pTaskManager = NULL;
+    }
+    if (m_pThreadManager)
+    {
+        delete m_pThreadManager;
+        m_pThreadManager = NULL;
     }
     if (m_pSockSystem)
     {

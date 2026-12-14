@@ -24,7 +24,7 @@ public:
     }
 
     // 2 (nullsub_6 0x92F270, ret 10h; eax not set: 0 here).
-    virtual int RaiseEvent(DWORD /*dwArg1*/, DWORD /*dwEvent*/, DWORD /*dwKind*/, DWORD /*dwPlayer*/)
+    virtual int RaiseEvent(DWORD_PTR /*dwArg1*/, DWORD /*dwEvent*/, DWORD /*dwKind*/, DWORD_PTR /*dwPlayer*/)
     {
         return 0;
     }
@@ -42,7 +42,7 @@ public:
     DWORD m_dw30;   // +30 (not set by the constructor; the object is a zero-initialised global)
 };
 
-C_ASSERT(sizeof(CQEVENT_GUIDE) == 0x34);
+C_ASSERT(sizeof(CQEVENT_GUIDE) == (sizeof(void*) == 8 ? 64 : 0x34));
 
 // The global object (0xD2EB44; dynamic initializer sub_88B000).
 extern CQEVENT_GUIDE g_QEVENT_GUIDE;

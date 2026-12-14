@@ -23,7 +23,7 @@ enum
 // Results of CGuild::SetMemberSiegeAuthority besides GUILD_OK (1) and GUILD_ERR_FAILED (2).
 enum
 {
-    GUILD_ERR_SIEGE_AUTH_NOT_MEMBER     = 3,        // unreachable, see SM-114
+    GUILD_ERR_SIEGE_AUTH_NOT_MEMBER     = 3,
     GUILD_ERR_SIEGE_AUTH_COMMANDER      = 0x4C58,
     GUILD_ERR_SIEGE_AUTH_FULL           = 0x4C59,
     GUILD_ERR_SIEGE_AUTH_HAS_ONE        = 0x4C5A,

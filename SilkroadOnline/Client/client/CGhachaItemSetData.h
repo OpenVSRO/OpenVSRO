@@ -47,14 +47,14 @@ public:
     LVector<LWString>::Type m_vecStrings;  // +0x30  pooled vector of wide strings (stride 0x1C)
 };
 
-C_ASSERT(sizeof(LVector<LWString>::Type) == 0x10);
-C_ASSERT(sizeof(CGhachaItemSetData) == 0x40);
-C_ASSERT(offsetof(CGhachaItemSetData, m_state04)   == 0x04);
-C_ASSERT(offsetof(CGhachaItemSetData, m_result05)  == 0x05);
-C_ASSERT(offsetof(CGhachaItemSetData, m_token08)   == 0x08);
-C_ASSERT(offsetof(CGhachaItemSetData, m_word0C)    == 0x0C);
-C_ASSERT(offsetof(CGhachaItemSetData, m_dword10)   == 0x10);
-C_ASSERT(offsetof(CGhachaItemSetData, m_dword14)   == 0x14);
-C_ASSERT(offsetof(CGhachaItemSetData, m_anSlotKind) == 0x1C);
-C_ASSERT(offsetof(CGhachaItemSetData, m_pFreeParam) == 0x2C);
-C_ASSERT(offsetof(CGhachaItemSetData, m_vecStrings) == 0x30);
+C_ASSERT(sizeof(LVector<LWString>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CGhachaItemSetData) == (sizeof(void*) == 8 ? 80 : 0x40));
+C_ASSERT(offsetof(CGhachaItemSetData, m_state04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CGhachaItemSetData, m_result05) == (sizeof(void*) == 8 ? 9 : 0x05));
+C_ASSERT(offsetof(CGhachaItemSetData, m_token08) == (sizeof(void*) == 8 ? 12 : 0x08));
+C_ASSERT(offsetof(CGhachaItemSetData, m_word0C) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CGhachaItemSetData, m_dword10) == (sizeof(void*) == 8 ? 20 : 0x10));
+C_ASSERT(offsetof(CGhachaItemSetData, m_dword14) == (sizeof(void*) == 8 ? 24 : 0x14));
+C_ASSERT(offsetof(CGhachaItemSetData, m_anSlotKind) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(CGhachaItemSetData, m_pFreeParam) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(offsetof(CGhachaItemSetData, m_vecStrings) == (sizeof(void*) == 8 ? 56 : 0x30));

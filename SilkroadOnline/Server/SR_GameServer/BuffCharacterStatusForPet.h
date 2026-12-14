@@ -33,4 +33,4 @@ public:
     virtual BOOL BuildDeleteQuery(std::string* pstrQuery);                  // 6
 };
 
-C_ASSERT(sizeof(CBuffCharacterStatusForPet) == 0x14);
+C_ASSERT(sizeof(CBuffCharacterStatusForPet) == (sizeof(void*) == 8 ? 32 : 0x14));

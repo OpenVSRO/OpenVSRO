@@ -80,9 +80,9 @@ private:
     CNIFGuildIntroWnd& operator=(const CNIFGuildIntroWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFGuildIntroWnd) == 0x7A8);
-C_ASSERT(offsetof(CNIFGuildIntroWnd, m_pEventInfo) == 0x798);
-C_ASSERT(offsetof(CNIFGuildIntroWnd, m_dw7A4)      == 0x7A4);
+C_ASSERT(sizeof(CNIFGuildIntroWnd) == (sizeof(void*) == 8 ? 2184 : 0x7A8));
+C_ASSERT(offsetof(CNIFGuildIntroWnd, m_pEventInfo) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFGuildIntroWnd, m_dw7A4) == (sizeof(void*) == 8 ? 2176 : 0x7A4));
 
 // 0x00EE87B0: the CNIFGuildIntroWnd runtime-class record (defined in CNIFGuildIntroWnd.cpp).
 struct SGWndRuntimeClass;

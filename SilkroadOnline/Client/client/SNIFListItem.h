@@ -35,15 +35,15 @@ struct SNIFListItem
     DWORD           dw04;        // +0x04 (0; not read by the list control)
     DWORD           dw08;        // +0x08 (0; not read by the list control)
     int             n0C;         // +0x0C (-1; not read by the list control)
-    DWORD           dwData;      // +0x10 the caller's value of the row (GetItemData); -1 rows do not
+    DWORD_PTR           dwData;      // +0x10 the caller's value of the row (GetItemData); -1 rows do not
                                  //       notify a release
     DWORD           dwColor;     // +0x14 the text colour the row was added with (0: the list's state colours)
     CNGFontTexture* pFont;       // +0x18 the laid-out text (owned)
 };
 
-C_ASSERT(sizeof(SNIFListItem) == 0x1C);
-C_ASSERT(offsetof(SNIFListItem, byId)    == 0x01);
-C_ASSERT(offsetof(SNIFListItem, n0C)     == 0x0C);
-C_ASSERT(offsetof(SNIFListItem, dwData)  == 0x10);
-C_ASSERT(offsetof(SNIFListItem, dwColor) == 0x14);
-C_ASSERT(offsetof(SNIFListItem, pFont)   == 0x18);
+C_ASSERT(sizeof(SNIFListItem) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SNIFListItem, byId)    == 1);
+C_ASSERT(offsetof(SNIFListItem, n0C)     == 12);
+C_ASSERT(offsetof(SNIFListItem, dwData)  == 16);
+C_ASSERT(offsetof(SNIFListItem, dwColor) == (sizeof(void*) == 8 ? 24 : 0x14));
+C_ASSERT(offsetof(SNIFListItem, pFont)   == (sizeof(void*) == 8 ? 32 : 0x18));

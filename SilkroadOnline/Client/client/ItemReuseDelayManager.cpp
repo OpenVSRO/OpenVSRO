@@ -22,8 +22,8 @@ void CItemReuseDelayManager::Clear()
 }
 
 // 0x9B9F60. The elapsed time is read once. The rate is the quotient of the counted-down time and
-// the total time (x87: fild / fidiv), compared with 0 before it is stored. BUG(CL-014): a group or
-// item delay with a total time of 0 and time left divides by zero (x87 default masks: +inf rate).
+// the total time (x87: fild / fidiv), compared with 0 before it is stored. Not in the original (fix): a delay with a
+// total time of 0 gave an infinite rate (division by zero); its rate is 0 now.
 void CItemReuseDelayManager::Update()
 {
     int nElapsed = (int)g_dwElapsedTime;
@@ -34,8 +34,7 @@ void CItemReuseDelayManager::Update()
         {
             int nRemain = it->nRemainTime - nElapsed;
             it->nRemainTime = (nRemain <= 0) ? 0 : nRemain;
-            float fRate = (float)it->nRemainTime / it->nTotalTime;
-            if (fRate <= 0.0f)
+            float fRate = it->nTotalTime ? (float)it->nRemainTime / it->nTotalTime : 0.0f;   // Not in the original (fix): if (fRate <= 0.0f)
                 fRate = 0.0f;
             it->fRemainRate = fRate;
             ++it;
@@ -58,8 +57,7 @@ void CItemReuseDelayManager::Update()
         {
             int nRemain = it->second.nRemainTime - nElapsed;
             it->second.nRemainTime = (nRemain <= 0) ? 0 : nRemain;
-            float fRate = (float)it->second.nRemainTime / it->second.nTotalTime;
-            if (fRate <= 0.0f)
+            float fRate = it->second.nTotalTime ? (float)it->second.nRemainTime / it->second.nTotalTime : 0.0f;   // Not in the original (fix): if (fRate <= 0.0f)
                 fRate = 0.0f;
             it->second.fRemainRate = fRate;
         }
@@ -81,8 +79,7 @@ void CItemReuseDelayManager::Update()
         {
             int nRemain = it->second.nRemainTime - nElapsed;
             it->second.nRemainTime = (nRemain <= 0) ? 0 : nRemain;
-            float fRate = (float)it->second.nRemainTime / it->second.nTotalTime;
-            if (fRate <= 0.0f)
+            float fRate = it->second.nTotalTime ? (float)it->second.nRemainTime / it->second.nTotalTime : 0.0f;   // Not in the original (fix): if (fRate <= 0.0f)
                 fRate = 0.0f;
             it->second.fRemainRate = fRate;
         }

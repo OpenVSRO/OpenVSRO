@@ -10,4 +10,4 @@ struct SSnmpOctetString
     ULONG length;            // +0x04
 };
 
-C_ASSERT(sizeof(SSnmpOctetString) == 0x08);
+C_ASSERT(sizeof(SSnmpOctetString) == (sizeof(void*) == 8 ? 16 : 0x08));

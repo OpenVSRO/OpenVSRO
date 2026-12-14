@@ -1,4 +1,6 @@
 #include "ServerProcess.h"
+#include "RuntimeReport.h"
+#include "LocalJobMessage.h"
 
 #include "BSNet/QueMT.h"
 #include "ServerFramework/CrashDump.h"
@@ -41,12 +43,8 @@ char* Msg_FormatDebugString(char* pszOut, CMsg* pMsg)
     std::string strIP;
     g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, &strIP, NULL, NULL);
     WORD wInner = 0;
-    if (pMsg->GetOpcode() == 0x2209)
-    {
-        if (pMsg->m_nCapacity <= 10)
-            BSAssertFail();
+    if (pMsg->GetOpcode() == 0x2209 && pMsg->m_nCapacity >= 12 && pMsg->GetWritePos() >= 12)
         wInner = *(WORD*)(pMsg->m_pData + 10);
-    }
     const char* pszDir;
     if (wOpcode & MSG_OP_REQ)
         pszDir = "Req";
@@ -143,8 +141,10 @@ static void DispatchProtected(CServerProcessBase* pProcess, CMsg* pMsg, int nInd
         CheckMsgFullyConsumed(pMsg);
         g_pBSNet->ReleaseMsg(pMsg);
     }
-    __except (EXCEPTION_EXECUTE_HANDLER)
+    __except (CrashDump_TopLevelExceptionFilter(GetExceptionInformation()))
     {
+        RuntimeReport::Write("dispatch-error", "exception=0x%08lX session=%lu opcode=0x%04X",
+            GetExceptionCode(), pMsg->m_dwSessionID, pMsg->GetOpcode());
         if (g_pBSNet && pMsg->m_dwSessionID)
             g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
         pMsg->SkipRemaining();
@@ -179,7 +179,7 @@ int CServerProcessBase::SignalStop()
         m_OverlapJobManager.ReleaseAll();
         m_bUseOverlapJob = FALSE;
     }
-    return 0;
+    return 1;
 }
 
 void CServerProcessBase::InitMsgHandlers()
@@ -201,6 +201,12 @@ void CServerProcessBase::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                                   CMassiveMsg* pMassive)
 {
     WORD wOpcode = pMassive ? pMassive->m_wOpcode : pMsg->GetOpcode();
+    if (RuntimeReport::GetState().packets && pMsg && pMsg->m_dwSessionID && !pMassive)
+        RuntimeReport::Write("packet-dispatch", "session=%lu opcode=0x%04X bytes=%u",
+            pMsg->m_dwSessionID, wOpcode, (unsigned)(*pMsg->m_pSize & MSG_SIZE_MASK));
+    if (RuntimeReport::GetState().packets && pMassive && pMassive->m_dw36)
+        RuntimeReport::Write("packet-massive-dispatch", "session=%lu opcode=0x%04X bytes=%d",
+            pMassive->m_dw36, wOpcode, pMassive->GetUnreadSize());
     if (wOpcode == 0xFFFF)      // the slot of the timer handle
         OnUnhandledMsg(pMassive ? NULL : pMsg, dwRelayID, dwContext, pMassive);
     else if (pMassive)
@@ -526,7 +532,6 @@ void CServerProcessBase::SendRelayReplyMassive(DWORD dwSessionID, DWORD dwRelayI
     pReply->Free();
     CMsg* pFail = g_pBSNet->AllocMsg(FALSE);
     pFail->SetOpcode(SERVER_MSG_RELAY_ACK);
-    wOpcode = pReply->m_wOpcode;
     bResult = SERVER_RELAY_RESULT_FAILED;
     pFail->WriteBytes(&bResult, 1);
     pFail->WriteBytes(&dwRelayID, 4);
@@ -575,13 +580,17 @@ bool CServerProcessBase::SendOverlapJob(COverlapJob_Local* pJob, CTask* pTask)
         return false;
     }
     CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
+    if (!pMsg)
+    {
+        pJob->ReturnToPool();
+        return false;
+    }
     pMsg->SetOpcode(SERVER_MSG_OVERLAP_JOB_REQ);
-    COverlapJob_Local* pPointer = pJob;
-    pMsg->WriteBytes(&pPointer, 4);
+    WriteLocalJobPointer(pMsg, pJob);
     m_OverlapJobManager.Insert(pJob);
     if (!pTask)
         pTask = m_pOverlapTask;
-    if (!pTask->m_pQueue->Push(pMsg))
+    if (!pTask || !pTask->m_pQueue || !pTask->m_pQueue->Push(pMsg))
     {
         m_OverlapJobManager.RemoveAndRelease(pJob);
         g_pBSNet->ReleaseMsg(pMsg);
@@ -604,13 +613,23 @@ bool RelayMsgToBody_6008(CServerProcessBase* pProcess, CMsg* pMsg, WORD wTargetB
         return false;
     }
 
-    COverlapJob_RelayMsg* pJob = COverlapJob_RelayMsg::Alloc();
+    CMsg* pRelay = g_pBSNet->AllocMsg(FALSE);
+    COverlapJob_RelayMsg* pJob = NULL;
+    if (pRelay && pMsg->GetUnreadSize() + MSG_HEADER_SIZE + 8 <= pRelay->m_nCapacity)
+        pJob = COverlapJob_RelayMsg::Alloc();
+    if (!pJob)
+    {
+        if (pRelay)
+            g_pBSNet->ReleaseMsg(pRelay);
+        pMsg->SkipRemaining();
+        g_pBSNet->ReleaseMsg(pMsg);
+        return false;
+    }
     pJob->Setup((CTask*)pProcess->m_pOwner, wTargetBody, pMsg->GetOpcode(), wSourceBody,
                 dwSourceJobID, dwContext);
     COverlapJobManager* pManager = &pProcess->m_OverlapJobManager;
     pManager->Insert(pJob);
 
-    CMsg* pRelay = g_pBSNet->AllocMsg(FALSE);
     pRelay->SetOpcode(SERVER_MSG_RELAY_REQ);
     DWORD dwRelayID = pJob->m_dwID;
     WORD wOpcode = pMsg->GetOpcode();
@@ -645,6 +664,11 @@ bool RelayMassiveMsgToBody_6008(CMassiveMsg* pMassive, CServerProcessBase* pProc
     }
 
     COverlapJob_RelayMsg* pJob = COverlapJob_RelayMsg::Alloc();
+    if (!pJob)
+    {
+        pMassive->Free();
+        return false;
+    }
     pJob->Setup((CTask*)pProcess->m_pOwner, wTargetBody, pMassive->m_wOpcode, wSourceBody,
                 dwSourceJobID, dwContext);
     pProcess->m_OverlapJobManager.Insert(pJob);
@@ -680,11 +704,18 @@ void CServerProcessOverlap::InitMsgHandlers()
 
 static void PostOverlapJobAck(COverlapJob_Local* pJob)
 {
-    CMsg* pAck = g_pBSNet->AllocMsg(FALSE);
-    pAck->SetOpcode(SERVER_MSG_OVERLAP_JOB_ACK);
     DWORD dwID = pJob->m_dwID;
-    pAck->WriteBytes(&dwID, 4);
-    pJob->m_pOwner->m_pQueue->Push(pAck);
+    CMsg* pAck = g_pBSNet->AllocMsg(FALSE);
+    if (pAck)
+    {
+        pAck->SetOpcode(SERVER_MSG_OVERLAP_JOB_ACK);
+        pAck->WriteBytes(&dwID, 4);
+        if (pJob->m_pOwner && pJob->m_pOwner->m_pQueue && pJob->m_pOwner->m_pQueue->Push(pAck))
+            return;
+        g_pBSNet->ReleaseMsg(pAck);
+    }
+    // Only the owner may remove the job and invoke its callbacks.
+    LogPrintf(0x2000000, "Cannot queue local overlap job acknowledgement %u", dwID);
 }
 
 static int OverlapJobExceptionFilter(EXCEPTION_POINTERS* pExceptionInfo)

@@ -416,7 +416,7 @@ void CICUser::Render()
 }
 
 // 0x9DEA30 (slot 15)
-void CICUser::OnTransformChanged(int nKind, int nParam)
+void CICUser::OnTransformChanged(int nKind, INT_PTR nParam)
 {
     if (nKind == TRANSFORM_STATUS)
     {
@@ -945,9 +945,9 @@ bool CICUser::CanAttack(int bForce)
 }
 
 // 0x9DB010 (slot 51)
-int CICUser::HandleEvent()
+INT_PTR CICUser::HandleEvent()
 {
-    return reinterpret_cast<int>(static_cast<CCObjCharacter*>(m_pAnimation)->GetEquippedItemData(kEquipSlotWeaponVisual));
+    return reinterpret_cast<INT_PTR>(static_cast<CCObjCharacter*>(m_pAnimation)->GetEquippedItemData(kEquipSlotWeaponVisual));
 }
 
 // 0x9DB160 (slot 52)
@@ -999,7 +999,7 @@ void CICUser::OnPendingStateEntered(DWORD dwStateBit)
                 g_GlobalEffectManager.FindSkillEffectDef(ResolveNameToId(L"SKILL_CH_SWORD_CHAIN_A", NULL));
             if (pDef)
                 pModel->StartFirstAfterimage(nShieldKey, pDef->afterimage.byKey,
-                                             reinterpret_cast<DWORD>(pDef->afterimage.pTexture),
+                                             reinterpret_cast<INT_PTR>(pDef->afterimage.pTexture),
                                              pDef->afterimage.dwColor, pDef->afterimage.dwBlend, 0);
         }
         int nWeaponKey = pModel->FindResourceKeyByKind(PART_WEAPON);
@@ -1009,7 +1009,7 @@ void CICUser::OnPendingStateEntered(DWORD dwStateBit)
                 g_GlobalEffectManager.FindSkillEffectDef(ResolveNameToId(L"SKILL_CH_SWORD_CHAIN_A", NULL));
             if (pDef)
                 pModel->StartSecondAfterimage(nWeaponKey, pDef->afterimage.byKey,
-                                              reinterpret_cast<DWORD>(pDef->afterimage.pTexture),
+                                              reinterpret_cast<INT_PTR>(pDef->afterimage.pTexture),
                                               pDef->afterimage.dwColor, pDef->afterimage.dwBlend, 0);
         }
     }
@@ -1320,6 +1320,7 @@ void CICUser::SetHwanEffect(int bOn, int nParam, BYTE byLink)
         return;
     }
 
+    m_byUnknown2C3 = byLink ? 1 : 0;
     CIDecoSkill* pDeco = CIDecoSkill::CreateObject();
     pDeco->m_dwFlags |= 1;
     if (!byLink)

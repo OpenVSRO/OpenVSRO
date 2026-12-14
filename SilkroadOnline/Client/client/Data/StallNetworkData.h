@@ -44,6 +44,6 @@ public:
     SFmnTidGroupMapRecord   m_TidGroup;     // +60
 };
 
-C_ASSERT(FIELD_OFFSET(CStallNetworkData, m_Category) == 0x04);
-C_ASSERT(FIELD_OFFSET(CStallNetworkData, m_TidGroup) == 0x60);
-C_ASSERT(sizeof(CStallNetworkData) == 0x68);
+C_ASSERT(FIELD_OFFSET(CStallNetworkData, m_Category) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CStallNetworkData, m_TidGroup) == (sizeof(void*) == 8 ? 112 : 0x60));
+C_ASSERT(sizeof(CStallNetworkData) == (sizeof(void*) == 8 ? 120 : 0x68));

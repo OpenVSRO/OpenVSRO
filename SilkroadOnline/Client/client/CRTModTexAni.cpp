@@ -1,3 +1,7 @@
+#include "ModDataTexAni.h"
+#include "CAniMixer.h"
+#include "CRTModSet.h"
+#include "CCompoundObj.h"
 #include "CRTModTexAni.h"
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
@@ -9,44 +13,18 @@
 
 // The animated mesh/material subobject m_field04 points to. Only the fields the callbacks touch are
 // modelled; a 4x4-aligned scroll block holds the per-tick texture-matrix velocities.
-struct TexAniMeshView
-{
-    BYTE  _r00[0x14];
-    int   id;             // +0x14  matched against the render-pass id
-    BYTE  _r18[0x08];
-    BYTE  startFrame;     // +0x20  first cell
-    BYTE  endFrame;       // +0x21  last cell
-    BYTE  flags;          // +0x22  bit1 = ping-pong, bit0 = wrap/repeat
-    BYTE  _r23;
-    int   renderFlag;     // +0x24  0 = plain, 1 = alternate render path
-    int   updateSelector; // +0x28  picks m_pUpdate[0|1]
-    int   frameRate;      // +0x2C  cells per second
-    int   rows;           // +0x30  sprite-sheet rows
-    int   cols;           // +0x34  sprite-sheet columns
-    float scrollM00;      // +0x38  texture-matrix velocities
-    float scrollM01;      // +0x3C
-    BYTE  _r40[0x08];
-    float scrollM10;      // +0x48
-    float scrollM11;      // +0x4C
-    BYTE  _r50[0x08];
-    float scrollM20;      // +0x58
-    float scrollM21;      // +0x5C
-};
-C_ASSERT(offsetof(TexAniMeshView, id)         == 0x14);
-C_ASSERT(offsetof(TexAniMeshView, startFrame) == 0x20);
-C_ASSERT(offsetof(TexAniMeshView, frameRate)  == 0x2C);
-C_ASSERT(offsetof(TexAniMeshView, scrollM20)  == 0x58);
+
 
 // The event sink reached through m_context08 when a one-shot animation finishes (m_context08+0xF8), keyed
 // by m_field0C: its vtable slot 0 receives the finished notification.
-struct TexAniEventVtbl { int (__thiscall* Notify)(void* self, int code, int param, int flag); };
+struct TexAniEventVtbl { int (__thiscall* Notify)(void* self, int code, INT_PTR param, int flag); };
 struct TexAniEventSink { TexAniEventVtbl* vtbl; };
-struct TexAniContextExt
+static float FloatFromWord(DWORD word)
 {
-    BYTE _r00[0xF8];
-    struct { BYTE _r[0x14]; TexAniEventSink* pSink; }* pEventOwner;   // +0xF8 -> (+0x14) sink
-};
-C_ASSERT(offsetof(TexAniContextExt, pEventOwner) == 0xF8);
+    float value;
+    memcpy(&value, &word, sizeof(value));
+    return value;
+}
 
 // 0xC82A00
 CRTModTexAni::CRTModTexAni()
@@ -70,7 +48,7 @@ CRTModTexAni::CRTModTexAni()
 CRTModTexAni::~CRTModTexAni() {}
 
 // 0xC825B0 (vslot 1)
-int CRTModTexAni::Initialize(int param0C, int context08, int param10, int param04, int param14)
+int CRTModTexAni::Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14)
 {
     int result = CRTMod::Initialize(param0C, context08, param10, param04, param14);
     if (!result)
@@ -85,52 +63,52 @@ int CRTModTexAni::Reserved02(int deltaMs)
     int result = MeetsContextThreshold();
     if (!result)
         return result;
-    const TexAniMeshView* mesh = reinterpret_cast<const TexAniMeshView*>(m_field04);
-    return m_pUpdate[mesh->updateSelector](this, deltaMs);
+    const ModDataTexAni* mesh = reinterpret_cast<const ModDataTexAni*>(m_field04);
+    return m_pUpdate[mesh->m_animParam1](this, deltaMs);
 }
 
 // 0xC825F0
 int CRTModTexAni::UpdateCellUV()
 {
-    const TexAniMeshView* mesh = reinterpret_cast<const TexAniMeshView*>(m_field04);
-    int cols = mesh->cols;
+    const ModDataTexAni* mesh = reinterpret_cast<const ModDataTexAni*>(m_field04);
+    int cols = mesh->m_animParam4;
     int row  = m_frame / cols;
     int col  = m_frame % cols;
     m_texMatrix[8] = static_cast<float>(col) * (1.0f / static_cast<float>(cols));
-    m_texMatrix[9] = static_cast<float>(row) * (1.0f / static_cast<float>(mesh->rows));
+    m_texMatrix[9] = static_cast<float>(row) * (1.0f / static_cast<float>(mesh->m_animParam3));
     return row;
 }
 
 // 0xC82930 (vslot 7): start/restart from the mesh's first cell.
 int CRTModTexAni::Reserved07()
 {
-    const TexAniMeshView* mesh = reinterpret_cast<const TexAniMeshView*>(m_field04);
+    const ModDataTexAni* mesh = reinterpret_cast<const ModDataTexAni*>(m_field04);
     m_active = 1;
     m_dir    = 1;
-    m_frame  = mesh->startFrame;
-    if (mesh->startFrame > mesh->endFrame)
+    m_frame  = mesh->m_byte1;
+    if (mesh->m_byte1 > mesh->m_byte2)
         m_dir = -1;
     return UpdateCellUV();
 }
 
 // 0xC82640: advance the frame cursor by the elapsed milliseconds (m_pUpdate[0]).
-int CRTModTexAni::TickFrames(CRTModTexAni* self, int deltaMs)
+INT_PTR CRTModTexAni::TickFrames(CRTModTexAni* self, int deltaMs)
 {
     if (deltaMs <= 0 || !self->m_active)
         return deltaMs;
 
-    const TexAniMeshView* mesh = reinterpret_cast<const TexAniMeshView*>(self->m_field04);
+    const ModDataTexAni* mesh = reinterpret_cast<const ModDataTexAni*>(self->m_field04);
     self->m_accumMs += deltaMs;
 
-    int msPerFrame = static_cast<int>(1000.0 / static_cast<double>(mesh->frameRate));
+    int msPerFrame = static_cast<int>(1000.0 / static_cast<double>(mesh->m_animParam2));
     int steps      = static_cast<int>(static_cast<double>(static_cast<unsigned>(self->m_accumMs))
                                       / static_cast<double>(static_cast<unsigned>(msPerFrame)));
     self->m_accumMs -= msPerFrame * steps;
     if (!steps)
         return deltaMs;
 
-    int start = mesh->startFrame;
-    int end   = mesh->endFrame;
+    int start = mesh->m_byte1;
+    int end   = mesh->m_byte2;
     if ((BYTE)start == (BYTE)end)
     {
         self->m_active = 0;
@@ -140,9 +118,9 @@ int CRTModTexAni::TickFrames(CRTModTexAni* self, int deltaMs)
     int dir = self->m_dir;
     self->m_frame += steps * dir;
     int frame = self->m_frame;
-    int hi    = mesh->endFrame;
-    int lo    = mesh->startFrame;
-    BYTE flags = mesh->flags;
+    int hi    = mesh->m_byte2;
+    int lo    = mesh->m_byte1;
+    BYTE flags = mesh->m_byte3;
 
     if ((flags & 2) != 0)   // ping-pong
     {
@@ -156,7 +134,7 @@ int CRTModTexAni::TickFrames(CRTModTexAni* self, int deltaMs)
         }
         if (dir * (frame - hi) > 0)
         {
-            if ((mesh->flags & 1) != 0 || !reversed)
+            if ((mesh->m_byte3 & 1) != 0 || !reversed)
             {
                 int ndir = -dir;
                 self->m_frame = 2 * hi - frame;
@@ -169,7 +147,7 @@ int CRTModTexAni::TickFrames(CRTModTexAni* self, int deltaMs)
             }
             else
             {
-                self->m_frame = mesh->startFrame;
+                self->m_frame = mesh->m_byte1;
                 self->m_active = 0;
             }
         }
@@ -180,10 +158,10 @@ int CRTModTexAni::TickFrames(CRTModTexAni* self, int deltaMs)
         {
             if ((flags & 1) != 0)   // wrap
             {
-                int wrapped = mesh->startFrame - mesh->endFrame - dir + frame;
+                int wrapped = mesh->m_byte1 - mesh->m_byte2 - dir + frame;
                 self->m_frame = wrapped;
-                if (dir * (wrapped - mesh->endFrame) > 0)
-                    self->m_frame = mesh->startFrame;
+                if (dir * (wrapped - mesh->m_byte2) > 0)
+                    self->m_frame = mesh->m_byte1;
             }
             else                    // clamp and stop
             {
@@ -197,42 +175,42 @@ int CRTModTexAni::TickFrames(CRTModTexAni* self, int deltaMs)
     if (!self->m_active)
     {
         // notify the owning context that this one-shot animation finished.
-        const TexAniContextExt* ctx = reinterpret_cast<const TexAniContextExt*>(self->m_context08);
-        if (ctx->pEventOwner && self->m_field0C)
+        const CCompoundObj* ctx = reinterpret_cast<const CCompoundObj*>(self->m_context08);
+        if (ctx->m_pMixer && self->m_field0C)
         {
-            TexAniEventSink* sink = ctx->pEventOwner->pSink;
+            TexAniEventSink* sink = reinterpret_cast<TexAniEventSink*>(ctx->m_pMixer->m_pEventSink);
             if (sink)
-                result = sink->vtbl->Notify(sink, 104, self->m_field0C + 28, 0);
+                result = sink->vtbl->Notify(sink, 104, reinterpret_cast<INT_PTR>(&reinterpret_cast<CRTModSet*>(self->m_field0C)->m_str0), 0);
         }
     }
     return result;
 }
 
 // 0xC82830: scroll the texture matrix by the mesh velocities (m_pUpdate[1]).
-int CRTModTexAni::ScrollMatrix(CRTModTexAni* self, int deltaMs)
+INT_PTR CRTModTexAni::ScrollMatrix(CRTModTexAni* self, int deltaMs)
 {
-    const TexAniMeshView* mesh = reinterpret_cast<const TexAniMeshView*>(self->m_field04);
+    const ModDataTexAni* mesh = reinterpret_cast<const ModDataTexAni*>(self->m_field04);
     float dt = static_cast<float>(deltaMs) / 1000.0f;
-    self->m_texMatrix[0] += mesh->scrollM00 * dt;
-    self->m_texMatrix[1] += mesh->scrollM01 * dt;
-    self->m_texMatrix[4] += mesh->scrollM10 * dt;
-    self->m_texMatrix[5] += mesh->scrollM11 * dt;
-    self->m_texMatrix[8] += mesh->scrollM20 * dt;
-    self->m_texMatrix[9] += mesh->scrollM21 * dt;
-    return reinterpret_cast<int>(mesh);
+    self->m_texMatrix[0] += mesh->m_texMatrix[0] * dt;
+    self->m_texMatrix[1] += mesh->m_texMatrix[1] * dt;
+    self->m_texMatrix[4] += mesh->m_texMatrix[4] * dt;
+    self->m_texMatrix[5] += mesh->m_texMatrix[5] * dt;
+    self->m_texMatrix[8] += mesh->m_texMatrix[8] * dt;
+    self->m_texMatrix[9] += mesh->m_texMatrix[9] * dt;
+    return reinterpret_cast<INT_PTR>(mesh);
 }
 
 // 0xC82970 (vslot 4): render pass.
-int CRTModTexAni::Reserved04(int id, int /*param2*/, int* pStateFlags)
+INT_PTR CRTModTexAni::Reserved04(int id, INT_PTR /*param2*/, int* pStateFlags)
 {
     if ((*pStateFlags & 0x80000) != 0 || !MeetsContextThreshold())
         return 0;
 
-    const TexAniMeshView* mesh = reinterpret_cast<const TexAniMeshView*>(m_field04);
-    if (mesh->id != id)
+    const ModDataTexAni* mesh = reinterpret_cast<const ModDataTexAni*>(m_field04);
+    if (mesh->m_word3 != id)
         return 0;
 
-    if (mesh->renderFlag == 1)
+    if (mesh->m_animParam0 == FloatFromWord(1))
         *pStateFlags |= 0x400000u;
     else
         *pStateFlags |= 0x8000000u;
@@ -250,13 +228,13 @@ int CRTModTexAni::Reserved04(int id, int /*param2*/, int* pStateFlags)
 }
 
 // 0xC828C0 (vslot 5): render teardown.
-int CRTModTexAni::Reserved05(int id, int* pStateFlags)
+INT_PTR CRTModTexAni::Reserved05(int id, int* pStateFlags)
 {
-    int result = reinterpret_cast<int>(pStateFlags);
+    INT_PTR result = reinterpret_cast<INT_PTR>(pStateFlags);
     if ((*pStateFlags & 0x80000) == 0 && MeetsContextThreshold())
     {
-        const TexAniMeshView* mesh = reinterpret_cast<const TexAniMeshView*>(m_field04);
-        if (mesh->id == id && mesh->renderFlag == 0)
+        const ModDataTexAni* mesh = reinterpret_cast<const ModDataTexAni*>(m_field04);
+        if (mesh->m_word3 == id && mesh->m_animParam0 == 0)
         {
             // The renderer's environment texture matrix back on stage 0 (IObjRenderer slot 11).
             g_GlobalObj.GetRenderer()->ApplyTextureTransform(0);   // 0xBC1030

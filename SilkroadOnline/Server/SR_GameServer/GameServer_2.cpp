@@ -40,7 +40,7 @@ BYTE Quest::CQuestManager::Initialize()
     return 1;
 }
 
-void Quest::CQuestManager::RegisterQuest(DWORD dwQuestID, DWORD dwQuest)
+void Quest::CQuestManager::RegisterQuest(DWORD dwQuestID, DWORD_PTR dwQuest)
 {
     CQuestBase* pQuest = (CQuestBase*)(DWORD_PTR)dwQuest;
     if (pQuest->IsEvent())
@@ -69,7 +69,7 @@ void Quest::CQuestManager::RegisterQuest(DWORD dwQuestID, DWORD dwQuest)
         g_vecGlobalEventID.push_back(dwQuestID);
 }
 
-int Quest::CQuestManager::CheckEventSlot0(DWORD dwID, DWORD dwArg)
+int Quest::CQuestManager::CheckEventSlot0(DWORD dwID, DWORD_PTR dwArg)
 {
     return m_pEventHandler->CheckEvent0(dwID, dwArg);
 }
@@ -84,7 +84,7 @@ int Quest::CQuestManager::CheckEventSlot2(DWORD dwID, CGObj* pObj)
     return m_pEventHandler->CheckEvent2(dwID, pObj);
 }
 
-int Quest::CQuestManager::CheckEventSlot3(DWORD dwID, int nEvent, DWORD dwArg)
+int Quest::CQuestManager::CheckEventSlot3(DWORD dwID, int nEvent, DWORD_PTR dwArg)
 {
     return m_pEventHandler->CheckEvent3(dwID, nEvent, dwArg);
 }
@@ -135,16 +135,19 @@ int Quest::CQuestManager::Sub5801E0(DWORD dwArg1)
 void Quest::CQuestManager::Sub580240(DWORD dwArg2, DWORD dwArg1)
 {
     std::vector<DWORD>& vec = m_vecValue;
-    for (std::vector<DWORD>::iterator it = vec.begin(); it != vec.end(); ++it)
+    for (std::vector<DWORD>::iterator it = vec.begin(); it != vec.end();)
     {
-        if (dwArg1 != *it)
-            continue;
-        if (dwArg2)
+        if (dwArg1 == *it)
+        {
+            if (!dwArg2)
+            {
+                // GS-1171: the successor can be another match or the new end.
+                it = vec.erase(it);
+                continue;
+            }
             BSAssertFail();
-        else
-            // BUG(GS-1171): the loop goes on with ++ after the erase: the next value is skipped
-            // and erasing the last one steps past the end (std::out_of_range).
-            vec.erase(it);
+        }
+        ++it;
     }
     if (dwArg2)
         vec.push_back(dwArg1);
@@ -175,7 +178,7 @@ BOOL Quest::CQuestManager::RaiseUseItemEvent(CGObjPC* pPC, CGItem* pItem)
          it != m_mapQuest.end(); ++it)
     {
         DWORD dwID = it->first;
-        if (!CheckEventSlot3(dwID, 22, (DWORD)(DWORD_PTR)pItem))
+        if (!CheckEventSlot3(dwID, 22, (DWORD_PTR)(DWORD_PTR)pItem))
             continue;
         CQuestBase* pQuest = it->second;
         if (!pQuest)
@@ -196,7 +199,7 @@ BOOL Quest::CQuestManager::RaiseUseItemEvent(CGObjPC* pPC, CGItem* pItem)
         CQuestBase* pEvent = *it;
         if (!pEvent)
             return FALSE;
-        if (CheckEventSlot3(pEvent->GetID(), 22, (DWORD)(DWORD_PTR)pItem) &&
+        if (CheckEventSlot3(pEvent->GetID(), 22, (DWORD_PTR)(DWORD_PTR)pItem) &&
             pEvent->CheckRaise((DWORD)(DWORD_PTR)pPC, (DWORD)(DWORD_PTR)pItem))
             return TRUE;
     }
@@ -206,8 +209,8 @@ BOOL Quest::CQuestManager::RaiseUseItemEvent(CGObjPC* pPC, CGItem* pItem)
 int Quest::CQuestManager::OnQuestDataJob(DWORD dwQuestID, CGObjPC* pPC, int nKind, CGObjPC* pPC2,
                                          int nFive, int nZero)
 {
-    DWORD dwArg1 = (DWORD)(DWORD_PTR)pPC2;
-    DWORD dwPlayer = (DWORD)(DWORD_PTR)pPC;
+    DWORD_PTR dwArg1 = (DWORD_PTR)pPC2;
+    DWORD_PTR dwPlayer = (DWORD_PTR)pPC;
     if (!nZero)
     {
         CQuestBase* pObj;

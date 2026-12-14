@@ -57,7 +57,7 @@ public:
 
     // 0xA57090 (CAnimationCallback slot 0): ANIMATION_EVENT_HIT shows the hit (m_wDamage) on the target;
     // ANIMATION_EVENT_END of the attack animation (nParam2 its handle) starts FLIGHT_HOVER. Returns 0.
-    virtual int OnAnimationEvent(int nEvent, int nParam2, int nParam3);
+    virtual int OnAnimationEvent(int nEvent, INT_PTR nParam2, INT_PTR nParam3);
 
 public:
     // 0xA56A20: the CIDPMover base, the vptrs, an own empty model wrapper; no target, perched, heading 0.
@@ -96,14 +96,14 @@ private:
     CIDPHawk& operator=(const CIDPHawk&);   // not defined
 };
 
-C_ASSERT(sizeof(CIDPHawk) == 0x158);
-C_ASSERT(offsetof(CIDPHawk, m_dwTargetGID)      == 0x13C);
-C_ASSERT(offsetof(CIDPHawk, m_wDamage)          == 0x140);
-C_ASSERT(offsetof(CIDPHawk, m_nFlightState)     == 0x144);
-C_ASSERT(offsetof(CIDPHawk, m_nAttackTimeLeft)  == 0x148);
-C_ASSERT(offsetof(CIDPHawk, m_pAttackAnimation) == 0x14C);
-C_ASSERT(offsetof(CIDPHawk, m_fTargetYaw)       == 0x150);
-C_ASSERT(offsetof(CIDPHawk, m_fCurrentYaw)      == 0x154);
+C_ASSERT(sizeof(CIDPHawk) == (sizeof(void*) == 8 ? 472 : 0x158));
+C_ASSERT(offsetof(CIDPHawk, m_dwTargetGID) == (sizeof(void*) == 8 ? 436 : 0x13C));
+C_ASSERT(offsetof(CIDPHawk, m_wDamage) == (sizeof(void*) == 8 ? 440 : 0x140));
+C_ASSERT(offsetof(CIDPHawk, m_nFlightState) == (sizeof(void*) == 8 ? 444 : 0x144));
+C_ASSERT(offsetof(CIDPHawk, m_nAttackTimeLeft) == (sizeof(void*) == 8 ? 448 : 0x148));
+C_ASSERT(offsetof(CIDPHawk, m_pAttackAnimation) == (sizeof(void*) == 8 ? 456 : 0x14C));
+C_ASSERT(offsetof(CIDPHawk, m_fTargetYaw) == (sizeof(void*) == 8 ? 464 : 0x150));
+C_ASSERT(offsetof(CIDPHawk, m_fCurrentYaw) == (sizeof(void*) == 8 ? 468 : 0x154));
 
 // 0x0110A92C: the CIDPHawk runtime-class record (defined in CIDPHawk.cpp).
 extern SGWndRuntimeClass g_CIDPHawkRuntimeClass;

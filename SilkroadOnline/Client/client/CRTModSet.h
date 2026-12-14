@@ -78,7 +78,7 @@ public:
     // 0xC7E760: create a modifier from the descriptor, run its virtual initialization slot (slot 1)
     // (this, nInitArg0, nInitArg1, descriptor, the +0x14 context); on failure release it and return 0,
     // on success append it to the list and return it.
-    CRTMod* CreateAndAttachModifier(int nInitArg0, int nInitArg1, int pDescriptor);
+    CRTMod* CreateAndAttachModifier(INT_PTR nInitArg0, int nInitArg1, INT_PTR pDescriptor);
     // 0xC7EB90: the set keyed dwKey for pOwner: one modifier per record of pDesc (always 1).
     int InitializeRuntimeModSet(CCompoundObj* pOwner, DWORD dwKey, const CModDataSet* pDesc);
 
@@ -100,10 +100,10 @@ public:
     DWORD  m_dw54;             // +0x54  flags (bit 0 high priority), zeroed by ctor
 };
 
-C_ASSERT(sizeof(CRTModSet) == 0x58);
-C_ASSERT(offsetof(CRTModSet, m_dw04)          == 0x04);
-C_ASSERT(offsetof(CRTModSet, m_modifiers)     == 0x08);
-C_ASSERT(offsetof(CRTModSet, m_dw14Context)   == 0x14);
-C_ASSERT(offsetof(CRTModSet, m_str0)          == 0x1C);
-C_ASSERT(offsetof(CRTModSet, m_str1)          == 0x38);
-C_ASSERT(offsetof(CRTModSet, m_dw54)          == 0x54);
+C_ASSERT(sizeof(CRTModSet) == (sizeof(void*) == 8 ? 112 : 0x58));
+C_ASSERT(offsetof(CRTModSet, m_dw04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CRTModSet, m_modifiers) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CRTModSet, m_dw14Context) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(CRTModSet, m_str0) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(CRTModSet, m_str1) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(offsetof(CRTModSet, m_dw54) == (sizeof(void*) == 8 ? 104 : 0x54));

@@ -42,9 +42,8 @@ inline void ReadPercent(const char* pszName, float& fValue)
         fValue = (float)((double)atol(pszValue) / 100.0);
 }
 
-// The rates that are logged: below 1.0 they become 1.0 ("system default"), from the limit on
-// the limit; exactly 1.0 is logged as the default too.
-void LoadLoggedRate(const char* pszName, float& fValue, float fLimit, const char* pszLog,
+// Configured percentage rates retain their multiplier; exactly 1.0 is the default.
+void LoadLoggedRate(const char* pszName, float& fValue, const char* pszLog,
                     const char* pszDefaultLog)
 {
     ReadPercent(pszName, fValue);
@@ -54,9 +53,7 @@ void LoadLoggedRate(const char* pszName, float& fValue, float fLimit, const char
         LogPrintf(0x1000000, pszDefaultLog);
         return;
     }
-    if (fValue >= fLimit)
-        fValue = fLimit;
-    else if (fValue == 1.0f)
+    if (fValue == 1.0f)
     {
         LogPrintf(0x1000000, pszDefaultLog);
         return;
@@ -78,26 +75,6 @@ typedef std::map<DWORD, const BYTE*> RefByIDMap;
 
 typedef stdext::hash_map<std::string, const BYTE*> RefByNameMap;
 
-// The parameters of the world references: group name -> parameter record (RefGameWorldConfig:
-// name +0x20, value +0x3C, type +0x58, std::string each; the original reads their buffers at
-// +0x24 / +0x40 / +0x5C).
-typedef std::multimap<std::string, const BYTE*> RefParamMap;
-
-inline const std::string& RefParam_Name(const BYTE* pParam)
-{
-    return *(const std::string*)(pParam + 0x20);
-}
-
-inline const std::string& RefParam_Value(const BYTE* pParam)
-{
-    return *(const std::string*)(pParam + 0x3C);
-}
-
-inline const std::string& RefParam_Type(const BYTE* pParam)
-{
-    return *(const std::string*)(pParam + 0x58);
-}
-
 // CompareStringA(0x400, 0) == CSTR_EQUAL, the length of psz2 taken first.
 inline BOOL IsSameString(const char* psz1, const char* psz2)
 {
@@ -108,15 +85,15 @@ inline BOOL IsSameString(const char* psz1, const char* psz2)
 
 // The body of sub_425370 / sub_4256B0: the first parameter of the group with the name and the
 // type; NULL when there is none.
-const BYTE* FindParam(RefParamMap& params, const std::string& strGroup,
+const RefGameWorldConfig* FindParam(CReferenceData::RefGameWorldConfigMap& params, const std::string& strGroup,
                       const std::string& strName, const char* pszType)
 {
-    RefParamMap::iterator itEnd = params.upper_bound(strGroup);
-    for (RefParamMap::iterator it = params.lower_bound(strGroup); it != itEnd; ++it)
+    CReferenceData::RefGameWorldConfigMap::iterator itEnd = params.upper_bound(strGroup);
+    for (CReferenceData::RefGameWorldConfigMap::iterator it = params.lower_bound(strGroup); it != itEnd; ++it)
     {
-        const BYTE* pParam = it->second;
-        if (IsSameString(RefParam_Name(pParam).c_str(), strName.c_str())
-            && IsSameString(RefParam_Type(pParam).c_str(), pszType))
+        const RefGameWorldConfig* pParam = it->second;
+        if (IsSameString(pParam->ValueCodeName128.c_str(), strName.c_str())
+            && IsSameString(pParam->Type.c_str(), pszType))
             return pParam;
     }
     return NULL;
@@ -136,11 +113,11 @@ inline const BYTE* FindByID(RefByIDMap& map, DWORD dwID)
 BOOL CReferenceData::GetParamFloat(const char* pszName, const BYTE* pParams, float* pfValue)
 {
     std::string strName(pszName);
-    const BYTE* pParam = FindParam(reinterpret_cast<RefParamMap&>(m_mapGameWorldConfig),
+    const RefGameWorldConfig* pParam = FindParam(m_mapGameWorldConfig,
                                    *(const std::string*)pParams, strName, "FLOAT32");
     if (!pParam)
         return FALSE;
-    *pfValue = (float)atof(RefParam_Value(pParam).c_str());
+    *pfValue = (float)atof(pParam->Value.c_str());
     return TRUE;
 }
 
@@ -148,11 +125,11 @@ BOOL CReferenceData::GetParamFloat(const char* pszName, const BYTE* pParams, flo
 BOOL CReferenceData::GetParamInt(const char* pszName, const BYTE* pParams, int* pnValue)
 {
     std::string strName(pszName);
-    const BYTE* pParam = FindParam(reinterpret_cast<RefParamMap&>(m_mapGameWorldConfig),
+    const RefGameWorldConfig* pParam = FindParam(m_mapGameWorldConfig,
                                    *(const std::string*)pParams, strName, "INT32");
     if (!pParam)
         return FALSE;
-    *pnValue = atol(RefParam_Value(pParam).c_str());
+    *pnValue = atol(pParam->Value.c_str());
     return TRUE;
 }
 
@@ -171,7 +148,10 @@ const BYTE* CReferenceData::Find0D0(DWORD dwID)
 // sub_425E30 (the map +0xC3C)
 const BYTE* CReferenceData::FindWorld(WORD wWorldID)
 {
-    return FindByID(reinterpret_cast<RefByIDMap&>(m_mapGameWorldBindGameWorldGroup), wWorldID);
+    RefTriggerBindUniqueMap::const_iterator it = m_mapGameWorldBindGameWorldGroup.find(wWorldID);
+    if (it == m_mapGameWorldBindGameWorldGroup.end())
+        return NULL;
+    return reinterpret_cast<const BYTE*>(it->second);
 }
 
 // sub_425E10
@@ -285,13 +265,13 @@ void GameConfig_LoadRates()
     GetLocalTime(&time);
 
     ReadPercent("MONSTER_AGGRO_LINK_DECREASE_RATIO", g_fMonsterAggroLinkDecreaseRatio);
-    LoadLoggedRate("ExpRatio", g_fExpRatio, 2.5f, "Individual Exp Gain Ratio: %d",
+    LoadLoggedRate("ExpRatio", g_fExpRatio, "Individual Exp Gain Ratio: %d",
                    "Individual Exp Gain Ratio: system default");
-    LoadLoggedRate("ExpRatioParty", g_fExpRatio2, 2.5f, "Party Exp Gain Ratio: %d",
+    LoadLoggedRate("ExpRatioParty", g_fExpRatio2, "Party Exp Gain Ratio: %d",
                    "Party Exp Gain Ratio: system default");
-    LoadLoggedRate("DropItemRatio", g_fDropItemRatio, 3.0f, "Item Drop Ratio: %d",
+    LoadLoggedRate("DropItemRatio", g_fDropItemRatio, "Item Drop Ratio: %d",
                    "Item Drop Ratio: system default");
-    LoadLoggedRate("DropGoldAmountCoef", g_fDropGoldAmountCoef, 2.5f,
+    LoadLoggedRate("DropGoldAmountCoef", g_fDropGoldAmountCoef,
                    "Gold Drop Amount Factor: %d", "Gold Drop Amount Factor: system default");
     LoadClampedRate("HwanGainFactor", g_fHwanGainFactor, 10.0f);
 

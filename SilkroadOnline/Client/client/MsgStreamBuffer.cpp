@@ -1,3 +1,4 @@
+#include "project/client_runtime_report.h"
 #include "MsgStreamBuffer.h"
 
 #include <string.h>
@@ -116,6 +117,7 @@ CMsgStreamBuffer::~CMsgStreamBuffer()
 // 0x4F7220
 int CMsgStreamBuffer::ReadBytes(void* pDest, int nSize)
 {
+    ClientRuntimeReport::Event("READ",m_wMsgID,m_nRead,nSize,_ReturnAddress());
     // A negative size, or one past the written data, is refused (the original's signed test
     // nSize + m_nRead > m_nWritten lets a negative size or an overflowing sum through).
     if (nSize < 0 || nSize > m_nWritten - m_nRead)

@@ -18,4 +18,4 @@ struct ModDataDyJoint : public IModData
     virtual int DeserializePayload(SModDataArchive* ar);
 };
 
-C_ASSERT(sizeof(ModDataDyJoint) == 0x24);
+C_ASSERT(sizeof(ModDataDyJoint) == (sizeof(void*) == 8 ? 40 : 0x24));

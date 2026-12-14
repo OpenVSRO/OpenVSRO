@@ -68,10 +68,10 @@ private:
     CIFTargetWindowCommonEnemy& operator=(const CIFTargetWindowCommonEnemy&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTargetWindowCommonEnemy) == 0x378);
-C_ASSERT(offsetof(CIFTargetWindowCommonEnemy, m_dwTargetId)   == 0x36C);
-C_ASSERT(offsetof(CIFTargetWindowCommonEnemy, m_pName)        == 0x370);
-C_ASSERT(offsetof(CIFTargetWindowCommonEnemy, m_pHealthGauge) == 0x374);
+C_ASSERT(sizeof(CIFTargetWindowCommonEnemy) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFTargetWindowCommonEnemy, m_dwTargetId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFTargetWindowCommonEnemy, m_pName) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFTargetWindowCommonEnemy, m_pHealthGauge) == (sizeof(void*) == 8 ? 1024 : 0x374));
 
 // 0x00EEA59C: the CIFTargetWindowCommonEnemy runtime-class record (defined in CIFTargetWindowCommonEnemy.cpp).
 extern SGWndRuntimeClass g_CIFTargetWindowCommonEnemyRuntimeClass;

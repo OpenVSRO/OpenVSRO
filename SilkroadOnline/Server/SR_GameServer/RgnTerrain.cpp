@@ -4,6 +4,8 @@
 
 #include "BSLib/BSDebug.h"
 #include "ServerFramework/ServerDataExtern.h"   // LogPrintf
+#include "ServerCommon/InstanceRecords.h"
+#include "ServerCommon/RefDataObj.h"
 #include "ServerCommon/ReferenceData.h"         // RefRegionRow
 #include "EngineCommon/EngineMath.h"                // RegionID::GetNeighborIndex
 #include "NavMesh_new/RegionID.h"                // RegionID::GetNeighborIndex
@@ -261,44 +263,31 @@ BOOL CRegion::CreateRefNPCs(WORD wWorldLayer)
     if (!pTable)
         return FALSE;
 
-    // The spawn entries of the reference region (+0x90; each entry +8 the ID of the record).
-    const std::vector<const BYTE*>& vecSpawn =
-        *(const std::vector<const BYTE*>*)((const BYTE*)m_pRef + 0x90);
-    for (UINT i = 0; i < vecSpawn.size(); ++i)
+    for (size_t i = 0; i < m_pRef->vecStruct.size(); ++i)
     {
-        const BYTE* pSpawn = vecSpawn[i];
-        if (!pSpawn)
-            BSAssertFail();
-        CDBRecord* pRecord = ((CDBTable*)pTable)->CreateRecord();
-        DWORD dwID = *(const DWORD*)(pSpawn + 8);
-        *(DWORD*)((BYTE*)pRecord + 0x20) = dwID;
-        if (!dwID)
-            BSAssertFail();
-        if (wWorldLayer == 0xFFFF)
-            BSAssertFail();
-        CGObjChar* pNPC = CGObjFactory::CreateNPC(wWorldLayer, pRecord, NULL, NULL, 1);
+        const RefObjCommon* spawn = m_pRef->vecStruct[i];
+        if (!spawn || !spawn->ID || !spawn->pRegion || wWorldLayer == 0xFFFF)
+            return FALSE;
+        CInstanceStruct* record = static_cast<CInstanceStruct*>(pTable->CreateRecord());
+        if (!record)
+            return FALSE;
+        record->m_nRefObjID = spawn->ID;
+        CGObjChar* pNPC = CGObjFactory::CreateNPC(wWorldLayer, record, NULL, NULL, 1);
         if (!pNPC)
         {
-            ((CDBTable*)pTable)->FreeRecord(pRecord);
+            pTable->FreeRecord(record);
             return FALSE;
         }
 
-        // The position block +0xD8 of the NPC's reference object: +0 the region (through a
-        // pointer), +4 the angle in degrees, +6 / +8 / +A x, y, z.
-        const BYTE* pRefObj = *(const BYTE* const*)((const BYTE*)pNPC->m_pRecord + 0x18);
-        const BYTE* pPos = pRefObj + 0xD8;
-        if (pPos == NULL)
-            BSAssertFail();
         GOBJ_PLACE place;
         place.dw00 = 0;
         place.dw04 = 0;
-        place.wRegionID = **(const WORD* const*)pPos;
-        place.w0A = 0;          // the original leaves the stack's high WORD here
-
-        place.x = (float)*(const short*)(pPos + 6);
-        place.y = (float)*(const short*)(pPos + 8);
-        place.z = (float)*(const short*)(pPos + 10);
-        float fAngle = (float)((double)*(const WORD*)(pPos + 4) * 0.01745329238474369);
+        place.wRegionID = spawn->pRegion->wRegionID;
+        place.w0A = 0;
+        place.x = (float)(short)spawn->OffsetX;
+        place.y = (float)(short)spawn->OffsetY;
+        place.z = (float)(short)spawn->OffsetZ;
+        float fAngle = (float)(spawn->Dir * 0.01745329238474369);
         if (!pNPC->EnterWorld(wWorldLayer, place, place, fAngle, 1))
         {
             if (!g_pGame)

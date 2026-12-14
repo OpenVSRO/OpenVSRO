@@ -31,13 +31,16 @@ void ServerEventPool_LogDoubleRelease(const char* pszName)
 }
 
 // Posts an AQ_ServerEvent prepared by the caller to the DB thread of the main process.
-void AQ_ServerEvent::PostJob()
+bool AQ_ServerEvent::PostJob()
 {
-    if (!g_pMainProcess)
+    if (!g_pMainProcess || !m_pOwner)
+    {
         BSAssertFail();
-    if (!g_pMainProcess)
-        BSAssertFail();
-    g_pMainProcess->SendOverlapJob(this, g_pMainProcess->m_pOverlapProcessTask);
+        ReturnToPool();
+        return false;
+    }
+    // SendOverlapJob releases a registered job itself if the queue rejects it.
+    return g_pMainProcess->SendOverlapJob(this, g_pMainProcess->m_pOverlapProcessTask);
 }
 
 // The table of nIndex after the inlined size check of the callers; NULL (assert) when the
@@ -66,8 +69,6 @@ void CServerEvent::Release()
 
 BOOL CServerEvent::Attach(RefServerEvent* pRef, CInstanceServerEvent* pRecord)
 {
-    // BUG(SM-139): ResetAndDetach does not clear m_pRecord, so a CServerEvent that went back to
-    // the pool is refused here when the pool hands it out again.
     if (!pRecord || !pRef || m_pRecord || m_pRef)
     {
         BSAssertFail();
@@ -85,40 +86,25 @@ BOOL CServerEvent::ResetAndDetach()
     m_nSyncedProgress = -1;
     m_nSyncedCompletion = -1;
     m_pRef = NULL;
-    if (!g_pShardDB)
-    {
-        m_pRecord->InitData();
+    CInstanceServerEvent* pRecord = m_pRecord;
+    m_pRecord = NULL;
+    if (!pRecord)
         return TRUE;
-    }
-    CDBTable* pTable;
-    if (!ServerEvent_GetTable(SHARD_TABLE_SERVER_EVENT, &pTable))
+    pRecord->InitData();
+    if (!g_pShardDB)
+        return TRUE;
+    CDBTable* pTable = NULL;
+    if (!ServerEvent_GetTable(SHARD_TABLE_SERVER_EVENT, &pTable) || !pTable)
     {
-        BSAssertFail();
-        m_pRecord->InitData();
         BSAssertFail();
         return FALSE;
     }
-    // The record is checked and reset before it goes back to its table (the original resets it
-    // after FreeRecord and without the check when there is no table).
-    if (!pTable)
-    {
-        if (m_pRecord)
-            m_pRecord->InitData();
-        BSAssertFail();
-        return FALSE;
-    }
-    if (m_pRecord)
-    {
-        m_pRecord->InitData();
-        pTable->FreeRecord(m_pRecord);
-    }
+    pTable->FreeRecord(pRecord);
     return TRUE;
 }
 
 BOOL CServerEvent::RequestUpdate()
 {
-    m_nSyncedCompletion = GetCompletionValue();
-    m_nSyncedProgress = GetProgressCount();
     AQ_ServerEvent* pJob = AQ_ServerEvent_Alloc();
     if (!pJob)
     {
@@ -131,7 +117,10 @@ BOOL CServerEvent::RequestUpdate()
         pJob->ReturnToPool();
         return FALSE;
     }
-    pJob->PostJob();
+    if (!pJob->PostJob())
+        return FALSE;
+    m_nSyncedCompletion = GetCompletionValue();
+    m_nSyncedProgress = GetProgressCount();
     return TRUE;
 }
 
@@ -224,32 +213,20 @@ BOOL CServerEventReward::ResetAndDetach()
 {
     m_LastUpdate = (__time32_t)0;
     m_pRef = NULL;
-    if (!g_pShardDB)
-    {
-        m_pRecord->InitData();
+    CInstanceServerEventReward* pRecord = m_pRecord;
+    m_pRecord = NULL;
+    if (!pRecord)
         return TRUE;
-    }
-    CDBTable* pTable;
-    if (!ServerEvent_GetTable(SHARD_TABLE_SERVER_EVENT_REWARD, &pTable))
+    pRecord->InitData();
+    if (!g_pShardDB)
+        return TRUE;
+    CDBTable* pTable = NULL;
+    if (!ServerEvent_GetTable(SHARD_TABLE_SERVER_EVENT_REWARD, &pTable) || !pTable)
     {
-        BSAssertFail();
-        m_pRecord->InitData();
         BSAssertFail();
         return FALSE;
     }
-    // As CServerEvent::ResetAndDetach.
-    if (!pTable)
-    {
-        if (m_pRecord)
-            m_pRecord->InitData();
-        BSAssertFail();
-        return FALSE;
-    }
-    if (m_pRecord)
-    {
-        m_pRecord->InitData();
-        pTable->FreeRecord(m_pRecord);
-    }
+    pTable->FreeRecord(pRecord);
     return TRUE;
 }
 
@@ -279,8 +256,7 @@ BOOL CServerEventReward::PostJob(int nKind)
         pJob->ReturnToPool();
         return FALSE;
     }
-    pJob->PostJob();
-    return TRUE;
+    return pJob->PostJob();
 }
 
 BOOL CServerEventReward::RequestInsert(const CDateTime& now)

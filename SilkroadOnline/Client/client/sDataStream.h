@@ -55,7 +55,7 @@ public:
     int     m_nTarget;   // +0x24  TARGET_*, not initialised by the constructor
 };
 
-C_ASSERT(offsetof(sDataStream, m_dw04)    == 0x04);
-C_ASSERT(offsetof(sDataStream, m_strName) == 0x08);
-C_ASSERT(offsetof(sDataStream, m_nTarget) == 0x24);
-C_ASSERT(sizeof(sDataStream)              == 0x28);
+C_ASSERT(offsetof(sDataStream, m_dw04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(sDataStream, m_strName) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(sDataStream, m_nTarget) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(sizeof(sDataStream) == (sizeof(void*) == 8 ? 56 : 0x28));

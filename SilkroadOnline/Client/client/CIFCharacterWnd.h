@@ -69,9 +69,9 @@ private:
 // 0x00EECA14: the CIFCharacterWnd runtime-class record (defined in CIFCharacterWnd.cpp).
 extern SGWndRuntimeClass g_CIFCharacterWndRuntimeClass;
 
-C_ASSERT(offsetof(CIFCharacterWnd, m_vModelPosition) == 0x510);
-C_ASSERT(offsetof(CIFCharacterWnd, m_byAppearance)   == 0x520);
-C_ASSERT(offsetof(CIFCharacterWnd, m_scaleBlend)     == 0x524);
-C_ASSERT(offsetof(CIFCharacterWnd, m_heightBlend)    == 0x550);
-C_ASSERT(offsetof(CIFCharacterWnd, m_camera)         == 0x57C);
-C_ASSERT(sizeof(CIFCharacterWnd)                     == 0x6D0);
+C_ASSERT(offsetof(CIFCharacterWnd, m_vModelPosition) == (sizeof(void*) == 8 ? 1520 : 0x510));
+C_ASSERT(offsetof(CIFCharacterWnd, m_byAppearance) == (sizeof(void*) == 8 ? 1536 : 0x520));
+C_ASSERT(offsetof(CIFCharacterWnd, m_scaleBlend) == (sizeof(void*) == 8 ? 1544 : 0x524));
+C_ASSERT(offsetof(CIFCharacterWnd, m_heightBlend) == (sizeof(void*) == 8 ? 1592 : 0x550));
+C_ASSERT(offsetof(CIFCharacterWnd, m_camera) == (sizeof(void*) == 8 ? 1640 : 0x57C));
+C_ASSERT(sizeof(CIFCharacterWnd) == (sizeof(void*) == 8 ? 1984 : 0x6D0));

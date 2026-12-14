@@ -75,4 +75,4 @@ private:
 // 0x00EED974: the CPSQuickStart runtime-class record (defined in CPSQuickStart.cpp).
 extern SGWndRuntimeClass g_CPSQuickStartRuntimeClass;
 
-C_ASSERT(sizeof(CPSQuickStart) == 0x10C);
+C_ASSERT(sizeof(CPSQuickStart) == (sizeof(void*) == 8 ? 352 : 0x10C));

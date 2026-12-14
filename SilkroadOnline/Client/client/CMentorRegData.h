@@ -39,8 +39,8 @@ private:
     CMentorRegData& operator=(const CMentorRegData&); // not defined
 };
 
-C_ASSERT(offsetof(CMentorRegData, m_mapEntries) == 0x04);
-C_ASSERT(sizeof(CMentorRegData) == 0x10);
+C_ASSERT(offsetof(CMentorRegData, m_mapEntries) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CMentorRegData) == (sizeof(void*) == 8 ? 24 : 0x10));
 // The RB-tree node is 0x70 (0x0C control block + key + the 0x5C entry + _Color/_Isnil), freed with
 // 112 bytes by 0x776000.
-C_ASSERT(sizeof(std::pair<const DWORD, SMentorRegEntry>) == 0x60);
+C_ASSERT(sizeof(std::pair<const DWORD, SMentorRegEntry>) == (sizeof(void*) == 8 ? 112 : 0x60));

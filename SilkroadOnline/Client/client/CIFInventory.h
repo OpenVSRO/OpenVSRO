@@ -49,7 +49,7 @@ public:
     virtual void UpdateChildrenAndOrder();
     // slot 28 (0x6B5B80): pSource was dropped on the inventory slot arg2: by the kind of its window the
     // item is moved in, bought, taken out of a storage, sold back from a stall ... Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x6B5770
@@ -227,28 +227,28 @@ private:
     CIFInventory& operator=(const CIFInventory&); // not defined
 };
 
-C_ASSERT(sizeof(CIFInventory) == 0x3F0);
-C_ASSERT(offsetof(CIFInventory, m_pNpcStoreWnd)        == 0x36C);
-C_ASSERT(offsetof(CIFInventory, m_pStorageRoom)        == 0x370);
-C_ASSERT(offsetof(CIFInventory, m_n64Gold)             == 0x378);
-C_ASSERT(offsetof(CIFInventory, m_nSelectedSlot)       == 0x380);
-C_ASSERT(offsetof(CIFInventory, m_nSplitSlot)          == 0x384);
-C_ASSERT(offsetof(CIFInventory, m_pGoldText)           == 0x388);
-C_ASSERT(offsetof(CIFInventory, m_pItemDialog)         == 0x390);
-C_ASSERT(offsetof(CIFInventory, m_bItemDialogOpen)     == 0x394);
-C_ASSERT(offsetof(CIFInventory, m_pGoldButton)         == 0x398);
-C_ASSERT(offsetof(CIFInventory, m_vecItems)            == 0x39C);
-C_ASSERT(offsetof(CIFInventory, m_vecSlots)            == 0x3AC);
-C_ASSERT(offsetof(CIFInventory, m_vecTabs)             == 0x3BC);
-C_ASSERT(offsetof(CIFInventory, m_byCurTab)            == 0x3CC);
-C_ASSERT(offsetof(CIFInventory, m_pGuildStorage)       == 0x3D0);
-C_ASSERT(offsetof(CIFInventory, m_pPurchasePackage)    == 0x3D4);
-C_ASSERT(offsetof(CIFInventory, m_wPurchaseShopGroup)  == 0x3D8);
-C_ASSERT(offsetof(CIFInventory, m_nPurchasePage)       == 0x3DC);
-C_ASSERT(offsetof(CIFInventory, m_nPurchaseTab)        == 0x3E0);
-C_ASSERT(offsetof(CIFInventory, m_nPurchaseIndex)      == 0x3E4);
-C_ASSERT(offsetof(CIFInventory, m_nPurchasePackageIndex) == 0x3E8);
-C_ASSERT(offsetof(CIFInventory, m_dw3EC)               == 0x3EC);
+C_ASSERT(sizeof(CIFInventory) == (sizeof(void*) == 8 ? 1208 : 0x3F0));
+C_ASSERT(offsetof(CIFInventory, m_pNpcStoreWnd) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFInventory, m_pStorageRoom) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFInventory, m_n64Gold) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFInventory, m_nSelectedSlot) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFInventory, m_nSplitSlot) == (sizeof(void*) == 8 ? 1044 : 0x384));
+C_ASSERT(offsetof(CIFInventory, m_pGoldText) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFInventory, m_pItemDialog) == (sizeof(void*) == 8 ? 1064 : 0x390));
+C_ASSERT(offsetof(CIFInventory, m_bItemDialogOpen) == (sizeof(void*) == 8 ? 1072 : 0x394));
+C_ASSERT(offsetof(CIFInventory, m_pGoldButton) == (sizeof(void*) == 8 ? 1080 : 0x398));
+C_ASSERT(offsetof(CIFInventory, m_vecItems) == (sizeof(void*) == 8 ? 1088 : 0x39C));
+C_ASSERT(offsetof(CIFInventory, m_vecSlots) == (sizeof(void*) == 8 ? 1112 : 0x3AC));
+C_ASSERT(offsetof(CIFInventory, m_vecTabs) == (sizeof(void*) == 8 ? 1136 : 0x3BC));
+C_ASSERT(offsetof(CIFInventory, m_byCurTab) == (sizeof(void*) == 8 ? 1160 : 0x3CC));
+C_ASSERT(offsetof(CIFInventory, m_pGuildStorage) == (sizeof(void*) == 8 ? 1168 : 0x3D0));
+C_ASSERT(offsetof(CIFInventory, m_pPurchasePackage) == (sizeof(void*) == 8 ? 1176 : 0x3D4));
+C_ASSERT(offsetof(CIFInventory, m_wPurchaseShopGroup) == (sizeof(void*) == 8 ? 1184 : 0x3D8));
+C_ASSERT(offsetof(CIFInventory, m_nPurchasePage) == (sizeof(void*) == 8 ? 1188 : 0x3DC));
+C_ASSERT(offsetof(CIFInventory, m_nPurchaseTab) == (sizeof(void*) == 8 ? 1192 : 0x3E0));
+C_ASSERT(offsetof(CIFInventory, m_nPurchaseIndex) == (sizeof(void*) == 8 ? 1196 : 0x3E4));
+C_ASSERT(offsetof(CIFInventory, m_nPurchasePackageIndex) == (sizeof(void*) == 8 ? 1200 : 0x3E8));
+C_ASSERT(offsetof(CIFInventory, m_dw3EC) == (sizeof(void*) == 8 ? 1204 : 0x3EC));
 
 // 0x00EEA7C8: the CIFInventory runtime-class record (defined in CIFInventory.cpp).
 extern SGWndRuntimeClass g_CIFInventoryRuntimeClass;

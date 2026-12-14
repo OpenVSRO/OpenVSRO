@@ -1,5 +1,6 @@
 #include "CertArch.h"
 #include "ServerFramework/CertRecordCodec.h"
+#include "PendingCertList.h"
 
 #include "BSLib/file/IFile.h"
 #include "ServerFramework/CertData.h"
@@ -90,6 +91,7 @@ bool CertArch_BuildServerNotifyTargets(CertContentList* pContent, CertDivisionLi
          ++it)
     {
         CERT_FARM_CONTENT* pRec = *it;
+        pRec->pFarm = NULL;
         for (CertFarmList::iterator itFarm = pFarm->begin(); itFarm != pFarm->end(); ++itFarm)
         {
             if ((*itFarm)->byID == pRec->byFarmID)
@@ -102,6 +104,7 @@ bool CertArch_BuildServerNotifyTargets(CertContentList* pContent, CertDivisionLi
     for (CertShardList::iterator it = pShard->begin(); it != pShard->end(); ++it)
     {
         CERT_SHARD* pRec = *it;
+        pRec->pFarm = NULL;
         for (CertFarmList::iterator itFarm = pFarm->begin(); itFarm != pFarm->end(); ++itFarm)
         {
             if ((*itFarm)->byID == pRec->byFarmID)
@@ -124,6 +127,8 @@ bool CertArch_BuildServerNotifyTargets(CertContentList* pContent, CertDivisionLi
     {
         SERVER_BODY* p = *itBody;
         p->pModule = CertModule_FindById(p->byModuleID);
+        if (!p->pModule)
+            return false;
         p->pMachine = CertMachine_FindById(p->dwMachineID);
 
         p->pDivision = NULL;
@@ -160,10 +165,16 @@ bool CertArch_BuildServerNotifyTargets(CertContentList* pContent, CertDivisionLi
         if (p->byDivisionID && !p->byFarmID && !p->wShardID &&
             p->pModule == CertModule_FindByName("GlobalManager"))
         {
+            if (!p->pDivision)
+                return false;
             p->pDivision->wGlobalManagerID = p->wID;
         }
         if (p->pModule == CertModule_FindByName("MachineManager"))
+        {
+            if (!p->pMachine)
+                return false;
             p->pMachine->wMachineManagerID = p->wID;
+        }
         g_mapServerBody.insert(std::make_pair(p->wID, p));
     }
 
@@ -224,7 +235,7 @@ bool CertArch_BuildServerNotifyTargets(CertContentList* pContent, CertDivisionLi
                            "assigned shard or not...)");
         LogPrintf(0x2000000, "There is no server notify target!!! (check whether Farm has "
                              "assigned shard or not...)");
-        return false;
+        // GatewayServer 0x43FF52 continues startup after this warning.
     }
     return true;
 }
@@ -252,25 +263,32 @@ static std::list<T*>* ReadCertList(CMassiveMsg* pMsg)
 
 bool CServerProcessMain_ParseA003CertArchAndBuildTargets(CMassiveMsg* pMsg)
 {
-    CertModuleList* pModule = ReadCertList<CERT_MODULE>(pMsg);
-    CertContentList* pContent = ReadCertList<CERT_CONTENT>(pMsg);
-    CertDivisionList* pDivision = ReadCertList<CERT_DIVISION>(pMsg);
-    CertFarmList* pFarm = ReadCertList<CERT_FARM>(pMsg);
-    CertFarmContentList* pFarmContent = ReadCertList<CERT_FARM_CONTENT>(pMsg);
-    CertShardList* pShard = ReadCertList<CERT_SHARD>(pMsg);
-    CertMachineList* pMachine = ReadCertList<CERT_MACHINE>(pMsg);
-    ServerBodyList* pBody = ReadCertList<SERVER_BODY>(pMsg);
-    ServerCordList* pCord = ReadCertList<SERVER_CORD>(pMsg);
-
-    CertData_BuildServerNameMap(pModule);
+    int remaining = pMsg->GetUnreadSize();
+    PendingCertList<CERT_MODULE> module;
+    PendingCertList<CERT_CONTENT> content;
+    PendingCertList<CERT_DIVISION> division;
+    PendingCertList<CERT_FARM> farm;
+    PendingCertList<CERT_FARM_CONTENT> farmContent;
+    PendingCertList<CERT_SHARD> shard;
+    PendingCertList<CERT_MACHINE> machine;
+    PendingCertList<SERVER_BODY> body;
+    PendingCertList<SERVER_CORD> cord;
+    if (!module.Read(pMsg, remaining) || module.Empty() ||
+        !content.Read(pMsg, remaining) || !division.Read(pMsg, remaining) ||
+        !farm.Read(pMsg, remaining) || !farmContent.Read(pMsg, remaining) ||
+        !shard.Read(pMsg, remaining) || !machine.Read(pMsg, remaining) ||
+        !body.Read(pMsg, remaining) || body.Empty() || !cord.Read(pMsg, remaining) ||
+        remaining < 1)
+        return false;
 
     BYTE bHasCertData;
-    pMsg->Read(&bHasCertData, 1);
-    if (bHasCertData)
-        CertData_ReadRecordLists(pMsg);
+    *pMsg >> bHasCertData;
+    if (bHasCertData && !CertData_ReadRecordLists(pMsg))
+        return false;
 
-    return CertArch_BuildServerNotifyTargets(pContent, pDivision, pFarm, pFarmContent, pShard,
-                                             pMachine, pBody, pCord);
+    CertData_BuildServerNameMap(module.Release());
+    return CertArch_BuildServerNotifyTargets(content.Release(), division.Release(), farm.Release(),
+        farmContent.Release(), shard.Release(), machine.Release(), body.Release(), cord.Release());
 }
 
 void CertArch_CollectPeerBodies(SERVER_BODY* pBody, ServerBodyList* pList,
@@ -294,9 +312,11 @@ void CertArch_CollectPeerBodies(SERVER_BODY* pBody, ServerBodyList* pList,
     }
 }
 
-void CertArch_CollectBodiesRecursive(SERVER_BODY* pBody, ServerBodyList* pList,
-                                     ServerBodySet* pBodySet, ServerCordSet* pCordSet)
+static void CollectBodyTree(SERVER_BODY* pBody, ServerBodyList* pList, ServerBodySet* pBodySet,
+                            ServerCordSet* pCordSet, ServerBodySet& expanded)
 {
+    if (!expanded.insert(pBody).second)
+        return;
     CertArch_CollectPeerBodies(pBody, pList, pBodySet, pCordSet);
     for (ServerBodyList::iterator it = g_pServerBodyList->begin();
          it != g_pServerBodyList->end(); ++it)
@@ -309,8 +329,16 @@ void CertArch_CollectBodiesRecursive(SERVER_BODY* pBody, ServerBodyList* pList,
             pBodySet->insert(pChild);
             pList->push_back(pChild);
         }
-        CertArch_CollectBodiesRecursive(pChild, pList, pBodySet, pCordSet);
+        CollectBodyTree(pChild, pList, pBodySet, pCordSet, expanded);
     }
+}
+
+void CertArch_CollectBodiesRecursive(SERVER_BODY* pBody, ServerBodyList* pList,
+                                     ServerBodySet* pBodySet, ServerCordSet* pCordSet)
+{
+    // Peers already in the output may still have children that need visiting.
+    ServerBodySet expanded;
+    CollectBodyTree(pBody, pList, pBodySet, pCordSet, expanded);
 }
 
 void CertArch_CollectFarmManagerPeers(ServerBodyList* pList, ServerBodySet* pBodySet,
@@ -338,23 +366,23 @@ void CertArch_CollectFarmManagerPeers(ServerBodyList* pList, ServerBodySet* pBod
     }
 }
 
-SERVER_BODY* ServerBody_FindChildByModuleAndAddr(const char* pszModule, const char* pszAddress)
+SERVER_BODY* ServerBody_FindChildByModuleAndAddr(const char* pszModule, const char* pszAddress, WORD port)
 {
-    if (!strlen(pszAddress))
-        BSAssertFail();
-    for (ServerBodyList::iterator it = g_pServerBodyList->begin();
-         it != g_pServerBodyList->end(); ++it)
+    if (!strlen(pszAddress)) BSAssertFail();
+    SERVER_BODY* selected = NULL;
+    for (ServerBodyList::iterator it = g_pServerBodyList->begin(); it != g_pServerBodyList->end(); ++it)
     {
-        SERVER_BODY* pBody = *it;
-        if (pBody == g_pSelfBody || pBody->wParentID != g_pSelfBody->wID)
-            continue;
-        if (CompareNoCase(pBody->pModule->szName, pszModule) == CSTR_EQUAL &&
-            CompareNoCase(pBody->pMachine->szPublicIP, pszAddress) == CSTR_EQUAL)
-        {
-            return pBody;
-        }
+        SERVER_BODY* body = *it;
+        if (!body->pModule || !body->pMachine) continue;
+        if (body == g_pSelfBody || body->wParentID != g_pSelfBody->wID) continue;
+        if (CompareNoCase(body->pModule->szName, pszModule) != CSTR_EQUAL ||
+            CompareNoCase(body->pMachine->szPublicIP, pszAddress) != CSTR_EQUAL) continue;
+        if (port && body->wPort != port) continue;
+        // Never assign an ambiguous legacy request to an arbitrary instance.
+        if (selected) return NULL;
+        selected = body;
     }
-    return NULL;
+    return selected;
 }
 
 // Writes BYTE 0, then (BYTE 1, record) for each record, then BYTE 2.
@@ -385,15 +413,31 @@ bool CertArch_OnCertificationRequest(CMsg* pMsg, CMassiveMsg* pReply)
     *pMsg >> strModule >> strAddress;
     LogPrintf(0, "Certification request from : %s(%s)", strModule.c_str(), strAddress.c_str());
 
-    SERVER_BODY* pBody = ServerBody_FindChildByModuleAndAddr(strModule.c_str(),
-                                                             strAddress.c_str());
+    WORD port = 0;
+    if (pMsg->GetUnreadSize() == sizeof(WORD)) *pMsg >> port;
+    else if (pMsg->GetUnreadSize())
+    {
+        const BYTE refused = 2;
+        pReply->Write(&refused, 1);
+        return false;
+    }
+    SERVER_BODY* pBody = ServerBody_FindChildByModuleAndAddr(strModule.c_str(), strAddress.c_str(), port);
+    LogPrintf(0, "Certification instance: module=%s MyPort=%u body=%u",
+              strModule.c_str(), port, pBody ? pBody->wID : 0);
     BYTE bResult;
-    if (!pBody)
+    if (!pBody || !g_pSelfBody->pMachine)
     {
         bResult = 2;
         pReply->Write(&bResult, 1);
         LogPrintf(0x1000000, "cannot certify server body : [%s][%s]", strModule.c_str(),
                   strAddress.c_str());
+        return false;
+    }
+    SERVER_CORD* cord = ServerCord_OnEstablished(pMsg->m_dwSessionID, strModule.c_str(), pBody->wID);
+    if (!cord)
+    {
+        const BYTE refused = 2;
+        pReply->Write(&refused, 1);
         return false;
     }
     bResult = 1;
@@ -492,7 +536,7 @@ bool CertArch_OnCertificationRequest(CMsg* pMsg, CMassiveMsg* pReply)
     for (CertFarmContentList::iterator it = g_pCertFarmContentList->begin();
          it != g_pCertFarmContentList->end(); ++it)
     {
-        if ((*it)->pFarm->byDivisionID == pBody->byDivisionID)
+        if ((*it)->pFarm && (*it)->pFarm->byDivisionID == pBody->byDivisionID)
             WriteListRecord(pReply, *it);
     }
     WriteListEnd(pReply);
@@ -501,7 +545,7 @@ bool CertArch_OnCertificationRequest(CMsg* pMsg, CMassiveMsg* pReply)
     for (CertShardList::iterator it = g_pCertShardList->begin(); it != g_pCertShardList->end();
          ++it)
     {
-        if ((*it)->pFarm->byDivisionID == pBody->byDivisionID)
+        if ((*it)->pFarm && (*it)->pFarm->byDivisionID == pBody->byDivisionID)
             WriteListRecord(pReply, *it);
     }
     WriteListEnd(pReply);
@@ -572,7 +616,7 @@ void ServerFramework::CServerApp::FreeCertArchData()
     FreeCertList(g_pServerBodyList);
     FreeCertList(g_pServerCordList);
     FreeCertList(g_pCertModuleList);
-    // g_pSelfBody keeps pointing into the freed body list.
+    g_pSelfBody = NULL;
 
     g_hmapServerRoute.clear();
 

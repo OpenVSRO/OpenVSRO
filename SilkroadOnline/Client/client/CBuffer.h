@@ -71,9 +71,9 @@ public:
     BYTE  m_inline[0x80];    // +0x14  128-byte inline initial storage
 };
 
-C_ASSERT(sizeof(CBuffer) == 0x94);
-C_ASSERT(offsetof(CBuffer, m_pBegin)  == 0x04);
-C_ASSERT(offsetof(CBuffer, m_pCapEnd) == 0x08);
-C_ASSERT(offsetof(CBuffer, m_pRead)   == 0x0C);
-C_ASSERT(offsetof(CBuffer, m_pWrite)  == 0x10);
-C_ASSERT(offsetof(CBuffer, m_inline)  == 0x14);
+C_ASSERT(sizeof(CBuffer) == (sizeof(void*) == 8 ? 168 : 0x94));
+C_ASSERT(offsetof(CBuffer, m_pBegin) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CBuffer, m_pCapEnd) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CBuffer, m_pRead) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CBuffer, m_pWrite) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CBuffer, m_inline) == (sizeof(void*) == 8 ? 40 : 0x14));

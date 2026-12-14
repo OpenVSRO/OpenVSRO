@@ -86,9 +86,9 @@ private:
     CIFItemMallConfirmSlot& operator=(const CIFItemMallConfirmSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallConfirmSlot) == 0x378);
-C_ASSERT(offsetof(CIFItemMallConfirmSlot, m_pConfirmPoint) == 0x36C);
-C_ASSERT(offsetof(CIFItemMallConfirmSlot, m_pPointButton)  == 0x370);
+C_ASSERT(sizeof(CIFItemMallConfirmSlot) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFItemMallConfirmSlot, m_pConfirmPoint) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFItemMallConfirmSlot, m_pPointButton) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0x00EEC308: the CIFItemMallConfirmSlot runtime-class record (defined in CIFItemMallConfirmSlot.cpp).
 extern SGWndRuntimeClass g_CIFItemMallConfirmSlotRuntimeClass;

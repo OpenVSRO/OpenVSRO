@@ -40,9 +40,9 @@ struct SSiegeFortressReward
     LWString    strCodeName;            // +58 column 3 (accessor 0x62AA40; the hash key)
 };
 
-C_ASSERT(offsetof(SSiegeFortressReward, anValue1C)           == 0x1C);
-C_ASSERT(offsetof(SSiegeFortressReward, wRegionID)           == 0x2C);
-C_ASSERT(offsetof(SSiegeFortressReward, nZ)                  == 0x38);
-C_ASSERT(offsetof(SSiegeFortressReward, strFortressCodeName) == 0x3C);
-C_ASSERT(offsetof(SSiegeFortressReward, strCodeName)         == 0x58);
-C_ASSERT(sizeof(SSiegeFortressReward) == 0x74);
+C_ASSERT(offsetof(SSiegeFortressReward, anValue1C)           == 28);
+C_ASSERT(offsetof(SSiegeFortressReward, wRegionID)           == 44);
+C_ASSERT(offsetof(SSiegeFortressReward, nZ)                  == 56);
+C_ASSERT(offsetof(SSiegeFortressReward, strFortressCodeName) == (sizeof(void*) == 8 ? 64 : 0x3C));
+C_ASSERT(offsetof(SSiegeFortressReward, strCodeName)         == (sizeof(void*) == 8 ? 96 : 0x58));
+C_ASSERT(sizeof(SSiegeFortressReward) == (sizeof(void*) == 8 ? 128 : 0x74));

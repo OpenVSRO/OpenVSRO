@@ -25,7 +25,7 @@ namespace
         void* pArgument;   // +0x00 0x2806E: the row number; 0x2806F: an unset int
         int*  pInfo;       // +0x04 0x2806E: pInfo[3] = the selected row; 0x2806F: pInfo[1]
     };
-    C_ASSERT(sizeof(SListNotifyMessage) == 8);
+    C_ASSERT(sizeof(SListNotifyMessage) == (sizeof(void*) == 8 ? 16 : 8));
 
     enum
     {
@@ -403,7 +403,7 @@ void CNIFListCtrl::RenderSelectionRect(int nLeft, int nRight, int nTop, int nBot
 }
 
 // 0x4845A0
-int CNIFListCtrl::AddItem(int nIndex, LWString strText, DWORD dwData, DWORD dwColor)
+int CNIFListCtrl::AddItem(int nIndex, LWString strText, DWORD_PTR dwData, DWORD dwColor)
 {
     SNIFListItem item;
     item.byType = 0;
@@ -524,7 +524,7 @@ char CNIFListCtrl::GetItemText(int nIndex, LWString* pOut)
 }
 
 // 0x4842B0
-char CNIFListCtrl::GetItemData(int nIndex, DWORD* pOut)
+char CNIFListCtrl::GetItemData(int nIndex, DWORD_PTR* pOut)
 {
     int i = 0;
     for ( LList<SNIFListItem>::Type::iterator it = m_items.begin(); it != m_items.end(); ++it, ++i )

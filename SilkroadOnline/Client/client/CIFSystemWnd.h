@@ -94,10 +94,10 @@ private:
     CIFSystemWnd& operator=(const CIFSystemWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSystemWnd) == 0x7DC);
-C_ASSERT(offsetof(CIFSystemWnd, m_pOptionButton) == 0x7BC);
-C_ASSERT(offsetof(CIFSystemWnd, m_pExitButton)   == 0x7CC);
-C_ASSERT(offsetof(CIFSystemWnd, m_mapRows)       == 0x7D0);
+C_ASSERT(sizeof(CIFSystemWnd) == (sizeof(void*) == 8 ? 2248 : 0x7DC));
+C_ASSERT(offsetof(CIFSystemWnd, m_pOptionButton) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFSystemWnd, m_pExitButton) == (sizeof(void*) == 8 ? 2224 : 0x7CC));
+C_ASSERT(offsetof(CIFSystemWnd, m_mapRows) == (sizeof(void*) == 8 ? 2232 : 0x7D0));
 
 // 0x00EEB138: the CIFSystemWnd runtime-class record (defined in CIFSystemWnd.cpp).
 extern SGWndRuntimeClass g_CIFSystemWndRuntimeClass;

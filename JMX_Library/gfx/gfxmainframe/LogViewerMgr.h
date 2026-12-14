@@ -47,4 +47,4 @@ public:
     CLogViewerMap   m_mapViewer;        // +08
 };
 
-C_ASSERT(sizeof(CLogViewerMgr) == 0x14);
+C_ASSERT(sizeof(CLogViewerMgr) == (sizeof(void*) == 8 ? 32 : 0x14));

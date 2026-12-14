@@ -80,9 +80,9 @@ private:
     CIFApprenticeShipHonorRanking& operator=(const CIFApprenticeShipHonorRanking&); // not defined
 };
 
-C_ASSERT(sizeof(CIFApprenticeShipHonorRanking) == 0x7E8);
-C_ASSERT(offsetof(CIFApprenticeShipHonorRanking, m_apRows)    == 0x7BC);
-C_ASSERT(offsetof(CIFApprenticeShipHonorRanking, m_pPageSpin) == 0x7E4);
+C_ASSERT(sizeof(CIFApprenticeShipHonorRanking) == (sizeof(void*) == 8 ? 2280 : 0x7E8));
+C_ASSERT(offsetof(CIFApprenticeShipHonorRanking, m_apRows) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFApprenticeShipHonorRanking, m_pPageSpin) == (sizeof(void*) == 8 ? 2272 : 0x7E4));
 
 // 0x00EEC968: the CIFApprenticeShipHonorRanking runtime-class record (defined in
 // CIFApprenticeShipHonorRanking.cpp).

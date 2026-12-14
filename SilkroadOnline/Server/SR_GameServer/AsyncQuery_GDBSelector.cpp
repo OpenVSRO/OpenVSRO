@@ -1,6 +1,7 @@
 #include "SR_GameServer/AsyncQuery_GDBSelector.h"
 
 #include "ServerCommon/CgiCallForMuiltiFarmMgr.h"
+#include "ServerCommon/BillingDatabase.h"
 #include "SR_GameServer/AsyncQuery_CharDataLoader.h"
 #include "SR_GameServer/GameExtern.h"
 #include "SR_GameServer/GameServerExtern.h"
@@ -35,10 +36,6 @@ BOOL AQ_GDBSelector::Init(DWORD dwJID)
         BSAssertFail();
         return FALSE;
     }
-    if (!g_pCgiCallForMuiltiFarmMgr)
-        BSAssertFail();
-    if (!g_pCgiCallForMuiltiFarmMgr->CheckBillingServerState())
-        return FALSE;
     InitOwner();
     m_dwJID = dwJID;
     m_nSilk = 0;
@@ -52,19 +49,7 @@ bool AQ_GDBSelector::Execute()
     if (!m_dwJID)
         return false;
     InterlockedIncrement(&g_lQueryCount);
-    // 64-bit locals in the original; only the low halves are passed on.
-    __int64 nSilkPoint = 0;
-    __int64 nSilkGift = 0;
-    __int64 nSilk = 0;
-    if (!g_pCgiCallForMuiltiFarmMgr)
-        BSAssertFail();
-    if (!g_pCgiCallForMuiltiFarmMgr->GetSilkData(m_dwJID, (int*)&nSilk, (int*)&nSilkGift,
-                                                 (int*)&nSilkPoint))
-        return false;
-    m_nSilk = (int)nSilk;
-    m_nSilkGift = (int)nSilkGift;
-    m_nSilkPoint = (int)nSilkPoint;
-    return true;
+    return BillingDatabase::Read(m_dwJID, &m_nSilk, &m_nSilkGift, &m_nSilkPoint);
 }
 
 bool AQ_GDBSelector::OnComplete()

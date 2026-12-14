@@ -76,10 +76,10 @@ private:
     CNIFFreeBattlePvp& operator=(const CNIFFreeBattlePvp&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFFreeBattlePvp) == 0x358);
-C_ASSERT(offsetof(CNIFFreeBattlePvp, m_pCapeButtons)   == 0x348);
-C_ASSERT(offsetof(CNIFFreeBattlePvp, m_pToggleButton)  == 0x350);
-C_ASSERT(offsetof(CNIFFreeBattlePvp, m_bCapeRowHidden) == 0x354);
+C_ASSERT(sizeof(CNIFFreeBattlePvp) == (sizeof(void*) == 8 ? 1000 : 0x358));
+C_ASSERT(offsetof(CNIFFreeBattlePvp, m_pCapeButtons) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFFreeBattlePvp, m_pToggleButton) == (sizeof(void*) == 8 ? 984 : 0x350));
+C_ASSERT(offsetof(CNIFFreeBattlePvp, m_bCapeRowHidden) == (sizeof(void*) == 8 ? 992 : 0x354));
 
 // 0x00EE8610: the CNIFFreeBattlePvp runtime-class record (defined in CNIFFreeBattlePvp.cpp).
 extern SGWndRuntimeClass g_CNIFFreeBattlePvpRuntimeClass;

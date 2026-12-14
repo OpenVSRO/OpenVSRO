@@ -58,10 +58,10 @@ struct SEESourceRecord
     IEEParameter*       m_pParam;       // +20 the source's own parameter (released with free())
 };
 
-C_ASSERT(offsetof(SEESourceRecord, m_byRangeMode) == 0x08);
-C_ASSERT(offsetof(SEESourceRecord, m_fStart)      == 0x0C);
-C_ASSERT(offsetof(SEESourceRecord, m_fEnd)        == 0x14);
-C_ASSERT(offsetof(SEESourceRecord, m_pType)       == 0x18);
-C_ASSERT(offsetof(SEESourceRecord, m_byOption)    == 0x1C);
-C_ASSERT(offsetof(SEESourceRecord, m_pParam)      == 0x20);
-C_ASSERT(sizeof(SEESourceRecord) == 0x24);
+C_ASSERT(offsetof(SEESourceRecord, m_byRangeMode) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(SEESourceRecord, m_fStart) == (sizeof(void*) == 8 ? 20 : 0x0C));
+C_ASSERT(offsetof(SEESourceRecord, m_fEnd) == (sizeof(void*) == 8 ? 28 : 0x14));
+C_ASSERT(offsetof(SEESourceRecord, m_pType) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(SEESourceRecord, m_byOption) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SEESourceRecord, m_pParam) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(sizeof(SEESourceRecord) == (sizeof(void*) == 8 ? 56 : 0x24));

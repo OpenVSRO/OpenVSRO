@@ -104,12 +104,12 @@ private:
     CIFGuildMasterElection& operator=(const CIFGuildMasterElection&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGuildMasterElection) == 0x7D8);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_listSlots)      == 0x7B0);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_dwVoteId)       == 0x7BC);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_nSelectedIndex) == 0x7C4);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_pList)          == 0x7D0);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_pVoteButton)    == 0x7D4);
+C_ASSERT(sizeof(CIFGuildMasterElection) == (sizeof(void*) == 8 ? 2240 : 0x7D8));
+C_ASSERT(offsetof(CIFGuildMasterElection, m_listSlots) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFGuildMasterElection, m_dwVoteId) == (sizeof(void*) == 8 ? 2184 : 0x7BC));
+C_ASSERT(offsetof(CIFGuildMasterElection, m_nSelectedIndex) == (sizeof(void*) == 8 ? 2200 : 0x7C4));
+C_ASSERT(offsetof(CIFGuildMasterElection, m_pList) == (sizeof(void*) == 8 ? 2224 : 0x7D0));
+C_ASSERT(offsetof(CIFGuildMasterElection, m_pVoteButton) == (sizeof(void*) == 8 ? 2232 : 0x7D4));
 
 // 0xEEB2C8: the CIFGuildMasterElection runtime-class record (defined in CIFGuildMasterElection.cpp).
 extern SGWndRuntimeClass g_CIFGuildMasterElectionRuntimeClass;

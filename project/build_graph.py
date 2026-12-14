@@ -71,7 +71,8 @@ def load_targets():
         builder.link(builder.out + r'\bin\ServerFrameworkRes.dll',
                      ['/nologo','/DLL','/NOENTRY'], [resource])
         builder.alias('framework_resources', builder.out + r'\bin\ServerFrameworkRes.dll')
-        builder.alias('server_suite', ['servers', 'gameserver', 'smc_all', 'gfxfilemanager', 'framework_resources'])
+        builder.alias('server_manager', [])
+        builder.alias('server_suite', ['servers', 'gameserver', 'smc_all', 'gfxfilemanager', 'framework_resources', 'server_manager'])
         builder.alias('client_suite', ['client', 'launcher', 'gfxfilemanager'])
         builder.alias('certification', [])
         builder.alias('certification_tests', [])
@@ -97,9 +98,10 @@ def load_targets():
             r'JMX_Library\BSLib\file\FileLegacy.cpp', r'JMX_Library\BSLib\file\FileMM.cpp',
             r'JMX_Library\BSNet\security\MD5.cpp', r'JMX_Library\BSNet\security\BlowFish.cpp',
             r'JMX_Library\BSNet\Msg.cpp', r'SilkroadOnline\Server\ServerCommon\PartyInfo.cpp',
-            r'SilkroadOnline\Server\ServerCommon\GameWorldCommon.cpp'])
+            r'SilkroadOnline\Server\ServerCommon\GameWorldCommon.cpp',
+            r'project\captcha\Render.cpp', r'JMX_Library\BSLib\thread\ScriptState.cpp'] + module.ZLIB + module.GS_LUA)
         executable = builder.out + r'\tests\native_threads.exe'
-        builder.link(executable, ['/nologo','/SUBSYSTEM:CONSOLE'], objects + ['kernel32.lib'])
+        builder.link(executable, ['/nologo','/SUBSYSTEM:CONSOLE'], objects + ['kernel32.lib', 'gdi32.lib', 'user32.lib'])
         builder.alias('native_tests', executable)
         spot_compile = builder.compiler(
             ['/nologo','/c','/O2','/MT','/EHsc','/Z7','/DNDEBUG','/DWIN32_LEAN_AND_MEAN',
@@ -109,7 +111,9 @@ def load_targets():
             builder.out + r'\obj\spot_tests')
         spot_test = builder.out + r'\tests\spot_tests.exe'
         builder.link(spot_test, ['/nologo','/SUBSYSTEM:CONSOLE'], spot_compile([
-            r'project\tests\native_spot.cpp', r'SilkroadOnline\Server\SR_GameServer\sSpot.cpp',
+            r'project\tests\native_spot.cpp', r'project\tests\native_gameplay.cpp',
+            r'SilkroadOnline\Server\SR_GameServer\EDA_ShowMsg.cpp',
+            r'SilkroadOnline\Server\SR_GameServer\sSpot.cpp',
             r'SilkroadOnline\Server\SR_GameServer\StorageUpdate.cpp',
             r'SilkroadOnline\Server\SR_GameServer\CharacterParam.cpp',
             r'JMX_Library\BSNet\Msg.cpp', r'JMX_Library\BSLib\thread\SynchObject.cpp']) + ['kernel32.lib'])
@@ -131,7 +135,8 @@ def load_targets():
             builder.out + r'\obj\smc_tests')
         smc_test = builder.out + r'\tests\native_smc.exe'
         builder.link(smc_test, ['/nologo','/SUBSYSTEM:CONSOLE'],
-                     smc_compile([r'project\tests\native_smc.cpp']) + ['kernel32.lib'])
+                     smc_compile([r'project\tests\native_smc.cpp',
+                                  r'JMX_CommonServers\Tools\ServiceManager\Plugins\ModulePatch\VersionCheck.cpp']) + ['kernel32.lib','user32.lib','comctl32.lib'])
         builder.alias('smc_tests', [smc_test, 'smc_all'])
         client_test_compile = builder.compiler(
             ['/nologo','/c','/O2','/MT','/EHsc','/Z7','/DNDEBUG','/DWIN32_LEAN_AND_MEAN',
@@ -145,13 +150,16 @@ def load_targets():
         record_compile = builder.compiler(
             ['/nologo','/c','/O2','/MT','/EHsc','/Z7','/DNDEBUG','/DWIN32_LEAN_AND_MEAN',
              '/DSRO_CLIENT','/IJMX_Library\\BSLib\\ClientStl','/I.','/IJMX_Library',
-             '/ISilkroadOnline\\Client',
+             '/ISilkroadOnline\\Client', '/IThirdParty\\libogg-1.1.3\\include',
+             '/IThirdParty\\libvorbis-1.2.0\\include',
              '/IThirdParty\\DirectX\\DX90\\Include'],
             builder.out + r'\obj\client_record_tests')
         record_test = builder.out + r'\tests\client_record_tests.exe'
         builder.link(record_test, ['/nologo','/SUBSYSTEM:CONSOLE'], record_compile([
             r'project\tests\client_record_tests.cpp',
+            r'project\tests\vorbis_rounding.c',
             r'SilkroadOnline\Client\client\ObjGeneralInfo.cpp',
+            r'SilkroadOnline\Client\client\IModData.cpp',
             r'SilkroadOnline\Client\client\CEERefObject.cpp',
             r'SilkroadOnline\Client\client\CObj.cpp',
             r'SilkroadOnline\Client\client\SGWndRuntimeClass.cpp',
@@ -163,7 +171,8 @@ def load_targets():
             r'JMX_Library\EngineCommon\MemPoolManager.cpp',
             r'JMX_Library\GFXFileManager\JArchiveFm.cpp',
             r'JMX_Library\BSLib\PoolSpinLock.cpp']) + ['kernel32.lib'])
-        builder.alias('client_record_tests', record_test)
+        builder.alias('client_record_tests', [record_test] + record_compile([
+            r'project\tests\client_render_layouts.cpp']))
         for test_name, client_pool in [('engine_pool_tests', False), ('client_engine_pool_tests', True)]:
             flags = ['/nologo','/c','/O2','/MT','/EHsc','/Z7','/DNDEBUG','/DWIN32_LEAN_AND_MEAN']
             if client_pool:

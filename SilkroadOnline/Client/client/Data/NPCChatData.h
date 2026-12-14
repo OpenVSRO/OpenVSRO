@@ -25,8 +25,8 @@ struct SNPCChatRecord
     LWString    strMsg2StrID;       // +3C msg2_strid_128 (text table key)
 };
 
-C_ASSERT(FIELD_OFFSET(SNPCChatRecord, strMsg1StrID) == 0x20);
-C_ASSERT(sizeof(SNPCChatRecord) == 0x58);
+C_ASSERT(FIELD_OFFSET(SNPCChatRecord, strMsg1StrID) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(sizeof(SNPCChatRecord) == (sizeof(void*) == 8 ? 104 : 0x58));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -51,4 +51,4 @@ public:
     SNPCChatRecord m_Data;      // +04
 };
 
-C_ASSERT(sizeof(CNPCChatData) == 0x5C);
+C_ASSERT(sizeof(CNPCChatData) == (sizeof(void*) == 8 ? 112 : 0x5C));

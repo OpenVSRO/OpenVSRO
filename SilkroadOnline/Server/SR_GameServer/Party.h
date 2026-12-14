@@ -49,7 +49,7 @@ struct sPartyMember
     // the cleared ID 0 keeps his party.
     void Clear();
 
-    DWORD               m_dw00;     // +00 the party (CParty*)
+    DWORD_PTR           m_dw00;     // +00 the party (CParty*)
     sPartyMemberInfo    m_Info;     // +04
 };
 

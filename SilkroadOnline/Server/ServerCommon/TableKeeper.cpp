@@ -19,8 +19,8 @@ CTableKeeper::~CTableKeeper()
 
 BOOL CTableKeeper::Init(CDBSessionMgr* pSession, unsigned int nCount)
 {
-    if (!pSession)
-        BSAssertFail();
+    if (!pSession || !m_vecTables.empty())
+        return FALSE;
     m_pSession = pSession;
     m_vecTables.resize(nCount);
     for (std::vector<CDBTable*>::iterator it = m_vecTables.begin(); it != m_vecTables.end(); ++it)

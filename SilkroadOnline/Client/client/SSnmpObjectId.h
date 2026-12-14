@@ -15,4 +15,4 @@ struct SSnmpObjectId
     UINT* ids;               // +0x04
 };
 
-C_ASSERT(sizeof(SSnmpObjectId) == 0x08);
+C_ASSERT(sizeof(SSnmpObjectId) == (sizeof(void*) == 8 ? 16 : 0x08));

@@ -17,6 +17,6 @@ struct SItemOptLevelRecord
     LWString                            strText20;      // +20 filled by no ported body
 };
 
-C_ASSERT(offsetof(SItemOptLevelRecord, vecEntries) == 0x10);
-C_ASSERT(offsetof(SItemOptLevelRecord, strText20)  == 0x20);
-C_ASSERT(sizeof(SItemOptLevelRecord) == 0x3C);
+C_ASSERT(offsetof(SItemOptLevelRecord, vecEntries) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(SItemOptLevelRecord, strText20)  == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(sizeof(SItemOptLevelRecord) == (sizeof(void*) == 8 ? 80 : 0x3C));

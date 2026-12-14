@@ -61,7 +61,7 @@ private:
     CIFCosInfoSlot& operator=(const CIFCosInfoSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCosInfoSlot) == 0x36C);
+C_ASSERT(sizeof(CIFCosInfoSlot) == (sizeof(void*) == 8 ? 1008 : 0x36C));
 
 // 0x00EEC0A8: the CIFCosInfoSlot runtime-class record (defined in CIFCosInfoSlot.cpp).
 extern SGWndRuntimeClass g_CIFCosInfoSlotRuntimeClass;

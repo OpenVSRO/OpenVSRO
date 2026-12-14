@@ -105,9 +105,8 @@ DWORD WINAPI MonitorGraph_UpdateThreadProc(LPVOID)
         for (CounterMap::iterator it = s_mapCounter.begin(); it != s_mapCounter.end(); ++it)
         {
             MONITOR_COUNTER* pCounter = it->second;
-            if (!pCounter->pfnUpdate)
-                BSAssertFail();
-            pCounter->pfnUpdate(pCounter);
+            if (pCounter->pfnUpdate)
+                pCounter->pfnUpdate(pCounter);
         }
     }
     return 0;
@@ -116,24 +115,29 @@ DWORD WINAPI MonitorGraph_UpdateThreadProc(LPVOID)
 void MonitorGraph_AddCounterLocked(DWORD dwID, const char* pszName, MONITOR_COUNTER* pCounter)
 {
     CSingleLockBS lock(&s_csCounter, TRUE);
-    if (!g_pServerFrameWindow)
+    if (!pCounter)
         return;
+    CounterMap::iterator it = s_mapCounter.find(dwID);
+    if (it != s_mapCounter.end())
+    {
+        if (it->second != pCounter)
+            delete pCounter;
+        return;
+    }
     pCounter->dwMaxSamples = 100;
-    if (s_mapCounter.find(dwID) == s_mapCounter.end())
+    if (!g_pServerFrameWindow || !g_pMonitorGraphView || !pCounter->pfnUpdate ||
+        !g_pMonitorGraphView->AddGraph(dwID, pszName, pCounter))
     {
-        s_mapCounter.insert(CounterMap::value_type(dwID, pCounter));
-        g_pMonitorGraphView->AddGraph(dwID, pszName, pCounter);
+        delete pCounter;
+        return;
     }
-    else
-    {
-        BSAssertFail();
-    }
+    s_mapCounter.insert(CounterMap::value_type(dwID, pCounter));
 }
 
 void MonitorGraph_RemoveCounterLocked(DWORD dwID)
 {
     CSingleLockBS lock(&s_csCounter, TRUE);
-    if (!g_pServerFrameWindow)
+    if (!g_pServerFrameWindow || !g_pMonitorGraphView)
         return;
     CounterMap::iterator it = s_mapCounter.find(dwID);
     if (it != s_mapCounter.end())
@@ -173,9 +177,7 @@ void MonitorGraph_RegisterNetEngineCounter(DWORD dwID)
         BSAssertFail();
         break;
     }
-    // an ID registered twice keeps the first counter; the second one is still shown
-    s_mapCounter.insert(CounterMap::value_type(dwID, pCounter));
-    g_pMonitorGraphView->AddGraph(dwID, pszName, pCounter);
+    MonitorGraph_AddCounterLocked(dwID, pszName, pCounter);
 }
 
 bool __cdecl MonitorGraph_ReadNetEngineCounter(MONITOR_COUNTER* pCounter)

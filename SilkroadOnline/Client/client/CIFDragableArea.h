@@ -59,9 +59,9 @@ private:
     CIFDragableArea& operator=(const CIFDragableArea&); // not defined
 };
 
-C_ASSERT(sizeof(CIFDragableArea) == 0x37C);
-C_ASSERT(offsetof(CIFDragableArea, m_nGrabX) == 0x36C);
-C_ASSERT(offsetof(CIFDragableArea, m_nGrabY) == 0x370);
+C_ASSERT(sizeof(CIFDragableArea) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFDragableArea, m_nGrabX) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFDragableArea, m_nGrabY) == (sizeof(void*) == 8 ? 1012 : 0x370));
 
 // 0x00EEA6BC: the CIFDragableArea runtime-class record (defined in CIFDragableArea.cpp).
 extern SGWndRuntimeClass g_CIFDragableAreaRuntimeClass;

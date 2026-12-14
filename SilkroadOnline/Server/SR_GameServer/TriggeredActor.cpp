@@ -1,4 +1,5 @@
 #include "SR_GameServer/TriggeredActor.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <deque>
 #include <map>
@@ -32,6 +33,7 @@
 #include <stdlib.h>
 #include "NavMesh_new/RegionManagerBody.h"      // IRegionManager::ResolveCell (slot 11)
 #include "ServerCommon/InstanceRecords.h"       // CInstanceStruct
+#include "ServerCommon/RefDataTeleport.h"
 #include "ServerCommon/RefDataObj.h"            // RefObjCommon, RefTypeID_Is
 #include "ServerCommon/ReferenceData.h"         // CReferenceData::FindRefObj
 #include "ServerCommon/ShardDB.h"               // GetSingleton_CShardDB
@@ -194,10 +196,10 @@ CGObj* CTriggeredWaveSpawner::SpawnMonster(const DWORD* pdwWorldLayer, DWORD dwR
     }
     float fRandom = (float)((double)rand() / 32767.0);
     BYTE byRarity = ((const BYTE*)pRef)[0x89];
-    float fAngle = (float)((fRandom * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRandom * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     void* pAI = GetSingleton_CGameAI()->FindForRef(pRef, byRarity);
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        &place, *pdwWorldLayer, 0, (const BYTE*)pRef, 0, (int)(INT_PTR)pAI, fAngle, fRadius,
+        &place, *pdwWorldLayer, 0, (const BYTE*)pRef, 0, (DWORD_PTR)(INT_PTR)pAI, fAngle, fRadius,
         (BYTE)(byRarity & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -282,7 +284,7 @@ CGObjChar* CTriggeredPortalSpawner::CreatePortal(DWORD dwWorldLayer, WORD wRegio
     place.y = y;
     place.z = z;
     float fRand = (float)((double)rand() / 32767.0);
-    float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRand * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     CGObj* pGObj = (CGObj*)pObj;
     if (!pGObj->EnterWorld(dwWorldLayer, place, place, fAngle, 1))
     {
@@ -522,19 +524,15 @@ CFlagWorldMatch* CFlagWorldMatch::SetHolderJID(DWORD dwJID)
 // sub_644CB0. The structure map is walked by its size taken before the loop.
 BOOL CFlagWorldManager::Initialize()
 {
-    typedef std::map<DWORD, const BYTE*> RefStructureMap;
-    RefStructureMap& mapStruct =
-        *(RefStructureMap*)((BYTE*)GetSingleton_CGameReferenceData() + 0xD0);
-    RefStructureMap::iterator it = mapStruct.begin();
-    size_t nCount = mapStruct.size();
-    for (size_t i = 0; i < nCount; ++i, ++it)
+    const CReferenceData::RefEventZoneMap& zones = GetSingleton_CGameReferenceData()->m_mapEventZone;
+    for (CReferenceData::RefEventZoneMap::const_iterator it = zones.begin(); it != zones.end(); ++it)
     {
-        const BYTE* pEntry = it->second;
-        const std::string& strCodeName = *(const std::string*)(pEntry + 8);
+        const RefEventZoneRow* zone = it->second;
+        const std::string& strCodeName = zone->CodeName128;
         if (StrEqualNoCase(strCodeName.c_str(), "STRUCTURE_POS_EVENT_GATE_BLUE")
             || StrEqualNoCase(strCodeName.c_str(), "STRUCTURE_POS_EVENT_GATE_RED"))
         {
-            m_vecGatePos.push_back(pEntry);
+            m_vecGatePos.push_back(reinterpret_cast<const BYTE*>(zone));
         }
     }
 
@@ -876,13 +874,13 @@ BOOL CFlagWorldManager::Sub646160(CGObjChar* pOwner, CGObjChar* pCaster)
 // The triggered actors (chunk 44)
 
 // sub_63EC40
-__int64 TriggeredActor_HashName(std::string strName)
+unsigned __int64 TriggeredActor_HashName(std::string strName)
 {
     const char* p = strName.c_str();
-    __int64 nHash = 5381;
+    unsigned __int64 nHash = 5381;
     while (*p)
     {
-        nHash = nHash * 33 + (__int64)(signed char)*p;
+        nHash = nHash * 33 + (unsigned __int64)(signed char)*p;
         ++p;
     }
     return nHash;
@@ -1010,7 +1008,7 @@ void CTriggeredActor::SetName(const char* pszName)
 void CTriggeredActor::SetName(const std::string& strName)
 {
     m_strName.assign(strName, 0, std::string::npos);
-    __int64 nHash = TriggeredActor_HashName(std::string(strName, 0, std::string::npos));
+    unsigned __int64 nHash = TriggeredActor_HashName(std::string(strName, 0, std::string::npos));
     m_dw40 = (DWORD)nHash;
     m_dw44 = (DWORD)(nHash >> 32);
 }
@@ -1019,7 +1017,7 @@ void CTriggeredActor::SetName(const std::string& strName)
 CTriggeredActor* CTriggeredActorMgr::CreateActor(DWORD dwValue, const char* pszType,
                                                  const char* pszName)
 {
-    __int64 nTypeHash = TriggeredActor_HashName(std::string(pszType, strlen(pszType)));
+    unsigned __int64 nTypeHash = TriggeredActor_HashName(std::string(pszType, strlen(pszType)));
     ActorMap::iterator it = m_mapPrototype.find(nTypeHash);
     if (it == m_mapPrototype.end())
         return NULL;
@@ -1032,7 +1030,7 @@ CTriggeredActor* CTriggeredActorMgr::CreateActor(DWORD dwValue, const char* pszT
     pActor->m_dw90 = dwValue;
     pActor->SetTypeName(pszType);
     pActor->SetName(pszName);
-    __int64 nKey = ((__int64)pActor->m_dw44 << 32) | pActor->m_dw40;
+    unsigned __int64 nKey = ((unsigned __int64)pActor->m_dw44 << 32) | pActor->m_dw40;
     m_mapActor.insert(ActorMap::value_type(nKey, pActor));
     return pActor;
 }
@@ -1084,7 +1082,7 @@ void CTriggeredActorMgr::Update()
             m_queueCommand.push_back(pQueued);
         if (pActor->IsDone())
         {
-            __int64 nKey = ((__int64)pActor->m_dw44 << 32) | pActor->m_dw40;
+            unsigned __int64 nKey = ((unsigned __int64)pActor->m_dw44 << 32) | pActor->m_dw40;
             ActorMap::iterator itActor = m_mapActor.find(nKey);
             if (itActor == m_mapActor.end())
             {
@@ -1101,7 +1099,7 @@ void CTriggeredActorMgr::Update()
 // sub_63F650
 void CTriggeredActorMgr::Trigger(const std::string& strTrigger, const std::string& strActor)
 {
-    __int64 nKey = TriggeredActor_HashName(std::string(strActor, 0, std::string::npos));
+    unsigned __int64 nKey = TriggeredActor_HashName(std::string(strActor, 0, std::string::npos));
     ActorMap::iterator it = m_mapActor.find(nKey);
     if (it == m_mapActor.end())
         return;
@@ -1121,7 +1119,8 @@ void CTriggeredActorMgr::Trigger(const std::string& strTrigger, const std::strin
 // match lookup (the folded find of 0x645BE0) of the DWORD; neg / sbb / neg gives 1 or 0.
 BOOL CFlagWorldManager::HasWorld(const DWORD* pdwWorldLayer)
 {
-    return m_mapMatch.find(*pdwWorldLayer) != m_mapMatch.end();
+    MatchMap::iterator it = m_mapMatch.find(*pdwWorldLayer);
+    return it != m_mapMatch.end() && it->second != NULL;
 }
 
 namespace
@@ -2066,11 +2065,11 @@ CGObj* CFlagWorldManager::SpawnMonsterAt(const char* pszCodeName, GOBJ_PLACE* pP
     float fRandom = (float)((double)rand() / 32767.0);
     BYTE byFlags = pRefObj[0x89];
     double dDegrees = fRandom * 360.0;
-    float fAngle = (float)((dDegrees + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((dDegrees + 0.0) * EngineAngle::RadiansPerDegree);
     void* pAI = GetSingleton_CGameAI()->FindForRef(
         reinterpret_cast<const RefObjCommon*>(pRefObj), byFlags);
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        pPlace, *(const DWORD*)pwWorldKey, 0, pRefObj, 0, (int)(INT_PTR)pAI, fAngle, fRadius,
+        pPlace, *(const DWORD*)pwWorldKey, 0, pRefObj, 0, (DWORD_PTR)(INT_PTR)pAI, fAngle, fRadius,
         (BYTE)(byFlags & 0x0F), 0, 0, 0.0f, 1);
 }
 

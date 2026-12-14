@@ -50,6 +50,6 @@ public:
     DWORD       m_adwElementCounts[ELEMENT_COUNT];  // +0x1A0 the element counts the tablet requires
 };
 
-C_ASSERT(sizeof(CAlchemyMgrManufacturing) == 0x1B0);
-C_ASSERT(offsetof(CAlchemyMgrManufacturing, m_astrElementNames) == 0x130);
-C_ASSERT(offsetof(CAlchemyMgrManufacturing, m_adwElementCounts) == 0x1A0);
+C_ASSERT(sizeof(CAlchemyMgrManufacturing) == (sizeof(void*) == 8 ? 528 : 0x1B0));
+C_ASSERT(offsetof(CAlchemyMgrManufacturing, m_astrElementNames) == (sizeof(void*) == 8 ? 384 : 0x130));
+C_ASSERT(offsetof(CAlchemyMgrManufacturing, m_adwElementCounts) == (sizeof(void*) == 8 ? 512 : 0x1A0));

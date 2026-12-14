@@ -1,0 +1,239 @@
+<UserControl x:Class="VSRO_188.ServerManager.Controls.ServerRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:VSRO_188.ServerManager.Controls"
+             Height="39">
+
+  <Border Margin="8,1"
+          CornerRadius="8">
+    <Border.Style>
+      <Style TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Style.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
+
+    <Grid Margin="11,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="28"/>
+        <ColumnDefinition Width="235"/>
+        <ColumnDefinition Width="142"/>
+        <ColumnDefinition Width="98"/>
+        <ColumnDefinition Width="124"/>
+        <ColumnDefinition Width="124"/>
+        <ColumnDefinition Width="116"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <Border Grid.Column="0"
+              Width="21"
+              Height="21"
+              CornerRadius="6"
+              Background="{DynamicResource Layer2Brush}"
+              BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1"
+              VerticalAlignment="Center">
+        <Ellipse Width="7"
+                 Height="7"
+                 Fill="{DynamicResource AccentBrush}"/>
+      </Border>
+
+      <TextBlock Grid.Column="1"
+                 Text="{Binding DisplayName, Mode=OneWay}"
+                 FontSize="14.7"
+                 FontWeight="Bold"
+                 VerticalAlignment="Center"
+                 TextTrimming="CharacterEllipsis"/>
+
+      <controls:StatusPill Grid.Column="2"
+                           VerticalAlignment="Center"/>
+
+      <!-- Uptime -->
+      <Border Grid.Column="3"
+              Margin="2,3"
+              Padding="7,2"
+              CornerRadius="6"
+              Background="{DynamicResource Layer0Brush}"
+              BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1"
+              ToolTip="Server uptime">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="UPTIME"
+                     Foreground="{DynamicResource MutedBrush}"
+                     FontSize="9.0"
+                     FontWeight="Bold"/>
+          <TextBlock Text="{Binding UptimeText, Mode=OneWay}"
+                     Foreground="{DynamicResource SecondaryTextBrush}"
+                     FontSize="11.6"
+                     FontWeight="Bold"/>
+        </StackPanel>
+      </Border>
+
+      <!-- CPU -->
+      <Border Grid.Column="4"
+              Margin="3"
+              Padding="7,2"
+              CornerRadius="6"
+              Background="{DynamicResource Layer0Brush}"
+              BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1"
+              ToolTip="CPU used by this server process">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+
+          <TextBlock Text="CPU"
+                     Foreground="{DynamicResource MutedBrush}"
+                     FontSize="9.0"
+                     FontWeight="Bold"/>
+
+          <TextBlock Grid.Column="1"
+                     Text="{Binding CpuText, Mode=OneWay}"
+                     Foreground="{DynamicResource AccentHiBrush}"
+                     FontSize="11.0"
+                     FontWeight="Bold"/>
+
+          <Border Grid.Row="1"
+                  Grid.ColumnSpan="2"
+                  Height="5"
+                  Margin="0,2,0,0"
+                  CornerRadius="3"
+                  Background="{DynamicResource Layer3Brush}">
+            <ProgressBar Maximum="100"
+                         Value="{Binding CpuMeterPercent, Mode=OneWay}"
+                         Height="5"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Foreground="{DynamicResource AccentBrush}"/>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- RAM used -->
+      <Border Grid.Column="5"
+              Margin="3"
+              Padding="7,2"
+              CornerRadius="6"
+              Background="{DynamicResource Layer0Brush}"
+              BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1"
+              ToolTip="RAM currently used by this server">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+
+          <TextBlock Text="PROCESS RAM"
+                     Foreground="{DynamicResource MutedBrush}"
+                     FontSize="9.0"
+                     FontWeight="Bold"/>
+
+          <TextBlock Grid.Column="1"
+                     Text="{Binding MemoryText, Mode=OneWay}"
+                     Foreground="{DynamicResource TextBrush}"
+                     FontSize="11.0"
+                     FontWeight="Bold"/>
+
+          <Border Grid.Row="1"
+                  Grid.ColumnSpan="2"
+                  Height="5"
+                  Margin="0,2,0,0"
+                  CornerRadius="3"
+                  Background="{DynamicResource Layer3Brush}">
+            <ProgressBar Maximum="100"
+                         Value="{Binding MemoryPercentOfSystem, Mode=OneWay}"
+                         Height="5"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Foreground="{DynamicResource BlueBrush}"/>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- System physical RAM currently used -->
+      <Border Grid.Column="6"
+              Margin="3"
+              Padding="7,2"
+              CornerRadius="6"
+              Background="{DynamicResource Layer0Brush}"
+              BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1"
+              ToolTip="Total physical RAM currently used by Windows and all processes">
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="RAM USED"
+                     Foreground="{DynamicResource MutedBrush}"
+                     FontSize="9.0"
+                     FontWeight="Bold"/>
+          <TextBlock Text="{Binding SystemMemoryUsedText, Mode=OneWay}"
+                     Foreground="{DynamicResource AccentHiBrush}"
+                     FontSize="11.6"
+                     FontWeight="Bold"/>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Grid.Column="7"
+                  Orientation="Horizontal"
+                  HorizontalAlignment="Left"
+                  VerticalAlignment="Center"
+                  Margin="20,0,0,0">
+
+        <Button Style="{StaticResource AccentButton}"
+                ToolTip="Show / Hide Server Window"
+                Content="{Binding VisibilityText, Mode=OneWay}"
+                Command="{Binding ToggleVisibilityCommand}"
+                IsEnabled="{Binding IsRunning, Mode=OneWay}"
+                Width="84"
+                MinWidth="84"
+                Height="28"
+                Margin="0,0,12,0"
+                FontSize="11.8"/>
+
+        <Button Style="{StaticResource ActionButton}"
+                ToolTip="Start / Restart Server"
+                Content="{Binding StartText, Mode=OneWay}"
+                Command="{Binding StartCommand}"
+                Width="94"
+                MinWidth="94"
+                Height="28"
+                Margin="0,0,12,0"
+                FontSize="11.8"/>
+
+        <Button Style="{StaticResource DangerButton}"
+                ToolTip="Stop Server"
+                Content="Stop"
+                Command="{Binding StopCommand}"
+                IsEnabled="{Binding IsRunning, Mode=OneWay}"
+                Width="70"
+                MinWidth="70"
+                Height="28"
+                Margin="0,0,12,0"
+                FontSize="11.8"/>
+
+        <Button Style="{StaticResource ActionButton}"
+                ToolTip="Open Server Folder"
+                Content="Open"
+                Command="{Binding OpenCommand}"
+                Width="70"
+                MinWidth="70"
+                Height="28"
+                Margin="0"
+                FontSize="11.8"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

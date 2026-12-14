@@ -21,7 +21,7 @@ namespace
         int*  pRequestedPos;   // +0x00
         int*  pInfo;           // +0x04 pInfo[3] = the new position
     };
-    C_ASSERT(sizeof(SScrollPosMessage) == 8);
+    C_ASSERT(sizeof(SScrollPosMessage) == (sizeof(void*) == 8 ? 16 : 8));
 
     enum { POS_INFO_DWORDS = 6, POS_INFO_POSITION = 3 };
 }
@@ -197,12 +197,12 @@ void CIFScrollBar::ScrollBy(int nDelta)
 }
 
 // 0x6592F0
-int CIFScrollBar::SetLinkedView(CLinkedScroll* pView)
+INT_PTR CIFScrollBar::SetLinkedView(CLinkedScroll* pView)
 {
     m_pLinkedView = pView;
     if ( pView )
         pView->SyncScrollBar();
-    return (int)pView;
+    return (INT_PTR)pView;
 }
 
 // 0x6593C0

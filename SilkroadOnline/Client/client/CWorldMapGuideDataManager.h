@@ -48,8 +48,8 @@ public:
     LWString guideName; // +24 (0x1C), ends at 0x40
 };
 
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, field04) == 0x04);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, field20) == 0x20);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, guideName) == 0x24);
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(sizeof(CWorldMapGuideDataManager) == 0x40);
+C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, field04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, field20) == (sizeof(void*) == 8 ? 36 : 0x20));
+C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, guideName) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(sizeof(LWString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(sizeof(CWorldMapGuideDataManager) == (sizeof(void*) == 8 ? 72 : 0x40));

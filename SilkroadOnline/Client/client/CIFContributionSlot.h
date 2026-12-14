@@ -63,10 +63,10 @@ private:
     CIFContributionSlot& operator=(const CIFContributionSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFContributionSlot) == 0x514);
-C_ASSERT(offsetof(CIFContributionSlot, m_dwMemberId)   == 0x508);
-C_ASSERT(offsetof(CIFContributionSlot, m_pLevelLabel)  == 0x50C);
-C_ASSERT(offsetof(CIFContributionSlot, m_pPointsLabel) == 0x510);
+C_ASSERT(sizeof(CIFContributionSlot) == (sizeof(void*) == 8 ? 1472 : 0x514));
+C_ASSERT(offsetof(CIFContributionSlot, m_dwMemberId) == (sizeof(void*) == 8 ? 1448 : 0x508));
+C_ASSERT(offsetof(CIFContributionSlot, m_pLevelLabel) == (sizeof(void*) == 8 ? 1456 : 0x50C));
+C_ASSERT(offsetof(CIFContributionSlot, m_pPointsLabel) == (sizeof(void*) == 8 ? 1464 : 0x510));
 
 // 0x00EEB4D0: the CIFContributionSlot runtime-class record (defined in CIFContributionSlot.cpp).
 extern SGWndRuntimeClass g_CIFContributionSlotRuntimeClass;

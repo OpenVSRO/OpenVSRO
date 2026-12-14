@@ -1956,24 +1956,17 @@ BOOL CPFileManager::ImportDirectory(const char* pszSrcDir, const char* pszDstDir
     if (!SetCurrentDirectory(pszDstDir))
         return FALSE;
 
-    PFN_FM_CALLBACK pfnSaved = m_pfnCallback;
-    // 0x10004996: accepts every error text, so the probe below shows no message box.
-    SetCallback(&CPFileManager::SilentCallback);
     if (!bContentsOnly)
     {
-        // BUG(GFX-010): an existing directory is entered by the test itself; with bOverwrite the
-        // original then creates and enters pszName once more below it.
-        if (SetCurrentDirectory(pszName) && !bOverwrite)
-        {
-            m_pfnCallback = pfnSaved;
+        PFN_FM_CALLBACK pfnSaved = m_pfnCallback;
+        // 0x10004996: suppress the message box while probing the pack.
+        SetCallback(&CPFileManager::SilentCallback);
+        const BOOL bEntered = SetCurrentDirectory(pszName);
+        const BOOL bReady = bEntered ? bOverwrite : CreateDirectory(pszName);
+        m_pfnCallback = pfnSaved;
+        if (!bReady || (!bEntered && !SetCurrentDirectory(pszName)))
             return FALSE;
-        }
-        CreateDirectory(pszName);
     }
-    m_pfnCallback = pfnSaved;
-
-    if (!bContentsOnly && !SetCurrentDirectory(pszName))
-        return FALSE;
 
     WIN32_FIND_DATAA findData;
     HANDLE hFind = ::FindFirstFileA("*.*", &findData);
@@ -2110,12 +2103,14 @@ BOOL CPFileManager::ExportDirectory(const char* pszSrcDir, const char* pszDstDir
     strcat(szDstPath, pszName);
     strcat(szDstPath, "\\");
 
-    // BUG(GFX-010): an existing directory is entered by the test itself; with bOverwrite the
-    // original then creates and enters pszName once more below it.
-    if (!::SetCurrentDirectoryA(pszDstDir) || (::SetCurrentDirectoryA(pszName) && !bOverwrite))
+    if (!::SetCurrentDirectoryA(pszDstDir))
         return FALSE;
-    ::CreateDirectoryA(pszName, NULL);
-    if (!::SetCurrentDirectoryA(pszName))
+    if (::SetCurrentDirectoryA(pszName))
+    {
+        if (!bOverwrite)
+            return FALSE;
+    }
+    else if (!::CreateDirectoryA(pszName, NULL) || !::SetCurrentDirectoryA(pszName))
         return FALSE;
 
     FM_FIND_HANDLE findHandle;

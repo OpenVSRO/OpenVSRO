@@ -119,17 +119,17 @@ private:
     CIFApprenticeShipSlot& operator=(const CIFApprenticeShipSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFApprenticeShipSlot) == 0x544);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_dwModelId)     == 0x36C);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pOfflineMark)  == 0x370);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pLevel)        == 0x384);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pFace)         == 0x388);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pActionButton) == 0x38C);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pBufRender)    == 0x390);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_bFaceDirty)    == 0x394);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_faceModel)     == 0x398);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pMember)       == 0x53C);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_bOnline)       == 0x540);
+C_ASSERT(sizeof(CIFApprenticeShipSlot) == (sizeof(void*) == 8 ? 1624 : 0x544));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_dwModelId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pOfflineMark) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pLevel) == (sizeof(void*) == 8 ? 1056 : 0x384));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pFace) == (sizeof(void*) == 8 ? 1064 : 0x388));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pActionButton) == (sizeof(void*) == 8 ? 1072 : 0x38C));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pBufRender) == (sizeof(void*) == 8 ? 1080 : 0x390));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_bFaceDirty) == (sizeof(void*) == 8 ? 1088 : 0x394));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_faceModel) == (sizeof(void*) == 8 ? 1096 : 0x398));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pMember) == (sizeof(void*) == 8 ? 1608 : 0x53C));
+C_ASSERT(offsetof(CIFApprenticeShipSlot, m_bOnline) == (sizeof(void*) == 8 ? 1616 : 0x540));
 
 // 0x00EEAF78: the CIFApprenticeShipSlot runtime-class record (defined in CIFApprenticeShipSlot.cpp).
 extern SGWndRuntimeClass g_CIFApprenticeShipSlotRuntimeClass;

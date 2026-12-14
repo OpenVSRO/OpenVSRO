@@ -300,7 +300,7 @@ CGObj* CManager_D6A9F8::SpawnMonster(const ROC_WORLD_KEY* pKey, std::string strC
     if (!pAI)
         return NULL;
     return (CGObj*)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        &place, *(const DWORD*)pKey, 0, (const BYTE*)pRef, 0, (int)(INT_PTR)pAI, 0.0f, 0.0f,
+        &place, *(const DWORD*)pKey, 0, (const BYTE*)pRef, 0, (DWORD_PTR)(INT_PTR)pAI, 0.0f, 0.0f,
         (BYTE)(byRarity & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -367,7 +367,7 @@ void CManager_D6A9F8::SendToLayer(DWORD dwWorldLayer, BYTE byKind, BYTE byValue,
             break;
         case 3:
             g_pBSNet->ReleaseMsg(pMsg);
-            pObj->EnterScriptMode((DWORD)(DWORD_PTR)pText->c_str(), byValue);
+            pObj->EnterScriptMode((DWORD_PTR)(DWORD_PTR)pText->c_str(), byValue);
             break;
         default:
             g_pBSNet->ReleaseMsg(pMsg);

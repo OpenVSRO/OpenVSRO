@@ -20,8 +20,9 @@ CMentorRegDataMgr::CMentorRegDataMgr()
 // 0x7760B0
 CMentorRegDataMgr::~CMentorRegDataMgr()
 {
-    // BUG(CL-1943): like CPartyRegDataMgr (CL-0987) the destructor does not pool-delete the pages left
-    // in m_mapPages; the implicit member destructors free only the map nodes and the entry's strings.
+    // Not in the original (fix): like CPartyRegDataMgr (CL-0987) the pages left in m_mapPages go back to their pool
+    // (the original destructor was empty, so only the map nodes and the entry's strings were freed).
+    Clear();
 }
 
 // 0x776200

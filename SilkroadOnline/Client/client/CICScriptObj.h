@@ -51,7 +51,7 @@ public:
     virtual void Despawn(int bImmediate);
     // CAnimationCallback slot 0 (0x9E2320, `retn 0Ch`): 0 - a script character ignores the animation
     // events (no sounds, lights or state handlers).
-    virtual int OnAnimationEvent(int nKind, int nParam, int nExtra);
+    virtual int OnAnimationEvent(int nKind, INT_PTR nParam, INT_PTR nExtra);
 
 public:
     // 0x9E4520: CICUser base, an empty move queue; no GID, CICharactor::m_dwUnknown464 = 2.
@@ -102,13 +102,13 @@ private:
     CICScriptObj& operator=(const CICScriptObj&);   // not defined
 };
 
-C_ASSERT(sizeof(LVector<SMoveCommand*>::Type) == 0x10);
-C_ASSERT(offsetof(CICScriptObj, m_byMoveState)        == 0x82C);
-C_ASSERT(offsetof(CICScriptObj, m_moveCommands)       == 0x830);
-C_ASSERT(offsetof(CICScriptObj, m_dwNextCommandDelay) == 0x840);
-C_ASSERT(offsetof(CICScriptObj, m_nFollowTarget)      == 0x844);
-C_ASSERT(offsetof(CICScriptObj, m_bAlwaysRender)      == 0x848);
-C_ASSERT(sizeof(CICScriptObj) == 0x84C);
+C_ASSERT(sizeof(LVector<SMoveCommand*>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CICScriptObj, m_byMoveState)        == (sizeof(void*) == 8 ? 2472 : 0x82C));
+C_ASSERT(offsetof(CICScriptObj, m_moveCommands)       == (sizeof(void*) == 8 ? 2480 : 0x830));
+C_ASSERT(offsetof(CICScriptObj, m_dwNextCommandDelay) == (sizeof(void*) == 8 ? 2504 : 0x840));
+C_ASSERT(offsetof(CICScriptObj, m_nFollowTarget)      == (sizeof(void*) == 8 ? 2508 : 0x844));
+C_ASSERT(offsetof(CICScriptObj, m_bAlwaysRender)      == (sizeof(void*) == 8 ? 2512 : 0x848));
+C_ASSERT(sizeof(CICScriptObj) == (sizeof(void*) == 8 ? 2520 : 0x84C));
 
 // 0x00EF1D8C: the CICScriptObj runtime-class record (defined in CICScriptObj.cpp).
 struct SGWndRuntimeClass;

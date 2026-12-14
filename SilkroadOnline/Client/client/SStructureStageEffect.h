@@ -27,9 +27,9 @@ struct SStructureStageEffect
     int      nTransition;     // +0x30 TRANSITION_* (the row's value; above 2 read as 0)
 };
 
-C_ASSERT(sizeof(LString) == 0x1C);
-C_ASSERT(offsetof(SStructureStageEffect, strEffectName) == 0x0C);
-C_ASSERT(offsetof(SStructureStageEffect, dwParam28)     == 0x28);
-C_ASSERT(offsetof(SStructureStageEffect, dwParam2C)     == 0x2C);
-C_ASSERT(offsetof(SStructureStageEffect, nTransition)   == 0x30);
-C_ASSERT(sizeof(SStructureStageEffect) == 0x34);
+C_ASSERT(sizeof(LString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SStructureStageEffect, strEffectName) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SStructureStageEffect, dwParam28) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SStructureStageEffect, dwParam2C) == (sizeof(void*) == 8 ? 52 : 0x2C));
+C_ASSERT(offsetof(SStructureStageEffect, nTransition) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(sizeof(SStructureStageEffect) == (sizeof(void*) == 8 ? 64 : 0x34));

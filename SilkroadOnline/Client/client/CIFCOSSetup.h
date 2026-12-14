@@ -97,9 +97,9 @@ private:
     CIFCOSSetup& operator=(const CIFCOSSetup&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCOSSetup) == 0x374);
-C_ASSERT(offsetof(CIFCOSSetup, m_dwCosId) == 0x36C);
-C_ASSERT(offsetof(CIFCOSSetup, m_dwFlags) == 0x370);
+C_ASSERT(sizeof(CIFCOSSetup) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFCOSSetup, m_dwCosId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFCOSSetup, m_dwFlags) == (sizeof(void*) == 8 ? 1012 : 0x370));
 
 // 0xEEC0E8: the CIFCOSSetup runtime-class record (defined in CIFCOSSetup.cpp).
 extern SGWndRuntimeClass g_CIFCOSSetupRuntimeClass;

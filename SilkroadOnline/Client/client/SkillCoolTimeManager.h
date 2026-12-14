@@ -67,6 +67,6 @@ public:
     LList<SSkillCoolTime>::Type     m_listCoolTime;     // +08 32-byte nodes
 };
 
-C_ASSERT(FIELD_OFFSET(CSkillCoolTimeManager, m_nCommonCoolTime) == 0x04);
-C_ASSERT(FIELD_OFFSET(CSkillCoolTimeManager, m_listCoolTime) == 0x08);
-C_ASSERT(sizeof(CSkillCoolTimeManager) == 0x14);
+C_ASSERT(FIELD_OFFSET(CSkillCoolTimeManager, m_nCommonCoolTime) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CSkillCoolTimeManager, m_listCoolTime) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(sizeof(CSkillCoolTimeManager) == (sizeof(void*) == 8 ? 32 : 0x14));

@@ -33,13 +33,13 @@ enum
     SERVER_EVENT_MSG_REWARD_PROGRESS = 9,
 };
 
-// The order of the delayed job heap (STL_push_heap_DelayJob 0x681190 / 0x681280): the job with
-// the shortest delay on top. BUG(SM-137): the start time of the job is not part of the order.
+// SM-137: the earliest deadline must be on top because ProcessDelayJobs stops
+// at the first job that is not due. Use the same calculation as IsDue.
 struct ServerEventDelayJobGreater
 {
     bool operator()(const CServerEventDelayJob* pLeft, const CServerEventDelayJob* pRight) const
     {
-        return pLeft->m_Delay.m_lSpan > pRight->m_Delay.m_lSpan;
+        return pRight->m_Start + pRight->m_Delay < pLeft->m_Start + pLeft->m_Delay;
     }
 };
 

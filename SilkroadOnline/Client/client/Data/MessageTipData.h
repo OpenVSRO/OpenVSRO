@@ -30,8 +30,8 @@ struct SMessageTipRecord
 };
 
 C_ASSERT(FIELD_OFFSET(SMessageTipRecord, dwColumn6) == 0x08);
-C_ASSERT(FIELD_OFFSET(SMessageTipRecord, strTextStrID) == 0x0C);
-C_ASSERT(sizeof(SMessageTipRecord) == 0x28);
+C_ASSERT(FIELD_OFFSET(SMessageTipRecord, strTextStrID) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(SMessageTipRecord) == (sizeof(void*) == 8 ? 48 : 0x28));
 
 class CStringProcess;
 struct STRING_SEPARATORS;
@@ -54,5 +54,5 @@ public:
     SMessageTipRecord m_Data;   // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CMessageTipData, m_Data) == 0x04);
-C_ASSERT(sizeof(CMessageTipData) == 0x2C);
+C_ASSERT(FIELD_OFFSET(CMessageTipData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CMessageTipData) == (sizeof(void*) == 8 ? 56 : 0x2C));

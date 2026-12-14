@@ -71,6 +71,6 @@ public:
     CD3DSettings     m_d3dSettings;    // +0x08
 };
 
-C_ASSERT(offsetof(CD3DSettingsDialog, m_pEnumeration) == 0x04);
-C_ASSERT(offsetof(CD3DSettingsDialog, m_d3dSettings)  == 0x08);
-C_ASSERT(sizeof(CD3DSettingsDialog) == 0x74);
+C_ASSERT(offsetof(CD3DSettingsDialog, m_pEnumeration) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CD3DSettingsDialog, m_d3dSettings) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(sizeof(CD3DSettingsDialog) == (sizeof(void*) == 8 ? 160 : 0x74));

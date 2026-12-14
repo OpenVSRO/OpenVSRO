@@ -29,14 +29,15 @@ struct SItemOptAbilityRecord
     // 0x8BF650 (index SetSlotPair)
     void SetSlot(const SSlot* pSlot, BYTE byIndex)
     {
-        aSlots[byIndex] = *pSlot;
+        if (byIndex < SLOT_COUNT)
+            aSlots[byIndex] = *pSlot;
     }
 
     // 0x8BF680 (index GetLastNonEmptyEntry): the highest slot at or below byLevel with a value; slot 0
     // when there is none.
     const SSlot* FindSlotAtOrBelow(BYTE byLevel) const
     {
-        for ( BYTE byIndex = byLevel; byIndex > 0; --byIndex )
+        for ( int byIndex = byLevel < SLOT_COUNT ? byLevel : SLOT_COUNT - 1; byIndex > 0; --byIndex )
             if ( aSlots[byIndex].dwValue )
                 return &aSlots[byIndex];
         return &aSlots[0];
@@ -50,8 +51,8 @@ struct SItemOptAbilityRecord
 };
 
 C_ASSERT(sizeof(SItemOptAbilityRecord::SSlot) == 0x08);
-C_ASSERT(offsetof(SItemOptAbilityRecord, list1C) == 0x1C);
-C_ASSERT(offsetof(SItemOptAbilityRecord, vec28)  == 0x28);
-C_ASSERT(offsetof(SItemOptAbilityRecord, info)   == 0x38);
-C_ASSERT(offsetof(SItemOptAbilityRecord, aSlots) == 0xD4);
-C_ASSERT(sizeof(SItemOptAbilityRecord) == 0x8CC);
+C_ASSERT(offsetof(SItemOptAbilityRecord, list1C) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SItemOptAbilityRecord, vec28) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SItemOptAbilityRecord, info) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(offsetof(SItemOptAbilityRecord, aSlots) == (sizeof(void*) == 8 ? 256 : 0xD4));
+C_ASSERT(sizeof(SItemOptAbilityRecord) == (sizeof(void*) == 8 ? 2296 : 0x8CC));

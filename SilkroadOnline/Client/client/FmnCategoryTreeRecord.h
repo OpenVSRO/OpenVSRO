@@ -25,8 +25,8 @@ struct SFmnCategoryTreeRecord
     BYTE        byClassCount;       // +58 column 6
 };
 
-C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, strNameStrID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, strColumn4) == 0x38);
-C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, dwColumn5) == 0x54);
-C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, byClassCount) == 0x58);
-C_ASSERT(sizeof(SFmnCategoryTreeRecord) == 0x5C);
+C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, strNameStrID) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, strColumn4) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, dwColumn5) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, byClassCount) == (sizeof(void*) == 8 ? 100 : 0x58));
+C_ASSERT(sizeof(SFmnCategoryTreeRecord) == (sizeof(void*) == 8 ? 104 : 0x5C));

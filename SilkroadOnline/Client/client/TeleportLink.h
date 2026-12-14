@@ -35,4 +35,4 @@ public:
     STeleportLinkRecord m_Data;         // +08
 };
 
-C_ASSERT(sizeof(CTeleportLink) == 0x58);
+C_ASSERT(sizeof(CTeleportLink) == (sizeof(void*) == 8 ? 96 : 0x58));

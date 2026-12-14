@@ -78,9 +78,9 @@ private:
     CNIFBattleArenaRankWnd& operator=(const CNIFBattleArenaRankWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFBattleArenaRankWnd) == 0x404);
-C_ASSERT(offsetof(CNIFBattleArenaRankWnd, m_aEntries) == 0x348);
-C_ASSERT(offsetof(CNIFBattleArenaRankWnd, m_n3FC)     == 0x3FC);
+C_ASSERT(sizeof(CNIFBattleArenaRankWnd) == (sizeof(void*) == 8 ? 1176 : 0x404));
+C_ASSERT(offsetof(CNIFBattleArenaRankWnd, m_aEntries) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFBattleArenaRankWnd, m_n3FC) == (sizeof(void*) == 8 ? 1168 : 0x3FC));
 
 // 0x00EE80D0: the CNIFBattleArenaRankWnd runtime-class record (defined in CNIFBattleArenaRankWnd.cpp).
 extern SGWndRuntimeClass g_CNIFBattleArenaRankWndRuntimeClass;

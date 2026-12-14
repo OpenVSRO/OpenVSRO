@@ -51,8 +51,8 @@ private:
     CIFSubFrame& operator=(const CIFSubFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSubFrame) == 0x7B4);
-C_ASSERT(offsetof(CIFSubFrame, m_pTitle) == 0x7B0);
+C_ASSERT(sizeof(CIFSubFrame) == (sizeof(void*) == 8 ? 2176 : 0x7B4));
+C_ASSERT(offsetof(CIFSubFrame, m_pTitle) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
 
 // 0x00EECBB4: the CIFSubFrame runtime-class record (defined in CIFSubFrame.cpp).
 struct SGWndRuntimeClass;

@@ -87,7 +87,7 @@ char CIFOption_Camera::OnCreate(int nParam)
 }
 
 // slot 23 (0x6EF9B0)
-int CIFOption_Camera::SetVisible(unsigned char bVisible)
+INT_PTR CIFOption_Camera::SetVisible(unsigned char bVisible)
 {
     return CIFWnd::SetVisible(bVisible);
 }

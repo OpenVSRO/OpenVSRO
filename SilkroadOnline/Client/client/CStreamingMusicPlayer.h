@@ -153,21 +153,21 @@ private:
     CStreamingMusicPlayer(const CStreamingMusicPlayer&);              // not defined
     CStreamingMusicPlayer& operator=(const CStreamingMusicPlayer&);   // not defined
 };
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_fFadeLevel)         == 0x0028);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_csState)            == 0x0034);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_nState)             == 0x004C);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_csName)             == 0x0050);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_strPendingName)     == 0x0068);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_lRequestGeneration) == 0x0084);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_stream)             == 0x008C);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_dwTotalBytes)       == 0x03A8);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_pDecoder)           == 0x03B0);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_archive)            == 0x03B4);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_pFileManager)       == 0x13DC);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_pfnFinished)        == 0x13E4);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_notify)             == 0x13F0);
-C_ASSERT(offsetof(CStreamingMusicPlayer, m_pNotify)            == 0x1418);
-C_ASSERT(sizeof(CStreamingMusicPlayer)                         == 0x141C);
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_fFadeLevel) == (sizeof(void*) == 8 ? 44 : 0x0028));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_csState) == (sizeof(void*) == 8 ? 64 : 0x0034));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_nState) == (sizeof(void*) == 8 ? 104 : 0x004C));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_csName) == (sizeof(void*) == 8 ? 112 : 0x0050));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_strPendingName)     == (sizeof(void*) == 8 ? 152 : 0x0068));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_lRequestGeneration) == (sizeof(void*) == 8 ? 184 : 0x0084));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_stream) == (sizeof(void*) == 8 ? 192 : 0x008C));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_dwTotalBytes) == (sizeof(void*) == 8 ? 1116 : 0x03A8));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_pDecoder) == (sizeof(void*) == 8 ? 1128 : 0x03B0));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_archive) == (sizeof(void*) == 8 ? 1136 : 0x03B4));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_pFileManager) == (sizeof(void*) == 8 ? 5296 : 0x13DC));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_pfnFinished) == (sizeof(void*) == 8 ? 5312 : 0x13E4));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_notify) == (sizeof(void*) == 8 ? 5328 : 0x13F0));
+C_ASSERT(offsetof(CStreamingMusicPlayer, m_pNotify) == (sizeof(void*) == 8 ? 5400 : 0x1418));
+C_ASSERT(sizeof(CStreamingMusicPlayer) == (sizeof(void*) == 8 ? 5408 : 0x141C));
 
 // 0x011114A8
 extern CStreamingMusicPlayer* g_pStreamingMusicPlayer;

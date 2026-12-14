@@ -20,11 +20,11 @@ struct SRefRewardPolicyToSellScrapItem
     int      nPackageID;            // +8C  resolved package id (the key, Parse's return)
 };
 
-C_ASSERT(sizeof(SRefRewardPolicyToSellScrapItem) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToSellScrapItem, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToSellScrapItem, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToSellScrapItem, nID) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToSellScrapItem, nPackageID) == 0x8C);
+C_ASSERT(sizeof(SRefRewardPolicyToSellScrapItem) == (sizeof(void*) == 8 ? 160 : 0x90));
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToSellScrapItem, anParam) == 8);
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToSellScrapItem, astrParamDesc) == 24);
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToSellScrapItem, nID) == (sizeof(void*) == 8 ? 152 : 0x88));
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToSellScrapItem, nPackageID) == (sizeof(void*) == 8 ? 156 : 0x8C));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -46,5 +46,5 @@ public:
     SRefRewardPolicyToSellScrapItem m_Data;     // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CRefRewardPolicyToSellScrapItem, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefRewardPolicyToSellScrapItem) == 0x94);
+C_ASSERT(FIELD_OFFSET(CRefRewardPolicyToSellScrapItem, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CRefRewardPolicyToSellScrapItem) == (sizeof(void*) == 8 ? 168 : 0x94));

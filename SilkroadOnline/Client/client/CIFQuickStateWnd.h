@@ -58,9 +58,9 @@ private:
     CIFQuickStateWnd& operator=(const CIFQuickStateWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuickStateWnd) == 0x374);
-C_ASSERT(offsetof(CIFQuickStateWnd, m_pHpGauge) == 0x36C);
-C_ASSERT(offsetof(CIFQuickStateWnd, m_pMpGauge) == 0x370);
+C_ASSERT(sizeof(CIFQuickStateWnd) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFQuickStateWnd, m_pHpGauge) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFQuickStateWnd, m_pMpGauge) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0xEE7A30: the CIFQuickStateWnd runtime-class record (defined in CIFQuickStateWnd.cpp).
 extern SGWndRuntimeClass g_CIFQuickStateWndRuntimeClass;

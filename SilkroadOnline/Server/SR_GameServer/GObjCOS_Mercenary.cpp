@@ -155,7 +155,7 @@ void CGObjCOS_Mercenary::ApplyOwnerGuildBonus(BOOL bRemoveWithout)
     {
         if (bRemoveWithout)
         {
-            m_Param.RemoveFromAllAndNotify((DWORD)this);
+            m_Param.RemoveFromAllAndNotify((DWORD_PTR)this);
             m_Param.Update();
         }
         return;
@@ -165,7 +165,7 @@ void CGObjCOS_Mercenary::ApplyOwnerGuildBonus(BOOL bRemoveWithout)
         if (!(byFlags & s_aBonus[i].byBit))
             continue;
         for (int j = 0; j < s_aBonus[i].nCount; ++j)
-            m_Param.Set(s_aBonus[i].awID[j], s_aBonus[i].nKind, (DWORD)this,
+            m_Param.Set(s_aBonus[i].awID[j], s_aBonus[i].nKind, (DWORD_PTR)this,
                         MERCENARY_GUILD_BONUS);
     }
     m_Param.Update();

@@ -41,7 +41,7 @@ private:
     CICRide& operator=(const CICRide&);   // not defined
 };
 
-C_ASSERT(sizeof(CICRide) == 0x79C);
+C_ASSERT(sizeof(CICRide) == (sizeof(void*) == 8 ? 2320 : 0x79C));
 
 // 0x00EF1B98: the CICRide runtime-class record (defined in CICRide.cpp).
 struct SGWndRuntimeClass;

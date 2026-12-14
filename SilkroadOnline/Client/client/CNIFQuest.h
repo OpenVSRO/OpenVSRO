@@ -40,7 +40,7 @@ public:
     // the timer stops with the last one.
     virtual void OnTimer(DWORD dwTimerId);
     // slot 23 (0x6E12B0): CNIFWnd's, then the rows are filled again.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 36 (0x6DBE00): the wheel scrolls the scroll bar one step. Handled (1).
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);
 
@@ -118,16 +118,16 @@ public:
     LString                       m_str7EC;           // +0x7EC (only built and torn down here)
 };
 
-C_ASSERT(sizeof(CNIFQuest) == 0x808);
-C_ASSERT(offsetof(CNIFQuest, m_map798)         == 0x798);
-C_ASSERT(offsetof(CNIFQuest, m_vecSlots)       == 0x7A4);
-C_ASSERT(offsetof(CNIFQuest, m_listSlots)      == 0x7B4);
-C_ASSERT(offsetof(CNIFQuest, m_pRawBlock)      == 0x7C0);
-C_ASSERT(offsetof(CNIFQuest, m_vecQuests)      == 0x7C4);
-C_ASSERT(offsetof(CNIFQuest, m_pScrollBar)     == 0x7D4);
-C_ASSERT(offsetof(CNIFQuest, m_setTimedQuests) == 0x7D8);
-C_ASSERT(offsetof(CNIFQuest, m_bySlotCursor)   == 0x7E4);
-C_ASSERT(offsetof(CNIFQuest, m_str7EC)         == 0x7EC);
+C_ASSERT(sizeof(CNIFQuest) == (sizeof(void*) == 8 ? 2304 : 0x808));
+C_ASSERT(offsetof(CNIFQuest, m_map798) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFQuest, m_vecSlots) == (sizeof(void*) == 8 ? 2168 : 0x7A4));
+C_ASSERT(offsetof(CNIFQuest, m_listSlots) == (sizeof(void*) == 8 ? 2192 : 0x7B4));
+C_ASSERT(offsetof(CNIFQuest, m_pRawBlock) == (sizeof(void*) == 8 ? 2208 : 0x7C0));
+C_ASSERT(offsetof(CNIFQuest, m_vecQuests) == (sizeof(void*) == 8 ? 2216 : 0x7C4));
+C_ASSERT(offsetof(CNIFQuest, m_pScrollBar) == (sizeof(void*) == 8 ? 2240 : 0x7D4));
+C_ASSERT(offsetof(CNIFQuest, m_setTimedQuests) == (sizeof(void*) == 8 ? 2248 : 0x7D8));
+C_ASSERT(offsetof(CNIFQuest, m_bySlotCursor) == (sizeof(void*) == 8 ? 2264 : 0x7E4));
+C_ASSERT(offsetof(CNIFQuest, m_str7EC) == (sizeof(void*) == 8 ? 2272 : 0x7EC));
 
 // 0x00EEAE74: the CNIFQuest runtime-class record (defined in CNIFQuest.cpp).
 struct SGWndRuntimeClass;

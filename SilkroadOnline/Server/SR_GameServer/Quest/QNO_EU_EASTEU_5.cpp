@@ -33,15 +33,15 @@ inline sBasicQuestData* EastQuestData(IGObj* pPlayer, DWORD dwQuestID)
 
 inline void SendEastMessage(IGObj* pPlayer, const char* pszText)
 {
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszText, 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)pszText, 1, 0);
 }
 
 // IGObj::ShowMenu (kind 4) with the answers and the NPC handler.
 inline int ShowEastMenu(IGObj* pPlayer, DWORD dwQuestID, const char* pszText,
-                        const char* const* ppszAnswer, int nAnswerCount, DWORD dwHandler)
+                        const char* const* ppszAnswer, int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD)(DWORD_PTR)pszText,
-                             (DWORD)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
+    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD_PTR)(DWORD_PTR)pszText,
+                             (DWORD_PTR)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 
 // A place with the members the original zeroes (+0A is not set there).
@@ -74,18 +74,18 @@ int CQNO_EU_EASTEU_5::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_WITCH"));
     m_dw484 = 1;
     sQuestMission8* pMission = new sQuestMission8;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_adw19[0] = 1;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_CATCH_MONSTER;
-    pMission->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_WITCH";
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_5";
+    pMission->m_dw15 = (DWORD_PTR)"NPC_EU_WITCH";
+    pMission->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_5";
     pMission->m_adw19[1] = 5;
-    pMission->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszEastItem;
+    pMission->m_adw45[0] = (DWORD_PTR)s_pszEastItem;
     pMission->m_dw6D = 50;
     m_vecMission.push_back(pMission);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_WITCH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_WITCH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_EASTEU_5_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_EASTEU_5_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_EASTEU_5_03";
@@ -99,48 +99,12 @@ int CQNO_EU_EASTEU_5::SetupConfig()
     return SetCatchMonster(s_pszEastCOS, 15) != 0;
 }
 
-// vf32 (0x8AC110; event 14). The binary returns a char: 0 without quest data or time left,
-// else SaveQuestNow's low byte.
-int CQNO_EU_EASTEU_5::OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
+// vf32 (0x8AC110, event 14).
+int CQNO_EU_EASTEU_5::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
-    sBasicQuestData* pData = EastQuestData(pPlayer, m_dwID);
-    if (!pData)
-        return 0;
-    if (pData->m_byMissionMask)
-    {
-        --pData->m_byMissionMask;
-        pPlayer->SaveQuestNow(m_dwID);
-    }
-    if (!pData->m_byRemainTime)
-        return 0;
-    BYTE byLeft = --pData->m_byRemainTime;
-    if (!byLeft)
-    {
-        SendEastMessage(pPlayer, "SN_TALK_QNO_EU_EASTEU_5_12");
-        if (!pPlayer->SearchHaveCatchMob(m_pCatchMonster->m_dwRefObjID))
-        {
-            g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
-                                    m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
-        }
-        pPlayer->DeleteCatchCOS(m_pCatchMonster->m_dwRefObjID);
-        pData->m_w0A = 5;
-        pPlayer->UpdateQuestTimeLimit(m_dwID, 0, 0, 0);
-        pPlayer->UpdateQuestStatus(m_dwID, 1, 1, 1);
-        CheckComplete(pPlayer, 0, 0, NULL, 0);
-    }
-    else if (byLeft == 10)
-    {
-        SendEastMessage(pPlayer, "SN_TALK_QNO_EU_EASTEU_5_19");
-    }
-    else if (byLeft == 5)
-    {
-        SendEastMessage(pPlayer, "SN_TALK_QNO_EU_EASTEU_5_20");
-    }
-    BYTE byTime = pData->m_byRemainTime;
-    if (!(byTime % 10))
-        pPlayer->UpdateQuestTimeLimit(m_dwID, byTime / 60, byTime % 60, 0);
-    return (BYTE)pPlayer->SaveQuestNow(m_dwID);
+    return QuestScript::CatchTimerTick(this, pPlayer, "SN_TALK_QNO_EU_EASTEU_5_12",
+                                       "SN_TALK_QNO_EU_EASTEU_5_19",
+                                       "SN_TALK_QNO_EU_EASTEU_5_20", TRUE);
 }
 
 // vf39 (0x8AC2B0; event 25). The text of the PC path is sent with the arguments (0, 1).
@@ -161,7 +125,7 @@ int CQNO_EU_EASTEU_5::OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pO
         pPlayer->UpdateQuestTimeLimit(m_dwID, 0, 0, 0);
         pPlayer->UpdateQuestStatus(m_dwID, 1, 1, 1);
         CheckComplete(pPlayer, 0, 0, NULL, 0);
-        return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_5_13", 0, 1);
+        return pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_5_13", 0, 1);
     }
     int nResult = pOther->IsCOS();
     if (!nResult)
@@ -180,15 +144,14 @@ int CQNO_EU_EASTEU_5::OnEvent25(IGObj* pPlayer, int nEvent, int nKind, IGObj* pO
 }
 
 // vf22 (0x8AC470; pNPC, event, the answer kind, player). The single NPC's handler is
-// m_adwNPCHandler01[0]. A quest that is not ready or a kind other than 0 .. 2 returns the
-// binary's leftover eax (0 here). Slot 83 gets the NPC handler DWORD as its NPC argument.
+// m_adwNPCHandler01[0]. Slot 83 gets the NPC handler DWORD as its NPC argument.
 int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = EastQuestData(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind == 0)
@@ -214,18 +177,18 @@ int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
             pData->m_byPayStep = 1;
             pPlayer->SaveQuestNow(m_dwID);
             DWORD dwSlot;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+            if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwSlot))
             {
                 pMenu->m_dwPage = 0;
                 return ShowEastMenu(pPlayer, m_dwID, "SN_TALK_QNO_EU_EASTEU_5_07", &m_apszAnswer[0], 1,
                                     dwHandler);
             }
-            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward,
+            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkReward,
                                                     dwHandler);
             pMenu->m_dwPage = 3;
             return nResult;
         }
-        if (QuestScript::InquireItem(pPlayer, s_pszEastItem, 2, (DWORD)-1) > 0)
+        if (QuestScript::InquireItem(pPlayer, s_pszEastItem, 2, (DWORD)-1) != 0)
         {
             pMenu->m_dwPage = 0;
             return ShowEastMenu(pPlayer, m_dwID, m_pszTalkCannot, &m_apszAnswer[0], 1, dwHandler);
@@ -244,13 +207,13 @@ int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         return pPlayer->SaveQuestNow(m_dwID);
     }
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage != 1)
         {
             if (pMenu->m_dwPage != 2)
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             pPlayer->TerminateMenu();
             return UpdateSpots(pPlayer, pNPC);
         }
@@ -260,9 +223,10 @@ int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
             return ShowEastMenu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1, dwHandler);
         BYTE byKinds = GetMissionKinds(pPlayer);
         if ((byKinds & 8) && GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, byKinds) == 2)
-            return 0;
-        if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-            return 0;
+            return 2;
+        int nPrepared = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+        if (nPrepared != 1)
+            return nPrepared;
         StartQuest(pPlayer);
         ShowEastMenu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
         sBasicQuestData* pNewData = EastQuestData(pPlayer, m_dwID);
@@ -292,10 +256,9 @@ int CQNO_EU_EASTEU_5::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlay
         if (!pPlayer->SearchHaveCatchMob(m_pCatchMonster->m_dwRefObjID))
         {
             // The menu stays.
-            g_pEventGameServer->Log(0x2000000,
-                                    "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
-                                    m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
-            return 0;
+            return g_pEventGameServer->Log(0x2000000,
+                                           "fail pay quest. because don`t have Catch Mob : %s[%d] - >%s",
+                                           m_strCodeName.c_str(), m_dwID, pPlayer->GetCharName());
         }
         pPayData->m_byPayStep = 1;
         pPlayer->SaveQuestNow(m_dwID);
@@ -379,7 +342,7 @@ int CQNO_EU_EASTEU_5::CheckRaise(DWORD dwPlayer, DWORD dwItem)
         SendEastMessage(pPlayer, "UIIT_MSG_QUEST_ERR_TOO_FAR_FROM_CATCH_MONSTER");
         return 0;
     }
-    if (!pPlayer->IsCatchMob((DWORD)(DWORD_PTR)s_pszEastMob))
+    if (!pPlayer->IsCatchMob((DWORD_PTR)(DWORD_PTR)s_pszEastMob))
     {
         SendEastMessage(pPlayer, "SN_TALK_QNO_EU_EASTEU_5_23");
         return 0;
@@ -394,12 +357,12 @@ int CQNO_EU_EASTEU_5::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     {
         GOBJ_PLACE place;
         ClearPlace(&place);
-        DWORD dwAngle = 0;
+        WORD dwAngle = 0;
         byResult = 1;
         IGObj* pTrapped = (IGObj*)(DWORD_PTR)pPlayer->GetCurSelectedObj();
         if (!pTrapped)
             return 0;
-        if (pTrapped->REH_OnTrapped(0, (DWORD)(DWORD_PTR)&place, (DWORD)(DWORD_PTR)&dwAngle) != 1)
+        if (pTrapped->REH_OnTrapped(0, &place, &dwAngle) != 1)
             return 0;
         sQuestCatchMonster* pCatch = m_pCatchMonster;
         GOBJ_POSITION pos;
@@ -408,7 +371,7 @@ int CQNO_EU_EASTEU_5::CheckRaise(DWORD dwPlayer, DWORD dwItem)
                                                     place, 0, 0.0f, pPlayer, 0);
         if (!nCOS)
             return 0;
-        if (!pPlayer->SpawnCatchCOSForCatchQuest((DWORD)nCOS, m_pCatchMonster->m_byArg))
+        if (!pPlayer->SpawnCatchCOSForCatchQuest((DWORD_PTR)nCOS, m_pCatchMonster->m_byArg))
             return 0;
         pData->m_byRemainTime = EASTEU5_CATCH_SECONDS;
         pData->m_w0A = 10;

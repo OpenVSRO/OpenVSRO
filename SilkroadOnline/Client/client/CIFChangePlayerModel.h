@@ -167,23 +167,23 @@ private:
     CIFChangePlayerModel& operator=(const CIFChangePlayerModel&); // not defined
 };
 
-C_ASSERT(sizeof(CIFChangePlayerModel) == 0xA84);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_preview)         == 0x7B0);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_light)           == 0x954);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_byAppearance)    == 0x9BC);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_fYaw)            == 0x9C0);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_scaleBlend)      == 0x9C4);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_heightBlend)     == 0x9F0);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_nInventorySlot)  == 0xA1C);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_avecModelIds)    == 0xA20);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pPreview)        == 0xA40);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_nModelIndex)     == 0xA44);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_dwModelId)       == 0xA48);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_byModelType)     == 0xA4C);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pName)           == 0xA50);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pModelSlider)    == 0xA64);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pTitle)          == 0xA7C);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pDragArea)       == 0xA80);
+C_ASSERT(sizeof(CIFChangePlayerModel) == (sizeof(void*) == 8 ? 3072 : 0xA84));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_preview) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_light) == (sizeof(void*) == 8 ? 2680 : 0x954));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_byAppearance) == (sizeof(void*) == 8 ? 2784 : 0x9BC));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_fYaw) == (sizeof(void*) == 8 ? 2788 : 0x9C0));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_scaleBlend) == (sizeof(void*) == 8 ? 2792 : 0x9C4));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_heightBlend) == (sizeof(void*) == 8 ? 2840 : 0x9F0));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_nInventorySlot) == (sizeof(void*) == 8 ? 2888 : 0xA1C));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_avecModelIds) == (sizeof(void*) == 8 ? 2896 : 0xA20));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_pPreview) == (sizeof(void*) == 8 ? 2944 : 0xA40));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_nModelIndex) == (sizeof(void*) == 8 ? 2952 : 0xA44));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_dwModelId) == (sizeof(void*) == 8 ? 2956 : 0xA48));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_byModelType) == (sizeof(void*) == 8 ? 2960 : 0xA4C));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_pName) == (sizeof(void*) == 8 ? 2968 : 0xA50));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_pModelSlider) == (sizeof(void*) == 8 ? 3008 : 0xA64));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_pTitle) == (sizeof(void*) == 8 ? 3056 : 0xA7C));
+C_ASSERT(offsetof(CIFChangePlayerModel, m_pDragArea) == (sizeof(void*) == 8 ? 3064 : 0xA80));
 
 // 0x00EEC788: the CIFChangePlayerModel runtime-class record (defined in CIFChangePlayerModel.cpp).
 extern SGWndRuntimeClass g_CIFChangePlayerModelRuntimeClass;

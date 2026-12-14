@@ -21,5 +21,5 @@ public:
     DWORD m_bNormalizeYaw;                  // +0x0C
 };
 
-C_ASSERT(offsetof(SC_CameraCreate, m_bNormalizeYaw) == 0x0C);
-C_ASSERT(sizeof(SC_CameraCreate) == 0x10);
+C_ASSERT(offsetof(SC_CameraCreate, m_bNormalizeYaw) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(sizeof(SC_CameraCreate) == (sizeof(void*) == 8 ? 32 : 0x10));

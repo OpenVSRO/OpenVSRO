@@ -102,8 +102,10 @@ int CFileTransMgr<CUncompZlib, CPackerFM>::SendFrontQueuedFile()
 template <>
 int CFileTransMgr<CUncompZlib, CPackerFM>::OnFileDone(IFile* pFile, DWORD dwSessionID)
 {
+    if (!pFile)
+        return -1;
     int nResult = -1;
-    DWORD dwFileHandle = pFile ? pFile->GetFileHandle() : 0;
+    DWORD dwFileHandle = pFile->GetFileHandle();
 
     switch (pFile->GetMode())
     {
@@ -113,6 +115,8 @@ int CFileTransMgr<CUncompZlib, CPackerFM>::OnFileDone(IFile* pFile, DWORD dwSess
             if (m_pEngine->GetSessionSocketState(dwSessionID) != -1)
             {
                 CMsg* pMsg = m_pEngine->AllocMsg(FALSE);
+                if (!pMsg)
+                    break; // Release the completion reference below.
                 pMsg->SetOpcode(FILETRANS_OPCODE_ACK);
                 BYTE bDone = 1;
                 pMsg->WriteBytes(&bDone, 1);

@@ -14,6 +14,7 @@
 #include "SR_GameServer/GObjChar.h"
 #include "SR_GameServer/GObjPC_COSManager.h"
 #include "SR_GameServer/GObjPC_QuestManager.h"
+#include "SR_GameServer/Quest/MenuContext.h"
 #include "SR_GameServer/GStorage.h"
 #include "SR_GameServer/Transaction.h"
 #include "SR_GameServer/OpenMarketAgent.h"          // COpenMarketAgent (+0x21DC)
@@ -222,8 +223,7 @@ struct PC_BLOCK_22C0
     // sub_69E790 (__stdcall block, code name; CGObjPC::RegisterCollectionBookItem): the item of the
     // code name into its theme (made when needed) unless its slot is set already, then
     // AQ_CollectionBook posted. FALSE for an unknown item, a NULL theme (disconnect), a set slot
-    // or a job that cannot be built. BUG(GS-2053): a theme that fails its Init is released and
-    // used anyway.
+    // or a failed theme or job. The local slot is committed after a successful post.
     BOOL RegisterItem(const char* pszCodeName);
     // sub_69E9B0 (name in esi, block pushed; CGObjPC::vf208) / sub_69EAA0 (ID in esi, block
     // pushed; CGObjPC::vf207): IsThemeComplete of the reference theme (logged when unknown).
@@ -275,7 +275,7 @@ C_ASSERT(sizeof(PC_STATE_BLOCK) == 0x18);
 struct PC_MAKESTUFF_ENTRY
 {
     DWORD   dwSlot;         // +0 0xFF when unset
-    DWORD   dw4;            // +4
+    CGItem* pItem;          // +4 local inventory item
     DWORD   dw8;            // +8
 };
 
@@ -305,7 +305,7 @@ C_ASSERT(FIELD_OFFSET(PC_MAKESTUFF_STATE, vec22) == (sizeof(void*) == 8 ? 42 : 0
 
 C_ASSERT(FIELD_OFFSET(PC_MAKESTUFF_STATE, aEntry) == (sizeof(void*) == 8 ? 66 : 0x32));
 
-C_ASSERT(sizeof(PC_MAKESTUFF_STATE) == (sizeof(void*) == 8 ? 126 : 0x6E));
+C_ASSERT(sizeof(PC_MAKESTUFF_STATE) == (sizeof(void*) == 8 ? 146 : 0x6E));
 
 // The chat limiter of a player (+0x1FA0; slot 398 refuses a chat while +04 is not reached,
 // then asks Check): four messages within 4 s or six within 10 s block the chat for 10 s.
@@ -353,7 +353,9 @@ struct PC_MAP2030_VALUE
 
 struct PC_LIST2194_ENTRY
 {
-    DWORD   adw[3];         // +0
+    const char* pszText;
+    DWORD_PTR dwHandler;
+    DWORD dwEnabled;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -383,57 +385,57 @@ public:
     virtual BYTE GetMaxLevel();                             // 74 0x4EF470
     virtual int GetPartyInfo(void* dwArg1);                 // 76 0x4F09D0
     // 84 0x4EC930
-    virtual int ShowMenu(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4, DWORD dwArg5,
-                         DWORD dwArg6, DWORD dwArg7, DWORD dwArg8);
+    virtual int ShowMenu(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD_PTR dwArg4, DWORD dwArg5,
+                         DWORD_PTR dwArg6, DWORD_PTR dwArg7, DWORD dwArg8);
     virtual void TerminateMenu();                           // 85 0x4ECB60
-    virtual int GetMenuContext();                           // 86 0x4ECBB0
+    virtual INT_PTR GetMenuContext();                           // 86 0x4ECBB0
     virtual int CompareGold(DWORD dwArg1);                  // 90 0x4ECB70
     virtual BOOL OffsetGold(__int64 nAmount, int nReason, int nArg3, int nArg4); // 91 0x4E4B60
     // 92 0x4E5250
     virtual BOOL OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                                int nArg6);
+                                DWORD_PTR nArg6);
     virtual BOOL OffsetSkillPoint(DWORD dwArg1, DWORD dwArg2); // 93 0x4E4C60
     virtual BOOL GetGuildName(std::string* pstrName);       // 94 0x4EA640
     virtual int GetPCGuildMemberAverageLevel();             // 95 0x4ECE50
     virtual int GetPCGuildMemberHighestLevel();             // 96 0x4ECE60
-    virtual int GetQuestData(DWORD dwArg1);                 // 97 0x4ECE70
+    virtual INT_PTR GetQuestData(DWORD dwArg1);                 // 97 0x4ECE70
     virtual int PrepareQuestData(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 98 0x4ECE90
     virtual int PrepareClosedQuestData(DWORD dwArg1);       // 99 0x4ECEB0
     virtual int SaveClearQuestNow(DWORD dwArg1);            // 100 0x4ECED0
     virtual BYTE GetQuestStatus(DWORD dwArg1);              // 101 0x4ECEF0
-    virtual BYTE GetQuestStatusByName(DWORD dwArg1);        // 102 0x4ECF10
+    virtual BYTE GetQuestStatusByName(DWORD_PTR dwArg1);        // 102 0x4ECF10
     // 103 0x4ECF50
     virtual BOOL UpdateQuestStatus(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
     virtual BOOL SaveQuestNow(DWORD dwArg1);                // 104 0x4ECF80
     virtual WORD GetQuestAchievementCount(DWORD dwArg1);    // 105 0x4ECFA0
-    virtual int GetQuestEndDate(DWORD dwArg1, DWORD dwArg2); // 106 0x4ECFC0
+    virtual INT_PTR GetQuestEndDate(DWORD_PTR dwArg1, DWORD dwArg2); // 106 0x4ECFC0
     virtual WORD GetQuestAchievementCountByName(const char* pszCodeName); // 107 0x4ECFE0
     virtual BOOL AddQuestAchievementCount(DWORD dwArg1);    // 108 0x4ED000
     virtual BOOL SetQuestAchievementCount(DWORD dwArg1, DWORD dwArg2); // 109 0x4ED030
     virtual BYTE GetRecvQuestCount();                       // 110 0x4ED020
     // 111 0x4ED050
-    virtual BOOL UpdateQuestContentsString(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
+    virtual BOOL UpdateQuestContentsString(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD dwArg4,
                                            DWORD dwArg5, DWORD dwArg6, DWORD dwArg7, DWORD dwArg8,
                                            DWORD dwArg9);
     virtual BOOL UpdateQuestStartDataAll(DWORD dwArg1);     // 112 0x4ED0C0
     // 113 0x4ED090
     virtual BOOL UpdateQuestTimeLimit(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
     virtual BOOL UpdateQuestNpcID(DWORD dwArg1, DWORD dwArg2); // 114 0x4ED0E0
-    virtual BOOL SendQuestEventMessage(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 115 0x4ED4A0
-    virtual BOOL SendQuestNpcChat(DWORD dwArg1, DWORD dwArg2); // 116 0x4ED180
+    virtual BOOL SendQuestEventMessage(DWORD_PTR dwArg1, DWORD dwArg2, DWORD dwArg3); // 115 0x4ED4A0
+    virtual BOOL SendQuestNpcChat(DWORD_PTR dwArg1, DWORD_PTR dwArg2); // 116 0x4ED180
     virtual BOOL SendQuestStartTimeBar(DWORD dwArg1, DWORD dwArg2); // 117 0x4ED1F0
     virtual BOOL SendQuestCatchMobResult(DWORD dwArg1, DWORD dwArg2); // 118 0x4ED240
-    virtual int IsCatchMob(DWORD dwArg1);                   // 119 0x4ED290
-    virtual int DeleteMobForCatchQuest(DWORD dwArg1, DWORD dwArg2); // 120 0x4ED310
-    virtual int SpawnCatchCOSForCatchQuest(DWORD dwArg1, DWORD dwArg2); // 121 0x4ED3F0
+    virtual int IsCatchMob(DWORD_PTR dwArg1);                   // 119 0x4ED290
+    virtual int DeleteMobForCatchQuest(DWORD_PTR dwArg1, DWORD_PTR dwArg2); // 120 0x4ED310
+    virtual int SpawnCatchCOSForCatchQuest(DWORD_PTR dwArg1, DWORD dwArg2); // 121 0x4ED3F0
     virtual int SearchHaveCatchMob(DWORD dwArg1);           // 122 0x4ED430
     virtual BOOL DeleteCatchCOS(DWORD dwArg1);              // 123 0x4ED450
     virtual BOOL SetInsDungeonInfo(DWORD dwArg1, DWORD dwArg2); // 126 0x4ED460
     virtual int GetInsDungeonInfo(DWORD dwArg1);            // 127 0x4ED470
     virtual BOOL SetEventResultInfo(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 128 0x4ED480
     virtual BYTE GetEventResultInfo(DWORD dwArg1, DWORD dwArg2); // 129 0x4ED490
-    virtual int GetVolatileQuestData(DWORD dwArg1);         // 131 0x4ED4E0
-    virtual int GetVolatileEventData(DWORD dwArg1);         // 132 0x4ED500
+    virtual INT_PTR GetVolatileQuestData(DWORD dwArg1);         // 131 0x4ED4E0
+    virtual INT_PTR GetVolatileEventData(DWORD dwArg1);         // 132 0x4ED500
     // 133 0x4ED520
     virtual int RegisterSpot_Object(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
                                     DWORD dwArg5);
@@ -443,38 +445,38 @@ public:
     virtual BOOL UnregisterSpot(DWORD dwArg1);              // 135 0x4ED640
     virtual BOOL UnregisterSpotByQuest(DWORD dwArg1);       // 136 0x4ED660
     // 137 0x4ED680
-    virtual int InquireSameItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4,
+    virtual int InquireSameItem(DWORD dwArg1, DWORD_PTR dwArg2, DWORD dwArg3, DWORD dwArg4,
                                 DWORD dwArg5);
-    virtual BYTE FindEmptySlotNum(DWORD dwArg1, DWORD dwArg2); // 138 0x4ED880
+    virtual BYTE FindEmptySlotNum(DWORD dwArg1, DWORD_PTR dwArg2); // 138 0x4ED880
     // 139 0x4EE370
-    virtual int AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* pdwResult,
-                            int nArg5, int nArg6, int nArg7, int nArg8, int nArg9, int nArg10,
-                            int nArg11, int nArg12);
+    virtual INT_PTR AddItem_EXT(int nArg1, const char* pszCodeName, int nCount, DWORD* pdwResult,
+                            int nArg5, int nArg6, int nArg7, int nArg8, DWORD_PTR nArg9, int nArg10,
+                            int nArg11, DWORD_PTR nArg12);
     // 140 0x4EEB70
-    virtual int DelItem_EXT(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4, DWORD dwArg5,
+    virtual INT_PTR DelItem_EXT(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, WORD* pwResult, DWORD dwArg5,
                             DWORD dwArg6);
-    virtual int MutateItemAt(DWORD dwArg1, DWORD dwArg2);   // 141 0x4EFB60
+    virtual int MutateItemAt(DWORD dwArg1, DWORD_PTR dwArg2);   // 141 0x4EFB60
     virtual int CompareMyAndGuildMaster();                  // 142 0x4E4B30
     virtual BOOL QB_ForceBlockOperation(DWORD dwArg1);      // 143 0x4DDD10 GObjPC.cpp
     virtual BOOL QB_ReleaseBlockedJob(DWORD dwArg1);        // 144 0x4DDD20 GObjPC.cpp
     virtual int QB_IsBlocked(DWORD dwFlag);                 // 145 0x4DDD30 GObjPC.cpp
-    virtual BYTE GetCurArmorType(DWORD dwArg1);             // 146 0x4EEF20
+    virtual BYTE GetCurArmorType(DWORD_PTR dwArg1);             // 146 0x4EEF20
     virtual void SaveCurPosAsLastTelPosition();             // 153 0x4E0250
-    virtual BOOL GetEquipedWeaponType(DWORD dwArg1, DWORD dwArg2); // 154 0x4EF000
+    virtual BOOL GetEquipedWeaponType(DWORD_PTR dwArg1, DWORD_PTR dwArg2); // 154 0x4EF000
     virtual void RefreshEventGuideData();                   // 155 0x4EF030
     virtual BOOL BackupData(int nArg1, int nArg2);          // 157 0x4E64D0
     virtual CMsg* AllocMsgForPeer(WORD wOpcode);            // 158 0x4E0830
     virtual BOOL SendMsgToPeer(CMsg* pMsg);                 // 159 0x4E0860
     virtual int IsFirstTalkMenuEnable();                    // 162 0x4F0730
     virtual void ShowFirstTalkMenu();                       // 163 0x4F05D0
-    virtual BOOL EnableTalkMenuItem(DWORD dwArg1, DWORD dwArg2); // 164 0x4F0490
+    virtual BOOL EnableTalkMenuItem(DWORD_PTR dwArg1, DWORD dwArg2); // 164 0x4F0490
     virtual void ResetQuestBlock();                         // 165 0x4F03B0
-    virtual int RegisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2); // 166 0x4F03C0
-    virtual int UnregisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2); // 167 0x4F03E0
-    virtual int IsInteractionAble(DWORD dwArg1);            // 168 0x4F0400
+    virtual int RegisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2); // 166 0x4F03C0
+    virtual int UnregisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2); // 167 0x4F03E0
+    virtual int IsInteractionAble(DWORD_PTR dwArg1);            // 168 0x4F0400
     // Slots 169 / 170: CGObjNPC's bodies (0x4C48D0 / 0x4C4940, folded; GObjNPC.cpp).
-    virtual BOOL ChattingByProxy(DWORD dwText);             // 169 0x4C48D0 sub_4C48D0
-    virtual BOOL ChattingByProxyArg(DWORD dwText, DWORD dwArgs); // 170 0x4C4940 sub_4C4940
+    virtual BOOL ChattingByProxy(const std::string* pText);             // 169 0x4C48D0 sub_4C48D0
+    virtual BOOL ChattingByProxyArg(const std::string* pText, const std::vector<GOBJ_PROXY_CHAT_ARG>* pArgs); // 170 0x4C4940 sub_4C4940
     virtual BOOL SetCharacterState(DWORD dwArg1, DWORD dwArg2); // 171 0x4F0AD0
     virtual WORD ExpandInventory(DWORD dwArg1, DWORD dwArg2); // 173 0x4E1910
     virtual WORD ExpandInventory2(DWORD dwArg1);            // 174 0x4E19D0
@@ -484,25 +486,25 @@ public:
     virtual int UseQuestByCompositeItem(DWORD dwArg1);      // 178 0x4F0F70
     virtual BYTE GetRemainCountOfQuestByCompositeItem(DWORD dwArg1); // 179 0x4F0FD0
     virtual BYTE GetMaxCountOfQuestByCompositeItem(DWORD dwArg1); // 180 0x4F1000
-    virtual int GetCurSelectedObj();                        // 185 0x4ED300
+    virtual INT_PTR GetCurSelectedObj();                        // 185 0x4ED300
     virtual int IHaveTradeItem();                           // 186 0x4EC890
     virtual int IHaveCart();                                // 187 0x4EC8A0
     virtual int GetWorldLayerEventHandlers2();              // 188 0x4EC8B0
     virtual int IHaveMercenary();                           // 189 0x4DDC70 GObjPC.cpp
     virtual BOOL BanToDefaultWorld(DWORD dwArg1);           // 190 0x4F1190
-    virtual int EnterScriptMode(DWORD dwArg1, DWORD dwArg2); // 196 0x4F12B0
+    virtual int EnterScriptMode(DWORD_PTR dwArg1, DWORD dwArg2); // 196 0x4F12B0
     // 199 0x4F15B0
-    virtual int CountEmptyInventory(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
-    virtual BOOL EngageBuffSkill(DWORD dwArg1, DWORD dwArg2); // 200 0x4F1800
+    virtual int CountEmptyInventory(DWORD dwArg1, DWORD_PTR dwArg2, DWORD dwArg3, DWORD dwArg4);
+    virtual BOOL EngageBuffSkill(DWORD_PTR dwArg1, DWORD dwArg2); // 200 0x4F1800
     virtual int PostTempleReputationSetReq(std::string strArg1, DWORD dwArg2); // 201 0x4F1640
     virtual int PostTempleReputationCheckReq(std::string strArg1); // 202 0x4F1740
     virtual void NotifyClientAPIconStatus();                // 203 0x51ABB0
-    virtual int IsActiveBuff(DWORD dwArg1);                 // 204 0x4F1920
+    virtual int IsActiveBuff(DWORD_PTR dwArg1);                 // 204 0x4F1920
     virtual int GetRemainSkillPoint();                      // 205 0x4DDD00 GObjPC.cpp
     // 206 0x4EC8C0
-    virtual int ShowRewardWindow(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4);
+    virtual int ShowRewardWindow(DWORD dwArg1, DWORD dwArg2, DWORD_PTR dwArg3, DWORD_PTR dwArg4);
     virtual int IsAccomplishedCollectionBook_Theme(DWORD dwArg1); // 207 0x4F2AB0
-    virtual int IsAccomplishedCollectionBook_Theme2(DWORD dwArg1); // 208 0x4F2A90
+    virtual int IsAccomplishedCollectionBook_Theme2(DWORD_PTR dwArg1); // 208 0x4F2A90
     virtual int IsRegisteredCollectionBook_Item(DWORD dwArg1, DWORD dwArg2); // 209 0x4F2AF0
     virtual int IsRegisteredCollectionBook_Item2(const char* pszCodeName); // 210 0x4F2AD0
     // 212 0x4E0DC0
@@ -545,24 +547,24 @@ public:
     virtual int vf321();                                    // 321 0x4DDCD0 GObjPC.cpp
     virtual void OnDamageDealt(DWORD_PTR dwArg1, DWORD dwArg2, DWORD_PTR dwArg3); // 322 0x4E27C0
     virtual void NotifyRelations(DWORD dwFlags);            // 323 0x4EBD50
-    virtual int vf329(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 329 0x4E8F20
-    virtual int vf330(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 330 0x4E8FC0
+    virtual int vf329(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD_PTR dwArg3); // 329 0x4E8F20
+    virtual int vf330(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD_PTR dwArg3); // 330 0x4E8FC0
     virtual int GetRefObjDword250();                        // 332 0x4E6F30
-    virtual int vf333(DWORD dwArg1);                        // 333 0x4F0320
+    virtual void vf333(PC_TRANSFORM* pTransform);                        // 333 0x4F0320
     virtual void SendCharStats();                           // 334 0x4EBE30
     virtual int IsGM();                                     // 335 0x4E5950
     virtual int IsRiding();                                 // 336 0x4DDCA0 GObjPC.cpp
     virtual int IsTraderSideJob();                          // 337 0x4E59C0
     virtual int IsThiefSideJob();                           // 338 0x4E59E0
-    virtual int IsJobEnemy(DWORD dwArg1);                   // 339 0x4EB5C0
-    virtual int GetUserExtra4(DWORD dwArg1);                // 340 0x4E5980
-    virtual int GetUserExtra3(DWORD dwArg1);                // 341 0x4E59A0
+    virtual int IsJobEnemy(DWORD_PTR dwArg1);                   // 339 0x4EB5C0
+    virtual int GetUserExtra4(DWORD_PTR dwArg1);                // 340 0x4E5980
+    virtual int GetUserExtra3(DWORD_PTR dwArg1);                // 341 0x4E59A0
     virtual void SetAsyncQueryPending(BYTE byValue);        // 342 0x4E0A60
     virtual void LoadRefParams(DWORD dwArg1);               // 346 0x4E3200
     virtual int vf347();                                    // 347 0x4EAE50
-    virtual int CreateInventory(DWORD dwArg1);              // 349 0x4E12E0
+    virtual int CreateInventory(CharData* pData);              // 349 0x4E12E0
     virtual BOOL InventoryHasItem();                        // 351 0x4DDCF0 GObjPC.cpp
-    virtual int CreateAvatarInventory(DWORD dwArg1);        // 352 0x4E1340
+    virtual int CreateAvatarInventory(CharData* pData);        // 352 0x4E1340
     virtual void OnCmd(CMsg* pMsg);                         // 358 0x4ECBC0
     virtual BOOL IsCasting();                               // 360 0x4EF880
     virtual void RegenerateHPMP();                          // 362 0x4E2990
@@ -577,10 +579,10 @@ public:
     virtual CTimedJobManager* vf374();                      // 374 0x4DDD50 GObjPC.cpp
     virtual CGObj* vf375(DWORD dwArg1);                        // 375 0x4DDBA0 GObjPC.cpp
     virtual int DispatchMsg(CMsg* pMsg);                    // 376 0x50EEE0
-    virtual void StorageOperation(DWORD dwArg1);            // 386 0x50F5C0
+    virtual void StorageOperation(CMsg* pMsg);            // 386 0x50F5C0
     virtual WORD CheckPickItem(DWORD dwArg1);               // 387 0x526AC0
     virtual int OnTownGuardCreated();                       // 391 0x4DF9E0
-    virtual int vf392(DWORD dwArg1);                        // 392 0x4F1230
+    virtual int vf392(const Vector3* pStep);                        // 392 0x4F1230
     virtual int CheckAttackableDefault(INT_PTR nArg1, int nArg2, INT_PTR nArg3); // 394 0x5293A0
     virtual int CheckAttackableInSiege(INT_PTR nArg1, int nArg2, INT_PTR nArg3); // 395 0x52BF90
     virtual int vf397(DWORD dwArg1);                        // 397 0x4E5960
@@ -603,15 +605,15 @@ public:
     virtual int vf412() { return 0; }                       // 412 0x559C70 ReturnConst_0_6
     virtual int vf413(DWORD_PTR dwArg1, DWORD_PTR dwArg2);          // 413 0x528F30
     virtual int vf414(DWORD dwArg1, DWORD dwArg2);          // 414 0x4EB670
-    virtual int vf415();                                    // 415 0x52AA90
+    virtual INT_PTR vf415();                                    // 415 0x52AA90
     virtual int vf416();                                    // 416 0x52D9B0
     virtual int vf417();                                    // 417 0x52B030
     virtual int vf418();                                    // 418 0x52DA30
     virtual int vf419(DWORD dwArg1, DWORD dwArg2);          // 419 0x4EF120
     // 420 0x4EA6A0 (GObjPC_Exp.cpp): the experience of a killed character for the damage.
     virtual int GainKillExp(CGObjChar* pTarget, DWORD dwDamage, float fRate, int nFlags);
-    virtual int vf421(DWORD dwArg1, DWORD dwArg2);          // 421 0x4EAC40
-    virtual int vf422(DWORD dwArg1);                        // 422 0x50F1A0
+    virtual int vf421(CGObjChar* pKilled, DWORD dwArg2);          // 421 0x4EAC40
+    virtual CMsg* vf422(CMsg* pMsg);                        // 422 0x50F1A0
     virtual int vf423(DWORD dwArg1);                        // 423 0x4ED100
     virtual void vf424(DWORD dwEventID, BYTE byNext, DWORD dwShare02); // 424 0x4ED120
     virtual BOOL vf425(GOBJ_PARTY_SHARE* pShare, DWORD dwEventID); // 425 0x4ED160
@@ -1026,7 +1028,7 @@ public:
     // request pushed; sub_4E73D0) (GObjPC_Gacha.cpp). sub_4ED910 / sub_4EDD20 are
     // CGObjPC::Sub4ED910
     // / CGObjPC::ExchangeGachaItem (GObjNPCNPC.h).
-    BOOL SaveMutatedItem(BYTE bySlot, BYTE byFlags, DWORD dw28, WORD w50, DWORD dw54); // 0x4EF8B0
+    BOOL SaveMutatedItem(BYTE bySlot, BYTE byFlags, DWORD dw28, WORD w50, const BYTE* pRequest); // 0x4EF8B0
     // GS35: sub_4EFA00 (inventory in esi): the changed item of the slot to the player (byMask
     // selects
     // the field: 0x20 the item, 0x40 the COS state byte, 0x80 the remaining seconds).
@@ -1575,7 +1577,7 @@ public:
     BOOL IsInNoPartyWorld();                                // rewrite helper
     BOOL IsSlotUsable(int nSlot);                           // rewrite helper
     BOOL MenuAllowed();                                     // rewrite helper
-    DWORD* MenuContext();                                   // rewrite helper
+    PC_MENU_CONTEXT* MenuContext();                                   // rewrite helper
     void OnGuildNPCRequest(CMsg* pMsg, const GUILD_NPC_REQUEST& request); // rewrite helper
     void SendRideState(BYTE byRiding, CGObjChar* pRide);    // rewrite helper
     void SendTransform();                                   // rewrite helper
@@ -1586,7 +1588,7 @@ public:
     DWORD                       m_bTalking;         // +1CA0 1 when a talk starts (slot 227)
     DWORD                       m_dw1CA4;           // +1CA4
     __int64                     m_nChestGold;       // +1CA8 the gold of the chest
-    DWORD                       m_dw1CB0;           // +1CB0
+    const BYTE*                 m_pLevelData;           // +1CB0
     DWORD                       m_dw1CB4;           // +1CB4
     CParty*                     m_pParty;           // +1CB8 the party (+08 ID, +10 flags)
     CGuild*                     m_pGuildMember;     // +1CBC the guild (CGuild, Guild.h)
@@ -1616,7 +1618,7 @@ public:
     DWORD                       m_dw1FFC;           // +1FFC
     __int64                     m_nGuildChestGold;  // +2000 the gold of the guild chest
     CBuyBackList                m_BuyBackList;      // +2008
-    DWORD                       m_adw2018[6];       // +2018
+    PC_MENU_CONTEXT             m_MenuContext;       // +2018
     std::map<DWORD, PC_MAP2030_VALUE> m_map2030;    // +2030 (its size +0x2038 is tested)
     DWORD                       m_dw203C;           // +203C
     STORAGE_UPDATE              m_StorageUpdate;    // +2040
@@ -1739,75 +1741,75 @@ C_ASSERT(FIELD_OFFSET(CGObjPC, m_bTalking) == (sizeof(void*) == 8 ? 10488 : 0x1C
 
 C_ASSERT(FIELD_OFFSET(CGObjPC, m_nChestGold) == (sizeof(void*) == 8 ? 10496 : 0x1CA8));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_pParty) == (sizeof(void*) == 8 ? 10512 : 0x1CB8));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_pParty) == (sizeof(void*) == 8 ? 10520 : 0x1CB8));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_fExpRate) == (sizeof(void*) == 8 ? 10568 : 0x1CD8));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_fExpRate) == (sizeof(void*) == 8 ? 10576 : 0x1CD8));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_COSManager) == (sizeof(void*) == 8 ? 10584 : 0x1CE8));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_COSManager) == (sizeof(void*) == 8 ? 10592 : 0x1CE8));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_PotionRecovery) == (sizeof(void*) == 8 ? 10768 : 0x1D58));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_PotionRecovery) == (sizeof(void*) == 8 ? 10776 : 0x1D58));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_Chest) == (sizeof(void*) == 8 ? 10808 : 0x1D74));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_Chest) == (sizeof(void*) == 8 ? 10816 : 0x1D74));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_QuestManager) == (sizeof(void*) == 8 ? 10864 : 0x1D98));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_QuestManager) == (sizeof(void*) == 8 ? 10872 : 0x1D98));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_SpotManager) == (sizeof(void*) == 8 ? 10976 : 0x1DE8));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_SpotManager) == (sizeof(void*) == 8 ? 10984 : 0x1DE8));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_TimedJobMgr) == (sizeof(void*) == 8 ? 11008 : 0x1DFC));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_TimedJobMgr) == (sizeof(void*) == 8 ? 11016 : 0x1DFC));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_StaticAvatar) == (sizeof(void*) == 8 ? 11448 : 0x1F20));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_StaticAvatar) == (sizeof(void*) == 8 ? 11456 : 0x1F20));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_StateBlock) == (sizeof(void*) == 8 ? 11464 : 0x1F28));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_StateBlock) == (sizeof(void*) == 8 ? 11472 : 0x1F28));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_Block1F40) == (sizeof(void*) == 8 ? 11488 : 0x1F40));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_Block1F40) == (sizeof(void*) == 8 ? 11496 : 0x1F40));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_ChatLimiter) == (sizeof(void*) == 8 ? 11624 : 0x1FA0));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_ChatLimiter) == (sizeof(void*) == 8 ? 11632 : 0x1FA0));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_Trijob) == (sizeof(void*) == 8 ? 11648 : 0x1FB4));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_Trijob) == (sizeof(void*) == 8 ? 11656 : 0x1FB4));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_WhisperMgr) == (sizeof(void*) == 8 ? 11672 : 0x1FC0));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_WhisperMgr) == (sizeof(void*) == 8 ? 11680 : 0x1FC0));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_GuildChest) == (sizeof(void*) == 8 ? 11712 : 0x1FD8));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_GuildChest) == (sizeof(void*) == 8 ? 11720 : 0x1FD8));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_nGuildChestGold) == (sizeof(void*) == 8 ? 11776 : 0x2000));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_nGuildChestGold) == (sizeof(void*) == 8 ? 11784 : 0x2000));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_BuyBackList) == (sizeof(void*) == 8 ? 11784 : 0x2008));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_BuyBackList) == (sizeof(void*) == 8 ? 11792 : 0x2008));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_map2030) == (sizeof(void*) == 8 ? 11832 : 0x2030));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_map2030) == (sizeof(void*) == 8 ? 11848 : 0x2030));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_StorageUpdate) == (sizeof(void*) == 8 ? 11856 : 0x2040));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_StorageUpdate) == (sizeof(void*) == 8 ? 11872 : 0x2040));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_dw2178) == (sizeof(void*) == 8 ? 12224 : 0x2178));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_dw2178) == (sizeof(void*) == 8 ? 12240 : 0x2178));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_lst2194) == (sizeof(void*) == 8 ? 12256 : 0x2194));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_lst2194) == (sizeof(void*) == 8 ? 12272 : 0x2194));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_Transform) == (sizeof(void*) == 8 ? 12272 : 0x21A0));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_Transform) == (sizeof(void*) == 8 ? 12288 : 0x21A0));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_pRecord21D8) == (sizeof(void*) == 8 ? 12336 : 0x21D8));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_pRecord21D8) == (sizeof(void*) == 8 ? 12352 : 0x21D8));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_OpenMarketAgent) == (sizeof(void*) == 8 ? 12344 : 0x21DC));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_OpenMarketAgent) == (sizeof(void*) == 8 ? 12360 : 0x21DC));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_byFreeBattleTeam) == (sizeof(void*) == 8 ? 12368 : 0x21EC));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_byFreeBattleTeam) == (sizeof(void*) == 8 ? 12384 : 0x21EC));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_vec21F0) == (sizeof(void*) == 8 ? 12376 : 0x21F0));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_vec21F0) == (sizeof(void*) == 8 ? 12392 : 0x21F0));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_vec2200) == (sizeof(void*) == 8 ? 12400 : 0x2200));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_vec2200) == (sizeof(void*) == 8 ? 12416 : 0x2200));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_MakeStuff) == (sizeof(void*) == 8 ? 12424 : 0x2210));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_MakeStuff) == (sizeof(void*) == 8 ? 12440 : 0x2210));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_fDropRate) == (sizeof(void*) == 8 ? 12552 : 0x2280));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_fDropRate) == (sizeof(void*) == 8 ? 12588 : 0x2280));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_Place2284) == (sizeof(void*) == 8 ? 12560 : 0x2284));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_Place2284) == (sizeof(void*) == 8 ? 12592 : 0x2284));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_mapToken) == (sizeof(void*) == 8 ? 12600 : 0x22A4));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_mapToken) == (sizeof(void*) == 8 ? 12632 : 0x22A4));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_vecAlchemyMeritOp) == (sizeof(void*) == 8 ? 12616 : 0x22B0));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_vecAlchemyMeritOp) == (sizeof(void*) == 8 ? 12648 : 0x22B0));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_Block22C0) == (sizeof(void*) == 8 ? 12640 : 0x22C0));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_Block22C0) == (sizeof(void*) == 8 ? 12672 : 0x22C0));
 
-C_ASSERT(FIELD_OFFSET(CGObjPC, m_ClientConfig) == (sizeof(void*) == 8 ? 12664 : 0x22D0));
+C_ASSERT(FIELD_OFFSET(CGObjPC, m_ClientConfig) == (sizeof(void*) == 8 ? 12696 : 0x22D0));
 
-C_ASSERT(sizeof(CGObjPC) == (sizeof(void*) == 8 ? 12752 : 0x2308));
+C_ASSERT(sizeof(CGObjPC) == (sizeof(void*) == 8 ? 12784 : 0x2308));
 
 // sub_4DE260 (the factory's TypeID 1-1): GObjPool_NewPC (GObjFactory.h), GObjPC.cpp.
 

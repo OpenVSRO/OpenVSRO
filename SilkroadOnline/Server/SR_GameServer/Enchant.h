@@ -82,10 +82,10 @@ public:
     struct Entry
     {
         DWORD   dwSlot;
-        DWORD   dw4;
+        CGItem* pItem;
         DWORD   dw8;
     };
     Entry       m_aEntry[5];        // +08 {0xFF, 0, 0}, unused
 };
 
-C_ASSERT(sizeof(CEnchant) == 0x44);
+C_ASSERT(sizeof(CEnchant) == (sizeof(void*) == 8 ? 136 : 0x44));

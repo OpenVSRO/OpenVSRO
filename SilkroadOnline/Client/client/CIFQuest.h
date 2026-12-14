@@ -57,7 +57,7 @@ public:
     // pixel rows, 12 shown, no offset or margins; nothing selected. 1. (CIFWnd::OnCreate is not called.)
     virtual char OnCreate(int nParam);
     // slot 23 (0x6E12D0): CIFWnd::SetVisible; shown, the quest rows' level pictures follow the player.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6E4350
@@ -108,13 +108,13 @@ private:
     CIFQuest& operator=(const CIFQuest&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuest) == 0x39C);
-C_ASSERT(offsetof(CIFQuest, m_mapRows)           == 0x36C);
-C_ASSERT(offsetof(CIFQuest, m_mapSlotsByQuest)   == 0x378);
-C_ASSERT(offsetof(CIFQuest, m_listEmptyRows)     == 0x384);
-C_ASSERT(offsetof(CIFQuest, m_pList)             == 0x390);
-C_ASSERT(offsetof(CIFQuest, m_pBuffer394)        == 0x394);
-C_ASSERT(offsetof(CIFQuest, m_dwSelectedQuestId) == 0x398);
+C_ASSERT(sizeof(CIFQuest) == (sizeof(void*) == 8 ? 1080 : 0x39C));
+C_ASSERT(offsetof(CIFQuest, m_mapRows) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFQuest, m_mapSlotsByQuest) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFQuest, m_listEmptyRows) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CIFQuest, m_pList) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CIFQuest, m_pBuffer394) == (sizeof(void*) == 8 ? 1064 : 0x394));
+C_ASSERT(offsetof(CIFQuest, m_dwSelectedQuestId) == (sizeof(void*) == 8 ? 1072 : 0x398));
 
 // 0x00EEAE94: the CIFQuest runtime-class record (defined in CIFQuest.cpp).
 extern SGWndRuntimeClass g_CIFQuestRuntimeClass;

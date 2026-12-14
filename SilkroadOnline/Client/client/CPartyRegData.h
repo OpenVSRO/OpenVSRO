@@ -45,14 +45,14 @@ struct SPartyRegEntry
     LWString strLeader;         // +2C  wide SSO string (node-rel 0x3C): the party title text
 };
 
-C_ASSERT(sizeof(SPartyRegEntry) == 0x48);
+C_ASSERT(sizeof(SPartyRegEntry) == (sizeof(void*) == 8 ? 80 : 0x48));
 C_ASSERT(FIELD_OFFSET(SPartyRegEntry, byCountry) == 0x08);
 C_ASSERT(FIELD_OFFSET(SPartyRegEntry, byMaxLevel) == 0x0D);
 C_ASSERT(FIELD_OFFSET(SPartyRegEntry, strTitle) == 0x10);
-C_ASSERT(FIELD_OFFSET(SPartyRegEntry, strLeader) == 0x2C);
+C_ASSERT(FIELD_OFFSET(SPartyRegEntry, strLeader) == (sizeof(void*) == 8 ? 48 : 0x2C));
 // The RB-tree node is 0x5C: 0x0C control block + value_type pair + _Color/_Isnil at 0x58/0x59. The
 // pair is const DWORD key @0 + SPartyRegEntry @4, so the two strings land at node 0x20 and 0x3C.
-C_ASSERT(sizeof(std::pair<const DWORD, SPartyRegEntry>) == 0x4C);
+C_ASSERT(sizeof(std::pair<const DWORD, SPartyRegEntry>) == (sizeof(void*) == 8 ? 88 : 0x4C));
 
 // CPartyRegData (vftable 0xDE1168, 1 slot: scalar deleting dtor 0x97E390), size 0x14. No base class.
 class CPartyRegData
@@ -82,6 +82,6 @@ public:
     EntryMap m_mapEntries;      // +08 (0x0C)
 };
 
-C_ASSERT(FIELD_OFFSET(CPartyRegData, m_dwReserved04) == 0x04);
-C_ASSERT(FIELD_OFFSET(CPartyRegData, m_mapEntries) == 0x08);
-C_ASSERT(sizeof(CPartyRegData) == 0x14);
+C_ASSERT(FIELD_OFFSET(CPartyRegData, m_dwReserved04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CPartyRegData, m_mapEntries) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(sizeof(CPartyRegData) == (sizeof(void*) == 8 ? 32 : 0x14));

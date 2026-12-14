@@ -117,13 +117,13 @@ private:
     CIFVScrollColumnView& operator=(const CIFVScrollColumnView&); // not defined
 };
 
-C_ASSERT(sizeof(CIFVScrollColumnView) == 0x3A0);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_vecColumns)     == 0x374);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_nContentWidth)  == 0x384);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_nContentHeight) == 0x388);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_nLineHeight)    == 0x390);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_nScrollOffset)  == 0x398);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_pVScroll)       == 0x39C);
+C_ASSERT(sizeof(CIFVScrollColumnView) == (sizeof(void*) == 8 ? 1080 : 0x3A0));
+C_ASSERT(offsetof(CIFVScrollColumnView, m_vecColumns) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFVScrollColumnView, m_nContentWidth) == (sizeof(void*) == 8 ? 1048 : 0x384));
+C_ASSERT(offsetof(CIFVScrollColumnView, m_nContentHeight) == (sizeof(void*) == 8 ? 1052 : 0x388));
+C_ASSERT(offsetof(CIFVScrollColumnView, m_nLineHeight) == (sizeof(void*) == 8 ? 1060 : 0x390));
+C_ASSERT(offsetof(CIFVScrollColumnView, m_nScrollOffset) == (sizeof(void*) == 8 ? 1068 : 0x398));
+C_ASSERT(offsetof(CIFVScrollColumnView, m_pVScroll) == (sizeof(void*) == 8 ? 1072 : 0x39C));
 
 // 0x00EE9450: the CIFVScrollColumnView runtime-class record (defined in CIFVScrollColumnView.cpp).
 extern SGWndRuntimeClass g_CIFVScrollColumnViewRuntimeClass;

@@ -60,8 +60,8 @@ private:
     CNIFGuildNotifyView& operator=(const CNIFGuildNotifyView&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFGuildNotifyView) == 0x790);
-C_ASSERT(offsetof(CNIFGuildNotifyView, m_pNotice) == 0x78C);
+C_ASSERT(sizeof(CNIFGuildNotifyView) == (sizeof(void*) == 8 ? 2136 : 0x790));
+C_ASSERT(offsetof(CNIFGuildNotifyView, m_pNotice) == (sizeof(void*) == 8 ? 2128 : 0x78C));
 
 // 0x00EE86D0: the CNIFGuildNotifyView runtime-class record (defined in CNIFGuildNotifyView.cpp).
 struct SGWndRuntimeClass;

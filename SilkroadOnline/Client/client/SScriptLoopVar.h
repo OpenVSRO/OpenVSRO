@@ -22,5 +22,5 @@ struct SScriptLoopVar
 };
 
 C_ASSERT(offsetof(SScriptLoopVar, strName)     == 0x10);
-C_ASSERT(offsetof(SScriptLoopVar, nNameLength) == 0x2C);
-C_ASSERT(sizeof(SScriptLoopVar) == 0x30);
+C_ASSERT(offsetof(SScriptLoopVar, nNameLength) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(sizeof(SScriptLoopVar) == (sizeof(void*) == 8 ? 56 : 0x30));

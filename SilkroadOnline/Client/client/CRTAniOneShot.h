@@ -20,16 +20,16 @@ public:
 
     // All five CRTAnimation slots are overridden (declaration order == vtable slot order):
     // slot 0 (0xC74FC0): base InitializeBound, then Reset on success.
-    virtual int InitializeBound(DWORD field04, DWORD bindingKey, SAniTypeEntry* binding,
+    virtual int InitializeBound(DWORD_PTR field04, DWORD bindingKey, SAniTypeEntry* binding,
                                 CRTModSet* modSet, const LString& name, int bindingId);
     // slot 1 (0xC74280): base Reset, then the one-shot playback defaults (idle state 2).
     virtual void Reset();
     // slot 2 (0xC749A0): advance one frame step; drive fade-in/out, keyframe events, apply and sampling.
-    virtual int Update(int delta, float* output, DWORD context);
+    virtual int Update(int delta, float* output, DWORD_PTR context);
     // slot 3 (0xC73340): current frame, clamped to the resource's last frame.
     virtual DWORD GetStatus();
     // slot 4 (0xC73280): base InitializeUnbound, then Reset on success.
-    virtual int InitializeUnbound(DWORD field04, DWORD bindingKey, CPrimAnimation* resource);
+    virtual int InitializeUnbound(DWORD_PTR field04, DWORD bindingKey, CPrimAnimation* resource);
 
     // 0xC732B0: set the fade-in / fade-out durations (ms). A zero fade-in starts playing (state 4) at
     // full weight; a nonzero fade-in starts fading in (state 3). Writes the state directly (not SetState).
@@ -50,10 +50,10 @@ public:
     float m_fadeOutRate;       // +0x9C  state-9 weight drop per frame step
 };
 
-C_ASSERT(sizeof(CRTAniOneShot) == 0xA0);
-C_ASSERT(offsetof(CRTAniOneShot, m_lastFrame)        == 0x88);
-C_ASSERT(offsetof(CRTAniOneShot, m_fadeInRemaining)  == 0x8C);
-C_ASSERT(offsetof(CRTAniOneShot, m_fadeOutRemaining) == 0x90);
-C_ASSERT(offsetof(CRTAniOneShot, m_fadeInTotal)      == 0x94);
-C_ASSERT(offsetof(CRTAniOneShot, m_fadeOutTotal)     == 0x98);
-C_ASSERT(offsetof(CRTAniOneShot, m_fadeOutRate)      == 0x9C);
+C_ASSERT(sizeof(CRTAniOneShot) == (sizeof(void*) == 8 ? 208 : 0xA0));
+C_ASSERT(offsetof(CRTAniOneShot, m_lastFrame) == (sizeof(void*) == 8 ? 184 : 0x88));
+C_ASSERT(offsetof(CRTAniOneShot, m_fadeInRemaining) == (sizeof(void*) == 8 ? 188 : 0x8C));
+C_ASSERT(offsetof(CRTAniOneShot, m_fadeOutRemaining) == (sizeof(void*) == 8 ? 192 : 0x90));
+C_ASSERT(offsetof(CRTAniOneShot, m_fadeInTotal) == (sizeof(void*) == 8 ? 196 : 0x94));
+C_ASSERT(offsetof(CRTAniOneShot, m_fadeOutTotal) == (sizeof(void*) == 8 ? 200 : 0x98));
+C_ASSERT(offsetof(CRTAniOneShot, m_fadeOutRate) == (sizeof(void*) == 8 ? 204 : 0x9C));

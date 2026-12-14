@@ -15,7 +15,7 @@ struct SAttachmentEntry
     int               nPrimitiveKey;   // +0x04 the key CResAttachable::RemovePrimitive drops the entry by
     SAttachmentInfo*  pOwner;          // +0x08 the info block holding the entry
 };
-C_ASSERT(sizeof(SAttachmentEntry) == 0x0C);
+C_ASSERT(sizeof(SAttachmentEntry) == (sizeof(void*) == 8 ? 16 : 0x0C));
 
 // SAttachmentInfo: the attachment block of an attachable resource (CResAttachable +0x314, returned by
 // its GetAttachmentInfo slot). Constructor 0xBBE9F0, Reset 0xBBE8B0.
@@ -41,5 +41,5 @@ struct SAttachmentInfo
     DWORD                              dwFlags;       // +0x08
     LVector<SAttachmentEntry>::Type    vecEntries;    // +0x0C
 };
-C_ASSERT(offsetof(SAttachmentInfo, vecEntries) == 0x0C);
-C_ASSERT(sizeof(SAttachmentInfo) == 0x1C);
+C_ASSERT(offsetof(SAttachmentInfo, vecEntries) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(SAttachmentInfo) == (sizeof(void*) == 8 ? 40 : 0x1C));

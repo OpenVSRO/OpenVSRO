@@ -171,7 +171,7 @@ void* CIFOption_Input::GetSharedDispatchMetadata()
 // slot 4 (0x6F16C0)
 int CIFOption_Input::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     for ( int i = 0; i < KEY_BINDING_COUNT; ++i )
     {
         if ( nId == CONTROL_FIRST_KEY + i )
@@ -181,7 +181,7 @@ int CIFOption_Input::ReturnMinusOneForArgument(void* pId)
 }
 
 // slot 23 (0x6F1790)
-int CIFOption_Input::SetVisible(unsigned char bVisible)
+INT_PTR CIFOption_Input::SetVisible(unsigned char bVisible)
 {
     return CIFWnd::SetVisible(bVisible);
 }

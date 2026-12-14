@@ -2,7 +2,7 @@
 #include "CGFontTexture.h"
 
 // 0x639000
-void SIFListItem::CreateText(int nFontHandle, DWORD dwColor, LWString strText, DWORD dwStateColor)
+void SIFListItem::CreateText(SNGFont* nFontHandle, DWORD dwColor, LWString strText, DWORD dwStateColor)
 {
     pFont = new CGFontTexture(nFontHandle);
     pFont->SetAllColorSlots(dwColor);

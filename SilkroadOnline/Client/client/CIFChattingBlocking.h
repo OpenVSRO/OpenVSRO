@@ -111,15 +111,15 @@ private:
     CIFChattingBlocking& operator=(const CIFChattingBlocking&); // not defined
 };
 
-C_ASSERT(sizeof(CIFChattingBlocking) == 0x7F0);
-C_ASSERT(offsetof(CIFChattingBlocking, m_nSelectedId)   == 0x7B0);
-C_ASSERT(offsetof(CIFChattingBlocking, m_strSelected)   == 0x7B4);
-C_ASSERT(offsetof(CIFChattingBlocking, m_pList)         == 0x7D0);
-C_ASSERT(offsetof(CIFChattingBlocking, m_pNameInput)    == 0x7D4);
-C_ASSERT(offsetof(CIFChattingBlocking, m_pCount)        == 0x7D8);
-C_ASSERT(offsetof(CIFChattingBlocking, m_pHelp)         == 0x7DC);
-C_ASSERT(offsetof(CIFChattingBlocking, m_nMaxSlotIndex) == 0x7E0);
-C_ASSERT(offsetof(CIFChattingBlocking, m_mapSlots)      == 0x7E4);
+C_ASSERT(sizeof(CIFChattingBlocking) == (sizeof(void*) == 8 ? 2264 : 0x7F0));
+C_ASSERT(offsetof(CIFChattingBlocking, m_nSelectedId) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFChattingBlocking, m_strSelected) == (sizeof(void*) == 8 ? 2176 : 0x7B4));
+C_ASSERT(offsetof(CIFChattingBlocking, m_pList) == (sizeof(void*) == 8 ? 2208 : 0x7D0));
+C_ASSERT(offsetof(CIFChattingBlocking, m_pNameInput) == (sizeof(void*) == 8 ? 2216 : 0x7D4));
+C_ASSERT(offsetof(CIFChattingBlocking, m_pCount) == (sizeof(void*) == 8 ? 2224 : 0x7D8));
+C_ASSERT(offsetof(CIFChattingBlocking, m_pHelp) == (sizeof(void*) == 8 ? 2232 : 0x7DC));
+C_ASSERT(offsetof(CIFChattingBlocking, m_nMaxSlotIndex) == (sizeof(void*) == 8 ? 2240 : 0x7E0));
+C_ASSERT(offsetof(CIFChattingBlocking, m_mapSlots) == (sizeof(void*) == 8 ? 2248 : 0x7E4));
 
 // 0x00EEB570: the CIFChattingBlocking runtime-class record (defined in CIFChattingBlocking.cpp).
 struct SGWndRuntimeClass;

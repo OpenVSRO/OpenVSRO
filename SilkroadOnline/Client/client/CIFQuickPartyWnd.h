@@ -51,7 +51,7 @@ public:
     // slot 17 (0x6D9600): the bar itself takes no input (0).
     virtual char DispatchInputTree(MSG* pMsg);
     // slot 28 (0x6DB5E0): a quick party slot dropped on another one swaps the two members. Always 1.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x6DAE00
@@ -103,11 +103,11 @@ private:
     CIFQuickPartyWnd& operator=(const CIFQuickPartyWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuickPartyWnd) == 0x388);
-C_ASSERT(offsetof(CIFQuickPartyWnd, m_vecSlots)    == 0x36C);
-C_ASSERT(offsetof(CIFQuickPartyWnd, m_dwTargetGid) == 0x37C);
-C_ASSERT(offsetof(CIFQuickPartyWnd, m_pLockButton) == 0x380);
-C_ASSERT(offsetof(CIFQuickPartyWnd, m_bMoveLocked) == 0x384);
+C_ASSERT(sizeof(CIFQuickPartyWnd) == (sizeof(void*) == 8 ? 1056 : 0x388));
+C_ASSERT(offsetof(CIFQuickPartyWnd, m_vecSlots) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFQuickPartyWnd, m_dwTargetGid) == (sizeof(void*) == 8 ? 1032 : 0x37C));
+C_ASSERT(offsetof(CIFQuickPartyWnd, m_pLockButton) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFQuickPartyWnd, m_bMoveLocked) == (sizeof(void*) == 8 ? 1048 : 0x384));
 
 // 0x00EEAE30: the CIFQuickPartyWnd runtime-class record (defined in CIFQuickPartyWnd.cpp).
 extern SGWndRuntimeClass g_CIFQuickPartyWndRuntimeClass;

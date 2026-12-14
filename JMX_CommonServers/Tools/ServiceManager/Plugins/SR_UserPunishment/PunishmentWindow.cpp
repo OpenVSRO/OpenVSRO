@@ -326,9 +326,7 @@ void CPunishmentWindow::ShowPunishment(const UP_PUNISHMENT_ROW* pRow)
     SetItemText(IDC_PN_EXECUTOR, pRow->szExecutor);
     Dlg_SetDateTimePickers(m_hWnd, IDC_PN_PUNISH_DATE, IDC_PN_PUNISH_TIME,
                            Timestamp_ToSystemTime(&st, &pRow->PunishTime));
-    // BUG(SMCUP-009): the begin goes to the end's time picker (and the end then overwrites it);
-    // the begin's time picker keeps its time.
-    Dlg_SetDateTimePickers(m_hWnd, IDC_PN_BEGIN_DATE, IDC_PN_END_TIME,
+    Dlg_SetDateTimePickers(m_hWnd, IDC_PN_BEGIN_DATE, IDC_PN_BEGIN_TIME,
                            Timestamp_ToSystemTime(&st, &pRow->BlockStartTime));
     Dlg_SetDateTimePickers(m_hWnd, IDC_PN_END_DATE, IDC_PN_END_TIME,
                            Timestamp_ToSystemTime(&st, &pRow->BlockEndTime));

@@ -92,12 +92,12 @@ private:
     CIFBarWnd& operator=(const CIFBarWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFBarWnd) == 0x508);
-C_ASSERT(offsetof(CIFBarWnd, m_apPartTex)    == 0x36C);
-C_ASSERT(offsetof(CIFBarWnd, m_astrPartName) == 0x378);
-C_ASSERT(offsetof(CIFBarWnd, m_aPartQuad)    == 0x3CC);
-C_ASSERT(offsetof(CIFBarWnd, m_aPartSize)    == 0x4EC);
-C_ASSERT(offsetof(CIFBarWnd, m_pLabel)       == 0x504);
+C_ASSERT(sizeof(CIFBarWnd) == (sizeof(void*) == 8 ? 1448 : 0x508));
+C_ASSERT(offsetof(CIFBarWnd, m_apPartTex) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFBarWnd, m_astrPartName) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFBarWnd, m_aPartQuad) == (sizeof(void*) == 8 ? 1128 : 0x3CC));
+C_ASSERT(offsetof(CIFBarWnd, m_aPartSize) == (sizeof(void*) == 8 ? 1416 : 0x4EC));
+C_ASSERT(offsetof(CIFBarWnd, m_pLabel) == (sizeof(void*) == 8 ? 1440 : 0x504));
 
 // 0x00EECAF4: the CIFBarWnd runtime-class record (defined in CIFBarWnd.cpp).
 extern SGWndRuntimeClass g_CIFBarWndRuntimeClass;

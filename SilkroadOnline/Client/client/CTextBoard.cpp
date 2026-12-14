@@ -33,7 +33,7 @@ CTextBoard::CTextBoard()
     m_fadeDuration = 0.0f;
     m_textureFactorColor = 0;
 
-    int fontHandle = g_pMainFrame->GetFontHandle(0);
+    SNGFont* fontHandle = g_pMainFrame->GetFontHandle(0);
     m_fontContextHandle = fontHandle;
     m_fontTexture.SetFontHandle(fontHandle);
 
@@ -280,9 +280,9 @@ int CTextBoard::ApplyTextureFactor(int rgbControl)
 }
 
 // 0x655270 — swap the font handle and push the new one into the embedded CGFontTexture.
-int CTextBoard::SetFontHandle(int fontHandle)
+SNGFont* CTextBoard::SetFontHandle(SNGFont* fontHandle)
 {
-    int previous = m_fontContextHandle;
+    SNGFont* previous = m_fontContextHandle;
     m_fontContextHandle = fontHandle;
     m_fontTexture.SetFontHandle(fontHandle);
     return previous;

@@ -37,7 +37,7 @@ struct AniState
 {
     LMap<DWORD, SAniStateEntry>::Type m_entries;   // +0x00
 };
-C_ASSERT(sizeof(AniState) == 0x0C);
+C_ASSERT(sizeof(AniState) == (sizeof(void*) == 8 ? 16 : 0x0C));
 
 
 class CRTSocket
@@ -102,22 +102,26 @@ public:
     BYTE             m_bracketName;                  // +0x94  1 when the primitive name starts with '['
 };
 
+#ifdef _WIN64
+C_ASSERT(sizeof(void*) == 8);
+#else
 C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(sizeof(LList<CRTSocket*>::Type)      == 0x0C);
-C_ASSERT(sizeof(LMap<DWORD, AniState*>::Type) == 0x0C);
-C_ASSERT(offsetof(CRTSocket, m_pPrimitive)   == 0x04);
-C_ASSERT(offsetof(CRTSocket, m_pBranch)      == 0x08);
-C_ASSERT(offsetof(CRTSocket, m_pParent)      == 0x0C);
-C_ASSERT(offsetof(CRTSocket, m_children)     == 0x10);
-C_ASSERT(offsetof(CRTSocket, m_aniStates)    == 0x1C);
-C_ASSERT(offsetof(CRTSocket, m_field28)      == 0x28);
-C_ASSERT(offsetof(CRTSocket, m_transformA)   == 0x2C);
-C_ASSERT(offsetof(CRTSocket, m_transformB)   == 0x48);
-C_ASSERT(offsetof(CRTSocket, m_transformC)   == 0x64);
-C_ASSERT(offsetof(CRTSocket, m_pPose)        == 0x80);
-C_ASSERT(offsetof(CRTSocket, m_flags)        == 0x84);
-C_ASSERT(offsetof(CRTSocket, m_scale)        == 0x88);
-C_ASSERT(offsetof(CRTSocket, m_pWorldMatrix) == 0x8C);
-C_ASSERT(offsetof(CRTSocket, m_kind)         == 0x90);
-C_ASSERT(offsetof(CRTSocket, m_bracketName)  == 0x94);
-C_ASSERT(sizeof(CRTSocket) == 0x98);
+#endif
+C_ASSERT(sizeof(LList<CRTSocket*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(LMap<DWORD, AniState*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CRTSocket, m_pPrimitive) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CRTSocket, m_pBranch) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CRTSocket, m_pParent) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CRTSocket, m_children) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CRTSocket, m_aniStates) == (sizeof(void*) == 8 ? 48 : 0x1C));
+C_ASSERT(offsetof(CRTSocket, m_field28) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(offsetof(CRTSocket, m_transformA) == (sizeof(void*) == 8 ? 68 : 0x2C));
+C_ASSERT(offsetof(CRTSocket, m_transformB) == (sizeof(void*) == 8 ? 96 : 0x48));
+C_ASSERT(offsetof(CRTSocket, m_transformC) == (sizeof(void*) == 8 ? 124 : 0x64));
+C_ASSERT(offsetof(CRTSocket, m_pPose) == (sizeof(void*) == 8 ? 152 : 0x80));
+C_ASSERT(offsetof(CRTSocket, m_flags) == (sizeof(void*) == 8 ? 160 : 0x84));
+C_ASSERT(offsetof(CRTSocket, m_scale) == (sizeof(void*) == 8 ? 164 : 0x88));
+C_ASSERT(offsetof(CRTSocket, m_pWorldMatrix) == (sizeof(void*) == 8 ? 168 : 0x8C));
+C_ASSERT(offsetof(CRTSocket, m_kind) == (sizeof(void*) == 8 ? 176 : 0x90));
+C_ASSERT(offsetof(CRTSocket, m_bracketName) == (sizeof(void*) == 8 ? 180 : 0x94));
+C_ASSERT(sizeof(CRTSocket) == (sizeof(void*) == 8 ? 184 : 0x98));

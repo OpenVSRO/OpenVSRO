@@ -42,7 +42,7 @@ public:
     virtual void UpdateChildrenAndOrder();
     // slot 23 (0x6AA6F0): shown: a pending refresh, then the mastery tabs of the selected category;
     // hidden: every category's mastery tabs hide. Then CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6AABA0
@@ -121,18 +121,18 @@ private:
     CIFSkill& operator=(const CIFSkill&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSkill) == 0x3B4);
-C_ASSERT(offsetof(CIFSkill, m_skillLists)        == 0x36C);
-C_ASSERT(offsetof(CIFSkill, m_byWindowType)      == 0x384);
-C_ASSERT(offsetof(CIFSkill, m_byCategoryCount)   == 0x385);
-C_ASSERT(offsetof(CIFSkill, m_bRefreshPending)   == 0x386);
-C_ASSERT(offsetof(CIFSkill, m_nSelectedCategory) == 0x388);
-C_ASSERT(offsetof(CIFSkill, m_dwSelectedMastery) == 0x38C);
-C_ASSERT(offsetof(CIFSkill, m_pSkillPointText)   == 0x390);
-C_ASSERT(offsetof(CIFSkill, m_ppCategoryTabs)    == 0x394);
-C_ASSERT(offsetof(CIFSkill, m_pSkillBoard)       == 0x398);
-C_ASSERT(offsetof(CIFSkill, m_selectedMasteries) == 0x39C);
-C_ASSERT(offsetof(CIFSkill, m_masteryManagers)   == 0x3A8);
+C_ASSERT(sizeof(CIFSkill) == (sizeof(void*) == 8 ? 1112 : 0x3B4));
+C_ASSERT(offsetof(CIFSkill, m_skillLists) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFSkill, m_byWindowType) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CIFSkill, m_byCategoryCount) == (sizeof(void*) == 8 ? 1041 : 0x385));
+C_ASSERT(offsetof(CIFSkill, m_bRefreshPending) == (sizeof(void*) == 8 ? 1042 : 0x386));
+C_ASSERT(offsetof(CIFSkill, m_nSelectedCategory) == (sizeof(void*) == 8 ? 1044 : 0x388));
+C_ASSERT(offsetof(CIFSkill, m_dwSelectedMastery) == (sizeof(void*) == 8 ? 1048 : 0x38C));
+C_ASSERT(offsetof(CIFSkill, m_pSkillPointText) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CIFSkill, m_ppCategoryTabs) == (sizeof(void*) == 8 ? 1064 : 0x394));
+C_ASSERT(offsetof(CIFSkill, m_pSkillBoard) == (sizeof(void*) == 8 ? 1072 : 0x398));
+C_ASSERT(offsetof(CIFSkill, m_selectedMasteries) == (sizeof(void*) == 8 ? 1080 : 0x39C));
+C_ASSERT(offsetof(CIFSkill, m_masteryManagers) == (sizeof(void*) == 8 ? 1096 : 0x3A8));
 
 // 0x00EEA73C: the CIFSkill runtime-class record (defined in CIFSkill.cpp).
 extern SGWndRuntimeClass g_CIFSkillRuntimeClass;

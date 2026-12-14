@@ -34,7 +34,7 @@ public:
 
     // slot 1 (0xC77A20): base-init, then build one entry per ModDataParticle keyframe and (optionally)
     // enable them. Returns 1 on success, 0 on the first entry-init failure.
-    virtual int Initialize(int param0C, int context08, int param10, int param04, int param14);
+    virtual int Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14);
 
     // slot 2 (0xC76B70): threshold-gated per-entry delay tick (forward delta to every entry).
     virtual int Reserved02(int delta);
@@ -45,7 +45,7 @@ public:
     // slot 7 (0xC76A90): release every entry that has become disabled.
     virtual int Reserved07();
     // slot 8 (0xC76470): threshold-gated, bounds-checked per-index notify (returns the entry notify).
-    virtual int Reserved08(int index);
+    virtual INT_PTR Reserved08(int index);
     // slot 9 (0xC778A0): register {entry.registryKey, this, entryIndex} for every entry into the
     // external registry tree passed as the argument.
     virtual int Reserved09(CRTModRegistry* pRegistry);
@@ -54,7 +54,7 @@ public:
     // slot 12 (0xC76CB0): stop every entry whose runtime is not already finished.
     virtual int Reserved12();
     // slot 13 (0xC76D80): forward an argument to every entry's runtime.
-    virtual int Reserved13(int argument);
+    virtual int Reserved13(INT_PTR argument);
     // slot 14 (0xC76D20): push a runtime value onto every entry.
     virtual int Reserved14(int value);
 
@@ -69,8 +69,8 @@ public:
     LVector<CEffectParticle*>::Type m_entries;
 };
 
-C_ASSERT(offsetof(CRTModParticle, m_entries) == 0x40);
-C_ASSERT(sizeof(CRTModParticle) == 0x50);
+C_ASSERT(offsetof(CRTModParticle, m_entries) == (sizeof(void*) == 8 ? 88 : 0x40));
+C_ASSERT(sizeof(CRTModParticle) == (sizeof(void*) == 8 ? 112 : 0x50));
 
 // 0x11149E8 ("S00013"; defined in CRTModParticle.cpp): the pool of the compound objects' particle
 // modifiers (CCompoundObj::m_paletteModifiers; New 0xC28360).

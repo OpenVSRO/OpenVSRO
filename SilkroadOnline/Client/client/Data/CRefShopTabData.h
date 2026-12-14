@@ -23,12 +23,12 @@ struct SRefShopTabData
     LVector<CSOPackageItem*>::Type  vecGoods;       // +44  240 goods slots
 };
 
-C_ASSERT(sizeof(LVector<CSOPackageItem*>::Type) == 0x10);
-C_ASSERT(sizeof(SRefShopTabData) == 0x54);
-C_ASSERT(FIELD_OFFSET(SRefShopTabData, strCodeName) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefShopTabData, nRefTabID) == 0x24);
-C_ASSERT(FIELD_OFFSET(SRefShopTabData, strNameStrID) == 0x28);
-C_ASSERT(FIELD_OFFSET(SRefShopTabData, vecGoods) == 0x44);
+C_ASSERT(sizeof(LVector<CSOPackageItem*>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(SRefShopTabData) == (sizeof(void*) == 8 ? 104 : 0x54));
+C_ASSERT(FIELD_OFFSET(SRefShopTabData, strCodeName) == 8);
+C_ASSERT(FIELD_OFFSET(SRefShopTabData, nRefTabID) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(FIELD_OFFSET(SRefShopTabData, strNameStrID) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(FIELD_OFFSET(SRefShopTabData, vecGoods) == (sizeof(void*) == 8 ? 80 : 0x44));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -55,5 +55,5 @@ public:
     SRefShopTabData m_Data;         // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CRefShopTabData, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefShopTabData) == 0x58);
+C_ASSERT(FIELD_OFFSET(CRefShopTabData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CRefShopTabData) == (sizeof(void*) == 8 ? 112 : 0x58));

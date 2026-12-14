@@ -57,4 +57,4 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CFlagWorldContextController) == 4);
+C_ASSERT(sizeof(CFlagWorldContextController) == (sizeof(void*) == 8 ? 8 : 4));

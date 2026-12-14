@@ -14,6 +14,6 @@ struct SGuildPositionRecord
     BYTE     abyReserved1D[3];
     DWORD    dwValue;        // +0x20 the ranking key (ascending)
 };
-C_ASSERT(sizeof(SGuildPositionRecord) == 0x24);
-C_ASSERT(offsetof(SGuildPositionRecord, byRank)  == 0x1C);
-C_ASSERT(offsetof(SGuildPositionRecord, dwValue) == 0x20);
+C_ASSERT(sizeof(SGuildPositionRecord) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(SGuildPositionRecord, byRank) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SGuildPositionRecord, dwValue) == (sizeof(void*) == 8 ? 36 : 0x20));

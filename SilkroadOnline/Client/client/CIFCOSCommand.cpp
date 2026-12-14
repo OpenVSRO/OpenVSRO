@@ -323,8 +323,10 @@ bool CIFCOSCommand::SetPet(DWORD dwCosId)
 // 0x7A0140
 void CIFCOSCommand::SetPickupEnabled(BYTE bEnable)
 {
+    if (!g_pLocalPlayer)
+        return;
     CCOSDataMgr* pCosMgr = g_pLocalPlayer->GetCosDataMgr();
-    if ( !pCosMgr->m_mapCos.size() )
+    if ( !pCosMgr || !pCosMgr->m_mapCos.size() )
         return;
     SCOSInfo* pCos = pCosMgr->FindCos(pCosMgr->m_dwCurrentCosId);     // inline 0x99DE40
     if ( !pCos || pCos->byType != COS_TYPE_PICKUP )                     // inline 0x99DD80

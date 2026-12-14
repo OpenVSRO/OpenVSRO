@@ -79,9 +79,9 @@ public:
     CMsgBlockTerrain        m_aBlock[6][6];     // +2C [z cell][x cell]
 };
 
-C_ASSERT(FIELD_OFFSET(CRgnTerrain, m_aBlock) == 0x2C);
+C_ASSERT(FIELD_OFFSET(CRgnTerrain, m_aBlock) == (sizeof(void*) == 8 ? 72 : 0x2C));
 
-C_ASSERT(sizeof(CRgnTerrain) == 0x158C);
+C_ASSERT(sizeof(CRgnTerrain) == (sizeof(void*) == 8 ? 7272 : 0x158C));
 
 // RgnObject.cpp: CRgnObject, the region of a dungeon (a region ID with bit 15). Its navigation
 // data (from the object 0xCC387C) has cells; each cell is a message block (CMsgBlockObject), the
@@ -154,11 +154,11 @@ public:
     std::vector<CMsgBlockObject>    m_vecBlock;     // +34 one per cell (sub_538EE0 resize)
 };
 
-C_ASSERT(FIELD_OFFSET(CRgnObject, m_pNav) == 0x2C);
+C_ASSERT(FIELD_OFFSET(CRgnObject, m_pNav) == (sizeof(void*) == 8 ? 72 : 0x2C));
 
-C_ASSERT(FIELD_OFFSET(CRgnObject, m_vecBlock) == 0x34);
+C_ASSERT(FIELD_OFFSET(CRgnObject, m_vecBlock) == (sizeof(void*) == 8 ? 88 : 0x34));
 
-C_ASSERT(sizeof(CRgnObject) == 0x44);
+C_ASSERT(sizeof(CRgnObject) == (sizeof(void*) == 8 ? 112 : 0x44));
 
 // ---------------------------------------------------------------------------------------------
 // The navigation data of an object region (m_pNav) is the IDungeon part (+0x14) of its dungeon
@@ -210,4 +210,4 @@ public:
     virtual void vf19() {}                                                      // 19
 };
 
-C_ASSERT(sizeof(CRgnProxyTerrain) == 0x2C);
+C_ASSERT(sizeof(CRgnProxyTerrain) == (sizeof(void*) == 8 ? 72 : 0x2C));

@@ -57,15 +57,15 @@ struct D3DDeviceCombo
     CArrayList* pPresentIntervalList;        // +0x2C  AL_VALUE, element 4B: UINT (present interval flag)
 };
 
-C_ASSERT(offsetof(D3DDeviceCombo, AdapterOrdinal)            == 0x04);
-C_ASSERT(offsetof(D3DDeviceCombo, DeviceType)               == 0x08);
-C_ASSERT(offsetof(D3DDeviceCombo, AdapterFormat)            == 0x0C);
-C_ASSERT(offsetof(D3DDeviceCombo, BackBufferFormat)         == 0x10);
-C_ASSERT(offsetof(D3DDeviceCombo, IsWindowed)               == 0x14);
-C_ASSERT(offsetof(D3DDeviceCombo, pDepthStencilFormatList)  == 0x18);
-C_ASSERT(offsetof(D3DDeviceCombo, pMultiSampleTypeList)     == 0x1C);
-C_ASSERT(offsetof(D3DDeviceCombo, pMultiSampleQualityList)  == 0x20);
-C_ASSERT(offsetof(D3DDeviceCombo, pDSMSConflictList)        == 0x24);
-C_ASSERT(offsetof(D3DDeviceCombo, pVertexProcessingTypeList)== 0x28);
-C_ASSERT(offsetof(D3DDeviceCombo, pPresentIntervalList)     == 0x2C);
-C_ASSERT(sizeof(D3DDeviceCombo) == 0x30);
+C_ASSERT(offsetof(D3DDeviceCombo, AdapterOrdinal) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(D3DDeviceCombo, DeviceType) == (sizeof(void*) == 8 ? 12 : 0x08));
+C_ASSERT(offsetof(D3DDeviceCombo, AdapterFormat) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(D3DDeviceCombo, BackBufferFormat) == (sizeof(void*) == 8 ? 20 : 0x10));
+C_ASSERT(offsetof(D3DDeviceCombo, IsWindowed) == (sizeof(void*) == 8 ? 24 : 0x14));
+C_ASSERT(offsetof(D3DDeviceCombo, pDepthStencilFormatList) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(D3DDeviceCombo, pMultiSampleTypeList) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(D3DDeviceCombo, pMultiSampleQualityList) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(D3DDeviceCombo, pDSMSConflictList) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(D3DDeviceCombo, pVertexProcessingTypeList) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(offsetof(D3DDeviceCombo, pPresentIntervalList) == (sizeof(void*) == 8 ? 72 : 0x2C));
+C_ASSERT(sizeof(D3DDeviceCombo) == (sizeof(void*) == 8 ? 80 : 0x30));

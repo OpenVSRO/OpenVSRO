@@ -1,4 +1,5 @@
 #include "NavMesh_new/RegionManagerBody.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -32,15 +33,15 @@ namespace
 {
 
 // The mesh of the cell of a place (DWORD +0 of the place is the cell, its +4 the mesh).
-inline CRTNavMesh* Place_GetCellMesh(DWORD dwCell)
+inline CRTNavMesh* Place_GetCellMesh(DWORD_PTR dwCell)
 {
     return (CRTNavMesh*)((CRTNavCell*)dwCell)->m_dw04;
 }
 
 // The mesh of the object of a field place (DWORD +4 of the place, its +0xB0).
-inline CRTNavMesh* Place_GetObjectMesh(DWORD dwObject)
+inline CRTNavMesh* Place_GetObjectMesh(DWORD_PTR dwObject)
 {
-    return *(CRTNavMesh**)(dwObject + 0xB0);
+    return reinterpret_cast<SNavMeshInst*>(dwObject)->m_pTerrain;
 }
 
 inline BYTE RegionX(WORD wRegionID)
@@ -56,8 +57,12 @@ inline BYTE RegionZ(WORD wRegionID)
 // sub_98CFF0 (__fastcall): x and z of the position lie inside the rectangle.
 BOOL RegionArea_Contains(const Vector3* pPos, const int* pnRect)
 {
-    return (double)pnRect[0] <= pPos->x && (double)pnRect[2] >= pPos->x
-        && (double)pnRect[1] <= pPos->z && (double)pnRect[3] >= pPos->z;
+    // 0x98CFF0 / 0x414510 reject only ordered coordinates outside the bounds.
+    if ((double)pnRect[0] > pPos->x || (double)pnRect[2] < pPos->x)
+        return FALSE;
+    if ((double)pnRect[1] > pPos->z || (double)pnRect[3] < pPos->z)
+        return FALSE;
+    return TRUE;
 }
 
 } // namespace
@@ -108,11 +113,11 @@ int CRegionMeshCache::Release(const WORD* pwRegionID)
     {
         if (entry.nRef == 1)
         {
-            entry.itUnused = m_listUnused.insert(m_listUnused.end(), it->first);
+            entry.itUnused = m_listUnused.insert(m_listUnused.end(), &it->first);
             while (m_listUnused.size() >= m_nMaxUnused)
             {
-                std::list<WORD>::iterator itOldest = m_listUnused.begin();
-                EntryMap::iterator itMesh = m_sRegionList.find(*itOldest);
+                UnusedList::iterator itOldest = m_listUnused.begin();
+                EntryMap::iterator itMesh = m_sRegionList.find(**itOldest);
                 (m_pOwner->*m_pfnUnload)(itMesh->second.pMesh);
                 m_sRegionList.erase(itMesh);
                 m_listUnused.erase(itOldest);
@@ -133,8 +138,7 @@ void CRegionMeshCache::FlushUnused()
 {
     while (m_listUnused.size())
     {
-        WORD wRegionID = m_listUnused.front();
-        EntryMap::iterator it = m_sRegionList.find(wRegionID);
+        EntryMap::iterator it = m_sRegionList.find(*m_listUnused.front());
         (m_pOwner->*m_pfnUnload)(it->second.pMesh);
         m_sRegionList.erase(it);
         m_listUnused.pop_front();
@@ -161,22 +165,23 @@ void CRegionMeshCache::ForEach(PFN_MESH pfn)
 // ---------------------------------------------------------------------------------------------
 // CRegionManagerBody: the meshes
 
-// CRegionManagerBody::vf01: the flags and the region info switch, "regioninfo.txt" (an assert
-// dialog, line 101, when it fails), the map loader with the file manager and the path, then the
-// event zones (with the map loader's file manager). The map loader's result.
+// Fail before world creation if any required navigation table is incomplete.
 BOOL CRegionManagerBody::Load(IFileManager* pFileManager, const char* pszPath,
                               int bSkipRegionInfo, DWORD dwFlags)
 {
     m_dwFlags = dwFlags;
     m_bSkipRegionInfo = bSkipRegionInfo;
-    if (!bSkipRegionInfo && !LoadRegionInfo(pFileManager)
-        && !BSAssertDialog(101, s_szRegionManagerBodyFile, "bOk"))
+    if (!bSkipRegionInfo && (!pFileManager || !LoadRegionInfo(pFileManager)))
+        return FALSE;
+    CMapLoader* pLoader = CMapLoader::GetInstance();
+    if (!pLoader->Initialize(pFileManager, pszPath))
+        return FALSE;
+    if (!LoadEventZones(pLoader->m_pFileManager, bSkipRegionInfo))
     {
-        DebugBreak();
+        pLoader->Clear();
+        return FALSE;
     }
-    BOOL bResult = CMapLoader::GetInstance()->Initialize(pFileManager, pszPath);
-    LoadEventZones(CMapLoader::GetInstance()->m_pFileManager, bSkipRegionInfo);
-    return bResult;
+    return TRUE;
 }
 
 void CRegionManagerBody::Clear()
@@ -260,12 +265,11 @@ CRTNavMesh* CRegionManagerBody::GetRegionMesh(WORD wRegionID)
 void* CRegionManagerBody::GetRegionNav(WORD wRegionID)
 {
     CRTNavMesh* pMesh = GetRegionMesh(wRegionID);
-    if (pMesh)
-        return (BYTE*)pMesh + 0x14;
-    return NULL;
+    CRTNavMeshDungeon* dungeon = dynamic_cast<CRTNavMeshDungeon*>(pMesh);
+    return dungeon ? static_cast<IDungeon*>(dungeon) : NULL;
 }
 
-BOOL CRegionManagerBody::ActivateMeshes(DWORD dwParam)
+BOOL CRegionManagerBody::ActivateMeshes(DWORD_PTR dwParam)
 {
     m_dwD4 = dwParam;
     m_RegionCache.ForEach(&CRegionManagerBody::ActivateMesh);
@@ -281,7 +285,7 @@ IRegionManager::PFN_ZONE_CALLBACK CRegionManagerBody::SetZoneCallback(PFN_ZONE_C
     return pfn;
 }
 
-DWORD CRegionManagerBody::SetMemberCC(DWORD dwValue)
+DWORD_PTR CRegionManagerBody::SetMemberCC(DWORD_PTR dwValue)
 {
     m_dwCC = dwValue;
     return dwValue;
@@ -307,10 +311,8 @@ DWORD CRegionManagerBody::SetMemberD0(DWORD dwValue)
 BOOL CRegionManagerBody::SetObjectValue(DWORD dwKey, DWORD dwValue)
 {
     ObjectValueMap::iterator it = m_mapObjectValue.find(dwKey);
-    if (it != m_mapObjectValue.end())
+    if (it == m_mapObjectValue.end() || !it->second)
         return FALSE;
-    // BUG(GS-1950): the test is inverted: a known key is left alone, an unknown key
-    // dereferences the end iterator (the checked iterator throws).
     *it->second = dwValue;
     return TRUE;
 }
@@ -641,14 +643,13 @@ SNavCallBack* CRegionManagerBody::FindNearestZoneObject(const NavPlace* pPlace)
          ++it)
     {
         SNavCallBack* pObj = it->second;
-        float fDX = (float)((double)(RegionX(pObj->m_wRegionID) - RegionX(pPlace->wRegionID))
-                                * REGION_SIZE
-                            + pObj->m_fX - pPlace->x);
+        // 0x98D7D6 / 0x414D65 subtract local coordinates before adding the region offset.
+        int nDX = RegionX(pObj->m_wRegionID) - RegionX(pPlace->wRegionID);
+        int nDZ = RegionZ(pObj->m_wRegionID) - RegionZ(pPlace->wRegionID);
+        float fDX = (float)(nDX * REGION_SIZE + ((double)pObj->m_fX - pPlace->x));
         float fDY = pObj->m_fY - pPlace->y;
-        float fDZ = (float)(REGION_SIZE
-                                * (double)(RegionZ(pObj->m_wRegionID) - RegionZ(pPlace->wRegionID))
-                            + pObj->m_fZ - pPlace->z);
-        float fDist2 = fDY * fDY + fDX * fDX + fDZ * fDZ;
+        float fDZ = (float)(nDZ * REGION_SIZE + ((double)pObj->m_fZ - pPlace->z));
+        float fDist2 = (float)((double)fDY * fDY + (double)fDX * fDX + (double)fDZ * fDZ);
         float fDist = (float)sqrt(fDist2);
         if (fDist < (double)fNearest)
         {
@@ -678,7 +679,7 @@ SNavCallBack2* CRegionManagerBody::RegisterObjectInfo(std::string strName, DWORD
         {
             pInfo->m_dwID = m_dwNextObjectID++;
             _strlwr_s(&strName[0], strName.size() + 1);
-            fYaw = (float)((double)nDegree * (double)0.017453292f);
+            fYaw = (float)((double)nDegree * EngineAngle::RadiansPerDegree);
         }
         pInfo->m_fYaw = fYaw;
         m_mapObjectInfo[strName] = pInfo;
@@ -836,12 +837,31 @@ BOOL CRegionManagerBody::LoadRegionInfo(IFileManager* pFileManager)
     {
         DebugBreak();
     }
+    if (hFile == INVALID_HANDLE_VALUE)
+        return FALSE;
     int nSize = (int)pFileManager->GetFileSize(hFile, NULL);
+    if (nSize <= 0)
+    {
+        pFileManager->Close(hFile);
+        return FALSE;
+    }
     char* pszText = (char*)::operator new(nSize + 1);
     pszText[nSize] = 0;
-    DWORD dwRead;
-    pFileManager->Read(hFile, pszText, nSize, &dwRead);
+    DWORD dwTotal = 0;
+    while (dwTotal < (DWORD)nSize)
+    {
+        DWORD dwRead = 0;
+        pFileManager->Read(hFile, pszText + dwTotal, nSize - dwTotal, &dwRead);
+        if (!dwRead)
+            break;
+        dwTotal += dwRead;
+    }
     pFileManager->Close(hFile);
+    if (dwTotal != (DWORD)nSize)
+    {
+        ::operator delete(pszText);
+        return FALSE;
+    }
 
     // sub_989A60(reader, 1, 1): single line breaks and leading blanks skipped.
     CNavTextReader reader;
@@ -939,10 +959,15 @@ BOOL CRegionManagerBody::LoadEventZones(IFileManager* pFileManager, BOOL bNoZone
         return FALSE;
 
     UINT nSize = ar.m_pFileManager->GetFileSize(ar.m_hFile, NULL);
+    if (nSize <= 12 || nSize > 0x7FFFFFFF)
+        return FALSE;
     char* pszText = (char*)::operator new(nSize + 1);
     pszText[nSize] = 0;
-    if (nSize)
-        ar.Read(pszText, nSize);
+    if (ar.Read(pszText, nSize) != nSize)
+    {
+        ::operator delete(pszText);
+        return FALSE;
+    }
     if (ar.m_hFile != INVALID_HANDLE_VALUE)
     {
         ar.Flush();
@@ -950,9 +975,12 @@ BOOL CRegionManagerBody::LoadEventZones(IFileManager* pFileManager, BOOL bNoZone
     }
     ar.m_hFile = INVALID_HANDLE_VALUE;
 
-    // A 12-byte file header, then the number of definitions (not used) and one line each.
+    // Validate all definitions before publishing pointers into the zone map. An ID may occur more
+    // than once (three IDs of the client's objectstring.ifo do); the rows are published in file
+    // order, so the last one stays, as in the original.
     reader.Attach(pszText + 12, (int)nSize - 12);
-    NavLine_ReadInt(reader.NextNonEmptyLine());
+    int nExpected = NavLine_ReadCount(reader.NextNonEmptyLine());
+    std::vector<std::pair<DWORD, SNavEventZoneDef> > pending;
     for (CStringProcess* pLine = reader.NextNonEmptyLine(); pLine;
          pLine = reader.NextNonEmptyLine())
     {
@@ -960,17 +988,26 @@ BOOL CRegionManagerBody::LoadEventZones(IFileManager* pFileManager, BOOL bNoZone
         SNavEventZoneDef def;
         int nRegionX;
         int nRegionZ;
-        sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%x %x %d %d %x %x %x %x", &dwID, &def.dw1C,
-                 &nRegionX, &nRegionZ, (DWORD*)&def.fX, (DWORD*)&def.fY, (DWORD*)&def.fZ,
-                 (DWORD*)&def.fRadius);
+        if (sscanf_s(pLine->m_pszLine + pLine->m_nPos, "%x %x %d %d %x %x %x %x", &dwID, &def.dw1C,
+                     &nRegionX, &nRegionZ, (DWORD*)&def.fX, (DWORD*)&def.fY, (DWORD*)&def.fZ,
+                     (DWORD*)&def.fRadius) != 8
+            || !NavLine_ReadQuoted(pLine, &strToken, &separators) || strToken.empty())
+        {
+            ::operator delete(pszText);
+            return FALSE;
+        }
         def.wRegionID = MAKEWORD((BYTE)nRegionX, (BYTE)nRegionZ);
-        pLine->SkipPast('"');
-        NavLine_ReadToken(pLine, &strToken, &separators);
         def.strName.assign(strToken.c_str());
         _strlwr_s(&def.strName[0], def.strName.size() + 1);
-        pLine->SkipPast('"');
-        pLine->SkipPast('"');
-
+        pending.push_back(std::make_pair(dwID, def));
+    }
+    ::operator delete(pszText);
+    if (nExpected < 0 || pending.size() != (size_t)nExpected)
+        return FALSE;
+    for (size_t i = 0; i < pending.size(); ++i)
+    {
+        DWORD dwID = pending[i].first;
+        const SNavEventZoneDef& def = pending[i].second;
         SNavEventZoneDef& rDef = m_mapZoneDef[dwID];
         rDef.strName.assign(def.strName, 0, std::string::npos);
         rDef.dw1C = def.dw1C;
@@ -1000,7 +1037,6 @@ BOOL CRegionManagerBody::LoadEventZones(IFileManager* pFileManager, BOOL bNoZone
         m_mapZoneObject[std::string(strName.c_str())] = pObj;
         m_mapObjectValue[dwID] = &pObj->m_dwFlag;
     }
-    ::operator delete(pszText);
     return TRUE;
 }
 
@@ -1215,7 +1251,7 @@ void CRegionManagerBody::RegisterInstanceZone(CRTNavMeshTerrain* pTerrain, SNavM
             pObj->m_pVec28->clear();
             pObj->m_pVec28->resize(pArea->setEdge.size());
             size_t i = 0;
-            for (std::set<DWORD>::iterator it = pArea->setEdge.begin();
+            for (std::set<DWORD_PTR>::iterator it = pArea->setEdge.begin();
                  it != pArea->setEdge.end(); ++it, ++i)
             {
                 pObj->m_pVec28->at(i) = *reinterpret_cast<const SNavBuildRecord3C*>(*it);
@@ -1230,7 +1266,7 @@ void CRegionManagerBody::RegisterInstanceZone(CRTNavMeshTerrain* pTerrain, SNavM
         pObj->m_fZ = pInst->m_vPos.z;
     }
     // The float pi / 2 widened to double (1.570796370506287).
-    pObj->m_fRadius = (float)(pInst->m_fYaw - (double)1.5707964f + pInfo->m_fYaw);
+    pObj->m_fRadius = (float)(pInst->m_fYaw - EngineAngle::HalfPi + pInfo->m_fYaw);
     pObj->m_pInst = pInst;
     rm.m_mapZoneObject[*pstrName] = pObj;
     rm.m_mapObjectValue[dwKey] = &pObj->m_dwFlag;

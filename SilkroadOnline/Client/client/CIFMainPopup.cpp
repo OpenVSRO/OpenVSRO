@@ -182,7 +182,7 @@ int CIFMainPopup::DispatchEnabledPhases()
 }
 
 // slot 23 (0x6A2390)
-int CIFMainPopup::SetVisible(unsigned char bVisible)
+INT_PTR CIFMainPopup::SetVisible(unsigned char bVisible)
 {
     if ( !bVisible )
     {

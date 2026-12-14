@@ -100,6 +100,8 @@ INT_PTR CTJ_SkillKeeper::BuildSaveQuery(std::string* pstrQuery)
 int CTJ_SkillKeeper::Update(float fElapsed)
 {
     ITimedJobCommonData* pRecord = RecordOf(this);
+    if (pRecord->GetCategory() == 0 && pRecord->GetData1() == DEVIL_SPIRIT_JOB && !GetRecordID())
+        return TRUE; // Wait for the insert callback to assign the record ID.
     m_f0C = fElapsed + m_f0C;
     m_fTick = fElapsed + m_fTick;
     if (m_fTick > 1.0)
@@ -108,7 +110,14 @@ int CTJ_SkillKeeper::Update(float fElapsed)
         if (pRecord->GetData2() == 1)
         {
             DWORD dwNow = (DWORD)time(NULL);
-            if ((DWORD)pRecord->GetTimeToKeep() <= dwNow)
+            bool keepEquipped = true;
+            if (pRecord->GetCategory() == 0 && pRecord->GetData1() == DEVIL_SPIRIT_JOB)
+            {
+                CGItem* pSpirit = static_cast<CGObjChar*>(m_pOwner)->FindEquippedDevilSpirit(
+                    static_cast<DWORD>(pRecord->GetJobID()));
+                keepEquipped = pSpirit && pSpirit->GetID64() == pRecord->GetSerial64();
+            }
+            if (!keepEquipped || (DWORD)pRecord->GetTimeToKeep() <= dwNow)
             {
                 m_bActive = 0;
                 m_f0C = 0.0f;
@@ -143,8 +152,12 @@ int CTJ_SkillKeeper::Update(float fElapsed)
         CGObjChar* pOwner = (CGObjChar*)m_pOwner;
         Skill::sSkillActor* pBuff =
             pOwner->m_SkillBlock.FindBuff((DWORD)pRecord->GetJobID(), 0);
-        if (pBuff)
+        if (pBuff && pBuff->pTargetBlock->pTrigger == &m_Trigger)
+        {
+            // The manager frees the job before the skill block processes End().
+            pBuff->pTargetBlock->pTrigger = NULL;
             pBuff->End(1);
+        }
         // Slot 5 (LogItem): the record goes in the item argument (the binary pushes m_pRecord).
         m_pPeer->LogItem(111, 0, 0, 0, RecordOf(this)->GetJobID(), NULL, (CGItem*)m_pRecord,
                          NULL);
@@ -172,23 +185,51 @@ void __stdcall CTJ_SkillKeeper::ReturnToPool()
 // (0xB070 kind 1, 0xB071 kind 1) and gets a second parameter block (the first goes back to its
 // pool) whose action ID (+0x0C, as the pool left it) goes out with 0x3206 {8 and the COS game ID
 // / 0, action ID, duration}; then the overlaps are set and the skill is engaged.
+bool CTJ_SkillKeeper::IsDevilSpiritBuff(const RefSkill* skill)
+{
+    if (!skill || skill->Param[0] != 3 || skill->Target_Required
+        || skill->ParamValueAt(SKILLPTR_efr2))
+        return false;
+    const DWORD* duration = skill->ParamValueAt(SKILLPTR_dura);
+    if (!duration || *duration < 1000)
+        return false;
+    const DWORD* const* requirements = skill->ParamSlotsAt(SKILLPTR_reqi);
+    for (int i = 0; i < 5 && requirements[i]; ++i)
+    {
+        if (requirements[i][0] == 14 && requirements[i][1] == 1)
+            return true;
+    }
+    return skill->TargetGroup_Self != 0 && !skill->TargetGroup_Ally
+        && !skill->TargetGroup_Party && !skill->TargetGroup_Enemy_M
+        && !skill->TargetGroup_Enemy_P && !skill->TargetGroup_Neutral && !skill->TargetGroup_DontCare;
+}
+
 BOOL CTJ_SkillKeeper::Start()
 {
     ITimedJobCommonData* pRecord = RecordOf(this);
     m_fTick = 0.0f;
-    BOOL bValid = pRecord->GetTimeToKeep() != 0;
-    if (pRecord->GetData2() == 1)
-        bValid = (DWORD)time(NULL) < (DWORD)pRecord->GetTimeToKeep();
-    if (!bValid)
+    const RefSkill* pSkill = FindRefSkill((DWORD)pRecord->GetJobID());
+    const DWORD* pDuration = pSkill ? pSkill->ParamValueAt(SKILLPTR_dura) : NULL;
+    CGObjChar* pOwner = static_cast<CGObjChar*>(m_pOwner);
+    if (pRecord->GetCategory() == 0 && pRecord->GetData1() == DEVIL_SPIRIT_JOB)
     {
-        m_bActive = 0;
-        return TRUE;
+        CGItem* pItem = pOwner->FindEquippedDevilSpirit(static_cast<DWORD>(pRecord->GetJobID()));
+        if (!IsDevilSpiritBuff(pSkill) || !pItem
+            || pItem->GetID64() != pRecord->GetSerial64()
+            || pOwner->m_SkillBlock.HasOverlap(pSkill->Action_Overlap))
+        {
+            m_bActive = 0;
+            m_bStopRequested = 1;
+            return TRUE;
+        }
     }
-    // A job ID that is no skill ends the job like an expired one (the original reads the skill
-    // through NULL below).
-    if (!FindRefSkill((DWORD)RecordOf(this)->GetJobID()))
+    __int64 nSeconds = pRecord->GetTimeToKeep();
+    if (pRecord->GetData2() == 1)
+        nSeconds -= (__int64)time(NULL);
+    if (nSeconds <= 0 || !pDuration || !*pDuration)
     {
         m_bActive = 0;
+        m_bStopRequested = 1;
         return TRUE;
     }
     Skill::sSkillPreEngageData* pTargets = Skill::sSkillPreEngageData::New();
@@ -199,32 +240,12 @@ BOOL CTJ_SkillKeeper::Start()
     pBlock->dwTargetID = 0;
     pBlock->byFlag = 12;
     DWORD* pdwDuration = &pTargets->dwDuration;
-    LONG nSeconds;
-    if (pRecord->GetData2() == 1)
-    {
-        CDateTime dtNow((__time32_t)time(NULL));
-        CDateTime dtEnd((__time32_t)pRecord->GetTimeToKeep());
-        CTimeSpan span(dtEnd - dtNow);
-        nSeconds = span.GetTotalSeconds();
-    }
-    else
-    {
-        nSeconds = pRecord->GetTimeToKeep();
-    }
-    *pdwDuration = 1000 * nSeconds;
+    const __int64 nMilliseconds = 1000 * nSeconds;
+    const bool bLongPremium = pSkill->Basic_Code == "SKILL_MALL_PRE_APRU_4W_01";
+    const DWORD dwCap = bLongPremium ? MAXDWORD : *pDuration;
+    *pdwDuration = nMilliseconds > dwCap ? dwCap : (DWORD)nMilliseconds;
     pBlock->dwSkillID = (DWORD)pRecord->GetJobID();
     pTargets->pTrigger = &m_Trigger;
-    const RefSkill* pSkill = FindRefSkill((DWORD)RecordOf(this)->GetJobID());
-    if (*pdwDuration > *pSkill->ParamValueAt(SKILLPTR_dura))
-    {
-        const char* pszCode = pSkill->Basic_Code.c_str();
-        if (CompareStringA(LOCALE_USER_DEFAULT, 0, pszCode, lstrlenA(pszCode),
-                           "SKILL_MALL_PRE_APRU_4W_01",
-                           lstrlenA("SKILL_MALL_PRE_APRU_4W_01")) != CSTR_EQUAL)
-        {
-            *pdwDuration = *pSkill->ParamValueAt(SKILLPTR_dura);
-        }
-    }
     pAction->pTargetBlock = pTargets;
     pAction->pData = pParams;
     pParams->dwHPCost = 0;
@@ -235,7 +256,6 @@ BOOL CTJ_SkillKeeper::Start()
     pAction->wCastState = 0x3000;
     pAction->dwStartTick = GetTickCount();
     pAction->dwStage = 2;
-    CGObjChar* pOwner = (CGObjChar*)m_pOwner;
     CGCharSkillBlock& block = pOwner->m_SkillBlock;
     block.AddAction(pAction);
     block.SendCastStart(pAction->pData, pAction->wCastState,
@@ -244,6 +264,19 @@ BOOL CTJ_SkillKeeper::Start()
     Skill::sSkillActorData* pNewParams = NewSkillParams(pSkill);
     Skill::sSkillActorData::Delete(&pAction->pData);
     pAction->pData = pNewParams;
+
+    pAction->dwStartTick = GetTickCount();
+    if (pSkill->Action_Overlap)
+        block.SetOverlapBits((DWORD)pSkill->Action_Overlap, 0);
+    const DWORD* pOvl2 = pSkill->ParamValueAt(SKILLPTR_ovl2);
+    if (pOvl2)
+        block.SetOverlapBits(*pOvl2, 0);
+    EngageSkill(pOwner, pAction);
+    m_bActive = 1;
+    // Publish a timed buff only after its effects and equipment requirements are applied.
+    if (!pAction->dwActive)
+        return TRUE;
+
     block.SendBuffData(pNewParams, pSkill);
     CMsg* pMsg = m_pPeer->AllocMsg(0x3206);
     if (pMsg)
@@ -265,15 +298,6 @@ BOOL CTJ_SkillKeeper::Start()
         pMsg->WriteBytes(pdwDuration, 4);
         m_pPeer->SendMsg(pMsg);
     }
-    pAction->dwStartTick = GetTickCount();
-    const RefSkill* pRow = pSkill;
-    if (pRow->Action_Overlap)
-        block.SetOverlapBits((DWORD)pRow->Action_Overlap, 0);
-    const DWORD* pOvl2 = pSkill->ParamValueAt(SKILLPTR_ovl2);
-    if (pOvl2)
-        block.SetOverlapBits(*pOvl2, 0);
-    EngageSkill(pOwner, pAction);
-    m_bActive = 1;
     return TRUE;
 }
 

@@ -117,7 +117,7 @@ char CIF_NPCWindow::OnCreate(int nParam)
 }
 
 // slot 23 (0x704100)
-int CIF_NPCWindow::SetVisible(unsigned char bVisible)
+INT_PTR CIF_NPCWindow::SetVisible(unsigned char bVisible)
 {
     if ( !bVisible )
     {

@@ -101,18 +101,18 @@ private:
     CIFSilkRecieveList& operator=(const CIFSilkRecieveList&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSilkRecieveList) == 0x4A4);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_bRequestPending)  == 0x428);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_abyPeriod)        == 0x430);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_byCategory)       == 0x433);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_anTotals)         == 0x434);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_apRows)           == 0x43C);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_pLastRow)         == 0x474);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_pList)            == 0x478);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_pTotalText)       == 0x484);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_apHeaders)        == 0x488);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_apPeriodCombos)   == 0x494);
-C_ASSERT(offsetof(CIFSilkRecieveList, m_pTitle)           == 0x4A0);
+C_ASSERT(sizeof(CIFSilkRecieveList) == (sizeof(void*) == 8 ? 1504 : 0x4A4));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_bRequestPending) == (sizeof(void*) == 8 ? 1280 : 0x428));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_abyPeriod) == (sizeof(void*) == 8 ? 1288 : 0x430));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_byCategory) == (sizeof(void*) == 8 ? 1291 : 0x433));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_anTotals) == (sizeof(void*) == 8 ? 1292 : 0x434));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_apRows) == (sizeof(void*) == 8 ? 1304 : 0x43C));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_pLastRow) == (sizeof(void*) == 8 ? 1416 : 0x474));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_pList) == (sizeof(void*) == 8 ? 1424 : 0x478));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_pTotalText) == (sizeof(void*) == 8 ? 1440 : 0x484));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_apHeaders) == (sizeof(void*) == 8 ? 1448 : 0x488));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_apPeriodCombos) == (sizeof(void*) == 8 ? 1472 : 0x494));
+C_ASSERT(offsetof(CIFSilkRecieveList, m_pTitle) == (sizeof(void*) == 8 ? 1496 : 0x4A0));
 
 // 0x00EEC5A8: the CIFSilkRecieveList runtime-class record (defined in CIFSilkRecieveList.cpp).
 extern SGWndRuntimeClass g_CIFSilkRecieveListRuntimeClass;

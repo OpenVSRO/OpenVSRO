@@ -235,27 +235,6 @@ BOOL CBSClientDlg::OnInitDialog()
     SetIcon(m_hIcon, TRUE);
     SetIcon(m_hIcon, FALSE);
 
-    HANDLE hClientMutex = CreateMutexA(NULL, FALSE, "Silkroad Client");
-    if (GetLastError() == ERROR_ALREADY_EXISTS)
-    {
-        LString strText("Silkroad is already executed!!", 30);
-        MessageBox(strText.c_str(), "Silkroad Online", 0);
-        ReleaseAll();
-        theApp.ExitInstance();
-        exit(0);
-    }
-    CloseHandle(hClientMutex);
-
-    HANDLE hLauncherMutex = CreateMutexA(NULL, FALSE, "Silkroad Online Launcher");
-    if (GetLastError() == ERROR_ALREADY_EXISTS)
-    {
-        LString strText("Silkroad is already executed!!", 30);
-        MessageBox(strText.c_str(), "Silkroad Online", 0);
-        ReleaseAll();
-        theApp.ExitInstance();
-        exit(0);
-    }
-    SetLauncherMutex(hLauncherMutex);
     InitLauncherDir();
 
     if (!theApp.LoadMediaPk2())
@@ -277,16 +256,6 @@ BOOL CBSClientDlg::OnInitDialog()
     }
 
     InitClientPath();
-    if (!theApp.KillOtherLaunchers())
-    {
-        char szText[1024];
-        sprintf(szText, "Detected Abnormal Process..(System Error)");
-        MessageBox(szText, "Silkroad Online", MB_ICONEXCLAMATION);
-        ReleaseAll();
-        theApp.ExitInstance();
-        exit(0);
-    }
-
     SetWindowText("Silkroad Online Launcher");
     REF_RECT rcWindow = GetRefRect(REF_WINDOW);
     MoveWindow(rcWindow.nX, rcWindow.nY, rcWindow.nWidth, rcWindow.nHeight, TRUE);
@@ -796,16 +765,6 @@ void CBSClientDlg::CheckDirectX()
         return;
     }
 
-    // Tells the client that the launcher is ready; the handle stays open.
-    CreateMutexA(NULL, FALSE, "Ready");
-    if (GetLastError() == ERROR_ALREADY_EXISTS)
-    {
-        ::MessageBoxA(NULL, "Critical Error!! Mutex already created!!", "Silkroad Online",
-                    MB_ICONHAND);
-        ReleaseAll();
-        theApp.ExitInstance();
-        exit(0);
-    }
     DrawBackground();
     m_btnStart.ShowWindow(SW_SHOW);
     ::InvalidateRect(m_hWnd, NULL, FALSE);
@@ -959,20 +918,22 @@ void CBSClientDlg::OnBnClickedStart()
     char szWindow[LAUNCHER_HANDLE_TEXT_CAPACITY];
     LauncherWindowToText(GetSafeHwnd(), szWindow);
     char szCommandLine[1024];
-    sprintf(szCommandLine, "%s %s /%d %d %d", szClient, szWindow, g_byContentID, g_byDivision,
+    sprintf_s(szCommandLine, "\"%s\" %s /%d %d %d", szClient, szWindow, g_byContentID, g_byDivision,
             m_byGatewayID);
 
     PROCESS_INFORMATION pi;
-    if (!CreateProcessA(NULL, szCommandLine, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi))
+    if (!CreateProcessA(szClient, szCommandLine, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi))
     {
         DWORD dwError = GetLastError();
         char szText[256];
         FormatUiText(szText, sizeof(szText), "UILM_MSG_FAILED_EXECUTE_CLIENT", "d", dwError);
         ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONHAND);
+        m_btnStart.ShowWindow(SW_SHOW);
         return;
     }
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
+    PostMessage(WM_CLOSE);
 }
 
 void CBSClientDlg::OnDestroy()

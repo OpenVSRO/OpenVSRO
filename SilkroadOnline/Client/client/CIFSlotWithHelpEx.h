@@ -35,10 +35,10 @@ public:
     // extent at (0,0); accept.
     virtual char OnCreate(int nParam);
     // slot 26 (0x687DB0): forwarded to the parent window (tail call, same argument).
-    virtual void OnDragEnd(int nParam);
+    virtual void OnDragEnd(INT_PTR nParam);
     // slot 28 (0x687D80): asked on behalf of the hosted slot: the parent decides, with the slot as
     // the second argument and one more ancestor level.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x687CE0
@@ -60,8 +60,8 @@ private:
     CIFSlotWithHelpEx& operator=(const CIFSlotWithHelpEx&); // not defined
 };
 
-C_ASSERT(offsetof(CIFSlotWithHelpEx, m_pSlot) == 0x348);
-C_ASSERT(sizeof(CIFSlotWithHelpEx) == 0x34C);
+C_ASSERT(offsetof(CIFSlotWithHelpEx, m_pSlot) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(sizeof(CIFSlotWithHelpEx) == (sizeof(void*) == 8 ? 976 : 0x34C));
 
 // 0xEEA4D0: the CIFSlotWithHelpEx runtime-class record (defined in CIFSlotWithHelpEx.cpp).
 extern SGWndRuntimeClass g_CIFSlotWithHelpExRuntimeClass;

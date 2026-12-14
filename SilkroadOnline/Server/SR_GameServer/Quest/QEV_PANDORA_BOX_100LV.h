@@ -43,12 +43,12 @@ public:
     static IGObj* SpawnPandoraBox(GOBJ_ENTRY_POINT* pPos, IGObj* pPlayer);
 
     int                     m_nDaemonSerial;    // +2C0 the tick count of slot 21, +1 per daemon
-    std::map<int, DWORD>    m_mapLevelMob;      // +2C4 level -> reference object ID (sub_528020)
+    std::multimap<int, DWORD> m_mapLevelMob;      // +2C4 level -> reference object ID (sub_528020)
 };
 
-C_ASSERT(FIELD_OFFSET(CQEV_PANDORA_BOX_100LV, m_nDaemonSerial) == 0x2C0);
-C_ASSERT(FIELD_OFFSET(CQEV_PANDORA_BOX_100LV, m_mapLevelMob) == 0x2C4);
-C_ASSERT(sizeof(CQEV_PANDORA_BOX_100LV) == 0x2D0);
+C_ASSERT(FIELD_OFFSET(CQEV_PANDORA_BOX_100LV, m_nDaemonSerial) == (sizeof(void*) == 8 ? 960 : 0x2C0));
+C_ASSERT(FIELD_OFFSET(CQEV_PANDORA_BOX_100LV, m_mapLevelMob) == (sizeof(void*) == 8 ? 968 : 0x2C4));
+C_ASSERT(sizeof(CQEV_PANDORA_BOX_100LV) == (sizeof(void*) == 8 ? 984 : 0x2D0));
 
 // The global object (0xD239E0; dynamic initializer sub_872D50, chunk 140).
 extern CQEV_PANDORA_BOX_100LV g_QEV_PANDORA_BOX_100LV;

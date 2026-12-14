@@ -301,7 +301,7 @@ int CPetWindow::OnContextMenu(int nListID)
 // Selector 9: WORD summoned, WORD inventory, WORD chest (counts, in this order in the rows), then
 // per pet DWORD pet ID, DWORD character RefObjID, string name, BYTE state (bit 0 alive, bit 1
 // summoned), BYTE level, INT64 exp, WORD HGP, string rent end time.
-// Selector 10: BYTE count, then per item BYTE slot, DWORD RefItemID, INT64 serial, DWORD count or
+// Selector 10: BYTE count, then per item BYTE slot, DWORD RefItemID, INT64 ID, INT64 serial, DWORD count or
 // durability, string description.
 void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
 {
@@ -391,6 +391,7 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
         std::string strCodeName;
         std::string strDesc;
         DWORD dwRefItemID = 0;
+        __int64 nItemID = 0;
         __int64 nSerial = 0;
         DWORD dwCount;
         BYTE byItemCount;
@@ -406,6 +407,7 @@ void CPetWindow::ReadPetData(CMassiveMsg* pMassive, BYTE byKind)
             BYTE bySlot;
             UserDataReadBytes(*pMassive, &bySlot, 1);
             UserDataReadBytes(*pMassive, &dwRefItemID, 4);
+            UserDataReadBytes(*pMassive, &nItemID, 8);
             UserDataReadBytes(*pMassive, &nSerial, 8);
             UserDataReadBytes(*pMassive, &dwCount, 4);
             UserDataReadText(*pMassive, strDesc);

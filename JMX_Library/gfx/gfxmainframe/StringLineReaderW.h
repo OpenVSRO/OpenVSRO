@@ -70,7 +70,7 @@ public:
     BOOL                m_bSkipBlanks;      // +38 NextNonEmptyLine ignores leading blanks
 };
 
-C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_Line) == 0x14);
-C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_bEnd) == 0x28);
-C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_bSingleBreaks) == 0x34);
-C_ASSERT(sizeof(CStringLineReaderW) == 0x3C);
+C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_Line) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_bEnd) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_bSingleBreaks) == (sizeof(void*) == 8 ? 76 : 0x34));
+C_ASSERT(sizeof(CStringLineReaderW) == (sizeof(void*) == 8 ? 88 : 0x3C));

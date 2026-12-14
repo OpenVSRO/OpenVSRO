@@ -23,7 +23,7 @@ public:
     void Initialize() {}
 };
 
-C_ASSERT(sizeof(CPhysiqueModifier) == 4);
+C_ASSERT(sizeof(CPhysiqueModifier) == (sizeof(void*) == 8 ? 8 : 4));
 
 // Static singleton instance (0x111456C). A C++ file-scope object reproduces the original's CRT
 // static-init construction (stub 0xD7A6E0) and atexit destruction (stub 0xD7EA70).

@@ -74,8 +74,8 @@ private:
     CNIFTargetMenu& operator=(const CNIFTargetMenu&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFTargetMenu) == 0x7A0);
-C_ASSERT(offsetof(CNIFTargetMenu, abyUnused78C) == 0x78C);
+C_ASSERT(sizeof(CNIFTargetMenu) == (sizeof(void*) == 8 ? 2152 : 0x7A0));
+C_ASSERT(offsetof(CNIFTargetMenu, abyUnused78C) == (sizeof(void*) == 8 ? 2128 : 0x78C));
 
 // 0x00EE92B8: the CNIFTargetMenu runtime-class record (defined in CNIFTargetMenu.cpp).
 extern SGWndRuntimeClass g_CNIFTargetMenuRuntimeClass;

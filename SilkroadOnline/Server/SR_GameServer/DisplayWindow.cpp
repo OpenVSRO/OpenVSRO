@@ -343,8 +343,8 @@ BYTE CDisplayWindow::Create(HINSTANCE hInstance, HWND hParent)
     HDC hDC = GetDC(m_hWnd);
     m_hDC94 = CreateCompatibleDC(hDC);
     m_hMemDC = CreateCompatibleDC(hDC);
-    int cy = GetSystemMetrics(SM_CYSCREEN);
-    int cx = GetSystemMetrics(SM_CXSCREEN);
+    int cy = GetSystemMetrics(SM_CYFULLSCREEN);
+    int cx = GetSystemMetrics(SM_CXFULLSCREEN);
     m_hBitmap = CreateCompatibleBitmap(hDC, cx, cy);
     // The font size is read before the DC is released (the binary reads it afterwards).
     int nHeight = MulDiv(9, GetDeviceCaps(hDC, LOGPIXELSY), 72);
@@ -882,10 +882,11 @@ void CDisplayWindow::DrawCharacters(DISPLAY_DRAWER* pDrawer)
             {
                 const GOBJ_MOVE_INFO& move = pChar->m_Move;
                 float fParam24 = pChar->GetParam(0x18);
-                int nColor = move.bySpeedMode != 1 ? 5 : 8;
+                int nRunColor = move.bySpeedMode == 1 ? 8 : 5;
                 float fParam23 = pChar->GetParam(0x17);
-                if (StringCchPrintfA(m_szText2, 0x400, " ^%d%.2f,^%d%.2f", nColor,
-                                     (double)fParam23, nColor, (double)fParam24) != S_OK)
+                int nWalkColor = move.bySpeedMode == 0 ? 8 : 5;
+                if (StringCchPrintfA(m_szText2, 0x400, " ^%d%.2f,^%d%.2f", nWalkColor,
+                                     (double)fParam23, nRunColor, (double)fParam24) != S_OK)
                 {
                     BSAssertFail();
                 }

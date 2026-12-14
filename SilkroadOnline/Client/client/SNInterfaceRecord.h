@@ -51,18 +51,18 @@ struct SNInterfaceRecord
     BYTE     pad_11E[2];         // +0x11E
 };
 
-C_ASSERT(sizeof(SNInterfaceRecord) == 0x120);
-C_ASSERT(offsetof(SNInterfaceRecord, strName)         == 0x004);
-C_ASSERT(offsetof(SNInterfaceRecord, strTexture)      == 0x020);
-C_ASSERT(offsetof(SNInterfaceRecord, strFrameTexture) == 0x03C);
-C_ASSERT(offsetof(SNInterfaceRecord, strTypeName)     == 0x058);
-C_ASSERT(offsetof(SNInterfaceRecord, dw90)            == 0x090);
-C_ASSERT(offsetof(SNInterfaceRecord, nControlId)      == 0x0A0);
-C_ASSERT(offsetof(SNInterfaceRecord, dwTextColor)     == 0x0AC);
-C_ASSERT(offsetof(SNInterfaceRecord, byHAlign)        == 0x0B8);
-C_ASSERT(offsetof(SNInterfaceRecord, nTextureWidth)   == 0x0BC);
-C_ASSERT(offsetof(SNInterfaceRecord, wstrClassName)   == 0x0C4);
-C_ASSERT(offsetof(SNInterfaceRecord, wstrTextKey)     == 0x0E0);
-C_ASSERT(offsetof(SNInterfaceRecord, wstrLabel)       == 0x0FC);
-C_ASSERT(offsetof(SNInterfaceRecord, dw118)           == 0x118);
-C_ASSERT(offsetof(SNInterfaceRecord, bRootFlag)       == 0x11C);
+C_ASSERT(sizeof(SNInterfaceRecord) == (sizeof(void*) == 8 ? 328 : 0x120));
+C_ASSERT(offsetof(SNInterfaceRecord, strName) == (sizeof(void*) == 8 ? 8 : 0x004));
+C_ASSERT(offsetof(SNInterfaceRecord, strTexture) == (sizeof(void*) == 8 ? 40 : 0x020));
+C_ASSERT(offsetof(SNInterfaceRecord, strFrameTexture) == (sizeof(void*) == 8 ? 72 : 0x03C));
+C_ASSERT(offsetof(SNInterfaceRecord, strTypeName) == (sizeof(void*) == 8 ? 104 : 0x058));
+C_ASSERT(offsetof(SNInterfaceRecord, dw90) == (sizeof(void*) == 8 ? 168 : 0x090));
+C_ASSERT(offsetof(SNInterfaceRecord, nControlId) == (sizeof(void*) == 8 ? 184 : 0x0A0));
+C_ASSERT(offsetof(SNInterfaceRecord, dwTextColor) == (sizeof(void*) == 8 ? 196 : 0x0AC));
+C_ASSERT(offsetof(SNInterfaceRecord, byHAlign) == (sizeof(void*) == 8 ? 208 : 0x0B8));
+C_ASSERT(offsetof(SNInterfaceRecord, nTextureWidth) == (sizeof(void*) == 8 ? 212 : 0x0BC));
+C_ASSERT(offsetof(SNInterfaceRecord, wstrClassName) == (sizeof(void*) == 8 ? 224 : 0x0C4));
+C_ASSERT(offsetof(SNInterfaceRecord, wstrTextKey) == (sizeof(void*) == 8 ? 256 : 0x0E0));
+C_ASSERT(offsetof(SNInterfaceRecord, wstrLabel) == (sizeof(void*) == 8 ? 288 : 0x0FC));
+C_ASSERT(offsetof(SNInterfaceRecord, dw118) == (sizeof(void*) == 8 ? 320 : 0x118));
+C_ASSERT(offsetof(SNInterfaceRecord, bRootFlag) == (sizeof(void*) == 8 ? 324 : 0x11C));

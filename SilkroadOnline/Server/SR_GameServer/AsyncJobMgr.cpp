@@ -1,3 +1,4 @@
+#include "ServerFramework/ServerDataExtern.h"
 #include "SR_GameServer/AsyncJobMgr.h"
 
 #include <stdlib.h>
@@ -127,8 +128,10 @@ int AJStateChanger::Update(float fElapsed)
     if (m_fTimer > 0.0f)
         return 1;
     // The owner's game world and region (kept for AJ_STATE_TELEPORT).
-    DWORD dwWorldRegion;
-    m_pOwner->GetPosition((GOBJ_POSITION*)&dwWorldRegion);
+    GOBJ_POSITION ownerPosition;
+    m_pOwner->GetPosition(&ownerPosition);
+    DWORD dwWorldRegion = 0;
+    memcpy(&dwWorldRegion, &ownerPosition, sizeof(dwWorldRegion));
     switch (m_byType)
     {
     case AJ_STATE_SLOT124:
@@ -189,8 +192,8 @@ int AJStateChanger::Update(float fElapsed)
         {
         case AJ_TARGET_TOWN:
             pOwner->ReturnToTown(0);
-            // BUG(GS-005): 1 keeps the job; the town return runs again on every later pass.
-            return 1;
+            pOwner->SetTeleportState(0, 0, 0xFF, 0.0f, 0);
+            return 0;
         case AJ_TARGET_RECORD_48:
             if (!m_pTarget)
                 return 0;
@@ -241,7 +244,10 @@ int AJStateChanger::Update(float fElapsed)
         if (m_nTarget == AJ_TARGET_SLOT183)
             GObj_Cast(pOwner)->LeaveWorldReq();
         else if (wRegion)
+        {
+            LogPrintf(0,"Teleport dispatch: object=%u kind=%d worldLayer=%u region=%u x=%f y=%f z=%f",pOwner->GetGameID(),m_nTarget,dwWorldRegion,wRegion,vPos.x,vPos.y,vPos.z);
             GObj_Cast(pOwner)->MoveTo(&dwWorldRegion, wRegion, vPos.x, vPos.y, vPos.z, 2);
+        }
         pOwner->SetTeleportState(0, 0, 0xFF, 0.0f, 0);
         return 0;
     }

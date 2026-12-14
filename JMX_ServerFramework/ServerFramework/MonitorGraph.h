@@ -60,8 +60,8 @@ void MonitorGraph_StopUpdateThreadAndFreeCounters();
 // MonitorGraph_UpdateThreadProc (0x446960)
 DWORD WINAPI MonitorGraph_UpdateThreadProc(LPVOID pParam);
 
-// MonitorGraph_AddCounterLocked (0x446ab0): registers a counter of the caller (keeping 100
-// samples) and adds its graph to the view. Asserts if the ID is taken. Needs a server window.
+// MonitorGraph_AddCounterLocked (0x446ab0): takes ownership of a new counter, keeping
+// 100 samples. Failed registrations discard the new counter and preserve existing graphs.
 void MonitorGraph_AddCounterLocked(DWORD dwID, const char* pszName, MONITOR_COUNTER* pCounter);
 
 // MonitorGraph_RemoveCounterLocked (0x446bf0): unregisters the counter (not deleted) and removes

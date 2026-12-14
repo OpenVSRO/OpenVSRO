@@ -80,8 +80,8 @@ BOOL CParty::HasMember(CUser* pUser)
 BOOL CParty::IsFull()
 {
     if (m_byType & 1)
-        return m_vecMember.size() == 8;
-    return m_vecMember.size() == 4;
+        return m_vecMember.size() >= 8;
+    return m_vecMember.size() >= 4;
 }
 
 WORD CParty::InitWithTwoMembers(CUser* pMaster, DWORD dwID, CUser* pInvitee, BYTE byType)
@@ -108,13 +108,10 @@ WORD CParty::AddMember(CUser* pUser)
 
 int CParty::RemoveMemberAndNotify(CUser* pUser)
 {
-    if (m_vecMember.size() <= 2)
-        BSAssertFail();
-    pUser->GetPartyMemberInfo().Clear();
-
     std::vector<CUser*>::iterator it = std::find(m_vecMember.begin(), m_vecMember.end(), pUser);
-    if (it == m_vecMember.end())
+    if (!pUser || it == m_vecMember.end() || m_vecMember.size() <= 2)
         return (int)m_vecMember.size();
+    pUser->GetPartyMemberInfo().Clear();
 
     DWORD dwEntryID = pUser->GetMatchEntryID();
     m_vecMember.erase(it);
@@ -123,8 +120,13 @@ int CParty::RemoveMemberAndNotify(CUser* pUser)
     if (dwEntryID)
     {
         PartyRegData* pEntry = GetSingleton_CPartyManager()->FindMatchEntry(dwEntryID);
-        if (!pEntry)
-            BSAssertFail();
+        if (!pEntry || pEntry->m_dwMasterJID != pUser->GetJID())
+        {
+            pUser->SetMatchEntryID(0);
+            return (int)m_vecMember.size();
+        }
+        if (pEntry->m_pParty != this)
+            return (int)m_vecMember.size();
         pEntry->m_dwMasterJID = pMaster->GetJID();
         pMaster->SetMatchEntryID(dwEntryID);
         pUser->SetMatchEntryID(0);
@@ -182,9 +184,11 @@ BOOL PartyRegData::WriteToMsg(CMsg* pMsg)
     if (!this)
         BSAssertFail();
     CUser* pMaster = GetSingleton_CClientManager()->FindUserByJID(m_dwMasterJID);
-    if (!pMaster)
+    if (!pMaster || pMaster->GetMatchEntryID() != m_dwID)
         return FALSE;
-    *pMsg << m_dwID << m_dwRegTime;
+    if (m_pParty && (!m_dwPartyID || m_pParty->m_dwID != m_dwPartyID ||
+                     m_pParty->m_dwMasterJID != m_dwMasterJID))
+        return FALSE;
 
     const char* pszName;
     if (m_byPurpose == 2 || m_byPurpose == 3)
@@ -211,7 +215,8 @@ BOOL PartyRegData::WriteToMsg(CMsg* pMsg)
     {
         pszName = pMaster->GetCharName();
     }
-    *pMsg << pszName;
+    // Resolve both masters before writing any part of a list entry.
+    *pMsg << m_dwID << m_dwRegTime << pszName;
 
     BYTE byCount = m_pParty ? (BYTE)m_pParty->m_vecMember.size() : 1;
     *pMsg << pMaster->GetCountry() << byCount << m_byPartyType << m_byPurpose << m_byMinLevel
@@ -225,6 +230,7 @@ BOOL PartyRegData::WriteToMsg(CMsg* pMsg)
 CPartyManager::CPartyManager()
 {
     m_dwPartyIDCounter = 0;
+    m_dwMatchSerial = 0;
 }
 
 CPartyManager::~CPartyManager()
@@ -277,6 +283,8 @@ CMsg* CPartyManager::MakeNotify3864(BYTE bySubType)
 CMsg* CPartyManager::MakeReplyB866(DWORD dwRequestID)
 {
     CMsg* pMsg = g_pNetEngine->AllocMsg(FALSE);
+    if (!pMsg)
+        return NULL;
     pMsg->SetOpcode(MSG_PARTY_ACK);
     *pMsg << dwRequestID;
     return pMsg;
@@ -351,12 +359,16 @@ void CPartyManager::DisbandParty(DWORD dwPartyID)
     SendToShardAndFree(pNotify, 0);
 
     CUser* pMaster = GetSingleton_CClientManager()->FindUserByJID(pParty->m_dwMasterJID);
-    if (pMaster && pMaster->GetMatchEntryID())
-    {
-        RemoveMatchEntry(pMaster, pMaster->GetMatchEntryID());
-        RebuildMatchListCache();
-    }
+    // Remove only this party's listing before returning the party to the pool.
+    PartyRegData* pListing = pMaster ? FindMatchEntry(pMaster->GetMatchEntryID()) : NULL;
+    if (pListing && pListing->m_pParty == pParty && pListing->m_dwPartyID == dwPartyID &&
+        pListing->m_dwMasterJID == pMaster->GetJID())
+        OnCharLogout(pMaster, pListing->m_dwID);
+    else if (pMaster && !pListing)
+        pMaster->SetMatchEntryID(0);
     pParty->Clear();
+    if (!pMaster)
+        RebuildMatchListCache();
     m_PartyPool.Free(pParty);
     m_hashParty.erase(it);
 }
@@ -400,6 +412,11 @@ void CPartyManager::OnCreateParty(CMsg* pMsg)
     BYTE byMatchType;
     *pMsg >> dwRequestID >> byMatchType;
     CMsg* pReply = MakeReplyB866(dwRequestID);
+    if (!pReply)
+    {
+        pMsg->SkipRemaining();
+        return;
+    }
 
     sPartyMemberInfo infoMaster;
     sPartyMemberInfo infoInvitee;
@@ -407,6 +424,7 @@ void CPartyManager::OnCreateParty(CMsg* pMsg)
     infoInvitee.Read(pMsg);
     CUser* pMaster = GetSingleton_CClientManager()->FindUserByJID(infoMaster.m_dwID);
     CUser* pInvitee = GetSingleton_CClientManager()->FindUserByJID(infoInvitee.m_dwID);
+    PartyRegData* pListing = pMaster ? FindMatchEntry(pMaster->GetMatchEntryID()) : NULL;
     if (!pMaster || !pInvitee)
     {
         dwResult = PARTY_ERR_NO_USER;
@@ -424,7 +442,12 @@ void CPartyManager::OnCreateParty(CMsg* pMsg)
         dwResult = PARTY_ERR_TYPE;
     }
     else if (pMaster->GetMatchEntryID() &&
-             FindMatchEntry(pMaster->GetMatchEntryID())->m_byPartyType != byMatchType)
+             (!pListing || pListing->m_dwMasterJID != pMaster->GetJID()))
+    {
+        pMaster->SetMatchEntryID(0);
+        dwResult = PARTY_ERR_NO_MATCH_ENTRY;
+    }
+    else if (pListing && pListing->m_byPartyType != byMatchType)
     {
         dwResult = PARTY_ERR_MATCH_TYPE;
     }
@@ -444,13 +467,10 @@ void CPartyManager::OnCreateParty(CMsg* pMsg)
         {
             if (!pParty)
                 BSAssertFail();
-            if (pMaster->GetMatchEntryID())
+            if (pListing)
             {
-                PartyRegData* pEntry = FindMatchEntry(pMaster->GetMatchEntryID());
-                if (!pEntry)
-                    BSAssertFail();
-                pEntry->m_pParty = pParty;
-                pEntry->m_dwPartyID = pParty->m_dwID;
+                pListing->m_pParty = pParty;
+                pListing->m_dwPartyID = pParty->m_dwID;
                 RebuildMatchListCache();
             }
             *pReply << (BYTE)1 << pParty->m_dwID;
@@ -480,6 +500,11 @@ void CPartyManager::OnJoinParty(CMsg* pMsg)
     DWORD dwPartyID;
     *pMsg >> dwResult >> dwPartyID;     // the request ID, then the result code in the same slot
     CMsg* pReply = MakeReplyB866(dwResult);
+    if (!pReply)
+    {
+        pMsg->SkipRemaining();
+        return;
+    }
 
     CParty* pParty = FindParty(dwPartyID);
     if (!pParty)
@@ -584,7 +609,7 @@ void CPartyManager::RemoveMember(DWORD dwPartyID, DWORD dwJID, BYTE byReason)
     CUser* pMember = pParty->FindMemberByJID(dwJID);
     if (!pMember)
         return;
-    if (pParty->m_vecMember.size() == 2)
+    if (pParty->m_vecMember.size() <= 2)
     {
         DisbandParty(dwPartyID);
         return;
@@ -602,6 +627,9 @@ WORD CPartyManager::OnPartyMatchJoinRequest(DWORD dwRequesterJID, DWORD dwOpcode
     if (!pRequester)
         return 2;
     trs_party_job* pJob = trs_party_job_Alloc();
+    if (!pJob)
+        return 2;
+    PartyRegData* pPendingEntry = NULL;
     WORD wResult;
 
     if ((WORD)dwOpcode == MSG_PARTY_MATCH_JOIN_REQ)
@@ -628,6 +656,11 @@ WORD CPartyManager::OnPartyMatchJoinRequest(DWORD dwRequesterJID, DWORD dwOpcode
         CParty* pParty = pEntry->m_pParty;
         if (pParty)
         {
+            if (pParty->m_dwID != pEntry->m_dwPartyID || pParty->m_dwMasterJID != pEntry->m_dwMasterJID)
+            {
+                wResult = PARTY_ERR_NO_MATCH_ENTRY;
+                goto release;
+            }
             if (pParty->IsFull())
             {
                 wResult = (pParty->m_byType & 1) ? PARTY_ERR_FULL_8 : PARTY_ERR_FULL_4;
@@ -668,6 +701,7 @@ WORD CPartyManager::OnPartyMatchJoinRequest(DWORD dwRequesterJID, DWORD dwOpcode
             wResult = PARTY_ERR_NO_MASTER;
             goto release;
         }
+        pPendingEntry = pEntry;
         pEntry->m_bJoinPending = 1;
         pJob->Init(dwRequesterJID, (WORD)dwOpcode, pEntry->m_dwMasterJID, 15.0f, 0, 0);
         pJob->m_dwTargetSessionID = pEntryMaster->GetSessionID();
@@ -713,6 +747,8 @@ WORD CPartyManager::OnPartyMatchJoinRequest(DWORD dwRequesterJID, DWORD dwOpcode
 
     if (GetSingleton_COverlappedJobMgr()->StartJob(pJob, pRequester, pMsg))
         return 1;
+    if (pPendingEntry)
+        pPendingEntry->m_bJoinPending = 0;
     pJob->Release();
     return 2;
 
@@ -723,6 +759,11 @@ release:
 
 void CPartyManager::OnPartyMatchJoinAnswer(trs_party_job* pJob, BYTE byAnswer)
 {
+    // The transaction ends even if a user left or the party can no longer accept members.
+    PartyRegData* pEntry = FindMatchEntry(pJob->m_Info.m_dwPartyID);
+    if (pEntry)
+        pEntry->m_bJoinPending = 0;
+
     if (byAnswer != 1)
     {
         if (byAnswer != 0 && byAnswer != 2)
@@ -732,12 +773,7 @@ void CPartyManager::OnPartyMatchJoinAnswer(trs_party_job* pJob, BYTE byAnswer)
         }
         CUser* pRequester = GetSingleton_CClientManager()->FindUserByJID(pJob->m_dwRequesterJID);
         if (pRequester)
-        {
             SendMatchJoinResult(pRequester->GetSessionID(), pRequester->GetJID(), 1, byAnswer);
-            PartyRegData* pEntry = FindMatchEntry(pJob->m_Info.m_dwPartyID);
-            if (pEntry)
-                pEntry->m_bJoinPending = 0;
-        }
         return;
     }
 
@@ -756,20 +792,28 @@ void CPartyManager::OnPartyMatchJoinAnswer(trs_party_job* pJob, BYTE byAnswer)
         return;
     }
 
-    // BUG(SM-242): the failures below leave the entry's join-pending flag set.
-    PartyRegData* pEntry = FindMatchEntry(pJob->m_Info.m_dwPartyID);
-    if (!pEntry)
+    // The requester or the listing may have changed during the 15-second wait.
+    WORD wError = 0;
+    if (!pEntry || pEntry->m_dwMasterJID != pJob->m_dwTargetJID ||
+        pMaster->GetMatchEntryID() != pEntry->m_dwID)
+        wError = PARTY_ERR_NO_MATCH_ENTRY;
+    else if (pUser->GetPartyMemberInfo().m_dwPartyID)
+        wError = PARTY_ERR_TARGET_IN_PARTY;
+    else if (pUser->GetMatchEntryID())
+        wError = PARTY_ERR_HAS_MATCH_ENTRY;
+    else if (pEntry->m_dwPartyID != pMaster->GetPartyMemberInfo().m_dwPartyID)
+        wError = PARTY_ERR_NO_PARTY;
+    if (wError)
     {
-        SendMatchJoinResult(pUser->GetSessionID(), pUser->GetJID(), 2, PARTY_ERR_NO_MATCH_ENTRY);
-        SendMatchJoinResult(pMaster->GetSessionID(), pMaster->GetJID(), 2,
-                            PARTY_ERR_NO_MATCH_ENTRY);
+        SendMatchJoinResult(pUser->GetSessionID(), pUser->GetJID(), 2, wError);
+        SendMatchJoinResult(pMaster->GetSessionID(), pMaster->GetJID(), 2, wError);
         return;
     }
 
     if (pMaster->GetPartyMemberInfo().m_dwPartyID)
     {
         CParty* pParty = FindParty(pMaster->GetPartyMemberInfo().m_dwPartyID);
-        if (!pParty)
+        if (!pParty || pParty != pEntry->m_pParty || pParty->m_dwMasterJID != pMaster->GetJID())
         {
             SendMatchJoinResult(pUser->GetSessionID(), pUser->GetJID(), 2, PARTY_ERR_NO_PARTY);
             SendMatchJoinResult(pMaster->GetSessionID(), pMaster->GetJID(), 2,
@@ -785,7 +829,6 @@ void CPartyManager::OnPartyMatchJoinAnswer(trs_party_job* pJob, BYTE byAnswer)
         }
         pJob->m_Info.m_Member.m_dwPartyID = pParty->m_dwID;
         PartyMemberInfo_Copy(&pUser->GetPartyMemberInfo(), &pJob->m_Info.m_Member);
-        pEntry->m_bJoinPending = 0;
         SendMatchJoinResult(pUser->GetSessionID(), pUser->GetJID(), 1, byAnswer);
         SendMatchJoinResult(pMaster->GetSessionID(), pMaster->GetJID(), 1, byAnswer);
         CMsg* pNotify = MakeNotify3864(16);
@@ -808,10 +851,8 @@ void CPartyManager::OnPartyMatchJoinAnswer(trs_party_job* pJob, BYTE byAnswer)
     }
     pEntry->m_pParty = pParty;
     pEntry->m_dwPartyID = pParty->m_dwID;
-    pEntry->m_bJoinPending = 0;
     SendMatchJoinResult(pUser->GetSessionID(), pUser->GetJID(), 1, byAnswer);
-    // BUG(SM-241): the master's notice carries the requester's JID, not the master's.
-    SendMatchJoinResult(pMaster->GetSessionID(), pUser->GetJID(), 1, byAnswer);
+    SendMatchJoinResult(pMaster->GetSessionID(), pMaster->GetJID(), 1, byAnswer);
     CMsg* pNotify = MakeNotify3864(15);
     pParty->WriteToMsg(pNotify);
     SendToShardAndFree(pNotify, 0);
@@ -901,7 +942,10 @@ void CPartyManager::OnRegisterPartyMatch(CMsg* pMsg)
     DWORD dwEntryID = 0;
     CMsg* pReply = MakeReplyB866(dwRequestID);
     if (!pReply)
-        BSAssertFail();
+    {
+        pMsg->SkipRemaining();
+        return;
+    }
 
     CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
     if (!pUser)
@@ -911,8 +955,13 @@ void CPartyManager::OnRegisterPartyMatch(CMsg* pMsg)
     }
     if (pUser->GetMatchEntryID())
     {
-        SendMatchError(pMsg, pReply, dwSessionID, PARTY_ERR_ENTRY_EXISTS);
-        return;
+        PartyRegData* pExisting = FindMatchEntry(pUser->GetMatchEntryID());
+        if (pExisting && pExisting->m_dwMasterJID == dwJID)
+        {
+            SendMatchError(pMsg, pReply, dwSessionID, PARTY_ERR_ENTRY_EXISTS);
+            return;
+        }
+        pUser->SetMatchEntryID(0);
     }
     settings.ReadFromMsg(pMsg);
 
@@ -957,7 +1006,10 @@ void CPartyManager::OnModifyPartyMatch(CMsg* pMsg)
     PartyRegData settings;
     CMsg* pReply = MakeReplyB866(dwRequestID);
     if (!pReply)
-        BSAssertFail();
+    {
+        pMsg->SkipRemaining();
+        return;
+    }
 
     CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
     if (!pUser)
@@ -988,7 +1040,10 @@ void CPartyManager::OnDeletePartyMatch(CMsg* pMsg)
     *pMsg >> dwRequestID >> dwJID >> dwEntryID;
     CMsg* pReply = MakeReplyB866(dwRequestID);
     if (!pReply)
-        BSAssertFail();
+    {
+        pMsg->SkipRemaining();
+        return;
+    }
 
     CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
     if (!pUser)
@@ -1015,13 +1070,27 @@ void CPartyManager::OnPartyMatchList(CMsg* pMsg)
     *pMsg >> dwRequestID >> dwJID >> byPage;
     CMsg* pReply = MakeReplyB866(dwRequestID);
     if (!pReply)
-        BSAssertFail();
+    {
+        pMsg->SkipRemaining();
+        return;
+    }
 
     CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
     if (!pUser)
     {
         SendMatchError(pMsg, pReply, dwSessionID, PARTY_ERR_NO_USER);
         return;
+    }
+
+    // Rebuilding can discard stale listings. Resolve the user's entry afterwards.
+    if (m_vecMatchListCache.empty() && !m_mapMatchEntry.empty())
+    {
+        RebuildMatchListCache();
+        if (m_vecMatchListCache.empty() && !m_mapMatchEntry.empty())
+        {
+            SendMatchError(pMsg, pReply, dwSessionID, 2);
+            return;
+        }
     }
 
     // The entry of the user, or the one of its party's master, goes in front of the page.
@@ -1037,7 +1106,10 @@ void CPartyManager::OnPartyMatchList(CMsg* pMsg)
         }
         CUser* pMaster = GetSingleton_CClientManager()->FindUserByJID(pParty->m_dwMasterJID);
         if (!pMaster)
-            BSAssertFail();
+        {
+            SendMatchError(pMsg, pReply, dwSessionID, PARTY_ERR_NO_MASTER);
+            return;
+        }
         dwEntryID = pMaster->GetMatchEntryID();
     }
     if (dwEntryID)
@@ -1068,16 +1140,11 @@ void CPartyManager::OnPartyMatchList(CMsg* pMsg)
         if (pPage->m_nCapacity >= MSG_HEADER_SIZE)
             pPage->m_wReadPos = MSG_HEADER_SIZE;
         BYTE byCount = (BYTE)pPage->GetOpcode();
-        if (pOwnEntry)
-        {
-            ++byCount;
-            *pReply << (BYTE)1 << (BYTE)dwPages << byPage << byCount;
-            pOwnEntry->WriteToMsg(pReply);
-        }
-        else
-        {
-            *pReply << (BYTE)1 << (BYTE)dwPages << byPage << byCount;
-        }
+        *pReply << (BYTE)1 << (BYTE)dwPages << byPage;
+        WORD wCountPos = pReply->GetWritePos();
+        *pReply << byCount;
+        if (pOwnEntry && pOwnEntry->WriteToMsg(pReply))
+            pReply->m_pData[wCountPos] = (BYTE)(byCount + 1);
         pReply->CopyPayloadFrom(pPage, 1);
     }
     SendAndRelease(dwSessionID, pReply);
@@ -1104,7 +1171,7 @@ WORD CPartyManager::RegisterMatchEntryForParty(DWORD* pdwEntryID, CUser* pUser,
 
     PartyRegData* pEntry = m_MatchEntryPool.Alloc();
     if (!pEntry)
-        BSAssertFail();
+        return 2;
     pEntry->m_byPartyType = pParty->m_byType;
     pEntry->m_byPurpose = pSettings->m_byPurpose;
     pEntry->m_byMinLevel = pSettings->m_byMinLevel;
@@ -1132,7 +1199,7 @@ WORD CPartyManager::AddMatchEntry(DWORD* pdwEntryID, const PartyRegData* pSettin
 
     PartyRegData* pEntry = m_MatchEntryPool.Alloc();
     if (!pEntry)
-        BSAssertFail();
+        return 2;
     pEntry->m_byPartyType = pSettings->m_byPartyType;
     pEntry->m_byPurpose = pSettings->m_byPurpose;
     pEntry->m_byMinLevel = pSettings->m_byMinLevel;
@@ -1204,11 +1271,16 @@ void CPartyManager::OnCharLogout(CUser* pUser, DWORD dwEntryID)
     RebuildMatchListCache();
 }
 
+static void ClearMatchPages(std::vector<CMsg*>& pages)
+{
+    for (size_t i = 0; i < pages.size(); ++i)
+        g_pNetEngine->ReleaseMsg(pages[i]);
+    pages.clear();
+}
+
 void CPartyManager::RebuildMatchListCache()
 {
-    for (DWORD i = 0; i < m_vecMatchListCache.size(); ++i)
-        g_pNetEngine->ReleaseMsg(m_vecMatchListCache[i]);
-    m_vecMatchListCache.clear();
+    ClearMatchPages(m_vecMatchListCache);
 
     DWORD dwLeft = (DWORD)m_mapMatchEntry.size();
     if (!dwLeft)
@@ -1224,21 +1296,27 @@ void CPartyManager::RebuildMatchListCache()
         {
             pPage = g_pNetEngine->AllocMsg(FALSE);
             if (!pPage)
-                BSAssertFail();
+            {
+                // Never advertise a partial page count. Retry on the next list request.
+                ClearMatchPages(m_vecMatchListCache);
+                return;
+            }
         }
         PartyRegData* pEntry = it->second;
         if (!pEntry)
             BSAssertFail();
         PartyMatchMap::iterator itNext = it;
         ++itNext;
-        // BUG(SM-271): an entry that fails after writing its ID and time stays in the page.
         if (pEntry->WriteToMsg(pPage) == TRUE)
         {
             ++byCount;
         }
         else
         {
-            // The master keeps the entry ID (CUser +0x24C).
+            // A stale listing must not block the owner from registering again.
+            CUser* pMaster = GetSingleton_CClientManager()->FindUserByJID(pEntry->m_dwMasterJID);
+            if (pMaster && pMaster->GetMatchEntryID() == pEntry->m_dwID)
+                pMaster->SetMatchEntryID(0);
             FreeMatchEntry(m_MatchEntryPool, pEntry);
             m_mapMatchEntry.erase(it);
         }
@@ -1246,8 +1324,15 @@ void CPartyManager::RebuildMatchListCache()
         it = itNext;
         if (byCount == 23 || !dwLeft)
         {
-            pPage->SetOpcode(byCount);
-            m_vecMatchListCache.push_back(pPage);
+            if (byCount)
+            {
+                pPage->SetOpcode(byCount);
+                m_vecMatchListCache.push_back(pPage);
+            }
+            else
+            {
+                g_pNetEngine->ReleaseMsg(pPage);
+            }
             pPage = NULL;
             byCount = 0;
         }

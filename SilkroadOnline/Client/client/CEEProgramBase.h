@@ -30,6 +30,6 @@ public:
     CEEGlobalData*      m_pGlobalData;  // +0x08 the owning effect's global data
 };
 
-C_ASSERT(sizeof(CEEProgramBase) == 0x0C);
-C_ASSERT(offsetof(CEEProgramBase, m_pRegistry)   == 0x04);
-C_ASSERT(offsetof(CEEProgramBase, m_pGlobalData) == 0x08);
+C_ASSERT(sizeof(CEEProgramBase) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CEEProgramBase, m_pRegistry) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CEEProgramBase, m_pGlobalData) == (sizeof(void*) == 8 ? 16 : 0x08));

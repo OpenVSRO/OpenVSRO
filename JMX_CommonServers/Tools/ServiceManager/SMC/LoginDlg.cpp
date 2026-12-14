@@ -7,8 +7,9 @@ using ServerFramework::CWin32Dialog;
 
 // 0x403F50
 CLoginDlg::CLoginDlg(HINSTANCE hInstance)
-    : CWin32Dialog((UINT)(UINT_PTR)hInstance, IDD_LOGIN, NULL)
 {
+    m_hInstance = hInstance;
+    m_dwParam = IDD_LOGIN;
 }
 
 // 0x404020

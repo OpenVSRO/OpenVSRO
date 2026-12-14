@@ -22,4 +22,4 @@ public:
     static const SEERuntimeClass classCEEObject;
 };
 
-C_ASSERT(sizeof(CEEObject) == 4);   // vptr only; no data member is accessed by any body
+C_ASSERT(sizeof(CEEObject) == (sizeof(void*) == 8 ? 8 : 4));   // vptr only; no data member is accessed by any body

@@ -5,6 +5,8 @@ Common
 {
     Certification "127.0.0.1", 15880
     CrashReportURL "off"
+    ReportPackets 0
+    BillingAccountDatabase "SRO_VT_ACCOUNT"
 }
 GlobalManager
 {
@@ -28,7 +30,7 @@ GatewayServer
     IBUVQueueReserveCount 20000
     IBUVQueuePrepareRatio 0.05
     IBUVFailureIPTolerance 0
-    IBUVStringSize 1
+    IBUVStringSize 6
     IBUVCharacterSet "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 }
 FarmManager
@@ -46,7 +48,6 @@ AgentServer
 SR_GameServer
 {
     Certification "127.0.0.1", 15882
-    SilkDataHashKey "REPLACE_FROM_YOUR_OWN_GAMESERVER_BINARY"
     SockTCPCount 10
     ExpRatio 100
     ExpRatioParty 100
@@ -57,7 +58,7 @@ SR_GameServer
 SR_ShardManager
 {
     Certification "127.0.0.1", 15882
-    BILLING_SERVER_URL "http://127.0.0.1:8080/"
+
     CREST_FTP_URL "ftp://127.0.0.1/"
     LOCALE LOCALE_ENGLISH
 }

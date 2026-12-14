@@ -105,14 +105,14 @@ private:
     CIFCameraDataWnd& operator=(const CIFCameraDataWnd&); // not defined
 };
 
-C_ASSERT(offsetof(CIFCameraDataWnd, m_fInTime)       == 0x36C);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_fTime)         == 0x370);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_wRegionId)     == 0x374);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_vLookAt)       == 0x378);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_afTrack)       == 0x384);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_vecControls)   == 0x394);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_pCameraObject) == 0x3A4);
-C_ASSERT(sizeof(CIFCameraDataWnd) == 0x3A8);
+C_ASSERT(offsetof(CIFCameraDataWnd, m_fInTime) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFCameraDataWnd, m_fTime) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFCameraDataWnd, m_wRegionId) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFCameraDataWnd, m_vLookAt) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFCameraDataWnd, m_afTrack) == (sizeof(void*) == 8 ? 1032 : 0x384));
+C_ASSERT(offsetof(CIFCameraDataWnd, m_vecControls) == (sizeof(void*) == 8 ? 1048 : 0x394));
+C_ASSERT(offsetof(CIFCameraDataWnd, m_pCameraObject) == (sizeof(void*) == 8 ? 1072 : 0x3A4));
+C_ASSERT(sizeof(CIFCameraDataWnd) == (sizeof(void*) == 8 ? 1080 : 0x3A8));
 
 // 0x00EE7818: the CIFCameraDataWnd runtime-class record (defined in CIFCameraDataWnd.cpp).
 extern SGWndRuntimeClass g_CIFCameraDataWndRuntimeClass;

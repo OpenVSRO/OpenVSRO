@@ -48,7 +48,7 @@ public:
 
 C_ASSERT(FIELD_OFFSET(CRefShopGroupData, wGroupID)    == 0x04);
 C_ASSERT(FIELD_OFFSET(CRefShopGroupData, strCodeName) == 0x08);
-C_ASSERT(FIELD_OFFSET(CRefShopGroupData, dwNpcID)     == 0x24);
-C_ASSERT(FIELD_OFFSET(CRefShopGroupData, bItemMall)   == 0x28);
-C_ASSERT(FIELD_OFFSET(CRefShopGroupData, vecShops)    == 0x2C);
-C_ASSERT(sizeof(CRefShopGroupData) == 0x3C);
+C_ASSERT(FIELD_OFFSET(CRefShopGroupData, dwNpcID) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(FIELD_OFFSET(CRefShopGroupData, bItemMall) == (sizeof(void*) == 8 ? 44 : 0x28));
+C_ASSERT(FIELD_OFFSET(CRefShopGroupData, vecShops) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(sizeof(CRefShopGroupData) == (sizeof(void*) == 8 ? 72 : 0x3C));

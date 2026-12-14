@@ -35,7 +35,7 @@ struct SStructNameRecord
     LWString  strText78;           // +0x78
 };
 
-C_ASSERT(offsetof(SStructNameRecord, wValue20) == 0x20);
-C_ASSERT(offsetof(SStructNameRecord, strNameKey) == 0x24);
-C_ASSERT(offsetof(SStructNameRecord, strText78) == 0x78);
-C_ASSERT(sizeof(SStructNameRecord) == 0x94);
+C_ASSERT(offsetof(SStructNameRecord, wValue20) == 32);
+C_ASSERT(offsetof(SStructNameRecord, strNameKey) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(SStructNameRecord, strText78) == (sizeof(void*) == 8 ? 136 : 0x78));
+C_ASSERT(sizeof(SStructNameRecord) == (sizeof(void*) == 8 ? 168 : 0x94));

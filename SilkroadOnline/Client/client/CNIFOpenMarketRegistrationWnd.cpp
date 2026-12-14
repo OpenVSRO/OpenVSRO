@@ -1,3 +1,4 @@
+#include "FmnTidGroupMapRecord.h"
 #include "CNIFOpenMarketRegistrationWnd.h"
 #include "CNIFOpenMarketRegistrationSlot.h"
 #include "CNIFOpenMarketRegistrationPriceMsgBox.h"
@@ -48,6 +49,7 @@ END_MSGMAP()
 
 // --- unported callees ---
 #include "TextUtil.h"   // FormatInt / FormatInt64Grouped / WStringLessNoCase
+#include "FmnTidGroupMapRecord.h"               // SFmnTidGroupMapRecord
 
 namespace
 {
@@ -150,7 +152,7 @@ void* CNIFOpenMarketRegistrationWnd::GetSharedDispatchMetadata()
 // slot 4 (0x5DCA00)
 int CNIFOpenMarketRegistrationWnd::ReturnMinusOneForArgument(void* pId)
 {
-    unsigned int nId = (unsigned int)pId;
+    const UINT_PTR nId = reinterpret_cast<UINT_PTR>(pId);
     if ( nId < CONTROL_FIRST_ROW || nId > CONTROL_FIRST_ROW + SLOT_COUNT - 1 )
         return -1;
     return CONTROL_FIRST_ROW;
@@ -163,7 +165,7 @@ char CNIFOpenMarketRegistrationWnd::OnCreate(int /*nParam*/)
 }
 
 // slot 28 (0x5E3FF0)
-char CNIFOpenMarketRegistrationWnd::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
+char CNIFOpenMarketRegistrationWnd::DefaultReject(CGWnd* pSource, INT_PTR arg2, int /*nDepth*/)
 {
     CObj* pTarget = reinterpret_cast<CObj*>(arg2);
     if ( pTarget && pTarget->IsKindOf(&g_CNIFOpenMarketRegistrationSlotRuntimeClass) )
@@ -568,8 +570,9 @@ void CNIFOpenMarketRegistrationWnd::SendRegistrations()
             BYTE    byItemSlot  = (BYTE)(slotItem.GetSlot() + INVENTORY_SLOT_OFFSET);
             DWORD   dwQuantity  = pRow->GetQuantity();
             DWORD   dwRefItemId = pRow->GetWaitingItemRefId();
-            // BUG(CL-2035): the original sends the address of the type group record, not its id.
-            DWORD   dwTypeGroup = reinterpret_cast<DWORD>(g_GlobalDataManager.FindFmnTidGroup(slotItem.GetRefObjData()->wTypeBits));
+            // The server reads the fixed-width group ID from the reference table.
+            const SFmnTidGroupMapRecord* group = g_GlobalDataManager.FindFmnTidGroup(slotItem.GetRefObjData()->wTypeBits);
+            DWORD dwTypeGroup = group ? static_cast<DWORD>(group->nTidGroupID) : 0;
             __int64 n64Price    = pRow->GetPrice();
             msg.WriteBytes(&byItemSlot, 1);
             msg.WriteBytes(&dwQuantity, 4);

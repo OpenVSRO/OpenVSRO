@@ -60,10 +60,10 @@ private:
     CNIFContributionSlot& operator=(const CNIFContributionSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFContributionSlot) == 0x4F0);
-C_ASSERT(offsetof(CNIFContributionSlot, m_pName)    == 0x4E4);
-C_ASSERT(offsetof(CNIFContributionSlot, m_pLevel) == 0x4E8);
-C_ASSERT(offsetof(CNIFContributionSlot, m_pDonatedPoints) == 0x4EC);
+C_ASSERT(sizeof(CNIFContributionSlot) == (sizeof(void*) == 8 ? 1432 : 0x4F0));
+C_ASSERT(offsetof(CNIFContributionSlot, m_pName) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
+C_ASSERT(offsetof(CNIFContributionSlot, m_pLevel) == (sizeof(void*) == 8 ? 1416 : 0x4E8));
+C_ASSERT(offsetof(CNIFContributionSlot, m_pDonatedPoints) == (sizeof(void*) == 8 ? 1424 : 0x4EC));
 
 // 0x00EE8730: the CNIFContributionSlot runtime-class record (defined in CNIFContributionSlot.cpp).
 extern SGWndRuntimeClass g_CNIFContributionSlotRuntimeClass;

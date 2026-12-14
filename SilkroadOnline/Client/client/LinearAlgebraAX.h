@@ -27,4 +27,4 @@ public:
     SDoublePoint GetCirclePoint(double x, double y, double cx, double cy, double dAngle);
 };
 
-C_ASSERT(sizeof(CLinearAlgebraAX) == 4);
+C_ASSERT(sizeof(CLinearAlgebraAX) == (sizeof(void*) == 8 ? 8 : 4));

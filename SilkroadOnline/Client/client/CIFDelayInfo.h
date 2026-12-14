@@ -90,12 +90,12 @@ private:
     CIFDelayInfo& operator=(const CIFDelayInfo&); // not defined
 };
 
-C_ASSERT(sizeof(CIFDelayInfo) == 0x388);
-C_ASSERT(offsetof(CIFDelayInfo, m_dwRemaining) == 0x36C);
-C_ASSERT(offsetof(CIFDelayInfo, m_byKind) == 0x374);
-C_ASSERT(offsetof(CIFDelayInfo, m_dwArg) == 0x378);
-C_ASSERT(offsetof(CIFDelayInfo, m_pGauge) == 0x37C);
-C_ASSERT(offsetof(CIFDelayInfo, m_pCaption) == 0x384);
+C_ASSERT(sizeof(CIFDelayInfo) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFDelayInfo, m_dwRemaining) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFDelayInfo, m_byKind) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFDelayInfo, m_dwArg) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFDelayInfo, m_pGauge) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFDelayInfo, m_pCaption) == (sizeof(void*) == 8 ? 1040 : 0x384));
 
 // 0x00EEC1C8: the CIFDelayInfo runtime-class record (defined in CIFDelayInfo.cpp).
 struct SGWndRuntimeClass;

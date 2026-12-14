@@ -47,10 +47,10 @@ public:
     static const SEERuntimeClass classCEFCScaleGraph;
 };
 
-C_ASSERT(sizeof(CEFCScaleGraph::AxisGraph) == 0x18);
-C_ASSERT(offsetof(CEFCScaleGraph, m_pScaleGraph) == 0x14);
-C_ASSERT(offsetof(CEFCScaleGraph, m_graphX)      == 0x18);
-C_ASSERT(offsetof(CEFCScaleGraph, m_graphY)      == 0x30);
-C_ASSERT(offsetof(CEFCScaleGraph, m_graphZ)      == 0x48);
-C_ASSERT(offsetof(CEFCScaleGraph, m_fValue60)    == 0x60);
-C_ASSERT(sizeof(CEFCScaleGraph) == 0x68);
+C_ASSERT(sizeof(CEFCScaleGraph::AxisGraph) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(CEFCScaleGraph, m_pScaleGraph) == (sizeof(void*) == 8 ? 40 : 0x14));
+C_ASSERT(offsetof(CEFCScaleGraph, m_graphX) == (sizeof(void*) == 8 ? 48 : 0x18));
+C_ASSERT(offsetof(CEFCScaleGraph, m_graphY) == (sizeof(void*) == 8 ? 80 : 0x30));
+C_ASSERT(offsetof(CEFCScaleGraph, m_graphZ) == (sizeof(void*) == 8 ? 112 : 0x48));
+C_ASSERT(offsetof(CEFCScaleGraph, m_fValue60) == (sizeof(void*) == 8 ? 144 : 0x60));
+C_ASSERT(sizeof(CEFCScaleGraph) == (sizeof(void*) == 8 ? 152 : 0x68));

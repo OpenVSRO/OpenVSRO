@@ -14,11 +14,11 @@ struct SStateHandlerSlot
     BYTE  byState;      // +0x00 the state number (TryEnterState)
     BYTE  abyPad01[3];  // +0x01
     DWORD dwData04;     // +0x04 handler data
-    int   nParam;       // +0x08 the entry parameter (TryEnterState)
+    INT_PTR   nParam;       // +0x08 the entry parameter (TryEnterState)
     DWORD dwData0C;     // +0x0C handler data
     int   nTimer;       // +0x10 -1 after construction
 };
 
-C_ASSERT(sizeof(SStateHandlerSlot) == 0x14);
-C_ASSERT(offsetof(SStateHandlerSlot, nParam) == 0x08);
-C_ASSERT(offsetof(SStateHandlerSlot, nTimer) == 0x10);
+C_ASSERT(sizeof(SStateHandlerSlot) == (sizeof(void*) == 8 ? 24 : 0x14));
+C_ASSERT(offsetof(SStateHandlerSlot, nParam) == 8);
+C_ASSERT(offsetof(SStateHandlerSlot, nTimer) == (sizeof(void*) == 8 ? 20 : 0x10));

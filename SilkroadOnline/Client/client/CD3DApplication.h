@@ -172,29 +172,29 @@ public:
     DWORD                 m_dwReserved348;             // +0x348 constructor 0, no other access
 };
 
-C_ASSERT(offsetof(CD3DApplication, m_d3dEnumeration)           == 0x004);
-C_ASSERT(offsetof(CD3DApplication, m_d3dSettings)              == 0x034);
-C_ASSERT(offsetof(CD3DApplication, m_bWindowed)                == 0x0A0);
-C_ASSERT(offsetof(CD3DApplication, m_bSingleStep)              == 0x0A9);
-C_ASSERT(offsetof(CD3DApplication, m_d3dpp)                    == 0x0AC);
-C_ASSERT(offsetof(CD3DApplication, m_hWnd)                     == 0x0E4);
-C_ASSERT(offsetof(CD3DApplication, m_pD3D)                     == 0x0F0);
-C_ASSERT(offsetof(CD3DApplication, m_pd3dDevice)               == 0x0F4);
-C_ASSERT(offsetof(CD3DApplication, m_d3dCaps)                  == 0x0F8);
-C_ASSERT(offsetof(CD3DApplication, m_d3dsdBackBuffer)          == 0x228);
-C_ASSERT(offsetof(CD3DApplication, m_dwCreateFlags)            == 0x248);
-C_ASSERT(offsetof(CD3DApplication, m_rcWindowBounds)           == 0x250);
-C_ASSERT(offsetof(CD3DApplication, m_rcWindowClient)           == 0x260);
-C_ASSERT(offsetof(CD3DApplication, m_fTime)                    == 0x270);
-C_ASSERT(offsetof(CD3DApplication, m_strDeviceStats)           == 0x27C);
-C_ASSERT(offsetof(CD3DApplication, m_strFrameStats)            == 0x2D6);
-C_ASSERT(offsetof(CD3DApplication, m_strWindowTitle)           == 0x330);
-C_ASSERT(offsetof(CD3DApplication, m_bShowCursorWhenFullscreen) == 0x33C);
-C_ASSERT(offsetof(CD3DApplication, m_bStartFullscreen)         == 0x33E);
-C_ASSERT(offsetof(CD3DApplication, m_pSink)                    == 0x340);
-C_ASSERT(offsetof(CD3DApplication, m_bManageDisplayMode)       == 0x344);
-C_ASSERT(offsetof(CD3DApplication, m_dwReserved348)            == 0x348);
-C_ASSERT(sizeof(CD3DApplication) == 0x34C);
+C_ASSERT(offsetof(CD3DApplication, m_d3dEnumeration) == (sizeof(void*) == 8 ? 8 : 0x004));
+C_ASSERT(offsetof(CD3DApplication, m_d3dSettings) == (sizeof(void*) == 8 ? 80 : 0x034));
+C_ASSERT(offsetof(CD3DApplication, m_bWindowed) == (sizeof(void*) == 8 ? 224 : 0x0A0));
+C_ASSERT(offsetof(CD3DApplication, m_bSingleStep) == (sizeof(void*) == 8 ? 233 : 0x0A9));
+C_ASSERT(offsetof(CD3DApplication, m_d3dpp) == (sizeof(void*) == 8 ? 240 : 0x0AC));
+C_ASSERT(offsetof(CD3DApplication, m_hWnd) == (sizeof(void*) == 8 ? 304 : 0x0E4));
+C_ASSERT(offsetof(CD3DApplication, m_pD3D) == (sizeof(void*) == 8 ? 328 : 0x0F0));
+C_ASSERT(offsetof(CD3DApplication, m_pd3dDevice) == (sizeof(void*) == 8 ? 336 : 0x0F4));
+C_ASSERT(offsetof(CD3DApplication, m_d3dCaps) == (sizeof(void*) == 8 ? 344 : 0x0F8));
+C_ASSERT(offsetof(CD3DApplication, m_d3dsdBackBuffer) == (sizeof(void*) == 8 ? 648 : 0x228));
+C_ASSERT(offsetof(CD3DApplication, m_dwCreateFlags) == (sizeof(void*) == 8 ? 680 : 0x248));
+C_ASSERT(offsetof(CD3DApplication, m_rcWindowBounds) == (sizeof(void*) == 8 ? 688 : 0x250));
+C_ASSERT(offsetof(CD3DApplication, m_rcWindowClient) == (sizeof(void*) == 8 ? 704 : 0x260));
+C_ASSERT(offsetof(CD3DApplication, m_fTime) == (sizeof(void*) == 8 ? 720 : 0x270));
+C_ASSERT(offsetof(CD3DApplication, m_strDeviceStats) == (sizeof(void*) == 8 ? 732 : 0x27C));
+C_ASSERT(offsetof(CD3DApplication, m_strFrameStats) == (sizeof(void*) == 8 ? 822 : 0x2D6));
+C_ASSERT(offsetof(CD3DApplication, m_strWindowTitle) == (sizeof(void*) == 8 ? 912 : 0x330));
+C_ASSERT(offsetof(CD3DApplication, m_bShowCursorWhenFullscreen) == (sizeof(void*) == 8 ? 928 : 0x33C));
+C_ASSERT(offsetof(CD3DApplication, m_bStartFullscreen) == (sizeof(void*) == 8 ? 930 : 0x33E));
+C_ASSERT(offsetof(CD3DApplication, m_pSink) == (sizeof(void*) == 8 ? 936 : 0x340));
+C_ASSERT(offsetof(CD3DApplication, m_bManageDisplayMode) == (sizeof(void*) == 8 ? 944 : 0x344));
+C_ASSERT(offsetof(CD3DApplication, m_dwReserved348) == (sizeof(void*) == 8 ? 948 : 0x348));
+C_ASSERT(sizeof(CD3DApplication) == (sizeof(void*) == 8 ? 952 : 0x34C));
 
 // The Direct3D device of the application (0x0110F7CC; CD3DApplication::Initialize3DEnvironment sets
 // it) and a copy of its caps (0x0110F690). Defined with the other gfxmainframe globals in

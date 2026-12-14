@@ -22,6 +22,6 @@ struct SCustomMapTile
     DWORD               dwMapId;    // +0x28 the map of the tile (world overview tiles or dungeon tiles)
 };
 
-C_ASSERT(offsetof(SCustomMapTile, strName) == 0x0C);
-C_ASSERT(offsetof(SCustomMapTile, dwMapId) == 0x28);
-C_ASSERT(sizeof(SCustomMapTile) == 0x2C);
+C_ASSERT(offsetof(SCustomMapTile, strName) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SCustomMapTile, dwMapId) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(sizeof(SCustomMapTile) == (sizeof(void*) == 8 ? 56 : 0x2C));

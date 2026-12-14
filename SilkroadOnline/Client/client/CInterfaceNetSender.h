@@ -374,6 +374,6 @@ public:
     void SendGuildWarRequest(const LWString* pGuildName, BYTE byVictoryPointId, DWORD dwWarPeriod, __int64 n64Gold);
 };
 
-C_ASSERT(sizeof(CInterfaceNetSender) == 0x20);
+C_ASSERT(sizeof(CInterfaceNetSender) == (sizeof(void*) == 8 ? 56 : 0x20));
 
 extern CInterfaceNetSender g_InterfaceNetSender;   // 0xEECBF4

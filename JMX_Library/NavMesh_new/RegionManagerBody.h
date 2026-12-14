@@ -166,11 +166,14 @@ public:
     typedef bool (CRegionManagerBody::*PFN_LOAD)(const WORD* pwRegionID, CRTNavMesh** ppMesh);
     typedef void (CRegionManagerBody::*PFN_MESH)(CRTNavMesh* pMesh);
 
+    // The unused list borrows keys from m_sRegionList until their entries are erased.
+    typedef std::list<const WORD*> UnusedList;
+
     struct Entry
     {
         int                         nRef;       // +00
         CRTNavMesh*                 pMesh;      // +04
-        std::list<WORD>::iterator   itUnused;   // +08 valid while nRef is 0
+        UnusedList::iterator        itUnused;   // +08 valid while nRef is 0
     };
 
     typedef std::map<WORD, Entry> EntryMap;
@@ -195,7 +198,7 @@ public:
     void ForEach(PFN_MESH pfn);
 
 public:
-    std::list<WORD>         m_listUnused;   // +00 oldest first
+    UnusedList              m_listUnused;   // +00 oldest first
     EntryMap                m_sRegionList;  // +0C
     CRegionManagerBody*     m_pOwner;       // +18
     PFN_LOAD                m_pfnLoad;      // +1C sub_98A9A0
@@ -228,7 +231,7 @@ public:
     virtual BOOL LoadRegion(WORD wRegionID, bool bVisit) = 0;                   // 5
     virtual BOOL ReleaseRegion(WORD wRegionID, bool bVisit) = 0;                // 6
     virtual PFN_ZONE_CALLBACK SetZoneCallback(PFN_ZONE_CALLBACK pfn) = 0;       // 7
-    virtual DWORD SetMemberCC(DWORD dwValue) = 0;                               // 8
+    virtual DWORD_PTR SetMemberCC(DWORD_PTR dwValue) = 0;                               // 8
     virtual SNavCallBack* CreateZoneObject(DWORD dwZoneID, const std::string* pCodeName,
                                            int nFlag) = 0;                      // 9
     virtual BOOL SetObjectValue(DWORD dwKey, DWORD dwValue) = 0;                // 10
@@ -251,7 +254,7 @@ public:
     virtual BOOL IsTown(const NavPlace* pPlace) = 0;                          // 23
     virtual const char* GetAreaName(const NavPlace* pPlace) = 0;              // 24
     virtual const char* GetRegionInfoName(const NavPlace* pPlace) = 0;        // 25
-    virtual BOOL ActivateMeshes(DWORD dwParam) = 0;                             // 26
+    virtual BOOL ActivateMeshes(DWORD_PTR dwParam) = 0;                             // 26
     virtual int QueryLastMove(int nArg) = 0;                                    // 27
     // The place moved onto the border of an object zone (CRegionManagerBody::Slot28).
     virtual BOOL Slot28(const NavPlace* pPlace, NavPlace* pOut, SNavCallBack* pZone) = 0; // 28
@@ -309,13 +312,13 @@ public:
     // CRegionManagerBody::vf07 (0x98ADB0): the event zone callback +0xC8; returns pfn.
     virtual PFN_ZONE_CALLBACK SetZoneCallback(PFN_ZONE_CALLBACK pfn);           // 7
     // CRegionManagerBody::vf08 (0x98ADC0): DWORD +0xCC; returns it.
-    virtual DWORD SetMemberCC(DWORD dwValue);                                   // 8
+    virtual DWORD_PTR SetMemberCC(DWORD_PTR dwValue);                                   // 8
     // CRegionManagerBody::vf09 (0x98AFF0): the object of the event zone code name (a new one
     // takes the position of the zone definition with that name); flag (1 while +0xD0 is set)
     // and zone ID are stored every time.
     virtual SNavCallBack* CreateZoneObject(DWORD dwZoneID, const std::string* pCodeName,
                                            int nFlag);                          // 9
-    // CRegionManagerBody::vf10 (0x98B160): see BUG(GS-1950).
+    // CRegionManagerBody::vf10 (0x98B160): update a registered object flag, FALSE for an unknown key.
     virtual BOOL SetObjectValue(DWORD dwKey, DWORD dwValue);                    // 10
     // CRegionManagerBody::vf11 (0x98B1D0): the place is moved into its region's range (one
     // step per axis), then the region's mesh resolves the cell; a dungeon place that has none
@@ -366,7 +369,7 @@ public:
     // CRegionManagerBody::vf25 (0x98D250): the name stored with the place's region info.
     virtual const char* GetRegionInfoName(const NavPlace* pPlace);            // 25
     // CRegionManagerBody::vf26 (0x98D280): DWORD +0xD4, then slot 4 of every loaded mesh; TRUE.
-    virtual BOOL ActivateMeshes(DWORD dwParam);                                 // 26
+    virtual BOOL ActivateMeshes(DWORD_PTR dwParam);                                 // 26
     // CRegionManagerBody::vf27 (0x98B730): slot 5 of the linked mesh of the last recorded move.
     virtual int QueryLastMove(int nArg);                                        // 27
     // CRegionManagerBody::vf28 (0x98D660, __stdcall-like retn 0xC; this unused): *pOut is the
@@ -395,7 +398,7 @@ public:
     // value in hex, region x and z, x / y / z / radius as hex float bits, the quoted name);
     // unless bNoZoneObjects every definition also gets an event zone object (the name without
     // its "_r<degrees>" suffix) registered by name and as the object value of its ID. FALSE when
-    // the file does not open.
+    // the file cannot be opened or contains incomplete definitions.
     BOOL LoadEventZones(IFileManager* pFileManager, BOOL bNoZoneObjects);
 
     // sub_98ADD0 (__cdecl): strips a "_r<digits>" suffix and returns the number, -1 without
@@ -460,11 +463,11 @@ public:
     PFN_ZONE_CALLBACK           m_pfnZoneCallback;  // +0C8
     // +0CC (SetMemberCC): a callback (zone object, flag) of DispatchZoneEvent for the object
     // -1; stored as the DWORD of the interface slot.
-    DWORD                       m_dwCC;             // +0CC
+    DWORD_PTR                   m_dwCC;             // +0CC
     DWORD                       m_dwD0;             // +0D0 nonzero: CreateZoneObject flag 1
     // +0D4 (ActivateMeshes): a callback (zone object) of RegisterInstanceZone; stored as the
     // DWORD of the interface slot.
-    DWORD                       m_dwD4;             // +0D4
+    DWORD_PTR                   m_dwD4;             // +0D4
     DWORD                       m_dwD8;             // +0D8 1
     ZoneDefMap                  m_mapZoneDef;       // +0DC
     // +104: the terrain mesh of the running ResolveCell / ResolveMove (set by
@@ -489,9 +492,9 @@ C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapObjectValue) == (sizeof(void*) ==
 C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_sRegionName) == (sizeof(void*) == 8 ? 272 : 0x0A8));
 C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapRegionInfo) == (sizeof(void*) == 8 ? 296 : 0x0B8));
 C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_dwC4) == (sizeof(void*) == 8 ? 312 : 0x0C4));
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapZoneDef) == (sizeof(void*) == 8 ? 344 : 0x0DC));
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_MoveCtx) == (sizeof(void*) == 8 ? 424 : 0x10C));
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_dwFlags) == (sizeof(void*) == 8 ? 520 : 0x154));
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_bSkipRegionInfo) == (sizeof(void*) == 8 ? 540 : 0x168));
+C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapZoneDef) == (sizeof(void*) == 8 ? 360 : 0x0DC));
+C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_MoveCtx) == (sizeof(void*) == 8 ? 440 : 0x10C));
+C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_dwFlags) == (sizeof(void*) == 8 ? 536 : 0x154));
+C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_bSkipRegionInfo) == (sizeof(void*) == 8 ? 556 : 0x168));
 
 extern CRegionManagerBody g_RegionManagerBody;      // 0xD67C80

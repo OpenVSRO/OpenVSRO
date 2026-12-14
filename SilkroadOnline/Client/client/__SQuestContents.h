@@ -56,9 +56,9 @@ public:
     SQuestEntryBuffer* m_buffer44;  // +0x44  raw ordinary-new allocation, freed through CRT free
 };
 
-C_ASSERT(sizeof(__SQuestContents) == 0x48);
-C_ASSERT(offsetof(__SQuestContents, m_flag04)       == 0x04);
-C_ASSERT(offsetof(__SQuestContents, m_text1)        == 0x08);
-C_ASSERT(offsetof(__SQuestContents, m_text2)        == 0x24);
-C_ASSERT(offsetof(__SQuestContents, m_entryCount40) == 0x40);
-C_ASSERT(offsetof(__SQuestContents, m_buffer44)     == 0x44);
+C_ASSERT(sizeof(__SQuestContents) == (sizeof(void*) == 8 ? 96 : 0x48));
+C_ASSERT(offsetof(__SQuestContents, m_flag04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(__SQuestContents, m_text1) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(__SQuestContents, m_text2) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(__SQuestContents, m_entryCount40) == (sizeof(void*) == 8 ? 80 : 0x40));
+C_ASSERT(offsetof(__SQuestContents, m_buffer44) == (sizeof(void*) == 8 ? 88 : 0x44));

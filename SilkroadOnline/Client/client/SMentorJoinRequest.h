@@ -41,9 +41,9 @@ struct SMentorJoinRequest
     DWORD   dwRequestParam2;    // +30 kept in CIFMessageBox::m_dwRequestParam2
 };
 
-C_ASSERT(offsetof(SMentorJoinRequest, byLevel)         == 0x08);
-C_ASSERT(offsetof(SMentorJoinRequest, dwRefObjId)      == 0x0C);
-C_ASSERT(offsetof(SMentorJoinRequest, strName)         == 0x10);
-C_ASSERT(offsetof(SMentorJoinRequest, dwRequestParam1) == 0x2C);
-C_ASSERT(offsetof(SMentorJoinRequest, dwRequestParam2) == 0x30);
-C_ASSERT(sizeof(SMentorJoinRequest) == 0x34);
+C_ASSERT(offsetof(SMentorJoinRequest, byLevel)         == 8);
+C_ASSERT(offsetof(SMentorJoinRequest, dwRefObjId)      == 12);
+C_ASSERT(offsetof(SMentorJoinRequest, strName)         == 16);
+C_ASSERT(offsetof(SMentorJoinRequest, dwRequestParam1) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(offsetof(SMentorJoinRequest, dwRequestParam2) == (sizeof(void*) == 8 ? 52 : 0x30));
+C_ASSERT(sizeof(SMentorJoinRequest) == (sizeof(void*) == 8 ? 56 : 0x34));

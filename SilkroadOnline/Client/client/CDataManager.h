@@ -76,15 +76,15 @@ public:
     Condition_OptimizeCloth m_condOptimizeCloth;  // +0xA4  optimize-cloth probe       (m_value = 5)
 };
 
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_wGameTime)         == 0x20);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condItem)          == 0x24);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condSkill)         == 0x34);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condAvartar)       == 0x50);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condGameTime)      == 0x64);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condAddAttach)     == 0x84);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condDefaultCloth)  == 0x94);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condOptimizeCloth) == 0xA4);
-C_ASSERT(sizeof(CharacterVisualChange::CDataManager)                        == 0xB4);
+C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_wGameTime) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condItem) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condSkill) == (sizeof(void*) == 8 ? 80 : 0x34));
+C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condAvartar) == (sizeof(void*) == 8 ? 112 : 0x50));
+C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condGameTime) == (sizeof(void*) == 8 ? 144 : 0x64));
+C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condAddAttach) == (sizeof(void*) == 8 ? 184 : 0x84));
+C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condDefaultCloth) == (sizeof(void*) == 8 ? 208 : 0x94));
+C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condOptimizeCloth) == (sizeof(void*) == 8 ? 232 : 0xA4));
+C_ASSERT(sizeof(CharacterVisualChange::CDataManager) == (sizeof(void*) == 8 ? 256 : 0xB4));
 
 // 0xEE73C0: the one instance, the character visual-change table (CGame::LoadGameData fills it).
 extern CharacterVisualChange::CDataManager g_charVisualChangeData;

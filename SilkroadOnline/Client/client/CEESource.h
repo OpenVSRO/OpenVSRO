@@ -27,8 +27,8 @@ public:
     SEESourceRecord m_record;   // +0x0C
 };
 
-C_ASSERT(offsetof(CEESource, m_record) == 0x0C);
-C_ASSERT(sizeof(CEESource) == 0x30);
+C_ASSERT(offsetof(CEESource, m_record) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(sizeof(CEESource) == (sizeof(void*) == 8 ? 80 : 0x30));
 
 class IEESaveArchive;
 class CJArchiveFm;

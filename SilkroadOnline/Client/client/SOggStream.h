@@ -26,8 +26,8 @@ struct SOggStream
 };
 #pragma pack(pop)
 C_ASSERT(offsetof(SOggStream, vf)              == 0x00C);
-C_ASSERT(offsetof(SOggStream, pInfo)           == 0x2DC);
-C_ASSERT(offsetof(SOggStream, nCurrentSection) == 0x2E0);
-C_ASSERT(offsetof(SOggStream, wfx)             == 0x2E4);
-C_ASSERT(offsetof(SOggStream, desc)            == 0x2F6);
-C_ASSERT(sizeof(SOggStream)                    == 0x31A);
+C_ASSERT(offsetof(SOggStream, pInfo) == (sizeof(void*) == 8 ? 852 : 0x2DC));
+C_ASSERT(offsetof(SOggStream, nCurrentSection) == (sizeof(void*) == 8 ? 860 : 0x2E0));
+C_ASSERT(offsetof(SOggStream, wfx) == (sizeof(void*) == 8 ? 864 : 0x2E4));
+C_ASSERT(offsetof(SOggStream, desc) == (sizeof(void*) == 8 ? 882 : 0x2F6));
+C_ASSERT(sizeof(SOggStream) == (sizeof(void*) == 8 ? 922 : 0x31A));

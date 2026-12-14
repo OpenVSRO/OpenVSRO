@@ -1,5 +1,6 @@
 #include "EFGlobal.h"
 
+#include "BSLib/BSDebug.h"
 #include <string.h>                 // memset
 
 #include "CEFMesh.h"
@@ -55,31 +56,67 @@ SEFResourceCaches::SEFResourceCaches()
 BOOL SEFResourceCaches::LoadTexture(void* /*pOwner*/, const LString& name, IDirect3DTexture9** ppTexture)
 {
     *ppTexture = LoadJmxDdjTextureFromFileSystem(g_RStateMgr.m_pDevice, g_pEFFileManager, name, FALSE);
-    return TRUE;
+    if (!*ppTexture && g_RStateMgr.m_pDevice)
+        BSDebugOutput("Cannot load particle texture %s", name.c_str());
+    return *ppTexture != NULL;
 }
 
 // 0xCB1D50
 BOOL SEFResourceCaches::LoadMesh(void* /*pOwner*/, const LString& name, CEFMesh** ppMesh)
 {
-    CEFMesh* pMesh = new CEFMesh;
-    *ppMesh = pMesh;
-
+    *ppMesh = NULL;
     CJArchiveFm archive;
-    g_pEFFileManager->OpenArchive(&archive, name.c_str(), GENERIC_READ, 0);
-
-    // The 0x3C-byte header ("JMXVBMS 0110", not checked): the vertex section at +0x0C, the triangle
-    // section at +0x14.
+    if (!g_pEFFileManager->OpenArchive(&archive, name.c_str(), GENERIC_READ, 0))
+    {
+        BSDebugOutput("Cannot load particle mesh %s: file not found", name.c_str());
+        return FALSE;
+    }
+    const DWORD size = g_pEFFileManager->GetFileSize(archive.m_hFile, NULL);
     CPrimMesh::PrimMeshHeader header;
-    memset(&header, 0, sizeof(header));
-    archive.Read(reinterpret_cast<char*>(&header), sizeof(header));
+    if (size < sizeof(header) || archive.Read(reinterpret_cast<char*>(&header), sizeof(header)) != sizeof(header)
+        || memcmp(header.signature, "JMXVBMS ", 8) != 0
+        || header.field0C > size - sizeof(int) || header.field14 > size - sizeof(int))
+    {
+        BSDebugOutput("Cannot load particle mesh %s: invalid header", name.c_str());
+        return FALSE;
+    }
 
-    // The vertices: positions and the first texture coordinates of the 44-byte file vertices, white.
     archive.Seek(header.field0C, FILE_BEGIN);
-    int nVertices;
-    archive.ReadValue(nVertices);
-    SEFVertex* pVertex = pMesh->AllocVertices((WORD)nVertices);
+    int nVertices = 0;
+    if (archive.Read(reinterpret_cast<char*>(&nVertices), sizeof(nVertices)) != sizeof(nVertices)
+        || nVertices <= 0 || nVertices > 65535
+        || static_cast<DWORD>(nVertices) > (size - header.field0C - sizeof(int)) / sizeof(CPrimMesh::Elem44))
+    {
+        BSDebugOutput("Cannot load particle mesh %s: invalid vertex count", name.c_str());
+        return FALSE;
+    }
     LVector<CPrimMesh::Elem44>::Type fileVertices(nVertices);
-    archive.Read(reinterpret_cast<char*>(&fileVertices[0]), sizeof(CPrimMesh::Elem44) * nVertices);
+    const UINT vertexBytes = sizeof(CPrimMesh::Elem44) * nVertices;
+    if (archive.Read(reinterpret_cast<char*>(&fileVertices[0]), vertexBytes) != vertexBytes)
+        return FALSE;
+
+    archive.Seek(header.field14, FILE_BEGIN);
+    int nTriangles = 0;
+    if (archive.Read(reinterpret_cast<char*>(&nTriangles), sizeof(nTriangles)) != sizeof(nTriangles)
+        || nTriangles <= 0 || nTriangles > 65535 / 3
+        || static_cast<DWORD>(nTriangles) > (size - header.field14 - sizeof(int)) / (3 * sizeof(WORD)))
+    {
+        BSDebugOutput("Cannot load particle mesh %s: invalid triangle count", name.c_str());
+        return FALSE;
+    }
+    LVector<WORD>::Type indices(nTriangles * 3);
+    const UINT indexBytes = sizeof(WORD) * static_cast<UINT>(indices.size());
+    if (archive.Read(reinterpret_cast<char*>(&indices[0]), indexBytes) != indexBytes)
+        return FALSE;
+    for (size_t i = 0; i < indices.size(); ++i)
+        if (indices[i] >= nVertices)
+        {
+            BSDebugOutput("Cannot load particle mesh %s: index outside vertex buffer", name.c_str());
+            return FALSE;
+        }
+
+    CEFMesh* pMesh = new CEFMesh;
+    SEFVertex* pVertex = pMesh->AllocVertices(static_cast<WORD>(nVertices));
     for (int i = 0; i < nVertices; ++i, ++pVertex)
     {
         const CPrimMesh::Elem44& source = fileVertices[i];
@@ -90,13 +127,9 @@ BOOL SEFResourceCaches::LoadMesh(void* /*pOwner*/, const LString& name, CEFMesh*
         pVertex->u = source.uv[0];
         pVertex->v = source.uv[1];
     }
-
-    // The triangles: three 16-bit indices each.
-    archive.Seek(header.field14, FILE_BEGIN);
-    int nTriangles;
-    archive.ReadValue(nTriangles);
-    pMesh->AllocIndices((WORD)(3 * nTriangles));
-    archive.Read(reinterpret_cast<char*>(pMesh->m_pIndices), 6 * nTriangles);
+    pMesh->AllocIndices(static_cast<WORD>(indices.size()));
+    memcpy(pMesh->m_pIndices, &indices[0], indexBytes);
+    *ppMesh = pMesh;
     return TRUE;
 }
 
@@ -109,6 +142,7 @@ BOOL SEFResourceCaches::LoadAnimation(void* /*pOwner*/, const LString& name, CPr
     {
         delete *ppAnimation;
         *ppAnimation = NULL;
+        BSDebugOutput("Cannot load particle animation %s", name.c_str());
         return FALSE;
     }
     return TRUE;
@@ -144,7 +178,8 @@ namespace
         if (name.empty())
             return NULL;
         V value = cache.Acquire(name);
-        names[value] = name;
+        if (value)
+            names[value] = name;
         return value;
     }
 

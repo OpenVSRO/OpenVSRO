@@ -87,12 +87,12 @@ private:
     CNIFBothSidesGauge& operator=(const CNIFBothSidesGauge&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFBothSidesGauge) == 0x440);
-C_ASSERT(offsetof(CNIFBothSidesGauge, m_pRightTexture)       == 0x3A0);
-C_ASSERT(offsetof(CNIFBothSidesGauge, m_strRightTextureName) == 0x3A4);
-C_ASSERT(offsetof(CNIFBothSidesGauge, m_aBarVertices)        == 0x3C0);
-C_ASSERT(offsetof(CNIFBothSidesGauge, m_fMinRatio)           == 0x438);
-C_ASSERT(offsetof(CNIFBothSidesGauge, m_fMaxRatio)           == 0x43C);
+C_ASSERT(sizeof(CNIFBothSidesGauge) == (sizeof(void*) == 8 ? 1232 : 0x440));
+C_ASSERT(offsetof(CNIFBothSidesGauge, m_pRightTexture) == (sizeof(void*) == 8 ? 1064 : 0x3A0));
+C_ASSERT(offsetof(CNIFBothSidesGauge, m_strRightTextureName) == (sizeof(void*) == 8 ? 1072 : 0x3A4));
+C_ASSERT(offsetof(CNIFBothSidesGauge, m_aBarVertices) == (sizeof(void*) == 8 ? 1104 : 0x3C0));
+C_ASSERT(offsetof(CNIFBothSidesGauge, m_fMinRatio) == (sizeof(void*) == 8 ? 1224 : 0x438));
+C_ASSERT(offsetof(CNIFBothSidesGauge, m_fMaxRatio) == (sizeof(void*) == 8 ? 1228 : 0x43C));
 
 // 0x0115E050: the CNIFBothSidesGauge runtime-class record (defined in CNIFBothSidesGauge.cpp).
 extern SGWndRuntimeClass g_CNIFBothSidesGaugeRuntimeClass;

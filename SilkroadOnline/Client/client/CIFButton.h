@@ -48,7 +48,7 @@ public:
     // button or disabled); then CIFStatic's handling.
     virtual void OnWndMessage(const MSG* pMsg);
     // slot 23 (0x656040): show / hide with the normal picture.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 40 (0x655EA0): font colour slot 3 = 0xFFE6E6E6.
     virtual void VirtualHook40();
     // slot 44 (0x6560B0): the window rect, and for a round button the inscribed circle.
@@ -122,16 +122,16 @@ private:
     CIFButton& operator=(const CIFButton&); // not defined
 };
 
-C_ASSERT(sizeof(CIFButton) == 0x3D4);
-C_ASSERT(offsetof(CIFButton, m_byState)          == 0x380);
-C_ASSERT(offsetof(CIFButton, m_nLastMouseX)      == 0x384);
-C_ASSERT(offsetof(CIFButton, m_nLastMouseY)      == 0x388);
-C_ASSERT(offsetof(CIFButton, m_dwButtonFlags)    == 0x38C);
-C_ASSERT(offsetof(CIFButton, m_pDisabledTexture) == 0x390);
-C_ASSERT(offsetof(CIFButton, m_pPressedTexture)  == 0x394);
-C_ASSERT(offsetof(CIFButton, m_strDisabledName)  == 0x398);
-C_ASSERT(offsetof(CIFButton, m_strPressedName)   == 0x3B4);
-C_ASSERT(offsetof(CIFButton, m_bButtonEnabled)         == 0x3D0);
+C_ASSERT(sizeof(CIFButton) == (sizeof(void*) == 8 ? 1136 : 0x3D4));
+C_ASSERT(offsetof(CIFButton, m_byState) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFButton, m_nLastMouseX) == (sizeof(void*) == 8 ? 1036 : 0x384));
+C_ASSERT(offsetof(CIFButton, m_nLastMouseY) == (sizeof(void*) == 8 ? 1040 : 0x388));
+C_ASSERT(offsetof(CIFButton, m_dwButtonFlags) == (sizeof(void*) == 8 ? 1044 : 0x38C));
+C_ASSERT(offsetof(CIFButton, m_pDisabledTexture) == (sizeof(void*) == 8 ? 1048 : 0x390));
+C_ASSERT(offsetof(CIFButton, m_pPressedTexture) == (sizeof(void*) == 8 ? 1056 : 0x394));
+C_ASSERT(offsetof(CIFButton, m_strDisabledName) == (sizeof(void*) == 8 ? 1064 : 0x398));
+C_ASSERT(offsetof(CIFButton, m_strPressedName) == (sizeof(void*) == 8 ? 1096 : 0x3B4));
+C_ASSERT(offsetof(CIFButton, m_bButtonEnabled) == (sizeof(void*) == 8 ? 1128 : 0x3D0));
 
 // 0x00EE9828: the CIFButton runtime-class record (defined in CIFButton.cpp).
 struct SGWndRuntimeClass;

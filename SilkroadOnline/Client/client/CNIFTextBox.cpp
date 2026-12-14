@@ -181,8 +181,8 @@ char CNIFTextBox::StoreAndAppendLine(const SIFTextBoxLine& line)
 }
 
 // 0x4810C0
-char CNIFTextBox::AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
-                           DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue)
+char CNIFTextBox::AddTextW(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
+                           DWORD dwSelectedColor, DWORD_PTR dw30, DWORD dwMaskValue)
 {
     SIFTextBoxLine line;
     line.strText.assign(strText, 0, LWString::npos);
@@ -209,7 +209,7 @@ char CNIFTextBox::AddLine(const SIFTextBoxLine& source)
     line.dwMaskValue = source.dwMaskValue;
     line.dwHoverColor = source.dwColor;
     line.dwSelectedColor = source.dwColor;
-    line.dw30 = (DWORD)m_font.GetFont();   // stored, not read
+    line.dw30 = (DWORD_PTR)m_font.GetFont();   // stored, not read
     return StoreAndAppendLine(line);
 }
 

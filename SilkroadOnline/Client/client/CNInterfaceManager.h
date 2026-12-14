@@ -113,10 +113,10 @@ private:
     CNInterfaceManager& operator=(const CNInterfaceManager&); // not defined
 };
 
-C_ASSERT(sizeof(CNInterfaceManager) == 0x44);
-C_ASSERT(offsetof(CNInterfaceManager, m_vec0C)        == 0x0C);
-C_ASSERT(offsetof(CNInterfaceManager, m_listSelected) == 0x1C);
-C_ASSERT(offsetof(CNInterfaceManager, m_listTopmost)  == 0x28);
-C_ASSERT(offsetof(CNInterfaceManager, m_nIdCounter)   == 0x34);
-C_ASSERT(offsetof(CNInterfaceManager, m_pCurrentWnd)  == 0x38);
-C_ASSERT(offsetof(CNInterfaceManager, m_bEditMode)    == 0x40);
+C_ASSERT(sizeof(CNInterfaceManager) == (sizeof(void*) == 8 ? 96 : 0x44));
+C_ASSERT(offsetof(CNInterfaceManager, m_vec0C) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CNInterfaceManager, m_listSelected) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(CNInterfaceManager, m_listTopmost) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(offsetof(CNInterfaceManager, m_nIdCounter) == (sizeof(void*) == 8 ? 72 : 0x34));
+C_ASSERT(offsetof(CNInterfaceManager, m_pCurrentWnd) == (sizeof(void*) == 8 ? 80 : 0x38));
+C_ASSERT(offsetof(CNInterfaceManager, m_bEditMode) == (sizeof(void*) == 8 ? 92 : 0x40));

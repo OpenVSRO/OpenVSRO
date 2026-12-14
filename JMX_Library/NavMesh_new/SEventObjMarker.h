@@ -22,9 +22,9 @@ struct SEventObjMarker
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, dw1C) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, wRegionID) == 0x20);
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, vPos) == 0x22);
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, fYaw) == 0x2E);
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, dwID) == 0x34);
-C_ASSERT(sizeof(SEventObjMarker) == 0x38);
+C_ASSERT(FIELD_OFFSET(SEventObjMarker, dw1C) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(FIELD_OFFSET(SEventObjMarker, wRegionID) == (sizeof(void*) == 8 ? 36 : 0x20));
+C_ASSERT(FIELD_OFFSET(SEventObjMarker, vPos) == (sizeof(void*) == 8 ? 38 : 0x22));
+C_ASSERT(FIELD_OFFSET(SEventObjMarker, fYaw) == (sizeof(void*) == 8 ? 50 : 0x2E));
+C_ASSERT(FIELD_OFFSET(SEventObjMarker, dwID) == (sizeof(void*) == 8 ? 56 : 0x34));
+C_ASSERT(sizeof(SEventObjMarker) == (sizeof(void*) == 8 ? 60 : 0x38));

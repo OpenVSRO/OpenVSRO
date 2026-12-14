@@ -42,4 +42,4 @@ public:
     SVideoFontResource  m_aFontResource[5];     // +99C
 };
 
-C_ASSERT(sizeof(CLBaseVideo) == 0x13A4);
+C_ASSERT(sizeof(CLBaseVideo) == (sizeof(void*) == 8 ? 5080 : 0x13A4));

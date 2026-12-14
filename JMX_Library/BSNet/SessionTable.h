@@ -25,7 +25,7 @@ public:
     // Closes (reason 4) and unlinks every session in a slot and empties the slot vector. The
     // sessions, their IDs and the pool counters are left alone.
     void CloseAll();
-    // The session in slot dwID. IDs past the slot vector throw std::out_of_range.
+    // The session in slot dwID. Unknown IDs return NULL.
     CSession* FindSession(DWORD dwID);
 
     // Takes a session and an ID, grows the slot vector when needed and binds the socket

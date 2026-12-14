@@ -85,13 +85,13 @@ private:
     CIFFortressMakeItemWndSlot& operator=(const CIFFortressMakeItemWndSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFFortressMakeItemWndSlot) == 0x478);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pItem)       == 0x36C);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pMakeButton) == 0x370);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pName)       == 0x37C);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pIconSlot)   == 0x380);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_request)     == 0x388);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_dwRefItemId) == 0x470);
+C_ASSERT(sizeof(CIFFortressMakeItemWndSlot) == (sizeof(void*) == 8 ? 1328 : 0x478));
+C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pItem) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pMakeButton) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pName) == (sizeof(void*) == 8 ? 1040 : 0x37C));
+C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pIconSlot) == (sizeof(void*) == 8 ? 1048 : 0x380));
+C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_request) == (sizeof(void*) == 8 ? 1064 : 0x388));
+C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_dwRefItemId) == (sizeof(void*) == 8 ? 1320 : 0x470));
 
 // 0x00EEBD78: the CIFFortressMakeItemWndSlot runtime-class record (defined in CIFFortressMakeItemWndSlot.cpp).
 extern SGWndRuntimeClass g_CIFFortressMakeItemWndSlotRuntimeClass;

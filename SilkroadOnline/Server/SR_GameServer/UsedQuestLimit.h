@@ -14,4 +14,4 @@ public:
     virtual WORD Use(CMsg* pMsg);                                           // 7  0x6544A0: 1
 };
 
-C_ASSERT(sizeof(CUsedQuestLimit) == 0x1C);
+C_ASSERT(sizeof(CUsedQuestLimit) == (sizeof(void*) == 8 ? 40 : 0x1C));

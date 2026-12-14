@@ -53,6 +53,6 @@ public:
     SPrimMtrlData  m_data;       // +0x10  the material record
 };
 
-C_ASSERT(offsetof(CPrimMtrl, m_pTexture) == 0x0C);
-C_ASSERT(offsetof(CPrimMtrl, m_data) == 0x10);
-C_ASSERT(sizeof(CPrimMtrl) == 0x9C);
+C_ASSERT(offsetof(CPrimMtrl, m_pTexture) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CPrimMtrl, m_data) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(CPrimMtrl) == (sizeof(void*) == 8 ? 192 : 0x9C));

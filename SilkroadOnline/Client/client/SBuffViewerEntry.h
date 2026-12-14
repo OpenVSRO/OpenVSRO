@@ -41,7 +41,7 @@ struct SBuffViewerEntry
 
 C_ASSERT(offsetof(SBuffViewerEntry, dwId)               == 0x04);
 C_ASSERT(offsetof(SBuffViewerEntry, bBuff)              == 0x08);
-C_ASSERT(offsetof(SBuffViewerEntry, strTargetName)      == 0x0C);
-C_ASSERT(offsetof(SBuffViewerEntry, dwRemainingSeconds) == 0x28);
-C_ASSERT(offsetof(SBuffViewerEntry, pSlot)              == 0x2C);
-C_ASSERT(sizeof(SBuffViewerEntry) == 0x30);
+C_ASSERT(offsetof(SBuffViewerEntry, strTargetName) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SBuffViewerEntry, dwRemainingSeconds) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SBuffViewerEntry, pSlot) == (sizeof(void*) == 8 ? 56 : 0x2C));
+C_ASSERT(sizeof(SBuffViewerEntry) == (sizeof(void*) == 8 ? 64 : 0x30));

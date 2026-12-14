@@ -17,4 +17,4 @@ struct SSoundVariant
 };
 C_ASSERT(offsetof(SSoundVariant, fVolume) == 0x04);
 C_ASSERT(offsetof(SSoundVariant, strPath) == 0x08);
-C_ASSERT(sizeof(SSoundVariant)            == 0x24);
+C_ASSERT(sizeof(SSoundVariant) == (sizeof(void*) == 8 ? 40 : 0x24));

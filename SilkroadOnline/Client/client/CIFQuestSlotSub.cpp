@@ -1,3 +1,4 @@
+#include "project/compat/quest_counter_format.h"
 #include "CIFQuestSlotSub.h"
 #include "__SQuestContents.h"
 #include "CGInterface.h"                        // g_pCGInterface->ShowNotificationIfNonEmpty42
@@ -93,10 +94,7 @@ void CIFQuestSlotSub::UpdateText(const __SQuestContents* pContents)
     // original before it copies the block onto the stack for vswprintf_s, helper 0x6E8180).
     wchar_t szText[kTextChars];
     SQuestEntryBuffer* pBuffer = pContents->m_buffer44;
-    pBuffer->reserved[0] = (DWORD)szText;
-    pBuffer->reserved[1] = kTextChars;
-    pBuffer->reserved[2] = (DWORD)pFormat->c_str();
-    vswprintf_s(szText, kTextChars, pFormat->c_str(), reinterpret_cast<va_list>(pBuffer->entries));
+    FormatQuestCounters(szText, kTextChars, pFormat->c_str(), pBuffer->entries, pContents->m_entryCount40);
     m_pText->SetText(szText);
 }
 

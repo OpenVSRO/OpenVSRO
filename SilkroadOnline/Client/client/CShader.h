@@ -22,4 +22,4 @@ public:
     virtual void Release() = 0;   // slot 2 (__purecall in the base)
 };
 
-C_ASSERT(sizeof(CShader) == 4);
+C_ASSERT(sizeof(CShader) == (sizeof(void*) == 8 ? 8 : 4));

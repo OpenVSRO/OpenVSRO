@@ -139,17 +139,17 @@ private:
     CNIFWorldMapGuide& operator=(const CNIFWorldMapGuide&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFWorldMapGuide) == 0xC08);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_pCurrentMainSlot)  == 0x78C);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_listEntries)       == 0x794);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapEntriesById)    == 0x7A0);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_listExpanded)      == 0x7AC);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapHunting)        == 0x7B8);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapLocations)      == 0x7C4);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_pExpandedSlot)     == 0x7D0);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_apCategoryButtons) == 0x7D8);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_rcSlot)            == 0x7E4);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_nSelectedCategory) == 0x7F4);
+C_ASSERT(sizeof(CNIFWorldMapGuide) == (sizeof(void*) == 8 ? 3320 : 0xC08));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_pCurrentMainSlot) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_listEntries) == (sizeof(void*) == 8 ? 2144 : 0x794));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapEntriesById) == (sizeof(void*) == 8 ? 2160 : 0x7A0));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_listExpanded) == (sizeof(void*) == 8 ? 2176 : 0x7AC));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapHunting) == (sizeof(void*) == 8 ? 2192 : 0x7B8));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapLocations) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_pExpandedSlot) == (sizeof(void*) == 8 ? 2224 : 0x7D0));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_apCategoryButtons) == (sizeof(void*) == 8 ? 2240 : 0x7D8));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_rcSlot) == (sizeof(void*) == 8 ? 2260 : 0x7E4));
+C_ASSERT(offsetof(CNIFWorldMapGuide, m_nSelectedCategory) == (sizeof(void*) == 8 ? 2276 : 0x7F4));
 
 // 0x00EE935C: the CNIFWorldMapGuide runtime-class record (defined in CNIFWorldMapGuide.cpp).
 extern SGWndRuntimeClass g_CNIFWorldMapGuideRuntimeClass;

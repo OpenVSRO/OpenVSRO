@@ -25,9 +25,9 @@ struct SRefShopData
 };
 
 C_ASSERT(FIELD_OFFSET(SRefShopData, strCodeName)  == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefShopData, vecTabGroups) == 0x24);
-C_ASSERT(FIELD_OFFSET(SRefShopData, vec34)        == 0x34);
-C_ASSERT(sizeof(SRefShopData) == 0x44);
+C_ASSERT(FIELD_OFFSET(SRefShopData, vecTabGroups) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(FIELD_OFFSET(SRefShopData, vec34) == (sizeof(void*) == 8 ? 64 : 0x34));
+C_ASSERT(sizeof(SRefShopData) == (sizeof(void*) == 8 ? 88 : 0x44));
 
 class CRefShopdata
 {
@@ -52,4 +52,4 @@ public:
     SRefShopData m_Data;            // +04
 };
 
-C_ASSERT(sizeof(CRefShopdata) == 0x48);
+C_ASSERT(sizeof(CRefShopdata) == (sizeof(void*) == 8 ? 96 : 0x48));

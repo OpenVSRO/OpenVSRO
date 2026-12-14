@@ -38,9 +38,9 @@ public:
     LVector<DWORD>::Type            m_vecKeyTimes;      // +0x3C the time (ms) of each keyframe; CPrimAnimation::Load
                                                         //       maps each time to its keyframe index
 };
-C_ASSERT(offsetof(Animation, m_strName)        == 0x04);
-C_ASSERT(offsetof(Animation, m_dwDuration)     == 0x20);
-C_ASSERT(offsetof(Animation, m_dwHeader28)     == 0x28);
-C_ASSERT(offsetof(Animation, m_tracks)         == 0x2C);
-C_ASSERT(offsetof(Animation, m_vecKeyTimes)    == 0x3C);
-C_ASSERT(sizeof(Animation) == 0x4C);
+C_ASSERT(offsetof(Animation, m_strName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(Animation, m_dwDuration) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(Animation, m_dwHeader28) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(Animation, m_tracks) == (sizeof(void*) == 8 ? 56 : 0x2C));
+C_ASSERT(offsetof(Animation, m_vecKeyTimes) == (sizeof(void*) == 8 ? 80 : 0x3C));
+C_ASSERT(sizeof(Animation) == (sizeof(void*) == 8 ? 104 : 0x4C));

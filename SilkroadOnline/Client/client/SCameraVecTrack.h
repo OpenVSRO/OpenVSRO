@@ -46,9 +46,9 @@ struct SCameraVecTrack
 
 C_ASSERT(offsetof(SCameraVecTrack, m_initZero0)     == 0x04);
 C_ASSERT(offsetof(SCameraVecTrack, m_initZero1)     == 0x08);
-C_ASSERT(offsetof(SCameraVecTrack, pfnPrepare)     == 0x0C);
-C_ASSERT(offsetof(SCameraVecTrack, pfnInterpolate) == 0x10);
-C_ASSERT(offsetof(SCameraVecTrack, keys)           == 0x14);
-C_ASSERT(offsetof(SCameraVecTrack, cursor)         == 0x24);
-C_ASSERT(offsetof(SCameraVecTrack, result)         == 0x28);
-C_ASSERT(sizeof(SCameraVecTrack)                   == 0x34);
+C_ASSERT(offsetof(SCameraVecTrack, pfnPrepare) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SCameraVecTrack, pfnInterpolate) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(SCameraVecTrack, keys) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SCameraVecTrack, cursor) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(SCameraVecTrack, result) == (sizeof(void*) == 8 ? 60 : 0x28));
+C_ASSERT(sizeof(SCameraVecTrack) == (sizeof(void*) == 8 ? 72 : 0x34));

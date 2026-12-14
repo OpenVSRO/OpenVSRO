@@ -35,7 +35,7 @@ namespace
         int*  pArgument;   // +0x00
         int*  pInfo;       // +0x04
     };
-    C_ASSERT(sizeof(SClickMessage) == 8);
+    C_ASSERT(sizeof(SClickMessage) == (sizeof(void*) == 8 ? 16 : 8));
 }
 
 // 0x7E60E0

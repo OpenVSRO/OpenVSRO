@@ -396,7 +396,7 @@ int CIFMessageBox::SetExtentAlias(int cx, int cy)
 }
 
 // slot 23 (0x63B630)
-int CIFMessageBox::SetVisible(unsigned char bVisible)
+INT_PTR CIFMessageBox::SetVisible(unsigned char bVisible)
 {
     bool bInterfaceShown = g_pCGInterface->IsVisible() != 0;
     if ( bVisible )
@@ -521,15 +521,15 @@ void CIFMessageBox::ShowConfirmPoint(char bShow)
 }
 
 // 0x644410
-void CIFMessageBox::SetParam(const char* pszName, DWORD dwValue)
+void CIFMessageBox::SetParam(const char* pszName, DWORD_PTR dwValue)
 {
     m_params[LString(pszName)] = dwValue;   // operator[] 0x6441B0
 }
 
 // 0x641DB0
-DWORD CIFMessageBox::GetParam(const char* pszName)
+DWORD_PTR CIFMessageBox::GetParam(const char* pszName)
 {
-    LHashMap<LString, DWORD>::Type::iterator it = m_params.find(LString(pszName));
+    LHashMap<LString, DWORD_PTR>::Type::iterator it = m_params.find(LString(pszName));
     if ( it == m_params.end() )
         return (DWORD)-1;
     return it->second;
@@ -637,7 +637,7 @@ void CIFMessageBox::SetInputText(const LWString& strText)
 void CIFMessageBox::OnButtonOk()
 {
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_OK, (int)this, 0);
+    pTarget->SendCommandMessage(CMD_MSGBOX_OK, (INT_PTR)this, 0);
     SetVisible(0);
 }
 
@@ -645,7 +645,7 @@ void CIFMessageBox::OnButtonOk()
 void CIFMessageBox::CancelNumericMessage()
 {
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_OK, (int)this, 0);
+    pTarget->SendCommandMessage(CMD_MSGBOX_OK, (INT_PTR)this, 0);
     SetVisible(0);
 }
 
@@ -653,7 +653,7 @@ void CIFMessageBox::CancelNumericMessage()
 void CIFMessageBox::CancelStringMessage()
 {
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 0);
+    pTarget->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 0);
     SetVisible(0);
 }
 
@@ -662,7 +662,7 @@ void CIFMessageBox::CancelSecondNumericMessage()
 {
     SetVisible(0);
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_SECOND, (int)this, 0);
+    pTarget->SendCommandMessage(CMD_MSGBOX_SECOND, (INT_PTR)this, 0);
 }
 
 // 0x63BEE0
@@ -677,7 +677,7 @@ void CIFMessageBox::CancelPayloadMessage()
 void CIFMessageBox::OnButtonYes()
 {
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_YES, (int)this, 0);
+    pTarget->SendCommandMessage(CMD_MSGBOX_YES, (INT_PTR)this, 0);
     SetVisible(0);
 }
 
@@ -686,15 +686,15 @@ void CIFMessageBox::OnButtonYesText()
 {
     m_wstrInputText.assign(m_resource.FindValueByKey(513, true)->GetText());
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_YES, (int)this, 1);
+    pTarget->SendCommandMessage(CMD_MSGBOX_YES, (INT_PTR)this, 1);
 }
 
 // 0x6444C0
 void CIFMessageBox::AcceptStringMessage()
 {
-    SetParam("string", (DWORD)m_pInputEdit->GetText());
+    SetParam("string", (DWORD_PTR)m_pInputEdit->GetText());
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 1);
+    pTarget->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 1);
     SetVisible(0);
 }
 
@@ -703,42 +703,42 @@ void CIFMessageBox::AcceptSelectionMessage()
 {
     m_request.nValue10 = m_nSelectionValue;
     if ( m_nSelectionValue )
-        g_pCGInterface->GetWnd300()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 1);
+        g_pCGInterface->GetWnd300()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 1);
     SetVisible(0);
 }
 
 // 0x63C060
 void CIFMessageBox::CancelSelectionMessage()
 {
-    g_pCGInterface->GetWnd300()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 0);
+    g_pCGInterface->GetWnd300()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 0);
     SetVisible(0);
 }
 
 // 0x63C090
 void CIFMessageBox::AcceptSimpleSelectionMessage()
 {
-    g_pCGInterface->GetWnd300()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 1);
+    g_pCGInterface->GetWnd300()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 1);
     SetVisible(0);
 }
 
 // 0x63C0C0
 void CIFMessageBox::CancelSimpleSelectionMessage()
 {
-    g_pCGInterface->GetWnd300()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 0);
+    g_pCGInterface->GetWnd300()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 0);
     SetVisible(0);
 }
 
 // 0x63C0F0
 void CIFMessageBox::OnButtonCancel()
 {
-    g_pCGInterface->GetWnd304()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 0);
+    g_pCGInterface->GetWnd304()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 0);
     SetVisible(0);
 }
 
 // 0x63C120
 void CIFMessageBox::OnButtonCancel2()
 {
-    g_pCGInterface->GetWnd304()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 0);
+    g_pCGInterface->GetWnd304()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 0);
     SetVisible(0);
 }
 
@@ -766,7 +766,7 @@ void CIFMessageBox::ConfirmAction()
     else if ( dwType == 401 )
         m_request.byType = 19;
     m_request.dwFieldA4 = m_dwItemRefId;
-    g_pCGInterface->GetWnd304()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 1);
+    g_pCGInterface->GetWnd304()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 1);
     SetVisible(0);
 }
 
@@ -784,7 +784,7 @@ void CIFMessageBox::ConfirmNumericAction()
     else if ( dwType == 101 )
         m_request.byType = 18;
     m_request.dwFieldA4 = m_dwItemRefId;
-    g_pCGInterface->GetWnd304()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, 1);
+    g_pCGInterface->GetWnd304()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, 1);
     SetVisible(0);
 }
 
@@ -795,7 +795,7 @@ void CIFMessageBox::CancelMessageBox()
     switch ( m_nMsgType )
     {
     case MSGBOX_HIDE_THIRD_BUTTON:
-        GetParent()->SendCommandMessage(CMD_MSGBOX_YES, (int)this, 0);
+        GetParent()->SendCommandMessage(CMD_MSGBOX_YES, (INT_PTR)this, 0);
         break;
     case MSGBOX_SET_REBIRTH_POINT:
         g_pCGInterface->ExecuteActionAndClose(this, 0, &m_wstrName);
@@ -807,7 +807,7 @@ void CIFMessageBox::CancelMessageBox()
     case MSGBOX_FORT_STRUCTURE:
     case MSGBOX_FORT_STRUCTURE2:
         if ( g_pCGInterface->GetWnd301() )
-            g_pCGInterface->GetWnd301()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, m_nAnswer);
+            g_pCGInterface->GetWnd301()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, m_nAnswer);
         break;
     default:
         BSDebugOutput("\xc5\xb8\xc0\xce\xc0\xc7 \xb1\xb8\xc1\xb6\xb8\xa6 \xb1\xe2\xb4\xd9\xb8\xb3\xb4\xcf\xb4\xd9.");   // "waiting for the other's rescue" (Korean, CP949)
@@ -829,7 +829,7 @@ void CIFMessageBox::AcceptNumericMessage()
             nAnswer = 0;
     }
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_OK, (int)this, nAnswer);
+    pTarget->SendCommandMessage(CMD_MSGBOX_OK, (INT_PTR)this, nAnswer);
     SetVisible(0);
 }
 
@@ -846,7 +846,7 @@ void CIFMessageBox::OnButtonOkWithNumber()
             nAnswer = 0;
     }
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_OK, (int)this, nAnswer);
+    pTarget->SendCommandMessage(CMD_MSGBOX_OK, (INT_PTR)this, nAnswer);
     SetVisible(0);
 }
 
@@ -859,7 +859,7 @@ void CIFMessageBox::AcceptSecondNumericMessage()
     const int nAnswer = (!strText.empty() && m_nQuantity != 0) ? 1 : 0;
     SetVisible(0);
     CGWnd* pTarget = m_pNotifyTarget ? m_pNotifyTarget : GetParent();
-    pTarget->SendCommandMessage(CMD_MSGBOX_SECOND, (int)this, nAnswer);
+    pTarget->SendCommandMessage(CMD_MSGBOX_SECOND, (INT_PTR)this, nAnswer);
 }
 
 // 0x63DA40
@@ -900,7 +900,7 @@ void CIFMessageBox::HandleAlternateAction()
         break;
     }
     case MSGBOX_HIDE_BUTTONS:
-        GetParent()->SendCommandMessage(CMD_MSGBOX_YES, (int)this, 0);
+        GetParent()->SendCommandMessage(CMD_MSGBOX_YES, (INT_PTR)this, 0);
         break;
     default:
         break;
@@ -914,7 +914,7 @@ void CIFMessageBox::AcceptMessageBox()
     switch ( m_nMsgType )
     {
     case MSGBOX_HIDE_THIRD_BUTTON:
-        GetParent()->SendCommandMessage(CMD_MSGBOX_YES, (int)this, 1);
+        GetParent()->SendCommandMessage(CMD_MSGBOX_YES, (INT_PTR)this, 1);
         break;
     case MSGBOX_SET_REBIRTH_POINT:
     case MSGBOX_PARTYMATCH_JOIN:
@@ -928,7 +928,7 @@ void CIFMessageBox::AcceptMessageBox()
     case MSGBOX_FORT_STRUCTURE:
     case MSGBOX_FORT_STRUCTURE2:
         if ( g_pCGInterface->GetWnd301() )
-            g_pCGInterface->GetWnd301()->SendCommandMessage(CMD_MSGBOX_ANSWER, (int)this, m_nAnswer);
+            g_pCGInterface->GetWnd301()->SendCommandMessage(CMD_MSGBOX_ANSWER, (INT_PTR)this, m_nAnswer);
         break;
     case MSGBOX_NO_ACCOUNT:
     case MSGBOX_SKILL_RESURRECTION:
@@ -1351,7 +1351,7 @@ void CIFMessageBox::InitializeItemCancelDialog()
     m_pInputEdit->SetMaxLength(16);
     m_pInputEdit->SetLayoutValue1(2);
     m_pInputEdit->SetEnabled(0);
-    m_pInputEdit->SetTextFormatted(L"%d", GetParam("count"));
+    m_pInputEdit->SetTextFormatted(L"%d", static_cast<DWORD>(GetParam("count")));
     m_pButtonOk     = static_cast<CIFButton*>(m_resource.FindValueByKey(121, true));
     m_pButtonCancel = static_cast<CIFButton*>(m_resource.FindValueByKey(120, true));
 }
@@ -1359,7 +1359,7 @@ void CIFMessageBox::InitializeItemCancelDialog()
 // --- message types ----------------------------------------------------------------------------------
 
 // 0x644C90
-void CIFMessageBox::SetupMessageBox(int nType, DWORD dwParam)
+void CIFMessageBox::SetupMessageBox(int nType, DWORD_PTR dwParam)
 {
     SetParam("default", dwParam);
     m_nMsgType = nType;

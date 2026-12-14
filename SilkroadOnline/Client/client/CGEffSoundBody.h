@@ -237,19 +237,19 @@ public:
     DWORD                           m_dwReserved16C;        // +0x16C untouched
 };
 
-C_ASSERT(offsetof(CGEffSoundBody, m_effectSoundDefs)   == 0x20);
-C_ASSERT(offsetof(CGEffSoundBody, m_dispatchEntries)   == 0x48);
-C_ASSERT(offsetof(CGEffSoundBody, m_soundCache)        == 0x70);
-C_ASSERT(offsetof(CGEffSoundBody, m_activeSounds)      == 0xB8);
-C_ASSERT(offsetof(CGEffSoundBody, m_lMasterVolume)     == 0xC4);
-C_ASSERT(offsetof(CGEffSoundBody, m_strMusicPath)      == 0xD0);
-C_ASSERT(offsetof(CGEffSoundBody, m_pEnvironment)      == 0xEC);
-C_ASSERT(offsetof(CGEffSoundBody, m_nRequestedVariant) == 0xF0);
-C_ASSERT(offsetof(CGEffSoundBody, m_lMusicRequest)     == 0xFC);
-C_ASSERT(offsetof(CGEffSoundBody, m_nPriority)         == 0x108);
-C_ASSERT(offsetof(CGEffSoundBody, m_priorityPlaylists) == 0x110);
-C_ASSERT(offsetof(CGEffSoundBody, m_strSoloFilter)     == 0x150);
-C_ASSERT(sizeof(CGEffSoundBody)                        == 0x170);
+C_ASSERT(offsetof(CGEffSoundBody, m_effectSoundDefs) == (sizeof(void*) == 8 ? 56 : 0x20));
+C_ASSERT(offsetof(CGEffSoundBody, m_dispatchEntries) == (sizeof(void*) == 8 ? 120 : 0x48));
+C_ASSERT(offsetof(CGEffSoundBody, m_soundCache) == (sizeof(void*) == 8 ? 184 : 0x70));
+C_ASSERT(offsetof(CGEffSoundBody, m_activeSounds) == (sizeof(void*) == 8 ? 288 : 0xB8));
+C_ASSERT(offsetof(CGEffSoundBody, m_lMasterVolume) == (sizeof(void*) == 8 ? 304 : 0xC4));
+C_ASSERT(offsetof(CGEffSoundBody, m_strMusicPath) == (sizeof(void*) == 8 ? 320 : 0xD0));
+C_ASSERT(offsetof(CGEffSoundBody, m_pEnvironment) == (sizeof(void*) == 8 ? 352 : 0xEC));
+C_ASSERT(offsetof(CGEffSoundBody, m_nRequestedVariant) == (sizeof(void*) == 8 ? 360 : 0xF0));
+C_ASSERT(offsetof(CGEffSoundBody, m_lMusicRequest) == (sizeof(void*) == 8 ? 376 : 0xFC));
+C_ASSERT(offsetof(CGEffSoundBody, m_nPriority) == (sizeof(void*) == 8 ? 388 : 0x108));
+C_ASSERT(offsetof(CGEffSoundBody, m_priorityPlaylists) == (sizeof(void*) == 8 ? 400 : 0x110));
+C_ASSERT(offsetof(CGEffSoundBody, m_strSoloFilter) == (sizeof(void*) == 8 ? 496 : 0x150));
+C_ASSERT(sizeof(CGEffSoundBody) == (sizeof(void*) == 8 ? 536 : 0x170));
 
 // 0x0110AAD8: the sound body (CGEffSoundBody constructor / destructor).
 extern CGEffSoundBody* g_pSoundBody;

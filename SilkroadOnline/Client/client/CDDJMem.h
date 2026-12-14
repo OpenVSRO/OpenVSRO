@@ -36,7 +36,7 @@ public:
     BYTE* m_pBuffer;     // +0x0C block pointer
 };
 
-C_ASSERT(offsetof(CDDJMem, m_size)       == 0x04);
-C_ASSERT(offsetof(CDDJMem, m_ownsBuffer) == 0x08);
-C_ASSERT(offsetof(CDDJMem, m_pBuffer)    == 0x0C);
-C_ASSERT(sizeof(CDDJMem) == 0x10);
+C_ASSERT(offsetof(CDDJMem, m_size) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CDDJMem, m_ownsBuffer) == (sizeof(void*) == 8 ? 12 : 0x08));
+C_ASSERT(offsetof(CDDJMem, m_pBuffer) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(CDDJMem) == (sizeof(void*) == 8 ? 24 : 0x10));

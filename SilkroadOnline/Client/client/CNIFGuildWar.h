@@ -42,7 +42,7 @@ public:
     // slot 5 (0x5AE220): timer 1 ticks the selected war's time left.
     virtual void OnTimer(DWORD dwTimerId);
     // slot 23 (0x5B3980): refresh the war rows and the panel, sort the members by name, then show.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 36 (0x5B1610): the wheel scrolls the member list by one step and refreshes it; handled.
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);
 
@@ -167,22 +167,22 @@ private:
     CNIFGuildWar& operator=(const CNIFGuildWar&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFGuildWar) == 0x820);
-C_ASSERT(offsetof(CNIFGuildWar, m_dwSelectedWarId)      == 0x78C);
-C_ASSERT(offsetof(CNIFGuildWar, m_bRowsInitialized)     == 0x790);
-C_ASSERT(offsetof(CNIFGuildWar, m_dw794)                == 0x794);
-C_ASSERT(offsetof(CNIFGuildWar, m_bySortMode)           == 0x798);
-C_ASSERT(offsetof(CNIFGuildWar, m_pControl30)           == 0x79C);
-C_ASSERT(offsetof(CNIFGuildWar, m_pTimeLeft)            == 0x7AC);
-C_ASSERT(offsetof(CNIFGuildWar, m_pMemberScrollBar)     == 0x7B0);
-C_ASSERT(offsetof(CNIFGuildWar, m_pWarScrollBar)        == 0x7B4);
-C_ASSERT(offsetof(CNIFGuildWar, m_listGuildSlots)       == 0x7B8);
-C_ASSERT(offsetof(CNIFGuildWar, m_listContributionSlots) == 0x7C4);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecGuildSlots)        == 0x7D0);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecContributionSlots) == 0x7E0);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecWarIds)            == 0x7F0);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecMemberIds)         == 0x800);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecSortedMemberIds)   == 0x810);
+C_ASSERT(sizeof(CNIFGuildWar) == (sizeof(void*) == 8 ? 2352 : 0x820));
+C_ASSERT(offsetof(CNIFGuildWar, m_dwSelectedWarId) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFGuildWar, m_bRowsInitialized) == (sizeof(void*) == 8 ? 2132 : 0x790));
+C_ASSERT(offsetof(CNIFGuildWar, m_dw794) == (sizeof(void*) == 8 ? 2136 : 0x794));
+C_ASSERT(offsetof(CNIFGuildWar, m_bySortMode) == (sizeof(void*) == 8 ? 2140 : 0x798));
+C_ASSERT(offsetof(CNIFGuildWar, m_pControl30) == (sizeof(void*) == 8 ? 2144 : 0x79C));
+C_ASSERT(offsetof(CNIFGuildWar, m_pTimeLeft) == (sizeof(void*) == 8 ? 2176 : 0x7AC));
+C_ASSERT(offsetof(CNIFGuildWar, m_pMemberScrollBar) == (sizeof(void*) == 8 ? 2184 : 0x7B0));
+C_ASSERT(offsetof(CNIFGuildWar, m_pWarScrollBar) == (sizeof(void*) == 8 ? 2192 : 0x7B4));
+C_ASSERT(offsetof(CNIFGuildWar, m_listGuildSlots) == (sizeof(void*) == 8 ? 2200 : 0x7B8));
+C_ASSERT(offsetof(CNIFGuildWar, m_listContributionSlots) == (sizeof(void*) == 8 ? 2216 : 0x7C4));
+C_ASSERT(offsetof(CNIFGuildWar, m_vecGuildSlots) == (sizeof(void*) == 8 ? 2232 : 0x7D0));
+C_ASSERT(offsetof(CNIFGuildWar, m_vecContributionSlots) == (sizeof(void*) == 8 ? 2256 : 0x7E0));
+C_ASSERT(offsetof(CNIFGuildWar, m_vecWarIds) == (sizeof(void*) == 8 ? 2280 : 0x7F0));
+C_ASSERT(offsetof(CNIFGuildWar, m_vecMemberIds) == (sizeof(void*) == 8 ? 2304 : 0x800));
+C_ASSERT(offsetof(CNIFGuildWar, m_vecSortedMemberIds) == (sizeof(void*) == 8 ? 2328 : 0x810));
 
 // 0x00EE86F0: the CNIFGuildWar runtime-class record (defined in CNIFGuildWar.cpp).
 extern SGWndRuntimeClass g_CNIFGuildWarRuntimeClass;

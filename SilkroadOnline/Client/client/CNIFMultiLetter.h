@@ -105,14 +105,14 @@ private:
     CNIFMultiLetter& operator=(const CNIFMultiLetter&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFMultiLetter) == 0x394);
-C_ASSERT(offsetof(CNIFMultiLetter, m_byListKind)       == 0x348);
-C_ASSERT(offsetof(CNIFMultiLetter, m_bSelectAll)       == 0x350);
-C_ASSERT(offsetof(CNIFMultiLetter, m_pScrollBar)       == 0x354);
-C_ASSERT(offsetof(CNIFMultiLetter, m_listSlots)        == 0x358);
-C_ASSERT(offsetof(CNIFMultiLetter, m_vecSlots)         == 0x364);
-C_ASSERT(offsetof(CNIFMultiLetter, m_vecRecipients)    == 0x374);
-C_ASSERT(offsetof(CNIFMultiLetter, m_vecSelectedNames) == 0x384);
+C_ASSERT(sizeof(CNIFMultiLetter) == (sizeof(void*) == 8 ? 1080 : 0x394));
+C_ASSERT(offsetof(CNIFMultiLetter, m_byListKind) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFMultiLetter, m_bSelectAll) == (sizeof(void*) == 8 ? 976 : 0x350));
+C_ASSERT(offsetof(CNIFMultiLetter, m_pScrollBar) == (sizeof(void*) == 8 ? 984 : 0x354));
+C_ASSERT(offsetof(CNIFMultiLetter, m_listSlots) == (sizeof(void*) == 8 ? 992 : 0x358));
+C_ASSERT(offsetof(CNIFMultiLetter, m_vecSlots) == (sizeof(void*) == 8 ? 1008 : 0x364));
+C_ASSERT(offsetof(CNIFMultiLetter, m_vecRecipients) == (sizeof(void*) == 8 ? 1032 : 0x374));
+C_ASSERT(offsetof(CNIFMultiLetter, m_vecSelectedNames) == (sizeof(void*) == 8 ? 1056 : 0x384));
 
 // 0x00EE88B0: the CNIFMultiLetter runtime-class record (defined in CNIFMultiLetter.cpp).
 struct SGWndRuntimeClass;

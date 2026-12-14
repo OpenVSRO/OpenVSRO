@@ -93,7 +93,7 @@ public:
     // slot 13 (0x7B4B10): CIFWnd's draw (CIFStatic's text pass skipped).
     virtual int DispatchEnabledPhases();
     // slot 23 (0x7B4F10): the ability toggle follows, then CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 30 (0x7B4BE0): the local player becomes the target. 1.
     virtual int StubReturnZero30(int arg1, int arg2, int arg3);
 
@@ -216,26 +216,26 @@ private:
     CIFPlayerMiniInfo& operator=(const CIFPlayerMiniInfo&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPlayerMiniInfo) == 0x470);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pTargetMarker)       == 0x380);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFaceRender)         == 0x388);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_bPortraitDirty)      == 0x38C);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHpGauge)            == 0x394);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apHwanOrbs)          == 0x3A0);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHwanButton)         == 0x3B4);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFace)               == 0x3C8);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apAbilityLabels)     == 0x3D0);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pStrengthText)       == 0x3FC);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pMagBalanceText)     == 0x420);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHwanFace)           == 0x424);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pPkPenaltyIcon)      == 0x42C);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFortressStatusIcon) == 0x438);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apHwanFlames)        == 0x43C);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_dwHwanFadeStep)      == 0x450);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_bHpAlarm)            == 0x454);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_dwBlinkTime)         == 0x460);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHpLowBlink)         == 0x468);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pMpLowBlink)         == 0x46C);
+C_ASSERT(sizeof(CIFPlayerMiniInfo) == (sizeof(void*) == 8 ? 1488 : 0x470));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pTargetMarker) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFaceRender) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_bPortraitDirty) == (sizeof(void*) == 8 ? 1056 : 0x38C));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHpGauge) == (sizeof(void*) == 8 ? 1072 : 0x394));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apHwanOrbs) == (sizeof(void*) == 8 ? 1096 : 0x3A0));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHwanButton) == (sizeof(void*) == 8 ? 1136 : 0x3B4));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFace) == (sizeof(void*) == 8 ? 1176 : 0x3C8));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apAbilityLabels) == (sizeof(void*) == 8 ? 1192 : 0x3D0));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pStrengthText) == (sizeof(void*) == 8 ? 1280 : 0x3FC));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pMagBalanceText) == (sizeof(void*) == 8 ? 1352 : 0x420));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHwanFace) == (sizeof(void*) == 8 ? 1360 : 0x424));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pPkPenaltyIcon) == (sizeof(void*) == 8 ? 1376 : 0x42C));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFortressStatusIcon) == (sizeof(void*) == 8 ? 1400 : 0x438));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apHwanFlames) == (sizeof(void*) == 8 ? 1408 : 0x43C));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_dwHwanFadeStep) == (sizeof(void*) == 8 ? 1448 : 0x450));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_bHpAlarm) == (sizeof(void*) == 8 ? 1452 : 0x454));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_dwBlinkTime) == (sizeof(void*) == 8 ? 1464 : 0x460));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHpLowBlink) == (sizeof(void*) == 8 ? 1472 : 0x468));
+C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pMpLowBlink) == (sizeof(void*) == 8 ? 1480 : 0x46C));
 
 // 0x00EEC248: the CIFPlayerMiniInfo runtime-class record (defined in CIFPlayerMiniInfo.cpp).
 extern SGWndRuntimeClass g_CIFPlayerMiniInfoRuntimeClass;

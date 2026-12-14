@@ -22,5 +22,5 @@ struct SMagicOptionAssign
     LList<LWString>::Type   listOptions;    // +04 the magic option code names
 };
 
-C_ASSERT(offsetof(SMagicOptionAssign, listOptions) == 0x04);
-C_ASSERT(sizeof(SMagicOptionAssign) == 0x10);
+C_ASSERT(offsetof(SMagicOptionAssign, listOptions) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(SMagicOptionAssign) == (sizeof(void*) == 8 ? 24 : 0x10));

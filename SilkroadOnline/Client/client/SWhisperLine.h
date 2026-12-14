@@ -17,6 +17,6 @@ struct SWhisperLine
     LWString strName;           // +0x08
     LWString strMessage;        // +0x24
 };
-C_ASSERT(sizeof(SWhisperLine) == 0x40);
+C_ASSERT(sizeof(SWhisperLine) == (sizeof(void*) == 8 ? 72 : 0x40));
 C_ASSERT(offsetof(SWhisperLine, strName)    == 0x08);
-C_ASSERT(offsetof(SWhisperLine, strMessage) == 0x24);
+C_ASSERT(offsetof(SWhisperLine, strMessage) == (sizeof(void*) == 8 ? 40 : 0x24));

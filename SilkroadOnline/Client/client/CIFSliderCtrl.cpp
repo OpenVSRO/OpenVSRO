@@ -36,7 +36,7 @@ namespace
         int*  pArgument;   // +0x00
         int*  pInfo;       // +0x04 pInfo[3] = the new value
     };
-    C_ASSERT(sizeof(SSliderPosMessage) == 8);
+    C_ASSERT(sizeof(SSliderPosMessage) == (sizeof(void*) == 8 ? 16 : 8));
 
     enum { POS_INFO_DWORDS = 4, POS_INFO_VALUE = 3 };
 

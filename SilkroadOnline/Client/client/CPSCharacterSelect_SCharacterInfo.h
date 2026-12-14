@@ -39,11 +39,11 @@ struct CPSCharacterSelect::SCharacterInfo : public CCObjCharacter
     BOOL                        m_bGuildMustRename;  // +0x354 '@' in the guild name
 };
 
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_entry)        == 0x1A8);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_bVisible)     == 0x290);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_modelAlpha)   == 0x294);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_labelAlpha)   == 0x2B8);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_nameLabel)    == 0x2DC);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_fHpRatio)     == 0x344);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_bMustRename)  == 0x350);
-C_ASSERT(sizeof(CPSCharacterSelect::SCharacterInfo)                   == 0x358);
+C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_entry) == (sizeof(void*) == 8 ? 520 : 0x1A8));
+C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_bVisible) == (sizeof(void*) == 8 ? 776 : 0x290));
+C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_modelAlpha) == (sizeof(void*) == 8 ? 784 : 0x294));
+C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_labelAlpha) == (sizeof(void*) == 8 ? 824 : 0x2B8));
+C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_nameLabel) == (sizeof(void*) == 8 ? 864 : 0x2DC));
+C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_fHpRatio) == (sizeof(void*) == 8 ? 984 : 0x344));
+C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_bMustRename) == (sizeof(void*) == 8 ? 996 : 0x350));
+C_ASSERT(sizeof(CPSCharacterSelect::SCharacterInfo) == (sizeof(void*) == 8 ? 1008 : 0x358));

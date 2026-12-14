@@ -34,7 +34,7 @@ public:
     // GetDungeonCellIndex). Slot 4 is ReturnConst_0_4 too (NULL).
     virtual Vector3* GetWorldNormal(const NavPlace* pPlace);                // 4
     // CRTNavCell::vf05 (0x9C1450, retn 4): -1. One body for slots 5 and 6.
-    virtual DWORD GetPlaceCell(const NavPlace* pPlace);                     // 5
+    virtual DWORD_PTR GetPlaceCell(const NavPlace* pPlace);                     // 5
 #ifndef SRO_CLIENT
     virtual DWORD GetDungeonCellIndex(const NavPlace* pPlace);              // 6
 #endif
@@ -51,11 +51,11 @@ public:
 #endif
 
 public:
-    DWORD   m_dw04;     // +04
+    DWORD_PTR m_dw04;     // +04
     DWORD   m_dw08;     // +08
 };
 
-C_ASSERT(sizeof(CRTNavCell) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(CRTNavCell) == (sizeof(void*) == 8 ? 24 : 0x0C));
 
 // CRTNavCellQuad (vftable 0xB4365C, 11 slots, 0x78 bytes; ctor 0x9A2650, copy ctor 0x9A55E0,
 // dtor 0x9C0FD0): a cell of the terrain mesh (the cell vector of CRTNavMeshTerrain +0x48;
@@ -87,6 +87,7 @@ public:
     // CRTNavCellQuad::vf10 (0x9C1210, retn 4): the rectangle (two points), its centre, then a
     // BYTE count and as many WORD indexes of the terrain's object instances (checked indexes).
     virtual void Load(CJArchiveFm* pArchive);                               // 10
+    bool TryLoad(CJArchiveFm* pArchive);
 
     // sub_9C1350 (__stdcall cell): the edges that are not internal (CRTNavEdge slot 6) leave
     // the side vectors. Returns 4 (the side counter).
@@ -114,8 +115,8 @@ public:
     std::vector<CRTNavEdge*> m_avecEdge[SIDE_COUNT];   // +38
 };
 
-C_ASSERT(FIELD_OFFSET(CRTNavCellQuad, m_dwEdgeCount) == (sizeof(void*) == 8 ? 40 : 0x1C));
-C_ASSERT(FIELD_OFFSET(CRTNavCellQuad, m_ptMin) == (sizeof(void*) == 8 ? 52 : 0x28));
-C_ASSERT(FIELD_OFFSET(CRTNavCellQuad, m_avecEdge) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(FIELD_OFFSET(CRTNavCellQuad, m_dwEdgeCount) == (sizeof(void*) == 8 ? 48 : 0x1C));
+C_ASSERT(FIELD_OFFSET(CRTNavCellQuad, m_ptMin) == (sizeof(void*) == 8 ? 60 : 0x28));
+C_ASSERT(FIELD_OFFSET(CRTNavCellQuad, m_avecEdge) == (sizeof(void*) == 8 ? 80 : 0x38));
 
-C_ASSERT(sizeof(CRTNavCellQuad) == (sizeof(void*) == 8 ? 168 : 0x78));
+C_ASSERT(sizeof(CRTNavCellQuad) == (sizeof(void*) == 8 ? 176 : 0x78));

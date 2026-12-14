@@ -456,7 +456,7 @@ void CNIFGuildWnd::ShowMemberButtons(BYTE bShow)
 }
 
 // slot 23 (0x5BB150)
-int CNIFGuildWnd::SetVisible(unsigned char bVisible)
+INT_PTR CNIFGuildWnd::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {

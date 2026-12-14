@@ -42,33 +42,33 @@ int CQHwan23<TQuest>::SetupConfig()
     m_vecNPC2.push_back(std::string(t.pszNPC));
     m_dw484 = 2;
     sQuestMission10* pChange = new sQuestMission10;
-    pChange->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pChange->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pChange->m_dw04 = m_dwID;
     pChange->m_by08 = 0;
     pChange->m_dw09 = QUEST_MISSION_CHANGE_ITEM;
-    pChange->m_dw0D = (DWORD)(DWORD_PTR)t.pszContents;
-    pChange->m_dwItem2CodeName = (DWORD)(DWORD_PTR)s_pszHwan23Item1;
+    pChange->m_dw0D = (DWORD_PTR)t.pszContents;
+    pChange->m_dwItem2CodeName = (DWORD_PTR)s_pszHwan23Item1;
     pChange->m_dw19 = 1;
-    pChange->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszHwan23Item2;
+    pChange->m_dwItemCodeName = (DWORD_PTR)s_pszHwan23Item2;
     pChange->m_dw21 = 1;
     m_vecMission.push_back(pChange);
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 100.0f;
     pGather->m_afDropRatio[1] = 100.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 1;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)t.pszNPC;
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)t.pszContents;
+    pGather->m_dwNPCCodeName = (DWORD_PTR)t.pszNPC;
+    pGather->m_dw0D = (DWORD_PTR)t.pszContents;
     pGather->m_nMonsterCount = 2;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_RM_GOAT_CLON";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_RM_GOAT";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_RM_GOAT_CLON";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_RM_GOAT";
     pGather->m_nItemNeed = 100;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszHwan23Item1;
+    pGather->m_dwItemCodeName = (DWORD_PTR)s_pszHwan23Item1;
     pGather->m_bTakeAll = 0;
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)t.pszTitle;
+    m_dwTalkMenuTitle = (DWORD_PTR)t.pszTitle;
     m_pszTalkProgress = t.apszTalk[1];
     m_pszTalkAccept = t.apszTalk[2];
     m_pszTalkNoReward = t.apszTalk[3];
@@ -98,7 +98,7 @@ int CQHwan23<TQuest>::CheckRaise(DWORD dwPlayer, DWORD dwItem)
     IGObj* pTarget = (IGObj*)(DWORD_PTR)pPlayer->GetCurSelectedObj();
     if (!pTarget)
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"UIIT_SKILL_USE_FAIL_NONESELECTETARGET", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"UIIT_SKILL_USE_FAIL_NONESELECTETARGET", 1, 0);
         return 0;
     }
     // The places with the members the binary zeroes (the target's w0A and floats are stack
@@ -133,7 +133,7 @@ int CQHwan23<TQuest>::CheckRaise(DWORD dwPlayer, DWORD dwItem)
             break;
         if (++i >= 2)
         {
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)Text().apszTalk[9], 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)Text().apszTalk[9], 1, 0);
             return 0;
         }
     }
@@ -152,16 +152,17 @@ int CQHwan23<TQuest>::CheckRaise(DWORD dwPlayer, DWORD dwItem)
 }
 
 // vf27 (event 9: player, event, kind, the deleted item). With both objects and quest data, the
-// item _01 sends _07 and runs CBasicQuest::OnEvent09. The binary returns void: the base's
-// result, else 0 (the binary leaves the last call's eax).
+// item _01 sends _07 and runs CBasicQuest::OnEvent09. A mismatch returns CompareText's
+// result directly (0x9032F1, 0x909021).
 template <class TQuest>
 int CQHwan23<TQuest>::OnEvent09(IGObj* pPlayer, int nEvent, int nKind, IGObj* pItem)
 {
     if (!pPlayer || !pItem || !pPlayer->GetQuestData(m_dwID))
         return 0;
-    if (g_pEventGameServer->CompareText(s_pszHwan23Item1, pItem->GetCodeName()))
-        return 0;
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)Text().apszTalk[7], 1, 0);
+    int nCompare = g_pEventGameServer->CompareText(s_pszHwan23Item1, pItem->GetCodeName());
+    if (nCompare)
+        return nCompare;
+    pPlayer->SendQuestEventMessage((DWORD_PTR)Text().apszTalk[7], 1, 0);
     return CBasicQuest::OnEvent09(pPlayer, nEvent, nKind, pItem);
 }
 
@@ -188,31 +189,31 @@ int CQHwan24<TQuest>::SetupConfig()
     m_vecNPC2.push_back(std::string(t.pszNPC));
     m_dw484 = 2;
     sQuestMission10* pChange = new sQuestMission10;
-    pChange->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pChange->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pChange->m_dw04 = m_dwID;
     pChange->m_dw09 = QUEST_MISSION_CHANGE_ITEM;
-    pChange->m_dw0D = (DWORD)(DWORD_PTR)t.pszContents;
-    pChange->m_dwItem2CodeName = (DWORD)(DWORD_PTR)s_pszHwan24Item1;
+    pChange->m_dw0D = (DWORD_PTR)t.pszContents;
+    pChange->m_dwItem2CodeName = (DWORD_PTR)s_pszHwan24Item1;
     pChange->m_dw19 = 1;
-    pChange->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszHwan24Item2;
+    pChange->m_dwItemCodeName = (DWORD_PTR)s_pszHwan24Item2;
     m_vecMission.push_back(pChange);
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 100.0f;
     pGather->m_afDropRatio[1] = 100.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 1;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)t.pszNPC;
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)t.pszContents;
+    pGather->m_dwNPCCodeName = (DWORD_PTR)t.pszNPC;
+    pGather->m_dw0D = (DWORD_PTR)t.pszContents;
     pGather->m_nMonsterCount = 2;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_KK_ISHADE";
-    pGather->m_adwMonster[1] = (DWORD)(DWORD_PTR)"MOB_KK_ISHADE_CLON";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_KK_ISHADE";
+    pGather->m_adwMonster[1] = (DWORD_PTR)"MOB_KK_ISHADE_CLON";
     pGather->m_nItemNeed = 100;
     pGather->m_dw245 = 1;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszHwan24Item1;
+    pGather->m_dwItemCodeName = (DWORD_PTR)s_pszHwan24Item1;
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)t.pszTitle;
+    m_dwTalkMenuTitle = (DWORD_PTR)t.pszTitle;
     m_pszTalkProgress = t.apszTalk[1];
     m_pszTalkAccept = t.apszTalk[2];
     m_pszTalkNoReward = t.apszTalk[3];
@@ -254,7 +255,7 @@ int CQHwan24<TQuest>::CheckRaise(DWORD dwPlayer, DWORD dwItem)
         pData->m_byRemainTime = 10;
         return 1;
     }
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)Text().apszTalk[9], 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)Text().apszTalk[9], 1, 0);
     return 0;
 }
 
@@ -268,25 +269,26 @@ int CQHwan24<TQuest>::OnEvent23(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
 // vf38 (event 24, the player first; the quest data is not tested). A running time bar
 // (m_byRemainTime) counts down; when it reaches 0 the roll rand() % 101 up to 10 gives one _02
 // (a WORD result 1: slot 69 with 2 and the item), "_08", the reward key and the pay step 1,
-// saved, slot 69; a higher roll "_10". eax: al the remaining time (0 when none ran; the high
-// bytes are the binary's), else the message's or slot 69's result.
+// saved, slot 69; a higher roll "_10". The timer reads and decrements AL only (0x9038F4,
+// 0x909624). EAX retains the upper bytes of the quest data pointer until the expiry calls.
 template <class TQuest>
 int CQHwan24<TQuest>::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     sBasicQuestData* pData = (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(m_dwID);
+    int nHigh = (int)(DWORD_PTR)pData & ~0xFF;
     BYTE byLeft = pData->m_byRemainTime;
     if (!byLeft)
-        return 0;
+        return nHigh;
     pData->m_byRemainTime = --byLeft;
     if (byLeft)
-        return byLeft;
+        return nHigh | byLeft;
     if (rand() % 101 > 10)
-        return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)Text().apszTalk[10], 1, 0);
+        return pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)Text().apszTalk[10], 1, 0);
     DWORD dwResult = 0;
     pPlayer->AddItem_EXT(0, s_pszHwan24Item2, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
     if ((WORD)dwResult == 1)
         CheckComplete(pPlayer, 2, 0, NULL, (int)(DWORD_PTR)s_pszHwan24Item2);
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)Text().apszTalk[8], 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)Text().apszTalk[8], 1, 0);
     pData->m_byRewardKey = 1;
     pData->m_byPayStep = 1;
     pPlayer->SaveQuestNow(m_dwID);

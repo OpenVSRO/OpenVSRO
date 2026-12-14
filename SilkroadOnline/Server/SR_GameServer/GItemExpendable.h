@@ -48,22 +48,22 @@ public:
     // TypeID3 / TypeID4 to slots 307 .. 309, 327 .. 330 or the helpers; *pnCount is the stack
     // count less the used amount (1, or what slot 309 / 328 say) when the result is 1. A
     // TypeID3 9 or 15 item is used up without an effect.
-    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD dwArg3); // 306
+    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR dwArg3); // 306
     // 0x49B9F0: the scrolls (TypeID3 3; the owner must be alive) by TypeID4: 1 resurrection /
     // thief den, 2 the summon scrolls (a COS of Params[0].Desc, "_<n>" of the m_setSlot level
     // step appended, or a monster next to the first target), 3 return, 4 the static avatar,
     // 5 the 0x7025 message to the shard manager, 6 .. 9 and 11 the siege items, 10 a timed
     // job.
-    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD dwArg3); // 307
+    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3); // 307
     // 0x49B710: the potions (TypeID3 1: HP / MP potions, TypeID4 8 the cure of the body mode;
     // TypeID3 2: the status potions) with their cooldown.
-    virtual void UsePotion(CMsg* pMsg, WORD* pwResult, DWORD dwArg3); // 308
+    virtual void UsePotion(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3); // 308
     // 0x49C2B0: TypeID3 13 by TypeID4: 1 .. 3 a skill (Params[0]), 4 / 5 the services 3 / 9,
     // 6 resurrection, 7 the repair of the inventory, 8 the mutation of an armor (slot BYTE),
     // 9 the character model (DWORD, BYTE), 14 / 15 the data stream items (15 on the COS of a
     // summoner item), 16 the period of a 3-1-14 item, 17 the inventory expansion, 19 the
     // service of kind 11.
-    virtual void UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD dwArg4); // 309
+    virtual void UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD_PTR dwArg4); // 309
 
     // 0x49EDB0: NULL for a 3-3-13-15 item with bit 1 of its Params[5]; otherwise nCount
     // must be below the stack count (asserted), the stack keeps the rest and the clone
@@ -88,15 +88,15 @@ public:
     // DWORD), 1-6 the revival of the dead pet of a summoner item (inventory slot BYTE), 1-9 its
     // HGP (COS ID DWORD), 2-7 a status potion of the pet. dwArg3 is the DWORD* that gets the
     // target's ID.
-    virtual void UsePetItem(CMsg* pMsg, WORD* pwResult, DWORD dwArg3); // 327
+    virtual void UsePetItem(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3); // 327
     // 0x49D8F0 (TypeID4 12): Params[0] minutes more rent time of the pet of a summoner item.
-    virtual void ExtendPetRentTime(CMsg* pMsg, WORD* pwResult, int* pnArg3, DWORD dwArg4); // 328
+    virtual void ExtendPetRentTime(CMsg* pMsg, WORD* pwResult, int* pnArg3, DWORD_PTR dwArg4); // 328
     // 0x49CF90: during the siege in a siege world the skill of Params[0] on an enemy (game ID
     // DWORD): not on the own guild / alliance (also of a pet's owner or a siege object).
-    virtual void UseSiegeSkillOnEnemy(CMsg* pMsg, WORD* pwResult, DWORD dwArg3); // 329
+    virtual void UseSiegeSkillOnEnemy(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3); // 329
     // 0x49CC80: the same on a damaged structure of the fortress of the owner's guild within the
     // item's Range, with the siege authority of Params[4].
-    virtual void UseSiegeSkillOnStruct(CMsg* pMsg, WORD* pwResult, DWORD dwArg3); // 330
+    virtual void UseSiegeSkillOnStruct(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3); // 330
 
 private:
     // The owner of the item (CGItem::m_pOwner, +0x14C): a player for every use (slot 306).
@@ -266,9 +266,6 @@ inline CGuildCommon* GObjPC_GetGuild(CGObjPC* pPC)                  // +0x1CBC
 }
 
 // sub_5B9E00: CGObjPC::RequestGuildRecall (GObjPC.h, Party.cpp).
-
-// CMsg_ReadStruct323_Either (buffer in eax, packet in esi): the 0x104-byte block of the packet.
-// GuildMsg_ReadStruct323: CMsg::Read<CDE_ITEM> (CMsg_ReadStruct323_Either 0x4A1B20, the 0x104-byte block; LINKGAP pass 3).
 
 // sub_5C7600 / sub_5C7690 / sub_5C7710 / sub_5C77D0: CGuildManager::RegisterGuildCrest /
 // UnregisterGuildCrest / RegisterAllianceCrest / UnregisterAllianceCrest, sub_5C7CC0

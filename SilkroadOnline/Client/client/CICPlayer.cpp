@@ -788,7 +788,7 @@ void CICPlayer::OnRegionShift(const D3DXVECTOR3* pOffset)
 }
 
 // 0x9D49C0 (slot 15)
-void CICPlayer::OnTransformChanged(int nKind, int nParam)
+void CICPlayer::OnTransformChanged(int nKind, INT_PTR nParam)
 {
     if (nKind == TRANSFORM_ANGLE && g_pCGInterface)
         g_pCGInterface->RefreshCameraAndWorldMap(0, 1);
@@ -928,7 +928,12 @@ void CICPlayer::CreateAbsorptionParticles(const Vector3* pFrom, BYTE byGreen, BY
         {
             stAbsorptionParticle* pParticle = g_poolAbsorptionParticle.New();
             IEasyFxSystem* pEffects = g_GlobalObj.m_pEffectManager;
-            pEffects->CreateEffect(&strEffect, &pParticle->pEffect);
+            pParticle->pEffect = NULL;
+            if (!pEffects || !pEffects->CreateEffect(&strEffect, &pParticle->pEffect) || !pParticle->pEffect)
+            {
+                g_poolAbsorptionParticle.Delete(pParticle);
+                break;
+            }
             pParticle->pEffect->SetLoop(1);
             pParticle->pEffect->SetPosition(reinterpret_cast<const D3DXVECTOR3*>(pFrom));
             float fAngle = ((float)(rand() % 120) - 60.0f) * 0.01745329238474369f;   // +-60 degrees
@@ -996,7 +1001,12 @@ void CICPlayer::UpdateAbsorptionParticles()
                 break;
             }
             IEasyFxSystem* pEffects = g_GlobalObj.m_pEffectManager;
-            pEffects->CreateEffect(&strEffect, &pParticle->pEffect);
+            if (!pEffects || !pEffects->CreateEffect(&strEffect, &pParticle->pEffect) || !pParticle->pEffect)
+            {
+                g_poolAbsorptionParticle.Delete(pParticle);
+                it = m_vecAbsorptionParticles.erase(it);
+                continue;
+            }
             pParticle->pEffect->SetPosition(reinterpret_cast<const D3DXVECTOR3*>(&pParticle->trajectory.vPos));
             pParticle->byState = stAbsorptionParticle::STATE_ARRIVED;
             LString strSound("prim\\snd\\ui\\hyanget.wav", 0x17);
@@ -1149,7 +1159,7 @@ void CICPlayer::RequestMotionToggle()
 // 0x9D4A20
 void CICPlayer::RequestSitToggle()
 {
-    if (!(m_wActiveStates & kStateSitBit) && !m_pStallModel)
+    if (!m_pStallModel)
         g_InterfaceNetSender.SendRequest704F(4);
 }
 

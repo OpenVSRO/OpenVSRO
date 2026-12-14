@@ -90,10 +90,10 @@ private:
     CNIFConfirmReputationSlot& operator=(const CNIFConfirmReputationSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFConfirmReputationSlot) == 0x360);
-C_ASSERT(offsetof(CNIFConfirmReputationSlot, m_pUnion)  == 0x348);
-C_ASSERT(offsetof(CNIFConfirmReputationSlot, m_pGauge)  == 0x354);
-C_ASSERT(offsetof(CNIFConfirmReputationSlot, m_pValueB) == 0x35C);
+C_ASSERT(sizeof(CNIFConfirmReputationSlot) == (sizeof(void*) == 8 ? 1016 : 0x360));
+C_ASSERT(offsetof(CNIFConfirmReputationSlot, m_pUnion) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFConfirmReputationSlot, m_pGauge) == (sizeof(void*) == 8 ? 992 : 0x354));
+C_ASSERT(offsetof(CNIFConfirmReputationSlot, m_pValueB) == (sizeof(void*) == 8 ? 1008 : 0x35C));
 
 // 0x00EE82B0: the CNIFConfirmReputationSlot runtime-class record (defined in CNIFConfirmReputationSlot.cpp).
 extern SGWndRuntimeClass g_CNIFConfirmReputationSlotRuntimeClass;

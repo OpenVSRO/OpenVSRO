@@ -22,8 +22,8 @@ public:
 
     // 0x776470: the own entry and the empty page map, then Clear.
     CMentorRegDataMgr();
-    // 0x7760B0: BUG(CL-1943) the pages still mapped are not returned to the pool (only Clear does);
-    // the map frees its nodes, the own entry its strings.
+    // 0x7760B0: Not in the original (fix): the pages still mapped are returned to the pool through Clear; the map
+    // frees its nodes, the own entry its strings.
     ~CMentorRegDataMgr();
 
     // 0x776200: the page numbers and the own entry reset, every page returned to the pool, the map
@@ -61,9 +61,9 @@ private:
 };
 
 C_ASSERT(offsetof(CMentorRegDataMgr, m_byPageCount) == 0x01);
-C_ASSERT(offsetof(CMentorRegDataMgr, m_entry)       == 0x04);
-C_ASSERT(offsetof(CMentorRegDataMgr, m_mapPages)    == 0x60);
-C_ASSERT(sizeof(CMentorRegDataMgr) == 0x6C);
+C_ASSERT(offsetof(CMentorRegDataMgr, m_entry) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CMentorRegDataMgr, m_mapPages) == (sizeof(void*) == 8 ? 112 : 0x60));
+C_ASSERT(sizeof(CMentorRegDataMgr) == (sizeof(void*) == 8 ? 128 : 0x6C));
 
 // 0xEEBF68: the CMentorRegData pool ("MENTOR", 100 per block; static constructor 0xD71030, destructor
 // 0xD7C3A0). Defined in CMentorRegDataMgr.cpp.

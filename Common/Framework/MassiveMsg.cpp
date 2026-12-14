@@ -134,6 +134,16 @@ void CMassiveMsg::WriteString(const char* psz)
         Write(psz, wLen);
 }
 
+// SR_ShardManager 0x403B20 takes the low WORD of the stored length, even for embedded NULs.
+CMassiveMsg* CMassiveMsg::WriteString(const std::string& str)
+{
+    WORD wLen = (WORD)str.size();
+    Write(&wLen, 2);
+    if (wLen)
+        Write(str.data(), wLen);
+    return this;
+}
+
 // Like Write, a read goes on over as many parts as it takes (the original crossed at most one
 // part boundary). Past the last part it throws (int)0 like CMsg::ReadBytes (the original
 // indexed past the list).

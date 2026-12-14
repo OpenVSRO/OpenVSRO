@@ -96,13 +96,13 @@ private:
     CIFVerticalSpinCtrl& operator=(const CIFVerticalSpinCtrl&); // not defined
 };
 
-C_ASSERT(sizeof(CIFVerticalSpinCtrl) == 0x388);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_pValueLabel) == 0x36C);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_fDivisor) == 0x370);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_byDecimals) == 0x374);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nMin) == 0x378);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nValue) == 0x380);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nStep) == 0x384);
+C_ASSERT(sizeof(CIFVerticalSpinCtrl) == (sizeof(void*) == 8 ? 1040 : 0x388));
+C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_pValueLabel) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_fDivisor) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_byDecimals) == (sizeof(void*) == 8 ? 1020 : 0x374));
+C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nMin) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nValue) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nStep) == (sizeof(void*) == 8 ? 1036 : 0x384));
 
 // 0x00EE98E8: the CIFVerticalSpinCtrl runtime-class record (defined in CIFVerticalSpinCtrl.cpp).
 struct SGWndRuntimeClass;

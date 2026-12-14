@@ -122,7 +122,7 @@ int CNIFAllianceGuild::ReturnMinusOneForArgument(void* /*arg*/)
 }
 
 // slot 23 (0x580600)
-int CNIFAllianceGuild::SetVisible(unsigned char bVisible)
+INT_PTR CNIFAllianceGuild::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {

@@ -25,7 +25,7 @@ public:
 
     // slot 1 (0xC83FC0): CRTMod::Initialize, then look the animation's sound set up (param04 is the
     // ModDataSound) into m_pSndSet.
-    virtual int Initialize(int param0C, int context08, int param10, int param04, int param14);
+    virtual int Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14);
 
     // slot 2 (0xC84170): re-start any track whose channel is no longer playing (when the modifier is active).
     virtual int Reserved02(int);
@@ -34,7 +34,7 @@ public:
     virtual int Reserved07();
 
     // slot 8 (0xC83ED0): start the single track at `index`, returning the channel handle.
-    virtual int Reserved08(int index);
+    virtual INT_PTR Reserved08(int index);
 
     // slot 9 (0xC84240): register every non-null track with the given registry map.
     virtual int Reserved09(CRTModRegistry* pRegistry);
@@ -52,7 +52,7 @@ public:
     int                              m_channels[15];         // +0x80
 };
 
-C_ASSERT(offsetof(CRTModSound, m_pSndSet)  == 0x40);
-C_ASSERT(offsetof(CRTModSound, m_active)   == 0x44);
-C_ASSERT(offsetof(CRTModSound, m_channels) == 0x80);
-C_ASSERT(sizeof(CRTModSound) == 0xBC);
+C_ASSERT(offsetof(CRTModSound, m_pSndSet) == (sizeof(void*) == 8 ? 88 : 0x40));
+C_ASSERT(offsetof(CRTModSound, m_active) == (sizeof(void*) == 8 ? 96 : 0x44));
+C_ASSERT(offsetof(CRTModSound, m_channels) == (sizeof(void*) == 8 ? 156 : 0x80));
+C_ASSERT(sizeof(CRTModSound) == (sizeof(void*) == 8 ? 216 : 0xBC));

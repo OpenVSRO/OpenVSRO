@@ -1,11 +1,14 @@
 #include "SEESourceRecord.h"
 
+#include <cmath>
+#include <limits.h>
 #include <stdlib.h>
 
 #include "CEEGlobalData.h"
 #include "IEECommand.h"
 #include "IEEParameter.h"
 #include "IEESaveArchive.h"
+#include "EESerialize.h"
 #include "GFXFileManager/JArchiveFm.h"
 #include "SEETypeRegistry.h"
 
@@ -53,6 +56,9 @@ void SEESourceRecord::SetOption(BYTE byOption)
 int SEESourceRecord::GetFrameRange(int* pFirst, float* pStep, int* pLast)
 {
     const int nFrameCount = m_pGlobalData->m_nFrameCount;
+    if (!m_pType || nFrameCount <= 0 || !std::isfinite(m_fStart)
+        || !std::isfinite(m_fStep) || !std::isfinite(m_fEnd))
+        return 0;
     const BYTE byMode = m_byRangeMode;
 
     // The percent modes scale before they truncate (the original truncates the percentage first,
@@ -90,9 +96,10 @@ int SEESourceRecord::GetFrameRange(int* pFirst, float* pStep, int* pLast)
 
     if (*pLast >= nFrameCount)
         *pLast = nFrameCount - 1;
-    if (*pLast > nFrameCount || *pFirst > *pLast || *pStep < 0.000001)
+    if (*pFirst < 0 || *pFirst > *pLast || !std::isfinite(*pStep) || *pStep < 0.000001)
         return 0;
-    return (int)(((double)*pLast - (double)*pFirst) / *pStep) + 1;
+    const double nCommands = ((double)*pLast - (double)*pFirst) / *pStep + 1;
+    return nCommands <= INT_MAX ? static_cast<int>(nCommands) : 0;
 }
 
 // 0xCA4470
@@ -138,21 +145,22 @@ void SEESourceRecord::Save(IEESaveArchive* pArchive)
 void SEESourceRecord::Load(CJArchiveFm* pArchive)
 {
     BYTE bBound;
-    pArchive->ReadValue(bBound);
+    ReadEffectBytes(*pArchive, &bBound, sizeof(bBound));
+    if (bBound > 1)
+        throw std::invalid_argument("invalid effect command flag");
     if (!bBound)
         return;
 
     LString name;
-    CJArchiveFm& archive = pArchive->ReadString(name);
-    archive.ReadValue(m_byOption);
-    archive.ReadValue(m_byRangeMode);
-    archive.ReadValue(m_fStart);
-    archive.ReadValue(m_fStep);
-    archive.ReadValue(m_fEnd);
+    CJArchiveFm& archive = *pArchive;
+    ReadEffectName(archive, name);
+    archive >> m_byOption >> m_byRangeMode >> m_fStart >> m_fStep >> m_fEnd;
 
     // The previous parameter (if any) is not released here.
     m_pType = m_pRegistry->FindCommandType(name);
-    if (m_pType && !m_pType->m_parameterType.empty())
+    if (!m_pType)
+        throw std::invalid_argument(name.c_str());
+    if (!m_pType->m_parameterType.empty())
     {
         SEETypeRegistry::PFN_CreateParameter* pfnCreate = m_pRegistry->FindParameterType(m_pType->m_parameterType);
         m_pParam = (*pfnCreate)(NULL);

@@ -63,16 +63,6 @@
 // ---------------------------------------------------------------------------------------------
 // AI::CSquad
 
-namespace
-{
-
-// The extra skills of the reference objects (CReferenceData +AB0, by RefObjID; the key is
-// compared unsigned).
-typedef std::map<DWORD, RefObjCharExtraSkill*> GameRefExtraSkillMap;
-
-}  // namespace
-
-
 // The bits of the monster types (0xC64060, index GetMonsterType) and of the monster classes
 // (0xC64068, index GetMonsterClass) a skill's masks are tested with. They are one table in the
 // original: a type above 1 reads the class bits.
@@ -286,7 +276,7 @@ int CGameAI::GetDirectionIndex(const Vector3* pvDir)
     vAxis.x = 1.0f;
     vAxis.y = 0.0f;
     vAxis.z = 0.0f;
-    float fDegree = (float)(Vector3::Angle(&vAxis, &vBack) * (double)57.29578f);
+    float fDegree = (float)(Vector3::Angle(&vAxis, &vBack) * EngineAngle::DegreesPerRadian);
     int nIndex = (int)(fDegree / 10.0);
     if (nIndex < 0 || nIndex >= 36)
         BSAssertFail();
@@ -753,11 +743,12 @@ RefTacticsRow* AI::CTactics::SetupSkills()
     CGObjChar* pOwner = m_pOwner;
     m_fHomeRange = 0.0f;
     CGCharSkillBlock* pSkillBlock = &pOwner->m_SkillBlock;
+    m_fBCRadius = (float)pOwner->GetBCRadius();
     WORD wParam = (WORD)(int)pOwner->m_Param.GetValue(33);
     m_fBattleRange = (float)((double)m_fBCRadius + (double)(int)wParam);
 
     const RefObjChar* pRefObj =
-        *(const RefObjChar* const*)((const BYTE*)pOwner->m_pRecord + 0x18);
+        static_cast<const RefObjChar*>(pOwner->m_pRecord->m_pRefObj);
     for (int i = 0; i < 10; ++i)
     {
         const RefSkill* pSkill =
@@ -766,9 +757,9 @@ RefTacticsRow* AI::CTactics::SetupSkills()
             AddSkill(pSkill);
     }
 
-    GameRefExtraSkillMap& mapExtra = reinterpret_cast<GameRefExtraSkillMap&>(
-        GetSingleton_CGameReferenceData()->m_mapObjCharExtraSkill);
-    GameRefExtraSkillMap::iterator it = mapExtra.find((DWORD)pRefObj->ID);
+    const CReferenceData::RefObjCharExtraSkillMap& mapExtra =
+        GetSingleton_CGameReferenceData()->m_mapObjCharExtraSkill;
+    CReferenceData::RefObjCharExtraSkillMap::const_iterator it = mapExtra.find((DWORD)pRefObj->ID);
     if (it != mapExtra.end())
     {
         const RefObjCharExtraSkill* pExtra = it->second;
@@ -784,7 +775,6 @@ RefTacticsRow* AI::CTactics::SetupSkills()
         }
     }
 
-    m_fBCRadius = (float)(int)m_pOwner->GetBCRadius();
     m_fHomeRange = (float)((double)m_fBCRadius + (double)(int)m_pRef->dw14);
     return m_pRef;
 }
@@ -1018,7 +1008,7 @@ BOOL AI::CTactics::SendTurnCmd(const Vector3* pvDir)
 {
     CMsg* pMsg = AllocCmdMsg(0x7023);
     float fRadian = (float)atan2((double)pvDir->z, (double)pvDir->x);
-    float fDegree = (float)((double)fRadian * (double)57.29578f);
+    float fDegree = (float)((double)fRadian * EngineAngle::DegreesPerRadian);
     DWORD dwAngle = (WORD)(int)(fDegree / 360.0 * 65535.0);
     pMsg->WriteBytes(&dwAngle, 2);
     return PushCmd(pMsg);
@@ -1085,17 +1075,20 @@ BYTE AI::CTactics::SendWarpCmd(GOBJ_PLACE place)
 BOOL AI::CTactics::SendSkillCmd(DWORD dwSkillID, DWORD dwTarget)
 {
     CMsg* pMsg = AllocCmdMsg(0x7070);
-    BYTE byOne = 1;
+    if (!pMsg)
+        return FALSE;
+    BYTE byHasTarget = dwTarget ? 1 : 0;
     pMsg->WriteBytes(&dwSkillID, 4);
-    pMsg->WriteBytes(&byOne, 1);
-    pMsg->WriteBytes(&dwTarget, 4);
+    pMsg->WriteBytes(&byHasTarget, 1);
+    if (byHasTarget)
+        pMsg->WriteBytes(&dwTarget, 4);
     return PushCmd(pMsg);
 }
 
 int AI::CTactics::UpdateRunMode(float fParam)
 {
     BYTE byRunMode = 0;
-    (this->*m_apfnAction[10])((DWORD)(DWORD_PTR)&fParam, (DWORD)(DWORD_PTR)&byRunMode);
+    (this->*m_apfnAction[10])((DWORD_PTR)&fParam, (DWORD_PTR)&byRunMode);
     if (m_pOwner->m_Move.bySpeedMode != byRunMode)
     {
         BYTE byKind = (BYTE)((byRunMode == 1) + 2);
@@ -1155,7 +1148,7 @@ int AI::CTactics::FindFreeStep(Vector3* pvDir, const GOBJ_PLACE* pPlace, const B
         if (nSign != 1 && nSign != -1)
             BSAssertFail();
         // 30 degrees further to the side of the tactics.
-        fAngle = (float)((double)m_nTurnSign * (double)0.5235988f + fAngle);
+        fAngle = (float)((double)m_nTurnSign * (double)EngineAngle::PiOver6 + fAngle);
         float fCos = (float)cos(fAngle);
         float fSin = (float)sin(fAngle);
         vDir.x = fCos;
@@ -1354,7 +1347,7 @@ bool AI::CTactics::CollectNearestMonsters(const DWORD* pdwRange, std::vector<DWO
     return pvecID->size() == 0;
 }
 
-bool AI::CTactics::ScanCells(DWORD dwFlags, BYTE byHandler, std::vector<DWORD>* pvecResult,
+bool AI::CTactics::ScanCells(DWORD dwFlags, BYTE byHandler, std::vector<DWORD_PTR>* pvecResult,
                              DWORD* pdwRange)
 {
     pvecResult->resize(1);
@@ -1389,10 +1382,10 @@ bool AI::CTactics::ScanCells(DWORD dwFlags, BYTE byHandler, std::vector<DWORD>* 
                         CGObj* pObj = (CGObj*)it->second;
                         if (pObj != (CGObj*)m_pOwner)
                         {
-                            (this->*pfnHandler)(dwFlags, (DWORD)(DWORD_PTR)pvecResult,
-                                                (DWORD)(DWORD_PTR)pObj,
-                                                (DWORD)(DWORD_PTR)pdwRange,
-                                                (DWORD)(DWORD_PTR)&dwFound);
+                            (this->*pfnHandler)(dwFlags, (DWORD_PTR)pvecResult,
+                                                (DWORD_PTR)pObj,
+                                                (DWORD_PTR)pdwRange,
+                                                (DWORD_PTR)&dwFound);
                         }
                     }
                 }
@@ -1406,10 +1399,10 @@ bool AI::CTactics::ScanCells(DWORD dwFlags, BYTE byHandler, std::vector<DWORD>* 
                         CGObj* pObj = it->second;
                         if (pObj != (CGObj*)m_pOwner)
                         {
-                            (this->*pfnHandler)(dwFlags, (DWORD)(DWORD_PTR)pvecResult,
-                                                (DWORD)(DWORD_PTR)pObj,
-                                                (DWORD)(DWORD_PTR)pdwRange,
-                                                (DWORD)(DWORD_PTR)&dwFound);
+                            (this->*pfnHandler)(dwFlags, (DWORD_PTR)pvecResult,
+                                                (DWORD_PTR)pObj,
+                                                (DWORD_PTR)pdwRange,
+                                                (DWORD_PTR)&dwFound);
                         }
                     }
                 }
@@ -1539,7 +1532,7 @@ int AI::CTactics::OnMsg1(CAIMsg* pMsg)
     CGObjChar* pTarget = FindValidTarget(dwTargetID);
     if (!pTarget)
         return 0;
-    if (!m_pOwner->IsEnemy((int)(INT_PTR)pTarget, 1))
+    if (!m_pOwner->IsEnemy(reinterpret_cast<INT_PTR>(pTarget), 1))
         return 0;
     double dHP = (double)m_pOwner->GetCurHP() * 100.0;
     float fHPPercent = (float)(dHP / (double)m_pOwner->GetMaxHP());
@@ -1734,11 +1727,11 @@ int AI::CTactics::MoveInDungeon(GOBJ_PLACE* pDest, GOBJ_PLACE* pPlace)
     }
     if (!(pPlace->wRegionID & 0x8000))
         BSAssertFail();
-    DWORD dwCurBlock = ((CRTNavCell*)(DWORD_PTR)pPlace->dw00)->GetPlaceCell(
+    DWORD_PTR dwCurBlock = ((CRTNavCell*)(DWORD_PTR)pPlace->dw00)->GetPlaceCell(
         (const NavPlace*)(DWORD_PTR)pPlace->dw04);
     if (!(pDest->wRegionID & 0x8000))
         BSAssertFail();
-    DWORD dwDestBlock = ((CRTNavCell*)(DWORD_PTR)pDest->dw00)->GetPlaceCell(
+    DWORD_PTR dwDestBlock = ((CRTNavCell*)(DWORD_PTR)pDest->dw00)->GetPlaceCell(
         (const NavPlace*)(DWORD_PTR)pDest->dw04);
     DWORD dwCurCell = 0;
     DWORD dwDestCell = 0;
@@ -1900,7 +1893,7 @@ BYTE AI::CTactics::SetSkillBattleRange(CGObjChar* pTarget, const RefSkill* pSkil
     if (!pSkill || !pTarget)
         return 0;
     int nTargetRadius = pTarget->GetBCRadius();
-    WORD wSkillRange = *(const WORD*)((const BYTE*)pSkill + 0x92);
+    WORD wSkillRange = pSkill->Action_Range;
     m_fBattleRange = (float)((double)nTargetRadius
                              + ((double)m_fBCRadius + (double)(int)wSkillRange));
     return 1;

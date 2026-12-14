@@ -63,7 +63,7 @@ private:
     CIFItemMallAvata& operator=(const CIFItemMallAvata&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallAvata) == 0x428);
+C_ASSERT(sizeof(CIFItemMallAvata) == (sizeof(void*) == 8 ? 1280 : 0x428));
 
 // 0xEEC3A8: the CIFItemMallAvata runtime-class record (defined in CIFItemMallAvata.cpp).
 extern SGWndRuntimeClass g_CIFItemMallAvataRuntimeClass;

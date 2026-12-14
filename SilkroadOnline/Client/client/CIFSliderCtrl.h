@@ -131,21 +131,21 @@ private:
     CIFSliderCtrl& operator=(const CIFSliderCtrl&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSliderCtrl) == 0x3CC);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nDecButtonId)     == 0x36C);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nThumbBase)       == 0x378);
-C_ASSERT(offsetof(CIFSliderCtrl, m_pDecButton)       == 0x37C);
-C_ASSERT(offsetof(CIFSliderCtrl, m_pThumb)           == 0x384);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nTrackLength)     == 0x388);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nThumbOffset)     == 0x38C);
-C_ASSERT(offsetof(CIFSliderCtrl, m_by390)            == 0x390);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nMin)             == 0x394);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nRange)           == 0x39C);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nStep)            == 0x3A0);
-C_ASSERT(offsetof(CIFSliderCtrl, m_bHorizontal)      == 0x3A4);
-C_ASSERT(offsetof(CIFSliderCtrl, m_pDisabledTexture) == 0x3A8);
-C_ASSERT(offsetof(CIFSliderCtrl, m_strDisabledName)  == 0x3AC);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nPos)             == 0x3C8);
+C_ASSERT(sizeof(CIFSliderCtrl) == (sizeof(void*) == 8 ? 1128 : 0x3CC));
+C_ASSERT(offsetof(CIFSliderCtrl, m_nDecButtonId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFSliderCtrl, m_nThumbBase) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFSliderCtrl, m_pDecButton) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFSliderCtrl, m_pThumb) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CIFSliderCtrl, m_nTrackLength) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFSliderCtrl, m_nThumbOffset) == (sizeof(void*) == 8 ? 1052 : 0x38C));
+C_ASSERT(offsetof(CIFSliderCtrl, m_by390) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CIFSliderCtrl, m_nMin) == (sizeof(void*) == 8 ? 1060 : 0x394));
+C_ASSERT(offsetof(CIFSliderCtrl, m_nRange) == (sizeof(void*) == 8 ? 1068 : 0x39C));
+C_ASSERT(offsetof(CIFSliderCtrl, m_nStep) == (sizeof(void*) == 8 ? 1072 : 0x3A0));
+C_ASSERT(offsetof(CIFSliderCtrl, m_bHorizontal) == (sizeof(void*) == 8 ? 1076 : 0x3A4));
+C_ASSERT(offsetof(CIFSliderCtrl, m_pDisabledTexture) == (sizeof(void*) == 8 ? 1080 : 0x3A8));
+C_ASSERT(offsetof(CIFSliderCtrl, m_strDisabledName) == (sizeof(void*) == 8 ? 1088 : 0x3AC));
+C_ASSERT(offsetof(CIFSliderCtrl, m_nPos) == (sizeof(void*) == 8 ? 1120 : 0x3C8));
 
 // 0x00EE9948: the CIFSliderCtrl runtime-class record (defined in CIFSliderCtrl.cpp).
 struct SGWndRuntimeClass;

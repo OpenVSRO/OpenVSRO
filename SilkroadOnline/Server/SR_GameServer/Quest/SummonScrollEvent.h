@@ -31,7 +31,7 @@ public:
     // 1 (vf01 0x933B90): the player (dwArg1) uses the item (dwArg2).
     virtual int CheckRaise(DWORD dwArg1, DWORD dwArg2);                     // 1
     // 2 (vf02 0x933880): the events 4, 6, 9, 15, 20, 21 and 28 go to slots 27 .. 33.
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer); // 2
+    virtual int RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer); // 2
     // 3 (vf03 0x934A20): the handlers of the events 4 and 21 into the volatile event data.
     virtual int OnAccepted(CGObjPC* pPC);                                   // 3
     // 4 (vf04 0x933860): the log line only.
@@ -121,10 +121,10 @@ public:
     DWORD           m_dwWorldInstance;
 };
 
-C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_nPayItemCount) == 0x30);
-C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_afCumRatio) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_afRatio) == 0x12C);
-C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_apszPayItem) == 0x1CC);
-C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_apszDropItem) == 0x26C);
-C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_dwWorldInstance) == 0x2BC);
-C_ASSERT(sizeof(CSummonScrollEvent) == 0x2C0);
+C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_nPayItemCount) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_afCumRatio) == (sizeof(void*) == 8 ? 68 : 0x3C));
+C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_afRatio) == (sizeof(void*) == 8 ? 308 : 0x12C));
+C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_apszPayItem) == (sizeof(void*) == 8 ? 472 : 0x1CC));
+C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_apszDropItem) == (sizeof(void*) == 8 ? 792 : 0x26C));
+C_ASSERT(FIELD_OFFSET(CSummonScrollEvent, m_dwWorldInstance) == (sizeof(void*) == 8 ? 952 : 0x2BC));
+C_ASSERT(sizeof(CSummonScrollEvent) == (sizeof(void*) == 8 ? 960 : 0x2C0));

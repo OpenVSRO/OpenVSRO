@@ -49,11 +49,14 @@ void CEEProgram::RebuildCommands()
             continue;
 
         int nIndex = 0;
-        for (float fFrame = (float)nFirst; fFrame <= (double)nLast; fFrame += fStep)
+        for (double fFrame = nFirst; fFrame <= nLast; fFrame += fStep)
         {
             IEECommand* pCommand = pRecord->CreateCommand();
-            m_frameCommands[(int)fFrame].push_back(pCommand);
-            pCommand->m_nIndex = nIndex++;
+            if (pCommand)
+            {
+                m_frameCommands[static_cast<size_t>(fFrame)].push_back(pCommand);
+                pCommand->m_nIndex = nIndex++;
+            }
         }
     }
 }

@@ -120,36 +120,36 @@ public:
     DWORD             m_dwMDACMajor;             // +0x4F4  1st
 };
 
-C_ASSERT(sizeof(CSysInfo) == 0x4F8);
+C_ASSERT(sizeof(CSysInfo) == (sizeof(void*) == 8 ? 1384 : 0x4F8));
 C_ASSERT(offsetof(CSysInfo, m_timeCreated) == 0x08);
 C_ASSERT(offsetof(CSysInfo, m_adwCpuFeatureSaved) == 0x10);
 C_ASSERT(offsetof(CSysInfo, m_strExecutablePath) == 0x1A0);
-C_ASSERT(offsetof(CSysInfo, m_strUserName) == 0x1BC);
-C_ASSERT(offsetof(CSysInfo, m_dwIsAdmin) == 0x1D8);
-C_ASSERT(offsetof(CSysInfo, m_pCpuInfoArray) == 0x1E0);
-C_ASSERT(offsetof(CSysInfo, m_adwCpuFeature) == 0x1EC);
-C_ASSERT(offsetof(CSysInfo, m_dwCpuIdLevel) == 0x37C);
-C_ASSERT(offsetof(CSysInfo, m_snmp) == 0x380);
-C_ASSERT(offsetof(CSysInfo, m_dwSnmpInitResult) == 0x3B4);
-C_ASSERT(offsetof(CSysInfo, m_pfnGetIfEntry) == 0x3C0);
-C_ASSERT(offsetof(CSysInfo, m_pfnGetAdaptersInfo) == 0x3C4);
-C_ASSERT(offsetof(CSysInfo, m_hIpHlpApi) == 0x3D4);
-C_ASSERT(offsetof(CSysInfo, m_pAdapterBuffer) == 0x3D8);
-C_ASSERT(offsetof(CSysInfo, m_strProcessorName) == 0x3DC);
-C_ASSERT(offsetof(CSysInfo, m_strProcessorIdentifier) == 0x3F8);
-C_ASSERT(offsetof(CSysInfo, m_strProcessorVendor) == 0x414);
-C_ASSERT(offsetof(CSysInfo, m_strOSVersion) == 0x430);
-C_ASSERT(offsetof(CSysInfo, m_dwIsNT) == 0x44C);
-C_ASSERT(offsetof(CSysInfo, m_dwProcessorCount) == 0x454);
-C_ASSERT(offsetof(CSysInfo, m_dwMajorVersion) == 0x464);
-C_ASSERT(offsetof(CSysInfo, m_hPsapi) == 0x470);
-C_ASSERT(offsetof(CSysInfo, m_pfnGetProcessMemoryInfo) == 0x49C);
-C_ASSERT(offsetof(CSysInfo, m_pfnGlobalMemoryStatusEx) == 0x4A0);
-C_ASSERT(offsetof(CSysInfo, m_qwTotalVirtual) == 0x4B0);
-C_ASSERT(offsetof(CSysInfo, m_qwTotalPageFile) == 0x4C0);
-C_ASSERT(offsetof(CSysInfo, m_qwTotalPhysical) == 0x4D0);
-C_ASSERT(offsetof(CSysInfo, m_dwIEMajor) == 0x4E4);
-C_ASSERT(offsetof(CSysInfo, m_dwMDACMajor) == 0x4F4);
+C_ASSERT(offsetof(CSysInfo, m_strUserName) == (sizeof(void*) == 8 ? 448 : 0x1BC));
+C_ASSERT(offsetof(CSysInfo, m_dwIsAdmin) == (sizeof(void*) == 8 ? 480 : 0x1D8));
+C_ASSERT(offsetof(CSysInfo, m_pCpuInfoArray) == (sizeof(void*) == 8 ? 488 : 0x1E0));
+C_ASSERT(offsetof(CSysInfo, m_adwCpuFeature) == (sizeof(void*) == 8 ? 504 : 0x1EC));
+C_ASSERT(offsetof(CSysInfo, m_dwCpuIdLevel) == (sizeof(void*) == 8 ? 904 : 0x37C));
+C_ASSERT(offsetof(CSysInfo, m_snmp) == (sizeof(void*) == 8 ? 912 : 0x380));
+C_ASSERT(offsetof(CSysInfo, m_dwSnmpInitResult) == (sizeof(void*) == 8 ? 1000 : 0x3B4));
+C_ASSERT(offsetof(CSysInfo, m_pfnGetIfEntry) == (sizeof(void*) == 8 ? 1016 : 0x3C0));
+C_ASSERT(offsetof(CSysInfo, m_pfnGetAdaptersInfo) == (sizeof(void*) == 8 ? 1024 : 0x3C4));
+C_ASSERT(offsetof(CSysInfo, m_hIpHlpApi) == (sizeof(void*) == 8 ? 1048 : 0x3D4));
+C_ASSERT(offsetof(CSysInfo, m_pAdapterBuffer) == (sizeof(void*) == 8 ? 1056 : 0x3D8));
+C_ASSERT(offsetof(CSysInfo, m_strProcessorName) == (sizeof(void*) == 8 ? 1064 : 0x3DC));
+C_ASSERT(offsetof(CSysInfo, m_strProcessorIdentifier) == (sizeof(void*) == 8 ? 1096 : 0x3F8));
+C_ASSERT(offsetof(CSysInfo, m_strProcessorVendor) == (sizeof(void*) == 8 ? 1128 : 0x414));
+C_ASSERT(offsetof(CSysInfo, m_strOSVersion) == (sizeof(void*) == 8 ? 1160 : 0x430));
+C_ASSERT(offsetof(CSysInfo, m_dwIsNT) == (sizeof(void*) == 8 ? 1192 : 0x44C));
+C_ASSERT(offsetof(CSysInfo, m_dwProcessorCount) == (sizeof(void*) == 8 ? 1200 : 0x454));
+C_ASSERT(offsetof(CSysInfo, m_dwMajorVersion) == (sizeof(void*) == 8 ? 1216 : 0x464));
+C_ASSERT(offsetof(CSysInfo, m_hPsapi) == (sizeof(void*) == 8 ? 1232 : 0x470));
+C_ASSERT(offsetof(CSysInfo, m_pfnGetProcessMemoryInfo) == (sizeof(void*) == 8 ? 1280 : 0x49C));
+C_ASSERT(offsetof(CSysInfo, m_pfnGlobalMemoryStatusEx) == (sizeof(void*) == 8 ? 1288 : 0x4A0));
+C_ASSERT(offsetof(CSysInfo, m_qwTotalVirtual) == (sizeof(void*) == 8 ? 1312 : 0x4B0));
+C_ASSERT(offsetof(CSysInfo, m_qwTotalPageFile) == (sizeof(void*) == 8 ? 1328 : 0x4C0));
+C_ASSERT(offsetof(CSysInfo, m_qwTotalPhysical) == (sizeof(void*) == 8 ? 1344 : 0x4D0));
+C_ASSERT(offsetof(CSysInfo, m_dwIEMajor) == (sizeof(void*) == 8 ? 1364 : 0x4E4));
+C_ASSERT(offsetof(CSysInfo, m_dwMDACMajor) == (sizeof(void*) == 8 ? 1380 : 0x4F4));
 
 // 0xB3F380 (address-map): append the OS / CPU / memory report lines to strOut. A FREE function
 // (no this): it builds a CSysInfo on its own stack and prints it.

@@ -108,13 +108,13 @@ private:
     CIFItemMallMyInfo& operator=(const CIFItemMallMyInfo&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallMyInfo) == 0x39C);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_dwGiftSilk) == 0x36C);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_byLevel) == 0x378);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_bPortraitDirty) == 0x379);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_pPortrait) == 0x37C);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_pSilkPoint) == 0x390);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_pCouponExchange) == 0x398);
+C_ASSERT(sizeof(CIFItemMallMyInfo) == (sizeof(void*) == 8 ? 1088 : 0x39C));
+C_ASSERT(offsetof(CIFItemMallMyInfo, m_dwGiftSilk) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFItemMallMyInfo, m_byLevel) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFItemMallMyInfo, m_bPortraitDirty) == (sizeof(void*) == 8 ? 1021 : 0x379));
+C_ASSERT(offsetof(CIFItemMallMyInfo, m_pPortrait) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFItemMallMyInfo, m_pSilkPoint) == (sizeof(void*) == 8 ? 1064 : 0x390));
+C_ASSERT(offsetof(CIFItemMallMyInfo, m_pCouponExchange) == (sizeof(void*) == 8 ? 1080 : 0x398));
 
 // 0x00EEC328: the CIFItemMallMyInfo runtime-class record (defined in CIFItemMallMyInfo.cpp).
 struct SGWndRuntimeClass;

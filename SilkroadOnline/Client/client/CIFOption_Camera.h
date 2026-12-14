@@ -37,7 +37,7 @@ public:
     // slot 10 (0x6EFCA0): CIFFrame's, the layout, the boxes. AL=1.
     virtual char OnCreate(int nParam);
     // slot 23 (0x6EF9B0): CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6EF960
@@ -76,8 +76,8 @@ private:
     CIFOption_Camera& operator=(const CIFOption_Camera&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOption_Camera) == 0x7BC);
-C_ASSERT(offsetof(CIFOption_Camera, m_apMode) == 0x7B0);
+C_ASSERT(sizeof(CIFOption_Camera) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFOption_Camera, m_apMode) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
 
 // 0x00EEB078: the CIFOption_Camera runtime-class record (defined in CIFOption_Camera.cpp).
 extern SGWndRuntimeClass g_CIFOption_CameraRuntimeClass;

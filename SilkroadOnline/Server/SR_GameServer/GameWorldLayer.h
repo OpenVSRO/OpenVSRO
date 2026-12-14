@@ -58,11 +58,7 @@ public:
     // sub_5F2A40 (__stdcall layer; the shard manager's 0xBC10 / 0x3C15): one event zone object
     // per zone of every region of the layer's world (each asserted).
     void CreateEventZoneObjects();
-    // sub_5F3220 (__stdcall layer; CGameWorld::FindTriggerVariable for "Layer" / "Trigger"): a
-    // scope other than "Layer" answers the layer's variable of the name (m_mapTriggerVariable);
-    // "Layer" answers the variable of the trigger dwTriggerID (NULL without the trigger). See
-    // BUG(GS-2170). "Trigger" can only reach the first branch; the assert of the second test
-    // is dead.
+    // sub_5F3220: look up the name in the layer or in the specified trigger.
     CGameTriggerVariable* FindTriggerVariable(const std::string* pName,
                                               const std::string* pScope, DWORD dwTriggerID);
     // sub_5F32F0 (trigger ID in eax, layer pushed; chunk 75): the trigger of the ID in

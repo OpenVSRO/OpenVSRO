@@ -62,8 +62,8 @@ public:
     CIFWnd* m_pDragArea;      // +0x7B0 control 100 (set by OnCreate)
 };
 
-C_ASSERT(sizeof(CItemMallUsePoint) == 0x7B4);
-C_ASSERT(offsetof(CItemMallUsePoint, m_pDragArea) == 0x7B0);
+C_ASSERT(sizeof(CItemMallUsePoint) == (sizeof(void*) == 8 ? 2176 : 0x7B4));
+C_ASSERT(offsetof(CItemMallUsePoint, m_pDragArea) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
 
 // 0x00EEC368: the CItemMallUsePoint runtime-class record (defined in CItemMallUsePoint.cpp).
 struct SGWndRuntimeClass;

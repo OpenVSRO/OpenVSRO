@@ -73,10 +73,10 @@ private:
     CIFBlocking& operator=(const CIFBlocking&); // not defined
 };
 
-C_ASSERT(sizeof(CIFBlocking) == 0x7C0);
-C_ASSERT(offsetof(CIFBlocking, m_apTab)        == 0x7B0);
-C_ASSERT(offsetof(CIFBlocking, m_pWhisperPage) == 0x7B8);
-C_ASSERT(offsetof(CIFBlocking, m_pChatPage)    == 0x7BC);
+C_ASSERT(sizeof(CIFBlocking) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFBlocking, m_apTab) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFBlocking, m_pWhisperPage) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
+C_ASSERT(offsetof(CIFBlocking, m_pChatPage) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
 
 // 0xEEB550: the CIFBlocking runtime-class record (defined in CIFBlocking.cpp).
 extern SGWndRuntimeClass g_CIFBlockingRuntimeClass;

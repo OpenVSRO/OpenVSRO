@@ -33,5 +33,5 @@ public:
     static const SEERuntimeClass classCEFCBAN;
 };
 
-C_ASSERT(offsetof(CEFCBAN, m_animationNames) == 0x14);
-C_ASSERT(sizeof(CEFCBAN) == 0x24);
+C_ASSERT(offsetof(CEFCBAN, m_animationNames) == (sizeof(void*) == 8 ? 40 : 0x14));
+C_ASSERT(sizeof(CEFCBAN) == (sizeof(void*) == 8 ? 64 : 0x24));

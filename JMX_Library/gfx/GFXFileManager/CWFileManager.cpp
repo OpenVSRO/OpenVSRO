@@ -107,7 +107,15 @@ BOOL CWFileManager::CreateContainer(const char* pszName, const char* pszKey)
 // 0x1000BE04
 BOOL CWFileManager::OpenContainer(const char* pszName, const char* pszKey, BYTE nMode)
 {
-    m_pInfo = RegisterFMInfo(pszName);
+    char fullPath[MAX_PATH];
+    if (!GetFullPathNameA(pszName, MAX_PATH, fullPath, NULL))
+        return FALSE;
+    const DWORD attributes = GetFileAttributesA(fullPath);
+    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY))
+        return FALSE;
+    AddTrailingBackslash(fullPath);
+    SetRootDirectory(fullPath);
+    m_pInfo = RegisterFMInfo(fullPath);
     return TRUE;
 }
 

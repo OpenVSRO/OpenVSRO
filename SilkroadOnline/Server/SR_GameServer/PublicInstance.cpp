@@ -91,7 +91,7 @@ BOOL CPublicInstance::LinkFloor6(CPublicInstance* pTo)
 // sub_6059B0
 CPublicInstance* CPublicInstance::FindLinked(std::string strName)
 {
-    if (strName == "this")
+    if (strName.empty() || strName == "this")
         return this;
     LinkMap::iterator it = m_mapLink.find(strName);
     if (it == m_mapLink.end())

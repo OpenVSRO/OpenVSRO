@@ -33,10 +33,10 @@ public:
     DWORD             m_bDeviceLost;  // +0x0C  (BOOL-like DWORD; ctor sets 0, never set nonzero in-class)
 };
 
-C_ASSERT(sizeof(CDDJD3D) == 0x10);
-C_ASSERT(offsetof(CDDJD3D, m_pD3D)        == 0x04);
-C_ASSERT(offsetof(CDDJD3D, m_pDevice)     == 0x08);
-C_ASSERT(offsetof(CDDJD3D, m_bDeviceLost) == 0x0C);
+C_ASSERT(sizeof(CDDJD3D) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CDDJD3D, m_pD3D) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CDDJD3D, m_pDevice) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CDDJD3D, m_bDeviceLost) == (sizeof(void*) == 8 ? 24 : 0x0C));
 
 // Non-members: the following addresses were swept into the original "CDDJD3D" list but belong to other
 // classes and are owned elsewhere in the index - do NOT re-add them here:

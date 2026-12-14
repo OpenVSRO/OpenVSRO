@@ -69,9 +69,9 @@ private:
     CGWorld& operator=(const CGWorld&);   // not defined
 };
 
-C_ASSERT(offsetof(CGWorld, m_wCenterRegionId)  == 0x20);
-C_ASSERT(offsetof(CGWorld, m_vecLoadedRegions) == 0x24);
-C_ASSERT(sizeof(CGWorld) == 0x34);
+C_ASSERT(offsetof(CGWorld, m_wCenterRegionId) == (sizeof(void*) == 8 ? 56 : 0x20));
+C_ASSERT(offsetof(CGWorld, m_vecLoadedRegions) == (sizeof(void*) == 8 ? 64 : 0x24));
+C_ASSERT(sizeof(CGWorld) == (sizeof(void*) == 8 ? 88 : 0x34));
 
 // 0x0110AFC0: the CGWorld runtime-class record (defined in CGWorld.cpp).
 extern SGWndRuntimeClass g_CGWorldRuntimeClass;

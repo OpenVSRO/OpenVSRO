@@ -28,9 +28,9 @@ public:
     D3DXVECTOR3 m_vPosition;                // +0x30
 };
 
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_strUnused) == 0x10);
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_byRegionX) == 0x2C);
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_byRegionZ) == 0x2D);
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_vPosition) == 0x30);
-C_ASSERT(sizeof(SC_ObjectMoveTo) == 0x3C);
+C_ASSERT(offsetof(SC_ObjectMoveTo, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_ObjectMoveTo, m_strUnused) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(SC_ObjectMoveTo, m_byRegionX) == (sizeof(void*) == 8 ? 64 : 0x2C));
+C_ASSERT(offsetof(SC_ObjectMoveTo, m_byRegionZ) == (sizeof(void*) == 8 ? 65 : 0x2D));
+C_ASSERT(offsetof(SC_ObjectMoveTo, m_vPosition) == (sizeof(void*) == 8 ? 68 : 0x30));
+C_ASSERT(sizeof(SC_ObjectMoveTo) == (sizeof(void*) == 8 ? 80 : 0x3C));

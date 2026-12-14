@@ -5,55 +5,62 @@
 #include <string.h>
 #include <string>
 
-CScriptState g_EventScriptState;    // 0xD67548
+CScriptState& GetEventScriptState()
+{
+    static CScriptState state;
+    return state;
+}
 
-CScriptState g_QuestScriptState;    // 0xD23718
+CScriptState& GetQuestScriptState()
+{
+    static CScriptState state;
+    return state;
+}
 
-// sub_976650
 void CScriptState::Open()
 {
-    if (m_pMainState == NULL)
+    if (!m_pMainState)
     {
-        lua_State* L = luaL_newstate();
-        m_pMainState = L;
-        m_pState = L;
+        m_pMainState = luaL_newstate();
+        if (m_pMainState) luaL_openlibs(m_pMainState);
     }
+    if (!m_pState) m_pState = m_pMainState;
 }
 
-// sub_976590
-CScriptState::CScriptState()
+CScriptState::CScriptState() : m_pMainState(NULL), m_pState(NULL)
 {
-    if (m_pMainState == NULL)
-    {
-        lua_State* L = luaL_newstate();
-        m_pMainState = L;
-        luaL_openlibs(L);
-    }
+    Open();
 }
 
-// sub_9765C0
 CScriptState::~CScriptState()
 {
+    Close();
     if (m_pMainState)
-        lua_close(m_pMainState);
+    {
+        lua_State* state = m_pMainState;
+        m_pMainState = NULL;
+        lua_close(state);
+    }
 }
 
-// 0x976640
 void CScriptState::Close()
 {
-    lua_close(m_pState);
+    lua_State* state = m_pState;
+    m_pState = NULL;
+    if (m_pMainState == state) m_pMainState = NULL;
+    if (state) lua_close(state);
 }
 
-// sub_9765D0
 BOOL CScriptState::OpenLibState()
 {
-    lua_State* L = luaL_newstate();
-    m_pState = L;
-    if (!L)
-        return FALSE;
-    luaopen_base(L);
-    luaopen_string(m_pState);
-    luaopen_table(m_pState);
+    // Event objects share this temporary interpreter. Release the preceding owner once.
+    if (m_pState && m_pState != m_pMainState) Close();
+    lua_State* state = luaL_newstate();
+    m_pState = state;
+    if (!state) return FALSE;
+    luaopen_base(state);
+    luaopen_string(state);
+    luaopen_table(state);
     return TRUE;
 }
 

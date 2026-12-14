@@ -118,18 +118,18 @@ private:
     CNIFSilkRecieveList& operator=(const CNIFSilkRecieveList&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFSilkRecieveList) == 0x7E4);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_byKind)       == 0x798);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_bBusy)        == 0x799);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_dwTotal)      == 0x79C);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pCaption)     == 0x7A0);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pStatus)      == 0x7A8);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pTotal)       == 0x7AC);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pPeriodCombo) == 0x7B4);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pScrollBar)   == 0x7B8);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_mapRecords)   == 0x7BC);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_listSlots)    == 0x7C8);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_vecSlots)     == 0x7D4);
+C_ASSERT(sizeof(CNIFSilkRecieveList) == (sizeof(void*) == 8 ? 2272 : 0x7E4));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_byKind) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_bBusy) == (sizeof(void*) == 8 ? 2153 : 0x799));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_dwTotal) == (sizeof(void*) == 8 ? 2156 : 0x79C));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_pCaption) == (sizeof(void*) == 8 ? 2160 : 0x7A0));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_pStatus) == (sizeof(void*) == 8 ? 2176 : 0x7A8));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_pTotal) == (sizeof(void*) == 8 ? 2184 : 0x7AC));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_pPeriodCombo) == (sizeof(void*) == 8 ? 2200 : 0x7B4));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_pScrollBar) == (sizeof(void*) == 8 ? 2208 : 0x7B8));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_mapRecords)   == (sizeof(void*) == 8 ? 2216 : 0x7BC));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_listSlots) == (sizeof(void*) == 8 ? 2232 : 0x7C8));
+C_ASSERT(offsetof(CNIFSilkRecieveList, m_vecSlots) == (sizeof(void*) == 8 ? 2248 : 0x7D4));
 
 // 0x00EEC748: the CNIFSilkRecieveList runtime-class record (defined in CNIFSilkRecieveList.cpp).
 struct SGWndRuntimeClass;

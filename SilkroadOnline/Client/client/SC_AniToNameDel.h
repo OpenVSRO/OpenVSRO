@@ -16,9 +16,9 @@ public:
     SC_AniToNameDel() {}
 
     DWORD m_dwObjectId;                     // +0x0C
-    DWORD m_dwAnimation;                    // +0x10 the animation handle (S_ObjectAniToNameDel) or index (S_ObjectAniToIndexDel)
+    DWORD_PTR m_dwAnimation;                    // +0x10 the animation handle (S_ObjectAniToNameDel) or index (S_ObjectAniToIndexDel)
 };
 
-C_ASSERT(offsetof(SC_AniToNameDel, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_AniToNameDel, m_dwAnimation) == 0x10);
-C_ASSERT(sizeof(SC_AniToNameDel) == 0x14);
+C_ASSERT(offsetof(SC_AniToNameDel, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_AniToNameDel, m_dwAnimation) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(SC_AniToNameDel) == (sizeof(void*) == 8 ? 40 : 0x14));

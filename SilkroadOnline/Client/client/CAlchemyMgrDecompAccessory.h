@@ -53,6 +53,6 @@ public:
     int     m_nLoadedQuantity;      // +0x134 the stack total of the loaded stones at the answer
 };
 
-C_ASSERT(sizeof(CAlchemyMgrDecompAccessory) == 0x138);
-C_ASSERT(offsetof(CAlchemyMgrDecompAccessory, m_nAnswerQuantity) == 0x130);
-C_ASSERT(offsetof(CAlchemyMgrDecompAccessory, m_nLoadedQuantity) == 0x134);
+C_ASSERT(sizeof(CAlchemyMgrDecompAccessory) == (sizeof(void*) == 8 ? 392 : 0x138));
+C_ASSERT(offsetof(CAlchemyMgrDecompAccessory, m_nAnswerQuantity) == (sizeof(void*) == 8 ? 384 : 0x130));
+C_ASSERT(offsetof(CAlchemyMgrDecompAccessory, m_nLoadedQuantity) == (sizeof(void*) == 8 ? 388 : 0x134));

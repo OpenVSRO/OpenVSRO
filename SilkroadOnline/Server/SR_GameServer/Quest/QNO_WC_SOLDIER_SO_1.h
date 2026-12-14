@@ -44,7 +44,7 @@ public:
     // 2 (vf02 0x89AA00): the event raise. 1: the talk of the NPC (slot 25 / 26 / 27 by NPC);
     // 5: the quest is given; 8: the quest is dropped; 10: slot 21; 11: the talk menu item of the
     // quest shown or not; 60: the reward item chosen.
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual int RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x89A820): the NPC IDs of the step sent again, then the contents (slot 20).
     virtual int OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x89A590, chunk 120): both vectors emptied, the reward block freed.
@@ -88,16 +88,16 @@ public:
     CGObjChar*                  m_apNPC[SOLDIER_SO_1_NPC_COUNT];    // +034
     // +040 per NPC: the handlers of the events 1, 10 and 11 (IGObj::RegisterEventHandler), then
     // free DWORDs (slot 17 zeroes all 0x180 bytes).
-    DWORD                       m_aadwHandler[SOLDIER_SO_1_NPC_COUNT][32];
+    DWORD_PTR                       m_aadwHandler[SOLDIER_SO_1_NPC_COUNT][32];
     std::vector<std::string>    m_vecNPCName;       // +1C0 the NPCs of slot 22
     std::vector<std::string>    m_vecNPCName2;      // +1D0 the NPCs of slot 23
 };
 
-C_ASSERT(FIELD_OFFSET(CQNO_WC_SOLDIER_SO_1, m_pReward) == 0x30);
-C_ASSERT(FIELD_OFFSET(CQNO_WC_SOLDIER_SO_1, m_aadwHandler) == 0x40);
-C_ASSERT(FIELD_OFFSET(CQNO_WC_SOLDIER_SO_1, m_vecNPCName) == 0x1C0);
-C_ASSERT(FIELD_OFFSET(CQNO_WC_SOLDIER_SO_1, m_vecNPCName2) == 0x1D0);
-C_ASSERT(sizeof(CQNO_WC_SOLDIER_SO_1) == 0x1E0);
+C_ASSERT(FIELD_OFFSET(CQNO_WC_SOLDIER_SO_1, m_pReward) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(FIELD_OFFSET(CQNO_WC_SOLDIER_SO_1, m_aadwHandler) == (sizeof(void*) == 8 ? 88 : 0x40));
+C_ASSERT(FIELD_OFFSET(CQNO_WC_SOLDIER_SO_1, m_vecNPCName) == (sizeof(void*) == 8 ? 856 : 0x1C0));
+C_ASSERT(FIELD_OFFSET(CQNO_WC_SOLDIER_SO_1, m_vecNPCName2) == (sizeof(void*) == 8 ? 880 : 0x1D0));
+C_ASSERT(sizeof(CQNO_WC_SOLDIER_SO_1) == (sizeof(void*) == 8 ? 904 : 0x1E0));
 
 // 0xD35CE0 (dynamic initializer sub_89A1A0, chunk 99).
 extern CQNO_WC_SOLDIER_SO_1 g_QNO_WC_SOLDIER_SO_1;

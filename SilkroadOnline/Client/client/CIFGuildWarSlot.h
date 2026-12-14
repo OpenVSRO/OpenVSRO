@@ -57,8 +57,8 @@ private:
     CIFGuildWarSlot& operator=(const CIFGuildWarSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGuildWarSlot) == 0x50C);
-C_ASSERT(offsetof(CIFGuildWarSlot, m_dwGuildId) == 0x508);
+C_ASSERT(sizeof(CIFGuildWarSlot) == (sizeof(void*) == 8 ? 1456 : 0x50C));
+C_ASSERT(offsetof(CIFGuildWarSlot, m_dwGuildId) == (sizeof(void*) == 8 ? 1448 : 0x508));
 
 // 0x00EEB510: the CIFGuildWarSlot runtime-class record (defined in CIFGuildWarSlot.cpp).
 extern SGWndRuntimeClass g_CIFGuildWarSlotRuntimeClass;

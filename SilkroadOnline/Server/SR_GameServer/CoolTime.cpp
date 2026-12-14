@@ -38,51 +38,49 @@ namespace
 // The fields of the skill reference row the cool times read.
 inline DWORD CoolSkill_GetID(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x04);
+    return pSkill->ID;
 }
 
 inline BYTE CoolSkill_GetActivity(const RefSkill* pSkill)
 {
-    return *((const BYTE*)pSkill + 0x65);
+    return pSkill->Basic_Activity;
 }
 
 inline DWORD CoolSkill_GetChainCode(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x68);
+    return pSkill->Basic_ChainCode;
 }
 
 inline DWORD CoolSkill_GetActionDuration(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x78);
+    return pSkill->Action_ActionDuration;
 }
 
 inline DWORD CoolSkill_GetReuseDelay(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x7C);
+    return pSkill->Action_ReuseDelay;
 }
 
 inline BYTE CoolSkill_GetCoolTimeGroup(const RefSkill* pSkill)
 {
-    return *((const BYTE*)pSkill + 0x8F);
+    return static_cast<BYTE>(static_cast<DWORD>(pSkill->Action_Overlap) >> 24);
 }
 
-// RefSkill is only forward-declared in the rewrite (its layout comes with its class), so the
-// fields StartSkillCoolTime reads are taken by offset like the ones above.
 inline DWORD CoolSkill_GetCastingTime(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x74);
+    return pSkill->Action_CastingTime;
 }
 
 inline DWORD CoolSkill_GetCoolTime(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x80);
+    return pSkill->Action_CoolTime;
 }
 
 // The DWORD +0x358 of the skill (meaning not known): a skill with it set and no reuse delay
 // starts no cool time entry.
 inline DWORD CoolSkill_GetDword358(const RefSkill* pSkill)
 {
-    return *(const DWORD*)((const BYTE*)pSkill + 0x358);
+    return pSkill->ParamValueAt(0x358) != NULL;
 }
 
 // The record after its slot was cleared: written back while slots are left, else out of the set.
@@ -103,15 +101,19 @@ void CommitRecord(CInstanceTimedJob* pRecord, PC_BLOCK_1F40* pBlock, CInstanceTi
 // The entries of one cool time map in OnEnterWorld's packet.
 void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map)
 {
-    BYTE byCount = (BYTE)map.size();
+    BYTE byCount = 0;
+    for (PC_BLOCK_1F40::CoolTimeMap::iterator it = map.begin(); it != map.end() && byCount < 255; ++it)
+    {
+        if (it->second && it->second->pRecord)
+            ++byCount;
+    }
     pMsg->WriteBytes(&byCount, 1);
-    if (!byCount)
-        return;
-    for (PC_BLOCK_1F40::CoolTimeMap::iterator it = map.begin(); it != map.end(); ++it)
+    for (PC_BLOCK_1F40::CoolTimeMap::iterator it = map.begin(); it != map.end() && byCount; ++it)
     {
         sCoolTimeInfo* pInfo = it->second;
-        if (pInfo->pRecord)
+        if (pInfo && pInfo->pRecord)
         {
+            --byCount;
             DWORD dwKey = it->first;
             pMsg->WriteBytes(&dwKey, 4);
             pMsg->WriteBytes(&pInfo->dwDuration, 4);
@@ -518,7 +520,6 @@ void PC_BLOCK_1F40::Clear()
 void PC_BLOCK_1F40::OnEnterWorld()
 {
     CMsg* pMsg = m_pOwner->AllocMsgForPeer(0x3077);
-    // BUG(GS-2050): the count includes the entries that are skipped below.
     WriteCoolTimes(pMsg, m_mapItem);
     WriteCoolTimes(pMsg, m_mapSkill);
     m_pOwner->SendMsgToPeer(pMsg);

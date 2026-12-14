@@ -139,7 +139,7 @@ public:
     virtual char DispatchInputTree(MSG* pMsg);
 
     // CAnimationCallback slot 0 (0x8548A0): 0.
-    virtual int OnAnimationEvent(int nParam1, int nParam2, int nParam3);
+    virtual int OnAnimationEvent(int nParam1, INT_PTR nParam2, INT_PTR nParam3);
 
 public:
     // 0x860820: the bases, the empty lists, the models; no character chosen.
@@ -309,18 +309,18 @@ extern SGWndRuntimeClass g_CPSCharacterSelectRuntimeClass;
 
 C_ASSERT(sizeof(CPSCharacterSelect::SCameraKey)     == 0x20);
 C_ASSERT(sizeof(CPSCharacterSelect::SSlotPlacement) == 0x10);
-C_ASSERT(offsetof(CPSCharacterSelect, m_adwReserved110)  == 0x110);
-C_ASSERT(offsetof(CPSCharacterSelect, m_bRaceClicked)    == 0x118);
-C_ASSERT(offsetof(CPSCharacterSelect, m_bListReceived)   == 0x11C);
-C_ASSERT(offsetof(CPSCharacterSelect, m_fMinuteTimer)    == 0x120);
-C_ASSERT(offsetof(CPSCharacterSelect, m_byCharacterCount)== 0x12C);
-C_ASSERT(offsetof(CPSCharacterSelect, m_bySelectAction)  == 0x12F);
-C_ASSERT(offsetof(CPSCharacterSelect, m_vecSorted)       == 0x130);
-C_ASSERT(offsetof(CPSCharacterSelect, m_vecCharacters)   == 0x140);
-C_ASSERT(offsetof(CPSCharacterSelect, m_mapSortKeys)     == 0x150);
-C_ASSERT(offsetof(CPSCharacterSelect, m_nRenameReason)   == 0x15C);
-C_ASSERT(offsetof(CPSCharacterSelect, m_aIdols)          == 0x160);
-C_ASSERT(offsetof(CPSCharacterSelect, m_box)             == 0x1F0);
-C_ASSERT(offsetof(CPSCharacterSelect, m_bLizardPlaying)  == 0x220);
-C_ASSERT(offsetof(CPSCharacterSelect, m_apRaceWnd)       == 0x228);
-C_ASSERT(sizeof(CPSCharacterSelect)                      == 0x230);
+C_ASSERT(offsetof(CPSCharacterSelect, m_adwReserved110) == (sizeof(void*) == 8 ? 360 : 0x110));
+C_ASSERT(offsetof(CPSCharacterSelect, m_bRaceClicked) == (sizeof(void*) == 8 ? 368 : 0x118));
+C_ASSERT(offsetof(CPSCharacterSelect, m_bListReceived) == (sizeof(void*) == 8 ? 372 : 0x11C));
+C_ASSERT(offsetof(CPSCharacterSelect, m_fMinuteTimer) == (sizeof(void*) == 8 ? 376 : 0x120));
+C_ASSERT(offsetof(CPSCharacterSelect, m_byCharacterCount) == (sizeof(void*) == 8 ? 388 : 0x12C));
+C_ASSERT(offsetof(CPSCharacterSelect, m_bySelectAction) == (sizeof(void*) == 8 ? 391 : 0x12F));
+C_ASSERT(offsetof(CPSCharacterSelect, m_vecSorted) == (sizeof(void*) == 8 ? 392 : 0x130));
+C_ASSERT(offsetof(CPSCharacterSelect, m_vecCharacters) == (sizeof(void*) == 8 ? 416 : 0x140));
+C_ASSERT(offsetof(CPSCharacterSelect, m_mapSortKeys) == (sizeof(void*) == 8 ? 440 : 0x150));
+C_ASSERT(offsetof(CPSCharacterSelect, m_nRenameReason) == (sizeof(void*) == 8 ? 456 : 0x15C));
+C_ASSERT(offsetof(CPSCharacterSelect, m_aIdols) == (sizeof(void*) == 8 ? 464 : 0x160));
+C_ASSERT(offsetof(CPSCharacterSelect, m_box) == (sizeof(void*) == 8 ? 680 : 0x1F0));
+C_ASSERT(offsetof(CPSCharacterSelect, m_bLizardPlaying) == (sizeof(void*) == 8 ? 752 : 0x220));
+C_ASSERT(offsetof(CPSCharacterSelect, m_apRaceWnd) == (sizeof(void*) == 8 ? 768 : 0x228));
+C_ASSERT(sizeof(CPSCharacterSelect) == (sizeof(void*) == 8 ? 784 : 0x230));

@@ -43,8 +43,8 @@ struct SEventZoneRecord
                                         //       its height into the structure's server position)
 };
 
-C_ASSERT(offsetof(SEventZoneRecord, strZoneType) == 0x20);
-C_ASSERT(offsetof(SEventZoneRecord, nEntryRule) == 0x3C);
-C_ASSERT(offsetof(SEventZoneRecord, astrText50) == 0x50);
-C_ASSERT(offsetof(SEventZoneRecord, pZoneObject) == 0xDC);
-C_ASSERT(sizeof(SEventZoneRecord) == 0xE0);
+C_ASSERT(offsetof(SEventZoneRecord, strZoneType) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SEventZoneRecord, nEntryRule) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(offsetof(SEventZoneRecord, astrText50) == (sizeof(void*) == 8 ? 96 : 0x50));
+C_ASSERT(offsetof(SEventZoneRecord, pZoneObject) == (sizeof(void*) == 8 ? 256 : 0xDC));
+C_ASSERT(sizeof(SEventZoneRecord) == (sizeof(void*) == 8 ? 264 : 0xE0));

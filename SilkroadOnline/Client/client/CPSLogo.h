@@ -73,5 +73,5 @@ private:
 // CPSOuterInterface; defined in CPSLogo.cpp).
 extern SGWndRuntimeClass g_CPSLogoRuntimeClass;
 
-C_ASSERT(sizeof(CPSLogo) == 0x110);
-C_ASSERT(offsetof(CPSLogo, m_dwElapsedMs) == 0x10C);
+C_ASSERT(sizeof(CPSLogo) == (sizeof(void*) == 8 ? 360 : 0x110));
+C_ASSERT(offsetof(CPSLogo, m_dwElapsedMs) == (sizeof(void*) == 8 ? 352 : 0x10C));

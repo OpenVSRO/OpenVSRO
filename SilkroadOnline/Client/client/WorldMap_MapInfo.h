@@ -29,4 +29,4 @@ public:
     SWorldMapMapData m_Data;     // +04
 };
 
-C_ASSERT(sizeof(CWorldMap_MapInfo) == 0xB4);
+C_ASSERT(sizeof(CWorldMap_MapInfo) == (sizeof(void*) == 8 ? 200 : 0xB4));

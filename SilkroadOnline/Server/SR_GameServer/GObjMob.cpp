@@ -54,18 +54,17 @@ void CGObjMob::FireTickEvent(int nEvent)
     m_EventHandlers.Fire(1, nEvent, &arg);
 }
 
-int CGObjNPC::vf333(DWORD dwArg1)
+void CGObjNPC::vf333(PC_TRANSFORM* pTransform)
 {
-    GOBJNPC_INFO333* pOut = (GOBJNPC_INFO333*)dwArg1;
-    pOut->f08 = 0.0f;
-    pOut->pRefObj = NULL;
-    pOut->f0C = 0.0f;
-    pOut->by04 = 0;
-    pOut->by05 = 0;
+    pTransform->fWalkSpeed = 0.0f;
+    pTransform->pRefObj = NULL;
+    pTransform->fRunSpeed = 0.0f;
+    pTransform->bFixedSpeed = 0;
+    pTransform->by05 = 0;
     for (int i = 0; i < 9; ++i)
-        pOut->adw10[i] = 0;
-    pOut->pRefObj = m_pRecord->m_pRefObj;
-    return (int)pOut;
+        pTransform->adwItem[i] = 0;
+    pTransform->pRefObj = m_pRecord->m_pRefObj;
+
 }
 
 // Record 0xADEB68: name 0xAEDD18, size 0x1D28, no factory, base CGObjNPC (0xADEB54).
@@ -150,7 +149,7 @@ BOOL CGObjMob::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRec
     if (!bResult)
         return bResult;
 
-    m_byRarity = *((const BYTE*)dwArg5 + 0x50);
+    m_byRarity = static_cast<BYTE>(reinterpret_cast<const CharData*>(dwArg5)->m_dwSummonerGameID);
     InitRarityScale();
     InitParams();
     PostInitialize();
@@ -180,8 +179,8 @@ BOOL CGObjMob::Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRec
     if (GetMonsterClass() == 7)
     {
         CGameWorldMgr* pMgr = GetSingleton_CGameWorldMgr();
-        // The position is written into the place of the spawn argument (as the original).
-        GOBJ_POSITION* pPos = GetWorldID((GOBJ_POSITION*)&dwArg5);
+        GOBJ_POSITION position;
+        GOBJ_POSITION* pPos = GetWorldID(&position);
         if (!pMgr->Sub5F6C90(*(const DWORD*)pPos))
         {
             m_bWorldTimer = 1;
@@ -245,7 +244,7 @@ void CGObjMob::LoadRefParams(DWORD dwArg1)
     m_Param.Set(3, 3, 0, fHP);
 }
 
-int CGObjMob::CreateInventory(DWORD dwArg1)
+int CGObjMob::CreateInventory(CharData* pData)
 {
     if (m_Inventory.m_pOwner && m_Inventory.m_nType != -1)
         BSAssertFail();
@@ -260,7 +259,7 @@ int CGObjMob::CreateInventory(DWORD dwArg1)
         return 1;
 
     // The original pushes the whole register of the rarity byte (the upper bytes are stale).
-    BYTE byRarity = *((const BYTE*)dwArg1 + 0x50);
+    BYTE byRarity = static_cast<BYTE>(pData->m_dwSummonerGameID);
     int nMinSize;
     switch (byRarity & 0x0F)
     {
@@ -377,8 +376,12 @@ BOOL CGObjMob::ActivateAI(DWORD dwArg1)
 void CGObjMob::SetRegion(void* pRegion)
 {
     m_pRegion = static_cast<CRegion*>(pRegion);
-    if (m_pRegion && m_pRegion->m_pRef->IsBattleField)
+    // Spawned and event monsters may be placed in a valid safe region by nest data.
+    // Region combat rules do not make a living object invalid or consume its spawn slot.
+    if (m_pRegion && m_pRegion->m_pRef)
         return;
+    LogPrintf(0x1000000, "Mob despawn: reason=missing_region object=%u ref=%u",
+              GetGameID(), GetRefObjID());
     SetLifeState(3, 0xFF, 0.0f);
 }
 
@@ -403,7 +406,7 @@ void CGObjMob::Update(float fElapsed)
     CGObjNPC::Update(fElapsed);
     if (m_dwLifeTime != 0xFFFFFFFF && GetLifeState() == 1)
     {
-        DWORD dwElapsed = (DWORD)(int)(fElapsed * 1000.0);
+        DWORD dwElapsed = (DWORD)(__int64)(fElapsed * 1000.0);
         if (m_dwLifeTime > dwElapsed)
         {
             m_dwLifeTime -= dwElapsed;
@@ -497,16 +500,14 @@ void CGObjMob::WriteToStream(CByteStream* pStream, int nMode)
         pStream->Write<BYTE>((BYTE)m_dwRandom);
 }
 
-int CGObjMob::REH_OnTrapped(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+int CGObjMob::REH_OnTrapped(DWORD dwArg1, GOBJ_PLACE* pPlace, WORD* pwAngle)
 {
-    GOBJ_PLACE* pPlace = (GOBJ_PLACE*)dwArg2;
     if (pPlace)
         *pPlace = GetPlace();
-    WORD* pwAngle = (WORD*)dwArg3;
     if (pwAngle)
     {
         float fAngle = GameMath_Atan2(m_vDir.z, m_vDir.x);
-        *pwAngle = (WORD)(int)(fAngle * 57.295780181884766);
+        *pwAngle = (WORD)(int)(fAngle * EngineAngle::DegreesPerRadian);
     }
     CMsg* pMsg = GameMsg_Alloc(0x330F);
     pMsg->WriteBytes(&dwArg1, 4);

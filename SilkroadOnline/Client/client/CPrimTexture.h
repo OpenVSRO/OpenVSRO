@@ -28,7 +28,7 @@ public:
     // vtable slot 1 (0xC1D020; thunk 0xC1D480) — overrides CPrim::OnQueryName: store the path (base), load
     // the texture file through the runtime (packed via the resource file-manager, else loose), then read
     // back the surface description and cache width/height/format. Returns 1 on success, 0 on failure.
-    virtual int OnQueryName(void* pNamePath, int nContext);
+    virtual int OnQueryName(void* pNamePath, INT_PTR nContext);
 
     // 0xC1D100: create a blank managed device texture of the given size/format/levels and hand it to the
     // runtime. Returns 1 on success, 0 if CreateTexture fails. Non-virtual.
@@ -65,7 +65,7 @@ public:
     CTextureRuntime m_runtime;    // +0x50
 };
 
-C_ASSERT(sizeof(CPrimTexture)              == 0xA4);
-C_ASSERT(offsetof(CPrimTexture, m_width)   == 0x38);
-C_ASSERT(offsetof(CPrimTexture, m_format)  == 0x48);
-C_ASSERT(offsetof(CPrimTexture, m_runtime) == 0x50);
+C_ASSERT(sizeof(CPrimTexture) == (sizeof(void*) == 8 ? 224 : 0xA4));
+C_ASSERT(offsetof(CPrimTexture, m_width) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(offsetof(CPrimTexture, m_format) == (sizeof(void*) == 8 ? 88 : 0x48));
+C_ASSERT(offsetof(CPrimTexture, m_runtime) == (sizeof(void*) == 8 ? 96 : 0x50));

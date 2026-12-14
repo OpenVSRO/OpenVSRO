@@ -18,5 +18,5 @@ struct SHitMarkTextures
     IDirect3DTexture9*  pResistShadow;          // +0x18 interface\hitcount\resist_shadow.ddj
     IDirect3DTexture9*  pResist;                // +0x1C interface\hitcount\resist.ddj
 };
-C_ASSERT(sizeof(SHitMarkTextures) == 0x20);
-C_ASSERT(offsetof(SHitMarkTextures, pCriticalShadow) == 0x08);
+C_ASSERT(sizeof(SHitMarkTextures) == (sizeof(void*) == 8 ? 64 : 0x20));
+C_ASSERT(offsetof(SHitMarkTextures, pCriticalShadow) == (sizeof(void*) == 8 ? 16 : 0x08));

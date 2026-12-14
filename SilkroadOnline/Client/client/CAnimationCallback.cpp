@@ -7,7 +7,7 @@ CAnimationCallback::CAnimationCallback()
 }
 
 // 0xBBD9E0
-int CAnimationCallback::OnAnimationEvent(int, int, int)
+int CAnimationCallback::OnAnimationEvent(int, INT_PTR, INT_PTR)
 {
     return 0;
 }

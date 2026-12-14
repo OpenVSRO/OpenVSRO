@@ -52,9 +52,9 @@ private:
     CBattleArenaMgr& operator=(const CBattleArenaMgr&);   // not defined
 };
 
-C_ASSERT(sizeof(CBattleArenaMgr) == 0x18);
-C_ASSERT(offsetof(CBattleArenaMgr, m_byArenaMode) == 0x08);
-C_ASSERT(offsetof(CBattleArenaMgr, m_byArenaType) == 0x09);
-C_ASSERT(offsetof(CBattleArenaMgr, m_pScoreWnd)   == 0x0C);
-C_ASSERT(offsetof(CBattleArenaMgr, m_pRankWnd)    == 0x10);
-C_ASSERT(offsetof(CBattleArenaMgr, m_pResultWnd)  == 0x14);
+C_ASSERT(sizeof(CBattleArenaMgr) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(CBattleArenaMgr, m_byArenaMode) == (sizeof(void*) == 8 ? 12 : 0x08));
+C_ASSERT(offsetof(CBattleArenaMgr, m_byArenaType) == (sizeof(void*) == 8 ? 13 : 0x09));
+C_ASSERT(offsetof(CBattleArenaMgr, m_pScoreWnd) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CBattleArenaMgr, m_pRankWnd) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CBattleArenaMgr, m_pResultWnd) == (sizeof(void*) == 8 ? 32 : 0x14));

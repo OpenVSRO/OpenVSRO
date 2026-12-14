@@ -48,7 +48,7 @@ private:
     CNIFNormalTile& operator=(const CNIFNormalTile&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFNormalTile) == 0x78C);
+C_ASSERT(sizeof(CNIFNormalTile) == (sizeof(void*) == 8 ? 2128 : 0x78C));
 
 // 0x0115E328: the CNIFNormalTile runtime-class record (defined in CNIFNormalTile.cpp).
 struct SGWndRuntimeClass;

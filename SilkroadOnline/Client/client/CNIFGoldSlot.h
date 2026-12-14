@@ -51,7 +51,7 @@ private:
     CNIFGoldSlot& operator=(const CNIFGoldSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFGoldSlot) == 0x348);
+C_ASSERT(sizeof(CNIFGoldSlot) == (sizeof(void*) == 8 ? 968 : 0x348));
 
 // 0x00EE9238: the CNIFGoldSlot runtime-class record (defined in CNIFGoldSlot.cpp).
 struct SGWndRuntimeClass;

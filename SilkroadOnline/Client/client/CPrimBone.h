@@ -21,5 +21,9 @@ public:
     virtual ~CPrimBone();
 };
 
+#ifdef _WIN64
+C_ASSERT(sizeof(void*) == 8);
+#else
 C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(sizeof(CPrimBone) == 0x24);   // no own members over CPrimNode
+#endif
+C_ASSERT(sizeof(CPrimBone) == (sizeof(void*) == 8 ? 64 : 0x24));   // no own members over CPrimNode

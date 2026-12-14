@@ -60,5 +60,5 @@ private:
 // CPSilkroad; defined in CPSQuit.cpp).
 extern SGWndRuntimeClass g_CPSQuitRuntimeClass;
 
-C_ASSERT(sizeof(CPSQuit) == 0xE4);
-C_ASSERT(offsetof(CPSQuit, m_bQuitIssued) == 0xE0);
+C_ASSERT(sizeof(CPSQuit) == (sizeof(void*) == 8 ? 304 : 0xE4));
+C_ASSERT(offsetof(CPSQuit, m_bQuitIssued) == (sizeof(void*) == 8 ? 296 : 0xE0));

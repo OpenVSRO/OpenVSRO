@@ -26,4 +26,4 @@ public:
     virtual WORD Use(CMsg* pMsg);                                           // 7
 };
 
-C_ASSERT(sizeof(CUsedItemLimit) == 0x1C);
+C_ASSERT(sizeof(CUsedItemLimit) == (sizeof(void*) == 8 ? 40 : 0x1C));

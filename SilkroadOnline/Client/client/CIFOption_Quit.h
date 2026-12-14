@@ -34,7 +34,7 @@ public:
     // slot 10 (0x6F2BA0): the layout; button 11 disabled with the disabled picture and grey text. AL=1.
     virtual char OnCreate(int nParam);
     // slot 23 (0x6F2A60): CIFWnd's; shown: the "snd_error" cue.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6F2A10
@@ -61,7 +61,7 @@ private:
     CIFOption_Quit& operator=(const CIFOption_Quit&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOption_Quit) == 0x36C);
+C_ASSERT(sizeof(CIFOption_Quit) == (sizeof(void*) == 8 ? 1008 : 0x36C));
 
 // 0x00EEB0D8: the CIFOption_Quit runtime-class record (defined in CIFOption_Quit.cpp).
 extern SGWndRuntimeClass g_CIFOption_QuitRuntimeClass;

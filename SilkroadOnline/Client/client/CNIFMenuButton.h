@@ -59,8 +59,8 @@ private:
     CNIFMenuButton& operator=(const CNIFMenuButton&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFMenuButton) == 0x3C0);
-C_ASSERT(offsetof(CNIFMenuButton, m_pCaption) == 0x3BC);
+C_ASSERT(sizeof(CNIFMenuButton) == (sizeof(void*) == 8 ? 1112 : 0x3C0));
+C_ASSERT(offsetof(CNIFMenuButton, m_pCaption) == (sizeof(void*) == 8 ? 1104 : 0x3BC));
 
 // 0x00EE92F8: the CNIFMenuButton runtime-class record (defined in CNIFMenuButton.cpp).
 extern SGWndRuntimeClass g_CNIFMenuButtonRuntimeClass;

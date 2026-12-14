@@ -1,0 +1,55 @@
+{
+  "origin": "User-owned Qadron / Rigid Server Manager WPF source",
+  "source_project": "Server manager/ServerManager",
+  "adaptation": "VSRO_188 cluster and database tooling; original dashboard arrangement retained, Q-Filter removed, SMC retained. Application icon is a new VSRO188 V mark.",
+  "imported_files": [
+    {
+      "path": "App.xaml",
+      "sha256": "37f1a242c7ab5c75cc0ba1935ff1df18097ec3d4b8c1aab6756694e17520a2f9"
+    },
+    {
+      "path": "MainWindow.xaml",
+      "sha256": "70d7ff03431bc8d995920887398a6690a70d3e01f3fb363c21ec13227bf84500"
+    },
+    {
+      "path": "AgentGameCountWindow.xaml",
+      "sha256": "70fada5b9d0fdbae9c57bda1cd66fdc350a466d1d03ec9d304e1743a7971f953"
+    },
+    {
+      "path": "AgentGameCountWindow.xaml.cs",
+      "sha256": "da7a52f684095a8777f3dee42ac1d95c186f082871ffbb62d4074626c300b579"
+    },
+    {
+      "path": "app.manifest",
+      "sha256": "7f08cc46c383f8cb76fba2ea5686cb7c68ef467faaa5a8d4e27e914f013da311"
+    },
+    {
+      "path": "Controls/ServerRow.xaml",
+      "sha256": "e1c3d96f878fe63bb0c6ab8cc51dc25743322a2837850e04aba84ee2f19ab0fa"
+    },
+    {
+      "path": "Controls/ServerRow.xaml.cs",
+      "sha256": "5bb0aa6f0f4fddbbf2b08a0029d4afe7b8ca99d879482863035ad2904acb00a1"
+    },
+    {
+      "path": "Controls/CompactServerRow.xaml",
+      "sha256": "75876165fef25908315d6cb90d52dac1c62f134fb3a319fc0a03aa7b170bfacd"
+    },
+    {
+      "path": "Controls/CompactServerRow.xaml.cs",
+      "sha256": "8cc35668ca41d7a5de2c8225278997a246cdf86695fb359d144a404aa39a350a"
+    },
+    {
+      "path": "Controls/StatusPill.xaml",
+      "sha256": "b3274c6b3924471d26c33b15444aabd81bb7b045cf4f0912775bcd108fc6d61a"
+    },
+    {
+      "path": "Controls/StatusPill.xaml.cs",
+      "sha256": "0b4b364ad8188ca32632bd97affe3cfb6557f43d063baa92254ce07b4fce7133"
+    },
+    {
+      "path": "Services/SystemMetricsService.cs",
+      "sha256": "773ac5ca49ef7e01008963af9410df0a3f7510cb0ac42e919bc798b165590809"
+    }
+  ]
+}

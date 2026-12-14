@@ -35,11 +35,11 @@ public:
     float m_fScale;                         // +0x44
 };
 
-C_ASSERT(offsetof(SC_EffectCreate, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_EffectCreate, m_strEffect) == 0x10);
-C_ASSERT(offsetof(SC_EffectCreate, m_wRegionId) == 0x2C);
-C_ASSERT(offsetof(SC_EffectCreate, m_vPosition) == 0x30);
-C_ASSERT(offsetof(SC_EffectCreate, m_bPlay) == 0x3C);
-C_ASSERT(offsetof(SC_EffectCreate, m_fAngle) == 0x40);
-C_ASSERT(offsetof(SC_EffectCreate, m_fScale) == 0x44);
-C_ASSERT(sizeof(SC_EffectCreate) == 0x48);
+C_ASSERT(offsetof(SC_EffectCreate, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_EffectCreate, m_strEffect) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(SC_EffectCreate, m_wRegionId) == (sizeof(void*) == 8 ? 64 : 0x2C));
+C_ASSERT(offsetof(SC_EffectCreate, m_vPosition) == (sizeof(void*) == 8 ? 68 : 0x30));
+C_ASSERT(offsetof(SC_EffectCreate, m_bPlay) == (sizeof(void*) == 8 ? 80 : 0x3C));
+C_ASSERT(offsetof(SC_EffectCreate, m_fAngle) == (sizeof(void*) == 8 ? 84 : 0x40));
+C_ASSERT(offsetof(SC_EffectCreate, m_fScale) == (sizeof(void*) == 8 ? 88 : 0x44));
+C_ASSERT(sizeof(SC_EffectCreate) == (sizeof(void*) == 8 ? 96 : 0x48));

@@ -42,7 +42,7 @@ private:
     CIFEInputChatBox& operator=(const CIFEInputChatBox&); // not defined
 };
 
-C_ASSERT(sizeof(CIFEInputChatBox) == 0xB480);
+C_ASSERT(sizeof(CIFEInputChatBox) == (sizeof(void*) == 8 ? 46384 : 0xB480));
 
 // 0xEE99E8: the CIFEInputChatBox runtime-class record (defined in CIFEInputChatBox.cpp).
 extern SGWndRuntimeClass g_CIFEInputChatBoxRuntimeClass;

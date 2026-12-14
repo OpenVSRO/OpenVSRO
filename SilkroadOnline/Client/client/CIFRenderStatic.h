@@ -142,17 +142,17 @@ private:
     CIFRenderStatic& operator=(const CIFRenderStatic&); // not defined
 };
 
-C_ASSERT(sizeof(CIFRenderStatic) == 0x5A4);
-C_ASSERT(offsetof(CIFRenderStatic, m_vecModels)      == 0x380);
-C_ASSERT(offsetof(CIFRenderStatic, m_fModelYaw)      == 0x394);
-C_ASSERT(offsetof(CIFRenderStatic, m_vBoundsMin)     == 0x39C);
-C_ASSERT(offsetof(CIFRenderStatic, m_vBoundsMax)     == 0x3A8);
-C_ASSERT(offsetof(CIFRenderStatic, m_ptDragStart)    == 0x3C0);
-C_ASSERT(offsetof(CIFRenderStatic, m_bTurning)       == 0x3D0);
-C_ASSERT(offsetof(CIFRenderStatic, m_fBaseDistance)  == 0x3E0);
-C_ASSERT(offsetof(CIFRenderStatic, m_camera)         == 0x3E4);
-C_ASSERT(offsetof(CIFRenderStatic, m_light)          == 0x538);
-C_ASSERT(offsetof(CIFRenderStatic, m_nIdleAnimation) == 0x5A0);
+C_ASSERT(sizeof(CIFRenderStatic) == (sizeof(void*) == 8 ? 1592 : 0x5A4));
+C_ASSERT(offsetof(CIFRenderStatic, m_vecModels) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFRenderStatic, m_fModelYaw) == (sizeof(void*) == 8 ? 1060 : 0x394));
+C_ASSERT(offsetof(CIFRenderStatic, m_vBoundsMin) == (sizeof(void*) == 8 ? 1068 : 0x39C));
+C_ASSERT(offsetof(CIFRenderStatic, m_vBoundsMax) == (sizeof(void*) == 8 ? 1080 : 0x3A8));
+C_ASSERT(offsetof(CIFRenderStatic, m_ptDragStart) == (sizeof(void*) == 8 ? 1104 : 0x3C0));
+C_ASSERT(offsetof(CIFRenderStatic, m_bTurning) == (sizeof(void*) == 8 ? 1120 : 0x3D0));
+C_ASSERT(offsetof(CIFRenderStatic, m_fBaseDistance) == (sizeof(void*) == 8 ? 1136 : 0x3E0));
+C_ASSERT(offsetof(CIFRenderStatic, m_camera) == (sizeof(void*) == 8 ? 1140 : 0x3E4));
+C_ASSERT(offsetof(CIFRenderStatic, m_light) == (sizeof(void*) == 8 ? 1480 : 0x538));
+C_ASSERT(offsetof(CIFRenderStatic, m_nIdleAnimation) == (sizeof(void*) == 8 ? 1584 : 0x5A0));
 
 // 0x00EE7A78: the CIFRenderStatic runtime-class record (defined in CIFRenderStatic.cpp).
 extern SGWndRuntimeClass g_CIFRenderStaticRuntimeClass;

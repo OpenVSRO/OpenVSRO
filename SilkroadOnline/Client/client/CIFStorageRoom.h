@@ -48,11 +48,11 @@ public:
     virtual int DispatchEnabledPhases();
     // slot 25 (0x6CC6E0): a slot (nParam) starts dragging: its page / index are kept and the drag
     // picture (window 99) takes its icon. 0 without a slot.
-    virtual char OnDragBegin(int nParam);
+    virtual char OnDragBegin(INT_PTR nParam);
     // slot 28 (0x6CD350): pSource was dropped on the slot arg2: by its kind an inventory item is
     // deposited, a storage item moved inside the storage / between the servers' storages / inside the
     // guild storage. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x6CC080): the storage (19) hides the server storages, the guild storage closes, any
     // other hides; while the interface keeps an NPC trade window the trade window closes. 1.
     virtual char CloseWindow();
@@ -141,17 +141,17 @@ private:
     CIFStorageRoom& operator=(const CIFStorageRoom&); // not defined
 };
 
-C_ASSERT(sizeof(CIFStorageRoom) == 0x808);
-C_ASSERT(offsetof(CIFStorageRoom, m_bActive)     == 0x7BC);
-C_ASSERT(offsetof(CIFStorageRoom, m_n64Gold)     == 0x7C0);
-C_ASSERT(offsetof(CIFStorageRoom, m_pTabSpin)    == 0x7CC);
-C_ASSERT(offsetof(CIFStorageRoom, m_ppSlots)     == 0x7D0);
-C_ASSERT(offsetof(CIFStorageRoom, m_pGoldText)   == 0x7D4);
-C_ASSERT(offsetof(CIFStorageRoom, m_nDragTab)    == 0x7DC);
-C_ASSERT(offsetof(CIFStorageRoom, m_nCurTab)     == 0x7E4);
-C_ASSERT(offsetof(CIFStorageRoom, m_wServerId)   == 0x7EA);
-C_ASSERT(offsetof(CIFStorageRoom, m_nSlotCount)  == 0x7EC);
-C_ASSERT(offsetof(CIFStorageRoom, m_vecItems)    == 0x7F8);
+C_ASSERT(sizeof(CIFStorageRoom) == (sizeof(void*) == 8 ? 2304 : 0x808));
+C_ASSERT(offsetof(CIFStorageRoom, m_bActive) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFStorageRoom, m_n64Gold) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFStorageRoom, m_pTabSpin) == (sizeof(void*) == 8 ? 2216 : 0x7CC));
+C_ASSERT(offsetof(CIFStorageRoom, m_ppSlots) == (sizeof(void*) == 8 ? 2224 : 0x7D0));
+C_ASSERT(offsetof(CIFStorageRoom, m_pGoldText) == (sizeof(void*) == 8 ? 2232 : 0x7D4));
+C_ASSERT(offsetof(CIFStorageRoom, m_nDragTab) == (sizeof(void*) == 8 ? 2248 : 0x7DC));
+C_ASSERT(offsetof(CIFStorageRoom, m_nCurTab) == (sizeof(void*) == 8 ? 2256 : 0x7E4));
+C_ASSERT(offsetof(CIFStorageRoom, m_wServerId) == (sizeof(void*) == 8 ? 2262 : 0x7EA));
+C_ASSERT(offsetof(CIFStorageRoom, m_nSlotCount) == (sizeof(void*) == 8 ? 2264 : 0x7EC));
+C_ASSERT(offsetof(CIFStorageRoom, m_vecItems) == (sizeof(void*) == 8 ? 2280 : 0x7F8));
 
 // 0x00EEAD70: the CIFStorageRoom runtime-class record (defined in CIFStorageRoom.cpp).
 extern SGWndRuntimeClass g_CIFStorageRoomRuntimeClass;

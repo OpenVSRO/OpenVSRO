@@ -20,12 +20,12 @@ struct SRefAccessPermissionOfShop
     int      nShopID;               // +8C  resolved shop id (the key, Parse's return)
 };
 
-C_ASSERT(sizeof(SRefAccessPermissionOfShop) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nValue) == 0x04);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nID) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nShopID) == 0x8C);
+C_ASSERT(sizeof(SRefAccessPermissionOfShop) == (sizeof(void*) == 8 ? 160 : 0x90));
+C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nValue) == 4);
+C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, anParam) == 8);
+C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, astrParamDesc) == 24);
+C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nID) == (sizeof(void*) == 8 ? 152 : 0x88));
+C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nShopID) == (sizeof(void*) == 8 ? 156 : 0x8C));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -47,5 +47,5 @@ public:
     SRefAccessPermissionOfShop m_Data;      // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CRefAccessPermissionOfShop, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefAccessPermissionOfShop) == 0x94);
+C_ASSERT(FIELD_OFFSET(CRefAccessPermissionOfShop, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CRefAccessPermissionOfShop) == (sizeof(void*) == 8 ? 168 : 0x94));

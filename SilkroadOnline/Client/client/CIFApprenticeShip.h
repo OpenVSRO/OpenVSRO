@@ -137,17 +137,17 @@ private:
     CIFApprenticeShip& operator=(const CIFApprenticeShip&); // not defined
 };
 
-C_ASSERT(sizeof(CIFApprenticeShip) == 0x564);
-C_ASSERT(offsetof(CIFApprenticeShip, m_dwModelId)            == 0x36C);
-C_ASSERT(offsetof(CIFApprenticeShip, m_pFace)                == 0x370);
-C_ASSERT(offsetof(CIFApprenticeShip, m_apSlots)              == 0x374);
-C_ASSERT(offsetof(CIFApprenticeShip, m_pHonorIcon)           == 0x390);
-C_ASSERT(offsetof(CIFApprenticeShip, m_pOfflineMark)         == 0x3A4);
-C_ASSERT(offsetof(CIFApprenticeShip, m_pDissolveButton)      == 0x3A8);
-C_ASSERT(offsetof(CIFApprenticeShip, m_pNotice)              == 0x3B4);
-C_ASSERT(offsetof(CIFApprenticeShip, m_pBufRender)           == 0x3B8);
-C_ASSERT(offsetof(CIFApprenticeShip, m_portraitModel)        == 0x3BC);
-C_ASSERT(offsetof(CIFApprenticeShip, m_bGuardianConnectShown) == 0x560);
+C_ASSERT(sizeof(CIFApprenticeShip) == (sizeof(void*) == 8 ? 1688 : 0x564));
+C_ASSERT(offsetof(CIFApprenticeShip, m_dwModelId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFApprenticeShip, m_pFace) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFApprenticeShip, m_apSlots) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFApprenticeShip, m_pHonorIcon) == (sizeof(void*) == 8 ? 1080 : 0x390));
+C_ASSERT(offsetof(CIFApprenticeShip, m_pOfflineMark) == (sizeof(void*) == 8 ? 1120 : 0x3A4));
+C_ASSERT(offsetof(CIFApprenticeShip, m_pDissolveButton) == (sizeof(void*) == 8 ? 1128 : 0x3A8));
+C_ASSERT(offsetof(CIFApprenticeShip, m_pNotice) == (sizeof(void*) == 8 ? 1152 : 0x3B4));
+C_ASSERT(offsetof(CIFApprenticeShip, m_pBufRender) == (sizeof(void*) == 8 ? 1160 : 0x3B8));
+C_ASSERT(offsetof(CIFApprenticeShip, m_portraitModel) == (sizeof(void*) == 8 ? 1168 : 0x3BC));
+C_ASSERT(offsetof(CIFApprenticeShip, m_bGuardianConnectShown) == (sizeof(void*) == 8 ? 1680 : 0x560));
 
 // 0x00EEAF58: the CIFApprenticeShip runtime-class record (defined in CIFApprenticeShip.cpp).
 extern SGWndRuntimeClass g_CIFApprenticeShipRuntimeClass;

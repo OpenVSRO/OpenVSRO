@@ -35,7 +35,7 @@ public:
     // 0xC456C0 (real dtor; vslot 0 is the scalar deleting destructor 0xC45850 that calls this then frees).
     virtual ~CRTMod();
     // 0xC43750 (vslot 1): store five configuration parameters and return 1. `retn 14h`.
-    virtual int Initialize(int param0C, int context08, int param10, int param04, int param14);
+    virtual int Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14);
 
     // slots 2..14: thirteen reserved virtuals, each a bare `retn 4` in CRTMod (an undefined value left in
     // eax); slots 3, 7, 10 and 12 take NO argument (every caller pushes none and the CRTModParticle overrides
@@ -46,24 +46,24 @@ public:
     //   slot 4  Render(id, param, pStateFlags*)  (CRTModEnvMap 0xC83690, CRTModBumpEnv 0xC83C30)
     //   slot 5  Unrender(id, pStateFlags*)        (CRTModEnvMap 0xC83910, CRTModBumpEnv 0xC83BA0)
     virtual int Reserved02(int); virtual int Reserved03();
-    virtual int Reserved04(int id, int param2, int* pStateFlags);
-    virtual int Reserved05(int id, int* pStateFlags);
+    virtual INT_PTR Reserved04(int id, INT_PTR param2, int* pStateFlags);
+    virtual INT_PTR Reserved05(int id, int* pStateFlags);
     virtual int Reserved06(int); virtual int Reserved07();
     // slots 8..10: the runtime-animation event interface (CRTAnimation / CRTAniCyclic / CRTAniOneShot):
     //   slot 8   fire the registered event `index` (CRTAniCyclic / CRTAniOneShot FireRegisteredEvents)
     //   slot 9   register this modifier's events into the animation's registry (CRTAnimation::BindTargets)
     //   slot 10  reset (CRTAnimation::Reset / ResetRegisteredTargets); slot 7 is the refresh, no argument
-    virtual int Reserved08(int index); virtual int Reserved09(CRTModRegistry* pRegistry); virtual int Reserved10();
-    virtual int Reserved11(int); virtual int Reserved12(); virtual int Reserved13(int);
+    virtual INT_PTR Reserved08(int index); virtual int Reserved09(CRTModRegistry* pRegistry); virtual int Reserved10();
+    virtual int Reserved11(int); virtual int Reserved12(); virtual int Reserved13(INT_PTR);
     virtual int Reserved14(int);
 
     // 0xC43780 (non-virtual): true when m_threshold >= the float at context+0x7C.
     BOOL MeetsContextThreshold();
 
 public:
-    DWORD            m_field04;      // +0x04  ctor 0, Initialize param04
-    DWORD            m_context08;    // +0x08  ctor 0, Initialize context08; read by MeetsContextThreshold
-    DWORD            m_field0C;      // +0x0C  ctor 0, Initialize param0C
+    DWORD_PTR            m_field04;      // +0x04  ctor 0, Initialize param04
+    DWORD_PTR            m_context08;    // +0x08  ctor 0, Initialize context08; read by MeetsContextThreshold
+    DWORD_PTR            m_field0C;      // +0x0C  ctor 0, Initialize param0C
     DWORD            m_field10;      // +0x10  ctor 0, Initialize param10
     DWORD            m_field14;      // +0x14  ctor 0, Initialize param14
     DWORD            m_field18;      // +0x18  ctor 0xFFFFFFFF
@@ -73,13 +73,13 @@ public:
     float            m_threshold;    // +0x3C  ctor 0.5
 };
 
-C_ASSERT(offsetof(CRTMod, m_field04)   == 0x04);
-C_ASSERT(offsetof(CRTMod, m_context08) == 0x08);
-C_ASSERT(offsetof(CRTMod, m_field0C)   == 0x0C);
-C_ASSERT(offsetof(CRTMod, m_field10)   == 0x10);
-C_ASSERT(offsetof(CRTMod, m_field14)   == 0x14);
-C_ASSERT(offsetof(CRTMod, m_field18)   == 0x18);
-C_ASSERT(offsetof(CRTMod, m_name)      == 0x1C);
-C_ASSERT(offsetof(CRTMod, m_field38)   == 0x38);
-C_ASSERT(offsetof(CRTMod, m_threshold) == 0x3C);
-C_ASSERT(sizeof(CRTMod) == 0x40);
+C_ASSERT(offsetof(CRTMod, m_field04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CRTMod, m_context08) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CRTMod, m_field0C) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CRTMod, m_field10) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CRTMod, m_field14) == (sizeof(void*) == 8 ? 36 : 0x14));
+C_ASSERT(offsetof(CRTMod, m_field18) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(CRTMod, m_name) == (sizeof(void*) == 8 ? 48 : 0x1C));
+C_ASSERT(offsetof(CRTMod, m_field38) == (sizeof(void*) == 8 ? 80 : 0x38));
+C_ASSERT(offsetof(CRTMod, m_threshold) == (sizeof(void*) == 8 ? 84 : 0x3C));
+C_ASSERT(sizeof(CRTMod) == (sizeof(void*) == 8 ? 88 : 0x40));

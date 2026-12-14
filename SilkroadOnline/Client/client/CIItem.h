@@ -71,7 +71,7 @@ public:
     virtual float IntersectRay(const D3DXVECTOR3* pOrigin, const D3DXVECTOR3* pDir);
     // CAnimationCallback slot 0 (0x9E1390, HandleMessage, `retn 0Ch`): event 100 (the drop animation
     // ended) with a pending dropped model arms TIMER_SHOW_DROPPED_MODEL. Returns 0.
-    virtual int OnAnimationEvent(int nKind, int nParam, int nExtra);
+    virtual int OnAnimationEvent(int nKind, INT_PTR nParam, INT_PTR nExtra);
 
 public:
     // 0x9E1BC0: CIGIDObject base, a new (empty) model holder, no sound, no owner.
@@ -110,19 +110,19 @@ private:
     CIItem& operator=(const CIItem&);   // not defined
 };
 
-C_ASSERT(offsetof(CIItem, m_bHasOwner)      == 0x254);
-C_ASSERT(offsetof(CIItem, m_dwOwnerId)      == 0x258);
-C_ASSERT(offsetof(CIItem, m_dwGoldAmount)   == 0x25C);
-C_ASSERT(offsetof(CIItem, m_byDropSource)   == 0x260);
-C_ASSERT(offsetof(CIItem, m_pDroppedModel)  == 0x264);
-C_ASSERT(offsetof(CIItem, m_abUnknown268)   == 0x268);
-C_ASSERT(offsetof(CIItem, m_wTypeId)        == 0x27C);
-C_ASSERT(offsetof(CIItem, m_pDropSoundName) == 0x280);
-C_ASSERT(offsetof(CIItem, m_pSound)         == 0x284);
-C_ASSERT(offsetof(CIItem, m_nFireworkShots) == 0x288);
-C_ASSERT(offsetof(CIItem, m_dwPickerGID)    == 0x28C);
-C_ASSERT(offsetof(CIItem, m_strOwnerName)   == 0x290);
-C_ASSERT(sizeof(CIItem) == 0x2AC);
+C_ASSERT(offsetof(CIItem, m_bHasOwner) == (sizeof(void*) == 8 ? 752 : 0x254));
+C_ASSERT(offsetof(CIItem, m_dwOwnerId) == (sizeof(void*) == 8 ? 756 : 0x258));
+C_ASSERT(offsetof(CIItem, m_dwGoldAmount) == (sizeof(void*) == 8 ? 760 : 0x25C));
+C_ASSERT(offsetof(CIItem, m_byDropSource) == (sizeof(void*) == 8 ? 764 : 0x260));
+C_ASSERT(offsetof(CIItem, m_pDroppedModel) == (sizeof(void*) == 8 ? 768 : 0x264));
+C_ASSERT(offsetof(CIItem, m_abUnknown268) == (sizeof(void*) == 8 ? 776 : 0x268));
+C_ASSERT(offsetof(CIItem, m_wTypeId) == (sizeof(void*) == 8 ? 796 : 0x27C));
+C_ASSERT(offsetof(CIItem, m_pDropSoundName) == (sizeof(void*) == 8 ? 800 : 0x280));
+C_ASSERT(offsetof(CIItem, m_pSound) == (sizeof(void*) == 8 ? 808 : 0x284));
+C_ASSERT(offsetof(CIItem, m_nFireworkShots) == (sizeof(void*) == 8 ? 816 : 0x288));
+C_ASSERT(offsetof(CIItem, m_dwPickerGID) == (sizeof(void*) == 8 ? 820 : 0x28C));
+C_ASSERT(offsetof(CIItem, m_strOwnerName) == (sizeof(void*) == 8 ? 824 : 0x290));
+C_ASSERT(sizeof(CIItem) == (sizeof(void*) == 8 ? 856 : 0x2AC));
 
 // 0x00EF1C28: the CIItem runtime-class record (defined in CIItem.cpp).
 struct SGWndRuntimeClass;

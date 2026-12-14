@@ -81,7 +81,7 @@ public:
     virtual bool Create(HINSTANCE hInstance, HWND hParent, RECT rc, HMENU hID); // 4
     // 5: asserts and fails when the ID has a graph.
     virtual bool AddGraph(DWORD dwID, const char* pszName, MONITOR_COUNTER* pCounter);
-    // 6: throws std::out_of_range when the ID has no graph.
+    // 6: returns false when the ID has no graph.
     virtual bool RemoveGraph(DWORD dwID);
 
     LRESULT OnPaint(WPARAM wParam, LPARAM lParam);
@@ -95,6 +95,7 @@ public:
     // Timer step: one sample per graph, value scale update, optional perfmon log line.
     void SampleAndLogGraphs();
     // Back buffers, grid and value labels.
+    void ReleaseBuffers();
     BOOL RenderGridBackground();
     int ValueToY(float fValue);
     void DrawGraphs(HDC hDC, int nLeft, int nTop, int nRight, int nBottom);

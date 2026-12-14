@@ -198,7 +198,7 @@ void CIFTargetWindow::UpdateChildrenAndOrder()
 }
 
 // slot 23 (0x698B50)
-int CIFTargetWindow::SetVisible(unsigned char bVisible)
+INT_PTR CIFTargetWindow::SetVisible(unsigned char bVisible)
 {
     if ( !bVisible )
     {

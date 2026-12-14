@@ -414,7 +414,7 @@ public:
     CEventHandlerLinks  m_Links;        // +34
 };
 
-C_ASSERT(sizeof(CGlobalEventHandlers) == 0x40);
+C_ASSERT(sizeof(CGlobalEventHandlers) == (sizeof(void*) == 8 ? 88 : 0x40));
 
 CGlobalEventHandlersRegistrar::CGlobalEventHandlersRegistrar()
 {

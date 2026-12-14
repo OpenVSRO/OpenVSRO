@@ -79,6 +79,12 @@
 namespace
 {
 
+// 0x4A1B20 reads the same 256 bytes in either direction for guild and alliance crests.
+struct GuildCrestData
+{
+    BYTE ab[0x100];
+};
+
 const char s_szGItemExpendableFile[] =
     "D:\\WORK2005\\Source\\SilkroadOnline\\Server\\SR_GameServer\\GItemExpendable.cpp";
 
@@ -404,7 +410,7 @@ void CPotionRecovery::Add(BOOL bOverTime, int nHP, int nMP)
     {
         int nMaxHP = pOwner->GetMaxHP();
         int nCurHP = pOwner->GetCurHP();
-        if (nCurHP + GetQueued(0) <= nMaxHP)
+        if (nCurHP + GetQueued(0) < nMaxHP)
         {
             POTION_RECOVERY entry(nHP);
             nGiveHP = entry.nAmount;
@@ -415,7 +421,6 @@ void CPotionRecovery::Add(BOOL bOverTime, int nHP, int nMP)
     {
         int nMaxMP = pOwner->GetMaxMP();
         int nCurMP = pOwner->GetCurMP();
-        // BUG(GS-450): MP is queued only below the maximum, HP up to and at it.
         if (nCurMP + GetQueued(1) < nMaxMP)
         {
             POTION_RECOVERY entry(nMP);
@@ -667,7 +672,7 @@ DWORD CGCharSkillBlock::Sub49A1B0() const
 // ---------------------------------------------------------------------------------------------
 // The use of the expendables
 
-WORD CGItemExpendable::DoJob(int* pnCount, CMsg* pMsg, DWORD dwArg3)
+WORD CGItemExpendable::DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR dwArg3)
 {
     if (!OwnerPC() || !GObj_Cast(OwnerPC())->IsPC())
     {
@@ -806,7 +811,7 @@ void CGItemExpendable::GetParams6(int* pnParams)
         pnParams[i] = pRef->Params[i].Param;
 }
 
-void CGItemExpendable::UsePotion(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItemExpendable::UsePotion(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     WORD wTypeID;
     BYTE byTID3 = (BYTE)((*GetTID(&wTypeID) >> 7) & 0xF);
@@ -1014,15 +1019,13 @@ void CGItemExpendable::UseGuildItem(WORD* pwResult, CMsg* pMsg)
             return;
         }
         WORD wResult = 2;
-        // The 0x104-byte block of the packet (CMsg::Read<CDE_ITEM>, 0x4A1B20).
-        struct CDE_ITEM { BYTE ab[0x104]; };
-        BYTE abBlock[0x104];
+        GuildCrestData crest;
         if (nOp1 == 1)
         {
             if (nOp2 == 1)
             {
-                pMsg->Read(*(CDE_ITEM*)abBlock);
-                wResult = GetSingleton_CGuildManager()->RegisterGuildCrest(pPC, abBlock);
+                pMsg->Read(crest);
+                wResult = GetSingleton_CGuildManager()->RegisterGuildCrest(pPC, crest.ab);
             }
             else if (nOp2 == 2)
             {
@@ -1033,8 +1036,8 @@ void CGItemExpendable::UseGuildItem(WORD* pwResult, CMsg* pMsg)
         {
             if (nOp2 == 1)
             {
-                pMsg->Read(*(CDE_ITEM*)abBlock);
-                wResult = GetSingleton_CGuildManager()->RegisterAllianceCrest(pPC, abBlock);
+                pMsg->Read(crest);
+                wResult = GetSingleton_CGuildManager()->RegisterAllianceCrest(pPC, crest.ab);
             }
             else if (nOp2 == 2)
             {
@@ -1162,7 +1165,7 @@ BOOL CGItemExpendable::CheckSiegeAuthority(BYTE byMode, WORD* pwResult, const Re
     return TRUE;
 }
 
-void CGItemExpendable::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItemExpendable::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     CGObj* pOwner = GObj_Cast(OwnerPC());
     if (pOwner->m_pLifeState[0x11] != 1)
@@ -1832,7 +1835,7 @@ void CGItemExpendable::SummonSiegeMonster(WORD* pwResult)
 // ---------------------------------------------------------------------------------------------
 // The items of slot 309 (TypeID3 13)
 
-void CGItemExpendable::UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD dwArg4)
+void CGItemExpendable::UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD_PTR dwArg4)
 {
     *pwResult = 2;
     *pnUsed = 1;
@@ -1970,7 +1973,7 @@ void CGItemExpendable::UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWOR
             *pwResult = 2;
             return;
         }
-        if (pOwner->MutateItemAt(bySlot, (DWORD)(DWORD_PTR)strCodeName.c_str()) == 1)
+        if (pOwner->MutateItemAt(bySlot, (DWORD_PTR)(DWORD_PTR)strCodeName.c_str()) == 1)
             *pwResult = 1;
         return;
     }
@@ -2154,7 +2157,7 @@ void CGItemExpendable::UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWOR
 // ---------------------------------------------------------------------------------------------
 // The COS items (slots 327 and 328)
 
-void CGItemExpendable::UsePetItem(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItemExpendable::UsePetItem(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     // The third argument of slot 306 is the out pointer of the target ID here.
     DWORD* pdwTarget = (DWORD*)(DWORD_PTR)dwArg3;
@@ -2360,7 +2363,7 @@ void CGItemExpendable::UsePetItem(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
     }
 }
 
-void CGItemExpendable::ExtendPetRentTime(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD dwArg4)
+void CGItemExpendable::ExtendPetRentTime(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD_PTR dwArg4)
 {
     WORD wTypeID;
     if (((*GetTID(&wTypeID) >> 11) & 0x1F) != 12)
@@ -2428,7 +2431,7 @@ void CGItemExpendable::ExtendPetRentTime(CMsg* pMsg, WORD* pwResult, int* pnUsed
 // ---------------------------------------------------------------------------------------------
 // The siege skill items (slots 329 and 330)
 
-void CGItemExpendable::UseSiegeSkillOnEnemy(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItemExpendable::UseSiegeSkillOnEnemy(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     // A skill (Params[0]) on an enemy of the siege (game ID DWORD).
     DWORD dwTargetID = pMsg->ReadForwardOnly<DWORD>();
@@ -2528,7 +2531,7 @@ void CGItemExpendable::UseSiegeSkillOnEnemy(CMsg* pMsg, WORD* pwResult, DWORD dw
     *pwResult = 1;
 }
 
-void CGItemExpendable::UseSiegeSkillOnStruct(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItemExpendable::UseSiegeSkillOnStruct(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     // A skill (Params[0]) on a damaged structure of the own fortress within Range.
     DWORD dwTargetID = pMsg->ReadForwardOnly<DWORD>();
@@ -3078,6 +3081,7 @@ WORD CGItemExpendable::UseDataStreams(CGObjPC* pPC, int* pnMinutes)
         switch (dwTag)
         {
         case DATA_STREAM_BCS1:
+        case DATA_STREAM_BFI1:
             pItem->NotifyTimedJob(pPC, 0x79, dwTag, 0, dwID);
             break;
         case DATA_STREAM_PSU1:
@@ -3085,10 +3089,8 @@ WORD CGItemExpendable::UseDataStreams(CGObjPC* pPC, int* pnMinutes)
             pItem->NotifyTimedJob(pPC, 0x6E, dwTag, 0, dwID);
             break;
         case DATA_STREAM_UIL1:
-        case DATA_STREAM_BFI1:
         case DATA_STREAM_UQL1:
             // The low byte of UsedObjectLimit::m_nValue2 (+0x2C).
-            // BUG(GS-473): a BFI1 tag is a BUFF_ITEM of 0x2C bytes; the byte is read past it.
             pItem->NotifyTimedJob(pPC, 0x79, dwTag, *((const BYTE*)pStream + 0x2C),
                                  dwID);
             break;
@@ -3104,13 +3106,16 @@ WORD CGItemExpendable::UseResurrection(DWORD dwAmount, CGObjChar* pPC, DWORD dwE
     if (GObj_Cast(pPC)->GetLifeState() != 2)
         return 6279;
 
-    DWORD dwLostExp = (DWORD)abs((int)static_cast<CGObjPC*>(pPC)->m_dwLostExp); // +0x1CE0
+    DWORD dwLostExp = static_cast<CGObjPC*>(pPC)->m_dwLostExp;
+    if (dwLostExp & 0x80000000u)
+        dwLostExp = 0u - dwLostExp;
     pPC->ReturnToTown(1);
     float fRate = (float)((double)dwExpRate / 100.0);
     if (GObj_Cast(pPC)->m_pLifeState[0x0C] == 2)
         fRate = (float)(fRate * 0.5);
     float fExp = (float)((double)dwLostExp * fRate);
-    DWORD dwExp = (DWORD)(int)fExp;
+    // 0x49FFC2 truncates to a signed qword before taking the low DWORD.
+    DWORD dwExp = (DWORD)(__int64)fExp;
     float fRest = (float)(fExp - (double)dwExp);
     if (fRest > 0.000001f)
         ++dwExp;
@@ -3433,14 +3438,7 @@ const RefOptionalTeleport* CReferenceData::FindOptionalTeleport(DWORD dwID)
 // sub_4A1ED0
 BOOL RefOptionalTeleport::IsLevelInRange(BYTE byLevel) const
 {
-    WORD wMin = LevelMin;
-    if (wMin)
-    {
-        WORD wMax = LevelMax;
-        if (wMax && (byLevel < wMin || byLevel > wMax))
-            return FALSE;
-    }
-    return TRUE;
+    return (!LevelMin || byLevel >= LevelMin) && (!LevelMax || byLevel <= LevelMax);
 }
 
 // sub_4A2030
@@ -3483,15 +3481,15 @@ BOOL CReferenceData::GetParamString(const char* pszName, const std::string& strG
                                     std::string& strOut)
 {
     std::string strName(pszName, strlen(pszName));
-    RefParamMap& params = reinterpret_cast<RefParamMap&>(m_mapGameWorldConfig);
-    RefParamMap::iterator itEnd = params.upper_bound(strGroup);
-    for (RefParamMap::iterator it = params.lower_bound(strGroup); it != itEnd; ++it)
+    RefGameWorldConfigMap& params = m_mapGameWorldConfig;
+    RefGameWorldConfigMap::iterator itEnd = params.upper_bound(strGroup);
+    for (RefGameWorldConfigMap::iterator it = params.lower_bound(strGroup); it != itEnd; ++it)
     {
-        const BYTE* pParam = it->second;
-        if (IsSameString(RefData_String(pParam, 0x20).c_str(), strName.c_str(), 0) &&
-            IsSameString(RefData_String(pParam, 0x58).c_str(), "STRING", 0))
+        const RefGameWorldConfig* pParam = it->second;
+        if (IsSameString(pParam->ValueCodeName128.c_str(), strName.c_str(), 0) &&
+            IsSameString(pParam->Type.c_str(), "STRING", 0))
         {
-            strOut.assign(RefData_String(pParam, 0x3C), 0, std::string::npos);
+            strOut.assign(pParam->Value, 0, std::string::npos);
             return TRUE;
         }
     }
@@ -3534,9 +3532,7 @@ RefObjCommon* RefValueListMap_Get(const std::string& strKey, RefValueListMap* pM
     if (it == pMap->end())
         return 0;
     std::vector<RefObjCommon*>* pList = it->second;
-    // BUG(GS-471): the size is checked against byIndex, the entry read is byIndex - 1: the last
-    // entry is never returned and byIndex 0 throws out_of_range.
-    if (pList->size() <= byIndex)
+    if (!pList || !byIndex || byIndex > pList->size())
         return 0;
     return pList->at(byIndex - 1);
 }

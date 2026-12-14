@@ -12,4 +12,5 @@ struct SNIFSilkCaptionHostView : public CNIFWnd
     CIFWnd* pCaption;   // +0x348
 };
 
-C_ASSERT(sizeof(CNIFWnd) == 0x348);
+C_ASSERT(sizeof(CNIFWnd) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(SNIFSilkCaptionHostView, pCaption) == sizeof(CNIFWnd));

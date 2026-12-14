@@ -51,4 +51,4 @@ private:
     SShopItemData   m_Data;         // +08
 };
 
-C_ASSERT(sizeof(CShopItemData) == 0x28);
+C_ASSERT(sizeof(CShopItemData) == (sizeof(void*) == 8 ? 48 : 0x28));

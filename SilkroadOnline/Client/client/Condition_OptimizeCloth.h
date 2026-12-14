@@ -12,4 +12,4 @@ struct CharacterVisualChange::Condition_OptimizeCloth : public CharacterVisualCh
     Condition_OptimizeCloth();
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_OptimizeCloth) == 0x10);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_OptimizeCloth) == (sizeof(void*) == 8 ? 24 : 0x10));

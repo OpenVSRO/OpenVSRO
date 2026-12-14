@@ -119,7 +119,7 @@ void* CIFItemMallShopSlot::GetSharedDispatchMetadata()
 // slot 4 (0x7CE430)
 int CIFItemMallShopSlot::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     for ( int i = 0; i < ACTION_COUNT; ++i )
     {
         if ( nId == CONTROL_ACTION_FIRST + i )
@@ -156,7 +156,7 @@ char CIFItemMallShopSlot::OnCreate(int /*nParam*/)
 }
 
 // slot 23 (0x7CE550)
-int CIFItemMallShopSlot::SetVisible(unsigned char bVisible)
+INT_PTR CIFItemMallShopSlot::SetVisible(unsigned char bVisible)
 {
     static const int s_anContent[] = { 2, 8, 9, CONTROL_ICON, CONTROL_PRICE, CONTROL_NAME };
     int nResult = 0;
@@ -453,7 +453,7 @@ int CIFItemMallShopSlot::OnMessageBoxResult(int /*nParam*/, int nAnswer)
         }
         else if ( pBox->m_nTotalMode == kQuestionWishAdd )
         {
-            g_pCGInterface->AddQueuedAction(m_pPackageItem->GetPackage()->GetData()->nID, (int)m_pItem);
+            g_pCGInterface->AddQueuedAction(m_pPackageItem->GetPackage()->GetData()->nID, (INT_PTR)m_pItem);
             pMall->CreateConfirmationWindow();
             return 1;
         }

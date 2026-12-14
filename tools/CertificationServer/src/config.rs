@@ -46,6 +46,8 @@ pub struct BillingConfig {
 pub struct Config {
     pub path: PathBuf,
     pub certification_connection_string: String,
+    /// Optional local ADO.NET bridge for SQL instances without a TCP listener.
+    pub local_sql_bridge: Option<PathBuf>,
     pub billing: Option<BillingConfig>,
     pub certification_module: String,
     pub security_mode: SecurityMode,
@@ -149,6 +151,7 @@ impl Config {
         Ok(Config {
             path: path.to_path_buf(),
             certification_connection_string: cs,
+            local_sql_bridge: child_text(root, "LocalSqlBridge").filter(|s| !s.is_empty()).map(|s| resolve(&base, &s)),
             billing,
             certification_module: child_text(root, "CertificationModule")
                 .filter(|s| !s.is_empty())

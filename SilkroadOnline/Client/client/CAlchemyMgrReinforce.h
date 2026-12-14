@@ -69,9 +69,9 @@ public:
     DWORD       m_dwPad32C;                 // +0x32C
 };
 
-C_ASSERT(sizeof(CAlchemyMgrReinforce) == 0x330);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_byReinforceKind)      == 0x130);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_dwSnapshotOptLevel)   == 0x134);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_dwSnapshotDurability) == 0x138);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_snapshotItem)         == 0x140);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_strIngredientParam)   == 0x310);
+C_ASSERT(sizeof(CAlchemyMgrReinforce) == (sizeof(void*) == 8 ? 976 : 0x330));
+C_ASSERT(offsetof(CAlchemyMgrReinforce, m_byReinforceKind) == (sizeof(void*) == 8 ? 384 : 0x130));
+C_ASSERT(offsetof(CAlchemyMgrReinforce, m_dwSnapshotOptLevel) == (sizeof(void*) == 8 ? 388 : 0x134));
+C_ASSERT(offsetof(CAlchemyMgrReinforce, m_dwSnapshotDurability) == (sizeof(void*) == 8 ? 392 : 0x138));
+C_ASSERT(offsetof(CAlchemyMgrReinforce, m_snapshotItem) == (sizeof(void*) == 8 ? 400 : 0x140));
+C_ASSERT(offsetof(CAlchemyMgrReinforce, m_strIngredientParam) == (sizeof(void*) == 8 ? 936 : 0x310));

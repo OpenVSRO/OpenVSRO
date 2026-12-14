@@ -308,8 +308,12 @@ void CIFSkillBoard::PopulateSkillGroups(DWORD dwMasteryId, int nMode)
     RefreshMasteryControls();
     const int nGroups = g_GlobalDataManager.FindMasteryData(m_dwMasteryId)->GetData()->nGroupNum;
     m_pGroupList->ClearItems();
-    // 0x69D80D: allocate the pointer array through the global CRT, not CObjChild::operator new.
-    m_ppGroups = new CIFSkillGroup*[nGroups];
+    // Not in the original (fix): the original (0x69D7B0) allocates 4 * nGroupNum bytes without checking the count;
+    // a negative count from bad mastery data turns into an allocation of 0xFFFFFFFF bytes. A count
+    // <= 0 builds no groups here. The array is zeroed so ClearSkillGroups never sees a stale pointer.
+    if ( nGroups <= 0 )
+        return;
+    m_ppGroups = new CIFSkillGroup*[nGroups]();
     for ( int i = 0; i < nGroups; ++i )
     {
         RECT rcGroup = { 0, 0, GROUP_WIDTH, GROUP_HEIGHT };

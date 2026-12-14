@@ -13,4 +13,4 @@ struct SMallHotItem
     LWString    strCodeName;    // +04 the text column after it
 };
 
-C_ASSERT(sizeof(SMallHotItem) == 0x20);
+C_ASSERT(sizeof(SMallHotItem) == (sizeof(void*) == 8 ? 40 : 0x20));

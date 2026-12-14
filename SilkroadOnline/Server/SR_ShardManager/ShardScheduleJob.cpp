@@ -23,7 +23,7 @@ void IShard_ScheduleJob::DeleteInstance()
     NewSchedule::IScheduleJob* pInstance = m_pInstance;
     if (pInstance)
     {
-        delete pInstance;
+        delete static_cast<IShard_ScheduleJob*>(pInstance);
         m_pInstance = NULL;
     }
 }
@@ -101,6 +101,8 @@ BOOL CShardSJ_ChinsTomb::OnBegin()                      // 0x65d770
         BSAssertFail();
     if (!CMainProcess::CountReadyGameServers())
         return FALSE;
+    m_pFloor5 = NULL;
+    m_pFloor6 = NULL;
     OpenGameWorlds();
     if (!m_pFloor5 || !m_pFloor6)
         return FALSE;
@@ -160,26 +162,30 @@ void CShardSJ_ChinsTomb::OpenGameWorlds()
         LogPrintf(0x2000000, "Open Chin's tomb GameWorld (Floor 5) Failed!! error[%d]", byResult);
         return;
     }
-    WORD wOpened5 = (WORD)pWorld5->m_pRef->ID;
-    CGameWorldMgr::GetInstance();
-    CGameWorldMgr::BroadcastOpened(wOpened5, m_pFloor5);
-
     sGameWorldCreateParam param6;
     WORD wWorldID6 = (WORD)pRef6->ID;
     byResult = 1;
     SetScheduledLayerParam(param6, 18000000, 21600000);
     CGameWorld* pWorld6 = CGameWorldMgr::GetInstance()->FindWorld(wWorldID6);
+    m_pFloor6 = NULL;
     if (!pWorld6)
     {
         LogPrintf(0x2000000, "Failed to find GameWorld!!");
-        return;
     }
-    m_pFloor6 = CGameWorldMgr::GetInstance()->OpenLayer(&byResult, wWorldID6, &param6);
+    else
+        m_pFloor6 = CGameWorldMgr::GetInstance()->OpenLayer(&byResult, wWorldID6, &param6);
     if (!m_pFloor6)
     {
+        if (pWorld5->m_pRef->Type)
+            pWorld5->CloseLayer(m_pFloor5->m_wLayerID);
+        m_pFloor5 = NULL;
         LogPrintf(0x2000000, "Open Chin's tomb GameWorld (Floor 6) Failed!! error[%d]", byResult);
         return;
     }
+    WORD wOpened5 = (WORD)pWorld5->m_pRef->ID;
+    CGameWorldMgr::GetInstance();
+    CGameWorldMgr::BroadcastOpened(wOpened5, m_pFloor5);
+
     WORD wOpened6 = (WORD)pWorld6->m_pRef->ID;
     CGameWorldMgr::GetInstance();
     CGameWorldMgr::BroadcastOpened(wOpened6, m_pFloor6);
@@ -196,6 +202,7 @@ BOOL CShardSJ_Roc::OnBegin()                            // 0x65e290
         BSAssertFail();
     if (!CMainProcess::CountReadyGameServers())
         return FALSE;
+    m_pLayer = NULL;
     OpenGameWorld();
     if (!m_pLayer)
         return FALSE;

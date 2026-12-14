@@ -4,6 +4,7 @@
 #include "BSLib/PoolStl.h"       // LVector<T>::Type (the CPU staging buffers)
 #include "CEFEffect.h"      // g_bEFBatchRender (0xEDBD44): apply the batch states before each draw
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
+#include "BSLib/BSDebug.h"
 
 // The one process-wide instance (0x1119EB4).
 CEFRenderSystem g_EFRenderSystem;
@@ -57,7 +58,14 @@ void CEFRenderSystem::BeginRender()
     m_nQueuedVertices = 0;
     m_nQueuedIndices  = 0;
 
+    g_RStateMgr.SetVertexShader(NULL);
     g_RStateMgr.SetFVF(EF_FVF);
+    // Terrain and water use projected, multiple-stage texture coordinates.
+    // Particles supply ordinary stage-0 UVs and must not inherit those stages.
+    g_RStateMgr.SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
+    g_RStateMgr.SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+    g_RStateMgr.SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+    g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
 
     IDirect3DVertexBuffer9* pVB = g_DynamicVB.GetVertexBuffer();
     g_RStateMgr.m_pDevice->SetStreamSource(0, pVB, 0, sizeof(SEFVertex));
@@ -106,23 +114,26 @@ void CEFRenderSystem::Flush()
             if (g_bEFBatchRender)
                 ApplyRenderStates();
 
+            HRESULT drawResult = D3D_OK;
             switch (m_ePrimitiveType)
             {
                 case D3DPT_POINTLIST:     // 1: one primitive per index
-                    g_RStateMgr.DrawIndexedPrimitive(D3DPT_POINTLIST, baseVertex, 0,
+                    drawResult = g_RStateMgr.DrawIndexedPrimitive(D3DPT_POINTLIST, baseVertex, 0,
                                m_nQueuedVertices, baseIndex, m_nQueuedIndices);
                     break;
                 case D3DPT_TRIANGLELIST:  // 4: index count / 3
-                    g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, baseVertex, 0,
+                    drawResult = g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, baseVertex, 0,
                                m_nQueuedVertices, baseIndex, m_nQueuedIndices / 3);
                     break;
                 case D3DPT_TRIANGLESTRIP: // 5: index count - 2
-                    g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, baseVertex, 0,
+                    drawResult = g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, baseVertex, 0,
                                m_nQueuedVertices, baseIndex, m_nQueuedIndices - 2);
                     break;
                 default:
                     break;
             }
+            if (FAILED(drawResult))
+                BSDebugOutput("Particle draw failed: HRESULT=%08lX vertices=%lu indices=%lu", drawResult, m_nQueuedVertices, m_nQueuedIndices);
         }
     }
 
@@ -135,6 +146,34 @@ int CEFRenderSystem::AppendGeometry(D3DPRIMITIVETYPE primType, const SEFVertex* 
                                     const WORD* pIndices, int nIndices)
 {
     const int cap = g_bEFControllerMode ? 25000 : 2500;
+
+    if (!pVerts || !pIndices || nVerts <= 0 || nIndices <= 0)
+        return 0;
+
+    // Some shipped particle meshes exceed the batching limit. Flushing does not
+    // make a single oversized mesh fit into the fixed CPU staging buffers.
+    if (nVerts > cap || nIndices > cap)
+    {
+        Flush();
+        if (g_bEFBatchRender)
+            ApplyRenderStates();
+        UINT primitives = 0;
+        if (primType == D3DPT_TRIANGLELIST)
+            primitives = nIndices / 3;
+        else if (primType == D3DPT_TRIANGLESTRIP && nIndices >= 3)
+            primitives = nIndices - 2;
+        if (primitives)
+        {
+            const HRESULT result = g_RStateMgr.DrawIndexedPrimitiveUP(primType, 0, nVerts, primitives,
+                pIndices, D3DFMT_INDEX16, pVerts, sizeof(SEFVertex));
+            if (FAILED(result))
+                BSDebugOutput("Particle draw failed: HRESULT=%08lX vertices=%d indices=%d", result, nVerts, nIndices);
+        }
+        // DrawIndexedPrimitiveUP clears stream 0 and the index buffer bindings.
+        g_RStateMgr.m_pDevice->SetStreamSource(0, g_DynamicVB.GetVertexBuffer(), 0, sizeof(SEFVertex));
+        g_RStateMgr.m_pDevice->SetIndices(g_EFDynamicIB.m_pIB);
+        return nVerts;
+    }
 
     if (m_ePrimitiveType != primType ||
         (int)(nVerts + m_nQueuedVertices) > cap ||

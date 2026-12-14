@@ -40,7 +40,7 @@ void CertArch_CollectBodiesRecursive(SERVER_BODY* pBody, ServerBodyList* pList,
 void CertArch_CollectFarmManagerPeers(ServerBodyList* pList, ServerBodySet* pBodySet,
                                       ServerCordSet* pCordSet);
 // Body certified by this server with the given module name and public address.
-SERVER_BODY* ServerBody_FindChildByModuleAndAddr(const char* pszModule, const char* pszAddress);
+SERVER_BODY* ServerBody_FindChildByModuleAndAddr(const char* pszModule, const char* pszAddress, WORD port = 0);
 
 // 0x6003 request (module name, public address): writes the part of the architecture the
 // requesting body needs to pReply.

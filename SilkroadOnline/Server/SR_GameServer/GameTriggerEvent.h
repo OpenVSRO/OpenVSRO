@@ -45,4 +45,4 @@ public:
     CGameTrigger*   m_pTrigger;     // +40
 };
 
-C_ASSERT(sizeof(CGameTriggerEvent) == 0x44);
+C_ASSERT(sizeof(CGameTriggerEvent) == (sizeof(void*) == 8 ? 88 : 0x44));

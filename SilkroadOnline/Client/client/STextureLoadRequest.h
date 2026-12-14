@@ -21,8 +21,8 @@ struct STextureLoadRequest
     int           nLOD;           // +0x28 priority LOD
 };
 
-C_ASSERT(sizeof(STextureLoadRequest) == 0x2C);
-C_ASSERT(offsetof(STextureLoadRequest, dwOffset) == 0x04);
-C_ASSERT(offsetof(STextureLoadRequest, strPath)  == 0x08);
-C_ASSERT(offsetof(STextureLoadRequest, bFlag)    == 0x24);
-C_ASSERT(offsetof(STextureLoadRequest, nLOD)     == 0x28);
+C_ASSERT(sizeof(STextureLoadRequest) == (sizeof(void*) == 8 ? 56 : 0x2C));
+C_ASSERT(offsetof(STextureLoadRequest, dwOffset) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(STextureLoadRequest, strPath) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(STextureLoadRequest, bFlag) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(STextureLoadRequest, nLOD) == (sizeof(void*) == 8 ? 52 : 0x28));

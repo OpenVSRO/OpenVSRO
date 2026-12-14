@@ -70,7 +70,7 @@ int QTutorial2_GiveWeapon(IGObj* pPlayer)
     DWORD dwWeapon = 0;
     DWORD dwType = 0;
     DWORD dwResult = 0;
-    pPlayer->GetEquipedWeaponType((DWORD)(DWORD_PTR)&dwWeapon, (DWORD)(DWORD_PTR)&dwType);
+    pPlayer->GetEquipedWeaponType((DWORD_PTR)(DWORD_PTR)&dwWeapon, (DWORD_PTR)(DWORD_PTR)&dwType);
     const char* pszWeapon;
     switch (dwType)
     {

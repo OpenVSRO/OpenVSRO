@@ -119,11 +119,11 @@ private:
 // 0x0110FA70: the CProcess runtime-class record (defined in CProcess.cpp).
 extern SGWndRuntimeClass g_CProcessRuntimeClass;
 
-C_ASSERT(sizeof(CProcess) == 0xB0);
-C_ASSERT(offsetof(CProcess, m_nFrameCount)            == 0x84);
-C_ASSERT(offsetof(CProcess, m_sThreadList)            == 0x88);
-C_ASSERT(offsetof(CProcess, m_fElapsedTime)           == 0x94);
-C_ASSERT(offsetof(CProcess, m_blProcessRunTerminate)  == 0x98);
-C_ASSERT(offsetof(CProcess, m_blRun)                  == 0x9C);
-C_ASSERT(offsetof(CProcess, m_pProcessChild)          == 0xA0);
-C_ASSERT(offsetof(CProcess, m_handlers)               == 0xA4);
+C_ASSERT(sizeof(CProcess) == (sizeof(void*) == 8 ? 232 : 0xB0));
+C_ASSERT(offsetof(CProcess, m_nFrameCount) == (sizeof(void*) == 8 ? 168 : 0x84));
+C_ASSERT(offsetof(CProcess, m_sThreadList) == (sizeof(void*) == 8 ? 176 : 0x88));
+C_ASSERT(offsetof(CProcess, m_fElapsedTime) == (sizeof(void*) == 8 ? 192 : 0x94));
+C_ASSERT(offsetof(CProcess, m_blProcessRunTerminate) == (sizeof(void*) == 8 ? 196 : 0x98));
+C_ASSERT(offsetof(CProcess, m_blRun) == (sizeof(void*) == 8 ? 200 : 0x9C));
+C_ASSERT(offsetof(CProcess, m_pProcessChild) == (sizeof(void*) == 8 ? 208 : 0xA0));
+C_ASSERT(offsetof(CProcess, m_handlers) == (sizeof(void*) == 8 ? 216 : 0xA4));

@@ -62,7 +62,7 @@ private:
 // 0x00EE9888: the CIFDropDownButton runtime-class record (defined in CIFDropDownButton.cpp).
 extern SGWndRuntimeClass g_CIFDropDownButtonRuntimeClass;
 
-C_ASSERT(offsetof(CIFDropDownButton, m_strExpandedPicture)  == 0x3D4);
-C_ASSERT(offsetof(CIFDropDownButton, m_strCollapsedPicture) == 0x40C);
-C_ASSERT(offsetof(CIFDropDownButton, m_bExpanded)           == 0x428);
-C_ASSERT(sizeof(CIFDropDownButton)                          == 0x42C);
+C_ASSERT(offsetof(CIFDropDownButton, m_strExpandedPicture) == (sizeof(void*) == 8 ? 1136 : 0x3D4));
+C_ASSERT(offsetof(CIFDropDownButton, m_strCollapsedPicture) == (sizeof(void*) == 8 ? 1200 : 0x40C));
+C_ASSERT(offsetof(CIFDropDownButton, m_bExpanded) == (sizeof(void*) == 8 ? 1232 : 0x428));
+C_ASSERT(sizeof(CIFDropDownButton) == (sizeof(void*) == 8 ? 1240 : 0x42C));

@@ -72,13 +72,13 @@ private:
     CIFBltImage& operator=(const CIFBltImage&); // not defined
 };
 
-C_ASSERT(sizeof(CIFBltImage) == 0x3E0);
-C_ASSERT(offsetof(CIFBltImage, m_pTexture) == 0x36C);
-C_ASSERT(offsetof(CIFBltImage, m_aQuad)    == 0x370);
-C_ASSERT(offsetof(CIFBltImage, m_pBitmap)  == 0x3D0);
-C_ASSERT(offsetof(CIFBltImage, m_nHeight)  == 0x3D4);
-C_ASSERT(offsetof(CIFBltImage, m_nWidth)   == 0x3D8);
-C_ASSERT(offsetof(CIFBltImage, m_bLoaded)  == 0x3DC);
+C_ASSERT(sizeof(CIFBltImage) == (sizeof(void*) == 8 ? 1136 : 0x3E0));
+C_ASSERT(offsetof(CIFBltImage, m_pTexture) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFBltImage, m_aQuad) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFBltImage, m_pBitmap) == (sizeof(void*) == 8 ? 1112 : 0x3D0));
+C_ASSERT(offsetof(CIFBltImage, m_nHeight) == (sizeof(void*) == 8 ? 1120 : 0x3D4));
+C_ASSERT(offsetof(CIFBltImage, m_nWidth) == (sizeof(void*) == 8 ? 1124 : 0x3D8));
+C_ASSERT(offsetof(CIFBltImage, m_bLoaded) == (sizeof(void*) == 8 ? 1128 : 0x3DC));
 
 // 0x00EE93EC: the CIFBltImage runtime-class record (defined in CIFBltImage.cpp).
 extern SGWndRuntimeClass g_CIFBltImageRuntimeClass;

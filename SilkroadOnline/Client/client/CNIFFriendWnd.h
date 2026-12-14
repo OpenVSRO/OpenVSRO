@@ -37,7 +37,7 @@ public:
     // slot 3 (0x5A62F0): the message map 0xD9174C.
     virtual void* GetSharedDispatchMetadata();
     // slot 23 (0x5A9A40): on show, rebuild the friend list.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 36 (0x5A8830): the wheel scrolls the list by one step; the rows and the selection are
     // refreshed; handled.
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);
@@ -115,16 +115,16 @@ private:
     CNIFFriendWnd& operator=(const CNIFFriendWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFFriendWnd) == 0x7E0);
-C_ASSERT(offsetof(CNIFFriendWnd, m_pCount)             == 0x78C);
-C_ASSERT(offsetof(CNIFFriendWnd, m_pAddFriendBox)      == 0x794);
-C_ASSERT(offsetof(CNIFFriendWnd, m_pScrollBar)         == 0x798);
-C_ASSERT(offsetof(CNIFFriendWnd, m_dwSelectedFriendId) == 0x79C);
-C_ASSERT(offsetof(CNIFFriendWnd, m_bySortMode)         == 0x7A0);
-C_ASSERT(offsetof(CNIFFriendWnd, m_listSlots)          == 0x7A4);
-C_ASSERT(offsetof(CNIFFriendWnd, m_vecSlots)           == 0x7B0);
-C_ASSERT(offsetof(CNIFFriendWnd, m_vecFriendIds)       == 0x7C0);
-C_ASSERT(offsetof(CNIFFriendWnd, m_vecSortedFriendIds) == 0x7D0);
+C_ASSERT(sizeof(CNIFFriendWnd) == (sizeof(void*) == 8 ? 2256 : 0x7E0));
+C_ASSERT(offsetof(CNIFFriendWnd, m_pCount) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFFriendWnd, m_pAddFriendBox) == (sizeof(void*) == 8 ? 2144 : 0x794));
+C_ASSERT(offsetof(CNIFFriendWnd, m_pScrollBar) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFFriendWnd, m_dwSelectedFriendId) == (sizeof(void*) == 8 ? 2160 : 0x79C));
+C_ASSERT(offsetof(CNIFFriendWnd, m_bySortMode) == (sizeof(void*) == 8 ? 2164 : 0x7A0));
+C_ASSERT(offsetof(CNIFFriendWnd, m_listSlots) == (sizeof(void*) == 8 ? 2168 : 0x7A4));
+C_ASSERT(offsetof(CNIFFriendWnd, m_vecSlots) == (sizeof(void*) == 8 ? 2184 : 0x7B0));
+C_ASSERT(offsetof(CNIFFriendWnd, m_vecFriendIds) == (sizeof(void*) == 8 ? 2208 : 0x7C0));
+C_ASSERT(offsetof(CNIFFriendWnd, m_vecSortedFriendIds) == (sizeof(void*) == 8 ? 2232 : 0x7D0));
 
 // 0x00EE8650: the CNIFFriendWnd runtime-class record (defined in CNIFFriendWnd.cpp).
 extern SGWndRuntimeClass g_CNIFFriendWndRuntimeClass;

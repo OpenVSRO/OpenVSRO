@@ -15,7 +15,7 @@ CNLinkedScroll::~CNLinkedScroll()
 }
 
 // 0x479530
-int CNLinkedScroll::SetLinkedScroll(CNIFScrollBar* pLinked)
+INT_PTR CNLinkedScroll::SetLinkedScroll(CNIFScrollBar* pLinked)
 {
     CNIFScrollBar* pOld = m_pLinked;
     // Only clear the old target's back-reference when this is an unlink (new target is null).
@@ -28,7 +28,7 @@ int CNLinkedScroll::SetLinkedScroll(CNIFScrollBar* pLinked)
         UpdateScrollRange();
         return 0;
     }
-    return (int)pOld;
+    return (INT_PTR)pOld;
 }
 
 // 0x479560

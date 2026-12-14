@@ -20,7 +20,7 @@ BOOL AQ_SkillManager::Init(CGObjPC* pPC, int nOp, DWORD dwSkillID, DWORD dwValue
 {
     InitOwner();
     m_nType = AQ_TYPE_SKILL_MANAGER;
-    m_dwOwnerID = *(DWORD*)((BYTE*)pPC + 0x08);
+    m_dwOwnerID = pPC->GetGameID();
     m_dwSkillID = dwSkillID;
     m_nOp = nOp;
     m_dwValue = dwValue;

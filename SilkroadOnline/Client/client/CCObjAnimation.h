@@ -95,12 +95,12 @@ public:
     float              m_fAnimParam;  // +0x2C  last model-update result
 };
 
-C_ASSERT(sizeof(CCObjAnimation) == 0x30);
-C_ASSERT(offsetof(CCObjAnimation, m_pAnim) == 0x04);
-C_ASSERT(offsetof(CCObjAnimation, m_dwResKey) == 0x08);
-C_ASSERT(offsetof(CCObjAnimation, m_strResName) == 0x0C);
-C_ASSERT(offsetof(CCObjAnimation, m_pResData) == 0x28);
-C_ASSERT(offsetof(CCObjAnimation, m_fAnimParam) == 0x2C);
+C_ASSERT(sizeof(CCObjAnimation) == (sizeof(void*) == 8 ? 72 : 0x30));
+C_ASSERT(offsetof(CCObjAnimation, m_pAnim) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CCObjAnimation, m_dwResKey) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CCObjAnimation, m_strResName) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CCObjAnimation, m_pResData) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(offsetof(CCObjAnimation, m_fAnimParam) == (sizeof(void*) == 8 ? 64 : 0x2C));
 
 // 0xA5ADE0 (free, defined in CCObjAnimation.cpp): the world ray under the screen point (nScreenX, nScreenY):
 // *pOrigin the eye, *pFar 5000 units along the ray. Returns pOrigin.

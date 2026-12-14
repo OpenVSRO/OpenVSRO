@@ -29,8 +29,8 @@ struct SMasteryRecord
     LString     strFocusIcon;           // +80 Mastery Focus Icon
 };
 
-C_ASSERT(FIELD_OFFSET(SMasteryRecord, strIcon) == 0x64);
-C_ASSERT(sizeof(SMasteryRecord) == 0x9C);
+C_ASSERT(FIELD_OFFSET(SMasteryRecord, strIcon) == (sizeof(void*) == 8 ? 120 : 0x64));
+C_ASSERT(sizeof(SMasteryRecord) == (sizeof(void*) == 8 ? 184 : 0x9C));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -54,4 +54,4 @@ public:
     SMasteryRecord m_Data;     // +04
 };
 
-C_ASSERT(sizeof(CMasteryData) == 0xA0);
+C_ASSERT(sizeof(CMasteryData) == (sizeof(void*) == 8 ? 192 : 0xA0));

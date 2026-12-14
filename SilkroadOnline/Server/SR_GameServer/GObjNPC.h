@@ -94,10 +94,10 @@ public:
     // CGObjNPC::vf89 (0x4C3F50): the interactions go into the spawn stream.
     virtual int AddAvailableInteraction(DWORD dwArg1);      // 89
     // sub_4C48D0 (GObjNPCSlots.cpp): the text said by the NPC (0x3026 kind 13).
-    virtual BOOL ChattingByProxy(DWORD dwText);             // 169
+    virtual BOOL ChattingByProxy(const std::string* pText);             // 169
     // sub_4C4940 (GObjNPCSlots.cpp): the text with its arguments (0x3026 kind 15; dwArgs is a
     // std::vector<GOBJ_PROXY_CHAT_ARG>*).
-    virtual BOOL ChattingByProxyArg(DWORD dwText, DWORD dwArgs); // 170
+    virtual BOOL ChattingByProxyArg(const std::string* pText, const std::vector<GOBJ_PROXY_CHAT_ARG>* pArgs); // 170
     // CGObjNPC::vf212 (0x4C36A0): CGObjChar::Initialize, then the skill block (sub_59A9D0).
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
                             DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212
@@ -117,7 +117,7 @@ public:
     virtual INT_PTR TakeDamageDefault(INT_PTR nArg1, int nArg2, int nArg3, int nArg4, INT_PTR nArg5); // 317
     virtual INT_PTR TakeDamageInSiege(INT_PTR nArg1, int nArg2, int nArg3, int nArg4, INT_PTR nArg5); // 318
     // CGObjNPC::vf333 (0x4C0D90): pOut is a GOBJNPC_INFO333; returns pOut.
-    virtual int vf333(DWORD dwArg1);                        // 333
+    virtual void vf333(PC_TRANSFORM* pTransform);                        // 333
     // CGObjNPC::vf346 (0x4C3730): the parameters of the reference object (RefObjChar).
     virtual void LoadRefParams(DWORD dwArg1);               // 346
     // CGObjNPC::vf362 (0x4C3E70): 1.6 % of the max HP / MP while alive and standing.

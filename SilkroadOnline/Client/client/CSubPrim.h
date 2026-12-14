@@ -31,8 +31,8 @@ public:
 
 public:
     int m_field04;  // +0x04  initialized to 0x0001FFFF; meaning/signedness unresolved
-    int m_field08;  // +0x08  initialized to 0; integer-vs-pointer unresolved
+    INT_PTR m_field08;  // +0x08  initialized to 0; integer-vs-pointer unresolved
 };
 
-C_ASSERT(offsetof(CSubPrim, m_field04) == 0x04);
-C_ASSERT(offsetof(CSubPrim, m_field08) == 0x08);
+C_ASSERT(offsetof(CSubPrim, m_field04) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CSubPrim, m_field08) == (sizeof(void*) == 8 ? 16 : 0x08));

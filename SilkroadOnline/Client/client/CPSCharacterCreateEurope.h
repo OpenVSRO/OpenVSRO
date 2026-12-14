@@ -188,20 +188,20 @@ private:
 // 0x00EED8D4: the CPSCharacterCreateEurope runtime-class record (defined in CPSCharacterCreateEurope.cpp).
 extern SGWndRuntimeClass g_CPSCharacterCreateEuropeRuntimeClass;
 
-C_ASSERT(sizeof(CPSCharacterCreateEurope::SSliderSlot) == 0x0C);
+C_ASSERT(sizeof(CPSCharacterCreateEurope::SSliderSlot) == (sizeof(void*) == 8 ? 16 : 0x0C));
 C_ASSERT(offsetof(CPSCharacterCreateEurope::SSliderNotify, nPos) == 0x0C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_vecSliders)         == 0x10C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_customInfo)         == 0x11C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_pPreview)           == 0x21C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_fYaw)               == 0x220);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bZoomedIn)          == 0x228);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_nWeaponIndex)       == 0x22C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_previewCamera)      == 0x230);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_vZoomTarget)        == 0x348);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_nDescriptionMode)   == 0x354);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bCreateConfirmed)   == 0x359);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bKeepWeaponDescription) == 0x35A);
-C_ASSERT(sizeof(CPSCharacterCreateEurope)                         == 0x35C);
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_vecSliders) == (sizeof(void*) == 8 ? 352 : 0x10C));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_customInfo) == (sizeof(void*) == 8 ? 376 : 0x11C));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_pPreview) == (sizeof(void*) == 8 ? 744 : 0x21C));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_fYaw) == (sizeof(void*) == 8 ? 752 : 0x220));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bZoomedIn) == (sizeof(void*) == 8 ? 760 : 0x228));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_nWeaponIndex) == (sizeof(void*) == 8 ? 764 : 0x22C));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_previewCamera) == (sizeof(void*) == 8 ? 768 : 0x230));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_vZoomTarget) == (sizeof(void*) == 8 ? 1152 : 0x348));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_nDescriptionMode) == (sizeof(void*) == 8 ? 1164 : 0x354));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bCreateConfirmed) == (sizeof(void*) == 8 ? 1169 : 0x359));
+C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bKeepWeaponDescription) == (sizeof(void*) == 8 ? 1170 : 0x35A));
+C_ASSERT(sizeof(CPSCharacterCreateEurope) == (sizeof(void*) == 8 ? 1176 : 0x35C));
 
 // 0x854790 (a free function of the same obj, used by the other screens): the BYTE offset (not the
 // character index) of the first pszFind in psz (stepping with CharNextW), -1 when there is none or

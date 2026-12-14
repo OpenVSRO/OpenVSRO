@@ -46,10 +46,10 @@ struct SCharacterRecord : public SObjectDefinition
     BYTE    byPad28D[3];        // +28D
 };
 
-C_ASSERT(FIELD_OFFSET(SCharacterRecord, dwExt1C0) == 0x1C0);
-C_ASSERT(FIELD_OFFSET(SCharacterRecord, adwItemList) == 0x210);
-C_ASSERT(FIELD_OFFSET(SCharacterRecord, byQuestMob) == 0x28C);
-C_ASSERT(sizeof(SCharacterRecord) == 0x290);
+C_ASSERT(FIELD_OFFSET(SCharacterRecord, dwExt1C0) == (sizeof(void*) == 8 ? 504 : 0x1C0));
+C_ASSERT(FIELD_OFFSET(SCharacterRecord, adwItemList) == (sizeof(void*) == 8 ? 584 : 0x210));
+C_ASSERT(FIELD_OFFSET(SCharacterRecord, byQuestMob) == (sizeof(void*) == 8 ? 708 : 0x28C));
+C_ASSERT(sizeof(SCharacterRecord) == (sizeof(void*) == 8 ? 712 : 0x290));
 
 class CCharacterData
 {
@@ -73,4 +73,4 @@ public:
 };
 
 C_ASSERT(FIELD_OFFSET(CCharacterData, m_record) == 0x08);
-C_ASSERT(sizeof(CCharacterData) == 0x298);
+C_ASSERT(sizeof(CCharacterData) == (sizeof(void*) == 8 ? 720 : 0x298));

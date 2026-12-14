@@ -10,13 +10,12 @@
 // the shard manager are in ReferenceData.cpp and the RefData*.cpp files; the members here are
 // the lookups only the game server has.
 
-// sub_6BBDE0: an out-of-range level is only asserted (the at() of the vector throws then).
+// sub_6BBDE0: use the spawner's missing-monster path for an invalid level too.
 RefObjCommonRow* CReferenceData::PickMonsterByLevel(int nLevel)
 {
-    int nIndex = nLevel - 1;
-    if (nIndex < 0 || nIndex >= 140)
-        BSAssertFail();
-    RefObjVector& vecMonster = m_vecMonsterByLevel.at(nIndex);
+    if (nLevel <= 0 || nLevel > 140 || (size_t)nLevel > m_vecMonsterByLevel.size())
+        return NULL;
+    RefObjVector& vecMonster = m_vecMonsterByLevel[nLevel - 1];
     if (vecMonster.empty())
         return NULL;
     unsigned int nPick = (unsigned int)(rand() % (int)vecMonster.size());
@@ -80,23 +79,19 @@ RefObjItem* CReferenceData::FindGradeItem(const ITEM_GRADE_INFO* pInfo)
     return NULL;
 }
 
-// sub_6BF560 (the map is copied (sub_6F43C0) and destroyed at the end (sub_6F4370); find, then
-// lower_bound with the step back from end()).
+// sub_6BF560 uses lower_bound after an exact lookup fails. A single lower_bound
+// also finds exact matches without copying the whole group on each item.
 float CReferenceData::GetAlchemyMerit(int nCategory, DWORD dwGroup, BYTE byValue)
 {
-    RefGameWorldPositionMap mapMerit = m_vecGameWorldPosition.at(dwGroup);
-    RefGameWorldPositionMap::iterator it = mapMerit.find(byValue);
+    if (nCategory < 0 || nCategory >= 4 || dwGroup >= m_vecGameWorldPosition.size())
+        return 0.0f;
+    const RefGameWorldPositionMap& mapMerit = m_vecGameWorldPosition[dwGroup];
+    if (mapMerit.empty())
+        return 0.0f;
+    RefGameWorldPositionMap::const_iterator it = mapMerit.lower_bound(byValue);
     if (it == mapMerit.end())
-    {
-        it = mapMerit.lower_bound(byValue);
-        // An empty map leaves it at end() (the binary reads the head node's value).
-        if (it != mapMerit.begin() && it == mapMerit.end())
-            --it;
-    }
-    const RefGameWorldPositionRow* pRow = it->second;
-    if (nCategory < 4)
-        return pRow->af20[nCategory];
-    return 0.0f;
+        --it;
+    return it->second ? it->second->af20[nCategory] : 0.0f;
 }
 
 // sub_6BC0E0 (std::map<std::string, RefObjVector>::operator[] sub_6C1DF0). The index is

@@ -19,10 +19,10 @@ struct MultiTexRevMeshView
     LString name;         // +0x28  detail-texture name
     int     colorFactor;  // +0x44  D3DRS_TEXTUREFACTOR value for the apply pass
 };
-C_ASSERT(offsetof(MultiTexRevMeshView, id)          == 0x14);
-C_ASSERT(offsetof(MultiTexRevMeshView, selector)    == 0x24);
-C_ASSERT(offsetof(MultiTexRevMeshView, name)        == 0x28);
-C_ASSERT(offsetof(MultiTexRevMeshView, colorFactor) == 0x44);
+C_ASSERT(offsetof(MultiTexRevMeshView, id)          == 20);
+C_ASSERT(offsetof(MultiTexRevMeshView, selector)    == 36);
+C_ASSERT(offsetof(MultiTexRevMeshView, name)        == 40);
+C_ASSERT(offsetof(MultiTexRevMeshView, colorFactor) == (sizeof(void*) == 8 ? 72 : 0x44));
 
 // 0xC83350
 CRTModMultiTexRev::CRTModMultiTexRev()
@@ -45,9 +45,9 @@ CRTModMultiTexRev::~CRTModMultiTexRev()
 }
 
 // 0xC83290 (vslot 1)
-int CRTModMultiTexRev::Initialize(int param0C, int context08, int param10, int param04, int param14)
+int CRTModMultiTexRev::Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14)
 {
-    int result = CRTMod::Initialize(param0C, context08, param10, param04, param14);
+    INT_PTR result = CRTMod::Initialize(param0C, context08, param10, param04, param14);
     if (!result)
         return result;
     m_pDetailTexture = 0;
@@ -71,13 +71,13 @@ int CRTModMultiTexRev::AcquireResource()
 {
     BYTE byLoadContext;     // the original's empty constructor (0xBC49B0) leaves it unset
     CPrim* pTexture = 0;
-    int result = g_GlobalObj.GetResourceManager()->AcquirePrimitive(4, m_name2, &byLoadContext, &pTexture);
+    INT_PTR result = g_GlobalObj.GetResourceManager()->AcquirePrimitive(4, m_name2, &byLoadContext, &pTexture);
     m_pDetailTexture = static_cast<CPrimTexture*>(pTexture);
     return result;
 }
 
 // 0xC83160 (vslot 4)
-int CRTModMultiTexRev::Reserved04(int id, int /*param2*/, int* pStateFlags)
+INT_PTR CRTModMultiTexRev::Reserved04(int id, INT_PTR /*param2*/, int* pStateFlags)
 {
     if ((*pStateFlags & 0x40000) == 0 && MeetsContextThreshold())
     {
@@ -97,9 +97,9 @@ int CRTModMultiTexRev::Reserved04(int id, int /*param2*/, int* pStateFlags)
 }
 
 // 0xC83020 (vslot 5)
-int CRTModMultiTexRev::Reserved05(int id, int* pStateFlags)
+INT_PTR CRTModMultiTexRev::Reserved05(int id, int* pStateFlags)
 {
-    int result = reinterpret_cast<int>(pStateFlags);
+    INT_PTR result = reinterpret_cast<INT_PTR>(pStateFlags);
     if ((*pStateFlags & 0x40000) == 0 && MeetsContextThreshold())
     {
         const MultiTexRevMeshView* mesh = reinterpret_cast<const MultiTexRevMeshView*>(m_field04);

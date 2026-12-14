@@ -1,4 +1,5 @@
 #include "ServerBody.h"
+#include "project/server_route_search.h"
 
 #include "BSNet/IBSNet.h"
 #include "ServerDataExtern.h"
@@ -97,50 +98,19 @@ bool ServerBody_BuildRouteTable()
     if (g_hmapServerRoute.size())
         BSAssertFail();
 
-    std::map<WORD, int> mapDepth;
-    ServerBodyList::iterator it;
-    for (it = g_pServerBodyList->begin(); it != g_pServerBodyList->end(); ++it)
-        mapDepth.insert(std::make_pair((*it)->wID, -1));
-
-    for (it = g_pServerBodyList->begin(); it != g_pServerBodyList->end(); ++it)
+    std::vector<ServerRouteSearch::Edge> edges;
+    for (ServerCordList::iterator it = g_pServerCordList->begin(); it != g_pServerCordList->end(); ++it)
     {
-        SERVER_BODY* pTarget = *it;
-        if (pTarget == g_pSelfBody)
-            continue;
-
-        ServerCordList lstCords;
-        ServerCord_CollectForBody(g_pSelfBody->wID, &lstCords);
-
-        bool bDirect = false;
-        for (ServerCordList::iterator itCord = lstCords.begin(); itCord != lstCords.end();
-             ++itCord)
-        {
-            if ((*itCord)->FindPeerBody(g_pSelfBody) == pTarget)
-            {
-                g_hmapServerRoute.insert(std::make_pair(pTarget->wID, *itCord));
-                bDirect = true;
-                break;
-            }
-        }
-        if (bDirect)
-            continue;
-
-        for (std::map<WORD, int>::iterator itDepth = mapDepth.begin();
-             itDepth != mapDepth.end(); ++itDepth)
-        {
-            itDepth->second = -1;
-        }
-        mapDepth[g_pSelfBody->wID] = 1;
-        BOOL bFound = FALSE;
-        DWORD dwCordID = ServerCord_FindRouteRecursive(g_pSelfBody, pTarget->wID, 0, &mapDepth,
-                                                       &bFound);
-        if (dwCordID)
-        {
-            SERVER_CORD* pCord = ServerCordMap_FindById(dwCordID);
-            if (!pCord)
-                BSAssertFail();
-            g_hmapServerRoute.insert(std::make_pair(pTarget->wID, pCord));
-        }
+        SERVER_CORD* cord = *it;
+        if (ServerBodyInfo_Find(cord->wFromID) && ServerBodyInfo_Find(cord->wToID))
+            edges.push_back(ServerRouteSearch::Edge(cord->wFromID, cord->wToID, cord->dwID));
+    }
+    const std::map<WORD, DWORD> routes = ServerRouteSearch::FirstHops(g_pSelfBody->wID, edges);
+    for (std::map<WORD, DWORD>::const_iterator it = routes.begin(); it != routes.end(); ++it)
+    {
+        SERVER_CORD* cord = ServerCordMap_FindById(it->second);
+        if (!cord) { BSAssertFail(); return false; }
+        g_hmapServerRoute.insert(std::make_pair(it->first, cord));
     }
     return true;
 }
@@ -303,13 +273,16 @@ bool ServerBody_SendMsg(WORD wBodyID, CMsg* pMsg)
     DWORD dwSessionID = pRoute->dwSessionID;
     if (!dwSessionID)
         return false;
-    int nResult = g_pBSNet->SendMsg(dwSessionID, pMsg);
+    if (g_pBSNet->SendMsg(dwSessionID, pMsg) & 0x8000)
+        return false;
     g_pBSNet->ReleaseMsg(pMsg);
-    return (nResult & 0x8000) == 0;
+    return true;
 }
 
-SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleName)
+SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleName, WORD peerBodyID, bool* pRefused)
 {
+    if (pRefused)
+        *pRefused = false;
     if (!g_pSelfBody)
         return NULL;
 
@@ -325,6 +298,26 @@ SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleNa
     // 1: this server opened the connection.
     bool bOutgoing = g_pBSNet->GetSessionSocketState(dwSessionID) == 1;
 
+    if (!bOutgoing && !peerBodyID)
+    {
+        size_t candidates = 0;
+        for (ServerCordList::const_iterator it = lstCords.begin(); it != lstCords.end(); ++it)
+        {
+            if ((*it)->wToID != g_pSelfBody->wID) continue;
+            SERVER_BODY* peer = ServerBodyInfo_Find((*it)->wFromID);
+            if (!peer || CompareNoCase(peer->pModule->szName, pszModuleName) != CSTR_EQUAL) continue;
+            const char* address = (*it)->byPrivate ? peer->pMachine->szPrivateIP : peer->pMachine->szPublicIP;
+            if (CompareNoCase(address, strIP.c_str()) == CSTR_EQUAL) ++candidates;
+        }
+        if (candidates > 1)
+        {
+            LogPrintf(0x1000000, "Ambiguous incoming server connection: module=%s candidates=%Iu; body identity required",
+                      pszModuleName, candidates);
+            if (pRefused) *pRefused = true;
+            g_pBSNet->DisconnectSession(dwSessionID, 1);
+            return NULL;
+        }
+    }
     for (ServerCordList::iterator it = g_pServerCordList->begin();
          it != g_pServerCordList->end(); ++it)
     {
@@ -353,6 +346,7 @@ SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleNa
             continue;
         }
 
+        if (peerBodyID && pPeer->wID != peerBodyID) continue;
         bool bAddressMatch = false;
         if (pCord->byPrivate == 1 &&
             StrCmpI_Locale(pPeer->pMachine->szPrivateIP, strIP.c_str()) == 0)
@@ -369,15 +363,15 @@ SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleNa
 
 #ifdef JMX_FRAMEWORK_2007
         // FarmManager 0x4134f0: the new session goes and the cord keeps the old one.
-        // BUG(FM-001): the cord is returned anyway, so the caller treats the closed session's
-        // cord as established.
         if (pCord->dwSessionID && pCord->dwSessionID != dwSessionID)
         {
             LogPrintf(0x1000000,
                       "server cord already established : created session overlapped : %d, %s(%d)",
                       dwSessionID, strIP.c_str(), (int)wPort);
+            if (pRefused)
+                *pRefused = true;
             g_pBSNet->DisconnectSession(dwSessionID, 1);
-            return pCord;
+            return NULL;
         }
 #else
         if (pCord->dwSessionID && pCord->dwSessionID != dwSessionID)

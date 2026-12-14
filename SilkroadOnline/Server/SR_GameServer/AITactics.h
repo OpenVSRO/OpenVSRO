@@ -116,8 +116,8 @@ public:
     // AITacticsExtRoutine.cpp) and the scan handlers (+128, 8, set by the constructor;
     // AITacticsHandler.cpp), with two / five DWORD parameters.
     typedef int (CTactics::*PFN_ACTION)(DWORD_PTR dwParam1, DWORD_PTR dwParam2);
-    typedef int (CTactics::*PFN_HANDLER)(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3,
-                                         DWORD dwParam4, DWORD dwParam5);
+    typedef int (CTactics::*PFN_HANDLER)(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
 
     // AI::CTactics::ctor (0x53EA60): the timers, the basic skill, the 16 states and the
     // handlers.
@@ -259,7 +259,7 @@ public:
     // sub_5405B0 (__thiscall, ecx unused; tactics, flags, handler, vector, range pushed): the
     // vector holds one 0; the players (flag 1) and the other objects (flags 0x1E) of the
     // cells within the range go to the handler; TRUE when the handler set the first entry.
-    bool ScanCells(DWORD dwFlags, BYTE byHandler, std::vector<DWORD>* pvecResult,
+    bool ScanCells(DWORD dwFlags, BYTE byHandler, std::vector<DWORD_PTR>* pvecResult,
                    DWORD* pdwRange);
     // sub_541200 (__stdcall): the monsters within the nest radius (500 without a nest) get
     // the AI message 1 (help against the target), the owner the emotion 12, and timer 11 is
@@ -387,22 +387,22 @@ public:
     int Act_54A570(DWORD_PTR dwParam1, DWORD_PTR dwParam2);
     // AITacticsHandler.cpp: the scan handlers (+128; flags, result vector, object, range,
     // best distance).
-    int Handler_546330(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4,
-                       DWORD dwParam5);
-    int Handler_546460(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4,
-                       DWORD dwParam5);
-    int Handler_5464E0(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4,
-                       DWORD dwParam5);
-    int Handler_546790(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4,
-                       DWORD dwParam5);
-    int Handler_546A30(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4,
-                       DWORD dwParam5);
-    int Handler_546CA0(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4,
-                       DWORD dwParam5);
-    int Handler_546E60(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4,
-                       DWORD dwParam5);
-    int Handler_547070(DWORD dwParam1, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4,
-                       DWORD dwParam5);
+    int Handler_546330(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
+    int Handler_546460(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
+    int Handler_5464E0(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
+    int Handler_546790(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
+    int Handler_546A30(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
+    int Handler_546CA0(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
+    int Handler_546E60(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
+    int Handler_547070(DWORD dwParam1, DWORD_PTR dwParam2, DWORD_PTR dwParam3,
+                        DWORD_PTR dwParam4, DWORD_PTR dwParam5);
     // ReturnConst_0_5 (0x559000, the code of CAIState slots 9 / 10): no action.
     int Act_None(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
     {

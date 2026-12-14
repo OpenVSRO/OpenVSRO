@@ -34,8 +34,10 @@ int CRefPricePolicyOfItem::Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pS
     m_Data.nID = pLine->ReadInt(NULL, true);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): package lookup result dereferenced without a null check.
-    m_Data.nPackageID = g_GlobalDataManager.FindPackageByName(strToken)->GetData()->nID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    CRefPackageItemData* pFound = g_GlobalDataManager.FindPackageByName(strToken);
+    m_Data.nPackageID = pFound ? pFound->GetData()->nID : 0;
 
     m_Data.nPaymentDevice = pLine->ReadInt(NULL, true);
     // quirk: the previous cost is a 32-bit ReadInt sign-extended into the __int64; only the cost

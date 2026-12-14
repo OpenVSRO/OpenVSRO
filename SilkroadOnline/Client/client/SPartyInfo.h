@@ -41,11 +41,11 @@ struct SPartyInfo
     // (+0x48 / +0x4C are the hash map's own mask / max-index words; the original constructor's
     // stores of 1 there are the hash map's initialisation.)
 };
-C_ASSERT(sizeof(SPartyInfo) == 0x60);
-C_ASSERT(sizeof(LHashMap<LWString, CGFontTexture*>::Type) == 0x28);
+C_ASSERT(sizeof(SPartyInfo) == (sizeof(void*) == 8 ? 136 : 0x60));
+C_ASSERT(sizeof(LHashMap<LWString, CGFontTexture*>::Type) == (sizeof(void*) == 8 ? 64 : 0x28));
 C_ASSERT(offsetof(SPartyInfo, nMemberCount)   == 0x10);
 C_ASSERT(offsetof(SPartyInfo, dwLeaderId)     == 0x14);
-C_ASSERT(offsetof(SPartyInfo, listMembers)    == 0x1C);
-C_ASSERT(offsetof(SPartyInfo, hashNameLabels) == 0x28);
-C_ASSERT(offsetof(SPartyInfo, mapMemberNames) == 0x50);
-C_ASSERT(offsetof(SPartyInfo, dwPartyId)      == 0x5C);
+C_ASSERT(offsetof(SPartyInfo, listMembers) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SPartyInfo, hashNameLabels) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(SPartyInfo, mapMemberNames) == (sizeof(void*) == 8 ? 112 : 0x50));
+C_ASSERT(offsetof(SPartyInfo, dwPartyId) == (sizeof(void*) == 8 ? 128 : 0x5C));

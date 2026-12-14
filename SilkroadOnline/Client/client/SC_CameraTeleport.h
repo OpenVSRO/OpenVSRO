@@ -27,7 +27,7 @@ public:
     D3DXVECTOR3 m_vLookAt;                  // +0x20
 };
 
-C_ASSERT(offsetof(SC_CameraTeleport, m_wRegionId) == 0x0C);
-C_ASSERT(offsetof(SC_CameraTeleport, m_afTrack) == 0x10);
-C_ASSERT(offsetof(SC_CameraTeleport, m_vLookAt) == 0x20);
-C_ASSERT(sizeof(SC_CameraTeleport) == 0x2C);
+C_ASSERT(offsetof(SC_CameraTeleport, m_wRegionId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_CameraTeleport, m_afTrack) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_CameraTeleport, m_vLookAt) == (sizeof(void*) == 8 ? 44 : 0x20));
+C_ASSERT(sizeof(SC_CameraTeleport) == (sizeof(void*) == 8 ? 56 : 0x2C));

@@ -104,7 +104,15 @@ int CFileMM::Open(const std::string& strPath, DWORD dwSize, DWORD dwContext)
         }
         else
         {
-            m_dwSize = GetFileSize(m_hFile, NULL);
+            // Never map only the low DWORD of a larger file as a complete transfer.
+            LARGE_INTEGER size;
+            if (!GetFileSizeEx(m_hFile, &size) || size.HighPart != 0)
+            {
+                CloseHandle(m_hFile);
+                m_hFile = INVALID_HANDLE_VALUE;
+                return FILE_ERR_CREATE_FILE;
+            }
+            m_dwSize = size.LowPart;
             if (m_dwSize == 0)
             {
                 CloseHandle(m_hFile);

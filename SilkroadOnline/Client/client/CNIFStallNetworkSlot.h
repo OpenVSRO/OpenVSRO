@@ -89,12 +89,12 @@ private:
     CNIFStallNetworkSlot& operator=(const CNIFStallNetworkSlot&); // not defined
 };
 
-C_ASSERT(offsetof(CNIFStallNetworkSlot, m_entryUnused)   == 0x348);
-C_ASSERT(offsetof(CNIFStallNetworkSlot, m_pItemSlotHost) == 0x588);
-C_ASSERT(offsetof(CNIFStallNetworkSlot, m_pEntry)        == 0x58C);
-C_ASSERT(offsetof(CNIFStallNetworkSlot, m_bHasEntry)     == 0x590);
-C_ASSERT(offsetof(CNIFStallNetworkSlot, m_bSelected)     == 0x591);
-C_ASSERT(sizeof(CNIFStallNetworkSlot) == 0x598);
+C_ASSERT(offsetof(CNIFStallNetworkSlot, m_entryUnused) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFStallNetworkSlot, m_pItemSlotHost) == (sizeof(void*) == 8 ? 1632 : 0x588));
+C_ASSERT(offsetof(CNIFStallNetworkSlot, m_pEntry) == (sizeof(void*) == 8 ? 1640 : 0x58C));
+C_ASSERT(offsetof(CNIFStallNetworkSlot, m_bHasEntry) == (sizeof(void*) == 8 ? 1648 : 0x590));
+C_ASSERT(offsetof(CNIFStallNetworkSlot, m_bSelected) == (sizeof(void*) == 8 ? 1649 : 0x591));
+C_ASSERT(sizeof(CNIFStallNetworkSlot) == (sizeof(void*) == 8 ? 1656 : 0x598));
 
 // 0x00EEAD10: the CNIFStallNetworkSlot runtime-class record (defined in CNIFStallNetworkSlot.cpp).
 extern SGWndRuntimeClass g_CNIFStallNetworkSlotRuntimeClass;

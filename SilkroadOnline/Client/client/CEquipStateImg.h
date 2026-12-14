@@ -67,10 +67,10 @@ public:
     BYTE        m_abyState[ICON_COUNT];            // +0x560 STATE_* of each slot
 };
 
-C_ASSERT(sizeof(CEquipStateImg) == 0x568);
-C_ASSERT(offsetof(CEquipStateImg, m_astrIconPath) == 0x380);
-C_ASSERT(offsetof(CEquipStateImg, m_apIcon)       == 0x540);
-C_ASSERT(offsetof(CEquipStateImg, m_abyState)     == 0x560);
+C_ASSERT(sizeof(CEquipStateImg) == (sizeof(void*) == 8 ? 1616 : 0x568));
+C_ASSERT(offsetof(CEquipStateImg, m_astrIconPath) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CEquipStateImg, m_apIcon) == (sizeof(void*) == 8 ? 1544 : 0x540));
+C_ASSERT(offsetof(CEquipStateImg, m_abyState) == (sizeof(void*) == 8 ? 1608 : 0x560));
 
 // 0x00EE99C8: the CEquipStateImg runtime-class record (defined in CEquipStateImg.cpp).
 struct SGWndRuntimeClass;

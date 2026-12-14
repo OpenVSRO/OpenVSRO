@@ -79,11 +79,11 @@ public:
     ParamMap    m_mapParam;         // +24 by code
 };
 
-C_ASSERT(FIELD_OFFSET(CTJ_CharParamKeeper, m_adwActive) == 0x14);
+C_ASSERT(FIELD_OFFSET(CTJ_CharParamKeeper, m_adwActive) == (sizeof(void*) == 8 ? 40 : 0x14));
 
-C_ASSERT(FIELD_OFFSET(CTJ_CharParamKeeper, m_mapParam) == 0x24);
+C_ASSERT(FIELD_OFFSET(CTJ_CharParamKeeper, m_mapParam) == (sizeof(void*) == 8 ? 56 : 0x24));
 
-C_ASSERT(sizeof(CTJ_CharParamKeeper) == 0x30);
+C_ASSERT(sizeof(CTJ_CharParamKeeper) == (sizeof(void*) == 8 ? 72 : 0x30));
 
 // The pool of the char param keepers (0xD15CF8). Provided by the chunk of its initializer.
 extern CChunkAllocatorST<CTJ_CharParamKeeper> g_TJCharParamKeeperPool;

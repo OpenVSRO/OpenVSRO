@@ -221,6 +221,8 @@ BOOL CTJ_PremiumKeeper::Start()
         {
             pRecord->SetTimeToKeep(0);
             pRecord->SetData2(0);
+            OwnerParams(this).Remove(PARAM_PREMIUM_100, pRecord->GetJobID());
+            OwnerParams(this).Remove(PARAM_PREMIUM_102, pRecord->GetJobID());
             return TRUE;
         }
         int nTicket = (int)SECONDS_PER_DAY * (byDays + 1) - (int)dwSeconds;
@@ -260,9 +262,7 @@ BOOL CTJ_PremiumKeeper::Start()
         m_pPeer->LogItem(0x64, 0, 0, byDays, 0, NULL, (CGItem*)pRecord, NULL);
     }
 
-    // BUG(GS-2470): the removal needs m_pRecord to be NULL, which it never is here: a ticket
-    // without minutes keeps the parameters 0x100 / 0x102 until the next Update.
-    if (!pRecord->GetData2() && !m_pRecord)
+    if (!pRecord->GetData2())
     {
         OwnerParams(this).Remove(PARAM_PREMIUM_100, pRecord->GetJobID());
         OwnerParams(this).Remove(PARAM_PREMIUM_102, pRecord->GetJobID());

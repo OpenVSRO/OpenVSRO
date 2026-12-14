@@ -566,7 +566,7 @@ void CIFAlchemyProcess::OnTimer(DWORD dwTimerId)
 }
 
 // slot 23 (0x725740)
-int CIFAlchemyProcess::SetVisible(unsigned char bVisible)
+INT_PTR CIFAlchemyProcess::SetVisible(unsigned char bVisible)
 {
     const int nResult = CIFWnd::SetVisible(bVisible);
     if ( bVisible )
@@ -672,7 +672,7 @@ void CIFAlchemyProcess::MoveIntoSlot(CIFSlotWithHelp* pTarget, CIFSlotWithHelp* 
 }
 
 // slot 28 (0x726930)
-char CIFAlchemyProcess::DefaultReject(CGWnd* pSourceWnd, int /*arg2*/, int /*nDepth*/)
+char CIFAlchemyProcess::DefaultReject(CGWnd* pSourceWnd, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     if ( m_bProcessing )
         return 1;

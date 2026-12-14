@@ -121,20 +121,20 @@ private:
     CIFDecoratedStatic& operator=(const CIFDecoratedStatic&); // not defined
 };
 
-C_ASSERT(sizeof(CIFDecoratedStatic) == 0x420);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_bFollowGeometry)    == 0x380);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_byPulseAlpha)       == 0x381);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_bPulseRising)       == 0x382);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_dwPulsePeriod)      == 0x384);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_byBlendMode)        == 0x388);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_cellSize)           == 0x38C);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_dwFrameCount)       == 0x394);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_dwFrame)            == 0x398);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_bCellGrid)          == 0x39C);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_by39D)              == 0x39D);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_aDecoVertices)      == 0x3A0);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_pDecoTexture)       == 0x400);
-C_ASSERT(offsetof(CIFDecoratedStatic, m_strDecoTextureName) == 0x404);
+C_ASSERT(sizeof(CIFDecoratedStatic) == (sizeof(void*) == 8 ? 1200 : 0x420));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_bFollowGeometry) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_byPulseAlpha) == (sizeof(void*) == 8 ? 1033 : 0x381));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_bPulseRising) == (sizeof(void*) == 8 ? 1034 : 0x382));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_dwPulsePeriod) == (sizeof(void*) == 8 ? 1036 : 0x384));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_byBlendMode) == (sizeof(void*) == 8 ? 1040 : 0x388));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_cellSize) == (sizeof(void*) == 8 ? 1044 : 0x38C));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_dwFrameCount) == (sizeof(void*) == 8 ? 1052 : 0x394));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_dwFrame) == (sizeof(void*) == 8 ? 1056 : 0x398));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_bCellGrid) == (sizeof(void*) == 8 ? 1060 : 0x39C));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_by39D) == (sizeof(void*) == 8 ? 1061 : 0x39D));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_aDecoVertices) == (sizeof(void*) == 8 ? 1064 : 0x3A0));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_pDecoTexture) == (sizeof(void*) == 8 ? 1160 : 0x400));
+C_ASSERT(offsetof(CIFDecoratedStatic, m_strDecoTextureName) == (sizeof(void*) == 8 ? 1168 : 0x404));
 
 // 0x00EE94F8: the CIFDecoratedStatic runtime-class record (defined in CIFDecoratedStatic.cpp).
 extern SGWndRuntimeClass g_CIFDecoratedStaticRuntimeClass;

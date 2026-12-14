@@ -57,10 +57,10 @@ private:
     CWeather& operator=(const CWeather&);   // not defined
 };
 
-C_ASSERT(sizeof(CWeather) == 0x74);
-C_ASSERT(offsetof(CWeather, m_weatherLink) == 0x54);
-C_ASSERT(offsetof(CWeather, m_vPos)        == 0x64);
-C_ASSERT(offsetof(CWeather, m_fStartY)     == 0x70);
+C_ASSERT(sizeof(CWeather) == (sizeof(void*) == 8 ? 176 : 0x74));
+C_ASSERT(offsetof(CWeather, m_weatherLink) == (sizeof(void*) == 8 ? 128 : 0x54));
+C_ASSERT(offsetof(CWeather, m_vPos) == (sizeof(void*) == 8 ? 160 : 0x64));
+C_ASSERT(offsetof(CWeather, m_fStartY) == (sizeof(void*) == 8 ? 172 : 0x70));
 
 // 0x0110A344: the CWeather runtime-class record (defined in CWeather.cpp).
 struct SGWndRuntimeClass;

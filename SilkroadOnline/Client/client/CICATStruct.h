@@ -55,7 +55,7 @@ public:
     virtual void OnTimer(DWORD dwTimerId);
     // 0x52F3A0 (slot 15, RenderAssociatedName): the status pass (TRANSFORM_STATUS) moves the label line
     // up 20 px and draws "[guild]" over a guild-owned structure. No CICharactor handler is chained.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x5319B0 (slot 19, OnLeave): unregister the structure, run its leave animation, release the
     // guild record, then CIGIDObject::Despawn.
     virtual void Despawn(int bImmediate);
@@ -123,20 +123,20 @@ private:
     CICATStruct& operator=(const CICATStruct&);   // not defined
 };
 
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(sizeof(LString) == 0x1C);
-C_ASSERT(offsetof(CICATStruct, m_dwStructId)       == 0x79C);
-C_ASSERT(offsetof(CICATStruct, m_wStructFlags)     == 0x7A0);
-C_ASSERT(offsetof(CICATStruct, m_nVisualStage)     == 0x7A4);
-C_ASSERT(offsetof(CICATStruct, m_nEffectStage)     == 0x7A8);
-C_ASSERT(offsetof(CICATStruct, m_dwStageFlags)     == 0x7AC);
-C_ASSERT(offsetof(CICATStruct, m_dwGuildId)        == 0x7B0);
-C_ASSERT(offsetof(CICATStruct, m_strGuildName)     == 0x7B4);
-C_ASSERT(offsetof(CICATStruct, m_strModelName)     == 0x7D0);
-C_ASSERT(offsetof(CICATStruct, m_bStructureActive) == 0x7EC);
-C_ASSERT(offsetof(CICATStruct, m_pGuild)           == 0x7F0);
-C_ASSERT(offsetof(CICATStruct, m_dwFortressId)     == 0x7F4);
-C_ASSERT(sizeof(CICATStruct) == 0x7F8);
+C_ASSERT(sizeof(LWString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(sizeof(LString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(CICATStruct, m_dwStructId)       == (sizeof(void*) == 8 ? 2320 : 0x79C));
+C_ASSERT(offsetof(CICATStruct, m_wStructFlags)     == (sizeof(void*) == 8 ? 2324 : 0x7A0));
+C_ASSERT(offsetof(CICATStruct, m_nVisualStage)     == (sizeof(void*) == 8 ? 2328 : 0x7A4));
+C_ASSERT(offsetof(CICATStruct, m_nEffectStage)     == (sizeof(void*) == 8 ? 2332 : 0x7A8));
+C_ASSERT(offsetof(CICATStruct, m_dwStageFlags)     == (sizeof(void*) == 8 ? 2336 : 0x7AC));
+C_ASSERT(offsetof(CICATStruct, m_dwGuildId)        == (sizeof(void*) == 8 ? 2340 : 0x7B0));
+C_ASSERT(offsetof(CICATStruct, m_strGuildName)     == (sizeof(void*) == 8 ? 2344 : 0x7B4));
+C_ASSERT(offsetof(CICATStruct, m_strModelName)     == (sizeof(void*) == 8 ? 2376 : 0x7D0));
+C_ASSERT(offsetof(CICATStruct, m_bStructureActive) == (sizeof(void*) == 8 ? 2408 : 0x7EC));
+C_ASSERT(offsetof(CICATStruct, m_pGuild)           == (sizeof(void*) == 8 ? 2416 : 0x7F0));
+C_ASSERT(offsetof(CICATStruct, m_dwFortressId)     == (sizeof(void*) == 8 ? 2424 : 0x7F4));
+C_ASSERT(sizeof(CICATStruct) == (sizeof(void*) == 8 ? 2432 : 0x7F8));
 
 // 0x00EE774C: the CICATStruct runtime-class record (defined in CICATStruct.cpp).
 struct SGWndRuntimeClass;

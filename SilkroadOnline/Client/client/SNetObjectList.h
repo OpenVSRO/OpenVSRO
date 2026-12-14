@@ -15,5 +15,5 @@ struct SNetObjectList
     CMsgStreamBuffer* pStream;      // +0x04 the collected records (owned; message id 0x3019)
 };
 
-C_ASSERT(offsetof(SNetObjectList, pStream) == 0x04);
-C_ASSERT(sizeof(SNetObjectList) == 0x08);
+C_ASSERT(offsetof(SNetObjectList, pStream) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(SNetObjectList) == (sizeof(void*) == 8 ? 16 : 0x08));

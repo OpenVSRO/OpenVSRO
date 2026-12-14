@@ -534,7 +534,6 @@ void COpenMarketMgr::OnReceiptReq(DWORD dwObjectID, CMsg* pMsg)
                 do
                 {
                     pMsg->Read(dwPersnalID);
-                    // BUG(GS-333): goods received before a failing one keep status 0xFF unpaid.
                     wResult = pAgent->ReceiptGoods(dwPersnalID, &nGold, &list);
                     if (wResult != 1)
                         break;
@@ -542,12 +541,17 @@ void COpenMarketMgr::OnReceiptReq(DWORD dwObjectID, CMsg* pMsg)
                 } while (byIndex < byCount);
                 if (wResult == 1)
                 {
-                    pPC->ChangeGold(nGold, 0x2D, 1, 0);
-                    pPC->ClearRecordDirty(3);
                     wResult = PostAsyncQeury(pPC, &list, OPEN_MARKET_OP_RECEIPT, 0);
                     if (wResult == 1)
+                    {
+                        pPC->ChangeGold(nGold, 0x2D, 1, 0);
+                        pPC->ClearRecordDirty(3);
                         return;
+                    }
                 }
+                // ReceiptGoods reserves sold entries with 0xFF. No job owns a failed batch.
+                for (GoodsList::iterator it = list.begin(); it != list.end(); ++it)
+                    (*it)->SetStatus(1);
             }
         }
     }
@@ -718,14 +722,14 @@ WORD COpenMarketMgr::CheckPutonItemList(GoodsList* pGoods, CGObjPC* pPC)
             if (pEntry->SellCnt != 1)
                 return 0x7018;
         }
-        else if (GObj_Cast(pItem)->IsExpendables() && pEntry->SellCnt != (int)(WORD)pItem->GetStockCount())
+        else if (GObj_Cast(pItem)->IsExpendables() && pEntry->SellCnt != pItem->GetStockCount())
         {
             LogPrintf(0x2000001,
                       "##%s %d## Invalid stock count used! : CharID[%I64d] Slot[%d] RefItemID[%d] "
                       "Recv Count[%d] Stock Count[%d]",
                       "COpenMarketMgr::CheckPutonItemList", 1981, pPC->GetCharID64(),
                       (int)pEntry->m_bySlot, pEntry->RefItemID, pEntry->SellCnt,
-                      (int)(WORD)pItem->GetStockCount());
+                      pItem->GetStockCount());
             return 0x7018;
         }
     }

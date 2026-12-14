@@ -78,8 +78,8 @@ public:
     // skipped); request 2 cancels it (SendRegistration; an unregistered JID gets the notice 1).
     void OnPlayerRequest(DWORD dwJID, BYTE byRequest, CMsg* pMsg);          // 0x669350
     // sub_669480 (__stdcall manager, packet, JID, kind, value; chunk 110): the registration of
-    // an online player: max level 20 (notice 5), the participation of the kind open (notice 4;
-    // BUG(GS-3395): the kind of the client indexes m_adwD0 without a bound), kind 1 a party
+    // an online player: max level 20 (notice 5), the participation of the kind open (notice 4
+    // for closed or unknown kinds), kind 1 a party
     // master (11), kind 2 a guild master (12), CanJoin (its code). Then 0x74D0 {1, JID, kind,
     // value, ...} to the shard manager: kind 0 the max level, 1 the party ID, 2 the guild ID and
     // the DWORDs left in the packet (a packet with fewer than 4 bytes left: notice 1, the
@@ -172,7 +172,7 @@ public:
     // manager): 0xB4D1 {kind, BYTE} to the shard manager with per JID of the packet {JID,
     // CanJoin, slot 74} for an online player, else {JID, 3, 0}.
     void OnJoinCheckReq(CMsg* pMsg);
-    // sub_6685E0 (__fastcall packet, manager; sub_667B40): {WORD +0x2E, WORD +0x2C, BYTE kind,
+    // sub_6685E0 (__fastcall packet, manager; sub_667B40): {WORD world, WORD layer, BYTE kind,
     // BYTE type}: an occupy (0), point (1) or flag (2) arena for the world / layer; the table
     // entries of the kind and type are reset and the arena goes into the map +0x24. Another
     // type asserts.

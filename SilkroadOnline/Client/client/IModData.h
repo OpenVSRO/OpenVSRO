@@ -7,17 +7,10 @@
 // A small serializable modifier-data payload: a header word plus a 28-byte payload (one float, five
 // words and four bytes) that is copied, written to and read from a byte-stream archive.
 //
-// The archive the serialize/deserialize slots walk is an external byte-writer: a write/read cursor at
-// its +0x20 and a buffer-end pointer at its +0x24. Its full type is not part of IModData; modelled here
-// as a named struct so the bodies read through fields instead of raw offsets.
-struct SModDataArchive
-{
-    unsigned char _pad00[0x20];
-    int* cursor;   // +0x20: current write/read position
-    int* end;      // +0x24: one-past-the-last writable/readable position
-};
-C_ASSERT(offsetof(SModDataArchive, cursor) == 0x20);
-C_ASSERT(offsetof(SModDataArchive, end)    == 0x24);
+// Modifier serializers use the actual file archive on both architectures.
+// A padded x86 view would alias unrelated fields after native pointers grow.
+class CJArchiveFm;
+typedef CJArchiveFm SModDataArchive;
 
 struct IModData
 {
@@ -65,10 +58,10 @@ struct IModData
     unsigned char m_byte4;     // +0x23
 };
 
-C_ASSERT(offsetof(IModData, m_header) == 0x04);
-C_ASSERT(offsetof(IModData, m_value)  == 0x08);
-C_ASSERT(offsetof(IModData, m_word1)  == 0x0C);
-C_ASSERT(offsetof(IModData, m_word5)  == 0x1C);
-C_ASSERT(offsetof(IModData, m_byte1)  == 0x20);
-C_ASSERT(offsetof(IModData, m_byte4)  == 0x23);
-C_ASSERT(sizeof(IModData) == 0x24);
+C_ASSERT(offsetof(IModData, m_header) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(IModData, m_value) == (sizeof(void*) == 8 ? 12 : 0x08));
+C_ASSERT(offsetof(IModData, m_word1) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(IModData, m_word5) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(IModData, m_byte1) == (sizeof(void*) == 8 ? 36 : 0x20));
+C_ASSERT(offsetof(IModData, m_byte4) == (sizeof(void*) == 8 ? 39 : 0x23));
+C_ASSERT(sizeof(IModData) == (sizeof(void*) == 8 ? 40 : 0x24));

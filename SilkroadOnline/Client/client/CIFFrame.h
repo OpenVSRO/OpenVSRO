@@ -53,7 +53,7 @@ private:
     CIFFrame& operator=(const CIFFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CIFFrame) == 0x7B0);
+C_ASSERT(sizeof(CIFFrame) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
 
 // 0x00EECB14: the CIFFrame runtime-class record (defined in CIFFrame.cpp).
 struct SGWndRuntimeClass;

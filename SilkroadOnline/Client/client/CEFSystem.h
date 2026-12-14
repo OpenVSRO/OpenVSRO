@@ -41,7 +41,7 @@ public:
     virtual void Shutdown();
 };
 
-C_ASSERT(sizeof(CEFSystem) == 8);
+C_ASSERT(sizeof(CEFSystem) == (sizeof(void*) == 8 ? 16 : 8));
 
 // 0x01119E14
 extern CEFSystem g_EFSystem;

@@ -15,5 +15,5 @@ struct __PML_TAG_STRING : __PML_TAG_BASIC
     LWString m_strText;   // +0x08 the run of text between tags
 };
 
-C_ASSERT(sizeof(__PML_TAG_STRING) == 0x24);
+C_ASSERT(sizeof(__PML_TAG_STRING) == (sizeof(void*) == 8 ? 40 : 0x24));
 C_ASSERT(offsetof(__PML_TAG_STRING, m_strText) == 0x08);

@@ -28,7 +28,7 @@ struct SFortressGuildInfo
     DWORD    dwUnionCrestRevision;  // +0x28
 };
 
-C_ASSERT(offsetof(SFortressGuildInfo, dwGuildId) == 0x1C);
-C_ASSERT(offsetof(SFortressGuildInfo, dwCrestRevision) == 0x20);
-C_ASSERT(offsetof(SFortressGuildInfo, dwUnionCrestRevision) == 0x28);
-C_ASSERT(sizeof(SFortressGuildInfo) == 0x2C);
+C_ASSERT(offsetof(SFortressGuildInfo, dwGuildId) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SFortressGuildInfo, dwCrestRevision) == (sizeof(void*) == 8 ? 36 : 0x20));
+C_ASSERT(offsetof(SFortressGuildInfo, dwUnionCrestRevision) == (sizeof(void*) == 8 ? 44 : 0x28));
+C_ASSERT(sizeof(SFortressGuildInfo) == (sizeof(void*) == 8 ? 48 : 0x2C));

@@ -105,7 +105,7 @@ void CBattleArenaInfoOccupy::Update()
 }
 
 // CBattleArenaInfoOccupy::vf09: the JID is read once for the list and once more for the team.
-void CBattleArenaInfoOccupy::Slot09(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+void CBattleArenaInfoOccupy::Slot09(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3)
 {
     CGObj* pObj = (CGObj*)dwArg1;
     if (!dwArg2 || !pObj)

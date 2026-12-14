@@ -68,8 +68,8 @@ public:
     // --- texts ---
     // 0x4810C0: keep strText (with its row values and colours) and add its wrapped rows. Over the item
     // limit the oldest text goes (its rows stay until the next rebuild). The result of AppendWrappedLine.
-    char AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
-                  DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue);
+    char AddTextW(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
+                  DWORD dwSelectedColor, DWORD_PTR dw30, DWORD dwMaskValue);
     // 0x480F80: AddTextW of source's text, value, colour (in the three colour slots) and state value.
     char AddLine(const SIFTextBoxLine& source);
     // 0x4807A0 (this in EDI, dwColor in ESI): Clear, then AddTextW with dwColor in the colour slots 0..2.
@@ -104,12 +104,12 @@ private:
     CNIFTextBox& operator=(const CNIFTextBox&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFTextBox) == 0x3B8);
-C_ASSERT(offsetof(CNIFTextBox, m_bIndentWrappedLines) == 0x3A4);
-C_ASSERT(offsetof(CNIFTextBox, m_byInputOption)       == 0x3A6);
-C_ASSERT(offsetof(CNIFTextBox, m_bTrimWrappedLines)   == 0x3A8);
-C_ASSERT(offsetof(CNIFTextBox, m_bWrapToWidth)        == 0x3A9);
-C_ASSERT(offsetof(CNIFTextBox, m_lines)               == 0x3AC);
+C_ASSERT(sizeof(CNIFTextBox) == (sizeof(void*) == 8 ? 1104 : 0x3B8));
+C_ASSERT(offsetof(CNIFTextBox, m_bIndentWrappedLines) == (sizeof(void*) == 8 ? 1080 : 0x3A4));
+C_ASSERT(offsetof(CNIFTextBox, m_byInputOption) == (sizeof(void*) == 8 ? 1082 : 0x3A6));
+C_ASSERT(offsetof(CNIFTextBox, m_bTrimWrappedLines) == (sizeof(void*) == 8 ? 1084 : 0x3A8));
+C_ASSERT(offsetof(CNIFTextBox, m_bWrapToWidth) == (sizeof(void*) == 8 ? 1085 : 0x3A9));
+C_ASSERT(offsetof(CNIFTextBox, m_lines) == (sizeof(void*) == 8 ? 1088 : 0x3AC));
 
 // 0x0115E070: the CNIFTextBox runtime-class record (defined in CNIFTextBox.cpp).
 extern SGWndRuntimeClass g_CNIFTextBoxRuntimeClass;

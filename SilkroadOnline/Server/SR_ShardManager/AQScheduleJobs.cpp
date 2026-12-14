@@ -31,7 +31,7 @@ void WriteSchedulePrepare(CMassiveMsg* pMsg)
     std::string strText;
     strText.assign("Schedule Prepare", 0x10);
     BYTE byOK = 1;
-    pMsg->WriteString(strText.c_str());
+    pMsg->WriteString(strText);
     pMsg->Write(&byOK, 1);
 }
 
@@ -268,7 +268,7 @@ bool AQ_ScheduleLog::Execute()
     std::string strText;
     strText.assign("Schedule Log", 0xC);
     BYTE byOK = 1;
-    m_pResponse->WriteString(strText.c_str());
+    m_pResponse->WriteString(strText);
     m_pResponse->Write(&byOK, 1);
 
     if (!g_pShardDB)
@@ -318,11 +318,11 @@ void AQ_ScheduleLog::WriteLogRows(CMassiveMsg* pMsg, CDBRecordList* pList)
         BYTE byRow = 1;
         pMsg->Write(&byRow, 1);
         pMsg->Write(&pRow->ID, 4);
-        pMsg->WriteString(pRow->ServerType.c_str());
+        pMsg->WriteString(pRow->ServerType);
         pMsg->Write(&pRow->ServerBodyID, 4);
-        pMsg->WriteString(pRow->ScheduleDefine.c_str());
+        pMsg->WriteString(pRow->ScheduleDefine);
         pMsg->Write(&pRow->ScheduleIdx, 4);
-        pMsg->WriteString(pRow->Type.c_str());
+        pMsg->WriteString(pRow->Type);
         pMsg->Write(&pRow->OccureTime, 16);
     }
     BYTE byEnd = 0;

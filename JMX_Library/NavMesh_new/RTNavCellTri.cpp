@@ -109,7 +109,7 @@ Vector3* CRTNavCellTri::GetWorldNormal(const NavPlace* pPlace)
 }
 
 // CRTNavCellTri::vf05 (0x9C05F0)
-DWORD CRTNavCellTri::GetPlaceCell(const NavPlace* pPlace)
+DWORD_PTR CRTNavCellTri::GetPlaceCell(const NavPlace* pPlace)
 {
     return pPlace->dw00;
 }
@@ -175,7 +175,7 @@ int SNavBuildRecord3C::GetCellCount() const
 }
 
 // sub_9C01D0. The stores follow the order of the binary; the sums stay on the x87 stack.
-CRTNavCellTri* CRTNavCellTri::Init(Vector3* pV0, Vector3* pV1, Vector3* pV2, DWORD dw04,
+CRTNavCellTri* CRTNavCellTri::Init(Vector3* pV0, Vector3* pV1, Vector3* pV2, DWORD_PTR dw04,
                                    DWORD dw08, WORD w20)
 {
     m_dw08 = dw08;
@@ -202,7 +202,7 @@ CRTNavCellTri* CRTNavCellTri::SetVertices(Vector3* pV0, Vector3* pV1, Vector3* p
 }
 
 // sub_9C0250
-CRTNavCellTri* CRTNavCellTri::SetSides(DWORD dwSide0, DWORD dwSide1, DWORD dwSide2)
+CRTNavCellTri* CRTNavCellTri::SetSides(DWORD_PTR dwSide0, DWORD_PTR dwSide1, DWORD_PTR dwSide2)
 {
     m_adw28[0] = dwSide0;
     m_adw28[1] = dwSide1;
@@ -211,33 +211,22 @@ CRTNavCellTri* CRTNavCellTri::SetSides(DWORD dwSide0, DWORD dwSide1, DWORD dwSid
 }
 
 // sub_9C0300
-CRTNavCellTri* CRTNavCellTri::AddSide(DWORD dwSide)
+CRTNavCellTri* CRTNavCellTri::AddSide(DWORD_PTR dwSide)
 {
     // At most three values (the binary tests <= 3 and writes a fourth one past the side values
     // into the cached triangle, +34).
     if ((int)m_dw24 < 3 && dwSide)
     {
-        ((DWORD*)m_adw28)[m_dw24] = dwSide;
+        m_adw28[m_dw24] = dwSide;
         ++m_dw24;
     }
     return this;
 }
 
-// sub_9C0270. The length is compared as a double with 0.2f.
+// sub_9C0270
 int CRTNavCellTri::StepToCenter(Point2D* pPoint) const
 {
-    Point2D dir;
-    dir.x = m_f18 - pPoint->x;
-    dir.z = m_f1C - pPoint->z;
-    double dLength = sqrt((double)(dir.x * dir.x + dir.z * dir.z));
-    if (dLength > (double)0.2f)
-    {
-        NavEdgeLine::Normalize(&dir);
-        dir.x = dir.x * 0.2f;
-        dir.z = 0.2f * dir.z;
-    }
-    pPoint->x = pPoint->x + dir.x;
-    pPoint->z = pPoint->z + dir.z;
+    NavEdgeLine::StepTowardCenter(pPoint, m_f18, m_f1C);
     return 1;
 }
 
@@ -252,7 +241,7 @@ void CRTNavCellTri::CalcHeight(Vector3* pPos)
 }
 
 // sub_9C0070
-void SNavBuildRecord3C::Set(Vector3* pVertex0, DWORD dw14Value, Vector3* pVertex1,
+void SNavBuildRecord3C::Set(Vector3* pVertex0, DWORD_PTR dw14Value, Vector3* pVertex1,
                             CRTNavCellTri* pCell0, CRTNavCellTri* pCell1, BYTE byKindValue)
 {
     dw14 = dw14Value;

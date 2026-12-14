@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include <new>
+#include <vector>
 #include <string>
 
 #include "BSNet/Msg.h"
@@ -82,9 +83,10 @@ LONG Timestamp_GetSpan(const TIMESTAMP_STRUCT* pFrom, int nUnit, const TIMESTAMP
 // ---------------------------------------------------------------------------------------------
 // TRADE_SIDE / TRADE_INFO (trade_p2p)
 
-void TRADE_SIDE::WriteItems(CMsg* pMsg, BOOL bWithSlot) const
+void TRADE_SIDE::WriteItems(CMsg* pMsg, BOOL bWithSlot, CGStorage* pInventory,
+                            const std::vector<CGItem*>& items) const
 {
-    BYTE byCount = (BYTE)listItem.size();
+    BYTE byCount = (BYTE)items.size();
     pMsg->WriteBytes(&dwID, 4);
     pMsg->WriteBytes(&byCount, 1);
 
@@ -99,18 +101,9 @@ void TRADE_SIDE::WriteItems(CMsg* pMsg, BOOL bWithSlot) const
     new (&stream) CMsgStream(pMsg);
 
     BYTE byIndex = 0;
-    for (ItemList::const_iterator it = listItem.begin(); it != listItem.end(); ++it, ++byIndex)
+    for (std::vector<CGItem*>::const_iterator it = items.begin(); it != items.end(); ++it, ++byIndex)
     {
-        const trade_item* pEntry = *it;
-        CGObjPC* pPC = (CGObjPC*)CGame::FindObjectByID(dwID);
-        if (!pPC)
-            BSAssertFail();
-        CGStorage* pInventory = pPC->GetInventory();
-        if (!pInventory)
-            BSAssertFail();
-        CGItem* pItem = pInventory->FindItemByDBID(pEntry->m_nDBID);
-        if (!pItem)
-            BSAssertFail();
+        CGItem* pItem = *it;
         BYTE bySlot = pInventory->FindItemSlot(pItem);
         if (bWithSlot)
             stream.Write<BYTE>(bySlot);
@@ -201,13 +194,11 @@ BOOL TRADE_INFO::VerifyLoadedItemValidity() const
             if (!pEntry)
                 return FALSE;
             CGObjPC* pPC = (CGObjPC*)CGame::FindObjectByID(side.dwID);
-            if (!pPC)
-                BSAssertFail();
-            CGStorage* pInventory = pPC->GetInventory();
+            CGStorage* pInventory = pPC ? pPC->GetInventory() : NULL;
             if (!pInventory)
-                BSAssertFail();
+                return FALSE;
             CGItem* pItem = pInventory->FindItemByDBID(pEntry->m_nDBID);
-            if (!pItem)
+            if (!pItem || !pItem->GetRecord() || !pItem->GetRecord()->m_pRefObj)
                 return FALSE;
             if (GObj_Cast(pItem)->GetID64() != pEntry->m_nDBID)
                 return FALSE;
@@ -580,8 +571,6 @@ WORD CTradeMgr::Exchange(CGObjPC* pPC)
             return 0x1841;
         anGain[i] = nGain;
     }
-    pTrade->aSide[0].nGold = anGain[0];
-    pTrade->aSide[1].nGold = anGain[1];
     if (!pTrade->AssignReceiverSlots())
     {
         LogPrintf(0x2000000,
@@ -589,9 +578,16 @@ WORD CTradeMgr::Exchange(CGObjPC* pPC)
         return 0x1841;
     }
 
+    const __int64 offers[2] = { pTrade->aSide[0].nGold, pTrade->aSide[1].nGold };
+    const DWORD previousStep = pTrade->dwStep;
+    pTrade->aSide[0].nGold = anGain[0];
+    pTrade->aSide[1].nGold = anGain[1];
     pTrade->dwStep = 5;
     if (!DealIt(pTrade))
     {
+        pTrade->aSide[0].nGold = offers[0];
+        pTrade->aSide[1].nGold = offers[1];
+        pTrade->dwStep = previousStep;
         LogAbuser("CTradeMgr::Exchange", 615, pPC);
         LogAbuser("CTradeMgr::Exchange", 616, pOther);
         return 0x1811;
@@ -625,81 +621,92 @@ WORD CTradeMgr::Exchange(CGObjPC* pPC)
     return 0x1811;
 }
 
+namespace
+{
+struct TradeMove
+{
+    CGStorage* from;
+    CGStorage* to;
+    CGItem* item;
+    BYTE src;
+    BYTE dest;
+};
+}
+
 BOOL CTradeMgr::DealIt(TRADE_INFO* pTrade)
 {
+    // GS-371: the flea market also calls DealIt directly. Validate both sides before
+    // changing either inventory, and keep the resolved slots for a possible undo.
+    if (!pTrade || !pTrade->VerifyLoadedItemValidity())
+        return FALSE;
     CGObjPC* apPC[2];
-    apPC[0] = (CGObjPC*)CGame::FindObjectByID(pTrade->aSide[0].dwID);
-    apPC[1] = (CGObjPC*)CGame::FindObjectByID(pTrade->aSide[1].dwID);
-    if (!apPC[0] || !apPC[1])
-        BSAssertFail();
-
+    CGStorage* inventory[2];
     for (int i = 0; i < 2; ++i)
     {
-        CGObjPC* pGiver = apPC[i != 0];
-        CGObjPC* pReceiver = apPC[i == 0];
-        if (!pGiver)
-            BSAssertFail();
-        if (!pReceiver)
-            BSAssertFail();
-        TRADE_SIDE& side = pTrade->aSide[i != 0];
-        CGStorage* pReceiverInventory = pReceiver->GetInventory();
+        apPC[i] = (CGObjPC*)CGame::FindObjectByID(pTrade->aSide[i].dwID);
+        if (!apPC[i] || GObj_Cast(apPC[i])->IsPC() != 1)
+            return FALSE;
+        inventory[i] = apPC[i]->GetInventory();
+        if (!inventory[i])
+            return FALSE;
+    }
+    if (inventory[0] == inventory[1])
+        return FALSE;
 
-        // The gold of the side is what its player gains (set by Exchange).
-        if (side.nGold != 0)
-        {
-            if (GObj_Cast((CGObjChar*)apPC[i])->IsPC() != 1)
-                BSAssertFail();
-            if (GObj_Cast((CGObjChar*)apPC[i])->IsPC() == 1)
-            {
-                (apPC[i])->ChangeGold(side.nGold, 0x22, 1, 0);
-                (apPC[i])->ClearRecordDirty(3);
-            }
-        }
-
-        // Slot 7 of the receiver inventory's owner (+0x14); the result is not used.
-        GObj_Cast(*(CGObjChar**)((BYTE*)pReceiverInventory + 0x14))->IsPC();
-
+    std::vector<TradeMove> moves;
+    for (int i = 0; i < 2; ++i)
+    {
+        bool usedSource[256] = { false };
+        bool usedDest[256] = { false };
+        TRADE_SIDE& side = pTrade->aSide[i];
         for (TRADE_SIDE::ItemList::iterator it = side.listItem.begin();
              it != side.listItem.end(); ++it)
         {
             trade_item* pEntry = *it;
-            CGStorage* pGiverInventory = pGiver->GetInventory();
-            CGItem* pItem = pGiverInventory->FindItemByDBID(pEntry->m_nDBID);
-            if (!pItem)
-            {
-                // BUG(GS-371): the gold and the items moved before stay moved.
+            TradeMove move;
+            move.from = inventory[i];
+            move.to = inventory[1 - i];
+            move.item = move.from->FindItemByDBID(pEntry->m_nDBID);
+            if (!move.item || !pEntry->m_nDBID)
                 return FALSE;
-            }
+            move.src = move.from->FindItemSlot(move.item);
+            move.dest = pEntry->m_byDestSlot;
+            if (move.src < 13 || move.src == 0xFF || move.src >= move.from->m_nSize ||
+                move.dest < 13 || move.dest == 0xFF || move.dest >= move.to->m_nSize ||
+                usedSource[move.src] || usedDest[move.dest] ||
+                move.from->GetItem(move.src) != move.item || move.to->GetItem(move.dest))
+                return FALSE;
+            usedSource[move.src] = usedDest[move.dest] = true;
+            pEntry->m_bySlot = move.src;
+            moves.push_back(move);
+        }
+    }
 
-            // A pet summon item (TypeID 3/2/1/1 or 3/2/1/2, not bionic) whose pet is out.
-            WORD wBuffer;
-            WORD wTypeID = *GObj_Cast(pItem)->GetTID(&wBuffer);
-            if (!(wTypeID & 2) && (wTypeID & 0x1C) == 0x0C && (wTypeID & 0x60) == 0x40
-                && (wTypeID & 0x780) == 0x80)
-            {
-                WORD wTypeID4 = (WORD)(wTypeID >> 11);
-                if ((wTypeID4 == 2 || wTypeID4 == 1)
-                    && ((CGObjPC*)pGiver->vf375((DWORD)pItem->GetRecord()->Data)))
-                {
-                    __int64 nReceiverCharID = pReceiver->GetCharID64();
-                    __int64 nGiverCharID = pGiver->GetCharID64();
-                    // The low DWORDs of the IDs for the two %d (the binary passes both 64-bit
-                    // IDs: the acceptor shows the giver's high DWORD).
-                    LogFile_AppendTimestampedLine("InteractionAbuser.log",
-                                   "%s, %s, %d, Donor CharID:%d, Acceptor CharID:%d",
-                                   "CTradeMgr::DealIt", s_szSourceFile, 844, (DWORD)nGiverCharID,
-                                   (DWORD)nReceiverCharID);
-                    // BUG(GS-371): the gold and the items moved before stay moved.
-                    return FALSE;
-                }
-            }
-
-            BYTE bySlot = pGiverInventory->FindItemSlot(pItem);
-            pEntry->m_bySlot = bySlot;
-            CGItem* pMoved = pGiverInventory->PopItem(bySlot);
-            if (!pMoved)
+    for (size_t n = 0; n < moves.size(); ++n)
+    {
+        const TradeMove& move = moves[n];
+        CGItem* pItem = move.from->PopItem(move.src);
+        if (pItem == move.item && move.to->PutItem(move.dest, pItem))
+            continue;
+        if (pItem && !move.from->PutItem(move.src, pItem))
+            BSAssertFail();
+        while (n)
+        {
+            const TradeMove& undo = moves[--n];
+            CGItem* pBack = undo.to->PopItem(undo.dest);
+            if (!pBack || !undo.from->PutItem(undo.src, pBack))
                 BSAssertFail();
-            pReceiverInventory->PutItem(pEntry->m_byDestSlot, pMoved);
+        }
+        return FALSE;
+    }
+
+    for (int i = 0; i < 2; ++i)
+    {
+        const __int64 nGold = pTrade->aSide[i].nGold;
+        if (nGold)
+        {
+            apPC[i]->ChangeGold(nGold, 0x22, 1, 0);
+            apPC[i]->ClearRecordDirty(3);
         }
     }
     return TRUE;
@@ -723,15 +730,16 @@ WORD CTradeMgr::OnExchanged(DWORD dwTradeID)
         for (int nSide = 0; nSide < 2; ++nSide)
         {
             TRADE_SIDE& side = pTrade->aSide[nSide];
-            CGObjPC* pGiver = (CGObjPC*)CGame::FindObjectByID(side.dwID);
+            if (!apChar[0] || !apChar[1])
+                break;
+            CGStorage* pInventory = ((CGObjPC*)apChar[1 - nSide])->GetInventory();
+            if (!pInventory)
+                continue;
             for (TRADE_SIDE::ItemList::iterator itItem = side.listItem.begin();
                  itItem != side.listItem.end(); ++itItem)
             {
                 const trade_item* pEntry = *itItem;
-                CGStorage* pInventory = pGiver->GetInventory();
-                if (!pInventory)
-                    BSAssertFail();
-                CGItem* pItem = pInventory->FindItemByDBID(pEntry->m_nDBID);
+                CGItem* pItem = pEntry ? pInventory->FindItemByDBID(pEntry->m_nDBID) : NULL;
                 if (pItem && GObj_Cast(pItem)->IsQuest_n_EventItem())
                 {
                     for (int i = 0; i < 2; ++i)
@@ -750,6 +758,29 @@ WORD CTradeMgr::CloseTradeSession(DWORD dwObjectID, DWORD dwTradeID, WORD wError
         return 0x181B;
     WORD wResult = 1;
     TRADE_INFO* pTrade = it->second;
+    // GS-373: only a participant or the server may end this session.
+    if (dwObjectID && pTrade->aSide[0].dwID != dwObjectID && pTrade->aSide[1].dwID != dwObjectID)
+        return 0x1825;
+
+    // At steps 5 and 6 DealIt has already moved the items to the other player.
+    for (int i = 0; i < 2; ++i)
+    {
+        const TRADE_SIDE& side = pTrade->aSide[i];
+        if (side.listItem.empty())
+            continue;
+        int owner = (pTrade->dwStep == 5 || pTrade->dwStep == 6) ? 1 - i : i;
+        CGObjPC* pPC = (CGObjPC*)CGame::FindObjectByID(pTrade->aSide[owner].dwID);
+        CGStorage* pInventory = pPC ? pPC->GetInventory() : NULL;
+        if (!pInventory)
+            continue;
+        for (TRADE_SIDE::ItemList::const_iterator entry = side.listItem.begin();
+             entry != side.listItem.end(); ++entry)
+        {
+            CGItem* pItem = *entry ? pInventory->FindItemByDBID((*entry)->m_nDBID) : NULL;
+            if (pItem && pItem->m_dwItemLock == 1)
+                pItem->SetItemLock(0);
+        }
+    }
     if (pTrade->dwStep == 5 || wError == 0x1811)
     {
         if (wError == 0x1811)
@@ -781,12 +812,6 @@ WORD CTradeMgr::CloseTradeSession(DWORD dwObjectID, DWORD dwTradeID, WORD wError
                 pPC->Disconnect(4);
             }
         }
-    }
-    else if (dwObjectID && pTrade->aSide[0].dwID != dwObjectID
-             && pTrade->aSide[1].dwID != dwObjectID)
-    {
-        // BUG(GS-373): the trade is deleted; its players keep their trade state and ID.
-        wResult = 0x1825;
     }
     else
     {
@@ -867,8 +892,12 @@ WORD CTradeMgr::AddTradeItem(CGObjPC* pPC, BYTE bySlot, BYTE* pbyIndex)
     if (pTrade->FindSide(((CGObjChar*)pPC)->GetObjectID())->dwStep != 2)
         return 0x181F;
 
-    CGItem* pItem = ((CGStorage*)pPC->GetInventory())->GetItem(bySlot);
-    if (pTrade->HasItem(dwID, GObj_Cast(pItem)->GetID64()))
+    CGStorage* pInventory = pPC->GetInventory();
+    CGItem* pItem = pInventory ? pInventory->GetItem(bySlot) : NULL;
+    if (!pItem || !pItem->GetRecord() || !pItem->GetRecord()->m_pRefObj ||
+        !GObj_Cast(pItem)->GetID64())
+        return 0x1809;
+    if (pItem->m_dwItemLock || pTrade->HasItem(dwID, GObj_Cast(pItem)->GetID64()))
         return 0x182D;
     if (bySlot < 13)
         return 0x1806;
@@ -889,17 +918,21 @@ WORD CTradeMgr::AddTradeItem(CGObjPC* pPC, BYTE bySlot, BYTE* pbyIndex)
 
     // The original sets the vftable, the slot and the DBID only; +04, +09 and +0C stay unset.
     trade_item* pEntry = new trade_item;
-    if (pEntry)
-    {
-        pEntry->m_bySlot = bySlot;
-        pEntry->m_nDBID = GObj_Cast(pItem)->GetID64();
-    }
+    if (!pEntry)
+        return 2;
+    pEntry->m_bySlot = bySlot;
+    pEntry->m_nDBID = GObj_Cast(pItem)->GetID64();
     pTrade->AddItem(dwID, pEntry, pbyIndex);
     if (*pbyIndex == 0xFF || *pbyIndex >= 12)
         BSAssertFail();
     wResult = SendSideItems(pTrade, dwID, 1);
     if (wResult != 1)
+    {
+        __int64 nRemoved = 0;
+        pTrade->RemoveItem(dwID, *pbyIndex, &nRemoved);
+        *pbyIndex = 0xFF;
         return wResult;
+    }
     DWORD dwData = (DWORD)pItem->GetRecord()->Data;
     GetSingleton_CLogBuilder()->LogItem((CGObjChar*)pPC, NULL, 54, bySlot, *pbyIndex, dwData, 0,
                                         NULL, NULL, 0);
@@ -940,14 +973,14 @@ WORD CTradeMgr::RemoveTradeItem(CGObjPC* pPC, BYTE byIndex)
         return 0x1809;
 
     CGStorage* pInventory = pPC->GetInventory();
-    CGItem* pItem = pInventory->FindItemByDBID(nDBID);
+    CGItem* pItem = pInventory ? pInventory->FindItemByDBID(nDBID) : NULL;
     if (!pItem)
     {
-        // The 64-bit GID is passed to one %d.
-        LogPrintf(0x2000001, "Invalid Item GID is detected. OwnerGID[%d] | ItemGID[%d]", dwID,
+        LogPrintf(0x2000001, "Invalid Item GID is detected. OwnerGID[%u] | ItemGID[%I64d]", dwID,
                   nDBID);
-        BSAssertFail();
+        return 0x1809;
     }
+    pItem->SetItemLock(0);
     DWORD dwRefID = GObj_Cast(pItem)->GetRefObjID();
     BYTE bySlot = pInventory->FindItemSlot(pItem);
     wResult = SendSideItems(pTrade, dwID, 1);
@@ -1000,6 +1033,19 @@ WORD CTradeMgr::SendSideItems(TRADE_INFO* pTrade, DWORD dwID, int nMode)
         }
     }
     const TRADE_SIDE& side = pTrade->aSide[nSide];
+    CGObjPC* pOwner = (CGObjPC*)CGame::FindObjectByID(dwID);
+    CGStorage* pInventory = pOwner ? pOwner->GetInventory() : NULL;
+    if (!pInventory)
+        return 0x1820;
+    std::vector<CGItem*> items;
+    for (TRADE_SIDE::ItemList::const_iterator it = side.listItem.begin();
+         it != side.listItem.end(); ++it)
+    {
+        CGItem* pItem = *it ? pInventory->FindItemByDBID((*it)->m_nDBID) : NULL;
+        if (!pItem || !pItem->GetRecord() || !pItem->GetRecord()->m_pRefObj || items.size() >= 12)
+            return 0x1809;
+        items.push_back(pItem);
+    }
     for (int i = 0; i < 2; ++i)
     {
         CGObjPC* pPC = (CGObjPC*)CGame::FindObjectByID(pTrade->aSide[i].dwID);
@@ -1008,7 +1054,7 @@ WORD CTradeMgr::SendSideItems(TRADE_INFO* pTrade, DWORD dwID, int nMode)
         if (nMode != 1 || pTrade->aSide[i].dwID == dwID)
         {
             CMsg* pMsg = pPC->AllocClientMsg(0x308C);
-            side.WriteItems(pMsg, ((CGObjChar*)pPC)->GetObjectID() == dwID);
+            side.WriteItems(pMsg, ((CGObjChar*)pPC)->GetObjectID() == dwID, pInventory, items);
             pPC->SendClientMsg(pMsg);
         }
     }

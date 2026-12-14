@@ -201,9 +201,11 @@ namespace
     }
 
     // args[0] is the chat command of the text key pszKey.
-    bool IsCommand(const LWString& strArg, const wchar_t* pszKey)
+    bool IsCommand(const LWString& strArg, const wchar_t* pszKey, const wchar_t* pszDefault = NULL)
     {
-        return strArg == *g_TextStringManager.GetText(pszKey);
+        const LWString& strText = *g_TextStringManager.GetText(pszKey);
+        return (!strText.empty() && !_wcsicmp(strArg.c_str(), strText.c_str())) ||
+               (pszDefault && !_wcsicmp(strArg.c_str(), pszDefault));
     }
 
     CIFMagicStateBoard* MagicStateBoard()
@@ -215,6 +217,8 @@ namespace
     CNIFBlockWnd* BlockWnd()
     {
         CNIFWnd* pCommunityTab = static_cast<CNIFWnd*>(g_pCGInterface->GetCommunityTabWnd());
+        if ( !pCommunityTab )
+            return NULL;
         return static_cast<CNIFBlockWnd*>(pCommunityTab->FindChildById(COMMUNITY_CONTROL_BLOCK));
     }
 
@@ -322,7 +326,7 @@ void* CIFChatViewer::GetSharedDispatchMetadata()
 // slot 4 (0x7A9970)
 int CIFChatViewer::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         if ( nId == CONTROL_TAB_BUTTON_BASE + i )
@@ -376,7 +380,7 @@ char CIFChatViewer::OnCreate(int /*nParam*/)
             CGWnd::CreateWnd(this, &g_CIFSelectableAreaRuntimeClass, &rcTab, CONTROL_TAB_BUTTON_BASE + i, 0));
         m_ppTabButtons[i] = pTab;
         pTab->SetClientMargins(&rcMargins);
-        pTab->SetFontHandle((int)m_fontContextHandle);
+        pTab->SetFontHandle(m_fontContextHandle);
         pTab->SetStateTextures(LString(s_szTabPicture), LString(s_szTabPicture), LString(""));
         pTab->SetText(Text(s_aszTabNames[i]));
         pTab->SetSelected(i == 0 ? 1 : 0);
@@ -407,7 +411,7 @@ char CIFChatViewer::OnCreate(int /*nParam*/)
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         CIFTextBox* pBoard = m_apBoards[i];
-        pBoard->m_dw1EC = (DWORD)this;     // the owner the boards report to
+        pBoard->m_dw1EC = (DWORD_PTR)this;     // the owner the boards report to
         pBoard->SetVisible(i == 0 ? 1 : 0);
         pBoard->SetRowHeight(BOARD_ROW_HEIGHT);
         pBoard->m_nMaxItems = BOARD_MAX_ITEMS;
@@ -477,7 +481,7 @@ int CIFChatViewer::DispatchEnabledPhases()
 }
 
 // slot 23 (0x7A9B60)
-int CIFChatViewer::SetVisible(unsigned char bVisible)
+INT_PTR CIFChatViewer::SetVisible(unsigned char bVisible)
 {
     m_pAutoOffButton->SetVisible(bVisible);
     return CIFWnd::SetVisible(bVisible);
@@ -632,6 +636,8 @@ int CIFChatViewer::OnKeyDownSubmitChat(int nKey, int /*nParam2*/, int /*nParam3*
     }
     if ( nKey != KEY_ENTER )
         return 0;
+    if ( !m_pInputEdit || !g_pLocalPlayer || !g_pCGInterface )
+        return 1;
 
     LWString strInput;
     LWString strWhisperTarget;
@@ -728,7 +734,7 @@ int CIFChatViewer::OnKeyDownSubmitChat(int nKey, int /*nParam2*/, int /*nParam3*
 
         CStringCheck* pFilter = static_cast<CGame*>(g_pMainFrame)->m_pStringCheck;   // 0x4F9C90 (inline)
         const LWString strChecked(pszText);
-        if ( pFilter->IsBannedText(strChecked) )
+        if ( pFilter && pFilter->IsBannedText(strChecked) )
         {
             AppendWideText(Text(L"UIIT_MSG_CHATWND_MESSAGE_FILTER"), COLOR_FILTER, 1);
             m_pInputEdit->SetText(L"");
@@ -748,9 +754,9 @@ int CIFChatViewer::OnKeyDownSubmitChat(int nKey, int /*nParam2*/, int /*nParam3*
             strPrefix = szPrefix;
             chat.strMessage.assign(strPrefix + chat.strMessage, 0, LWString::npos);
         }
-        g_pCGInterface->QueueChatMessage(&chat);
         if ( BeginNetRequest(OP_CHAT, FALSE) )
         {
+            g_pCGInterface->QueueChatMessage(&chat);
             CMsgStreamBuffer msg(OP_CHAT);
             msg.BeginWrite();
             msg << chat.byChatType << chat.bySequence;
@@ -820,6 +826,8 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
 {
     LVector<LWString>::Type vecArgs;
     const int nArgs = CIFConsole::SplitCommandLine(pszLine, &vecArgs);
+    if ( !nArgs || !g_pLocalPlayer || !g_pCGInterface )
+        return false;
     bool bHandled = false;
 
     // The developer camera tween: "/cs a b c d".
@@ -830,11 +838,20 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
     }
 
     const LWString& strCommand = vecArgs[0];
-    if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_FINDUSER") )
+    if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_FINDUSER", L"/Acquire") )
     {
+        if ( nArgs == 2 )
+        {
+            CIGIDObject* pTarget = CIGIDObject::GetGidObject(CIGIDObject::GetGidByName(vecArgs[1]));
+            if ( pTarget && pTarget->IsKindOf(&g_CICUserRuntimeClass) )
+            {
+                g_pCGInterface->SetSelectedTarget(pTarget);
+                bHandled = true;
+            }
+        }
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_TRADE")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_TRADE2") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_TRADE", L"/Exchange")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_TRADE2", L"/trade") )
     {
         if ( nArgs >= 2 )
         {
@@ -847,10 +864,13 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
             }
         }
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PVP_PROPOSAL") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PVP_PROPOSAL", L"/Fight") )
     {
+        g_pCGInterface->ShowSystemMessageByType(SYSMSG_TYPE_GENERAL, L"Direct duel requests are unavailable.");
+        bHandled = true;
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PARTY_INVITE") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PARTY_INVITE", L"/InviteToParty")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PARTY_INVITE2", L"/party") )
     {
         if ( nArgs >= 2 )
         {
@@ -867,7 +887,7 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
             }
         }
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PARTY_EXPEL") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PARTY_EXPEL", L"/BanishFromParty") )
     {
         // The name is needed, as for the other commands (the original reads past the arguments).
         if ( vecArgs.size() >= 2 && g_charDependentData.IsPartyActive()
@@ -881,14 +901,17 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
             }
         }
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_SECRET_TALK") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_SITDOWN", L"/SitDown") )
     {
+        g_pLocalPlayer->RequestSitToggle();
+        bHandled = true;
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_STREETSTORE") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_STREETSTORE", L"/Stall") )
     {
         g_pCGInterface->OnHotkeyCommand(HOTKEY_GROUP_STALL, HOTKEY_OPEN_STALL);
+        bHandled = true;
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PARTY_EXIT") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_PARTY_EXIT", L"/LeaveTheParty") )
     {
         if ( g_charDependentData.IsPartyActive() )
         {
@@ -975,14 +998,16 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
         static_cast<CIFCOSManager*>(g_pCGInterface->GetCosManagerWnd())->RelayToActiveCOSControl(COS_COMMAND_STANCE, 0);
     else if ( IsCommand(strCommand, L"UIIT_KEY_COS_CHARM") )
         g_pCGInterface->OnHotkeyCommand(HOTKEY_GROUP_COS, HOTKEY_COS_CHARM);
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_FRIEND_INVITE1")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_FRIEND_INVITE2") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_FRIEND_INVITE1", L"/invite")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_FRIEND_INVITE2", L"/friend")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_FRIEND_INVITE", L"/f") )
     {
         if ( nArgs >= 2 )
             g_InterfaceNetSender.SendFriendRequest(&vecArgs[1]);
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_GUILD_INVITE1")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_GUILD_INVITE2") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_GUILD_INVITE1", L"/join")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_GUILD_INVITE2", L"/guild")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_GUILD_INVITE", L"/g") )
     {
         if ( nArgs >= 2 )
         {
@@ -991,36 +1016,38 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
                 g_InterfaceNetSender.SendGuildInvite(dwTargetId);
         }
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_BLOCK") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_BLOCK", L"/ban") )
     {
         if ( nArgs >= 2 )
-            BlockWnd()->AddPermanentName(vecArgs[1]);
+            if ( CNIFBlockWnd* pBlock = BlockWnd() )
+                pBlock->AddPermanentName(vecArgs[1]);
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_ADMISSION") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_ADMISSION", L"/unban") )
     {
         if ( nArgs >= 2 )
-            BlockWnd()->RemovePermanentName(vecArgs[1]);
+            if ( CNIFBlockWnd* pBlock = BlockWnd() )
+                pBlock->RemovePermanentName(vecArgs[1]);
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER_BLOCK") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER_BLOCK", L"/mute") )
     {
         if ( nArgs >= 2 )
         {
             CStringCheck* pFilter = static_cast<CGame*>(g_pMainFrame)->m_pStringCheck;   // 0x4F9C90 (inline)
-            if ( pFilter->IsAllowedName(vecArgs[1]) )
+            if ( pFilter && pFilter->IsAllowedName(vecArgs[1]) )
                 g_InterfaceNetSender.SendChatBlockRequest(1, vecArgs[1]);
             else
                 g_pCGInterface->ShowSystemMessageByType(SYSMSG_TYPE_GENERAL, Text(L"UIO_MSG_ERROR_CHARACTER_WRONGSTRING"));
         }
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER_ADMISSION") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER_ADMISSION", L"/unmute") )
     {
         if ( nArgs >= 2 )
             g_InterfaceNetSender.SendChatBlockRequest(2, vecArgs[1]);
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_REPLY1")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_REPLY2")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_REPLY3")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_REPLY4") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_REPLY1", L"/Reply")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_REPLY2", L"/r")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_REPLY3", L"/re")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_REPLY4", L"/R") )
     {
         // The input starts a whisper to the last partner (and keeps it).
         LWString strTarget = GetLastWhisperTarget();
@@ -1028,13 +1055,19 @@ bool CIFChatViewer::ProcessChatCommand(const wchar_t* pszLine)
             SetWhisperPrefix(&strTarget);
         return true;
     }
-    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER1")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER2")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER3")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER4")
-           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER5") )
+    else if ( IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER1", L"/whisper")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_SECRET_TALK", L"/Whisper")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER2", L"/W")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER3", L"/w")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER4", L"/w")
+           || IsCommand(strCommand, L"UIIT_STT_CHAT_COMMAND_WHISPER5", L"/w") )
     {
-        // "/w name words..." is sent as "$name words...".
+        if ( nArgs == 2 )
+        {
+            SetWhisperPrefix(&vecArgs[1]);
+            return true;
+        }
+        // Use the same filtering and packet format as "$name words...".
         if ( nArgs >= 3 )
         {
             LWString strMessage;

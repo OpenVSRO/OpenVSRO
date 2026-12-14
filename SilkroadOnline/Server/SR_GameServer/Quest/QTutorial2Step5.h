@@ -11,9 +11,6 @@ class IGObj;
 // chunk 136: the same slots 22 / 55 with its texts, slot 24 folded). The rewrite keeps the code
 // once as the template CQTutorial2Step5<TQuest> (QTutorial2Step5.inl), instantiated by each
 // quest's .cpp. TQuest supplies s_Text and GiveWeapon (the weapon of the equipped weapon type).
-// EU_5's slot 22 calls its weapon function (sub_88A730) twice, around the next quest's ID
-// lookup (C136, checked in the asm: BUG(GS-3930)); TQuest::GiveWeaponAgain is the second call
-// (none for CH_5).
 
 // The texts of a step 5 quest (the CH_5 values in the comments).
 struct sQTutorial2Step5Text
@@ -47,12 +44,6 @@ public:
     // 55: the configuration: the previous step, country, level 1, the soldier NPC, the kill
     // mission (1 monster), the talk texts, the reward from the tables (LoadReward).
     virtual int SetupConfig();                                              // 55
-
-    // The weapon given again after the next quest's ID lookup: none here (CH_5); EU_5 hides it.
-    static int GiveWeaponAgain(IGObj* /*pPlayer*/)
-    {
-        return 0;
-    }
 
 protected:
     static const sQTutorial2Step5Text& Text()

@@ -1,3 +1,4 @@
+#include "CCompoundObj.h"
 #include "CRTModProgEquipPow.h"
 #include "CGlobalObj.h"            // g_GlobalObj: the object renderer (the default texture matrix)
 #include "CRStateMgr.h"            // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
@@ -42,11 +43,11 @@ CRTModProgEquipPow::~CRTModProgEquipPow()
 bool CRTModProgEquipPow::IsActive()
 {
     return MeetsContextThreshold()
-        && reinterpret_cast<const SRTModContext*>(m_context08)->signature4C == SRTModContext::SIGNATURE_RENDER;
+        && reinterpret_cast<const CCompoundObj*>(m_context08)->m_packedColor == SRTModContext::SIGNATURE_RENDER;
 }
 
 // 0xC844D0 (vslot 1)
-int CRTModProgEquipPow::Initialize(int param0C, int context08, int param10, int param04, int param14)
+int CRTModProgEquipPow::Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14)
 {
     if (!CRTMod::Initialize(param0C, context08, param10, param04, param14))
         return 0;
@@ -97,7 +98,7 @@ int CRTModProgEquipPow::Reserved02(int nElapsedMs)
 }
 
 // 0xC848A0 (vslot 4)
-int CRTModProgEquipPow::Reserved04(int /*id*/, int /*param2*/, int* pStateFlags)
+INT_PTR CRTModProgEquipPow::Reserved04(int /*id*/, INT_PTR /*param2*/, int* pStateFlags)
 {
     if (!IsActive())
         return 0;
@@ -139,7 +140,7 @@ int CRTModProgEquipPow::Reserved04(int /*id*/, int /*param2*/, int* pStateFlags)
 }
 
 // 0xC84B00 (vslot 5)
-int CRTModProgEquipPow::Reserved05(int /*id*/, int* pStateFlags)
+INT_PTR CRTModProgEquipPow::Reserved05(int /*id*/, int* pStateFlags)
 {
     if (!IsActive())
         return 0;

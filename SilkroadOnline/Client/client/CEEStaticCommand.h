@@ -25,5 +25,5 @@ public:
     IEECommand* m_pCommand;     // +0x30 released with free()
 };
 
-C_ASSERT(offsetof(CEEStaticCommand, m_pCommand) == 0x30);
-C_ASSERT(sizeof(CEEStaticCommand) == 0x34);
+C_ASSERT(offsetof(CEEStaticCommand, m_pCommand) == (sizeof(void*) == 8 ? 80 : 0x30));
+C_ASSERT(sizeof(CEEStaticCommand) == (sizeof(void*) == 8 ? 88 : 0x34));

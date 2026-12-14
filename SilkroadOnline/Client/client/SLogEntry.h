@@ -14,5 +14,5 @@ struct SLogEntry
     std::string strText;  // +0x04 the line, newline included
 };
 
-C_ASSERT(offsetof(SLogEntry, strText) == 0x04);
-C_ASSERT(sizeof(SLogEntry) == 0x20);
+C_ASSERT(offsetof(SLogEntry, strText) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(SLogEntry) == (sizeof(void*) == 8 ? 40 : 0x20));

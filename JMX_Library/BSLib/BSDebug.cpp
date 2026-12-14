@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <dbghelp.h>   // before BSDebug.h, which then declares g_pfnMiniDumpWriteDump
 #include "BSDebug.h"
+#include "RuntimeDiagnostics.h"
 
 #include <eh.h>
 #include <mbstring.h>
@@ -132,7 +133,7 @@ bool BSDebugLoadDbgHelp()
     if (g_bDbgHelpFailed)
         return false;
 
-    g_hDbgHelp = LoadLibraryA("dbghelp.dll");
+    g_hDbgHelp = RuntimeDiagnostics::LoadSystemDbgHelp();
     if (!g_hDbgHelp)
     {
         StringCchCopyA(g_szBSDebugError, 4096, "cannot load dbghelp.dll");
@@ -171,80 +172,8 @@ bool BSDebugLoadDbgHelp()
 // Writes <exe dir>\<exe name>_[YYYY-MM-DD hh-mm-ss]_N.dmp. Used as an exception filter.
 LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
 {
-    char szModule[260];
-    char szDrive[260];
-    char szDir[260];
-    char szName[260];
-    char szSuffix[260];
-    char szDumpFile[260];
-    SYSTEMTIME st;
-
-    if (!BSDebugLoadDbgHelp())
-        return EXCEPTION_EXECUTE_HANDLER;
-
-    GetModuleFileNameA(NULL, szModule, 260);
-    _splitpath_s(szModule, szDrive, 260, szDir, 260, szName, 260, NULL, 0);
-    GetLocalTime(&st);
-    // A running number (1, 2, ...), as AgentServer 0x462240 does.
-    static int s_nDumpCount = 0;
-    if (StringCchPrintfA(szSuffix, 260, "_[%04d-%02d-%02d %02d-%02d-%02d]_%d", st.wYear, st.wMonth,
-                         st.wDay, st.wHour, st.wMinute, st.wSecond, ++s_nDumpCount))
-        return EXCEPTION_CONTINUE_SEARCH;
-    if (StringCchCatA(szName, 260, szSuffix))
-        return EXCEPTION_CONTINUE_SEARCH;
-    _makepath_s(szDumpFile, 260, szDrive, szDir, szName, ".dmp");
-
-#ifdef JMX_FRAMEWORK_2011
-    // AgentServer 0x462240: the handle is checked, and a failed MiniDumpWriteDump is reported in
-    // very_fatal_log.txt of the current directory. The invalid handle is still closed.
-    HANDLE hFile = CreateFileA(szDumpFile, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
-                               FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile != INVALID_HANDLE_VALUE)
-    {
-        MINIDUMP_EXCEPTION_INFORMATION mei;
-        mei.ThreadId = GetCurrentThreadId();
-        mei.ExceptionPointers = pExceptionInfo;
-        mei.ClientPointers = FALSE;
-        if (!g_pfnMiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hFile,
-                                    MiniDumpNormal, &mei, NULL, NULL))
-        {
-            LONG nError = (LONG)GetLastError();
-            FILE* pFile = NULL;
-            if (!fopen_s(&pFile, "very_fatal_log.txt", "a"))
-            {
-                SYSTEMTIME stLog;
-                GetLocalTime(&stLog);
-                if (nError > 0)
-                    nError = (LONG)((nError & 0xFFFF) | 0x80070000);
-                fprintf(pFile,
-                        "[MiniDumpWriteDump] %04d-%02d-%02d %02d:%02d:%02d Cannot Write MiniDump "
-                        "(LastError : %d)\r\n",
-                        stLog.wYear, stLog.wMonth, stLog.wDay, stLog.wHour, stLog.wMinute,
-                        stLog.wSecond, nError);
-                fclose(pFile);
-            }
-        }
-    }
-    CloseHandle(hFile);
+    RuntimeDiagnostics::WriteCrash(pExceptionInfo, GetCurrentThreadId());
     return EXCEPTION_EXECUTE_HANDLER;
-#else
-    HANDLE hFile = CreateFileA(szDumpFile, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
-                               FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile == INVALID_HANDLE_VALUE)
-    {
-        StringCchPrintfA(g_szBSDebugError, 4096, "cannot create %s (LastError : %d)", szDumpFile,
-                         GetLastError());
-        return EXCEPTION_EXECUTE_HANDLER;
-    }
-    MINIDUMP_EXCEPTION_INFORMATION mei;
-    mei.ThreadId = GetCurrentThreadId();
-    mei.ExceptionPointers = pExceptionInfo;
-    mei.ClientPointers = FALSE;
-    g_pfnMiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hFile, MiniDumpNormal, &mei,
-                           NULL, NULL);
-    CloseHandle(hFile);
-    return EXCEPTION_EXECUTE_HANDLER;
-#endif
 }
 
 // "\tmodule: file.cpp (line)\n\t\tsymbol\n\n". Returns the length written.

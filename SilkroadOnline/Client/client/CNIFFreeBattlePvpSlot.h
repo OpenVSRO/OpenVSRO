@@ -43,7 +43,7 @@ public:
     // slot 10 (0x5A5020): accept (1) without the base's creation.
     virtual char OnCreate(int nParam);
     // slot 23 (0x5A5030): CNIFWnd's (a thunk).
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 43 (0x5A5040): hide. 1.
     virtual char CloseWindow();
 
@@ -112,11 +112,11 @@ private:
     CNIFFreeBattlePvpSlot& operator=(const CNIFFreeBattlePvpSlot&); // not defined
 };
 
-C_ASSERT(offsetof(CNIFFreeBattlePvpSlot, m_apCapeIcons)     == 0x348);
-C_ASSERT(offsetof(CNIFFreeBattlePvpSlot, m_apCapeChecks)    == 0x35C);
-C_ASSERT(offsetof(CNIFFreeBattlePvpSlot, m_bCapeTakenOff)   == 0x370);
-C_ASSERT(offsetof(CNIFFreeBattlePvpSlot, m_abCapeRequested) == 0x374);
-C_ASSERT(sizeof(CNIFFreeBattlePvpSlot) == 0x388);
+C_ASSERT(offsetof(CNIFFreeBattlePvpSlot, m_apCapeIcons) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFFreeBattlePvpSlot, m_apCapeChecks) == (sizeof(void*) == 8 ? 1008 : 0x35C));
+C_ASSERT(offsetof(CNIFFreeBattlePvpSlot, m_bCapeTakenOff) == (sizeof(void*) == 8 ? 1048 : 0x370));
+C_ASSERT(offsetof(CNIFFreeBattlePvpSlot, m_abCapeRequested) == (sizeof(void*) == 8 ? 1052 : 0x374));
+C_ASSERT(sizeof(CNIFFreeBattlePvpSlot) == (sizeof(void*) == 8 ? 1072 : 0x388));
 
 // 0x00EE8630: the CNIFFreeBattlePvpSlot runtime-class record (defined in CNIFFreeBattlePvpSlot.cpp).
 extern SGWndRuntimeClass g_CNIFFreeBattlePvpSlotRuntimeClass;

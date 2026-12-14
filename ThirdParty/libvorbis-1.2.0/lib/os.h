@@ -23,6 +23,9 @@
 
 #include <math.h>
 #include <ogg/os_types.h>
+#if defined(_MSC_VER) && defined(_M_X64)
+#include <emmintrin.h>
+#endif
 
 #include "misc.h"
 
@@ -122,12 +125,16 @@ static inline int vorbis_ftoi(double f){  /* yes, double!  Otherwise,
 typedef ogg_int16_t vorbis_fpu_control;
 
 static __inline int vorbis_ftoi(double f){
+#if defined(_M_X64)
+	return _mm_cvtsd_si32(_mm_set_sd(f));
+#else
 	int i;
 	__asm{
 		fld f
 		fistp i
 	}
 	return i;
+#endif
 }
 
 static __inline void vorbis_fpu_setround(vorbis_fpu_control *fpu){

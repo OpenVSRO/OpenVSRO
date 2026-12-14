@@ -42,7 +42,7 @@ FILETIME Punishment_TimestampToFileTime(const TIMESTAMP_STRUCT* pTime)
     // The output starts as the first two dwords of the SYSTEMTIME being built (year, month,
     // day of week 0, day); SystemTimeToFileTime leaves it when the date is invalid.
     FILETIME ft;
-    ft.dwLowDateTime = pTime->year | ((DWORD)pTime->month << 16);
+    ft.dwLowDateTime = (WORD)pTime->year | ((DWORD)pTime->month << 16);
     ft.dwHighDateTime = (DWORD)pTime->day << 16;
     SYSTEMTIME st;
     st.wYear = pTime->year;

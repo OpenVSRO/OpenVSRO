@@ -57,7 +57,7 @@ public:
     // slot 10 (0x6EEE60): the layout, only the video page shown, the five tabs (tab 0 selected). AL=1.
     virtual char OnCreate(int nParam);
     // slot 23 (0x6EE330): CIFWnd's; shown: raised and every page loaded from the settings.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 43 (0x6EE3B0): the system window's option toggle is turned off. 1.
     virtual char CloseWindow();
 
@@ -106,9 +106,9 @@ private:
     CIFOption& operator=(const CIFOption&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOption) == 0x7C4);
-C_ASSERT(offsetof(CIFOption, m_ppTabs)       == 0x7BC);
-C_ASSERT(offsetof(CIFOption, m_nSelectedTab) == 0x7C0);
+C_ASSERT(sizeof(CIFOption) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
+C_ASSERT(offsetof(CIFOption, m_ppTabs) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFOption, m_nSelectedTab) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
 
 // 0x00EEB038: the CIFOption runtime-class record (defined in CIFOption.cpp).
 extern SGWndRuntimeClass g_CIFOptionRuntimeClass;

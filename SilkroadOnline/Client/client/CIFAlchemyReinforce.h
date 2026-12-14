@@ -68,10 +68,10 @@ public:
     // slot 10 (0x7279B0): the layout, the five slots (kind 112), the effect picture.
     virtual char OnCreate(int nParam);
     // slot 23 (0x727CE0): shown: the slots emptied.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 28 (0x72E5C0): an inventory item dropped on the pane goes into the slot its kind selects;
     // other slots are given back.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x727570
@@ -133,15 +133,15 @@ private:
     CIFAlchemyReinforce& operator=(const CIFAlchemyReinforce&); // not defined
 };
 
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_by36C)               == 0x36C);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_dwSnapshotDurability) == 0x370);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_bTimerRunning)       == 0x378);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_bProcessing)         == 0x379);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_bResultReceived)     == 0x37A);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_pEffect)             == 0x37C);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_ppSlots)             == 0x380);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_pButton30)           == 0x384);
-C_ASSERT(sizeof(CIFAlchemyReinforce) == 0x388);
+C_ASSERT(offsetof(CIFAlchemyReinforce, m_by36C) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFAlchemyReinforce, m_dwSnapshotDurability) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFAlchemyReinforce, m_bTimerRunning) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFAlchemyReinforce, m_bProcessing) == (sizeof(void*) == 8 ? 1021 : 0x379));
+C_ASSERT(offsetof(CIFAlchemyReinforce, m_bResultReceived) == (sizeof(void*) == 8 ? 1022 : 0x37A));
+C_ASSERT(offsetof(CIFAlchemyReinforce, m_pEffect) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFAlchemyReinforce, m_ppSlots) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFAlchemyReinforce, m_pButton30) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(sizeof(CIFAlchemyReinforce) == (sizeof(void*) == 8 ? 1048 : 0x388));
 
 // 0x00EEB654: the CIFAlchemyReinforce runtime-class record (defined in CIFAlchemyReinforce.cpp).
 extern SGWndRuntimeClass g_CIFAlchemyReinforceRuntimeClass;

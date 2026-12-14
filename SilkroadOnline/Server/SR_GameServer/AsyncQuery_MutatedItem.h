@@ -42,7 +42,7 @@ public:
     // sub_44F1B0 (flags in al, job in esi, __stdcall; sub_4EF8B0): the owner task and the
     // statement; the values only when it could be built.
     BOOL Init(BYTE byFlags, DWORD dwJID, BYTE bySlot, CInstanceItem* pItem, DWORD dw28,
-              WORD w50, DWORD dw54);
+              WORD w50, const BYTE* pRequest);
 
 private:
     // DB_Update_ITEMS (0x44f230, job in ecx, flags in bl): only MUTATED_ITEM_REFITEMID gives
@@ -57,7 +57,7 @@ public:
     BYTE            m_byFlags;      // +31 MUTATED_ITEM_* and the groups
     std::string     m_strQuery;     // +34
     WORD            m_w50;          // +50
-    DWORD           m_dw54;         // +54
+    const BYTE*     m_pRequest;         // +54
 };
 
 C_ASSERT(FIELD_OFFSET(AQ_MutatedItem, m_dw28) == (sizeof(void*) == 8 ? 56 : 0x28));
@@ -68,8 +68,8 @@ C_ASSERT(FIELD_OFFSET(AQ_MutatedItem, m_strQuery) == (sizeof(void*) == 8 ? 72 : 
 
 C_ASSERT(FIELD_OFFSET(AQ_MutatedItem, m_w50) == (sizeof(void*) == 8 ? 104 : 0x50));
 
-C_ASSERT(FIELD_OFFSET(AQ_MutatedItem, m_dw54) == (sizeof(void*) == 8 ? 108 : 0x54));
+C_ASSERT(FIELD_OFFSET(AQ_MutatedItem, m_pRequest) == (sizeof(void*) == 8 ? 112 : 0x54));
 
-C_ASSERT(sizeof(AQ_MutatedItem) == (sizeof(void*) == 8 ? 112 : 0x58));
+C_ASSERT(sizeof(AQ_MutatedItem) == (sizeof(void*) == 8 ? 120 : 0x58));
 
 AQ_JOB_POOL_DECL(AQ_MutatedItem);

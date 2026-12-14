@@ -97,7 +97,7 @@ int CNIFHostileGuild::ReturnMinusOneForArgument(void* /*arg*/)
 }
 
 // slot 23 (0x5BEB00)
-int CNIFHostileGuild::SetVisible(unsigned char bVisible)
+INT_PTR CNIFHostileGuild::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {

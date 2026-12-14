@@ -17,4 +17,4 @@ public:
     virtual ~CMathMaticsAX();                                                   // 0
 };
 
-C_ASSERT(sizeof(CMathMaticsAX) == 4);
+C_ASSERT(sizeof(CMathMaticsAX) == (sizeof(void*) == 8 ? 8 : 4));

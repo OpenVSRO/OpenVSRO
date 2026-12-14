@@ -10,6 +10,7 @@
 #include "SR_GameServer/GameEventArg.h"
 #include "SR_GameServer/InstanceItem.h"
 #include "SR_GameServer/GParamKeeper.h"
+#include "NavMesh_new/CNavTextReader.h"
 
 // Test-only sinks; production builds retain their original assertion implementation.
 BOOL BSAssertFail() { fputs("FAIL: production assertion\n", stderr); abort(); return FALSE; }
@@ -22,8 +23,25 @@ static void Require(bool value, const char* message)
     if (!value) { fprintf(stderr, "FAIL: %s\n", message); exit(1); }
 }
 
+void TestNativeGameplay();
+
 int main()
 {
+    TestNativeGameplay();
+    {
+        char text[] = "00000 0x00000000 \"CJ field\" \"c_dust_fld_01.ddj\" \"\"";
+        CStringProcess line;
+        line.m_pszLine = text;
+        line.m_nLen = static_cast<int>(strlen(text));
+        std::string token;
+        Require(NavLine_ReadQuoted(&line, &token, NULL) && token == "CJ field", "navigation first quoted field");
+        Require(NavLine_ReadQuoted(&line, &token, NULL) && token == "c_dust_fld_01.ddj", "navigation consecutive quoted field");
+        Require(NavLine_ReadQuoted(&line, &token, NULL) && token.empty(), "navigation empty quoted field");
+        Require(!NavLine_ReadQuoted(&line, &token, NULL), "navigation absent field rejected");
+        char truncated[] = "\"unfinished";
+        line.m_pszLine = truncated; line.m_nPos = 0; line.m_nLen = static_cast<int>(strlen(truncated));
+        Require(!NavLine_ReadQuoted(&line, &token, NULL), "navigation missing closing quote rejected");
+    }
     {
         DWORD_PTR first = 0x12345678, second = 0x12345679;
 #ifdef _WIN64

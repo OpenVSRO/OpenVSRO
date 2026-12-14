@@ -199,30 +199,30 @@ private:
     CIFNewItemMall& operator=(const CIFNewItemMall&); // not defined
 };
 
-C_ASSERT(sizeof(CIFNewItemMall) == 0x860);
-C_ASSERT(offsetof(CIFNewItemMall, m_pPurchaseHistoryWnd) == 0x7BC);
-C_ASSERT(offsetof(CIFNewItemMall, m_pOpenHistoryWnd)     == 0x7C4);
-C_ASSERT(offsetof(CIFNewItemMall, m_bModalActive)        == 0x7C8);
-C_ASSERT(offsetof(CIFNewItemMall, m_bBuyFromBasket)      == 0x7C9);
-C_ASSERT(offsetof(CIFNewItemMall, m_bRefreshing)         == 0x7CA);
-C_ASSERT(offsetof(CIFNewItemMall, m_pShopSlot)           == 0x7CC);
-C_ASSERT(offsetof(CIFNewItemMall, m_pActiveDialog)       == 0x7D0);
-C_ASSERT(offsetof(CIFNewItemMall, m_pSlotPopup)          == 0x7D4);
-C_ASSERT(offsetof(CIFNewItemMall, m_pPurchaseAllDialog)  == 0x7D8);
-C_ASSERT(offsetof(CIFNewItemMall, m_dwPendingPurchase)   == 0x7DC);
-C_ASSERT(offsetof(CIFNewItemMall, m_llRemainingPoints)   == 0x7E0);
-C_ASSERT(offsetof(CIFNewItemMall, m_bPurchasing)         == 0x7E8);
-C_ASSERT(offsetof(CIFNewItemMall, m_strEventButtonImage) == 0x7EC);
-C_ASSERT(offsetof(CIFNewItemMall, m_dwSelectedItemId)    == 0x808);
-C_ASSERT(offsetof(CIFNewItemMall, m_listPreviewItems)    == 0x810);
-C_ASSERT(offsetof(CIFNewItemMall, m_listPurchases)       == 0x81C);
-C_ASSERT(offsetof(CIFNewItemMall, m_list828)             == 0x828);
-C_ASSERT(offsetof(CIFNewItemMall, m_pSearchEdit)         == 0x834);
-C_ASSERT(offsetof(CIFNewItemMall, m_pEventButton)        == 0x83C);
-C_ASSERT(offsetof(CIFNewItemMall, m_pEventPanel)         == 0x848);
-C_ASSERT(offsetof(CIFNewItemMall, m_pCategoryHost)       == 0x84C);
-C_ASSERT(offsetof(CIFNewItemMall, m_pPreview)            == 0x850);
-C_ASSERT(offsetof(CIFNewItemMall, m_nPreviewLeftIndex)   == 0x85C);
+C_ASSERT(sizeof(CIFNewItemMall) == (sizeof(void*) == 8 ? 2440 : 0x860));
+C_ASSERT(offsetof(CIFNewItemMall, m_pPurchaseHistoryWnd) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFNewItemMall, m_pOpenHistoryWnd) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
+C_ASSERT(offsetof(CIFNewItemMall, m_bModalActive) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
+C_ASSERT(offsetof(CIFNewItemMall, m_bBuyFromBasket) == (sizeof(void*) == 8 ? 2217 : 0x7C9));
+C_ASSERT(offsetof(CIFNewItemMall, m_bRefreshing) == (sizeof(void*) == 8 ? 2218 : 0x7CA));
+C_ASSERT(offsetof(CIFNewItemMall, m_pShopSlot) == (sizeof(void*) == 8 ? 2224 : 0x7CC));
+C_ASSERT(offsetof(CIFNewItemMall, m_pActiveDialog) == (sizeof(void*) == 8 ? 2232 : 0x7D0));
+C_ASSERT(offsetof(CIFNewItemMall, m_pSlotPopup) == (sizeof(void*) == 8 ? 2240 : 0x7D4));
+C_ASSERT(offsetof(CIFNewItemMall, m_pPurchaseAllDialog) == (sizeof(void*) == 8 ? 2248 : 0x7D8));
+C_ASSERT(offsetof(CIFNewItemMall, m_dwPendingPurchase) == (sizeof(void*) == 8 ? 2256 : 0x7DC));
+C_ASSERT(offsetof(CIFNewItemMall, m_llRemainingPoints) == (sizeof(void*) == 8 ? 2264 : 0x7E0));
+C_ASSERT(offsetof(CIFNewItemMall, m_bPurchasing) == (sizeof(void*) == 8 ? 2272 : 0x7E8));
+C_ASSERT(offsetof(CIFNewItemMall, m_strEventButtonImage) == (sizeof(void*) == 8 ? 2280 : 0x7EC));
+C_ASSERT(offsetof(CIFNewItemMall, m_dwSelectedItemId) == (sizeof(void*) == 8 ? 2312 : 0x808));
+C_ASSERT(offsetof(CIFNewItemMall, m_listPreviewItems) == (sizeof(void*) == 8 ? 2320 : 0x810));
+C_ASSERT(offsetof(CIFNewItemMall, m_listPurchases) == (sizeof(void*) == 8 ? 2336 : 0x81C));
+C_ASSERT(offsetof(CIFNewItemMall, m_list828) == (sizeof(void*) == 8 ? 2352 : 0x828));
+C_ASSERT(offsetof(CIFNewItemMall, m_pSearchEdit) == (sizeof(void*) == 8 ? 2368 : 0x834));
+C_ASSERT(offsetof(CIFNewItemMall, m_pEventButton) == (sizeof(void*) == 8 ? 2384 : 0x83C));
+C_ASSERT(offsetof(CIFNewItemMall, m_pEventPanel) == (sizeof(void*) == 8 ? 2400 : 0x848));
+C_ASSERT(offsetof(CIFNewItemMall, m_pCategoryHost) == (sizeof(void*) == 8 ? 2408 : 0x84C));
+C_ASSERT(offsetof(CIFNewItemMall, m_pPreview) == (sizeof(void*) == 8 ? 2416 : 0x850));
+C_ASSERT(offsetof(CIFNewItemMall, m_nPreviewLeftIndex) == (sizeof(void*) == 8 ? 2432 : 0x85C));
 
 // 0x00EEC5E8: the CIFNewItemMall runtime-class record (defined in CIFNewItemMall.cpp).
 extern SGWndRuntimeClass g_CIFNewItemMallRuntimeClass;

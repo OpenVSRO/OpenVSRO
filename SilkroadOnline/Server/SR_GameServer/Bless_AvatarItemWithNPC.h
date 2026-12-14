@@ -63,4 +63,4 @@ public:
     CGItem*         m_pItem;        // +28
 };
 
-C_ASSERT(sizeof(CBless_AvatarItemWithNPC) == 0x2C);
+C_ASSERT(sizeof(CBless_AvatarItemWithNPC) == (sizeof(void*) == 8 ? 64 : 0x2C));

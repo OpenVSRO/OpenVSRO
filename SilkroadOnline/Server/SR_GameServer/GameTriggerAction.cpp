@@ -416,6 +416,9 @@ int CGameTrigger::LoadTriggers(std::map<DWORD, CGameTrigger*>* pMap, DWORD dwWor
                 BSAssertFail();
                 return 0;
             }
+            // Several categories can bind the same trigger to this layer.
+            if (pMap->find((DWORD)itRef->second->ID) != pMap->end())
+                continue;
             CGameTrigger* pTrigger = new CGameTrigger(itRef->second, dwWorldLayer);
             if (!pTrigger)
                 return 0;
@@ -424,8 +427,6 @@ int CGameTrigger::LoadTriggers(std::map<DWORD, CGameTrigger*>* pMap, DWORD dwWor
                 delete pTrigger;
                 return 0;
             }
-            // BUG(GS-3110): a trigger whose ID is in the map already is not inserted and never
-            // deleted (bound through two categories of the world).
             pMap->insert(std::map<DWORD, CGameTrigger*>::value_type(
                 (DWORD)pTrigger->m_nRefTriggerID, pTrigger));
         }
@@ -537,15 +538,12 @@ int CGameTrigger::LoadEvents(GameTriggerEventMap* pEventMap)
         CGameTriggerEvent* pEvent = CGameTriggerEvent::Create(pRow, this);
         if (!pEvent)
             return 0;
-        // BUG(GS-2071): the events stay in the layer's event map when a later step of Load
-        // fails and sub_67EBD0 deletes the trigger.
-        if (m_Events.AddEvent(pEvent) != 1 || CGameTriggerEvent::Register(pEvent, pEventMap) != 1)
+        if (m_Events.AddEvent(pEvent) != 1)
         {
             BSAssertFail();
             return 0;
         }
     }
-    m_pEventMap = pEventMap;
     return 1;
 }
 
@@ -599,6 +597,11 @@ int CGameTrigger::Load(GameTriggerEventMap* pEventMap)
         BSAssertFail();
         return 0;
     }
+    // A failed load deletes the composite and its events. Publish the non-owning
+    // pointers only after all load steps succeed, in the original binding order.
+    for (size_t i = 0; i < m_Events.m_vecEvent.size(); ++i)
+        CGameTriggerEvent::Register(m_Events.m_vecEvent[i], pEventMap);
+    m_pEventMap = pEventMap;
     return nResult;
 }
 

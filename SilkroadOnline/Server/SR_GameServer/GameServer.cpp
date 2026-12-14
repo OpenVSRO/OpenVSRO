@@ -1,3 +1,4 @@
+#include "project/cluster_self_test.h"
 #include "SR_GameServer/GameServer.h"
 
 #include <signal.h>
@@ -17,6 +18,9 @@
 #include "SR_GameServer/MainProcess.h"
 #include "SR_GameServer/QuestManager.h"
 #include "SR_GameServer/DisplayWindow.h"
+#include "project/gameplay_self_test.h"
+#include "NavMesh_new/MapLoader.h"
+#include <string.h>
 
 using namespace ServerFramework;
 
@@ -32,6 +36,18 @@ HANDLE g_hGameServerWatchdogThread;
 // handle and the command line. The CRT entry WinMainCRTStartup (0x9DEEB7 -> 0x9DECD7) calls it.
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int)
 {
+    if (lpCmdLine && strncmp(lpCmdLine, "--nav-data-check ", 17) == 0)
+    {
+        std::string root(lpCmdLine + 17);
+        if (root.size() > 1 && root[0] == '"' && root[root.size()-1] == '"') root = root.substr(1, root.size()-2);
+        if (root.empty()) return 2;
+        if (root[root.size()-1] != '\\') root += "\\";
+        return CMapLoader::GetInstance()->Initialize(NULL, root.c_str()) ? 0 : 1;
+    }
+    if (lpCmdLine && strcmp(lpCmdLine, "--cluster-self-test") == 0)
+        return RunClusterSelfTest() ? 0 : 1;
+    if (lpCmdLine && strcmp(lpCmdLine, "--gameplay-self-test") == 0)
+        return RunGameServerGameplaySelfTest() ? 0 : 1;
     g_pServerApp = &g_GameServer;
     return ServerFramework::CServerApp::Startup(hInstance, lpCmdLine);
 }

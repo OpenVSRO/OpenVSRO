@@ -101,19 +101,19 @@ private:
     CIFTimerWnd& operator=(const CIFTimerWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTimerWnd) == 0x3AC);
-C_ASSERT(offsetof(CIFTimerWnd, m_dwDuration)      == 0x36C);
-C_ASSERT(offsetof(CIFTimerWnd, m_dwRemaining)     == 0x370);
-C_ASSERT(offsetof(CIFTimerWnd, m_dwStartDelay)    == 0x374);
-C_ASSERT(offsetof(CIFTimerWnd, m_dwSavedColor)    == 0x378);
-C_ASSERT(offsetof(CIFTimerWnd, m_byState)         == 0x37C);
-C_ASSERT(offsetof(CIFTimerWnd, m_byCountdownMode) == 0x37D);
-C_ASSERT(offsetof(CIFTimerWnd, m_bDigitsRed)      == 0x380);
-C_ASSERT(offsetof(CIFTimerWnd, m_bTicking)        == 0x384);
-C_ASSERT(offsetof(CIFTimerWnd, m_bDelayPending)   == 0x388);
-C_ASSERT(offsetof(CIFTimerWnd, m_pMinuteTens)     == 0x38C);
-C_ASSERT(offsetof(CIFTimerWnd, m_pStageGo)        == 0x3A0);
-C_ASSERT(offsetof(CIFTimerWnd, m_pStageEnd)       == 0x3A8);
+C_ASSERT(sizeof(CIFTimerWnd) == (sizeof(void*) == 8 ? 1104 : 0x3AC));
+C_ASSERT(offsetof(CIFTimerWnd, m_dwDuration) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFTimerWnd, m_dwRemaining) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFTimerWnd, m_dwStartDelay) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFTimerWnd, m_dwSavedColor) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFTimerWnd, m_byState) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFTimerWnd, m_byCountdownMode) == (sizeof(void*) == 8 ? 1025 : 0x37D));
+C_ASSERT(offsetof(CIFTimerWnd, m_bDigitsRed) == (sizeof(void*) == 8 ? 1028 : 0x380));
+C_ASSERT(offsetof(CIFTimerWnd, m_bTicking) == (sizeof(void*) == 8 ? 1032 : 0x384));
+C_ASSERT(offsetof(CIFTimerWnd, m_bDelayPending) == (sizeof(void*) == 8 ? 1036 : 0x388));
+C_ASSERT(offsetof(CIFTimerWnd, m_pMinuteTens) == (sizeof(void*) == 8 ? 1040 : 0x38C));
+C_ASSERT(offsetof(CIFTimerWnd, m_pStageGo) == (sizeof(void*) == 8 ? 1080 : 0x3A0));
+C_ASSERT(offsetof(CIFTimerWnd, m_pStageEnd) == (sizeof(void*) == 8 ? 1096 : 0x3A8));
 
 // 0x00EE7B20: the CIFTimerWnd runtime-class record (defined in CIFTimerWnd.cpp).
 extern SGWndRuntimeClass g_CIFTimerWndRuntimeClass;

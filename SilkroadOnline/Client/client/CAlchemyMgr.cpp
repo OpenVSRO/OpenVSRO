@@ -54,15 +54,15 @@ namespace
 
 // 0x574270
 CAlchemyMgr::CAlchemyMgr()   // : CGWnd() (0xB9E270)
-    : m_pSlotHosts(NULL),
+    : m_pGauge(NULL), m_pActionButton(NULL), m_pHelpLabel(NULL),
+      m_pSlotHosts(NULL),
       m_nEffectX(0),
       m_nEffectY(0),
+      m_fEffectStep(0.0f),
       m_fLastTime(0.0f),
       m_fDuration(0.0f),
-      m_fElapsed(0.0f)
+      m_fElapsed(0.0f), m_bPending(0), m_bProcessing(0)
 {
-    // m_pGauge / m_pActionButton / m_pHelpLabel / m_fEffectStep / the flags are left unset here; the
-    // pane and the page constructors set them.
 }
 
 // 0x571830: the loaded-slot vector, the status text and the three help keys, then ~CGWnd.
@@ -136,7 +136,7 @@ void CAlchemyMgr::CollectLoadedSlots(bool bSkipFirst, bool bSkipPlaceholders)
 {
     m_vecLoadedSlots.clear();
     LMap<BYTE, CNIFWnd*>::Type::iterator it = m_pSlotHosts->begin();
-    if ( bSkipFirst )
+    if ( bSkipFirst && it != m_pSlotHosts->end() )
         ++it;
     for ( ; it != m_pSlotHosts->end(); ++it )
     {
@@ -158,6 +158,9 @@ void CAlchemyMgr::ClearGauge()
 // 0x57A490
 int CAlchemyMgr::TryLoadItem(CIFSlotWithHelp* pSource)
 {
+    if (!pSource || !pSource->GetSlotObject() || !pSource->GetSlotObject()->IsValid()
+        || !pSource->GetSlotObject()->GetRefObjData() || !m_pSlotHosts)
+        return 100;
     CIFSlotWithHelp* pTarget = FindTargetSlot(pSource);
     if ( !pTarget )
         return 100;

@@ -53,7 +53,7 @@ private:
     CIFJobContributionRankSlot& operator=(const CIFJobContributionRankSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFJobContributionRankSlot) == 0x508);
+C_ASSERT(sizeof(CIFJobContributionRankSlot) == (sizeof(void*) == 8 ? 1448 : 0x508));
 
 // 0x00EEBA34: the CIFJobContributionRankSlot runtime-class record (defined in CIFJobContributionRankSlot.cpp).
 extern SGWndRuntimeClass g_CIFJobContributionRankSlotRuntimeClass;

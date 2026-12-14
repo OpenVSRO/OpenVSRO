@@ -98,14 +98,14 @@ private:
     CEntityManager& operator=(const CEntityManager&);   // not defined
 };
 
-C_ASSERT(offsetof(CEntityManager, m_dwNextId)    == 0x20);
-C_ASSERT(offsetof(CEntityManager, m_mapActive)   == 0x24);
-C_ASSERT(offsetof(CEntityManager, m_mapDeferred) == 0x30);
-C_ASSERT(offsetof(CEntityManager, m_bLocked)     == 0x3C);
-C_ASSERT(offsetof(CEntityManager, m_byUnknown3D) == 0x3D);
-C_ASSERT(offsetof(CEntityManager, m_nIdCapacity) == 0x40);
-C_ASSERT(offsetof(CEntityManager, m_pIdBuffer)   == 0x44);
-C_ASSERT(sizeof(CEntityManager) == 0x48);
+C_ASSERT(offsetof(CEntityManager, m_dwNextId) == (sizeof(void*) == 8 ? 56 : 0x20));
+C_ASSERT(offsetof(CEntityManager, m_mapActive) == (sizeof(void*) == 8 ? 64 : 0x24));
+C_ASSERT(offsetof(CEntityManager, m_mapDeferred) == (sizeof(void*) == 8 ? 80 : 0x30));
+C_ASSERT(offsetof(CEntityManager, m_bLocked) == (sizeof(void*) == 8 ? 96 : 0x3C));
+C_ASSERT(offsetof(CEntityManager, m_byUnknown3D) == (sizeof(void*) == 8 ? 97 : 0x3D));
+C_ASSERT(offsetof(CEntityManager, m_nIdCapacity) == (sizeof(void*) == 8 ? 100 : 0x40));
+C_ASSERT(offsetof(CEntityManager, m_pIdBuffer) == (sizeof(void*) == 8 ? 104 : 0x44));
+C_ASSERT(sizeof(CEntityManager) == (sizeof(void*) == 8 ? 112 : 0x48));
 
 // 0x0110F978: the CEntityManager runtime-class record (defined in CEntityManager.cpp).
 extern SGWndRuntimeClass g_CEntityManagerRuntimeClass;

@@ -46,7 +46,7 @@ public:
     GeometryVec         m_geometrySets;  // +0x14
 };
 
-C_ASSERT(sizeof(CModPalette)                   == 0x24);
-C_ASSERT(offsetof(CModPalette, m_pContext)     == 0x04);
-C_ASSERT(offsetof(CModPalette, m_named)        == 0x08);
-C_ASSERT(offsetof(CModPalette, m_geometrySets) == 0x14);
+C_ASSERT(sizeof(CModPalette) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(CModPalette, m_pContext) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CModPalette, m_named) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CModPalette, m_geometrySets) == (sizeof(void*) == 8 ? 32 : 0x14));

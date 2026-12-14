@@ -12,4 +12,4 @@ struct SEffectSoundDef
 {
     LVector<SSoundVariant*>::Type   variants;   // +0x00 owned
 };
-C_ASSERT(sizeof(SEffectSoundDef) == 0x10);
+C_ASSERT(sizeof(SEffectSoundDef) == (sizeof(void*) == 8 ? 24 : 0x10));

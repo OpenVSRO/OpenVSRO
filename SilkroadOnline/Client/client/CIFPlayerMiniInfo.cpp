@@ -271,7 +271,7 @@ int CIFPlayerMiniInfo::DispatchEnabledPhases()
 }
 
 // slot 23 (0x7B4F10)
-int CIFPlayerMiniInfo::SetVisible(unsigned char bVisible)
+INT_PTR CIFPlayerMiniInfo::SetVisible(unsigned char bVisible)
 {
     m_pAbilityToggle->SetVisible(bVisible);
     return CIFWnd::SetVisible(bVisible);

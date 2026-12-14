@@ -24,8 +24,7 @@ BOOL AQ_ServerEventLog::Post(const char* pszDesc, BYTE byType, CServerEvent* pEv
         ReturnToPool();
         return FALSE;
     }
-    g_pMainProcess->SendOverlapJob(this, g_pMainProcess->m_pOverlapProcessTask);
-    return TRUE;
+    return g_pMainProcess->SendOverlapJob(this, g_pMainProcess->m_pOverlapProcessTask);
 }
 
 // The log functions give the job they took from the pool back when they fail before the row is

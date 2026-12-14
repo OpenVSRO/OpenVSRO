@@ -44,8 +44,8 @@ private:
     CIDPMover& operator=(const CIDPMover&);   // not defined
 };
 
-C_ASSERT(sizeof(CIDPMover) == 0x138);
-C_ASSERT(offsetof(CIDPMover, m_pLauncher) == 0x134);
+C_ASSERT(sizeof(CIDPMover) == (sizeof(void*) == 8 ? 432 : 0x138));
+C_ASSERT(offsetof(CIDPMover, m_pLauncher) == (sizeof(void*) == 8 ? 424 : 0x134));
 
 // 0x0110A94C: the CIDPMover runtime-class record (defined in CIDPMover.cpp).
 struct SGWndRuntimeClass;

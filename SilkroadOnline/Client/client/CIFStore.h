@@ -71,11 +71,11 @@ public:
     virtual char DispatchInputTree(MSG* pMsg);
     // slot 23 (0x6CFF20): shown: the first tab and page, its items and the buy-back items; hidden: the
     // sell cursor ends. Then CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 28 (0x6D1400): pSource was dropped on the store: an inventory item is sold, a trade pet's
     // goods go to the specialty deal, the rest is refused with a message; a pet summon item (slot kind
     // 39) sells the summoned pet. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x6D1E70
@@ -145,21 +145,21 @@ private:
     CIFStore& operator=(const CIFStore&); // not defined
 };
 
-C_ASSERT(sizeof(CIFStore) == 0x1BB30);
-C_ASSERT(offsetof(CIFStore, m_mapItemPrices)   == 0x7BC);
-C_ASSERT(offsetof(CIFStore, m_bSellCursor)     == 0x7C8);
-C_ASSERT(offsetof(CIFStore, m_dwReserved7D0)   == 0x7D0);
-C_ASSERT(offsetof(CIFStore, m_pPurchaseButton1) == 0x7D4);
-C_ASSERT(offsetof(CIFStore, m_pPageSpin)       == 0x7DC);
-C_ASSERT(offsetof(CIFStore, m_apTabs)          == 0x7E0);
-C_ASSERT(offsetof(CIFStore, m_apItemSlots)     == 0x7E4);
-C_ASSERT(offsetof(CIFStore, m_nCurTab)         == 0x7E8);
-C_ASSERT(offsetof(CIFStore, m_nCurPage)        == 0x7EC);
-C_ASSERT(offsetof(CIFStore, m_byReserved7F0)   == 0x7F0);
-C_ASSERT(offsetof(CIFStore, m_anTabIds)        == 0x7F4);
-C_ASSERT(offsetof(CIFStore, m_aItems)          == 0x808);
-C_ASSERT(offsetof(CIFStore, m_apBuybackItems)  == 0x1BB08);
-C_ASSERT(offsetof(CIFStore, m_apBuybackSlots)  == 0x1BB1C);
+C_ASSERT(sizeof(CIFStore) == (sizeof(void*) == 8 ? 131016 : 0x1BB30));
+C_ASSERT(offsetof(CIFStore, m_mapItemPrices) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFStore, m_bSellCursor) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFStore, m_dwReserved7D0) == (sizeof(void*) == 8 ? 2216 : 0x7D0));
+C_ASSERT(offsetof(CIFStore, m_pPurchaseButton1) == (sizeof(void*) == 8 ? 2224 : 0x7D4));
+C_ASSERT(offsetof(CIFStore, m_pPageSpin) == (sizeof(void*) == 8 ? 2240 : 0x7DC));
+C_ASSERT(offsetof(CIFStore, m_apTabs) == (sizeof(void*) == 8 ? 2248 : 0x7E0));
+C_ASSERT(offsetof(CIFStore, m_apItemSlots) == (sizeof(void*) == 8 ? 2256 : 0x7E4));
+C_ASSERT(offsetof(CIFStore, m_nCurTab) == (sizeof(void*) == 8 ? 2264 : 0x7E8));
+C_ASSERT(offsetof(CIFStore, m_nCurPage) == (sizeof(void*) == 8 ? 2268 : 0x7EC));
+C_ASSERT(offsetof(CIFStore, m_byReserved7F0) == (sizeof(void*) == 8 ? 2272 : 0x7F0));
+C_ASSERT(offsetof(CIFStore, m_anTabIds) == (sizeof(void*) == 8 ? 2276 : 0x7F4));
+C_ASSERT(offsetof(CIFStore, m_aItems) == (sizeof(void*) == 8 ? 2296 : 0x808));
+C_ASSERT(offsetof(CIFStore, m_apBuybackItems) == (sizeof(void*) == 8 ? 130936 : 0x1BB08));
+C_ASSERT(offsetof(CIFStore, m_apBuybackSlots) == (sizeof(void*) == 8 ? 130976 : 0x1BB1C));
 
 // 0x00EEAD90: the CIFStore runtime-class record (defined in CIFStore.cpp).
 extern SGWndRuntimeClass g_CIFStoreRuntimeClass;

@@ -28,8 +28,8 @@ public:
     float m_fAngle;                         // +0x20 radians (the script gives degrees)
 };
 
-C_ASSERT(offsetof(SC_Teleport, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_Teleport, m_wRegionId) == 0x10);
-C_ASSERT(offsetof(SC_Teleport, m_vPosition) == 0x14);
-C_ASSERT(offsetof(SC_Teleport, m_fAngle) == 0x20);
-C_ASSERT(sizeof(SC_Teleport) == 0x24);
+C_ASSERT(offsetof(SC_Teleport, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_Teleport, m_wRegionId) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_Teleport, m_vPosition) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_Teleport, m_fAngle) == (sizeof(void*) == 8 ? 44 : 0x20));
+C_ASSERT(sizeof(SC_Teleport) == (sizeof(void*) == 8 ? 48 : 0x24));

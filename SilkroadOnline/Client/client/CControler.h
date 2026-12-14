@@ -87,17 +87,17 @@ private:
     CControler& operator=(const CControler&);   // not defined
 };
 
-C_ASSERT(sizeof(CLockedQueue<MSG>) == 0x24);
-C_ASSERT(offsetof(CControler, m_bShowCursor)       == 0x020);
-C_ASSERT(offsetof(CControler, m_nCursorResourceId) == 0x024);
-C_ASSERT(offsetof(CControler, m_hCursor)           == 0x028);
-C_ASSERT(offsetof(CControler, m_eventQueue)        == 0x02C);
-C_ASSERT(offsetof(CControler, m_nMouseX)           == 0x050);
-C_ASSERT(offsetof(CControler, m_nMouseY)           == 0x054);
-C_ASSERT(offsetof(CControler, m_keyDown)           == 0x058);
-C_ASSERT(offsetof(CControler, m_keyState2)         == 0x158);
-C_ASSERT(offsetof(CControler, m_mouseButtonDown)   == 0x258);
-C_ASSERT(sizeof(CControler) == 0x25C);
+C_ASSERT(sizeof(CLockedQueue<MSG>) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(CControler, m_bShowCursor) == (sizeof(void*) == 8 ? 56 : 0x020));
+C_ASSERT(offsetof(CControler, m_nCursorResourceId) == (sizeof(void*) == 8 ? 60 : 0x024));
+C_ASSERT(offsetof(CControler, m_hCursor) == (sizeof(void*) == 8 ? 64 : 0x028));
+C_ASSERT(offsetof(CControler, m_eventQueue) == (sizeof(void*) == 8 ? 72 : 0x02C));
+C_ASSERT(offsetof(CControler, m_nMouseX) == (sizeof(void*) == 8 ? 128 : 0x050));
+C_ASSERT(offsetof(CControler, m_nMouseY) == (sizeof(void*) == 8 ? 132 : 0x054));
+C_ASSERT(offsetof(CControler, m_keyDown) == (sizeof(void*) == 8 ? 136 : 0x058));
+C_ASSERT(offsetof(CControler, m_keyState2) == (sizeof(void*) == 8 ? 392 : 0x158));
+C_ASSERT(offsetof(CControler, m_mouseButtonDown) == (sizeof(void*) == 8 ? 648 : 0x258));
+C_ASSERT(sizeof(CControler) == (sizeof(void*) == 8 ? 656 : 0x25C));
 
 // 0x0110FA50: the CControler runtime-class record (defined in CControler.cpp).
 extern SGWndRuntimeClass g_CControlerRuntimeClass;

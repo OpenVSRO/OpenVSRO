@@ -72,10 +72,10 @@ private:
     CIFSkillMasteryWndManager& operator=(const CIFSkillMasteryWndManager&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSkillMasteryWndManager) == 0x384);
-C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_nActiveIndex)         == 0x36C);
-C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_dwCurActiveMasteryId) == 0x370);
-C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_listTabs)             == 0x378);
+C_ASSERT(sizeof(CIFSkillMasteryWndManager) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_nActiveIndex) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_dwCurActiveMasteryId) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_listTabs) == (sizeof(void*) == 8 ? 1024 : 0x378));
 
 // 0x00EEA67C: the CIFSkillMasteryWndManager runtime-class record (defined in CIFSkillMasteryWndManager.cpp).
 extern SGWndRuntimeClass g_CIFSkillMasteryWndManagerRuntimeClass;

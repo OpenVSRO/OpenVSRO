@@ -18,4 +18,4 @@ struct SVideoFont
     BYTE    abyPad6E[2];        // +6E
 };
 
-C_ASSERT(sizeof(SVideoFont) == 0x70);
+C_ASSERT(sizeof(SVideoFont) == (sizeof(void*) == 8 ? 120 : 0x70));

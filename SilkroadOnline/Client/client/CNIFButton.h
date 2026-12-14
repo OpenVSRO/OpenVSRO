@@ -51,7 +51,7 @@ public:
     // then CNIFStatic's handling.
     virtual void OnWndMessage(const MSG* pMsg);
     // slot 23 (0x4721F0): show / hide with the normal picture.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
     // --- CNIFTextBoard slot override (secondary vtable) ---
     // slot 13 (0x4717B0): set the normal picture, and from its name ("<name>.ddj") the pressed
@@ -111,16 +111,16 @@ private:
     CNIFButton& operator=(const CNIFButton&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFButton) == 0x3BC);
-C_ASSERT(offsetof(CNIFButton, m_byState)          == 0x368);
-C_ASSERT(offsetof(CNIFButton, m_nLastMouseX)      == 0x36C);
-C_ASSERT(offsetof(CNIFButton, m_nLastMouseY)      == 0x370);
-C_ASSERT(offsetof(CNIFButton, m_dwButtonFlags)    == 0x374);
-C_ASSERT(offsetof(CNIFButton, m_bButtonEnabled)   == 0x378);
-C_ASSERT(offsetof(CNIFButton, m_pDisabledTexture) == 0x37C);
-C_ASSERT(offsetof(CNIFButton, m_pPressedTexture)  == 0x380);
-C_ASSERT(offsetof(CNIFButton, m_strDisabledName)  == 0x384);
-C_ASSERT(offsetof(CNIFButton, m_strPressedName)   == 0x3A0);
+C_ASSERT(sizeof(CNIFButton) == (sizeof(void*) == 8 ? 1104 : 0x3BC));
+C_ASSERT(offsetof(CNIFButton, m_byState) == (sizeof(void*) == 8 ? 1000 : 0x368));
+C_ASSERT(offsetof(CNIFButton, m_nLastMouseX) == (sizeof(void*) == 8 ? 1004 : 0x36C));
+C_ASSERT(offsetof(CNIFButton, m_nLastMouseY) == (sizeof(void*) == 8 ? 1008 : 0x370));
+C_ASSERT(offsetof(CNIFButton, m_dwButtonFlags) == (sizeof(void*) == 8 ? 1012 : 0x374));
+C_ASSERT(offsetof(CNIFButton, m_bButtonEnabled) == (sizeof(void*) == 8 ? 1016 : 0x378));
+C_ASSERT(offsetof(CNIFButton, m_pDisabledTexture) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CNIFButton, m_pPressedTexture) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CNIFButton, m_strDisabledName) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CNIFButton, m_strPressedName) == (sizeof(void*) == 8 ? 1072 : 0x3A0));
 
 // 0x0115DEC0: the CNIFButton runtime-class record (defined in CNIFButton.cpp).
 extern SGWndRuntimeClass g_CNIFButtonRuntimeClass;

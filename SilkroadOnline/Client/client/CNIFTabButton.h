@@ -77,16 +77,16 @@ private:
     CNIFTabButton& operator=(const CNIFTabButton&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFTabButton) == 0x3D4);
-C_ASSERT(offsetof(CNIFTabButton, m_nGroupId)       == 0x368);
-C_ASSERT(offsetof(CNIFTabButton, m_nPageId)        == 0x36C);
-C_ASSERT(offsetof(CNIFTabButton, m_pTexOn)         == 0x370);
-C_ASSERT(offsetof(CNIFTabButton, m_pTexDisable)    == 0x378);
-C_ASSERT(offsetof(CNIFTabButton, m_strOnName)      == 0x37C);
-C_ASSERT(offsetof(CNIFTabButton, m_strOffName)     == 0x398);
-C_ASSERT(offsetof(CNIFTabButton, m_strDisableName) == 0x3B4);
-C_ASSERT(offsetof(CNIFTabButton, m_bSelected)      == 0x3D0);
-C_ASSERT(offsetof(CNIFTabButton, m_bLocked)        == 0x3D1);
+C_ASSERT(sizeof(CNIFTabButton) == (sizeof(void*) == 8 ? 1136 : 0x3D4));
+C_ASSERT(offsetof(CNIFTabButton, m_nGroupId) == (sizeof(void*) == 8 ? 1000 : 0x368));
+C_ASSERT(offsetof(CNIFTabButton, m_nPageId) == (sizeof(void*) == 8 ? 1004 : 0x36C));
+C_ASSERT(offsetof(CNIFTabButton, m_pTexOn) == (sizeof(void*) == 8 ? 1008 : 0x370));
+C_ASSERT(offsetof(CNIFTabButton, m_pTexDisable) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CNIFTabButton, m_strOnName) == (sizeof(void*) == 8 ? 1032 : 0x37C));
+C_ASSERT(offsetof(CNIFTabButton, m_strOffName) == (sizeof(void*) == 8 ? 1064 : 0x398));
+C_ASSERT(offsetof(CNIFTabButton, m_strDisableName) == (sizeof(void*) == 8 ? 1096 : 0x3B4));
+C_ASSERT(offsetof(CNIFTabButton, m_bSelected) == (sizeof(void*) == 8 ? 1128 : 0x3D0));
+C_ASSERT(offsetof(CNIFTabButton, m_bLocked) == (sizeof(void*) == 8 ? 1129 : 0x3D1));
 
 // 0x0115DFC8: the CNIFTabButton runtime-class record (defined in CNIFTabButton.cpp).
 struct SGWndRuntimeClass;

@@ -22,7 +22,7 @@ public:
     // unlinking), store the new one, point its back-reference at this, and refresh the scroll range.
     // Returns the previously linked target pointer (as the original does) when unlinking, else 0 (the
     // original tail-jumps into UpdateScrollRange, which returns nothing).
-    virtual int SetLinkedScroll(CNIFScrollBar* pLinked);
+    virtual INT_PTR SetLinkedScroll(CNIFScrollBar* pLinked);
 
     // Slots 1-3 are __purecall in the original table. Slot 1 takes the linked bar's position (CNIFListCtrl
     // 0x484BC0, `ret 4`: the first visible row); slots 2 / 3 are the extents UpdateScrollRange reads
@@ -39,4 +39,4 @@ public:
 public:
     CNIFScrollBar*  m_pLinked;            // +0x04 the linked bar (its m_pLinkedScroll points back)
 };
-C_ASSERT(offsetof(CNLinkedScroll, m_pLinked) == 0x04);
+C_ASSERT(offsetof(CNLinkedScroll, m_pLinked) == (sizeof(void*) == 8 ? 8 : 0x04));

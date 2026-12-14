@@ -42,5 +42,5 @@ public:
     SRefMappingShopWithTabData m_Data;      // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CRefMappingShopWithTabData, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefMappingShopWithTabData) == 0x10);
+C_ASSERT(FIELD_OFFSET(CRefMappingShopWithTabData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CRefMappingShopWithTabData) == (sizeof(void*) == 8 ? 24 : 0x10));

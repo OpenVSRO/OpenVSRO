@@ -103,7 +103,8 @@ void CMainProcess::CollectGameServerIDs()
          it != g_pServerBodyList->end(); ++it)
     {
         SERVER_BODY* pBody = *it;
-        if (CompareNoCase(pBody->pModule->szName, "SR_GameServer") == CSTR_EQUAL)
+        if (pBody->pShard == g_pSelfBody->pShard &&
+            CompareNoCase(pBody->pModule->szName, "SR_GameServer") == CSTR_EQUAL)
             mapID.insert(std::make_pair(pBody->wID, 0));
     }
     int nIndex = 1;
@@ -445,7 +446,7 @@ void CMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
                     return;
                 case 0x631A:
                     {
-                        COneByOneProcessor::PostSilkRelayFailure(dwContext);
+                        COneByOneProcessor::NotifyRelayFailure(dwContext);
                         return;
                     }
                 }
@@ -646,16 +647,9 @@ void CMainProcess::LoadLocaleConfig()
         LogPrintf(0x2000000, "There is no guild crest ftp url info !!! is it ok?");
     }
 
-    pszValue = ServerConfig_GetValue("BILLING_SERVER_URL");
-    if (pszValue)
-    {
-        info.strBillingServerUrl.assign(pszValue, strlen(pszValue));
-        LogPrintf(0x1000000, "Billing Server was set");
-    }
-    else
-    {
-        LogPrintf(0x2000000, "There is no billing server url info !!! is it ok?");
-    }
+    // Preserve the serialized field, but silk loading no longer uses an HTTP endpoint.
+    info.strBillingServerUrl.clear();
+    LogPrintf(0, "Internal account-database billing enabled");
 
     pszValue = ServerConfig_GetValue("HourForMeterRateLevelFirst");
     if (pszValue)
@@ -753,11 +747,6 @@ void CMainProcess::LoadLocaleConfig()
 void CMainProcess::InitGameWorld()
 {
     LoadLocaleConfig();
-    if (!g_pCgiCallForMuiltiFarmMgr)
-        BSAssertFail();
-    g_pCgiCallForMuiltiFarmMgr->m_strBaseURL = m_ShardInfo.strBillingServerUrl.c_str();
-    if (!g_pBSNet->StartProactorWorkers(SHARD_TASK_MULTIFARM_BILLING, 1, -1, 0, 0, NULL))
-        return;
     CollectGameServerIDs();
     // GetTickCount_wrap (0x657150): the tick of the climate updates starts now.
     g_dwClimateTick = GetTickCount();
@@ -845,8 +834,13 @@ void CMainProcess::InitGameWorld()
         }
     }
 
-    g_ShardScheduleExecutor.CreateJobList();
-    CShard_ScheduleExecutor::RegisterDefaultJobs();
+    if (!g_ShardScheduleExecutor.CreateJobList())
+    {
+        LogPrintf(0x2000001, "Failed to initialize shard schedule job list");
+        return;
+    }
+    if (g_ShardScheduleExecutor.m_pJobList->empty())
+        CShard_ScheduleExecutor::RegisterDefaultJobs();
 
     char szSql[0xC00];
     if (StringCchPrintfA_wrap(szSql, 0xC00, "{?=CALL _ExistsServiceOffRentItem}"))

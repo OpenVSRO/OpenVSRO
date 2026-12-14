@@ -55,7 +55,7 @@ private:
     CIFItemMallMain& operator=(const CIFItemMallMain&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallMain) == 0x428);
+C_ASSERT(sizeof(CIFItemMallMain) == (sizeof(void*) == 8 ? 1280 : 0x428));
 
 // 0xEEC408: the CIFItemMallMain runtime-class record (defined in CIFItemMallMain.cpp).
 extern SGWndRuntimeClass g_CIFItemMallMainRuntimeClass;

@@ -103,6 +103,7 @@ extern CChunkAllocatorST<sAutoCommand> g_AutoCommandPool;
 
 class CGCharAutoCommandActor
 {
+    friend bool RunGameServerGameplaySelfTest();
 public:
     // The handler of a kind (thiscall; the command and the error out pointer). FALSE ends the
     // command.

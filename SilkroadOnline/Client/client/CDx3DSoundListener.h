@@ -37,6 +37,6 @@ public:
     IDirectSound3DListener8* m_p3DListener;   // +0x44 the DirectSound 3D listener (NULL when absent)
 };
 
-C_ASSERT(sizeof(CDx3DSoundListener) == 0x48);
-C_ASSERT(offsetof(CDx3DSoundListener, m_params)      == 0x04);
-C_ASSERT(offsetof(CDx3DSoundListener, m_p3DListener) == 0x44);
+C_ASSERT(sizeof(CDx3DSoundListener) == (sizeof(void*) == 8 ? 80 : 0x48));
+C_ASSERT(offsetof(CDx3DSoundListener, m_params) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CDx3DSoundListener, m_p3DListener) == (sizeof(void*) == 8 ? 72 : 0x44));

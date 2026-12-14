@@ -74,7 +74,7 @@ public:
     virtual void OnRegionShift(const D3DXVECTOR3* pOffset);
     // 0x4DF110 (slot 15, `retn 8`, shared nullsub): transform-change hook, called with a TRANSFORM_*
     // kind and 0. Default: nothing.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x4DF120 (slot 16): refresh the model (CCObjAnimation slot 8, RefreshAnimation). No null check
     // of m_pAnimation (exact).
     virtual void RefreshModel();
@@ -126,8 +126,8 @@ public:
     DWORD                   m_adwUnknown58[2];    // +0x58  never written by CIObject
     CClassLink<CIObject>    m_link;               // +0x60  entry in the CIObject object list
     DWORD                   m_dwObjectFlags;      // +0x70  OBJECT_* bits
-    DWORD                   m_dwUnknown74;        // +0x74  0 (no reader in CIObject)
-    DWORD                   m_dwUnknown78;        // +0x78  0 (no reader in CIObject)
+    DWORD_PTR                   m_dwUnknown74;        // +0x74  0 (no reader in CIObject)
+    DWORD_PTR               m_dwUnknown78;        // +0x78  0 (no reader in CIObject)
     WORD                    m_wRegionId;          // +0x7C  region of m_vLocalPos
     WORD                    m_wPad7E;             // +0x7E
     D3DXVECTOR3             m_vLocalPos;          // +0x80  position inside the region
@@ -153,31 +153,31 @@ private:
     CIObject& operator=(const CIObject&); // not defined
 };
 
-C_ASSERT(sizeof(CClassLink<CIObject>) == 0x10);
-C_ASSERT(sizeof(SCompoundBounds) == 0x18);
-C_ASSERT(sizeof(CIObject) == 0xDC);
+C_ASSERT(sizeof(CClassLink<CIObject>) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(SCompoundBounds) == 24);
+C_ASSERT(sizeof(CIObject) == (sizeof(void*) == 8 ? 304 : 0xDC));
 
 // 0x00EEF6B0: the CIObject runtime-class record (defined in CIObject.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIObjectRuntimeClass;
-C_ASSERT(offsetof(CIObject, m_adwUnknown58)     == 0x58);
-C_ASSERT(offsetof(CIObject, m_link)             == 0x60);
-C_ASSERT(offsetof(CIObject, m_dwObjectFlags)    == 0x70);
-C_ASSERT(offsetof(CIObject, m_dwUnknown74)      == 0x74);
-C_ASSERT(offsetof(CIObject, m_dwUnknown78)      == 0x78);
-C_ASSERT(offsetof(CIObject, m_wRegionId)        == 0x7C);
-C_ASSERT(offsetof(CIObject, m_vLocalPos)        == 0x80);
-C_ASSERT(offsetof(CIObject, m_fYaw)             == 0x8C);
-C_ASSERT(offsetof(CIObject, m_vWorldPos)        == 0x90);
-C_ASSERT(offsetof(CIObject, m_pAnimation)       == 0x9C);
-C_ASSERT(offsetof(CIObject, m_bounds)           == 0xA0);
-C_ASSERT(offsetof(CIObject, m_dwLastRenderFrame)== 0xB8);
-C_ASSERT(offsetof(CIObject, m_bVisible)         == 0xBC);
-C_ASSERT(offsetof(CIObject, m_bAnimationStopped)== 0xBD);
-C_ASSERT(offsetof(CIObject, m_fAnimSpeed)       == 0xC0);
-C_ASSERT(offsetof(CIObject, m_fScale)           == 0xC4);
-C_ASSERT(offsetof(CIObject, m_fUnknownC8)       == 0xC8);
-C_ASSERT(offsetof(CIObject, m_fAnimUpdateParam) == 0xCC);
-C_ASSERT(offsetof(CIObject, m_fLodDistance)     == 0xD0);
-C_ASSERT(offsetof(CIObject, m_dwRenderFlags)    == 0xD4);
-C_ASSERT(offsetof(CIObject, m_bSkipCullOnce)    == 0xD8);
+C_ASSERT(offsetof(CIObject, m_adwUnknown58) == (sizeof(void*) == 8 ? 136 : 0x58));
+C_ASSERT(offsetof(CIObject, m_link) == (sizeof(void*) == 8 ? 144 : 0x60));
+C_ASSERT(offsetof(CIObject, m_dwObjectFlags) == (sizeof(void*) == 8 ? 176 : 0x70));
+C_ASSERT(offsetof(CIObject, m_dwUnknown74) == (sizeof(void*) == 8 ? 184 : 0x74));
+C_ASSERT(offsetof(CIObject, m_dwUnknown78) == (sizeof(void*) == 8 ? 192 : 0x78));
+C_ASSERT(offsetof(CIObject, m_wRegionId) == (sizeof(void*) == 8 ? 200 : 0x7C));
+C_ASSERT(offsetof(CIObject, m_vLocalPos) == (sizeof(void*) == 8 ? 204 : 0x80));
+C_ASSERT(offsetof(CIObject, m_fYaw) == (sizeof(void*) == 8 ? 216 : 0x8C));
+C_ASSERT(offsetof(CIObject, m_vWorldPos) == (sizeof(void*) == 8 ? 220 : 0x90));
+C_ASSERT(offsetof(CIObject, m_pAnimation) == (sizeof(void*) == 8 ? 232 : 0x9C));
+C_ASSERT(offsetof(CIObject, m_bounds) == (sizeof(void*) == 8 ? 240 : 0xA0));
+C_ASSERT(offsetof(CIObject, m_dwLastRenderFrame) == (sizeof(void*) == 8 ? 264 : 0xB8));
+C_ASSERT(offsetof(CIObject, m_bVisible) == (sizeof(void*) == 8 ? 268 : 0xBC));
+C_ASSERT(offsetof(CIObject, m_bAnimationStopped) == (sizeof(void*) == 8 ? 269 : 0xBD));
+C_ASSERT(offsetof(CIObject, m_fAnimSpeed) == (sizeof(void*) == 8 ? 272 : 0xC0));
+C_ASSERT(offsetof(CIObject, m_fScale) == (sizeof(void*) == 8 ? 276 : 0xC4));
+C_ASSERT(offsetof(CIObject, m_fUnknownC8) == (sizeof(void*) == 8 ? 280 : 0xC8));
+C_ASSERT(offsetof(CIObject, m_fAnimUpdateParam) == (sizeof(void*) == 8 ? 284 : 0xCC));
+C_ASSERT(offsetof(CIObject, m_fLodDistance) == (sizeof(void*) == 8 ? 288 : 0xD0));
+C_ASSERT(offsetof(CIObject, m_dwRenderFlags) == (sizeof(void*) == 8 ? 292 : 0xD4));
+C_ASSERT(offsetof(CIObject, m_bSkipCullOnce) == (sizeof(void*) == 8 ? 296 : 0xD8));

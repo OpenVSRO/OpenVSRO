@@ -17,8 +17,8 @@ struct SBoundControl
     SBoundModelSlot*    pSlot;    // +0x04 the object's model slot
 };
 
-C_ASSERT(offsetof(SBoundControl, pSlot) == 0x04);
-C_ASSERT(sizeof(SBoundControl) == 0x08);
+C_ASSERT(offsetof(SBoundControl, pSlot) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(SBoundControl) == (sizeof(void*) == 8 ? 16 : 0x08));
 
 // 0x4FEA50 (Game.cpp): the model slot bound under dwKey; NULL when none is.
 SBoundModelSlot* FindBoundControl(DWORD dwKey);

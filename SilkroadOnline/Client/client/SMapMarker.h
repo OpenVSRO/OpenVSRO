@@ -37,13 +37,15 @@ struct SMapMarker
     BYTE                abPadC1[3];
 };
 
-C_ASSERT(offsetof(SMapMarker, strName)     == 0x04);
-C_ASSERT(offsetof(SMapMarker, wRegion)     == 0x20);
-C_ASSERT(offsetof(SMapMarker, vPos)        == 0x24);
-C_ASSERT(offsetof(SMapMarker, pTexture)    == 0x30);
-C_ASSERT(offsetof(SMapMarker, apTexAlt)    == 0x38);
-C_ASSERT(offsetof(SMapMarker, strTexture)  == 0x40);
-C_ASSERT(offsetof(SMapMarker, wWidth)      == 0x5C);
-C_ASSERT(offsetof(SMapMarker, quad)        == 0x60);
-C_ASSERT(offsetof(SMapMarker, bBlink)      == 0xC0);
-C_ASSERT(sizeof(SMapMarker) == 0xC4);
+void ClearMapDestinationMarkers(LList<SMapMarker*>::Type& markers);
+
+C_ASSERT(offsetof(SMapMarker, strName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SMapMarker, wRegion) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SMapMarker, vPos) == (sizeof(void*) == 8 ? 44 : 0x24));
+C_ASSERT(offsetof(SMapMarker, pTexture) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(offsetof(SMapMarker, apTexAlt) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(offsetof(SMapMarker, strTexture) == (sizeof(void*) == 8 ? 88 : 0x40));
+C_ASSERT(offsetof(SMapMarker, wWidth) == (sizeof(void*) == 8 ? 120 : 0x5C));
+C_ASSERT(offsetof(SMapMarker, quad) == (sizeof(void*) == 8 ? 124 : 0x60));
+C_ASSERT(offsetof(SMapMarker, bBlink) == (sizeof(void*) == 8 ? 220 : 0xC0));
+C_ASSERT(sizeof(SMapMarker) == (sizeof(void*) == 8 ? 224 : 0xC4));

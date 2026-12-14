@@ -57,8 +57,8 @@ private:
     CIFTargetWindowJobPlayer& operator=(const CIFTargetWindowJobPlayer&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTargetWindowJobPlayer) == 0x370);
-C_ASSERT(offsetof(CIFTargetWindowJobPlayer, m_dwTargetId) == 0x36C);
+C_ASSERT(sizeof(CIFTargetWindowJobPlayer) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFTargetWindowJobPlayer, m_dwTargetId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
 
 // 0x00EEA5BC: the CIFTargetWindowJobPlayer runtime-class record (defined in CIFTargetWindowJobPlayer.cpp).
 extern SGWndRuntimeClass g_CIFTargetWindowJobPlayerRuntimeClass;

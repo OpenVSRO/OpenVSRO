@@ -75,7 +75,7 @@ public:
     // slot 28 (0x59F3E0): an item dropped on the page (pSource: its slot, arg2: the target window): an
     // equipment item of class 11 or more with sockets goes into the item slot; a socket stone on an
     // empty, open socket asks for the insert (box job 3). Error lines in the system messages.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x591830
@@ -181,19 +181,19 @@ private:
     CNIFSocketWnd& operator=(const CNIFSocketWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFSocketWnd) == 0x7E0);
-C_ASSERT(offsetof(CNIFSocketWnd, m_nState)           == 0x78C);
-C_ASSERT(offsetof(CNIFSocketWnd, m_bBusy)            == 0x790);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pItemName)        == 0x798);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pItemSlot)        == 0x7A0);
-C_ASSERT(offsetof(CNIFSocketWnd, m_apSocketSlots)    == 0x7A4);
-C_ASSERT(offsetof(CNIFSocketWnd, m_apSocketMarks)    == 0x7B0);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pMakeButton)      == 0x7BC);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pGauge)           == 0x7C4);
-C_ASSERT(offsetof(CNIFSocketWnd, m_bySelectedSocket) == 0x7C8);
-C_ASSERT(offsetof(CNIFSocketWnd, m_dwDurationMs)     == 0x7CC);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pConfirmBox)      == 0x7D8);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pEffect)          == 0x7DC);
+C_ASSERT(sizeof(CNIFSocketWnd) == (sizeof(void*) == 8 ? 2272 : 0x7E0));
+C_ASSERT(offsetof(CNIFSocketWnd, m_nState) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFSocketWnd, m_bBusy) == (sizeof(void*) == 8 ? 2132 : 0x790));
+C_ASSERT(offsetof(CNIFSocketWnd, m_pItemName) == (sizeof(void*) == 8 ? 2144 : 0x798));
+C_ASSERT(offsetof(CNIFSocketWnd, m_pItemSlot) == (sizeof(void*) == 8 ? 2160 : 0x7A0));
+C_ASSERT(offsetof(CNIFSocketWnd, m_apSocketSlots) == (sizeof(void*) == 8 ? 2168 : 0x7A4));
+C_ASSERT(offsetof(CNIFSocketWnd, m_apSocketMarks) == (sizeof(void*) == 8 ? 2192 : 0x7B0));
+C_ASSERT(offsetof(CNIFSocketWnd, m_pMakeButton) == (sizeof(void*) == 8 ? 2216 : 0x7BC));
+C_ASSERT(offsetof(CNIFSocketWnd, m_pGauge) == (sizeof(void*) == 8 ? 2232 : 0x7C4));
+C_ASSERT(offsetof(CNIFSocketWnd, m_bySelectedSocket) == (sizeof(void*) == 8 ? 2240 : 0x7C8));
+C_ASSERT(offsetof(CNIFSocketWnd, m_dwDurationMs) == (sizeof(void*) == 8 ? 2244 : 0x7CC));
+C_ASSERT(offsetof(CNIFSocketWnd, m_pConfirmBox) == (sizeof(void*) == 8 ? 2256 : 0x7D8));
+C_ASSERT(offsetof(CNIFSocketWnd, m_pEffect) == (sizeof(void*) == 8 ? 2264 : 0x7DC));
 
 // 0x00EE8588: the CNIFSocketWnd runtime-class record (defined in CNIFSocketWnd.cpp).
 extern SGWndRuntimeClass g_CNIFSocketWndRuntimeClass;

@@ -69,7 +69,7 @@ void* CNIFCommunityWnd::GetSharedDispatchMetadata()
 }
 
 // slot 23 (0x58EC40)
-int CNIFCommunityWnd::SetVisible(unsigned char bVisible)
+INT_PTR CNIFCommunityWnd::SetVisible(unsigned char bVisible)
 {
     static_cast<CNIFGuildWnd*>(GetParent())->ShowGuildPages(bVisible == 0);
     return CNIFWnd::SetVisible(bVisible);

@@ -51,20 +51,20 @@ public:
     BYTE     m_byFont;                      // +0x45 CGFXMainFrame::GetFontHandle index
 };
 
-C_ASSERT(offsetof(SC_StaticCreateEx, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_strText) == 0x10);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_byScreenAnchorX) == 0x2C);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_byScreenAnchorY) == 0x2D);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_bySelfAnchorX) == 0x2E);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_bySelfAnchorY) == 0x2F);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_nWidth) == 0x30);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_nHeight) == 0x34);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_nOffsetX) == 0x38);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_nOffsetY) == 0x3C);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_byAlignX) == 0x40);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_byAlignY) == 0x41);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_byRed) == 0x42);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_byGreen) == 0x43);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_byBlue) == 0x44);
-C_ASSERT(offsetof(SC_StaticCreateEx, m_byFont) == 0x45);
-C_ASSERT(sizeof(SC_StaticCreateEx) == 0x48);
+C_ASSERT(offsetof(SC_StaticCreateEx, m_dwId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_strText) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_byScreenAnchorX) == (sizeof(void*) == 8 ? 64 : 0x2C));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_byScreenAnchorY) == (sizeof(void*) == 8 ? 65 : 0x2D));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_bySelfAnchorX) == (sizeof(void*) == 8 ? 66 : 0x2E));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_bySelfAnchorY) == (sizeof(void*) == 8 ? 67 : 0x2F));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_nWidth) == (sizeof(void*) == 8 ? 68 : 0x30));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_nHeight) == (sizeof(void*) == 8 ? 72 : 0x34));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_nOffsetX) == (sizeof(void*) == 8 ? 76 : 0x38));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_nOffsetY) == (sizeof(void*) == 8 ? 80 : 0x3C));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_byAlignX) == (sizeof(void*) == 8 ? 84 : 0x40));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_byAlignY) == (sizeof(void*) == 8 ? 85 : 0x41));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_byRed) == (sizeof(void*) == 8 ? 86 : 0x42));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_byGreen) == (sizeof(void*) == 8 ? 87 : 0x43));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_byBlue) == (sizeof(void*) == 8 ? 88 : 0x44));
+C_ASSERT(offsetof(SC_StaticCreateEx, m_byFont) == (sizeof(void*) == 8 ? 89 : 0x45));
+C_ASSERT(sizeof(SC_StaticCreateEx) == (sizeof(void*) == 8 ? 96 : 0x48));

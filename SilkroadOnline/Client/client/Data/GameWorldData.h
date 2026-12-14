@@ -37,9 +37,9 @@ struct SGameWorldData
     LWString    strConfigGroupCodeName;     // +28 column 6 (SGameWorldConfigData group)
 };
 
-C_ASSERT(FIELD_OFFSET(SGameWorldData, strWorldCodeName) == 0x04);
-C_ASSERT(FIELD_OFFSET(SGameWorldData, byType) == 0x20);
-C_ASSERT(FIELD_OFFSET(SGameWorldData, wWorldMaxCount) == 0x22);
-C_ASSERT(FIELD_OFFSET(SGameWorldData, wWorldMaxUserCount) == 0x24);
-C_ASSERT(FIELD_OFFSET(SGameWorldData, strConfigGroupCodeName) == 0x28);
-C_ASSERT(sizeof(SGameWorldData) == 0x44);
+C_ASSERT(FIELD_OFFSET(SGameWorldData, strWorldCodeName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(SGameWorldData, byType) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(FIELD_OFFSET(SGameWorldData, wWorldMaxCount) == (sizeof(void*) == 8 ? 42 : 0x22));
+C_ASSERT(FIELD_OFFSET(SGameWorldData, wWorldMaxUserCount) == (sizeof(void*) == 8 ? 44 : 0x24));
+C_ASSERT(FIELD_OFFSET(SGameWorldData, strConfigGroupCodeName) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(sizeof(SGameWorldData) == (sizeof(void*) == 8 ? 80 : 0x44));

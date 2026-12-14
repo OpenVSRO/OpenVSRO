@@ -76,7 +76,7 @@ public:
     virtual int SetExtent(int cx, int cy);
     // slot 23 (0x652B70): on a change: CGWndBase show/hide, RebuildGeometry, the interface's
     // window-count value (0x95), and refresh the interface manager's windows.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 37 (0x652660): geometry changed -> RebuildGeometry.
     virtual void OnGeometryChanged();
 
@@ -231,7 +231,7 @@ public:
     unsigned char   m_by1B9;               // +0x1B9 (ctor 0; read by derived windows)
     unsigned char   m_pad1BA[2];           // +0x1BA
     CInterfaceResource m_resource;         // +0x1BC layout record (child windows by control id)
-    DWORD           m_dw1EC;               // +0x1EC (ctor 0; read by derived windows)
+    DWORD_PTR           m_dw1EC;               // +0x1EC (ctor 0; read by derived windows)
     BOOL            m_bConsumeMouse;       // +0x1F0 mouse messages count as handled (ctor 1)
     DWORD           m_dwBackColor;         // +0x1F4 back colour quad drawn before the text board (0 = none)
     DWORD           m_dwFrontColor;        // +0x1F8 front colour quad drawn after it (0 = none)
@@ -261,29 +261,29 @@ private:
     CIFWnd& operator=(const CIFWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFWnd) == 0x36C);
-C_ASSERT(offsetof(CIFWnd, m_pResizer)           == 0x184);
-C_ASSERT(offsetof(CIFWnd, m_dwStyle)            == 0x188);
-C_ASSERT(offsetof(CIFWnd, m_rcMargins)          == 0x18C);
-C_ASSERT(offsetof(CIFWnd, m_wstrText)           == 0x19C);
-C_ASSERT(offsetof(CIFWnd, m_by1B8)              == 0x1B8);
-C_ASSERT(offsetof(CIFWnd, m_resource)           == 0x1BC);
-C_ASSERT(offsetof(CIFWnd, m_dw1EC)              == 0x1EC);
-C_ASSERT(offsetof(CIFWnd, m_bConsumeMouse)      == 0x1F0);
-C_ASSERT(offsetof(CIFWnd, m_dwBackColor)        == 0x1F4);
-C_ASSERT(offsetof(CIFWnd, m_dwFrontColor)       == 0x1F8);
-C_ASSERT(offsetof(CIFWnd, m_fExtentMulX)        == 0x1FC);
-C_ASSERT(offsetof(CIFWnd, m_fExtentMulY)        == 0x200);
-C_ASSERT(offsetof(CIFWnd, m_dwTooltipAnchor)    == 0x204);
-C_ASSERT(offsetof(CIFWnd, m_bIgnoreParentAlpha) == 0x208);
-C_ASSERT(offsetof(CIFWnd, m_nFadeVisibilityMode)== 0x20C);
-C_ASSERT(offsetof(CIFWnd, m_wstrTooltip)        == 0x210);
-C_ASSERT(offsetof(CIFWnd, m_uvQuad)             == 0x22C);
-C_ASSERT(offsetof(CIFWnd, m_aVertices)          == 0x24C);
-C_ASSERT(offsetof(CIFWnd, m_byProperty)         == 0x33C);
-C_ASSERT(offsetof(CIFWnd, m_bAnimating)         == 0x33D);
-C_ASSERT(offsetof(CIFWnd, m_animSettings)       == 0x340);
-C_ASSERT(offsetof(CIFWnd, m_animFrames)         == 0x35C);
+C_ASSERT(sizeof(CIFWnd) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFWnd, m_pResizer) == (sizeof(void*) == 8 ? 472 : 0x184));
+C_ASSERT(offsetof(CIFWnd, m_dwStyle) == (sizeof(void*) == 8 ? 480 : 0x188));
+C_ASSERT(offsetof(CIFWnd, m_rcMargins) == (sizeof(void*) == 8 ? 484 : 0x18C));
+C_ASSERT(offsetof(CIFWnd, m_wstrText) == (sizeof(void*) == 8 ? 504 : 0x19C));
+C_ASSERT(offsetof(CIFWnd, m_by1B8) == (sizeof(void*) == 8 ? 536 : 0x1B8));
+C_ASSERT(offsetof(CIFWnd, m_resource) == (sizeof(void*) == 8 ? 544 : 0x1BC));
+C_ASSERT(offsetof(CIFWnd, m_dw1EC) == (sizeof(void*) == 8 ? 608 : 0x1EC));
+C_ASSERT(offsetof(CIFWnd, m_bConsumeMouse) == (sizeof(void*) == 8 ? 616 : 0x1F0));
+C_ASSERT(offsetof(CIFWnd, m_dwBackColor) == (sizeof(void*) == 8 ? 620 : 0x1F4));
+C_ASSERT(offsetof(CIFWnd, m_dwFrontColor) == (sizeof(void*) == 8 ? 624 : 0x1F8));
+C_ASSERT(offsetof(CIFWnd, m_fExtentMulX) == (sizeof(void*) == 8 ? 628 : 0x1FC));
+C_ASSERT(offsetof(CIFWnd, m_fExtentMulY) == (sizeof(void*) == 8 ? 632 : 0x200));
+C_ASSERT(offsetof(CIFWnd, m_dwTooltipAnchor) == (sizeof(void*) == 8 ? 636 : 0x204));
+C_ASSERT(offsetof(CIFWnd, m_bIgnoreParentAlpha) == (sizeof(void*) == 8 ? 640 : 0x208));
+C_ASSERT(offsetof(CIFWnd, m_nFadeVisibilityMode) == (sizeof(void*) == 8 ? 644 : 0x20C));
+C_ASSERT(offsetof(CIFWnd, m_wstrTooltip) == (sizeof(void*) == 8 ? 648 : 0x210));
+C_ASSERT(offsetof(CIFWnd, m_uvQuad) == (sizeof(void*) == 8 ? 680 : 0x22C));
+C_ASSERT(offsetof(CIFWnd, m_aVertices) == (sizeof(void*) == 8 ? 712 : 0x24C));
+C_ASSERT(offsetof(CIFWnd, m_byProperty) == (sizeof(void*) == 8 ? 952 : 0x33C));
+C_ASSERT(offsetof(CIFWnd, m_bAnimating) == (sizeof(void*) == 8 ? 953 : 0x33D));
+C_ASSERT(offsetof(CIFWnd, m_animSettings) == (sizeof(void*) == 8 ? 956 : 0x340));
+C_ASSERT(offsetof(CIFWnd, m_animFrames) == (sizeof(void*) == 8 ? 984 : 0x35C));
 
 // 0x653950 (IFWnd.cpp): printf-style formatting (up to 4096 characters) into a function-static wide
 // string; its text, valid until the next call.

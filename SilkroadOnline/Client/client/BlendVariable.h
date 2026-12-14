@@ -90,10 +90,10 @@ public:
     DWORD   m_adwReserved[4];   // never touched (every owner leaves these 16 bytes before its next member)
 };
 
-C_ASSERT(sizeof(BlendVariable<unsigned char>) == 0x24);
-C_ASSERT(sizeof(BlendVariable<float>)         == 0x2C);
-C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_target)    == 0x04);
-C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_current)   == 0x06);
-C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_fDuration) == 0x08);
-C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_fDefaultDuration) == 0x10);
-C_ASSERT(FIELD_OFFSET(BlendVariable<float>, m_fDuration)         == 0x10);
+C_ASSERT(sizeof(BlendVariable<unsigned char>) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(sizeof(BlendVariable<float>)         == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_target)    == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_current)   == (sizeof(void*) == 8 ? 10 : 0x06));
+C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_fDuration) == (sizeof(void*) == 8 ? 12 : 0x08));
+C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_fDefaultDuration) == (sizeof(void*) == 8 ? 20 : 0x10));
+C_ASSERT(FIELD_OFFSET(BlendVariable<float>, m_fDuration)         == (sizeof(void*) == 8 ? 20 : 0x10));

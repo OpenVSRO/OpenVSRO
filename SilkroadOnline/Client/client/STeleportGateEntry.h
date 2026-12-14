@@ -13,5 +13,5 @@ struct STeleportGateEntry
     DWORD   dwValue1C;    // +0x1C
 };
 
-C_ASSERT(offsetof(STeleportGateEntry, dwValue1C) == 0x1C);
-C_ASSERT(sizeof(STeleportGateEntry) == 0x20);
+C_ASSERT(offsetof(STeleportGateEntry, dwValue1C) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(sizeof(STeleportGateEntry) == (sizeof(void*) == 8 ? 40 : 0x20));

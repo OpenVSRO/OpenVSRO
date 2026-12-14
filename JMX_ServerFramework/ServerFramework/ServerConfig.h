@@ -76,6 +76,8 @@ enum { SERVER_CONFIG_TOKEN_SIZE = 1024 };
 // Returns false when the file cannot be opened or a copy into a fixed buffer fails, true
 // otherwise (also when parsing stops early).
 bool ServerConfig_Load();
+// Optional instance identity. Zero means the legacy single-body mode.
+bool ServerConfig_ReadMyPort(WORD* port);
 
 #ifdef JMX_FRAMEWORK_2011
 // ServerConfig_FindExtraValue (AgentServer 0x40d840): value of the key in

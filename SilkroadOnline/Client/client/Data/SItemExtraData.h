@@ -32,6 +32,6 @@ struct SItemExtraData
     DataStreamMap   m_mapP;     // +0x0C the streams of TARGET_P
     DataStreamMap   m_mapAll;   // +0x18 every stream (owned); inlined accessor 0x82D4C0
 };
-C_ASSERT(offsetof(SItemExtraData, m_mapP)   == 0x0C);
-C_ASSERT(offsetof(SItemExtraData, m_mapAll) == 0x18);
-C_ASSERT(sizeof(SItemExtraData) == 0x24);
+C_ASSERT(offsetof(SItemExtraData, m_mapP) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SItemExtraData, m_mapAll) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(sizeof(SItemExtraData) == (sizeof(void*) == 8 ? 48 : 0x24));

@@ -67,7 +67,7 @@ public:
     virtual char OnCreate(int nParam);
     // slot 23 (0x7CE550): the content controls shown / hidden (the action buttons by their states). The
     // tile itself is not shown or hidden (CIFWnd's SetVisible is not called).
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x7CE460
@@ -134,16 +134,16 @@ private:
     CIFItemMallShopSlot& operator=(const CIFItemMallShopSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallShopSlot) == 0x578);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_byKind)          == 0x36C);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pItem)           == 0x370);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_PreviewItem)     == 0x378);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pPackageItem)    == 0x548);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pIcon)           == 0x550);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pName)           == 0x554);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pPrice)          == 0x558);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_apActionButtons) == 0x55C);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_abyActionState)  == 0x570);
+C_ASSERT(sizeof(CIFItemMallShopSlot) == (sizeof(void*) == 8 ? 1656 : 0x578));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_byKind) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_pItem) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_PreviewItem) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_pPackageItem) == (sizeof(void*) == 8 ? 1568 : 0x548));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_pIcon) == (sizeof(void*) == 8 ? 1584 : 0x550));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_pName) == (sizeof(void*) == 8 ? 1592 : 0x554));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_pPrice) == (sizeof(void*) == 8 ? 1600 : 0x558));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_apActionButtons) == (sizeof(void*) == 8 ? 1608 : 0x55C));
+C_ASSERT(offsetof(CIFItemMallShopSlot, m_abyActionState) == (sizeof(void*) == 8 ? 1648 : 0x570));
 
 // 0x00EEC488: the CIFItemMallShopSlot runtime-class record (defined in CIFItemMallShopSlot.cpp).
 extern SGWndRuntimeClass g_CIFItemMallShopSlotRuntimeClass;

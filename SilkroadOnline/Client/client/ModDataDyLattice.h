@@ -18,4 +18,4 @@ struct ModDataDyLattice : public IModData
     virtual int DeserializePayload(SModDataArchive* ar);
 };
 
-C_ASSERT(sizeof(ModDataDyLattice) == 0x24);
+C_ASSERT(sizeof(ModDataDyLattice) == (sizeof(void*) == 8 ? 40 : 0x24));

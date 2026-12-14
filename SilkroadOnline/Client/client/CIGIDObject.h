@@ -181,32 +181,32 @@ private:
 extern LMap<DWORD, CIGIDObject*>::Type g_sHashGID;
 extern LHashMap<LWString, DWORD>::Type g_sHashGIDByName;
 
-C_ASSERT(sizeof(CClassLink<CIGIDObject>) == 0x10);
-C_ASSERT(sizeof(CIGIDObject) == 0x254);
+C_ASSERT(sizeof(CClassLink<CIGIDObject>) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(CIGIDObject) == (sizeof(void*) == 8 ? 752 : 0x254));
 
 // 0x00EEF62C: the CIGIDObject runtime-class record (defined in CIGIDObject.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIGIDObjectRuntimeClass;
-C_ASSERT(offsetof(CIGIDObject, m_gidLink)           == 0xDC);
-C_ASSERT(offsetof(CIGIDObject, m_bSpawnedNew)       == 0xEC);
-C_ASSERT(offsetof(CIGIDObject, m_dwDisplayFlags)    == 0xF0);
-C_ASSERT(offsetof(CIGIDObject, m_bySpawnType)       == 0xF4);
-C_ASSERT(offsetof(CIGIDObject, m_dwGID)             == 0xF8);
-C_ASSERT(offsetof(CIGIDObject, m_wSpawnRegionId)    == 0xFC);
-C_ASSERT(offsetof(CIGIDObject, m_vSpawnPos)         == 0x100);
-C_ASSERT(offsetof(CIGIDObject, m_fSpawnAngle)       == 0x10C);
-C_ASSERT(offsetof(CIGIDObject, m_strName)           == 0x110);
-C_ASSERT(offsetof(CIGIDObject, m_nameFont)        == 0x12C);
-C_ASSERT(offsetof(CIGIDObject, m_strTitle)          == 0x194);
-C_ASSERT(offsetof(CIGIDObject, m_titleFont)       == 0x1B0);
-C_ASSERT(offsetof(CIGIDObject, m_fUnknown218)       == 0x218);
-C_ASSERT(offsetof(CIGIDObject, m_dwRefObjId)        == 0x21C);
-C_ASSERT(offsetof(CIGIDObject, m_pRefObj)           == 0x220);
-C_ASSERT(offsetof(CIGIDObject, m_pOrgRefObj)        == 0x224);
-C_ASSERT(offsetof(CIGIDObject, m_fModelHeight)      == 0x228);
-C_ASSERT(offsetof(CIGIDObject, m_blend22C)         == 0x22C);
-C_ASSERT(offsetof(CIGIDObject, m_fDistanceToPlayer) == 0x24C);
-C_ASSERT(offsetof(CIGIDObject, m_dwUnknown250)      == 0x250);
+C_ASSERT(offsetof(CIGIDObject, m_gidLink) == (sizeof(void*) == 8 ? 304 : 0xDC));
+C_ASSERT(offsetof(CIGIDObject, m_bSpawnedNew) == (sizeof(void*) == 8 ? 336 : 0xEC));
+C_ASSERT(offsetof(CIGIDObject, m_dwDisplayFlags) == (sizeof(void*) == 8 ? 340 : 0xF0));
+C_ASSERT(offsetof(CIGIDObject, m_bySpawnType) == (sizeof(void*) == 8 ? 344 : 0xF4));
+C_ASSERT(offsetof(CIGIDObject, m_dwGID) == (sizeof(void*) == 8 ? 348 : 0xF8));
+C_ASSERT(offsetof(CIGIDObject, m_wSpawnRegionId) == (sizeof(void*) == 8 ? 352 : 0xFC));
+C_ASSERT(offsetof(CIGIDObject, m_vSpawnPos) == (sizeof(void*) == 8 ? 356 : 0x100));
+C_ASSERT(offsetof(CIGIDObject, m_fSpawnAngle) == (sizeof(void*) == 8 ? 368 : 0x10C));
+C_ASSERT(offsetof(CIGIDObject, m_strName) == (sizeof(void*) == 8 ? 376 : 0x110));
+C_ASSERT(offsetof(CIGIDObject, m_nameFont) == (sizeof(void*) == 8 ? 408 : 0x12C));
+C_ASSERT(offsetof(CIGIDObject, m_strTitle) == (sizeof(void*) == 8 ? 528 : 0x194));
+C_ASSERT(offsetof(CIGIDObject, m_titleFont) == (sizeof(void*) == 8 ? 560 : 0x1B0));
+C_ASSERT(offsetof(CIGIDObject, m_fUnknown218) == (sizeof(void*) == 8 ? 680 : 0x218));
+C_ASSERT(offsetof(CIGIDObject, m_dwRefObjId) == (sizeof(void*) == 8 ? 684 : 0x21C));
+C_ASSERT(offsetof(CIGIDObject, m_pRefObj) == (sizeof(void*) == 8 ? 688 : 0x220));
+C_ASSERT(offsetof(CIGIDObject, m_pOrgRefObj) == (sizeof(void*) == 8 ? 696 : 0x224));
+C_ASSERT(offsetof(CIGIDObject, m_fModelHeight) == (sizeof(void*) == 8 ? 704 : 0x228));
+C_ASSERT(offsetof(CIGIDObject, m_blend22C) == (sizeof(void*) == 8 ? 708 : 0x22C));
+C_ASSERT(offsetof(CIGIDObject, m_fDistanceToPlayer) == (sizeof(void*) == 8 ? 740 : 0x24C));
+C_ASSERT(offsetof(CIGIDObject, m_dwUnknown250) == (sizeof(void*) == 8 ? 744 : 0x250));
 
 // 0x4FB510 (index name SetActiveIdAndRefreshList; a free function): make wRegionId the origin region of
 // the world coordinates (g_wOriginRegionId, the world's current region) and recompute the world

@@ -29,7 +29,7 @@ public:
     // vtable slot 1 (0xBF9950) — overrides CPrim::OnQueryName: store the source path into m_name (base),
     // then open the .bmt archive named by pNamePath, verify the header, read the material count and load
     // each child material into m_elements. Returns 1 on success, 0 on failure.
-    virtual int OnQueryName(void* pNamePath, int nContext);
+    virtual int OnQueryName(void* pNamePath, INT_PTR nContext);
 
     // 0xBF8D60: linear search of m_elements for the material whose name (its resource info string)
     // case-insensitively equals pszName. Returns the 0-based index, or -1 when absent. Non-virtual.
@@ -51,4 +51,4 @@ public:
     int Save();
 };
 
-C_ASSERT(sizeof(CPrimMtrlSet) == 0x38);
+C_ASSERT(sizeof(CPrimMtrlSet) == (sizeof(void*) == 8 ? 72 : 0x38));

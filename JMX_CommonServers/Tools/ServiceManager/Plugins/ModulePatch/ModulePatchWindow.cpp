@@ -1,5 +1,6 @@
 #include "BSNet/SessionEvent.h"
 #include "ModulePatchWindow.h"
+#include "project/win32_ui_compat.h"
 #include "ServerFramework/GdiUtil.h"
 #include "Tools/ServiceManager/Framework/WindowClass.h"
 #include "ThirdParty/zlib-1.1.4/zlib.h"
@@ -23,6 +24,21 @@ namespace
     };
 
     const char WindowName[] = "CModulePatchWindow";
+    const UINT PrepareTimer = 0x7351;
+
+    std::string PatchDirectory(const char* configured)
+    {
+        char path[MAX_PATH], full[MAX_PATH];
+        if (configured[0] == '\\' || (strlen(configured)>1 && configured[1]==':'))
+            strcpy_s(path,configured);
+        else {
+            GetModuleFileNameA(NULL,path,MAX_PATH);
+            char* slash=strrchr(path,'\\'); if(slash)slash[1]=0;
+            strcat_s(path,configured);
+        }
+        DWORD length=GetFullPathNameA(path,MAX_PATH,full,NULL);
+        return length && length<MAX_PATH ? full : "";
+    }
 
     const char* ReadSetting(const sSMCSetting* settings, const char* key, const char* fallback)
     {
@@ -122,7 +138,8 @@ CWin32Control_Static::~CWin32Control_Static()
 // 0x10001250
 CModulePatchWindow::CModulePatchWindow()
     : m_net(NULL), m_arch(NULL), m_instance(NULL), m_font(NULL),
-      m_moduleID(0), m_contentID(0), m_pack(true), m_activeFileSession(0)
+      m_moduleID(0), m_contentID(0), m_pack(true), m_activeFileSession(0),
+      m_preparing(false), m_prepared(false), m_prepareTick(0)
 {
 }
 
@@ -145,8 +162,8 @@ bool CModulePatchWindow::Create(const sPluginCreateInfo& info)
     m_net = info.pNet;
     m_arch = info.pArch;
     m_instance = info.hPlugin;
-    m_source = ReadSetting(info.pSetting, "SrcPath", "D:\\Work\\NetFramework\\Bin\\patchupload_silkroad");
-    m_destination = ReadSetting(info.pSetting, "DestPath", "D:\\Work\\NetFramework\\Bin");
+    m_source = PatchDirectory(ReadSetting(info.pSetting, "SrcPath", ".\\Patch_Internal"));
+    m_destination = PatchDirectory(ReadSetting(info.pSetting, "DestPath", ".\\Patch_Internal_Comp"));
 
     RECT initial = {0, 0, 10, 10};
     if (!SMC_RegisterWindowClass(m_instance, NULL, WindowName, GetSysColorBrush(COLOR_BTNFACE)) ||
@@ -160,12 +177,13 @@ bool CModulePatchWindow::Create(const sPluginCreateInfo& info)
     InsertMsgHandler(WM_PAINT, &CModulePatchWindow::OnPaint);
     InsertMsgHandler(WM_SIZE, &CModulePatchWindow::OnSize);
     InsertMsgHandler(WM_NOTIFY, &CModulePatchWindow::OnNotify);
+    InsertMsgHandler(WM_TIMER, &CModulePatchWindow::OnPrepareTimer);
     InsertCommandHandler(ReadPatch, &CModulePatchWindow::OnReadPatchData);
     InsertCommandHandler(ClearUnknown, &CModulePatchWindow::OnClearUnknown);
     InsertCommandHandler(AnalyzePatch, &CModulePatchWindow::OnAnalyze);
     InsertCommandHandler(StartUpload, &CModulePatchWindow::OnStartUpload);
 
-    m_font = CreateFontA(14, 0, 0, 0, 0, FALSE, FALSE, FALSE, DEFAULT_CHARSET, 0, 0, 0, 0, "arial");
+    m_font = CreateFontA(15, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
     const char* fields[] = { "ModuleName", "ContentID", "Latest Version", "Patch Version" };
     const RECT labels[] = {
         {205, 7, 285, 27}, {205, 27, 285, 47}, {400, 7, 500, 27}, {400, 27, 500, 47}
@@ -187,7 +205,7 @@ bool CModulePatchWindow::Create(const sPluginCreateInfo& info)
                                   WS_EX_STATICEDGE, 4100, 568, 5, 100, 20);
     MakeControl(m_description, m_hWnd, m_instance, m_font, "EDIT", "",
                                 WS_EX_STATICEDGE, 4101, 568, 25, 100, 20);
-    const char* actions[] = { "Read Patch Data", "Clear UnknownGroup", "Analyze Patch Data", "Start Upload" };
+    const char* actions[] = { "Read patch files", "Remove unknown", "Analyze changes", "Upload patch" };
     for (int index = 0; index < _countof(actions); ++index)
         MakeControl(m_buttons[index], m_hWnd, m_instance, m_font, "BUTTON", actions[index],
                                        WS_EX_STATICEDGE, ReadPatch + index, 205 + index * 180, 50, 130, 20);
@@ -202,13 +220,14 @@ bool CModulePatchWindow::Create(const sPluginCreateInfo& info)
     SMLog(SM_LOG_NOTIFY, "DestPath : ^2%s", m_destination.c_str());
     m_fileTransfer.m_pEngine = g_pBSNet;
     m_fileTransfer.m_dwFlags = FILETRANS_FLAG_SEND;
-    // BUG(SMCMP-001): AL is zero even after the successful setup.
-    return false;
+    return true;
 }
 
 // 0x10002430
 void CModulePatchWindow::Destroy()
 {
+    KillTimer(m_hWnd,PrepareTimer);
+    m_preparing=false; m_prepared=false;
     m_versions.clear();
     m_originalFiles.clear();
     m_localFiles.clear();
@@ -225,6 +244,12 @@ LRESULT CModulePatchWindow::OnPaint(WPARAM, LPARAM)
     const HDC dc = BeginPaint(m_hWnd, &paint);
     RECT client;
     GetClientRect(&client);
+    int available=client.right-220;
+    if(available<320)available=320;
+    int buttonWidth=(available-30)/4;
+    for(int i=0;i<4;++i)MoveWindow(m_buttons[i].GetHWnd(),205+i*(buttonWidth+10),52,buttonWidth,28,TRUE);
+    for(int i=0;i<3;++i)ShowWindow(m_arrows[i].GetHWnd(),SW_HIDE);
+    MoveWindow(m_description.GetHWnd(),568,25,client.right>580?client.right-580:100,22,TRUE);
     const COLORREF color = GetSysColor(COLOR_BTNFACE);
     Gdi_DrawRectFillOutline(dc, &client, color, color);
     EndPaint(m_hWnd, &paint);
@@ -237,9 +262,9 @@ LRESULT CModulePatchWindow::OnSize(WPARAM, LPARAM)
     RECT client;
     GetClientRect(&client);
     MoveWindow(m_modules.GetHWnd(), 0, 0, 200, client.bottom, TRUE);
-    MoveWindow(m_groups.GetHWnd(), 205, 80, 298, 150, TRUE);
-    MoveWindow(m_directories.GetHWnd(), 205, 235, 298, client.bottom - 235, TRUE);
-    MoveWindow(m_files.GetHWnd(), 505, 80, client.right - 505, client.bottom - 80, TRUE);
+    MoveWindow(m_groups.GetHWnd(), 205, 92, 286, 150, TRUE);
+    MoveWindow(m_directories.GetHWnd(), 205, 250, 286, client.bottom>250?client.bottom-250:1, TRUE);
+    MoveWindow(m_files.GetHWnd(), 505, 92, client.right>505?client.right-505:1, client.bottom>92?client.bottom-92:1, TRUE);
     Update();
     return 0;
 }
@@ -353,8 +378,13 @@ LRESULT CModulePatchWindow::OnNotify(WPARAM control, LPARAM notification)
 // 0x10002FC0
 void CModulePatchWindow::Prepare(BYTE module, BYTE content, bool pack)
 {
-    if (!content)
+    if (!content || m_preparing || m_activeFileSession)
         return;
+    const CERT_MODULE* selected=m_arch->FindModuleByID(module);
+    if (!selected || !m_net->IsConnected()) {
+        SMLog(SM_LOG_FATAL,"Cannot prepare patch: select a valid module and connect to GlobalManager.");
+        return;
+    }
     const CERT_MODULE* download = m_arch->FindModuleByName("DownloadServer");
     const ServerBodyList& bodies = *m_arch->GetServerBodyList();
     for (ServerBodyList::const_iterator it = bodies.begin(); it != bodies.end(); ++it)
@@ -366,17 +396,33 @@ void CModulePatchWindow::Prepare(BYTE module, BYTE content, bool pack)
     m_moduleID = module;
     m_contentID = content;
     m_pack = pack;
+    m_prepared=false;
     SMLog(SM_LOG_NOTIFY, "start prepare patch : name : ^4%s ^0content id : ^4%d",
           m_arch->FindModuleByID(module)->szName, content);
     CMsg* msg = m_net->AllocMsg(RequestPrepare);
     *msg << module << content;
-    m_net->SendMsg(msg);
+    m_preparing=m_net->SendMsg(msg);
+    m_prepareTick=GetTickCount();
+    if (!m_preparing) { SetButtons(true,false,false,false); return; }
+    SetTimer(m_hWnd,PrepareTimer,1000,NULL);
     SetButtons(false, false, false, false);
+}
+
+LRESULT CModulePatchWindow::OnPrepareTimer(WPARAM id, LPARAM)
+{
+    if (id==PrepareTimer && m_preparing &&
+        (!m_net->IsConnected() || GetTickCount()-m_prepareTick>30000)) {
+        KillTimer(m_hWnd,PrepareTimer);m_preparing=false;
+        SetButtons(true,false,false,false);
+        SMLog(SM_LOG_FATAL,"Patch preparation timed out or disconnected. Reconnect and retry Read Patch Data.");
+    }
+    return 0;
 }
 
 // 0x100031C0
 void CModulePatchWindow::ReadPreparedPatch(CMassiveMsg& msg)
 {
+    m_preparing=false; KillTimer(m_hWnd,PrepareTimer);
     BYTE result;
     msg >> result;
     if (result == 2)
@@ -385,6 +431,7 @@ void CModulePatchWindow::ReadPreparedPatch(CMassiveMsg& msg)
         const char* errors[] = { "", "another user patch in progress", "front server prepare patch fail", "DB error" };
         if (result > 0 && result < _countof(errors))
             SMLog(SM_LOG_FATAL, "cannot prepare patch : ^4%s", errors[result]);
+        m_prepared=false; SetButtons(true,false,false,false);
         return;
     }
     for (Versions::iterator it = m_versions.begin(); it != m_versions.end(); )
@@ -425,6 +472,7 @@ void CModulePatchWindow::ReadPreparedPatch(CMassiveMsg& msg)
     m_files.Clear();
     m_directories.Clear();
     m_groups.Reset();
+    m_prepared=true;
     SetButtons(true, false, false, false);
 }
 
@@ -515,6 +563,11 @@ void CModulePatchWindow::ScanPatchFiles(unsigned& directories)
 
 LRESULT CModulePatchWindow::OnReadPatchData(WPARAM, LPARAM)
 {
+    if (!m_prepared) { Prepare(m_moduleID,m_contentID,m_pack); return 0; }
+    DWORD attributes=GetFileAttributesA(m_source.c_str());
+    if (attributes==INVALID_FILE_ATTRIBUTES || !(attributes&FILE_ATTRIBUTE_DIRECTORY)) {
+        SMLog(SM_LOG_FATAL,"Patch source folder does not exist: %s",m_source.c_str()); return 0;
+    }
     m_localFiles.clear();
     m_directories.Clear();
     m_groups.Reset();
@@ -688,6 +741,8 @@ void CModulePatchWindow::ReceiveResult(CMsg& msg)
                                 "service operating", "recording db failed" };
         if (reason > 0 && reason < _countof(errors))
             SMLog(SM_LOG_FATAL, "^2patch failed ^0: ^4%s", errors[reason]);
+        m_activeFileSession=0; m_transfers.clear();
+        SetButtons(true,false,false,!m_localFiles.empty());
     }
 }
 

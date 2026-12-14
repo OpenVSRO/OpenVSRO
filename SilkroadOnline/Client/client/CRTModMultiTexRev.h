@@ -29,15 +29,15 @@ public:
     virtual ~CRTModMultiTexRev();    // real dtor 0xC831E0; scalar-deleting thunk 0xC83270 (slot 0)
 
     // slot 1 (0xC83290): store the base parameters, then copy the mesh's name into m_name2.
-    virtual int Initialize(int param0C, int context08, int param10, int param04, int param14);
+    virtual int Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14);
 
     // slot 4 (0xC83160): render pass. Allocates the stage token, lazily loads the detail texture, runs
     // the selected apply callback, binds the resolved sampler to stage 0, and sets the pass flags.
-    virtual int Reserved04(int id, int param2, int* pStateFlags);
+    virtual INT_PTR Reserved04(int id, INT_PTR param2, int* pStateFlags);
 
     // slot 5 (0xC83020): render teardown. Unbinds the sampler, runs the selected teardown callback, and
     // releases the stage token.
-    virtual int Reserved05(int id, int* pStateFlags);
+    virtual INT_PTR Reserved05(int id, int* pStateFlags);
 
     // 0xC82F10 (non-virtual): release the loaded detail-texture resource back to the manager.
     void ReleaseResource();
@@ -58,9 +58,9 @@ public:
     StageFn m_pTeardown[2];    // +0x6C, +0x70
 };
 
-C_ASSERT(offsetof(CRTModMultiTexRev, m_stage)          == 0x40);
-C_ASSERT(offsetof(CRTModMultiTexRev, m_pDetailTexture) == 0x44);
-C_ASSERT(offsetof(CRTModMultiTexRev, m_name2)          == 0x48);
-C_ASSERT(offsetof(CRTModMultiTexRev, m_pApply)         == 0x64);
-C_ASSERT(offsetof(CRTModMultiTexRev, m_pTeardown)      == 0x6C);
-C_ASSERT(sizeof(CRTModMultiTexRev) == 0x74);
+C_ASSERT(offsetof(CRTModMultiTexRev, m_stage) == (sizeof(void*) == 8 ? 88 : 0x40));
+C_ASSERT(offsetof(CRTModMultiTexRev, m_pDetailTexture) == (sizeof(void*) == 8 ? 96 : 0x44));
+C_ASSERT(offsetof(CRTModMultiTexRev, m_name2) == (sizeof(void*) == 8 ? 104 : 0x48));
+C_ASSERT(offsetof(CRTModMultiTexRev, m_pApply) == (sizeof(void*) == 8 ? 136 : 0x64));
+C_ASSERT(offsetof(CRTModMultiTexRev, m_pTeardown) == (sizeof(void*) == 8 ? 152 : 0x6C));
+C_ASSERT(sizeof(CRTModMultiTexRev) == (sizeof(void*) == 8 ? 168 : 0x74));

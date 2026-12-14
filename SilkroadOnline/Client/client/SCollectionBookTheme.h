@@ -16,6 +16,6 @@ struct SCollectionBookTheme
     DWORD       dwValue58;      // +58 column 7
 };
 
-C_ASSERT(FIELD_OFFSET(SCollectionBookTheme, str3C) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SCollectionBookTheme, dwValue58) == 0x58);
-C_ASSERT(sizeof(SCollectionBookTheme) == 0x5C);
+C_ASSERT(FIELD_OFFSET(SCollectionBookTheme, str3C) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(FIELD_OFFSET(SCollectionBookTheme, dwValue58) == (sizeof(void*) == 8 ? 104 : 0x58));
+C_ASSERT(sizeof(SCollectionBookTheme) == (sizeof(void*) == 8 ? 112 : 0x5C));

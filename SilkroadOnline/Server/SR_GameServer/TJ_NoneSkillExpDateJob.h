@@ -40,9 +40,9 @@ public:
     DWORD   m_dwInterval;   // +1C 3600
 };
 
-C_ASSERT(FIELD_OFFSET(CTJ_NoneSkillExpDateJob, m_bActive) == 0x14);
+C_ASSERT(FIELD_OFFSET(CTJ_NoneSkillExpDateJob, m_bActive) == (sizeof(void*) == 8 ? 40 : 0x14));
 
-C_ASSERT(sizeof(CTJ_NoneSkillExpDateJob) == 0x20);
+C_ASSERT(sizeof(CTJ_NoneSkillExpDateJob) == (sizeof(void*) == 8 ? 56 : 0x20));
 
 extern CChunkAllocatorST<CTJ_NoneSkillExpDateJob> g_TJNoneSkillExpDateJobPool;    // 0xD15AB8
 

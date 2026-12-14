@@ -29,5 +29,5 @@ struct SBlockCacheHandle
     SBlockCache*    pBlock;     // +0x04 NULL: none held
 };
 
-C_ASSERT(offsetof(SBlockCacheHandle, pBlock) == 4);
-C_ASSERT(sizeof(SBlockCacheHandle) == 8);
+C_ASSERT(offsetof(SBlockCacheHandle, pBlock) == (sizeof(void*) == 8 ? 8 : 4));
+C_ASSERT(sizeof(SBlockCacheHandle) == (sizeof(void*) == 8 ? 16 : 8));

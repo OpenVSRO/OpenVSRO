@@ -49,4 +49,4 @@ protected:
     UINT            m_NumEntriesAllocated;  // +14
 };
 
-C_ASSERT(sizeof(CArrayList) == 0x18);
+C_ASSERT(sizeof(CArrayList) == (sizeof(void*) == 8 ? 40 : 0x18));

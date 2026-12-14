@@ -70,8 +70,8 @@ private:
     CIFMallEventPopup& operator=(const CIFMallEventPopup&); // not defined
 };
 
-C_ASSERT(sizeof(CIFMallEventPopup) == 0x4EC);
-C_ASSERT(offsetof(CIFMallEventPopup, m_record) == 0x428);
+C_ASSERT(sizeof(CIFMallEventPopup) == (sizeof(void*) == 8 ? 1504 : 0x4EC));
+C_ASSERT(offsetof(CIFMallEventPopup, m_record) == (sizeof(void*) == 8 ? 1280 : 0x428));
 
 // 0x00EEC4C8: the CIFMallEventPopup runtime-class record (defined in CIFMallEventPopup.cpp).
 extern SGWndRuntimeClass g_CIFMallEventPopupRuntimeClass;

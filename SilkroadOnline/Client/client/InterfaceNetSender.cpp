@@ -1,3 +1,4 @@
+#include "FmnTidGroupMapRecord.h"
 #include "NavMesh_new/RegionManagerBody.h"   // (winsock2.h before windows.h, as the other CIGIDObject users)
 #include "CInterfaceNetSender.h"
 #include "BSLib/BSDebug.h"                      // BSAssertDialog
@@ -48,6 +49,7 @@
 #include "Landscape/MapEngine/SWorld.h"         // g_World (accessor 0x9EDD60 inlined)
 #include <d3dx9math.h>                          // D3DXVec3Normalize
 #include "CCObjAnimation.h"              // ScreenToWorldRay (0xA5ADE0)
+#include "FmnTidGroupMapRecord.h"               // SFmnTidGroupMapRecord
 
 // 0x00EECBF4: the sender (constructed by the static initializer 0xD74300).
 CInterfaceNetSender g_InterfaceNetSender;
@@ -1813,8 +1815,8 @@ void CInterfaceNetSender::SendLetter(LWString* pAddressee, LWString* pText)
     const LWString strName = SanitizeQuotesAndSemicolon(*pAddressee);
     const LWString strText = SanitizeQuotesAndSemicolon(*pText);
     // A '*' name is a job suit's (the letter is refused).
-    // BUG(CL-2043): the test asks whether the TEXT is empty instead of the addressee.
-    if ( !strText.empty() && pAddressee->substr(0, 1) == L"*" )
+    // Not in the original (fix): the original tested whether the TEXT was empty instead of the addressee.
+    if ( !pAddressee->empty() && pAddressee->substr(0, 1) == L"*" )
     {
         g_pCGInterface->ShowSystemMessageByType(0, g_TextStringManager.GetText(L"UIIT_MSG_MEMO_NOTUSE_JOB")->c_str());
         return;
@@ -1910,8 +1912,8 @@ void CInterfaceNetSender::SendStallUpdate(BYTE byType, BYTE bySlot, BYTE byInven
             g_pCGInterface->ShowSystemMessage(10, TEXT_STALL_ITEM_NOT_SELLABLE, SYSTEM_TEXT_COLOR, 0, 1);
             return;
         }
-        // BUG(CL-2035): the address of the type group record is sent, not its id.
-        dwTypeGroup = reinterpret_cast<DWORD>(pGroup);
+        // Send the table group ID used by the server, never the local record address.
+        dwTypeGroup = static_cast<DWORD>(pGroup->nTidGroupID);
     }
     if ( !BeginNetRequest(OPCODE_STALL_UPDATE, FALSE) )
         return;
@@ -2068,6 +2070,8 @@ void CInterfaceNetSender::RequestActionOnTarget(DWORD dwSkillId, int bFromQuickB
     target.x = target.y = target.z = 0.0f;
 
     CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId);
+    if (!pSkill)
+        return;
     if ( g_pCGInterface->m_pSkillCoolTime->GetSkillRemainingTime(dwSkillId) )
     {
         ShowSkillMessage(TEXT_SKILL_COOLING_DOWN);

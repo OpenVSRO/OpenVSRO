@@ -34,6 +34,6 @@ struct SLOD
 
 C_ASSERT(FIELD_OFFSET(SLOD, nTiles)       == 0x001);
 C_ASSERT(FIELD_OFFSET(SLOD, pAlphaAtlas)  == 0x002);
-C_ASSERT(FIELD_OFFSET(SLOD, aTile)        == 0x006);
-C_ASSERT(FIELD_OFFSET(SLOD, pIndexBuffer) == 0x12C);
-C_ASSERT(sizeof(SLOD) == 304);
+C_ASSERT(FIELD_OFFSET(SLOD, aTile) == (sizeof(void*) == 8 ? 10 : 0x006));
+C_ASSERT(FIELD_OFFSET(SLOD, pIndexBuffer) == (sizeof(void*) == 8 ? 304 : 0x12C));
+C_ASSERT(sizeof(SLOD) == (sizeof(void*) == 8 ? 312 : 304));

@@ -46,6 +46,6 @@ public:
     EntriesByTypeID     m_mapByTypeID[CATEGORY_COUNT];          // +A0
 };
 
-C_ASSERT(sizeof(CItemEffect::EntriesByName) == 0x28);
-C_ASSERT(FIELD_OFFSET(CItemEffect, m_mapByTypeID) == 0xA0);
-C_ASSERT(sizeof(CItemEffect) == 0xD0);
+C_ASSERT(sizeof(CItemEffect::EntriesByName) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(FIELD_OFFSET(CItemEffect, m_mapByTypeID) == (sizeof(void*) == 8 ? 256 : 0xA0));
+C_ASSERT(sizeof(CItemEffect) == (sizeof(void*) == 8 ? 320 : 0xD0));

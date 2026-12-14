@@ -28,10 +28,14 @@ void CEEOneCommand::RebuildCommands()
         return;
 
     int nIndex = 0;
-    for (float fFrame = (float)nFirst; fFrame <= (double)nLast; fFrame += fStep)
+    for (double fFrame = nFirst; fFrame <= nLast; fFrame += fStep)
     {
-        IEECommand*& pSlot = m_frameCommands[(int)fFrame];
-        pSlot = m_record.CreateCommand();
-        pSlot->m_nIndex = nIndex++;
+        IEECommand* pCommand = m_record.CreateCommand();
+        if (!pCommand)
+            continue;
+        IEECommand*& pSlot = m_frameCommands[static_cast<size_t>(fFrame)];
+        free(pSlot);
+        pSlot = pCommand;
+        pCommand->m_nIndex = nIndex++;
     }
 }

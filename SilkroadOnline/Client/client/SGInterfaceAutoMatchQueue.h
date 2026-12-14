@@ -25,5 +25,5 @@ struct SGInterfaceAutoMatchQueue
     LVector<DWORD>::Type vecIds;          // +0x08 the party registration ids to try, ten at most
 };
 
-C_ASSERT(sizeof(SGInterfaceAutoMatchQueue) == 0x18);
+C_ASSERT(sizeof(SGInterfaceAutoMatchQueue) == (sizeof(void*) == 8 ? 32 : 0x18));
 C_ASSERT(offsetof(SGInterfaceAutoMatchQueue, vecIds) == 0x08);

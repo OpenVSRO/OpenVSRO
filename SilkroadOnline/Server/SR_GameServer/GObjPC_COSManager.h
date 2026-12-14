@@ -66,10 +66,10 @@ public:
     // AQ_COSManipulator (FALSE when it cannot be posted, the entry stays), other kinds assert.
     // Then the COS leaves (OnCOSLeave with bKeepCOS) and the entry is destroyed; TRUE.
     // dwUnused is not read.
-    BOOL ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, DWORD dwUnused);
+    BOOL ReleaseCOS(COSData* pData, BOOL bKeepCOS, BYTE byKind, DWORD_PTR dwUnused);
     // sub_4FAA60 (__stdcall; CGObjPC::vf330): an AQ_COSManipulator of kind 3 (load) for the
     // target and the subject; FALSE when it cannot be posted.
-    BOOL PostLoadJob(DWORD dwTarget, DWORD dwSubject);
+    BOOL PostLoadJob(DWORD dwTarget, DWORD_PTR dwSubject);
     // sub_4FAAB0 (__fastcall; CGObjPC::vf330, sub_511A60): the pet goes back into its item:
     // state bit 1 cleared (its dirty bit too), a job of kind 4, the COS leaves, the entry is
     // removed and destroyed, the job posted and logged (0xD4). FALSE when the job fails.
@@ -105,7 +105,7 @@ public:
     BYTE OnCOSLeave(COSData* pData, BOOL bKeepCOS);
     // sub_4FBE20 (manager in edi; PC::RelaseCOS, sub_4EC750, sub_511E00): the entry of the ID
     // (+4C first) is removed and released (ReleaseCOS); FALSE without one.
-    BOOL ReleaseCOSByID(DWORD dwGameID, BOOL bKeepCOS, BYTE byKind, DWORD dwUnused);
+    BOOL ReleaseCOSByID(DWORD dwGameID, BOOL bKeepCOS, BYTE byKind, DWORD_PTR dwUnused);
     // sub_4FBED0 (data in edi, manager in ecx; NoOp_4): the pet data goes to +40 (asserted and
     // FALSE when its ID is there already).
     BOOL AddPetData(CharData* pData);

@@ -107,17 +107,17 @@ private:
     CIFTileWnd& operator=(const CIFTileWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTileWnd) == 0x7B0);
+C_ASSERT(sizeof(CIFTileWnd) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
 
 // 0x00EECBD4: the CIFTileWnd runtime-class record (defined in CIFTileWnd.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIFTileWndRuntimeClass;
-C_ASSERT(offsetof(CIFTileWnd, m_bTileFlag)      == 0x36C);
-C_ASSERT(offsetof(CIFTileWnd, m_apCornerTex)    == 0x370);
-C_ASSERT(offsetof(CIFTileWnd, m_apEdgeTex)      == 0x380);
-C_ASSERT(offsetof(CIFTileWnd, m_astrCornerName) == 0x390);
-C_ASSERT(offsetof(CIFTileWnd, m_astrEdgeName)   == 0x400);
-C_ASSERT(offsetof(CIFTileWnd, m_aCornerQuad)    == 0x470);
-C_ASSERT(offsetof(CIFTileWnd, m_aEdgeQuad)      == 0x5F0);
-C_ASSERT(offsetof(CIFTileWnd, m_aCornerSize)    == 0x770);
-C_ASSERT(offsetof(CIFTileWnd, m_aEdgeSize)      == 0x790);
+C_ASSERT(offsetof(CIFTileWnd, m_bTileFlag) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFTileWnd, m_apCornerTex) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFTileWnd, m_apEdgeTex) == (sizeof(void*) == 8 ? 1048 : 0x380));
+C_ASSERT(offsetof(CIFTileWnd, m_astrCornerName) == (sizeof(void*) == 8 ? 1080 : 0x390));
+C_ASSERT(offsetof(CIFTileWnd, m_astrEdgeName) == (sizeof(void*) == 8 ? 1208 : 0x400));
+C_ASSERT(offsetof(CIFTileWnd, m_aCornerQuad) == (sizeof(void*) == 8 ? 1336 : 0x470));
+C_ASSERT(offsetof(CIFTileWnd, m_aEdgeQuad) == (sizeof(void*) == 8 ? 1720 : 0x5F0));
+C_ASSERT(offsetof(CIFTileWnd, m_aCornerSize) == (sizeof(void*) == 8 ? 2104 : 0x770));
+C_ASSERT(offsetof(CIFTileWnd, m_aEdgeSize) == (sizeof(void*) == 8 ? 2136 : 0x790));

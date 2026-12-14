@@ -21,5 +21,5 @@ struct __PML_TAG_LAYER : __PML_TAG_COMMAND
     int m_rcArea[4];
 };
 
-C_ASSERT(sizeof(__PML_TAG_LAYER) == 0x30);
-C_ASSERT(offsetof(__PML_TAG_LAYER, m_rcArea) == 0x20);
+C_ASSERT(sizeof(__PML_TAG_LAYER) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(offsetof(__PML_TAG_LAYER, m_rcArea) == (sizeof(void*) == 8 ? 40 : 0x20));

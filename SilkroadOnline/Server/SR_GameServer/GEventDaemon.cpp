@@ -172,11 +172,8 @@ int CGEventDaemon::InitTickCount(const ED_Job* pJob)
     CDateTime dtEnd = EventDaemon_PackedToDateTime(pJob->m_dw2C);
     int nSeconds = (dtEnd - dtStart).m_lSpan;           // sub_975530 (end in ecx, start in edx)
     int nPeriod = (int)pJob->m_dw28;
-    if (nSeconds < 0 || nSeconds < nPeriod)
-    {
-        BSAssertFail();
+    if (nPeriod <= 0 || nSeconds < nPeriod)
         return 0;
-    }
     int nCount = nSeconds / nPeriod;
     m_dwTickCount = nCount;
     return nCount;

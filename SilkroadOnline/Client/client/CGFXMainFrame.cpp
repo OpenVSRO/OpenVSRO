@@ -462,8 +462,26 @@ IFileManager* CGFXMainFrame::CreatePackFileManager(const LString& strPath, const
     PFN_GFXDLLCREATEOBJECT pfnCreate =
         reinterpret_cast<PFN_GFXDLLCREATEOBJECT>(GetProcAddress(m_hGfxDll, "GFXDllCreateObject"));
     IFileManager* pFileManager = NULL;
+    if (!pfnCreate)
+        return NULL;
+    LString containerPath(strPath);
+    if (nObjectType == 1 && containerPath.size() > 4
+        && _stricmp(containerPath.c_str() + containerPath.size() - 4, ".pk2") == 0)
+    {
+        LString directory(containerPath.substr(0, containerPath.size() - 4));
+        const DWORD attributes = GetFileAttributesA(directory.c_str());
+        if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY))
+        {
+            nObjectType = 2;
+            containerPath = directory;
+        }
+    }
     pfnCreate(nObjectType, &pFileManager, 0x1007);
-    pFileManager->OpenContainer(strPath.c_str(), strKey.c_str(), 0);
+    if (pFileManager && !pFileManager->OpenContainer(containerPath.c_str(), strKey.c_str(), 0))
+    {
+        ReleaseGraphicsObject(pFileManager);
+        return NULL;
+    }
     return pFileManager;
 }
 
@@ -567,10 +585,10 @@ char CGFXMainFrame::AddTrackedFontResource(const char* pszPath)
 }
 
 // 0xBA5460
-int CGFXMainFrame::GetFontHandle(UINT nIndex)
+SNGFont* CGFXMainFrame::GetFontHandle(UINT nIndex)
 {
-    // The client passes the face record around as an int "font handle" (CTextBoard, CIFWnd, ...).
-    return reinterpret_cast<int>(m_fonts[nIndex]);
+    // The font handle is the native face-record pointer.
+    return m_fonts[nIndex];
 }
 
 // 0x835620

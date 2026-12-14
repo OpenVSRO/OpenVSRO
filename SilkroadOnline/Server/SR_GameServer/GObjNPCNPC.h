@@ -94,9 +94,9 @@ public:
     // CGObjNPCNPC::vf00 (0x4C6310)
     virtual void Reset();                                   // 0
     // CGObjNPCNPC::vf160 (0x4C92B0): the title of the first talk menu (asserted to be set).
-    virtual BOOL SetTalkMenuTitle(DWORD dwTitle);           // 160
+    virtual BOOL SetTalkMenuTitle(DWORD_PTR dwTitle);           // 160
     // CGObjNPCNPC::vf161 (0x4C92D0): one item of the first talk menu.
-    virtual BOOL RegisterTalkMenuItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 161
+    virtual BOOL RegisterTalkMenuItem(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3); // 161
     // CGObjNPCNPC::vf162 (0x4C9390): a title and at least one item.
     virtual int IsFirstTalkMenuEnable();                    // 162
     // CGObjNPCNPC::vf211 (0x4C7910): only CGObj's update.
@@ -209,7 +209,7 @@ public:
     NPCQuotationMap                     m_mapQuotation;     // +1CE8 by RefItemID
     NPCCharDataHashMap                  m_hashCharData;     // +1CF4 slot 214
     CGShopAppGroup*                     m_pShop;            // +1D1C InitShop (+0x30: the NPC)
-    DWORD                               m_dwTalkMenuTitle;  // +1D20 slot 160
+    DWORD_PTR                           m_dwTalkMenuTitle;  // +1D20 slot 160
     std::vector<GOBJ_TALK_MENU_ITEM>    m_vecTalkMenu;      // +1D24 slot 161
 };
 

@@ -231,12 +231,12 @@ float CBattleArenaInfo::GetRate(BYTE byIndex)
 }
 
 // sub_662320
-DWORD CBattleArenaInfo::GetGameWorldID()
+const RefGameWorld* CBattleArenaInfo::GetGameWorldID()
 {
     CGameWorldMgr* pMgr = GetSingleton_CGameWorldMgr();
     CGameWorld* pWorld = pMgr->FindWorld(m_w2C);
     if (pWorld)
-        return (DWORD)pWorld->GetRef();
+        return reinterpret_cast<const RefGameWorld*>(pWorld->GetRef());
     LogPrintf(0x2000000, "Failed to find GameWorld in Battle Arena %d!!", m_w2C);
     return 0;
 }

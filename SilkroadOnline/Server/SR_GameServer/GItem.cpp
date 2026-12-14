@@ -1,4 +1,5 @@
 #include "SR_GameServer/GItem.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -176,7 +177,7 @@ const ITEM_MAGTEXT s_aGetText[] =
     { 0x72736C69, "resist sleep +%d%%",     MAGTEXT_VALUE,              0 },    // 'rsli'
     { 0x72737469, "resist stun +%d%%",      MAGTEXT_VALUE,              0 },    // 'rsti'
     { 0x73747276, "avatar str +%d",         MAGTEXT_VALUE,              0 },    // 'strv'
-    { 0x756D7075, "NASRUN umpc +%d%%",      MAGTEXT_VALUE,              0 },    // 'umpu'
+    { 0x756D6475, "NASRUN umpc +%d%%",      MAGTEXT_VALUE,              0 },    // 'umdu'
 };
 
 // sub_491BD0 (the entries with bCheck assert a failed format).
@@ -188,7 +189,7 @@ const ITEM_MAGTEXT s_aAppendText[] =
     { 0x72646969, "resist disease +%d%%",   MAGTEXT_VALUE,              1 },    // 'rdii'
     { 0x6E726570, "unreparable",            MAGTEXT_NONE,               1 },    // 'nrep'
     { 0x72637369, "resist csmp +%d%%",      MAGTEXT_VALUE,              1 },    // 'rcsi'
-    { 0x756D7075, "NASRUN umdc +%d%%",      MAGTEXT_VALUE,              1 },    // 'umpu'
+    { 0x756D6475, "NASRUN umdc +%d%%",      MAGTEXT_VALUE,              1 },    // 'umdu'
     { 0x73747261, "Ava str +%d",            MAGTEXT_VALUE,              1 },    // 'stra'
     { 0x72737469, "resist stun +%d%%",      MAGTEXT_VALUE,              1 },    // 'rsti'
     { 0x736F6C69, "solid(%d%%): %d",        MAGTEXT_DESC14_VALUE,       0 },    // 'soli'
@@ -589,23 +590,23 @@ void CGItem::GetText(BYTE byKind, std::string* pstrText)
     String_AppendIfAny(pstrText, strDetail);
 }
 
-WORD CGItem::DoJob(int* pnCount, CMsg* pMsg, DWORD dwArg3)
+WORD CGItem::DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR dwArg3)
 {
     BSAssertFail();
     return 2;
 }
 
-void CGItem::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItem::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     BSAssertFail();
 }
 
-void CGItem::UsePotion(CMsg* pMsg, WORD* pwResult, DWORD dwArg3)
+void CGItem::UsePotion(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3)
 {
     BSAssertFail();
 }
 
-void CGItem::UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD dwArg4)
+void CGItem::UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD_PTR dwArg4)
 {
     BSAssertFail();
 }
@@ -666,7 +667,7 @@ int CGItem::PickUp(BYTE bySlot, CGObjChar* pPicker)
 // The item lands 8 .. 20 away from the position in a random direction (a monster owner by its
 // class: 3 / 8 10 .. 30, 4 10 .. 40, 5 20 .. 100); when it cannot enter there, it enters at the
 // position itself.
-int CGItem::DropToGround(DWORD dwWorldRegion, DWORD dwPlace00, DWORD dwPlace04, WORD wRegionID,
+int CGItem::DropToGround(DWORD dwWorldRegion, DWORD_PTR dwPlace00, DWORD_PTR dwPlace04, WORD wRegionID,
                          float x, float y, float z, DWORD dwFlag)
 {
     float fMin = 8.0f;
@@ -700,7 +701,7 @@ int CGItem::DropToGround(DWORD dwWorldRegion, DWORD dwPlace00, DWORD dwPlace04, 
             break;
         }
     }
-    float fAngle = (float)((float)(rand() / 32767.0) * 6.283185482025146 + 0.0);
+    float fAngle = (float)((float)(rand() / 32767.0) * EngineAngle::TwoPi + 0.0);
     float fRandom = (float)(rand() / 32767.0);
     float fDistance = fMin + (fMax - fMin) * fRandom;
     float fDX = (float)cos(fAngle) * fDistance;
@@ -731,14 +732,14 @@ int CGItem::DropToGround(DWORD dwWorldRegion, DWORD dwPlace00, DWORD dwPlace04, 
     place2.x = x;
     place2.y = y;
     place2.z = z;
-    float fDir = (float)((float)(rand() / 32767.0) * 6.283185482025146 + 0.0);
+    float fDir = (float)((float)(rand() / 32767.0) * EngineAngle::TwoPi + 0.0);
     int nResult = EnterWorld(dwWorldRegion, place, place2, fDir, dwFlag);
     if (nResult)
         return nResult;
 
     place = *(GOBJ_PLACE*)&m_WorldContext.m_dw08;
     place2 = place;
-    fDir = (float)((float)(rand() / 32767.0) * 6.283185482025146 + 0.0);
+    fDir = (float)((float)(rand() / 32767.0) * EngineAngle::TwoPi + 0.0);
     return EnterWorld(dwWorldRegion, place, place2, fDir, dwFlag);
 }
 

@@ -75,8 +75,8 @@ struct AI_HIVE_SLOT
     std::vector<AI_NEST_SLOT>   vecNest;            // +18 one per nest of the hive
     DWORD                       dwLastStep;         // +28 the AI tick of the last spawn step
     DWORD                       dwPCCount;          // +2C the average players
-    DWORD                       dwSpawned;          // +30 the monsters of the hive alive
-    DWORD                       dw34;               // +34 0 when built
+    SIZE_T                      dwSpawned;          // +30 the monsters of the hive alive
+    SIZE_T                      dw34;               // +34 0 when built
     float                       fSpawnRate;         // +38 the rate the nest slots have
     CNest*                      pSpawnNest;         // +3C the only nest that spawns
                                                     //     (OverwriteMaxTotalCount 1), NULL: all
@@ -84,9 +84,9 @@ struct AI_HIVE_SLOT
 
 C_ASSERT(FIELD_OFFSET(AI_HIVE_SLOT, vecNest) == 0x18);
 
-C_ASSERT(FIELD_OFFSET(AI_HIVE_SLOT, pSpawnNest) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(FIELD_OFFSET(AI_HIVE_SLOT, pSpawnNest) == (sizeof(void*) == 8 ? 80 : 0x3C));
 
-C_ASSERT(sizeof(AI_HIVE_SLOT) == (sizeof(void*) == 8 ? 80 : 0x40));
+C_ASSERT(sizeof(AI_HIVE_SLOT) == (sizeof(void*) == 8 ? 88 : 0x40));
 
 // ---------------------------------------------------------------------------------------------
 // AI::CAIHive (vftable 0xAF9B80, 0x38 bytes)
@@ -134,7 +134,7 @@ public:
     // step of +30. Returns 0.
     void Update(AI_HIVE_SLOT* pSlot, WORD wWorldID, WORD wInstanceID);
     // sub_55E9B0 (in eax): the MaxTotalCount of the nests of the map.
-    DWORD GetNestMaxTotalCount();
+    SIZE_T GetNestMaxTotalCount();
     // sub_55EA20 (world ID in eax; __stdcall hive): Start of every nest; FALSE when one fails
     // (CGameAI::StartHives fails).
     BOOL Start(WORD wWorldID);
@@ -160,7 +160,7 @@ public:
     PFN_STEP                m_apfnStep[2];          // +08 SpawnNests, +0C SpawnNestsOverwrite
     std::map<DWORD, CNest*> m_mapNest;              // +10 by NestID (the size is +18)
     std::vector<CNest*>     m_vecNest;              // +1C the nests of the map, in its order
-    DWORD                   m_dwMaxCount;           // +2C the MaxTotalCount of the nests (per
+    SIZE_T                  m_dwMaxCount;           // +2C the MaxTotalCount of the nests (per
                                                     //     player for KeepMonsterCountType 1)
     BYTE                    m_bOverwriteMax;        // +30 the reference's OverwriteMaxTotalCount
                                                     //     set: the step of +0C
@@ -174,7 +174,7 @@ C_ASSERT(FIELD_OFFSET(CAIHive, m_mapNest) == (sizeof(void*) == 8 ? 32 : 0x10));
 
 C_ASSERT(FIELD_OFFSET(CAIHive, m_vecNest) == (sizeof(void*) == 8 ? 48 : 0x1C));
 
-C_ASSERT(FIELD_OFFSET(CAIHive, m_dwIndex) == (sizeof(void*) == 8 ? 80 : 0x34));
+C_ASSERT(FIELD_OFFSET(CAIHive, m_dwIndex) == (sizeof(void*) == 8 ? 84 : 0x34));
 
 C_ASSERT(sizeof(CAIHive) == (sizeof(void*) == 8 ? 88 : 0x38));
 

@@ -113,6 +113,8 @@ BOOL sUser::IsXTrapStepDue()
 // e.g. the traffic filter, 0x620D, 0x6905).
 void XTrap_BroadcastStep1()
 {
+    if (!g_pfnXTrap_CS_Step1)
+        return;
     BYTE abChallenge[1 + XTRAP_PACKET_SIZE];
     abChallenge[0] = 0;
     memset(abChallenge + 1, 0, XTRAP_PACKET_SIZE);

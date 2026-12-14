@@ -92,9 +92,9 @@ private:
     CNIFPopupListCtrl& operator=(const CNIFPopupListCtrl&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFPopupListCtrl) == 0x7E0);
-C_ASSERT(offsetof(CNIFPopupListCtrl, m_str7A8) == 0x7A8);
-C_ASSERT(offsetof(CNIFPopupListCtrl, m_str7C4) == 0x7C4);
+C_ASSERT(sizeof(CNIFPopupListCtrl) == (sizeof(void*) == 8 ? 2216 : 0x7E0));
+C_ASSERT(offsetof(CNIFPopupListCtrl, m_str7A8) == (sizeof(void*) == 8 ? 2152 : 0x7A8));
+C_ASSERT(offsetof(CNIFPopupListCtrl, m_str7C4) == (sizeof(void*) == 8 ? 2184 : 0x7C4));
 
 // 0x0115E2C0: the CNIFPopupListCtrl runtime-class record (defined in CNIFPopupListCtrl.cpp).
 extern SGWndRuntimeClass g_CNIFPopupListCtrlRuntimeClass;

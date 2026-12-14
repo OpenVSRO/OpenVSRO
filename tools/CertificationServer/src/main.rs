@@ -139,21 +139,22 @@ async fn run() -> i32 {
     };
 
     let cs = &cfg.certification_connection_string;
-    let mut client = match db::connect(cs).await {
-        Ok(c) => c,
-        Err(e) => {
-            fatal!("CertificationManager", "cannot connect to {}: {}", db::database_name(cs), e);
-            return 1;
+    let loaded = if let Some(bridge) = &cfg.local_sql_bridge {
+        info!("CertificationManager", "loading live database through local ADO.NET adapter");
+        db::load_topology_ado(&cfg.path, bridge)
+    } else {
+        match db::connect(cs).await {
+            Ok(mut client) => db::load_topology(&mut client, &cfg.certification_module).await,
+            Err(e) => Err(e),
         }
     };
-    let mut topo = match db::load_topology(&mut client, &cfg.certification_module).await {
+    let mut topo = match loaded {
         Ok(t) => t,
         Err(e) => {
             fatal!("CertificationManager", "loading {} failed: {}", db::database_name(cs), e);
             return 1;
         }
     };
-    drop(client);
     match topo.finish_load() {
         Ok(warnings) => {
             for w in warnings {
@@ -189,7 +190,9 @@ async fn run() -> i32 {
         return 0;
     }
 
-    let shard_db = Some(ShardDb::new(cs.clone()));
+    let shard_db = Some(if let Some(bridge) = &cfg.local_sql_bridge {
+        ShardDb::new_local_ado(cfg.path.clone(), bridge.clone())
+    } else { ShardDb::new(cs.clone()) });
     let ctx = Arc::new(ServerContext::new(topo, cfg.security_mode, crc_table, shard_db));
     let listener = match tokio::net::TcpListener::bind((listen_ip.as_str(), listen_port)).await {
         Ok(l) => l,

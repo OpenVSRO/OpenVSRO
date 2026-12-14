@@ -64,8 +64,8 @@ public:
     // --- message-map handler ---
     // 0x70B100: inside the training camp window the panel hides.
     void OnClose();
-    // 0x70B130: the scroll bar moved: the text scrolled to its position (pMsg->lParam).
-    int  OnScrollMessage(const MSG* pMsg, int nParam);
+    // 0x70B130: the scroll bar moved: the text scrolled to the fourth notification field.
+    int  OnScrollMessage(const int* pInfo, const void* pArgument);
 
 public:
     CIFTextBox*         m_pText;    // +0x7B0 control 6
@@ -77,9 +77,9 @@ private:
     CIFGuildNotifyContents& operator=(const CIFGuildNotifyContents&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGuildNotifyContents) == 0x7BC);
-C_ASSERT(offsetof(CIFGuildNotifyContents, m_pText) == 0x7B0);
-C_ASSERT(offsetof(CIFGuildNotifyContents, m_pTitle) == 0x7B8);
+C_ASSERT(sizeof(CIFGuildNotifyContents) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFGuildNotifyContents, m_pText) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFGuildNotifyContents, m_pTitle) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
 
 // 0x00EEB348: the CIFGuildNotifyContents runtime-class record (defined in CIFGuildNotifyContents.cpp).
 struct SGWndRuntimeClass;

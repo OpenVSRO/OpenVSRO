@@ -36,21 +36,21 @@ int CQNO_WC_SMITH_3::SetupConfig()
     m_vecMissionNPC.push_back(std::string("NPC_WC_FERRY3"));
     m_dw484 = 1;
     sQuestMission3* pDeliver = new sQuestMission3;
-    pDeliver->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDeliver->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDeliver->m_dw04 = m_dwID;
     pDeliver->m_by08 = 0;
     pDeliver->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-    pDeliver->m_dw15 = (DWORD)(DWORD_PTR)"NPC_WC_FERRY3";
-    pDeliver->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_WC_SMITH_3";
+    pDeliver->m_dw15 = (DWORD_PTR)"NPC_WC_FERRY3";
+    pDeliver->m_dw0D = (DWORD_PTR)"SN_CON_QNO_WC_SMITH_3";
     pDeliver->m_by19 = 1;
     pDeliver->m_adw1A[0] = 50;
-    pDeliver->m_adw42[0] = (DWORD)(DWORD_PTR)"ITEM_QNO_WC_SMITH_3_01";
-    pDeliver->m_adwC0[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_SMITH_3_06";
-    pDeliver->m_adwC0[1] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_WC_SMITH_3_04";
+    pDeliver->m_adw42[0] = (DWORD_PTR)"ITEM_QNO_WC_SMITH_3_01";
+    pDeliver->m_adwC0[0] = (DWORD_PTR)"SN_TALK_QNO_WC_SMITH_3_06";
+    pDeliver->m_adwC0[1] = (DWORD_PTR)"SN_TALK_QNO_WC_SMITH_3_04";
     pDeliver->m_by110 = 1;
     m_vecMission.push_back(pDeliver);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_WC_SMITH_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_WC_FERRY3_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_WC_SMITH_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_WC_FERRY3_QS";
     m_pszTalkAccept = "SN_TALK_QNO_WC_SMITH_3_02";
     m_pszTalkFail = "SN_TALK_QNO_WC_SMITH_3_05";
     m_pszChatDeliver = "SN_TALK_QNO_WC_SMITH_3_07";
@@ -78,7 +78,7 @@ int CQNO_WC_SMITH_3::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
     pPlayer->GetQuestAchievementCount(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -137,7 +137,7 @@ int CQNO_WC_SMITH_3::OnFirstNPCTalk(IGObj* pNPC, int /*nEvent*/, int nKind, IGOb
     BYTE byResult = GiveMissionItems(pPlayer, (IGObj*)(DWORD_PTR)dwHandler, 1);
     if (byResult == 1)
     {
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatDeliver, 1, 0);
     }
     else if (byResult == 2)
     {
@@ -182,7 +182,7 @@ int CQNO_WC_SMITH_3::OnSecondNPCTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* 
             pPlayer->SaveQuestNow(m_dwID);
             if (PayQuest(pPlayer, pNPC, 1))
             {
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
                 pPlayer->TerminateMenu();
                 nResult = UpdateSpots(pPlayer, pNPC);
             }

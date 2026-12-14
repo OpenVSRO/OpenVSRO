@@ -24,7 +24,7 @@ struct ModDataMultiTexRev : public IModData
     int     m_option;     // +0x44: written/read after the name
 };
 
-C_ASSERT(offsetof(ModDataMultiTexRev, m_texIndex) == 0x24);
-C_ASSERT(offsetof(ModDataMultiTexRev, m_name)     == 0x28);
-C_ASSERT(offsetof(ModDataMultiTexRev, m_option)   == 0x44);
-C_ASSERT(sizeof(ModDataMultiTexRev) == 0x48);
+C_ASSERT(offsetof(ModDataMultiTexRev, m_texIndex) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(ModDataMultiTexRev, m_name) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(ModDataMultiTexRev, m_option) == (sizeof(void*) == 8 ? 80 : 0x44));
+C_ASSERT(sizeof(ModDataMultiTexRev) == (sizeof(void*) == 8 ? 88 : 0x48));

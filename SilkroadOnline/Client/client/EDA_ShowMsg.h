@@ -28,9 +28,9 @@ public:
     LVector<LString>::Type  m_vecText;  // +0C
 };
 
-C_ASSERT(FIELD_OFFSET(EDA_ShowMsg, m_by08) == 0x08);
-C_ASSERT(FIELD_OFFSET(EDA_ShowMsg, m_vecText) == 0x0C);
-C_ASSERT(sizeof(EDA_ShowMsg) == 0x1C);
+C_ASSERT(FIELD_OFFSET(EDA_ShowMsg, m_by08) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(FIELD_OFFSET(EDA_ShowMsg, m_vecText) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(sizeof(EDA_ShowMsg) == (sizeof(void*) == 8 ? 48 : 0x1C));
 
 // The actions are freed through their common base, which has no virtual destructor (the binary hands
 // them to free and leaks the texts of an EDA_ShowMsg). A show-message action, the only one with

@@ -1,3 +1,4 @@
+#include "project/client_runtime_report.h"
 #include "NavMesh_new/RegionManagerBody.h"      // g_pRegionManager (winsock2.h before windows.h)
 #include "XTrapClient.h"   // XTrap_CS_Step2 (0xB78FD0, the anti-cheat challenge)
 #include "AnimationSetNames.h"            // g_aAnimationSetNames (0x00EC6280)
@@ -89,7 +90,7 @@ struct SRequestAckEntry
     DWORD dwFlag;            // +0x08 1 (not read by the constructor)
     DWORD dwAckOpcode;       // +0x0C
 };
-C_ASSERT(sizeof(SRequestAckEntry) == 0x10);
+C_ASSERT(sizeof(SRequestAckEntry) == 16);
 
 static const SRequestAckEntry s_aRequestAckTable[] =
 {
@@ -387,10 +388,10 @@ char CGame::Initialize(int /*nParam*/)
         g_GlobalObj.m_pAudioDevice = m_pAudioDevice;                              // 0xBBDB40
     m_pAudioDevice->SetDistanceRange(100.0f, 300.0f);
     CreateGlobalAudioStream(GetHWnd(), m_pAudioDevice->GetDirectSound(), m_pMusicFM, PostMusicFinishedMessage);
-    if ( m_audioOptions.abMute[SAudioOptions::CHANNEL_MUSIC] )
-        g_pSoundBody->SetMusicVolume(-10000);   // slot 18
-    else
-        g_pSoundBody->SetMusicVolume(ConvertVolumeToAttenuation(m_audioOptions.anVolume[SAudioOptions::CHANNEL_MUSIC]));
+    // Not in the original (fix): the original sets it through g_pSoundBody (slot 18), which keeps the volume
+    // LoadStartupOptions already gave it and so never reaches the new stream; the stream is set itself.
+    SetStreamingMusicVolume(m_audioOptions.abMute[SAudioOptions::CHANNEL_MUSIC]
+        ? DSBVOLUME_MIN : ConvertVolumeToAttenuation(m_audioOptions.anVolume[SAudioOptions::CHANNEL_MUSIC]));
 
     // The video object.
     g_pCamera = new CGFXVideo3d;
@@ -491,6 +492,7 @@ void CGame::SetNextProcess(SGWndRuntimeClass* pClass)
 // slot 11 (0x8432D0)
 char CGame::UpdateProcess()
 {
+    ClientRuntimeReport::Frame diagnosticFrame;
     FlushNetMessageQueue();
     PumpClientMessages();
     if ( m_pConsole->IsVisible() )
@@ -884,6 +886,7 @@ char CGame::PumpClientMessages()
         if ( !pMsg )
             break;
 
+        ClientRuntimeReport::Event("RX_BEGIN",pMsg->m_wMsgID,pMsg->m_nRead,pMsg->m_nWritten,_ReturnAddress());
         WORD wMsgId = pMsg->m_wMsgID;
         EndNetRequest(wMsgId);
         switch ( wMsgId )
@@ -891,7 +894,8 @@ char CGame::PumpClientMessages()
         case 0x0FFB:   // the connection is going down: check it again in 5 s (OnTimer) and stop here
             AddTimer(TIMER_CONNECTION, 5000);
             pMsg->m_nRead = pMsg->m_nWritten;
-            ReleaseMessageStream(pMsg);
+            ClientRuntimeReport::Event("RX_END",pMsg->m_wMsgID,pMsg->m_nRead,pMsg->m_nWritten,_ReturnAddress());
+        ReleaseMessageStream(pMsg);
             return 1;
 
         case 0x2113:   // the anti-cheat challenge: answer it with the module's response
@@ -947,6 +951,7 @@ char CGame::PumpClientMessages()
                 __debugbreak();
             pMsg->m_nRead = pMsg->m_nWritten;
         }
+        ClientRuntimeReport::Event("RX_END",pMsg->m_wMsgID,pMsg->m_nRead,pMsg->m_nWritten,_ReturnAddress());
         ReleaseMessageStream(pMsg);
     }
     return 1;
@@ -1449,6 +1454,7 @@ const LList<SSentOpcode>::Type& GetSentOpcodeHistory()
 // 0x841590
 void SendNetMessageNow(CMsgStreamBuffer* pMsg)
 {
+    ClientRuntimeReport::Event("TX",pMsg->m_wMsgID,pMsg->m_nRead,pMsg->m_nWritten,_ReturnAddress());
     SSentOpcode sent;
     sent.wOpcode = pMsg->m_wMsgID;
     sent.wTime = (WORD)(g_dwFrameTime / 100);
@@ -1542,8 +1548,8 @@ namespace
         BYTE    byIndex;         // +0x00 its position in the division (0xFF for the resize default)
         LString strAddress;      // +0x04
     };
-    C_ASSERT(sizeof(SGatewayInfo) == 0x20);
-    C_ASSERT(offsetof(SGatewayInfo, strAddress) == 0x04);
+    C_ASSERT(sizeof(SGatewayInfo) == (sizeof(void*) == 8 ? 40 : 0x20));
+    C_ASSERT(offsetof(SGatewayInfo, strAddress) == (sizeof(void*) == 8 ? 8 : 0x04));
 
     // One division of divisioninfo.txt (operator new(0x2C); destructor 0x840E20).
     struct SDivisionInfo
@@ -1551,8 +1557,8 @@ namespace
         LString                       strName;       // +0x00
         LVector<SGatewayInfo>::Type   vecGateway;    // +0x1C
     };
-    C_ASSERT(sizeof(SDivisionInfo) == 0x2C);
-    C_ASSERT(offsetof(SDivisionInfo, vecGateway) == 0x1C);
+    C_ASSERT(sizeof(SDivisionInfo) == (sizeof(void*) == 8 ? 56 : 0x2C));
+    C_ASSERT(offsetof(SDivisionInfo, vecGateway) == (sizeof(void*) == 8 ? 32 : 0x1C));
 
     // type.txt Language: the language number and the login options the language turns off.
     struct SLanguageName
@@ -1694,7 +1700,7 @@ namespace
 
     // The distance indexes get one node arena each (LoadGameData).
     const DWORD kDistanceIndexNodes = 10000;
-    C_ASSERT(sizeof(fast_multi_map<DWORD, DWORD>::SNode) == 0x1C);
+    C_ASSERT(sizeof(fast_multi_map<DWORD, DWORD>::SNode) == (sizeof(void*) == 8 ? 40 : 0x1C));
 
     // The pre-transformed vertex of DrawScreenLine (D3DFVF_XYZRHW).
     struct SScreenLineVertex
@@ -1812,7 +1818,9 @@ void CGame::LoadStartupOptions()
     }
     LVector<SDivisionInfo*>::Type vecDivisions;
     BYTE byLocale;
-    archive.ReadValue(byLocale);   // not used
+    archive.ReadValue(byLocale);
+    if (!m_settings.dwValue118)
+        m_settings.dwValue118 = byLocale;
     BYTE byDivisionCount;
     archive.ReadValue(byDivisionCount);
     for ( BYTE byDivision = 0; byDivision < byDivisionCount; ++byDivision )
@@ -2287,6 +2295,15 @@ char CGame::LoadGameData()
     const LString& strMediaPath = m_settings.strMediaPath;
     char szPath[512];
     LoadDataTables(m_pMediaFM, strMediaPath, kSkillTables);
+    // An optional shard export supplies missing skills and updates their gameplay parameters.
+    char szRefSkillPath[512];
+    sprintf_s(szRefSkillPath, sizeof(szRefSkillPath), "%stextdata\\skilldata_refskill.txt", strMediaPath.c_str());
+    HANDLE hRefSkill = m_pMediaFM->Open(szRefSkillPath, GENERIC_READ, 0);
+    if (hRefSkill != INVALID_HANDLE_VALUE)
+    {
+        m_pMediaFM->Close(hRefSkill);
+        g_GlobalDataManager.LoadData(m_pMediaFM, szRefSkillPath, 1, 3);
+    }
     g_GlobalDataManager.BuildSkillAndMasteryIndexes();
     LoadDataTables(m_pMediaFM, strMediaPath, kObjectTables);
     g_GlobalDataManager.BuildSpecialItemIndex();
@@ -2346,7 +2363,7 @@ char CGame::LoadGameData()
     LString strFontFace = WideToLString(*g_TextStringManager.GetText(L"UIC_STT_FONTNAME"));
     BYTE byLanguage = (BYTE)m_settings.dwLanguage;
     // (The original passes the media pack through the inlined accessor 0x4F9C70.)
-    g_NInterfaceResource.Initialize(reinterpret_cast<DWORD>(m_pMediaFM), byLanguage, byLanguage, 0, &screenSize,
+    g_NInterfaceResource.Initialize(reinterpret_cast<DWORD_PTR>(m_pMediaFM), byLanguage, byLanguage, 0, &screenSize,
                                     strFontFace.c_str());
     return 1;
 }
@@ -2521,12 +2538,12 @@ int BindControl(int nMode, DWORD dwKey, CCompoundObj** ppModel)
             // The slot takes the emblem texture object as a DWORD argument (value of slot 65, unported semantics).
             if (bySide == 0 || bySide == 1)
             {
-                pSlot->pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(g_pCGInterface->GetGuildEmblem(bySide, wGuildId)));
+                pSlot->pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(g_pCGInterface->GetGuildEmblem(bySide, wGuildId)));
             }
             else if (bySide == 2)
             {
-                pSlot->pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(g_pCGInterface->GetGuildEmblem(0, wGuildId)));
-                pSlot->pModel->QueryGeometryTransform(1, 0, 1, reinterpret_cast<DWORD>(g_pCGInterface->GetGuildEmblem(1, wGuildId)));
+                pSlot->pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(g_pCGInterface->GetGuildEmblem(0, wGuildId)));
+                pSlot->pModel->QueryGeometryTransform(1, 0, 1, reinterpret_cast<DWORD_PTR>(g_pCGInterface->GetGuildEmblem(1, wGuildId)));
             }
         }
         else if (dwKind == 1)
@@ -2579,17 +2596,17 @@ void NotifyBoundControls(DWORD dwGuildId, CFTPRuntimeTexture* pGuildEmblem, CFTP
         {
             if (bySide == 1)
             {
-                pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(pUnionEmblem));
+                pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(pUnionEmblem));
             }
             else if (bySide == 2)
             {
-                pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(pGuildEmblem));
-                pModel->QueryGeometryTransform(1, 0, 1, reinterpret_cast<DWORD>(pUnionEmblem));
+                pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(pGuildEmblem));
+                pModel->QueryGeometryTransform(1, 0, 1, reinterpret_cast<DWORD_PTR>(pUnionEmblem));
             }
         }
         else
         {
-            pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(pGuildEmblem));
+            pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(pGuildEmblem));
         }
     }
 }

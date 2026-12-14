@@ -14,4 +14,4 @@ public:
     virtual VisualData* CreateVisualData();   // slot 6, 0x4EA420
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::CObjAddAttach) == 0x10);
+C_ASSERT(sizeof(CharacterVisualChange::CObjAddAttach) == (sizeof(void*) == 8 ? 32 : 0x10));

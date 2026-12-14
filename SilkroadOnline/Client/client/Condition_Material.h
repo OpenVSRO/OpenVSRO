@@ -19,5 +19,5 @@ struct CharacterVisualChange::Condition_Material : public CharacterVisualChange:
     DWORD m_dwMaterial;   // +0x0C  material id this condition matches
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Material)                 == 0x10);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Material, m_dwMaterial) == 0x0C);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_Material) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_Material, m_dwMaterial) == (sizeof(void*) == 8 ? 16 : 0x0C));

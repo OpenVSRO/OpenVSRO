@@ -24,11 +24,11 @@ struct SRefShopTabGroupData
     LVector<CRefShopTabData*>::Type vecTabs;        // +40  tabs owned by the manager map, not by us
 };
 
-C_ASSERT(sizeof(LVector<CRefShopTabData*>::Type) == 0x10);
-C_ASSERT(sizeof(SRefShopTabGroupData) == 0x50);
-C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, strCodeName)  == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, strNameStrID) == 0x24);
-C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, vecTabs)      == 0x40);
+C_ASSERT(sizeof(LVector<CRefShopTabData*>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(SRefShopTabGroupData) == (sizeof(void*) == 8 ? 96 : 0x50));
+C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, strCodeName)  == 8);
+C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, strNameStrID) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, vecTabs) == (sizeof(void*) == 8 ? 72 : 0x40));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -54,5 +54,5 @@ public:
     SRefShopTabGroupData m_Data;    // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CRefShopTabGroupData, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefShopTabGroupData) == 0x54);
+C_ASSERT(FIELD_OFFSET(CRefShopTabGroupData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CRefShopTabGroupData) == (sizeof(void*) == 8 ? 104 : 0x54));

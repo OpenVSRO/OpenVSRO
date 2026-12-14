@@ -113,7 +113,7 @@ WORD CollectRondo(CGObjPC* pPC, const char* pszCodeName)
         {
             PC_MAKESTUFF_ENTRY entry;
             entry.dwSlot = nSlot;
-            entry.dw4 = (DWORD)pItem;
+            entry.pItem = pItem;
             entry.dw8 = pItem->GetStockCount();
             GetRondoStacks(pPC).push_back(entry);
         }
@@ -130,7 +130,7 @@ BOOL CheckRondoStacks(CGObjPC* pPC, const char* pszCodeName, DWORD dwNeeded)
     for (MakeStuffStacks::iterator it = vecRondo.begin(); it != vecRondo.end(); ++it)
     {
         DWORD dwCount = it->dw8;
-        CGItem* pItem = (CGItem*)it->dw4;
+        CGItem* pItem = (CGItem*)it->pItem;
         if (!dwCount)
             continue;
         if (!pItem)
@@ -160,7 +160,9 @@ BOOL DeleteRondo(CGObjPC* pPC, DWORD dwNeeded)
             continue;
         if (dwNeeded < dwCount)
         {
-            pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwNeeded, (DWORD)&dwResult, 4, 0);
+            WORD wDeleteResult1 = 0;
+            pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwNeeded, &wDeleteResult1, 4, 0);
+            dwResult = wDeleteResult1;
             if ((WORD)dwResult == 1)
             {
                 it->dw8 -= dwNeeded;
@@ -169,14 +171,16 @@ BOOL DeleteRondo(CGObjPC* pPC, DWORD dwNeeded)
             BSAssertFail();
             return FALSE;
         }
-        pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwCount, (DWORD)&dwResult, 4, 0);
+        WORD wDeleteResult2 = 0;
+        pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwCount, &wDeleteResult2, 4, 0);
+        dwResult = wDeleteResult2;
         if ((WORD)dwResult != 1)
         {
             BSAssertFail();
             return FALSE;
         }
         dwNeeded -= it->dw8;
-        it->dw4 = 0;
+        it->pItem = 0;
         it->dw8 = 0;
         if (!dwNeeded)
             return TRUE;
@@ -200,17 +204,17 @@ C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, nMatA) == 0x20);
 
 C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, astrMatA) == 0x28);
 
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, abyMatA) == 0x60);
+C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, abyMatA) == (sizeof(void*) == 8 ? 104 : 0x60));
 
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, astrMatB) == 0x64);
+C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, astrMatB) == (sizeof(void*) == 8 ? 112 : 0x64));
 
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, abyMatB) == 0x9C);
+C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, abyMatB) == (sizeof(void*) == 8 ? 176 : 0x9C));
 
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, strGradeItem) == 0xA0);
+C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, strGradeItem) == (sizeof(void*) == 8 ? 184 : 0xA0));
 
-C_ASSERT(sizeof(ALCHEMY_RESOLVE_RESULT) == 0xBC);
+C_ASSERT(sizeof(ALCHEMY_RESOLVE_RESULT) == (sizeof(void*) == 8 ? 216 : 0xBC));
 
-C_ASSERT(sizeof(CMakeStuff_ResolveEquip) == 0x74);
+C_ASSERT(sizeof(CMakeStuff_ResolveEquip) == (sizeof(void*) == 8 ? 160 : 0x74));
 
 ALCHEMY_RESOLVE_RESULT::ALCHEMY_RESOLVE_RESULT()
 {
@@ -233,7 +237,7 @@ CMakeStuff_ResolveEquip::CMakeStuff_ResolveEquip(CGObjPC* pPC)
     for (int i = 0; i < 9; ++i)
     {
         m_aEntry[i].dwSlot = 0xFF;
-        m_aEntry[i].dw4 = 0;
+        m_aEntry[i].pItem = 0;
         m_aEntry[i].dw8 = 0;
     }
 }
@@ -242,10 +246,10 @@ WORD CMakeStuff_ResolveEquip::AddItem(CGItem* pItem, BYTE bySlot)
 {
     if (!pItem || !pItem->IsEquip())
         return MAKESTUFF_ERR_ITEM;
-    if (m_aEntry[0].dw4)
+    if (m_aEntry[0].pItem)
         return MAKESTUFF_ERR_ITEM_SET;
     m_aEntry[0].dwSlot = bySlot;
-    m_aEntry[0].dw4 = (DWORD)pItem;
+    m_aEntry[0].pItem = pItem;
     m_aEntry[0].dw8 = 1;
     return 1;
 }
@@ -258,7 +262,7 @@ WORD CMakeStuff_ResolveEquip::Prepare()
 // No count test and no item test: an emptied stack (item 0) is read through its NULL item.
 BOOL CMakeStuff_ResolveEquip::HasEnoughRondo(DWORD* pdwNeeded)
 {
-    CGItem* pItem = (CGItem*)m_aEntry[0].dw4;
+    CGItem* pItem = (CGItem*)m_aEntry[0].pItem;
     if (!pItem)
         return FALSE;
     if (!InstanceItem_IsTypeID(GetTypeID(pItem), 1))
@@ -268,7 +272,7 @@ BOOL CMakeStuff_ResolveEquip::HasEnoughRondo(DWORD* pdwNeeded)
     MakeStuffStacks& vecRondo = GetRondoStacks(m_pPC);
     for (MakeStuffStacks::iterator it = vecRondo.begin(); it != vecRondo.end(); ++it)
     {
-        CGItem* pRondo = (CGItem*)it->dw4;
+        CGItem* pRondo = (CGItem*)it->pItem;
         DWORD dwCount = it->dw8;
         if (!IsRondoType(GetTypeID(pRondo)))
             break;
@@ -363,7 +367,7 @@ BOOL CMakeStuff_ResolveEquip::AddGradeItem(BYTE* pbyCount, int nTest, std::strin
 
 BOOL CMakeStuff_ResolveEquip::HasRoomForResult(ALCHEMY_RESOLVE_RESULT* pResult)
 {
-    CGItem* pItem = (CGItem*)m_aEntry[0].dw4;
+    CGItem* pItem = (CGItem*)m_aEntry[0].pItem;
     if (!pItem || !pItem->IsEquip())
         return FALSE;
     int nDegree = pItem->GetDegree();
@@ -395,14 +399,14 @@ BOOL CMakeStuff_ResolveEquip::HasRoomForResult(ALCHEMY_RESOLVE_RESULT* pResult)
     if (pResult->strGradeItem.size() && !AddGradeItem(&byCount, 1, pResult->strGradeItem, 1))
         return FALSE;
     DWORD dwOut;
-    return m_pPC->FindEmptySlotNum(0, (DWORD)&dwOut) >= byCount;
+    return m_pPC->FindEmptySlotNum(0, (DWORD_PTR)&dwOut) >= byCount;
 }
 
 // The tables are indexed by the degree from 1 (the original's stack puts the magic parameter
 // count before aDivisor and the last pair value before aStackDivisor).
 BOOL CMakeStuff_ResolveEquip::CalcResult(ALCHEMY_RESOLVE_RESULT* pResult)
 {
-    CGItem* pItem = (CGItem*)m_aEntry[0].dw4;
+    CGItem* pItem = (CGItem*)m_aEntry[0].pItem;
     if (!pItem || !pItem->IsEquip())
         return FALSE;
     static const int aDivisor[12] =
@@ -501,7 +505,7 @@ BOOL CMakeStuff_ResolveEquip::CalcResult(ALCHEMY_RESOLVE_RESULT* pResult)
 
 BOOL CMakeStuff_ResolveEquip::AddResult(ALCHEMY_RESOLVE_RESULT* pResult)
 {
-    CGItem* pItem = (CGItem*)m_aEntry[0].dw4;
+    CGItem* pItem = (CGItem*)m_aEntry[0].pItem;
     if (!pItem || !pItem->IsEquip())
         return FALSE;
     int nDegree = pItem->GetDegree();
@@ -542,9 +546,11 @@ BOOL CMakeStuff_ResolveEquip::ConsumeRondo(DWORD dwNeeded)
     if (!DeleteRondo(m_pPC, dwNeeded))
         return FALSE;
     DWORD dwResult = 0;
-    if (m_aEntry[0].dw4)
+    if (m_aEntry[0].pItem)
     {
-        m_pPC->DelItem_EXT(0, (BYTE)m_aEntry[0].dwSlot, 1, (DWORD)&dwResult, 4, 0);
+        WORD wDeleteResult3 = 0;
+        m_pPC->DelItem_EXT(0, (BYTE)m_aEntry[0].dwSlot, 1, &wDeleteResult3, 4, 0);
+        dwResult = wDeleteResult3;
         if ((WORD)dwResult == 1)
             return TRUE;
     }
@@ -650,16 +656,9 @@ void CGObjPC::OnResolveEquipReq(CMsg* pMsg)
             goto Fail;
         }
         WORD wCheck = pMakeStuff->CheckItem(pItem, i, bySlot);
-        // BUG(GS-813): 0x5816 (an avatar item) is not among the refusals; the item is resolved.
-        if (wCheck == MAKESTUFF_ERR_DEVIL_SPIRIT || wCheck == MAKESTUFF_ERR_MAGPARAM_REP ||
-            wCheck == MAKESTUFF_ERR_MAGPARAM_NREP)
+        if (wCheck != 1)
         {
-            wResult = wCheck;
-            goto Fail;
-        }
-        if (wCheck == 2)
-        {
-            wResult = MAKESTUFF_ERR_ITEM;
+            wResult = wCheck == 2 ? MAKESTUFF_ERR_ITEM : wCheck;
             goto Fail;
         }
         wResult = pMakeStuff->AddItem(pItem, bySlot);

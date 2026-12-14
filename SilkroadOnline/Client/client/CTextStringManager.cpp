@@ -1,3 +1,4 @@
+#include "project/client_map_labels.h"
 #include "CTextStringManager.h"
 
 #include <stdlib.h>                                 // atol, free
@@ -168,10 +169,20 @@ const LWString* CTextStringManager::GetTextEntry(const LString& strKey)
         return &s_strEmptyText;
     TextEntryMap::iterator it = m_mapTextEntry.find(strKey);
     if ( it == m_mapTextEntry.end() )
-        return &s_strEmptyText;
+    {
+        const LWString* fallback = FindMissingMapLabel(strKey);
+        return fallback ? fallback : &s_strEmptyText;
+    }
     STextStringEntry& entry = it->second;
     if ( entry.pText || ReadTextEntry(&entry) )
+    {
+        if (entry.pText->empty())
+        {
+            const LWString* fallback = FindMissingMapLabel(strKey);
+            if (fallback) return fallback;
+        }
         return entry.pText;
+    }
     return &s_strEmptyText;
 }
 

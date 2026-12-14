@@ -89,12 +89,12 @@ private:
     CIFWholeChat& operator=(const CIFWholeChat&); // not defined
 };
 
-C_ASSERT(sizeof(CIFWholeChat) == 0x7C4);
-C_ASSERT(offsetof(CIFWholeChat, m_nInventorySlot)  == 0x7B0);
-C_ASSERT(offsetof(CIFWholeChat, m_nRemainingCount) == 0x7B4);
-C_ASSERT(offsetof(CIFWholeChat, m_pInput)          == 0x7B8);
-C_ASSERT(offsetof(CIFWholeChat, m_pTitle)          == 0x7BC);
-C_ASSERT(offsetof(CIFWholeChat, m_pDragArea)       == 0x7C0);
+C_ASSERT(sizeof(CIFWholeChat) == (sizeof(void*) == 8 ? 2200 : 0x7C4));
+C_ASSERT(offsetof(CIFWholeChat, m_nInventorySlot) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFWholeChat, m_nRemainingCount) == (sizeof(void*) == 8 ? 2172 : 0x7B4));
+C_ASSERT(offsetof(CIFWholeChat, m_pInput) == (sizeof(void*) == 8 ? 2176 : 0x7B8));
+C_ASSERT(offsetof(CIFWholeChat, m_pTitle) == (sizeof(void*) == 8 ? 2184 : 0x7BC));
+C_ASSERT(offsetof(CIFWholeChat, m_pDragArea) == (sizeof(void*) == 8 ? 2192 : 0x7C0));
 
 // 0x00EEC7A8: the CIFWholeChat runtime-class record (defined in CIFWholeChat.cpp).
 extern SGWndRuntimeClass g_CIFWholeChatRuntimeClass;

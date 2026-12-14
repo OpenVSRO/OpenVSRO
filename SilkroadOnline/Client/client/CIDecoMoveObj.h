@@ -120,23 +120,23 @@ private:
     CIDecoMoveObj& operator=(const CIDecoMoveObj&);   // not defined
 };
 
-C_ASSERT(sizeof(CClassLink<CIDecoMoveObj>) == 0x10);
-C_ASSERT(sizeof(CIDecoMoveObj::MoveFunc) == 8);
-C_ASSERT(sizeof(CIDecoMoveObj) == 0x1C0);
-C_ASSERT(offsetof(CIDecoMoveObj, m_link)           == 0x134);
-C_ASSERT(offsetof(CIDecoMoveObj, m_pfnMove)        == 0x148);
-C_ASSERT(offsetof(CIDecoMoveObj, m_target)         == 0x150);
-C_ASSERT(offsetof(CIDecoMoveObj, m_pParticle)      == 0x16C);
-C_ASSERT(offsetof(CIDecoMoveObj, m_dwAttackerId)   == 0x170);
-C_ASSERT(offsetof(CIDecoMoveObj, m_fTotalDistance) == 0x178);
-C_ASSERT(offsetof(CIDecoMoveObj, m_vecHits)        == 0x180);
-C_ASSERT(offsetof(CIDecoMoveObj, m_bHasHits)       == 0x190);
-C_ASSERT(offsetof(CIDecoMoveObj, m_pHitEffectFile) == 0x194);
-C_ASSERT(offsetof(CIDecoMoveObj, m_pPendingHit)    == 0x19C);
-C_ASSERT(offsetof(CIDecoMoveObj, m_fArcHeight)     == 0x1A0);
-C_ASSERT(offsetof(CIDecoMoveObj, m_fArcAngle)      == 0x1A4);
-C_ASSERT(offsetof(CIDecoMoveObj, m_fStartYaw)      == 0x1B0);
-C_ASSERT(offsetof(CIDecoMoveObj, m_pSkillDef)      == 0x1BC);
+C_ASSERT(sizeof(CClassLink<CIDecoMoveObj>) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(sizeof(CIDecoMoveObj::MoveFunc) == (sizeof(void*) == 8 ? 16 : 8));
+C_ASSERT(sizeof(CIDecoMoveObj) == (sizeof(void*) == 8 ? 640 : 0x1C0));
+C_ASSERT(offsetof(CIDecoMoveObj, m_link) == (sizeof(void*) == 8 ? 424 : 0x134));
+C_ASSERT(offsetof(CIDecoMoveObj, m_pfnMove) == (sizeof(void*) == 8 ? 464 : 0x148));
+C_ASSERT(offsetof(CIDecoMoveObj, m_target) == (sizeof(void*) == 8 ? 480 : 0x150));
+C_ASSERT(offsetof(CIDecoMoveObj, m_pParticle) == (sizeof(void*) == 8 ? 520 : 0x16C));
+C_ASSERT(offsetof(CIDecoMoveObj, m_dwAttackerId) == (sizeof(void*) == 8 ? 528 : 0x170));
+C_ASSERT(offsetof(CIDecoMoveObj, m_fTotalDistance) == (sizeof(void*) == 8 ? 536 : 0x178));
+C_ASSERT(offsetof(CIDecoMoveObj, m_vecHits) == (sizeof(void*) == 8 ? 544 : 0x180));
+C_ASSERT(offsetof(CIDecoMoveObj, m_bHasHits) == (sizeof(void*) == 8 ? 568 : 0x190));
+C_ASSERT(offsetof(CIDecoMoveObj, m_pHitEffectFile) == (sizeof(void*) == 8 ? 576 : 0x194));
+C_ASSERT(offsetof(CIDecoMoveObj, m_pPendingHit) == (sizeof(void*) == 8 ? 592 : 0x19C));
+C_ASSERT(offsetof(CIDecoMoveObj, m_fArcHeight) == (sizeof(void*) == 8 ? 600 : 0x1A0));
+C_ASSERT(offsetof(CIDecoMoveObj, m_fArcAngle) == (sizeof(void*) == 8 ? 604 : 0x1A4));
+C_ASSERT(offsetof(CIDecoMoveObj, m_fStartYaw) == (sizeof(void*) == 8 ? 616 : 0x1B0));
+C_ASSERT(offsetof(CIDecoMoveObj, m_pSkillDef) == (sizeof(void*) == 8 ? 632 : 0x1BC));
 // GetPlace: the CIObject fields form a NavPlace.
 C_ASSERT(offsetof(CIObject, m_wRegionId) - offsetof(CIObject, m_dwUnknown74) == offsetof(NavPlace, wRegionID));
 C_ASSERT(offsetof(CIObject, m_vLocalPos) - offsetof(CIObject, m_dwUnknown74) == offsetof(NavPlace, pos));

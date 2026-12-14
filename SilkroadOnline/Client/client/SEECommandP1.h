@@ -38,4 +38,4 @@ struct SEECommandP1 : public IEECommand
     const T*    m_pValue;   // +0x0C
 };
 
-C_ASSERT(sizeof(SEECommandP1<float>) == 0x10);
+C_ASSERT(sizeof(SEECommandP1<float>) == (sizeof(void*) == 8 ? 24 : 0x10));

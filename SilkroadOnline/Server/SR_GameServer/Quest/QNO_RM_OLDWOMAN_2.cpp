@@ -25,35 +25,16 @@ const char* const s_pszOldwoman2NPC = "NPC_RM_VILLAGECHIEF";
 // The seconds of the timed choice (30 minutes).
 const WORD OLDWOMAN2_TIME = 1800;
 
-#pragma pack(push, 1)
-// The time mission of the setup (kind 11; operator new(0x1E) and its inlined constructor: the
-// head, +15 0, +16 0, +1A 1). BUG(GS-3751): CMissionTimeCheck reads its contents flag at +0x21
-// (sQuestMission11::m_dw21), past the end of this 0x1E-byte object.
-struct sOldwoman2TimeMission : public sQuestMissionHead
-{
-    sOldwoman2TimeMission()
-        : m_by15(0), m_dwMinutes(0), m_dw1A(1)
-    {
-    }
-
-    BYTE        m_by15;             // +15 0
-    DWORD       m_dwMinutes;        // +16 60
-    DWORD       m_dw1A;             // +1A 1
-};
-#pragma pack(pop)
-
-C_ASSERT(sizeof(sOldwoman2TimeMission) == 0x1E);
-
 inline sBasicQuestData* Oldwoman2Data(IGObj* pPlayer, DWORD dwQuestID)
 {
     return (sBasicQuestData*)(DWORD_PTR)pPlayer->GetQuestData(dwQuestID);
 }
 
 inline int ShowOldwoman2Menu(IGObj* pPlayer, DWORD dwQuestID, const char* pszText,
-                             const char* const* ppszAnswer, int nAnswerCount, DWORD dwHandler)
+                             const char* const* ppszAnswer, int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD)(DWORD_PTR)pszText,
-                             (DWORD)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
+    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD_PTR)(DWORD_PTR)pszText,
+                             (DWORD_PTR)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 
 // The timed choice started: the data +4 1, 1800 seconds (+0x0C), saved, the time sent.
@@ -81,27 +62,27 @@ int CQNO_RM_OLDWOMAN_2::SetupConfig()
     m_vecNPC2.push_back(std::string(s_pszOldwoman2NPC));
     m_dw484 = 2;
     sQuestMission1* pGather = new sQuestMission1;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_afDropRatio[0] = 15.0f;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 0;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_MONSTER;
-    pGather->m_dwNPCCodeName = (DWORD)(DWORD_PTR)s_pszOldwoman2NPC;
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_OLDWOMAN_2_01";
+    pGather->m_dwNPCCodeName = (DWORD_PTR)s_pszOldwoman2NPC;
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_RM_OLDWOMAN_2_01";
     pGather->m_nMonsterCount = 1;
-    pGather->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_RM_ROCKY";
+    pGather->m_adwMonster[0] = (DWORD_PTR)"MOB_RM_ROCKY";
     pGather->m_nItemNeed = 100;
-    pGather->m_dwItemCodeName = (DWORD)(DWORD_PTR)"ITEM_QNO_RM_OLDWOMAN_2_01";
+    pGather->m_dwItemCodeName = (DWORD_PTR)"ITEM_QNO_RM_OLDWOMAN_2_01";
     m_vecMission.push_back(pGather);
-    sOldwoman2TimeMission* pTime = new sOldwoman2TimeMission;
-    pTime->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    sQuestMission11* pTime = new sQuestMission11;
+    pTime->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pTime->m_dw04 = m_dwID;
     pTime->m_by08 = 0;
     pTime->m_dw09 = QUEST_MISSION_TIME_CHECK;
-    pTime->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_OLDWOMAN_2_02";
+    pTime->m_dw0D = (DWORD_PTR)"SN_CON_QNO_RM_OLDWOMAN_2_02";
     pTime->m_dwMinutes = 60;
     m_vecMission.push_back(pTime);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_RM_FLYSHIP1_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_RM_FLYSHIP1_QS";
     m_pszTalkProgress = "SN_TALK_QNO_RM_OLDWOMAN_2_01";
     m_pszTalkNoReward = "SN_TALK_QNO_RM_OLDWOMAN_2_09";
     m_pszTalkReward = "SN_TALK_QNO_RM_FLYSHIP1_1_05";
@@ -109,12 +90,12 @@ int CQNO_RM_OLDWOMAN_2::SetupConfig()
     return LoadReward(m_dwID, 1) != 0;
 }
 
-// vf32 (0x89E050, event 14). The quest data is not checked for NULL. eax: the quest data, else
+// vf32 (0x89E050, event 14). eax: the quest data, else
 // the save result.
 int CQNO_RM_OLDWOMAN_2::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     sBasicQuestData* pData = Oldwoman2Data(pPlayer, m_dwID);
-    if (pData->m_byRemainTime != 1 || pData->m_w0A)
+    if (!pData || pData->m_byRemainTime != 1 || pData->m_w0A)
         return (int)(DWORD_PTR)pData;
     if (pData->m_w0C)
     {
@@ -124,9 +105,6 @@ int CQNO_RM_OLDWOMAN_2::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/,
     }
     else
     {
-        // BUG(GS-3750): the completion chat of the quest object (every player's) is switched to
-        // the time-out text for good.
-        m_pszChatComplete = "SN_TALK_QNO_RM_OLDWOMAN_2_13";
         pData->m_w0A = 1;
         pData->m_byMissionMask = 100;
         CheckComplete(pPlayer, 0, 0, NULL, 0);
@@ -188,7 +166,7 @@ int CQNO_RM_OLDWOMAN_2::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* 
 }
 
 // vf69 (0x89E3B0; player, the status flag, bNoMission, the item code name or NULL, unread).
-// With a code name, the first gather mission of it with +0x245 set resets the player's key and
+// With a code name, the first gather mission of it with +0x249 set resets the player's key and
 // the status to 1. Without bNoMission the handlers refresh the contents of the chosen missions
 // (flag 1: not the gather missions after the timed choice (menu BYTE 2), not the time missions
 // after the gather choice (1); else by the data +4: the gather or the time missions skipped).
@@ -212,7 +190,7 @@ int CQNO_RM_OLDWOMAN_2::CheckComplete(IGObj* pPlayer, int nArg, int bNoMission,
             if (pMission->m_dw09 == QUEST_MISSION_GATHER_FROM_MONSTER &&
                 !g_pEventGameServer->CompareText((const char*)(DWORD_PTR)pMission->m_dwItemCodeName,
                                                  pszCodeName) &&
-                pMission->m_dw245)
+                pMission->m_bTakeAll)
             {
                 pData->m_byRewardKey = 0;
                 pPlayer->UpdateQuestStatus(m_dwID, 1, 1, 1);
@@ -246,14 +224,16 @@ int CQNO_RM_OLDWOMAN_2::CheckComplete(IGObj* pPlayer, int nArg, int bNoMission,
                 bSkip = dwKind == QUEST_MISSION_TIME_CHECK;
             }
             if (!bSkip)
-                (*it)->UpdateContents(pMission, pPlayer, nArg, (DWORD)(DWORD_PTR)pszCodeName, 0);
+                (*it)->UpdateContents(pMission, pPlayer, nArg, (DWORD_PTR)(DWORD_PTR)pszCodeName, 0);
         }
     }
     int nReward = HasReward(pPlayer);
     if (!nReward)
         return nReward;
-    if (m_pszChatComplete && pPlayer->GetQuestStatus(m_dwID) != 8)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatComplete, 1, 0);
+    const char* pszComplete = pData->m_byRemainTime == 1 && pData->m_w0A == 1
+        ? "SN_TALK_QNO_RM_OLDWOMAN_2_13" : m_pszChatComplete;
+    if (pszComplete && pPlayer->GetQuestStatus(m_dwID) != 8)
+        pPlayer->SendQuestEventMessage((DWORD_PTR)pszComplete, 1, 0);
     SendNpcIDs2(pPlayer);
     pPlayer->UpdateQuestStatus(m_dwID, 8, (BYTE)nArg == 0, 1);
     if (pData->m_by08 == 1)
@@ -271,7 +251,7 @@ int CQNO_RM_OLDWOMAN_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = Oldwoman2Data(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 1)
     {
         if (pMenu->m_by00 == 2)
@@ -357,7 +337,7 @@ int CQNO_RM_OLDWOMAN_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
         }
         pPlayer->TerminateMenu();
         if (bPaid && m_dw48C)
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
@@ -396,7 +376,7 @@ int CQNO_RM_OLDWOMAN_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
                                      &m_apszAnswer[0], 1, dwHandler);
         }
         int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                (DWORD)(DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_2_14",
+                                                (DWORD_PTR)(DWORD_PTR)"SN_TALK_QNO_RM_OLDWOMAN_2_14",
                                                 dwHandler);
         pMenu->m_dwPage = 3;
         return nResult;
@@ -404,5 +384,5 @@ int CQNO_RM_OLDWOMAN_2::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj*
     if (pPlayer->GetQuestStatus(m_dwID) != 2)
         return 0;
     pMenu->m_dwPage = 3;
-    return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+    return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkReward, dwHandler);
 }

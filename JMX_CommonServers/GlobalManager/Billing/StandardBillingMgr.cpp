@@ -181,8 +181,6 @@ void CStandardBillingMgr::OnTimer(DWORD dwIndex)
         BillingMgr_Log(0x1000000, "Heartbeat Timeout!");
         DeactivateTimer(m_dwTimerIndex[eHeartBeatTimer]);
         DeactivateTimer(m_dwTimerIndex[eHeartBeatAckTimer]);
-        // BUG(GM-017): CloseSession only disconnects while stopping, so the dead session stays
-        // and the reconnect timer finds the manager still activated.
         CloseSession();
         if (m_nState != BILLING_STATE_STOPPING)
             ActivateTimer(m_dwTimerIndex[eReconnectTimer]);
@@ -214,8 +212,9 @@ void CStandardBillingMgr::OnDisconnected(DWORD, DWORD)
     if (m_nState != BILLING_STATE_STOPPING)
     {
         InterlockedExchange(&m_nState, BILLING_STATE_IDLE);
-        ActivateTimer(m_dwTimerIndex[eReconnectTimer]);
         DeactivateTimer(m_dwTimerIndex[eHeartBeatTimer]);
+        DeactivateTimer(m_dwTimerIndex[eHeartBeatAckTimer]);
+        ActivateTimer(m_dwTimerIndex[eReconnectTimer]);
     }
 }
 
@@ -303,13 +302,15 @@ void CStandardBillingMgr::OnLoginAck(CBillingPacket* pPacket)
         g_pBSNet->ReleaseMsg(pMsg);
         return;
     }
+    // Unregister returns the user to the pool before the denial is relayed.
+    DWORD dwSessionID = pUser->dwSessionID;
+    DWORD dwRelayID = pUser->dwRelayID;
     if (byResult)
     {
         pPacket->Skip(1);
         pMsg->WriteBytes(&dwJID, 4);
         WriteByte(pMsg, 2);
         WriteByte(pMsg, 6);
-        // The answer below reads the session and relay of the released user.
         g_ContentUserManager.Unregister(dwJID, NULL);
     }
     else
@@ -321,7 +322,7 @@ void CStandardBillingMgr::OnLoginAck(CBillingPacket* pPacket)
         DWORD dwPlayTime = pUser->PlayTime.wPlayTime;
         pMsg->WriteBytes(&dwPlayTime, 2);
     }
-    m_pOwner->SendRelayReply(pUser->dwSessionID, pUser->dwRelayID, pMsg);
+    m_pOwner->SendRelayReply(dwSessionID, dwRelayID, pMsg);
 }
 
 void CStandardBillingMgr::OnHeartBeatAck(CBillingPacket*)

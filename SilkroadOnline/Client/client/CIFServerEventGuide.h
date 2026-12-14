@@ -48,7 +48,7 @@ private:
     CIFServerEventGuide& operator=(const CIFServerEventGuide&); // not defined
 };
 
-C_ASSERT(sizeof(CIFServerEventGuide) == 0x420);
+C_ASSERT(sizeof(CIFServerEventGuide) == (sizeof(void*) == 8 ? 1200 : 0x420));
 
 // 0x00EEC8C8: the CIFServerEventGuide runtime-class record (defined in CIFServerEventGuide.cpp).
 extern SGWndRuntimeClass g_CIFServerEventGuideRuntimeClass;

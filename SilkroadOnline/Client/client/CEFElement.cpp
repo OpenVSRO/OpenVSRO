@@ -297,8 +297,8 @@ static void RenderRibbonStrip(UINT nPoints)
     if (g_EFRibbonScreenPoints.size() < nPoints)
         g_EFRibbonScreenPoints.resize(nPoints);
     for (UINT i = 0; i < nPoints; ++i)
-        D3DXVec3Project(&g_EFRibbonScreenPoints[i], &g_EFRibbonPoints[i].vPosition, NULL, &g_matEFProjection,
-                        &g_matEFView, NULL);
+        D3DXVec3TransformCoord(&g_EFRibbonScreenPoints[i], &g_EFRibbonPoints[i].vPosition,
+                              &g_matEFViewProjection);
 
     float fU = 0.0f;
     for (UINT i = 0; i < nPoints; ++i)
@@ -538,7 +538,7 @@ void CEFElement::RenderTrail()
 // ---- the key commands of the user program ----------------------------------------------------------
 
 typedef CEEBlend<Vector, defblend<Vector> > EFVectorBlend;
-C_ASSERT(sizeof(EFVectorBlend) == 0x18);
+C_ASSERT(sizeof(EFVectorBlend) == (sizeof(void*) == 8 ? 32 : 0x18));
 
 // v transformed by the 4x4 row matrix (translation included; 0x410C30).
 static D3DXVECTOR3 TransformedBy(const D3DXVECTOR3& v, const D3DXMATRIX& m)

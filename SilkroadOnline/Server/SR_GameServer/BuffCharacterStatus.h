@@ -19,4 +19,4 @@ public:
     virtual void OnEnd();                                                   // 4  0x654B50 (chunk 67)
 };
 
-C_ASSERT(sizeof(CBuffCharacterStatus) == 0x14);
+C_ASSERT(sizeof(CBuffCharacterStatus) == (sizeof(void*) == 8 ? 32 : 0x14));

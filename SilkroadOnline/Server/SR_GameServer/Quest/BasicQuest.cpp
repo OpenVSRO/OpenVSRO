@@ -1,3 +1,4 @@
+#include "project/game_server_paths.h"
 #include "SR_GameServer/Quest/BasicQuest.h"
 
 #include <algorithm>
@@ -210,14 +211,14 @@ bool QuestEntry_LessByLevel(CQuestBase* pA, CQuestBase* pB)
 }
 
 // sub_915530: the result WORD of slot 140 starts at 0.
-void QuestScript_RemoveItems(DWORD dwItem, IGObj* pObj)
+void QuestScript_RemoveItems(DWORD_PTR dwItem, IGObj* pObj)
 {
-    DWORD dwResult = 0;
+    WORD dwResult = 0;
     int nResult = pObj->InquireSameItem(0, dwItem, 1, (DWORD)-1, 1);
     for (int nCount = nResult; nResult; nCount = nResult)
     {
         int nSlot = pObj->InquireSameItem(0, dwItem, 0, (DWORD)-1, 1);
-        nResult = pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD)(DWORD_PTR)&dwResult,
+        nResult = pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, &dwResult,
                                     0, 0);
         if ((WORD)dwResult != 1)
             break;
@@ -459,8 +460,7 @@ BOOL QuestScripts_CreateEvent(const char* pszCodeName)
 }
 
 // sub_916430. The names are copied (at(), a missing one throws) into a local vector first, the
-// objects are made from the copy; the copy is emptied between the lists. BUG(GS-2030): the
-// script hosts are locals of the function (both script states opened again, the old data leaks).
+// objects are made from the copy. Local hosts reuse the shared script data.
 int QuestScripts_LoadLists(Quest::CGameServer* pServer)
 {
     CEventScriptHost eventHost;
@@ -553,7 +553,7 @@ std::vector<CQuestBase*>* QuestScripts_InitializeAll(Quest::CGameServer* pServer
         }
         if (bDoRegister)
         {
-            pServer->RegisterQuest(pQuest->GetID(), (DWORD)(DWORD_PTR)pQuest);
+            pServer->RegisterQuest(pQuest->GetID(), (DWORD_PTR)pQuest);
             const char* pszName = pQuest->GetName();
             DWORD dwID = pQuest->GetID();
             pServer->Log(0, "quest initialize [%d][%s]", dwID, pszName);
@@ -608,10 +608,10 @@ inline BOOL IsQuestRunning(IGObj* pPlayer, DWORD dwQuestID)
 }
 
 // IGObj::ShowMenu of the quest (kind 4) with the text, the answer list and the NPC handler.
-inline int ShowQuestMenu(IGObj* pPlayer, DWORD dwQuestID, DWORD dwText, const char* const* ppszAnswer,
-                         int nAnswerCount, DWORD dwHandler)
+inline int ShowQuestMenu(IGObj* pPlayer, DWORD dwQuestID, DWORD_PTR dwText, const char* const* ppszAnswer,
+                         int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pPlayer->ShowMenu(dwQuestID, 4, dwText, (DWORD)(DWORD_PTR)ppszAnswer,
+    return pPlayer->ShowMenu(dwQuestID, 4, dwText, (DWORD_PTR)(DWORD_PTR)ppszAnswer,
                              (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 
@@ -635,13 +635,13 @@ inline int CapRewardGold(int nGold)
 }
 }  // namespace
 
-// The map 0xD267F4 / 0xD26D74 (std::set<DWORD> of quest IDs; slots 80 / 81). Their static
-// constructors / destructors are not identified yet.
+// Quest IDs for slots 80 / 81 at 0xD267F4 / 0xD26D74. Initializers 0xAD0EC0 / 0xAD0EE0
+// call 0x426FE0 and register 0xAD76C0 / 0xAD7710 to destroy each set via 0x424C20.
 std::set<DWORD> g_setQuestID7F4;
 std::set<DWORD> g_setQuestIDD74;
 
 // The map 0xD26274: the quest IDs registered at an item object (slot 89; CGetHaveQuestID::vf03,
-// chunk 71). Static constructor / destructor not identified yet.
+// chunk 71). 0xAD0EA0 calls 0x917180 and registers 0xAD7680 for cleanup via 0x9185E0.
 RefObjQuestIDMap g_mapRefObjItemQuestIDs;
 
 // sub_91B950
@@ -703,7 +703,7 @@ bool CBasicQuest::RunScript(int nFunc, int nKind, IGObj* pObj)
 // The deletion loop the quest slots repeat: the total count, then stack after stack.
 BOOL CBasicQuest::DeleteItemStacks(IGObj* pPlayer, const char* pszCodeName, DWORD dwArg6)
 {
-    DWORD dwCode = (DWORD)(DWORD_PTR)pszCodeName;
+    DWORD_PTR dwCode = (DWORD_PTR)pszCodeName;
     for (int nTotal = pPlayer->InquireSameItem(0, dwCode, 2, (DWORD)-1, 1); nTotal > 0; )
     {
         int nCount = pPlayer->InquireSameItem(0, dwCode, 1, (DWORD)-1, 1);
@@ -711,7 +711,11 @@ BOOL CBasicQuest::DeleteItemStacks(IGObj* pPlayer, const char* pszCodeName, DWOR
             break;
         int nSlot = pPlayer->InquireSameItem(0, dwCode, 0, (DWORD)-1, 1);
         DWORD dwResult = 0;
-        pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD)(DWORD_PTR)&dwResult, 0, dwArg6);
+        {
+            WORD wDeleteResult1 = 0;
+            pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, &wDeleteResult1, 0, dwArg6);
+            dwResult = wDeleteResult1;
+        }
         if ((WORD)dwResult != 1)
             return FALSE;
         nTotal -= nCount;
@@ -734,6 +738,37 @@ int CBasicQuest::FindNPCIndex(IGObj* pNPC)
     return i;
 }
 
+// x86 SHL uses the low five bits of CL even for a byte destination.
+static BYTE MissionBit(DWORD dwIndex)
+{
+    return (BYTE)(1u << (dwIndex & 31u));
+}
+
+// VC80 stores _Mylast at +8 even when clear() leaves allocated storage.
+// The NPC slots read it at 0x9271A9 and 0x9272F9, the handler loops at
+// 0x92218F and 0x90CF43.
+C_ASSERT(sizeof(std::vector<std::string>) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(std::vector<CMissionBase*>) == (sizeof(void*) == 8 ? 24 : 0x10));
+
+template <class T>
+static int QuestVectorEnd(const std::vector<T>& values)
+{
+#ifdef _WIN64
+    // These event slots return an opaque nonzero result for allocated storage,
+    // including an empty vector after clear(). Never inspect another STL ABI.
+    return values.capacity() ? 1 : 0;
+#else
+    DWORD dwLast;
+    memcpy(&dwLast, (const BYTE*)&values + 8, sizeof(dwLast));
+    return (int)dwLast;
+#endif
+}
+
+int CBasicQuest::MissionHandlerEnd() const
+{
+    return QuestVectorEnd(m_vecMissionHandler);
+}
+
 // The player event handlers of the missions (the switch slots 58 and 61 share; slot 61 also
 // marks the dialog missions in the quest data). The kinds 4, 9 and 10 register nothing; the
 // kinds 5, 7 and unknown ones assert.
@@ -747,13 +782,13 @@ void CBasicQuest::RegisterMissionHandlers(IGObj* pPlayer, sBasicQuestHandlers* p
         {
         case QUEST_MISSION_GATHER_FROM_MONSTER:
         {
-            DWORD dw04 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 4);
-            DWORD dw09 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 9);
-            DWORD dw15 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 15);
-            DWORD dw21 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 21);
-            DWORD dw32 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 32);
-            DWORD dw33 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 33);
-            DWORD dw59 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 59);
+            DWORD_PTR dw04 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 4);
+            DWORD_PTR dw09 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 9);
+            DWORD_PTR dw15 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 15);
+            DWORD_PTR dw21 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 21);
+            DWORD_PTR dw32 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 32);
+            DWORD_PTR dw33 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 33);
+            DWORD_PTR dw59 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 59);
             if (dw04 && dw09 && dw15 && dw21 && dw32 && dw33 && dw59)
             {
                 pHandlers->m_dwEvent04 = dw04;
@@ -768,14 +803,14 @@ void CBasicQuest::RegisterMissionHandlers(IGObj* pPlayer, sBasicQuestHandlers* p
         }
         case QUEST_MISSION_KILL_MONSTER:
         {
-            DWORD dw04 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 4);
+            DWORD_PTR dw04 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 4);
             if (dw04)
                 pHandlers->m_dwEvent04 = dw04;
             break;
         }
         case QUEST_MISSION_DELIVER_ITEM:
         {
-            DWORD dw21 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 21);
+            DWORD_PTR dw21 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 21);
             if (dw21)
                 pHandlers->m_dwEvent21 = dw21;
             break;
@@ -786,13 +821,13 @@ void CBasicQuest::RegisterMissionHandlers(IGObj* pPlayer, sBasicQuestHandlers* p
             break;
         case QUEST_MISSION_DIALOG:
             if (bMarkMissions)
-                pData->m_byMissionMask |= (BYTE)(1 << (*it)->m_by08);
+                pData->m_byMissionMask |= MissionBit((*it)->m_by08);
             break;
         case QUEST_MISSION_CATCH_MONSTER:
         {
-            DWORD dw25 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 25);
-            DWORD dw29 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 29);
-            DWORD dw30 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 30);
+            DWORD_PTR dw25 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 25);
+            DWORD_PTR dw29 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 29);
+            DWORD_PTR dw30 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 30);
             if (dw25 && dw29 && dw30)
             {
                 pHandlers->m_dwEvent25 = dw25;
@@ -802,17 +837,17 @@ void CBasicQuest::RegisterMissionHandlers(IGObj* pPlayer, sBasicQuestHandlers* p
             break;
         }
         case QUEST_MISSION_TIME_CHECK:
-            pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
+            pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
             break;
         case QUEST_MISSION_KILL_PLAYER:
         {
-            DWORD dw53 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 53);
+            DWORD_PTR dw53 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 53);
             if (dw53)
                 pHandlers->m_dwEvent53 = dw53;
             break;
         }
         case QUEST_MISSION_TALISMAN:
-            pHandlers->m_dwEvent61 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 61);
+            pHandlers->m_dwEvent61 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 61);
             break;
         default:
             BSAssertFail();
@@ -1243,7 +1278,7 @@ int CBasicQuest::SetRewardKey(const sQuestReward* pReward)
         m_byRewardKey = 0;
         do
         {
-            m_byRewardKey |= (BYTE)(1 << (BYTE)pReward->m_adw00[i]);
+            m_byRewardKey |= MissionBit(pReward->m_adw00[i]);
             ++i;
         }
         while (i < m_byRewardIndexCount);
@@ -1253,13 +1288,13 @@ int CBasicQuest::SetRewardKey(const sQuestReward* pReward)
         // without an index list the bits 0 .. m_dw484 - 1 are added (m_byRewardKey is not
         // cleared first)
         for (; i < (int)m_dw484; ++i)
-            m_byRewardKey |= (BYTE)(1 << i);
+            m_byRewardKey |= MissionBit(i);
     }
     return (int)(DWORD_PTR)this;
 }
 
 // vf02: the binary returns nothing (eax is the slot's, or OutputDebugStringA's).
-int CBasicQuest::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer)
+int CBasicQuest::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer)
 {
     IGObj* pObj = (IGObj*)(DWORD_PTR)dwArg1;
     IGObj* pOther = (IGObj*)(DWORD_PTR)dwPlayer;
@@ -1301,17 +1336,18 @@ int CBasicQuest::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwP
     case 60: return OnEvent60(pObj, 60, nKind, pOther);
     case 61: return OnEvent61(pObj, 61, nKind, pOther);
     default:
+        static char s_szBasicQuestDebugText[0x400];  // 0xD6D980
         BSAssertFail();
-        StringCchPrintfA(g_szQuestDebugText, sizeof(g_szQuestDebugText),
+        StringCchPrintfA(s_szBasicQuestDebugText, sizeof(s_szBasicQuestDebugText),
                          "UNHANDLED QUEST EVENT!! EVENTID[%d]", dwEvent);
-        OutputDebugStringA(g_szQuestDebugText);
+        OutputDebugStringA(s_szBasicQuestDebugText);
         return 0;
     }
 }
 
 // vf21 (event 2: the hour changed). Real-time quests use the local hour, the others the game
-// hour. The step 19 -> 20 (kind 1) or 3 -> 4 (kind 2) refills the repeat count. The binary
-// returns nothing.
+// hour. The step 19 -> 20 (kind 1) or 3 -> 4 (kind 2) refills the repeat count. Once ready,
+// both exits leave the hour in eax (0x91FC07 and 0x91FC3E).
 int CBasicQuest::OnEvent02(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)
 {
     if (!m_bReady)
@@ -1322,13 +1358,13 @@ int CBasicQuest::OnEvent02(IGObj* pObj, int nEvent, int nKind, IGObj* pOther)
     else
         nHour = g_pEventGameServer->GetGameHour();
     if (m_pCondition->m_nLastHour == nHour)
-        return 0;
+        return nHour;
     int nKindOfTime = m_pCondition->m_nTimeKind;
     if ((nKindOfTime == 1 && m_pCondition->m_nLastHour == 19 && nHour == 20) ||
         (nKindOfTime == 2 && m_pCondition->m_nLastHour == 3 && nHour == 4))
         m_pCondition->m_nRepeatLeft = m_pCondition->m_nRepeatMax;
     m_pCondition->m_nLastHour = nHour;
-    return 0;
+    return nHour;
 }
 
 // vf85 (pNPC, event, kind, player): a deliver (3) or dialog (6) mission of the NPC the player
@@ -1384,7 +1420,7 @@ int CBasicQuest::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlaye
                                         m_dwID, pPlayer->GetCharName());
                 return 0;
             }
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
             pPlayer->TerminateMenu();
             UpdateSpots(pPlayer, pNPC);
             return 0;
@@ -1424,23 +1460,21 @@ int CBasicQuest::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
         block.m_adwNPCHandler[i] = m_adwNPCHandler01[i];
     if (m_nScriptFuncCount > 0)
     {
-        RunScript(QUEST_SCRIPT_TALK, nKind, pNPC);
-        return 0;
+        return RunScript(QUEST_SCRIPT_TALK, nKind, pNPC);
     }
     // the index of the NPC (the count when it is none: the handler read then is the first
     // entry of m_adwNPCHandler10, as in the binary)
     int nNPC = 0;
     if (m_pNPCList->m_nCount > 0)
         nNPC = FindNPCIndex(pNPC);
-    DWORD dwHandler = m_adwNPCHandler01[nNPC];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[nNPC];
     sQuestMenuContext* pMenu = MenuContext(pPlayer);
     sBasicQuestData* pData = QuestData(pPlayer, m_dwID);
     if (!OnMissionTalk(pNPC, nEvent, nKind, pPlayer))
         return 0;
     if (nKind == 1)
     {
-        UpdateSpots(pPlayer, pNPC);
-        return 0;
+        return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind == 2)
     {
@@ -1451,15 +1485,15 @@ int CBasicQuest::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
                 if (pMenu->m_dwPage == 2)
                 {
                     pPlayer->TerminateMenu();
-                    UpdateSpots(pPlayer, pNPC);
+                    return UpdateSpots(pPlayer, pNPC);
                 }
-                return 0;
+                return (int)(pMenu->m_dwPage - 2);
             }
             DWORD dwResponse = pMenu->m_dwResponse;
             pMenu->m_dwPage = 2;
             if (dwResponse != 5)
-                return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkNoReward,
-                                     &m_apszAnswer[0], 1, dwHandler);
+                return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkNoReward,
+                                     &m_apszAnswer[0], 1, m_adwNPCHandler01[nNPC]);
             BYTE byKinds = GetMissionKinds(pPlayer);
             BYTE byDeliver = byKinds & 1;
             if ((byKinds & 1) || (byKinds & 0xA))
@@ -1469,18 +1503,19 @@ int CBasicQuest::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
                 if (byResult == 1)
                 {
                     if (byDeliver && m_pszChatDeliver)
-                        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatDeliver, 1, 0);
                 }
                 else if (byResult == 2)
                 {
-                    return 0;
+                    return byResult;
                 }
             }
-            if (pPlayer->PrepareQuestData(m_dwID, 0, 0) != 1)
-                return 0;
+            int nResult = pPlayer->PrepareQuestData(m_dwID, 0, 0);
+            if (nResult != 1)
+                return nResult;
             StartQuest(pPlayer);
-            return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkAccept,
-                                 &m_apszAnswer[0], 1, dwHandler);
+            return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkAccept,
+                                 &m_apszAnswer[0], 1, m_adwNPCHandler01[nNPC]);
         }
         BOOL bPaid = FALSE;
         switch (pMenu->m_dwPage)
@@ -1491,7 +1526,7 @@ int CBasicQuest::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
             break;
         case 2:
             if (m_pszChatDeliver)
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatDeliver, 1, 0);
             pPlayer->TerminateMenu();
             UpdateSpots(pPlayer, pNPC);
             break;
@@ -1522,67 +1557,67 @@ int CBasicQuest::OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
         }
         pPlayer->TerminateMenu();
         if (bPaid && m_dw48C)
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
-        UpdateSpots(pPlayer, pNPC);
-        return 0;
+            pPlayer->SendQuestEventMessage((DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+        return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         sQuestCondition* pCond = m_pCondition;
         if (pCond->m_nRepeatMax > 0 && !pCond->m_nRepeatLeft)
         {
             pMenu->m_dwPage = 2;
-            return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkRepeat,
-                                 &m_apszAnswer[0], 1, dwHandler);
+            return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkRepeat,
+                                 &m_apszAnswer[0], 1, m_adwNPCHandler01[nNPC]);
         }
         if (m_by2E == 1 && !CheckParty(pPlayer))
         {
             pMenu->m_dwPage = 2;
-            return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkParty,
-                                 &m_apszAnswer[0], 1, dwHandler);
+            return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkParty,
+                                 &m_apszAnswer[0], 1, m_adwNPCHandler01[nNPC]);
         }
         if ((m_pCondition->m_dwFlags & 0x100000) &&
             m_by2D <= pPlayer->GetQuestAchievementCount(m_dwID))
         {
             pMenu->m_dwPage = 2;
-            return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkRepeat,
-                                 &m_apszAnswer[0], 1, dwHandler);
+            return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkRepeat,
+                                 &m_apszAnswer[0], 1, m_adwNPCHandler01[nNPC]);
         }
         pMenu->m_dwPage = 1;
         if (m_pCondition->m_by1D == 1 && pPlayer->GetQuestAchievementCount(m_dwID))
-            return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkStarted,
-                                 &m_apszAnswer[1], 2, dwHandler);
-        return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkProgress,
-                             &m_apszAnswer[1], 2, dwHandler);
+            return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkStarted,
+                                 &m_apszAnswer[1], 2, m_adwNPCHandler01[nNPC]);
+        return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkProgress,
+                             &m_apszAnswer[1], 2, m_adwNPCHandler01[nNPC]);
     }
     if (IsQuestRunning(pPlayer, m_dwID))
     {
         if (!HasReward(pPlayer))
         {
             pMenu->m_dwPage = 0;
-            return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkCannot,
-                                 &m_apszAnswer[0], 1, dwHandler);
+            return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkCannot,
+                                 &m_apszAnswer[0], 1, m_adwNPCHandler01[nNPC]);
         }
         pData->m_byPayStep = 1;
         pPlayer->SaveQuestNow(m_dwID);
         if (CanPayQuest(pPlayer))
         {
-            pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+            int nResult = pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
+                                                    m_adwNPCHandler01[nNPC]);
             pMenu->m_dwPage = 3;
-            return 0;
+            return nResult;
         }
         pMenu->m_dwPage = 0;
-        return ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkFail, &m_apszAnswer[0], 1,
-                             dwHandler);
+        return ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)m_pszTalkFail, &m_apszAnswer[0], 1,
+                             m_adwNPCHandler01[nNPC]);
     }
-    if (pPlayer->GetQuestStatus(m_dwID) == 2)
-    {
-        pMenu->m_dwPage = 3;
-        pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
-    }
-    return 0;
+    BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+    if (byStatus != 2)
+        return byStatus;
+    pMenu->m_dwPage = 3;
+    return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)m_pszTalkReward,
+                                     m_adwNPCHandler01[nNPC]);
 }
 
 // vf83 (player, NPC, the kinds of slot 84): the deliver items (kind 3, bit 1) and the gather
@@ -1600,7 +1635,7 @@ BYTE CBasicQuest::GiveMissionItems(IGObj* pPlayer, IGObj* pNPC, BYTE byKinds)
     while (i < m_vecMissionHandler.size())
     {
         sQuestMissionHead* pHead = m_vecMission.at(i);
-        DWORD* pdwName = NULL;
+        DWORD_PTR* pdwName = NULL;
         DWORD* pdwCount = NULL;
         int nCount = 0;
         if (pHead->m_dw09 == QUEST_MISSION_DELIVER_ITEM && (byKinds & 1))
@@ -1661,7 +1696,7 @@ BYTE CBasicQuest::GiveMissionItems(IGObj* pPlayer, IGObj* pNPC, BYTE byKinds)
             byResult = 2;   // the dry run of this mission failed; the scan goes on
         ++i;
     }
-    if (pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) < byStacks)
+    if (pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwResult) < byStacks)
         goto Full;
     if (!byResult)
         return 0;
@@ -1670,7 +1705,7 @@ BYTE CBasicQuest::GiveMissionItems(IGObj* pPlayer, IGObj* pNPC, BYTE byKinds)
     for (i = 0; i < m_vecMissionHandler.size(); ++i)
     {
         sQuestMissionHead* pHead = m_vecMission.at(i);
-        DWORD* pdwName = NULL;
+        DWORD_PTR* pdwName = NULL;
         DWORD* pdwCount = NULL;
         int nCount = 0;
         if (pHead->m_dw09 == QUEST_MISSION_DELIVER_ITEM && (byKinds & 1))
@@ -1714,8 +1749,8 @@ BYTE CBasicQuest::GiveMissionItems(IGObj* pPlayer, IGObj* pNPC, BYTE byKinds)
 Full:
     {
         const char* pszOK = "SN_TALK_COMMON_OK";
-        pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkFail, (DWORD)(DWORD_PTR)&pszOK, 1,
-                          (DWORD)(DWORD_PTR)pNPC, 0, 0);
+        pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkFail, (DWORD_PTR)(DWORD_PTR)&pszOK, 1,
+                          (DWORD_PTR)(DWORD_PTR)pNPC, 0, 0);
     }
     return 2;
 }
@@ -1763,7 +1798,7 @@ int CBasicQuest::OnEvent05(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
     else if (nKind == 0)
     {
         StartQuest(pPlayer);
-        ShowQuestMenu(pPlayer, m_dwID, (DWORD)(DWORD_PTR)m_pszTalkAccept, &m_apszAnswer[0], 1,
+        ShowQuestMenu(pPlayer, m_dwID, (DWORD_PTR)(DWORD_PTR)m_pszTalkAccept, &m_apszAnswer[0], 1,
                       m_adwNPCHandler01[0]);
     }
     if ((GetMissionKinds(pPlayer) & 1) || (GetMissionKinds(pPlayer) & 4))
@@ -1861,9 +1896,9 @@ int CBasicQuest::OnEvent06(IGObj* pMonster, int nEvent, int nKind, IGObj* pPlaye
                 continue;
             if (!(*it)->OnEvent(pHead, pMonster, nEvent, nKind, pPlayer))
                 continue;
-            UpdateMissionResult(pPlayer, 6, pHead->m_by08, 1);
+            int nResult = UpdateMissionResult(pPlayer, 6, pHead->m_by08, 1);
             if (!m_bOneKillPerEvent)
-                return 0;   // slot 88's eax (void; 0 here)
+                return nResult;
         }
     }
     // eax: the address of the handler vector (left by the loop's bounds checks)
@@ -1915,22 +1950,20 @@ int CBasicQuest::OnEvent10(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 }
 
 // vf31 (event 11, the talk menu of the NPC: NPC = pObj, player = pOther): the quest's talk
-// menu item is enabled (1) or disabled (0) for the player. The binary returns nothing.
+// menu item is enabled (1) or disabled (0) for the player. Return the menu call result.
 int CBasicQuest::OnEvent11(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     if (g_pEventGameServer->GetShardInfo()->bTeenage == 1 && m_dw304 == 1)
     {
-        pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID), 0);
-        return 0;
+        return pPlayer->EnableTalkMenuItem((DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID), 0);
     }
     std::string strNPC(m_pNPCList->m_apszNPC[0], strlen(m_pNPCList->m_apszNPC[0]));
-    BOOL bBlocked = pPlayer->IsInteractionAble((DWORD)(DWORD_PTR)&strNPC) == 0;
+    BOOL bBlocked = pPlayer->IsInteractionAble((DWORD_PTR)(DWORD_PTR)&strNPC) == 0;
     if (bBlocked)
     {
-        pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID), 0);
-        return 0;
+        return pPlayer->EnableTalkMenuItem((DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID), 0);
     }
     DWORD dwEnable = 0;
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -1949,9 +1982,8 @@ int CBasicQuest::OnEvent11(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer)
         pPlayer->SaveQuestNow(m_dwID);
         dwEnable = 1;
     }
-    pPlayer->EnableTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
-                                dwEnable);
-    return 0;
+    return pPlayer->EnableTalkMenuItem((DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
+                                       dwEnable);
 }
 
 // vf32 (event 14, the second timer: player = pObj). A quest with the start script function
@@ -1982,7 +2014,7 @@ int CBasicQuest::OnEvent14(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
     }
     DropQuest(pPlayer, 0);
     UpdateSpots(pPlayer, NULL);
-    return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatTimeOver, 1, 0);
+    return pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatTimeOver, 1, 0);
 }
 
 // vf33 (event 15, an item used: item = pOther): every gather mission (1) and mission of kind 5
@@ -2025,6 +2057,7 @@ int CBasicQuest::OnEvent20(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
     BYTE byDeliver = GetMissionKinds(pPlayer) & 1;
     BYTE byDialog = GetMissionKinds(pPlayer) & 4;
     BYTE byCatch = GetMissionKinds(pPlayer) & 8;
+    int nResult = byCatch;
     if (byDeliver || byDialog || byCatch)
     {
         if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
@@ -2035,8 +2068,12 @@ int CBasicQuest::OnEvent20(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
         }
         if (!pPlayer->GetQuestData(m_dwID))
             return 0;
-        if (GetMissionKinds(pPlayer) & 4)
+        nResult = GetMissionKinds(pPlayer);
+        if (nResult & 4)
         {
+            // 0x921DA8 skips the size calculation for a null vector buffer.
+            if (m_vecMissionHandler.capacity())
+                nResult = (int)m_vecMissionHandler.size();
             for (unsigned int i = 0; i < m_vecMissionHandler.size(); ++i)
             {
                 if (m_vecMission.at(i)->m_dw11 != 1)
@@ -2045,8 +2082,8 @@ int CBasicQuest::OnEvent20(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
         }
     }
     if (m_byBlockOperation)
-        pPlayer->QB_ForceBlockOperation(0x60000);
-    return 0;
+        return pPlayer->QB_ForceBlockOperation(0x60000);
+    return nResult;
 }
 
 // vf40 (event 54: player = pObj): the event-54 script function ("%s()", more than one
@@ -2062,7 +2099,11 @@ int CBasicQuest::OnEvent54(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
         block.m_adwNPCHandler[i] = m_adwNPCHandler01[i];
     if (m_nScriptFuncCount > 1)
         return RunScript(QUEST_SCRIPT_EVENT54);     // DoString's eax (al)
-    return 0;   // the binary's eax: the copy loop's pointer (not reproduced)
+    // Without a script EAX is the global data pointer or the advanced copy source.
+    int nCount = g_pQuestScriptData->m_Block.m_nNPCHandlerCount;
+    if (nCount <= 0)
+        return (int)(DWORD_PTR)g_pQuestScriptData;
+    return (int)((DWORD_PTR)m_adwNPCHandler01 + nCount * sizeof(DWORD));
 }
 
 // vf43 (event 26: the object = pObj, player = pOther): the script function of index 1 with the
@@ -2072,7 +2113,11 @@ int CBasicQuest::OnEvent26(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer)
     PrepareScriptData(pPlayer, pObj, nKind);
     if (m_nScriptFuncCount > 1)
         return RunScript(QUEST_SCRIPT_DROP, nKind, pObj);   // DoString's eax (al)
-    return 0;   // the binary's eax: the copy loop's pointer (not reproduced)
+    // Without a script EAX is the global data pointer or the advanced copy source.
+    int nCount = g_pQuestScriptData->m_Block.m_nNPCHandlerCount;
+    if (nCount <= 0)
+        return (int)(DWORD_PTR)g_pQuestScriptData;
+    return (int)((DWORD_PTR)m_adwNPCHandler01 + nCount * sizeof(DWORD));
 }
 
 // vf46 (the events 32, 33 and 59: player = pObj, the item = pOther): the contents of the item's
@@ -2135,11 +2180,7 @@ int CBasicQuest::OnEvent61(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
             return CheckComplete(pPlayer, 0, 1, NULL, 0);
         }
     }
-    // eax: the end pointer of the handler vector (an empty vector with storage leaves its
-    // _Mylast there; NULL here)
-    return m_vecMissionHandler.empty()
-               ? 0
-               : (int)(DWORD_PTR)(&m_vecMissionHandler.back() + 1);
+    return MissionHandlerEnd();
 }
 
 // vf03: an accepted quest in progress with quest data resumes (slot 58). eax: the slot's or
@@ -2147,8 +2188,12 @@ int CBasicQuest::OnEvent61(IGObj* pPlayer, int nEvent, int nKind, IGObj* pOther)
 int CBasicQuest::OnAccepted(CGObjPC* pPC)
 {
     IGObj* pPlayer = pPC;
-    if (!IsQuestRunning(pPlayer, m_dwID))
-        return 0;
+    if (pPlayer->GetQuestStatus(m_dwID) != 1 && pPlayer->GetQuestStatus(m_dwID) != 7)
+    {
+        BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+        if (byStatus != 8)
+            return byStatus;
+    }
     if (!pPlayer->GetQuestData(m_dwID))
         return 0;
     return ResumeQuest(pPlayer);
@@ -2181,16 +2226,19 @@ int CBasicQuest::SendNpcChat(IGObj* pObj, DWORD dwArg1, DWORD dwArg2)
 }
 
 // vf88: the result info 2 when the mission's bit is set in the player's key, else 1 when
-// forced. The binary returns the low byte of the last call (or of the quest data).
-void CBasicQuest::UpdateMissionResult(IGObj* pPlayer, DWORD dwArg, BYTE byBit, int bForce)
+// forced. OnEvent06 forwards EAX from this slot at 0x92154B.
+int CBasicQuest::UpdateMissionResult(IGObj* pPlayer, DWORD dwArg, BYTE byBit, int bForce)
 {
     sBasicQuestData* pData = QuestData(pPlayer, m_dwID);
     if (!pData)
-        return;
-    if ((BYTE)(1 << byBit) & pData->m_byRewardKey)
-        pPlayer->SetEventResultInfo(m_dwID, dwArg, 2);
-    else if (bForce)
-        pPlayer->SetEventResultInfo(m_dwID, dwArg, 1);
+        return 0;
+    BYTE byKey = pData->m_byRewardKey;
+    if (MissionBit(byBit) & byKey)
+        return pPlayer->SetEventResultInfo(m_dwID, dwArg, 2);
+    if (bForce)
+        return pPlayer->SetEventResultInfo(m_dwID, dwArg, 1);
+    // 0x922400 loads the key into AL without clearing the pointer's upper bytes.
+    return ((int)(DWORD_PTR)pData & ~0xFF) | byKey;
 }
 
 // vf78 (mission index, monster index): the quest ID into g_mapRefObjEventIDs at the monster's
@@ -2252,21 +2300,21 @@ int CBasicQuest::ResumeQuest(IGObj* pPlayer)
         {
             pPlayer->UpdateQuestTimeLimit(m_dwID, pData->m_byRemainTime / 60,
                                           pData->m_byRemainTime % 60, 0);
-            pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
+            pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
         }
         if (m_bEvent17)
-            pHandlers->m_dwEvent17 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 17);
+            pHandlers->m_dwEvent17 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 17);
         BYTE byKind = m_pCondition->m_byTimerKind;
         if (byKind == 1 || byKind == 4)
-            pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
+            pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
         else if (byKind == 2)
-            pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 24);
+            pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 24);
     }
     RegisterMissionHandlers(pPlayer, pHandlers, pData, FALSE);
     if (m_by56C == 1)
     {
-        pHandlers->m_dwEvent26 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 26);
-        pHandlers->m_dwEvent27 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 27);
+        pHandlers->m_dwEvent26 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 26);
+        pHandlers->m_dwEvent27 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 27);
     }
     if (pPlayer->GetQuestStatus(m_dwID) != 8)
         SendMissionNpcIDs(pPlayer);
@@ -2325,24 +2373,24 @@ int CBasicQuest::StartQuest(IGObj* pPlayer)
         BYTE byTime = (BYTE)m_pCondition->m_nTimeLimit;
         pData->m_byRemainTime = byTime;
         pPlayer->UpdateQuestTimeLimit(m_dwID, byTime / 60, byTime % 60, 1);
-        pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
+        pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
     }
     BYTE byKind = m_pCondition->m_byTimerKind;
     if (byKind == 1)
     {
         pPlayer->UpdateQuestTimeLimit(m_dwID, 0, 0, 1);
-        pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
+        pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
     }
     else if (byKind == 4)
     {
-        pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
+        pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 14);
     }
     else if (byKind == 2)
     {
-        pHandlers->m_dwEvent14 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 24);
+        pHandlers->m_dwEvent14 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 24);
     }
     if (m_bEvent17)
-        pHandlers->m_dwEvent17 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 17);
+        pHandlers->m_dwEvent17 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 17);
     RegisterMissionHandlers(pPlayer, pHandlers, pData, TRUE);
     int nResult;
     {
@@ -2355,8 +2403,8 @@ int CBasicQuest::StartQuest(IGObj* pPlayer)
         return nResult;
     if (m_by56C == 1)
     {
-        pHandlers->m_dwEvent26 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 26);
-        pHandlers->m_dwEvent27 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 27);
+        pHandlers->m_dwEvent26 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 26);
+        pHandlers->m_dwEvent27 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 27);
     }
     CheckComplete(pPlayer, 1, 0, NULL, 0);
     if (pPlayer->GetQuestStatus(m_dwID) != 8)
@@ -2623,7 +2671,7 @@ int CBasicQuest::PayQuest(IGObj* pPlayer, IGObj* pNPC, int nArg)
                 if (byPayKind != 1 || pData->m_byPayStep != 1 || !bPerItem ||
                     g_pEventGameServer->CompareText(pszNPC, pNPC->GetCodeName()))
                     break;
-                int nTotal = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)pszItem, 2, (DWORD)-1, 1);
+                int nTotal = pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszItem, 2, (DWORD)-1, 1);
                 if (pMission->m_bTakeAll)
                 {
                     if (nTotal > pMission->m_nItemNeed)
@@ -2666,7 +2714,7 @@ int CBasicQuest::PayQuest(IGObj* pPlayer, IGObj* pNPC, int nArg)
             }
             if (bPerItem && g_pEventGameServer->CompareText(pszNPC, pNPC->GetCodeName()))
                 break;
-            int nTotal = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)pszItem, 2, (DWORD)-1, 1);
+            int nTotal = pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszItem, 2, (DWORD)-1, 1);
             PayPerItem(pPlayer, pNPC, pMission, nTotal);
             if (nTotal > 0 && !DeleteItemStacks(pPlayer, pszItem, 0, nTotal))
                 return 0;
@@ -2716,7 +2764,7 @@ int CBasicQuest::PayQuest(IGObj* pPlayer, IGObj* pNPC, int nArg)
             if (pData->m_byPayStep != 1)
                 break;
             const char* pszItem = (const char*)(DWORD_PTR)pMission->m_dwItemCodeName;
-            int nTotal = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)pszItem, 2, (DWORD)-1, 1);
+            int nTotal = pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszItem, 2, (DWORD)-1, 1);
             if (nTotal > 0 && !DeleteItemStacks(pPlayer, pszItem, 0, nTotal))
                 return 0;
             bPaid = TRUE;
@@ -2773,7 +2821,7 @@ void CBasicQuest::PayPerItem(IGObj* pPlayer, IGObj* pNPC, const sQuestMission1* 
 // The deletion loop with a total the caller already asked for.
 BOOL CBasicQuest::DeleteItemStacks(IGObj* pPlayer, const char* pszCodeName, DWORD dwArg6, int nTotal)
 {
-    DWORD dwCode = (DWORD)(DWORD_PTR)pszCodeName;
+    DWORD_PTR dwCode = (DWORD_PTR)pszCodeName;
     do
     {
         int nCount = pPlayer->InquireSameItem(0, dwCode, 1, (DWORD)-1, 1);
@@ -2781,7 +2829,11 @@ BOOL CBasicQuest::DeleteItemStacks(IGObj* pPlayer, const char* pszCodeName, DWOR
             break;
         int nSlot = pPlayer->InquireSameItem(0, dwCode, 0, (DWORD)-1, 1);
         DWORD dwResult = 0;
-        pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD)(DWORD_PTR)&dwResult, 0, dwArg6);
+        {
+            WORD wDeleteResult2 = 0;
+            pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, &wDeleteResult2, 0, dwArg6);
+            dwResult = wDeleteResult2;
+        }
         if ((WORD)dwResult != 1)
             return FALSE;
         nTotal -= nCount;
@@ -2836,7 +2888,7 @@ int CBasicQuest::CanPayQuest(IGObj* pPlayer)
         }
     }
     DWORD dwSlot = 0;
-    BYTE byFree = pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot);
+    BYTE byFree = pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwSlot);
     if (byFree < byStacks || (pReward->m_byType == 1 && byFree < pReward->m_byItemCount))
         return 0;
     for (std::vector<sQuestMissionHead*>::iterator it = m_vecMission.begin();
@@ -2898,7 +2950,7 @@ int CBasicQuest::CanPayQuest(IGObj* pPlayer)
             if (pData->m_byPayStep != 1)
                 break;
             const char* pszItem = (const char*)(DWORD_PTR)pMission->m_dwItemCodeName;
-            int nTotal = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)pszItem, 2, (DWORD)-1, 1);
+            int nTotal = pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszItem, 2, (DWORD)-1, 1);
             if (nTotal > 0 && !DeleteItemStacks(pPlayer, pszItem, 1, nTotal))
                 return 0;
             break;
@@ -3079,7 +3131,7 @@ int CBasicQuest::CheckComplete(IGObj* pPlayer, int nArg, int bNoMission, const c
              it != m_vecMissionHandler.end(); ++it, ++i)
         {
             sQuestMissionHead* pHead = m_vecMission.at(i);
-            DWORD dwCode = bChangeItem ? (DWORD)-1 : (DWORD)(DWORD_PTR)pszCodeName;
+            DWORD_PTR dwCode = bChangeItem ? (DWORD_PTR)-1 : (DWORD_PTR)pszCodeName;
             (*it)->UpdateContents(pHead, pPlayer, nArg, dwCode, 0);
         }
     }
@@ -3088,7 +3140,7 @@ int CBasicQuest::CheckComplete(IGObj* pPlayer, int nArg, int bNoMission, const c
     if (!HasReward(pPlayer))
         return 0;
     if (m_pszChatComplete && pPlayer->GetQuestStatus(m_dwID) != 8)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatComplete, 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatComplete, 1, 0);
     SendNpcIDs2(pPlayer);
     pPlayer->UpdateQuestStatus(m_dwID, 8, (BYTE)nArg ? 0 : 1, 1);
     if (pData->m_by08 == 1)
@@ -3159,7 +3211,7 @@ int CBasicQuest::UpdateSpots(IGObj* pPlayer, IGObj* pNPC)
             (IGObj*)m_apNPC[i] != pNPC)
             continue;
         IGObj* pOther = m_apNPC[i];
-        DWORD dwKind = (pData->m_byRewardKey & (BYTE)(1 << (i - 1))) ? 2 : 1;
+        DWORD dwKind = (pData->m_byRewardKey & MissionBit(i - 1)) ? 2 : 1;
         pPlayer->RegisterSpot_Object(m_dwID, pOther->GetGameID(), 1, dwKind, 1);
     }
     // eax: the NPC list (read by the loop condition)
@@ -3188,13 +3240,13 @@ int CBasicQuest::CanStart(IGObj* pPlayer, IGObj* pNPC, int bTimerFree)
         WORD awDate[8];
         int nDay = CDateTime::GetCurrent().GetDay();
         const WORD* pwEnd = (const WORD*)(DWORD_PTR)pPlayer->GetQuestEndDate(
-            (DWORD)(DWORD_PTR)awDate, m_dwID);
+            (DWORD_PTR)(DWORD_PTR)awDate, m_dwID);
         BOOL bOtherDay = pwEnd[2] != nDay;
         if (!bOtherDay)
         {
             WORD awDate2[8];
             int nMonth = CDateTime::GetCurrent().GetMonth();
-            pwEnd = (const WORD*)(DWORD_PTR)pPlayer->GetQuestEndDate((DWORD)(DWORD_PTR)awDate2,
+            pwEnd = (const WORD*)(DWORD_PTR)pPlayer->GetQuestEndDate((DWORD_PTR)(DWORD_PTR)awDate2,
                                                                     m_dwID);
             bOtherDay = pwEnd[1] != nMonth;
         }
@@ -3211,7 +3263,7 @@ int CBasicQuest::CanStart(IGObj* pPlayer, IGObj* pNPC, int bTimerFree)
         for (it = m_vecPreQuest.begin(); it != m_vecPreQuest.end(); ++it, ++nIndex)
         {
             DWORD dwQuestID = g_pEventGameServer->GetQuestIDByCodeName(it->c_str());
-            if (pPlayer->GetQuestAchievementCount(dwQuestID) < m_abPreQuestCount[nIndex])
+            if (pPlayer->GetQuestAchievementCount(dwQuestID) < (nIndex < 8 ? m_abPreQuestCount[nIndex] : 1))
                 return 0;
         }
         for (it = m_vecFinishedQuest.begin(); it != m_vecFinishedQuest.end(); ++it)
@@ -3219,7 +3271,7 @@ int CBasicQuest::CanStart(IGObj* pPlayer, IGObj* pNPC, int bTimerFree)
             DWORD dwQuestID = g_pEventGameServer->GetQuestIDByCodeName(it->c_str());
             if (pPlayer->GetQuestAchievementCount(dwQuestID))
                 return 0;
-            if (pPlayer->GetQuestStatusByName((DWORD)(DWORD_PTR)it->c_str()) != 5)
+            if (pPlayer->GetQuestStatusByName((DWORD_PTR)(DWORD_PTR)it->c_str()) != 5)
                 return 0;
         }
         for (it = m_vecNoAchievementQuest.begin(); it != m_vecNoAchievementQuest.end(); ++it)
@@ -3237,12 +3289,11 @@ int CBasicQuest::CanStart(IGObj* pPlayer, IGObj* pNPC, int bTimerFree)
         if (!m_vecAnyPreQuest.empty())
         {
             BOOL bAny = FALSE;
-            for (it = m_vecAnyPreQuest.begin(); it != m_vecAnyPreQuest.end(); ++it)
+            nIndex = 0;
+            for (it = m_vecAnyPreQuest.begin(); it != m_vecAnyPreQuest.end(); ++it, ++nIndex)
             {
                 DWORD dwQuestID = g_pEventGameServer->GetQuestIDByCodeName(it->c_str());
-                // BUG(GS-2461): the needed count is m_abPreQuestCount[nIndex] with the index the
-                // m_vecPreQuest loop ended at (not one per entry of this list).
-                if (pPlayer->GetQuestAchievementCount(dwQuestID) >= m_abPreQuestCount[nIndex])
+                if (pPlayer->GetQuestAchievementCount(dwQuestID) >= (nIndex < 8 ? m_abPreQuestCount[nIndex] : 1))
                     bAny = TRUE;
             }
             if (!bAny)
@@ -3254,14 +3305,14 @@ int CBasicQuest::CanStart(IGObj* pPlayer, IGObj* pNPC, int bTimerFree)
         std::vector<std::string>& vecAll = m_pCondition->m_vecAllItem;
         for (std::vector<std::string>::iterator it = vecAll.begin(); it != vecAll.end(); ++it)
         {
-            if (!pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)it->c_str(), 2, 0, 1))
+            if (!pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)it->c_str(), 2, 0, 1))
                 return 0;
         }
         std::vector<std::string>& vecAny = m_pCondition->m_vecAnyItem;
         BOOL bAny = FALSE;
         for (std::vector<std::string>::iterator it = vecAny.begin(); it != vecAny.end(); ++it)
         {
-            if (pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)it->c_str(), 2, 0, 1))
+            if (pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)it->c_str(), 2, 0, 1))
                 bAny = TRUE;
         }
         if (!bAny && !vecAny.empty())
@@ -3331,17 +3382,17 @@ int CBasicQuest::SetupNPCs()
         if (!pChar)
             continue;
         IGObj* pNPC = pChar;
-        m_adwNPCHandler01[i] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
-        m_adwNPCHandler10[i] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
-        m_adwNPCHandler11[i] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
-        m_adwNPCHandler60[i] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 60);
+        m_adwNPCHandler01[i] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
+        m_adwNPCHandler10[i] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
+        m_adwNPCHandler11[i] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
+        m_adwNPCHandler60[i] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 60);
         pNPC->AddAvailableInteraction(2);
         int nCount = m_pNPCList->m_nCount;
         if (nCount == 1)
             pNPC->SetTalkMenuTitle(m_dwTalkMenuTitle);
         else if (nCount > 1)
             pNPC->SetTalkMenuTitle(m_adwTalkMenuTitle[i]);
-        pNPC->RegisterTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
+        pNPC->RegisterTalkMenuItem((DWORD_PTR)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
                                    m_adwNPCHandler01[i], 0);
         RegisterAtNPC(m_pNPCList->m_apszNPC[i]);
     }
@@ -3360,25 +3411,23 @@ int CBasicQuest::SetupNPCs2(DWORD /*dwUnused*/)
         if (!pChar)
             continue;
         IGObj* pNPC = pChar;
-        m_adwNPCHandler01[i] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
-        m_adwNPCHandler10[i] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
-        m_adwNPCHandler11[i] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
-        m_adwNPCHandler60[i] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 60);
+        m_adwNPCHandler01[i] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
+        m_adwNPCHandler10[i] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 10);
+        m_adwNPCHandler11[i] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
+        m_adwNPCHandler60[i] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 60);
         pNPC->AddAvailableInteraction(2);
         int nCount = m_pNPCList2->m_nCount;
         if (nCount == 1)
             pNPC->SetTalkMenuTitle(m_dwTalkMenuTitle);
         else if (nCount > 1)
             pNPC->SetTalkMenuTitle(m_adwTalkMenuTitle[i]);
-        pNPC->RegisterTalkMenuItem((DWORD)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
+        pNPC->RegisterTalkMenuItem((DWORD_PTR)(DWORD_PTR)g_pEventGameServer->GetQuestName(m_dwID),
                                    m_adwNPCHandler01[i], 0);
     }
     return 1;
 }
 
-// vf75: a missing NPC object is logged ("CBasicQuest::SetupMissionNPC"; pPlayer may be NULL)
-// and asserted; the slot ends there (eax: the assert's; 0 here). After the loop eax is the
-// vector's end pointer (an empty vector with storage leaves its _Mylast there; 0 here).
+// vf75: log a missing NPC and return the assert result. The player may be NULL.
 int CBasicQuest::SendMissionNpcIDs(IGObj* pPlayer)
 {
     for (std::vector<std::string>::iterator it = m_vecMissionNPC.begin();
@@ -3391,12 +3440,11 @@ int CBasicQuest::SendMissionNpcIDs(IGObj* pPlayer)
             g_pEventGameServer->Log(0x2000001,
                                     "[Quest ReportLog] [%s] [QuestID:%d] [MissionNPC:%s] [CharID:%s]",
                                     "CBasicQuest::SetupMissionNPC", m_dwID, it->c_str(), pszChar);
-            BSAssertFail();
-            return 0;
+            return BSAssertFail();
         }
         pPlayer->UpdateQuestNpcID(m_dwID, (DWORD)pRef->ID);
     }
-    return m_vecMissionNPC.empty() ? 0 : (int)(DWORD_PTR)(&m_vecMissionNPC.back() + 1);
+    return QuestVectorEnd(m_vecMissionNPC);
 }
 
 // vf76: a missing NPC object asserts and ends the slot. eax as in slot 75.
@@ -3407,12 +3455,11 @@ int CBasicQuest::SendNpcIDs2(IGObj* pPlayer)
         const RefObjCommon* pRef = (const RefObjCommon*)GetSingleton_CGameReferenceData()->FindObjByCodeName(*it);
         if (!pRef)
         {
-            BSAssertFail();
-            return 0;
+            return BSAssertFail();
         }
         pPlayer->UpdateQuestNpcID(m_dwID, (DWORD)pRef->ID);
     }
-    return m_vecNPC2.empty() ? 0 : (int)(DWORD_PTR)(&m_vecNPC2.back() + 1);
+    return QuestVectorEnd(m_vecNPC2);
 }
 
 // vf80 / vf81: the quest ID inserted into the set; TRUE when it was not there yet.
@@ -3686,7 +3733,7 @@ BOOL CBasicQuest::HasRewardSlots(IGObj* pPlayer, sQuestReward* pReward)
             nStacks += nFull;
     }
     DWORD dwSlot = 0;
-    return pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot) >= nStacks;
+    return pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwSlot) >= nStacks;
 }
 
 // vf97 (player, NPC, group 1 .. 4, count): the group item whose unit (+1C) is the count is
@@ -3712,7 +3759,7 @@ int CBasicQuest::ExchangeReward(IGObj* pPlayer, IGObj* pNPC, BYTE byGroup, int n
     sQuestRewardGroupItem* pItem = *it;
     const char* pszName = pItem->m_str00.c_str();
     const RefObjItem* pRef = (const RefObjItem*)GetSingleton_CGameReferenceData()->FindObj(pItem->m_dwItemObjID);
-    if (!pRef || pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)pszName, 2, (DWORD)-1, 1) < nCount)
+    if (!pRef || pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszName, 2, (DWORD)-1, 1) < nCount)
         return 0;
     TakeItems(pPlayer, pRef->CodeName128.c_str(), nCount);
     int nAmount = (int)pItem->m_dw20;
@@ -3765,19 +3812,19 @@ int CBasicQuest::ExchangeAll(IGObj* pPlayer)
         const char* pszCode = pRef->CodeName128.c_str();
         int nMaxStack = pRef->MaxStack;
         int nUnit = (int)pItem->m_dw1C;
-        int nHave = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)pszName, 2, (DWORD)-1, 1);
+        int nHave = pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszName, 2, (DWORD)-1, 1);
         int nRest = nHave / nUnit % nMaxStack;
         int nFull = nHave / nUnit / nMaxStack;
         DWORD dwSlot = 0;
         for (int i = 0; i < nFull; ++i)
         {
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+            if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwSlot))
                 return 0;
             TakeItems(pPlayer, pszName, nMaxStack * nUnit);
             if (!GiveItem(pPlayer, pszCode, nMaxStack, pszRent, 0))
                 return 0;
         }
-        if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+        if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwSlot))
             return 0;
         TakeItems(pPlayer, pszName, nUnit * nRest);
         if (!GiveItem(pPlayer, pszCode, nRest, pszRent, 0))
@@ -3791,10 +3838,10 @@ int CBasicQuest::ExchangeAll(IGObj* pPlayer)
 int CBasicQuest::GiveItem(IGObj* pPlayer, const char* pszCodeName, int nCount,
                           const char* pszRentCodeName, int nArg)
 {
-    DWORD dwResult = (DWORD)(DWORD_PTR)this;    // the binary reuses the slot of ecx
+    DWORD dwResult = 0;
     if (GetSingleton_CGameReferenceData()->FindRentItem(pszRentCodeName))
         pPlayer->AddItem_EXT(0, pszCodeName, nCount, &dwResult, 0, 0, nArg, 0, 0, 1, 0,
-                             (int)(DWORD_PTR)pszRentCodeName);
+                             (DWORD_PTR)(DWORD_PTR)pszRentCodeName);
     else
         pPlayer->AddItem_EXT(0, pszCodeName, nCount, &dwResult, 0, 0, nArg, 0, 0, 1, 0, 0);
     if ((WORD)dwResult == 1)
@@ -3814,19 +3861,27 @@ static int TakeItemStacks(IGObj* pObj, const char* pszCodeName, int nCount)
     DWORD dwResult = 0;
     while (nCount > 0)
     {
-        int nStack = pObj->InquireSameItem(0, (DWORD)(DWORD_PTR)pszCodeName, 1, (DWORD)-1, 1);
+        int nStack = pObj->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszCodeName, 1, (DWORD)-1, 1);
         if (!nStack)
             return 0;
-        int nSlot = pObj->InquireSameItem(0, (DWORD)(DWORD_PTR)pszCodeName, 0, (DWORD)-1, 1);
+        int nSlot = pObj->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszCodeName, 0, (DWORD)-1, 1);
         if (nCount < nStack)
         {
-            pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+            {
+                WORD wDeleteResult3 = 0;
+                pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, &wDeleteResult3, 0, 0);
+                dwResult = wDeleteResult3;
+            }
             if ((WORD)dwResult == 1)
                 return 1;
             BSAssertFail();
             return 0;
         }
-        pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nStack, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+        {
+            WORD wDeleteResult4 = 0;
+            pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nStack, &wDeleteResult4, 0, 0);
+            dwResult = wDeleteResult4;
+        }
         if ((WORD)dwResult != 1)
         {
             BSAssertFail();
@@ -3867,7 +3922,7 @@ int CBasicQuest::ClearRewardSelection(IGObj* pPlayer)
 void CBasicQuest::OnScriptReset13(DWORD dwID, const char* pszCodeName)
 {
     std::string strPath;
-    strPath.assign("./Script/VIETNAM/", 0x11);
+    strPath = GameServerScriptDirectory();
     strPath.append(pszCodeName, strlen(pszCodeName));
     g_pQuestScriptData->m_Block.m_dwQuestID = dwID;
     if (!g_QuestScriptState.DoFile(strPath.c_str()))
@@ -3891,7 +3946,7 @@ void CBasicQuest::Slot15()
 // C124: the constructor, the destructor and the mission set-up of the script (sub_929660)
 
 // CBasicQuest::ctor (0x91E200; the code name in edx, the object pushed). The script host
-// (sub_869AE0) runs for every quest object: BUG(GS-3676).
+// (sub_869AE0) initializes the shared data only once.
 CBasicQuest::CBasicQuest(const char* pszCodeName)
     : CQuestBase(pszCodeName), m_bReady(0), m_dw304(0), m_byBlockOperation(0), m_bContents(0),
       m_bEvent17(0), m_dw484(0), m_bOneKillPerEvent(0), m_dw48C(1), m_byRewardIndexCount(0),
@@ -3980,11 +4035,11 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
         case QUEST_MISSION_KILL_MONSTER:
         {
             sQuestMission2* pMission = new sQuestMission2;
-            pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+            pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
             pMission->m_dw04 = m_dwID;
             pMission->m_by08 = pBlock->m_abyMissionIndex[m];
             pMission->m_dw09 = (DWORD)pBlock->m_anMissionKind[m];
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)pBlock->m_apszContents[m];
+            pMission->m_dw0D = (DWORD_PTR)pBlock->m_apszContents[m];
             pMission->m_nMonsterCount = pBlock->m_anMonsterCount[m];
             pMission->m_dw109 = (DWORD)pBlock->m_anMission1780[m];
             if (pBlock->m_abyExtended[m] == 1)
@@ -3998,7 +4053,7 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
                 pMission->m_ab10D[0] = (BYTE)pBlock->m_aanMonster880[m][0];
             }
             for (int i = 0; pBlock->m_anMonsterCount[m] > i; ++i)
-                pMission->m_adwMonster[i] = (DWORD)(DWORD_PTR)pBlock->m_aapszMonster[m][i];
+                pMission->m_adwMonster[i] = (DWORD_PTR)pBlock->m_aapszMonster[m][i];
             pMission->m_dw149 = (DWORD)pBlock->m_anMission17A0[m];
             pMission->m_by14D = (BYTE)pBlock->m_anMission17C0[m];
             m_vecMission.push_back(pMission);
@@ -4007,11 +4062,11 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
         case QUEST_MISSION_KILL_PLAYER:
         {
             sQuestMission12* pMission = new sQuestMission12;
-            pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+            pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
             pMission->m_dw04 = m_dwID;
             pMission->m_by08 = pBlock->m_abyMissionIndex[m];
             pMission->m_dw09 = (DWORD)pBlock->m_anMissionKind[m];
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)pBlock->m_apszContents[m];
+            pMission->m_dw0D = (DWORD_PTR)pBlock->m_apszContents[m];
             pMission->m_dw31 = (DWORD)pBlock->m_anMission17A0[m];
             pMission->m_dw15 = pBlock->m_adwKillPlayerFlags[m];
             pMission->m_setWord.insert(pBlock->m_wKillPlayerSet);
@@ -4027,11 +4082,11 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
         case QUEST_MISSION_GATHER_FROM_MONSTER:
         {
             sQuestMission1* pMission = new sQuestMission1;
-            pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+            pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
             pMission->m_dw04 = m_dwID;
             pMission->m_by08 = pBlock->m_abyMissionIndex[m];
             pMission->m_dw09 = (DWORD)pBlock->m_anMissionKind[m];
-            pMission->m_dwNPCCodeName = (DWORD)(DWORD_PTR)pBlock->m_apszMissionNPC[m];
+            pMission->m_dwNPCCodeName = (DWORD_PTR)pBlock->m_apszMissionNPC[m];
             if (pBlock->m_abyExtended[m] == 1)
             {
                 pMission->m_bTakeAll = (DWORD)pBlock->m_anMission1CD4[m];
@@ -4043,64 +4098,63 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
                 pMission->m_nExpPerItem = pBlock->m_anExpPerItem[m];
                 pMission->m_nSPExpPerItem = pBlock->m_anSPExpPerItem[m];
             }
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)pBlock->m_apszContents[m];
+            pMission->m_dw0D = (DWORD_PTR)pBlock->m_apszContents[m];
             pMission->m_nMonsterCount = pBlock->m_anMonsterCount[m];
             for (int i = 0; i < pMission->m_nMonsterCount; ++i)
             {
-                pMission->m_adwMonster[i] = (DWORD)(DWORD_PTR)pBlock->m_aapszDropMonster[m][i];
+                pMission->m_adwMonster[i] = (DWORD_PTR)pBlock->m_aapszDropMonster[m][i];
                 pMission->m_afDropRatio[i] = pBlock->m_aafDropRatio[m][i];
             }
             pMission->m_nItemNeed = pBlock->m_anItemNeed[m];
-            pMission->m_dwItemCodeName = (DWORD)(DWORD_PTR)pBlock->m_apszItemCodeName[m];
+            pMission->m_dwItemCodeName = (DWORD_PTR)pBlock->m_apszItemCodeName[m];
             m_vecMission.push_back(pMission);
             break;
         }
         case QUEST_MISSION_DIFFERENT_QUEST_CLEAR:
         {
-            // BUG(GS-3673): the mission is filled but never added to m_vecMission (it leaks and
-            // the quest has no kind-9 mission).
             sQuestMission9* pMission = new sQuestMission9;
-            pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+            pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
             pMission->m_dw04 = m_dwID;
             pMission->m_by08 = pBlock->m_abyMissionIndex[m];
             pMission->m_dw09 = (DWORD)pBlock->m_anMissionKind[m];
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)pBlock->m_apszContents[m];
+            pMission->m_dw0D = (DWORD_PTR)pBlock->m_apszContents[m];
             pMission->m_dw15 = (DWORD)pBlock->m_anDifferentQuest[m];
             pMission->m_pszQuestCodeName = pBlock->m_apszDifferentQuest[m];
+            m_vecMission.push_back(pMission);
             break;
         }
         case QUEST_MISSION_DIALOG:
         {
             sQuestMission6* pMission = new sQuestMission6;
-            pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+            pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
             pMission->m_dw04 = m_dwID;
             pMission->m_by08 = pBlock->m_abyMissionIndex[m];
             pMission->m_dw09 = QUEST_MISSION_DIALOG;
             // The second start NPC of the block for every dialog mission (+0xD8, as the
             // original).
-            pMission->m_dw15 = (DWORD)(DWORD_PTR)pBlock->m_apszStartNPC[1];
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)pBlock->m_apszContents[m];
+            pMission->m_dw15 = (DWORD_PTR)pBlock->m_apszStartNPC[1];
+            pMission->m_dw0D = (DWORD_PTR)pBlock->m_apszContents[m];
             pMission->m_by6A = 1;
-            pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)pBlock->m_aapszTalk[m][0];
+            pMission->m_adw1E[0] = (DWORD_PTR)pBlock->m_aapszTalk[m][0];
             m_vecMission.push_back(pMission);
             break;
         }
         case QUEST_MISSION_DELIVER_ITEM:
         {
             sQuestMission3* pMission = new sQuestMission3;
-            pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+            pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
             pMission->m_dw04 = m_dwID;
             pMission->m_by08 = pBlock->m_abyMissionIndex[m];
             pMission->m_dw09 = QUEST_MISSION_DELIVER_ITEM;
-            pMission->m_dw15 = (DWORD)(DWORD_PTR)pBlock->m_apszDeliverNPC[m];
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)pBlock->m_apszContents[m];
+            pMission->m_dw15 = (DWORD_PTR)pBlock->m_apszDeliverNPC[m];
+            pMission->m_dw0D = (DWORD_PTR)pBlock->m_apszContents[m];
             pMission->m_by110 = 1;
             BYTE byCount = (BYTE)pBlock->m_anDeliverCount[m];
             pMission->m_by19 = byCount;
             for (int i = 0; i < byCount; ++i)
             {
                 pMission->m_adw1A[i] = (DWORD)pBlock->m_aanDeliverCount[m][i];
-                pMission->m_adw42[i] = (DWORD)(DWORD_PTR)pBlock->m_aapszDeliverItem[m][i];
+                pMission->m_adw42[i] = (DWORD_PTR)pBlock->m_aapszDeliverItem[m][i];
             }
             if (pBlock->m_abyExtended[m] == 1)
             {
@@ -4108,12 +4162,12 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
                 for (int i = 0; pBlock->m_abyDeliver2Count[m] > i; ++i)
                 {
                     pMission->m_adw6B[i] = (DWORD)pBlock->m_aanDeliver2Count[m][i];
-                    pMission->m_adw93[i] = (DWORD)(DWORD_PTR)pBlock->m_aapszDeliver2Item[m][i];
+                    pMission->m_adw93[i] = (DWORD_PTR)pBlock->m_aapszDeliver2Item[m][i];
                 }
                 pMission->m_byBF = pBlock->m_abyDeliverTalkCount[m];
                 for (int i = 0; pBlock->m_abyDeliverTalkCount[m] > i; ++i)
-                    pMission->m_adwC0[10 + i] = (DWORD)(DWORD_PTR)pBlock->m_aapszDeliverTalk[m][i];
-                pMission->m_adwC0[18] = (DWORD)(DWORD_PTR)pBlock->m_apszMission1CB4[m];
+                    pMission->m_adwC0[10 + i] = (DWORD_PTR)pBlock->m_aapszDeliverTalk[m][i];
+                pMission->m_adwC0[18] = (DWORD_PTR)pBlock->m_apszMission1CB4[m];
                 pMission->m_dw10C = (DWORD)pBlock->m_anMission1CD4[m];
                 pMission->m_by110 = pBlock->m_abyMission1CF4[m];
                 pMission->m_dw111 = (DWORD)pBlock->m_anMission1CFC[m];
@@ -4121,11 +4175,11 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
                 pMission->m_dw119 = (DWORD)pBlock->m_anExpPerItem[m];
                 pMission->m_dw11D = (DWORD)pBlock->m_anSPExpPerItem[m];
                 for (int i = 0; pBlock->m_anTalkCount[m] > i; ++i)
-                    pMission->m_adwC0[i] = (DWORD)(DWORD_PTR)pBlock->m_aapszTalk[m][i];
+                    pMission->m_adwC0[i] = (DWORD_PTR)pBlock->m_aapszTalk[m][i];
             }
             else
             {
-                pMission->m_adwC0[0] = (DWORD)(DWORD_PTR)pBlock->m_aapszTalk[m][0];
+                pMission->m_adwC0[0] = (DWORD_PTR)pBlock->m_aapszTalk[m][0];
             }
             m_vecMission.push_back(pMission);
             break;
@@ -4133,12 +4187,12 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
         case QUEST_MISSION_TALISMAN:
         {
             sQuestMission13* pMission = new sQuestMission13;
-            pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+            pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
             pMission->m_dw04 = m_dwID;
             pMission->m_by08 = pBlock->m_abyMissionIndex[m];
             pMission->m_dw09 = QUEST_MISSION_TALISMAN;
-            pMission->m_dw0D = (DWORD)(DWORD_PTR)pBlock->m_apszContents[m];
-            pMission->m_dw15 = (DWORD)(DWORD_PTR)pBlock->m_apszMissionNPC[m];
+            pMission->m_dw0D = (DWORD_PTR)pBlock->m_apszContents[m];
+            pMission->m_dw15 = (DWORD_PTR)pBlock->m_apszMissionNPC[m];
             pMission->m_pszThemeCodeName = pBlock->m_apszTalismanTheme[m];
             pMission->m_dw1D = (DWORD)pBlock->m_anMission1CD4[m];
             m_vecMission.push_back(pMission);
@@ -4163,7 +4217,7 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
             m_aapszNPCMenu[i][k] = pBlock->m_aapszMenu[i][k];
         pBlock = &g_pQuestScriptData->m_Block;
         if (pBlock->m_nNPCHandlerCount > 1)
-            m_adwTalkMenuTitle[i] = (DWORD)(DWORD_PTR)pBlock->m_aapszMenu[i][8];
+            m_adwTalkMenuTitle[i] = (DWORD_PTR)pBlock->m_aapszMenu[i][8];
     }
 
     m_nScriptFuncCount = pBlock->m_nScriptFuncCount;
@@ -4178,8 +4232,7 @@ void CBasicQuest::BuildMissions(const char* pszCodeName)
     }
     m_dw304 = pBlock->m_dwBC;
 
-    // BUG(GS-3674): the mission NPC list (m_vec2F74) is not emptied: without a new
-    // LuaSetStartCodition the next quest gets these NPCs too.
+    pBlock->m_vec2F74.clear();
     pBlock->m_vec2FA4.erase(pBlock->m_vec2FA4.begin(), pBlock->m_vec2FA4.end());
     pBlock->m_vec2FB4.erase(pBlock->m_vec2FB4.begin(), pBlock->m_vec2FB4.end());
     pBlock->m_vec2F94.erase(pBlock->m_vec2F94.begin(), pBlock->m_vec2F94.end());
@@ -4225,7 +4278,7 @@ static WORD* MissionKillCounter(sBasicQuestData* pData, BYTE byCounter)
 static BYTE MissionSetDone(sQuestMissionHead* pMission, IGObj* pPlayer, sBasicQuestData* pData,
                            BOOL bFlag)
 {
-    BYTE byBit = (BYTE)(1 << pMission->m_by08);
+    BYTE byBit = MissionBit(pMission->m_by08);
     if ((pData->m_byRewardKey & byBit) || !bFlag)
         return 0;
     pData->m_byRewardKey |= byBit;
@@ -4283,11 +4336,11 @@ static int MissionKillCount(const WORD* pData, BYTE byCounter)
 }
 
 int SendMissionContents(CMissionBase* pHandler, sQuestMissionHead* pMission, IGObj* pPlayer,
-                        int nArg, DWORD dwCodeName, int nCount)
+                        int nArg, DWORD_PTR dwCodeName, int nCount)
 {
     BYTE byState = pHandler->CheckMission(pMission, pPlayer, nArg, dwCodeName);
-    // the low byte of the pushed mission pointer replaced (the binary's stack slot reuse)
-    DWORD dwState = ((DWORD)(DWORD_PTR)pMission & ~0xFFu) | byState;
+    // Only the mission state byte is consumed by UpdateQuestContentsString.
+    DWORD dwState = byState;
     return pPlayer->UpdateQuestContentsString(pMission->m_dw04, (BYTE)(pMission->m_by08 + 1),
                                               pMission->m_dw0D, 1, (DWORD)nCount, 0, 0, dwState,
                                               (DWORD)nArg);
@@ -4328,7 +4381,7 @@ int CMissionKillMonster::OnEvent04(MISSION_EVENT_ARGS)
 
 // vf02 (0x91BDB0)
 BYTE CMissionKillMonster::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                       DWORD dwCode)
+                                       DWORD_PTR dwCode)
 {
     sQuestMission2* p = (sQuestMission2*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4344,10 +4397,10 @@ BYTE CMissionKillMonster::CheckMission(sQuestMissionHead* pMission, IGObj* pPlay
 
 // vf03 (0x91BE70): the kill counter as the count.
 int CMissionKillMonster::UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                        DWORD dwCodeName, int nZero)
+                                        DWORD_PTR dwCodeName, DWORD_PTR nZero)
 {
     sQuestMission2* p = (sQuestMission2*)pMission;
-    int nResult = pPlayer->GetQuestData(p->m_dw04);
+    INT_PTR nResult = pPlayer->GetQuestData(p->m_dw04);
     if (!nResult || !p->m_dw14E)
         return nResult;
     int nCount = MissionKillCount((const WORD*)(DWORD_PTR)nResult, p->m_by14D);
@@ -4408,7 +4461,7 @@ int CMissionKillPlayer::OnEvent53(MISSION_EVENT_ARGS)
 
 // vf02 (0x91C2A0)
 BYTE CMissionKillPlayer::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                      DWORD dwCode)
+                                      DWORD_PTR dwCode)
 {
     sQuestMission12* p = (sQuestMission12*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4424,10 +4477,10 @@ BYTE CMissionKillPlayer::CheckMission(sQuestMissionHead* pMission, IGObj* pPlaye
 
 // vf03 (0x91C350)
 int CMissionKillPlayer::UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                       DWORD dwCodeName, int nZero)
+                                       DWORD_PTR dwCodeName, DWORD_PTR nZero)
 {
     sQuestMission12* p = (sQuestMission12*)pMission;
-    int nResult = pPlayer->GetQuestData(p->m_dw04);
+    INT_PTR nResult = pPlayer->GetQuestData(p->m_dw04);
     if (!nResult || !p->m_dw36)
         return nResult;
     int nCount = MissionKillCount((const WORD*)(DWORD_PTR)nResult, p->m_by35);
@@ -4530,7 +4583,7 @@ int CMissionGatherItemFromMonster::OnEvent15(MISSION_EVENT_ARGS)
 // vf02 (0x91C7F0): the items needed in the inventory (InquireSameItem kind 2). C124m: the
 // flag m_bTakeAll (+0x249, BuildMissions' m_anMission1CD4) is the contents flag of every kind.
 BYTE CMissionGatherItemFromMonster::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer,
-                                                 int nArg, DWORD dwCode)
+                                                 int nArg, DWORD_PTR dwCode)
 {
     sQuestMission1* p = (sQuestMission1*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4546,10 +4599,10 @@ BYTE CMissionGatherItemFromMonster::CheckMission(sQuestMissionHead* pMission, IG
 
 // vf03 (0x91C890): the item count as the count.
 int CMissionGatherItemFromMonster::UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer,
-                                                  int nArg, DWORD dwCodeName, int nZero)
+                                                  int nArg, DWORD_PTR dwCodeName, DWORD_PTR nZero)
 {
     sQuestMission1* p = (sQuestMission1*)pMission;
-    int nResult = pPlayer->GetQuestData(p->m_dw04);
+    INT_PTR nResult = pPlayer->GetQuestData(p->m_dw04);
     if (!nResult || !p->m_bTakeAll)
         return nResult;
     int nCount = pPlayer->InquireSameItem(0, p->m_dwItemCodeName, 2, (DWORD)-1, 0);
@@ -4598,7 +4651,7 @@ int CMissionDeliverItem::OnEvent01(MISSION_EVENT_ARGS)
             {
                 pMenu->m_dwPage = 40;
                 pMenu->m_by00 = 1;
-                pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[0], (DWORD)(DWORD_PTR)&p->m_adwC0[10], 1,
+                pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[0], (DWORD_PTR)(DWORD_PTR)&p->m_adwC0[10], 1,
                                   p->m_adw93[10], 0, 0);
                 return 0;
             }
@@ -4610,14 +4663,14 @@ int CMissionDeliverItem::OnEvent01(MISSION_EVENT_ARGS)
                 return 0;
             }
             // two answers, the count pushed is 1
-            pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[0], (DWORD)(DWORD_PTR)apszAnswer, 1,
+            pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[0], (DWORD_PTR)(DWORD_PTR)apszAnswer, 1,
                               p->m_adw93[10], 0, 0);
         }
         else
         {
             pMenu->m_dwPage = 9;
             const char* pszOK = s_pszTalkOK;
-            pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[1], (DWORD)(DWORD_PTR)&pszOK, 1,
+            pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[1], (DWORD_PTR)(DWORD_PTR)&pszOK, 1,
                               p->m_adw93[10], 0, 0);
         }
         return 0;
@@ -4637,7 +4690,7 @@ int CMissionDeliverItem::OnEvent01(MISSION_EVENT_ARGS)
                 pPlayer->ShowRewardWindow(p->m_dw04, 4, p->m_adwC0[2 + byPage], p->m_adw93[10]);
                 return 0;
             }
-            pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[2 + byPage], (DWORD)(DWORD_PTR)&pszOK, 1,
+            pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[2 + byPage], (DWORD_PTR)(DWORD_PTR)&pszOK, 1,
                               p->m_adw93[10], 0, 0);
             return 0;
         }
@@ -4650,7 +4703,7 @@ int CMissionDeliverItem::OnEvent01(MISSION_EVENT_ARGS)
         pMenu->m_by00 = byPage;
         pMenu->m_dwPage = 40;
         pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[1 + byPage],
-                          (DWORD)(DWORD_PTR)&p->m_adwC0[9 + byPage], 1, p->m_adw93[10], 0, 0);
+                          (DWORD_PTR)(DWORD_PTR)&p->m_adwC0[9 + byPage], 1, p->m_adw93[10], 0, 0);
         return 0;
     }
     if (pMenu->m_dwPage != 10)
@@ -4659,13 +4712,13 @@ int CMissionDeliverItem::OnEvent01(MISSION_EVENT_ARGS)
         return 0;
     }
     dwResult = 0;
-    if ((int)pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult) <
+    if ((int)pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwResult) <
             (int)p->m_by6A - (int)p->m_by19 &&
         p->m_adwC0[2])
     {
         pMenu->m_dwPage = 9;
         const char* pszOK = s_pszTalkOK;
-        pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[2], (DWORD)(DWORD_PTR)&pszOK, 1,
+        pPlayer->ShowMenu(p->m_dw04, 4, p->m_adwC0[2], (DWORD_PTR)(DWORD_PTR)&pszOK, 1,
                           p->m_adw93[10], 0, 0);
         return 0;
     }
@@ -4676,7 +4729,11 @@ int CMissionDeliverItem::OnEvent01(MISSION_EVENT_ARGS)
         for (int i = 0; i < p->m_by19; ++i)
         {
             int nHave = pPlayer->InquireSameItem(0, p->m_adw42[i], 0, 0, 1);
-            pPlayer->DelItem_EXT(0, (BYTE)nHave, p->m_adw1A[i], (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+            {
+                WORD wDeleteResult5 = 0;
+                pPlayer->DelItem_EXT(0, (BYTE)nHave, p->m_adw1A[i], &wDeleteResult5, 0, 0);
+                dwResult = wDeleteResult5;
+            }
             if ((WORD)dwResult != 1)
             {
                 pData->m_bStarted = 1;
@@ -4703,7 +4760,7 @@ int CMissionDeliverItem::OnEvent01(MISSION_EVENT_ARGS)
 // vf02 (0x91CEB0): done when the items of list 1 are gone and the ones of list 2 there (the
 // quest data's m_bStarted 1). nArg 1: not done; a code name: the data saved, not done.
 BYTE CMissionDeliverItem::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                       DWORD dwCode)
+                                       DWORD_PTR dwCode)
 {
     sQuestMission3* p = (sQuestMission3*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4747,7 +4804,7 @@ MISSION_UPDATE_CONTENTS_FLAG(CMissionDeliverItem, sQuestMission3, m_dw10C)
 
 // vf02 (0x91D140)
 BYTE CMissionGatherItemFromNpc::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer,
-                                             int nArg, DWORD dwCode)
+                                             int nArg, DWORD_PTR dwCode)
 {
     sQuestMission4* p = (sQuestMission4*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4777,7 +4834,7 @@ MISSION_UPDATE_CONTENTS_FLAG(CMissionGatherItemFromNpc, sQuestMission4, m_dw6D)
 
 // vf02 (0x91D370): the other quest cleared m_dw15 times (no flag).
 BYTE CMissionDifferentQuestClear::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer,
-                                               int nArg, DWORD dwCode)
+                                               int nArg, DWORD_PTR dwCode)
 {
     sQuestMission9* p = (sQuestMission9*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4794,9 +4851,9 @@ BYTE CMissionDifferentQuestClear::CheckMission(sQuestMissionHead* pMission, IGOb
 
 // vf03 (0x91D400): sent whenever there is quest data.
 int CMissionDifferentQuestClear::UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer,
-                                                int nArg, DWORD dwCodeName, int nZero)
+                                                int nArg, DWORD_PTR dwCodeName, DWORD_PTR nZero)
 {
-    int nResult = pPlayer->GetQuestData(pMission->m_dw04);
+    INT_PTR nResult = pPlayer->GetQuestData(pMission->m_dw04);
     if (!nResult)
         return nResult;
     return SendMissionContents(this, pMission, pPlayer, nArg, dwCodeName, 0);
@@ -4806,7 +4863,7 @@ int CMissionDifferentQuestClear::UpdateContents(sQuestMissionHead* pMission, IGO
 
 // vf02 (0x91D540): m_dw19 items of m_dwItemCodeName.
 BYTE CMissionChangeItem::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                      DWORD dwCode)
+                                      DWORD_PTR dwCode)
 {
     sQuestMission10* p = (sQuestMission10*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4823,10 +4880,10 @@ BYTE CMissionChangeItem::CheckMission(sQuestMissionHead* pMission, IGObj* pPlaye
 // vf03 (0x91D5E0): with a code name (the fifth argument) only for the mission's item (eax:
 // the comparison's result otherwise).
 int CMissionChangeItem::UpdateContents(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                       DWORD dwCodeName, int nZero)
+                                       DWORD_PTR dwCodeName, DWORD_PTR nZero)
 {
     sQuestMission10* p = (sQuestMission10*)pMission;
-    int nResult = pPlayer->GetQuestData(p->m_dw04);
+    INT_PTR nResult = pPlayer->GetQuestData(p->m_dw04);
     if (!nResult)
         return nResult;
     nResult = nZero;
@@ -4879,7 +4936,7 @@ int CMissionDialog::OnEvent01(MISSION_EVENT_ARGS)
         return 0;
     }
     sQuestMenuContext* pMenu = MenuContext(pPlayer);
-    BYTE byBit = (BYTE)(1 << p->m_by08);
+    BYTE byBit = MissionBit(p->m_by08);
     if (nKind == 0)
     {
         if (byBit & pData->m_byMissionMask)
@@ -4892,13 +4949,13 @@ int CMissionDialog::OnEvent01(MISSION_EVENT_ARGS)
             }
             pMenu->m_dwPage = 40;
             pMenu->m_by00 = 1;
-            pPlayer->ShowMenu(0, 4, p->m_adw1E[0], (DWORD)(DWORD_PTR)&p->m_adw1E[10], 1, p->m_dw19,
+            pPlayer->ShowMenu(0, 4, p->m_adw1E[0], (DWORD_PTR)(DWORD_PTR)&p->m_adw1E[10], 1, p->m_dw19,
                               0, 0);
             return 0;
         }
         pMenu->m_dwPage = 9;
         const char* pszOK = s_pszTalkOK;
-        pPlayer->ShowMenu(p->m_dw04, 4, p->m_adw1E[1], (DWORD)(DWORD_PTR)&pszOK, 1, p->m_dw19, 0,
+        pPlayer->ShowMenu(p->m_dw04, 4, p->m_adw1E[1], (DWORD_PTR)(DWORD_PTR)&pszOK, 1, p->m_dw19, 0,
                           0);
         return 0;
     }
@@ -4916,7 +4973,7 @@ int CMissionDialog::OnEvent01(MISSION_EVENT_ARGS)
                 pPlayer->ShowRewardWindow(p->m_dw04, 4, p->m_adw1E[1 + byPage], p->m_dw19);
                 return 0;
             }
-            pPlayer->ShowMenu(0, 4, p->m_adw1E[1 + byPage], (DWORD)(DWORD_PTR)&pszOK, 1, p->m_dw19,
+            pPlayer->ShowMenu(0, 4, p->m_adw1E[1 + byPage], (DWORD_PTR)(DWORD_PTR)&pszOK, 1, p->m_dw19,
                               0, 0);
             return 0;
         }
@@ -4928,7 +4985,7 @@ int CMissionDialog::OnEvent01(MISSION_EVENT_ARGS)
         ++byPage;
         pMenu->m_by00 = byPage;
         pMenu->m_dwPage = 40;
-        pPlayer->ShowMenu(0, 4, p->m_adw1E[byPage], (DWORD)(DWORD_PTR)&p->m_adw1E[9 + byPage], 1,
+        pPlayer->ShowMenu(0, 4, p->m_adw1E[byPage], (DWORD_PTR)(DWORD_PTR)&p->m_adw1E[9 + byPage], 1,
                           p->m_dw19, 0, 0);
         return 0;
     }
@@ -4941,7 +4998,7 @@ int CMissionDialog::OnEvent01(MISSION_EVENT_ARGS)
     if (p->m_dw6B)
     {
         pData->m_bStarted = 2;
-        pData->m_byMissionMask &= (BYTE)~(1 << p->m_by08);
+        pData->m_byMissionMask &= (BYTE)~MissionBit(p->m_by08);
         pPlayer->SaveQuestNow(p->m_dw04);
         UpdateContents(p, pPlayer, 0, 0, 0);
     }
@@ -4951,7 +5008,7 @@ int CMissionDialog::OnEvent01(MISSION_EVENT_ARGS)
 // vf02 (0x91DA60): not done while the mission's bit of m_byMissionMask is set (the talk not
 // held yet) or for nArg 1.
 BYTE CMissionDialog::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                  DWORD dwCode)
+                                  DWORD_PTR dwCode)
 {
     sQuestMission6* p = (sQuestMission6*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4962,7 +5019,7 @@ BYTE CMissionDialog::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, i
     }
     if ((BYTE)nArg == 1)
         return 1;
-    if ((BYTE)(1 << p->m_by08) & pData->m_byMissionMask)
+    if (MissionBit(p->m_by08) & pData->m_byMissionMask)
         return 1;
     return MissionSetDone(p, pPlayer, pData, p->m_dw6B);
 }
@@ -4974,7 +5031,7 @@ MISSION_UPDATE_CONTENTS_FLAG(CMissionDialog, sQuestMission6, m_dw6B)
 
 // vf02 (0x91DC40): the catch step in the quest data's m_w0A (5: caught, 10: delivered).
 BYTE CMissionCatchMonster::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                        DWORD dwCode)
+                                        DWORD_PTR dwCode)
 {
     sQuestMission8* p = (sQuestMission8*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -4984,12 +5041,10 @@ BYTE CMissionCatchMonster::CheckMission(sQuestMissionHead* pMission, IGObj* pPla
         return 1;
     }
     WORD wStep = pData->m_w0A;
-    BYTE byBit = (BYTE)(1 << p->m_by08);
+    BYTE byBit = MissionBit(p->m_by08);
     if (wStep == 5)
     {
-        // BUG(GS-3694): the masked bit is compared with 1: only the mission of index 0 gets its
-        // done bit cleared again at step 5.
-        if ((BYTE)(pData->m_byRewardKey & byBit) == 1)
+        if (pData->m_byRewardKey & byBit)
         {
             pData->m_byRewardKey &= (BYTE)~byBit;
             pPlayer->SaveQuestNow(p->m_dw04);
@@ -5017,7 +5072,7 @@ MISSION_UPDATE_CONTENTS_FLAG(CMissionCatchMonster, sQuestMission8, m_dw71)
 
 // vf02 (0x91DE60): done when the quest data's byte +2 is 100.
 BYTE CMissionTimeCheck::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer, int nArg,
-                                     DWORD dwCode)
+                                     DWORD_PTR dwCode)
 {
     sQuestMission11* p = (sQuestMission11*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -5038,7 +5093,7 @@ MISSION_UPDATE_CONTENTS_FLAG(CMissionTimeCheck, sQuestMission11, m_dw21)
 
 // vf02 (0x91E050): the theme of the collection book accomplished.
 BYTE CMissionTalismanCollection::CheckMission(sQuestMissionHead* pMission, IGObj* pPlayer,
-                                              int nArg, DWORD dwCode)
+                                              int nArg, DWORD_PTR dwCode)
 {
     sQuestMission13* p = (sQuestMission13*)pMission;
     sBasicQuestData* pData = QuestData(pPlayer, p->m_dw04);
@@ -5047,8 +5102,8 @@ BYTE CMissionTalismanCollection::CheckMission(sQuestMissionHead* pMission, IGObj
         BSAssertFail();
         return 1;
     }
-    BYTE byBit = (BYTE)(1 << p->m_by08);
-    if (pPlayer->IsAccomplishedCollectionBook_Theme2((DWORD)(DWORD_PTR)p->m_pszThemeCodeName) &&
+    BYTE byBit = MissionBit(p->m_by08);
+    if (pPlayer->IsAccomplishedCollectionBook_Theme2((DWORD_PTR)p->m_pszThemeCodeName) &&
         !(pData->m_byRewardKey & byBit) && p->m_dw1D)
     {
         pData->m_byRewardKey |= byBit;
@@ -5056,9 +5111,7 @@ BYTE CMissionTalismanCollection::CheckMission(sQuestMissionHead* pMission, IGObj
         return 2;
     }
     BYTE byKey = pData->m_byRewardKey;
-    // BUG(GS-3695): bit 0 is tested, not the mission's bit: a talisman mission of another
-    // index is "done before" only through mission 0.
-    if (byKey & 1)
+    if (byKey & byBit)
         return 0;
     pData->m_byRewardKey = byKey;                           // the binary stores it back
     pPlayer->SaveQuestNow(p->m_dw04);

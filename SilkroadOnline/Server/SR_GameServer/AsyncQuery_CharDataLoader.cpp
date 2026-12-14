@@ -120,10 +120,8 @@ const STORAGE_LOAD_DEF s_aStorageLoad[] =
         "SELECT IT.* FROM _InventoryForAvatar INV_AVA JOIN _ITEMS IT ON INV_AVA.ItemID=IT.ID6"
         "4 \t\t\t\t\t\t\t\t\t\t\t\t\t\t\tWHERE INV_AVA.CharID=%d AND INV_AVA.ItemID>0 ORDER B"
         "Y INV_AVA.Slot ASC",
-        // BUG(GS-180): the binding option select of the avatar inventory selects the item
-        // columns (IT.*) instead of the binding option columns (BIND.*).
-        "SELECT IT.* FROM _InventoryForAvatar INV_AVA JOIN _ITEMS IT ON INV_AVA.ItemID=IT.ID6"
-        "4 JOIN _BindingOptionWithItem BIND ON IT.ID64=BIND.nItemDBID \t\t\t\t\t\t\t\t\t\t\t"
+        "SELECT BIND.* FROM _InventoryForAvatar INV_AVA JOIN _ITEMS IT ON INV_AVA.ItemID=IT.ID64"
+        " JOIN _BindingOptionWithItem BIND ON IT.ID64=BIND.nItemDBID \t\t\t\t\t\t\t\t\t\t\t"
         "\t\t\t\t  WHERE INV_AVA.CharID=%d AND INV_AVA.ItemID>0 ORDER BY INV_AVA.Slot ASC",
         "SELECT R.* FROM _InventoryForAvatar INV_AVA JOIN _ITEMS IT ON INV_AVA.ItemID=IT.ID64"
         " JOIN _RentItemInfo R ON IT.ID64=R.nItemDBID \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tWHERE I"
@@ -243,7 +241,7 @@ AQ_CharDataLoader::AQ_CharDataLoader()
 {
     m_dwJID = 0;
     m_dwCharID = 0;
-    m_dw34 = 0;
+    m_pRequestNPC = NULL;
     m_nType = AQ_TYPE_CHAR_DATA_LOADER;
 }
 
@@ -317,7 +315,7 @@ void AQ_CharDataLoader::ReleaseId()
     COverlapJob::ReleaseId();
     m_dwJID = 0;
     m_dwCharID = 0;
-    m_dw34 = 0;
+    m_pRequestNPC = NULL;
     m_dwShardID = 0;
     m_nTarget = CHAR_DATA_LOAD_NONE;
     m_Data.Release();
@@ -325,7 +323,7 @@ void AQ_CharDataLoader::ReleaseId()
     BlockedWhispererList_Release(&m_listBlocked);
 }
 
-void AQ_CharDataLoader::Init(DWORD dwJID, DWORD dwCharID, int nTarget, DWORD dw34)
+void AQ_CharDataLoader::Init(DWORD dwJID, DWORD dwCharID, int nTarget, CGObjNPCNPC* pRequestNPC)
 {
     if (!dwJID || !dwCharID)
         BSAssertFail();
@@ -338,7 +336,7 @@ void AQ_CharDataLoader::Init(DWORD dwJID, DWORD dwCharID, int nTarget, DWORD dw3
     m_dwJID = dwJID;
     m_dwCharID = dwCharID;
     m_nTarget = nTarget;
-    m_dw34 = dw34;
+    m_pRequestNPC = pRequestNPC;
     m_dwShardID = 0;
     MemoList_Release(&m_listMemo);
     BlockedWhispererList_Release(&m_listBlocked);

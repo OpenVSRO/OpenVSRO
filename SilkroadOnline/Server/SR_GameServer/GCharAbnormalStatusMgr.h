@@ -185,12 +185,17 @@ struct PC_STATIC_AVATAR
         pRecord = NULL;
     }
 
-    // sub_4A3E60 (holder in esi; CGObjPC::vf214, and through sub_4A3E50 the ctor / dtor of
-    // CGObjPC): the record goes back to its table; without a table it is logged (and kept).
+    // 0x4DE91D calls 0x4A3E50 before the timed job manager is destroyed.
+    ~PC_STATIC_AVATAR()
+    {
+        Release();
+    }
+
+    // 0x4A3E60: return the record to its table if available, then clear both fields.
     void Release();
     // sub_4A3EB0 (list in ecx, value in eax, holder in esi; CGObjPC::vf212): takes the first
     // record of the list (asserted non-empty). Always TRUE.
-    BOOL Take(CDBRecordList* pList, DWORD dwValue);
+    BOOL Take(CDBRecordList* pList, DWORD_PTR dwValue);
     // sub_4A3F00 (holder in eax; sub_4F0F00): Param1 of the record.
     int GetParam() const;
     // sub_4A3F10 (value in ecx, holder in edx; CGItemExpendable::vf307 TypeID4 4, the RefObjID
@@ -198,7 +203,7 @@ struct PC_STATIC_AVATAR
     // failure Param1 is set back. FALSE on failure.
     BOOL SetParam(DWORD dwValue);
 
-    DWORD                   dwValue;    // +0
+    DWORD_PTR               dwValue;    // +0
     CInstanceStaticAvatar*  pRecord;    // +4
 };
 

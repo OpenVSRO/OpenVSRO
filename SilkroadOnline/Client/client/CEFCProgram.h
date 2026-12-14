@@ -38,4 +38,4 @@ public:
     static const SEERuntimeClass classCEFCProgram;
 };
 
-C_ASSERT(sizeof(CEFCProgram) == 0x18);
+C_ASSERT(sizeof(CEFCProgram) == (sizeof(void*) == 8 ? 48 : 0x18));

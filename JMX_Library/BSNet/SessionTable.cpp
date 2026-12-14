@@ -56,7 +56,7 @@ void CSessionTable::CloseAll()
 CSession* CSessionTable::FindSession(DWORD dwID)
 {
     CSingleLockBS lock(&m_cs, TRUE);
-    return m_vecSessions[dwID];
+    return dwID < m_vecSessions.size() ? m_vecSessions[dwID] : NULL;
 }
 
 // SessionTable_CreateNewSession (0x4945e0).
@@ -92,7 +92,12 @@ DWORD CSessionTable::CreateNewSession(CSockStream* pSock, DWORD dwTaskID)
     m_vecSessions[dwID] = pSession;
 
     if (!pSession->Bind(pSock, dwID, dwTaskID))
+    {
+        m_vecSessions[dwID] = NULL;
+        m_IDPool.Free(dwID);
+        m_SessionPool.Free(pSession);
         return 0;
+    }
     return dwID;
 }
 
@@ -103,13 +108,15 @@ int CSessionTable::Close(DWORD dwSessionID, DWORD dwReason)
         return 1;
 
     CSingleLockBS lock(&m_cs, TRUE);
+    if (dwSessionID >= m_vecSessions.size())
+        return 1;
     CSession* pSession = m_vecSessions[dwSessionID];
     if (!pSession)
         return 1;
 
     // An accepted socket is disconnected first; the session is closed when that completes.
     CSockStream* pSock = pSession->m_pSocket;
-    if (pSock->m_nRole == SOCK_ROLE_ACCEPTED && dwReason != 6)
+    if (pSock && pSock->m_nRole == SOCK_ROLE_ACCEPTED && dwReason != 6)
     {
         BYTE bResult = pSock->DisconnectReuse(dwReason);
         if (bResult == 1 || bResult == 2)
@@ -117,10 +124,10 @@ int CSessionTable::Close(DWORD dwSessionID, DWORD dwReason)
     }
 
     pSession->m_Link.Unlink();
-    m_SessionPool.Free(pSession);
     m_vecSessions[dwSessionID] = NULL;
-    m_IDPool.Free(dwSessionID);
     pSession->CloseInternal(dwReason);
+    m_IDPool.Free(dwSessionID);
+    m_SessionPool.Free(pSession);
     return 1;
 }
 
@@ -143,11 +150,11 @@ int CSessionTable::ReapExpiredSessions(DWORD dwTimeout)
 
         DWORD dwID = pSession->m_dwID;
         pSession->m_Link.Unlink();
-        m_SessionPool.Free(pSession);
         m_vecSessions[dwID] = NULL;
+        pSession->CloseInternal(2);
         if (dwID)
             m_IDPool.Free(dwID);
-        pSession->CloseInternal(2);
+        m_SessionPool.Free(pSession);
     }
     return CSessionLink::ms_nCount;
 }

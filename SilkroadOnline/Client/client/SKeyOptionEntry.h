@@ -15,6 +15,6 @@ struct SKeyOptionEntry
     DWORD    dwVirtualKey;      // +0x04 the bound key (a VK_ code, 0 for none)
     LWString strName;           // +0x08 the command's name
 };
-C_ASSERT(sizeof(SKeyOptionEntry) == 0x24);
+C_ASSERT(sizeof(SKeyOptionEntry) == (sizeof(void*) == 8 ? 40 : 0x24));
 C_ASSERT(offsetof(SKeyOptionEntry, dwVirtualKey) == 0x04);
 C_ASSERT(offsetof(SKeyOptionEntry, strName)      == 0x08);

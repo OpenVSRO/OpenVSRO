@@ -20,4 +20,4 @@ struct SEECCodeP1 : public SEECommandP1<T>
     }
 };
 
-C_ASSERT(sizeof(SEECCodeP1<float>) == 0x10);
+C_ASSERT(sizeof(SEECCodeP1<float>) == (sizeof(void*) == 8 ? 24 : 0x10));

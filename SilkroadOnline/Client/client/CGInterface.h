@@ -73,7 +73,7 @@ public:
     virtual char OnDestroy();                          // slot 11 (0x787B60)
     virtual void UpdateChildrenAndOrder();             // slot 12 (0x77B140)
     virtual char DispatchInputTree(MSG* pMsg);         // slot 17 (0x77C260)
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);   // slot 28 (0x78ABE0)
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);   // slot 28 (0x78ABE0)
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);      // slot 36 (0x77B460)
 
 public:
@@ -220,7 +220,7 @@ public:
     // Setting\SROptionSet.dat; FALSE when the file does not open.
     BOOL  LoadControlSettings();
     // 0x798B70 (stdcall, this unused): centre the interface window pWnd on the screen (slot 39).
-    void  CenterWndOnScreen(CGWnd* pWnd, int nUnused);
+    void  CenterWndOnScreen(CGWnd* pWnd, INT_PTR nUnused);
     // 0x78DB50: start the camera tween (kind, range, the periods of timers 4 and 5).
     void  StartCameraTween(int nKind, int nRange, int nTimer4Period, int nTimer5Period);
     // 0x798FE0: add / remove the letter alarm guide icon (55) on the alarm guide manager.
@@ -262,8 +262,8 @@ public:
     // 0x779680: restart timer byTimerId with byPeriod (+0x708 keeps byPeriod * 1000).
     void  RestartTimer(BYTE byTimerId, BYTE byPeriod);
     // 0x783B70 / 0x783CB0 / 0x784F70: the queued actions {nAction, nParam}.
-    void  AddQueuedAction(int nAction, int nParam);
-    void  UpdateQueuedAction(int nAction, int nParam);
+    void  AddQueuedAction(int nAction, INT_PTR nParam);
+    void  UpdateQueuedAction(int nAction, INT_PTR nParam);
     void  RemoveQueuedAction(int nAction);
     // 0x783D00 / 0x784FE0: transient item byIndex (NULL past the end) / delete it.
     CSOItem* GetTransientItem(BYTE byIndex);
@@ -303,7 +303,7 @@ public:
     void  CloseSimpleMsgBox(DWORD dwBoxId);
     // 0x788840 (message map): the answer nAnswer of the simple message box dwBox (an id of
     // CreateSimpleMsgBox or the box window itself) by its "simple_msgbox_type"; the box is closed. 1.
-    int   HandleMessageBoxResult(DWORD dwBox, int nAnswer);
+    int   HandleMessageBoxResult(DWORD_PTR dwBox, int nAnswer);
     // 0x79A7E0 (twin 0x79AB80; this in ECX, window on the stack): while the interface is shown, raise
     // a now visible pWnd (slot 20), restack the overlay windows and play the open sound; else the close
     // sound.
@@ -314,7 +314,7 @@ public:
     void  ClearPendingActions();
     void  ClearQueuedActions();
     // 0x783BC0 / 0x783C10
-    void  AddPendingAction(int nAction, int nParam);
+    void  AddPendingAction(int nAction, INT_PTR nParam);
     BOOL  HasPendingAction(int nAction);
     // 0x789380 / 0x7893F0 / 0x789450: the owned-data map (key -> data).
     BOOL  RegisterOwnedData(DWORD dwKey, void* pData);
@@ -597,7 +597,7 @@ public:
     // answers, the crest registration, the reverse return scroll, ...). pName is the box's name argument,
     // dwParam its "default" parameter (the party-match join box itself, or the parameter count of the
     // multi-parameter boxes); the box's target object dwTargetId is unused.
-    void  OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName, DWORD dwTargetId, DWORD dwParam);
+    void  OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName, DWORD dwTargetId, DWORD_PTR dwParam);
     // 0x78DC50: unless camera flag 3CD / 3CE is set, aim the game camera at the local player (or the COS
     // it rides): the look-at point above the character by a lift that grows with the zoom, the yaw
     // behind the player in camera mode 1, the zoom limited by a low pitch; the result is kept in
@@ -924,68 +924,68 @@ private:
     CGInterface& operator=(const CGInterface&);   // not defined
 };
 
-C_ASSERT(sizeof(CGInterface) == 0x854);
-C_ASSERT(offsetof(CGInterface, m_windows)              == 0x36C);
-C_ASSERT(offsetof(CGInterface, m_dwCountdownDeadline)  == 0x3A0);
-C_ASSERT(offsetof(CGInterface, m_pQuickStateWnd)       == 0x3B0);
-C_ASSERT(offsetof(CGInterface, m_pQuickStateHalfWnd)   == 0x3B4);
-C_ASSERT(offsetof(CGInterface, m_bCameraFlag3CE)       == 0x3CE);
-C_ASSERT(offsetof(CGInterface, m_nCameraMode)          == 0x3E4);
-C_ASSERT(offsetof(CGInterface, m_pCameraWorking)       == 0x3FC);
-C_ASSERT(offsetof(CGInterface, m_afCameraTarget)       == 0x428);
-C_ASSERT(offsetof(CGInterface, m_pCameraSlid)          == 0x450);
-C_ASSERT(offsetof(CGInterface, m_alistTextA)           == 0x458);
-C_ASSERT(offsetof(CGInterface, m_alistTextB)           == 0x47C);
-C_ASSERT(offsetof(CGInterface, m_listTransientItems)   == 0x4A0);
-C_ASSERT(offsetof(CGInterface, m_listQueuedActions)    == 0x4B8);
-C_ASSERT(offsetof(CGInterface, m_listPendingActions)   == 0x4C4);
-C_ASSERT(offsetof(CGInterface, m_mapGuilds)            == 0x4D0);
-C_ASSERT(offsetof(CGInterface, m_listConquerStrings)              == 0x4DC);
-C_ASSERT(offsetof(CGInterface, m_dwSubstituteRefObjId) == 0x4E8);
-C_ASSERT(offsetof(CGInterface, m_bInterfaceOption)     == 0x4F9);
-C_ASSERT(offsetof(CGInterface, m_set4FC)               == 0x4FC);
-C_ASSERT(offsetof(CGInterface, m_nCursorOverride)      == 0x50C);
-C_ASSERT(offsetof(CGInterface, m_nDefaultCursor)       == 0x510);
-C_ASSERT(offsetof(CGInterface, m_adwPrimaryKeyBinding) == 0x514);
-C_ASSERT(offsetof(CGInterface, m_adwSecondaryKeyBinding) == 0x598);
-C_ASSERT(offsetof(CGInterface, m_dwSelectedObjectId)   == 0x628);
-C_ASSERT(offsetof(CGInterface, m_dwPrevSelectedObjectId) == 0x630);
-C_ASSERT(offsetof(CGInterface, m_f638)                 == 0x638);
-C_ASSERT(offsetof(CGInterface, m_pSelectionDecal)      == 0x640);
-C_ASSERT(offsetof(CGInterface, m_by648)                == 0x648);
-C_ASSERT(offsetof(CGInterface, m_autoMatchQueue)       == 0x64C);
-C_ASSERT(offsetof(CGInterface, m_byChatSequence)       == 0x664);
-C_ASSERT(offsetof(CGInterface, m_mapPendingChats)      == 0x668);
-C_ASSERT(offsetof(CGInterface, m_hashCommandIds)       == 0x674);
-C_ASSERT(offsetof(CGInterface, m_listChatHistory)      == 0x69C);
-C_ASSERT(offsetof(CGInterface, m_navDeadreckon)        == 0x6AC);
-C_ASSERT(offsetof(CGInterface, m_pAutoPotion)          == 0x6FC);
-C_ASSERT(offsetof(CGInterface, m_mapWndPositions)      == 0x710);
-C_ASSERT(offsetof(CGInterface, m_bHideStatusBars)      == 0x71C);
-C_ASSERT(offsetof(CGInterface, m_pRootWnd)             == 0x720);
-C_ASSERT(offsetof(CGInterface, m_pHelperBubble)        == 0x730);
-C_ASSERT(offsetof(CGInterface, m_apWindowRef)          == 0x740);
-C_ASSERT(offsetof(CGInterface, m_msgBoxManager)        == 0x748);
-C_ASSERT(offsetof(CGInterface, m_pMessageTip)          == 0x774);
-C_ASSERT(offsetof(CGInterface, m_pSkillRunTime)        == 0x780);
-C_ASSERT(offsetof(CGInterface, m_listHoverWindows)     == 0x784);
-C_ASSERT(offsetof(CGInterface, m_n7B0)                 == 0x7B0);
-C_ASSERT(offsetof(CGInterface, m_by7B4)                == 0x7B4);
-C_ASSERT(offsetof(CGInterface, m_wPlaySeconds)          == 0x7B8);
-C_ASSERT(offsetof(CGInterface, m_mapSimpleMsgBox)      == 0x7BC);
-C_ASSERT(offsetof(CGInterface, m_f7D0)                 == 0x7D0);
-C_ASSERT(offsetof(CGInterface, m_adwArrowKey)          == 0x7E0);
-C_ASSERT(offsetof(CGInterface, m_pTargetingObject)     == 0x7F4);
-C_ASSERT(offsetof(CGInterface, m_listQuestInfo)        == 0x7F8);
-C_ASSERT(offsetof(CGInterface, m_nQuestInfoCount)      == 0x804);
-C_ASSERT(offsetof(CGInterface, m_listTargetHighlights) == 0x808);
-C_ASSERT(offsetof(CGInterface, m_nScreenX)             == 0x794);
-C_ASSERT(offsetof(CGInterface, m_pPendingItemRecord)   == 0x818);
-C_ASSERT(offsetof(CGInterface, m_pBattleArena)         == 0x81C);
-C_ASSERT(offsetof(CGInterface, m_pOpenMarket)          == 0x820);
-C_ASSERT(offsetof(CGInterface, m_ptDragStart)          == 0x830);
-C_ASSERT(offsetof(CGInterface, m_vecTrackedQuestIds)               == 0x838);
-C_ASSERT(offsetof(CGInterface, m_mapOwnedData)         == 0x848);
+C_ASSERT(sizeof(CGInterface) == (sizeof(void*) == 8 ? 2616 : 0x854));
+C_ASSERT(offsetof(CGInterface, m_windows) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CGInterface, m_dwCountdownDeadline) == (sizeof(void*) == 8 ? 1076 : 0x3A0));
+C_ASSERT(offsetof(CGInterface, m_pQuickStateWnd) == (sizeof(void*) == 8 ? 1104 : 0x3B0));
+C_ASSERT(offsetof(CGInterface, m_pQuickStateHalfWnd) == (sizeof(void*) == 8 ? 1112 : 0x3B4));
+C_ASSERT(offsetof(CGInterface, m_bCameraFlag3CE) == (sizeof(void*) == 8 ? 1142 : 0x3CE));
+C_ASSERT(offsetof(CGInterface, m_nCameraMode) == (sizeof(void*) == 8 ? 1164 : 0x3E4));
+C_ASSERT(offsetof(CGInterface, m_pCameraWorking) == (sizeof(void*) == 8 ? 1192 : 0x3FC));
+C_ASSERT(offsetof(CGInterface, m_afCameraTarget) == (sizeof(void*) == 8 ? 1248 : 0x428));
+C_ASSERT(offsetof(CGInterface, m_pCameraSlid) == (sizeof(void*) == 8 ? 1288 : 0x450));
+C_ASSERT(offsetof(CGInterface, m_alistTextA) == (sizeof(void*) == 8 ? 1304 : 0x458));
+C_ASSERT(offsetof(CGInterface, m_alistTextB) == (sizeof(void*) == 8 ? 1352 : 0x47C));
+C_ASSERT(offsetof(CGInterface, m_listTransientItems) == (sizeof(void*) == 8 ? 1400 : 0x4A0));
+C_ASSERT(offsetof(CGInterface, m_listQueuedActions) == (sizeof(void*) == 8 ? 1432 : 0x4B8));
+C_ASSERT(offsetof(CGInterface, m_listPendingActions) == (sizeof(void*) == 8 ? 1448 : 0x4C4));
+C_ASSERT(offsetof(CGInterface, m_mapGuilds) == (sizeof(void*) == 8 ? 1464 : 0x4D0));
+C_ASSERT(offsetof(CGInterface, m_listConquerStrings) == (sizeof(void*) == 8 ? 1480 : 0x4DC));
+C_ASSERT(offsetof(CGInterface, m_dwSubstituteRefObjId) == (sizeof(void*) == 8 ? 1496 : 0x4E8));
+C_ASSERT(offsetof(CGInterface, m_bInterfaceOption) == (sizeof(void*) == 8 ? 1513 : 0x4F9));
+C_ASSERT(offsetof(CGInterface, m_set4FC) == (sizeof(void*) == 8 ? 1520 : 0x4FC));
+C_ASSERT(offsetof(CGInterface, m_nCursorOverride) == (sizeof(void*) == 8 ? 1540 : 0x50C));
+C_ASSERT(offsetof(CGInterface, m_nDefaultCursor) == (sizeof(void*) == 8 ? 1544 : 0x510));
+C_ASSERT(offsetof(CGInterface, m_adwPrimaryKeyBinding) == (sizeof(void*) == 8 ? 1548 : 0x514));
+C_ASSERT(offsetof(CGInterface, m_adwSecondaryKeyBinding) == (sizeof(void*) == 8 ? 1680 : 0x598));
+C_ASSERT(offsetof(CGInterface, m_dwSelectedObjectId) == (sizeof(void*) == 8 ? 1824 : 0x628));
+C_ASSERT(offsetof(CGInterface, m_dwPrevSelectedObjectId) == (sizeof(void*) == 8 ? 1832 : 0x630));
+C_ASSERT(offsetof(CGInterface, m_f638) == (sizeof(void*) == 8 ? 1840 : 0x638));
+C_ASSERT(offsetof(CGInterface, m_pSelectionDecal) == (sizeof(void*) == 8 ? 1848 : 0x640));
+C_ASSERT(offsetof(CGInterface, m_by648) == (sizeof(void*) == 8 ? 1860 : 0x648));
+C_ASSERT(offsetof(CGInterface, m_autoMatchQueue) == (sizeof(void*) == 8 ? 1864 : 0x64C));
+C_ASSERT(offsetof(CGInterface, m_byChatSequence) == (sizeof(void*) == 8 ? 1896 : 0x664));
+C_ASSERT(offsetof(CGInterface, m_mapPendingChats) == (sizeof(void*) == 8 ? 1904 : 0x668));
+C_ASSERT(offsetof(CGInterface, m_hashCommandIds) == (sizeof(void*) == 8 ? 1920 : 0x674));
+C_ASSERT(offsetof(CGInterface, m_listChatHistory) == (sizeof(void*) == 8 ? 1984 : 0x69C));
+C_ASSERT(offsetof(CGInterface, m_navDeadreckon) == (sizeof(void*) == 8 ? 2008 : 0x6AC));
+C_ASSERT(offsetof(CGInterface, m_pAutoPotion) == (sizeof(void*) == 8 ? 2104 : 0x6FC));
+C_ASSERT(offsetof(CGInterface, m_mapWndPositions) == (sizeof(void*) == 8 ? 2136 : 0x710));
+C_ASSERT(offsetof(CGInterface, m_bHideStatusBars) == (sizeof(void*) == 8 ? 2152 : 0x71C));
+C_ASSERT(offsetof(CGInterface, m_pRootWnd) == (sizeof(void*) == 8 ? 2160 : 0x720));
+C_ASSERT(offsetof(CGInterface, m_pHelperBubble) == (sizeof(void*) == 8 ? 2192 : 0x730));
+C_ASSERT(offsetof(CGInterface, m_apWindowRef) == (sizeof(void*) == 8 ? 2216 : 0x740));
+C_ASSERT(offsetof(CGInterface, m_msgBoxManager) == (sizeof(void*) == 8 ? 2232 : 0x748));
+C_ASSERT(offsetof(CGInterface, m_pMessageTip) == (sizeof(void*) == 8 ? 2304 : 0x774));
+C_ASSERT(offsetof(CGInterface, m_pSkillRunTime) == (sizeof(void*) == 8 ? 2328 : 0x780));
+C_ASSERT(offsetof(CGInterface, m_listHoverWindows) == (sizeof(void*) == 8 ? 2336 : 0x784));
+C_ASSERT(offsetof(CGInterface, m_n7B0) == (sizeof(void*) == 8 ? 2384 : 0x7B0));
+C_ASSERT(offsetof(CGInterface, m_by7B4) == (sizeof(void*) == 8 ? 2388 : 0x7B4));
+C_ASSERT(offsetof(CGInterface, m_wPlaySeconds) == (sizeof(void*) == 8 ? 2392 : 0x7B8));
+C_ASSERT(offsetof(CGInterface, m_mapSimpleMsgBox) == (sizeof(void*) == 8 ? 2400 : 0x7BC));
+C_ASSERT(offsetof(CGInterface, m_f7D0) == (sizeof(void*) == 8 ? 2424 : 0x7D0));
+C_ASSERT(offsetof(CGInterface, m_adwArrowKey) == (sizeof(void*) == 8 ? 2440 : 0x7E0));
+C_ASSERT(offsetof(CGInterface, m_pTargetingObject) == (sizeof(void*) == 8 ? 2464 : 0x7F4));
+C_ASSERT(offsetof(CGInterface, m_listQuestInfo) == (sizeof(void*) == 8 ? 2472 : 0x7F8));
+C_ASSERT(offsetof(CGInterface, m_nQuestInfoCount) == (sizeof(void*) == 8 ? 2488 : 0x804));
+C_ASSERT(offsetof(CGInterface, m_listTargetHighlights) == (sizeof(void*) == 8 ? 2496 : 0x808));
+C_ASSERT(offsetof(CGInterface, m_nScreenX) == (sizeof(void*) == 8 ? 2356 : 0x794));
+C_ASSERT(offsetof(CGInterface, m_pPendingItemRecord) == (sizeof(void*) == 8 ? 2520 : 0x818));
+C_ASSERT(offsetof(CGInterface, m_pBattleArena) == (sizeof(void*) == 8 ? 2528 : 0x81C));
+C_ASSERT(offsetof(CGInterface, m_pOpenMarket) == (sizeof(void*) == 8 ? 2536 : 0x820));
+C_ASSERT(offsetof(CGInterface, m_ptDragStart) == (sizeof(void*) == 8 ? 2564 : 0x830));
+C_ASSERT(offsetof(CGInterface, m_vecTrackedQuestIds) == (sizeof(void*) == 8 ? 2576 : 0x838));
+C_ASSERT(offsetof(CGInterface, m_mapOwnedData) == (sizeof(void*) == 8 ? 2600 : 0x848));
 
 // 0x0110F80C: the interface (set by the constructor, cleared by the destructor).
 extern CGInterface* g_pCGInterface;

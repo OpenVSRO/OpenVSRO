@@ -516,7 +516,7 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
         case LOGIN_WRONG_PASSWORD:
         {
             wchar_t szText[128];
-            swprintf_s(szText, 128, GetUiText(L"UIIT_STT_GLOBAL_PASSWORD_INPUT_ERROR"), wResultLow, wResultHigh);
+            swprintf_s(szText, 128, GetUiText(L"UIIT_STT_GLOBAL_PASSWORD_INPUT_ERROR"), wResultHigh, wResultLow);
             ShowErrorMessage(szText, GetLogTextColor());
             break;
         }
@@ -570,7 +570,7 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
                             s_font.CreateFaces(2, 10, WideToLString(GetUiText(L"UIC_STT_FONTNAME")).c_str(), 0, 0, 0);
                             s_bFontCreated = true;
                         }
-                        m_pBlockDetailWnd->SetFontHandle((int)(INT_PTR)&s_font);
+                        m_pBlockDetailWnd->SetFontHandle(&s_font);
                         m_pBlockDetailWnd->SetLayoutValue1(0);
                         m_pBlockDetailWnd->SetText(L"[Block Detail]");
                     }
@@ -604,7 +604,7 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
                 pBox->SwitchBoxType(CIFMessageBox::LAYOUT_INFORMATION);
                 // The alternate button runs the "default" parameter: the home-page opener.
                 CIFMessageBox::PFN_ACTION pfnOpenHomePage = &CPSTitle::OpenUrlInBrowser;
-                pBox->SetupMessageBox(CIFMessageBox::MSGBOX_NO_ACCOUNT, (DWORD)pfnOpenHomePage);
+                pBox->SetupMessageBox(CIFMessageBox::MSGBOX_NO_ACCOUNT, (DWORD_PTR)pfnOpenHomePage);
                 break;
             }
             case ACCOUNT_FREE_USER_BLOCKED:
@@ -675,8 +675,7 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
         if ( dwDetail == CONFIRM_CODE_WRONG )
         {
             wchar_t szText[128];
-            swprintf_s(szText, 128, GetUiText(L"UIIT_STT_GLOBAL_AUTHENTICATION_INPUT_ERROR"), wResultLow,
-                       wResultHigh);
+            swprintf_s(szText, 128, GetUiText(L"UIIT_STT_GLOBAL_AUTHENTICATION_INPUT_ERROR"), wResultHigh, wResultLow);
             ShowErrorMessage(szText, GetLogTextColor());
         }
         m_bLoginPending = 0;

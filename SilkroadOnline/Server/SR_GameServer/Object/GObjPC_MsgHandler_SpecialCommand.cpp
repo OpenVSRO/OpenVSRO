@@ -1,6 +1,8 @@
 #include "SR_GameServer/Object/GObjPC_MsgHandler_SpecialCommand.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <list>
+#include <memory>
 #include <string>
 #include <string.h>
 #include <strsafe.h>
@@ -14,6 +16,7 @@
 #include "BSNet/Session.h"
 #include "ServerCommon/GameWorldCommon.h"   // sGameWorldCreateParam
 #include "ServerCommon/InstanceRecords.h"
+#include "ServerCommon/RefDataObj.h"
 #include "ServerCommon/ReferenceData.h"     // RefObj_TypeIdIsClass0C
 #include "ServerCommon/ShardDB.h"
 #include "ServerFramework/ServerDataExtern.h"
@@ -153,28 +156,28 @@ void LogClamp(int nMax, int nLine)
 
 // sub_520D10 (reference object in eax): for a TypeID 1-2-1-2 monster one of the AI entries 2001
 // .. 2004 (2004 for an even random value) of the reference data's map +0x238, else 0.
-DWORD PickUniqueAI(const BYTE* pRefObj)
+DWORD_PTR PickUniqueAI(const RefObjCommon* pRefObj)
 {
     if (!pRefObj)
         return 0;
-    WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+    WORD wTypeID = pRefObj->GetTypeID();
     if (!TypeID_Is1_2_1_2(&wTypeID))
         return 0;
     int nRandom = rand() % 2;
     int nIndex = nRandom == 0 ? 3 : rand() % 4;
     if (!g_pGameReferenceData)
         BSAssertFail();
-    return (DWORD)g_pGameReferenceData->FindTactics(nIndex + 2001);
+    return (DWORD_PTR)g_pGameReferenceData->FindTactics(nIndex + 2001);
 }
 
 // sub_520D90 (flags in eax, reference object in esi): the low nibble of the spawn flags takes the
 // rarity of the reference (+0x89) for rarity 3 / 8, or when the flags ask for 2, 3, 5, 6 or 8 ..
 // 15.
-void AdjustSpawnFlags(BYTE* pbyFlags, const BYTE* pRefObj)
+void AdjustSpawnFlags(BYTE* pbyFlags, const RefObjCommon* pRefObj)
 {
     if (!pRefObj)
         return;
-    BYTE byRarity = pRefObj[0x89];
+    BYTE byRarity = pRefObj->Rarity;
     if (byRarity == 3 || byRarity == 8)
     {
         *pbyFlags &= 0x0F;
@@ -211,30 +214,29 @@ void GMSummonMonster(CMsg* pMsg, CGObjPC* pPC, CMsg* pAck, WORD wCommand, char* 
     }
     if (!g_pGameReferenceData)
         BSAssertFail();
-    const BYTE* pRefObj = (const BYTE*)((CReferenceData*)(g_pGameReferenceData))->FindRefObj(dwRefObjID);
-    WORD wTypeID;
-    if (!pRefObj || ((wTypeID = *(const WORD*)(pRefObj + 0x80)), (wTypeID & 2) == 0) ||
-        (wTypeID & 0x1C) != 4 || (wTypeID & 0x60) != 0x40 ||
-        (*(const WORD*)(pRefObj + 0x80) & 0x780) != 0x80)
+    const RefObjCommon* pRefObj = g_pGameReferenceData->FindRefObj(dwRefObjID);
+    const WORD wTypeID = pRefObj ? pRefObj->GetTypeID() : 0;
+    if ((wTypeID & 2) == 0 || (wTypeID & 0x1C) != 4 ||
+        (wTypeID & 0x60) != 0x40 || (wTypeID & 0x780) != 0x80)
     {
         WriteResult(pAck, 2, wCommand);
         return;
     }
-    DWORD dwAI = PickUniqueAI(pRefObj);
+    DWORD_PTR dwAI = PickUniqueAI(pRefObj);
     AdjustSpawnFlags(&byFlags, pRefObj);
     GOBJ_PLACE place = pPC->GetPlace();
     CGObjChar* pMob = NULL;
     for (int i = 0; i < (int)byCount; ++i)
     {
         float fAngle = (float)((double)rand() / 32767.0);
-        fAngle = (float)(fAngle * 6.283185482025146 + 0.0);
+        fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
         if (!g_pGameWorldMgr)
             BSAssertFail();
         CGameWorldMgr* pWorldMgr = g_pGameWorldMgr;
         GOBJ_POSITION pos;
         DWORD dwWorldLayer = *(const DWORD*)pPC->GetWorldID(&pos);
-        pMob = (CGObjChar*)pWorldMgr->SpawnMonster(&place, dwWorldLayer, 0, pRefObj,
-                                                   0, (int)dwAI, fAngle, 0.0f, byFlags, 0, 0,
+        pMob = (CGObjChar*)pWorldMgr->SpawnMonster(&place, dwWorldLayer, 0, reinterpret_cast<const BYTE*>(pRefObj),
+                                                   0, (DWORD_PTR)dwAI, fAngle, 0.0f, byFlags, 0, 0,
                                                    0.0f, 1);
         if (!pMob)
         {
@@ -403,12 +405,12 @@ BOOL GMMoveToNPC(CMsg* pMsg, CMsg* pAck, CGObjPC* pPC, WORD wCommand, BOOL* pbAn
     float x = pPC->GetPlace().x;
     float y = pPC->GetPlace().y;
     float z = pPC->GetPlace().z;
-    const BYTE* pRefObj;
+    const RefObjCommon* pRefObj;
     {
         std::string strKey(strCodeName.c_str());
         if (!g_pGameReferenceData)
             BSAssertFail();
-        pRefObj = g_pGameReferenceData->FindObjByCodeName(strKey);
+        pRefObj = g_pGameReferenceData->FindRefObjByCodeName(strKey);
     }
     if (!pRefObj)
     {
@@ -417,7 +419,7 @@ BOOL GMMoveToNPC(CMsg* pMsg, CMsg* pAck, CGObjPC* pPC, WORD wCommand, BOOL* pbAn
     }
     WORD wWorldID;
     DWORD dwRegion;
-    BYTE byRarity = pRefObj[0x89];
+    BYTE byRarity = pRefObj->Rarity;
     if (byRarity == 3 || byRarity == 8)
     {
         CGObj* pNPC = GetSingleton_CGame()->FindObjectByCodeName(strCodeName);
@@ -476,7 +478,7 @@ BOOL GMMoveToNPC(CMsg* pMsg, CMsg* pAck, CGObjPC* pPC, WORD wCommand, BOOL* pbAn
     }
     // The world is not tested for NULL.
     CGameWorld* pWorld = GetSingleton_CGameWorldMgr()->FindWorld(wWorldID);
-    if (pWorld->GetRef()[0x20])
+    if (pWorld->GetRefRow()->Type)
     {
         WriteResult(pAck, 2, wCommand);
         return TRUE;
@@ -528,10 +530,10 @@ void GMQuestCommand(CGObjPC* pPC, CMsg* pMsg, CMsg* pAck, const GM_QUEST_COMMAND
 
 // The item drop of the commands 7 (DropItem: {RefItemID, count}) and 38 (DropRentItem: {rent
 // code, count}): an equipment item takes the count (at most 12) as its plus value.
-BOOL GMDropItem(CGObjPC* pPC, const BYTE* pRefObj, BYTE byCount, BYTE* pbyPlus, void* pRent,
+BOOL GMDropItem(CGObjPC* pPC, const RefObjItem* pRefObj, BYTE byCount, BYTE* pbyPlus, void* pRent,
                 BOOL bClampCount, int nClampLine)
 {
-    WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+    WORD wTypeID = pRefObj->GetTypeID();
     BYTE byQuantity = byCount;
     *pbyPlus = 0;
     if (InstanceItem_IsTypeID(wTypeID, 1))
@@ -544,10 +546,10 @@ BOOL GMDropItem(CGObjPC* pPC, const BYTE* pRefObj, BYTE byCount, BYTE* pbyPlus, 
     }
     else
     {
-        BYTE byMaxStack = pRefObj[0x198];
-        if (byMaxStack < 1)
+        const int nMaxStack = pRefObj->MaxStack;
+        if (nMaxStack < 1)
         {
-            LogClamp(byMaxStack, nClampLine);
+            LogClamp(nMaxStack, nClampLine);
             if (bClampCount)
                 byQuantity = 1;
         }
@@ -556,10 +558,10 @@ BOOL GMDropItem(CGObjPC* pPC, const BYTE* pRefObj, BYTE byCount, BYTE* pbyPlus, 
             byQuantity = 1;
             bClampCount = FALSE;
         }
-        if (bClampCount && byQuantity >= pRefObj[0x198])
-            byQuantity = pRefObj[0x198];
+        if (bClampCount && nMaxStack > 0 && byQuantity > nMaxStack)
+            byQuantity = static_cast<BYTE>(nMaxStack);
     }
-    const char* pszCodeName = ((const std::string*)(pRefObj + 0x10))->c_str();
+    const char* pszCodeName = pRefObj->CodeName128.c_str();
     return pPC->ForceDropItem((DWORD_PTR)pszCodeName, byQuantity, 0, (DWORD_PTR)pbyPlus, 0, 1, 0,
                               (DWORD_PTR)pRent);
 }
@@ -570,6 +572,12 @@ const DWORD ED_JOB_VERSION = 100;
 
 void CGObjPC::OnGMCommandReq(CMsg* pMsg)
 {
+    if (pMsg->GetUnreadSize() < sizeof(WORD))
+    {
+        SendError(MSG_GM_COMMAND_ACK, GM_ERROR_STATE);
+        pMsg->SkipRemaining();
+        return;
+    }
     WORD wCommand = pMsg->ReadForwardOnly<WORD>();
     if (!vf397(wCommand))
     {
@@ -582,8 +590,15 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
     memset(szLog, 0, sizeof(szLog));
     BOOL bAnswer = TRUE;
     CMsg* pAck = AllocMsgForPeer(MSG_GM_COMMAND_ACK);
+    if (!pAck)
+    {
+        pMsg->SkipRemaining();
+        return;
+    }
     GM_END nEnd = GM_END_SEND;
 
+    try
+    {
     switch (wCommand)
     {
     case 1:
@@ -664,7 +679,7 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
     }
     case 5:
     {
-        // ShowMeCharData: nothing is written when the player is not here.
+        // ShowMeCharData returns a protocol error when the player is not here.
         std::string strName;
         *pMsg >> strName;
         CGObjPC* pTarget = GetSingleton_CGame()->FindPCByName(strName.c_str());
@@ -688,6 +703,11 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
             if (GMFormat(szLog, GM_LOG_SIZE, "ShowMeCharData: %s", szText))
                 BSAssertFail();
         }
+        else
+        {
+            SendError(MSG_GM_COMMAND_ACK, GM_ERROR_NO_PLAYER);
+            nEnd = GM_END_RELEASE;
+        }
         break;
     }
     case 6:
@@ -698,21 +718,17 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         // DropItem: {RefItemID, count}.
         DWORD dwRefItemID = pMsg->ReadForwardOnly<DWORD>();
         BYTE byCount = pMsg->ReadForwardOnly<BYTE>();
-        const BYTE* pRefObj =
-            (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(dwRefItemID);
-        if (pRefObj)
+        const RefObjCommon* pRefObj = GetSingleton_CGameReferenceData()->FindRefObj(dwRefItemID);
+        BYTE byPlus;
+        if (!pRefObj || !RefObj_TypeIdIsClass0C(pRefObj->GetTypeID()) ||
+            !GMDropItem(this, static_cast<const RefObjItem*>(pRefObj), byCount, &byPlus, NULL, FALSE, 0x2A0))
         {
-            WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
-            if (RefObj_TypeIdIsClass0C(wTypeID))
-            {
-                BYTE byPlus;
-                GMDropItem(this, pRefObj, byCount, &byPlus, NULL, FALSE, 0x2A0);
-            }
+            WriteResult(pAck, 2, wCommand);
+            break;
         }
         WriteResult(pAck, 1, wCommand);
-        if (pRefObj)
-            GMFormat(szLog, GM_LOG_SIZE, "DropItem: [%d of %s]", byCount,
-                     ((const std::string*)(pRefObj + 0x10))->c_str());
+        GMFormat(szLog, GM_LOG_SIZE, "DropItem: [%d of %s]", byCount,
+                 pRefObj->CodeName128.c_str());
         break;
     }
     case 8:
@@ -890,7 +906,7 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         sGameWorldCreateParam param;
         param.m_dw0 = GetJID();
         param.m_b12 = 1;
-        *(DWORD*)&param.m_b4 = 2;
+        param.m_b4 = 2;
         DWORD dwKey = GameWorld_MakeKey(wWorld, wInstance);
         WORD wResult;
         if (!wInstance)
@@ -913,9 +929,8 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
         // released (the binary leaks it).
         if (!pObj || !pObj->IsMonster())
         {
-            if (pAck)
-                g_pBSNet->ReleaseMsg(pAck);
-            return;
+            WriteResult(pAck, 2, GM_ERROR_STATE);
+            break;
         }
         CGObjChar* pMob = (CGObjChar*)pObj;
         WriteResult(pAck, 1, wCommand);
@@ -930,23 +945,28 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
     case 21:
     {
         // A job of the event daemon from the request.
-        ED_Job* pJob = new ED_Job;
-        BOOL bRegistered = FALSE;
-        if (pJob->Read(pMsg))
+        std::unique_ptr<ED_Job> pJob(new ED_Job);
+        CEventDaemonMgr* pManager = GetSingleton_CEventDaemonMgr();
+        if (!pJob->Read(pMsg) || pJob->m_strName.empty() || pJob->m_vecAction.empty() ||
+            !pJob->m_dw28 || pJob->m_dw28 > MAXDWORD / 1000 ||
+            !pManager->CheckEventJobValidity(pJob.get()))
         {
-            GOBJ_POSITION pos;
-            DWORD dwWorldLayer = *(const DWORD*)GetWorldID(&pos);
-            bRegistered = GetSingleton_CEventDaemonMgr()->CheckEventJobValidityWrap(pJob,
-                                                                                   dwWorldLayer);
+            WriteResult(pAck, 2, wCommand);
+            break;
         }
-        if (bRegistered)
+        const std::string strName = pJob->m_strName;
+        GOBJ_POSITION pos;
+        const DWORD dwWorldLayer = *(const DWORD*)GetWorldID(&pos);
+        CGObjChar* pDaemon = CEventDaemonMgr::GenerateEventDaemon(pJob.get(), dwWorldLayer);
+        if (pDaemon)
         {
-            GMFormat(szLog, GM_LOG_SIZE, "EventDaemon Registered: [%s]", pJob->m_strName.c_str());
+            pJob.release();
+            pManager->m_mapDaemon.emplace(strName, static_cast<CGEventDaemon*>(GObj_Cast(pDaemon)));
+            GMFormat(szLog, GM_LOG_SIZE, "EventDaemon Registered: [%s]", strName.c_str());
             WriteResult(pAck, 1, wCommand);
         }
         else
         {
-            delete pJob;
             WriteResult(pAck, 2, wCommand);
         }
         break;
@@ -955,7 +975,14 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
     {
         std::string strName;
         *pMsg >> strName;
-        GetSingleton_CEventDaemonMgr()->UnregisterJob(strName);
+        CEventDaemonMgr* pManager = GetSingleton_CEventDaemonMgr();
+        CEventDaemonMgr::DaemonMap::iterator it = pManager->m_mapDaemon.find(strName);
+        if (it == pManager->m_mapDaemon.end())
+        {
+            WriteResult(pAck, 2, wCommand);
+            break;
+        }
+        it->second->SetLifeState(3, 0xFF, 0.0f);
         GMFormat(szLog, GM_LOG_SIZE, "EventDaemon Unregistered: [%s]", strName.c_str());
         WriteResult(pAck, 1, wCommand);
         break;
@@ -1005,22 +1032,21 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
             WriteResult(pAck, 2, wCommand);
             break;
         }
-        const BYTE* pRefObj =
-            (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(*pRent);
-        if (!pRefObj || !RefObj_TypeIdIsClass0C(*(const WORD*)(pRefObj + 0x80)))
+        const RefObjCommon* pRefObj = GetSingleton_CGameReferenceData()->FindRefObj(*pRent);
+        if (!pRefObj || !RefObj_TypeIdIsClass0C(pRefObj->GetTypeID()))
         {
             WriteResult(pAck, 2, wCommand);
             break;
         }
         BYTE byPlus;
-        if (!GMDropItem(this, pRefObj, byCount, &byPlus, pRent, TRUE, 0x416))
+        if (!GMDropItem(this, static_cast<const RefObjItem*>(pRefObj), byCount, &byPlus, pRent, TRUE, 0x416))
         {
             WriteResult(pAck, 2, wCommand);
             break;
         }
         WriteResult(pAck, 1, wCommand);
         GMFormat(szLog, GM_LOG_SIZE, "DropRentItem: [%s] [RentCode:%s]",
-                 ((const std::string*)(pRefObj + 0x10))->c_str(), strRentCode.c_str());
+                 pRefObj->CodeName128.c_str(), strRentCode.c_str());
         break;
     }
     case 42:
@@ -1115,7 +1141,18 @@ void CGObjPC::OnGMCommandReq(CMsg* pMsg)
     }
     default:
         SendError(MSG_GM_COMMAND_ACK, GM_ERROR_STATE);
+        nEnd = GM_END_RELEASE;
         break;
+    }
+
+    }
+    catch (const CMsgException&)
+    {
+        g_pBSNet->ReleaseMsg(pAck);
+        LogPrintf(0x2000000, "GM command %u rejected: invalid arguments", unsigned(wCommand));
+        SendError(MSG_GM_COMMAND_ACK, GM_ERROR_STATE);
+        pMsg->SkipRemaining();
+        return;
     }
 
     if (nEnd == GM_END_CHECK && bAnswer)
@@ -1180,7 +1217,7 @@ BOOL ED_Job::Read(CMsg* pMsg)
     if (!m_vecAction.empty())
         BSAssertFail();
     int nCount = pMsg->ReadForwardOnly<BYTE>();
-    m_vecAction.resize(nCount);
+    m_vecAction.reserve(nCount);
     for (unsigned int i = 0; (int)i < nCount; ++i)
     {
         BYTE byType = pMsg->ReadForwardOnly<BYTE>();
@@ -1197,18 +1234,16 @@ BOOL ED_Job::Read(CMsg* pMsg)
         }
         else
         {
-            BSAssertFail();
             return FALSE;
         }
 
+        m_vecAction.push_back(pAction);
         if (!pAction->Read(pMsg))
         {
             pMsg->m_wReadPos = pMsg->m_wWritePos;
-            EDA_Delete(pAction);
             Clear();
             return FALSE;
         }
-        m_vecAction[i] = pAction;
     }
     return TRUE;
 }

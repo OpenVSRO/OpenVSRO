@@ -96,16 +96,16 @@ private:
     CNIFStatic& operator=(const CNIFStatic&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFStatic) == 0x368);
+C_ASSERT(sizeof(CNIFStatic) == (sizeof(void*) == 8 ? 1000 : 0x368));
 
 // 0x0115E090: the CNIFStatic runtime-class record (defined in CNIFStatic.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CNIFStaticRuntimeClass;
-C_ASSERT(offsetof(CNIFStatic, m_nClipMode)      == 0x348);
-C_ASSERT(offsetof(CNIFStatic, m_bExpanded)      == 0x34C);
-C_ASSERT(offsetof(CNIFStatic, m_nSavedHAlign)   == 0x350);
-C_ASSERT(offsetof(CNIFStatic, m_fTextLeft)      == 0x354);
-C_ASSERT(offsetof(CNIFStatic, m_fTextTop)       == 0x358);
-C_ASSERT(offsetof(CNIFStatic, m_fTextRight)     == 0x35C);
-C_ASSERT(offsetof(CNIFStatic, m_fTextBottom)    == 0x360);
-C_ASSERT(offsetof(CNIFStatic, m_dwOverlayColor) == 0x364);
+C_ASSERT(offsetof(CNIFStatic, m_nClipMode) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFStatic, m_bExpanded) == (sizeof(void*) == 8 ? 972 : 0x34C));
+C_ASSERT(offsetof(CNIFStatic, m_nSavedHAlign) == (sizeof(void*) == 8 ? 976 : 0x350));
+C_ASSERT(offsetof(CNIFStatic, m_fTextLeft) == (sizeof(void*) == 8 ? 980 : 0x354));
+C_ASSERT(offsetof(CNIFStatic, m_fTextTop) == (sizeof(void*) == 8 ? 984 : 0x358));
+C_ASSERT(offsetof(CNIFStatic, m_fTextRight) == (sizeof(void*) == 8 ? 988 : 0x35C));
+C_ASSERT(offsetof(CNIFStatic, m_fTextBottom) == (sizeof(void*) == 8 ? 992 : 0x360));
+C_ASSERT(offsetof(CNIFStatic, m_dwOverlayColor) == (sizeof(void*) == 8 ? 996 : 0x364));

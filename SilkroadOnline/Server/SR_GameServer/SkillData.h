@@ -89,7 +89,7 @@ struct sSkill
 
     BYTE            byInUse;        // +04
     BYTE            ab05[3];        // +05
-    DWORD           dw08;           // +08
+    DWORD_PTR       dw08;           // +08 local database record
     BYTE            byState;        // +0C 2: not usable
     BYTE            ab0D[3];        // +0D
     const RefSkill* pSkill;       // +10 the reference skill
@@ -98,7 +98,7 @@ struct sSkill
     static void Delete(sSkill** ppSkill);                   // 0x599EC0
 };
 
-C_ASSERT(sizeof(sSkill) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(sizeof(sSkill) == (sizeof(void*) == 8 ? 40 : 0x14));
 
 struct sHitResult;
 
@@ -592,7 +592,7 @@ struct sHealData
 
     BYTE            byInUse;        // +04
     BYTE            ab05[3];        // +05
-    DWORD           dw08;           // +08
+    DWORD_PTR       dw08;           // +08 local database record
     int             nHP;            // +0C
     int             nMP;            // +10
 };

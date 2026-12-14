@@ -274,7 +274,7 @@ void CIFAlchemyReinforce::ResetSlots()
 }
 
 // slot 23 (0x727CE0)
-int CIFAlchemyReinforce::SetVisible(unsigned char bVisible)
+INT_PTR CIFAlchemyReinforce::SetVisible(unsigned char bVisible)
 {
     int nResult = CIFWnd::SetVisible(bVisible);
     if ( bVisible )
@@ -416,7 +416,7 @@ void CIFAlchemyReinforce::MoveIntoSlot(CIFSlotWithHelp* pTarget, CIFSlotWithHelp
 }
 
 // slot 28 (0x72E5C0)
-char CIFAlchemyReinforce::DefaultReject(CGWnd* pSourceWnd, int /*arg2*/, int /*nDepth*/)
+char CIFAlchemyReinforce::DefaultReject(CGWnd* pSourceWnd, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     if ( m_bProcessing || m_pEffect->GetCurrentFrame() )
         return 1;

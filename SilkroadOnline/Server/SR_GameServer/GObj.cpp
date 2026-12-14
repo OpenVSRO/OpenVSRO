@@ -81,9 +81,10 @@ const char s_szMoveToCollided[] = "MoveTo\xBD\xC7\xC6\xD0 : \xC3\xE6\xB5\xB9\xB3
 // sub_4840B0 (region in edi, buffer in esi): the region ID (+0x10 points to it, asserted).
 WORD* GameRegion_GetID(void* pRegion, WORD* pwRegionID)
 {
-    if (!*(const WORD* const*)((const BYTE*)pRegion + 0x10))
+    const CRegion* region = static_cast<const CRegion*>(pRegion);
+    if (!region || !region->m_pRef)
         BSAssertFail();
-    *pwRegionID = **(const WORD* const*)((const BYTE*)pRegion + 0x10);
+    *pwRegionID = region->m_pRef->wRegionID;
     return pwRegionID;
 }
 
@@ -140,18 +141,14 @@ CGObjChar* CGObjFactory::CreateNPC(DWORD dwPlace, CDBRecord* pRecord, CMsg* pMsg
 
 const WORD* CGObj::GetTID(WORD* pwTypeID)
 {
-    const BYTE* pRecord = (const BYTE*)m_pRecord;
-    if (!pRecord)
+    if (!m_pRecord || !m_pRecord->m_pRefObj)
     {
         BSAssertFail();
-        LogPrintf(0x2000001, "CGObj::GetTID() GetDataPermanent Error");
+        LogPrintf(0x2000001, "CGObj::GetTID() missing instance or reference record");
         *pwTypeID = 0;
         return pwTypeID;
     }
-    const BYTE* pRefObj = *(const BYTE* const*)(pRecord + 0x18);
-    if (!pRefObj)
-        BSAssertFail();
-    *pwTypeID = *(const WORD*)(pRefObj + 0x80);
+    *pwTypeID = m_pRecord->m_pRefObj->TypeID;
     return pwTypeID;
 }
 
@@ -517,8 +514,7 @@ BOOL CGObj::UpdatePlace(GOBJ_PLACE place, BYTE byReason)
         WORD wRegionID;
         GameRegion_GetID(pRegion, &wRegionID);
         GOBJ_POSITION pos;
-        MoveTo((DWORD*)GetWorldID(&pos), wRegionID, place.x, place.y, place.z, 3);
-        return TRUE;
+        return MoveTo((DWORD*)GetWorldID(&pos), wRegionID, place.x, place.y, place.z, 3) != 0;
     }
 
 Commit:
@@ -707,7 +703,10 @@ void CGObj::Update(float fElapsed)
     {
         m_fLifeStateTime += fElapsed;
         if (m_pRecord->m_pRefObj->DecayTime <= m_fLifeStateTime)
+        {
+            LogPrintf(0,"Spawn lifecycle: decay object=%u ref=%u elapsed=%f delay=%f",GetGameID(),GetRefObjID(),m_fLifeStateTime,m_pRecord->m_pRefObj->DecayTime);
             OnDecayed();
+        }
     }
 }
 
@@ -783,7 +782,7 @@ void* CGObj::RegisterEventHandler(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
 }
 
 // CGObj::vf79 (0x485F40)
-int CGObj::UnregisterEventHandler(DWORD dwArg1)
+int CGObj::UnregisterEventHandler(DWORD_PTR dwArg1)
 {
     if (!m_pEventHandlerList)
         return 0;
@@ -791,7 +790,7 @@ int CGObj::UnregisterEventHandler(DWORD dwArg1)
 }
 
 // CGObj::vf80 (0x485F90)
-int CGObj::RaiseEvent(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD dwArg4)
+int CGObj::RaiseEvent(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3, DWORD_PTR dwArg4)
 {
     m_dwEventResult = 1;
     if (!m_pEventHandlerList)
@@ -809,7 +808,7 @@ int CGObj::RaiseEvent2(int nEvent, int nArg2, void* pParam)
 }
 
 // CGObj::vf83 (0x486080)
-void* CGObj::RaiseEventSingle(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3)
+void* CGObj::RaiseEventSingle(DWORD_PTR dwArg1, DWORD dwArg2, DWORD_PTR dwArg3)
 {
     if (!m_pEventHandlerList)
         return NULL;
@@ -1221,17 +1220,26 @@ int CGObj::IsChinsTombMonster()
 GOBJ_POS_ANGLE::GOBJ_POS_ANGLE(const Vector3* pPos, float fAngle)
 {
     if (fAngle < 0.0f)
-        fAngle = (float)(fAngle + 6.283185482025146);
+        fAngle = (float)(fAngle + EngineAngle::TwoPi);
     pos.x = pPos->x;
     pos.y = pPos->y;
     pos.z = pPos->z;
-    float fDegree = (float)(fAngle * 57.295780181884766);
+    float fDegree = (float)(fAngle * EngineAngle::DegreesPerRadian);
     wAngle = (WORD)(int)(fDegree / 360.0 * 65535.0);
 }
 
 float GameMath_Atan2(float fY, float fX)
 {
     return (float)atan2((double)fY, (double)fX);
+}
+
+void GameMath_OffsetXZ(Vector3* pPos, float fAngle, float fDistance)
+{
+    // 0x489490 and 0x4894B0 round to float before the distance multiply.
+    const float fCos = (float)cos((double)fAngle);
+    const float fSin = (float)sin((double)fAngle);
+    pPos->x = (float)((double)fCos * fDistance + pPos->x);
+    pPos->z = (float)((double)fSin * fDistance + pPos->z);
 }
 
 void CGObj::WritePosition(CMsg* pMsg)

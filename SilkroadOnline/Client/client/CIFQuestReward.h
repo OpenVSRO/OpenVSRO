@@ -58,7 +58,7 @@ public:
     // slot 10 (0x6E4F20): the layout, the scroll bar linked to the text. AL=1.
     virtual char OnCreate(int nParam);
     // slot 23 (0x6E49F0): CIFWnd's; hidden, the window is deleted.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 36 (0x6E49B0): the wheel scrolls the text. 1.
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);
     // slot 38 (0x6E4A20): CIFWnd's move; the interface keeps the position for the next window.
@@ -110,13 +110,13 @@ private:
     CIFQuestReward& operator=(const CIFQuestReward&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuestReward) == 0x390);
-C_ASSERT(offsetof(CIFQuestReward, m_dwQuestId) == 0x370);
-C_ASSERT(offsetof(CIFQuestReward, m_bOpen) == 0x374);
-C_ASSERT(offsetof(CIFQuestReward, m_bSpecialGiveUp) == 0x378);
-C_ASSERT(offsetof(CIFQuestReward, m_pAction) == 0x37C);
-C_ASSERT(offsetof(CIFQuestReward, m_pScroll) == 0x388);
-C_ASSERT(offsetof(CIFQuestReward, m_dwSimpleMsgBoxID) == 0x38C);
+C_ASSERT(sizeof(CIFQuestReward) == (sizeof(void*) == 8 ? 1064 : 0x390));
+C_ASSERT(offsetof(CIFQuestReward, m_dwQuestId) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFQuestReward, m_bOpen) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFQuestReward, m_bSpecialGiveUp) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFQuestReward, m_pAction) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFQuestReward, m_pScroll) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFQuestReward, m_dwSimpleMsgBoxID) == (sizeof(void*) == 8 ? 1056 : 0x38C));
 
 // 0x00EEAEB4: the CIFQuestReward runtime-class record (defined in CIFQuestReward.cpp).
 struct SGWndRuntimeClass;

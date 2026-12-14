@@ -73,11 +73,11 @@ private:
     CIFQuestInfo& operator=(const CIFQuestInfo&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuestInfo) == 0x7D4);
-C_ASSERT(offsetof(CIFQuestInfo, m_byPlayerLevel) == 0x7BC);
-C_ASSERT(offsetof(CIFQuestInfo, m_slots) == 0x7C0);
-C_ASSERT(offsetof(CIFQuestInfo, m_nSlotCount) == 0x7CC);
-C_ASSERT(offsetof(CIFQuestInfo, m_pList) == 0x7D0);
+C_ASSERT(sizeof(CIFQuestInfo) == (sizeof(void*) == 8 ? 2232 : 0x7D4));
+C_ASSERT(offsetof(CIFQuestInfo, m_byPlayerLevel) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFQuestInfo, m_slots) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFQuestInfo, m_nSlotCount) == (sizeof(void*) == 8 ? 2216 : 0x7CC));
+C_ASSERT(offsetof(CIFQuestInfo, m_pList) == (sizeof(void*) == 8 ? 2224 : 0x7D0));
 
 // 0x00EEB848: the CIFQuestInfo runtime-class record (defined in CIFQuestInfo.cpp).
 struct SGWndRuntimeClass;

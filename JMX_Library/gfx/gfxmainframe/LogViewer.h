@@ -66,4 +66,4 @@ public:
     static CLogViewer* s_pCreating;
 };
 
-C_ASSERT(sizeof(CLogViewer) == 0x5C);
+C_ASSERT(sizeof(CLogViewer) == (sizeof(void*) == 8 ? 120 : 0x5C));

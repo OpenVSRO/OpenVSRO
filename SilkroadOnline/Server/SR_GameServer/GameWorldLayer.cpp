@@ -1,4 +1,6 @@
 #include "SR_GameServer/GameWorldLayer.h"
+#include "NavMesh_new/RegionManagerBody.h"
+#include "ServerCommon/InstanceRecords.h"
 
 #include "SR_GameServer/GameEventArg.h"
 #include "SR_GameServer/GameExtern.h"          // g_wGameServerIndex
@@ -12,30 +14,14 @@
 #include "SR_GameServer/MainProcess.h"
 #include "SR_GameServer/GameTriggerAction.h"   // CGameTrigger, CGameTriggerVariable
 
-// The members of CGameWorldLayer (GameWorldLayer.h).
-
-namespace
-{
-
-// The place data of an event zone (the _RefEventZone row's +0xDC): +0xC the region, +0x10 /
-// +0x14 / +0x18 the position, +0x1C the angle.
-const BYTE* EventZone_GetPlaceData(const RefTeleportLinkedEvent* pZone)
-{
-    return (const BYTE*)pZone->dwDC;
-}
-
-}  // namespace
-
 // sub_5F3220
 CGameTriggerVariable* CGameWorldLayer::FindTriggerVariable(const std::string* pName,
                                                            const std::string* pScope,
                                                            DWORD dwTriggerID)
 {
-    // BUG(GS-2170): the branches are swapped: "Trigger" (any scope but "Layer") reads the
-    // layer's variables and "Layer" reads the trigger's.
-    if (!TriggerScope_Equals(*pScope, "Layer"))
+    if (TriggerScope_Equals(*pScope, "Layer"))
         return CGameTriggerVariable::Find(&m_mapTriggerVariable, *pName);
-    if (TriggerScope_Equals(*pScope, "Trigger"))
+    if (!TriggerScope_Equals(*pScope, "Trigger"))
     {
         BSAssertFail();
         return NULL;
@@ -53,14 +39,11 @@ CGObjChar* CGameWorldLayer::CreateEventZoneObject(const RefTeleportLinkedEvent* 
         return NULL;
 
     DWORD dwWorldLayer = GameWorld_MakeKey(m_dwWorldID, m_wLayerID);
-    const BYTE* pRefObj;
-    {
-        std::string strCodeName("STORE_EVENTZONE_DEFAULT");
-        pRefObj = GetSingleton_CGameReferenceData()->FindObjByCodeName(strCodeName);
-    }
+    const RefObjCommonRow* pRefObj =
+        GetSingleton_CGameReferenceData()->FindRefObjByCodeName("STORE_EVENTZONE_DEFAULT");
     if (!pRefObj)
         return NULL;
-    WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+    WORD wTypeID = pRefObj->TypeID;
     if (!TypeID_Is4_2(&wTypeID))
         return NULL;
 
@@ -68,10 +51,11 @@ CGObjChar* CGameWorldLayer::CreateEventZoneObject(const RefTeleportLinkedEvent* 
     CDBTable* pTable = GetSingleton_CShardDB()->GetTable(0x1B);
     if (!pTable)
         return NULL;
-    DWORD dwRefObjID = *(const DWORD*)(pRefObj + 0x08);
-    CDBRecord* pRecord = ((CDBTable*)pTable)->CreateRecord();
-    *(DWORD*)((BYTE*)pRecord + 0x20) = dwRefObjID;          // CInstanceStruct::m_nRefObjID
-    if (!dwRefObjID)
+    CInstanceStruct* pRecord = static_cast<CInstanceStruct*>(pTable->CreateRecord());
+    if (!pRecord)
+        return NULL;
+    pRecord->m_nRefObjID = pRefObj->ID;
+    if (!pRecord->m_nRefObjID)
         BSAssertFail();
     CGObjChar* pObj = CGObjFactory::CreateNPC(dwWorldLayer, pRecord, NULL, (void*)pZone, 1);
     if (!pObj)
@@ -80,16 +64,13 @@ CGObjChar* CGameWorldLayer::CreateEventZoneObject(const RefTeleportLinkedEvent* 
         return NULL;
     }
 
-    const BYTE* pData = EventZone_GetPlaceData(pZone);
-    GOBJ_PLACE place;
-    place.dw00 = 0;
-    place.dw04 = 0;
-    place.wRegionID = *(const WORD*)(pData + 0x0C);
-    place.w0A = 0;          // the original leaves the stack's high WORD here
-    place.x = *(const float*)(pData + 0x10);
-    place.y = *(const float*)(pData + 0x14);
-    place.z = *(const float*)(pData + 0x18);
-    float fAngle = *(const float*)(pData + 0x1C);
+    const SNavCallBack* pData = reinterpret_cast<const SNavCallBack*>(pZone->dwDC);
+    GOBJ_PLACE place = {};
+    place.wRegionID = pData->m_wRegionID;
+    place.x = pData->m_fX;
+    place.y = pData->m_fY;
+    place.z = pData->m_fZ;
+    const float fAngle = pData->m_fRadius;
     if (!GObj_Cast((CGObj*)pObj)->EnterWorld(dwWorldLayer, place, place, fAngle, 1))
     {
         GetSingleton_CGame()->RemoveObject((CGObj*)pObj);
@@ -352,8 +333,8 @@ void CGameWorldLayer::GiveExpToMembers(BOOL bAlliance, DWORD dwID, __int64 nMult
             return;
         }
         __int64 nExp = (__int64)*(const DWORD*)(pLevel + 0x1C) * nMultiplier;
-        // The sixth argument is a stale stack DWORD in the binary (slot 92 takes 0x18 bytes, five
-        // are pushed); 0 here.
+        // The last argument is pushed before the four __allmul arguments
+        // (0x5ECDE4 for a guild and 0x5ECF1E for an alliance).
         GObj_Cast(pPC)->OffsetExpPoint(0, 0, 0, (int)(DWORD)nExp, (int)(DWORD)(nExp >> 32), 0);
     }
 }

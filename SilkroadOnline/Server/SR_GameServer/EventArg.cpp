@@ -1,4 +1,5 @@
 #include "SR_GameServer/Game.h"
+#include "EngineCommon/EngineMath.h"
 #include "SR_GameServer/GameEventArg.h"
 
 #include <hash_map>
@@ -122,11 +123,11 @@ void* CGameWorldMgr::SpawnMonsterAt(const char* pszCodeName, GOBJ_PLACE* pPlace,
     }
     float fRandom = (float)((double)rand() / 32767.0);
     double dDegrees = fRandom * 360.0;
-    float fAngle = (float)((dDegrees + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((dDegrees + 0.0) * EngineAngle::RadiansPerDegree);
     void* pAI = GetSingleton_CGameAI()->FindForRef(
         reinterpret_cast<const RefObjCommon*>(pRefObj), byFlags);
     return GetSingleton_CGameWorldMgr()->SpawnMonster(
-        pPlace, *(const DWORD*)pwWorldKey, 0, pRefObj, 0, (int)(INT_PTR)pAI, fAngle, fRadius,
+        pPlace, *(const DWORD*)pwWorldKey, 0, pRefObj, 0, (DWORD_PTR)(INT_PTR)pAI, fAngle, fRadius,
         (BYTE)(byFlags & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -278,13 +279,12 @@ void CGameWorldMgr::Update()
 }
 
 // sub_5F6EB0: byFlags goes to the world slot as the DWORD the callers push (the rewrite's callers
-// pass a BYTE). nResultPtr is a DWORD* (1: the place collides).
-void* CGameWorldMgr::SpawnMonster(GOBJ_PLACE* pPlace, DWORD dwWorldRegion, int nOwner,
-                                  const BYTE* pRefObj, int nArg6, int nAI, float fAngle,
-                                  float fRadius, BYTE byFlags, int nArg11, int nResultPtr,
+// pass a BYTE). pdwResult is optional (1: the place collides).
+void* CGameWorldMgr::SpawnMonster(GOBJ_PLACE* pPlace, DWORD dwWorldRegion, DWORD_PTR nOwner,
+                                  const BYTE* pRefObj, DWORD_PTR nArg6, DWORD_PTR nAI, float fAngle,
+                                  float fRadius, BYTE byFlags, DWORD_PTR nArg11, DWORD* pdwResult,
                                   float f3, int bNotify)
 {
-    DWORD* pdwResult = (DWORD*)(INT_PTR)nResultPtr;
     const RefObjCommon* pRef = (const RefObjCommon*)pRefObj;
     if (pdwResult)
         *pdwResult = 0;
@@ -556,6 +556,8 @@ void CGameWorldMgr::OnMsgBC10(CMsg* pMsg)
     if (g_pSelfBody->nState == 3)
         g_pServerApp->SetServerState(4);
     GetSingleton_CQuestManager()->OnQuestDataJob(0, NULL, 0, NULL, 28, 1);
+    LogPrintf(0x3000000, "Shard world list loaded: worlds=%u unread=%u state=%d",
+              wWorldCount, pMsg->GetUnreadSize(), g_pSelfBody->nState);
 }
 
 // sub_5F9950
@@ -802,7 +804,7 @@ CGObjChar* CGameWorldMgr::SpawnGateStruct(const char* pszCodeName, GAME_GATE* pG
     place.y = pGate->point.y;
     place.z = pGate->point.z;
     float fRand = (float)((double)rand() / 32767.0);
-    float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRand * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     if (!pGObj->EnterWorld(pGate->point.dw00, place, place, fAngle, 1) ||
         !pGObj->AttachCustomTeleportCapability(&pGate->info))
     {
@@ -846,7 +848,7 @@ CGObjChar* CGameWorldMgr::CreateTeleport(const char* pszCodeName, GAME_GATE* pGa
     place.y = pGate->point.y;
     place.z = pGate->point.z;
     float fRand = (float)((double)rand() / 32767.0);
-    float fAngle = (float)((fRand * 360.0 + 0.0) * 0.01745329238474369);
+    float fAngle = (float)((fRand * 360.0 + 0.0) * EngineAngle::RadiansPerDegree);
     CGObj* pGObj = (CGObj*)pObj;
     if (pGObj->EnterWorld(pGate->point.dw00, place, place, fAngle, 1) &&
         pGObj->AttachCustomTeleportCapability(&pGate->info))

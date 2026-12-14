@@ -141,6 +141,7 @@ namespace
         GM_RECALL_GUILD     = 18,
         GM_INSTANCE         = 19,
         GM_MOB_KILL         = 20,
+        GM_EVENT_OFF        = 22,
         GM_LIE_NAME         = 25,
         GM_REAL_NAME        = 26,
         GM_INIT_QUEST       = 27,
@@ -450,7 +451,7 @@ void CIFConsole::RenderDebugTriangles()
 }
 
 // slot 23 (0x5416C0)
-int CIFConsole::SetVisible(unsigned char bVisible)
+INT_PTR CIFConsole::SetVisible(unsigned char bVisible)
 {
     if ( IsVisible() == bVisible )
         return 0;
@@ -594,21 +595,14 @@ void CIFConsole::HandleFunctionKeyMacro(int nKey)
 int CIFConsole::SplitCommandLine(const wchar_t* pszLine, LVector<LWString>::Type* pvecArgs)
 {
     pvecArgs->clear();
-    LWString strRest(pszLine);
-    int nWords = 0;
-    for ( ;; )
+    while ( *pszLine && pvecArgs->size() < 100 )
     {
-        const LWString::size_type nBlank = strRest.find(L" ", 0, 1);
-        if ( nBlank == LWString::npos )
-        {
-            pvecArgs->push_back(strRest);
+        pszLine += wcsspn(pszLine, L" \t\r\n");
+        if ( !*pszLine )
             break;
-        }
-        pvecArgs->push_back(strRest.substr(0, nBlank));
-        ++nWords;
-        strRest = strRest.substr(nBlank + 1);
-        if ( nWords >= 100 )
-            break;   // the rest of the line is dropped
+        const size_t nLength = wcscspn(pszLine, L" \t\r\n");
+        pvecArgs->push_back(LWString(pszLine, nLength));
+        pszLine += nLength;
     }
     return (int)pvecArgs->size();
 }
@@ -616,13 +610,17 @@ int CIFConsole::SplitCommandLine(const wchar_t* pszLine, LVector<LWString>::Type
 // 0x557AF0
 int CIFConsole::ExecuteInputLine(const wchar_t* pszLine)
 {
+    if ( !pszLine )
+        return 0;
+    pszLine += wcsspn(pszLine, L" \t\r\n");
     if ( wcslen(pszLine) <= 1 )
         return 0;
-    BSDebugOutput("Cheat - %s", pszLine);
     LVector<LWString>::Type vecArgs;
     SplitCommandLine(pszLine, &vecArgs);
     if ( *pszLine == L'~' )
     {
+        if ( !g_pCGInterface || !g_pLocalPlayer || !g_pLocalPlayer->GetAccountFlag0() )
+            return 0;
         // A GM chat line (type 7) of the rest.
         SChatMessage message;
         message.byChatType = 7;
@@ -652,6 +650,8 @@ int CIFConsole::ExecuteInputLine(const wchar_t* pszLine)
 // 0x552960
 void CIFConsole::ExecuteRegisteredCommand(LVector<LWString>::Type& vecArgs)
 {
+    if ( vecArgs.empty() || vecArgs[0].size() < 2 || vecArgs[0][0] != L'/' )
+        return;
     const LWString strName = vecArgs[0].substr(1, vecArgs[0].size() - 1);
     LWString strKey;
     MakeLowerCase(&strKey, strName.c_str());
@@ -2032,18 +2032,13 @@ int CIFConsole::CmdEventOn(LVector<LWString>::Type& vecArgs)
     swprintf_s(szText, 512, bSent ? L"EventScript Regist : %s -> Send Ok" : L"EventScript Regist : %s -> Send Failed.",
                Arg(vecArgs, 1));
     g_pCGInterface->ShowSystemMessageByType(0, szText);
-    return 1;
+    return bSent;
 }
 
-// 0x548FE0 EventOff <file>: only the message (no request).
+// EventOff takes the event name from the script's [Name] field.
 int CIFConsole::CmdEventOff(LVector<LWString>::Type& vecArgs)
 {
-    if ( vecArgs.size() != 2 || vecArgs[1].empty() )
-        return 0;
-    wchar_t szText[512];
-    swprintf_s(szText, 512, L"EventScript UnRegist : %s -> Send Ok", Arg(vecArgs, 1));
-    g_pCGInterface->ShowSystemMessageByType(0, szText);
-    return 1;
+    return GmCommandWithNameArg(GM_EVENT_OFF, vecArgs);
 }
 
 // 0x5490B0 Window 0|1: the window mode of the next start (HKCU\Software\Joymax\Silkroad "window").
@@ -2281,7 +2276,7 @@ int CIFConsole::CmdSiege(LVector<LWString>::Type& vecArgs)
 {
     if ( !g_Game.m_settings.nGameType )
         return 0;
-    if ( vecArgs.size() > 4 )
+    if ( vecArgs.size() < 2 || vecArgs.size() > 4 )
         return 0;
     DWORD dwParam1 = 0;
     BYTE byGateMode = 0;
@@ -3387,13 +3382,17 @@ int CIFConsole::CmdBanSelected(LVector<LWString>::Type& vecArgs)
 // 0x541DB0
 int ConsolePrintf(CGWnd* pConsole, DWORD dwColor, const wchar_t* pszFormat, ...)
 {
+    if ( !pConsole )
+        return 0;
+    CIFListCtrl* pList = static_cast<CIFConsole*>(pConsole)->m_pOutputList;
+    if ( !pList )
+        return 0;
     wchar_t szLine[4096];
     va_list args;
     va_start(args, pszFormat);
-    vswprintf_s(szLine, 4096, pszFormat, args);
+    _vsnwprintf_s(szLine, _countof(szLine), _TRUNCATE, pszFormat, args);
     va_end(args);
 
-    CIFListCtrl* pList = static_cast<CIFConsole*>(pConsole)->m_pOutputList;
     pList->AddItem(pList->GetContentExtent(), LWString(szLine), 0, dwColor);
     return 1;
 }

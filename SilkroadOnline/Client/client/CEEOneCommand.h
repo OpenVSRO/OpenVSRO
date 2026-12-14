@@ -26,5 +26,5 @@ public:
     LVector<IEECommand*>::Type m_frameCommands;    // +0x30 indexed by frame, released with free()
 };
 
-C_ASSERT(offsetof(CEEOneCommand, m_frameCommands) == 0x30);
-C_ASSERT(sizeof(CEEOneCommand) == 0x40);
+C_ASSERT(offsetof(CEEOneCommand, m_frameCommands) == (sizeof(void*) == 8 ? 80 : 0x30));
+C_ASSERT(sizeof(CEEOneCommand) == (sizeof(void*) == 8 ? 104 : 0x40));

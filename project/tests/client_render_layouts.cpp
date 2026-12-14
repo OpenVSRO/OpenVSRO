@@ -1,0 +1,10 @@
+#include <winsock2.h>
+#include <windows.h>
+#include "client/CCompoundObj.h"
+#include "client/CAniMixer.h"
+#include "client/CPrim.h"
+#include "client/CPrimSound.h"
+#include "client/CRTModEnvMap.h"
+#include "client/CRTModSound.h"
+#include "client/CRTModTexAni.h"
+#include "client/CEffectParticle.h"

@@ -27,5 +27,5 @@ public:
     LList<IEECommand*>::Type m_commands;    // +0x18 released with free()
 };
 
-C_ASSERT(offsetof(CEEStaticProgram, m_commands) == 0x18);
-C_ASSERT(sizeof(CEEStaticProgram) == 0x24);
+C_ASSERT(offsetof(CEEStaticProgram, m_commands) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(sizeof(CEEStaticProgram) == (sizeof(void*) == 8 ? 56 : 0x24));

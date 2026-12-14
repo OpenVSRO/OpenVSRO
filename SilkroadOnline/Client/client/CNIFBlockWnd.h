@@ -140,17 +140,17 @@ private:
     CNIFBlockWnd& operator=(const CNIFBlockWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFBlockWnd) == 0x7F8);
-C_ASSERT(offsetof(CNIFBlockWnd, m_pCount)            == 0x78C);
-C_ASSERT(offsetof(CNIFBlockWnd, m_pScrollBar)        == 0x790);
-C_ASSERT(offsetof(CNIFBlockWnd, m_byTab)             == 0x795);
-C_ASSERT(offsetof(CNIFBlockWnd, m_pInputBox)         == 0x798);
-C_ASSERT(offsetof(CNIFBlockWnd, m_pSelectedSlot)     == 0x79C);
-C_ASSERT(offsetof(CNIFBlockWnd, m_strSelectedName)   == 0x7A0);
-C_ASSERT(offsetof(CNIFBlockWnd, m_listSlots)         == 0x7BC);
-C_ASSERT(offsetof(CNIFBlockWnd, m_vecSlots)          == 0x7C8);
-C_ASSERT(offsetof(CNIFBlockWnd, m_vecSessionNames)   == 0x7D8);
-C_ASSERT(offsetof(CNIFBlockWnd, m_vecPermanentNames) == 0x7E8);
+C_ASSERT(sizeof(CNIFBlockWnd) == (sizeof(void*) == 8 ? 2288 : 0x7F8));
+C_ASSERT(offsetof(CNIFBlockWnd, m_pCount) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFBlockWnd, m_pScrollBar) == (sizeof(void*) == 8 ? 2136 : 0x790));
+C_ASSERT(offsetof(CNIFBlockWnd, m_byTab) == (sizeof(void*) == 8 ? 2145 : 0x795));
+C_ASSERT(offsetof(CNIFBlockWnd, m_pInputBox) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFBlockWnd, m_pSelectedSlot) == (sizeof(void*) == 8 ? 2160 : 0x79C));
+C_ASSERT(offsetof(CNIFBlockWnd, m_strSelectedName) == (sizeof(void*) == 8 ? 2168 : 0x7A0));
+C_ASSERT(offsetof(CNIFBlockWnd, m_listSlots) == (sizeof(void*) == 8 ? 2200 : 0x7BC));
+C_ASSERT(offsetof(CNIFBlockWnd, m_vecSlots) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
+C_ASSERT(offsetof(CNIFBlockWnd, m_vecSessionNames) == (sizeof(void*) == 8 ? 2240 : 0x7D8));
+C_ASSERT(offsetof(CNIFBlockWnd, m_vecPermanentNames) == (sizeof(void*) == 8 ? 2264 : 0x7E8));
 
 // 0x00EE8150: the CNIFBlockWnd runtime-class record (defined in CNIFBlockWnd.cpp).
 struct SGWndRuntimeClass;

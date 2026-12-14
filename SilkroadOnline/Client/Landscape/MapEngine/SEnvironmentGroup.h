@@ -21,4 +21,4 @@ struct SEnvironmentGroup
 
 #pragma pack(pop)
 
-C_ASSERT(sizeof(SEnvironmentGroup) == 13);
+C_ASSERT(sizeof(SEnvironmentGroup) == (sizeof(void*) == 8 ? 17 : 13));

@@ -47,6 +47,13 @@ class CDBQuery
 public:
     // CDBSessionMgr::ExecuteQuery (0x41cb80): executes m_szQuery.
     int Execute();
+    // For one SELECT only. An empty result returns 1, a failed fetch returns -2.
+    int ExecuteSingleSelect();
+
+private:
+    int ExecuteInternal(bool bSingleSelect);
+
+public:
     // DBQuery_FormatAndExecute (0x41ca80): _vsnprintf_s into m_szQuery (0x2800 bytes; on
     // overflow the text is cut and BSAssertFail is called), then Execute.
     int ExecuteFormat(const char* pszFormat, ...);

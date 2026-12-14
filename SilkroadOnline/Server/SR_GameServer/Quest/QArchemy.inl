@@ -20,8 +20,8 @@
 // a WORD result other than 1 ends the slot), the pay step 1 saved and the reward (slot 67):
 // fully paid (step 8) the achievement, status 4 again (flags 1, 1), saved, slot 62, the menu
 // closed and the spots; a failed reward is logged. Then (every page but the early ends) the menu
-// is closed and the spots updated (page 2: twice each). The binary returns void: eax is the last
-// call's result here (0 where it ends on a test).
+// is closed and the spots updated (page 2: twice each). Early exits preserve the last call result
+// or the kind/page subtraction.
 template <class TQuest>
 int CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
@@ -29,14 +29,14 @@ int CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         return 0;   // eax not set
     sQuestMenuContext* pMenu = (sQuestMenuContext*)(DWORD_PTR)pPlayer->GetMenuContext();
     pPlayer->GetQuestData(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
         {
             pMenu->m_dwPage = 1;
-            return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkProgress,
-                                     (DWORD)(DWORD_PTR)&m_apszAnswer[1], 2, dwHandler, 0, 0);
+            return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkProgress,
+                                     (DWORD_PTR)(DWORD_PTR)&m_apszAnswer[1], 2, dwHandler, 0, 0);
         }
         if (pPlayer->GetQuestStatus(m_dwID) == 1 || pPlayer->GetQuestStatus(m_dwID) == 7 ||
             pPlayer->GetQuestStatus(m_dwID) == 8)
@@ -44,27 +44,29 @@ int CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             if (!HasReward(pPlayer))
             {
                 pMenu->m_dwPage = 2;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkCannot,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkCannot,
+                                         (DWORD_PTR)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
             if (CanPayQuest(pPlayer) != 1)
             {
                 pMenu->m_dwPage = 2;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkFail,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkFail,
+                                         (DWORD_PTR)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
         }
-        else if (pPlayer->GetQuestStatus(m_dwID) != 2)
+        else
         {
-            return 0;
+            BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+            if (byStatus != 2)
+                return byStatus;
         }
         pMenu->m_dwPage = 3;
-        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+        return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkReward, dwHandler);
     }
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind != 2)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         if (pMenu->m_dwPage == 1)
@@ -72,20 +74,20 @@ int CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
             DWORD dwResponse = pMenu->m_dwResponse;
             pMenu->m_dwPage = 2;
             if (dwResponse != 5)
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkNoReward,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkNoReward,
+                                         (DWORD_PTR)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             if (pPlayer->PrepareQuestData(m_dwID, 0, 0) == 1)
             {
                 StartQuest(pPlayer);
-                pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkAccept,
-                                  (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkAccept,
+                                  (DWORD_PTR)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
                 if (pPlayer->GetQuestData(m_dwID))
                     pPlayer->SaveQuestNow(m_dwID);
             }
-            return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+            return pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatDeliver, 1, 0);
         }
         if (pMenu->m_dwPage != 2)
-            return 0;
+            return (int)(pMenu->m_dwPage - 2);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     }
@@ -105,26 +107,28 @@ int CQArchemy<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         }
         else
         {
-            if ((unsigned int)pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)TQuest::s_pszItem, 2, 0,
+            if ((unsigned int)pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)TQuest::s_pszItem, 2, 0,
                                                        1) < (unsigned int)ITEM_COUNT)
             {
                 pMenu->m_dwPage = 2;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkCannot,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkCannot,
+                                         (DWORD_PTR)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
             DWORD dwResult = 0;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwResult))
+            if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwResult))
             {
                 pMenu->m_dwPage = 2;
-                return pPlayer->ShowMenu(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkFail,
-                                         (DWORD)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
+                return pPlayer->ShowMenu(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkFail,
+                                         (DWORD_PTR)(DWORD_PTR)&m_apszAnswer[0], 1, dwHandler, 0, 0);
             }
             for (int i = 0; i < ITEM_COUNT; ++i)
             {
-                int nSlot = pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)TQuest::s_pszItem, 0, 0, 1);
-                pPlayer->DelItem_EXT(0, (DWORD)nSlot, 1, (DWORD)(DWORD_PTR)&dwResult, 0, 0);
+                int nSlot = pPlayer->InquireSameItem(0, (DWORD_PTR)TQuest::s_pszItem, 0, 0, 1);
+                WORD deleteResult = 0;
+                int nDelete = pPlayer->DelItem_EXT(0, (DWORD)nSlot, 1, &deleteResult, 0, 0);
+                dwResult = deleteResult;
                 if ((WORD)dwResult != 1)
-                    return 0;   // eax: the compare's leftover (not the result)
+                    return nDelete;
             }
             pPayData->m_byPayStep = 1;
             pPlayer->SaveQuestNow(m_dwID);

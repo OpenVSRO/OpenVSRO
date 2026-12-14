@@ -157,7 +157,7 @@ void* CIFPlayerInfo::GetSharedDispatchMetadata()
 }
 
 // slot 23 (0x6B8310): the start values of the gauges.
-int CIFPlayerInfo::SetVisible(unsigned char bVisible)
+INT_PTR CIFPlayerInfo::SetVisible(unsigned char bVisible)
 {
     CICPlayer* pPlayer = g_pLocalPlayer;
     if ( bVisible && pPlayer && pPlayer->m_wStrength )

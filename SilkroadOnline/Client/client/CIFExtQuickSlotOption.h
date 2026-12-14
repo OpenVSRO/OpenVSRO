@@ -55,7 +55,7 @@ private:
     CIFExtQuickSlotOption& operator=(const CIFExtQuickSlotOption&); // not defined
 };
 
-C_ASSERT(sizeof(CIFExtQuickSlotOption) == 0x7BC);
+C_ASSERT(sizeof(CIFExtQuickSlotOption) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
 
 // 0x00EE9A48: the CIFExtQuickSlotOption runtime-class record (defined in CIFExtQuickSlotOption.cpp).
 struct SGWndRuntimeClass;

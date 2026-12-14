@@ -120,9 +120,9 @@ public:
     // monster with bNotify 1 is announced to the shard manager (0x7808: 0x300C, 0x0C05, the
     // reference ID, region, position). Two monsters are traced in the log. The new object, NULL
     // on failure.
-    void* SpawnMonster(GOBJ_PLACE* pPlace, DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj,
-                       int nArg6, int nAI, float fAngle, float fRadius, BYTE byFlags, int nArg11,
-                       int nResultPtr, float f3, int bNotify);
+    void* SpawnMonster(GOBJ_PLACE* pPlace, DWORD dwWorldRegion, DWORD_PTR nOwner, const BYTE* pRefObj,
+                       DWORD_PTR nArg6, DWORD_PTR nAI, float fAngle, float fRadius, BYTE byFlags, DWORD_PTR nArg11,
+                       DWORD* pdwResult, float f3, int bNotify);
     // sub_5F7330 (CGObj::vf172): slot 14 (OnObjectEnter) of the world of the low WORD with the
     // high WORD as the layer; 2 without the world, else the slot's al.
     BYTE EnterInstanceWorld(DWORD dwWorldLayer, CGObj* pObj);

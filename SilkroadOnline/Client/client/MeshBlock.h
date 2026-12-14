@@ -67,8 +67,8 @@ public:
     LVector<MeshBlockSkin>::Type     m_skin;      // +0x30  per-vertex skin weights (stride 8)
 };
 
-C_ASSERT(sizeof(MeshBlock)              == 0x40);
-C_ASSERT(offsetof(MeshBlock, m_state)   == 0x04);
-C_ASSERT(offsetof(MeshBlock, m_verts)   == 0x10);
-C_ASSERT(offsetof(MeshBlock, m_indices) == 0x20);
-C_ASSERT(offsetof(MeshBlock, m_skin)    == 0x30);
+C_ASSERT(sizeof(MeshBlock) == (sizeof(void*) == 8 ? 96 : 0x40));
+C_ASSERT(offsetof(MeshBlock, m_state) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(MeshBlock, m_verts) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(MeshBlock, m_indices) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(MeshBlock, m_skin) == (sizeof(void*) == 8 ? 72 : 0x30));

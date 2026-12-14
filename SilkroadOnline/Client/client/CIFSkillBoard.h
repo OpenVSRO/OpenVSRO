@@ -102,14 +102,14 @@ private:
     CIFSkillBoard& operator=(const CIFSkillBoard&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSkillBoard) == 0x7D8);
-C_ASSERT(offsetof(CIFSkillBoard, m_ppGroups)       == 0x7B0);
-C_ASSERT(offsetof(CIFSkillBoard, m_nMode)          == 0x7B4);
-C_ASSERT(offsetof(CIFSkillBoard, m_dwMasteryId)    == 0x7B8);
-C_ASSERT(offsetof(CIFSkillBoard, m_byMasteryLevel) == 0x7BC);
-C_ASSERT(offsetof(CIFSkillBoard, m_pMasteryData)   == 0x7C0);
-C_ASSERT(offsetof(CIFSkillBoard, m_pGroupList)     == 0x7C4);
-C_ASSERT(offsetof(CIFSkillBoard, m_pButton)        == 0x7D4);
+C_ASSERT(sizeof(CIFSkillBoard) == (sizeof(void*) == 8 ? 2240 : 0x7D8));
+C_ASSERT(offsetof(CIFSkillBoard, m_ppGroups) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFSkillBoard, m_nMode) == (sizeof(void*) == 8 ? 2176 : 0x7B4));
+C_ASSERT(offsetof(CIFSkillBoard, m_dwMasteryId) == (sizeof(void*) == 8 ? 2180 : 0x7B8));
+C_ASSERT(offsetof(CIFSkillBoard, m_byMasteryLevel) == (sizeof(void*) == 8 ? 2184 : 0x7BC));
+C_ASSERT(offsetof(CIFSkillBoard, m_pMasteryData) == (sizeof(void*) == 8 ? 2192 : 0x7C0));
+C_ASSERT(offsetof(CIFSkillBoard, m_pGroupList) == (sizeof(void*) == 8 ? 2200 : 0x7C4));
+C_ASSERT(offsetof(CIFSkillBoard, m_pButton) == (sizeof(void*) == 8 ? 2232 : 0x7D4));
 
 // 0x00EEA61C: the CIFSkillBoard runtime-class record (defined in CIFSkillBoard.cpp).
 extern SGWndRuntimeClass g_CIFSkillBoardRuntimeClass;

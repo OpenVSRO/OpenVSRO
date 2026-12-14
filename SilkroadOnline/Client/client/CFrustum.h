@@ -52,11 +52,11 @@ public:
     SDebugVertex* m_pDebugVerts;  // +0xC8 lazily allocated 36-vertex debug mesh (NULL after ctor)
 };
 
-C_ASSERT(offsetof(CFrustum, m_planes)      == 0x04);
-C_ASSERT(offsetof(CFrustum, m_corners)     == 0x64);
-C_ASSERT(offsetof(CFrustum, m_pViewProj)   == 0xC4);
-C_ASSERT(offsetof(CFrustum, m_pDebugVerts) == 0xC8);
-C_ASSERT(sizeof(CFrustum) == 0xCC);
+C_ASSERT(offsetof(CFrustum, m_planes) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CFrustum, m_corners) == (sizeof(void*) == 8 ? 104 : 0x64));
+C_ASSERT(offsetof(CFrustum, m_pViewProj) == (sizeof(void*) == 8 ? 200 : 0xC4));
+C_ASSERT(offsetof(CFrustum, m_pDebugVerts) == (sizeof(void*) == 8 ? 208 : 0xC8));
+C_ASSERT(sizeof(CFrustum) == (sizeof(void*) == 8 ? 216 : 0xCC));
 
 // 0x1112F10 ("S00078", defined in CFrustum.cpp): the shared 64-byte 16-aligned matrix pool (the frustum
 // view-projection, CGlobalObj's view / view-projection, CCompoundObj's transform, the socket and

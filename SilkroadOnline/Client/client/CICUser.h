@@ -83,7 +83,7 @@ public:
     virtual void Render();
     // 0x9DEA30 (slot 15): with TRANSFORM_STATUS draw the job / name-flag / siege / guild icons and the
     // guild label around the name; then CICharactor's handler.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x9DB940 (slot 16, UpdateModel): with a loaded model, recolour the equipment and refresh it.
     virtual void RefreshModel();
     // 0x9DAF10 (slot 19): states 4 / 6 / 7 of the visibility mode despawn immediately; the name leaves
@@ -107,7 +107,7 @@ public:
     // hostile guilds.
     virtual bool CanAttack(int bForce);
     // 0x9DB010 (slot 51, GetModelSlotSix): the item shown in equipment slot 6.
-    virtual int HandleEvent();
+    virtual INT_PTR HandleEvent();
     // 0x9DB160 (slot 52): job type 0, job level 1, then CICharactor's.
     virtual void ResetReferenceData();
     // 0x9DB9E0 (slot 53, OnStateEnter): STATE_BIT_WEAPON_AURA / STATE_BIT_SWORD_CHAIN effects.
@@ -276,30 +276,30 @@ private:
 // 6 weapon, 7 shield, 8 job suit, 9 earring, 10 necklace, 11 ring), or -1.
 int GetEquipSlotFromTypeId(WORD wTypeId);
 
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(offsetof(CICUser, m_pStallModel)           == 0x78C);
-C_ASSERT(offsetof(CICUser, m_dwStallItemId)         == 0x790);
-C_ASSERT(offsetof(CICUser, m_byBodyShape)           == 0x794);
-C_ASSERT(offsetof(CICUser, m_strStallName)          == 0x798);
-C_ASSERT(offsetof(CICUser, m_byUnknown7B4)          == 0x7B4);
-C_ASSERT(offsetof(CICUser, m_byNameEffects)         == 0x7B5);
-C_ASSERT(offsetof(CICUser, m_byAppliedNameEffects)  == 0x7B6);
-C_ASSERT(offsetof(CICUser, m_dwEquipCooldownStart)  == 0x7B8);
-C_ASSERT(offsetof(CICUser, m_byEquipCooldownSeconds) == 0x7BC);
-C_ASSERT(offsetof(CICUser, m_byInCombat)            == 0x7BD);
-C_ASSERT(offsetof(CICUser, m_byJobType)             == 0x7BE);
-C_ASSERT(offsetof(CICUser, m_byJobLevel)            == 0x7BF);
-C_ASSERT(offsetof(CICUser, m_byScrollMode)          == 0x7C0);
-C_ASSERT(offsetof(CICUser, m_pGuild)                == 0x7C4);
-C_ASSERT(offsetof(CICUser, m_strGrantName)          == 0x7C8);
-C_ASSERT(offsetof(CICUser, m_strGuildName)          == 0x7E4);
-C_ASSERT(offsetof(CICUser, m_strSiegeTitle)         == 0x800);
-C_ASSERT(offsetof(CICUser, m_bySiegeAuthority)      == 0x81C);
-C_ASSERT(offsetof(CICUser, m_byEventTeam)           == 0x81D);
-C_ASSERT(offsetof(CICUser, m_dwWeaponAuraEffect)    == 0x820);
-C_ASSERT(offsetof(CICUser, m_byPvpCape)             == 0x824);
-C_ASSERT(offsetof(CICUser, m_dwUnknown828)          == 0x828);
-C_ASSERT(sizeof(CICUser) == 0x82C);
+C_ASSERT(sizeof(LWString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(CICUser, m_pStallModel)           == (sizeof(void*) == 8 ? 2288 : 0x78C));
+C_ASSERT(offsetof(CICUser, m_dwStallItemId)         == (sizeof(void*) == 8 ? 2296 : 0x790));
+C_ASSERT(offsetof(CICUser, m_byBodyShape)           == (sizeof(void*) == 8 ? 2300 : 0x794));
+C_ASSERT(offsetof(CICUser, m_strStallName)          == (sizeof(void*) == 8 ? 2304 : 0x798));
+C_ASSERT(offsetof(CICUser, m_byUnknown7B4)          == (sizeof(void*) == 8 ? 2336 : 0x7B4));
+C_ASSERT(offsetof(CICUser, m_byNameEffects)         == (sizeof(void*) == 8 ? 2337 : 0x7B5));
+C_ASSERT(offsetof(CICUser, m_byAppliedNameEffects)  == (sizeof(void*) == 8 ? 2338 : 0x7B6));
+C_ASSERT(offsetof(CICUser, m_dwEquipCooldownStart)  == (sizeof(void*) == 8 ? 2340 : 0x7B8));
+C_ASSERT(offsetof(CICUser, m_byEquipCooldownSeconds) == (sizeof(void*) == 8 ? 2344 : 0x7BC));
+C_ASSERT(offsetof(CICUser, m_byInCombat)            == (sizeof(void*) == 8 ? 2345 : 0x7BD));
+C_ASSERT(offsetof(CICUser, m_byJobType)             == (sizeof(void*) == 8 ? 2346 : 0x7BE));
+C_ASSERT(offsetof(CICUser, m_byJobLevel)            == (sizeof(void*) == 8 ? 2347 : 0x7BF));
+C_ASSERT(offsetof(CICUser, m_byScrollMode)          == (sizeof(void*) == 8 ? 2348 : 0x7C0));
+C_ASSERT(offsetof(CICUser, m_pGuild)                == (sizeof(void*) == 8 ? 2352 : 0x7C4));
+C_ASSERT(offsetof(CICUser, m_strGrantName)          == (sizeof(void*) == 8 ? 2360 : 0x7C8));
+C_ASSERT(offsetof(CICUser, m_strGuildName)          == (sizeof(void*) == 8 ? 2392 : 0x7E4));
+C_ASSERT(offsetof(CICUser, m_strSiegeTitle)         == (sizeof(void*) == 8 ? 2424 : 0x800));
+C_ASSERT(offsetof(CICUser, m_bySiegeAuthority)      == (sizeof(void*) == 8 ? 2456 : 0x81C));
+C_ASSERT(offsetof(CICUser, m_byEventTeam)           == (sizeof(void*) == 8 ? 2457 : 0x81D));
+C_ASSERT(offsetof(CICUser, m_dwWeaponAuraEffect)    == (sizeof(void*) == 8 ? 2460 : 0x820));
+C_ASSERT(offsetof(CICUser, m_byPvpCape)             == (sizeof(void*) == 8 ? 2464 : 0x824));
+C_ASSERT(offsetof(CICUser, m_dwUnknown828)          == (sizeof(void*) == 8 ? 2468 : 0x828));
+C_ASSERT(sizeof(CICUser) == (sizeof(void*) == 8 ? 2472 : 0x82C));
 
 // 0x00EF1BC0: the CICUser runtime-class record (defined in CICUser.cpp).
 struct SGWndRuntimeClass;

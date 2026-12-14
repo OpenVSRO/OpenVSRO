@@ -73,14 +73,14 @@ private:
     CNIFMainFrame& operator=(const CNIFMainFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFMainFrame) == 0x798);
+C_ASSERT(sizeof(CNIFMainFrame) == (sizeof(void*) == 8 ? 2152 : 0x798));
 
 // 0x0115DFA8: the CNIFMainFrame runtime-class record (defined in CNIFMainFrame.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CNIFMainFrameRuntimeClass;
-C_ASSERT(offsetof(CNIFMainFrame, m_pTitle)       == 0x78C);
-C_ASSERT(offsetof(CNIFMainFrame, m_pDragArea)    == 0x790);
-C_ASSERT(offsetof(CNIFMainFrame, m_pCloseButton) == 0x794);
+C_ASSERT(offsetof(CNIFMainFrame, m_pTitle) == (sizeof(void*) == 8 ? 2128 : 0x78C));
+C_ASSERT(offsetof(CNIFMainFrame, m_pDragArea) == (sizeof(void*) == 8 ? 2136 : 0x790));
+C_ASSERT(offsetof(CNIFMainFrame, m_pCloseButton) == (sizeof(void*) == 8 ? 2144 : 0x794));
 
 // 0x00E15F20: the CNIFMainFrame message map (CNIFMainFrame.cpp), the base map of its derived classes' maps.
 extern SMsgMap g_CNIFMainFrameMessageMap;

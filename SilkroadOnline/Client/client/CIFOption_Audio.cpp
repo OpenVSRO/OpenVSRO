@@ -125,7 +125,7 @@ void CIFOption_Audio::UpdateChildrenAndOrder()
 }
 
 // slot 23 (0x6EF390)
-int CIFOption_Audio::SetVisible(unsigned char bVisible)
+INT_PTR CIFOption_Audio::SetVisible(unsigned char bVisible)
 {
     return CIFWnd::SetVisible(bVisible);
 }

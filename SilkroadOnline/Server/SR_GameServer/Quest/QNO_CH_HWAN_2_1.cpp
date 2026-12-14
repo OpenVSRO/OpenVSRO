@@ -145,32 +145,32 @@ int CQNO_CH_HWAN_2_1::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_GENARAL"));
     m_dw484 = 2;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CH_HWAN_2_1";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CH_HWAN_2_1";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_CH_SOLDIER_02_1";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_CH_SOLDIER_02_1";
     pKill->m_dw109 = 1;
     pKill->m_ab10D[0] = 1;
     pKill->m_dw149 = 1;
     m_vecMission.push_back(pKill);
     sQuestMission8* pCatch = new sQuestMission8;
-    pCatch->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pCatch->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pCatch->m_dw04 = m_dwID;
     pCatch->m_by08 = 1;
     pCatch->m_dw09 = QUEST_MISSION_CATCH_MONSTER;
-    pCatch->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_GENARAL";
-    pCatch->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CH_HWAN_2_1";
+    pCatch->m_dw15 = (DWORD_PTR)"NPC_CH_GENARAL";
+    pCatch->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CH_HWAN_2_1";
     pCatch->m_adw19[0] = 1;
     pCatch->m_adw19[1] = 50;
-    pCatch->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszHwan21Item;
+    pCatch->m_adw45[0] = (DWORD_PTR)s_pszHwan21Item;
     pCatch->m_dw71 = 0;
     pCatch->m_by79 = 1;
-    pCatch->m_dw7A = (DWORD)(DWORD_PTR)s_pszHwan21Item;
+    pCatch->m_dw7A = (DWORD_PTR)s_pszHwan21Item;
     m_vecMission.push_back(pCatch);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_GENARAL_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_GENARAL_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CH_HWAN_2_1_01";
     m_pszTalkAccept = "SN_TALK_QNO_CH_HWAN_2_1_03";
     m_pszTalkNoReward = "SN_TALK_QNO_CH_HWAN_2_1_02";
@@ -234,28 +234,12 @@ int CQNO_CH_HWAN_2_1::OnEvent26(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, I
 
 // vf32 (0x902640; event 14). In the quest's instance world (the WORD of the player's world
 // against m_570): a set mission mask and the seconds left are each counted down by one and
-// saved. The binary returns void (0 here).
+// saved. After the null player check the AX world load and both saves match CountDownInWorld.
 int CQNO_CH_HWAN_2_1::OnEvent14(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
     if (!pPlayer)
         return 0;
-    sBasicQuestData* pData = QuestScript::GetQuestData<sBasicQuestData>(pPlayer, m_dwID);
-    if (!pData)
-        return 0;
-    GOBJ_POSITION pos;
-    if (pPlayer->GetWorldID(&pos)->wGameWorldID != m_570.wValue)
-        return 0;
-    if (pData->m_byMissionMask)
-    {
-        --pData->m_byMissionMask;
-        pPlayer->SaveQuestNow(m_dwID);
-    }
-    if (pData->m_byRemainTime)
-    {
-        --pData->m_byRemainTime;
-        pPlayer->SaveQuestNow(m_dwID);
-    }
-    return 0;
+    return QuestScript::CountDownInWorld(this, pPlayer);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -303,9 +287,9 @@ const sQHwan141Text CQNO_EU_HWAN_1_4_1::s_Text =
         "SN_TALK_QNO_EU_HWAN_1_4_1_13",
         "SN_TALK_QNO_EU_HWAN_1_4_1_14"
     },
-    "SN_TALK_QNO_EU_EASTEU_14_1_11",
+    "SN_TALK_QNO_EU_HWAN_1_4_1_11",
     "ITEM_QNO_EU_HWAN_1_4_10",
-    TRUE        // BUG(GS-3871): every item but _04 is taken as the fetch item
+    FALSE       // GS-3871: only the registered _04 fetch item
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -350,30 +334,30 @@ int CQNO_EU_HWAN_1_5::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_WITCH"));
     m_dw484 = 2;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_HWAN_1_5";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_HWAN_1_5";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_CH_CHARGHOST_01";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_CH_CHARGHOST_01";
     pKill->m_dw109 = 1;
     pKill->m_ab10D[0] = 1;
     pKill->m_dw149 = 1;
     m_vecMission.push_back(pKill);
     sQuestMission4* pBring = new sQuestMission4;
-    pBring->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pBring->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pBring->m_dw04 = m_dwID;
     pBring->m_by08 = 1;
     pBring->m_dw09 = QUEST_MISSION_GATHER_FROM_NPC;
-    pBring->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_HWAN_1_5";
+    pBring->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_HWAN_1_5";
     pBring->m_adw19[0] = 1;
-    pBring->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_WITCH";
-    pBring->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszEuHwan15Item;
+    pBring->m_dw15 = (DWORD_PTR)"NPC_EU_WITCH";
+    pBring->m_adw45[0] = (DWORD_PTR)s_pszEuHwan15Item;
     pBring->m_adw19[1] = 1;
     pBring->m_dw6D = 0;
     m_vecMission.push_back(pBring);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_WITCH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_WITCH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_HWAN_1_5_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_HWAN_1_5_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_HWAN_1_5_05";

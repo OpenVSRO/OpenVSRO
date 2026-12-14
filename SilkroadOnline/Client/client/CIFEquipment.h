@@ -84,11 +84,11 @@ public:
     virtual int DispatchEnabledPhases();
     // slot 23 (0x6AC010): CIFWnd::SetVisible; hiding leaves the avatar view and hides the help
     // overlay; then the slot visibility.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 28 (0x6AD180): pSource was dropped on the panel. An inventory item is equipped in the slot
     // its kind belongs to (the job suit, an avatar piece, the weapon / shield / armor / accessory
     // slot); anything else gets its alpha back. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // --- new slot ---
     // slot 49 (0x6AB820): 1.
     virtual char OnCreateComplete();
@@ -216,20 +216,20 @@ private:
     CIFEquipment& operator=(const CIFEquipment&); // not defined
 };
 
-C_ASSERT(sizeof(CIFEquipment) == 0x26C0);
-C_ASSERT(offsetof(CIFEquipment, m_preview)              == 0x36C);
-C_ASSERT(offsetof(CIFEquipment, m_light)                == 0x510);
-C_ASSERT(offsetof(CIFEquipment, m_fPreviewYaw)          == 0x578);
-C_ASSERT(offsetof(CIFEquipment, m_apEquipSlotTextures)  == 0x594);
-C_ASSERT(offsetof(CIFEquipment, m_apAvatarSlotTextures) == 0x5D0);
-C_ASSERT(offsetof(CIFEquipment, m_apAvatarSlots)        == 0x5E4);
-C_ASSERT(offsetof(CIFEquipment, m_aAvatarItems)         == 0x5F8);
-C_ASSERT(offsetof(CIFEquipment, m_bAvatarMode)          == 0xF08);
-C_ASSERT(offsetof(CIFEquipment, m_pSkillStrip)          == 0xF0C);
-C_ASSERT(offsetof(CIFEquipment, m_aEquipItems)          == 0xF10);
-C_ASSERT(offsetof(CIFEquipment, m_ppEquipSlots)         == 0x26A0);
-C_ASSERT(offsetof(CIFEquipment, m_pAvatarViewButton)    == 0x26B0);
-C_ASSERT(offsetof(CIFEquipment, m_pHelpOverlay)         == 0x26B8);
+C_ASSERT(sizeof(CIFEquipment) == (sizeof(void*) == 8 ? 11576 : 0x26C0));
+C_ASSERT(offsetof(CIFEquipment, m_preview) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFEquipment, m_light) == (sizeof(void*) == 8 ? 1520 : 0x510));
+C_ASSERT(offsetof(CIFEquipment, m_fPreviewYaw) == (sizeof(void*) == 8 ? 1624 : 0x578));
+C_ASSERT(offsetof(CIFEquipment, m_apEquipSlotTextures) == (sizeof(void*) == 8 ? 1656 : 0x594));
+C_ASSERT(offsetof(CIFEquipment, m_apAvatarSlotTextures) == (sizeof(void*) == 8 ? 1768 : 0x5D0));
+C_ASSERT(offsetof(CIFEquipment, m_apAvatarSlots) == (sizeof(void*) == 8 ? 1808 : 0x5E4));
+C_ASSERT(offsetof(CIFEquipment, m_aAvatarItems) == (sizeof(void*) == 8 ? 1848 : 0x5F8));
+C_ASSERT(offsetof(CIFEquipment, m_bAvatarMode) == (sizeof(void*) == 8 ? 4528 : 0xF08));
+C_ASSERT(offsetof(CIFEquipment, m_pSkillStrip) == (sizeof(void*) == 8 ? 4536 : 0xF0C));
+C_ASSERT(offsetof(CIFEquipment, m_aEquipItems) == (sizeof(void*) == 8 ? 4544 : 0xF10));
+C_ASSERT(offsetof(CIFEquipment, m_ppEquipSlots) == (sizeof(void*) == 8 ? 11512 : 0x26A0));
+C_ASSERT(offsetof(CIFEquipment, m_pAvatarViewButton) == (sizeof(void*) == 8 ? 11544 : 0x26B0));
+C_ASSERT(offsetof(CIFEquipment, m_pHelpOverlay) == (sizeof(void*) == 8 ? 11560 : 0x26B8));
 
 // 0x00EEA75C: the CIFEquipment runtime-class record (defined in CIFEquipment.cpp).
 extern SGWndRuntimeClass g_CIFEquipmentRuntimeClass;

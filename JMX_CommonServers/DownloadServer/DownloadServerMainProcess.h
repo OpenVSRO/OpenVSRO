@@ -28,12 +28,13 @@ public:
     // InitMsgHandlers (0x401580): the base handlers, 0xA306, 0x6305 and 0x6308.
     virtual void InitMsgHandlers();                                             // 6
     // OnSessionCreated_EnforceUserLimit (0x4014b0): with a USER_LIMIT, an accepted session
-    // that makes the engine's session count exceed it is closed instead of being set up.
+    // that makes the accepted client count exceed it is closed instead of being set up.
     virtual void OnSessionCreated(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                                   ServerFramework::CMassiveMsg* pMassive);       // 30
     // OnGlobalManagerCord_Send6306 (0x4015d0): the cord to the GlobalManager is up: the patch
     // file data is dropped and 0x6306 asks the GlobalManager for it again.
     virtual void OnCordEstablished(SERVER_CORD* pCord, SERVER_BODY* pPeer);    // 41
+    virtual void OnSessionClosed(DWORD dwSessionID);                           // 44
     // nullsub_12 (0x401a60): empty.
     virtual void OnFileFailed(DWORD dwSessionID);                              // 48
 

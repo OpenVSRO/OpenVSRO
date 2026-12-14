@@ -63,8 +63,8 @@ private:
     CIFChatOptionBoard& operator=(const CIFChatOptionBoard&); // not defined
 };
 
-C_ASSERT(sizeof(CIFChatOptionBoard) == 0x380);
-C_ASSERT(offsetof(CIFChatOptionBoard, m_apFilter) == 0x36C);
+C_ASSERT(sizeof(CIFChatOptionBoard) == (sizeof(void*) == 8 ? 1048 : 0x380));
+C_ASSERT(offsetof(CIFChatOptionBoard, m_apFilter) == (sizeof(void*) == 8 ? 1008 : 0x36C));
 
 // 0x00EEC128: the CIFChatOptionBoard runtime-class record (defined in CIFChatOptionBoard.cpp).
 extern SGWndRuntimeClass g_CIFChatOptionBoardRuntimeClass;

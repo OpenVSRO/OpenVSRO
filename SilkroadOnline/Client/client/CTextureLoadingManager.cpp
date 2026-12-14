@@ -112,13 +112,14 @@ CTextureLoadingManager::~CTextureLoadingManager()
 // 0xB87680
 void CTextureLoadingManager::SetDevice(IDirect3DDevice9* pDev)
 {
-    InterlockedExchange((volatile LONG*)&m_pDevice, (LONG)(LONG_PTR)pDev);
+    InterlockedExchangePointer(reinterpret_cast<PVOID volatile*>(&m_pDevice), pDev);
 }
 
 // 0xB87690
 IDirect3DDevice9* CTextureLoadingManager::GetDevice()
 {
-    return m_pDevice;   // interlocked-read idiom reduces to a volatile read
+    return static_cast<IDirect3DDevice9*>(InterlockedCompareExchangePointer(
+        reinterpret_cast<PVOID volatile*>(&m_pDevice), NULL, NULL));
 }
 
 // 0xB876B0
@@ -126,7 +127,7 @@ void CTextureLoadingManager::SetFileManagerByIndex(UINT nFMType, IFileManager* p
 {
     if (nFMType >= THREADTEXTURE_FMTYPE_NUM)
         BSAssertDialog(514, s_szRtLoadingFile, "(nFMType >= 0) && ( nFMType < THREADTEXTURE_FMTYPE_NUM)");
-    InterlockedExchange((volatile LONG*)&m_apFileManager[nFMType], (LONG)(LONG_PTR)pFM);
+    InterlockedExchangePointer(reinterpret_cast<PVOID volatile*>(&m_apFileManager[nFMType]), pFM);
 }
 
 // 0xB87700
@@ -134,7 +135,8 @@ IFileManager* CTextureLoadingManager::GetFileManagerByIndex(int nFMType)
 {
     if ((unsigned)nFMType >= THREADTEXTURE_FMTYPE_NUM)
         BSAssertDialog(521, s_szRtLoadingFile, "(nFMType >= 0) && ( nFMType < THREADTEXTURE_FMTYPE_NUM)");
-    return m_apFileManager[nFMType];
+    return static_cast<IFileManager*>(InterlockedCompareExchangePointer(
+        reinterpret_cast<PVOID volatile*>(&m_apFileManager[nFMType]), NULL, NULL));
 }
 
 // ------------------------------------------------------------------------------------------------

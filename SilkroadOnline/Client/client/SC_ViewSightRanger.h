@@ -21,5 +21,5 @@ public:
     short m_nRange;                         // +0x0C
 };
 
-C_ASSERT(offsetof(SC_ViewSightRanger, m_nRange) == 0x0C);
-C_ASSERT(sizeof(SC_ViewSightRanger) == 0x10);
+C_ASSERT(offsetof(SC_ViewSightRanger, m_nRange) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(sizeof(SC_ViewSightRanger) == (sizeof(void*) == 8 ? 32 : 0x10));

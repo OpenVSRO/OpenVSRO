@@ -56,6 +56,6 @@ public:
     LMap<LString, CIFTSection*>::Type m_mapSections;   // +0x04  name -> owned section
 };
 
-C_ASSERT(sizeof(LMap<LString, CIFTSection*>::Type) == 0x0C);
-C_ASSERT(offsetof(CIFTDocument, m_mapSections) == 0x04);
-C_ASSERT(sizeof(CIFTDocument) == 0x10);
+C_ASSERT(sizeof(LMap<LString, CIFTSection*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CIFTDocument, m_mapSections) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CIFTDocument) == (sizeof(void*) == 8 ? 24 : 0x10));

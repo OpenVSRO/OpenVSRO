@@ -13,4 +13,4 @@ struct SNIFCommunityWndView
     BYTE   reserved_000[0x7A4];   // +0x000 .. +0x7A3
     CGWnd* pTabWnd;               // +0x7A4
 };
-C_ASSERT(offsetof(SNIFCommunityWndView, pTabWnd) == 0x7A4);
+C_ASSERT(offsetof(SNIFCommunityWndView, pTabWnd) == (sizeof(void*) == 8 ? 1960 : 0x7A4));

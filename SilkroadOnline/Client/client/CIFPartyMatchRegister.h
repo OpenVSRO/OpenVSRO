@@ -98,10 +98,10 @@ private:
     CIFPartyMatchRegister& operator=(const CIFPartyMatchRegister&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPartyMatchRegister) == 0x7D0);
-C_ASSERT(offsetof(CIFPartyMatchRegister, m_bEditMode) == 0x7BC);
-C_ASSERT(offsetof(CIFPartyMatchRegister, m_dwRegId)   == 0x7C0);
-C_ASSERT(offsetof(CIFPartyMatchRegister, m_pPurpose)  == 0x7C4);
+C_ASSERT(sizeof(CIFPartyMatchRegister) == (sizeof(void*) == 8 ? 2216 : 0x7D0));
+C_ASSERT(offsetof(CIFPartyMatchRegister, m_bEditMode) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFPartyMatchRegister, m_dwRegId) == (sizeof(void*) == 8 ? 2196 : 0x7C0));
+C_ASSERT(offsetof(CIFPartyMatchRegister, m_pPurpose) == (sizeof(void*) == 8 ? 2200 : 0x7C4));
 
 // 0x00EEB90C: the CIFPartyMatchRegister runtime-class record (defined in CIFPartyMatchRegister.cpp).
 extern SGWndRuntimeClass g_CIFPartyMatchRegisterRuntimeClass;

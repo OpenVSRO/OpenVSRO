@@ -1,3 +1,5 @@
+#include "ModDataEnvMap.h"
+#include "CCompoundObj.h"
 #include "CRTModEnvMap.h"
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
@@ -6,41 +8,9 @@
 // passes on. With no colour source the texture factor is the object light colour (CGlobalObj +0x1E0, 0x1113190).
 
 // The animated mesh/material subobject m_field04 points to. Only the fields the passes touch are modeled.
-struct EnvMapMeshView
-{
-    BYTE  _r00[0x14];
-    int   id;              // +0x14  matched against the render-pass id
-    BYTE  _r18[0x04];
-    BYTE  flags1C;         // +0x1C  bit0 selects direct vs. callback path, bit1 enables alpha states
-    BYTE  _r1D[0x07];
-    int   textureHandle;   // +0x24  (-1 => no texture-factor source)
-    BYTE  _r28[0x04];
-    int   applySelector;   // +0x2C  picks m_pApply[0|1]
-    int   colorFactor;     // +0x30  packed ARGB / factor written to the stages
-};
-C_ASSERT(offsetof(EnvMapMeshView, id) == 0x14);
-C_ASSERT(offsetof(EnvMapMeshView, flags1C) == 0x1C);
-C_ASSERT(offsetof(EnvMapMeshView, textureHandle) == 0x24);
-C_ASSERT(offsetof(EnvMapMeshView, applySelector) == 0x2C);
-C_ASSERT(offsetof(EnvMapMeshView, colorFactor) == 0x30);
+
 
 // The context object m_context08 points to (the same object whose +0x7C compareValue the base tests).
-struct EnvMapColorSourceView
-{
-    BYTE  _r00[0x14];
-    float f14;    // +0x14
-    float f18;    // +0x18  (alpha)
-};
-struct EnvMapContextView
-{
-    BYTE  _r00[0x4C];
-    int   signature4C;                       // +0x4C  must equal 0xFF000000 to render
-    BYTE  _r50[0x1E4 - 0x50];
-    const EnvMapColorSourceView* pColorSource;   // +0x1E4  float color source (or null)
-};
-C_ASSERT(offsetof(EnvMapContextView, signature4C) == 0x4C);
-C_ASSERT(offsetof(EnvMapContextView, pColorSource) == 0x1E4);
-
 // 0xC83A90
 CRTModEnvMap::CRTModEnvMap()
 {
@@ -55,16 +25,16 @@ CRTModEnvMap::CRTModEnvMap()
 CRTModEnvMap::~CRTModEnvMap() {}
 
 // 0xC83690 (vslot 4)
-int CRTModEnvMap::Reserved04(int id, int /*param2*/, int* pStateFlags)
+INT_PTR CRTModEnvMap::Reserved04(int id, INT_PTR /*param2*/, int* pStateFlags)
 {
-    int result = *pStateFlags;
+    INT_PTR result = *pStateFlags;
     if ((result & 0x10000) != 0)
         return result;
 
     *pStateFlags = result | 0x60000000;
 
-    const EnvMapMeshView* pMesh = reinterpret_cast<const EnvMapMeshView*>(m_field04);
-    if ((pMesh->flags1C & 2) != 0)
+    const ModDataEnvMap* pMesh = reinterpret_cast<const ModDataEnvMap*>(m_field04);
+    if ((pMesh->m_word5 & 2) != 0)
     {
         g_RStateMgr.SetRenderState(D3DRS_ALPHATESTENABLE, 1);
         g_RStateMgr.SetRenderState(D3DRS_ALPHAFUNC, 7);
@@ -81,31 +51,31 @@ int CRTModEnvMap::Reserved04(int id, int /*param2*/, int* pStateFlags)
     if (!g_GlobalObj.GetDetailLevel())
         return result;
 
-    const EnvMapContextView* pCtx = reinterpret_cast<const EnvMapContextView*>(m_context08);
-    result = static_cast<int>(m_context08);   // original leaves the context pointer in the result register
-    if (pCtx->signature4C != static_cast<int>(0xFF000000) || pMesh->id != id)
+    const CCompoundObj* pCtx = reinterpret_cast<const CCompoundObj*>(m_context08);
+    result = static_cast<INT_PTR>(m_context08);   // original leaves the context pointer in the result register
+    if (pCtx->m_packedColor != static_cast<int>(0xFF000000) || pMesh->m_word3 != id)
         return result;
 
     *pStateFlags |= 0x1000000;
-    bool directPath = (pMesh->flags1C & 1) == 0;
+    bool directPath = (pMesh->m_word5 & 1) == 0;
     m_passToken = 0;
     if (directPath)
     {
         *pStateFlags |= 0x90000000;
-        m_pApply[pMesh->applySelector](this);
+        m_pApply[pMesh->m_param3](this);
     }
     else
     {
         *pStateFlags |= 0x80000000;
-        const EnvMapColorSourceView* pColor = pCtx->pColorSource;
+        const D3DLIGHT9* pColor = pCtx->m_pAuxiliaryLight;
         if (pColor)
         {
             // Pack the float color source into the 0xFFrrggbb texture factor exactly as the original x87
             // code does (alpha forced to 0xFF via the | 0xFFFFFF00 term).
-            int alpha = static_cast<int>(pColor->f18 * 255.0);
+            int alpha = static_cast<int>(pColor->Specular.g * 255.0);
             int packed = static_cast<unsigned char>(alpha)
                        | (((static_cast<unsigned char>(alpha)
-                          | ((static_cast<int>(255.0 * pColor->f14) | 0xFFFFFF00) << 8)) << 8));
+                          | ((static_cast<int>(255.0 * pColor->Specular.r) | 0xFFFFFF00) << 8)) << 8));
             g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, packed);
         }
         else
@@ -128,22 +98,22 @@ int CRTModEnvMap::Reserved04(int id, int /*param2*/, int* pStateFlags)
         g_RStateMgr.SetTextureStageState(2, D3DTSS_COLORARG2, 1);
     }
 
-    if (pMesh->textureHandle == -1)
+    if (pMesh->m_param1 == -1)
         return g_RStateMgr.SetTexture(m_passToken, 0);
 
     // The renderer's sphere-map environment texture (IObjRenderer slot 9).
-    return g_RStateMgr.SetTexture(m_passToken, g_GlobalObj.GetRenderer()->GetEnvironmentTexture(pMesh->textureHandle));   // 0xBC1030
+    return g_RStateMgr.SetTexture(m_passToken, g_GlobalObj.GetRenderer()->GetEnvironmentTexture(pMesh->m_param1));   // 0xBC1030
 }
 
 // 0xC83910 (vslot 5)
-int CRTModEnvMap::Reserved05(int id, int* pStateFlags)
+INT_PTR CRTModEnvMap::Reserved05(int id, int* pStateFlags)
 {
-    int result = reinterpret_cast<int>(pStateFlags);
+    INT_PTR result = reinterpret_cast<INT_PTR>(pStateFlags);
     if ((*pStateFlags & 0x10000) != 0)
         return result;
 
-    const EnvMapMeshView* pMesh = reinterpret_cast<const EnvMapMeshView*>(m_field04);
-    if ((pMesh->flags1C & 2) != 0)
+    const ModDataEnvMap* pMesh = reinterpret_cast<const ModDataEnvMap*>(m_field04);
+    if ((pMesh->m_word5 & 2) != 0)
     {
         g_RStateMgr.SetRenderState(D3DRS_ALPHATESTENABLE, 0);
         g_RStateMgr.SetRenderState(D3DRS_ALPHAREF, 128);
@@ -151,10 +121,10 @@ int CRTModEnvMap::Reserved05(int id, int* pStateFlags)
 
     result = MeetsContextThreshold();
     if (result && g_GlobalObj.GetDetailLevel()
-        && reinterpret_cast<const EnvMapContextView*>(m_context08)->signature4C == static_cast<int>(0xFF000000))
+        && reinterpret_cast<const CCompoundObj*>(m_context08)->m_packedColor == static_cast<int>(0xFF000000))
     {
-        result = static_cast<int>(m_field04);
-        if (pMesh->id == id)
+        result = static_cast<INT_PTR>(m_field04);
+        if (pMesh->m_word3 == id)
         {
             g_RStateMgr.SetTexture(0, 0);
             g_RStateMgr.SetTextureStageState(1, D3DTSS_COLOROP, 1);
@@ -188,8 +158,8 @@ void CRTModEnvMap::ApplyPass0(CRTModEnvMap* self)
     g_RStateMgr.SetTextureStageState(1, D3DTSS_COLORARG2, 1);
     g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAOP, 2);
     g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAARG1, 2);
-    const EnvMapMeshView* pMesh = reinterpret_cast<const EnvMapMeshView*>(self->m_field04);
-    g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, pMesh->colorFactor);
+    const ModDataEnvMap* pMesh = reinterpret_cast<const ModDataEnvMap*>(self->m_field04);
+    g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, pMesh->m_param4);
 }
 
 // 0xC833F0: apply-states callback for material selector 1 (stored at m_pApply[1]).
@@ -198,8 +168,8 @@ void CRTModEnvMap::ApplyPass1(CRTModEnvMap* self)
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, 2);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, 2);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, 1);
-    const EnvMapMeshView* pMesh = reinterpret_cast<const EnvMapMeshView*>(self->m_field04);
-    g_RStateMgr.SetTextureStageState(1, D3DTSS_COLOROP, pMesh->colorFactor);
+    const ModDataEnvMap* pMesh = reinterpret_cast<const ModDataEnvMap*>(self->m_field04);
+    g_RStateMgr.SetTextureStageState(1, D3DTSS_COLOROP, pMesh->m_param4);
     g_RStateMgr.SetTextureStageState(1, D3DTSS_COLORARG1, 2);
     g_RStateMgr.SetTextureStageState(1, D3DTSS_COLORARG2, 1);
     g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAOP, 2);

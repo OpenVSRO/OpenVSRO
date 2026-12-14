@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 #include "BSLib/BSDebug.h"
 #include "BSNet/security/MD5.h"
@@ -33,28 +34,31 @@ static bool NextToken(const char** ppszText, char* pszToken)
 // "<name> { <key> <value> ... }" goes to g_SMCSetting.SetValue. False without the file.
 static bool LoadSetting()
 {
-    char szCurrentDir[MAX_PATH];
-    memset(szCurrentDir, 0, MAX_PATH);
-    GetCurrentDirectoryA(MAX_PATH, szCurrentDir);
     HANDLE hFile = CreateFileA("ServiceManager.cfg", GENERIC_READ, FILE_SHARE_READ, NULL,
                                OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return false;
     DWORD dwSize = GetFileSize(hFile, NULL);
-    // The text is never freed.
-    char* pszText = new char[dwSize + 1];
-    pszText[dwSize] = 0;
-    ReadFile(hFile, pszText, dwSize, &dwSize, NULL);
+    if (dwSize == INVALID_FILE_SIZE || dwSize > 1024 * 1024)
+    {
+        CloseHandle(hFile);
+        return false;
+    }
+    std::vector<char> text(dwSize + 1, 0);
+    DWORD read = 0;
+    const BOOL loaded = ReadFile(hFile, &text[0], dwSize, &read, NULL);
     CloseHandle(hFile);
+    if (!loaded || read != dwSize)
+        return false;
 
-    const char* pszPos = pszText;
+    const char* pszPos = &text[0];
     char szToken[1024];
     while (NextToken(&pszPos, szToken))
     {
         if (!_stricmp(szToken, "SMC"))
         {
             if (!NextToken(&pszPos, szToken) || _stricmp(szToken, "{"))
-                return true;
+                return false;
             while (NextToken(&pszPos, szToken))
             {
                 if (!_stricmp(szToken, "}"))
@@ -63,10 +67,17 @@ static bool LoadSetting()
                 {
                     if (!NextToken(&pszPos, szToken))
                         break;
+                    if (!szToken[0] || strlen(szToken) >= MAX_PATH)
+                        return false;
                     strcpy_s(g_SMCSetting.szDivisionManagerIP, MAX_PATH, szToken);
-                    if (!NextToken(&pszPos, szToken) || !NextToken(&pszPos, szToken))
-                        break;
-                    g_SMCSetting.wDivisionManagerPort = (WORD)atol(szToken);
+                    if (!NextToken(&pszPos, szToken) || strcmp(szToken, ",")
+                        || !NextToken(&pszPos, szToken))
+                        return false;
+                    char* end = NULL;
+                    const long port = strtol(szToken, &end, 10);
+                    if (end == szToken || *end || port < 1 || port > 65535)
+                        return false;
+                    g_SMCSetting.wDivisionManagerPort = (WORD)port;
                 }
                 if (!_stricmp(szToken, "ApplyAutoStartService"))
                 {
@@ -91,7 +102,7 @@ static bool LoadSetting()
             char szSection[1024];
             strcpy_s(szSection, sizeof(szSection), szToken);
             if (!NextToken(&pszPos, szToken) || _stricmp(szToken, "{"))
-                return true;
+                return false;
             while (NextToken(&pszPos, szToken))
             {
                 if (!_stricmp(szToken, "}"))
@@ -118,12 +129,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int)
     C_ASSERT((ICC_LISTVIEW_CLASSES | ICC_TREEVIEW_CLASSES | ICC_BAR_CLASSES | ICC_TAB_CLASSES
               | ICC_UPDOWN_CLASS | ICC_PROGRESS_CLASS | ICC_DATE_CLASSES | ICC_COOL_CLASSES)
              == 0x53F);
+#ifndef OPENVSRO_SMC_INDEPENDENT
     if (!strstr(lpCmdLine, "1"))
     {
         MessageBoxA(NULL, "SMC cannot execute independently !!\n\nplease execute SMCUpdater.exe",
                     "error", MB_ICONHAND);
         return 0;
     }
+#endif
     InitCommonControlsEx(&icc);
     CFrameWindow frame;
 
@@ -132,16 +145,39 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int)
     char szDir[MAX_PATH];
     char szName[MAX_PATH];
     char szExt[MAX_PATH];
-    GetModuleFileNameA(NULL, szModule, MAX_PATH);
-    _splitpath_s(szModule, szDrive, MAX_PATH, szDir, MAX_PATH, szName, MAX_PATH, szExt,
-                 MAX_PATH);
-    sprintf_s(g_SMCSetting.szCurrentDir, MAX_PATH, "%s%s", szDrive, szDir);
+    DWORD pathLength = GetModuleFileNameA(NULL, szModule, MAX_PATH);
+    if (!pathLength || pathLength >= MAX_PATH
+        || _splitpath_s(szModule, szDrive, MAX_PATH, szDir, MAX_PATH, szName, MAX_PATH, szExt, MAX_PATH)
+        || sprintf_s(g_SMCSetting.szCurrentDir, MAX_PATH, "%s%s", szDrive, szDir) <= 0)
+        return 1;
+#ifdef OPENVSRO_SMC_INDEPENDENT
+    // Resolve configuration and plugins relative to the installed console.
+    const bool checkOnly = strcmp(lpCmdLine, "--check-config") == 0;
+    const bool validConfig = SetCurrentDirectoryA(g_SMCSetting.szCurrentDir) && LoadSetting()
+        && g_SMCSetting.szDivisionManagerIP[0] && g_SMCSetting.wDivisionManagerPort;
+    if (checkOnly)
+        return validConfig ? 0 : 1;
+    if (!validConfig)
+    {
+        MessageBoxA(NULL, "ServiceManager.cfg is missing or has an invalid DivisionManager address or port.",
+                    "Service Manager", MB_OK | MB_ICONERROR);
+        return 1;
+    }
+#endif
     g_SMCSetting.szCurrentDir[strlen(g_SMCSetting.szCurrentDir) - 1] = 0;
+#ifndef OPENVSRO_SMC_INDEPENDENT
     LoadSetting();
+#endif
     g_SMCSetting.bLoggedIn = 0;
 
     CLoginDlg dlg(hInstance);
-    if (dlg.DoModal() == IDOK)
+    const INT_PTR loginResult = dlg.DoModal();
+    if (loginResult == -1)
+    {
+        MessageBoxA(NULL, "Cannot open the SMC login dialog.", "Service Manager", MB_OK | MB_ICONERROR);
+        return 1;
+    }
+    if (loginResult == IDOK)
     {
         CMD5 md5;
         strcpy_s(g_SMCSetting.szUserID, MAX_PATH, dlg.m_strUserID.c_str());

@@ -170,26 +170,26 @@ private:
 };
 
 C_ASSERT(sizeof(CIFItemMallShop::SPageState) == 8);
-C_ASSERT(sizeof(CIFItemMallShop) == 0x428);
-C_ASSERT(offsetof(CIFItemMallShop, m_strShopName)         == 0x36C);
-C_ASSERT(offsetof(CIFItemMallShop, m_ppTabs)              == 0x388);
-C_ASSERT(offsetof(CIFItemMallShop, m_byTabCount)          == 0x38C);
-C_ASSERT(offsetof(CIFItemMallShop, m_bySelectedTab)       == 0x38D);
-C_ASSERT(offsetof(CIFItemMallShop, m_byFirstTabWithItems) == 0x38E);
-C_ASSERT(offsetof(CIFItemMallShop, m_p390)                == 0x390);
-C_ASSERT(offsetof(CIFItemMallShop, m_vecTabIndices)       == 0x394);
-C_ASSERT(offsetof(CIFItemMallShop, m_mapShopItems)        == 0x3A4);
-C_ASSERT(offsetof(CIFItemMallShop, m_vecPages)            == 0x3B0);
-C_ASSERT(offsetof(CIFItemMallShop, m_aHistoryRows)        == 0x3C0);
-C_ASSERT(offsetof(CIFItemMallShop, m_list3D8)             == 0x3D8);
-C_ASSERT(offsetof(CIFItemMallShop, m_aHistoryEntries)     == 0x3E4);
-C_ASSERT(offsetof(CIFItemMallShop, m_list3FC)             == 0x3FC);
-C_ASSERT(offsetof(CIFItemMallShop, m_byShopType)          == 0x408);
-C_ASSERT(offsetof(CIFItemMallShop, m_dwShopGroupId)       == 0x40C);
-C_ASSERT(offsetof(CIFItemMallShop, m_pWishListButton)     == 0x410);
-C_ASSERT(offsetof(CIFItemMallShop, m_pPageManager)        == 0x418);
-C_ASSERT(offsetof(CIFItemMallShop, m_pSilkInquiryContent) == 0x420);
-C_ASSERT(offsetof(CIFItemMallShop, m_pSilkInquiryButton)  == 0x424);
+C_ASSERT(sizeof(CIFItemMallShop) == (sizeof(void*) == 8 ? 1280 : 0x428));
+C_ASSERT(offsetof(CIFItemMallShop, m_strShopName) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFItemMallShop, m_ppTabs) == (sizeof(void*) == 8 ? 1040 : 0x388));
+C_ASSERT(offsetof(CIFItemMallShop, m_byTabCount) == (sizeof(void*) == 8 ? 1048 : 0x38C));
+C_ASSERT(offsetof(CIFItemMallShop, m_bySelectedTab) == (sizeof(void*) == 8 ? 1049 : 0x38D));
+C_ASSERT(offsetof(CIFItemMallShop, m_byFirstTabWithItems) == (sizeof(void*) == 8 ? 1050 : 0x38E));
+C_ASSERT(offsetof(CIFItemMallShop, m_p390) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CIFItemMallShop, m_vecTabIndices) == (sizeof(void*) == 8 ? 1064 : 0x394));
+C_ASSERT(offsetof(CIFItemMallShop, m_mapShopItems) == (sizeof(void*) == 8 ? 1088 : 0x3A4));
+C_ASSERT(offsetof(CIFItemMallShop, m_vecPages) == (sizeof(void*) == 8 ? 1104 : 0x3B0));
+C_ASSERT(offsetof(CIFItemMallShop, m_aHistoryRows) == (sizeof(void*) == 8 ? 1128 : 0x3C0));
+C_ASSERT(offsetof(CIFItemMallShop, m_list3D8) == (sizeof(void*) == 8 ? 1160 : 0x3D8));
+C_ASSERT(offsetof(CIFItemMallShop, m_aHistoryEntries) == (sizeof(void*) == 8 ? 1176 : 0x3E4));
+C_ASSERT(offsetof(CIFItemMallShop, m_list3FC) == (sizeof(void*) == 8 ? 1208 : 0x3FC));
+C_ASSERT(offsetof(CIFItemMallShop, m_byShopType) == (sizeof(void*) == 8 ? 1224 : 0x408));
+C_ASSERT(offsetof(CIFItemMallShop, m_dwShopGroupId) == (sizeof(void*) == 8 ? 1228 : 0x40C));
+C_ASSERT(offsetof(CIFItemMallShop, m_pWishListButton) == (sizeof(void*) == 8 ? 1232 : 0x410));
+C_ASSERT(offsetof(CIFItemMallShop, m_pPageManager) == (sizeof(void*) == 8 ? 1248 : 0x418));
+C_ASSERT(offsetof(CIFItemMallShop, m_pSilkInquiryContent) == (sizeof(void*) == 8 ? 1264 : 0x420));
+C_ASSERT(offsetof(CIFItemMallShop, m_pSilkInquiryButton) == (sizeof(void*) == 8 ? 1272 : 0x424));
 
 // 0x00EEC468: the CIFItemMallShop runtime-class record (defined in CIFItemMallShop.cpp).
 extern SGWndRuntimeClass g_CIFItemMallShopRuntimeClass;

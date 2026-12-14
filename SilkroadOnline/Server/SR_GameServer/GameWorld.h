@@ -96,9 +96,9 @@ public:
     // of the spawn kind), the place, the angle, the spawn kind byte, the character data
     // (CharData*; NULL: a COS record is made here) and the home radius of the tactics. NULL on
     // failure.
-    virtual void* SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj, int nArg6,
-                              int nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
-                              int nArg11, float f3);                                // 6
+    virtual void* SpawnObject(DWORD dwWorldRegion, DWORD_PTR nOwner, const BYTE* pRefObj, DWORD_PTR nArg6,
+                              DWORD_PTR nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
+                              DWORD_PTR nArg11, float f3);                                // 6
     // CGameWorld::vf07 (0x5EBF30; slots 7 and 8 are this one body, used by SpawnObject for the
     // TypeIDs 1-2-5 / 1-2-4): the NPC of the character data (*ppData) at the place; NULL
     // (asserted) without data. The other arguments are not used.

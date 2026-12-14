@@ -1,0 +1,14 @@
+#include <windows.h>
+#include "resource.h"
+
+IDD_SMC_REPLACER DIALOGEX 0, 0, 270, 100
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "SMC Update Installer"
+FONT 9, "Segoe UI"
+BEGIN
+    LTEXT "Place the update files in temppath next to this program and close SMC before applying.", -1, 12, 12, 246, 24
+    LTEXT "Update version", -1, 12, 45, 70, 12
+    EDITTEXT IDC_SMC_VERSION, 90, 43, 100, 15, ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP
+    DEFPUSHBUTTON "Apply update", IDOK, 135, 75, 69, 14
+    PUSHBUTTON "Cancel", IDCANCEL, 209, 75, 49, 14
+END

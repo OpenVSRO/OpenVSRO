@@ -58,15 +58,15 @@ struct SRegionCache
 
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SRegionCache, byState)                  == 0x0004);
-C_ASSERT(FIELD_OFFSET(SRegionCache, wRegionId)                == 0x0005);
-C_ASSERT(FIELD_OFFSET(SRegionCache, vPosition)                == 0x0007);
-C_ASSERT(FIELD_OFFSET(SRegionCache, vOffset)                  == 0x0013);
-C_ASSERT(FIELD_OFFSET(SRegionCache, texture)                  == 0x001F);
-C_ASSERT(FIELD_OFFSET(SRegionCache, abLightMap)               == 0x0073);
-C_ASSERT(FIELD_OFFSET(SRegionCache, ab2473)                   == 0x2473);
-C_ASSERT(FIELD_OFFSET(SRegionCache, bEnvironmentGroupEnabled) == 0x2475);
-C_ASSERT(FIELD_OFFSET(SRegionCache, bObjectsPrepared)         == 0x2476);
-C_ASSERT(FIELD_OFFSET(SRegionCache, mapLargeObjects)          == 0x2477);
-C_ASSERT(FIELD_OFFSET(SRegionCache, aCell)                    == 0x249F);
-C_ASSERT(sizeof(SRegionCache) == 11139);
+C_ASSERT(FIELD_OFFSET(SRegionCache, byState) == (sizeof(void*) == 8 ? 8 : 0x0004));
+C_ASSERT(FIELD_OFFSET(SRegionCache, wRegionId) == (sizeof(void*) == 8 ? 9 : 0x0005));
+C_ASSERT(FIELD_OFFSET(SRegionCache, vPosition) == (sizeof(void*) == 8 ? 11 : 0x0007));
+C_ASSERT(FIELD_OFFSET(SRegionCache, vOffset) == (sizeof(void*) == 8 ? 23 : 0x0013));
+C_ASSERT(FIELD_OFFSET(SRegionCache, texture) == (sizeof(void*) == 8 ? 35 : 0x001F));
+C_ASSERT(FIELD_OFFSET(SRegionCache, abLightMap) == (sizeof(void*) == 8 ? 163 : 0x0073));
+C_ASSERT(FIELD_OFFSET(SRegionCache, ab2473) == (sizeof(void*) == 8 ? 9379 : 0x2473));
+C_ASSERT(FIELD_OFFSET(SRegionCache, bEnvironmentGroupEnabled) == (sizeof(void*) == 8 ? 9381 : 0x2475));
+C_ASSERT(FIELD_OFFSET(SRegionCache, bObjectsPrepared) == (sizeof(void*) == 8 ? 9382 : 0x2476));
+C_ASSERT(FIELD_OFFSET(SRegionCache, mapLargeObjects) == (sizeof(void*) == 8 ? 9383 : 0x2477));
+C_ASSERT(FIELD_OFFSET(SRegionCache, aCell) == (sizeof(void*) == 8 ? 9447 : 0x249F));
+C_ASSERT(sizeof(SRegionCache) == (sizeof(void*) == 8 ? 12075 : 11139));

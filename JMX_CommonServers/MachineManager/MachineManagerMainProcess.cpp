@@ -1,3 +1,5 @@
+#include "project/machine_instance.h"
+#include <tlhelp32.h>
 #include "MachineManagerMainProcess.h"
 
 #include <stdlib.h>
@@ -29,16 +31,15 @@ bool CMachineManagerMainProcess::BuildModuleExePath(char* pszPath, const char* p
     return true;
 }
 
-// BUG(MM-003): without a window WM_CLOSE goes to the calling thread's own queue; such a module
-// is always terminated after the timeout.
 // Without a window the process is found by its exe name "<pszName>.exe".
 bool CMachineManagerMainProcess::CloseOrTerminateProcess(const char* pszName)
 {
-    DWORD dwProcessID;
+    DWORD dwProcessID = 0;
     HWND hWnd = FindWindowA(pszName, pszName);
     if (hWnd)
     {
-        GetWindowThreadProcessId(hWnd, &dwProcessID);
+        if (!GetWindowThreadProcessId(hWnd, &dwProcessID))
+            return false;
     }
     else
     {
@@ -46,18 +47,23 @@ bool CMachineManagerMainProcess::CloseOrTerminateProcess(const char* pszName)
         if (!dwProcessID)
             return false;
     }
-    HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, dwProcessID);
-    PostMessageA(hWnd, WM_CLOSE, 0, 0);
+    HANDLE hProcess = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE, dwProcessID);
+    if (!hProcess)
+        return false;
+    // MM-003: a NULL window posts to our own thread. Preserve the normal grace period.
+    if (hWnd)
+        PostMessageA(hWnd, WM_CLOSE, 0, 0);
     DWORD dwTimeout = 15000;
     if (CMachineManager::FindShutdownProcessTimeoutConfig())
         dwTimeout = atol(CMachineManager::FindShutdownProcessTimeoutConfig());
-    if (WaitForSingleObject(hProcess, dwTimeout) == WAIT_TIMEOUT)
+    DWORD dwWait = WaitForSingleObject(hProcess, dwTimeout);
+    if (dwWait == WAIT_TIMEOUT && TerminateProcess(hProcess, (UINT)-1))
     {
-        TerminateProcess(hProcess, (UINT)-1);
         LogPrintf(0x1000000, "terminate server process abnormaly : %s", pszName);
+        dwWait = WaitForSingleObject(hProcess, dwTimeout);
     }
     CloseHandle(hProcess);
-    return true;
+    return dwWait == WAIT_OBJECT_0;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -90,88 +96,113 @@ static void WriteResult(CMsg* pReply, BYTE byResult, BYTE byError)
     pReply->WriteBytes(&byError, 1);
 }
 
-// {BYTE module ID}: (re)starts <module dir>\<module name>.exe with the module directory as
-// current directory. A running instance is stopped first.
-void CMachineManagerMainProcess::OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+
+namespace
 {
-    BYTE byModuleID;
-    *pMsg >> byModuleID;
-    CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
-    pReply->SetOpcode(MACHINE_MSG_START_PROCESS_ACK);
-    if (!g_pSelfBody)
+SERVER_BODY* ReadControlledBody(CMsg* message)
+{
+    BYTE moduleID = 0;
+    WORD bodyID = 0;
+    *message >> moduleID;
+    if (message->GetUnreadSize() == sizeof(WORD)) *message >> bodyID;
+    else if (message->GetUnreadSize()) return NULL;
+    if (!g_pSelfBody) return NULL;
+    if (bodyID)
     {
-        WriteResult(pReply, 2, MACHINE_ERROR_NOT_CERTIFIED);
+        SERVER_BODY* body = ServerBodyInfo_Find(bodyID);
+        return body && body->byModuleID == moduleID && body->dwMachineID == g_pSelfBody->dwMachineID ? body : NULL;
     }
-    else
+    SERVER_BODY* selected = NULL;
+    for (ServerBodyList::iterator it = g_pServerBodyList->begin(); it != g_pServerBodyList->end(); ++it)
     {
-        CERT_MODULE* pModule = CertModule_FindById(byModuleID);
-        if (!pModule)
-        {
-            WriteResult(pReply, 2, MACHINE_ERROR_UNKNOWN_MODULE);
-        }
-        else
-        {
-            const char* pszName = pModule->szName;
-            if (SingleInstance_Exists(pszName))
-                CMachineManagerMainProcess::CloseOrTerminateProcess(pszName);
-            char szPath[MAX_PATH];
-            // the start is tried with whatever the path holds
-            if (!CMachineManagerMainProcess::BuildModuleExePath(szPath, pszName))
-                LogPrintf(0x1000000, "GetProcessName() Failed!");
-            STARTUPINFOA si;
-            memset(&si, 0, sizeof(si));
-            PROCESS_INFORMATION pi;
-            memset(&pi, 0, sizeof(pi));
-            si.cb = sizeof(si);
-            if (CreateProcessA(szPath, szPath, NULL, NULL, FALSE, 0, NULL,
-                               g_ServerGlobals.szModuleDir, &si, &pi))
-            {
-                // The new process runs on its own: its handles are not needed.
-                CloseHandle(pi.hThread);
-                CloseHandle(pi.hProcess);
-                BYTE byResult = 1;
-                pReply->WriteBytes(&byResult, 1);
-            }
-            else
-            {
-                LogPrintf(0x2000000, "invalid path : %s", szPath);
-                WriteResult(pReply, 2, MACHINE_ERROR_PROCESS);
-            }
-        }
+        if ((*it)->byModuleID != moduleID || (*it)->dwMachineID != g_pSelfBody->dwMachineID) continue;
+        if (selected) return NULL;
+        selected = *it;
     }
-    SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);
+    return selected;
+}
+DWORD FindInstanceProcess(const std::string& path)
+{
+    typedef BOOL (WINAPI* QueryImage)(HANDLE, DWORD, LPSTR, PDWORD);
+    QueryImage query = reinterpret_cast<QueryImage>(GetProcAddress(GetModuleHandleA("kernel32.dll"), "QueryFullProcessImageNameA"));
+    if (!query) return 0;
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) return 0;
+    PROCESSENTRY32 entry = {}; entry.dwSize = sizeof(entry);
+    DWORD found = 0;
+    if (Process32First(snapshot, &entry)) do
+    {
+        if (entry.th32ProcessID == GetCurrentProcessId()) continue;
+        HANDLE process = OpenProcess(0x1000, FALSE, entry.th32ProcessID);
+        if (!process) continue;
+        char image[MAX_PATH]; DWORD size = MAX_PATH;
+        if (query(process, 0, image, &size) && _stricmp(image, path.c_str()) == 0) found = entry.th32ProcessID;
+        CloseHandle(process);
+        if (found) break;
+    } while (Process32Next(snapshot, &entry));
+    CloseHandle(snapshot);
+    return found;
+}
+BOOL CALLBACK CloseInstanceWindow(HWND window, LPARAM parameter)
+{
+    DWORD pid = 0; GetWindowThreadProcessId(window, &pid);
+    if (pid == static_cast<DWORD>(parameter)) PostMessageA(window, WM_CLOSE, 0, 0);
+    return TRUE;
+}
+bool StopInstanceProcess(const std::string& path)
+{
+    DWORD pid = FindInstanceProcess(path);
+    if (!pid) return false;
+    HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE, pid);
+    if (!process) return false;
+    EnumWindows(CloseInstanceWindow, static_cast<LPARAM>(pid));
+    DWORD timeout = 15000;
+    const char* configured = CMachineManager::FindShutdownProcessTimeoutConfig();
+    if (configured) timeout = static_cast<DWORD>(atol(configured));
+    bool stopped = WaitForSingleObject(process, timeout) == WAIT_OBJECT_0;
+    if (!stopped) stopped = TerminateProcess(process, static_cast<UINT>(-1)) != FALSE;
+    if (stopped) WaitForSingleObject(process, 5000);
+    CloseHandle(process);
+    return stopped;
+}
 }
 
-// {BYTE module ID}: stops the running module.
+// The optional body ID extends legacy module-only control without changing SMC packets.
+void CMachineManagerMainProcess::OnMsg_6301(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+{
+    SERVER_BODY* body = ReadControlledBody(pMsg);
+    std::string path;
+    bool started = false;
+    if (body && MachineInstancePath(body, &path) &&
+        (!FindInstanceProcess(path) || StopInstanceProcess(path)))
+    {
+        const size_t slash = path.find_last_of("\\/");
+        std::string directory = slash == std::string::npos ? g_ServerGlobals.szModuleDir : path.substr(0, slash);
+        char command[2 * MAX_PATH];
+        sprintf_s(command, sizeof(command), "\"%s\"", path.c_str());
+        STARTUPINFOA startup = {}; startup.cb = sizeof(startup);
+        PROCESS_INFORMATION process = {};
+        started = CreateProcessA(path.c_str(), command, NULL, NULL, FALSE, 0, NULL, directory.c_str(), &startup, &process) != FALSE;
+        if (started) { CloseHandle(process.hThread); CloseHandle(process.hProcess); }
+        LogPrintf(started ? 0 : 0x2000000, "Machine instance start: body=%u port=%u path=%s result=%u",
+                  body->wID, body->wPort, path.c_str(), started);
+    }
+    CMsg* reply = g_pBSNet->AllocMsg(FALSE); reply->SetOpcode(MACHINE_MSG_START_PROCESS_ACK);
+    BYTE result = started ? 1 : 2; *reply << result;
+    if (!started) { BYTE error = MACHINE_ERROR_PROCESS; *reply << error; }
+    SendRelayReply(pMsg->m_dwSessionID, dwRelayID, reply);
+}
+
 void CMachineManagerMainProcess::OnMsg_6302(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
 {
-    BYTE byModuleID;
-    *pMsg >> byModuleID;
-    CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
-    pReply->SetOpcode(MACHINE_MSG_STOP_PROCESS_ACK);
-    if (!g_pSelfBody)
-    {
-        WriteResult(pReply, 2, MACHINE_ERROR_NOT_CERTIFIED);
-    }
-    else
-    {
-        CERT_MODULE* pModule = CertModule_FindById(byModuleID);
-        if (!pModule)
-        {
-            WriteResult(pReply, 2, MACHINE_ERROR_UNKNOWN_MODULE);
-        }
-        else if (!SingleInstance_Exists(pModule->szName))
-        {
-            WriteResult(pReply, 2, MACHINE_ERROR_PROCESS);
-        }
-        else
-        {
-            CMachineManagerMainProcess::CloseOrTerminateProcess(pModule->szName);
-            BYTE byResult = 1;
-            pReply->WriteBytes(&byResult, 1);
-        }
-    }
-    SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);
+    SERVER_BODY* body = ReadControlledBody(pMsg);
+    std::string path;
+    bool stopped = body && MachineInstancePath(body, &path) && StopInstanceProcess(path);
+    CMsg* reply = g_pBSNet->AllocMsg(FALSE); reply->SetOpcode(MACHINE_MSG_STOP_PROCESS_ACK);
+    BYTE result = stopped ? 1 : 2; *reply << result;
+    if (!stopped) { BYTE error = MACHINE_ERROR_PROCESS; *reply << error; }
+    LogPrintf(stopped ? 0 : 0x1000000, "Machine instance stop: body=%u result=%u", body ? body->wID : 0, stopped);
+    SendRelayReply(pMsg->m_dwSessionID, dwRelayID, reply);
 }
 
 // Collects the counters and answers {1, processor (value, min, max, mean), memory (...)};

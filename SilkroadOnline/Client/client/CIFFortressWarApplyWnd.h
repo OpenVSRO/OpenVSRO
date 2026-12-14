@@ -105,14 +105,14 @@ private:
     CIFFortressWarApplyWnd& operator=(const CIFFortressWarApplyWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFFortressWarApplyWnd) == 0x8D8);
-C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_mapSlotsById)       == 0x7BC);
-C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_mapSlotsByFortress) == 0x7C8);
-C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_spareSlots)         == 0x7D4);
-C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_pList)              == 0x7E0);
-C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_ppHeaders)          == 0x7E8);
-C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_pbSortAscending)    == 0x7EC);
-C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_info)               == 0x7F0);
+C_ASSERT(sizeof(CIFFortressWarApplyWnd) == (sizeof(void*) == 8 ? 2528 : 0x8D8));
+C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_mapSlotsById) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_mapSlotsByFortress) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_spareSlots) == (sizeof(void*) == 8 ? 2224 : 0x7D4));
+C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_pList) == (sizeof(void*) == 8 ? 2240 : 0x7E0));
+C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_ppHeaders) == (sizeof(void*) == 8 ? 2256 : 0x7E8));
+C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_pbSortAscending) == (sizeof(void*) == 8 ? 2264 : 0x7EC));
+C_ASSERT(offsetof(CIFFortressWarApplyWnd, m_info) == (sizeof(void*) == 8 ? 2272 : 0x7F0));
 
 // 0x00EEBE00: the CIFFortressWarApplyWnd runtime-class record (defined in CIFFortressWarApplyWnd.cpp).
 extern SGWndRuntimeClass g_CIFFortressWarApplyWndRuntimeClass;

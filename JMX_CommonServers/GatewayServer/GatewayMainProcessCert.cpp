@@ -17,6 +17,7 @@
 #include "PrivilegedIPManager.h"
 #include "ShardConditionManager.h"
 #include "UserCertifier.h"
+#include "ServerFramework/RuntimeReport.h"
 
 using namespace ServerFramework;
 
@@ -147,6 +148,9 @@ void CGatewayMainProcess::OnMsg_A203(CMsg* pMsg, DWORD, DWORD dwContext, CMassiv
             pszIP = pBody->pMachine->szPublicIP;
         }
         *pReply << pszIP;
+        RuntimeReport::Write("login", "redirect session=%lu selected-agent=%u token-agent=%u host=%s port=%u",
+                            pParam->dwSessionID, pParam->pAgentBody ? pParam->pAgentBody->wID : 0,
+                            wBodyID, pszIP, pBody->wPort);
         pReply->WriteBytes(&pBody->wPort, 2);
         g_pBSNet->SendMsg(pParam->dwSessionID, pReply);
         g_pBSNet->ReleaseMsg(pReply);
@@ -271,6 +275,7 @@ void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
                         strAnswer.c_str(), (int)strAnswer.size(), szAnswer, 255);
     if (wstrCode.compare(0, wstrCode.size(), szAnswer, wcslen(szAnswer)) == 0)
     {
+        CSingletonT<CIBUVIPBlockMgr>::GetInstance()->ClearFailures(pParam->dw258);
         CMsg* pAck = g_pBSNet->AllocMsg(FALSE);
         pAck->SetOpcode(GATEWAY_MSG_IBUV_ANSWER_ACK);
         WriteByte(pAck, 1);

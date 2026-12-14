@@ -82,14 +82,14 @@ private:
     CNIFGuildGrantPowSlot& operator=(const CNIFGuildGrantPowSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFGuildGrantPowSlot) == 0x510);
-C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_bEditable)  == 0x4E4);
-C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_dwMemberId) == 0x4E8);
-C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_pdwRights)  == 0x4EC);
-C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_dwRights)   == 0x4F0);
-C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_pKindredIcon) == 0x4F4);
-C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_pName)        == 0x4F8);
-C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_apRight)    == 0x4FC);
+C_ASSERT(sizeof(CNIFGuildGrantPowSlot) == (sizeof(void*) == 8 ? 1488 : 0x510));
+C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_bEditable) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
+C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_dwMemberId) == (sizeof(void*) == 8 ? 1412 : 0x4E8));
+C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_pdwRights) == (sizeof(void*) == 8 ? 1416 : 0x4EC));
+C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_dwRights) == (sizeof(void*) == 8 ? 1424 : 0x4F0));
+C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_pKindredIcon) == (sizeof(void*) == 8 ? 1432 : 0x4F4));
+C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_pName) == (sizeof(void*) == 8 ? 1440 : 0x4F8));
+C_ASSERT(offsetof(CNIFGuildGrantPowSlot, m_apRight) == (sizeof(void*) == 8 ? 1448 : 0x4FC));
 
 // 0x00EE86B0: the CNIFGuildGrantPowSlot runtime-class record (defined in CNIFGuildGrantPowSlot.cpp).
 extern SGWndRuntimeClass g_CNIFGuildGrantPowSlotRuntimeClass;

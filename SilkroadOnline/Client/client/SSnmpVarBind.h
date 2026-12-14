@@ -10,5 +10,5 @@ struct SSnmpVarBind
     SSnmpValue    value;     // +0x08
 };
 
-C_ASSERT(sizeof(SSnmpVarBind) == 0x18);
-C_ASSERT(offsetof(SSnmpVarBind, value) == 0x08);
+C_ASSERT(sizeof(SSnmpVarBind) == (sizeof(void*) == 8 ? 48 : 0x18));
+C_ASSERT(offsetof(SSnmpVarBind, value) == (sizeof(void*) == 8 ? 16 : 0x08));

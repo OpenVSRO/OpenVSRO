@@ -78,17 +78,17 @@ private:
     CIFSilkBuyList& operator=(const CIFSilkBuyList&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSilkBuyList) == 0x498);
-C_ASSERT(offsetof(CIFSilkBuyList, m_mapBuyHistory)   == 0x428);
-C_ASSERT(offsetof(CIFSilkBuyList, m_pList)           == 0x434);
-C_ASSERT(offsetof(CIFSilkBuyList, m_bRequestPending) == 0x438);
-C_ASSERT(offsetof(CIFSilkBuyList, m_nPeriod)         == 0x43C);
-C_ASSERT(offsetof(CIFSilkBuyList, m_nTotal)          == 0x440);
-C_ASSERT(offsetof(CIFSilkBuyList, m_pTotalText)      == 0x444);
-C_ASSERT(offsetof(CIFSilkBuyList, m_apHeaders)       == 0x448);
-C_ASSERT(offsetof(CIFSilkBuyList, m_apRows)          == 0x454);
-C_ASSERT(offsetof(CIFSilkBuyList, m_pPeriodCombo)    == 0x490);
-C_ASSERT(offsetof(CIFSilkBuyList, m_pTitle)          == 0x494);
+C_ASSERT(sizeof(CIFSilkBuyList) == (sizeof(void*) == 8 ? 1488 : 0x498));
+C_ASSERT(offsetof(CIFSilkBuyList, m_mapBuyHistory) == (sizeof(void*) == 8 ? 1280 : 0x428));
+C_ASSERT(offsetof(CIFSilkBuyList, m_pList) == (sizeof(void*) == 8 ? 1296 : 0x434));
+C_ASSERT(offsetof(CIFSilkBuyList, m_bRequestPending) == (sizeof(void*) == 8 ? 1304 : 0x438));
+C_ASSERT(offsetof(CIFSilkBuyList, m_nPeriod) == (sizeof(void*) == 8 ? 1308 : 0x43C));
+C_ASSERT(offsetof(CIFSilkBuyList, m_nTotal) == (sizeof(void*) == 8 ? 1312 : 0x440));
+C_ASSERT(offsetof(CIFSilkBuyList, m_pTotalText) == (sizeof(void*) == 8 ? 1320 : 0x444));
+C_ASSERT(offsetof(CIFSilkBuyList, m_apHeaders) == (sizeof(void*) == 8 ? 1328 : 0x448));
+C_ASSERT(offsetof(CIFSilkBuyList, m_apRows) == (sizeof(void*) == 8 ? 1352 : 0x454));
+C_ASSERT(offsetof(CIFSilkBuyList, m_pPeriodCombo) == (sizeof(void*) == 8 ? 1472 : 0x490));
+C_ASSERT(offsetof(CIFSilkBuyList, m_pTitle) == (sizeof(void*) == 8 ? 1480 : 0x494));
 
 // 0x00EEC588: the CIFSilkBuyList runtime-class record (defined in CIFSilkBuyList.cpp).
 struct SGWndRuntimeClass;

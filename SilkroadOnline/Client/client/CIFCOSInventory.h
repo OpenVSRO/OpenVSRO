@@ -47,7 +47,7 @@ public:
     // slot 28 (0x7A7780): pSource was dropped on the slot pTarget (arg2): a specialty package from the
     // store is bought into a trade pet, a COS item moves inside the COS, an inventory item that may be
     // stored in a pet moves into it; the refused source gets its alpha back. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x7A6760
@@ -179,24 +179,24 @@ private:
     CIFCOSInventory& operator=(const CIFCOSInventory&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCOSInventory) == 0x870);
-C_ASSERT(offsetof(CIFCOSInventory, m_nPageCount)       == 0x7B0);
-C_ASSERT(offsetof(CIFCOSInventory, m_nCurPage)         == 0x7B4);
-C_ASSERT(offsetof(CIFCOSInventory, m_dwCosId)          == 0x7B8);
-C_ASSERT(offsetof(CIFCOSInventory, m_byCosType)        == 0x7BC);
-C_ASSERT(offsetof(CIFCOSInventory, m_nSlotCount)       == 0x7C0);
-C_ASSERT(offsetof(CIFCOSInventory, m_apSlots)          == 0x7C4);
-C_ASSERT(offsetof(CIFCOSInventory, m_pPageLabel)       == 0x834);
-C_ASSERT(offsetof(CIFCOSInventory, m_byGradeStars)     == 0x838);
-C_ASSERT(offsetof(CIFCOSInventory, m_pQuantityDialog)  == 0x83C);
-C_ASSERT(offsetof(CIFCOSInventory, m_nDraggedSlot)     == 0x840);
-C_ASSERT(offsetof(CIFCOSInventory, m_dwSimpleMsgBoxId) == 0x844);
-C_ASSERT(offsetof(CIFCOSInventory, m_bSellingAll)      == 0x848);
-C_ASSERT(offsetof(CIFCOSInventory, m_nSellPage)        == 0x84C);
-C_ASSERT(offsetof(CIFCOSInventory, m_nSellIndex)       == 0x850);
-C_ASSERT(offsetof(CIFCOSInventory, m_pTradeValue)      == 0x854);
-C_ASSERT(offsetof(CIFCOSInventory, m_apGradeStars)     == 0x858);
-C_ASSERT(offsetof(CIFCOSInventory, m_pPageSpin)        == 0x86C);
+C_ASSERT(sizeof(CIFCOSInventory) == (sizeof(void*) == 8 ? 2520 : 0x870));
+C_ASSERT(offsetof(CIFCOSInventory, m_nPageCount) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFCOSInventory, m_nCurPage) == (sizeof(void*) == 8 ? 2172 : 0x7B4));
+C_ASSERT(offsetof(CIFCOSInventory, m_dwCosId) == (sizeof(void*) == 8 ? 2176 : 0x7B8));
+C_ASSERT(offsetof(CIFCOSInventory, m_byCosType) == (sizeof(void*) == 8 ? 2180 : 0x7BC));
+C_ASSERT(offsetof(CIFCOSInventory, m_nSlotCount) == (sizeof(void*) == 8 ? 2184 : 0x7C0));
+C_ASSERT(offsetof(CIFCOSInventory, m_apSlots) == (sizeof(void*) == 8 ? 2192 : 0x7C4));
+C_ASSERT(offsetof(CIFCOSInventory, m_pPageLabel) == (sizeof(void*) == 8 ? 2416 : 0x834));
+C_ASSERT(offsetof(CIFCOSInventory, m_byGradeStars) == (sizeof(void*) == 8 ? 2424 : 0x838));
+C_ASSERT(offsetof(CIFCOSInventory, m_pQuantityDialog) == (sizeof(void*) == 8 ? 2432 : 0x83C));
+C_ASSERT(offsetof(CIFCOSInventory, m_nDraggedSlot) == (sizeof(void*) == 8 ? 2440 : 0x840));
+C_ASSERT(offsetof(CIFCOSInventory, m_dwSimpleMsgBoxId) == (sizeof(void*) == 8 ? 2444 : 0x844));
+C_ASSERT(offsetof(CIFCOSInventory, m_bSellingAll) == (sizeof(void*) == 8 ? 2448 : 0x848));
+C_ASSERT(offsetof(CIFCOSInventory, m_nSellPage) == (sizeof(void*) == 8 ? 2452 : 0x84C));
+C_ASSERT(offsetof(CIFCOSInventory, m_nSellIndex) == (sizeof(void*) == 8 ? 2456 : 0x850));
+C_ASSERT(offsetof(CIFCOSInventory, m_pTradeValue) == (sizeof(void*) == 8 ? 2464 : 0x854));
+C_ASSERT(offsetof(CIFCOSInventory, m_apGradeStars) == (sizeof(void*) == 8 ? 2472 : 0x858));
+C_ASSERT(offsetof(CIFCOSInventory, m_pPageSpin) == (sizeof(void*) == 8 ? 2512 : 0x86C));
 
 // 0x00EEC0C8: the CIFCOSInventory runtime-class record (defined in CIFCOSInventory.cpp).
 extern SGWndRuntimeClass g_CIFCOSInventoryRuntimeClass;

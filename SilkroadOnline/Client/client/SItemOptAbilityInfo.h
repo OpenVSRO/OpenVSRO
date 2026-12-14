@@ -22,6 +22,6 @@ struct SItemOptAbilityInfo
     LString     strText80;      // +80
 };
 
-C_ASSERT(offsetof(SItemOptAbilityInfo, strText24) == 0x24);
-C_ASSERT(offsetof(SItemOptAbilityInfo, strText64) == 0x64);
-C_ASSERT(sizeof(SItemOptAbilityInfo) == 0x9C);
+C_ASSERT(offsetof(SItemOptAbilityInfo, strText24) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(SItemOptAbilityInfo, strText64) == (sizeof(void*) == 8 ? 120 : 0x64));
+C_ASSERT(sizeof(SItemOptAbilityInfo) == (sizeof(void*) == 8 ? 184 : 0x9C));

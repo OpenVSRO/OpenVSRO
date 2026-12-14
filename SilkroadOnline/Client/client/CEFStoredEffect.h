@@ -48,7 +48,7 @@ public:
     DWORD   m_dwReserved270;    // +0x270 read from version 0013 files, not used by the client
 };
 
-C_ASSERT(offsetof(CEFStoredEffect, m_fScale)        == 0x264);
-C_ASSERT(offsetof(CEFStoredEffect, m_dwFlags)       == 0x268);
-C_ASSERT(offsetof(CEFStoredEffect, m_dwReserved270) == 0x270);
-C_ASSERT(sizeof(CEFStoredEffect) == 0x278);
+C_ASSERT(offsetof(CEFStoredEffect, m_fScale) == (sizeof(void*) == 8 ? 920 : 0x264));
+C_ASSERT(offsetof(CEFStoredEffect, m_dwFlags) == (sizeof(void*) == 8 ? 924 : 0x268));
+C_ASSERT(offsetof(CEFStoredEffect, m_dwReserved270) == (sizeof(void*) == 8 ? 932 : 0x270));
+C_ASSERT(sizeof(CEFStoredEffect) == (sizeof(void*) == 8 ? 936 : 0x278));

@@ -1,8 +1,10 @@
 #include "CEEGlobalData.h"
 
 #include "IEESaveArchive.h"
+#include "EESerialize.h"
 #include "GFXFileManager/JArchiveFm.h"
 
+#include <stdexcept>
 #include <stdlib.h>   // free (0xB42C7C) - the mapped values are released with free(), not delete
 
 // 0x0CA8280
@@ -58,9 +60,8 @@ IEEParameter* CEEGlobalData::GetOrCreate(const LString& name)
 // 0x0CA4240
 IEEParameter* CEEGlobalData::FindParameter(const LString& name)
 {
-    if (name.empty())
-        return 0;
-    return m_mapParam.find(name)->second;
+    LMap<LString, IEEParameter*>::Type::iterator it = m_mapParam.find(name);
+    return it == m_mapParam.end() ? NULL : it->second;
 }
 
 // 0x0CA39F0
@@ -101,15 +102,20 @@ IEESaveArchive& operator<<(IEESaveArchive& archive, CEEGlobalData& globalData)
 // 0x0CA85F0
 CJArchiveFm& operator>>(CJArchiveFm& archive, CEEGlobalData& globalData)
 {
-    archive.ReadValue(globalData.m_nFrameCount);
+    ReadEffectBytes(archive, &globalData.m_nFrameCount, sizeof(globalData.m_nFrameCount));
+    if (globalData.m_nFrameCount < 0)
+        throw std::invalid_argument("negative effect frame count");
     globalData.FreeAllValues();
     DWORD dwCount;
-    archive.ReadValue(dwCount);
+    ReadEffectBytes(archive, &dwCount, sizeof(dwCount));
     for (; dwCount; --dwCount)
     {
         LString name;
-        archive.ReadString(name);
-        globalData.GetOrCreate(name)->Load(&archive);
+        ReadEffectName(archive, name);
+        IEEParameter* pParam = globalData.GetOrCreate(name);
+        if (!pParam)
+            throw std::invalid_argument(name.c_str());
+        pParam->Load(&archive);
     }
     return archive;
 }

@@ -45,9 +45,9 @@ public:
     EligibleMap m_mapEligible;      // +24  matches for the current character (0x0C)
 };
 
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_bFilterBuilt) == 0x04);
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_byPlayerLevel) == 0x05);
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_byPlayerType) == 0x06);
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_strTip) == 0x08);
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_mapEligible) == 0x24);
-C_ASSERT(sizeof(CMessageTipManager) == 0x30);
+C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_bFilterBuilt) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_byPlayerLevel) == (sizeof(void*) == 8 ? 9 : 0x05));
+C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_byPlayerType) == (sizeof(void*) == 8 ? 10 : 0x06));
+C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_strTip) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_mapEligible) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(sizeof(CMessageTipManager) == (sizeof(void*) == 8 ? 64 : 0x30));

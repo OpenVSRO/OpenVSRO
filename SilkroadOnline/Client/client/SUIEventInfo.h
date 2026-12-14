@@ -25,7 +25,7 @@ struct SUIEventInfoEntry
     LWString strText;   // +0x00
     DWORD    dwValue;   // +0x1C
 };
-C_ASSERT(sizeof(SUIEventInfoEntry) == 0x20);
+C_ASSERT(sizeof(SUIEventInfoEntry) == (sizeof(void*) == 8 ? 40 : 0x20));
 
 struct SUIEventInfo
 {
@@ -77,20 +77,20 @@ struct SUIEventInfo
     DWORD    dwFieldE4;        // +0xE4
 };
 
-C_ASSERT(sizeof(SUIEventInfo) == 0xE8);
+C_ASSERT(sizeof(SUIEventInfo) == (sizeof(void*) == 8 ? 256 : 0xE8));
 C_ASSERT(offsetof(SUIEventInfo, byType)     == 0x04);
 C_ASSERT(offsetof(SUIEventInfo, dwSenderId) == 0x08);
 C_ASSERT(offsetof(SUIEventInfo, nValue10)   == 0x10);
 C_ASSERT(offsetof(SUIEventInfo, nValue18)   == 0x18);
 C_ASSERT(offsetof(SUIEventInfo, aSchedule)  == 0x2A);
-C_ASSERT(offsetof(SUIEventInfo, byFieldA0)  == 0xA0);
+C_ASSERT(offsetof(SUIEventInfo, byFieldA0) == (sizeof(void*) == 8 ? 172 : 0xA0));
 C_ASSERT(offsetof(SUIEventInfo, byField7A)  == 0x7A);
-C_ASSERT(offsetof(SUIEventInfo, entries)    == 0x7C);
-C_ASSERT(offsetof(SUIEventInfo, dwTargetId) == 0x8C);
-C_ASSERT(offsetof(SUIEventInfo, byField98)  == 0x98);
-C_ASSERT(offsetof(SUIEventInfo, dwFieldA4)  == 0xA4);
-C_ASSERT(offsetof(SUIEventInfo, wFieldA8)   == 0xA8);
-C_ASSERT(offsetof(SUIEventInfo, nValueB0)   == 0xB0);
-C_ASSERT(offsetof(SUIEventInfo, wFieldC0)   == 0xC0);
-C_ASSERT(offsetof(SUIEventInfo, strText)    == 0xC8);
-C_ASSERT(offsetof(SUIEventInfo, dwFieldE4)  == 0xE4);
+C_ASSERT(offsetof(SUIEventInfo, entries) == (sizeof(void*) == 8 ? 128 : 0x7C));
+C_ASSERT(offsetof(SUIEventInfo, dwTargetId) == (sizeof(void*) == 8 ? 152 : 0x8C));
+C_ASSERT(offsetof(SUIEventInfo, byField98) == (sizeof(void*) == 8 ? 164 : 0x98));
+C_ASSERT(offsetof(SUIEventInfo, dwFieldA4) == (sizeof(void*) == 8 ? 176 : 0xA4));
+C_ASSERT(offsetof(SUIEventInfo, wFieldA8) == (sizeof(void*) == 8 ? 180 : 0xA8));
+C_ASSERT(offsetof(SUIEventInfo, nValueB0) == (sizeof(void*) == 8 ? 192 : 0xB0));
+C_ASSERT(offsetof(SUIEventInfo, wFieldC0) == (sizeof(void*) == 8 ? 208 : 0xC0));
+C_ASSERT(offsetof(SUIEventInfo, strText) == (sizeof(void*) == 8 ? 216 : 0xC8));
+C_ASSERT(offsetof(SUIEventInfo, dwFieldE4) == (sizeof(void*) == 8 ? 248 : 0xE4));

@@ -25,4 +25,4 @@ public:
     SWorldMapInstanceData   m_Data;     // +04
 };
 
-C_ASSERT(sizeof(CWorldMap_InstanceInfo) == 0x38);
+C_ASSERT(sizeof(CWorldMap_InstanceInfo) == (sizeof(void*) == 8 ? 72 : 0x38));

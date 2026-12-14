@@ -113,12 +113,12 @@ struct SObjectDefinition
     LVector<LString*>::Type m_vecAssocFileObj;  // +1B0 AssocFileObj128 comma list; each a new LString
 };
 
-C_ASSERT(sizeof(SObjectDefinition) == 0x1C0);
+C_ASSERT(sizeof(SObjectDefinition) == (sizeof(void*) == 8 ? 504 : 0x1C0));
 C_ASSERT(FIELD_OFFSET(SObjectDefinition, dwID) == 0x004);
-C_ASSERT(FIELD_OFFSET(SObjectDefinition, qwPrice) == 0x0B0);
-C_ASSERT(FIELD_OFFSET(SObjectDefinition, dwLinkID) == 0x120);
-C_ASSERT(FIELD_OFFSET(SObjectDefinition, strModelFile) == 0x124);
-C_ASSERT(FIELD_OFFSET(SObjectDefinition, m_vecAssocFileObj) == 0x1B0);
+C_ASSERT(FIELD_OFFSET(SObjectDefinition, qwPrice) == (sizeof(void*) == 8 ? 200 : 0x0B0));
+C_ASSERT(FIELD_OFFSET(SObjectDefinition, dwLinkID) == (sizeof(void*) == 8 ? 312 : 0x120));
+C_ASSERT(FIELD_OFFSET(SObjectDefinition, strModelFile) == (sizeof(void*) == 8 ? 320 : 0x124));
+C_ASSERT(FIELD_OFFSET(SObjectDefinition, m_vecAssocFileObj) == (sizeof(void*) == 8 ? 480 : 0x1B0));
 
 // 0x4FCDB0 (index GetNextToken, defined in SObjectDefinition.cpp): split src on any of pszDelims
 // starting at *pPos, skipping empty tokens; *pOut = the next token. false at the end.

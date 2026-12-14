@@ -413,36 +413,29 @@ void CFlagWorldMgr::RequestParticipantLevels()
     int nInMsg = 0;
     while (!dqJID.empty())
     {
+        DWORD dwJID = dqJID.front();
+        dqJID.pop_front();
+        CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
+        if (!pUser || !pUser->GetCharID())
+            continue;
+
         if (!pMsg)
         {
             pMsg = g_pBSNet->AllocMsg(FALSE);
             pMsg->SetOpcode(OP_FLAGWORLD_LEVEL_REQ);
         }
-        DWORD dwJID = dqJID.front();
         pMsg->WriteBytes(&dwJID, 4);
-        dqJID.pop_front();
-
-        CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
-        if (pUser && pUser->GetCharID())
+        setSession.insert(pUser->GetSessionID());
+        m_mapPending[dwJID] = 0;
+        if (++nInMsg == 100)
         {
-            DWORD dwSessionID = pUser->GetSessionID();
-            if (setSession.find(dwSessionID) == setSession.end())
-                setSession.insert(pUser->GetSessionID());
-            ++nInMsg;
-            m_mapPending[dwJID] = 0;
-            if (nInMsg == 100 || dqJID.empty())
-            {
-                dqMsg.push_back(pMsg);
-                pMsg = NULL;
-                nInMsg = 0;
-                continue;
-            }
+            dqMsg.push_back(pMsg);
+            pMsg = NULL;
+            nInMsg = 0;
         }
-        // BUG(SM-161): a participant who went offline since the list was made still has his JID
-        // written; when he is the last one the message is neither sent nor released.
-        if (dqJID.empty() && pMsg)
-            BSAssertFail();
     }
+    if (pMsg)
+        dqMsg.push_back(pMsg);
 
     // Every pending participant waits for an answer of each game server.
     for (ParticipantMap::iterator it = m_mapPending.begin(); it != m_mapPending.end(); ++it)

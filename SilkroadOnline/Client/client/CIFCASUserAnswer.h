@@ -74,11 +74,11 @@ private:
     CIFCASUserAnswer& operator=(const CIFCASUserAnswer&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCASUserAnswer) == 0x7F0);
-C_ASSERT(offsetof(CIFCASUserAnswer, m_pTitle)      == 0x7B0);
-C_ASSERT(offsetof(CIFCASUserAnswer, m_pDragArea)   == 0x7B4);
-C_ASSERT(offsetof(CIFCASUserAnswer, m_strSubject)  == 0x7B8);
-C_ASSERT(offsetof(CIFCASUserAnswer, m_strContents) == 0x7D4);
+C_ASSERT(sizeof(CIFCASUserAnswer) == (sizeof(void*) == 8 ? 2248 : 0x7F0));
+C_ASSERT(offsetof(CIFCASUserAnswer, m_pTitle) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFCASUserAnswer, m_pDragArea) == (sizeof(void*) == 8 ? 2176 : 0x7B4));
+C_ASSERT(offsetof(CIFCASUserAnswer, m_strSubject) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
+C_ASSERT(offsetof(CIFCASUserAnswer, m_strContents) == (sizeof(void*) == 8 ? 2216 : 0x7D4));
 
 // 0x00EEC868: the CIFCASUserAnswer runtime-class record (defined in CIFCASUserAnswer.cpp).
 extern SGWndRuntimeClass g_CIFCASUserAnswerRuntimeClass;

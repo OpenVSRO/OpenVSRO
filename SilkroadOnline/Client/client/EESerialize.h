@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+#include <stdexcept>
 
 #include "BSLib/PoolStl.h"
 #include "GFXFileManager/JArchiveFm.h"
@@ -8,6 +9,26 @@
 #include "CEEBlend.h"
 
 class CPrimAnimation;
+
+inline void ReadEffectBytes(CJArchiveFm& archive, void* pData, UINT nBytes)
+{
+    if (!archive.m_pFileManager || archive.m_pCur > archive.m_pEnd
+        || archive.Read(static_cast<char*>(pData), nBytes) != nBytes)
+        throw std::invalid_argument("truncated effect record");
+}
+
+inline void ReadEffectName(CJArchiveFm& archive, LString& name)
+{
+    DWORD length;
+    ReadEffectBytes(archive, &length, sizeof(length));
+    DWORD highSize = 0;
+    const DWORD fileSize = archive.m_pFileManager->GetFileSize(archive.m_hFile, &highSize);
+    if (highSize || fileSize == INVALID_FILE_SIZE || length > fileSize)
+        throw std::invalid_argument("invalid effect name length");
+    name.resize(length);
+    if (length)
+        ReadEffectBytes(archive, &name[0], length);
+}
 
 // EESerialize: the archive operators of the easy-effect parameter values (EASYFXLIB; the values of
 // SEEParameter<T> / SEERefreshParameter<T> / SEEConvertParameter<In,Out> and the controller graphs).
@@ -30,7 +51,8 @@ inline IEESaveArchive& operator<<(IEESaveArchive& archive, const T& value)
 template <class T>
 inline CJArchiveFm& operator>>(CJArchiveFm& archive, T& value)
 {
-    return archive.ReadValue(value);
+    ReadEffectBytes(archive, &value, sizeof(value));
+    return archive;
 }
 
 // 0xC9A300: an animation by its file name (GetEFAnimationName).

@@ -1,0 +1,2 @@
+#define IDD_SMC_REPLACER 101
+#define IDC_SMC_VERSION 1001

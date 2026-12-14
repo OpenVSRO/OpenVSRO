@@ -58,4 +58,4 @@ public:
     CTimedJob*  m_pJob;     // +10
 };
 
-C_ASSERT(FIELD_OFFSET(CCompositeItemWork, m_pJob) == 0x10);
+C_ASSERT(FIELD_OFFSET(CCompositeItemWork, m_pJob) == (sizeof(void*) == 8 ? 24 : 0x10));

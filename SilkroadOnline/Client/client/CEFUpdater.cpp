@@ -10,8 +10,8 @@
 #include "SEECFuncP1.h"
 
 // The commands of the emit and user programs that call the updater ("ProgramUpdate", "StaticEmit").
-C_ASSERT(sizeof(SEECFuncP0<CEFUpdater>) == 0x10);
-C_ASSERT(sizeof(SEECFuncP1<CEFUpdater, SEFStaticEmit>) == 0x14);
+C_ASSERT(sizeof(SEECFuncP0<CEFUpdater>) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(SEECFuncP1<CEFUpdater, SEFStaticEmit>) == (sizeof(void*) == 8 ? 32 : 0x14));
 
 // 0xC85D30
 CEFUpdater::CEFUpdater()
@@ -265,8 +265,8 @@ void CEFUpdater::AgeElementsNeverExtinct()
 {
     for (CEFElement* pElement = m_elements.GetHead(); pElement; pElement = m_elements.GetNext(pElement))
     {
-        // BUG(CL-2057): an element at frame 1 never ages again (most likely meant -1).
-        if (pElement->m_nFrame != 1)
+        // -1 is the inactive frame sentinel; frame 1 is a normal animation frame.
+        if (pElement->m_nFrame != -1)
             pElement->m_nFrame += m_pEffect->m_nFrameStep;
         if (!GetElementLife(pElement))
             pElement->QueueRetirement();
@@ -280,6 +280,11 @@ void CEFUpdater::AgeElementsLoop()
     {
         pElement->m_nFrame += m_pEffect->m_nFrameStep;
         int nLife = GetElementLife(pElement);
+        if (nLife <= 0)
+        {
+            pElement->QueueRetirement();
+            continue;
+        }
         if (pElement->m_nFrame >= nLife)
             pElement->m_nFrame %= nLife;
     }

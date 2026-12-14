@@ -26,7 +26,7 @@ public:
     DWORD m_dwHideFlags;                    // +0x14 CGScript::HIDE_*
 };
 
-C_ASSERT(offsetof(SC_Start, m_dwPlayerObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_Start, m_bSaveGame) == 0x10);
-C_ASSERT(offsetof(SC_Start, m_dwHideFlags) == 0x14);
-C_ASSERT(sizeof(SC_Start) == 0x18);
+C_ASSERT(offsetof(SC_Start, m_dwPlayerObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_Start, m_bSaveGame) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_Start, m_dwHideFlags) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(sizeof(SC_Start) == (sizeof(void*) == 8 ? 40 : 0x18));

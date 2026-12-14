@@ -30,10 +30,10 @@ inline sBasicQuestHandlers* Step6Handlers(IGObj* pPlayer, DWORD dwQuestID)
 
 // IGObj::ShowMenu (kind 4) with the answers and the NPC handler.
 inline int ShowStep6Menu(IGObj* pPlayer, DWORD dwQuestID, const char* pszText,
-                         const char* const* ppszAnswer, int nAnswerCount, DWORD dwHandler)
+                         const char* const* ppszAnswer, int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD)(DWORD_PTR)pszText,
-                             (DWORD)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
+    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD_PTR)(DWORD_PTR)pszText,
+                             (DWORD_PTR)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 
 }  // namespace
@@ -58,18 +58,18 @@ int CQTutorial2Step6<TQuest>::SetupConfig()
     m_vecNPC2.push_back(std::string(t.pszNPC));
     m_dw484 = 1;
     sQuestMission6* pMission = new sQuestMission6;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_dw11 = 1;
     pMission->m_dw04 = m_dwID;
     pMission->m_by08 = 0;
     pMission->m_dw09 = QUEST_MISSION_DIALOG;
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)t.pszContents;
-    pMission->m_dw15 = (DWORD)(DWORD_PTR)t.pszNPC;
+    pMission->m_dw0D = (DWORD_PTR)t.pszContents;
+    pMission->m_dw15 = (DWORD_PTR)t.pszNPC;
     pMission->m_by6A = 1;
-    pMission->m_adw1E[0] = (DWORD)(DWORD_PTR)t.apszMissionTalk[0];
-    pMission->m_adw1E[1] = (DWORD)(DWORD_PTR)t.apszMissionTalk[1];
+    pMission->m_adw1E[0] = (DWORD_PTR)t.apszMissionTalk[0];
+    pMission->m_adw1E[1] = (DWORD_PTR)t.apszMissionTalk[1];
     m_vecMission.push_back(pMission);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)t.pszTitle;
+    m_dwTalkMenuTitle = (DWORD_PTR)t.pszTitle;
     m_pszTalkProgress = t.apszTalk[1];
     m_pszTalkAccept = t.apszTalk[2];
     m_pszTalkNoReward = t.apszTalk[3];
@@ -131,10 +131,10 @@ template <class TQuest>
 int CQTutorial2Step6<TQuest>::ResumeQuest(IGObj* pPlayer)
 {
     sBasicQuestHandlers* pHandlers = Step6Handlers(pPlayer, m_dwID);
-    pHandlers->m_dwEvent40 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 40);
+    pHandlers->m_dwEvent40 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 40);
     int nResult = CBasicQuest::ResumeQuest(pPlayer);
     if (HasReward(pPlayer))
-        pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD)(DWORD_PTR)Text().pszContents, 1, 1,
+        pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD_PTR)(DWORD_PTR)Text().pszContents, 1, 1,
                                            0, 0, 0, 2);
     return nResult;
 }
@@ -144,7 +144,7 @@ template <class TQuest>
 int CQTutorial2Step6<TQuest>::StartQuest(IGObj* pPlayer)
 {
     sBasicQuestHandlers* pHandlers = Step6Handlers(pPlayer, m_dwID);
-    pHandlers->m_dwEvent40 = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 40);
+    pHandlers->m_dwEvent40 = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 40);
     return CBasicQuest::StartQuest(pPlayer);
 }
 
@@ -162,7 +162,7 @@ int CQTutorial2Step6<TQuest>::OnEvent40(IGObj* pPlayer, int /*nEvent*/, int /*nK
     pData->m_w0A = 1;
     pData->m_byRewardKey = 1;
     pPlayer->SaveQuestNow(m_dwID);
-    pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD)(DWORD_PTR)Text().pszContents, 1, 1, 0,
+    pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD_PTR)(DWORD_PTR)Text().pszContents, 1, 1, 0,
                                        0, 0, 0);
     return UpdateSpots(pPlayer, (IGObj*)pNPC);
 }
@@ -190,7 +190,7 @@ int CQTutorial2Step6<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, 
     }
     if (m_pNPCList->m_nCount <= 0)
         nNPC = 0;
-    DWORD dwHandler = m_adwNPCHandler01[nNPC];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[nNPC];
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = Step6QuestData(pPlayer, m_dwID);
     if (nKind == 1)
@@ -212,13 +212,13 @@ int CQTutorial2Step6<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, 
                 return ShowStep6Menu(pPlayer, m_dwID, m_pszTalkNoReward, &m_apszAnswer[0], 1,
                                      dwHandler);
             DWORD dwSlot = 0;
-            if (pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot) < 1)
+            if (pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwSlot) < 1)
                 return ShowStep6Menu(pPlayer, m_dwID, t.apszTalk[7], &m_apszAnswer[0], 1,
                                      dwHandler);
             DWORD dwWeapon = 0;
             DWORD dwWeaponIndex = 0;
-            pPlayer->GetEquipedWeaponType((DWORD)(DWORD_PTR)&dwWeapon,
-                                          (DWORD)(DWORD_PTR)&dwWeaponIndex);
+            pPlayer->GetEquipedWeaponType((DWORD_PTR)(DWORD_PTR)&dwWeapon,
+                                          (DWORD_PTR)(DWORD_PTR)&dwWeaponIndex);
             if (!dwWeaponIndex)
                 return ShowStep6Menu(pPlayer, m_dwID, t.apszTalk[9], &m_apszAnswer[0], 1,
                                      dwHandler);
@@ -238,7 +238,7 @@ int CQTutorial2Step6<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, 
         else if (dwPage == 2)
         {
             if (m_pszChatDeliver)
-                pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+                pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatDeliver, 1, 0);
             pPlayer->TerminateMenu();
             UpdateSpots(pPlayer, pNPC);
         }
@@ -264,7 +264,7 @@ int CQTutorial2Step6<TQuest>::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, 
         }
         pPlayer->TerminateMenu();
         if (bPaid && m_dw48C)
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)

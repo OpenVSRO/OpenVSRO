@@ -44,6 +44,12 @@ public:
         m_nState = 1;
     }
 
+    // 0x44C900: pool destruction also releases any retained record.
+    ~Friend()
+    {
+        ReleaseRecord();
+    }
+
     // Friend::vf00 (0x44c980)
     virtual void Release();                                         // 0
 
@@ -178,7 +184,7 @@ public:
     // 0x4471b0
     CMessenger* FindMessenger(DWORD dwJID);
     // CUser::Reset (0x447210)
-    void OnCharLogout(DWORD dwJID);
+    BOOL OnCharLogout(DWORD dwJID);
     // OnMsg_B003: 0x3B07 subtype 1 to the user's session (0x4472a0)
     static void SendFriendLoggedOut(CUser* pUser);
     // _Friend_Add for both users (0x447320). 1 or an error code.

@@ -15,5 +15,5 @@ struct SObjExtInfo
     LString     strBlockName;   // +0x1C the dungeon block's name (IDungeonObj::FindBlockByName)
 };
 
-C_ASSERT(FIELD_OFFSET(SObjExtInfo, strBlockName) == 0x1C);
-C_ASSERT(sizeof(SObjExtInfo) == 56);
+C_ASSERT(FIELD_OFFSET(SObjExtInfo, strBlockName) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(sizeof(SObjExtInfo) == (sizeof(void*) == 8 ? 64 : 56));

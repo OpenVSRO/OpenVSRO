@@ -334,9 +334,9 @@ C_ASSERT(FIELD_OFFSET(CStringCheck, m_listForbiddenPart) == 0x2028);
 C_ASSERT(FIELD_OFFSET(CStringCheck, m_mapForbiddenWord) == 0x2068);
 C_ASSERT(sizeof(CStringCheck) == 0x2168);
 #else
-C_ASSERT(sizeof(CStringCheck::CWordList) == 0x10);
-C_ASSERT(FIELD_OFFSET(CStringCheck, m_byCharTable) == 0x18);
-C_ASSERT(FIELD_OFFSET(CStringCheck, m_listForbiddenPart) == 0x2018);
-C_ASSERT(FIELD_OFFSET(CStringCheck, m_mapForbiddenWord) == 0x2048);
-C_ASSERT(sizeof(CStringCheck) == 0x20E8);
+C_ASSERT(sizeof(CStringCheck::CWordList) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(FIELD_OFFSET(CStringCheck, m_byCharTable) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(FIELD_OFFSET(CStringCheck, m_listForbiddenPart) == (sizeof(void*) == 8 ? 8232 : 0x2018));
+C_ASSERT(FIELD_OFFSET(CStringCheck, m_mapForbiddenWord) == (sizeof(void*) == 8 ? 8296 : 0x2048));
+C_ASSERT(sizeof(CStringCheck) == (sizeof(void*) == 8 ? 8552 : 0x20E8));
 #endif

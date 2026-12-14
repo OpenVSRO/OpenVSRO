@@ -25,8 +25,10 @@ int CRefConditionToSellScrapItem::Parse(CStringProcessW* pLine, STRING_SEPARATOR
         m_Data.abyCond[i] = (BYTE)pLine->ReadInt(NULL, true);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): item lookup result dereferenced without a null check.
-    m_Data.nItemID = g_GlobalDataManager.FindObjectRecordByCodeName(strToken)->dwID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    SObjectDefinition* pFound = g_GlobalDataManager.FindObjectRecordByCodeName(strToken);
+    m_Data.nItemID = pFound ? pFound->dwID : 0;
 
     m_Data.byType = (BYTE)pLine->ReadInt(NULL, true);
     m_Data.nValue = pLine->ReadInt(NULL, true);

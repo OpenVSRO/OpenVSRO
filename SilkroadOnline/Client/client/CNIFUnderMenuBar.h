@@ -46,10 +46,10 @@ public:
     virtual void UpdateChildrenAndOrder();
     // slot 26 (0x60C1B0): a quick-bar slot dragged off the bar (nParam: the slot) is cleared and saved,
     // unless a drop on the bar (DefaultReject) cleared the flag first.
-    virtual void OnDragEnd(int nParam);
+    virtual void OnDragEnd(INT_PTR nParam);
     // slot 28 (0x60E950): pSource (a slot) dropped on the quick-bar slot nTarget (a CIFSlotWithHelp):
     // a quick-bar slot swaps places, a skill / item / command / action is copied. 1.
-    virtual char DefaultReject(CGWnd* pSource, int nTarget, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR nTarget, int nDepth);
 
 public:
     // 0x60A5A0
@@ -199,17 +199,17 @@ private:
     CNIFUnderMenuBar& operator=(const CNIFUnderMenuBar&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFUnderMenuBar) == 0x4A8);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_nPage)             == 0x348);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_bClearOnDragEnd)   == 0x34C);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pSkillExpGauge)    == 0x350);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pLevelText)        == 0x368);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_apExpGauge)        == 0x36C);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_apMenuButton)      == 0x394);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pMenu)             == 0x3CC);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_apSlotHost)        == 0x3D4);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pScratchSlot)      == 0x4A0);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pActivationEffect) == 0x4A4);
+C_ASSERT(sizeof(CNIFUnderMenuBar) == (sizeof(void*) == 8 ? 1664 : 0x4A8));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_nPage) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_bClearOnDragEnd) == (sizeof(void*) == 8 ? 972 : 0x34C));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_pSkillExpGauge) == (sizeof(void*) == 8 ? 976 : 0x350));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_pLevelText) == (sizeof(void*) == 8 ? 1024 : 0x368));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_apExpGauge) == (sizeof(void*) == 8 ? 1032 : 0x36C));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_apMenuButton) == (sizeof(void*) == 8 ? 1112 : 0x394));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_pMenu) == (sizeof(void*) == 8 ? 1224 : 0x3CC));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_apSlotHost) == (sizeof(void*) == 8 ? 1240 : 0x3D4));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_pScratchSlot) == (sizeof(void*) == 8 ? 1648 : 0x4A0));
+C_ASSERT(offsetof(CNIFUnderMenuBar, m_pActivationEffect) == (sizeof(void*) == 8 ? 1656 : 0x4A4));
 
 // 0x00EE92D8: the CNIFUnderMenuBar runtime-class record (defined in CNIFUnderMenuBar.cpp).
 extern SGWndRuntimeClass g_CNIFUnderMenuBarRuntimeClass;

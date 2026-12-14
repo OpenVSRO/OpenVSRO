@@ -47,9 +47,9 @@ private:
     CICNonuser& operator=(const CICNonuser&);   // not defined
 };
 
-C_ASSERT(sizeof(CClassLink<CICNonuser>) == 0x10);
-C_ASSERT(offsetof(CICNonuser, m_nonuserLink) == 0x78C);
-C_ASSERT(sizeof(CICNonuser) == 0x79C);
+C_ASSERT(sizeof(CClassLink<CICNonuser>) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CICNonuser, m_nonuserLink) == (sizeof(void*) == 8 ? 2288 : 0x78C));
+C_ASSERT(sizeof(CICNonuser) == (sizeof(void*) == 8 ? 2320 : 0x79C));
 
 // 0x00EF1AA4: the CICNonuser runtime-class record (defined in CICNonuser.cpp).
 struct SGWndRuntimeClass;

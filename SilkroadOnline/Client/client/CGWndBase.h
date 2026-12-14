@@ -85,7 +85,7 @@ public:
     virtual int SetExtent(int cx, int cy);
     // slot 23 (0xB8F500): store the visible byte at +0x61; on hide release the mouse capture; always
     // send command 0x4004 (show changed, zero-extended byte, 0).
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0xB8FCD0: install the vptr and initialize the documented fields. The gate bytes +0x60..+0x64,

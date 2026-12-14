@@ -40,11 +40,11 @@ struct SGameWorldConfigData
     double      dValue;                     // +88 column 4 for "FLOAT64"
 };
 
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strValueCodeName) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strType) == 0x38);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strValue) == 0x54);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, nValue) == 0x70);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, n64Value) == 0x78);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, fValue) == 0x80);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, dValue) == 0x88);
-C_ASSERT(sizeof(SGameWorldConfigData) == 0x90);
+C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strValueCodeName) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strType) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strValue) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, nValue) == (sizeof(void*) == 8 ? 128 : 0x70));
+C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, n64Value) == (sizeof(void*) == 8 ? 136 : 0x78));
+C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, fValue) == (sizeof(void*) == 8 ? 144 : 0x80));
+C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, dValue) == (sizeof(void*) == 8 ? 152 : 0x88));
+C_ASSERT(sizeof(SGameWorldConfigData) == (sizeof(void*) == 8 ? 160 : 0x90));

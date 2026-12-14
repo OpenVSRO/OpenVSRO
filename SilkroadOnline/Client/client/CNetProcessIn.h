@@ -602,9 +602,9 @@ private:
     CNetProcessIn& operator=(const CNetProcessIn&);   // not defined
 };
 
-C_ASSERT(offsetof(CNetProcessIn, m_hashHandlers)   == 0x020);
-C_ASSERT(offsetof(CNetProcessIn, m_lstObjectLists) == 0x048);
-C_ASSERT(offsetof(CNetProcessIn, m_pChunkStream)   == 0x054);
-C_ASSERT(offsetof(CNetProcessIn, m_strLastTalkKey) == 0x058);
-C_ASSERT(offsetof(CNetProcessIn, m_uiEventInfo)    == 0x078);
-C_ASSERT(sizeof(CNetProcessIn) == 0x160);
+C_ASSERT(offsetof(CNetProcessIn, m_hashHandlers) == (sizeof(void*) == 8 ? 56 : 0x020));
+C_ASSERT(offsetof(CNetProcessIn, m_lstObjectLists) == (sizeof(void*) == 8 ? 120 : 0x048));
+C_ASSERT(offsetof(CNetProcessIn, m_pChunkStream) == (sizeof(void*) == 8 ? 136 : 0x054));
+C_ASSERT(offsetof(CNetProcessIn, m_strLastTalkKey) == (sizeof(void*) == 8 ? 144 : 0x058));
+C_ASSERT(offsetof(CNetProcessIn, m_uiEventInfo) == (sizeof(void*) == 8 ? 184 : 0x078));
+C_ASSERT(sizeof(CNetProcessIn) == (sizeof(void*) == 8 ? 440 : 0x160));

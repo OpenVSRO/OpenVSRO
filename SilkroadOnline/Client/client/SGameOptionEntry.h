@@ -17,6 +17,6 @@ struct SGameOptionEntry
     DWORD    dwOptionId;        // +0x04 (9 / 10 and 14 / 15 are linked, CNIFOption 0x5FCF40)
     LWString strName;           // +0x08 the label
 };
-C_ASSERT(sizeof(SGameOptionEntry) == 0x24);
+C_ASSERT(sizeof(SGameOptionEntry) == (sizeof(void*) == 8 ? 40 : 0x24));
 C_ASSERT(offsetof(SGameOptionEntry, dwOptionId) == 0x04);
 C_ASSERT(offsetof(SGameOptionEntry, strName)    == 0x08);

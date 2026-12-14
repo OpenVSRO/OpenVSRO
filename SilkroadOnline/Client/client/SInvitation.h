@@ -20,8 +20,8 @@ struct SInvitation
     DWORD    dwValue28;         // +0x28
     LWString strText;           // +0x2C
 };
-C_ASSERT(sizeof(SInvitation) == 0x48);
+C_ASSERT(sizeof(SInvitation) == (sizeof(void*) == 8 ? 80 : 0x48));
 C_ASSERT(offsetof(SInvitation, strName)   == 0x08);
-C_ASSERT(offsetof(SInvitation, byValue24) == 0x24);
-C_ASSERT(offsetof(SInvitation, dwValue28) == 0x28);
-C_ASSERT(offsetof(SInvitation, strText)   == 0x2C);
+C_ASSERT(offsetof(SInvitation, byValue24) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(SInvitation, dwValue28) == (sizeof(void*) == 8 ? 44 : 0x28));
+C_ASSERT(offsetof(SInvitation, strText) == (sizeof(void*) == 8 ? 48 : 0x2C));

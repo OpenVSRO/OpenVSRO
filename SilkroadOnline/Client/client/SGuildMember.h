@@ -38,12 +38,12 @@ struct SGuildMember
     BYTE     abyReserved5D[3];  // +0x5D
     LWString strSiegeAuthority; // +0x60 the fortress role title of byAuthority (AddGuildMember)
 };
-C_ASSERT(sizeof(SGuildMember) == 0x7C);
-C_ASSERT(offsetof(SGuildMember, strName)         == 0x04);
-C_ASSERT(offsetof(SGuildMember, dwRefObjId)      == 0x20);
-C_ASSERT(offsetof(SGuildMember, byLevel)         == 0x24);
-C_ASSERT(offsetof(SGuildMember, dwDonatedPoints) == 0x30);
-C_ASSERT(offsetof(SGuildMember, dwRank)          == 0x3C);
-C_ASSERT(offsetof(SGuildMember, strNickName)     == 0x40);
-C_ASSERT(offsetof(SGuildMember, byAuthority)     == 0x5C);
-C_ASSERT(offsetof(SGuildMember, strSiegeAuthority) == 0x60);
+C_ASSERT(sizeof(SGuildMember) == (sizeof(void*) == 8 ? 144 : 0x7C));
+C_ASSERT(offsetof(SGuildMember, strName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SGuildMember, dwRefObjId) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SGuildMember, byLevel) == (sizeof(void*) == 8 ? 44 : 0x24));
+C_ASSERT(offsetof(SGuildMember, dwDonatedPoints) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(offsetof(SGuildMember, dwRank) == (sizeof(void*) == 8 ? 68 : 0x3C));
+C_ASSERT(offsetof(SGuildMember, strNickName) == (sizeof(void*) == 8 ? 72 : 0x40));
+C_ASSERT(offsetof(SGuildMember, byAuthority) == (sizeof(void*) == 8 ? 104 : 0x5C));
+C_ASSERT(offsetof(SGuildMember, strSiegeAuthority) == (sizeof(void*) == 8 ? 112 : 0x60));

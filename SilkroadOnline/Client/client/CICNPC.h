@@ -44,8 +44,8 @@ private:
     CICNPC& operator=(const CICNPC&);   // not defined
 };
 
-C_ASSERT(offsetof(CICNPC, m_dwUnknown79C) == 0x79C);
-C_ASSERT(sizeof(CICNPC) == 0x7A0);
+C_ASSERT(offsetof(CICNPC, m_dwUnknown79C) == (sizeof(void*) == 8 ? 2320 : 0x79C));
+C_ASSERT(sizeof(CICNPC) == (sizeof(void*) == 8 ? 2328 : 0x7A0));
 
 // 0x00EF1AC4: the CICNPC runtime-class record (defined in CICNPC.cpp).
 struct SGWndRuntimeClass;

@@ -19,5 +19,5 @@ struct SEquipCooldownWndView : public CNIFWnd
 
     SGauge* pGauge;                  // +0x348
 };
-C_ASSERT(offsetof(SEquipCooldownWndView::SGauge, dwValue) == 0x370);
-C_ASSERT(offsetof(SEquipCooldownWndView, pGauge)          == 0x348);
+C_ASSERT(offsetof(SEquipCooldownWndView::SGauge, dwValue) == 880);
+C_ASSERT(offsetof(SEquipCooldownWndView, pGauge)          == (sizeof(void*) == 8 ? 968 : 0x348));

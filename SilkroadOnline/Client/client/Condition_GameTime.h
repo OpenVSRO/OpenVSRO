@@ -11,4 +11,4 @@ struct CharacterVisualChange::Condition_GameTime : public CharacterVisualChange:
     Condition_GameTime();
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_GameTime) == 0x20);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_GameTime) == (sizeof(void*) == 8 ? 40 : 0x20));

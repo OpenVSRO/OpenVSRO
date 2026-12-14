@@ -24,4 +24,4 @@ struct SSkillTooltipRow
 };
 C_ASSERT(offsetof(SSkillTooltipRow, dwValue) == 0x04);
 C_ASSERT(offsetof(SSkillTooltipRow, strText) == 0x08);
-C_ASSERT(sizeof(SSkillTooltipRow) == 0x24);
+C_ASSERT(sizeof(SSkillTooltipRow) == (sizeof(void*) == 8 ? 40 : 0x24));

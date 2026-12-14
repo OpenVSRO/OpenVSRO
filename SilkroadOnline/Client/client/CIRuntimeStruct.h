@@ -60,14 +60,14 @@ private:
     CIRuntimeStruct& operator=(const CIRuntimeStruct&);   // not defined
 };
 
-C_ASSERT(offsetof(CIRuntimeStruct, m_bHasOwner)        == 0x254);
-C_ASSERT(offsetof(CIRuntimeStruct, m_byOwnerKind)      == 0x255);
-C_ASSERT(offsetof(CIRuntimeStruct, m_dwOwnerId)        == 0x258);
-C_ASSERT(offsetof(CIRuntimeStruct, m_dwRequiredItemId) == 0x25C);
-C_ASSERT(offsetof(CIRuntimeStruct, m_byUnknown260)     == 0x260);
-C_ASSERT(offsetof(CIRuntimeStruct, m_byUnknown261)     == 0x261);
-C_ASSERT(offsetof(CIRuntimeStruct, m_strOwnerName)     == 0x264);
-C_ASSERT(sizeof(CIRuntimeStruct) == 0x280);
+C_ASSERT(offsetof(CIRuntimeStruct, m_bHasOwner) == (sizeof(void*) == 8 ? 752 : 0x254));
+C_ASSERT(offsetof(CIRuntimeStruct, m_byOwnerKind) == (sizeof(void*) == 8 ? 753 : 0x255));
+C_ASSERT(offsetof(CIRuntimeStruct, m_dwOwnerId) == (sizeof(void*) == 8 ? 756 : 0x258));
+C_ASSERT(offsetof(CIRuntimeStruct, m_dwRequiredItemId) == (sizeof(void*) == 8 ? 760 : 0x25C));
+C_ASSERT(offsetof(CIRuntimeStruct, m_byUnknown260) == (sizeof(void*) == 8 ? 764 : 0x260));
+C_ASSERT(offsetof(CIRuntimeStruct, m_byUnknown261) == (sizeof(void*) == 8 ? 765 : 0x261));
+C_ASSERT(offsetof(CIRuntimeStruct, m_strOwnerName) == (sizeof(void*) == 8 ? 768 : 0x264));
+C_ASSERT(sizeof(CIRuntimeStruct) == (sizeof(void*) == 8 ? 800 : 0x280));
 
 // 0x00EE7C44: the CIRuntimeStruct runtime-class record (defined in CIRuntimeStruct.cpp).
 struct SGWndRuntimeClass;

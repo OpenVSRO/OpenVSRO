@@ -383,7 +383,7 @@ int CIFWnd::SetExtent(int cx, int cy)
 }
 
 // slot 23 (0x652B70)
-int CIFWnd::SetVisible(unsigned char bVisible)
+INT_PTR CIFWnd::SetVisible(unsigned char bVisible)
 {
     unsigned char bCurrent = IsVisible();
     if ( bCurrent == bVisible )

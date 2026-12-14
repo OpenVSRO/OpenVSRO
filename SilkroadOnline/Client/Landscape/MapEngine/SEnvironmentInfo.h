@@ -23,8 +23,8 @@ struct SEnvironmentInfo
     LString strGroup;       // +0x6C
 };
 
-C_ASSERT(offsetof(SEnvironmentInfo, strName)   == 0x00);
-C_ASSERT(offsetof(SEnvironmentInfo, achText1C) == 0x1C);
-C_ASSERT(offsetof(SEnvironmentInfo, achText44) == 0x44);
-C_ASSERT(offsetof(SEnvironmentInfo, strGroup)  == 0x6C);
-C_ASSERT(sizeof(SEnvironmentInfo) == 0x88);
+C_ASSERT(offsetof(SEnvironmentInfo, strName)   == 0);
+C_ASSERT(offsetof(SEnvironmentInfo, achText1C) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SEnvironmentInfo, achText44) == (sizeof(void*) == 8 ? 72 : 0x44));
+C_ASSERT(offsetof(SEnvironmentInfo, strGroup)  == (sizeof(void*) == 8 ? 112 : 0x6C));
+C_ASSERT(sizeof(SEnvironmentInfo) == (sizeof(void*) == 8 ? 144 : 0x88));

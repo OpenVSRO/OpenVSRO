@@ -43,18 +43,18 @@ public:
     // 0x8B4F30: an empty glyph list, ResetStyle(0).
     CGFontTexture();
     // 0x8B4FA0: as the default constructor, with the font nFontHandle.
-    explicit CGFontTexture(int nFontHandle);
+    explicit CGFontTexture(SNGFont* nFontHandle);
     // 0x8B3CD0 (vtable slot 0 = scalar deleting destructor 0x8B46B0): the glyphs back to the glyph cache.
     virtual ~CGFontTexture();
 
     // 0x8B46D0: the defaults (scale 1, one line, no wrap, line spacing 5, every colour -1, no background,
     // empty extent), the font nFontHandle; with a font every style word 0 (and the text laid out again),
     // without one the style words cleared directly. Underline off.
-    void ResetStyle(int nFontHandle);
+    void ResetStyle(SNGFont* nFontHandle);
 
     // 0x8B2B50 (inlined accessor): the font of the following layouts (a CGFXMainFrame font handle is its
     // SNGFont). 1.
-    char SetFontHandle(int nFontHandle) { m_pFont = reinterpret_cast<SNGFont*>(nFontHandle); return 1; }
+    char SetFontHandle(SNGFont* nFontHandle) { m_pFont = reinterpret_cast<SNGFont*>(nFontHandle); return 1; }
     SNGFont* GetFont() const { return m_pFont; }
     // 0x8B2CB0: the line height of the font (SNGFont::pointSize).
     int  GetFontHeight() const;
@@ -162,17 +162,17 @@ private:
     CGFontTexture(const CGFontTexture&);              // not defined
     CGFontTexture& operator=(const CGFontTexture&);   // not defined
 };
-C_ASSERT(sizeof(CGFontTexture) == 0x68);
-C_ASSERT(offsetof(CGFontTexture, m_pFont)          == 0x04);
-C_ASSERT(offsetof(CGFontTexture, m_dwBackColor)    == 0x0C);
-C_ASSERT(offsetof(CGFontTexture, m_dwDefaultColor) == 0x10);
-C_ASSERT(offsetof(CGFontTexture, m_adwColorSlot)   == 0x14);
-C_ASSERT(offsetof(CGFontTexture, m_nLineCount)     == 0x28);
-C_ASSERT(offsetof(CGFontTexture, m_nMaxWidth)      == 0x2C);
-C_ASSERT(offsetof(CGFontTexture, m_nLineSpacing)   == 0x30);
-C_ASSERT(offsetof(CGFontTexture, m_fScale)         == 0x3C);
-C_ASSERT(offsetof(CGFontTexture, m_listGlyphs)     == 0x40);
-C_ASSERT(offsetof(CGFontTexture, m_nTextWidth)     == 0x4C);
-C_ASSERT(offsetof(CGFontTexture, m_adwMaskSlot)    == 0x50);
-C_ASSERT(offsetof(CGFontTexture, m_nStyle)         == 0x60);
-C_ASSERT(offsetof(CGFontTexture, m_dwUnderline)    == 0x64);
+C_ASSERT(sizeof(CGFontTexture) == (sizeof(void*) == 8 ? 120 : 0x68));
+C_ASSERT(offsetof(CGFontTexture, m_pFont) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CGFontTexture, m_dwBackColor) == (sizeof(void*) == 8 ? 20 : 0x0C));
+C_ASSERT(offsetof(CGFontTexture, m_dwDefaultColor) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CGFontTexture, m_adwColorSlot) == (sizeof(void*) == 8 ? 28 : 0x14));
+C_ASSERT(offsetof(CGFontTexture, m_nLineCount) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(CGFontTexture, m_nMaxWidth) == (sizeof(void*) == 8 ? 52 : 0x2C));
+C_ASSERT(offsetof(CGFontTexture, m_nLineSpacing) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(offsetof(CGFontTexture, m_fScale) == (sizeof(void*) == 8 ? 68 : 0x3C));
+C_ASSERT(offsetof(CGFontTexture, m_listGlyphs) == (sizeof(void*) == 8 ? 72 : 0x40));
+C_ASSERT(offsetof(CGFontTexture, m_nTextWidth) == (sizeof(void*) == 8 ? 88 : 0x4C));
+C_ASSERT(offsetof(CGFontTexture, m_adwMaskSlot) == (sizeof(void*) == 8 ? 92 : 0x50));
+C_ASSERT(offsetof(CGFontTexture, m_nStyle) == (sizeof(void*) == 8 ? 108 : 0x60));
+C_ASSERT(offsetof(CGFontTexture, m_dwUnderline) == (sizeof(void*) == 8 ? 112 : 0x64));

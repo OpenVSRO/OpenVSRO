@@ -36,7 +36,7 @@ public:
     // slot 5 (0x607680): timer 10 (the confirmation box expired): drop the box and the request.
     virtual void OnTimer(DWORD dwTimerId);
     // slot 23 (0x6077A0): on show the summon button starts disabled.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x609C90
@@ -97,14 +97,14 @@ private:
     CNIFSummonPartyUserWnd& operator=(const CNIFSummonPartyUserWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFSummonPartyUserWnd) == 0x7D0);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_listSlots)      == 0x798);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_vecSlots)       == 0x7A4);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_listEntries)    == 0x7B4);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_pSelectedSlot)  == 0x7C0);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_pRequestBox)    == 0x7C4);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_dwRequestId)    == 0x7C8);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_dwRequestValue) == 0x7CC);
+C_ASSERT(sizeof(CNIFSummonPartyUserWnd) == (sizeof(void*) == 8 ? 2232 : 0x7D0));
+C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_listSlots) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_vecSlots) == (sizeof(void*) == 8 ? 2168 : 0x7A4));
+C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_listEntries) == (sizeof(void*) == 8 ? 2192 : 0x7B4));
+C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_pSelectedSlot) == (sizeof(void*) == 8 ? 2208 : 0x7C0));
+C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_pRequestBox) == (sizeof(void*) == 8 ? 2216 : 0x7C4));
+C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_dwRequestId) == (sizeof(void*) == 8 ? 2224 : 0x7C8));
+C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_dwRequestValue) == (sizeof(void*) == 8 ? 2228 : 0x7CC));
 
 // 0x00EE9298: the CNIFSummonPartyUserWnd runtime-class record (defined in CNIFSummonPartyUserWnd.cpp).
 struct SGWndRuntimeClass;

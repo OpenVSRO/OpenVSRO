@@ -74,7 +74,7 @@ public:
     // 0x9D8740 (slot 14, SetEffectOption): CICharactor's, then move every particle by the offset.
     virtual void OnRegionShift(const D3DXVECTOR3* pOffset);
     // 0x9D49C0 (slot 15, OnMessage): an angle change refreshes the camera; then CICUser's handler.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x9D49A0 (slot 18): re-register under dwNewGID and publish it in g_dwLocalPlayerGID.
     virtual void ChangeGID(DWORD dwNewGID);
     // 0x9D5A70 (slot 22, ReadReferenceData): CICUser's, then the local character's own block (level,
@@ -294,57 +294,57 @@ private:
 extern CICPlayer* g_pLocalPlayer;      // 0x00EEF5EC
 extern DWORD      g_dwLocalPlayerGID;  // 0x00EEF5E8
 
-C_ASSERT(sizeof(LMap<BYTE, CSOItem*>::Type) == 0x0C);
-C_ASSERT(sizeof(LList<SBuffToken>::Type) == 0x0C);
-C_ASSERT(sizeof(LVector<stAbsorptionParticle*>::Type) == 0x10);
-C_ASSERT(sizeof(LSet<CIEntity*>::Type) == 0x0C);
-C_ASSERT(offsetof(CICPlayer, m_strStallMessage)        == 0x82C);
-C_ASSERT(offsetof(CICPlayer, m_dwUnknown848)           == 0x848);
-C_ASSERT(offsetof(CICPlayer, m_strCharName)            == 0x84C);
-C_ASSERT(offsetof(CICPlayer, m_byLevel)                == 0x868);
-C_ASSERT(offsetof(CICPlayer, m_qwExpOffset)            == 0x870);
-C_ASSERT(offsetof(CICPlayer, m_dwSkillExpOffset)       == 0x878);
-C_ASSERT(offsetof(CICPlayer, m_wStrength)              == 0x87C);
-C_ASSERT(offsetof(CICPlayer, m_wIntellect)             == 0x87E);
-C_ASSERT(offsetof(CICPlayer, m_dwSkillPoints)          == 0x880);
-C_ASSERT(offsetof(CICPlayer, m_wStatPoints)            == 0x884);
-C_ASSERT(offsetof(CICPlayer, m_byHwanCount)            == 0x886);
-C_ASSERT(offsetof(CICPlayer, m_byHwanCountTarget)      == 0x887);
-C_ASSERT(offsetof(CICPlayer, m_byHwanOrbsInFlight)     == 0x888);
-C_ASSERT(offsetof(CICPlayer, m_dwGatheredExp)          == 0x88C);
-C_ASSERT(offsetof(CICPlayer, m_abyEquipSlotIndex)      == 0x890);
-C_ASSERT(offsetof(CICPlayer, m_aEquipItems)            == 0x8A0);
-C_ASSERT(offsetof(CICPlayer, m_mapAvatarItem)          == 0x2030);
-C_ASSERT(offsetof(CICPlayer, m_mapTempInvenItem)       == 0x203C);
-C_ASSERT(offsetof(CICPlayer, m_byInventorySize)        == 0x2048);
-C_ASSERT(offsetof(CICPlayer, m_listBuffTokens)         == 0x204C);
-C_ASSERT(offsetof(CICPlayer, m_adwPendingAction)       == 0x2058);
-C_ASSERT(offsetof(CICPlayer, m_bFadeOut)               == 0x2064);
-C_ASSERT(offsetof(CICPlayer, m_fade)                   == 0x2068);
-C_ASSERT(offsetof(CICPlayer, m_bFreePvpMode)           == 0x2088);
-C_ASSERT(offsetof(CICPlayer, m_byDailyPK)              == 0x2089);
-C_ASSERT(offsetof(CICPlayer, m_wTotalPK)               == 0x208A);
-C_ASSERT(offsetof(CICPlayer, m_dwPKPenaltyPoint)       == 0x208C);
-C_ASSERT(offsetof(CICPlayer, m_byAccountFlags)         == 0x2090);
-C_ASSERT(offsetof(CICPlayer, m_dwAccountId)            == 0x2094);
-C_ASSERT(offsetof(CICPlayer, m_strJobAlias)            == 0x2098);
-C_ASSERT(offsetof(CICPlayer, m_dwJobData0)             == 0x20B4);
-C_ASSERT(offsetof(CICPlayer, m_dwJobData2)             == 0x20BC);
-C_ASSERT(offsetof(CICPlayer, m_dwUnknown20C0)          == 0x20C0);
-C_ASSERT(offsetof(CICPlayer, m_dwUnknown20CC)          == 0x20CC);
-C_ASSERT(offsetof(CICPlayer, m_pQuestManager)          == 0x20D0);
-C_ASSERT(offsetof(CICPlayer, m_pCosDataMgr)            == 0x20D4);
-C_ASSERT(offsetof(CICPlayer, m_byMaxLevel)             == 0x20D8);
-C_ASSERT(offsetof(CICPlayer, m_byUnknown20D9)          == 0x20D9);
-C_ASSERT(offsetof(CICPlayer, m_dwUnknown20DC)          == 0x20DC);
-C_ASSERT(offsetof(CICPlayer, m_dwAreaId)               == 0x20E4);
-C_ASSERT(offsetof(CICPlayer, m_vecAbsorptionParticles) == 0x20E8);
-C_ASSERT(offsetof(CICPlayer, m_dwUnknown20F8)          == 0x20F8);
-C_ASSERT(offsetof(CICPlayer, m_dungeonState)           == 0x20FC);
-C_ASSERT(offsetof(CICPlayer, m_aDungeon)               == 0x20FF);
-C_ASSERT(offsetof(CICPlayer, m_playerAttachedEntities) == 0x2108);
-C_ASSERT(offsetof(CICPlayer, m_dwUnknown2114)          == 0x2114);
-C_ASSERT(sizeof(CICPlayer) == 0x2118);
+C_ASSERT(sizeof(LMap<BYTE, CSOItem*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(LList<SBuffToken>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(LVector<stAbsorptionParticle*>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(LSet<CIEntity*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CICPlayer, m_strStallMessage)        == (sizeof(void*) == 8 ? 2472 : 0x82C));
+C_ASSERT(offsetof(CICPlayer, m_dwUnknown848)           == (sizeof(void*) == 8 ? 2504 : 0x848));
+C_ASSERT(offsetof(CICPlayer, m_strCharName)            == (sizeof(void*) == 8 ? 2512 : 0x84C));
+C_ASSERT(offsetof(CICPlayer, m_byLevel)                == (sizeof(void*) == 8 ? 2544 : 0x868));
+C_ASSERT(offsetof(CICPlayer, m_qwExpOffset)            == (sizeof(void*) == 8 ? 2552 : 0x870));
+C_ASSERT(offsetof(CICPlayer, m_dwSkillExpOffset)       == (sizeof(void*) == 8 ? 2560 : 0x878));
+C_ASSERT(offsetof(CICPlayer, m_wStrength)              == (sizeof(void*) == 8 ? 2564 : 0x87C));
+C_ASSERT(offsetof(CICPlayer, m_wIntellect)             == (sizeof(void*) == 8 ? 2566 : 0x87E));
+C_ASSERT(offsetof(CICPlayer, m_dwSkillPoints)          == (sizeof(void*) == 8 ? 2568 : 0x880));
+C_ASSERT(offsetof(CICPlayer, m_wStatPoints)            == (sizeof(void*) == 8 ? 2572 : 0x884));
+C_ASSERT(offsetof(CICPlayer, m_byHwanCount)            == (sizeof(void*) == 8 ? 2574 : 0x886));
+C_ASSERT(offsetof(CICPlayer, m_byHwanCountTarget)      == (sizeof(void*) == 8 ? 2575 : 0x887));
+C_ASSERT(offsetof(CICPlayer, m_byHwanOrbsInFlight)     == (sizeof(void*) == 8 ? 2576 : 0x888));
+C_ASSERT(offsetof(CICPlayer, m_dwGatheredExp)          == (sizeof(void*) == 8 ? 2580 : 0x88C));
+C_ASSERT(offsetof(CICPlayer, m_abyEquipSlotIndex)      == (sizeof(void*) == 8 ? 2584 : 0x890));
+C_ASSERT(offsetof(CICPlayer, m_aEquipItems)            == (sizeof(void*) == 8 ? 2600 : 0x8A0));
+C_ASSERT(offsetof(CICPlayer, m_mapAvatarItem)          == (sizeof(void*) == 8 ? 9568 : 0x2030));
+C_ASSERT(offsetof(CICPlayer, m_mapTempInvenItem)       == (sizeof(void*) == 8 ? 9584 : 0x203C));
+C_ASSERT(offsetof(CICPlayer, m_byInventorySize)        == (sizeof(void*) == 8 ? 9600 : 0x2048));
+C_ASSERT(offsetof(CICPlayer, m_listBuffTokens)         == (sizeof(void*) == 8 ? 9608 : 0x204C));
+C_ASSERT(offsetof(CICPlayer, m_adwPendingAction)       == (sizeof(void*) == 8 ? 9624 : 0x2058));
+C_ASSERT(offsetof(CICPlayer, m_bFadeOut)               == (sizeof(void*) == 8 ? 9636 : 0x2064));
+C_ASSERT(offsetof(CICPlayer, m_fade)                   == (sizeof(void*) == 8 ? 9640 : 0x2068));
+C_ASSERT(offsetof(CICPlayer, m_bFreePvpMode)           == (sizeof(void*) == 8 ? 9672 : 0x2088));
+C_ASSERT(offsetof(CICPlayer, m_byDailyPK)              == (sizeof(void*) == 8 ? 9673 : 0x2089));
+C_ASSERT(offsetof(CICPlayer, m_wTotalPK)               == (sizeof(void*) == 8 ? 9674 : 0x208A));
+C_ASSERT(offsetof(CICPlayer, m_dwPKPenaltyPoint)       == (sizeof(void*) == 8 ? 9676 : 0x208C));
+C_ASSERT(offsetof(CICPlayer, m_byAccountFlags)         == (sizeof(void*) == 8 ? 9680 : 0x2090));
+C_ASSERT(offsetof(CICPlayer, m_dwAccountId)            == (sizeof(void*) == 8 ? 9684 : 0x2094));
+C_ASSERT(offsetof(CICPlayer, m_strJobAlias)            == (sizeof(void*) == 8 ? 9688 : 0x2098));
+C_ASSERT(offsetof(CICPlayer, m_dwJobData0)             == (sizeof(void*) == 8 ? 9720 : 0x20B4));
+C_ASSERT(offsetof(CICPlayer, m_dwJobData2)             == (sizeof(void*) == 8 ? 9728 : 0x20BC));
+C_ASSERT(offsetof(CICPlayer, m_dwUnknown20C0)          == (sizeof(void*) == 8 ? 9732 : 0x20C0));
+C_ASSERT(offsetof(CICPlayer, m_dwUnknown20CC)          == (sizeof(void*) == 8 ? 9744 : 0x20CC));
+C_ASSERT(offsetof(CICPlayer, m_pQuestManager)          == (sizeof(void*) == 8 ? 9752 : 0x20D0));
+C_ASSERT(offsetof(CICPlayer, m_pCosDataMgr)            == (sizeof(void*) == 8 ? 9760 : 0x20D4));
+C_ASSERT(offsetof(CICPlayer, m_byMaxLevel)             == (sizeof(void*) == 8 ? 9768 : 0x20D8));
+C_ASSERT(offsetof(CICPlayer, m_byUnknown20D9)          == (sizeof(void*) == 8 ? 9769 : 0x20D9));
+C_ASSERT(offsetof(CICPlayer, m_dwUnknown20DC)          == (sizeof(void*) == 8 ? 9772 : 0x20DC));
+C_ASSERT(offsetof(CICPlayer, m_dwAreaId)               == (sizeof(void*) == 8 ? 9780 : 0x20E4));
+C_ASSERT(offsetof(CICPlayer, m_vecAbsorptionParticles) == (sizeof(void*) == 8 ? 9784 : 0x20E8));
+C_ASSERT(offsetof(CICPlayer, m_dwUnknown20F8)          == (sizeof(void*) == 8 ? 9808 : 0x20F8));
+C_ASSERT(offsetof(CICPlayer, m_dungeonState)           == (sizeof(void*) == 8 ? 9812 : 0x20FC));
+C_ASSERT(offsetof(CICPlayer, m_aDungeon)               == (sizeof(void*) == 8 ? 9815 : 0x20FF));
+C_ASSERT(offsetof(CICPlayer, m_playerAttachedEntities) == (sizeof(void*) == 8 ? 9824 : 0x2108));
+C_ASSERT(offsetof(CICPlayer, m_dwUnknown2114)          == (sizeof(void*) == 8 ? 9840 : 0x2114));
+C_ASSERT(sizeof(CICPlayer) == (sizeof(void*) == 8 ? 9848 : 0x2118));
 
 // 0x00EF1B44: the CICPlayer runtime-class record (defined in CICPlayer.cpp).
 struct SGWndRuntimeClass;

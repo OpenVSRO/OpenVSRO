@@ -1,4 +1,5 @@
 #include "client/CGlobalDataManager.h"
+#include "project/client_runtime_report.h"
 
 #include <stdlib.h>     // _wtol, free
 #include <string.h>     // strlen, _strlwr_s, memcpy, memset
@@ -472,6 +473,29 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
             DWORD dwID = (DWORD)-1;
             if (nDataType == 1)
             {
+                if (nFileList == 3) // Shard RefSkill overlay. Retain the same code for any existing ID.
+                {
+                    CSkillData* pSkill = new CSkillData;
+                    dwID = pSkill->ParseRecord(pLine, &m_separators);
+                    LMap<DWORD, CSkillData*>::Type::iterator original = m_mapSkill.find(dwID);
+                    if (!dwID || dwID == (DWORD)-1 ||
+                        (original != m_mapSkill.end() &&
+                         original->second->GetRecord()->strBasicCode != pSkill->GetRecord()->strBasicCode))
+                    {
+                        delete pSkill;
+                        ClientRuntimeReport::Event("REFSKILL_OVERLAY_REJECTED", dwID, 0, 0, _ReturnAddress());
+                        break;
+                    }
+                    if (original == m_mapSkill.end())
+                        m_mapSkill.insert(std::make_pair(dwID, pSkill));
+                    else
+                    {
+                        delete original->second;
+                        original->second = pSkill;
+                    }
+                    m_mapRecordLocation[nRecordFile][dwID] = location;
+                    break;
+                }
                 dwID = CreateAndRegisterSkillRecord(pLine);
             }
             else if (nDataType == 2)
@@ -3111,7 +3135,8 @@ DWORD CGlobalDataManager::CreateAndRegisterSkillRecord(CStringProcessW* pLine)
 {
     CSkillData* pSkill = new CSkillData;
     DWORD dwID = pSkill->ParseRecord(pLine, &m_separators);
-    m_mapSkill.insert(std::make_pair(dwID, pSkill));
+    if (!m_mapSkill.insert(std::make_pair(dwID, pSkill)).second)
+        delete pSkill;
     return dwID;
 }
 
@@ -3243,6 +3268,8 @@ CSkillData* CGlobalDataManager::FindSkillDataOnDemand(DWORD dwSkillId)
         if (!LoadRecordOnDemand(RECORD_FILE_SKILL, dwSkillId))
             return NULL;
         it = m_mapSkill.find(dwSkillId);
+        if (it == m_mapSkill.end())
+            return NULL;
         ResolveRelatedSkill(it->second);
     }
     return it->second;
@@ -3883,8 +3910,9 @@ LWString CGlobalDataManager::GetHwanTitle(BYTE byHwanLevel, BYTE nIndex)
     LMap<BYTE, LVector<LWString>::Type>::Type::iterator it = m_mapHwanLevel.find(byHwanLevel);
     if (it != m_mapHwanLevel.end())
     {
-        LVector<LWString>::Type vecTitles = it->second;
-        strTitle = vecTitles[nIndex];
+        const LVector<LWString>::Type& vecTitles = it->second;
+        if (nIndex < vecTitles.size())
+            strTitle = vecTitles[nIndex];
     }
     strTitle = *g_TextStringManager.GetText(strTitle);
     return strTitle;

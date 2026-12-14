@@ -69,7 +69,7 @@ public:
     // training camp / party / quest NPC signs, the hunting points, the player's sign.
     virtual int DispatchEnabledPhases();
     // slot 23 (0x6606B0): the world map button follows, then CIFWnd::SetVisible.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x660BF0
@@ -154,32 +154,32 @@ private:
     CIFMinimap& operator=(const CIFMinimap&); // not defined
 };
 
-C_ASSERT(sizeof(CIFMinimap) == 0x43C);
-C_ASSERT(offsetof(CIFMinimap, m_pPartyArrowTex)     == 0x36C);
-C_ASSERT(offsetof(CIFMinimap, m_pMaskTex)           == 0x370);
-C_ASSERT(offsetof(CIFMinimap, m_apTileTex)          == 0x378);
-C_ASSERT(offsetof(CIFMinimap, m_pPartyTex)          == 0x39C);
-C_ASSERT(offsetof(CIFMinimap, m_pApprenticeArrowTex)== 0x3A4);
-C_ASSERT(offsetof(CIFMinimap, m_pMonsterTex)        == 0x3AC);
-C_ASSERT(offsetof(CIFMinimap, m_pOtherPlayerTex)    == 0x3B8);
-C_ASSERT(offsetof(CIFMinimap, m_pQuestArrowTex)     == 0x3C0);
-C_ASSERT(offsetof(CIFMinimap, m_pHuntingPointTex)   == 0x3CC);
-C_ASSERT(offsetof(CIFMinimap, m_listTileNames)      == 0x3D0);
-C_ASSERT(offsetof(CIFMinimap, m_bInitialized)       == 0x3DC);
-C_ASSERT(offsetof(CIFMinimap, m_vPlayerPos)         == 0x3E0);
-C_ASSERT(offsetof(CIFMinimap, m_fHeading)           == 0x3EC);
-C_ASSERT(offsetof(CIFMinimap, m_fZoom)              == 0x3FC);
-C_ASSERT(offsetof(CIFMinimap, m_fTargetZoom)        == 0x400);
-C_ASSERT(offsetof(CIFMinimap, m_fTileOffsetX)       == 0x404);
-C_ASSERT(offsetof(CIFMinimap, m_pZoomInButton)      == 0x40C);
-C_ASSERT(offsetof(CIFMinimap, m_pWorldMapButton)    == 0x414);
-C_ASSERT(offsetof(CIFMinimap, m_pAreaName)          == 0x418);
-C_ASSERT(offsetof(CIFMinimap, m_pCoordY)            == 0x420);
-C_ASSERT(offsetof(CIFMinimap, m_nRegionX)           == 0x424);
-C_ASSERT(offsetof(CIFMinimap, m_nLoadedRegionX)     == 0x42C);
-C_ASSERT(offsetof(CIFMinimap, m_bInDungeon)         == 0x434);
-C_ASSERT(offsetof(CIFMinimap, m_wLoadedRegionId)    == 0x436);
-C_ASSERT(offsetof(CIFMinimap, m_pFloorKey)          == 0x438);
+C_ASSERT(sizeof(CIFMinimap) == (sizeof(void*) == 8 ? 1352 : 0x43C));
+C_ASSERT(offsetof(CIFMinimap, m_pPartyArrowTex) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFMinimap, m_pMaskTex) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFMinimap, m_apTileTex) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFMinimap, m_pPartyTex) == (sizeof(void*) == 8 ? 1104 : 0x39C));
+C_ASSERT(offsetof(CIFMinimap, m_pApprenticeArrowTex) == (sizeof(void*) == 8 ? 1120 : 0x3A4));
+C_ASSERT(offsetof(CIFMinimap, m_pMonsterTex) == (sizeof(void*) == 8 ? 1136 : 0x3AC));
+C_ASSERT(offsetof(CIFMinimap, m_pOtherPlayerTex) == (sizeof(void*) == 8 ? 1160 : 0x3B8));
+C_ASSERT(offsetof(CIFMinimap, m_pQuestArrowTex) == (sizeof(void*) == 8 ? 1176 : 0x3C0));
+C_ASSERT(offsetof(CIFMinimap, m_pHuntingPointTex) == (sizeof(void*) == 8 ? 1200 : 0x3CC));
+C_ASSERT(offsetof(CIFMinimap, m_listTileNames) == (sizeof(void*) == 8 ? 1208 : 0x3D0));
+C_ASSERT(offsetof(CIFMinimap, m_bInitialized) == (sizeof(void*) == 8 ? 1224 : 0x3DC));
+C_ASSERT(offsetof(CIFMinimap, m_vPlayerPos) == (sizeof(void*) == 8 ? 1228 : 0x3E0));
+C_ASSERT(offsetof(CIFMinimap, m_fHeading) == (sizeof(void*) == 8 ? 1240 : 0x3EC));
+C_ASSERT(offsetof(CIFMinimap, m_fZoom) == (sizeof(void*) == 8 ? 1256 : 0x3FC));
+C_ASSERT(offsetof(CIFMinimap, m_fTargetZoom) == (sizeof(void*) == 8 ? 1260 : 0x400));
+C_ASSERT(offsetof(CIFMinimap, m_fTileOffsetX) == (sizeof(void*) == 8 ? 1264 : 0x404));
+C_ASSERT(offsetof(CIFMinimap, m_pZoomInButton) == (sizeof(void*) == 8 ? 1272 : 0x40C));
+C_ASSERT(offsetof(CIFMinimap, m_pWorldMapButton) == (sizeof(void*) == 8 ? 1288 : 0x414));
+C_ASSERT(offsetof(CIFMinimap, m_pAreaName) == (sizeof(void*) == 8 ? 1296 : 0x418));
+C_ASSERT(offsetof(CIFMinimap, m_pCoordY) == (sizeof(void*) == 8 ? 1312 : 0x420));
+C_ASSERT(offsetof(CIFMinimap, m_nRegionX) == (sizeof(void*) == 8 ? 1320 : 0x424));
+C_ASSERT(offsetof(CIFMinimap, m_nLoadedRegionX) == (sizeof(void*) == 8 ? 1328 : 0x42C));
+C_ASSERT(offsetof(CIFMinimap, m_bInDungeon) == (sizeof(void*) == 8 ? 1336 : 0x434));
+C_ASSERT(offsetof(CIFMinimap, m_wLoadedRegionId) == (sizeof(void*) == 8 ? 1338 : 0x436));
+C_ASSERT(offsetof(CIFMinimap, m_pFloorKey) == (sizeof(void*) == 8 ? 1344 : 0x438));
 
 // 0x00EE9AC8: the CIFMinimap runtime-class record (defined in CIFMinimap.cpp).
 extern SGWndRuntimeClass g_CIFMinimapRuntimeClass;

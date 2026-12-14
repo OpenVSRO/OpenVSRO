@@ -18,5 +18,5 @@ public:
     int m_nValue;   // +0x28
 };
 
-C_ASSERT(offsetof(BUFF_ITEM, m_nValue) == 0x28);
-C_ASSERT(sizeof(BUFF_ITEM) == 0x2C);
+C_ASSERT(offsetof(BUFF_ITEM, m_nValue) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(sizeof(BUFF_ITEM) == (sizeof(void*) == 8 ? 64 : 0x2C));

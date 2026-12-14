@@ -186,6 +186,7 @@ void CServiceManagerProcess::OnMsg_7001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             return;
         }
     }
+    LogPrintf(0x2000000, "SMC login rejected: reason=%u protocol=%lu", unsigned(byError), dwVersion);
     WriteByte(pReply, 2);
     pReply->Write(&byError, 1);
     pReply->SendTo(pMsg->m_dwSessionID, FALSE);
@@ -482,9 +483,8 @@ void CServiceManagerProcess::OnMsg_7303(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     CERT_DATA_GROUP* pGroup = CertData_FindGroupLocked(byID);
     if (pGroup)
     {
-        // The name is passed for "%d" (the log shows its address).
         WriteLog(pMsg->m_dwSessionID, 12,
-                 "Delete Security Description Group REQ : ID[%d] Name[%d]", byID, pGroup->szName);
+                 "Delete Security Description Group REQ : ID[%d] Name[%.32s]", byID, pGroup->szName);
     }
     CDBQuery query;
     InitQuery(&query);
@@ -620,8 +620,7 @@ void CServiceManagerProcess::OnMsg_7403(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
     SM_USER_RECORD rec;
     *pMsg >> rec;
-    // The account name is passed for "%d" (the log shows its address).
-    WriteLog(pMsg->m_dwSessionID, 12, "Modify User REQ : ID[%d] User_ID[%d]", rec.dwID,
+    WriteLog(pMsg->m_dwSessionID, 12, "Modify User REQ : ID[%d] User_ID[%.128s]", rec.dwID,
              rec.szUserID);
     CDBQuery query;
     InitQuery(&query);

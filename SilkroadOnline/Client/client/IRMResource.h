@@ -48,8 +48,8 @@ struct SIRMResource
     SIRMAnimation*  m_pAnimation;       // +F4 only for m_dwStyle 512; deleted by CIRMManager::Clear
 };
 
-C_ASSERT(offsetof(SIRMResource, m_wstrText) == 0x6C);
-C_ASSERT(offsetof(SIRMResource, m_dwFontColor) == 0x90);
-C_ASSERT(offsetof(SIRMResource, m_wstrHelpString) == 0xB4);
-C_ASSERT(offsetof(SIRMResource, m_pAnimation) == 0xF4);
-C_ASSERT(sizeof(SIRMResource) == 0xF8);
+C_ASSERT(offsetof(SIRMResource, m_wstrText) == (sizeof(void*) == 8 ? 120 : 0x6C));
+C_ASSERT(offsetof(SIRMResource, m_dwFontColor) == (sizeof(void*) == 8 ? 160 : 0x90));
+C_ASSERT(offsetof(SIRMResource, m_wstrHelpString) == (sizeof(void*) == 8 ? 208 : 0xB4));
+C_ASSERT(offsetof(SIRMResource, m_pAnimation) == (sizeof(void*) == 8 ? 280 : 0xF4));
+C_ASSERT(sizeof(SIRMResource) == (sizeof(void*) == 8 ? 288 : 0xF8));

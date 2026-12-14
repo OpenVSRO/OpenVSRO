@@ -35,7 +35,7 @@ public:
     // NORM_IGNOREKANATYPE), the player enters (nEnter 1: AddOccupant) or leaves (RemoveOccupant)
     // the occupants of his team. dwArg2 is an object with the code name (std::string) at +0x20;
     // its class is not identified yet (the caller of the arenas' slot 9 is in a later chunk).
-    virtual void Slot09(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3);          // 9 (0x6632A0)
+    virtual void Slot09(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3);          // 9 (0x6632A0)
 
     // sub_663040 (team in al; arena, JID pushed): the JID joins the occupants of the team; a JID
     // that is there logs "%d User Already in OccupyZone", a team above 1 "Invalid Team
@@ -52,10 +52,10 @@ public:
     std::string         m_strZoneName;      // +7C the occupy zone (code name)
 };
 
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoOccupy, m_alistOccupant) == 0x60);
+C_ASSERT(FIELD_OFFSET(CBattleArenaInfoOccupy, m_alistOccupant) == (sizeof(void*) == 8 ? 128 : 0x60));
 
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoOccupy, m_byUpdateCount) == 0x78);
+C_ASSERT(FIELD_OFFSET(CBattleArenaInfoOccupy, m_byUpdateCount) == (sizeof(void*) == 8 ? 160 : 0x78));
 
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoOccupy, m_strZoneName) == 0x7C);
+C_ASSERT(FIELD_OFFSET(CBattleArenaInfoOccupy, m_strZoneName) == (sizeof(void*) == 8 ? 168 : 0x7C));
 
-C_ASSERT(sizeof(CBattleArenaInfoOccupy) == 0x98);
+C_ASSERT(sizeof(CBattleArenaInfoOccupy) == (sizeof(void*) == 8 ? 200 : 0x98));

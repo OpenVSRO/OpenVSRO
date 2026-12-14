@@ -1,4 +1,5 @@
 #include "SR_GameServer/Quest/SummonScrollEvent.h"
+#include "EngineCommon/EngineMath.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +18,7 @@
 #include "SR_GameServer/GObjPC.h"
 #include "SR_GameServer/MapFind.h"
 #include "SR_GameServer/QuestGameServer.h"
-#include "SR_GameServer/Quest/NormalEvent.h"    // g_pEventGameServer, g_szQuestDebugText
+#include "SR_GameServer/Quest/NormalEvent.h"    // g_pEventGameServer
 
 // SummonScrollEvent.cpp: CSummonScrollEvent (0x933560 .. 0x934DA0).
 
@@ -102,7 +103,7 @@ C_ASSERT(sizeof(s_apszStrongMob) / sizeof(s_apszStrongMob[0]) == 81);
 
 inline void SendEventMessage(IGObj* pPlayer, const char* pszText)
 {
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszText, 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)pszText, 1, 0);
 }
 
 // The summon loop of sub_933EE0 / sub_934470: a random angle (whole radians, 0 .. 6) and a
@@ -114,7 +115,7 @@ void SpawnAround(const DWORD* pdwWorldInstance, DWORD dwRefObjID, DWORD dwAI,
     for (int i = nCount; i > 0; --i)
     {
         float fRand = (float)((double)rand() / 32767.0);
-        float fAngle = (float)(fRand * 6.283185482025146 + 0.0);
+        float fAngle = (float)(fRand * EngineAngle::TwoPi + 0.0);
         fRand = (float)((double)rand() / 32767.0);
         float fRadius = (float)(fRand * 80.0 + 20.0);
         GOBJ_PLACE place;
@@ -139,7 +140,7 @@ int CSummonScrollEvent::Slot04()
 }
 
 // vf02. The handlers are called, not jumped to; eax is their result.
-int CSummonScrollEvent::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer)
+int CSummonScrollEvent::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer)
 {
     IGObj* pObj = (IGObj*)(DWORD_PTR)dwArg1;
     IGObj* pPlayer = (IGObj*)(DWORD_PTR)dwPlayer;
@@ -161,10 +162,11 @@ int CSummonScrollEvent::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DW
     case 28:
         return OnEvent28(pObj, 28, nKind, pPlayer);
     default:
+        static char s_szSummonDebugText[0x400];  // 0xD6D180
         BSAssertFail();
-        StringCchPrintfA(g_szQuestDebugText, 0x400, "UNHANDLED QUEST EVENT!! EVENTID[%d]",
-                         dwEvent);
-        OutputDebugStringA(g_szQuestDebugText);
+        StringCchPrintfA(s_szSummonDebugText, sizeof(s_szSummonDebugText),
+                         "UNHANDLED QUEST EVENT!! EVENTID[%d]", dwEvent);
+        OutputDebugStringA(s_szSummonDebugText);
         // eax is what OutputDebugStringA left.
         return 0;
     }
@@ -215,10 +217,10 @@ int CSummonScrollEvent::OnEvent04(IGObj* pObj, int nEvent, int nKind, IGObj* pPl
 int CSummonScrollEvent::OnAccepted(CGObjPC* pPC)
 {
     IGObj* pObj = pPC;
-    DWORD* pData = (DWORD*)(DWORD_PTR)pObj->GetVolatileEventData(m_dwID);
-    pData[0] = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, m_dwID, 4);
-    int nResult = (int)(DWORD_PTR)pObj->RegisterEventHandler(1, m_dwID, 21);
-    pData[3] = (DWORD)nResult;
+    DWORD_PTR* pData = (DWORD_PTR*)(DWORD_PTR)pObj->GetVolatileEventData(m_dwID);
+    pData[0] = (DWORD_PTR)pObj->RegisterEventHandler(1, m_dwID, 4);
+    INT_PTR nResult = (INT_PTR)pObj->RegisterEventHandler(1, m_dwID, 21);
+    pData[3] = (DWORD_PTR)nResult;
     return nResult;
 }
 
@@ -325,7 +327,7 @@ int CSummonScrollEvent::OnEvent06(IGObj* pObj, int nEvent, int nKind, IGObj* pPl
         CReferenceData* pRef = GetSingleton_CGameReferenceData();
         int nGold = pRef->m_MagicOpt.PickDropGold(byLevel);
         if (nGold > 0)
-            pObj->ForceDropItem((DWORD_PTR)"ITEM_ETC_GOLD_03", (DWORD)(4 * nGold),
+            pObj->ForceDropItem((DWORD_PTR)"ITEM_ETC_GOLD_03", 4u * (DWORD)nGold,
                                 pPlayer->GetGameID(), 0, 1, 0, 0, 0);
     }
     int nIndex = PickPayItemIndex();

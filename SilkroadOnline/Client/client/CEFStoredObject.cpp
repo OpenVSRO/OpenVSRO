@@ -8,6 +8,7 @@
 #include "CEEMemSaveArchive.h"
 #include "EFGlobal.h"         // ReleaseEFAnimation
 #include "IEESaveArchive.h"
+#include "EESerialize.h"
 #include "SEERuntimeClass.h"
 #include "SEETypeRegistry.h"
 #include "SEFControllerRegistry.h"
@@ -181,11 +182,11 @@ void CEFStoredObject::LoadPrograms(CJArchiveFm* pArchive)
 {
     CJArchiveFm& archive = *pArchive;
     archive >> m_globalData;
-    archive >> m_beginProgram;
-    archive >> m_emitProgram;
-    archive >> m_updateProgram;
-    archive >> m_extinctCommand;
-    archive >> m_transformProgram;
+    archive >> static_cast<CEESourceList&>(m_beginProgram);
+    archive >> static_cast<CEESourceList&>(m_emitProgram);
+    archive >> static_cast<CEESourceList&>(m_updateProgram);
+    archive >> static_cast<CEESource&>(m_extinctCommand);
+    archive >> static_cast<CEESourceList&>(m_transformProgram);
     archive.ReadValue(m_bResolveMatrix);
     archive.ReadValue(m_bSavePosition);
     archive.ReadValue(m_nPositionTransformDepth);
@@ -194,11 +195,11 @@ void CEFStoredObject::LoadPrograms(CJArchiveFm* pArchive)
     archive.ReadValue(m_bConcatenateExtraMatrix);
     archive.ReadValue(m_nPositionAnchorDepth);
     archive.ReadValue(m_bComposeMatrix130);
-    archive >> m_viewCommand;
+    archive >> static_cast<CEESource&>(m_viewCommand);
     CJArchiveFm& rest = archive >> m_renderData;
-    rest >> m_renderCommand;
-    rest >> m_frameProgram;
-    rest >> m_userProgram;
+    rest >> static_cast<CEESource&>(m_renderCommand);
+    rest >> static_cast<CEESourceList&>(m_frameProgram);
+    rest >> static_cast<CEESourceList&>(m_userProgram);
 }
 
 // 0xCC18F0
@@ -241,7 +242,7 @@ void CEFStoredObject::Load(CJArchiveFm* pArchive)
     CEFStoredObject::Reset();
 
     DWORD dwControllerBlockSize;
-    pArchive->ReadValue(dwControllerBlockSize);
+    ReadEffectBytes(*pArchive, &dwControllerBlockSize, sizeof(dwControllerBlockSize));
     if (g_bEFControllerMode)
     {
         pArchive->ReadString(m_name);
@@ -277,14 +278,29 @@ void CEFStoredObject::Load(CJArchiveFm* pArchive)
     }
     else
     {
-        pArchive->Flush();
-        pArchive->m_pFileManager->Seek(pArchive->m_hFile, dwControllerBlockSize, FILE_CURRENT);
+        IFileManager* pFile = pArchive->m_pFileManager;
+        DWORD highSize = 0;
+        const DWORD size = pFile->GetFileSize(pArchive->m_hFile, &highSize);
+        const DWORD physicalPosition = pFile->Seek(pArchive->m_hFile, 0, FILE_CURRENT);
+        const size_t nBuffered = pArchive->m_pEnd - pArchive->m_pCur;
+        if (highSize || size == INVALID_FILE_SIZE || physicalPosition == INVALID_SET_FILE_POINTER
+            || physicalPosition > size || nBuffered > physicalPosition
+            || dwControllerBlockSize > size - (physicalPosition - nBuffered))
+        {
+            char details[192];
+            sprintf_s(details, sizeof(details), "effect controller block exceeds archive: block=%lu size=%lu physical=%lu buffered=%Iu",
+                      dwControllerBlockSize, size, physicalPosition, nBuffered);
+            throw std::invalid_argument(details);
+        }
+        pArchive->Skip(static_cast<int>(dwControllerBlockSize));
     }
 
     LoadPrograms(pArchive);
 
     int nChildren;
-    pArchive->ReadValue(nChildren);
+    ReadEffectBytes(*pArchive, &nChildren, sizeof(nChildren));
+    if (nChildren < 0)
+        throw std::invalid_argument("negative particle child count");
     for (; nChildren; --nChildren)
     {
         CEFStoredObject* pChild = Allocate();

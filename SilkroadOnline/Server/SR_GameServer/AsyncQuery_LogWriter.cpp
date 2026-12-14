@@ -165,10 +165,17 @@ _LogItem::_LogItem()
 
 void _LogItem::MakeQuery(std::string* pstrQuery)
 {
+    LARGE_INTEGER serial;
+    serial.LowPart = m_dwSerialLow;
+    serial.HighPart = static_cast<LONG>(m_dwSerialHigh);
+    LARGE_INTEGER gold;
+    gold.LowPart = m_dwGoldLow;
+    gold.HighPart = static_cast<LONG>(m_dwGoldHigh);
     FormatLogQuery(pstrQuery,
                    "{CALL _ADDLOGITEM (%d,%d,%I64d,%d, %u,%u,%u,%u, '%s','%s', %I64d)}",
-                   m_dwCharID, m_dwRefItemID, m_dwSerialLow, m_dwSerialHigh, m_dwData, m_abyStorageOpFromTo[0], m_abyStorageOpFromTo[1], m_abyStorageOpFromTo[2],
-                   m_abyStorageOpFromTo[3], m_strPos.c_str(), m_strDesc.c_str(), m_dwGoldLow, m_dwGoldHigh);
+                   m_dwCharID, m_dwRefItemID, serial.QuadPart, m_dwData,
+                   m_abyStorageOpFromTo[0], m_abyStorageOpFromTo[1], m_abyStorageOpFromTo[2],
+                   m_abyStorageOpFromTo[3], m_strPos.c_str(), m_strDesc.c_str(), gold.QuadPart);
 }
 
 void _LogItem::Reset()

@@ -101,14 +101,14 @@ private:
     CIFPartySlot& operator=(const CIFPartySlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPartySlot) == 0x39C);
-C_ASSERT(offsetof(CIFPartySlot, m_dwPlayerId)   == 0x370);
-C_ASSERT(offsetof(CIFPartySlot, m_pName)        == 0x378);
-C_ASSERT(offsetof(CIFPartySlot, m_pFrame)       == 0x380);
-C_ASSERT(offsetof(CIFPartySlot, m_pHPGauge)     == 0x388);
-C_ASSERT(offsetof(CIFPartySlot, m_pFace)        == 0x390);
-C_ASSERT(offsetof(CIFPartySlot, m_pBanButton)   == 0x394);
-C_ASSERT(offsetof(CIFPartySlot, m_bLocalPlayer) == 0x398);
+C_ASSERT(sizeof(CIFPartySlot) == (sizeof(void*) == 8 ? 1096 : 0x39C));
+C_ASSERT(offsetof(CIFPartySlot, m_dwPlayerId) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFPartySlot, m_pName) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFPartySlot, m_pFrame) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFPartySlot, m_pHPGauge) == (sizeof(void*) == 8 ? 1056 : 0x388));
+C_ASSERT(offsetof(CIFPartySlot, m_pFace) == (sizeof(void*) == 8 ? 1072 : 0x390));
+C_ASSERT(offsetof(CIFPartySlot, m_pBanButton) == (sizeof(void*) == 8 ? 1080 : 0x394));
+C_ASSERT(offsetof(CIFPartySlot, m_bLocalPlayer) == (sizeof(void*) == 8 ? 1088 : 0x398));
 
 // 0x00EEADF0: the CIFPartySlot runtime-class record (defined in CIFPartySlot.cpp).
 extern SGWndRuntimeClass g_CIFPartySlotRuntimeClass;

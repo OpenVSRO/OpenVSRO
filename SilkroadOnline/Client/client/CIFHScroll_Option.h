@@ -80,10 +80,10 @@ private:
     CIFHScroll_Option& operator=(const CIFHScroll_Option&); // not defined
 };
 
-C_ASSERT(sizeof(CIFHScroll_Option) == 0x3B8);
-C_ASSERT(offsetof(CIFHScroll_Option, m_pDecrementButton) == 0x3AC);
-C_ASSERT(offsetof(CIFHScroll_Option, m_pIncrementButton) == 0x3B0);
-C_ASSERT(offsetof(CIFHScroll_Option, m_pThumbButton)     == 0x3B4);
+C_ASSERT(sizeof(CIFHScroll_Option) == (sizeof(void*) == 8 ? 1112 : 0x3B8));
+C_ASSERT(offsetof(CIFHScroll_Option, m_pDecrementButton) == (sizeof(void*) == 8 ? 1088 : 0x3AC));
+C_ASSERT(offsetof(CIFHScroll_Option, m_pIncrementButton) == (sizeof(void*) == 8 ? 1096 : 0x3B0));
+C_ASSERT(offsetof(CIFHScroll_Option, m_pThumbButton) == (sizeof(void*) == 8 ? 1104 : 0x3B4));
 
 // 0x00EEAFD8: the CIFHScroll_Option runtime-class record (defined in CIFHScroll_Option.cpp).
 extern SGWndRuntimeClass g_CIFHScroll_OptionRuntimeClass;

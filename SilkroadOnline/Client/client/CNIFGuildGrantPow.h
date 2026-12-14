@@ -103,12 +103,12 @@ private:
     CNIFGuildGrantPow& operator=(const CNIFGuildGrantPow&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFGuildGrantPow) == 0x388);
-C_ASSERT(offsetof(CNIFGuildGrantPow, m_pScrollBar)   == 0x348);
-C_ASSERT(offsetof(CNIFGuildGrantPow, m_listSlots)    == 0x34C);
-C_ASSERT(offsetof(CNIFGuildGrantPow, m_vecSlots)     == 0x358);
-C_ASSERT(offsetof(CNIFGuildGrantPow, m_vecMemberIds) == 0x368);
-C_ASSERT(offsetof(CNIFGuildGrantPow, m_vecRights)    == 0x378);
+C_ASSERT(sizeof(CNIFGuildGrantPow) == (sizeof(void*) == 8 ? 1064 : 0x388));
+C_ASSERT(offsetof(CNIFGuildGrantPow, m_pScrollBar) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFGuildGrantPow, m_listSlots) == (sizeof(void*) == 8 ? 976 : 0x34C));
+C_ASSERT(offsetof(CNIFGuildGrantPow, m_vecSlots) == (sizeof(void*) == 8 ? 992 : 0x358));
+C_ASSERT(offsetof(CNIFGuildGrantPow, m_vecMemberIds) == (sizeof(void*) == 8 ? 1016 : 0x368));
+C_ASSERT(offsetof(CNIFGuildGrantPow, m_vecRights) == (sizeof(void*) == 8 ? 1040 : 0x378));
 
 // 0x00EE8690: the CNIFGuildGrantPow runtime-class record (defined in CNIFGuildGrantPow.cpp).
 struct SGWndRuntimeClass;

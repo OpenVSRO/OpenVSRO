@@ -140,7 +140,7 @@ void* CNIFOpenMarketSearchWnd::GetSharedDispatchMetadata()
 // slot 4 (0x5E7890)
 int CNIFOpenMarketSearchWnd::ReturnMinusOneForArgument(void* pId)
 {
-    unsigned int nId = (unsigned int)pId;
+    const UINT_PTR nId = reinterpret_cast<UINT_PTR>(pId);
     if ( nId < CONTROL_FIRST_ROW || nId > CONTROL_FIRST_ROW + SLOT_COUNT - 1 )
         return -1;
     return CONTROL_FIRST_ROW;

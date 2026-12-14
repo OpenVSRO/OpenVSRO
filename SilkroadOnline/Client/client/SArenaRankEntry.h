@@ -16,6 +16,6 @@ struct SArenaRankEntry
     DWORD    dwPoints;          // +0x04 0: the line (and the following ones) are not shown
     LWString strName;           // +0x08
 };
-C_ASSERT(sizeof(SArenaRankEntry) == 0x24);
+C_ASSERT(sizeof(SArenaRankEntry) == (sizeof(void*) == 8 ? 40 : 0x24));
 C_ASSERT(offsetof(SArenaRankEntry, dwPoints) == 0x04);
 C_ASSERT(offsetof(SArenaRankEntry, strName)  == 0x08);

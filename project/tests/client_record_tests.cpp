@@ -10,6 +10,9 @@
 #include "SilkroadOnline/Client/client/SLight.h"
 #include "SilkroadOnline/Client/client/CRTDunBlock.h"
 #include "GFXFileManager/JArchiveFm.h"
+#include "project/compat/prim_file_header.h"
+#include "project/compat/quest_counter_format.h"
+#include "project/compat/client_message_dispatch.h"
 #include "Common/Framework/LauncherHandle.h"
 #include "SilkroadOnline/Client/client/CEERefObject.h"
 #include "SilkroadOnline/Client/client/CEELinkedList.h"
@@ -24,6 +27,10 @@
 #include "SilkroadOnline/Client/client/CDungeonObj.h"
 #include "SilkroadOnline/Client/client/CRTMesh.h"
 #include "SilkroadOnline/Client/client/CRTGeometry.h"
+#include "SilkroadOnline/Client/client/SIFListItem.h"
+#include "SilkroadOnline/Client/client/SGInterfaceValuePair.h"
+#include "SilkroadOnline/Client/client/SStateHandlerSlot.h"
+#include "SilkroadOnline/Client/client/SIFTextBoxLine.h"
 
 #include "SilkroadOnline/Client/client/SMsgMap.h"
 #include "SilkroadOnline/Client/client/SGWndRuntimeClass.h"
@@ -50,6 +57,45 @@
 #include "SilkroadOnline/Client/client/IInterfaceControl.h"
 #include "SilkroadOnline/Client/client/CObjChild.h"
 #include "gfx/gfxmainframe/ETime.h"
+
+#include "SilkroadOnline/Client/client/CGFontTexture.h"
+#include "SilkroadOnline/Client/client/CNGFontTexture.h"
+#include "SilkroadOnline/Client/client/CTextBoard.h"
+#include "SilkroadOnline/Client/client/CNIFTextBoard.h"
+#include "SilkroadOnline/Client/client/CNGFontCharManager.h"
+#include "SilkroadOnline/Client/client/CGFontCharManager.h"
+#include "SilkroadOnline/Client/client/STextureLoadRequest.h"
+
+#include "SilkroadOnline/Client/client/IModData.h"
+#include "SilkroadOnline/Client/client/CRTMod.h"
+#include "SilkroadOnline/Client/client/CRTSocket.h"
+#include "SilkroadOnline/Client/client/CTextureRuntime.h"
+#include "SilkroadOnline/Client/client/SEESourceRecord.h"
+#include "SilkroadOnline/Client/client/SHostileGuildInfo.h"
+#include "SilkroadOnline/Client/client/SHostileGuildWar.h"
+#include "SilkroadOnline/Client/client/SPartyMember.h"
+#include "SilkroadOnline/Client/client/SPartyInfo.h"
+#include "SilkroadOnline/Client/client/CPartyRegData.h"
+#include "SilkroadOnline/Client/client/CPartyRegDataMgr.h"
+#include "SilkroadOnline/Client/client/SMentorRegPacket.h"
+#include "SilkroadOnline/Client/client/SMentorRegEntry.h"
+#include "SilkroadOnline/Client/client/CIFTDocument.h"
+#include "SilkroadOnline/Client/client/SClientSettings.h"
+#include "SilkroadOnline/Client/client/CFTPRuntimeTexture.h"
+#include "SilkroadOnline/Client/client/SGuildRecord.h"
+#include "SilkroadOnline/Client/client/CGuildManager.h"
+#include "SilkroadOnline/Client/client/AsyncRequestQueue.h"
+
+#include "SilkroadOnline/Client/client/CProcess.h"
+#include "SilkroadOnline/Client/client/CMsgHooker.h"
+#include "SilkroadOnline/Client/client/CControler.h"
+#include "SilkroadOnline/Client/client/CRTSkeleton.h"
+#include "SilkroadOnline/Client/client/CModDataSet.h"
+#include "SilkroadOnline/Client/client/CModPalette.h"
+#include "SilkroadOnline/Client/client/CRTModPalette.h"
+#include "SilkroadOnline/Client/client/D3DDeviceCombo.h"
+#include "SilkroadOnline/Client/client/D3DDeviceInfo.h"
+#include "SilkroadOnline/Client/client/D3DAdapterInfo.h"
 
 const char* MsgStreamCurrentProcessName() { return "client_record_tests"; }
 void BSDebugOutput(const char*, ...) {}
@@ -160,6 +206,14 @@ struct MessageRight {
     virtual ~MessageRight() {}
     int right;
     int ReadValue() { return right; }
+    UINT_PTR firstArgument;
+    UINT_PTR secondArgument;
+    int CaptureArguments(UINT_PTR first, UINT_PTR second)
+    {
+        firstArgument = first;
+        secondArgument = second;
+        return 1;
+    }
 };
 struct MessageDerived : MessageLeft, MessageRight {};
 
@@ -178,11 +232,130 @@ static void CheckMessageHandler()
     SMsgMapHandler direct = MsgMapHandlerFromPointer(&MessageRight::ReadValue);
     Require(direct.nThisAdjust == 0 && reinterpret_cast<Invoke>(direct.pfn)(static_cast<MessageRight*>(&object))
             == object.right, "single-inheritance callbacks retain a zero adjustment");
+    UINT_PTR address = 0x56789ABC;
+#ifdef _WIN64
+    address |= 0x1234000000000000ui64;
+#endif
+    typedef int (MessageDerived::*ArgumentMember)(UINT_PTR, UINT_PTR);
+    ArgumentMember capture = static_cast<ArgumentMember>(&MessageRight::CaptureArguments);
+    SMsgMapEntry entry = {};
+    entry.nSig = MSGSIG_V_WPARAM_LPARAM;
+    entry.handler = MsgMapHandlerFromPointer(capture);
+    MSG message = {};
+    message.wParam = address;
+    message.lParam = static_cast<LPARAM>(address + 8);
+    Require(DispatchNativeClientMessage(&object, 0, &entry, &message) == 1
+            && object.firstArgument == address && object.secondArgument == address + 8,
+            "production dispatcher retains native WPARAM/LPARAM and the this adjustment");
+    entry.nSig = MSGSIG_I_MESSAGE_HWND;
+    message.message = 0x1234;
+    message.hwnd = reinterpret_cast<HWND>(address);
+    Require(DispatchNativeClientMessage(&object, 0, &entry, &message) == 1
+            && object.firstArgument == 0x1234 && object.secondArgument == address,
+            "production dispatcher retains native window handles");
+    const UINT_PTR notification[] = { address, address + 16 };
+    entry.nCode = 2;
+    entry.nCommand = 1;
+    Require(DispatchNativeClientMessage(&object, 0, &entry,
+                reinterpret_cast<const MSG*>(notification)) == 1
+            && object.firstArgument == address + 16 && object.secondArgument == address,
+            "scrollbar notifications preserve both native pointers");
 }
+
+extern "C" int TestVorbisRounding(void);
 
 int main()
 {
+    const DWORD counters[] = {12, 345, 0xFFFFFFFF};
+    wchar_t objective[64] = {};
+    Require(FormatQuestCounters(objective, 64, L"%u/%u (%d)", counters, 3) > 0
+            && wcscmp(objective, L"12/345 (-1)") == 0,
+            "quest text expands consecutive DWORD counters using native varargs slots");
+    DWORD_PTR address = 0x56789ABC;
+#ifdef _WIN64
+    address |= 0x1234000000000000ui64;
+#endif
+    SGInterfaceValuePair queued = {123, static_cast<INT_PTR>(address)};
+    Require(queued.nFirst == 123 && static_cast<DWORD_PTR>(queued.nSecond) == address,
+            "queued UI actions retain native item addresses and fixed-width action IDs");
+    SStateHandlerSlot state = {};
+    state.byState = 10;
+    state.nParam = static_cast<INT_PTR>(address);
+    state.dwData0C = 200;
+    state.nTimer = -1;
+    SStateHandlerSlot copiedState = state;
+    Require(copiedState.byState == 10 && copiedState.nParam == static_cast<INT_PTR>(address)
+            && copiedState.dwData0C == 200 && copiedState.nTimer == -1,
+            "character state slots retain native animation handles beside scalar state and timers");
+    SIFListItem row;
+    row.dwData = address;
+    row.dwColor = 0xAABBCCDD;
+    SIFListItem copiedRow = row;
+    Require(copiedRow.dwData == address && copiedRow.dwColor == 0xAABBCCDD,
+            "list rows copy native data addresses without changing color fields");
+    SIFTextBoxLine dialogLine;
+    dialogLine.strText.assign(L"Quest option");
+    dialogLine.dwData = address;
+    dialogLine.dwColor = 0xAABBCCDD;
+    dialogLine.dw30 = address + 8;
+    SIFTextBoxLine copiedDialog = dialogLine;
+    Require(copiedDialog.dwData == address && copiedDialog.dw30 == address + 8
+            && copiedDialog.dwColor == 0xAABBCCDD && copiedDialog.strText == L"Quest option",
+            "NPC dialog lines retain native option and font addresses with their text and color");
+    SCRTGeometryCacheElem cache;
+    cache.valuesA[7] = address;
+    cache.valuesB[7] = address + 8;
+    Require(cache.valuesA.find(7)->second == address
+            && cache.valuesB.find(7)->second == address + 8,
+            "geometry caches retain independent native animation and modifier addresses");
     CheckMessageHandler();
+    Require(TestVorbisRounding() != 0, "Vorbis conversion preserves nearest-even rounding for positive and negative samples");
+    {
+        const char* headers[] = { "JMXVBMT 0102", "JMXVBMS 0110", "JMXVBSK 0101", "JMXVBAN 0102" };
+        for (DWORD format = 0; format < 4; ++format)
+        {
+            CJArchiveFm archive;
+            memcpy(archive.m_abBuffer, headers[format], 12);
+            archive.m_pCur = archive.m_abBuffer;
+            archive.m_pEnd = archive.m_abBuffer + 12;
+            Require(ReadPrimFileHeader(&archive, format) && archive.m_pCur == archive.m_pEnd,
+                    "primitive header reads exactly 12 bytes through the real native archive");
+            archive.m_abBuffer[11] ^= 1;
+            archive.m_pCur = archive.m_abBuffer;
+            Require(!ReadPrimFileHeader(&archive, format), "primitive header rejects an incompatible resource version");
+        }
+    }
+    {
+        IModData source, restored;
+        source.m_header = 0x12345678;
+        source.m_value = 1.5f;
+        source.m_word1 = 1; source.m_word2 = 2; source.m_word3 = 3;
+        source.m_word4 = 4; source.m_word5 = 0x88776655;
+        source.m_byte1 = 0x11; source.m_byte2 = 0x22;
+        source.m_byte3 = 0x33; source.m_byte4 = 0x44;
+        CJArchiveFm archive;
+        archive.m_bWrite = true;
+        archive.m_pCur = archive.m_abBuffer;
+        source.Serialize(&archive);
+        const BYTE expected[] = {
+            0x78,0x56,0x34,0x12, 0,0,0xC0,0x3F,
+            1,0,0,0, 2,0,0,0, 3,0,0,0, 4,0,0,0,
+            0x55,0x66,0x77,0x88, 0x11,0x22,0x33,0x44
+        };
+        Require(archive.m_pCur - archive.m_abBuffer == sizeof(expected) &&
+                memcmp(archive.m_abBuffer, expected, sizeof(expected)) == 0,
+                "modifier uses the real native archive and retains its exact 32-byte file encoding");
+        archive.m_bWrite = false;
+        archive.m_pEnd = archive.m_pCur;
+        archive.m_pCur = archive.m_abBuffer;
+        archive.ReadValue(restored.m_header);
+        restored.DeserializePayload(&archive);
+        Require(restored.m_header == source.m_header && restored.m_value == 1.5f &&
+                restored.m_word1 == 1 && restored.m_word5 == source.m_word5 &&
+                restored.m_byte1 == 0x11 && restored.m_byte4 == 0x44 &&
+                archive.m_pCur == archive.m_pEnd, "modifier production reader consumes exactly one resource record");
+    }
+
     {
         CObj object;
         Require(object.GetClassMetadataValue() == NULL && object.IsExactKindOf(&g_CObjRuntimeClass),

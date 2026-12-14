@@ -92,7 +92,7 @@ struct COS_EXP_SHARE
     DWORD           dwTopDamage;    // +14
 };
 
-typedef std::map<DWORD, COS_EXP_SHARE> COSExpShareMap;
+typedef std::map<void*, COS_EXP_SHARE> COSExpShareMap;
 
 // 0x30C9 kind 3 to the owner: the experience the pet got and its source.
 void SendExpChange(CGObjCOS_GoldPet* pPet, __int64 nExp, DWORD dwSource)
@@ -408,19 +408,16 @@ WORD CGObjCOS_Pet::SelectPickReceiver(CGItem* pItem, STORAGE_UPDATE* pUpdate)
         DWORD dwJID = CParty::RotateMembers(pParty);
         if (!dwJID)
             break;
-        pReceiver = (CGObjChar*)CGame::FindPCByJID(dwJID);
-        if (!pReceiver)
-            continue;
-        // BUG(GS-631): a member that is not alive or in another world stays the candidate.
-        if (pReceiver->GetLifeState() != 1)
+        CGObjChar* pCandidate = (CGObjChar*)CGame::FindPCByJID(dwJID);
+        if (!pCandidate || pCandidate->GetLifeState() != 1)
             continue;
         GOBJ_POSITION ownerWorld;
         GOBJ_POSITION receiverWorld;
         const GOBJ_POSITION* pOwnerWorld = m_pOwner->GetWorldID(&ownerWorld);
-        if (*(const DWORD*)pReceiver->GetWorldID(&receiverWorld) != *(const DWORD*)pOwnerWorld)
+        if (*(const DWORD*)pCandidate->GetWorldID(&receiverWorld) != *(const DWORD*)pOwnerWorld)
             continue;
 
-        const GOBJ_PLACE& receiverPlace = pReceiver->GetPlace();
+        const GOBJ_PLACE& receiverPlace = pCandidate->GetPlace();
         const GOBJ_PLACE& petPlace = GetPlace();
         Vector3 vTo;
         Vector3 vFrom;
@@ -432,13 +429,15 @@ WORD CGObjCOS_Pet::SelectPickReceiver(CGItem* pItem, STORAGE_UPDATE* pUpdate)
         vFrom.z = petPlace.z;
         WORD wReceiverRegion;
         WORD wPetRegion;
-        const WORD* pReceiverRegion = pReceiver->GetRegionID(&wReceiverRegion);
+        const WORD* pReceiverRegion = pCandidate->GetRegionID(&wReceiverRegion);
         const WORD* pPetRegion = GetRegionID(&wPetRegion);
         Vector3 vOffset;
         RegionID::GetOffset(&vOffset, &vTo, &vFrom, pPetRegion, pReceiverRegion);
         if (vOffset.Length() <= 1000.0)
+        {
+            pReceiver = pCandidate;
             break;
-        pReceiver = NULL;
+        }
     }
 
     if (pReceiver && pReceiver != m_pOwner)
@@ -465,9 +464,8 @@ WORD CGObjCOS_Pet::SelectPickReceiver(CGItem* pItem, STORAGE_UPDATE* pUpdate)
 }
 
 // dwArg1: the storage request (CMsg*).
-void CGObjCOS_Pet::StorageOperation(DWORD dwArg1)
+void CGObjCOS_Pet::StorageOperation(CMsg* pMsg)
 {
-    CMsg* pMsg = (CMsg*)dwArg1;
     STORAGE_UPDATE update;
     update.Read(pMsg);
     CGObjChar* pOwner = m_pOwner;
@@ -541,7 +539,7 @@ void CGObjCOS_Pet::StorageOperation(DWORD dwArg1)
                     RegionID::GetOffset(&vOffset, &itemPlace.pos, &vFrom, pPickerRegion,
                                      &itemPlace.wRegionID);
                     float fAngle = (float)(GameMath_Atan2(vOffset.z, vOffset.x)
-                                           * 57.29578018188477);
+                                           * EngineAngle::DegreesPerRadian);
                     BYTE byAngle = (BYTE)(int)(fAngle / 360.0 * 255.0);
                     CMsg* pTurn = GameMsg_Alloc(0x3036);
                     *pTurn << m_dwGameID;
@@ -659,14 +657,14 @@ void CGObjCOS_Pet::UseItem(CMsg* pMsg)
             WORD wTID;
             dwItemTypeID = *pItem->GetTID(&wTID);
             pItem->SetItemLock(1);
-            wResult = pItem->DoJob(&nCount, pMsg, (DWORD)&dwJobArg);
+            wResult = pItem->DoJob(&nCount, pMsg, reinterpret_cast<DWORD_PTR>(&dwJobArg));
             pItem->SetItemLock(0);
             if (nCount)
             {
                 if (wResult == 1)
                     pItem->SetStockCount(nCount);
             }
-            else if (!m_pOwner->DelItem_EXT(0, bySlot, (DWORD)-1, (DWORD)&wResult, 2, 0))
+            else if (!m_pOwner->DelItem_EXT(0, bySlot, (DWORD)-1, &wResult, 2, 0))
             {
                 wResult = 0x1811;
             }
@@ -830,7 +828,8 @@ void CGObjCOS_GoldPet::Update(float fElapsed)
     m_fHungerLoss = m_fHungerLoss + fLoss;
     if (!(1.0f <= m_fHungerLoss))
         return;
-    DWORD dwLoss = (DWORD)(int)m_fHungerLoss;
+    // 0x4D5EB9 truncates to a qword and takes its low DWORD.
+    DWORD dwLoss = (DWORD)(__int64)m_fHungerLoss;
     m_fHungerLoss -= (float)dwLoss;
 
     if (dwLoss >= (WORD)pRecord->HGP)
@@ -932,7 +931,7 @@ void CGObjCOS_GoldPet::LevelUp(BYTE byOldLevel, BYTE byNewLevel)
 // nArg1: the source of the experience; dwValue / nArg3: the experience; nArg4 / nArg5: the
 // skill experience (only tested for 0). The original returns what the last call left in eax.
 BOOL CGObjCOS_GoldPet::OffsetExpPoint(int nArg1, DWORD dwValue, int nArg3, int nArg4, int nArg5,
-                                      int nArg6)
+                                      DWORD_PTR nArg6)
 {
     DWORD dwSource = (DWORD)nArg1;
     __int64 nExp = (__int64)(((unsigned __int64)(DWORD)nArg3 << 32) | dwValue);
@@ -1159,13 +1158,13 @@ CGObjChar* CGObjCOS_GoldPet::DistributeExp(DWORD_PTR dwArg1)
         }
 
         // 0x9A25C0 (named STL_tree_LowerBound_32 in the database) is a find.
-        COSExpShareMap::iterator itShare = mapShare.find((DWORD)share.pKey);
+        COSExpShareMap::iterator itShare = mapShare.find(share.pKey);
         if (itShare == mapShare.end())
         {
             share.dwDamage = dwDamage;
             share.pTop = pChar;
             share.dwTopDamage = dwDamage;
-            mapShare.insert(COSExpShareMap::value_type((DWORD)share.pKey, share));
+            mapShare.insert(COSExpShareMap::value_type(share.pKey, share));
         }
         else if (itShare->second.bParty == share.bParty && itShare->second.pKey == share.pKey)
         {
@@ -1249,9 +1248,8 @@ void CGObjCOS_SilkPet::Release()
     CGObjCOS_Pet::Release();
 }
 
-int CGObjCOS_SilkPet::CreateInventory(DWORD dwArg1)
+int CGObjCOS_SilkPet::CreateInventory(CharData* pData)
 {
-    CharData* pData = (CharData*)dwArg1;
     const RefObjChar* pRef = (const RefObjChar*)m_pRecord->m_pRefObj;
     if (!m_Inventory.Init(28, pRef->InventorySize, 2, this, &pData->m_listItem,
                           &pData->m_listBindingOption, &pData->m_listRentItemInfo,
@@ -1394,7 +1392,7 @@ int CGObjCOS_Summoned::SendOwnerEvent(DWORD dwKind)
     DWORD adwArg[2];
     adwArg[0] = dwKind;
     adwArg[1] = GObj_Cast(m_pOwner)->m_dwGameID;
-    return m_pCmdSource->OnEvent(11, (DWORD)adwArg, 0);
+    return m_pCmdSource->OnEvent(11, reinterpret_cast<DWORD_PTR>(adwArg), 0);
 }
 
 int CGObjCOS_Summoned::FollowOwner()

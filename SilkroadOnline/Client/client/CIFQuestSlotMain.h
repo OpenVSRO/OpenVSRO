@@ -144,15 +144,15 @@ private:
     CIFQuestSlotMain& operator=(const CIFQuestSlotMain&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuestSlotMain) == 0x3A0);
-C_ASSERT(offsetof(CIFQuestSlotMain, m_pQuest)             == 0x36C);
-C_ASSERT(offsetof(CIFQuestSlotMain, m_dwQuestId)          == 0x370);
-C_ASSERT(offsetof(CIFQuestSlotMain, m_bLayoutDirty)       == 0x375);
-C_ASSERT(offsetof(CIFQuestSlotMain, m_bSelected)          == 0x376);
-C_ASSERT(offsetof(CIFQuestSlotMain, m_pExpandButton)      == 0x378);
-C_ASSERT(offsetof(CIFQuestSlotMain, m_pTimeLabel)         == 0x384);
-C_ASSERT(offsetof(CIFQuestSlotMain, m_pSelectionMark)     == 0x388);
-C_ASSERT(offsetof(CIFQuestSlotMain, m_vecObjectives)      == 0x390);
+C_ASSERT(sizeof(CIFQuestSlotMain) == (sizeof(void*) == 8 ? 1096 : 0x3A0));
+C_ASSERT(offsetof(CIFQuestSlotMain, m_pQuest) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFQuestSlotMain, m_dwQuestId) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFQuestSlotMain, m_bLayoutDirty) == (sizeof(void*) == 8 ? 1021 : 0x375));
+C_ASSERT(offsetof(CIFQuestSlotMain, m_bSelected) == (sizeof(void*) == 8 ? 1022 : 0x376));
+C_ASSERT(offsetof(CIFQuestSlotMain, m_pExpandButton) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFQuestSlotMain, m_pTimeLabel) == (sizeof(void*) == 8 ? 1048 : 0x384));
+C_ASSERT(offsetof(CIFQuestSlotMain, m_pSelectionMark) == (sizeof(void*) == 8 ? 1056 : 0x388));
+C_ASSERT(offsetof(CIFQuestSlotMain, m_vecObjectives) == (sizeof(void*) == 8 ? 1072 : 0x390));
 
 // 0x00EEAF18: the CIFQuestSlotMain runtime-class record (defined in CIFQuestSlotMain.cpp).
 extern SGWndRuntimeClass g_CIFQuestSlotMainRuntimeClass;

@@ -73,25 +73,25 @@ struct SDecalObj2
 
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SDecalObj2, pTexture)       == 0x0004);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nFadeIn)        == 0x0008);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nTimeLeft)      == 0x000C);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nLifeTime)      == 0x0010);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, vPosition)      == 0x0014);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fWidth)         == 0x0020);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fHeight)        == 0x0024);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fAngle)         == 0x0028);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, dwColor)        == 0x002C);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, dw0030)         == 0x0030);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, bUVTransform)   == 0x0034);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fUOffset)       == 0x0038);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fVOffset)       == 0x003C);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fUScale)        == 0x0040);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fVScale)        == 0x0044);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, bFlipU)         == 0x0048);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, bLit)           == 0x004C);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, aVertex)        == 0x0050);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, awIndex)        == 0x1850);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nTriangleCount) == 0x1E50);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nVertexCount)   == 0x1E54);
-C_ASSERT(sizeof(SDecalObj2) == 7768);
+C_ASSERT(FIELD_OFFSET(SDecalObj2, pTexture) == (sizeof(void*) == 8 ? 8 : 0x0004));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, nFadeIn) == (sizeof(void*) == 8 ? 16 : 0x0008));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, nTimeLeft) == (sizeof(void*) == 8 ? 20 : 0x000C));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, nLifeTime) == (sizeof(void*) == 8 ? 24 : 0x0010));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, vPosition) == (sizeof(void*) == 8 ? 28 : 0x0014));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, fWidth) == (sizeof(void*) == 8 ? 40 : 0x0020));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, fHeight) == (sizeof(void*) == 8 ? 44 : 0x0024));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, fAngle) == (sizeof(void*) == 8 ? 48 : 0x0028));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, dwColor) == (sizeof(void*) == 8 ? 52 : 0x002C));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, dw0030) == (sizeof(void*) == 8 ? 56 : 0x0030));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, bUVTransform) == (sizeof(void*) == 8 ? 60 : 0x0034));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, fUOffset) == (sizeof(void*) == 8 ? 64 : 0x0038));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, fVOffset) == (sizeof(void*) == 8 ? 68 : 0x003C));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, fUScale) == (sizeof(void*) == 8 ? 72 : 0x0040));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, fVScale) == (sizeof(void*) == 8 ? 76 : 0x0044));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, bFlipU) == (sizeof(void*) == 8 ? 80 : 0x0048));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, bLit) == (sizeof(void*) == 8 ? 84 : 0x004C));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, aVertex) == (sizeof(void*) == 8 ? 88 : 0x0050));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, awIndex) == (sizeof(void*) == 8 ? 6232 : 0x1850));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, nTriangleCount) == (sizeof(void*) == 8 ? 7768 : 0x1E50));
+C_ASSERT(FIELD_OFFSET(SDecalObj2, nVertexCount) == (sizeof(void*) == 8 ? 7772 : 0x1E54));
+C_ASSERT(sizeof(SDecalObj2) == (sizeof(void*) == 8 ? 7776 : 7768));

@@ -114,6 +114,7 @@ static void RelayToMachineManager(CServiceManagerProcess* pThis, CMsg* pMsg, WOR
     pParam->dw8 = 0;
     CMsg* pRelay = NewMsg(wRelayOpcode);
     pRelay->WriteBytes(&pBody->byModuleID, 1);
+    pRelay->WriteBytes(&pBody->wID, 2); // Select the exact instance on a shared machine.
     if (!RelayMsgToBody_6008(TaskProcess(pThis->m_pTask), pRelay,
                              pBody->pMachine->wMachineManagerID, 0, 0, SMRelay_Context(pParam)))
     {
@@ -558,8 +559,9 @@ void CServiceManagerProcess::OnMsg_A310(CMsg* pMsg, DWORD, DWORD dwContext, CMas
     BroadcastToUsers(pReply);
 }
 
-void CServiceManagerProcess::OnMsg_A312(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CServiceManagerProcess::OnMsg_A312(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
+    pMsg->SkipRemaining();
 }
 
 // ---------------------------------------------------------------------------------------------

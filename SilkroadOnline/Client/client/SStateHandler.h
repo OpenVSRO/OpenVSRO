@@ -16,7 +16,7 @@ struct SStateHandler
 {
     typedef void (CICharactor::*PFN_ENTER)(int nPrevStates);
     typedef void (CICharactor::*PFN_UPDATE)();
-    typedef void (CICharactor::*PFN_ANIM_EVENT)(int nZero, int nKind, int nParam, int nExtra);
+    typedef void (CICharactor::*PFN_ANIM_EVENT)(int nZero, int nKind, INT_PTR nParam, INT_PTR nExtra);
     typedef void (CICharactor::*PFN_LEAVE)();
 
     PFN_ENTER      pfnEnter;        // +0x00 TryEnterState, with the active states before the entry (may be NULL)
@@ -32,11 +32,11 @@ struct SStateHandler
 // The state table (16 entries; defined with the handlers).
 extern SStateHandler g_aStateHandlers[16];   // 0x00EC5FB8
 
-C_ASSERT(sizeof(SStateHandler::PFN_UPDATE) == 8);
-C_ASSERT(sizeof(SStateHandler) == 0x28);
-C_ASSERT(offsetof(SStateHandler, pfnUpdate)     == 0x08);
-C_ASSERT(offsetof(SStateHandler, pfnAnimEvent)  == 0x10);
-C_ASSERT(offsetof(SStateHandler, pfnLeave)      == 0x18);
-C_ASSERT(offsetof(SStateHandler, wRequiredMask) == 0x20);
-C_ASSERT(offsetof(SStateHandler, wBlockMask)    == 0x22);
-C_ASSERT(offsetof(SStateHandler, wClearMask)    == 0x24);
+C_ASSERT(sizeof(SStateHandler::PFN_UPDATE) == (sizeof(void*) == 8 ? 16 : 8));
+C_ASSERT(sizeof(SStateHandler) == (sizeof(void*) == 8 ? 72 : 0x28));
+C_ASSERT(offsetof(SStateHandler, pfnUpdate)     == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(SStateHandler, pfnAnimEvent)  == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(SStateHandler, pfnLeave)      == (sizeof(void*) == 8 ? 48 : 0x18));
+C_ASSERT(offsetof(SStateHandler, wRequiredMask) == (sizeof(void*) == 8 ? 64 : 0x20));
+C_ASSERT(offsetof(SStateHandler, wBlockMask)    == (sizeof(void*) == 8 ? 66 : 0x22));
+C_ASSERT(offsetof(SStateHandler, wClearMask)    == (sizeof(void*) == 8 ? 68 : 0x24));

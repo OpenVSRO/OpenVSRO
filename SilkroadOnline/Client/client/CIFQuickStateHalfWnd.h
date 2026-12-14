@@ -56,8 +56,8 @@ private:
     CIFQuickStateHalfWnd& operator=(const CIFQuickStateHalfWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuickStateHalfWnd) == 0x370);
-C_ASSERT(offsetof(CIFQuickStateHalfWnd, m_pHpGauge) == 0x36C);
+C_ASSERT(sizeof(CIFQuickStateHalfWnd) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFQuickStateHalfWnd, m_pHpGauge) == (sizeof(void*) == 8 ? 1008 : 0x36C));
 
 // 0xEE79E8: the CIFQuickStateHalfWnd runtime-class record (defined in CIFQuickStateHalfWnd.cpp).
 extern SGWndRuntimeClass g_CIFQuickStateHalfWndRuntimeClass;

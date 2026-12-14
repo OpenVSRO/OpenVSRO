@@ -22,7 +22,7 @@ public:
     BYTE  m_byPlus;                         // +0x14
 };
 
-C_ASSERT(offsetof(SC_ObjectEquipSet, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectEquipSet, m_dwItemId) == 0x10);
-C_ASSERT(offsetof(SC_ObjectEquipSet, m_byPlus) == 0x14);
-C_ASSERT(sizeof(SC_ObjectEquipSet) == 0x18);
+C_ASSERT(offsetof(SC_ObjectEquipSet, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_ObjectEquipSet, m_dwItemId) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_ObjectEquipSet, m_byPlus) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(sizeof(SC_ObjectEquipSet) == (sizeof(void*) == 8 ? 40 : 0x18));

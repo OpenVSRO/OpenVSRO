@@ -3,7 +3,7 @@
 #include "RefDataParser.h"
 
 // Lectura de una columna en un campo: el campo se asigna aunque la columna falte (el original
-// también asigna antes de mirar el indicador); devuelve si la columna existía.
+// tambiÃ©n asigna antes de mirar el indicador); devuelve si la columna existÃ­a.
 template <class T>
 static inline bool ReadIntColumn(CRefDataParser& parser, T& value)
 {
@@ -647,9 +647,9 @@ bool RefLevelExpOffset::Read(CRefDataParser& parser)
 {
     if (!ReadIntColumn(parser, Lvl))
         return false;
-    // BUG(SMCUE-014): Exp_C es de 64 bits pero se lee con GetInt (atol, 32 bits con signo): la
-    // experiencia de los niveles que pasa de 2147483647 no se lee bien.
-    if (!ReadIntColumn(parser, Exp_C))
+    bool bOk = false;
+    Exp_C = parser.GetInt64(&bOk);
+    if (!bOk)
         return false;
     // Exp_M, Cost_M, Cost_ST y GUST_Mob_Exp: se leen y se descartan.
     if (!SkipIntColumn(parser))

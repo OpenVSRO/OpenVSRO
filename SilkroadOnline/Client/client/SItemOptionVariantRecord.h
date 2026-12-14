@@ -21,9 +21,9 @@ struct SItemOptionVariantRecord
     BYTE    byMaxPlus;        // +0x49 column 7 (atol; 0xFF when missing or empty)  effect applies to
     BYTE    reserved_4A[2];   // +0x4A
 };
-C_ASSERT(sizeof(SItemOptionVariantRecord) == 0x4C);
+C_ASSERT(sizeof(SItemOptionVariantRecord) == (sizeof(void*) == 8 ? 88 : 0x4C));
 C_ASSERT(offsetof(SItemOptionVariantRecord, afColumn5)  == 0x04);
 C_ASSERT(offsetof(SItemOptionVariantRecord, strColumn2) == 0x10);
-C_ASSERT(offsetof(SItemOptionVariantRecord, strColumn4) == 0x2C);
-C_ASSERT(offsetof(SItemOptionVariantRecord, byMinPlus)  == 0x48);
-C_ASSERT(offsetof(SItemOptionVariantRecord, byMaxPlus)  == 0x49);
+C_ASSERT(offsetof(SItemOptionVariantRecord, strColumn4) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(offsetof(SItemOptionVariantRecord, byMinPlus) == (sizeof(void*) == 8 ? 80 : 0x48));
+C_ASSERT(offsetof(SItemOptionVariantRecord, byMaxPlus) == (sizeof(void*) == 8 ? 81 : 0x49));

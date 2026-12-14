@@ -48,14 +48,14 @@ struct SMapOverlay
 };
 
 C_ASSERT(offsetof(SMapOverlay, strName)     == 0x18);
-C_ASSERT(offsetof(SMapOverlay, font)        == 0x34);
-C_ASSERT(offsetof(SMapOverlay, pTexture)    == 0x9C);
-C_ASSERT(offsetof(SMapOverlay, fTexScale)   == 0xA8);
-C_ASSERT(offsetof(SMapOverlay, ptScreen)    == 0xAC);
-C_ASSERT(offsetof(SMapOverlay, ptMap)       == 0xB4);
-C_ASSERT(offsetof(SMapOverlay, nRegionX)    == 0xBC);
-C_ASSERT(offsetof(SMapOverlay, quad)        == 0xC4);
-C_ASSERT(offsetof(SMapOverlay, b124)        == 0x124);
-C_ASSERT(offsetof(SMapOverlay, str128)      == 0x128);
-C_ASSERT(offsetof(SMapOverlay, strTooltip)  == 0x144);
-C_ASSERT(sizeof(SMapOverlay) == 0x160);
+C_ASSERT(offsetof(SMapOverlay, font) == (sizeof(void*) == 8 ? 56 : 0x34));
+C_ASSERT(offsetof(SMapOverlay, pTexture) == (sizeof(void*) == 8 ? 176 : 0x9C));
+C_ASSERT(offsetof(SMapOverlay, fTexScale) == (sizeof(void*) == 8 ? 192 : 0xA8));
+C_ASSERT(offsetof(SMapOverlay, ptScreen) == (sizeof(void*) == 8 ? 196 : 0xAC));
+C_ASSERT(offsetof(SMapOverlay, ptMap) == (sizeof(void*) == 8 ? 204 : 0xB4));
+C_ASSERT(offsetof(SMapOverlay, nRegionX) == (sizeof(void*) == 8 ? 212 : 0xBC));
+C_ASSERT(offsetof(SMapOverlay, quad) == (sizeof(void*) == 8 ? 220 : 0xC4));
+C_ASSERT(offsetof(SMapOverlay, b124) == (sizeof(void*) == 8 ? 316 : 0x124));
+C_ASSERT(offsetof(SMapOverlay, str128) == (sizeof(void*) == 8 ? 320 : 0x128));
+C_ASSERT(offsetof(SMapOverlay, strTooltip) == (sizeof(void*) == 8 ? 352 : 0x144));
+C_ASSERT(sizeof(SMapOverlay) == (sizeof(void*) == 8 ? 384 : 0x160));

@@ -89,13 +89,13 @@ private:
     CIFSpinButtonCtrl& operator=(const CIFSpinButtonCtrl&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSpinButtonCtrl) == 0x384);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pDecrementButton) == 0x36C);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pIncrementButton) == 0x370);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pValueText)       == 0x374);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nMaximum)         == 0x378);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nMinimum)         == 0x37C);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nValue)           == 0x380);
+C_ASSERT(sizeof(CIFSpinButtonCtrl) == (sizeof(void*) == 8 ? 1048 : 0x384));
+C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pDecrementButton) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pIncrementButton) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pValueText) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nMaximum) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nMinimum) == (sizeof(void*) == 8 ? 1036 : 0x37C));
+C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nValue) == (sizeof(void*) == 8 ? 1040 : 0x380));
 
 // 0x00EE98C8: the CIFSpinButtonCtrl runtime-class record (defined in CIFSpinButtonCtrl.cpp).
 extern SGWndRuntimeClass g_CIFSpinButtonCtrlRuntimeClass;

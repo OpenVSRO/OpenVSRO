@@ -76,7 +76,7 @@ public:
     // once (CLinkedScroll::SyncScrollBar).
     // Returns pView (the original's EAX residue on the unlink path; CLinkedScroll::SetScrollBar
     // passes it on).
-    int   SetLinkedView(CLinkedScroll* pView);
+    INT_PTR   SetLinkedView(CLinkedScroll* pView);
     // 0x6593C0: the textures of the decrement / increment buttons and the thumb; an empty thumb name
     // hides the thumb.
     void  SetTrackImages(LString strDecButton, LString strIncButton, LString strThumb);
@@ -109,21 +109,21 @@ private:
     CIFScrollBar& operator=(const CIFScrollBar&); // not defined
 };
 
-C_ASSERT(sizeof(CIFScrollBar) == 0x3AC);
-C_ASSERT(offsetof(CIFScrollBar, m_pLinkedView)  == 0x36C);
-C_ASSERT(offsetof(CIFScrollBar, m_nDecButtonId) == 0x370);
-C_ASSERT(offsetof(CIFScrollBar, m_nTrackOrigin) == 0x37C);
-C_ASSERT(offsetof(CIFScrollBar, m_pDecButton)   == 0x380);
-C_ASSERT(offsetof(CIFScrollBar, m_pThumb)       == 0x388);
-C_ASSERT(offsetof(CIFScrollBar, m_wTrackLength) == 0x38C);
-C_ASSERT(offsetof(CIFScrollBar, m_wThumbOffset) == 0x38E);
-C_ASSERT(offsetof(CIFScrollBar, m_by390)        == 0x390);
-C_ASSERT(offsetof(CIFScrollBar, m_nMin)         == 0x394);
-C_ASSERT(offsetof(CIFScrollBar, m_nMax)         == 0x398);
-C_ASSERT(offsetof(CIFScrollBar, m_nRange)       == 0x39C);
-C_ASSERT(offsetof(CIFScrollBar, m_nLineStep)    == 0x3A0);
-C_ASSERT(offsetof(CIFScrollBar, m_nPos)         == 0x3A4);
-C_ASSERT(offsetof(CIFScrollBar, m_bHorizontal)  == 0x3A8);
+C_ASSERT(sizeof(CIFScrollBar) == (sizeof(void*) == 8 ? 1088 : 0x3AC));
+C_ASSERT(offsetof(CIFScrollBar, m_pLinkedView) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFScrollBar, m_nDecButtonId) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFScrollBar, m_nTrackOrigin) == (sizeof(void*) == 8 ? 1028 : 0x37C));
+C_ASSERT(offsetof(CIFScrollBar, m_pDecButton) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFScrollBar, m_pThumb) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFScrollBar, m_wTrackLength) == (sizeof(void*) == 8 ? 1056 : 0x38C));
+C_ASSERT(offsetof(CIFScrollBar, m_wThumbOffset) == (sizeof(void*) == 8 ? 1058 : 0x38E));
+C_ASSERT(offsetof(CIFScrollBar, m_by390) == (sizeof(void*) == 8 ? 1060 : 0x390));
+C_ASSERT(offsetof(CIFScrollBar, m_nMin) == (sizeof(void*) == 8 ? 1064 : 0x394));
+C_ASSERT(offsetof(CIFScrollBar, m_nMax) == (sizeof(void*) == 8 ? 1068 : 0x398));
+C_ASSERT(offsetof(CIFScrollBar, m_nRange) == (sizeof(void*) == 8 ? 1072 : 0x39C));
+C_ASSERT(offsetof(CIFScrollBar, m_nLineStep) == (sizeof(void*) == 8 ? 1076 : 0x3A0));
+C_ASSERT(offsetof(CIFScrollBar, m_nPos) == (sizeof(void*) == 8 ? 1080 : 0x3A4));
+C_ASSERT(offsetof(CIFScrollBar, m_bHorizontal) == (sizeof(void*) == 8 ? 1084 : 0x3A8));
 
 // 0x00EE9928: the CIFScrollBar runtime-class record (defined in CIFScrollBar.cpp).
 struct SGWndRuntimeClass;

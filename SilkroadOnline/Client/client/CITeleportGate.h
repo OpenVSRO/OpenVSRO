@@ -67,15 +67,15 @@ private:
     CITeleportGate& operator=(const CITeleportGate&);   // not defined
 };
 
-C_ASSERT(sizeof(LVector<STeleportGateEntry>::Type) == 0x10);
-C_ASSERT(offsetof(CITeleportGate, m_pickBounds)   == 0x280);
-C_ASSERT(offsetof(CITeleportGate, m_dwUnknown298) == 0x298);
-C_ASSERT(offsetof(CITeleportGate, m_fBCRadius)    == 0x29C);
-C_ASSERT(offsetof(CITeleportGate, m_fBCHeight)    == 0x2A0);
-C_ASSERT(offsetof(CITeleportGate, m_matWorld)     == 0x2A4);
-C_ASSERT(offsetof(CITeleportGate, m_texts)        == 0x2E4);
-C_ASSERT(offsetof(CITeleportGate, m_entries)      == 0x354);
-C_ASSERT(sizeof(CITeleportGate) == 0x364);
+C_ASSERT(sizeof(LVector<STeleportGateEntry>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CITeleportGate, m_pickBounds) == (sizeof(void*) == 8 ? 800 : 0x280));
+C_ASSERT(offsetof(CITeleportGate, m_dwUnknown298) == (sizeof(void*) == 8 ? 824 : 0x298));
+C_ASSERT(offsetof(CITeleportGate, m_fBCRadius) == (sizeof(void*) == 8 ? 828 : 0x29C));
+C_ASSERT(offsetof(CITeleportGate, m_fBCHeight) == (sizeof(void*) == 8 ? 832 : 0x2A0));
+C_ASSERT(offsetof(CITeleportGate, m_matWorld) == (sizeof(void*) == 8 ? 836 : 0x2A4));
+C_ASSERT(offsetof(CITeleportGate, m_texts) == (sizeof(void*) == 8 ? 904 : 0x2E4));
+C_ASSERT(offsetof(CITeleportGate, m_entries) == (sizeof(void*) == 8 ? 1032 : 0x354));
+C_ASSERT(sizeof(CITeleportGate) == (sizeof(void*) == 8 ? 1056 : 0x364));
 
 // 0x00EF1DAC: the CITeleportGate runtime-class record (defined in CITeleportGate.cpp).
 struct SGWndRuntimeClass;

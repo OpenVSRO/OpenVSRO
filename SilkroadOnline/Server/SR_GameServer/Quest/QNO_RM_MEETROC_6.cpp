@@ -29,13 +29,13 @@ void AddMeetroc6Kill(CBasicQuest* pQuest, BYTE byIndex, const char* pszContents,
                      const char* pszMonster)
 {
     sQuestMission2* pMission = new sQuestMission2;
-    pMission->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pMission->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pMission->m_dw04 = pQuest->m_dwID;
     pMission->m_by08 = byIndex;
     pMission->m_dw09 = QUEST_MISSION_KILL_MONSTER;
-    pMission->m_dw0D = (DWORD)(DWORD_PTR)pszContents;
+    pMission->m_dw0D = (DWORD_PTR)pszContents;
     pMission->m_nMonsterCount = 1;
-    pMission->m_adwMonster[0] = (DWORD)(DWORD_PTR)pszMonster;
+    pMission->m_adwMonster[0] = (DWORD_PTR)pszMonster;
     pMission->m_dw149 = 1;
     pMission->m_by14D = 0;
     pQuest->m_vecMission.push_back(pMission);
@@ -66,19 +66,19 @@ int CQNO_RM_MEETROC_6::SetupConfig()
     AddMeetroc6Kill(this, 5, "SN_CON_QNO_RM_MEETROC_6_06", "MOB_QT_06_ROCKY_CLON2");
     AddMeetroc6Kill(this, 6, "SN_CON_QNO_RM_MEETROC_6_07", "MOB_QT_07_ROCKY_CLON2");
     sQuestMission4* pGather = new sQuestMission4;
-    pGather->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pGather->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pGather->m_dw04 = m_dwID;
     pGather->m_by08 = 7;
     pGather->m_dw09 = QUEST_MISSION_GATHER_FROM_NPC;
     // The contents string of the gather mission is the seventh kill's (as in the binary).
-    pGather->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_RM_MEETROC_6_07";
+    pGather->m_dw0D = (DWORD_PTR)"SN_CON_QNO_RM_MEETROC_6_07";
     pGather->m_adw19[0] = 1;
-    pGather->m_dw15 = (DWORD)(DWORD_PTR)s_pszMeetroc6Chief;
-    pGather->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszMeetroc6Item3;
+    pGather->m_dw15 = (DWORD_PTR)s_pszMeetroc6Chief;
+    pGather->m_adw45[0] = (DWORD_PTR)s_pszMeetroc6Item3;
     pGather->m_adw19[1] = 1;
     pGather->m_dw6D = 0;
     m_vecMission.push_back(pGather);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_RM_VILLAGECHIEF_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_RM_VILLAGECHIEF_QS";
     m_pszTalkProgress = "SN_TALK_QNO_RM_MEETROC_6_01";
     m_pszTalkAccept = "SN_TALK_QNO_RM_MEETROC_6_02";
     m_pszTalkNoReward = "SN_TALK_QNO_RM_MEETROC_6_03";
@@ -130,17 +130,17 @@ int CQNO_RM_MEETROC_6::OnEvent04(IGObj* pPlayer, int nEvent, int nKind, IGObj* p
     }
     if (pData->m_w06 != MEETROC6_ALL_KILLED)
         return 0;
-    if (pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)s_pszMeetroc6Item2, 2, (DWORD)-1, 1))
+    if (pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)s_pszMeetroc6Item2, 2, (DWORD)-1, 1))
         return 0;
-    if (!pPlayer->InquireSameItem(0, (DWORD)(DWORD_PTR)s_pszMeetroc6Item3, 2, (DWORD)-1, 1))
+    if (!pPlayer->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)s_pszMeetroc6Item3, 2, (DWORD)-1, 1))
         return 0;
-    QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszMeetroc6Item3, pPlayer);
+    QuestScript_RemoveItems((DWORD_PTR)s_pszMeetroc6Item3, pPlayer);
     DWORD dwResult = 0;
     pPlayer->AddItem_EXT(0, s_pszMeetroc6Item2, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
     if ((WORD)dwResult == 1)
     {
         pData->m_byRewardKey = (BYTE)pData->m_w06;
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatComplete, 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatComplete, 1, 0);
         SendNpcIDs2(pPlayer);
         pPlayer->UpdateQuestStatus(m_dwID, 8, 1, 1);
         pData->m_byPayStep = 1;
@@ -162,8 +162,8 @@ int CQNO_RM_MEETROC_6::DropAndResetMeetroc2(IGObj* pPlayer, BOOL* pbFound)
     if (m_bReady)
     {
         UpdateSpots(pPlayer, NULL);
-        QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszMeetroc6Item2, pPlayer);
-        QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszMeetroc6Item3, pPlayer);
+        QuestScript_RemoveItems((DWORD_PTR)s_pszMeetroc6Item2, pPlayer);
+        QuestScript_RemoveItems((DWORD_PTR)s_pszMeetroc6Item3, pPlayer);
         sQuestCondition* pCond = m_pCondition;
         if (pCond->m_nRepeatMax > 0 && pCond->m_nRepeatLeft < pCond->m_nRepeatMax)
             ++pCond->m_nRepeatLeft;
@@ -173,8 +173,7 @@ int CQNO_RM_MEETROC_6::DropAndResetMeetroc2(IGObj* pPlayer, BOOL* pbFound)
     if (!pData2)
     {
         *pbFound = FALSE;
-        BSAssertFail();
-        return 0;
+        return BSAssertFail();
     }
     *pbFound = TRUE;
     pData2->m_w0C = 0;
@@ -208,9 +207,7 @@ int CQNO_RM_MEETROC_6::StartQuest(IGObj* pPlayer)
         return 0;
     QuestScript::UpdateKindContents(pPlayer, this, QUEST_MISSION_KILL_MONSTER, pData->m_w06, TRUE,
                                     -1, 1);
-    return m_vecMissionHandler.empty()
-               ? 0
-               : (int)(DWORD_PTR)(&m_vecMissionHandler[0] + m_vecMissionHandler.size());
+    return MissionHandlerEnd();
 }
 
 // vf58 (0x90D090)
@@ -225,7 +222,7 @@ int CQNO_RM_MEETROC_6::ResumeQuest(IGObj* pPlayer)
         (sBasicQuestHandlers*)(DWORD_PTR)pPlayer->GetVolatileQuestData(m_dwID);
     if (m_vecMission.at(0)->m_dw09 == QUEST_MISSION_KILL_MONSTER)
     {
-        DWORD dwHandler = (DWORD)(DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 30);
+        DWORD_PTR dwHandler = (DWORD_PTR)pPlayer->RegisterEventHandler(1, m_dwID, 30);
         if (dwHandler)
             pHandlers->m_dwEvent30 = dwHandler;
     }
@@ -263,7 +260,7 @@ int CQNO_RM_MEETROC_6::CheckComplete(IGObj* pPlayer, int nArg, int bNoMission,
     if (!nResult)
         return nResult;
     if (m_pszChatComplete && pPlayer->GetQuestStatus(m_dwID) != 8)
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatComplete, 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatComplete, 1, 0);
     SendNpcIDs2(pPlayer);
     pPlayer->UpdateQuestStatus(m_dwID, 8, nArg == 0, 1);
     if (pData->m_by08 == 1)
@@ -282,8 +279,8 @@ int CQNO_RM_MEETROC_6::GiveReward(IGObj* pPlayer, IGObj* pNPC)
         return 0;
     pPlayer->UnregisterEventHandler(pHandlers->m_dwEvent04);
     pPlayer->UnregisterEventHandler(pHandlers->m_dwEvent30);
-    QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszMeetroc6Item3, pPlayer);
-    QuestScript_RemoveItems((DWORD)(DWORD_PTR)s_pszMeetroc6Item2, pPlayer);
+    QuestScript_RemoveItems((DWORD_PTR)s_pszMeetroc6Item3, pPlayer);
+    QuestScript_RemoveItems((DWORD_PTR)s_pszMeetroc6Item2, pPlayer);
     WORD wCount = pPlayer->GetQuestAchievementCount(m_dwID);
     g_pEventGameServer->LogChar(pPlayer, 201, m_dwID, wCount, 0);
     if (!pPlayer->GetQuestData(m_dwID))

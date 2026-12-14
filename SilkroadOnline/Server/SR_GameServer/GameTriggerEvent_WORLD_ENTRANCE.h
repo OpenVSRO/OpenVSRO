@@ -35,7 +35,7 @@ public:
     std::vector<CGameTriggerEvent*> m_vecEvent;     // +44
 };
 
-C_ASSERT(sizeof(CGameTriggerEventComposite) == 0x54);
+C_ASSERT(sizeof(CGameTriggerEventComposite) == (sizeof(void*) == 8 ? 112 : 0x54));
 
 // One pooled leaf event: the constructor (the base, CGameTriggerCommon's slot 1 called directly,
 // then the trigger NULL; e.g. 0x699900), Create (pool object, in-use byte 1), Release (slot 4,
@@ -54,7 +54,7 @@ C_ASSERT(sizeof(CGameTriggerEventComposite) == 0x54);
         BYTE m_bInUse;                                  /* +44 */                           \
         static CChunkAllocatorST<Class> s_Pool;                                             \
     };                                                                                      \
-    C_ASSERT(FIELD_OFFSET(Class, m_bInUse) == 0x44);
+    C_ASSERT(FIELD_OFFSET(Class, m_bInUse) == (sizeof(void*) == 8 ? 88 : 0x44));
 
 // The same with the destructor of the leaf (chunk 87: 0x699700 / 0x6997E0 / 0x699970 call
 // CGameTriggerCommon's slot 1 directly and clear the trigger, then the base; 0x6998B0 only the
@@ -74,7 +74,7 @@ C_ASSERT(sizeof(CGameTriggerEventComposite) == 0x54);
         BYTE m_bInUse;                                  /* +44 */                           \
         static CChunkAllocatorST<Class> s_Pool;                                             \
     };                                                                                      \
-    C_ASSERT(FIELD_OFFSET(Class, m_bInUse) == 0x44);
+    C_ASSERT(FIELD_OFFSET(Class, m_bInUse) == (sizeof(void*) == 8 ? 88 : 0x44));
 
 GAME_TRIGGER_EVENT_LEAF_D(CGameTriggerEvent_WORLD_CREATE)       // 1-1-1 Create 0x699A30
 GAME_TRIGGER_EVENT_LEAF_D(CGameTriggerEvent_WORLD_ENTRANCE)     // 1-1-2 Create 0x699A80

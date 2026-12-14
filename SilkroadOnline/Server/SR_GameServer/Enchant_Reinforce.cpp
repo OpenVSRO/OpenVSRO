@@ -219,10 +219,10 @@ WORD CEnchant_Reinforce::SetItem(DWORD dwSlot, CGItem* pItem)
         nIndex = 3;
     }
     PC_MAKESTUFF_ENTRY* pEntry = GetEntries() + nIndex;
-    if (pEntry->dw4)
+    if (pEntry->pItem)
         return REINFORCE_ERR_ENTRY_USED;
     pEntry->dwSlot = dwSlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->pItem = pItem;
     pEntry->dw8 = 1;
     return 1;
 }
@@ -251,9 +251,9 @@ WORD CEnchant_Reinforce::Execute(DWORD* pdwFlags)
     else
     {
         PC_MAKESTUFF_ENTRY* pEntry = GetEntry(0);
-        WORD wBefore = ((CGItem*)pEntry->dw4)->GetOptLevel(TRUE, 0);
+        WORD wBefore = ((CGItem*)pEntry->pItem)->GetOptLevel(TRUE, 0);
         BlessItem(pdwFlags);
-        DWORD dwLog = wBefore | ((DWORD)((CGItem*)pEntry->dw4)->GetOptLevel(TRUE, 0) << 16);
+        DWORD dwLog = wBefore | ((DWORD)((CGItem*)pEntry->pItem)->GetOptLevel(TRUE, 0) << 16);
         GetSingleton_CLogBuilder()->LogItem(m_pPC, NULL, LOG_ITEM_REINFORCE_SUCCESS,
                                             (BYTE)pEntry->dwSlot, 0xFF, dwLog, 0, NULL, NULL, 0);
     }
@@ -309,20 +309,20 @@ WORD CEnchant_Reinforce::CheckItems()
 WORD CEnchant_Reinforce::Slot05()
 {
     PC_MAKESTUFF_ENTRY* pEntry = GetEntry(0);
-    CGItem* pTarget = (CGItem*)pEntry->dw4;
+    CGItem* pTarget = (CGItem*)pEntry->pItem;
     if (!pTarget)
         return ENCHANT_ERR_NO_TARGET;
     int nDegree = pTarget->GetDegree();
-    CGItem* pProb = (CGItem*)GetEntry(3)->dw4;
+    CGItem* pProb = (CGItem*)GetEntry(3)->pItem;
     if (pProb && nDegree != GetRefParam(GetRefItem(pProb), 0))
         return REINFORCE_ERR_DEGREE;
-    if (!GetEntry(4)->dw4)
+    if (!GetEntry(4)->pItem)
         return 1;
     WORD wID = 0;
     WORD wHigh;
     DWORD dwValue;
     mfunc_desc* pDesc;
-    if (((CGItem*)pEntry->dw4)->FindMagParam(MAGPARAM_ATHA, &wHigh, &dwValue, &pDesc, &wID) ==
+    if (((CGItem*)pEntry->pItem)->FindMagParam(MAGPARAM_ATHA, &wHigh, &dwValue, &pDesc, &wID) ==
         -1)
     {
         return REINFORCE_ERR_NO_ATHA;
@@ -338,15 +338,14 @@ BOOL CEnchant_Reinforce::ConsumeMagParam(DWORD dwCode, DWORD* pdwOut)
     mfunc_desc* pDesc = NULL;
     WORD wHigh;
     PC_MAKESTUFF_ENTRY* pEntry = GetEntry(0);
-    int nIndex = ((CGItem*)pEntry->dw4)->FindMagParam(dwCode, &wHigh, &dwValue, &pDesc, &wID);
+    int nIndex = ((CGItem*)pEntry->pItem)->FindMagParam(dwCode, &wHigh, &dwValue, &pDesc, &wID);
     if (nIndex == -1)
         return FALSE;
     if (dwValue <= 1)
-        ((CGItem*)pEntry->dw4)->RemoveMagParam(nIndex);
+        ((CGItem*)pEntry->pItem)->RemoveMagParam(nIndex);
     else
-        ((CGItem*)pEntry->dw4)->SetMagParam(nIndex, wID, dwValue - 1);
-    // +14 of the descriptor (the maximum of a range).
-    *pdwOut = *(const DWORD*)((const BYTE*)pDesc + 0x14);
+        ((CGItem*)pEntry->pItem)->SetMagParam(nIndex, wID, dwValue - 1);
+    *pdwOut = pDesc ? pDesc->GetMax() : 0;
     return TRUE;
 }
 
@@ -386,7 +385,7 @@ int CEnchant_Reinforce::GetSuccessRatio()
 {
     int nOptLevel = GetTarget()->GetRecord()->OptLevel;
     int nRatio = GetItemRatio(GetStone(), nOptLevel);
-    CGItem* pProb = (CGItem*)GetEntry(3)->dw4;
+    CGItem* pProb = (CGItem*)GetEntry(3)->pItem;
     if (pProb)
     {
         if (nRatio >= 100)
@@ -471,13 +470,13 @@ void CGObjPC::ExecuteMakeStuff()
                 stream.Write<BYTE>((BYTE)pEntries->dwSlot);
                 if (bySuccess == 1)
                 {
-                    ((CGItem*)pEntries->dw4)->WriteToStream(&stream, 1);
+                    ((CGItem*)pEntries->pItem)->WriteToStream(&stream, 1);
                 }
                 else
                 {
                     stream.Write<BYTE>(byDestroyed);
                     if (!byDestroyed)
-                        ((CGItem*)pEntries->dw4)->WriteToStream(&stream, 1);
+                        ((CGItem*)pEntries->pItem)->WriteToStream(&stream, 1);
                 }
                 stream.Detach(pMsg);
                 pEnchant->ConsumeItems(byDestroyed);
@@ -528,7 +527,7 @@ WORD CEnchant_Reinforce::BlessItem(DWORD* pdwFlags)
 void CEnchant_Reinforce::DecreaseMaxDurability()
 {
     PC_MAKESTUFF_ENTRY* pEntry = GetEntry(0);
-    if (!pEntry->dw4)
+    if (!pEntry->pItem)
     {
         BSAssertFail();
         return;
@@ -536,13 +535,13 @@ void CEnchant_Reinforce::DecreaseMaxDurability()
     std::string strName;
     strName.assign("MATTR_DEC_MAXDUR", 16);
     RefMagicOptLevel* pLevel = CGItem::FindMagicOptLevel3(strName);
-    const RefObjCommon* pRef = ((CGItem*)pEntry->dw4)->GetRecord()->m_pRefObj;
+    const RefObjCommon* pRef = ((CGItem*)pEntry->pItem)->GetRecord()->m_pRefObj;
     WORD wID = 0;
     DWORD dwValue = 0;
     if (GameRef_GetMagicOpt().IsApplicableByName(strName, pRef))
     {
         WORD wHigh;
-        int nIndex = ((CGItem*)pEntry->dw4)->FindMagParam(MAGPARAM_DURA, &wHigh, &dwValue, NULL,
+        int nIndex = ((CGItem*)pEntry->pItem)->FindMagParam(MAGPARAM_DURA, &wHigh, &dwValue, NULL,
                                         &wID);
         if (nIndex == -1)
             wID = pLevel->ID;
@@ -552,9 +551,9 @@ void CEnchant_Reinforce::DecreaseMaxDurability()
         else if (dwNew >= 99)
             dwNew = 99;
         if (nIndex == -1)
-            ((CGItem*)pEntry->dw4)->AddMagParam(wID, dwNew);
+            ((CGItem*)pEntry->pItem)->AddMagParam(wID, dwNew);
         else
-            ((CGItem*)pEntry->dw4)->SetMagParam(nIndex, wID, dwNew);
+            ((CGItem*)pEntry->pItem)->SetMagParam(nIndex, wID, dwNew);
     }
 }
 
@@ -632,7 +631,7 @@ WORD CEnchant_UpperReinforce::SetItem(DWORD dwSlot, CGItem* pItem)
         return REINFORCE_ERR_WRONG_ITEM;
     }
     GetEntry(nIndex)->dwSlot = dwSlot;
-    GetEntry(nIndex)->dw4 = (DWORD)pItem;
+    GetEntry(nIndex)->pItem = pItem;
     GetEntry(nIndex)->dw8 = 1;
     return 1;
 }
@@ -647,16 +646,16 @@ WORD CEnchant_UpperReinforce::Execute(DWORD* pdwFlags)
     if (wResult != 1)
         return wResult;
     PC_MAKESTUFF_ENTRY* pEntry = GetEntry(0);
-    WORD wBefore = ((CGItem*)pEntry->dw4)->GetOptLevel(TRUE, 0);
+    WORD wBefore = ((CGItem*)pEntry->pItem)->GetOptLevel(TRUE, 0);
     wResult = BlessItem(pdwFlags);
     if (wResult != 1)
         return wResult;
-    DWORD dwLog = wBefore | ((DWORD)((CGItem*)pEntry->dw4)->GetOptLevel(TRUE, 0) << 16);
+    DWORD dwLog = wBefore | ((DWORD)((CGItem*)pEntry->pItem)->GetOptLevel(TRUE, 0) << 16);
     PostBindOption(pdwFlags);
     // The plus values go in the "item" argument.
     GetSingleton_CLogBuilder()->LogItem(m_pPC, NULL, LOG_ITEM_UPPER_REINFORCE,
                                         (BYTE)GetEntry(1)->dwSlot, (BYTE)GetEntry(0)->dwSlot, 0, 0,
-                                        (CGItem*)dwLog, NULL, 0);
+                                        (CGItem*)(DWORD_PTR)dwLog, NULL, 0);
     return 1;
 }
 

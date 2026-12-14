@@ -40,10 +40,10 @@ struct ModDataProgEquipPow : public IModData
     BOOL          m_bAlphaTest;      // +0x54: alpha test (GREATEREQUAL 1) instead of the default
 };
 
-C_ASSERT(offsetof(ModDataProgEquipPow, m_fScrollU)        == 0x24);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_pResource)       == 0x2C);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_dwStage0ColorOp) == 0x30);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_afColorFrom)     == 0x38);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_afColorTo)       == 0x44);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_dwPulsePeriod)   == 0x50);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_bAlphaTest)      == 0x54);
+C_ASSERT(offsetof(ModDataProgEquipPow, m_fScrollU) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(ModDataProgEquipPow, m_pResource) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(offsetof(ModDataProgEquipPow, m_dwStage0ColorOp) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(offsetof(ModDataProgEquipPow, m_afColorFrom) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(offsetof(ModDataProgEquipPow, m_afColorTo) == (sizeof(void*) == 8 ? 76 : 0x44));
+C_ASSERT(offsetof(ModDataProgEquipPow, m_dwPulsePeriod) == (sizeof(void*) == 8 ? 88 : 0x50));
+C_ASSERT(offsetof(ModDataProgEquipPow, m_bAlphaTest) == (sizeof(void*) == 8 ? 92 : 0x54));

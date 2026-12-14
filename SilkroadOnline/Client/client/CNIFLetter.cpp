@@ -171,7 +171,7 @@ void CNIFLetter::SetComposeMode(BYTE byComposeMode)
 }
 
 // slot 23 (0x5BF6D0)
-int CNIFLetter::SetVisible(unsigned char bVisible)
+INT_PTR CNIFLetter::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {

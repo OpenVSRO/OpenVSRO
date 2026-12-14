@@ -2,9 +2,8 @@
 #include "SR_GameServer/AsyncQuery_LogWriter.h"
 
 
-// AQ_GDBSelector (vftable 0xAE3AD8, 0x38 bytes): the silk of a player read from the billing
-// pages of the multi farm manager (billing_silkdatacall.asp) instead of the database; the answer
-// (slot 373) takes the three values.
+// Player silk is read from the account procedure through the certified shard SQL connection.
+// The completion path still delivers the three fixed-width balances to the player.
 class AQ_GDBSelector : public AQ_Base
 {
     AQ_JOB_PARTS(AQ_GDBSelector)

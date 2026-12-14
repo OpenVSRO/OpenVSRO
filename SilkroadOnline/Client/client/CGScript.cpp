@@ -1383,7 +1383,7 @@ void CGScript::Parse_S_ObjectAniToNameDel(CScriptCommandBase** ppCommand, CStrin
         strName.assign(strName.substr(nOpen + 1, nClose - nOpen - 1), 0, LWString::npos);
     ExpandText(strName);
     LowerString(strName);
-    pCommand->m_dwAnimation = reinterpret_cast<DWORD>(FindAnimationHandle(strName));
+    pCommand->m_dwAnimation = reinterpret_cast<DWORD_PTR>(FindAnimationHandle(strName));
 }
 
 // 0x5274D0
@@ -1426,10 +1426,8 @@ void CGScript::Parse_S_ObjectAniToIndexDel(CScriptCommandBase** ppCommand, CStri
     LWString strName;
     if ( strArg.c_str()[0] == L'*' )
         strName.assign(strArg.substr(1, strArg.size() - 1), 0, LWString::npos);
-    // BUG(CL-1920): the name is looked up among the loaded animation files (a handle), not in the
-    // animation index table S_ObjectAniToIndex uses, although Process_S_ObjectAniToIndexDel takes it
-    // as an index.
-    pCommand->m_dwAnimation = reinterpret_cast<DWORD>(FindAnimationHandle(strName));
+    // The index-based delete command uses the same numeric table as S_ObjectAniToIndex.
+    pCommand->m_dwAnimation = static_cast<DWORD>(g_ICScriptObjManager.GetAnimationID(strName));
 }
 
 // 0x527900
@@ -3684,9 +3682,9 @@ int CGScript::Process_S_DecoEftAdd(CScriptCommandBase* pCommandBase)
         const LString strPart = WideToLString(pCommand->m_strPart);
         const LString strEffect = WideToLString(pCommand->m_strEffect);
         // ICompoundObj slot 51 takes the pointers as int arguments
-        pObject->GetCompoundObj()->ConfigurePaletteModifier(1, reinterpret_cast<int>(&strEffect),
-                                                            reinterpret_cast<int>(&strPart),
-                                                            reinterpret_cast<int>(&pCommand->m_vOffset),
+        pObject->GetCompoundObj()->ConfigurePaletteModifier(1, reinterpret_cast<INT_PTR>(&strEffect),
+                                                            reinterpret_cast<INT_PTR>(&strPart),
+                                                            reinterpret_cast<INT_PTR>(&pCommand->m_vOffset),
                                                             pCommand->m_bOption, pCommand->m_fValue,
                                                             (int)pCommand->m_dwDurationMs);
     }
@@ -4937,7 +4935,8 @@ LWString CGScript::GetScriptFunctionName(PFN_SCRIPT_PROCESS pfnProcess)
         if ( it->second.pfnProcess == pfnProcess )
             return it->first;
     }
-    // BUG(CL-2061): the original builds the result from a NULL string here (an access violation).
+    // Not in the original (fix): the original built the result from a NULL string here (an access violation); an
+    // unknown handler gives an empty name.
     return LWString();
 }
 

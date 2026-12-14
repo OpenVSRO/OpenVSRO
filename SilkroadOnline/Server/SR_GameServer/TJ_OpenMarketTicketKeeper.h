@@ -34,7 +34,7 @@ public:
     int End();
 };
 
-C_ASSERT(sizeof(CTJ_OpenMarketTicketKeeper) == 0x14);
+C_ASSERT(sizeof(CTJ_OpenMarketTicketKeeper) == (sizeof(void*) == 8 ? 40 : 0x14));
 
 extern CChunkAllocatorST<CTJ_OpenMarketTicketKeeper> g_TJOpenMarketTicketKeeperPool; // 0xD15D58
 

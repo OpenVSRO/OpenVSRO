@@ -26,8 +26,7 @@ void AQ_QuestDataManager::Init(BYTE byOp, DWORD dwOwnerID, DWORD dwCharID, DWORD
         BSAssertFail();
         return;
     }
-    // BUG(GS-230): the first argument of _quest_manage is always 0, not the operation.
-    if (StringCchPrintfA(m_szQuery, sizeof(m_szQuery), "exec _quest_manage %d,%d,%d", 0,
+    if (StringCchPrintfA(m_szQuery, sizeof(m_szQuery), "exec _quest_manage %d,%d,%d", m_byOp,
                          m_dwCharID, m_dwQuestID) != S_OK)
         BSAssertFail();
 }

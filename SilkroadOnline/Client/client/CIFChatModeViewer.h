@@ -75,9 +75,9 @@ private:
     CIFChatModeViewer& operator=(const CIFChatModeViewer&); // not defined
 };
 
-C_ASSERT(sizeof(CIFChatModeViewer) == 0x374);
-C_ASSERT(offsetof(CIFChatModeViewer, m_wLineCount) == 0x36C);
-C_ASSERT(offsetof(CIFChatModeViewer, m_pLines)     == 0x370);
+C_ASSERT(sizeof(CIFChatModeViewer) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFChatModeViewer, m_wLineCount) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFChatModeViewer, m_pLines) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0x00EEC148: the CIFChatModeViewer runtime-class record (defined in CIFChatModeViewer.cpp).
 extern SGWndRuntimeClass g_CIFChatModeViewerRuntimeClass;

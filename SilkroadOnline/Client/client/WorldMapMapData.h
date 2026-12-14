@@ -33,5 +33,5 @@ struct SWorldMapMapData
     LWString    strOption2;         // +94
 };
 
-C_ASSERT(FIELD_OFFSET(SWorldMapMapData, nTextureWidth) == 0x40);
-C_ASSERT(sizeof(SWorldMapMapData) == 0xB0);
+C_ASSERT(FIELD_OFFSET(SWorldMapMapData, nTextureWidth) == (sizeof(void*) == 8 ? 72 : 0x40));
+C_ASSERT(sizeof(SWorldMapMapData) == (sizeof(void*) == 8 ? 192 : 0xB0));

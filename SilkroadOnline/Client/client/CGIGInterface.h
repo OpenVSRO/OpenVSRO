@@ -44,5 +44,5 @@ public:
     HMODULE m_hGameDll;   // +0x84 loaded "GIGame\\TestGame-d.dll" (0 until loaded; dtor frees it)
 };
 
-C_ASSERT(offsetof(CGIGInterface, m_hGameDll) == 0x84);
-C_ASSERT(sizeof(CGIGInterface) == 0x88);
+C_ASSERT(offsetof(CGIGInterface, m_hGameDll) == (sizeof(void*) == 8 ? 168 : 0x84));
+C_ASSERT(sizeof(CGIGInterface) == (sizeof(void*) == 8 ? 176 : 0x88));

@@ -170,7 +170,7 @@ char CIFFortressMap::OnCreate(int nParam)
 }
 
 // slot 23 (0x75BFE0)
-int CIFFortressMap::SetVisible(unsigned char bVisible)
+INT_PTR CIFFortressMap::SetVisible(unsigned char bVisible)
 {
     HideHelperBubble();
     if ( bVisible )

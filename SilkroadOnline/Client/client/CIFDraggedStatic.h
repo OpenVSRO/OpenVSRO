@@ -29,7 +29,7 @@ public:
     virtual char DispatchInputTree(MSG* pMsg);
     // slot 23 (0x634A50): CIFWnd::SetVisible; shown, the picture goes to the front and takes the mouse
     // capture.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // --- new slot ---
     // slot 52 (0x634A00): 0.
     virtual char VirtualHook52();
@@ -57,9 +57,9 @@ private:
     CIFDraggedStatic& operator=(const CIFDraggedStatic&); // not defined
 };
 
-C_ASSERT(sizeof(CIFDraggedStatic) == 0x388);
-C_ASSERT(offsetof(CIFDraggedStatic, m_nDragId)     == 0x380);
-C_ASSERT(offsetof(CIFDraggedStatic, m_pDragSource) == 0x384);
+C_ASSERT(sizeof(CIFDraggedStatic) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFDraggedStatic, m_nDragId) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFDraggedStatic, m_pDragSource) == (sizeof(void*) == 8 ? 1040 : 0x384));
 
 // 0x00EE9518: the CIFDraggedStatic runtime-class record (defined in CIFDraggedStatic.cpp).
 extern SGWndRuntimeClass g_CIFDraggedStaticRuntimeClass;

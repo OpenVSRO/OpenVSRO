@@ -44,6 +44,6 @@ public:
     CRefPackageItemData*    m_pPackage;     // +0x38
 };
 
-C_ASSERT(offsetof(CSOPackageItem, m_vecItems) == 0x28);
-C_ASSERT(offsetof(CSOPackageItem, m_pPackage) == 0x38);
-C_ASSERT(sizeof(CSOPackageItem) == 0x3C);
+C_ASSERT(offsetof(CSOPackageItem, m_vecItems) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(offsetof(CSOPackageItem, m_pPackage) == (sizeof(void*) == 8 ? 88 : 0x38));
+C_ASSERT(sizeof(CSOPackageItem) == (sizeof(void*) == 8 ? 96 : 0x3C));

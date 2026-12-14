@@ -246,7 +246,7 @@ BYTE AQ_DB_LoadByItemDBID(__int64 qwItemDBID, CDBRecordList* pList)
     CDBTable* pTable = GetTable(SHARD_TABLE_ITEM_BY_DBID);
     char szClause[0xC00];
     memset(szClause, 0, sizeof(szClause));
-    if (StringCchPrintfA(szClause, 0xC00, "where nItemDBID = %d", (int)qwItemDBID) != S_OK)
+    if (StringCchPrintfA(szClause, 0xC00, "where nItemDBID = %I64d", qwItemDBID) != S_OK)
     {
         BSAssertFail();
         return 2;
@@ -313,8 +313,10 @@ BYTE AQ_DB_LoadCharSkills(int nCharID, CDBRecordList* pSkills, CDBRecordList* pM
         CDBObjectList_DetachAndClear(pSkills, pSkillTable);
         return 7;
     }
-    if (!pMasteryTable->SelectWhere(szClause, 4, pMasteries, 1))
+    if (!pMasteryTable->SelectWhere(szClause, 4, pMasteries, 1)
+        || pSkills->size() > 0xFFFF || pMasteries->size() > 0xFF)
     {
+        CDBObjectList_DetachAndClear(pSkills, pSkillTable);
         CDBObjectList_DetachAndClear(pMasteries, pMasteryTable);
         return 7;
     }

@@ -19,6 +19,6 @@ struct SBuybackItem : public CSOItem
     DWORD   dwParam2;           // +0x1DC 0 when added
 };
 
-C_ASSERT(offsetof(SBuybackItem, wQuantity) == 0x1D0);
-C_ASSERT(offsetof(SBuybackItem, dwParam1)  == 0x1D8);
-C_ASSERT(sizeof(SBuybackItem) == 0x1E0);
+C_ASSERT(offsetof(SBuybackItem, wQuantity) == (sizeof(void*) == 8 ? 536 : 0x1D0));
+C_ASSERT(offsetof(SBuybackItem, dwParam1)  == (sizeof(void*) == 8 ? 544 : 0x1D8));
+C_ASSERT(sizeof(SBuybackItem) == (sizeof(void*) == 8 ? 552 : 0x1E0));

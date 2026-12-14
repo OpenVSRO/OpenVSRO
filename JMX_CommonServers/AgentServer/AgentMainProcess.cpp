@@ -11,6 +11,7 @@
 #include "ServerFramework/ServerApp.h"
 #include "ServerFramework/ServerDataExtern.h"
 #include "ServerFramework/ServerFramework.h"
+#include "ServerFramework/RuntimeReport.h"
 
 using namespace ServerFramework;
 
@@ -417,6 +418,7 @@ void CAgentMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwCont
 
 void CAgentMainProcess::OnRelayFailed(WORD wOpcode, DWORD dwContext)
 {
+    RuntimeReport::Write("login", "relay-failed agent=%u opcode=0x%04X context=%lu", g_pSelfBody->wID, wOpcode, dwContext);
     switch (wOpcode)
     {
     case AGENT_MSG_USER_LOGIN_REQ:
@@ -543,6 +545,7 @@ void CAgentMainProcess::OnMsg_6203(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveM
     pReply->SetOpcode(AGENT_MSG_TOKEN_ACK);
     if (g_TokenManager.Add(pToken))
     {
+        RuntimeReport::Write("login", "token-issued agent=%u relay-session=%lu", g_pSelfBody->wID, pMsg->m_dwSessionID);
         WriteByte(pReply, 1);
         pReply->WriteBytes(&pToken->m_dwTokenID, 4);
         pReply->WriteBytes(&g_pSelfBody->wID, 2);
@@ -578,26 +581,31 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         g_pBSNet->DisconnectSession(pMsg->m_dwSessionID, 1);
         return;
     }
-    // BUG(AS-005): the result is not checked; without the peer address the token is compared
-    // with an uninitialised value.
     DWORD dwIP;
     u_short wPort;
-    g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, NULL, &dwIP, &wPort);
+    BOOL bHasPeer = g_pBSNet->GetSessionPeerAddress(pMsg->m_dwSessionID, NULL, &dwIP, &wPort);
     CMsg* pReply = g_pBSNet->AllocMsg(TRUE);
     pReply->SetOpcode(AGENT_MSG_LOGIN_ACK);
     WORD w50;
     DWORD dw54;
     BYTE bySecPrimary;
     BYTE bySecContent;
+    const BOOL bHasToken = g_TokenManager.GetExtra(dwTokenID, &w50, &dw54);
+    RuntimeReport::Write("login", "request agent=%u session=%lu state=%d peer=%d token-found=%d shard-manager=%u",
+                        g_pSelfBody ? g_pSelfBody->wID : 0, pMsg->m_dwSessionID,
+                        g_pSelfBody ? g_pSelfBody->nState : -1, bHasPeer, bHasToken,
+                        g_pSelfBody && g_pSelfBody->pShard ? g_pSelfBody->pShard->wManagerID : 0);
     if (!g_pSelfBody || g_pSelfBody->nState != 5
-        || !g_TokenManager.GetExtra(dwTokenID, &w50, &dw54))
+        || !bHasPeer || !bHasToken)
     {
+        RuntimeReport::Write("login", "rejected stage=readiness agent=%u", g_pSelfBody ? g_pSelfBody->wID : 0);
         WriteByte(pReply, 2);
         WriteByte(pReply, 3);
     }
     else if (!g_TokenManager.Consume(dwTokenID, dwIP, strID.c_str(), strPassword.c_str(),
                                      &dwJID, &bySecPrimary, &bySecContent))
     {
+        RuntimeReport::Write("login", "rejected stage=token-validation agent=%u", g_pSelfBody->wID);
         WriteByte(pReply, 2);
         WriteByte(pReply, 1);
     }
@@ -616,7 +624,7 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         pUser->byLoginResult = 0;
         pUser->wMacHigh = mac.wHigh;
         pUser->ResetTrafficCounter();
-        if (!g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
+        if (!g_pfnXTrap_S_SessionInit || !g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
                                       pUser->abXTrapSession))
         {
             pUser->dwXTrapTick = GetTickCount();
@@ -631,6 +639,7 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         }
         if (!g_UserManager.Register(pUser))
         {
+            RuntimeReport::Write("login", "rejected stage=duplicate-session agent=%u", g_pSelfBody->wID);
             pUser->Release();
             WriteByte(pReply, 2);
             WriteByte(pReply, 2);
@@ -648,6 +657,9 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             pLogin->WriteBytes(&mac, 6);
             pLogin->WriteBytes(&w50, 2);
             pLogin->WriteBytes(&dw54, 4);
+            SERVER_CORD* route = ServerBody_Find(GlobalManagerID());
+            RuntimeReport::Write("login", "global-request agent=%u global=%u route-session=%lu context=%lu", g_pSelfBody->wID,
+                                GlobalManagerID(), route ? route->dwSessionID : 0, pUser->dwSessionID);
             if (RelayMsgToBody_6008(this, pLogin, GlobalManagerID(), 0, 0, pUser->dwSessionID))
             {
                 g_pBSNet->ReleaseMsg(pReply);
@@ -671,6 +683,7 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 // logout to the GlobalManager and the user is dropped.
 void CAgentMainProcess::OnMsg_A201(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveMsg*)
 {
+    RuntimeReport::Write("login", "global-reply agent=%u context=%lu", g_pSelfBody->wID, dwContext);
     DWORD dwJID;
     BYTE byResult;
     *pMsg >> dwJID >> byResult;
@@ -721,6 +734,7 @@ void CAgentMainProcess::OnMsg_A204(CMsg* pMsg, DWORD, DWORD dwContext, CMassiveM
 {
     BYTE byResult;
     *pMsg >> byResult;
+    RuntimeReport::Write("login", "shard-reply agent=%u context=%lu result=%u", g_pSelfBody->wID, dwContext, byResult);
     sUser* pUser = g_UserManager.Find(dwContext);
     if (!pUser)
         return;
@@ -971,8 +985,6 @@ void CAgentMainProcess::OnMsg_2209(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 // 0x220A {data, n * DWORD session, WORD n, WORD opcode}: the message itself, cut to the data and
 // given the opcode, goes to each session (the list is walked from its end).
-// BUG(AS-002): a session ID 0 does not advance the list: every following entry is that 0 again
-// (logged), the remaining sessions get nothing.
 void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 {
     WORD wRealMsgID =
@@ -987,7 +999,7 @@ void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     if (wSize + MSG_HEADER_SIZE <= pMsg->m_nCapacity)
         pMsg->m_wWritePos = (WORD)(wSize + MSG_HEADER_SIZE);
     pMsg->m_wReadPos = pMsg->m_wWritePos;
-    for (int n = wCount; n > 0; --n)
+    for (int n = wCount; n > 0; --n, --pdwSession)
     {
         if (!*pdwSession)
         {
@@ -999,7 +1011,6 @@ void CAgentMainProcess::OnMsg_220A(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         g_pBSNet->SendMsg(*pdwSession, pMsg);
         ++g_dwAgentMsgSentCount;
         g_dwAgentMsgSentBytes += (WORD)((*pMsg->m_pSize & MSG_SIZE_MASK) + MSG_HEADER_SIZE);
-        --pdwSession;
     }
 }
 
@@ -1095,5 +1106,6 @@ void CAgentMainProcess::OnMsg_2113(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
     *pMsg >> answer;
     if (answer.abData[0] == 2)
-        g_pfnXTrap_CS_Step3(pUser->abXTrapSession, answer.abData + 1);
+        if (g_pfnXTrap_CS_Step3)
+            g_pfnXTrap_CS_Step3(pUser->abXTrapSession, answer.abData + 1);
 }

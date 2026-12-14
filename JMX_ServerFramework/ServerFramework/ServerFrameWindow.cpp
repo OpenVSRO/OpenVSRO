@@ -1,4 +1,6 @@
 #include "ServerFrameWindow.h"
+#include "project/server_theme.h"
+#include "project/server_workspace.h"
 
 #include <commctrl.h>
 #include <stdio.h>
@@ -45,7 +47,7 @@ CServerFrameWindow::CServerFrameWindow()
     // Not set by the original constructor.
     m_hLogList = NULL;
     m_hFont = NULL;
-    m_hThread = NULL;
+    m_hLogFont = NULL;
     m_hMoniterView = NULL;
     m_hMainView = NULL;
     m_hLogListPane = NULL;
@@ -86,27 +88,32 @@ bool CServerFrameWindow::CreateFrame()
     if (!RegisterWindowClass(hInstance, pszName))
         return false;
 
-    int x = GetSystemMetrics(SM_CXSCREEN) - 600;
+    int x = (GetSystemMetrics(SM_CXSCREEN) - 1360) / 2;
     int nRight = GetSystemMetrics(SM_CXSCREEN);
     HMENU hMenu = LoadMenuA(g_hServerFrameworkRes, MAKEINTRESOURCEA(IDR_SERVER_FRAME_MENU));
     RECT rc;
     rc.left = x;
     rc.top = 0;
-    rc.right = nRight;
-    rc.bottom = 500;
+    rc.right = x + 1360;
+    rc.bottom = 900;
     if (!Create(0, pszName, pszName, WS_OVERLAPPEDWINDOW, rc, NULL, hMenu, hInstance))
         return false;
 
     InsertCommandHandler(IDM_FRAME_ABOUT, &CServerFrameWindow::OnAbout);
     InsertCommandHandler(IDM_FRAME_EXIT, &CServerFrameWindow::OnExit);
     InsertCommandHandler(IDM_FRAME_DUMP, &CServerFrameWindow::OnDump);
+    for (UINT command=ServerTheme::Light; command<=ServerTheme::Violet; ++command)
+        InsertCommandHandler(command,&CServerFrameWindow::OnAppearance);
 #ifdef JMX_FRAMEWORK_2011
     // AgentServer 0x457170
     InsertCommandHandler(IDM_FRAME_COMMAND, &CServerFrameWindow::OnFrameCommand);
 #endif
     InsertMsgHandler(WM_NOTIFY, &CServerFrameWindow::OnNotify);
+    InsertMsgHandler(WM_DRAWITEM, &CServerFrameWindow::OnThemeButton);
     InsertMsgHandler(WM_ERASEBKGND, &CServerFrameWindow::OnEraseBkgnd);
     InsertMsgHandler(WM_SERVER_FRAME_9000, &CServerFrameWindow::OnMessage9000);
+    InsertMsgHandler(WM_TIMER, &CServerFrameWindow::OnWorkspaceTick);
+    InsertCommandHandler(ServerWorkspace::SaveLog,&CServerFrameWindow::OnWorkspaceSave);
     InsertMsgHandler(WM_SYSCOMMAND, &CServerFrameWindow::OnSysCommand);
     SetTimer(m_hWnd, SERVER_FRAME_TIMER_ID, 1000, NULL);
 
@@ -117,7 +124,10 @@ bool CServerFrameWindow::CreateFrame()
     rcChild.bottom = 300;
     m_hLogList = CServerFrameWindow_CreateListView(this, hInstance, rcChild);
     if (!m_hLogList)
+    {
+        DestroyWindowBase();
         return false;
+    }
     SendMessageA(m_hLogList, LVM_SETEXTENDEDLISTVIEWSTYLE, 0,
                  LVS_EX_FULLROWSELECT | LVS_EX_HEADERDRAGDROP | LVS_EX_FLATSB);
     InsertLogColumn(0, "Type", 60);
@@ -127,26 +137,28 @@ bool CServerFrameWindow::CreateFrame()
     char szFace[255];
     memset(szFace, 0, sizeof(szFace));
     Win32_GetLocaleFontName(szFace, sizeof(szFace));
-    // The font of the log list is never deleted.
-    HFONT hListFont = CreateFontA(11, 0, 0, 0, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, szFace);
-    SendMessageA(m_hLogList, WM_SETFONT, (WPARAM)hListFont, 0);
+    m_hLogFont = CreateFontA(15, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, "Consolas");
+    SendMessageA(m_hLogList, WM_SETFONT, (WPARAM)m_hLogFont, 0);
 
     m_pArchView = new CServerArchitectureView;
     m_pMoniterView = new CServerMoniterView;
-    if (!m_pArchView->Create(hInstance, m_hWnd, rcChild, (HMENU)IDC_SERVER_ARCH_VIEW)
-        || !m_pMoniterView->Create(hInstance, m_hWnd, rcChild, (HMENU)IDC_SERVER_MONITER_VIEW))
-        return false;
-
     m_listChild.push_back(m_pArchView);
     m_listChild.push_back(m_pMoniterView);
-    m_hFont = CreateFontA(12, 0, 0, 0, 0, 0, 0, 0, DEFAULT_CHARSET, 0, 0, 0, 0, "arial");
+    if (!m_pArchView->Create(hInstance, m_hWnd, rcChild, (HMENU)IDC_SERVER_ARCH_VIEW)
+        || !m_pMoniterView->Create(hInstance, m_hWnd, rcChild, (HMENU)IDC_SERVER_MONITER_VIEW))
+    {
+        Destroy();
+        return false;
+    }
+
+    m_hFont = CreateFontA(16, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
     SendMessageA(m_hWnd, WM_SETFONT, (WPARAM)m_hFont, 0);
     m_hMoniterView = m_pMoniterView->m_hWnd;
     m_hLogListPane = m_hLogList;
     m_hMainView = m_pArchView->m_hWnd;
     m_listMainView.push_back(m_pArchView);
-    AddSplitPane(m_hMoniterView, m_hMainView, 0.2f);
-    AddSplitPane(m_hMainView, m_hLogListPane, 0.7f);
+    AddSplitPane(m_hMoniterView, m_hMainView, 0.26f);
+    AddSplitPane(m_hMainView, m_hLogListPane, 0.64f);
     Show(SW_SHOW);
     Update();
 
@@ -156,13 +168,46 @@ bool CServerFrameWindow::CreateFrame()
     AppendMenuA(hViewMenu, MF_STRING, IDM_FRAME_ARCH_VIEW, "ArchitectureView");
     CheckMenuItem(hViewMenu, IDM_FRAME_ARCH_VIEW, MF_CHECKED);
     InsertCommandHandler(IDM_FRAME_ARCH_VIEW, &CServerFrameWindow::OnArchViewCommand);
+    ServerTheme::AddMenu(m_hWnd);
+    char title[160];
+    WORD port=0; ServerConfig_ReadMyPort(&port);
+    if (port) sprintf_s(title,"%s  |  Port %u  |  %s",pszName,port,sizeof(void*)==8 ? "AMD64" : "x86");
+    else sprintf_s(title,"%s  |  %s",pszName,sizeof(void*)==8 ? "AMD64" : "x86");
+    SetWindowTextA(m_hWnd,title);
+    ServerWorkspace::Attach(m_hWnd,m_hMoniterView,m_hMainView,m_hLogListPane,port,g_hServerFrameworkRes);
+    ListView_SetColumnWidth(m_hLogList,1,720);
+    ListView_SetColumnWidth(m_hLogList,2,215);
     return true;
+}
+
+LRESULT CServerFrameWindow::OnAppearance(WPARAM wParam, LPARAM)
+{
+    ServerTheme::Select(m_hWnd,LOWORD(wParam));
+    return 0;
+}
+LRESULT CServerFrameWindow::OnThemeButton(WPARAM, LPARAM lParam)
+{
+    return ServerTheme::DrawButton(lParam) ? TRUE : FALSE;
+}
+LRESULT CServerFrameWindow::OnWorkspaceTick(WPARAM,LPARAM)
+{
+    ServerWorkspace::Runtime* workspace=ServerWorkspace::Get(m_hWnd);
+    if(workspace&&g_pSelfBody&&!workspace->port)workspace->port=g_pSelfBody->wPort;
+    ServerWorkspace::SetStatus(m_hWnd,static_cast<DWORD>(m_pArchView->m_mapNode.size()),
+        static_cast<DWORD>(m_pArchView->m_mapCord.size()),g_pSelfBody?g_pSelfBody->nState:0);
+    return 0;
+}
+LRESULT CServerFrameWindow::OnWorkspaceSave(WPARAM,LPARAM)
+{
+    SaveReportLog();return 0;
 }
 
 void CServerFrameWindow::ResetSplitPanes()
 {
     if (m_listPane.size() != 2)
-        BSAssertFail();
+        return;
+    if (m_pDragPane)
+        OnLButtonUp(0, 0);
     float fTopRatio = m_listPane.front().fRatio;
     float fBottomRatio = m_listPane.back().fRatio;
     m_listPane.clear();
@@ -178,7 +223,7 @@ BOOL CServerFrameWindow::AddChildView(CServerChildWindowBase* pView)
     m_listChild.push_back(pView);
     m_listMainView.push_back(pView);
     InsertCommandHandler(IDM_FRAME_CHILD_VIEW, &CServerFrameWindow::OnChildViewCommand);
-    HMENU hSubMenu = GetSubMenu(GetSubMenu(GetSubMenu(GetMenu(m_hWnd), 0), 2), 2);
+    HMENU hSubMenu = ServerWorkspace::ViewMenu(m_hWnd);
     AppendMenuA(hSubMenu, MF_STRING, IDM_FRAME_CHILD_VIEW, pView->GetTitle());
     return pView->Show(SW_HIDE);
 }
@@ -188,7 +233,7 @@ void CServerFrameWindow::SwitchView(CServerChildWindowBase* pView)
     ShowWindow(m_hMainView, SW_HIDE);
     m_hMainView = pView->m_hWnd;
     ShowWindow(m_hMainView, SW_SHOW);
-    HMENU hSubMenu = GetSubMenu(GetSubMenu(GetSubMenu(GetMenu(m_hWnd), 0), 2), 2);
+    HMENU hSubMenu = ServerWorkspace::ViewMenu(m_hWnd);
     if (pView == m_pArchView)
     {
         CheckMenuItem(hSubMenu, IDM_FRAME_ARCH_VIEW, MF_CHECKED);
@@ -200,12 +245,15 @@ void CServerFrameWindow::SwitchView(CServerChildWindowBase* pView)
         CheckMenuItem(hSubMenu, IDM_FRAME_CHILD_VIEW, MF_CHECKED);
     }
     ResetSplitPanes();
+    ServerWorkspace::SetMain(m_hWnd,m_hMainView);
 }
 
 bool CServerFrameWindow::Destroy()
 {
     m_listMainView.clear();
-    TerminateThread(m_hThread, 0xFFFFFFFF);
+    // MonitorGraph owns its worker. This window only owns its views and fonts.
+    if (m_pDragPane)
+        OnLButtonUp(0, 0);
     for (ServerChildWindowList::iterator it = m_listChild.begin(); it != m_listChild.end(); ++it)
     {
         CServerChildWindowBase* pView = *it;
@@ -213,14 +261,21 @@ bool CServerFrameWindow::Destroy()
         delete pView;
     }
     m_listChild.clear();
-    DeleteObject(m_hFont);
+    m_pArchView = NULL;
+    m_pMoniterView = NULL;
     DestroyWindowBase();
+    if (m_hFont)
+        DeleteObject(m_hFont);
+    if (m_hLogFont)
+        DeleteObject(m_hLogFont);
+    m_hFont = NULL;
+    m_hLogFont = NULL;
     return true;
 }
 
 LRESULT CServerFrameWindow::OnAbout(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    MessageBoxA(NULL, "\xB8\xDE\xB7\xD5", "\xB8\xDE\xB7\xD5", MB_OK);
+    MessageBoxA(m_hWnd, "OpenVSRO native server runtime\nModern interface embedded in the original server executable.", "About this server", MB_OK);
     return 0;
 }
 
@@ -294,20 +349,20 @@ LRESULT CServerFrameWindow::OnNotify(WPARAM wParam, LPARAM lParam)
         switch ((int)item.lParam >> 24)
         {
         case 0:
-            pDraw->clrText = 0;
-            pDraw->clrTextBk = 0xFFFFFF;
+            pDraw->clrText = ServerTheme::Text();
+            pDraw->clrTextBk = ServerTheme::Panel();
             break;
         case 1:
-            pDraw->clrText = 0xB400B4;
-            pDraw->clrTextBk = 0xFFFFFF;
+            pDraw->clrText = ServerTheme::Current().dark ? RGB(251,191,36) : RGB(146,64,14);
+            pDraw->clrTextBk = ServerTheme::Panel();
             break;
         case 2:
-            pDraw->clrTextBk = 0xFFFFFF;
-            pDraw->clrText = 0xFF;
+            pDraw->clrTextBk = ServerTheme::Panel();
+            pDraw->clrText = ServerTheme::Current().dark ? RGB(251,113,133) : RGB(185,28,28);
             break;
         default:
-            pDraw->clrTextBk = 0xFFFFFF;
-            pDraw->clrText = 0x808080;
+            pDraw->clrTextBk = ServerTheme::Panel();
+            pDraw->clrText = ServerTheme::Muted();
             break;
         }
         return 0;
@@ -443,8 +498,10 @@ LRESULT CServerFrameWindow::OnMessage9000(WPARAM /*wParam*/, LPARAM lParam)
 LRESULT CServerFrameWindow::AppendLogLine(const char* pszText, DWORD dwFlags)
 {
     CServerFrameWindow* pFrame = g_pServerFrameWindow;
+    if (!pFrame || !pFrame->m_hLogList)
+        return FALSE;
     HWND hList = pFrame->m_hLogList;
-    if (SendMessageA(hList, LVM_GETITEMCOUNT, 0, 0) > SERVER_LOG_MAX_ITEMS)
+    if (SendMessageA(hList, LVM_GETITEMCOUNT, 0, 0) >= SERVER_LOG_MAX_ITEMS)
         SendMessageA(hList, LVM_DELETEITEM, ListView_GetFirstItem(hList), 0);
 
     memset(&s_LogItem, 0, sizeof(s_LogItem));
@@ -455,6 +512,8 @@ LRESULT CServerFrameWindow::AppendLogLine(const char* pszText, DWORD dwFlags)
     s_LogItem.iItem = (int)SendMessageA(hList, LVM_GETITEMCOUNT, 0, 0);
     int nItem = (int)SendMessageA(hList, LVM_INSERTITEMA, 0, (LPARAM)&s_LogItem);
 
+    if (nItem < 0)
+        return FALSE;
     s_LogItem.mask = LVIF_TEXT;
     s_LogItem.iItem = nItem;
     s_LogItem.iSubItem = 0;

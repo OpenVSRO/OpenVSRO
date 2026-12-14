@@ -31,7 +31,7 @@ struct SInstanceEnterRequest
     LVector<DWORD>::Type    vecIds; // +0x1C
 };
 
-C_ASSERT(sizeof(SInstanceEnterRequest) == 0x2C);
+C_ASSERT(sizeof(SInstanceEnterRequest) == (sizeof(void*) == 8 ? 56 : 0x2C));
 C_ASSERT(offsetof(SInstanceEnterRequest, dw10)   == 0x10);
 C_ASSERT(offsetof(SInstanceEnterRequest, by18)   == 0x18);
-C_ASSERT(offsetof(SInstanceEnterRequest, vecIds) == 0x1C);
+C_ASSERT(offsetof(SInstanceEnterRequest, vecIds) == (sizeof(void*) == 8 ? 32 : 0x1C));

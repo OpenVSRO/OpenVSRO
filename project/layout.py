@@ -12,7 +12,7 @@ def product_relative(path):
     if 'smplugins' in [part.lower() for part in path.parts]:
         return Path('SMC/SMPlugins') / path.name
     name = path.name.lower()
-    if name in ('smc.exe', 'commonguicontrol.dll'):
+    if name in ('smc.exe', 'smc_independent.exe', 'smcreplacer.exe', 'commonguicontrol.dll'):
         return Path('SMC') / path.name
     if name == 'certificationserver.exe':
         return Path('Certificate') / path.name
@@ -75,7 +75,23 @@ def prepare_layout(architecture):
     return arch, cache
 
 
-def stage_configuration(arch, private):
+def stage_configuration(arch, private, source=None):
+    # Seed runtime data without overwriting the user's source files or existing staged edits.
+    original = Path(source) if source is not None else ROOT.parent / 'ServerFiles'
+    target = arch / 'ServerFiles'
+    for name in ('Data', 'Script', 'Crest', 'download_files', 'icon'):
+        folder = original / name
+        if folder.is_dir():
+            for source in folder.rglob('*'):
+                if not source.is_file() or source.suffix.lower() in ('.exe', '.dll'):
+                    continue
+                destination = target / source.relative_to(original)
+                if not destination.exists():
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source, destination)
+    for name in ('AbuseFilter.txt', 'Map1.CS3', 'Map2.CS3', 'regioninfo.txt', 'schedule.cfg'):
+        if (original / name).is_file() and not (target / name).exists():
+            shutil.copy2(original / name, target / name)
     if (private / 'Server.cfg').exists():
         shutil.copy2(private / 'Server.cfg', arch / 'ServerFiles/Server.cfg')
     for config in (private / 'SMC').glob('*.cfg'):

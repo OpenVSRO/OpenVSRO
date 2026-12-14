@@ -54,9 +54,9 @@ namespace
 
 // The stream 0xCD7DFC (0x18 bytes, a CMsgStream; +14 the source 0xCD7E10). The blocks attach it
 // to a packet or to the data buffer 0xC66A00 for each use.
-DWORD s_adwBlockStream[sizeof(CMsgStream) / sizeof(DWORD)];
+__declspec(align(8)) BYTE s_adwBlockStream[sizeof(CMsgStream)];
 
-C_ASSERT(sizeof(s_adwBlockStream) == 0x18);
+C_ASSERT(sizeof(s_adwBlockStream) == sizeof(CMsgStream));
 
 inline CMsgStream& BlockStream()
 {
@@ -93,10 +93,9 @@ inline WORD GetLayerID(CGObj* pObj)
 // The game worlds of the manager (the map +4, by ID; CGameWorldMgr::GetWorlds).
 typedef CGameWorldMgr::WorldMap GameWorldMap;
 
-// The region data of a world (+0xC set: its server is up).
-inline BOOL RegionData_IsOnline(const BYTE* pRegion)
+inline BOOL RegionData_IsOnline(const CRegion* pRegion)
 {
-    return pRegion && *(const DWORD*)(pRegion + 0xC) == 1;
+    return pRegion && pRegion->m_dw0C == 1;
 }
 
 inline BOOL IsEqualNoCase(const char* psz, const char* pszWith)
@@ -122,8 +121,6 @@ struct MapDataCleaner
     ~MapDataCleaner() { MapData_Clear(); }
 };
 
-MapDataCleaner s_MapDataCleaner;
-
 }  // namespace
 
 // The regions of a game world (the world map +8 of the world, its map +0xC).
@@ -134,7 +131,7 @@ RegionMap* CGameWorld::GetRegionMap()
 
 void CRegion::SetOnline(BOOL bOnline)
 {
-    *(BOOL*)((BYTE*)this + 0xC) = bOnline;
+    m_dw0C = bOnline;
 }
 
 // The server body ID (WORD +8) and the online state (+0xC) of a region.
@@ -147,6 +144,8 @@ WORD CRegion::GetBodyID() const
 // The data 0xCD7DF0
 
 MapDataMap g_mapMapData;
+// Construct the cleaner after its map so it runs before the map's destructor.
+namespace { MapDataCleaner s_MapDataCleaner; }
 
 void MAP_DATA_ENTRY::FreeItems()
 {
@@ -238,7 +237,7 @@ BOOL CMap::Initialize(const char* pszPath)
         RefTeleportLinkedEvent* pZone = it->second;
         SNavCallBack* pObj = g_pRegionManager->CreateZoneObject(it->first,
                                                                 &pZone->CodeName128, 1);
-        pZone->dwDC = (DWORD)pObj;
+        pZone->dwDC = (DWORD_PTR)pObj;
         if (IsEqualNoCase(pZone->str20.c_str(), "GATE"))
             ((SNavCallBack*)pZone->dwDC)->m_dwGate = 1;
         if (IsEqualNoCase(pZone->str20.c_str(), "OBJECT"))
@@ -437,10 +436,13 @@ void CMap::FitPlace(GOBJ_PLACE* pPlace2, DWORD* pdwWorldRegion, int nOne, GOBJ_P
         BSAssertFail();
         return;
     }
-    void* pRegions = pWorld->GetWorldMap();
+    CWorldMap* pRegions = pWorld->GetWorldMap();
     if (!pRegions)
+    {
         BSAssertFail();
-    if (!RegionData_IsOnline(GameWorld_FindRegion(pRegions, place.wRegionID)))
+        return;
+    }
+    if (!RegionData_IsOnline(pRegions->FindRegion(place.wRegionID)))
         BSAssertFail();
     // A place on the other side of the dungeon bit is taken as it is.
     if ((pPlace2->wRegionID ^ place.wRegionID) & 0x8000)
@@ -448,7 +450,7 @@ void CMap::FitPlace(GOBJ_PLACE* pPlace2, DWORD* pdwWorldRegion, int nOne, GOBJ_P
         *pPlace2 = place;
         return;
     }
-    if (RegionData_IsOnline(GameWorld_FindRegion(pRegions, pPlace2->wRegionID)))
+    if (RegionData_IsOnline(pRegions->FindRegion(pPlace2->wRegionID)))
         return;
     if (nOne == 1)
     {
@@ -461,12 +463,11 @@ void CMap::FitPlace(GOBJ_PLACE* pPlace2, DWORD* pdwWorldRegion, int nOne, GOBJ_P
     float fDist = vOffset.Length();
     for (int i = 0; i < 8; ++i)
     {
-        float fAngle = (float)((double)i * 0.7853981852531433);
+        float fAngle = (float)((double)i * EngineAngle::QuarterPi);
         GOBJ_PLACE test = *pPlace2;
-        test.x = (float)(cos((double)fAngle) * fDist + test.x);
-        test.z = (float)(sin((double)fAngle) * fDist + test.z);
+        GameMath_OffsetXZ(&test.pos, fAngle, fDist);
         RegionID::Normalize(&test.pos, &test.wRegionID);
-        if (RegionData_IsOnline(GameWorld_FindRegion(pRegions, test.wRegionID)))
+        if (RegionData_IsOnline(pRegions->FindRegion(test.wRegionID)))
         {
             *pPlace2 = test;
             return;
@@ -491,7 +492,7 @@ void CMap::CollectCells(std::vector<void*>* pVec, const GOBJ_PLACE* pPlace,
     }
     GetSingleton_CMap();
     CRegion* pRegion = CMap::FindRegion((DWORD*)pdwWorldLayer, pPlace->wRegionID);
-    if (pRegion && *(DWORD*)((BYTE*)pRegion + 0xC) && pRegion->IsActive())
+    if (pRegion && pRegion->m_dw0C && pRegion->IsActive())
         pRegion->CollectBlocks((DWORD*)pdwWorldLayer, pPlace, fRadius,
                                            reinterpret_cast<MsgBlockVector*>(pVec));
 }
@@ -517,9 +518,8 @@ void CMap::RandomOffset(Vector3* pPos, float fRadius, WORD* pwRegionID, float fM
     if (fMin > fDist)
         fDist = fMin;
     float fAngle = (float)((double)rand() / 32767.0);
-    fAngle = (float)(fAngle * 6.283185482025146 + 0.0);
-    pPos->x = (float)(cos((double)fAngle) * fDist + pPos->x);
-    pPos->z = (float)(sin((double)fAngle) * fDist + pPos->z);
+    fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
+    GameMath_OffsetXZ(pPos, fAngle, fDist);
     RegionID::Normalize(pPos, pwRegionID);
 }
 
@@ -771,10 +771,8 @@ void CMsgBlock::SendToLayerPCs(WORD wLayerID, CMsg* pMsg)
             if (i >= m_Layers.m_vecLayer.size() + 1)
                 break;
             WORLD_LAYER_OBJS* pLayer = m_Layers.GetLayer((WORD)i);
-            // BUG(GS-930): the first layer without players ends the loop; the players of the
-            // layers after it do not get the message.
             if (pLayer->mapPC.empty())
-                break;
+                continue;
             s_BlockAgentMsg.Reset();
             SendToPCs(pLayer, pMsg);
         }

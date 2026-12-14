@@ -21,8 +21,8 @@ struct SVideoOptionEntry
     LWString                    strTooltip;     // +0x24
     LVector<LWString>::Type     vecChoices;     // +0x40
 };
-C_ASSERT(sizeof(SVideoOptionEntry) == 0x50);
+C_ASSERT(sizeof(SVideoOptionEntry) == (sizeof(void*) == 8 ? 96 : 0x50));
 C_ASSERT(offsetof(SVideoOptionEntry, bySelection) == 0x05);
 C_ASSERT(offsetof(SVideoOptionEntry, strName)     == 0x08);
-C_ASSERT(offsetof(SVideoOptionEntry, strTooltip)  == 0x24);
-C_ASSERT(offsetof(SVideoOptionEntry, vecChoices)  == 0x40);
+C_ASSERT(offsetof(SVideoOptionEntry, strTooltip) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(SVideoOptionEntry, vecChoices) == (sizeof(void*) == 8 ? 72 : 0x40));

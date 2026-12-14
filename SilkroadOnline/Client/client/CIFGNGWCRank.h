@@ -131,17 +131,17 @@ private:
     CIFGNGWCRank& operator=(const CIFGNGWCRank&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGNGWCRank) == 0x3E0);
-C_ASSERT(offsetof(CIFGNGWCRank, m_dwNotifyDelayMs)     == 0x36C);
-C_ASSERT(offsetof(CIFGNGWCRank, m_dwMemberCallCloseMs) == 0x374);
-C_ASSERT(offsetof(CIFGNGWCRank, m_pReturnButton)       == 0x37C);
-C_ASSERT(offsetof(CIFGNGWCRank, m_bCountdownActive)    == 0x380);
-C_ASSERT(offsetof(CIFGNGWCRank, m_dwSimpleMsgBoxId)    == 0x388);
-C_ASSERT(offsetof(CIFGNGWCRank, m_pMsgBox)             == 0x38C);
-C_ASSERT(offsetof(CIFGNGWCRank, m_dwCountdownMs)       == 0x390);
-C_ASSERT(offsetof(CIFGNGWCRank, m_apSlots)             == 0x394);
-C_ASSERT(offsetof(CIFGNGWCRank, m_pMySlot)             == 0x3B4);
-C_ASSERT(offsetof(CIFGNGWCRank, m_apDigitTextures)     == 0x3B8);
+C_ASSERT(sizeof(CIFGNGWCRank) == (sizeof(void*) == 8 ? 1216 : 0x3E0));
+C_ASSERT(offsetof(CIFGNGWCRank, m_dwNotifyDelayMs) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFGNGWCRank, m_dwMemberCallCloseMs) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFGNGWCRank, m_pReturnButton) == (sizeof(void*) == 8 ? 1024 : 0x37C));
+C_ASSERT(offsetof(CIFGNGWCRank, m_bCountdownActive) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFGNGWCRank, m_dwSimpleMsgBoxId) == (sizeof(void*) == 8 ? 1040 : 0x388));
+C_ASSERT(offsetof(CIFGNGWCRank, m_pMsgBox) == (sizeof(void*) == 8 ? 1048 : 0x38C));
+C_ASSERT(offsetof(CIFGNGWCRank, m_dwCountdownMs) == (sizeof(void*) == 8 ? 1056 : 0x390));
+C_ASSERT(offsetof(CIFGNGWCRank, m_apSlots) == (sizeof(void*) == 8 ? 1064 : 0x394));
+C_ASSERT(offsetof(CIFGNGWCRank, m_pMySlot) == (sizeof(void*) == 8 ? 1128 : 0x3B4));
+C_ASSERT(offsetof(CIFGNGWCRank, m_apDigitTextures) == (sizeof(void*) == 8 ? 1136 : 0x3B8));
 
 // 0x00EE78D4: the CIFGNGWCRank runtime-class record (defined in CIFGNGWCRank.cpp).
 extern SGWndRuntimeClass g_CIFGNGWCRankRuntimeClass;

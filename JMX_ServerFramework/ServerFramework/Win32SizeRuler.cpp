@@ -1,4 +1,5 @@
 #include "Win32SizeRuler.h"
+#include "project/server_theme.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -56,26 +57,27 @@ SPLIT_PANE* CWin32SizeRuler::HitTestSplitterAndCapture(int y)
     GetClientRect(&rc);
     for (std::list<SPLIT_PANE>::iterator it = m_listPane.begin(); it != m_listPane.end(); ++it)
     {
-        int nSplitY = (int)((double)(rc.bottom - rc.top) * it->fRatio - 2.0);
+        int inset=ServerTheme::TopInset(m_hWnd);
+        int nSplitY = inset+(int)((double)(rc.bottom - rc.top-inset) * it->fRatio - 2.0);
         if (abs(nSplitY - y) <= 4)
-        {
-            SetCapture(m_hWnd);
             return &*it;
-        }
     }
-    ReleaseCapture();
     return NULL;
 }
 
 void CWin32SizeRuler::LayoutPanes(int nWidth, int nHeight)
 {
+    if(GetPropA(m_hWnd,"ServerWorkspace.Runtime")){SendMessageA(m_hWnd,WM_APP+0x371,0,0);return;}
+    int inset=ServerTheme::TopInset(m_hWnd);
+    nHeight=nHeight>inset?nHeight-inset:1;
+    if(inset)ServerTheme::LayoutButtons(m_hWnd,nWidth);
     SPLIT_PANE* pPrev = NULL;
     for (std::list<SPLIT_PANE>::iterator it = m_listPane.begin(); it != m_listPane.end(); ++it)
     {
         SPLIT_PANE* pPane = &*it;
         if (!pPrev)
         {
-            MoveWindow(pPane->hTop, 0, 0, nWidth, (int)((double)nHeight * pPane->fRatio - 4.0),
+            MoveWindow(pPane->hTop, 0, inset, nWidth, (int)((double)nHeight * pPane->fRatio - 4.0),
                        TRUE);
         }
         else
@@ -83,14 +85,14 @@ void CWin32SizeRuler::LayoutPanes(int nWidth, int nHeight)
             float fHeight = (float)nHeight;
             int nTop = (int)(pPrev->fRatio * fHeight);
             int nBottom = (int)(fHeight * pPane->fRatio);
-            MoveWindow(pPrev->hBottom, 0, nTop, nWidth, nBottom - nTop - 4, TRUE);
+            MoveWindow(pPrev->hBottom, 0, nTop+inset, nWidth, nBottom - nTop - 4, TRUE);
         }
         pPrev = pPane;
     }
     if (pPrev)
     {
         int nTop = (int)((double)nHeight * pPrev->fRatio);
-        MoveWindow(pPrev->hBottom, 0, nTop, nWidth, nHeight - nTop, TRUE);
+        MoveWindow(pPrev->hBottom, 0, nTop+inset, nWidth, nHeight - nTop, TRUE);
     }
 }
 
@@ -100,14 +102,18 @@ LRESULT CWin32SizeRuler::OnPaint(WPARAM /*wParam*/, LPARAM /*lParam*/)
     HDC hDC = BeginPaint(m_hWnd, &ps);
     RECT rc;
     GetClientRect(&rc);
+    bool themed = GetPropA(m_hWnd,"ServerTheme.Active") != NULL;
+    if (themed) FillRect(hDC,&rc,ServerTheme::Brush());
+    if (themed) ServerTheme::Banner(m_hWnd,hDC);
     for (std::list<SPLIT_PANE>::iterator it = m_listPane.begin(); it != m_listPane.end(); ++it)
     {
         SPLIT_PANE* pPane = &*it;
-        int y = (int)((double)(rc.bottom - rc.top) * pPane->fRatio - 2.0);
+        int inset=ServerTheme::TopInset(m_hWnd);
+        int y = inset+(int)((double)(rc.bottom - rc.top-inset) * pPane->fRatio - 2.0);
         if (pPane == m_pDragPane)
             Gdi_DrawLine(hDC, 4, 0, y, rc.right - rc.left, y, 0xFF0000, PS_SOLID);
         else
-            Gdi_DrawLine(hDC, 4, 0, y, rc.right - rc.left, y, GetSysColor(COLOR_3DFACE),
+            Gdi_DrawLine(hDC, 4, 0, y, rc.right - rc.left, y, themed ? ServerTheme::Border() : GetSysColor(COLOR_3DFACE),
                          PS_SOLID);
     }
     EndPaint(m_hWnd, &ps);
@@ -136,7 +142,8 @@ LRESULT CWin32SizeRuler::OnLButtonDown(WPARAM /*wParam*/, LPARAM lParam)
 
 LRESULT CWin32SizeRuler::OnLButtonUp(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    ReleaseCapture();
+    if (GetCapture() == m_hWnd)
+        ReleaseCapture();
     if (m_pDragPane)
     {
         m_hCursor = LoadCursorA(NULL, IDC_ARROW);
@@ -149,9 +156,10 @@ LRESULT CWin32SizeRuler::OnLButtonUp(WPARAM /*wParam*/, LPARAM /*lParam*/)
 
 LRESULT CWin32SizeRuler::OnMouseMove(WPARAM wParam, LPARAM lParam)
 {
-    if (!(wParam & MK_LBUTTON) || !m_pDragPane)
+    if (m_pDragPane && (!(wParam & MK_LBUTTON) || GetCapture() != m_hWnd))
+        OnLButtonUp(0, 0);
+    if (!m_pDragPane)
     {
-        // Hovering over a splitter also takes the mouse capture (see HitTestSplitterAndCapture).
         if (HitTestSplitterAndCapture((short)HIWORD(lParam)))
             m_hCursor = LoadCursorA(NULL, IDC_SIZENS);
         else
@@ -162,40 +170,39 @@ LRESULT CWin32SizeRuler::OnMouseMove(WPARAM wParam, LPARAM lParam)
 
     RECT rc;
     GetClientRect(&rc);
-    int nHeight = rc.bottom - rc.top;
+    int inset=ServerTheme::TopInset(m_hWnd);
+    int nHeight = rc.bottom - rc.top-inset;
+    int nWidth = rc.right - rc.left;
+    if (nHeight < 70 || nWidth <= 0)
+        return 0;
     int x = (short)LOWORD(lParam);
-    int y = (short)HIWORD(lParam);
-    float fHeight = (float)nHeight;
-    float fRatio = (float)((double)y / fHeight);
-    float fMargin = (float)(35.0 / fHeight);
-
-    // Keep 35 pixels to the window edges and to the neighbouring splitters.
-    float fPos = fRatio;
-    if (fMargin > fPos)
-        fPos = fMargin;
-    if ((double)fPos > 1.0 - fMargin)
-        fPos = (float)(1.0 - fMargin);
-
+    int y = (short)HIWORD(lParam)-inset;
+    float fMargin = 35.0f / nHeight;
+    float fLow = fMargin;
+    float fHigh = 1.0f - fMargin;
     for (std::list<SPLIT_PANE>::iterator it = m_listPane.begin(); it != m_listPane.end(); ++it)
     {
-        SPLIT_PANE* pPane = &*it;
-        if (pPane == m_pDragPane)
+        if (&*it == m_pDragPane)
             continue;
-        if (pPane->hBottom == m_pDragPane->hTop && pPane->fRatio > (double)fPos - fMargin)
-            fPos = (float)((double)pPane->fRatio + fMargin);
-        if (pPane->hTop == m_pDragPane->hBottom && pPane->fRatio < (double)fMargin + fPos)
-            fPos = (float)((double)pPane->fRatio - fMargin);
+        if (it->hBottom == m_pDragPane->hTop && it->fRatio + fMargin > fLow)
+            fLow = it->fRatio + fMargin;
+        if (it->hTop == m_pDragPane->hBottom && it->fRatio - fMargin < fHigh)
+            fHigh = it->fRatio - fMargin;
     }
-
-    int nWidth = rc.right - rc.left;
-    float fDiff = (float)fabs((float)(m_pDragPane->fRatio - fPos));
-    bool bChanged = fDiff > 1.0 / (double)nWidth;
+    if (fLow > fHigh)
+        return 0;
+    float fPos = (float)y / nHeight;
+    if (fPos < fLow)
+        fPos = fLow;
+    if (fPos > fHigh)
+        fPos = fHigh;
+    bool bChanged = (int)(m_pDragPane->fRatio * nHeight) != (int)(fPos * nHeight);
     m_pDragPane->fRatio = fPos;
     m_nLastX = x;
     m_nLastY = y;
     if (bChanged)
     {
-        LayoutPanes(nWidth, nHeight);
+        LayoutPanes(nWidth, nHeight+inset);
         Redraw(RDW_INVALIDATE);
     }
     return 0;

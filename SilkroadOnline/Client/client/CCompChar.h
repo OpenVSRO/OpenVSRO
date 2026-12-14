@@ -44,4 +44,4 @@ public:
     // 0xC1F890: show every body mesh, then hide those covered by the other attachable resources.
     void UpdateMeshVisibility();
 };
-C_ASSERT(sizeof(CCompChar) == 0x270);
+C_ASSERT(sizeof(CCompChar) == (sizeof(void*) == 8 ? 768 : 0x270));

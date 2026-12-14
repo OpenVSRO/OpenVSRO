@@ -38,6 +38,7 @@ private:
     LRESULT OnClearUnknown(WPARAM, LPARAM);
     LRESULT OnAnalyze(WPARAM, LPARAM);
     LRESULT OnStartUpload(WPARAM, LPARAM);
+    LRESULT OnPrepareTimer(WPARAM, LPARAM);
 
     void RefreshModules();
     void RefreshFiles();
@@ -77,4 +78,7 @@ private:
     bool m_pack;
     CFileTransMgrDefault m_fileTransfer;
     DWORD m_activeFileSession;
+    bool m_preparing;
+    bool m_prepared;
+    DWORD m_prepareTick;
 };

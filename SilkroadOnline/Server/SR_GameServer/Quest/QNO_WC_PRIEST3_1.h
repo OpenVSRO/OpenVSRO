@@ -45,7 +45,7 @@ public:
     // quest is dropped; 9: an item picked up: the countdown starts; 10: slot 20; 11: the talk
     // menu item shown or not; 14: the second timer; 15: an item used; 20: the block operation of
     // the item; 21: the contents; 60: the reward item chosen (the objects per event: the body).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual int RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x899480): in progress: the player handlers registered again, the priest's ID sent
     // when the item is held (status 8), the time limit and the contents. eax: see the body.
     virtual int OnAccepted(CGObjPC* pPC);
@@ -100,17 +100,17 @@ public:
     CGObjChar*                  m_pPriest;          // +034
     // +038: the handlers of the events 1, 10 and 11 of the priest, then free DWORDs (slot 17
     // zeroes all 0x80 bytes).
-    DWORD                       m_adwHandler[32];
+    DWORD_PTR                       m_adwHandler[32];
     DWORD                       m_bReady;           // +0B8 1 after slot 17 succeeded
     std::vector<std::string>    m_vecNPCName2;      // +0BC only emptied (slot 4)
     std::vector<std::string>    m_vecNPCName;       // +0CC the NPCs of SendNpcIDs
 };
 
-C_ASSERT(FIELD_OFFSET(CQNO_WC_PRIEST3_1, m_pReward) == 0x30);
-C_ASSERT(FIELD_OFFSET(CQNO_WC_PRIEST3_1, m_adwHandler) == 0x38);
-C_ASSERT(FIELD_OFFSET(CQNO_WC_PRIEST3_1, m_bReady) == 0xB8);
-C_ASSERT(FIELD_OFFSET(CQNO_WC_PRIEST3_1, m_vecNPCName) == 0xCC);
-C_ASSERT(sizeof(CQNO_WC_PRIEST3_1) == 0xDC);
+C_ASSERT(FIELD_OFFSET(CQNO_WC_PRIEST3_1, m_pReward) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(FIELD_OFFSET(CQNO_WC_PRIEST3_1, m_adwHandler) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(FIELD_OFFSET(CQNO_WC_PRIEST3_1, m_bReady) == (sizeof(void*) == 8 ? 328 : 0xB8));
+C_ASSERT(FIELD_OFFSET(CQNO_WC_PRIEST3_1, m_vecNPCName) == (sizeof(void*) == 8 ? 360 : 0xCC));
+C_ASSERT(sizeof(CQNO_WC_PRIEST3_1) == (sizeof(void*) == 8 ? 384 : 0xDC));
 
 // 0xD35C00 (dynamic initializer sub_898320, chunk 99).
 extern CQNO_WC_PRIEST3_1 g_QNO_WC_PRIEST3_1;

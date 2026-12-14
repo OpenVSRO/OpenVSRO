@@ -18,7 +18,7 @@ struct SItemEffectEntry
     BYTE        byPad3B;            // +3B
 };
 
-C_ASSERT(FIELD_OFFSET(SItemEffectEntry, strEffectName) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SItemEffectEntry, wTypeID)       == 0x38);
-C_ASSERT(FIELD_OFFSET(SItemEffectEntry, byValue3A)     == 0x3A);
-C_ASSERT(sizeof(SItemEffectEntry) == 0x3C);
+C_ASSERT(FIELD_OFFSET(SItemEffectEntry, strEffectName) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(FIELD_OFFSET(SItemEffectEntry, wTypeID) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(FIELD_OFFSET(SItemEffectEntry, byValue3A) == (sizeof(void*) == 8 ? 66 : 0x3A));
+C_ASSERT(sizeof(SItemEffectEntry) == (sizeof(void*) == 8 ? 72 : 0x3C));

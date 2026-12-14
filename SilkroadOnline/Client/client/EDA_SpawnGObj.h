@@ -49,16 +49,16 @@ public:
     BYTE    m_ab279[3];                 // +279
 };
 
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_Pos) == 0x08);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byKind) == 0x18);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_dwMode) == 0x1C);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byCount) == 0x24);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_adwRefObj) == 0x28);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byPosMode) == 0x258);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_Pos2) == 0x25C);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_by26C) == 0x26C);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_w26E) == 0x26E);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_dw270) == 0x270);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_w276) == 0x276);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_by278) == 0x278);
-C_ASSERT(sizeof(EDA_SpawnGObj) == 0x27C);
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_Pos) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byKind) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_dwMode) == (sizeof(void*) == 8 ? 36 : 0x1C));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byCount) == (sizeof(void*) == 8 ? 44 : 0x24));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_adwRefObj) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byPosMode) == (sizeof(void*) == 8 ? 608 : 0x258));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_Pos2) == (sizeof(void*) == 8 ? 612 : 0x25C));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_by26C) == (sizeof(void*) == 8 ? 628 : 0x26C));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_w26E) == (sizeof(void*) == 8 ? 630 : 0x26E));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_dw270) == (sizeof(void*) == 8 ? 632 : 0x270));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_w276) == (sizeof(void*) == 8 ? 638 : 0x276));
+C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_by278) == (sizeof(void*) == 8 ? 640 : 0x278));
+C_ASSERT(sizeof(EDA_SpawnGObj) == (sizeof(void*) == 8 ? 648 : 0x27C));

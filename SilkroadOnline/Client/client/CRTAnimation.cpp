@@ -27,10 +27,11 @@ CRTAnimation::CRTAnimation()
     m_bindingId = -1;
     m_flag84 = 0;
 
-    // BUG(CL-ANIM-CTOR): the original leaves m_hasRegisteredTargets (+0x40) and m_binding (+0x5C)
-    // uninitialized here; the initializers set them later and Reset safely skips the target loop because
-    // m_modSet is null. Deterministically zeroing them would be a behaviour change, so they are left
-    // uninitialized to match the binary.
+    // Not in the original (fix): the original leaves m_hasRegisteredTargets (+0x40) and m_binding (+0x5C)
+    // uninitialized here; both initializers set them before any use, so zeroing them only removes the
+    // indeterminate values.
+    m_hasRegisteredTargets = 0;
+    m_binding = NULL;
 
     // The constructor calls the base Reset directly (not a derived virtual dispatch).
     CRTAnimation::Reset();
@@ -52,7 +53,7 @@ DWORD CRTAnimation::GetStatus()
 }
 
 // 0xC72FE0 (slot 4)
-int CRTAnimation::InitializeUnbound(DWORD field04, DWORD bindingKey, CPrimAnimation* resource)
+int CRTAnimation::InitializeUnbound(DWORD_PTR field04, DWORD bindingKey, CPrimAnimation* resource)
 {
     m_field04 = field04;
     m_resource = resource;
@@ -66,7 +67,7 @@ int CRTAnimation::InitializeUnbound(DWORD field04, DWORD bindingKey, CPrimAnimat
 }
 
 // 0xC74F10 (slot 0)
-int CRTAnimation::InitializeBound(DWORD field04, DWORD bindingKey, SAniTypeEntry* binding,
+int CRTAnimation::InitializeBound(DWORD_PTR field04, DWORD bindingKey, SAniTypeEntry* binding,
                                   CRTModSet* modSet, const LString& name, int bindingId)
 {
     m_field04 = field04;

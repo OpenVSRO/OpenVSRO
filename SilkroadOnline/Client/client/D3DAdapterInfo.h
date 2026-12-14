@@ -28,9 +28,9 @@ struct D3DAdapterInfo
     CArrayList*            pDeviceInfoList;     // +0x458 AL_REFERENCE, owns D3DDeviceInfo* (deleted here)
 };
 
-C_ASSERT(sizeof(D3DADAPTER_IDENTIFIER9) == 0x44C);
-C_ASSERT(offsetof(D3DAdapterInfo, AdapterOrdinal)    == 0x004);
-C_ASSERT(offsetof(D3DAdapterInfo, AdapterIdentifier) == 0x008);
-C_ASSERT(offsetof(D3DAdapterInfo, pDisplayModeList)  == 0x454);
-C_ASSERT(offsetof(D3DAdapterInfo, pDeviceInfoList)   == 0x458);
-C_ASSERT(sizeof(D3DAdapterInfo) == 0x45C);
+C_ASSERT(sizeof(D3DADAPTER_IDENTIFIER9) == (sizeof(void*) == 8 ? 0x450 : 0x44C));
+C_ASSERT(offsetof(D3DAdapterInfo, AdapterOrdinal) == (sizeof(void*) == 8 ? 8 : 0x004));
+C_ASSERT(offsetof(D3DAdapterInfo, AdapterIdentifier) == (sizeof(void*) == 8 ? 16 : 0x008));
+C_ASSERT(offsetof(D3DAdapterInfo, pDisplayModeList) == (sizeof(void*) == 8 ? 1120 : 0x454));
+C_ASSERT(offsetof(D3DAdapterInfo, pDeviceInfoList) == (sizeof(void*) == 8 ? 1128 : 0x458));
+C_ASSERT(sizeof(D3DAdapterInfo) == (sizeof(void*) == 8 ? 1136 : 0x45C));

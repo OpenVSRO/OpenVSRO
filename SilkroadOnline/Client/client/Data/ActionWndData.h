@@ -33,9 +33,9 @@ struct SActionWndRecord
 };
 
 C_ASSERT(FIELD_OFFSET(SActionWndRecord, strUIITStrID) == 0x08);
-C_ASSERT(FIELD_OFFSET(SActionWndRecord, strIconPath) == 0x24);
-C_ASSERT(FIELD_OFFSET(SActionWndRecord, dwSlotTab) == 0x40);
-C_ASSERT(sizeof(SActionWndRecord) == 0x48);
+C_ASSERT(FIELD_OFFSET(SActionWndRecord, strIconPath) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(FIELD_OFFSET(SActionWndRecord, dwSlotTab) == (sizeof(void*) == 8 ? 72 : 0x40));
+C_ASSERT(sizeof(SActionWndRecord) == (sizeof(void*) == 8 ? 80 : 0x48));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -58,5 +58,5 @@ public:
     SActionWndRecord m_Data;    // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CActionWndData, m_Data) == 0x04);
-C_ASSERT(sizeof(CActionWndData) == 0x4C);
+C_ASSERT(FIELD_OFFSET(CActionWndData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CActionWndData) == (sizeof(void*) == 8 ? 88 : 0x4C));

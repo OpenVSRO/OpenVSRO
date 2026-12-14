@@ -27,7 +27,7 @@ struct sQuestRewardItem
     std::string m_strRentCodeName;  // +0C
 };
 
-C_ASSERT(sizeof(sQuestRewardItem) == 0x28);
+C_ASSERT(sizeof(sQuestRewardItem) == (sizeof(void*) == 8 ? 48 : 0x28));
 
 // The reward item of a reward group (0x44 bytes; filled from a RefQuestRewardItemsRow: str0C,
 // dw28, dw2C, ItemObjID, str30).
@@ -43,7 +43,7 @@ struct sQuestRewardGroupItem
     std::string m_strRentCodeName;  // +28
 };
 
-C_ASSERT(sizeof(sQuestRewardGroupItem) == 0x44);
+C_ASSERT(sizeof(sQuestRewardGroupItem) == (sizeof(void*) == 8 ? 80 : 0x44));
 
 // The reward of a quest (0x3DC bytes, packed; new'd by the quest objects that keep one, e.g.
 // CQNO_WC_SOLDIER_SO_1 +0x30, and by the quest script setup sub_8703A0). The constructor is
@@ -83,10 +83,10 @@ struct sQuestReward
 
 C_ASSERT(FIELD_OFFSET(sQuestReward, m_nGold) == 0x20);
 C_ASSERT(FIELD_OFFSET(sQuestReward, m_strQuestCodeName) == 0x34);
-C_ASSERT(FIELD_OFFSET(sQuestReward, m_mapItem) == 0x53);
-C_ASSERT(FIELD_OFFSET(sQuestReward, m_aadwSlotItem) == 0x6B);
-C_ASSERT(FIELD_OFFSET(sQuestReward, m_by3DB) == 0x3DB);
-C_ASSERT(sizeof(sQuestReward) == 0x3DC);
+C_ASSERT(FIELD_OFFSET(sQuestReward, m_mapItem) == (sizeof(void*) == 8 ? 87 : 0x53));
+C_ASSERT(FIELD_OFFSET(sQuestReward, m_aadwSlotItem) == (sizeof(void*) == 8 ? 119 : 0x6B));
+C_ASSERT(FIELD_OFFSET(sQuestReward, m_by3DB) == (sizeof(void*) == 8 ? 999 : 0x3DB));
+C_ASSERT(sizeof(sQuestReward) == (sizeof(void*) == 8 ? 1000 : 0x3DC));
 
 // ---------------------------------------------------------------------------------------------
 // C126: CGetHaveQuestID (vftable 0xB2AAB4, 6 slots; bases CHaveQuestBase / IHaveQuest per RTTI,
@@ -116,7 +116,7 @@ public:
     virtual BOOL IsReputationQuest(DWORD dwQuestID);
 };
 
-C_ASSERT(sizeof(CGetHaveQuestID) == 4);
+C_ASSERT(sizeof(CGetHaveQuestID) == (sizeof(void*) == 8 ? 8 : 4));
 
 // 0xC6769C
 extern CGetHaveQuestID g_GetHaveQuestID;

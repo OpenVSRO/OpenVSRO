@@ -157,8 +157,8 @@ bool CAlchemyMgrManufacturing::CanStart()
             return false;
     }
 
-    // BUG(CL-1946): the original leaves the loaded counts uninitialised; an element without a
-    // loaded slot compares a stack garbage value. They start at 0 here.
+    // Not in the original (fix): the original left the loaded counts uninitialised; an element without a loaded
+    // slot compared a stack garbage value. They start at 0.
     DWORD adwLoaded[ELEMENT_COUNT] = { 0, 0, 0, 0 };
     CIFInventory* pInventory = GetInventory();
     LMap<BYTE, CNIFWnd*>::Type::iterator it = m_pSlotHosts->begin();

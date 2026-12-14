@@ -45,11 +45,11 @@ public:
     IDirect3DBaseTexture9*  m_pTexture2;        // +0x4C  released and nulled by the destructor
 };
 
-C_ASSERT(offsetof(CDDJFile, m_name)        == 0x04);
-C_ASSERT(offsetof(CDDJFile, m_hWnd)        == 0x20);
-C_ASSERT(offsetof(CDDJFile, m_pDevice)     == 0x24);
-C_ASSERT(offsetof(CDDJFile, m_ImageInfo)   == 0x28);
-C_ASSERT(offsetof(CDDJFile, m_dwCubeFlag)  == 0x44);
-C_ASSERT(offsetof(CDDJFile, m_pTexture)    == 0x48);
-C_ASSERT(offsetof(CDDJFile, m_pTexture2)   == 0x4C);
-C_ASSERT(sizeof(CDDJFile) == 0x50);
+C_ASSERT(offsetof(CDDJFile, m_name) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CDDJFile, m_hWnd) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(CDDJFile, m_pDevice) == (sizeof(void*) == 8 ? 48 : 0x24));
+C_ASSERT(offsetof(CDDJFile, m_ImageInfo) == (sizeof(void*) == 8 ? 56 : 0x28));
+C_ASSERT(offsetof(CDDJFile, m_dwCubeFlag)  == (sizeof(void*) == 8 ? 84 : 0x44));
+C_ASSERT(offsetof(CDDJFile, m_pTexture) == (sizeof(void*) == 8 ? 88 : 0x48));
+C_ASSERT(offsetof(CDDJFile, m_pTexture2) == (sizeof(void*) == 8 ? 96 : 0x4C));
+C_ASSERT(sizeof(CDDJFile) == (sizeof(void*) == 8 ? 104 : 0x50));

@@ -108,13 +108,13 @@ public:
     int                    m_nFrameSkipLimit;              // +0x40  frames to skip between poses
 };
 
-C_ASSERT(sizeof(CAniMixer) == 0x44);
-C_ASSERT(offsetof(CAniMixer, m_pOwner)          == 0x04);
-C_ASSERT(offsetof(CAniMixer, m_pEventSink)      == 0x14);
-C_ASSERT(offsetof(CAniMixer, m_animations)      == 0x18);
-C_ASSERT(offsetof(CAniMixer, m_aniTypeLists)    == 0x24);
-C_ASSERT(offsetof(CAniMixer, m_nFrameSkip)      == 0x3C);
-C_ASSERT(offsetof(CAniMixer, m_nFrameSkipLimit) == 0x40);
+C_ASSERT(sizeof(CAniMixer) == (sizeof(void*) == 8 ? 96 : 0x44));
+C_ASSERT(offsetof(CAniMixer, m_pOwner) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CAniMixer, m_pEventSink) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(CAniMixer, m_animations) == (sizeof(void*) == 8 ? 40 : 0x18));
+C_ASSERT(offsetof(CAniMixer, m_aniTypeLists) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(CAniMixer, m_nFrameSkip) == (sizeof(void*) == 8 ? 88 : 0x3C));
+C_ASSERT(offsetof(CAniMixer, m_nFrameSkipLimit) == (sizeof(void*) == 8 ? 92 : 0x40));
 
 // 0x11141B0 ("S00004", static initialiser 0xD79D80): the mixers of the compound objects.
 extern CMemPool<0x5330303030340000ui64, CAniMixer, 1000, 1> g_poolAniMixer;

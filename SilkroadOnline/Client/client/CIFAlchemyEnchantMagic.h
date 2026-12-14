@@ -58,10 +58,10 @@ public:
     // slot 10 (0x722CA0): nothing to build. AL=1.
     virtual char OnCreate(int nParam);
     // slot 23 (0x7230E0): CIFWnd's; shown, the slots are emptied.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 28 (0x723470): an inventory item dropped on the pane: an equipment piece goes to slot 0
     // (the stone slot emptied), a magic stone (TypeID 3/3/11/1) of the piece's degree to slot 1.
-    virtual char DefaultReject(CGWnd* pSourceWnd, int nArg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSourceWnd, INT_PTR nArg2, int nDepth);
 
 public:
     // 0x722C20
@@ -96,11 +96,11 @@ private:
     CIFAlchemyEnchantMagic& operator=(const CIFAlchemyEnchantMagic&); // not defined
 };
 
-C_ASSERT(sizeof(CIFAlchemyEnchantMagic) == 0x380);
-C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_bRequested) == 0x36D);
-C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_pEffect) == 0x370);
-C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_ppSlots) == 0x374);
-C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_bStoneApplied) == 0x37C);
+C_ASSERT(sizeof(CIFAlchemyEnchantMagic) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_bRequested) == (sizeof(void*) == 8 ? 1009 : 0x36D));
+C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_pEffect) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_ppSlots) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_bStoneApplied) == (sizeof(void*) == 8 ? 1036 : 0x37C));
 
 // 0x00EEB610: the CIFAlchemyEnchantMagic runtime-class record (defined in CIFAlchemyEnchantMagic.cpp).
 struct SGWndRuntimeClass;

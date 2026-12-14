@@ -25,7 +25,7 @@ public:
 
     // vtable slot 1 (0xBFF080) — overrides CPrim::OnQueryName: store the source path (base m_name and the
     // local name string), clear the loaded flag, return 1. The actual file read is done by Load().
-    virtual int OnQueryName(void* pNamePath, int nContext);
+    virtual int OnQueryName(void* pNamePath, INT_PTR nContext);
 
     // 0xC01E20: open the .ban archive named by pPath through pFileManager, validate the header, read the
     // animation data into the Animation sub-object and map each keyframe time to its index. Idempotent
@@ -62,8 +62,8 @@ public:
     KeyTimeIndexMap      m_keyTimeIndex; // +0xA4 each Animation::m_vecKeyTimes entry -> its index
 };
 
-C_ASSERT(sizeof(CPrimAnimation)               == 0xB0);
-C_ASSERT(offsetof(CPrimAnimation, m_animation) == 0x38);
-C_ASSERT(offsetof(CPrimAnimation, m_name2)     == 0x84);
-C_ASSERT(offsetof(CPrimAnimation, m_loaded)    == 0xA0);
-C_ASSERT(offsetof(CPrimAnimation, m_keyTimeIndex) == 0xA4);
+C_ASSERT(sizeof(CPrimAnimation) == (sizeof(void*) == 8 ? 232 : 0xB0));
+C_ASSERT(offsetof(CPrimAnimation, m_animation) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(offsetof(CPrimAnimation, m_name2) == (sizeof(void*) == 8 ? 176 : 0x84));
+C_ASSERT(offsetof(CPrimAnimation, m_loaded) == (sizeof(void*) == 8 ? 208 : 0xA0));
+C_ASSERT(offsetof(CPrimAnimation, m_keyTimeIndex) == (sizeof(void*) == 8 ? 216 : 0xA4));

@@ -41,8 +41,8 @@ struct __PML_TAG_COMMAND : __PML_TAG_BASIC
     LMap<DWORD,DWORD>::Type  m_mapAttrs;    // +0x14 attribute id -> parsed value
 };
 
-C_ASSERT(sizeof(__PML_TAG_COMMAND) == 0x20);
-C_ASSERT(offsetof(__PML_TAG_COMMAND, m_btKind)   == 0x0C);
-C_ASSERT(offsetof(__PML_TAG_COMMAND, m_btClosing) == 0x0D);
-C_ASSERT(offsetof(__PML_TAG_COMMAND, m_dwTagId)  == 0x10);
-C_ASSERT(offsetof(__PML_TAG_COMMAND, m_mapAttrs) == 0x14);
+C_ASSERT(sizeof(__PML_TAG_COMMAND) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(__PML_TAG_COMMAND, m_btKind) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(__PML_TAG_COMMAND, m_btClosing) == (sizeof(void*) == 8 ? 17 : 0x0D));
+C_ASSERT(offsetof(__PML_TAG_COMMAND, m_dwTagId) == (sizeof(void*) == 8 ? 20 : 0x10));
+C_ASSERT(offsetof(__PML_TAG_COMMAND, m_mapAttrs) == (sizeof(void*) == 8 ? 24 : 0x14));

@@ -1,5 +1,7 @@
 #include "CEFStoredEffect.h"
 
+#include <stdexcept>
+#include "BSLib/BSDebug.h"
 #include <stdlib.h>          // _byteswap_ulong
 
 #include "CEFController.h"
@@ -57,14 +59,22 @@ BOOL CEFStoredEffect::LoadFromFile(const LString& path)
     Reset();
 
     CJArchiveFm archive;
-    g_pEFFileManager->OpenArchive(&archive, path.c_str(), GENERIC_READ, 0);
+    if (!g_pEFFileManager->OpenArchive(&archive, path.c_str(), GENERIC_READ, 0))
+        return FALSE;
 
     // The 12-byte JMX header: signature, file type and version as 4 characters each; the type and
     // version compare as big-endian tags.
     DWORD adwHeader[3] = { 'VXMJ', 0, 0 };
-    archive.Read(reinterpret_cast<char*>(adwHeader), sizeof(adwHeader));
-    if (_byteswap_ulong(adwHeader[1]) != 'EFF ')
+    if (archive.Read(reinterpret_cast<char*>(adwHeader), sizeof(adwHeader)) != sizeof(adwHeader))
+    {
+        BSDebugOutput("Cannot load particle effect %s: empty or truncated header", path.c_str());
         return FALSE;
+    }
+    if (adwHeader[0] != 'VXMJ' || _byteswap_ulong(adwHeader[1]) != 'EFF ')
+    {
+        BSDebugOutput("Cannot load particle effect %s: unsupported file signature", path.c_str());
+        return FALSE;
+    }
 
     DWORD dwVersion = _byteswap_ulong(adwHeader[2]);
     if (dwVersion >= '0012')
@@ -75,7 +85,17 @@ BOOL CEFStoredEffect::LoadFromFile(const LString& path)
         archive.ReadValue(m_dwReserved26C);
         archive.ReadValue(m_dwReserved270);
     }
-    Load(&archive);
+    try
+    {
+        Load(&archive);
+    }
+    catch (const std::invalid_argument& error)
+    {
+        BSDebugOutput("Cannot load particle effect %s: %s",
+                      path.c_str(), error.what());
+        Reset();
+        return FALSE;
+    }
     return TRUE;
 }
 

@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE))
 from build_graph import generate, binary_outputs, backend
 from verify_pe import machine
 from layout import prepare_layout, stage_configuration, stage_shared_library
+from cluster_layout import stage_cluster_outputs
 
 
 def run_native(command, report):
@@ -57,25 +58,46 @@ def build(request, report):
         command += ['-k', '0']
     command += targets
     status = run_native(command, report)
+    if not status and any(target in targets for target in ('complete', 'server_suite', 'server_manager')):
+        dotnet = shutil.which('dotnet')
+        if not dotnet:
+            raise RuntimeError('VSRO188 Server Manager requires the .NET 10 SDK.')
+        rid = 'win-x64' if architecture == 'x64' else 'win-x86'
+        publish = [dotnet, 'publish', 'ServerManager.csproj', '-c', 'Release', '-r', rid,
+                   '-p:PlatformTarget=' + architecture,
+                   '-p:BaseOutputPath=' + str(out/'manager-bin') + os.sep,
+                   '-p:BaseIntermediateOutputPath=' + str(out/'manager-obj') + os.sep,
+                   '-p:MSBuildProjectExtensionsPath=' + str(out/'manager-obj') + os.sep,
+                   '-o', str(arch/'ServerFiles')]
+        managed_status = subprocess.call(publish, cwd=ROOT/'tools'/'ServerManager')
+        report.setdefault('components', []).append({'name': 'server_manager', 'exit_code': managed_status})
+        status = status or managed_status
+        if not managed_status:
+            expected.append(str((arch/'ServerFiles/ServerManager.VSRO188.exe').relative_to(ROOT)))
     if any(target in targets for target in ('complete','certification','certification_tests')):
         cargo = shutil.which('cargo')
         if not cargo:
             raise RuntimeError('CertificationServer requires Rust/cargo; no cargo executable was found.')
         triple = {'x64':'x86_64-pc-windows-msvc','x86':'i686-pc-windows-msvc'}[architecture]
         cargo_out = out / 'cargo'
-        testing = 'certification_tests' in targets
-        command = [cargo,'test' if testing else 'build','--locked','--manifest-path', str(ROOT/'tools/CertificationServer/Cargo.toml'),
-                   '--target',triple,'--target-dir',str(cargo_out),'--jobs',str(request['jobs'])]
-        if configuration == 'Release': command.append('--release')
-        rust_status = subprocess.call(command, cwd=ROOT)
-        report.setdefault('components', []).append({'name': 'certification', 'exit_code': rust_status})
-        status = status or rust_status
-        if not testing and not rust_status:
-            profile = 'release' if configuration == 'Release' else 'debug'
-            destination = arch / 'Certificate/CertificationServer.exe'
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(cargo_out/triple/profile/'CertificationServer.exe', destination)
-            expected.append(str(destination.relative_to(ROOT)))
+        operations = []
+        if any(target in targets for target in ('complete','certification')):
+            operations.append('build')
+        if 'certification_tests' in targets:
+            operations.append('test')
+        for operation in operations:
+            command = [cargo,operation,'--locked','--manifest-path', str(ROOT/'tools/CertificationServer/Cargo.toml'),
+                       '--target',triple,'--target-dir',str(cargo_out),'--jobs',str(request['jobs'])]
+            if configuration == 'Release': command.append('--release')
+            rust_status = subprocess.call(command, cwd=ROOT)
+            report.setdefault('components', []).append({'name': 'certification_' + operation, 'exit_code': rust_status})
+            status = status or rust_status
+            if operation == 'build' and not rust_status:
+                profile = 'release' if configuration == 'Release' else 'debug'
+                destination = arch / 'Certificate/CertificationServer.exe'
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(cargo_out/triple/profile/'CertificationServer.exe', destination)
+                expected.append(str(destination.relative_to(ROOT)))
     if not status and architecture == 'x64' and any(target in targets for target in ('complete','client_suite','client','launcher')):
         for name in ('D3DX9_43.dll','D3DCompiler_43.dll'):
             destination=arch/'Client'/name
@@ -83,6 +105,8 @@ def build(request, report):
             expected.append(str(destination.relative_to(ROOT)))
     if not status:
         expected += stage_shared_library(arch)
+        if any(target in targets for target in ('complete','server_suite','servers','gameserver','agent','machine')):
+            expected += stage_cluster_outputs(arch)
     expected_machine = {'x64':0x8664,'x86':0x14C}[architecture]
     verified = []
     missing = []

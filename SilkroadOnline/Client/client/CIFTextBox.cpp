@@ -175,8 +175,8 @@ char CIFTextBox::StoreAndAppendLine(const SIFTextBoxLine& line)
 }
 
 // 0x64F8A0
-char CIFTextBox::AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
-                          DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue)
+char CIFTextBox::AddTextW(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
+                          DWORD dwSelectedColor, DWORD_PTR dw30, DWORD dwMaskValue)
 {
     SIFTextBoxLine line;
     line.strText.assign(strText, 0, LWString::npos);
@@ -190,8 +190,8 @@ char CIFTextBox::AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor, 
 }
 
 // 0x64F660
-char CIFTextBox::AddTextA(const LString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
-                          DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue)
+char CIFTextBox::AddTextA(const LString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
+                          DWORD dwSelectedColor, DWORD_PTR dw30, DWORD dwMaskValue)
 {
     SIFTextBoxLine line;
     MultiToWide(strText.c_str(), &line.strText);
@@ -205,8 +205,8 @@ char CIFTextBox::AddTextA(const LString& strText, DWORD dwData, DWORD dwColor, D
 }
 
 // 0x64F9D0
-char CIFTextBox::SetTextStyled(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
-                               DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue)
+char CIFTextBox::SetTextStyled(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
+                               DWORD dwSelectedColor, DWORD_PTR dw30, DWORD dwMaskValue)
 {
     Clear();
     AddTextW(strText, dwData, dwColor, dwHoverColor, dwSelectedColor, dw30, dwMaskValue);
@@ -214,7 +214,7 @@ char CIFTextBox::SetTextStyled(const LWString& strText, DWORD dwData, DWORD dwCo
 }
 
 // 0x64FA10
-char CIFTextBox::SetTextColored(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwMaskValue)
+char CIFTextBox::SetTextColored(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwMaskValue)
 {
     return SetTextStyled(strText, dwData, dwColor, dwColor, dwColor, 0, dwMaskValue);
 }

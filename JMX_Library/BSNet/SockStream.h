@@ -102,7 +102,7 @@ public:
 
     // TransmitFile(TF_DISCONNECT | TF_REUSE_SOCKET) on the disconnect block. Returns 1 when
     // the disconnect was issued, 2/3 when the socket was closed instead (dwReason 2 on an
-    // unbound or already closing socket).
+    // unbound or already closing socket), 0 on synchronous failure.
     BYTE DisconnectReuse(DWORD dwReason);
 
     // Under the socket lock: the ID of the owning session, 0 without one.
@@ -132,6 +132,7 @@ public:
     int OnMsgSent(LPOVERLAPPED pOverlapped, DWORD dwBytes);
     int FillSendBuffer(LPOVERLAPPED pOverlapped, DWORD dwBytes);
     int OnFileSent(LPOVERLAPPED pOverlapped, DWORD dwBytes);
+    int SendNextFileBlock(DWORD dwBytes);
     int ProcessRecvData(LPOVERLAPPED pOverlapped, DWORD dwBytes);
 
     // message callbacks (+0x22C)

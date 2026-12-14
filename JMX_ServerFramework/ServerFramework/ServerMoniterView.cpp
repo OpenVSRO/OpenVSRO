@@ -1,4 +1,5 @@
 #include "ServerMoniterView.h"
+#include "project/server_theme.h"
 
 #include <float.h>
 #include <string.h>
@@ -21,8 +22,9 @@ const char* const s_apszCounterType[4] = { NULL, "OSModule", "NetEngine", "Serve
 
 const COLORREF s_aGraphColor[12] =
 {
-    0xFFFFFF, 0x0000FF, 0x00FF00, 0xFF00FF, 0x00FFFF, 0xFFFF00,
-    0x8080FF, 0x80FF80, 0xFF8080, 0x80FFFF, 0xFFFF80, 0xFF80FF,
+    RGB(59,130,246), RGB(16,185,129), RGB(244,63,94), RGB(139,92,246),
+    RGB(245,158,11), RGB(6,182,212), RGB(236,72,153), RGB(132,204,22),
+    RGB(249,115,22), RGB(99,102,241), RGB(20,184,166), RGB(217,70,239),
 };
 
 } // namespace
@@ -94,6 +96,7 @@ void CMoniterGraphData::DrawSeries(HDC hDC, float fMin, float fMax, int nLeft, i
 {
     float fRange = fMax - fMin;
     int nHeight = nBottom - nTop - 16;
+    if (fRange <= 0 || nHeight <= 0) return;
     int x = nRight - 4;
     std::list<float>::iterator itEnd = m_listSample.end();
     std::list<float>::iterator it = itEnd;
@@ -101,9 +104,10 @@ void CMoniterGraphData::DrawSeries(HDC hDC, float fMin, float fMax, int nLeft, i
     {
         std::list<float>::iterator itSample = it;
         --itSample;
-        int y = nHeight - (int)((double)nHeight * *itSample / fRange);
-        if (y < 0)
-            y = 0;
+        double normalized = (*itSample - fMin) / fRange;
+        if (normalized < 0) normalized=0;
+        if (normalized > 1) normalized=1;
+        int y = nTop + nHeight - (int)(nHeight * normalized);
         if (it == itEnd)
         {
             SetPixel(hDC, x, y, m_clrLine);
@@ -168,17 +172,19 @@ bool CServerMoniterView::Create(HINSTANCE hInstance, HWND hParent, RECT rc, HMEN
 
     InsertMsgHandler(WM_PAINT, &CServerMoniterView::OnPaint);
     InsertMsgHandler(WM_SIZE, &CServerMoniterView::OnSize);
+    InsertMsgHandler(WM_THEMECHANGED, &CServerMoniterView::OnSize);
     InsertMsgHandler(WM_ERASEBKGND, &CServerMoniterView::OnEraseBkgnd);
     InsertMsgHandler(WM_SETCURSOR, &CServerMoniterView::OnSetCursor);
     InsertMsgHandler(WM_TIMER, &CServerMoniterView::OnTimer);
     InsertMsgHandler(WM_RBUTTONUP, &CServerMoniterView::OnRButtonUp);
+    RenderGridBackground();
     Show(SW_SHOW);
     Update();
     SetTimer(m_hWnd, MONITER_TIMER_ID, (UINT)(__int64)(m_fInterval * 1000.0), NULL);
     return true;
 }
 
-bool CServerMoniterView::Destroy()
+void CServerMoniterView::ReleaseBuffers()
 {
     if (m_hFrontDC)
         DeleteDC(m_hFrontDC);
@@ -192,6 +198,11 @@ bool CServerMoniterView::Destroy()
     m_hGridDC = NULL;
     m_hFrontBitmap = NULL;
     m_hGridBitmap = NULL;
+}
+
+bool CServerMoniterView::Destroy()
+{
+    ReleaseBuffers();
     for (MoniterGraphMap::iterator it = m_mapGraph.begin(); it != m_mapGraph.end(); ++it)
     {
         CMoniterGraphData* pGraph = it->second;
@@ -200,6 +211,8 @@ bool CServerMoniterView::Destroy()
     }
     m_mapGraph.clear();
     // Like the architecture view: the window goes before the object is deleted.
+    if (!m_hWnd)
+        return false;
     KillTimer(m_hWnd, MONITER_TIMER_ID);
     return DestroyWindowBase();
 }
@@ -214,6 +227,8 @@ CMoniterGraphData* CServerMoniterView::FindGraphData(DWORD dwID)
 
 bool CServerMoniterView::AddGraph(DWORD dwID, const char* pszName, MONITOR_COUNTER* pCounter)
 {
+    if (!pszName || !pCounter)
+        return false;
     COLORREF aColor[12];
     memcpy(aColor, s_aGraphColor, sizeof(aColor));
     if (FindGraphData(dwID))
@@ -231,6 +246,8 @@ bool CServerMoniterView::AddGraph(DWORD dwID, const char* pszName, MONITOR_COUNT
 bool CServerMoniterView::RemoveGraph(DWORD dwID)
 {
     MoniterGraphMap::iterator it = m_mapGraph.find(dwID);
+    if (it == m_mapGraph.end())
+        return false;
     CMoniterGraphData* pGraph = it->second;
     m_mapGraph.erase(it);
     pGraph->ClearSamples();
@@ -266,15 +283,23 @@ void CServerMoniterView::SampleAndLogGraphs()
 #endif
 
     float fScale = (float)nScale;
-    if (!(m_fMaxValue < fScale))
-    {
-        // Shrinking the scale waits until a second after m_dwScaleTick, which is never set.
-        if (GetTickCount() - m_dwScaleTick <= 1000)
-            return;
-    }
+    const DWORD dwNow = GetTickCount();
+    int nStep = (int)(fScale / 3.0);
+    if (m_hGridDC && m_fMaxValue == fScale && m_nGridStep == nStep)
+        return;
+    if (fScale < m_fMaxValue && dwNow - m_dwScaleTick <= 1000)
+        return;
+    float fOldScale = m_fMaxValue;
+    int nOldStep = m_nGridStep;
     m_fMaxValue = fScale;
-    m_nGridStep = (int)(fScale / 3.0);
-    RenderGridBackground();
+    m_nGridStep = nStep;
+    if (RenderGridBackground())
+        m_dwScaleTick = dwNow;
+    else
+    {
+        m_fMaxValue = fOldScale;
+        m_nGridStep = nOldStep;
+    }
 }
 
 int CServerMoniterView::ValueToY(float fValue)
@@ -287,43 +312,56 @@ int CServerMoniterView::ValueToY(float fValue)
 
 BOOL CServerMoniterView::RenderGridBackground()
 {
-    if (!m_hWnd)
-        BSAssertFail();
+    if (!m_hWnd || m_nGridStep <= 0 || m_fMaxValue <= m_fMinValue)
+        return FALSE;
     RECT rc;
-    GetClientRect(&rc);
-    HDC hDC = GetDC(m_hWnd);
-    if (!m_hFrontDC)
-    {
-        m_hFrontDC = CreateCompatibleDC(hDC);
-        m_hGridDC = CreateCompatibleDC(hDC);
-        m_clrBack = GetNearestColor(hDC, 0x17261C);
-        m_clrAxis = GetNearestColor(hDC, 0x6AA67A);
-        m_clrText = GetNearestColor(hDC, 0xFFFFFF);
-        m_clrGrid = GetNearestColor(hDC, 0x6AA67A);
-    }
-    if (m_hFrontBitmap)
-        DeleteObject(m_hFrontBitmap);
-    if (m_hGridBitmap)
-        DeleteObject(m_hGridBitmap);
+    if (!::GetClientRect(m_hWnd, &rc))
+        return FALSE;
     int nWidth = rc.right - rc.left;
     int nHeight = rc.bottom - rc.top;
-    m_hFrontBitmap = CreateCompatibleBitmap(hDC, nWidth, nHeight);
-    m_hGridBitmap = CreateCompatibleBitmap(hDC, nWidth, nHeight);
-#ifndef JMX_FRAMEWORK_2011
-    // (AgentServer 0x45eb00 leaves the unused call out)
-    GetDeviceCaps(m_hFrontDC, NUMCOLORS);
-#endif
-    SelectObject(m_hFrontDC, m_hFrontBitmap);
-    SelectObject(m_hGridDC, m_hGridBitmap);
+    if (nWidth <= 0 || nHeight <= 0)
+        return FALSE;
+    HDC hDC = GetDC(m_hWnd);
+    if (!hDC)
+        return FALSE;
 
-    Gdi_DrawRectFillOutline(m_hGridDC, &rc, m_clrBack, 0);
+    // Keep the last usable buffers until both replacements are selected.
+    HDC hFront = CreateCompatibleDC(hDC);
+    HDC hGrid = CreateCompatibleDC(hDC);
+    HBITMAP hFrontBitmap = CreateCompatibleBitmap(hDC, nWidth, nHeight);
+    HBITMAP hGridBitmap = CreateCompatibleBitmap(hDC, nWidth, nHeight);
+    if (!hFront || !hGrid || !hFrontBitmap || !hGridBitmap ||
+        !SelectObject(hFront, hFrontBitmap) || !SelectObject(hGrid, hGridBitmap))
+    {
+        if (hFront)
+            DeleteDC(hFront);
+        if (hGrid)
+            DeleteDC(hGrid);
+        if (hFrontBitmap)
+            DeleteObject(hFrontBitmap);
+        if (hGridBitmap)
+            DeleteObject(hGridBitmap);
+        ReleaseDC(m_hWnd, hDC);
+        return FALSE;
+    }
+    ReleaseBuffers();
+    m_hFrontDC = hFront;
+    m_hGridDC = hGrid;
+    m_hFrontBitmap = hFrontBitmap;
+    m_hGridBitmap = hGridBitmap;
+    m_clrBack = GetNearestColor(hDC, ServerTheme::Panel());
+    m_clrAxis = GetNearestColor(hDC, ServerTheme::Muted());
+    m_clrText = GetNearestColor(hDC, ServerTheme::Text());
+    m_clrGrid = GetNearestColor(hDC, ServerTheme::Border());
+
+    Gdi_DrawRectFillOutline(m_hGridDC, &rc, m_clrBack, m_clrBack);
     int nAxisY = rc.bottom - 16;
     int nAxisX = rc.left + 35;
     Gdi_DrawLine(m_hGridDC, 1, nAxisX, rc.top + 4, nAxisX, nAxisY, m_clrAxis, PS_SOLID);
     int nRight = rc.right - 4;
     Gdi_DrawLine(m_hGridDC, 1, nAxisX, nAxisY, nRight, nAxisY, m_clrAxis, PS_SOLID);
 
-    CGdiScopedArialFont font(m_hGridDC, 8);
+    ServerTheme::ScopedFont font(m_hGridDC, 12);
     SetBkMode(m_hGridDC, TRANSPARENT);
     SetTextColor(m_hGridDC, m_clrText);
     Gdi_TextOutf(m_hGridDC, nAxisX, 0, TA_RIGHT, "%d", (int)m_fMaxValue);
@@ -378,65 +416,18 @@ void CServerMoniterView::DrawGraphs(HDC hDC, int nLeft, int nTop, int nRight, in
     }
 }
 
-BOOL CServerMoniterView::DrawLegend(HDC hDC, int nLeft, int /*nTop*/, int /*nRight*/,
-                                    int /*nBottom*/)
+BOOL CServerMoniterView::DrawLegend(HDC hDC, int nLeft, int, int, int)
 {
-    char szText[260];
-    CGdiScopedArialFont font(hDC, 8);
-    SetBkMode(hDC, TRANSPARENT);
-
-    int x = nLeft + 10;
-    RECT rcLegend;
-    rcLegend.left = x + 35;
-    rcLegend.top = 0;
-    rcLegend.right = x + 45;
-    rcLegend.bottom = 1;
-    int y = 10;
-    MoniterGraphMap::iterator it;
-    for (it = m_mapGraph.begin(); it != m_mapGraph.end(); ++it)
-    {
-        CMoniterGraphData* pGraph = it->second;
-        if (StringCchPrintfA(szText, sizeof(szText), "(%d)%s", (int)pGraph->m_pCounter->fValue,
-                             pGraph->m_szName) != S_OK)
-            BSAssertFail();
-        SIZE sizeText;
-        GetTextExtentPoint32A(hDC, szText, (int)strlen(szText), &sizeText);
-        const char* pszType = MoniterView_GetTypeNameByHiByte(it->first);
-        SIZE sizeType;
-        GetTextExtentPoint32A(hDC, pszType, (int)strlen(pszType), &sizeType);
-        RECT rcLine;
-        rcLine.left = x + 35;
-        rcLine.right = sizeText.cx + sizeType.cx + x + 35 + 29;
-        rcLine.top = y;
-        rcLine.bottom = y + 16;
-        y += 16;
-        UnionRect(&rcLegend, &rcLegend, &rcLine);
-    }
-    InflateRect(&rcLegend, 4, 0);
-    Gdi_DrawRectFillOutline(hDC, &rcLegend, m_clrBack, m_clrAxis);
-
-    y = 2;
-    for (it = m_mapGraph.begin(); it != m_mapGraph.end(); ++it)
-    {
-        CMoniterGraphData* pGraph = it->second;
-        COLORREF clr = pGraph->m_clrLine;
-        Gdi_DrawLine(hDC, 1, x + 35, y + 8, x + 45, y + 8, clr, PS_SOLID);
-        SetTextColor(hDC, clr);
-        if (StringCchPrintfA(szText, sizeof(szText), "(%d)%s", (int)pGraph->m_pCounter->fValue,
-                             pGraph->m_szName) != S_OK)
-            BSAssertFail();
-        // The text is passed as the format string.
-        Gdi_TextOutf(hDC, x + 47, y, 0, szText);
-        SIZE sizeText;
-        GetTextExtentPoint32A(hDC, szText, (int)strlen(szText), &sizeText);
-        const char* pszType = MoniterView_GetTypeNameByHiByte(it->first);
-        SetTextColor(hDC, m_clrText);
-        Gdi_TextOutf(hDC, sizeText.cx + x + 52, y, 0, pszType);
-        SIZE sizeType;
-        GetTextExtentPoint32A(hDC, pszType, (int)strlen(pszType), &sizeType);
-        if (pGraph->m_bVisible)
-            Gdi_DrawCircleMarker10(hDC, sizeText.cx + sizeType.cx + x + 54, y + 3);
-        y += 16;
+    ServerTheme::ScopedFont font(hDC,13);SetBkMode(hDC,TRANSPARENT);
+    int x=nLeft+45,y=12;RECT box={x,y,x+340,y+static_cast<int>(m_mapGraph.size())*23+16};
+    Gdi_DrawRectFillOutline(hDC,&box,ServerTheme::Panel(),ServerTheme::Border());
+    for(MoniterGraphMap::iterator it=m_mapGraph.begin();it!=m_mapGraph.end();++it){
+        CMoniterGraphData* graph=it->second;
+        Gdi_DrawEllipseFillOutline(hDC,x+12,y+10,6,6,graph->m_bVisible?graph->m_clrLine:ServerTheme::Muted(),ServerTheme::Panel());
+        SetTextColor(hDC,ServerTheme::Text());char label[192];sprintf_s(label,"%s",graph->m_szName);
+        RECT name={x+28,y+4,x+270,y+24};DrawTextA(hDC,label,-1,&name,DT_SINGLELINE|DT_END_ELLIPSIS);
+        sprintf_s(label,"%.0f",graph->m_pCounter->fValue);SetTextColor(hDC,graph->m_clrLine);
+        RECT value={x+273,y+4,x+327,y+24};DrawTextA(hDC,label,-1,&value,DT_SINGLELINE|DT_RIGHT);y+=23;
     }
     return TRUE;
 }
@@ -451,9 +442,9 @@ LRESULT CServerMoniterView::OnPaint(WPARAM /*wParam*/, LPARAM /*lParam*/)
     {
         int nHeight = rc.bottom - rc.top;
         BitBlt(m_hFrontDC, 0, 0, rc.right - rc.left, nHeight, m_hGridDC, 0, 0, SRCCOPY);
+        DrawGraphs(m_hFrontDC, rc.left, rc.top, rc.right, rc.bottom);
         if (m_bShowLegend)
             DrawLegend(m_hFrontDC, rc.left, rc.top, rc.right, rc.bottom);
-        DrawGraphs(m_hFrontDC, rc.left, rc.top, rc.right, rc.bottom);
         BitBlt(hDC, 0, 0, rc.right - rc.left, nHeight, m_hFrontDC, 0, 0, SRCCOPY);
     }
     EndPaint(m_hWnd, &ps);
@@ -463,7 +454,7 @@ LRESULT CServerMoniterView::OnPaint(WPARAM /*wParam*/, LPARAM /*lParam*/)
 LRESULT CServerMoniterView::OnSize(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
     RenderGridBackground();
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 
@@ -481,7 +472,7 @@ LRESULT CServerMoniterView::OnSetCursor(WPARAM /*wParam*/, LPARAM /*lParam*/)
 LRESULT CServerMoniterView::OnTimer(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
     SampleAndLogGraphs();
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 
@@ -537,15 +528,13 @@ LRESULT CServerMoniterView::OnRButtonUp(WPARAM /*wParam*/, LPARAM /*lParam*/)
         break;
     default:
         it = m_mapGraph.find((DWORD)nCmd);
-        // an unknown ID asserts and then dereferences end(), which throws
-        if (it == m_mapGraph.end())
-            BSAssertFail();
-        it->second->SetVisible(!it->second->m_bVisible);
+        // The popup runs a nested message loop. A graph may have been removed.
+        if (it != m_mapGraph.end())
+            it->second->SetVisible(!it->second->m_bVisible);
         break;
     }
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
-    DestroyMenu(hView);
-    DestroyMenu(hMenu);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
+    DestroyMenu(hMenu); // also owns hView
     return 0;
 }
 

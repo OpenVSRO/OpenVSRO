@@ -1,3 +1,6 @@
+#include "SR_GameServer/AsyncQuery.h"
+#include "ServerCommon/ReferenceData.h"
+#include "ServerCommon/RefRecords.h"
 #include "SR_GameServer/PCClientConfig.h"
 
 #include "SR_GameServer/InstanceItem.h"          // CMsgStream g_PCDataStream
@@ -33,20 +36,23 @@ inline void ClientConfigRecord_SetData(CInstanceClientConfig* pRecord, int nData
 
 void AJ_POINT_RECORD::Get2C(Vector3* pPos, WORD* pwRegion, WORD* pwOut) const
 {
-    *pwRegion = this->pwRegionID ? *this->pwRegionID : 0;
-    pPos->x = (float)this->anPos[0];
-    pPos->y = (float)this->anPos[1];
-    pPos->z = (float)this->anPos[2];
-    *pwOut = this->w2C;
+    const RefOptionalTeleport* point = reinterpret_cast<const RefOptionalTeleport*>(this);
+    const RefRegionRow* region = reinterpret_cast<const RefRegionRow*>(point->dwRegion);
+    *pwRegion = region ? region->wRegionID : 0;
+    pPos->x = static_cast<short>(point->Pos_X);
+    pPos->y = static_cast<short>(point->Pos_Y);
+    pPos->z = static_cast<short>(point->Pos_Z);
+    *pwOut = point->WorldID;
 }
 
 void AJ_POINT_RECORD::Get48(Vector3* pPos, WORD* pwRegion, WORD* pwOut) const
 {
-    *pwRegion = this->pwRegionID ? *this->pwRegionID : 0;
-    pPos->x = (float)this->anPos[0];
-    pPos->y = (float)this->anPos[1];
-    pPos->z = (float)this->anPos[2];
-    *pwOut = this->w48;
+    const RefTeleportRow* point = reinterpret_cast<const RefTeleportRow*>(this);
+    *pwRegion = point->pGenRegion ? point->pGenRegion->wRegionID : 0;
+    pPos->x = point->GenPos_X;
+    pPos->y = point->GenPos_Y;
+    pPos->z = point->GenPos_Z;
+    *pwOut = point->GenWorldID;
 }
 
 CChunkAllocatorST<_QuickSlotData> _QuickSlotData::s_Pool;
@@ -235,6 +241,7 @@ void CPCClientConfig::SetQuickSlot(BYTE bySeq, BYTE bySlotType, DWORD dwData)
     m_vecQuickSlot[bySeq]->m_dwData = dwData;
     pRecord->SetColumn(&InstanceClientConfigData::SlotType, bySlotType);
     ClientConfigRecord_SetData(pRecord, (int)dwData);
+    LogPrintf(0,"Quick slot changed: char=%d seq=%u type=%u data=%u",pRecord->CharID,bySeq,bySlotType,dwData);
 }
 
 void CPCClientConfig::ResetQuickSlots()
@@ -245,14 +252,13 @@ void CPCClientConfig::ResetQuickSlots()
 
 void CPCClientConfig::ResetOptions()
 {
-    // BUG(GS-020): only the copies are cleared; the records keep their Data and are saved as
-    // they were.
     for (int i = 0; i < 3; ++i)
+    {
         m_aOptionW[i].wValue = 0;
+        ClientConfigRecord_SetData(m_aOptionW[i].pRecord, 0);
+    }
     m_OptionB.byValue = 0;
-    for (int i = 0; i < 3; ++i)
-        ClientConfigRecord_MarkDirty(m_aOptionW[i].pRecord);
-    ClientConfigRecord_MarkDirty(m_OptionB.pRecord);
+    ClientConfigRecord_SetData(m_OptionB.pRecord, 0);
 }
 
 void CPCClientConfig::Reset(CMsg* pMsg)
@@ -284,6 +290,8 @@ void CPCClientConfig::OnSetOptions(CMsg* pMsg)
 {
     for (int i = 0; i < 3; ++i)
     {
+        // Not in the original (fix): the original reads the WORD into the low half of a stack int (0x407EE0, v24) and saves
+        // the whole int as the record's Data, so the high half is stack garbage; only the value read is saved.
         WORD wValue;
         *pMsg >> wValue;
         m_aOptionW[i].wValue = wValue;
@@ -291,4 +299,20 @@ void CPCClientConfig::OnSetOptions(CMsg* pMsg)
     }
     *pMsg >> m_OptionB.byValue;
     ClientConfigRecord_SetData(m_OptionB.pRecord, m_OptionB.byValue);
+}
+
+// Save UI configuration without invoking character logout/save completion callbacks.
+bool SaveClientConfigChanges(CPCClientConfig& config)
+{
+    SqlStatementList updates;
+    config.CollectUpdates(&updates);
+    bool queued = false;
+    for (SqlStatementList::const_iterator it = updates.begin(); it != updates.end(); ++it)
+    {
+        if (!AQ_BrutalQuery::Post(*it))
+            LogPrintf(0x2000001,"Client config: failed to queue persistence query");
+        else
+            queued = true;
+    }
+    return queued;
 }

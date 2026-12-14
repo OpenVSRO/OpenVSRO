@@ -135,10 +135,10 @@ char CIFAction::OnCreate(int /*nParam*/)
         SActionWndRecord* pRecord = it->second->GetData();
         if ( !pRecord->dwEnable )
             continue;
-        if ( pRecord->dwSlotTab >= 1 && pRecord->dwSlotTab <= SLOT_TAB_COUNT )
-            pSlot = m_appSlotTabs[pRecord->dwSlotTab - 1][pRecord->dwSlotIndex];
-        else if ( !BSAssertDialog(198, s_szSourceFile, "Slot Overflow") )
-            __debugbreak();     // the original goes on with the previous slot
+        if (pRecord->dwSlotTab < 1 || pRecord->dwSlotTab > SLOT_TAB_COUNT
+            || pRecord->dwSlotIndex >= (DWORD)s_anSlotTabSize[pRecord->dwSlotTab - 1])
+            continue;
+        pSlot = m_appSlotTabs[pRecord->dwSlotTab - 1][pRecord->dwSlotIndex];
         pSlot->SetPrimaryTextureName(pRecord->strIconPath, 0, 0);
         if ( pRecord->dwID == ACTION_NO_TOOLTIP )
             pSlot->RemoveStyle(CIFWnd::STYLE_TOOLTIP);
@@ -187,6 +187,8 @@ float CIFAction::GetCooldownRatio()
 void CIFAction::ShowActionIcon(DWORD dwActionId, const char* pszIcon, const wchar_t* pszTooltipKey)
 {
     CommandSlotMap::iterator it = m_mapCommandID_WndPtr.find(dwActionId);
+    if (it == m_mapCommandID_WndPtr.end())
+        return;
     CIFSlotWithHelp* pSlot = it->second;
     pSlot->SetPrimaryTextureName(LString(pszIcon), 0, 0);
     pSlot->SetTooltipText(g_TextStringManager.GetText(pszTooltipKey));

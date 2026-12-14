@@ -26,10 +26,10 @@ struct SNpcCustomizationRecord
     void Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators);
 };
 
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(offsetof(SNpcCustomizationRecord, strModelFile)   == 0x1C);
-C_ASSERT(offsetof(SNpcCustomizationRecord, strNameStrID)   == 0x38);
-C_ASSERT(offsetof(SNpcCustomizationRecord, nScalePercent)  == 0x54);
-C_ASSERT(offsetof(SNpcCustomizationRecord, fSize)          == 0x58);
-C_ASSERT(offsetof(SNpcCustomizationRecord, fHeadingOffset) == 0x5C);
-C_ASSERT(sizeof(SNpcCustomizationRecord) == 0x60);
+C_ASSERT(sizeof(LWString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SNpcCustomizationRecord, strModelFile)   == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SNpcCustomizationRecord, strNameStrID)   == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(offsetof(SNpcCustomizationRecord, nScalePercent)  == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(offsetof(SNpcCustomizationRecord, fSize)          == (sizeof(void*) == 8 ? 100 : 0x58));
+C_ASSERT(offsetof(SNpcCustomizationRecord, fHeadingOffset) == (sizeof(void*) == 8 ? 104 : 0x5C));
+C_ASSERT(sizeof(SNpcCustomizationRecord) == (sizeof(void*) == 8 ? 112 : 0x60));

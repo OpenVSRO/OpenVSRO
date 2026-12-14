@@ -26,6 +26,7 @@ struct NavEdgeLine
     // sub_9A77A0 (vector in esi): the vector scaled to length 1 (the length and its reciprocal
     // rounded to float; a zero vector stays zero).
     static void Normalize(Point2D* pv);
+    static void StepTowardCenter(Point2D* pPoint, float fCenterX, float fCenterZ);
     // sub_9A7750 (line in edi): the normal of the line (the direction p1 - p0 normalised, then
     // turned: (x, z) becomes (z, -x)); bNormal is set.
     void ComputeNormal();
@@ -88,7 +89,7 @@ public:
     NavEdgeLine m_Line;     // +04
 };
 
-C_ASSERT(sizeof(NavEdge) == 0x20);
+C_ASSERT(sizeof(NavEdge) == (sizeof(void*) == 8 ? 40 : 0x20));
 
 // NavEdgeGlobal (vftable 0xB436BC): the edge part of CRTNavEdgeGlobal. Slots 0 and 1 swap the
 // answers of NavEdge.
@@ -114,7 +115,7 @@ public:
     virtual int Read(CJArchiveFm* pArchive);                                // 3
 };
 
-C_ASSERT(sizeof(NavEdgeGlobal) == 0x20);
+C_ASSERT(sizeof(NavEdgeGlobal) == (sizeof(void*) == 8 ? 40 : 0x20));
 
 // ---------------------------------------------------------------------------------------------
 
@@ -161,11 +162,11 @@ public:
     WORD                m_wCellB;       // +36 the index of the second cell
 };
 
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_pMesh) == 0x04);
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_NavEdge) == 0x10);
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_byFlag30) == 0x30);
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_bySideB) == 0x32);
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_wCellA) == 0x34);
+C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_pMesh) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_NavEdge) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_byFlag30) == (sizeof(void*) == 8 ? 72 : 0x30));
+C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_bySideB) == (sizeof(void*) == 8 ? 74 : 0x32));
+C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_wCellA) == (sizeof(void*) == 8 ? 76 : 0x34));
 
 // The two edge classes add the scalar deleting destructor as slot 9 (the vectors of
 // CRTNavMeshTerrain destroy their elements through it, sub_9A2D30 / sub_9A2F30).
@@ -191,7 +192,7 @@ public:
     virtual ~CRTNavEdgeInternal() {}                                        // 9 (0x9A78A0)
 };
 
-C_ASSERT(sizeof(CRTNavEdgeInternal) == 0x38);
+C_ASSERT(sizeof(CRTNavEdgeInternal) == (sizeof(void*) == 8 ? 80 : 0x38));
 
 class CRTNavEdgeGlobal : public CRTNavEdge
 {
@@ -237,4 +238,4 @@ public:
     WORD    m_awAssocRgn[2]; // +38 the own region and the other one (m_sData.AssocRgn)
 };
 
-C_ASSERT(sizeof(CRTNavEdgeGlobal) == 0x3C);
+C_ASSERT(sizeof(CRTNavEdgeGlobal) == (sizeof(void*) == 8 ? 88 : 0x3C));

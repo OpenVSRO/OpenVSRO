@@ -89,14 +89,14 @@ private:
     CIFBubbleFrame& operator=(const CIFBubbleFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CIFBubbleFrame) == 0x458);
-C_ASSERT(offsetof(CIFBubbleFrame, m_apCornerTex)    == 0x004);
-C_ASSERT(offsetof(CIFBubbleFrame, m_apEdgeTex)      == 0x014);
-C_ASSERT(offsetof(CIFBubbleFrame, m_astrCornerName) == 0x024);
-C_ASSERT(offsetof(CIFBubbleFrame, m_astrEdgeName)   == 0x094);
-C_ASSERT(offsetof(CIFBubbleFrame, m_aCornerQuad)    == 0x104);
-C_ASSERT(offsetof(CIFBubbleFrame, m_aEdgeQuad)      == 0x284);
-C_ASSERT(offsetof(CIFBubbleFrame, m_aCornerSize)    == 0x404);
-C_ASSERT(offsetof(CIFBubbleFrame, m_aEdgeSize)      == 0x424);
-C_ASSERT(offsetof(CIFBubbleFrame, m_contentSize)    == 0x444);
-C_ASSERT(offsetof(CIFBubbleFrame, m_adw44C)         == 0x44C);
+C_ASSERT(sizeof(CIFBubbleFrame) == (sizeof(void*) == 8 ? 1184 : 0x458));
+C_ASSERT(offsetof(CIFBubbleFrame, m_apCornerTex) == (sizeof(void*) == 8 ? 8 : 0x004));
+C_ASSERT(offsetof(CIFBubbleFrame, m_apEdgeTex) == (sizeof(void*) == 8 ? 40 : 0x014));
+C_ASSERT(offsetof(CIFBubbleFrame, m_astrCornerName) == (sizeof(void*) == 8 ? 72 : 0x024));
+C_ASSERT(offsetof(CIFBubbleFrame, m_astrEdgeName) == (sizeof(void*) == 8 ? 200 : 0x094));
+C_ASSERT(offsetof(CIFBubbleFrame, m_aCornerQuad) == (sizeof(void*) == 8 ? 328 : 0x104));
+C_ASSERT(offsetof(CIFBubbleFrame, m_aEdgeQuad) == (sizeof(void*) == 8 ? 712 : 0x284));
+C_ASSERT(offsetof(CIFBubbleFrame, m_aCornerSize) == (sizeof(void*) == 8 ? 1096 : 0x404));
+C_ASSERT(offsetof(CIFBubbleFrame, m_aEdgeSize) == (sizeof(void*) == 8 ? 1128 : 0x424));
+C_ASSERT(offsetof(CIFBubbleFrame, m_contentSize) == (sizeof(void*) == 8 ? 1160 : 0x444));
+C_ASSERT(offsetof(CIFBubbleFrame, m_adw44C) == (sizeof(void*) == 8 ? 1168 : 0x44C));

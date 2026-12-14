@@ -43,7 +43,7 @@ CGFontTexture::CGFontTexture()
 }
 
 // 0x8B4FA0
-CGFontTexture::CGFontTexture(int nFontHandle)
+CGFontTexture::CGFontTexture(SNGFont* nFontHandle)
 {
     ResetStyle(nFontHandle);
 }
@@ -55,7 +55,7 @@ CGFontTexture::~CGFontTexture()
 }
 
 // 0x8B46D0
-void CGFontTexture::ResetStyle(int nFontHandle)
+void CGFontTexture::ResetStyle(SNGFont* nFontHandle)
 {
     m_fScale = 1.0f;
     m_nLineCount = 1;

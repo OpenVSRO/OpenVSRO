@@ -236,22 +236,22 @@ public:
     BYTE                                        m_abyPad409[3];
 };
 
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecCategories)     == 0x34C);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecSubcategories)  == 0x35C);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecSlots)          == 0x36C);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_listSlots)         == 0x37C);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_pCurrentPage)      == 0x388);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecPages)          == 0x38C);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecRequestedPages) == 0x39C);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecSortedEntries)  == 0x3AC);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_pSelectedSlot)     == 0x3BC);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_pGoldLabel)        == 0x3CC);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_apSortButtons)     == 0x3D8);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_pNameEdit)         == 0x3F4);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_byCurrentPage)     == 0x400);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_dwSearchGroupId)   == 0x404);
-C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_bSearchPending)    == 0x408);
-C_ASSERT(sizeof(CNIFOpenMarketSearchWnd) == 0x40C);
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecCategories) == (sizeof(void*) == 8 ? 976 : 0x34C));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecSubcategories) == (sizeof(void*) == 8 ? 1000 : 0x35C));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecSlots) == (sizeof(void*) == 8 ? 1024 : 0x36C));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_listSlots)         == (sizeof(void*) == 8 ? 1048 : 0x37C));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_pCurrentPage) == (sizeof(void*) == 8 ? 1064 : 0x388));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecPages) == (sizeof(void*) == 8 ? 1072 : 0x38C));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecRequestedPages) == (sizeof(void*) == 8 ? 1096 : 0x39C));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_vecSortedEntries) == (sizeof(void*) == 8 ? 1120 : 0x3AC));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_pSelectedSlot) == (sizeof(void*) == 8 ? 1144 : 0x3BC));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_pGoldLabel) == (sizeof(void*) == 8 ? 1176 : 0x3CC));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_apSortButtons) == (sizeof(void*) == 8 ? 1200 : 0x3D8));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_pNameEdit) == (sizeof(void*) == 8 ? 1256 : 0x3F4));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_byCurrentPage) == (sizeof(void*) == 8 ? 1276 : 0x400));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_dwSearchGroupId) == (sizeof(void*) == 8 ? 1280 : 0x404));
+C_ASSERT(offsetof(CNIFOpenMarketSearchWnd, m_bSearchPending) == (sizeof(void*) == 8 ? 1284 : 0x408));
+C_ASSERT(sizeof(CNIFOpenMarketSearchWnd) == (sizeof(void*) == 8 ? 1288 : 0x40C));
 
 // 0x00EE8E94: the CNIFOpenMarketSearchWnd runtime-class record (defined in CNIFOpenMarketSearchWnd.cpp).
 extern SGWndRuntimeClass g_CNIFOpenMarketSearchWndRuntimeClass;

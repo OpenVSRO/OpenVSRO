@@ -800,6 +800,22 @@ BOOL CGameSJ_SiegeRequestPeriod::OnEndMsg(CMsg* pMsg, DWORD /*dwArg2*/)
 // ---------------------------------------------------------------------------------------------
 // CGame_ScheduleExecutor: the job dispatch (chunk 87)
 
+CGame_ScheduleExecutor::~CGame_ScheduleExecutor()
+{
+    // The shared base has no virtual job destructor. Leave empty containers for its cleanup.
+    for (std::map<DWORD, NewSchedule::IScheduleJob*>::iterator it = m_mapJob.begin();
+         it != m_mapJob.end(); ++it)
+        delete static_cast<IGame_ScheduleJob*>(it->second);
+    m_mapJob.clear();
+    if (m_pJobList)
+    {
+        for (NewSchedule::ScheduleJobList::iterator it = m_pJobList->begin();
+             it != m_pJobList->end(); ++it)
+            delete static_cast<IGame_ScheduleJob*>(*it);
+        m_pJobList->clear();
+    }
+}
+
 // CGame_ScheduleExecutor::vf00
 void CGame_ScheduleExecutor::Dispatch(NewSchedule::sScheduleInfo& info)
 {
@@ -837,10 +853,13 @@ BOOL CGame_ScheduleExecutor::BeginScheduleJob(NewSchedule::sScheduleInfo& info, 
                   info.strDefine.c_str());
         return FALSE;
     }
+    // Several IDs can use one prototype. Each copy belongs to its own map entry.
+    pPrototype->m_pInstance = NULL;
     pJob->SetScheduleInfo(info);
     pJob->OnBeginMsg(pMsg, 0);
-    if (AddJob(pJob, info) != 1)                                        // sub_975B10
+    if (FindJob(info.dwScheduleID) || AddJob(pJob, info) != 1)
     {
+        delete pJob;
         LogPrintf(0x2000001, "ScheduleExecutor : Instance Schedule Job Insert FAiled - %s",
                   info.strDefine.c_str());
     }
@@ -861,9 +880,7 @@ BOOL CGame_ScheduleExecutor::EndScheduleJob(NewSchedule::sScheduleInfo& info, CM
     }
     pJob->OnEndMsg(pMsg, 0);
     EndJob(info.dwScheduleID, info);
-    // BUG(GS-2931): the running copy deletes its own m_pInstance, which is NULL (the prototype
-    // holds the copy), so the copy is never freed (SR_ShardManager's BUG(SM-145)).
-    pJob->DeleteInstance();
+    delete pJob;
     return TRUE;
 }
 

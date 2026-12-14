@@ -166,17 +166,17 @@ private:
     CAlchemyMgr& operator=(const CAlchemyMgr&); // not defined
 };
 
-C_ASSERT(sizeof(CAlchemyMgr) == 0x130);
-C_ASSERT(offsetof(CAlchemyMgr, m_pGauge)         == 0x084);
-C_ASSERT(offsetof(CAlchemyMgr, m_pActionButton)  == 0x088);
-C_ASSERT(offsetof(CAlchemyMgr, m_pHelpLabel)     == 0x08C);
-C_ASSERT(offsetof(CAlchemyMgr, m_astrHelpKey)    == 0x090);
-C_ASSERT(offsetof(CAlchemyMgr, m_strStatusText)  == 0x0E4);
-C_ASSERT(offsetof(CAlchemyMgr, m_pSlotHosts)     == 0x100);
-C_ASSERT(offsetof(CAlchemyMgr, m_vecLoadedSlots) == 0x104);
-C_ASSERT(offsetof(CAlchemyMgr, m_nEffectX)       == 0x114);
-C_ASSERT(offsetof(CAlchemyMgr, m_fEffectStep)    == 0x11C);
-C_ASSERT(offsetof(CAlchemyMgr, m_fLastTime)      == 0x120);
-C_ASSERT(offsetof(CAlchemyMgr, m_fElapsed)       == 0x128);
-C_ASSERT(offsetof(CAlchemyMgr, m_bPending)       == 0x12C);
-C_ASSERT(offsetof(CAlchemyMgr, m_bProcessing)    == 0x12D);
+C_ASSERT(sizeof(CAlchemyMgr) == (sizeof(void*) == 8 ? 384 : 0x130));
+C_ASSERT(offsetof(CAlchemyMgr, m_pGauge) == (sizeof(void*) == 8 ? 168 : 0x084));
+C_ASSERT(offsetof(CAlchemyMgr, m_pActionButton) == (sizeof(void*) == 8 ? 176 : 0x088));
+C_ASSERT(offsetof(CAlchemyMgr, m_pHelpLabel) == (sizeof(void*) == 8 ? 184 : 0x08C));
+C_ASSERT(offsetof(CAlchemyMgr, m_astrHelpKey) == (sizeof(void*) == 8 ? 192 : 0x090));
+C_ASSERT(offsetof(CAlchemyMgr, m_strStatusText) == (sizeof(void*) == 8 ? 288 : 0x0E4));
+C_ASSERT(offsetof(CAlchemyMgr, m_pSlotHosts) == (sizeof(void*) == 8 ? 320 : 0x100));
+C_ASSERT(offsetof(CAlchemyMgr, m_vecLoadedSlots) == (sizeof(void*) == 8 ? 328 : 0x104));
+C_ASSERT(offsetof(CAlchemyMgr, m_nEffectX) == (sizeof(void*) == 8 ? 352 : 0x114));
+C_ASSERT(offsetof(CAlchemyMgr, m_fEffectStep) == (sizeof(void*) == 8 ? 360 : 0x11C));
+C_ASSERT(offsetof(CAlchemyMgr, m_fLastTime) == (sizeof(void*) == 8 ? 364 : 0x120));
+C_ASSERT(offsetof(CAlchemyMgr, m_fElapsed) == (sizeof(void*) == 8 ? 372 : 0x128));
+C_ASSERT(offsetof(CAlchemyMgr, m_bPending) == (sizeof(void*) == 8 ? 376 : 0x12C));
+C_ASSERT(offsetof(CAlchemyMgr, m_bProcessing) == (sizeof(void*) == 8 ? 377 : 0x12D));

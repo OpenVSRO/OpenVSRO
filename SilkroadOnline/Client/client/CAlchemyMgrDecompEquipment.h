@@ -50,4 +50,4 @@ public:
     void LoadRondo();
 };
 
-C_ASSERT(sizeof(CAlchemyMgrDecompEquipment) == 0x130);
+C_ASSERT(sizeof(CAlchemyMgrDecompEquipment) == (sizeof(void*) == 8 ? 384 : 0x130));

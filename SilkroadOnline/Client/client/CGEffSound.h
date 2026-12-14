@@ -73,4 +73,4 @@ protected:
 };
 
 // CGEffSound declares no data member of its own, so its size equals the inherited 0x20 prefix.
-C_ASSERT(sizeof(CGEffSound) == 0x20);
+C_ASSERT(sizeof(CGEffSound) == (sizeof(void*) == 8 ? 56 : 0x20));

@@ -30,4 +30,4 @@ public:
     SWorldMapLocalData m_Data;     // +04
 };
 
-C_ASSERT(sizeof(CWorldMap_LocalInfo) == 0xE0);
+C_ASSERT(sizeof(CWorldMap_LocalInfo) == (sizeof(void*) == 8 ? 256 : 0xE0));

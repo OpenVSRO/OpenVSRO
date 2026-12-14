@@ -94,7 +94,7 @@ public:
     virtual char DispatchInputTree(MSG* pMsg);
     // slot 23 (0x698000): shown: the map at the player's position, the markers of a fortress map,
     // whether the player's union holds the fortress; hidden: a pending destination box closes.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 38 (0x692BF0): move the window; the map scrolls with it, the border and the player marker
     // follow.
     virtual void MoveTo(int x, int y);
@@ -313,48 +313,48 @@ private:
     CIFWorldMap& operator=(const CIFWorldMap&); // not defined
 };
 
-C_ASSERT(sizeof(CIFWorldMap) == 0x99C0);
-C_ASSERT(offsetof(CIFWorldMap, m_bMapInitialized)      == 0x7BC);
-C_ASSERT(offsetof(CIFWorldMap, m_ptPrevCursor)         == 0x7C0);
-C_ASSERT(offsetof(CIFWorldMap, m_ptCursor)             == 0x7C8);
-C_ASSERT(offsetof(CIFWorldMap, m_dwMapId)              == 0x7D0);
-C_ASSERT(offsetof(CIFWorldMap, m_bAutoMovePending)     == 0x7D5);
-C_ASSERT(offsetof(CIFWorldMap, m_bUnionHoldsFortress)  == 0x7DA);
-C_ASSERT(offsetof(CIFWorldMap, m_strMapTexture)        == 0x7DC);
-C_ASSERT(offsetof(CIFWorldMap, m_pMapTexture)          == 0x7F8);
-C_ASSERT(offsetof(CIFWorldMap, m_apEdgeTex)            == 0x7FC);
-C_ASSERT(offsetof(CIFWorldMap, m_pCharacterSignTex)    == 0x80C);
-C_ASSERT(offsetof(CIFWorldMap, m_pStrutEffectTex)      == 0x820);
-C_ASSERT(offsetof(CIFWorldMap, m_aapWorldTileTex)      == 0x824);
-C_ASSERT(offsetof(CIFWorldMap, m_aaWorldTileQuads)     == 0xDD0);
-C_ASSERT(offsetof(CIFWorldMap, m_fullMapQuad)          == 0x95F0);
-C_ASSERT(offsetof(CIFWorldMap, m_aBorderQuads)         == 0x9650);
-C_ASSERT(offsetof(CIFWorldMap, m_fPlayerX)             == 0x97D0);
-C_ASSERT(offsetof(CIFWorldMap, m_vPlayerPos)           == 0x97E0);
-C_ASSERT(offsetof(CIFWorldMap, m_fPlayerAngle)         == 0x97EC);
-C_ASSERT(offsetof(CIFWorldMap, m_nSizeMode)            == 0x97F0);
-C_ASSERT(offsetof(CIFWorldMap, m_nMapMode)             == 0x97F4);
-C_ASSERT(offsetof(CIFWorldMap, m_rcViewport)           == 0x97FC);
-C_ASSERT(offsetof(CIFWorldMap, m_nMapLeft)             == 0x980C);
-C_ASSERT(offsetof(CIFWorldMap, m_fScaleY)              == 0x9820);
-C_ASSERT(offsetof(CIFWorldMap, m_dwPressedLink)        == 0x9824);
-C_ASSERT(offsetof(CIFWorldMap, m_pSelectedMarker)      == 0x982C);
-C_ASSERT(offsetof(CIFWorldMap, m_pWnd7)                == 0x9838);
-C_ASSERT(offsetof(CIFWorldMap, m_pMapInfo)             == 0x9840);
-C_ASSERT(offsetof(CIFWorldMap, m_byMarkerFrame)        == 0x9844);
-C_ASSERT(offsetof(CIFWorldMap, m_listOverlays)         == 0x9848);
-C_ASSERT(offsetof(CIFWorldMap, m_listStructureMarkers) == 0x9854);
-C_ASSERT(offsetof(CIFWorldMap, m_listMarkers9860)      == 0x9860);
-C_ASSERT(offsetof(CIFWorldMap, m_listAnimatedMarkers)  == 0x986C);
-C_ASSERT(offsetof(CIFWorldMap, m_listDestinationMarkers) == 0x9878);
-C_ASSERT(offsetof(CIFWorldMap, m_destinationQuad)      == 0x9884);
-C_ASSERT(offsetof(CIFWorldMap, m_aDestinationFrames)   == 0x98E4);
-C_ASSERT(offsetof(CIFWorldMap, m_pDestinationPopup)    == 0x99A4);
-C_ASSERT(offsetof(CIFWorldMap, m_dwDestinationSelection) == 0x99AC);
-C_ASSERT(offsetof(CIFWorldMap, m_bDestinationMode)     == 0x99B0);
-C_ASSERT(offsetof(CIFWorldMap, m_nDestinationBoxType)  == 0x99B4);
-C_ASSERT(offsetof(CIFWorldMap, m_byEffectFrameU)       == 0x99B8);
-C_ASSERT(offsetof(CIFWorldMap, m_nLocalMapCount)       == 0x99BC);
+C_ASSERT(sizeof(CIFWorldMap) == (sizeof(void*) == 8 ? 41128 : 0x99C0));
+C_ASSERT(offsetof(CIFWorldMap, m_bMapInitialized) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFWorldMap, m_ptPrevCursor) == (sizeof(void*) == 8 ? 2196 : 0x7C0));
+C_ASSERT(offsetof(CIFWorldMap, m_ptCursor) == (sizeof(void*) == 8 ? 2204 : 0x7C8));
+C_ASSERT(offsetof(CIFWorldMap, m_dwMapId) == (sizeof(void*) == 8 ? 2212 : 0x7D0));
+C_ASSERT(offsetof(CIFWorldMap, m_bAutoMovePending) == (sizeof(void*) == 8 ? 2217 : 0x7D5));
+C_ASSERT(offsetof(CIFWorldMap, m_bUnionHoldsFortress) == (sizeof(void*) == 8 ? 2222 : 0x7DA));
+C_ASSERT(offsetof(CIFWorldMap, m_strMapTexture) == (sizeof(void*) == 8 ? 2224 : 0x7DC));
+C_ASSERT(offsetof(CIFWorldMap, m_pMapTexture) == (sizeof(void*) == 8 ? 2256 : 0x7F8));
+C_ASSERT(offsetof(CIFWorldMap, m_apEdgeTex) == (sizeof(void*) == 8 ? 2264 : 0x7FC));
+C_ASSERT(offsetof(CIFWorldMap, m_pCharacterSignTex) == (sizeof(void*) == 8 ? 2296 : 0x80C));
+C_ASSERT(offsetof(CIFWorldMap, m_pStrutEffectTex) == (sizeof(void*) == 8 ? 2336 : 0x820));
+C_ASSERT(offsetof(CIFWorldMap, m_aapWorldTileTex) == (sizeof(void*) == 8 ? 2344 : 0x824));
+C_ASSERT(offsetof(CIFWorldMap, m_aaWorldTileQuads) == (sizeof(void*) == 8 ? 5248 : 0xDD0));
+C_ASSERT(offsetof(CIFWorldMap, m_fullMapQuad) == (sizeof(void*) == 8 ? 40096 : 0x95F0));
+C_ASSERT(offsetof(CIFWorldMap, m_aBorderQuads) == (sizeof(void*) == 8 ? 40192 : 0x9650));
+C_ASSERT(offsetof(CIFWorldMap, m_fPlayerX) == (sizeof(void*) == 8 ? 40576 : 0x97D0));
+C_ASSERT(offsetof(CIFWorldMap, m_vPlayerPos) == (sizeof(void*) == 8 ? 40592 : 0x97E0));
+C_ASSERT(offsetof(CIFWorldMap, m_fPlayerAngle) == (sizeof(void*) == 8 ? 40604 : 0x97EC));
+C_ASSERT(offsetof(CIFWorldMap, m_nSizeMode) == (sizeof(void*) == 8 ? 40608 : 0x97F0));
+C_ASSERT(offsetof(CIFWorldMap, m_nMapMode) == (sizeof(void*) == 8 ? 40612 : 0x97F4));
+C_ASSERT(offsetof(CIFWorldMap, m_rcViewport) == (sizeof(void*) == 8 ? 40620 : 0x97FC));
+C_ASSERT(offsetof(CIFWorldMap, m_nMapLeft) == (sizeof(void*) == 8 ? 40636 : 0x980C));
+C_ASSERT(offsetof(CIFWorldMap, m_fScaleY) == (sizeof(void*) == 8 ? 40656 : 0x9820));
+C_ASSERT(offsetof(CIFWorldMap, m_dwPressedLink) == (sizeof(void*) == 8 ? 40660 : 0x9824));
+C_ASSERT(offsetof(CIFWorldMap, m_pSelectedMarker) == (sizeof(void*) == 8 ? 40672 : 0x982C));
+C_ASSERT(offsetof(CIFWorldMap, m_pWnd7) == (sizeof(void*) == 8 ? 40688 : 0x9838));
+C_ASSERT(offsetof(CIFWorldMap, m_pMapInfo) == (sizeof(void*) == 8 ? 40704 : 0x9840));
+C_ASSERT(offsetof(CIFWorldMap, m_byMarkerFrame) == (sizeof(void*) == 8 ? 40712 : 0x9844));
+C_ASSERT(offsetof(CIFWorldMap, m_listOverlays) == (sizeof(void*) == 8 ? 40720 : 0x9848));
+C_ASSERT(offsetof(CIFWorldMap, m_listStructureMarkers) == (sizeof(void*) == 8 ? 40736 : 0x9854));
+C_ASSERT(offsetof(CIFWorldMap, m_listMarkers9860) == (sizeof(void*) == 8 ? 40752 : 0x9860));
+C_ASSERT(offsetof(CIFWorldMap, m_listAnimatedMarkers) == (sizeof(void*) == 8 ? 40768 : 0x986C));
+C_ASSERT(offsetof(CIFWorldMap, m_listDestinationMarkers) == (sizeof(void*) == 8 ? 40784 : 0x9878));
+C_ASSERT(offsetof(CIFWorldMap, m_destinationQuad) == (sizeof(void*) == 8 ? 40800 : 0x9884));
+C_ASSERT(offsetof(CIFWorldMap, m_aDestinationFrames) == (sizeof(void*) == 8 ? 40896 : 0x98E4));
+C_ASSERT(offsetof(CIFWorldMap, m_pDestinationPopup) == (sizeof(void*) == 8 ? 41088 : 0x99A4));
+C_ASSERT(offsetof(CIFWorldMap, m_dwDestinationSelection) == (sizeof(void*) == 8 ? 41104 : 0x99AC));
+C_ASSERT(offsetof(CIFWorldMap, m_bDestinationMode) == (sizeof(void*) == 8 ? 41108 : 0x99B0));
+C_ASSERT(offsetof(CIFWorldMap, m_nDestinationBoxType) == (sizeof(void*) == 8 ? 41112 : 0x99B4));
+C_ASSERT(offsetof(CIFWorldMap, m_byEffectFrameU) == (sizeof(void*) == 8 ? 41116 : 0x99B8));
+C_ASSERT(offsetof(CIFWorldMap, m_nLocalMapCount) == (sizeof(void*) == 8 ? 41120 : 0x99BC));
 
 // 0x00EEA55C: the CIFWorldMap runtime-class record (defined in CIFWorldMap.cpp).
 extern SGWndRuntimeClass g_CIFWorldMapRuntimeClass;

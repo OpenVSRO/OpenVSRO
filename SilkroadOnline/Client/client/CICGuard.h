@@ -30,7 +30,7 @@ public:
     // 0x9C7260 (slot 15, DrawGuildLabel): the status-bar pass (TRANSFORM_STATUS) moves the label line
     // up 20 px and draws "[guild]" over a guard of a guild. The other kinds do nothing (no
     // CICharactor handler is chained).
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x9C6F20 (slot 20, CanSelect): CICharactor's test, only while the guard is shown.
     virtual bool IsVisible();
     // 0x9C70E0 (slot 25): reference data, spawn position and custom data, then the guild id and name,
@@ -62,11 +62,11 @@ private:
     CICGuard& operator=(const CICGuard&);   // not defined
 };
 
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(offsetof(CICGuard, m_dwGuildId)    == 0x7A0);
-C_ASSERT(offsetof(CICGuard, m_strGuildName) == 0x7A4);
-C_ASSERT(offsetof(CICGuard, m_pGuild)       == 0x7C0);
-C_ASSERT(sizeof(CICGuard) == 0x7C4);
+C_ASSERT(sizeof(LWString) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(CICGuard, m_dwGuildId)    == (sizeof(void*) == 8 ? 2328 : 0x7A0));
+C_ASSERT(offsetof(CICGuard, m_strGuildName) == (sizeof(void*) == 8 ? 2336 : 0x7A4));
+C_ASSERT(offsetof(CICGuard, m_pGuild)       == (sizeof(void*) == 8 ? 2368 : 0x7C0));
+C_ASSERT(sizeof(CICGuard) == (sizeof(void*) == 8 ? 2376 : 0x7C4));
 
 // 0x00EEF710: the CICGuard runtime-class record (defined in CICGuard.cpp).
 struct SGWndRuntimeClass;

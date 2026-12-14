@@ -40,4 +40,4 @@ struct SVideoLock
     BOOL    bLocked;    // +14
 };
 
-C_ASSERT(sizeof(SVideoLock) == 0x18);
+C_ASSERT(sizeof(SVideoLock) == (sizeof(void*) == 8 ? 40 : 0x18));

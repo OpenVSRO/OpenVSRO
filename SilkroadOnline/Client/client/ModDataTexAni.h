@@ -24,7 +24,7 @@ struct ModDataTexAni : public IModData
     float m_texMatrix[16]; // +0x38: 4x4 texture-transform matrix (64 bytes)
 };
 
-C_ASSERT(offsetof(ModDataTexAni, m_animParam0) == 0x24);
-C_ASSERT(offsetof(ModDataTexAni, m_animParam4) == 0x34);
-C_ASSERT(offsetof(ModDataTexAni, m_texMatrix)  == 0x38);
-C_ASSERT(sizeof(ModDataTexAni) == 0x78);
+C_ASSERT(offsetof(ModDataTexAni, m_animParam0) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(ModDataTexAni, m_animParam4) == (sizeof(void*) == 8 ? 56 : 0x34));
+C_ASSERT(offsetof(ModDataTexAni, m_texMatrix) == (sizeof(void*) == 8 ? 60 : 0x38));
+C_ASSERT(sizeof(ModDataTexAni) == (sizeof(void*) == 8 ? 128 : 0x78));

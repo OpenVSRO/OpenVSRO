@@ -52,7 +52,7 @@ public:
 
     // 0x64C6E0 (message-map handler): scroll the list child (control 4) to the message's position
     // (lParam).
-    int OnListScrollMessage(const MSG* pMsg, int nParam);
+    int OnListScrollMessage(const int* pInfo, const void* pArgument);
 
     enum { CONTROL_LIST = 4 };
 
@@ -65,9 +65,9 @@ private:
     CIFPopup& operator=(const CIFPopup&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPopup) == 0x7CC);
-C_ASSERT(offsetof(CIFPopup, m_dwOwnerId)           == 0x7C4);
-C_ASSERT(offsetof(CIFPopup, m_bDispatching)        == 0x7C8);
+C_ASSERT(sizeof(CIFPopup) == (sizeof(void*) == 8 ? 2192 : 0x7CC));
+C_ASSERT(offsetof(CIFPopup, m_dwOwnerId) == (sizeof(void*) == 8 ? 2184 : 0x7C4));
+C_ASSERT(offsetof(CIFPopup, m_bDispatching) == (sizeof(void*) == 8 ? 2188 : 0x7C8));
 
 // 0x00EE9658: the CIFPopup runtime-class record (defined in CIFPopup.cpp).
 struct SGWndRuntimeClass;

@@ -156,7 +156,8 @@ BOOL CMessenger::Unload()
     m_vecMemo.clear();
 
     ResetForPool();
-    return TRUE;
+    // The original returns zero after cleanup (0x446463).
+    return FALSE;
 }
 
 void CMessenger::WriteFriendList(CMsg* pMsg)
@@ -229,8 +230,12 @@ Friend* CMessenger::AddFriendEntry(CInstanceFriend* pRecord, BYTE bLoading)
     pFriend->m_pRecord = pRecord;
     pFriend->m_pUser = pUser;
     pFriend->m_nState = nState;
-    // The result is not checked: a duplicate CharID leaves the Friend out of the map.
-    m_mapFriend.insert(FriendMap::value_type(pRecord->FriendCharID, pFriend));
+    if (!m_mapFriend.insert(FriendMap::value_type(pRecord->FriendCharID, pFriend)).second)
+    {
+        // The existing friend keeps its row. Return the duplicate row with its wrapper.
+        PoolObject_FreePtr(pFriend);
+        return NULL;
+    }
     return pFriend;
 }
 
@@ -257,7 +262,11 @@ CInstanceFriend* CMessenger::DBLoadFriendRow(DWORD dwCharID, DWORD dwFriendCharI
         return NULL;
     }
     if (listRows.size() != 1)
+    {
+        CDBObjectList_DetachAndClear(&listRows, pTable);
         BSAssertFail();
+        return NULL;
+    }
     return (CInstanceFriend*)listRows.front();
 }
 
@@ -335,7 +344,8 @@ void CMessenger::OnRemovedByFriend(DWORD dwFriendCharID)
                   GetOwnerCharID(), dwFriendCharID);
         return;
     }
-    if (m_pOwner && m_pOwner->GetState() == 2)
+    // Unlike the friend list, this notification tests the full state including the step.
+    if (m_pOwner && m_pOwner->m_dwState == USER_STATE_IN_GAME)
     {
         GetSingleton_CMessengerMgr()->SendFriendRemoved(m_pOwner->GetSessionID(),
                                                         m_pOwner->GetJID(), dwFriendCharID);
@@ -453,17 +463,18 @@ CMessenger* CMessengerMgr::FindMessenger(DWORD dwJID)
     return it->second;
 }
 
-void CMessengerMgr::OnCharLogout(DWORD dwJID)
+BOOL CMessengerMgr::OnCharLogout(DWORD dwJID)
 {
     if (!dwJID)
         BSAssertFail();
     MessengerMap::iterator it = m_mapMessenger.find(dwJID);
     if (it == m_mapMessenger.end())
-        return;
+        return FALSE;
     CMessenger* pMessenger = it->second;
-    pMessenger->Unload();
+    BOOL bResult = pMessenger->Unload();
     m_mapMessenger.erase(it);
     PoolObject_FreePtr(pMessenger);
+    return bResult;
 }
 
 void CMessengerMgr::SendFriendLoggedOut(CUser* pUser)
@@ -539,6 +550,11 @@ WORD CMessengerMgr::AddFriend(CUser* pRequester, CUser* pTarget)
     }
     else
     {
+        // Neither row has been transferred to a Friend yet.
+        if (pMyRow)
+            FriendTable()->FreeRecord(pMyRow);
+        if (pOtherRow)
+            FriendTable()->FreeRecord(pOtherRow);
         LogPrintf(0x2000000,
                   "DB Insert is completed but has no Instance!!! CharID[%d], FriendChar[%d]",
                   dwMyCharID, dwOtherCharID);
@@ -586,6 +602,8 @@ WORD CMessengerMgr::OnFriendAddRequest(DWORD dwRequesterJID, DWORD dwOpcode, CMs
         return 2;
 
     trs_messenger_job* pJob = trs_messenger_job_Alloc();
+    if (!pJob)
+        return 2;
     WORD wResult;
     if ((WORD)dwOpcode != MSG_FRIEND_ADD_REQ)
     {

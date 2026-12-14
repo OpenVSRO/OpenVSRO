@@ -72,8 +72,8 @@ private:
     CNIFConfirmReputation& operator=(const CNIFConfirmReputation&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFConfirmReputation) == 0x7A8);
-C_ASSERT(offsetof(CNIFConfirmReputation, m_vecSlots) == 0x798);
+C_ASSERT(sizeof(CNIFConfirmReputation) == (sizeof(void*) == 8 ? 2176 : 0x7A8));
+C_ASSERT(offsetof(CNIFConfirmReputation, m_vecSlots) == (sizeof(void*) == 8 ? 2152 : 0x798));
 
 // 0x00EE8290: the CNIFConfirmReputation runtime-class record (defined in CNIFConfirmReputation.cpp).
 extern SGWndRuntimeClass g_CNIFConfirmReputationRuntimeClass;

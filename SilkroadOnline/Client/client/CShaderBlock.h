@@ -39,6 +39,6 @@ public:
     LString  m_str;      // +0x10  the file the blocks were loaded from (LoadFromFile)
 };
 
-C_ASSERT(offsetof(CShaderBlock, m_params) == 0x04);
-C_ASSERT(offsetof(CShaderBlock, m_str)    == 0x10);
-C_ASSERT(sizeof(CShaderBlock)             == 0x2C);
+C_ASSERT(offsetof(CShaderBlock, m_params) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CShaderBlock, m_str) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CShaderBlock) == (sizeof(void*) == 8 ? 56 : 0x2C));

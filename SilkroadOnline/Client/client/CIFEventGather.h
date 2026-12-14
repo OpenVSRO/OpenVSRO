@@ -89,13 +89,13 @@ private:
     CIFEventGather& operator=(const CIFEventGather&); // not defined
 };
 
-C_ASSERT(sizeof(CIFEventGather) == 0x38C);
-C_ASSERT(offsetof(CIFEventGather, m_bComplete) == 0x36C);
-C_ASSERT(offsetof(CIFEventGather, m_bEffectActive) == 0x36D);
-C_ASSERT(offsetof(CIFEventGather, m_nEffectFrame) == 0x370);
-C_ASSERT(offsetof(CIFEventGather, m_nItemCount) == 0x374);
-C_ASSERT(offsetof(CIFEventGather, m_items) == 0x378);
-C_ASSERT(offsetof(CIFEventGather, m_pEffectTexture) == 0x388);
+C_ASSERT(sizeof(CIFEventGather) == (sizeof(void*) == 8 ? 1056 : 0x38C));
+C_ASSERT(offsetof(CIFEventGather, m_bComplete) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFEventGather, m_bEffectActive) == (sizeof(void*) == 8 ? 1009 : 0x36D));
+C_ASSERT(offsetof(CIFEventGather, m_nEffectFrame) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFEventGather, m_nItemCount) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFEventGather, m_items) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFEventGather, m_pEffectTexture) == (sizeof(void*) == 8 ? 1048 : 0x388));
 
 // 0x00EEC8A8: the CIFEventGather runtime-class record (defined in CIFEventGather.cpp).
 struct SGWndRuntimeClass;

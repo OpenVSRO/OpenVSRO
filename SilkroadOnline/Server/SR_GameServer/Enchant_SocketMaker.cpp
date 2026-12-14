@@ -54,10 +54,10 @@ WORD SocketSetTarget(CEnchant* pEnchant, DWORD dwSlot, CGItem* pItem)
         return 2;
     if (!pItem->IsEquip())
         return SOCKET_ERR_WRONG_ITEM;
-    if (pEnchant->m_aEntry[0].dw4)
+    if (pEnchant->m_aEntry[0].pItem)
         return SOCKET_ERR_ENTRY_USED;
     pEnchant->m_aEntry[0].dwSlot = dwSlot;
-    pEnchant->m_aEntry[0].dw4 = (DWORD)pItem;
+    pEnchant->m_aEntry[0].pItem = pItem;
     pEnchant->m_aEntry[0].dw8 = 1;
     return 1;
 }
@@ -67,17 +67,17 @@ WORD SocketSetTarget(CEnchant* pEnchant, DWORD dwSlot, CGItem* pItem)
 // only with bWithTarget.
 void SocketConsumeItems(CEnchant* pEnchant, BOOL bWithTarget)
 {
-    int nResult = 0;
+    WORD nResult = 0;
     for (int i = 0; i < 5; ++i)
     {
         CEnchant::Entry& entry = pEnchant->m_aEntry[i];
-        CGItem* pItem = (CGItem*)entry.dw4;
+        CGItem* pItem = (CGItem*)entry.pItem;
         if (!pItem || (i == 0 && !bWithTarget))
             continue;
         if (InstanceItem_IsTypeID(GetTypeID(pItem), 2, 3, 1))
-            pEnchant->m_pPC->DelItem_EXT(6, (BYTE)entry.dwSlot, entry.dw8, (DWORD)&nResult, 4, 0);
+            pEnchant->m_pPC->DelItem_EXT(6, (BYTE)entry.dwSlot, entry.dw8, &nResult, 4, 0);
         else
-            pEnchant->m_pPC->DelItem_EXT(0, (BYTE)entry.dwSlot, entry.dw8, (DWORD)&nResult, 4, 0);
+            pEnchant->m_pPC->DelItem_EXT(0, (BYTE)entry.dwSlot, entry.dw8, &nResult, 4, 0);
     }
 }
 
@@ -106,9 +106,7 @@ WORD CheckStoneKind(CGItem* pStone, CGItem* pTarget)
     WORD wTID4 = wTypeID & 0xF800;
     if (nKind == 1)
     {
-        // BUG(GS-792): TypeID3 6 (weapon) is tested only together with TypeID4 2; an item of
-        // any kind with TypeID4 3 .. 15 passes.
-        if ((wTID3 == 0x300 && wTID4 == 0x1000) || (wTID4 >= 0x1800 && wTID4 <= 0x7800))
+        if (wTID3 == 0x300 && wTID4 >= 0x1000 && wTID4 <= 0x7800)
             return 1;
         return SOCKET_ERR_STONE_KIND;
     }
@@ -135,12 +133,12 @@ WORD SocketFindStone(CEnchant* pEnchant, int nTypeID4)
         if (pItem && InstanceItem_IsTypeID(GetTypeID(pItem), 3, 11, nTypeID4))
         {
             pEnchant->m_aEntry[1].dwSlot = nSlot;
-            pEnchant->m_aEntry[1].dw4 = (DWORD)pItem;
+            pEnchant->m_aEntry[1].pItem = pItem;
             pEnchant->m_aEntry[1].dw8 = 1;
             break;
         }
     }
-    return pEnchant->m_aEntry[1].dw4 != 0 ? 1 : SOCKET_ERR_NO_STONE;
+    return pEnchant->m_aEntry[1].pItem != 0 ? 1 : SOCKET_ERR_NO_STONE;
 }
 
 }  // namespace
@@ -180,7 +178,7 @@ WORD CEnchant_SocketMaker::Execute(DWORD* pdwFlags)
     WORD wResult = CheckItems();
     if (wResult != 1)
         return wResult;
-    CGItem* pTarget = (CGItem*)m_aEntry[0].dw4;
+    CGItem* pTarget = (CGItem*)m_aEntry[0].pItem;
     const RefObjItem* pRef = GetRefItem(pTarget);
     DWORD dwMax = pRef ? (DWORD)pRef->Params[15].Param : 0;
     if (pTarget->GetBindingOption1() >= dwMax)
@@ -197,10 +195,10 @@ void CEnchant_SocketMaker::ConsumeItems(BOOL bWithTarget)
 
 WORD CEnchant_SocketMaker::CheckItems()
 {
-    CGItem* pTarget = (CGItem*)m_aEntry[0].dw4;
+    CGItem* pTarget = (CGItem*)m_aEntry[0].pItem;
     if (!pTarget)
         return SOCKET_ERR_NO_TARGET;
-    if (!m_aEntry[1].dw4)
+    if (!m_aEntry[1].pItem)
         return SOCKET_ERR_NO_STONE;
     const RefObjItem* pRef = GetRefItem(pTarget);
     if (pRef && pRef->Params[15].Param > 0)
@@ -218,7 +216,7 @@ WORD CEnchant_SocketMaker::BlessItem(DWORD* pdwFlags)
     CInstanceBindingOptionWithItem* pOption =
         (CInstanceBindingOptionWithItem*)((CDBTable*)pTable)->CreateRecord();
     pOption->InitData();
-    CGItem* pTarget = (CGItem*)m_aEntry[0].dw4;
+    CGItem* pTarget = (CGItem*)m_aEntry[0].pItem;
     pOption->SetColumn(&InstanceBindingOptionWithItemData::nItemDBID, pTarget->GetID64());
     pOption->SetColumn(&InstanceBindingOptionWithItemData::nSlot, m_bySocket);
     pOption->SetColumn(&InstanceBindingOptionWithItemData::bOptType, (BYTE)1);
@@ -265,7 +263,7 @@ WORD CEnchant_SocketStoneEraser::Execute(DWORD* pdwFlags)
     WORD wResult = CheckItems();
     if (wResult != 1)
         return wResult;
-    if (((CGItem*)m_aEntry[0].dw4)->GetSocketState(m_bySocket) == 2)
+    if (((CGItem*)m_aEntry[0].pItem)->GetSocketState(m_bySocket) == 2)
         return BlessItem(pdwFlags);
     return SOCKET_ERR_SOCKET_EMPTY;
 }
@@ -277,16 +275,16 @@ void CEnchant_SocketStoneEraser::ConsumeItems(BOOL bWithTarget)
 
 WORD CEnchant_SocketStoneEraser::CheckItems()
 {
-    if (!m_aEntry[0].dw4)
+    if (!m_aEntry[0].pItem)
         return SOCKET_ERR_NO_TARGET;
-    return m_aEntry[1].dw4 != 0 ? 1 : SOCKET_ERR_NO_STONE;
+    return m_aEntry[1].pItem != 0 ? 1 : SOCKET_ERR_NO_STONE;
 }
 
 SOCKET_DEFINE_CONST_SLOTS(CEnchant_SocketStoneEraser)
 
 WORD CEnchant_SocketStoneEraser::BlessItem(DWORD* pdwFlags)
 {
-    CGItem* pTarget = (CGItem*)m_aEntry[0].dw4;
+    CGItem* pTarget = (CGItem*)m_aEntry[0].pItem;
     CInstanceBindingOptionWithItem* pOption = pTarget->GetBindOption(m_bySocket);
     if (!pOption)
     {
@@ -352,10 +350,10 @@ WORD CEnchant_SocketStoneInserter::SetItem(DWORD dwSlot, CGItem* pItem)
         nIndex = 1;
     }
     PC_MAKESTUFF_ENTRY* pEntry = GetEntries() + nIndex;
-    if (pEntry->dw4)
+    if (pEntry->pItem)
         return SOCKET_ERR_ENTRY_USED;
     pEntry->dwSlot = dwSlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->pItem = pItem;
     pEntry->dw8 = 1;
     return 1;
 }
@@ -414,9 +412,6 @@ WORD CEnchant_SocketStoneInserter::BlessItem(DWORD* pdwFlags)
                   dwGroupID);
         return 2;
     }
-    // BUG(GS-793): the global random generator is seeded with the time on every insertion.
-    srand(1);
-    srand((unsigned int)time(NULL));
     // The lowest MLevel of the last row and three random rows; the row count is cut to a BYTE
     // (an empty group throws in at()).
     BYTE byLast = (BYTE)(vecRow.size() - 1);

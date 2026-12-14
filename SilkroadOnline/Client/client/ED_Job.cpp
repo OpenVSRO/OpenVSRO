@@ -7,7 +7,9 @@
 
 // 0x4F29F0
 ED_Job::ED_Job()
-    : m_dw24(0)
+    : m_by20(0)
+    , m_dw24(0)
+    , m_dw28(0)
     , m_dw2C(0)
 {
     Clear();

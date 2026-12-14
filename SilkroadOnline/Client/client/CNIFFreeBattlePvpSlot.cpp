@@ -113,7 +113,7 @@ char CNIFFreeBattlePvpSlot::OnCreate(int /*nParam*/)
 }
 
 // slot 23 (0x5A5030)
-int CNIFFreeBattlePvpSlot::SetVisible(unsigned char bVisible)
+INT_PTR CNIFFreeBattlePvpSlot::SetVisible(unsigned char bVisible)
 {
     return CNIFWnd::SetVisible(bVisible);
 }

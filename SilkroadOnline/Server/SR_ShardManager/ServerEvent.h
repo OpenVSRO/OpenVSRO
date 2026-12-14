@@ -34,6 +34,8 @@ template <class T>
 T* ServerEventPool_Alloc()
 {
     T* p = T::s_Pool.Alloc();
+    if (!p)
+        return NULL;
     p->m_bInUse = TRUE;
     return p;
 }
@@ -82,7 +84,7 @@ public:
     BOOL Attach(RefServerEvent* pRef, CInstanceServerEvent* pRecord);
     // 0x678c10: unbinds the reference and hands the record back to the _ServerEvent table.
     BOOL ResetAndDetach();
-    // 0x678ca0: takes the record values as synced and posts the record update (AQ_ServerEvent).
+    // 0x678ca0: marks the record values synced only once the update job is queued.
     BOOL RequestUpdate();
     // 0x67d070: the progress or the completion count changed since the last update.
     BOOL IsDirty();

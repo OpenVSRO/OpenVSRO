@@ -21,7 +21,7 @@ AQ_MutatedItem::AQ_MutatedItem()
     m_nType = AQ_TYPE_MUTATED_ITEM;
     m_dwJID = 0;
     m_bySlot = 0;
-    m_dw54 = 0;
+    m_pRequest = 0;
 }
 
 void AQ_MutatedItem::ReleaseId()
@@ -32,11 +32,11 @@ void AQ_MutatedItem::ReleaseId()
     m_bySlot = 0;
     m_byFlags = 0;
     m_dw28 = 0;
-    m_dw54 = 0;
+    m_pRequest = 0;
 }
 
 BOOL AQ_MutatedItem::Init(BYTE byFlags, DWORD dwJID, BYTE bySlot, CInstanceItem* pItem,
-                          DWORD dw28, WORD w50, DWORD dw54)
+                          DWORD dw28, WORD w50, const BYTE* pRequest)
 {
     InitOwner();
     if (!BuildQuery(byFlags, pItem))
@@ -44,7 +44,7 @@ BOOL AQ_MutatedItem::Init(BYTE byFlags, DWORD dwJID, BYTE bySlot, CInstanceItem*
     m_bySlot = bySlot;
     m_dwJID = dwJID;
     m_byFlags = byFlags;
-    m_dw54 = dw54;
+    m_pRequest = pRequest;
     m_dw28 = dw28;
     m_w50 = w50;
     return TRUE;

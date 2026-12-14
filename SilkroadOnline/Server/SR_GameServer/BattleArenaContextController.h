@@ -55,7 +55,7 @@ public:
     }
 };
 
-C_ASSERT(sizeof(CBattleArenaContextController) == 4);
+C_ASSERT(sizeof(CBattleArenaContextController) == (sizeof(void*) == 8 ? 8 : 4));
 
 // ---------------------------------------------------------------------------------------------
 // CDefaultWorldContextController (vftable 0xB013B4, 14 slots, 4 bytes; ctor 0x605030 / dtor
@@ -74,4 +74,4 @@ public:
     WORLD_CONTEXT_CONTROLLER_FORWARD_SLOTS()                                // 3 .. 13
 };
 
-C_ASSERT(sizeof(CDefaultWorldContextController) == 4);
+C_ASSERT(sizeof(CDefaultWorldContextController) == (sizeof(void*) == 8 ? 8 : 4));

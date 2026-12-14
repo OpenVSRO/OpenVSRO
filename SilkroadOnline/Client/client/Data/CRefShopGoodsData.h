@@ -48,6 +48,6 @@ public:
     CSOPackageItem*     m_pPackageItem;     // +14 owned
 };
 
-C_ASSERT(FIELD_OFFSET(CRefShopGoodsData, m_Data)         == 0x04);
-C_ASSERT(FIELD_OFFSET(CRefShopGoodsData, m_pPackageItem) == 0x14);
-C_ASSERT(sizeof(CRefShopGoodsData) == 0x18);
+C_ASSERT(FIELD_OFFSET(CRefShopGoodsData, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(FIELD_OFFSET(CRefShopGoodsData, m_pPackageItem) == (sizeof(void*) == 8 ? 24 : 0x14));
+C_ASSERT(sizeof(CRefShopGoodsData) == (sizeof(void*) == 8 ? 32 : 0x18));

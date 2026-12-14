@@ -122,17 +122,17 @@ private:
     CNIFStretchWnd& operator=(const CNIFStretchWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFStretchWnd) == 0x7A0);
-C_ASSERT(offsetof(CNIFStretchWnd, m_vLastScreenPos) == 0x348);
-C_ASSERT(offsetof(CNIFStretchWnd, m_stretchSize)    == 0x358);
-C_ASSERT(offsetof(CNIFStretchWnd, m_apCornerTex)    == 0x360);
-C_ASSERT(offsetof(CNIFStretchWnd, m_apEdgeTex)      == 0x370);
-C_ASSERT(offsetof(CNIFStretchWnd, m_astrCornerName) == 0x380);
-C_ASSERT(offsetof(CNIFStretchWnd, m_astrEdgeName)   == 0x3F0);
-C_ASSERT(offsetof(CNIFStretchWnd, m_aCornerQuad)    == 0x460);
-C_ASSERT(offsetof(CNIFStretchWnd, m_aEdgeQuad)      == 0x5E0);
-C_ASSERT(offsetof(CNIFStretchWnd, m_aCornerSize)    == 0x760);
-C_ASSERT(offsetof(CNIFStretchWnd, m_aEdgeSize)      == 0x780);
+C_ASSERT(sizeof(CNIFStretchWnd) == (sizeof(void*) == 8 ? 2144 : 0x7A0));
+C_ASSERT(offsetof(CNIFStretchWnd, m_vLastScreenPos) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFStretchWnd, m_stretchSize) == (sizeof(void*) == 8 ? 984 : 0x358));
+C_ASSERT(offsetof(CNIFStretchWnd, m_apCornerTex) == (sizeof(void*) == 8 ? 992 : 0x360));
+C_ASSERT(offsetof(CNIFStretchWnd, m_apEdgeTex) == (sizeof(void*) == 8 ? 1024 : 0x370));
+C_ASSERT(offsetof(CNIFStretchWnd, m_astrCornerName) == (sizeof(void*) == 8 ? 1056 : 0x380));
+C_ASSERT(offsetof(CNIFStretchWnd, m_astrEdgeName) == (sizeof(void*) == 8 ? 1184 : 0x3F0));
+C_ASSERT(offsetof(CNIFStretchWnd, m_aCornerQuad) == (sizeof(void*) == 8 ? 1312 : 0x460));
+C_ASSERT(offsetof(CNIFStretchWnd, m_aEdgeQuad) == (sizeof(void*) == 8 ? 1696 : 0x5E0));
+C_ASSERT(offsetof(CNIFStretchWnd, m_aCornerSize) == (sizeof(void*) == 8 ? 2080 : 0x760));
+C_ASSERT(offsetof(CNIFStretchWnd, m_aEdgeSize) == (sizeof(void*) == 8 ? 2112 : 0x780));
 
 // 0x0115E2A0: the CNIFStretchWnd runtime-class record (defined in CNIFStretchWnd.cpp).
 struct SGWndRuntimeClass;

@@ -58,11 +58,11 @@ public:
     LMap<LString, IEEParameter*>::Type m_mapParam;   // +0x0C - name -> effect parameter
 };
 
-C_ASSERT(sizeof(LMap<LString, IEEParameter*>::Type) == 0x0C);
-C_ASSERT(offsetof(CEEGlobalData, m_nFrameCount) == 0x04);
-C_ASSERT(offsetof(CEEGlobalData, m_pRegistry) == 0x08);
-C_ASSERT(offsetof(CEEGlobalData, m_mapParam)  == 0x0C);
-C_ASSERT(sizeof(CEEGlobalData) == 0x18);
+C_ASSERT(sizeof(LMap<LString, IEEParameter*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CEEGlobalData, m_nFrameCount) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CEEGlobalData, m_pRegistry) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CEEGlobalData, m_mapParam) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(sizeof(CEEGlobalData) == (sizeof(void*) == 8 ? 40 : 0x18));
 
 class IEESaveArchive;
 class CJArchiveFm;

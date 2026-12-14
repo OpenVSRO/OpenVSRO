@@ -189,7 +189,7 @@ void* CIFStoreForPackage::GetSharedDispatchMetadata()
 // slot 4 (0x6D2750)
 int CIFStoreForPackage::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         if ( nId == CONTROL_TAB + i )
@@ -362,7 +362,7 @@ char CIFStoreForPackage::OnCreate(int nParam)
             CGWnd::CreateWnd(this, &g_CIFSelectableAreaRuntimeClass, &rcTab, CONTROL_TAB + i, 0));
         RECT rcMargins = { 4, 4, 7, 4 };
         m_apTabs[i]->SetClientMargins(&rcMargins);
-        m_apTabs[i]->SetFontHandle((int)m_fontContextHandle);
+        m_apTabs[i]->SetFontHandle(m_fontContextHandle);
         m_apTabs[i]->SetLayoutValue1(1);
         m_apTabs[i]->SetLayoutValue2(1);
         m_apTabs[i]->SetStateTextures(LString(s_szTabOn), LString(s_szTabOff), LString());
@@ -394,7 +394,7 @@ char CIFStoreForPackage::OnCreate(int nParam)
 }
 
 // slot 23 (0x6D30F0)
-int CIFStoreForPackage::SetVisible(unsigned char bVisible)
+INT_PTR CIFStoreForPackage::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
     {
@@ -642,7 +642,7 @@ void CIFStoreForPackage::LoadStoreData(DWORD dwNpcId, int nTabGroupId, int /*nUn
 }
 
 // slot 28 (0x6D4D10): the target and the depth are not used.
-char CIFStoreForPackage::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFStoreForPackage::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSlot = static_cast<CIFSlotWithHelp*>(pSource);
 

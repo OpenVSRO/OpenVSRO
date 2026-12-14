@@ -103,7 +103,7 @@ void CIFScrollManager::UpdateChildrenAndOrder()
 }
 
 // slot 23 (0x812BB0)
-int CIFScrollManager::SetVisible(unsigned char bVisible)
+INT_PTR CIFScrollManager::SetVisible(unsigned char bVisible)
 {
     int nResult = CIFWnd::SetVisible(bVisible);
     if ( !m_bKeepItemVisibility && !m_items.empty() )

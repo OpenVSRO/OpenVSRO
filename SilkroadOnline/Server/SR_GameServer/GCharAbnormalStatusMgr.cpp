@@ -83,7 +83,7 @@ void PC_STATIC_AVATAR::Release()
     dwValue = 0;
 }
 
-BOOL PC_STATIC_AVATAR::Take(CDBRecordList* pList, DWORD dwNewValue)
+BOOL PC_STATIC_AVATAR::Take(CDBRecordList* pList, DWORD_PTR dwNewValue)
 {
     dwValue = dwNewValue;
     if (!pList->size())

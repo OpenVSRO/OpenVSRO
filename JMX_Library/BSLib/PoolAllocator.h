@@ -64,7 +64,11 @@ public:
         }
         else if (((size_t)-1) / n < sizeof(T))
         {
-            throw std::bad_alloc();
+#if _MSC_VER >= 1900
+            throw std::bad_alloc();   // build.cmd DIFF=1: no bad_alloc(const char*) any more
+#else
+            throw std::bad_alloc(NULL);
+#endif
         }
         void* result = __alignof(T) > (sizeof(void*) == 8 ? 16 : 8)
             ? _aligned_malloc(n * sizeof(T), __alignof(T))

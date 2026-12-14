@@ -57,9 +57,9 @@ private:
     CNIFPopup& operator=(const CNIFPopup&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFPopup) == 0x7A8);
-C_ASSERT(offsetof(CNIFPopup, m_dwOwnerId)    == 0x7A0);
-C_ASSERT(offsetof(CNIFPopup, m_bDispatching) == 0x7A4);
+C_ASSERT(sizeof(CNIFPopup) == (sizeof(void*) == 8 ? 2152 : 0x7A8));
+C_ASSERT(offsetof(CNIFPopup, m_dwOwnerId) == (sizeof(void*) == 8 ? 2144 : 0x7A0));
+C_ASSERT(offsetof(CNIFPopup, m_bDispatching) == (sizeof(void*) == 8 ? 2148 : 0x7A4));
 
 // 0x0115E2E0: the CNIFPopup runtime-class record (defined in CNIFPopup.cpp).
 struct SGWndRuntimeClass;

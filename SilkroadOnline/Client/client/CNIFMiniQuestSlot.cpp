@@ -1,3 +1,4 @@
+#include "project/compat/quest_counter_format.h"
 #include "CNIFMiniQuestSlot.h"
 #include "CNIFMiniQuestWnd.h"
 #include "CNIFStatic.h"
@@ -173,7 +174,7 @@ void CNIFMiniQuestSlot::ShowQuestEntryDetail(SQuest* pQuest)
             // variadic arguments.
             wchar_t szText[4096];
             const LWString* pFormat = g_TextStringManager.GetText(pContents->m_text1);
-            vswprintf_s(szText, 4096, pFormat->c_str(), reinterpret_cast<va_list>(pContents->m_buffer44->entries));
+            FormatQuestCounters(szText, 4096, pFormat->c_str(), pContents->m_buffer44->entries, pContents->m_entryCount40);
             strObjective.assign(szText, wcslen(szText));
         }
         else

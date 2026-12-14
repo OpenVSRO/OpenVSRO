@@ -22,12 +22,12 @@ struct SRefRewardPolicyToBuyScrapItem
     int      nID;                  // +94
 };
 
-C_ASSERT(sizeof(SRefRewardPolicyToBuyScrapItem) == 0x98);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, abyCond) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, nItemID) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, nID) == 0x94);
+C_ASSERT(sizeof(SRefRewardPolicyToBuyScrapItem) == (sizeof(void*) == 8 ? 168 : 0x98));
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, anParam) == 8);
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, astrParamDesc) == 24);
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, abyCond) == (sizeof(void*) == 8 ? 152 : 0x88));
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, nItemID) == (sizeof(void*) == 8 ? 160 : 0x90));
+C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, nID) == (sizeof(void*) == 8 ? 164 : 0x94));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -51,5 +51,5 @@ public:
     SRefRewardPolicyToBuyScrapItem m_Data;      // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CRefRewardPolicyToBuyScrapItem, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefRewardPolicyToBuyScrapItem) == 0x9C);
+C_ASSERT(FIELD_OFFSET(CRefRewardPolicyToBuyScrapItem, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CRefRewardPolicyToBuyScrapItem) == (sizeof(void*) == 8 ? 176 : 0x9C));

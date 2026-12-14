@@ -1,4 +1,5 @@
 #include "IPCountryTable.h"
+#include <new>
 
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +18,10 @@ static inline DWORD SwapBytes(DWORD dw)
 CIPCountryTable* CIPCountryTable::GetInstance()
 {
     if (!g_pIPCountryTable)
+    {
         g_pIPCountryTable = new CIPCountryTable;
+        g_pIPCountryTable->Reset();
+    }
     return g_pIPCountryTable;
 }
 
@@ -85,34 +89,38 @@ int CIPCountryTable::ReadWholeFile(char** ppBuffer, HANDLE* phFile, const char* 
 {
     *phFile = CreateFileA(pszPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (*phFile == INVALID_HANDLE_VALUE)
-        BSAssertFail();
-    if (*phFile == INVALID_HANDLE_VALUE)
-        return 0;
-    GetFileSizeEx(*phFile, pliSize);
-    // One byte more for the terminator the parser's lstrlenA needs.
-    *ppBuffer = (char*)operator new(pliSize->LowPart + 1);
-    if (!*ppBuffer)
-        BSAssertFail();
-    if (!*ppBuffer)
-        return 0;
-    (*ppBuffer)[pliSize->LowPart] = 0;
-    char szBuffer[0x1000] = { 0 };
-    DWORD dwRead = 0;
-    ULONGLONG qwPos = 0;
-    for (;;)
     {
-        if (!ReadFile(*phFile, szBuffer, sizeof(szBuffer), &dwRead, NULL))
+        *phFile = NULL;
+        return 0;
+    }
+    LARGE_INTEGER size = { 0 };
+    char* buffer = NULL;
+    DWORD total = 0;
+    if (GetFileSizeEx(*phFile, &size) && !size.HighPart && size.LowPart < MAXDWORD)
+    {
+        buffer = (char*)operator new(size.LowPart + 1, std::nothrow);
+        while (buffer && total < size.LowPart)
         {
-            BSAssertFail();
-            break;
+            DWORD count = size.LowPart - total;
+            if (count > 0x10000)
+                count = 0x10000;
+            DWORD read = 0;
+            if (!ReadFile(*phFile, buffer + total, count, &read, NULL) || !read)
+                break;
+            total += read;
         }
-        memcpy(*ppBuffer + (DWORD)qwPos, szBuffer, dwRead);
-        qwPos += dwRead;
-        if (!dwRead)
-            break;
     }
     CloseHandle(*phFile);
     *phFile = NULL;
+    if (!buffer || total != size.LowPart)
+    {
+        operator delete(buffer);
+        return 0;
+    }
+    buffer[total] = 0;
+    operator delete(*ppBuffer);
+    *ppBuffer = buffer;
+    *pliSize = size;
     return 1;
 }
 
@@ -126,17 +134,25 @@ int CIPCountryTable::OpenRIRFile(const char* pszPath)
     return ReadWholeFile(&m_pRIRBuffer, &m_hRIRFile, pszPath, &m_liRIRSize);
 }
 
-char* CIPCountryTable::NextLine(int bSkip, int nSkip)
+char* CIPCountryTable::NextLine(int bSkip, int /*nSkip*/)
 {
-    DWORD bEnd = 0;
-    if (!m_pCursor)
-        BSAssertFail();
-    if (bSkip == 1)
-        m_pCursor += nSkip;
-    m_pCursor = (char*)NextToken("\r\n", m_pCursor, m_szLine, &bEnd);
-    if (!bSkip)
-        m_szLine[lstrlenA(m_szLine)] = 0;
-    return bEnd != 1 ? m_szLine : NULL;
+    if (!m_pCursor || !*m_pCursor)
+        return NULL;
+    // Never skip a fixed number of bytes across a short line.
+    const char* start = m_pCursor;
+    size_t len = strcspn(start, "\r\n");
+    m_pCursor += len;
+    if (*m_pCursor == '\r')
+        ++m_pCursor;
+    if (*m_pCursor == '\n')
+        ++m_pCursor;
+    if (bSkip)
+        len = 0;
+    if (len >= sizeof(m_szLine))
+        return NULL;
+    memcpy(m_szLine, start, len);
+    m_szLine[len] = 0;
+    return m_szLine;
 }
 
 int CIPCountryTable::LoadCountryCodeFile(const char* pszPath)
@@ -144,12 +160,18 @@ int CIPCountryTable::LoadCountryCodeFile(const char* pszPath)
     if (!OpenCountryCodeFile(pszPath))
         return 0;
     m_pCursor = m_pCountryBuffer;
-    NextLine(0, 0);
+    if (!NextLine(0, 0))
+        return 0;
     DWORD dwCount = atol(m_szLine);
     if (dwCount < 0xF0)
         MessageBoxA(NULL, "Probably You have Invalid CountryCodeFile..", NULL, 0);
     for (; dwCount; --dwCount)
-        ParseCountryLine(NextLine(0, 0));
+    {
+        const char* line = NextLine(0, 0);
+        if (!line)
+            return 0;
+        ParseCountryLine(line);
+    }
     return 1;
 }
 
@@ -169,21 +191,29 @@ int CIPCountryTable::LoadRIRFile(const char* pszPath)
     ParseRIRHeader();
     for (int i = 0; i < 3; ++i)
     {
-        // Throws (std::out_of_range) when fewer than three summary types were found.
+        if (m_vecSummaryType.empty())
+            return 0;
         if (!lstrcmpiA(m_vecSummaryType[0].c_str(), "asn"))
         {
             for (int n = 0; n < m_nASNCount; ++n)
-                NextLine(1, 30);
+                if (!NextLine(1, 30))
+                    return 0;
         }
         else if (!lstrcmpiA(m_vecSummaryType[0].c_str(), "ipv4"))
         {
             for (int n = 0; n < m_nIPv4Count; ++n)
-                ParseRIRRecord(NextLine(0, 0), NULL);
+            {
+                const char* line = NextLine(0, 0);
+                if (!line)
+                    return 0;
+                ParseRIRRecord(line, NULL);
+            }
         }
         else if (!lstrcmpiA(m_vecSummaryType[0].c_str(), "ipv6"))
         {
             for (int n = 0; n < m_nIPv6Count; ++n)
-                NextLine(1, 40);
+                if (!NextLine(1, 40))
+                    return 0;
         }
         m_vecSummaryType.erase(m_vecSummaryType.begin());
     }
@@ -192,6 +222,7 @@ int CIPCountryTable::LoadRIRFile(const char* pszPath)
 
 void CIPCountryTable::CloseFile()
 {
+    m_pCursor = NULL;
     if (m_pRIRBuffer)
     {
         operator delete(m_pRIRBuffer);
@@ -217,32 +248,34 @@ void CIPCountryTable::CloseFile()
 
 void CIPCountryTable::ParseRIRHeader()
 {
-    IP_COUNTRY_RECORD summary = { 0 };
+    m_vecSummaryType.clear();
     while (*m_pCursor == '#')
         NextLine(0, 0);
     NextLine(0, 0);
     for (int i = 3; i; --i)
     {
-        ParseRIRRecord(NextLine(0, 0), &summary);
-        ParseRIRSummary(&summary);
+        const char* line = NextLine(0, 0);
+        if (!line)
+            return;
+        ParseRIRRecord(line, NULL);
     }
 }
 
-void CIPCountryTable::ParseRIRSummary(const IP_COUNTRY_RECORD* pRecord)
+void CIPCountryTable::ParseRIRSummary(const char* pszType, DWORD dwCount)
 {
-    if (!lstrcmpiA(pRecord->szCode, "ipv4"))
+    if (!lstrcmpiA(pszType, "ipv4"))
     {
-        m_nIPv4Count = pRecord->dwCount;
+        m_nIPv4Count = dwCount;
         m_vecSummaryType.push_back(std::string("ipv4"));
     }
-    else if (!lstrcmpiA(pRecord->szCode, "asn"))
+    else if (!lstrcmpiA(pszType, "asn"))
     {
-        m_nASNCount = pRecord->dwCount;
+        m_nASNCount = dwCount;
         m_vecSummaryType.push_back(std::string("asn"));
     }
-    else if (!lstrcmpiA(pRecord->szCode, "ipv6"))
+    else if (!lstrcmpiA(pszType, "ipv6"))
     {
-        m_nIPv6Count = pRecord->dwCount;
+        m_nIPv6Count = dwCount;
         m_vecSummaryType.push_back(std::string("ipv6"));
     }
 }
@@ -264,7 +297,7 @@ void CIPCountryTable::ParseCountryLine(const char* pszLine)
 void CIPCountryTable::ParseRIRRecord(const char* pszLine, IP_COUNTRY_RECORD* pRecord)
 {
     char szToken[0x1000] = { 0 };
-    DWORD bEnd;
+    DWORD bEnd = 0;
     IP_COUNTRY_RECORD local = { 0 };
     if (!pRecord)
         pRecord = &local;
@@ -272,30 +305,35 @@ void CIPCountryTable::ParseRIRRecord(const char* pszLine, IP_COUNTRY_RECORD* pRe
     p = NextToken("|", p, szToken, &bEnd);                          // country code
     BOOL bSummary = lstrcmpA(szToken, "*") == 0;
     if (!bSummary)
+    {
+        if (strlen(szToken) >= sizeof(pRecord->szCode))
+            return;
         strcpy_s(pRecord->szCode, sizeof(pRecord->szCode), szToken);
+    }
     p = NextToken("|", p, szToken, &bEnd);                          // type
-    // BUG(GM-020): "ipv4" and "ipv6" do not fit the code; strcpy_s fails.
-    if (bSummary == 1)
-        strcpy_s(pRecord->szCode, sizeof(pRecord->szCode), szToken);
+    if (bSummary)
+    {
+        // The type can be four characters plus the terminator. It is not a country code.
+        std::string strType(szToken);
+        p = NextToken("|", p, szToken, &bEnd);
+        NextToken("|", p, szToken, &bEnd);
+        ParseRIRSummary(strType.c_str(), atol(szToken));
+        return;
+    }
     p = NextToken("|", p, szToken, &bEnd);                          // first address
-    if (!bSummary)
-        ParseDottedIP(szToken, &pRecord->dwIP);
+    if (bEnd || strlen(szToken) > 15)
+        return;
+    ParseDottedIP(szToken, &pRecord->dwIP);
     NextToken("|", p, szToken, &bEnd);                              // count
     DWORD dwCount = atol(szToken);
     pRecord->dwCount = dwCount;
     if (IsClassfulBlock(dwCount) == 1)
     {
-        if (!bSummary)
-        {
-            IP_COUNTRY_RECORD* pBlock = new IP_COUNTRY_RECORD;
-            memset(pBlock, 0, sizeof(*pBlock));
-            *pBlock = *pRecord;
-            // An address that is already in the map keeps its block; the new one is lost.
-            m_mapBlock.insert(IPCountryBlockMap::value_type(pRecord->dwIP, pBlock));
-        }
+        IP_COUNTRY_RECORD* pBlock = new IP_COUNTRY_RECORD(*pRecord);
+        if (!m_mapBlock.insert(IPCountryBlockMap::value_type(pRecord->dwIP, pBlock)).second)
+            delete pBlock;
         return;
     }
-    // BUG(GM-021): summary lines are split into blocks as well (from address 0).
     for (int nShift = 8; nShift < 32; nShift += 8)
     {
         DWORD dwBlock = 1 << nShift;
@@ -310,7 +348,8 @@ void CIPCountryTable::ParseRIRRecord(const char* pszLine, IP_COUNTRY_RECORD* pRe
             DWORD dwIP = SwapBytes(SwapBytes(pRecord->dwIP) + dwOffset);
             pBlock->dwCount = dwBlock;
             pBlock->dwIP = dwIP;
-            m_mapBlock.insert(IPCountryBlockMap::value_type(dwIP, pBlock));
+            if (!m_mapBlock.insert(IPCountryBlockMap::value_type(dwIP, pBlock)).second)
+                delete pBlock;
             dwOffset += dwBlock;
         }
         while (dwOffset < dwCount);
@@ -348,7 +387,7 @@ int CIPCountryTable::FindInBlock(DWORD dwKey, DWORD dwIP, char* pszOut)
         IP_COUNTRY_RECORD* pBlock = it->second;
         DWORD dwHost = SwapBytes(dwIP);
         DWORD dwFirst = SwapBytes(pBlock->dwIP);
-        if (dwFirst <= dwHost && dwHost <= dwFirst + pBlock->dwCount)
+        if (dwFirst <= dwHost && dwHost - dwFirst < pBlock->dwCount)
         {
             strcpy_s(pszOut, 8, pBlock->szCode);
             return 1;

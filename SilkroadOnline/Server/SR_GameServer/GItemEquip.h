@@ -39,7 +39,7 @@ public:
     // CGItemEquip::vf302 (0x497630)
     virtual BOOL CheckEquip(WORD* pwResult);                                // 302
     // CGItemEquip::vf306 (0x497F20, "CGItemEquip::DoJob")
-    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3);              // 306
+    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR nArg3);              // 306
     // ReturnConst_1_3 (0x5ECFD0)
     virtual BOOL GetStockCount() { return TRUE; }                           // 314
     // ReturnConst_1_4 (0x677A00)
@@ -51,7 +51,7 @@ public:
     // CGItemEquip::vf323 (0x495960): the reference item belongs to a set.
     virtual BOOL IsSetItem();                                               // 323
     // CGItemEquip::vf325 (0x498060): the use of an avatar item (TypeID3 14, TypeID4 1).
-    virtual void ActivateAvatarItem(CMsg* pMsg, WORD* pwResult, DWORD nArg3); // 325
+    virtual void ActivateAvatarItem(CMsg* pMsg, WORD* pwResult, DWORD_PTR nArg3); // 325
 
     // sub_495980 (item in esi): the broken flag (never for accessories and slots 277 / 284).
     void SetBroken(BOOL bBroken);

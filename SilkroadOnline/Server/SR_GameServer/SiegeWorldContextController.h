@@ -31,4 +31,4 @@ public:
     virtual int SelectObject(CGObjChar* pChar, CGObjChar* pTarget);         // 13
 };
 
-C_ASSERT(sizeof(CSiegeWorldContextController) == 4);
+C_ASSERT(sizeof(CSiegeWorldContextController) == (sizeof(void*) == 8 ? 8 : 4));

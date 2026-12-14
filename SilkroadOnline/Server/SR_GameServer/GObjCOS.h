@@ -69,9 +69,9 @@ public:
     // 0x4D2880 / 0x4D28B0 / 0x4D28E0: the side job tests of the owner (asserted).
     virtual int IsTraderSideJob();                          // 337
     virtual int IsThiefSideJob();                           // 338
-    virtual int IsJobEnemy(DWORD dwArg1);                   // 339
+    virtual int IsJobEnemy(DWORD_PTR dwArg1);                   // 339
     // 0x4D1BD0: the inventory from the character data (CharData*).
-    virtual int CreateInventory(DWORD dwArg1);              // 349
+    virtual int CreateInventory(CharData* pData);              // 349
     virtual int IsEnemyDefault(DWORD_PTR dwArg1);               // 356 GS45 (0x529AE0)
     virtual int IsEnemyInSiege(DWORD_PTR dwArg1);               // 357 GS45 (0x52CAD0)
     virtual int OnTownGuardCreated();                       // 391 (0x4D19D0)

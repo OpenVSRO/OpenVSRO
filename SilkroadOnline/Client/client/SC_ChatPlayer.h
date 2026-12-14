@@ -28,9 +28,9 @@ public:
     LWString m_strText;                     // +0x14 CGScript::ExpandText
 };
 
-C_ASSERT(offsetof(SC_ChatPlayer, m_byRed) == 0x0C);
-C_ASSERT(offsetof(SC_ChatPlayer, m_byGreen) == 0x0D);
-C_ASSERT(offsetof(SC_ChatPlayer, m_byBlue) == 0x0E);
-C_ASSERT(offsetof(SC_ChatPlayer, m_dwObjectId) == 0x10);
-C_ASSERT(offsetof(SC_ChatPlayer, m_strText) == 0x14);
-C_ASSERT(sizeof(SC_ChatPlayer) == 0x30);
+C_ASSERT(offsetof(SC_ChatPlayer, m_byRed) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_ChatPlayer, m_byGreen) == (sizeof(void*) == 8 ? 25 : 0x0D));
+C_ASSERT(offsetof(SC_ChatPlayer, m_byBlue) == (sizeof(void*) == 8 ? 26 : 0x0E));
+C_ASSERT(offsetof(SC_ChatPlayer, m_dwObjectId) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_ChatPlayer, m_strText) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(sizeof(SC_ChatPlayer) == (sizeof(void*) == 8 ? 64 : 0x30));

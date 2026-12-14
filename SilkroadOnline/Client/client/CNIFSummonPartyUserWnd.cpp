@@ -96,7 +96,7 @@ void CNIFSummonPartyUserWnd::OnTimer(DWORD dwTimerId)
 }
 
 // slot 23 (0x6077A0)
-int CNIFSummonPartyUserWnd::SetVisible(unsigned char bVisible)
+INT_PTR CNIFSummonPartyUserWnd::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
         static_cast<CNIFButton*>(FindChildById(CONTROL_SUMMON))->SetEnabled(false);

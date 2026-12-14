@@ -55,7 +55,7 @@ private:
     CNIFSilkRecieveListSlot& operator=(const CNIFSilkRecieveListSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFSilkRecieveListSlot) == 0x4E4);
+C_ASSERT(sizeof(CNIFSilkRecieveListSlot) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
 
 // 0x00EEC768: the CNIFSilkRecieveListSlot runtime-class record (defined in CNIFSilkRecieveListSlot.cpp).
 extern SGWndRuntimeClass g_CNIFSilkRecieveListSlotRuntimeClass;

@@ -37,7 +37,7 @@ namespace
         void* pArgument;   // +0x00
         int*  pInfo;       // +0x04
     };
-    C_ASSERT(sizeof(SListNotifyMessage) == 8);
+    C_ASSERT(sizeof(SListNotifyMessage) == (sizeof(void*) == 8 ? 16 : 8));
 
     const DWORD kColumnTextColorSlot3 = 0xFFB4B4B4;   // the columns' colour slot 3 (light grey)
     const int   kDefaultRowHeight     = 23;
@@ -228,7 +228,7 @@ void CIFOListCtrl::AddColumn(int nX, int nWidth)
     rcColumn.right = nWidth;
     CIFListCtrl* pColumn = static_cast<CIFListCtrl*>(
         CGWnd::CreateWnd(this, &g_CIFSimpleListCtrlRuntimeClass, &rcColumn, COLUMN_ID_BASE + nIndex, 0));
-    pColumn->SetFontHandle((int)m_fontContextHandle);
+    pColumn->SetFontHandle(m_fontContextHandle);
     pColumn->SetLayoutValue1(m_layoutValue1);
     pColumn->FontTexture().SetAllColorSlots(FontTexture().m_dwDefaultColor);
     pColumn->FontTexture().SetColorSlot(3, kColumnTextColorSlot3);

@@ -61,7 +61,7 @@ public:
     BOOL InsertStackedWindow(CIFWnd* pWnd, CIFWnd* pAfter, BOOL bRightAlign);
     // 0x62D800: pWnd goes into the next grid cell (under the header) and the view's height ends below
     // it. FALSE for NULL. nUnused is not read.
-    BOOL AddSlot(CIFWnd* pWnd, int nUnused);
+    BOOL AddSlot(CIFWnd* pWnd, INT_PTR nUnused);
     // 0x62DA60: pWnd hidden and taken out; the slots placed again.
     void RemoveSlot(CIFWnd* pWnd);
 
@@ -77,10 +77,10 @@ private:
     CIFSlotView& operator=(const CIFSlotView&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSlotView) == 0x3A8);
-C_ASSERT(offsetof(CIFSlotView, m_nColumns)  == 0x36C);
-C_ASSERT(offsetof(CIFSlotView, m_pHeader)   == 0x370);
-C_ASSERT(offsetof(CIFSlotView, m_listSlots) == 0x374);
+C_ASSERT(sizeof(CIFSlotView) == (sizeof(void*) == 8 ? 1080 : 0x3A8));
+C_ASSERT(offsetof(CIFSlotView, m_nColumns) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFSlotView, m_pHeader) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFSlotView, m_listSlots) == (sizeof(void*) == 8 ? 1024 : 0x374));
 
 // 0x00EE942C: the CIFSlotView runtime-class record (defined in CIFSlotView.cpp).
 extern SGWndRuntimeClass g_CIFSlotViewRuntimeClass;

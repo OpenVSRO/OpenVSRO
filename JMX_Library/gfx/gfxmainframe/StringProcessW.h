@@ -149,4 +149,4 @@ public:
     bool        m_bPositive;    // +10 sign of the last ReadInt / ReadInt64
 };
 
-C_ASSERT(sizeof(CStringProcessW) == 0x14);
+C_ASSERT(sizeof(CStringProcessW) == (sizeof(void*) == 8 ? 32 : 0x14));

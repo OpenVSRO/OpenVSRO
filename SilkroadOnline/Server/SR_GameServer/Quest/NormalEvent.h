@@ -77,10 +77,7 @@ C_ASSERT(sizeof(sEventReward) == (sizeof(void*) == 8 ? 40 : 0x20));
 // constructor only touches globals; the original never writes the member itself.
 struct CEventScriptHost
 {
-    // sub_9307A0 (object pushed, ret 4; eax = the object): the event script state opened, the
-    // script functions registered (sub_933210), then the event script data 0xC82780 set to 0 and
-    // made again (operator new 0x3804, CQuestScriptData ctor; NULL when new fails).
-    // BUG(GS-2030): every event constructor makes a new data object; the previous one leaks.
+    // sub_9307A0. The first host registers the event functions and creates shared data.
     CEventScriptHost();
 
     DWORD   m_dw00;
@@ -91,16 +88,13 @@ C_ASSERT(sizeof(CEventScriptHost) == 4);
 class CNormalEvent : public CQuestBase
 {
 public:
-    // CNormalEvent::ctor (0x92DDD0, C130; the name in edx, the object pushed): the members, then
-    // a new Lua state for the event scripts (g_EventScriptState.OpenLibState) and the reward
-    // cleared.
+    // CNormalEvent::ctor (0x92DDD0). Lua state lifetime belongs to the shared script host.
     explicit CNormalEvent(const char* pszCodeName);
-    // CNormalEvent::dtor (0x92DF00, C130): g_EventScriptState.Close(), then the members; slot 20
-    // is the scalar deleting destructor (CNormalEvent::vf20 0x92DEE0).
+    // CNormalEvent::dtor (0x92DF00), scalar deleting destructor 0x92DEE0.
     virtual ~CNormalEvent();                                                // 20
 
     // 2 (vf02 0x92E800)
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual int RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x92F460)
     virtual int OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x92E700)
@@ -188,19 +182,19 @@ public:
     virtual int OnEvent60(IGObj* pObj, int nEvent, int nKind, IGObj* pPlayer);  // 45 vf45
 
     // sub_92E360 (index in eax, event in ecx): the first handler of the NPC of the index.
-    DWORD GetNPCHandler(int nIndex)
+    DWORD_PTR GetNPCHandler(int nIndex)
     {
         return m_aadwNPCHandler[nIndex][0];
     }
     // sub_92E370 (event in eax, index in edx, value in ecx): DWORD nIndex of the handler table
     // (4-byte steps, unlike GetNPCHandler). Returns the event.
-    CNormalEvent* SetHandlerValue(int nIndex, DWORD dwValue)
+    CNormalEvent* SetHandlerValue(int nIndex, DWORD_PTR dwValue)
     {
         (&m_aadwNPCHandler[0][0])[nIndex] = dwValue;
         return this;
     }
     // sub_92F720 (event in eax, index in ecx): +0x878 DWORD of the index.
-    DWORD GetValue878(int nIndex)
+    DWORD_PTR GetValue878(int nIndex)
     {
         return m_adw878[nIndex];
     }
@@ -234,10 +228,10 @@ public:
                                             //      script data's m_aapszMenu[n][k])
     const char*     m_apszFunction[10];     // +1C4 the script functions (as the script data's)
     int             m_nFunctionCount;       // +1EC
-    DWORD           m_dwTalkMenuItem;       // +1F0
+    DWORD_PTR           m_dwTalkMenuItem;       // +1F0
     const char*     m_apszNPCCodeName[5];   // +1F4 [0]: the NPCs SetupNPCs uses
     BYTE            m_ab208[0x14];          // +208
-    DWORD           m_aadwNPCHandler[5][8]; // +21C per NPC: the handlers of the events 1, 11
+    DWORD_PTR           m_aadwNPCHandler[5][8]; // +21C per NPC: the handlers of the events 1, 11
                                             //       and 60, then free DWORDs
     const char*     m_pszTalk;              // +2BC "SN_TALK_COMMON_OK"
     int             m_nPayItemCount;        // +2C0
@@ -258,16 +252,16 @@ public:
                                             //      (InsertScriptData)
         struct
         {
-            DWORD       m_dwTalkMenuTitle;  // +850 [0] EVENT_MENUSTRING_GREETING
+            DWORD_PTR       m_dwTalkMenuTitle;  // +850 [0] EVENT_MENUSTRING_GREETING
             const char* m_psz854;           // +854 [1] EVENT_MENUSTRING_NOT_ACHIEVED
             const char* m_psz858;           // +858 [2] EVENT_MENUSTRING_INVENTORY_FULL
             const char* m_psz85C;           // +85C [3] EVENT_MENUSTRING_ACHIEVED
-            DWORD       m_dw860;            // +860 [4]
+            DWORD_PTR       m_dw860;            // +860 [4]
             const char* m_psz864;           // +864 [5] EVENT_MENUSTRING_REQUEST_ACCEPT_QUEST
-            DWORD       m_adw868[4];        // +868 [6 .. 9]
+            DWORD_PTR       m_adw868[4];        // +868 [6 .. 9]
         };
     };
-    DWORD           m_adw878[20];           // +878 [0 .. 5]: the menu answers (SetEventTwo;
+    DWORD_PTR           m_adw878[20];           // +878 [0 .. 5]: the menu answers (SetEventTwo;
                                             //      the texts as DWORDs, ShowMenu gets &[0])
     std::vector<CGObjChar*> m_vecNPC;       // +8C8
     int             m_nEvent01Mode;         // +8D8 1: event 1 goes to slot 29, else slot 30
@@ -281,35 +275,35 @@ C_ASSERT(FIELD_OFFSET(CNormalEvent, m_apszFunction) == (sizeof(void*) == 8 ? 864
 
 C_ASSERT(FIELD_OFFSET(CNormalEvent, m_nFunctionCount) == (sizeof(void*) == 8 ? 944 : 0x1EC));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_apszNPCCodeName) == (sizeof(void*) == 8 ? 952 : 0x1F4));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_apszNPCCodeName) == (sizeof(void*) == 8 ? 960 : 0x1F4));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_psz864) == (sizeof(void*) == 8 ? 3152 : 0x864));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_psz864) == (sizeof(void*) == 8 ? 3320 : 0x864));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_aadwNPCHandler) == (sizeof(void*) == 8 ? 1012 : 0x21C));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_aadwNPCHandler) == (sizeof(void*) == 8 ? 1024 : 0x21C));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_pszTalk) == (sizeof(void*) == 8 ? 1176 : 0x2BC));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_pszTalk) == (sizeof(void*) == 8 ? 1344 : 0x2BC));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_vecPayItemCount) == (sizeof(void*) == 8 ? 1192 : 0x2C4));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_vecPayItemCount) == (sizeof(void*) == 8 ? 1360 : 0x2C4));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_nDropItemCount) == (sizeof(void*) == 8 ? 1224 : 0x2DC));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_nDropItemCount) == (sizeof(void*) == 8 ? 1392 : 0x2DC));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_afDropRatio) == (sizeof(void*) == 8 ? 1628 : 0x470));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_afDropRatio) == (sizeof(void*) == 8 ? 1796 : 0x470));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_Reward) == (sizeof(void*) == 8 ? 1712 : 0x4C0));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_Reward) == (sizeof(void*) == 8 ? 1880 : 0x4C0));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_afRatio) == (sizeof(void*) == 8 ? 1752 : 0x4E0));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_afRatio) == (sizeof(void*) == 8 ? 1920 : 0x4E0));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_apszPayItem) == (sizeof(void*) == 8 ? 2152 : 0x670));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_apszPayItem) == (sizeof(void*) == 8 ? 2320 : 0x670));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_apszDropItem) == (sizeof(void*) == 8 ? 2952 : 0x800));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_apszDropItem) == (sizeof(void*) == 8 ? 3120 : 0x800));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_adw878) == (sizeof(void*) == 8 ? 3192 : 0x878));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_adw878) == (sizeof(void*) == 8 ? 3360 : 0x878));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_vecNPC) == (sizeof(void*) == 8 ? 3272 : 0x8C8));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_vecNPC) == (sizeof(void*) == 8 ? 3520 : 0x8C8));
 
-C_ASSERT(FIELD_OFFSET(CNormalEvent, m_nEvent01Mode) == (sizeof(void*) == 8 ? 3296 : 0x8D8));
+C_ASSERT(FIELD_OFFSET(CNormalEvent, m_nEvent01Mode) == (sizeof(void*) == 8 ? 3544 : 0x8D8));
 
-C_ASSERT(sizeof(CNormalEvent) == (sizeof(void*) == 8 ? 3312 : 0x8E4));
+C_ASSERT(sizeof(CNormalEvent) == (sizeof(void*) == 8 ? 3560 : 0x8E4));
 
 // 0xC8277C: the quest game server the event scripts use (a copy of g_pQuestGameServer, set by
 // sub_915470).
@@ -367,7 +361,7 @@ struct sQuestScriptAchievedItem
 // (sub_92CFA0) are the compiler's: the string, the five vectors and the map.
 struct sQuestScriptBlock
 {
-    DWORD                       m_adwNPCHandler[8]; // +0000 the quest's NPC handlers (C63x)
+    DWORD_PTR                       m_adwNPCHandler[8]; // +0000 the quest's NPC handlers (C63x)
     // C124: the members between +0x20 and +0x2F74 are the ones the quest script functions
     // (QuestBase.cpp, "Lua...") write and CBasicQuest::BuildMissions (sub_929660) copies
     // into the quest. The per-mission arrays are indexed by the script's mission index (0 .. 7).
@@ -486,39 +480,55 @@ struct sQuestScriptBlock
     IGObj*                      m_pPlayer;          // +2FD0 the player the quest script runs for
     IGObj*                      m_pObject;          // +2FD4 the other object of the event (C63x)
     int                         m_nKind;            // +2FD8 the kind of the event
-    DWORD                       m_dwHandlers;       // +2FDC the CEventHandlers* of the running
+    DWORD_PTR                       m_dwHandlers;       // +2FDC the CEventHandlers* of the running
                                                     //       COnEnterWorld (C136; was m_ab2FDC[4])
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_str50) == (sizeof(void*) == 8 ? 120 : 0x50));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_str50) == (sizeof(void*) == 8 ? 152 : 0x50));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_dwFlags) == (sizeof(void*) == 8 ? 224 : 0xA0));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_dwFlags) == (sizeof(void*) == 8 ? 256 : 0xA0));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_nNPCHandlerCount) == (sizeof(void*) == 8 ? 272 : 0xD0));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_nNPCHandlerCount) == (sizeof(void*) == 8 ? 304 : 0xD0));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aAchievedItem) == (sizeof(void*) == 8 ? 416 : 0x134));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aAchievedItem) == (sizeof(void*) == 8 ? 448 : 0x134));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_abyMissionIndex) == (sizeof(void*) == 8 ? 1377 : 0x4A5));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_abyMissionIndex) == (sizeof(void*) == 8 ? 1409 : 0x4A5));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aanMonster880) == (sizeof(void*) == 8 ? 2752 : 0x880));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aanMonster880) == (sizeof(void*) == 8 ? 2784 : 0x880));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aapszMenu) == (sizeof(void*) == 8 ? 8616 : 0x17E4));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aapszMenu) == (sizeof(void*) == 8 ? 8648 : 0x17E4));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aapszTalk) == (sizeof(void*) == 8 ? 11016 : 0x1DA4));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aapszTalk) == (sizeof(void*) == 8 ? 11048 : 0x1DA4));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_anDependency) == (sizeof(void*) == 8 ? 11756 : 0x1F48));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_anDependency) == (sizeof(void*) == 8 ? 11788 : 0x1F48));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aafDropRatio) == (sizeof(void*) == 8 ? 11928 : 0x1FD0));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_aafDropRatio) == (sizeof(void*) == 8 ? 11960 : 0x1FD0));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_wKillPlayerSet) == (sizeof(void*) == 8 ? 17944 : 0x2F70));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_wKillPlayerSet) == (sizeof(void*) == 8 ? 17976 : 0x2F70));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_vec2F74) == (sizeof(void*) == 8 ? 17952 : 0x2F74));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_vec2F74) == (sizeof(void*) == 8 ? 17984 : 0x2F74));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_map2FC4) == (sizeof(void*) == 8 ? 18072 : 0x2FC4));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_map2FC4) == (sizeof(void*) == 8 ? 18104 : 0x2FC4));
 
-C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_pPlayer) == (sizeof(void*) == 8 ? 18088 : 0x2FD0));
+C_ASSERT(FIELD_OFFSET(sQuestScriptBlock, m_pPlayer) == (sizeof(void*) == 8 ? 18120 : 0x2FD0));
 
-C_ASSERT(sizeof(sQuestScriptBlock) == (sizeof(void*) == 8 ? 18112 : 0x2FE0));
+C_ASSERT(sizeof(sQuestScriptBlock) == (sizeof(void*) == 8 ? 18152 : 0x2FE0));
+
+// CQuestScriptData constructor unwind at 0xABCC18 tears down the vector at +37F4.
+// 0x92D490 walks 0x4C-byte elements. 0x92D5A0 destroys the two strings in reverse order.
+struct sQuestScriptEntry37F4
+{
+    std::string                 m_str00;
+    BYTE                        m_ab1C[4];
+    std::string                 m_str20;
+    BYTE                        m_ab3C[0x10];
+};
+
+C_ASSERT(FIELD_OFFSET(sQuestScriptEntry37F4, m_str00) == 0x00);
+
+C_ASSERT(FIELD_OFFSET(sQuestScriptEntry37F4, m_str20) == (sizeof(void*) == 8 ? 40 : 0x20));
+
+C_ASSERT(sizeof(sQuestScriptEntry37F4) == (sizeof(void*) == 8 ? 88 : 0x4C));
 
 class CQuestScriptData
 {
@@ -541,7 +551,7 @@ public:
                                                     //       GET_AVAILABLE_INTERACTION, 2
                                                     //       EVENT_NPC_SPWAN, 3 EVENT_TIMER
     int                         m_nFunctionCount;   // +0334
-    DWORD                       m_aadwNPCHandler[5][8]; // +0338 the NPC handlers (per NPC)
+    DWORD_PTR                       m_aadwNPCHandler[5][8]; // +0338 the NPC handlers (per NPC)
     int                         m_nPayItemCount;    // +03D8
     int                         m_nRatioCount;      // +03DC InsertPayItemRatio
     int                         m_nDropItemCount;   // +03E0 SetEventOne
@@ -572,7 +582,7 @@ public:
     sQuestScriptListA           m_ListA;            // +3788
     sQuestScriptListB           m_ListB;            // +37B0
     std::string                 m_strKind;          // +37D8 "Event"
-    std::vector<DWORD>          m_vec37F4;          // +37F4 element type not known yet
+    std::vector<sQuestScriptEntry37F4> m_vec37F4;   // +37F4
 };
 
 C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_apszPayItem) == (sizeof(void*) == 8 ? 112 : 0x48));
@@ -581,33 +591,33 @@ C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_aapszMenu) == (sizeof(void*) == 8 ? 10
 
 C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_apszFunction) == (sizeof(void*) == 8 ? 1528 : 0x30C));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_aadwNPCHandler) == (sizeof(void*) == 8 ? 1612 : 0x338));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_aadwNPCHandler) == (sizeof(void*) == 8 ? 1616 : 0x338));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_afDropRatio) == (sizeof(void*) == 8 ? 2188 : 0x578));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_afDropRatio) == (sizeof(void*) == 8 ? 2352 : 0x578));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_dw758) == (sizeof(void*) == 8 ? 2668 : 0x758));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_dw758) == (sizeof(void*) == 8 ? 2832 : 0x758));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_by768) == (sizeof(void*) == 8 ? 2684 : 0x768));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_by768) == (sizeof(void*) == 8 ? 2848 : 0x768));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_nNPCIndex) == (sizeof(void*) == 8 ? 2716 : 0x77C));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_nNPCIndex) == (sizeof(void*) == 8 ? 2876 : 0x77C));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_nMenuNPC) == (sizeof(void*) == 8 ? 2756 : 0x79C));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_nMenuNPC) == (sizeof(void*) == 8 ? 2916 : 0x79C));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_pPlayer) == (sizeof(void*) == 8 ? 2696 : 0x770));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_pPlayer) == (sizeof(void*) == 8 ? 2856 : 0x770));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_Place) == (sizeof(void*) == 8 ? 2720 : 0x780));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_Place) == (sizeof(void*) == 8 ? 2880 : 0x780));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_nNpcSpawnCount) == (sizeof(void*) == 8 ? 2764 : 0x7A4));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_nNpcSpawnCount) == (sizeof(void*) == 8 ? 2924 : 0x7A4));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_Block) == (sizeof(void*) == 8 ? 2768 : 0x7A8));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_Block) == (sizeof(void*) == 8 ? 2928 : 0x7A8));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_ListA) == (sizeof(void*) == 8 ? 20880 : 0x3788));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_ListA) == (sizeof(void*) == 8 ? 21080 : 0x3788));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_ListB) == (sizeof(void*) == 8 ? 20936 : 0x37B0));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_ListB) == (sizeof(void*) == 8 ? 21136 : 0x37B0));
 
-C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_strKind) == (sizeof(void*) == 8 ? 20992 : 0x37D8));
+C_ASSERT(FIELD_OFFSET(CQuestScriptData, m_strKind) == (sizeof(void*) == 8 ? 21192 : 0x37D8));
 
-C_ASSERT(sizeof(CQuestScriptData) == (sizeof(void*) == 8 ? 21048 : 0x3804));
+C_ASSERT(sizeof(CQuestScriptData) == (sizeof(void*) == 8 ? 21248 : 0x3804));
 
 // 0xC826F4: the quest scripts' data. 0xC82780: the event scripts' data.
 extern CQuestScriptData* g_pQuestScriptData;

@@ -1,4 +1,7 @@
 #include "ServerApp.h"
+#include "project/server_health.h"
+#include "RuntimeReport.h"
+#include "BSLib/RuntimeDiagnostics.h"
 
 #include <iphlpapi.h>
 #include <stdarg.h>
@@ -33,24 +36,10 @@ using namespace ServerFramework;
 // ---------------------------------------------------------------------------------------------
 // Machine helpers
 
-// BUG(FWAPP-003): the address is "private" when its bits are a subset of one of the masks, not
-// when it has one of the prefixes (10.x is caught, but so are 2.x, 8.x and 0.x, while 172.16.x
-// to 172.31.x only partly).
+// Network byte order on x86 places the first octet in the low byte.
 bool Net_IsPrivateIPv4(DWORD dwIP)
 {
-#ifdef JMX_FRAMEWORK_2007
-    // FarmManager 0x40a4d0: 192.168.0.0/16 is not private.
-    DWORD adwMask[2] = { 0xFFFFFF0A, 0xFFFF1FAC };
-    for (DWORD i = 0; i < 2; ++i)
-#else
-    DWORD adwMask[3] = { 0xFFFFFF0A, 0xFFFF1FAC, 0xFFFFA8C0 };
-    for (DWORD i = 0; i < 3; ++i)
-#endif
-    {
-        if (dwIP == (dwIP & adwMask[i]))
-            return true;
-    }
-    return false;
+    return (dwIP & 0xFF) == 10 || (dwIP & 0xF0FF) == 0x10AC || (dwIP & 0xFFFF) == 0xA8C0;
 }
 
 // Not in the originals: the PublicIP line of Server.cfg ("common" block or the module's own
@@ -70,7 +59,7 @@ static const char* ConfiguredPublicIP()
     {
         int nValue = 0;
         int nDigits = 0;
-        while (*p >= '0' && *p <= '9' && nDigits < 4)
+        while (*p >= '0' && *p <= '9' && nDigits < 3)
         {
             nValue = nValue * 10 + (*p++ - '0');
             ++nDigits;
@@ -142,17 +131,11 @@ bool Net_GetPublicIPv4Address(char* pszIP, DWORD* pdwIP)
             bool bPrivate = Net_IsPrivateIPv4(dwIP);
             *pdwIP = dwIP;
             if (!bPrivate)
-            {
-                if (pszIP && !FormatIPv4(pszIP, dwIP))
-                    return false;
                 break;
-            }
-            if (pszIP && !FormatIPv4(pszIP, dwIP))
-                return false;
         }
     }
     operator delete(pTable);
-    return *pdwIP != 0;
+    return *pdwIP != 0 && (!pszIP || FormatIPv4(pszIP, *pdwIP));
 }
 
 #ifdef JMX_FRAMEWORK_2011
@@ -224,7 +207,6 @@ DWORD FindOtherProcessByExeName(const char* pszExeName)
     return dwProcessID;
 }
 
-// BUG(FWAPP-011): the "<module>_<x>" directory is formatted but never appended.
 bool PatchFile_BuildFullPath(std::string* pPath, const char* pszSubDir, DWORD dwFileID)
 {
     stdext::hash_map<DWORD, MODULE_VERSION_FILE*>::iterator it =
@@ -248,6 +230,7 @@ bool PatchFile_BuildFullPath(std::string* pPath, const char* pszSubDir, DWORD dw
         BSAssertFail();
         return false;
     }
+    pPath->append(szDir);
     if (strlen(pFile->szPath))
     {
         pPath->append("\\", 1);
@@ -318,6 +301,7 @@ CServerApp::~CServerApp()
 
 bool CServerApp::Initialize()
 {
+    ServerHealth::Phase("Initializing runtime","Preparing the server module");
     LogPrintf(0, "initialize module");
     SetServerState(SERVER_STATE_INITIALIZING);
     return true;
@@ -360,6 +344,7 @@ static void MakeAffinity(THREAD_AFFINITY* pAffinity, int nCPU)
 
 bool CServerApp::InitNetEngine()
 {
+    ServerHealth::Phase("Networking","Initializing the network engine and worker threads");
     g_pBSNet = &m_NetEngine;
     SetDefaultEngineConfig();
     m_EngineParam.aSocket[0].dwSessionParam = SERVER_TASK_MAIN;
@@ -394,6 +379,7 @@ bool CServerApp::InitNetEngine()
 
 bool CServerApp::RegisterServerTasks()
 {
+    ServerHealth::Phase("Server tasks","Registering worker tasks and file transfer services");
     if (!g_pBSNet)
         BSAssertFail();
     THREAD_AFFINITY affinity;
@@ -463,6 +449,7 @@ bool CServerApp::RegisterMainProcessTask()
 
 bool CServerApp::RequestServerCertification()
 {
+    ServerHealth::Phase("Certification","Waiting for the certification parent");
     LogPrintf(0, "request server certification");
     SetServerState(SERVER_STATE_CERTIFYING);
     if (g_ServerGlobals.dw2B4)
@@ -484,13 +471,24 @@ bool CServerApp::InitLocalData()
 
 bool CServerApp::CreateListener()
 {
+    ServerHealth::Phase("Listener","Opening the certified listening port");
     if (!g_pBSNet)
         BSAssertFail();
     if (!g_pSelfBody)
         BSAssertFail();
+    WORD instancePort = 0;
+    if (!ServerConfig_ReadMyPort(&instancePort) ||
+        (instancePort && instancePort != g_pSelfBody->wPort))
+    {
+        LogPrintf(0x2000000, "Instance port mismatch: MyPort=%u certified_port=%u body=%u",
+                  instancePort, g_pSelfBody->wPort, g_pSelfBody->wID);
+        ServerHealth::Fail("Listener","Configured MyPort does not match the certified port");
+        return false;
+    }
     if (!g_pBSNet->Listen(NULL, g_pSelfBody->wPort))
     {
         LogPrintf(0x2000000, "cannot create listener : port (%d)", g_pSelfBody->wPort);
+        ServerHealth::Fail("Listener","Could not bind the certified listening port");
         return false;
     }
     return true;
@@ -522,6 +520,7 @@ void ThreadAffinity_InitDefault(THREAD_AFFINITY* pAffinity)
 
 bool CServerApp::Shutdown()
 {
+    ServerHealth::Stop();
     DWORD dwStart = GetTickCount();
 #ifdef JMX_FRAMEWORK_2007
     // FarmManager 0x409a10
@@ -557,6 +556,17 @@ void CServerApp::OnSuspectedUserCommand(DWORD, DWORD)
 }
 #endif
 
+static volatile LONG s_StartupFailed = 0;
+static void CaptureStartupFailure()
+{
+    InterlockedExchange(&s_StartupFailed, 1);
+    RuntimeDiagnostics::CrashFiles files;
+    if (RuntimeDiagnostics::WriteCrash(NULL, GetCurrentThreadId(), &files))
+        RuntimeReport::Write("startup-snapshot", "Initialization failed; process snapshot: %s", files.dump);
+    else
+        RuntimeReport::Write("startup-snapshot", "Could not capture process snapshot");
+}
+
 LONG CServerApp::OnControlMsg(CMsg* pMsg)
 {
     switch (pMsg->GetOpcode())
@@ -588,14 +598,28 @@ LONG CServerApp::OnControlMsg(CMsg* pMsg)
         break;
 
     case SERVER_CONTROL_INIT_LOCAL_DATA:
-        InitLocalData();
+        ServerHealth::Phase("Loading data","Reading required local files and database records");
+        if (!InitLocalData())
+        {
+            LogPrintf(0x2000000, "Local data initialization failed; startup aborted");
+            WriteStartupErrorFile(SERVER_MODULE_NAME, "Local data initialization failed; see Report directory");
+            CaptureStartupFailure();
+            PostQuit();
+            break;
+        }
         g_dwSelfDivisionID = g_pSelfBody->byDivisionID;
-        OnLocalDataInitialized();
-        InitMonitorCounters();
-#ifdef JMX_FRAMEWORK_2011
+        ServerHealth::Phase("Initializing module","Validating module data and monitor counters");
+        if (!OnLocalDataInitialized() || !InitMonitorCounters())
+        {
+            LogPrintf(0x2000000, "Module initialization failed; startup aborted");
+            WriteStartupErrorFile(SERVER_MODULE_NAME, "Module initialization failed; see Report directory");
+            CaptureStartupFailure();
+            PostQuit();
+            break;
+        }
         // AgentServer 0x430d20
+        ServerHealth::Complete();
         LogPrintf(0x2000001, "%s is initialized successfully", g_ServerGlobals.szServiceName);
-#endif
         break;
     }
     if (!g_pBSNet)
@@ -605,6 +629,7 @@ LONG CServerApp::OnControlMsg(CMsg* pMsg)
 
 void CServerApp::SetServerState(int nState)
 {
+    if(nState==7||nState==SERVER_STATE_STOPPED)ServerHealth::Stop();
     if (g_pSelfBody)
     {
         ServerBody_SetStateAndBroadcast2005(nState, g_pSelfBody->wID, 0);
@@ -623,6 +648,7 @@ int CServerApp::RunWindowMode()
     g_pServerApp->m_pfnLog = LogView_AppendLine_wrap;
     if (!g_pServerApp->Initialize() || !g_pServerApp->InitNetEngine())
     {
+        ServerHealth::Fail("Runtime / networking","The module or network engine failed to initialize");
         g_pServerApp->Shutdown();
         return -1;
     }
@@ -631,6 +657,7 @@ int CServerApp::RunWindowMode()
     g_pServerFrameWindow = pFrame;
     if (!pFrame->CreateFrame())
     {
+        ServerHealth::Fail("Window","Could not create the native server interface");
         if (g_pServerFrameWindow)
             delete g_pServerFrameWindow;
         g_pServerFrameWindow = NULL;
@@ -646,12 +673,14 @@ int CServerApp::RunWindowMode()
     g_hServerIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
     if (!g_pServerApp->RegisterServerTasks())
     {
+        ServerHealth::Fail("Server tasks","Could not register or start the server worker tasks");
         BSMessageBoxPrintf("It has been failed to Initialize Server Task");
         g_pServerApp->Shutdown();
         return -1;
     }
     if (!g_pServerApp->RequestServerCertification())
     {
+        ServerHealth::Disconnected("Could not connect to the configured certification parent");
         BSMessageBoxPrintf("It has been failed to Request Certification");
         g_pServerApp->Shutdown();
         return -1;
@@ -659,12 +688,14 @@ int CServerApp::RunWindowMode()
 #else
     if (!g_pServerApp->RegisterServerTasks())
     {
+        ServerHealth::Fail("Server tasks","Could not register or start the server worker tasks");
         g_pServerApp->Shutdown();
         return -1;
     }
     g_hServerIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 0);
     if (!g_pServerApp->RequestServerCertification())
     {
+        ServerHealth::Disconnected("Could not connect to the configured certification parent");
         g_pServerApp->Shutdown();
         return -1;
     }
@@ -766,14 +797,32 @@ int CServerApp::RunConsoleMode()
 
 static int StartupError(HANDLE* phSemaphore, const char* pszBoxFormat, const char* pszFileText)
 {
+    RuntimeReport::Write("startup-error", "%s; win32=%lu", pszFileText, GetLastError());
     BSMessageBoxPrintf(pszBoxFormat, SERVER_MODULE_NAME);
     CServerApp::WriteStartupErrorFile(SERVER_MODULE_NAME, pszFileText);
     SingleInstance_Close(phSemaphore);
     return -1;
 }
 
+static bool RunDiagnosticsSelfTest()
+{
+    g_bCrashDumpWritten = 0;
+    __try { RaiseException(0xE0421880, 0, 0, NULL); }
+    __except (CrashDump_TopLevelExceptionFilter(GetExceptionInformation())) { }
+    return g_bCrashDumpWritten != 0;
+}
+
 int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
 {
+    CrashDump_InstallFilter();
+    RuntimeReport::Write("startup", "module=%s architecture=%s", SERVER_MODULE_NAME,
+                         sizeof(void*) == 8 ? "AMD64" : "x86");
+    if (pszCmdLine && strcmp(pszCmdLine, "--diagnostics-self-test") == 0)
+    {
+        bool success = RunDiagnosticsSelfTest();
+        RuntimeReport::Write("diagnostics", "text/dump self-test %s", success ? "passed" : "failed");
+        return success ? 0 : 1;
+    }
     srand(GetTickCount());
     SYSTEM_INFO si;
     GetSystemInfo(&si);
@@ -791,9 +840,7 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
         return -1;
     }
 
-    std::string strSemaphore("Global\\");
-    strSemaphore.append(SERVER_MODULE_NAME);
-    HANDLE hSemaphore = SingleInstance_CreateSemaphore(strSemaphore.c_str());
+    HANDLE hSemaphore = NULL;
 #else
     if (StringCchCopyA(g_ServerGlobals.szServiceName, 64, SERVER_MODULE_NAME)
         || StringCchCopyA(g_ServerGlobals.szCommandLine, MAX_PATH, pszCmdLine))
@@ -802,7 +849,7 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
         return -1;
     }
 
-    HANDLE hSemaphore = SingleInstance_CreateSemaphore();
+    HANDLE hSemaphore = NULL;
 #endif
 
     char szPath[MAX_PATH];
@@ -819,12 +866,9 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
         SingleInstance_Close(&hSemaphore);
         return -1;
     }
-    // Checked after the module directory is known: the error file goes next to the exe.
-    if (!hSemaphore)
-    {
-        return StartupError(&hSemaphore, "cannot create semaphore : module already executing",
-                            "cannot create semaphore : module already executing");
-    }
+    // Data files and legacy DLL loads must resolve next to this executable, including shortcuts.
+    if (!SetCurrentDirectoryA(g_ServerGlobals.szModuleDir))
+        return StartupError(&hSemaphore, "cannot select module directory", "cannot select module directory");
 
     g_ServerGlobals.dwDebugOptionDebuggerPresent = 0x112;
     g_ServerGlobals.dwDebugOptionStandAlone = 0x201;
@@ -845,6 +889,26 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
                             "can't find server.cfg or failed to parse server config block [%s]",
                             "paring config error");
     }
+    WORD instancePort = 0;
+    if (!ServerConfig_ReadMyPort(&instancePort))
+        return StartupError(&hSemaphore, "MyPort must be an integer between 1 and 65535", "invalid MyPort");
+    std::string semaphoreName;
+#ifdef JMX_FRAMEWORK_2011
+    semaphoreName = "Global\\";
+#endif
+    semaphoreName += SERVER_MODULE_NAME;
+    if (instancePort)
+    {
+        char suffix[16];
+        sprintf_s(suffix, sizeof(suffix), "_%u", instancePort);
+        semaphoreName += suffix;
+    }
+    hSemaphore = CreateSemaphoreA(NULL, 0, 1, semaphoreName.c_str());
+    if (hSemaphore && GetLastError() == ERROR_ALREADY_EXISTS)
+        SingleInstance_Close(&hSemaphore);
+    if (!hSemaphore)
+        return StartupError(&hSemaphore, "module instance already executing", "module instance already executing");
+    RuntimeReport::Write("instance", "MyPort=%u directory=%s", instancePort, g_ServerGlobals.szModuleDir);
     if (!strlen(g_ServerGlobals.szCertificationIP) && ServerName_CompareCertification())
     {
         return StartupError(&hSemaphore, "there is no assigned ip for certifying server [%s]",
@@ -856,12 +920,19 @@ int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
                             "cannot identity machine public ip");
     }
 
+    std::map<std::string, std::string>::const_iterator reportPackets =
+        g_ServerGlobals.mapExtra.find("ReportPackets");
+    RuntimeReport::GetState().packets = reportPackets != g_ServerGlobals.mapExtra.end()
+        && reportPackets->second == "1";
+    RuntimeReport::Write("startup", "configuration loaded; packet metadata=%s",
+                         RuntimeReport::GetState().packets ? "enabled" : "disabled");
     ConfigureCrashReport();     // not in the originals
     CrashDump_InstallFilter();
     BSDebugSetFlags(g_ServerGlobals.dwDebugOptionDebuggerPresent,
                     g_ServerGlobals.dwDebugOptionStandAlone);
     CServerApp::RunWindowMode();
+    RuntimeReport::Write("shutdown", "window loop returned");
     FreeLibrary(g_hServerFrameworkRes);
     SingleInstance_Close(&hSemaphore);
-    return 0;
+    return s_StartupFailed ? -1 : 0;
 }

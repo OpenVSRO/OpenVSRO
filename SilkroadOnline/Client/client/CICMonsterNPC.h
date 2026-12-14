@@ -67,10 +67,10 @@ private:
     CICMonsterNPC& operator=(const CICMonsterNPC&);   // not defined
 };
 
-C_ASSERT(sizeof(CClassLink<CICMonsterNPC>) == 0x10);
-C_ASSERT(offsetof(CICMonsterNPC, m_monsterNpcLink) == 0x7B8);
-C_ASSERT(offsetof(CICMonsterNPC, m_byNpcFlags)     == 0x7C8);
-C_ASSERT(sizeof(CICMonsterNPC) == 0x7CC);
+C_ASSERT(sizeof(CClassLink<CICMonsterNPC>) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CICMonsterNPC, m_monsterNpcLink) == (sizeof(void*) == 8 ? 2368 : 0x7B8));
+C_ASSERT(offsetof(CICMonsterNPC, m_byNpcFlags)     == (sizeof(void*) == 8 ? 2400 : 0x7C8));
+C_ASSERT(sizeof(CICMonsterNPC) == (sizeof(void*) == 8 ? 2408 : 0x7CC));
 
 // 0x00EE77AC: the CICMonsterNPC runtime-class record (defined in CICMonsterNPC.cpp).
 struct SGWndRuntimeClass;

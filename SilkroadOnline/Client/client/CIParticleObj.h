@@ -56,11 +56,11 @@ private:
     CIParticleObj& operator=(const CIParticleObj&);   // not defined
 };
 
-C_ASSERT(offsetof(CIParticleObj, m_dwEmittedCount)   == 0x78C);
-C_ASSERT(offsetof(CIParticleObj, m_dwEmitCount)      == 0x790);
-C_ASSERT(offsetof(CIParticleObj, m_dwEmitIntervalMs) == 0x794);
-C_ASSERT(offsetof(CIParticleObj, m_pSkillRow)        == 0x798);
-C_ASSERT(sizeof(CIParticleObj) == 0x79C);
+C_ASSERT(offsetof(CIParticleObj, m_dwEmittedCount)   == (sizeof(void*) == 8 ? 2288 : 0x78C));
+C_ASSERT(offsetof(CIParticleObj, m_dwEmitCount)      == (sizeof(void*) == 8 ? 2292 : 0x790));
+C_ASSERT(offsetof(CIParticleObj, m_dwEmitIntervalMs) == (sizeof(void*) == 8 ? 2296 : 0x794));
+C_ASSERT(offsetof(CIParticleObj, m_pSkillRow)        == (sizeof(void*) == 8 ? 2304 : 0x798));
+C_ASSERT(sizeof(CIParticleObj) == (sizeof(void*) == 8 ? 2312 : 0x79C));
 
 // 0x00EEF6D0: the CIParticleObj runtime-class record (defined in CIParticleObj.cpp).
 struct SGWndRuntimeClass;

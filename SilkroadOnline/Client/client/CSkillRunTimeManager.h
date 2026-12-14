@@ -33,10 +33,10 @@ struct SSkillRunTimeEntry
     WORD        wPad36;
 };
 C_ASSERT(offsetof(SSkillRunTimeEntry, strName)   == 0x08);
-C_ASSERT(offsetof(SSkillRunTimeEntry, vPos)      == 0x24);
-C_ASSERT(offsetof(SSkillRunTimeEntry, fAngle)    == 0x30);
-C_ASSERT(offsetof(SSkillRunTimeEntry, wRegionId) == 0x34);
-C_ASSERT(sizeof(SSkillRunTimeEntry) == 0x38);
+C_ASSERT(offsetof(SSkillRunTimeEntry, vPos) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(SSkillRunTimeEntry, fAngle) == (sizeof(void*) == 8 ? 52 : 0x30));
+C_ASSERT(offsetof(SSkillRunTimeEntry, wRegionId) == (sizeof(void*) == 8 ? 56 : 0x34));
+C_ASSERT(sizeof(SSkillRunTimeEntry) == (sizeof(void*) == 8 ? 64 : 0x38));
 
 // CSkillRunTimeManager (RTTI .?AVCSkillRunTimeManager@@, SkillRunTimeManager.cpp): the interface's
 // book of running skills (CGInterface +0x780, operator new(0x24) in CGInterface's constructor): the
@@ -89,6 +89,6 @@ private:
     CSkillRunTimeManager& operator=(const CSkillRunTimeManager&);   // not defined
 };
 
-C_ASSERT(offsetof(CSkillRunTimeManager, m_mapUsage)   == 0x0C);
-C_ASSERT(offsetof(CSkillRunTimeManager, m_mapEntries) == 0x18);
-C_ASSERT(sizeof(CSkillRunTimeManager) == 0x24);
+C_ASSERT(offsetof(CSkillRunTimeManager, m_mapUsage) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CSkillRunTimeManager, m_mapEntries) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(sizeof(CSkillRunTimeManager) == (sizeof(void*) == 8 ? 48 : 0x24));

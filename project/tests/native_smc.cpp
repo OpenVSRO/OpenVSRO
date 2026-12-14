@@ -1,10 +1,23 @@
 #include <windows.h>
 #include <stdio.h>
 #include "Tools/ServiceManager/Framework/ISMPlugin.h"
+#include "Tools/ServiceManager/Plugins/ModulePatch/VersionCheck.h"
+#include "project/tests/smc_patch_host.h"
 
 int main(int count, char** arguments)
 {
     if (count != 2) return 1;
+    CVersionCheck checker;
+    if (!checker.Load()) { puts("FAIL: native patch catalog load"); return 1; }
+    const CVersionCheck::FileGroup* animation=checker.FindGroup("stand.BAN");
+    if(!animation || animation->id!=1 || animation->version!=808529970) return 1;
+    const CVersionCheck::FileGroup* config=checker.FindGroup("server.cfg");
+    if(!config || config->id!=33) return 1;
+    if(!checker.FindGroup("attack.efp") || !checker.FindGroup("sro_client.exe") || checker.FindGroup("unsupported.unknown"))return 1;
+    if(!checker.IsPackPath("\\\\MEDIA\\textdata") || !checker.IsPackPath("Particles") || checker.IsPackPath("MediaExtra"))return 1;
+    checker.Release();
+    if(!checker.Load() || !checker.FindGroup("server.cfg"))return 1;
+    puts("PASS: original patch group IDs, versions and pack boundaries on native architecture");
     char path[MAX_PATH];
     sprintf_s(path, "%s\\CommonGuiControl.dll", arguments[1]);
     HMODULE gui = LoadLibraryA(path);
@@ -28,6 +41,10 @@ int main(int count, char** arguments)
         info.dwReserved = 1;
         // Exercise the ABI without opening a window or connecting to a server.
         if (create(&info) || info.pPlugin) return 1;
+        if(strcmp(plugins[i],"ModulePatch")==0) {
+            if(!TestModulePatchWindow(library,create)){puts("FAIL: real ModulePatch panel creation");return 1;}
+            puts("PASS: real ModulePatch panel creates and handles disconnected reads without VerData.dll");
+        }
         if (!FreeLibrary(library)) return 1;
         printf("OK: %s loaded, factory ABI verified, unloaded\n", plugins[i]);
         fflush(stdout);

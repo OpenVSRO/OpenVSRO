@@ -49,7 +49,7 @@ private:
     CIFQuestInfoGuide& operator=(const CIFQuestInfoGuide&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuestInfoGuide) == 0x420);
+C_ASSERT(sizeof(CIFQuestInfoGuide) == (sizeof(void*) == 8 ? 1200 : 0x420));
 
 // 0x00EEB868: the CIFQuestInfoGuide runtime-class record (defined in CIFQuestInfoGuide.cpp).
 extern SGWndRuntimeClass g_CIFQuestInfoGuideRuntimeClass;

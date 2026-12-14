@@ -10,6 +10,10 @@
 // and several scalar state words. Proven extent 0xD0; the exact allocation size is unproven. Field
 // names for unestablished words are offset-based.
 
+class CRTModParticle;
+class CRTSocket;
+class CCompoundObj;
+
 class CEffectParticle
 {
 public:
@@ -29,16 +33,16 @@ public:
     void TickVisibilityAlpha();
 
     // vptr occupies +0x00.
-    int            m_field04;        // +0x04
+    CRTModParticle* m_field04;        // +0x04
     unsigned char  m_flag08;         // +0x08
     unsigned char  gap_09[3];        // +0x09
     float          m_transform[16];  // +0x0C - 4x4 matrix, constructed to identity
     unsigned char  m_flag4C;         // +0x4C
     unsigned char  gap_4D[3];        // +0x4D
-    int            m_field50;        // +0x50
+    CRTSocket*     m_field50;        // +0x50
     void*          m_field54;        // +0x54 - referenced foreign object (released in the destructor)
-    int            gap_58;           // +0x58
-    int            m_field5C;        // +0x5C
+    const float*   gap_58;           // +0x58
+    CCompoundObj*  m_field5C;        // +0x5C
     LString        m_name;           // +0x60 - pooled narrow name (proxy +0x60, buffer +0x64); proxy
                                      //         word left untouched by the ctor, as the original did
     float          m_offset[3];      // +0x7C - descriptor offset (CRTModParticle's ParticleEntry view)
@@ -61,13 +65,13 @@ public:
     int            m_fieldCC;        // +0xCC
 };
 
-C_ASSERT(offsetof(CEffectParticle, m_transform) == 0x0C);
-C_ASSERT(offsetof(CEffectParticle, m_field54)   == 0x54);
-C_ASSERT(offsetof(CEffectParticle, m_field5C)   == 0x5C);
-C_ASSERT(offsetof(CEffectParticle, m_name)      == 0x60);
-C_ASSERT(offsetof(CEffectParticle, m_byDeferredRender)    == 0x90);
-C_ASSERT(offsetof(CEffectParticle, m_byRequireRenderGate) == 0x91);
-C_ASSERT(offsetof(CEffectParticle, m_worldPosition)       == 0xA0);
-C_ASSERT(offsetof(CEffectParticle, m_fieldAC)   == 0xAC);
-C_ASSERT(offsetof(CEffectParticle, m_fieldCC)   == 0xCC);
-C_ASSERT(sizeof(CEffectParticle) == 0xD0);
+C_ASSERT(offsetof(CEffectParticle, m_transform) == (sizeof(void*) == 8 ? 20 : 0x0C));
+C_ASSERT(offsetof(CEffectParticle, m_field54) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(offsetof(CEffectParticle, m_field5C) == (sizeof(void*) == 8 ? 112 : 0x5C));
+C_ASSERT(offsetof(CEffectParticle, m_name) == (sizeof(void*) == 8 ? 120 : 0x60));
+C_ASSERT(offsetof(CEffectParticle, m_byDeferredRender) == (sizeof(void*) == 8 ? 172 : 0x90));
+C_ASSERT(offsetof(CEffectParticle, m_byRequireRenderGate) == (sizeof(void*) == 8 ? 173 : 0x91));
+C_ASSERT(offsetof(CEffectParticle, m_worldPosition) == (sizeof(void*) == 8 ? 188 : 0xA0));
+C_ASSERT(offsetof(CEffectParticle, m_fieldAC) == (sizeof(void*) == 8 ? 200 : 0xAC));
+C_ASSERT(offsetof(CEffectParticle, m_fieldCC) == (sizeof(void*) == 8 ? 232 : 0xCC));
+C_ASSERT(sizeof(CEffectParticle) == (sizeof(void*) == 8 ? 240 : 0xD0));

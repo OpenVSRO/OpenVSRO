@@ -87,5 +87,5 @@ private:
 // sizeof 0x110, base CPSOuterInterface; defined in CPSVersionCheck.cpp).
 extern SGWndRuntimeClass g_CPSVersionCheckRuntimeClass;
 
-C_ASSERT(sizeof(CPSVersionCheck) == 0x110);
-C_ASSERT(offsetof(CPSVersionCheck, m_bGameDataLoaded) == 0x10C);
+C_ASSERT(sizeof(CPSVersionCheck) == (sizeof(void*) == 8 ? 360 : 0x110));
+C_ASSERT(offsetof(CPSVersionCheck, m_bGameDataLoaded) == (sizeof(void*) == 8 ? 352 : 0x10C));

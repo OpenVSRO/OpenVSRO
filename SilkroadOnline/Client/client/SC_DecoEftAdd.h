@@ -34,11 +34,11 @@ public:
     float m_fValue;                         // +0x5C
 };
 
-C_ASSERT(offsetof(SC_DecoEftAdd, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_strEffect) == 0x10);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_strPart) == 0x2C);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_vOffset) == 0x48);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_dwDurationMs) == 0x54);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_bOption) == 0x58);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_fValue) == 0x5C);
-C_ASSERT(sizeof(SC_DecoEftAdd) == 0x60);
+C_ASSERT(offsetof(SC_DecoEftAdd, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_DecoEftAdd, m_strEffect) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(SC_DecoEftAdd, m_strPart) == (sizeof(void*) == 8 ? 64 : 0x2C));
+C_ASSERT(offsetof(SC_DecoEftAdd, m_vOffset) == (sizeof(void*) == 8 ? 96 : 0x48));
+C_ASSERT(offsetof(SC_DecoEftAdd, m_dwDurationMs) == (sizeof(void*) == 8 ? 108 : 0x54));
+C_ASSERT(offsetof(SC_DecoEftAdd, m_bOption) == (sizeof(void*) == 8 ? 112 : 0x58));
+C_ASSERT(offsetof(SC_DecoEftAdd, m_fValue) == (sizeof(void*) == 8 ? 116 : 0x5C));
+C_ASSERT(sizeof(SC_DecoEftAdd) == (sizeof(void*) == 8 ? 120 : 0x60));

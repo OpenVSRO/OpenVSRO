@@ -47,7 +47,7 @@ public:
     // (CIFWnd's per-window update is not called.)
     virtual void UpdateChildrenAndOrder();
     // slot 23 (0x6EF390): CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6EF1F0
@@ -94,10 +94,10 @@ private:
     CIFOption_Audio& operator=(const CIFOption_Audio&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOption_Audio) == 0x7D4);
-C_ASSERT(offsetof(CIFOption_Audio, m_apMute)    == 0x7B0);
-C_ASSERT(offsetof(CIFOption_Audio, m_apCaption) == 0x7BC);
-C_ASSERT(offsetof(CIFOption_Audio, m_apVolume)  == 0x7C8);
+C_ASSERT(sizeof(CIFOption_Audio) == (sizeof(void*) == 8 ? 2240 : 0x7D4));
+C_ASSERT(offsetof(CIFOption_Audio, m_apMute) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFOption_Audio, m_apCaption) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFOption_Audio, m_apVolume) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
 
 // 0x00EEB058: the CIFOption_Audio runtime-class record (defined in CIFOption_Audio.cpp).
 extern SGWndRuntimeClass g_CIFOption_AudioRuntimeClass;

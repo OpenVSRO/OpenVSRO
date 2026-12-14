@@ -23,10 +23,10 @@
 // parsed in place.
 
 #pragma pack(push, 1)
-// One block (12 bytes): the summary lines are parsed into the same record.
+// One IPv4 block (12 bytes). Summary types are stored separately.
 struct IP_COUNTRY_RECORD
 {
-    char    szCode[4];      // +0   country code (or the summary type)
+    char    szCode[4];      // +0   country code
     DWORD   dwIP;           // +4   first address, network byte order
     DWORD   dwCount;        // +8   addresses
 };
@@ -70,14 +70,14 @@ public:
     // (ReadWholeFile).
     int OpenCountryCodeFile(const char* pszPath);
     int OpenRIRFile(const char* pszPath);
-    // sub_462010: the next line from the cursor into m_szLine (with bSkip the cursor first
-    // moves nSkip characters on); NULL when no "\r\n" follows.
+    // sub_462010: consume one complete line, skipping the copy when requested.
+    // NULL at end of file or if a non-skipped line exceeds m_szLine.
     char* NextLine(int bSkip, int nSkip);
     // sub_462080: skips the comment lines and the version line and parses the three summary
     // lines.
     void ParseRIRHeader();
     // sub_462110: a summary record: the count of its type and the type in m_vecSummaryType.
-    void ParseRIRSummary(const IP_COUNTRY_RECORD* pRecord);
+    void ParseRIRSummary(const char* pszType, DWORD dwCount);
     // sub_462270: a "<code>\t<name>" line.
     void ParseCountryLine(const char* pszLine);
     // sub_462470: a "|"-separated line into pRecord (a local record when NULL) and the blocks

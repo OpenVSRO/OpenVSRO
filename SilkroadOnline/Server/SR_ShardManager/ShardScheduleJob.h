@@ -64,11 +64,9 @@ class IShard_ScheduleJob : public NewSchedule::IScheduleJob
 public:
     // 0x6644d0. m_pNotifyMsg is not set.
     IShard_ScheduleJob() { m_bWorkingStateWhenServiceStart = 1; }
-    // ~IShard_ScheduleJob 0x664730: the base members only.
 
     // Slots 3, 4, 6 and 7 of every job class share one function each (0x664980, 0x6649b0 and
     // 0x664720 for both slot 6 and 7); IShard_ScheduleJob's own entries are pure.
-    // BUG(SM-132): deletes the copy through IScheduleJob, whose destructor is not virtual.
     virtual void DeleteInstance();                                              // 3  0x664980
     virtual BOOL CanBegin() { return TRUE; }                                    // 4  0x6649b0
     virtual BOOL OnTick(CDateTime& /*now*/) { return TRUE; }                    // 6  0x664720
@@ -78,6 +76,9 @@ public:
     virtual void OnBeginParam(DWORD /*dw1*/, DWORD /*dw2*/) {}                  // 8
     virtual void OnTickParam(DWORD /*dw1*/, DWORD /*dw2*/) {}                   // 9
     virtual void OnEndParam(DWORD /*dw1*/, DWORD /*dw2*/) {}                    // 10
+
+    // Destroy the concrete shard job without changing the shared IScheduleJob interface.
+    virtual ~IShard_ScheduleJob() {}
 
     // IShard_ScheduleJob::BeginNotify_34FE (0x666130): a new 0x34FE message in m_pNotifyMsg with
     // the schedule info of pInfo (this job's own when NULL).

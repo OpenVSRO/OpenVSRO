@@ -147,23 +147,23 @@ private:
     CIFOListCtrl& operator=(const CIFOListCtrl&); // not defined
 };
 
-C_ASSERT(sizeof(CIFOListCtrl) == 0x4DC);
-C_ASSERT(offsetof(CIFOListCtrl, m_columns)            == 0x36C);
-C_ASSERT(offsetof(CIFOListCtrl, m_nRowCount)          == 0x37C);
-C_ASSERT(offsetof(CIFOListCtrl, m_nColumnMaxItems)    == 0x380);
-C_ASSERT(offsetof(CIFOListCtrl, m_nMaxVisibleRows)    == 0x384);
-C_ASSERT(offsetof(CIFOListCtrl, m_nSelectedRow)       == 0x388);
-C_ASSERT(offsetof(CIFOListCtrl, m_nHoverRow)          == 0x38C);
-C_ASSERT(offsetof(CIFOListCtrl, m_nFirstVisibleRow)   == 0x390);
-C_ASSERT(offsetof(CIFOListCtrl, m_nRowHeight)         == 0x394);
-C_ASSERT(offsetof(CIFOListCtrl, m_by398)              == 0x398);
-C_ASSERT(offsetof(CIFOListCtrl, m_rcHighlight)        == 0x39C);
-C_ASSERT(offsetof(CIFOListCtrl, m_aSelectionQuad)     == 0x3AC);
-C_ASSERT(offsetof(CIFOListCtrl, m_aHoverQuad)         == 0x424);
-C_ASSERT(offsetof(CIFOListCtrl, m_strSelectionTexture) == 0x49C);
-C_ASSERT(offsetof(CIFOListCtrl, m_strHoverTexture)    == 0x4B8);
-C_ASSERT(offsetof(CIFOListCtrl, m_pSelectionTexture)  == 0x4D4);
-C_ASSERT(offsetof(CIFOListCtrl, m_pHoverTexture)      == 0x4D8);
+C_ASSERT(sizeof(CIFOListCtrl) == (sizeof(void*) == 8 ? 1400 : 0x4DC));
+C_ASSERT(offsetof(CIFOListCtrl, m_columns) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFOListCtrl, m_nRowCount) == (sizeof(void*) == 8 ? 1032 : 0x37C));
+C_ASSERT(offsetof(CIFOListCtrl, m_nColumnMaxItems) == (sizeof(void*) == 8 ? 1036 : 0x380));
+C_ASSERT(offsetof(CIFOListCtrl, m_nMaxVisibleRows) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CIFOListCtrl, m_nSelectedRow) == (sizeof(void*) == 8 ? 1044 : 0x388));
+C_ASSERT(offsetof(CIFOListCtrl, m_nHoverRow) == (sizeof(void*) == 8 ? 1048 : 0x38C));
+C_ASSERT(offsetof(CIFOListCtrl, m_nFirstVisibleRow) == (sizeof(void*) == 8 ? 1052 : 0x390));
+C_ASSERT(offsetof(CIFOListCtrl, m_nRowHeight) == (sizeof(void*) == 8 ? 1056 : 0x394));
+C_ASSERT(offsetof(CIFOListCtrl, m_by398) == (sizeof(void*) == 8 ? 1060 : 0x398));
+C_ASSERT(offsetof(CIFOListCtrl, m_rcHighlight) == (sizeof(void*) == 8 ? 1064 : 0x39C));
+C_ASSERT(offsetof(CIFOListCtrl, m_aSelectionQuad) == (sizeof(void*) == 8 ? 1080 : 0x3AC));
+C_ASSERT(offsetof(CIFOListCtrl, m_aHoverQuad) == (sizeof(void*) == 8 ? 1200 : 0x424));
+C_ASSERT(offsetof(CIFOListCtrl, m_strSelectionTexture) == (sizeof(void*) == 8 ? 1320 : 0x49C));
+C_ASSERT(offsetof(CIFOListCtrl, m_strHoverTexture) == (sizeof(void*) == 8 ? 1352 : 0x4B8));
+C_ASSERT(offsetof(CIFOListCtrl, m_pSelectionTexture) == (sizeof(void*) == 8 ? 1384 : 0x4D4));
+C_ASSERT(offsetof(CIFOListCtrl, m_pHoverTexture) == (sizeof(void*) == 8 ? 1392 : 0x4D8));
 
 // 0x00EECA74: the CIFOListCtrl runtime-class record (defined in CIFOListCtrl.cpp).
 struct SGWndRuntimeClass;

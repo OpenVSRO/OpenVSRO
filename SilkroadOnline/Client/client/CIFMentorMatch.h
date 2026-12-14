@@ -179,16 +179,16 @@ private:
     CIFMentorMatch& operator=(const CIFMentorMatch&); // not defined
 };
 
-C_ASSERT(sizeof(CIFMentorMatch) == 0x800);
-C_ASSERT(offsetof(CIFMentorMatch, m_bSortAscending) == 0x7BC);
-C_ASSERT(offsetof(CIFMentorMatch, m_bySortColumn)   == 0x7BD);
-C_ASSERT(offsetof(CIFMentorMatch, m_pRegisterBox)   == 0x7C0);
-C_ASSERT(offsetof(CIFMentorMatch, m_vecShownIds)    == 0x7C4);
-C_ASSERT(offsetof(CIFMentorMatch, m_vecAllIds)      == 0x7D4);
-C_ASSERT(offsetof(CIFMentorMatch, m_listSlots)      == 0x7E4);
-C_ASSERT(offsetof(CIFMentorMatch, m_pScrollBar)     == 0x7F0);
-C_ASSERT(offsetof(CIFMentorMatch, m_pPageSpin)      == 0x7F4);
-C_ASSERT(offsetof(CIFMentorMatch, m_pSelectedSlot)  == 0x7F8);
+C_ASSERT(sizeof(CIFMentorMatch) == (sizeof(void*) == 8 ? 2304 : 0x800));
+C_ASSERT(offsetof(CIFMentorMatch, m_bSortAscending) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFMentorMatch, m_bySortColumn) == (sizeof(void*) == 8 ? 2193 : 0x7BD));
+C_ASSERT(offsetof(CIFMentorMatch, m_pRegisterBox) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFMentorMatch, m_vecShownIds) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
+C_ASSERT(offsetof(CIFMentorMatch, m_vecAllIds) == (sizeof(void*) == 8 ? 2232 : 0x7D4));
+C_ASSERT(offsetof(CIFMentorMatch, m_listSlots) == (sizeof(void*) == 8 ? 2256 : 0x7E4));
+C_ASSERT(offsetof(CIFMentorMatch, m_pScrollBar) == (sizeof(void*) == 8 ? 2272 : 0x7F0));
+C_ASSERT(offsetof(CIFMentorMatch, m_pPageSpin) == (sizeof(void*) == 8 ? 2280 : 0x7F4));
+C_ASSERT(offsetof(CIFMentorMatch, m_pSelectedSlot) == (sizeof(void*) == 8 ? 2288 : 0x7F8));
 
 // 0x00EEBF24: the CIFMentorMatch runtime-class record (defined in CIFMentorMatch.cpp).
 extern SGWndRuntimeClass g_CIFMentorMatchRuntimeClass;

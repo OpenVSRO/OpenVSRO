@@ -88,12 +88,12 @@ private:
     CIFSpin_Option& operator=(const CIFSpin_Option&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSpin_Option) == 0x3AC);
-C_ASSERT(offsetof(CIFSpin_Option, m_nCurrent)    == 0x384);
-C_ASSERT(offsetof(CIFSpin_Option, m_nFirst)      == 0x38C);
-C_ASSERT(offsetof(CIFSpin_Option, m_pBar)        == 0x390);
-C_ASSERT(offsetof(CIFSpin_Option, m_nStyle)      == 0x39C);
-C_ASSERT(offsetof(CIFSpin_Option, m_listEntries) == 0x3A0);
+C_ASSERT(sizeof(CIFSpin_Option) == (sizeof(void*) == 8 ? 1096 : 0x3AC));
+C_ASSERT(offsetof(CIFSpin_Option, m_nCurrent) == (sizeof(void*) == 8 ? 1036 : 0x384));
+C_ASSERT(offsetof(CIFSpin_Option, m_nFirst) == (sizeof(void*) == 8 ? 1044 : 0x38C));
+C_ASSERT(offsetof(CIFSpin_Option, m_pBar) == (sizeof(void*) == 8 ? 1048 : 0x390));
+C_ASSERT(offsetof(CIFSpin_Option, m_nStyle) == (sizeof(void*) == 8 ? 1072 : 0x39C));
+C_ASSERT(offsetof(CIFSpin_Option, m_listEntries) == (sizeof(void*) == 8 ? 1080 : 0x3A0));
 
 // 0xEEB118: the CIFSpin_Option runtime-class record (defined in CIFSpin_Option.cpp).
 extern SGWndRuntimeClass g_CIFSpin_OptionRuntimeClass;

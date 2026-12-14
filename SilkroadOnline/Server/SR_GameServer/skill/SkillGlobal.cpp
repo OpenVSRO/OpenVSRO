@@ -47,6 +47,7 @@
 #include "SR_GameServer/GObjPCState.h"
 #include "SR_GameServer/ZoeZoeRnd.h"
 #include "SR_GameServer/SkillData.h"              // Skill::sSkillActorData, sHealData, Skill::sLinkSkillData::New
+#include "SR_GameServer/TJ_SkillKeeper.h"
 #include "SR_GameServer/sTargetHitResult.h"       // Skill::sLinkSkillData
 #include <set>
 #include "SR_GameServer/Formulae.h"
@@ -346,7 +347,7 @@ const SKILL_GETV_DEF* FindGetvDef(DWORD dwCode)
 // The first free of the five slots at nOffset, NULL when all are taken.
 const DWORD** FindFreeSlot(RefSkill* pSkill, int nOffset)
 {
-    const DWORD** ppSlot = (const DWORD**)((BYTE*)pSkill + nOffset);
+    const DWORD** ppSlot = &pSkill->ParamValueAt(nOffset);
     for (int i = 0; i != 5; ++i, ++ppSlot)
     {
         if (!*ppSlot)
@@ -417,6 +418,13 @@ inline GOBJ_PLACE* PlaceOf(CGObj* pObj)
 inline double UnsignedToDouble(DWORD dwValue)
 {
     return (double)dwValue;
+}
+
+// 58589F and 58682F keep the low 32 bits of IMUL before signed division.
+inline int SkillRatioCost(int nCurrent, WORD wRatio)
+{
+    DWORD dwProduct = (DWORD)nCurrent * wRatio;
+    return (int)dwProduct / 100;
 }
 
 // The ammunition of a 'cnsm' attack of a player: 'cnsm' +8 times 'mc' +4 (one when one is
@@ -743,10 +751,10 @@ int Skill::sSkillActor::Finish(CGObjChar* pChar)
                     const DWORD* pHste = pOtherSkill->ParamValueAt(SKILLPTR_hste);
                     if (pHste)
                     {
-                        pChar->m_Param.Set(0x17, 2, (DWORD)pOther,
+                        pChar->m_Param.Set(0x17, 2, (DWORD_PTR)pOther,
                                            (float)UnsignedToDouble(*pHste));
                         pChar->m_Param.Set(
-                            0x18, 2, (DWORD)pOther,
+                            0x18, 2, (DWORD_PTR)pOther,
                             (float)UnsignedToDouble(
                                 *pOther->pData->pSkill->ParamValueAt(SKILLPTR_hste)));
                     }
@@ -770,15 +778,15 @@ int Skill::sSkillActor::Finish(CGObjChar* pChar)
         pSkillBlock->m_pAction218 = NULL;
     if (pObj->IsPet() && SkillRow(pSkill)->Target_Required)
     {
-        CGObjChar* pOwner = *(CGObjChar**)((BYTE*)pChar + 0x1CD8);
+        CGObjChar* pOwner = static_cast<CGObjCOS*>(pChar)->GetOwner();
         if (pOwner)
-            pOwner->m_Param.RemoveFromAllAndNotify((DWORD)this);
+            pOwner->m_Param.RemoveFromAllAndNotify((DWORD_PTR)this);
     }
     Skill::sSkillPreEngageData* pTargets = pTargetBlock;
     if (pTargets->pTrigger)
     {
         // The listener of the target block: 1, the action ends.
-        pTargets->pTrigger->OnTrigger(1, (DWORD)this);
+        pTargets->pTrigger->OnTrigger(1, (DWORD_PTR)this);
     }
     bool bVital = false;
     const DWORD* pChcr = pSkill->ParamValueAt(SKILLPTR_chcr);
@@ -855,10 +863,9 @@ BOOL Kind3_HasRequiredItems(CGObjChar* pChar, const RefSkill* pSkill)
     pChar->GetSlot7TypeID(&wSlot7);
     pChar->GetWeaponTypeID(&wWeapon);
     BOOL bMatched = FALSE;
-    const DWORD* const* ppReqi = (const DWORD* const*)((const BYTE*)pSkill + SKILLPTR_reqi);
     for (int i = 0; i < 5; ++i)
     {
-        const DWORD* pReq = ppReqi[i];
+        const DWORD* pReq = pSkill->ParamValueAt(SKILLPTR_reqi + 4 * i);
         if (!pReq || bMatched)
             break;
         switch (pReq[0])
@@ -903,7 +910,7 @@ BOOL Kind3_HasRequiredItems(CGObjChar* pChar, const RefSkill* pSkill)
         case 14:
             if (pReq[1] == 1)
             {
-                CGItem* pItem = pChar->GetAvatarInventoryItem(4);
+                CGItem* pItem = pChar->FindEquippedDevilSpirit(pSkill->GetID());
                 if (pItem && pItem->IsAvatarPeriodValid())
                     bMatched = TRUE;
             }
@@ -1239,6 +1246,28 @@ int Kind3_Engage(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* 
         return 2;
     }
     Skill::sSkillActorData* pParams = pAction->pData;
+    const DWORD* pDuration = pSkill->ParamValueAt(SKILLPTR_dura);
+    CGItem* pSpirit = NULL;
+    if (pObj->IsPC() && CTJ_SkillKeeper::IsDevilSpiritBuff(pSkill))
+        pSpirit = pChar->FindEquippedDevilSpirit(pSkill->GetID());
+    if (pSpirit)
+    {
+        CGObjPC* pPlayer = static_cast<CGObjPC*>(pChar);
+        const DWORD dwSkillID = pSkill->GetID();
+        const __int64 expires = (__int64)time(NULL) + *pDuration / 1000;
+        if (!pSpirit->GetID64() || expires > INT_MAX
+            || pPlayer->vf374()->FindJobWithID(0, dwSkillID)
+            || !pPlayer->RegisterTimedJob(0, dwSkillID, (DWORD)expires,
+                                          CTJ_SkillKeeper::DEVIL_SPIRIT_JOB, 1, 0, 0, 0,
+                                          pSpirit->GetID64(), pPlayer->GetJID()))
+        {
+            pSkillBlock->SendResult(2, 0, pParams->dwActionID, 0);
+            return 2;
+        }
+        pObj->ConsumeHpMp(pParams->dwHPCost, pParams->dwMPCost, 4);
+        pSkillBlock->SendResult(1, 0, pParams->dwActionID, 0);
+        return 2;
+    }
     pObj->ConsumeHpMp(pParams->dwHPCost, pParams->dwMPCost, 4);
     pAction->dwStage = 1;
     pAction->pData->dwHPCost = 0;
@@ -1332,7 +1361,7 @@ int Kind3_Start(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* p
     if (pTargets->pTrigger)
     {
         // The listener of the target block: 0, the action starts.
-        pTargets->pTrigger->OnTrigger(0, (DWORD)pAction);
+        pTargets->pTrigger->OnTrigger(0, (DWORD_PTR)pAction);
     }
     if (pSkill->ParamValueAt(SKILLPTR_ao))
         pChar->SetMotionState(0x0F, 0xFF, 0.0f);
@@ -1380,7 +1409,7 @@ void Kind3_SpreadParasite(CGObjChar* pChar, Skill::sSkillActor* pAction, const R
         }
         CGObj* pHolderObj = GObj_Cast(pHolder);
         BOOL bKeep = FALSE;
-        if (((CGObjPC*)pChar)->GetPartyID()
+        if (pObj->IsPC() && pHolderObj->IsPC() && ((CGObjPC*)pChar)->GetPartyID()
             && ((CGObjPC*)pHolder)->GetPartyID() == ((CGObjPC*)pChar)->GetPartyID())
         {
             WORD wHolderRegion;
@@ -1439,8 +1468,8 @@ void Kind3_SpreadParasite(CGObjChar* pChar, Skill::sSkillActor* pAction, const R
     if (bTick && pMinChar)
         pMinChar->m_SkillBlock.ApplyHeal(pSkill, pChar, NULL);
 
-    // BUG(GS-3312): the party (+0x1CB8 of a player) is read from any caster, as GetPartyID
-    // above; a non-player caster gives another member of its own class.
+    if (!pObj->IsPC())
+        return;
     CParty* pParty = ((CGObjPC*)pChar)->m_pParty;
     if (!pParty)
         return;
@@ -1578,7 +1607,7 @@ int Kind3_Update(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* 
                 pMom = pSkill->ParamValueAt(SKILLPTR_mom);
                 DWORD dwValue = pAction->pData->dwMomCount * pMom[3] * pMom[1];
                 float fValue = (float)UnsignedToDouble(dwValue);
-                DWORD dwKey = (DWORD)pAction;
+                DWORD_PTR dwKey = (DWORD_PTR)pAction;
                 pChar->m_Param.Set(0x80, 0, dwKey, fValue);
                 pChar->m_Param.Set(0x81, 0, dwKey, fValue);
                 pChar->m_Param.Set(0x82, 0, dwKey, fValue);
@@ -1666,9 +1695,7 @@ int Kind3_Update(CGObjChar* pChar, Skill::sSkillActor* pAction, const RefSkill* 
                 pAction->pTargetBlock2->byFlag = 0;
                 pAction->pTargetBlock2->dwMainTargetID = 0;
                 pAction->pTargetBlock2->dwSkillID = pSkill->GetID();
-                // BUG(GS-3311): the target ID of the first target block is cleared, not the one
-                // of the second block the attack uses.
-                pAction->pTargetBlock->dwTargetID = 0;
+                pTargets2->dwTargetID = 0;
                 Skill::sSkillActorData* pParams2 = pAction->pData2;
                 pParams2->pSkill = pSkill;
                 pParams2->dwHPCost = 0;
@@ -1988,7 +2015,11 @@ int __cdecl SkillActionHandler_Kind3(int nEvent, CGObjChar* pChar, Skill::sSkill
             return 0;
         }
     case 4:
-        if (pAction->dwStage == 2)
+        // The destination restores a Devil Spirit job from SQL after equipping inventory.
+        if (pAction->dwStage == 2 &&
+            !(pAction->pTargetBlock->pTrigger && pSkill->ParamValueAt(SKILLPTR_reqi)
+              && pSkill->ParamValueAt(SKILLPTR_reqi)[0] == 14
+              && pSkill->ParamValueAt(SKILLPTR_reqi)[1] == 1))
         {
             // The skill ID goes out as a WORD (as the 0 below).
             DWORD dwSkillID = (WORD)pAction->pTargetBlock->dwSkillID;
@@ -2071,12 +2102,12 @@ int __cdecl SkillActionHandler_Kind1(int nEvent, CGObjChar* pChar, Skill::sSkill
         if ((WORD)pRow->Consume_HPRatio > 0)
         {
             DWORD& dwHP = pAction->pData->dwHPCost;
-            dwHP += pObj->GetCurHP() * (WORD)pRow->Consume_HPRatio / 100;
+            dwHP += SkillRatioCost(pObj->GetCurHP(), (WORD)pRow->Consume_HPRatio);
         }
         if ((WORD)pRow->Consume_MPRatio > 0)
         {
             DWORD& dwMP = pAction->pData->dwMPCost;
-            dwMP += pObj->GetCurMP() * (WORD)pRow->Consume_MPRatio / 100;
+            dwMP += SkillRatioCost(pObj->GetCurMP(), (WORD)pRow->Consume_MPRatio);
         }
         if (pObj->IsPC())
         {
@@ -2193,7 +2224,7 @@ int __cdecl SkillActionHandler_Kind1(int nEvent, CGObjChar* pChar, Skill::sSkill
         return 2;
     }
     Skill::sBowShotResult* pFlight = Skill::sBowShotResult::New();
-    if (pFlight == (Skill::sBowShotResult*)0xCDCDCDCD)     // the debug heap fill
+    if (pFlight == (Skill::sBowShotResult*)(DWORD_PTR)0xCDCDCDCD)     // the debug heap fill
         BSAssertFail();
     Vector3 vTo = { PlaceOf(pTarget)->x, PlaceOf(pTarget)->y, PlaceOf(pTarget)->z };
     Vector3 vFrom = { PlaceOf(pObj)->x, PlaceOf(pObj)->y, PlaceOf(pObj)->z };
@@ -2436,12 +2467,12 @@ int __cdecl CheckSkillPreEngageCondition(int nEvent, CGObjChar* pChar, Skill::sS
         if ((WORD)pRow->Consume_HPRatio > 0)
         {
             DWORD& dwHP = pAction->pData->dwHPCost;
-            dwHP += pObj->GetCurHP() * (WORD)pRow->Consume_HPRatio / 100;
+            dwHP += SkillRatioCost(pObj->GetCurHP(), (WORD)pRow->Consume_HPRatio);
         }
         if ((WORD)pRow->Consume_MPRatio > 0)
         {
             DWORD& dwMP = pAction->pData->dwMPCost;
-            dwMP += pObj->GetCurMP() * (WORD)pRow->Consume_MPRatio / 100;
+            dwMP += SkillRatioCost(pObj->GetCurMP(), (WORD)pRow->Consume_MPRatio);
         }
         if (pObj->IsPC())
         {
@@ -2808,9 +2839,11 @@ void RefSkill::ParseParams()
     const DWORD* pPos = (const DWORD*)&SkillRow(this)->Param[1];
     g_nSkillParamCount = 1;
     g_pSkillParamPos = pPos;
-    do
+    const size_t nLimit = _countof(Param);
+    while (nCount < nLimit)
     {
         DWORD dwCode = *pPos;
+        const size_t nRemaining = nLimit - nCount;
         if (!dwCode)
         {
             ++pPos;
@@ -2818,25 +2851,23 @@ void RefSkill::ParseParams()
         }
         else if (dwCode == 'getv')
         {
+            if (nRemaining < 2)
+                break;
             const SKILL_GETV_DEF* pDef = FindGetvDef(pPos[1]);
             if (!pDef)
             {
-                // The unknown second value is logged (the binary logs the code 'getv' itself).
-                // As below, the unknown code is skipped.
                 LogPrintf(0x2000000, "unknown get param!!! [RefSkill ID: %d, ParamValue: %d]",
                           SkillRow(this)->ID, pPos[1]);
-                // nullsub_1 (ID, Basic_Name, *g_pSkillParamPos): the debug trace of the original.
-                BSAssertFail();
-                nCount = g_nSkillParamCount + 1;
-                pPos = g_pSkillParamPos + 1;
-                continue;
             }
-            SkillPtr(this, pDef->wOffset) = pPos + 1;
+            else
+                SkillPtr(this, pDef->wOffset) = pPos + 1;
             nCount += 2;
             pPos += 2;
         }
         else if (dwCode == 'efr')
         {
+            if (nRemaining < 7)
+                break;
             // The pointer goes to one of three places by the first value; seven DWORDs.
             ++pPos;
             ++nCount;
@@ -2857,33 +2888,23 @@ void RefSkill::ParseParams()
         }
         else if (dwCode == 'reqi' || dwCode == 'setv')
         {
+            const DWORD nFields = dwCode == 'reqi' ? 3 : 4;
+            if (nRemaining < nFields)
+                break;
             // Up to five of each: 'reqi' (three DWORDs) at +0x3A0, 'setv' (four) at +0x388.
-            ++pPos;
-            ++nCount;
-            g_nSkillParamCount = nCount;
-            g_pSkillParamPos = pPos;
             const DWORD** ppSlot = FindFreeSlot(this, dwCode == 'reqi' ? 0x3A0 : 0x388);
-            if (!ppSlot)
-            {
-                // nullsub_1 (ID, the first value): the debug trace of the original.
-                BSAssertFail();
-                return;
-            }
-            *ppSlot = pPos;
-            if (dwCode == 'reqi')
-            {
-                nCount += 2;
-                pPos += 2;
-            }
+            if (ppSlot)
+                *ppSlot = pPos + 1;
             else
-            {
-                nCount += 3;
-                pPos += 3;
-            }
+                LogPrintf(0x2000000, "RefSkill parameter slot limit: skill=%d parameter=%u", ID, dwCode);
+            nCount += nFields;
+            pPos += nFields;
         }
         else if (dwCode == 'ssou')
         {
-            // The parse ends at the sound parameter.
+            // The terminal summon table has nine entries of four DWORDs each.
+            if (nRemaining < 37)
+                break;
             ++pPos;
             g_nSkillParamCount = nCount + 1;
             g_pSkillParamPos = pPos;
@@ -2895,18 +2916,15 @@ void RefSkill::ParseParams()
             const SKILL_PARAM_DEF* pDef = FindParamDef(dwCode);
             if (!pDef)
             {
-                // The unknown code (one DWORD) is skipped; the original takes the count and the
-                // position back from the globals that still hold it and parses it for ever.
                 LogPrintf(0x2000000, "unknown skill param!!! [RefSkill ID: %d, ParamValue: %d]",
                           SkillRow(this)->ID, dwCode);
-                // nullsub_1 (ID, Basic_Name, g_nSkillParamCount + 1, *g_pSkillParamPos): the
-                // debug trace of the original.
-                BSAssertFail();
-                nCount = g_nSkillParamCount + 1;
-                pPos = g_pSkillParamPos + 1;
+                ++nCount;
+                ++pPos;
                 continue;
             }
-            DWORD* pValue = (DWORD*)(pPos + 1);
+            if (nRemaining < pDef->byCount)
+                break;
+            DWORD* pValue = const_cast<DWORD*>(nRemaining == 1 ? pPos : pPos + 1);
             SkillPtr(this, pDef->wOffset) = pValue;
             if (pDef->byKind == SKILLPARAM_FLAGS)
             {
@@ -2927,7 +2945,9 @@ void RefSkill::ParseParams()
         }
         g_pSkillParamPos = pPos;
         g_nSkillParamCount = nCount;
-    } while (nCount < 50);
+    }
+    if (nCount < nLimit)
+        LogPrintf(0x2000000, "RefSkill parameter truncated: skill=%d column=Param%u", ID, nCount + 1);
 }
 
 // sub_5874D0

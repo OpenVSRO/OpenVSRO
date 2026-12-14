@@ -68,11 +68,11 @@ private:
     CNIFMultiLetterSlot& operator=(const CNIFMultiLetterSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFMultiLetterSlot) == 0x4F4);
-C_ASSERT(offsetof(CNIFMultiLetterSlot, m_dwRecipientId) == 0x4E4);
-C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pCheck)        == 0x4E8);
-C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pKindredIcon)  == 0x4EC);
-C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pName)         == 0x4F0);
+C_ASSERT(sizeof(CNIFMultiLetterSlot) == (sizeof(void*) == 8 ? 1440 : 0x4F4));
+C_ASSERT(offsetof(CNIFMultiLetterSlot, m_dwRecipientId) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
+C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pCheck) == (sizeof(void*) == 8 ? 1416 : 0x4E8));
+C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pKindredIcon) == (sizeof(void*) == 8 ? 1424 : 0x4EC));
+C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pName) == (sizeof(void*) == 8 ? 1432 : 0x4F0));
 
 // 0x00EE88D0: the CNIFMultiLetterSlot runtime-class record (defined in CNIFMultiLetterSlot.cpp).
 extern SGWndRuntimeClass g_CNIFMultiLetterSlotRuntimeClass;

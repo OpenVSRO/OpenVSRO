@@ -12,4 +12,4 @@ public:
     }
 };
 
-C_ASSERT(sizeof(UIU) == 0x28);
+C_ASSERT(sizeof(UIU) == (sizeof(void*) == 8 ? 56 : 0x28));

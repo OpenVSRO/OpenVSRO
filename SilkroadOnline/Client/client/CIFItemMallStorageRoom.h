@@ -72,14 +72,14 @@ private:
     CIFItemMallStorageRoom& operator=(const CIFItemMallStorageRoom&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallStorageRoom) == 0x39C);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_nMaxPage)     == 0x36C);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_nPage)        == 0x370);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl11)   == 0x374);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pPageLabel)   == 0x378);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl13)   == 0x37C);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl14)   == 0x380);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_apExpandBars) == 0x384);
+C_ASSERT(sizeof(CIFItemMallStorageRoom) == (sizeof(void*) == 8 ? 1096 : 0x39C));
+C_ASSERT(offsetof(CIFItemMallStorageRoom, m_nMaxPage) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFItemMallStorageRoom, m_nPage) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl11) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pPageLabel) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl13) == (sizeof(void*) == 8 ? 1032 : 0x37C));
+C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl14) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFItemMallStorageRoom, m_apExpandBars) == (sizeof(void*) == 8 ? 1048 : 0x384));
 
 // 0x00EEC528: the CIFItemMallStorageRoom runtime-class record (defined in CIFItemMallStorageRoom.cpp).
 extern SGWndRuntimeClass g_CIFItemMallStorageRoomRuntimeClass;

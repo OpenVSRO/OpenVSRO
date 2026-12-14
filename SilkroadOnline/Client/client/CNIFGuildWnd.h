@@ -51,7 +51,7 @@ public:
     // slot 23 (0x5BB150): on show, refresh every page, centre the window (CenterNifWnd(176)), hide the
     // member buttons while the grant-power panel is open and bring the window to the front; then
     // CNIFWnd::SetVisible.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 36 (0x5B8740): the wheel scrolls the member list by one step and refills the rows; handled.
     virtual int OnMouseWheel(int nKeys, int nDelta, int x, int y);
     // slot 43 (0x5B4CC0): back to the guild view, hide; 1.
@@ -234,22 +234,22 @@ private:
     CNIFGuildWnd& operator=(const CNIFGuildWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFGuildWnd) == 0x840);
-C_ASSERT(offsetof(CNIFGuildWnd, m_nTab)               == 0x798);
-C_ASSERT(offsetof(CNIFGuildWnd, m_dwSelectedMemberId) == 0x79C);
-C_ASSERT(offsetof(CNIFGuildWnd, m_bySortMode)         == 0x7A0);
-C_ASSERT(offsetof(CNIFGuildWnd, m_byNameColumnCycle)  == 0x7A3);
-C_ASSERT(offsetof(CNIFGuildWnd, m_pCommunityView)     == 0x7A4);
-C_ASSERT(offsetof(CNIFGuildWnd, m_pPointGauge)        == 0x7B0);
-C_ASSERT(offsetof(CNIFGuildWnd, m_pScrollBar)         == 0x7D0);
-C_ASSERT(offsetof(CNIFGuildWnd, m_apSortButton)       == 0x7D8);
-C_ASSERT(offsetof(CNIFGuildWnd, m_apMemberButton)     == 0x7E8);
-C_ASSERT(offsetof(CNIFGuildWnd, m_pNoticeWriteButton) == 0x7FC);
-C_ASSERT(offsetof(CNIFGuildWnd, m_pMsgBox)            == 0x800);
-C_ASSERT(offsetof(CNIFGuildWnd, m_vecSlots)           == 0x804);
-C_ASSERT(offsetof(CNIFGuildWnd, m_listSlots)          == 0x814);
-C_ASSERT(offsetof(CNIFGuildWnd, m_vecMemberIds)       == 0x820);
-C_ASSERT(offsetof(CNIFGuildWnd, m_vecSortedMemberIds) == 0x830);
+C_ASSERT(sizeof(CNIFGuildWnd) == (sizeof(void*) == 8 ? 2448 : 0x840));
+C_ASSERT(offsetof(CNIFGuildWnd, m_nTab) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFGuildWnd, m_dwSelectedMemberId) == (sizeof(void*) == 8 ? 2156 : 0x79C));
+C_ASSERT(offsetof(CNIFGuildWnd, m_bySortMode) == (sizeof(void*) == 8 ? 2160 : 0x7A0));
+C_ASSERT(offsetof(CNIFGuildWnd, m_byNameColumnCycle) == (sizeof(void*) == 8 ? 2163 : 0x7A3));
+C_ASSERT(offsetof(CNIFGuildWnd, m_pCommunityView) == (sizeof(void*) == 8 ? 2168 : 0x7A4));
+C_ASSERT(offsetof(CNIFGuildWnd, m_pPointGauge) == (sizeof(void*) == 8 ? 2192 : 0x7B0));
+C_ASSERT(offsetof(CNIFGuildWnd, m_pScrollBar) == (sizeof(void*) == 8 ? 2256 : 0x7D0));
+C_ASSERT(offsetof(CNIFGuildWnd, m_apSortButton) == (sizeof(void*) == 8 ? 2272 : 0x7D8));
+C_ASSERT(offsetof(CNIFGuildWnd, m_apMemberButton) == (sizeof(void*) == 8 ? 2304 : 0x7E8));
+C_ASSERT(offsetof(CNIFGuildWnd, m_pNoticeWriteButton) == (sizeof(void*) == 8 ? 2344 : 0x7FC));
+C_ASSERT(offsetof(CNIFGuildWnd, m_pMsgBox) == (sizeof(void*) == 8 ? 2352 : 0x800));
+C_ASSERT(offsetof(CNIFGuildWnd, m_vecSlots) == (sizeof(void*) == 8 ? 2360 : 0x804));
+C_ASSERT(offsetof(CNIFGuildWnd, m_listSlots) == (sizeof(void*) == 8 ? 2384 : 0x814));
+C_ASSERT(offsetof(CNIFGuildWnd, m_vecMemberIds) == (sizeof(void*) == 8 ? 2400 : 0x820));
+C_ASSERT(offsetof(CNIFGuildWnd, m_vecSortedMemberIds) == (sizeof(void*) == 8 ? 2424 : 0x830));
 
 // 0x00EE8750: the CNIFGuildWnd runtime-class record (defined in CNIFGuildWnd.cpp).
 extern SGWndRuntimeClass g_CNIFGuildWndRuntimeClass;

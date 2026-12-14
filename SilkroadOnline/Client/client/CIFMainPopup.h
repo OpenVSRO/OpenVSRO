@@ -85,7 +85,7 @@ public:
     // slot 13 (0x6A1C60): CIFFrame's draw (thunk).
     virtual int DispatchEnabledPhases();
     // slot 23 (0x6A2390): showing switches to the panel shown last; hiding hides every panel.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6A1BC0
@@ -148,14 +148,14 @@ private:
     CIFMainPopup& operator=(const CIFMainPopup&); // not defined
 };
 
-C_ASSERT(sizeof(CIFMainPopup) == 0x800);
-C_ASSERT(offsetof(CIFMainPopup, m_pInventory)         == 0x7BC);
-C_ASSERT(offsetof(CIFMainPopup, m_pEquipment)         == 0x7C0);
-C_ASSERT(offsetof(CIFMainPopup, m_pSkillWnd)          == 0x7C4);
-C_ASSERT(offsetof(CIFMainPopup, m_pApprenticeShipWnd) == 0x7D8);
-C_ASSERT(offsetof(CIFMainPopup, m_pInventoryTab)      == 0x7DC);
-C_ASSERT(offsetof(CIFMainPopup, m_pSeparator)         == 0x7F8);
-C_ASSERT(offsetof(CIFMainPopup, m_nShownPanel)        == 0x7FC);
+C_ASSERT(sizeof(CIFMainPopup) == (sizeof(void*) == 8 ? 2328 : 0x800));
+C_ASSERT(offsetof(CIFMainPopup, m_pInventory) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFMainPopup, m_pEquipment) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFMainPopup, m_pSkillWnd) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
+C_ASSERT(offsetof(CIFMainPopup, m_pApprenticeShipWnd) == (sizeof(void*) == 8 ? 2248 : 0x7D8));
+C_ASSERT(offsetof(CIFMainPopup, m_pInventoryTab) == (sizeof(void*) == 8 ? 2256 : 0x7DC));
+C_ASSERT(offsetof(CIFMainPopup, m_pSeparator) == (sizeof(void*) == 8 ? 2312 : 0x7F8));
+C_ASSERT(offsetof(CIFMainPopup, m_nShownPanel) == (sizeof(void*) == 8 ? 2320 : 0x7FC));
 
 // 0x00EEA6DC: the CIFMainPopup runtime-class record (defined in CIFMainPopup.cpp).
 extern SGWndRuntimeClass g_CIFMainPopupRuntimeClass;

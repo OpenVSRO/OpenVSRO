@@ -76,7 +76,7 @@ private:
     int GetStoneAttrIndex();
 };
 
-C_ASSERT(sizeof(CEnchant_EnchantAttrStone) == 0x44);
+C_ASSERT(sizeof(CEnchant_EnchantAttrStone) == (sizeof(void*) == 8 ? 136 : 0x44));
 
 // ---------------------------------------------------------------------------------------------
 // CEnchant_EnchantMagicStone (vftable 0xAF68C4, 0x44; ctor sub_503600): the magic stone.
@@ -105,7 +105,7 @@ public:
     virtual WORD BlessItem(DWORD* pdwFlags);                                // 9
 };
 
-C_ASSERT(sizeof(CEnchant_EnchantMagicStone) == 0x44);
+C_ASSERT(sizeof(CEnchant_EnchantMagicStone) == (sizeof(void*) == 8 ? 136 : 0x44));
 
 // ---------------------------------------------------------------------------------------------
 // CEnchant_EnchantAvatarItem (vftable 0xAF68FC, 15 slots, 0x60): the avatar enchantment.
@@ -137,4 +137,4 @@ public:
     std::string m_strText;          // +44
 };
 
-C_ASSERT(sizeof(CEnchant_EnchantAvatarItem) == 0x60);
+C_ASSERT(sizeof(CEnchant_EnchantAvatarItem) == (sizeof(void*) == 8 ? 168 : 0x60));

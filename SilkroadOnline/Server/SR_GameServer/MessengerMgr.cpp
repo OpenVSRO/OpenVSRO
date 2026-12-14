@@ -783,7 +783,7 @@ WORD CMessengerMgr::RequestRemoveFriend(CGObjPC* pPC, DWORD dwFriendCharID)
         return MESSENGER_ERROR_NO_MESSENGER;
     if (!pMessenger->FindFriend(dwFriendCharID))
         return 3;
-    return SendJob(pPC, 2, (const void*)dwFriendCharID, NULL) ? 1 : 2;
+    return SendJob(pPC, 2, (const void*)(DWORD_PTR)dwFriendCharID, NULL) ? 1 : 2;
 }
 
 // sub_5D7890

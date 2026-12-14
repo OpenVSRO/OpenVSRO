@@ -134,7 +134,7 @@ void* CIFOption::GetSharedDispatchMetadata()
 // slot 4 (0x6EE280)
 int CIFOption::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const INT_PTR nId = reinterpret_cast<INT_PTR>(pId);
     for ( int nTab = 0; nTab < TAB_COUNT; ++nTab )
     {
         if ( nId == CONTROL_TAB_FIRST + nTab )
@@ -144,7 +144,7 @@ int CIFOption::ReturnMinusOneForArgument(void* pId)
 }
 
 // slot 23 (0x6EE330)
-int CIFOption::SetVisible(unsigned char bVisible)
+INT_PTR CIFOption::SetVisible(unsigned char bVisible)
 {
     const int nResult = CIFWnd::SetVisible(bVisible);
     if ( !bVisible )

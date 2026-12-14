@@ -17,5 +17,5 @@ public:
     DWORD m_dwId;                           // +0x0C
 };
 
-C_ASSERT(offsetof(SC_TextBoxAniRelease, m_dwId) == 0x0C);
-C_ASSERT(sizeof(SC_TextBoxAniRelease) == 0x10);
+C_ASSERT(offsetof(SC_TextBoxAniRelease, m_dwId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(sizeof(SC_TextBoxAniRelease) == (sizeof(void*) == 8 ? 32 : 0x10));

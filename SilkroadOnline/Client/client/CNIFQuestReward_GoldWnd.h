@@ -89,11 +89,11 @@ public:
 };
 
 C_ASSERT(sizeof(CNIFQuestReward_GoldWnd::SReward) == 0x28);
-C_ASSERT(sizeof(CNIFQuestReward_GoldWnd) == 0x374);
-C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_vecSlots)   == 0x348);
-C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_mapRewards) == 0x358);
-C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_listSlots)  == 0x364);
-C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_pScrollBar) == 0x370);
+C_ASSERT(sizeof(CNIFQuestReward_GoldWnd) == (sizeof(void*) == 8 ? 1032 : 0x374));
+C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_vecSlots) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_mapRewards) == (sizeof(void*) == 8 ? 992 : 0x358));
+C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_listSlots) == (sizeof(void*) == 8 ? 1008 : 0x364));
+C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_pScrollBar) == (sizeof(void*) == 8 ? 1024 : 0x370));
 
 // 0x00EE9218: the CNIFQuestReward_GoldWnd runtime-class record (defined in CNIFQuestReward_GoldWnd.cpp).
 struct SGWndRuntimeClass;

@@ -28,11 +28,11 @@ struct SObjectString
 
 #pragma pack(pop)
 
-C_ASSERT(offsetof(SObjectString, dwValue1C) == 0x1C);
-C_ASSERT(offsetof(SObjectString, wRegionId) == 0x20);
-C_ASSERT(offsetof(SObjectString, dwValue22) == 0x22);
-C_ASSERT(offsetof(SObjectString, dwValue26) == 0x26);
-C_ASSERT(offsetof(SObjectString, dwValue2A) == 0x2A);
-C_ASSERT(offsetof(SObjectString, fValue2E)  == 0x2E);
-C_ASSERT(offsetof(SObjectString, w32)       == 0x32);
-C_ASSERT(sizeof(SObjectString) == 52);
+C_ASSERT(offsetof(SObjectString, dwValue1C) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SObjectString, wRegionId) == (sizeof(void*) == 8 ? 36 : 0x20));
+C_ASSERT(offsetof(SObjectString, dwValue22) == (sizeof(void*) == 8 ? 38 : 0x22));
+C_ASSERT(offsetof(SObjectString, dwValue26) == (sizeof(void*) == 8 ? 42 : 0x26));
+C_ASSERT(offsetof(SObjectString, dwValue2A) == (sizeof(void*) == 8 ? 46 : 0x2A));
+C_ASSERT(offsetof(SObjectString, fValue2E) == (sizeof(void*) == 8 ? 50 : 0x2E));
+C_ASSERT(offsetof(SObjectString, w32) == (sizeof(void*) == 8 ? 54 : 0x32));
+C_ASSERT(sizeof(SObjectString) == (sizeof(void*) == 8 ? 56 : 52));

@@ -39,13 +39,13 @@ public:
     float m_fFadeOutSec;                    // +0x20
 };
 
-C_ASSERT(offsetof(SC_Lighting, m_fDurationSec) == 0x0C);
-C_ASSERT(offsetof(SC_Lighting, m_byAlpha) == 0x10);
-C_ASSERT(offsetof(SC_Lighting, m_byRed) == 0x11);
-C_ASSERT(offsetof(SC_Lighting, m_byGreen) == 0x12);
-C_ASSERT(offsetof(SC_Lighting, m_byBlue) == 0x13);
-C_ASSERT(offsetof(SC_Lighting, m_byMode) == 0x14);
-C_ASSERT(offsetof(SC_Lighting, m_fFadeInSec) == 0x18);
-C_ASSERT(offsetof(SC_Lighting, m_fHoldSec) == 0x1C);
-C_ASSERT(offsetof(SC_Lighting, m_fFadeOutSec) == 0x20);
-C_ASSERT(sizeof(SC_Lighting) == 0x24);
+C_ASSERT(offsetof(SC_Lighting, m_fDurationSec) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_Lighting, m_byAlpha) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_Lighting, m_byRed) == (sizeof(void*) == 8 ? 29 : 0x11));
+C_ASSERT(offsetof(SC_Lighting, m_byGreen) == (sizeof(void*) == 8 ? 30 : 0x12));
+C_ASSERT(offsetof(SC_Lighting, m_byBlue) == (sizeof(void*) == 8 ? 31 : 0x13));
+C_ASSERT(offsetof(SC_Lighting, m_byMode) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_Lighting, m_fFadeInSec) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(offsetof(SC_Lighting, m_fHoldSec) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SC_Lighting, m_fFadeOutSec) == (sizeof(void*) == 8 ? 44 : 0x20));
+C_ASSERT(sizeof(SC_Lighting) == (sizeof(void*) == 8 ? 48 : 0x24));

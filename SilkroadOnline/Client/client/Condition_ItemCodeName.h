@@ -20,5 +20,5 @@ struct CharacterVisualChange::Condition_ItemCodeName : public CharacterVisualCha
     DWORD m_dwItemId;   // +0x0C  resolved ref-object (item) id
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_ItemCodeName)              == 0x10);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_ItemCodeName, m_dwItemId) == 0x0C);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_ItemCodeName) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_ItemCodeName, m_dwItemId) == (sizeof(void*) == 8 ? 16 : 0x0C));

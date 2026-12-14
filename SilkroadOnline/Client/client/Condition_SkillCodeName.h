@@ -33,8 +33,8 @@ struct CharacterVisualChange::Condition_SkillCodeName : public CharacterVisualCh
     static int ApplyVisualResource(CICharactor* pChar, int nResourceId);
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_SkillCodeName)                 == 0x1C);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwFlag)     == 0x0C);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwVisualId) == 0x10);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwSkillId)  == 0x14);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwResourceId) == 0x18);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_SkillCodeName) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwFlag) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwVisualId) == (sizeof(void*) == 8 ? 20 : 0x10));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwSkillId) == (sizeof(void*) == 8 ? 24 : 0x14));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwResourceId) == (sizeof(void*) == 8 ? 28 : 0x18));

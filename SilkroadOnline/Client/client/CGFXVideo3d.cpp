@@ -509,7 +509,8 @@ bool CGFXVideo3d::BeginScene()
     if (!CheckDeviceState())
         return false;
 
-    DWORD dwClearFlags = m_bClearTarget ? (D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER) : D3DCLEAR_ZBUFFER;
+    // Each presented frame owns its color and depth buffers.
+    const DWORD dwClearFlags = D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER;
     m_pd3dDevice->Clear(0, NULL, dwClearFlags, m_dwClearColor, 1.0f, 0);
     if (FAILED(m_pd3dDevice->BeginScene()))
         return false;

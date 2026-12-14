@@ -188,9 +188,8 @@ int CGObjCOS::CalcInventorySize(BYTE byOwnerLevel)
     return nSize;
 }
 
-int CGObjCOS::CreateInventory(DWORD dwArg1)
+int CGObjCOS::CreateInventory(CharData* pData)
 {
-    CharData* pData = (CharData*)dwArg1;
     const RefObjChar* pRef = (const RefObjChar*)m_pRecord->m_pRefObj;
     int nCapacity = pRef->InventorySize;
     if (!nCapacity)
@@ -425,7 +424,7 @@ WORD CGObjCOS::OnOwnerCommand(CMsg* pMsg)
             if (pTarget->IsCOS() == 1)
                 pTarget = ((CGObjCOS*)pTarget)->m_pOwner;
             DWORD dwError = 0x3009;
-            if (!CheckAttackable((int)pTarget, 0, (int)&dwError))
+            if (!CheckAttackable(reinterpret_cast<INT_PTR>(pTarget), 0, reinterpret_cast<INT_PTR>(&dwError)))
             {
                 SendCommandError(this, 2, (WORD)dwError);
                 return 3;
@@ -552,7 +551,7 @@ int CGObjCOS::IsThiefSideJob()
     return m_pOwner->IsThiefSideJob();
 }
 
-int CGObjCOS::IsJobEnemy(DWORD dwArg1)
+int CGObjCOS::IsJobEnemy(DWORD_PTR dwArg1)
 {
     if (!m_pOwner)
         BSAssertFail();
@@ -628,7 +627,7 @@ int CGObjCOS::MoveBy(const Vector3* pStep)
         place.x = cur.x;
         place.y = cur.y;
         place.z = cur.z;
-        if (m_pOwner->vf392((DWORD)pStep) == 1)
+        if (m_pOwner->vf392(pStep) == 1)
             nResult = m_pOwner->MoveToPlace(place, 0);
     }
     return nResult;

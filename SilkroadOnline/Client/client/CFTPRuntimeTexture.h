@@ -27,7 +27,7 @@ public:
     DWORD   m_dwTimeoutMs; // +0x78 ms left before the download is requested again (UpdateAsyncObjects 0x4FFB50)
 };
 
-C_ASSERT(sizeof(CFTPRuntimeTexture) == 0x7C);
-C_ASSERT(offsetof(CFTPRuntimeTexture, m_strName) == 0x58);
-C_ASSERT(offsetof(CFTPRuntimeTexture, m_dwParam) == 0x74);
-C_ASSERT(offsetof(CFTPRuntimeTexture, m_dwTimeoutMs) == 0x78);
+C_ASSERT(sizeof(CFTPRuntimeTexture) == (sizeof(void*) == 8 ? 176 : 0x7C));
+C_ASSERT(offsetof(CFTPRuntimeTexture, m_strName) == (sizeof(void*) == 8 ? 136 : 0x58));
+C_ASSERT(offsetof(CFTPRuntimeTexture, m_dwParam) == (sizeof(void*) == 8 ? 168 : 0x74));
+C_ASSERT(offsetof(CFTPRuntimeTexture, m_dwTimeoutMs) == (sizeof(void*) == 8 ? 172 : 0x78));

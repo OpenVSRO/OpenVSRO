@@ -19,8 +19,8 @@ struct STeleportBuildingRecord : public SObjectDefinition
                                 //      until Parse), no consumer reads it
 };
 
-C_ASSERT(FIELD_OFFSET(STeleportBuildingRecord, dwTeleportParam) == 0x1C0);
-C_ASSERT(sizeof(STeleportBuildingRecord) == 0x1C8);
+C_ASSERT(FIELD_OFFSET(STeleportBuildingRecord, dwTeleportParam) == (sizeof(void*) == 8 ? 504 : 0x1C0));
+C_ASSERT(sizeof(STeleportBuildingRecord) == (sizeof(void*) == 8 ? 512 : 0x1C8));
 
 class CTeleportBuilding
 {
@@ -44,4 +44,4 @@ public:
 };
 
 C_ASSERT(FIELD_OFFSET(CTeleportBuilding, m_record) == 0x08);
-C_ASSERT(sizeof(CTeleportBuilding) == 0x1D0);
+C_ASSERT(sizeof(CTeleportBuilding) == (sizeof(void*) == 8 ? 520 : 0x1D0));

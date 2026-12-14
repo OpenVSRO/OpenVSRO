@@ -48,7 +48,7 @@ public:
     // 0xC801F0: ensure a palette exists for `id` (creating + initializing one from the geometry's
     // resource descriptor if absent), then create/find the "!prog_modset" set and attach the program
     // modifier described by `param`. Returns the set (NULL only when the geometry is absent).
-    CRTModSet* CreateProgramModifier(DWORD id, DWORD param);
+    CRTModSet* CreateProgramModifier(DWORD id, DWORD_PTR param);
 
     // 0xC7DB00: if the "!prog_modset" set of palette `id` carries more than one modifier, remove just
     // this program's modifier and return nonzero; if it carries the last one, drop the whole set and
@@ -65,9 +65,9 @@ public:
     LMap<DWORD, CRTModPalette*>::Type       m_palettes;  // +0x08  resource id -> palette (owned, pool-deleted)
 };
 
-C_ASSERT(sizeof(CFxModManager) == 0x14);
-C_ASSERT(offsetof(CFxModManager, m_pOwner)   == 0x04);
-C_ASSERT(offsetof(CFxModManager, m_palettes) == 0x08);
+C_ASSERT(sizeof(CFxModManager) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(CFxModManager, m_pOwner) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CFxModManager, m_palettes) == (sizeof(void*) == 8 ? 16 : 0x08));
 
 class CRTMod;
 struct IModData;

@@ -1905,12 +1905,12 @@ BOOL CArchitectureView::LaunchPendingGameServers()
 // manager, register / unregister with the JIDs of SuspectedUserJID.txt to every shard.
 void CArchitectureView::SuspectedUser(WORD wShardManagerID, DWORD dwCommand)
 {
-    CMsg* pMsg = g_pSMNet->AllocMsg(SC_OP_SUSPECTED_USER_REQ);
-    if (!pMsg)
-        return;
-    *pMsg << dwCommand;
     if (dwCommand == SC_SUSPECTED_USER_SHOW)
     {
+        CMsg* pMsg = g_pSMNet->AllocMsg(SC_OP_SUSPECTED_USER_REQ);
+        if (!pMsg)
+            return;
+        *pMsg << dwCommand;
         if (!wShardManagerID)
         {
             g_pSMNet->ReleaseMsg(pMsg);
@@ -1944,26 +1944,26 @@ void CArchitectureView::SuspectedUser(WORD wShardManagerID, DWORD dwCommand)
     if (fopen_s(&fp, s_szSuspectedUserFile, "r"))
     {
         SMLog(SM_LOG_FATAL, "Cannot find %s file!", s_szSuspectedUserFile);
+        return;
     }
-    else
+    // 0x7203 adds a manager ID and opcode before the command/count pair.
+    const size_t maxCount = (MSG_INLINE_BUF_SIZE - MSG_HEADER_SIZE -
+                             2 * sizeof(WORD) - 2 * sizeof(DWORD)) / sizeof(DWORD);
+    int nRead;
+    while ((nRead = fscanf_s(fp, "%lu", &dwJID)) == 1 && vecJID.size() < maxCount)
+        vecJID.push_back(dwJID);
+    bool readFailed = ferror(fp) != 0;
+    fclose(fp);
+    if (readFailed || nRead != EOF || vecJID.empty())
     {
-        while (fscanf_s(fp, "%d\r\n", &dwJID) != EOF)
-            vecJID.push_back(dwJID);
-        fclose(fp);
+        SMLog(SM_LOG_FATAL, "Invalid or oversized %s file!", s_szSuspectedUserFile);
+        return;
     }
     DWORD dwCount = (DWORD)vecJID.size();
-    *pMsg << dwCount;
-    for (DWORD i = 0; i < dwCount; ++i)
-    {
-        dwJID = vecJID[i];
-        *pMsg << dwJID;
-    }
     CertShardList* pShardList = g_pSMArch->GetShardList();
     if (!pShardList)
     {
-        g_pSMNet->ReleaseMsg(pMsg);
-        // BUG(SMCSC-002): the opcode is read from the released message.
-        SMLog(SM_LOG_FATAL, "Shard list is NULL. Msg ID : %d", pMsg->GetOpcode());
+        SMLog(SM_LOG_FATAL, "Shard list is NULL. Msg ID : %d", SC_OP_SUSPECTED_USER_REQ);
         return;
     }
     for (CertShardList::iterator it = pShardList->begin(); it != pShardList->end(); ++it)
@@ -1971,24 +1971,29 @@ void CArchitectureView::SuspectedUser(WORD wShardManagerID, DWORD dwCommand)
         CERT_SHARD* pShard = *it;
         if (!pShard)
         {
-            g_pSMNet->ReleaseMsg(pMsg);
-            SMLog(SM_LOG_FATAL, "Shard is NULL. Msg ID : %d", pMsg->GetOpcode());
+            SMLog(SM_LOG_FATAL, "Shard is NULL. Msg ID : %d", SC_OP_SUSPECTED_USER_REQ);
             return;
         }
         SERVER_BODY* pManager = g_pSMArch->FindServerBody(pShard->wManagerID);
         if (!pManager)
         {
-            g_pSMNet->ReleaseMsg(pMsg);
-            // BUG(SMCSC-002): the body ID is read from the NULL body (access violation).
-            SMLog(SM_LOG_FATAL, "[ %d ]ServerBody is NULL. Msg ID : %d", pManager->wID,
-                  pMsg->GetOpcode());
+            SMLog(SM_LOG_FATAL, "[ %d ]ServerBody is NULL. Msg ID : %d", pShard->wManagerID,
+                  SC_OP_SUSPECTED_USER_REQ);
             return;
         }
-        // BUG(SMCSC-002): SendMsgToShardManager releases the message; the next shard gets the
-        // released one. With no shard manager up the message is never released.
         if (pManager->nState == SC_BODY_STATE_STANDBY ||
             pManager->nState == SC_BODY_STATE_OPERATING)
+        {
+            // SendMsgToShardManager consumes the message on every path.
+            CMsg* pMsg = g_pSMNet->AllocMsg(SC_OP_SUSPECTED_USER_REQ);
+            if (!pMsg)
+                return;
+            *pMsg << dwCommand;
+            *pMsg << dwCount;
+            for (DWORD i = 0; i < dwCount; ++i)
+                *pMsg << vecJID[i];
             g_pSMNet->SendMsgToShardManager(pManager->wShardID, pMsg);
+        }
     }
 }
 

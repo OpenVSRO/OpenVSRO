@@ -79,8 +79,8 @@ private:
     CIFCameraDataMainWnd& operator=(const CIFCameraDataMainWnd&); // not defined
 };
 
-C_ASSERT(offsetof(CIFCameraDataMainWnd, m_pCameraObject) == 0x36C);
-C_ASSERT(sizeof(CIFCameraDataMainWnd) == 0x370);
+C_ASSERT(offsetof(CIFCameraDataMainWnd, m_pCameraObject) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(sizeof(CIFCameraDataMainWnd) == (sizeof(void*) == 8 ? 1016 : 0x370));
 
 // 0x00EE77F8: the CIFCameraDataMainWnd runtime-class record (defined in CIFCameraDataMainWnd.cpp).
 extern SGWndRuntimeClass g_CIFCameraDataMainWndRuntimeClass;

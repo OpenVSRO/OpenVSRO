@@ -33,7 +33,7 @@ public:
     virtual char OnCreate(int nParam);
     // slot 23 (0x704100): hiding the window also closes the fortress windows (300..304), the windows
     // 185 / 186, the trade information window (159) and the NIF interface 214; then CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 43 (0x7040B0): while the talk panel is shown the server is told the talk ended (request
     // 0x7046 must be free; otherwise the window stays open, AL=0); then CIFWnd::CloseWindow.
     virtual char CloseWindow();
@@ -101,12 +101,12 @@ private:
     CIF_NPCWindow& operator=(const CIF_NPCWindow&); // not defined
 };
 
-C_ASSERT(sizeof(CIF_NPCWindow) == 0x7D8);
-C_ASSERT(offsetof(CIF_NPCWindow, m_nWindowMode)    == 0x7BC);
-C_ASSERT(offsetof(CIF_NPCWindow, m_dwNpcRefObjId)  == 0x7C0);
-C_ASSERT(offsetof(CIF_NPCWindow, m_dwNpcUniqueId)  == 0x7C4);
-C_ASSERT(offsetof(CIF_NPCWindow, m_pTalk)          == 0x7C8);
-C_ASSERT(offsetof(CIF_NPCWindow, m_mapStorageWnds) == 0x7CC);
+C_ASSERT(sizeof(CIF_NPCWindow) == (sizeof(void*) == 8 ? 2232 : 0x7D8));
+C_ASSERT(offsetof(CIF_NPCWindow, m_nWindowMode) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIF_NPCWindow, m_dwNpcRefObjId) == (sizeof(void*) == 8 ? 2196 : 0x7C0));
+C_ASSERT(offsetof(CIF_NPCWindow, m_dwNpcUniqueId) == (sizeof(void*) == 8 ? 2200 : 0x7C4));
+C_ASSERT(offsetof(CIF_NPCWindow, m_pTalk) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIF_NPCWindow, m_mapStorageWnds) == (sizeof(void*) == 8 ? 2216 : 0x7CC));
 
 // 0x00EEB1BC: the CIF_NPCWindow runtime-class record (defined in CIF_NPCWindow.cpp).
 extern SGWndRuntimeClass g_CIF_NPCWindowRuntimeClass;

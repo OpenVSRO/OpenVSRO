@@ -1,4 +1,5 @@
 #include "ServerArchitectureView.h"
+#include "project/server_workspace.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -85,10 +86,10 @@ void ArchView_ClampRectOnMove(const RECT* pObstacle, RECT* pMoved, const RECT* p
 
 CServerArchitectureView::CServerArchitectureView()
 {
-    m_nNodeWidth = 32;
-    m_nNodeHeight = 32;
-    m_nGapX = 100;
-    m_nGapY = 32;
+    m_nNodeWidth = 184;
+    m_nNodeHeight = 70;
+    m_nGapX = 64;
+    m_nGapY = 24;
     m_bShowCert = false;
     m_bShowCord = true;
     m_bShowName = true;
@@ -139,15 +140,16 @@ bool CServerArchitectureView::Create(HINSTANCE hInstance, HWND hParent, RECT rc,
     InsertMsgHandler(WM_SERVER_ARCH_LOADED, &CServerArchitectureView::OnArchLoaded);
     InsertMsgHandler(WM_SERVER_CORD_CHANGED, &CServerArchitectureView::OnCordChanged);
     InsertMsgHandler(WM_SERVER_BODY_CHANGED, &CServerArchitectureView::OnBodyChanged);
-    Show(SW_SHOW);
-    Update();
-
     HDC hDC = GetDC(m_hWnd);
+    if (!hDC)
+        return false;
     m_hMemDC = CreateCompatibleDC(hDC);
-    m_hMemBitmap = CreateCompatibleBitmap(hDC, GetSystemMetrics(SM_CXSCREEN),
-                                          GetSystemMetrics(SM_CYSCREEN));
-    SelectObject(m_hMemDC, m_hMemBitmap);
+    m_hMemBitmap = CreateCompatibleBitmap(hDC, GetSystemMetrics(SM_CXFULLSCREEN),
+                                          GetSystemMetrics(SM_CYFULLSCREEN));
+    bool bReady = m_hMemDC && m_hMemBitmap && SelectObject(m_hMemDC, m_hMemBitmap);
     ReleaseDC(m_hWnd, hDC);
+    if (!bReady)
+        return false;
 
     HMODULE hRes = g_hServerFrameworkRes;
     m_ahStateIcon[0] = LoadIconA(hRes, MAKEINTRESOURCEA(IDI_ARCH_STATE0));
@@ -166,6 +168,8 @@ bool CServerArchitectureView::Create(HINSTANCE hInstance, HWND hParent, RECT rc,
 #endif
     m_hOverlayIcon = LoadIconA(g_hServerFrameworkRes, MAKEINTRESOURCEA(IDI_ARCH_OVERLAY));
     g_hServerArchView = m_hWnd;
+    Show(SW_SHOW);
+    Update();
     return true;
 }
 
@@ -175,24 +179,34 @@ bool CServerArchitectureView::Destroy()
     for (int i = 0; i < ARCH_VIEW_ICON_COUNT; ++i)
         m_ahStateIcon[i] = NULL;
     m_hOverlayIcon = NULL;
+    if (g_hServerArchView == m_hWnd)
+        g_hServerArchView = NULL;
     if (m_hMemDC)
-    {
         DeleteDC(m_hMemDC);
+    if (m_hMemBitmap)
         DeleteObject(m_hMemBitmap);
-    }
+    m_hMemDC = NULL;
+    m_hMemBitmap = NULL;
+    m_pRoot = NULL;
+    m_pSelected = NULL;
     m_mapNode.clear();
     m_mapCord.clear();
-    return DestroyWindowBase();
+    return m_hWnd && DestroyWindowBase();
 }
 
 LRESULT CServerArchitectureView::OnPaint(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
     PAINTSTRUCT ps;
     HDC hDC = BeginPaint(m_hWnd, &ps);
+    if (!m_hMemDC || !m_hMemBitmap)
+    {
+        EndPaint(m_hWnd, &ps);
+        return 0;
+    }
     RECT rcClient;
     GetClientRect(&rcClient);
-    COLORREF clrLine = GetSysColor(COLOR_3DFACE);
-    COLORREF clrFill = GetSysColor(COLOR_3DFACE);
+    COLORREF clrLine = ServerTheme::Panel();
+    COLORREF clrFill = ServerTheme::Panel();
     Gdi_DrawRectFillOutline(m_hMemDC, &rcClient, clrFill, clrLine);
 
     ArchViewNodeMap::iterator it;
@@ -210,7 +224,7 @@ LRESULT CServerArchitectureView::OnPaint(WPARAM /*wParam*/, LPARAM /*lParam*/)
         WorldToScreen(&ptTo, (pParent->rc.left + pParent->rc.right) / 2,
                       (pParent->rc.top + pParent->rc.bottom) / 2);
         SetBkMode(m_hMemDC, TRANSPARENT);
-        Gdi_DrawLine(m_hMemDC, 1, ptFrom.x, ptFrom.y, ptTo.x, ptTo.y, 0, PS_DASHDOTDOT);
+        Gdi_DrawLine(m_hMemDC, 1, ptFrom.x, ptFrom.y, ptTo.x, ptTo.y, ServerTheme::Border(), PS_DASHDOTDOT);
     }
 
     if (m_bShowCord)
@@ -246,48 +260,16 @@ LRESULT CServerArchitectureView::OnPaint(WPARAM /*wParam*/, LPARAM /*lParam*/)
 
 BOOL CServerArchitectureView::DrawNode(HDC hDC, ARCH_VIEW_ENTRY* pEntry)
 {
-    CGdiScopedArialFont font(hDC, 9);
-
-    RECT rc;
-    WorldRectToScreen(&rc, pEntry->rc.left, pEntry->rc.top, pEntry->rc.right, pEntry->rc.bottom);
-    // A state from another server outside the icons draws no icon.
-    if ((unsigned)pEntry->pBody->nState < _countof(m_ahStateIcon))
-        DrawIcon(hDC, rc.left, rc.top, m_ahStateIcon[pEntry->pBody->nState]);
-    if (pEntry->pParent)
-        DrawIcon(hDC, rc.right - 2, rc.top - 15, m_hOverlayIcon);
-
-    if (m_bShowName)
-    {
-        SERVER_BODY* pBody = pEntry->pBody;
-        HRESULT hr;
-        if (m_bShowDetail)
-            hr = StringCchPrintfA(s_szNodeLabel, sizeof(s_szNodeLabel), "%2d-%s (%s)-(%s)",
-                                  pBody->wID, pBody->pModule->szName,
-                                  pBody->pMachine->szPublicIP, pBody->pMachine->szPrivateIP);
-        else
-            hr = StringCchPrintfA(s_szNodeLabel, sizeof(s_szNodeLabel), "%2d-%s", pBody->wID,
-                                  pBody->pModule->szName);
-        if (hr != S_OK)
-            BSAssertFail();
-
-        SIZE size;
-        GetTextExtentPoint32A(hDC, s_szNodeLabel, (int)strlen(s_szNodeLabel), &size);
-        RECT rcText;
-        rcText.left = (rc.left + rc.right) / 2 - size.cx / 2;
-        rcText.top = rc.top + 34;
-        rcText.right = rcText.left + size.cx;
-        rcText.bottom = rc.top + 50;
-        RECT rcBox = rcText;
-        InflateRect(&rcBox, 4, 1);
-        if (g_pSelfBody == pEntry->pBody)
-            Gdi_DrawRectFillOutline(hDC, &rcBox, 0xFFFF, 0);
-        else
-            Gdi_DrawRectFillOutline(hDC, &rcBox, 0xFFFFFF, 0);
-        SetBkMode(hDC, TRANSPARENT);
-        SetTextColor(hDC, 0);
-        Gdi_DrawText(hDC, s_szNodeLabel, &rcText,
-                     DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOCLIP);
-    }
+    RECT rc;WorldRectToScreen(&rc,pEntry->rc.left,pEntry->rc.top,pEntry->rc.right,pEntry->rc.bottom);
+    Gdiplus::Graphics graphics(hDC);graphics.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+    graphics.SetTextRenderingHint(Gdiplus::TextRenderingHintClearTypeGridFit);
+    SERVER_BODY* body=pEntry->pBody;COLORREF status=body->nState>=3?RGB(29,187,138):ServerTheme::Muted();
+    ServerWorkspace::Rounded(graphics,(float)rc.left,(float)rc.top,(float)(rc.right-rc.left),(float)(rc.bottom-rc.top),ServerTheme::Panel(),body==g_pSelfBody?ServerTheme::Accent():ServerTheme::Border());
+    Gdiplus::SolidBrush dot(ServerWorkspace::Color(status));graphics.FillEllipse(&dot,(float)rc.left+13,(float)rc.top+18,6.0f,6.0f);
+    char name[96];sprintf_s(name,"%s",body->pModule?body->pModule->szName:"Server");
+    ServerWorkspace::Text(graphics,name,(float)rc.left+27,(float)rc.top+10,(float)(rc.right-rc.left)-34,24,12,ServerTheme::Text(),true);
+    char detail[128];sprintf_s(detail,"Body %u  /  Port %u",body->wID,body->wPort);
+    ServerWorkspace::Text(graphics,detail,(float)rc.left+13,(float)rc.top+41,(float)(rc.right-rc.left)-22,22,10,ServerTheme::Muted());
     return TRUE;
 }
 
@@ -312,9 +294,12 @@ void CServerArchitectureView::DrawLinks(HDC hDC)
         if (pCord->dwStatus >= _countof(g_aArchCordStyle))
             continue;
         const ARCH_CORD_STYLE* pStyle = &g_aArchCordStyle[pCord->dwStatus];
+        const COLORREF linkColors[] = { ServerTheme::Border(),ServerTheme::Muted(),
+            ServerTheme::Accent(),RGB(244,63,94),RGB(13,148,136) };
+        COLORREF linkColor=linkColors[pCord->dwStatus];
         if (m_bShowDetail)
         {
-            SetTextColor(hDC, pStyle->clr);
+            SetTextColor(hDC, linkColor);
             if (pCord->byPrivate)
                 Gdi_TextOutf(hDC, (ptFrom.x + ptTo.x) / 2, (ptFrom.y + ptTo.y) / 2, 0, "%02dP",
                              pCord->dwID);
@@ -322,7 +307,7 @@ void CServerArchitectureView::DrawLinks(HDC hDC)
                 Gdi_TextOutf(hDC, (ptFrom.x + ptTo.x) / 2, (ptFrom.y + ptTo.y) / 2, 0, "%02d",
                              pCord->dwID);
         }
-        Gdi_DrawLine(hDC, pStyle->nWidth, ptFrom.x, ptFrom.y, ptTo.x, ptTo.y, pStyle->clr,
+        Gdi_DrawLine(hDC, pStyle->nWidth, ptFrom.x, ptFrom.y, ptTo.x, ptTo.y, linkColor,
                      pStyle->nPenStyle);
     }
 }
@@ -339,8 +324,15 @@ bool CServerArchitectureView::RebuildTopology()
 {
     // Rebuilt from scratch: entries of removed bodies would point to freed records and the
     // child lists would grow on every rebuild.
+    m_pSelected = NULL;
+    m_pRoot = NULL;
+    m_bPanning = false;
+    if (GetCapture() == m_hWnd)
+        ReleaseCapture();
     m_mapNode.clear();
     m_mapCord.clear();
+    if (!g_pServerBodyList || !g_pServerCordList || !g_pSelfBody)
+        return false;
     ServerBodyList* pBodyList = g_pServerBodyList;
     for (ServerBodyList::iterator it = pBodyList->begin(); it != pBodyList->end(); ++it)
     {
@@ -348,7 +340,7 @@ bool CServerArchitectureView::RebuildTopology()
         ARCH_VIEW_ENTRY entry;
         entry.pBody = pBody;
         entry.dw20 = 0;
-        entry.pParent = (ARCH_VIEW_ENTRY*)(INT_PTR)(rand() % 2);
+        entry.pParent = NULL;
         SetRect(&entry.rc, 0, 0, m_nNodeWidth, m_nNodeHeight);
         m_mapNode.insert(std::make_pair(pBody->wID, entry));
     }
@@ -357,36 +349,32 @@ bool CServerArchitectureView::RebuildTopology()
     for (ServerCordList::iterator it = pCordList->begin(); it != pCordList->end(); ++it)
         m_mapCord.insert(std::make_pair((*it)->dwID, *it));
 
-    m_pRoot = NULL;
+    // Link in map order so siblings retain their original layout order.
     for (ArchViewNodeMap::iterator it = m_mapNode.begin(); it != m_mapNode.end(); ++it)
     {
         ARCH_VIEW_ENTRY* pEntry = &it->second;
         if (pEntry->pBody->wParentID)
             pEntry->pParent = FindItem(pEntry->pBody->wParentID);
-        for (ArchViewNodeMap::iterator itChild = m_mapNode.begin(); itChild != m_mapNode.end();
-             ++itChild)
-        {
-            if (itChild->second.pBody->wParentID == pEntry->pBody->wID)
-                pEntry->listChild.push_back(&itChild->second);
-        }
+        if (pEntry->pParent)
+            pEntry->pParent->listChild.push_back(pEntry);
     }
 
-    for (ARCH_VIEW_ENTRY* p = FindItem(g_pSelfBody->wParentID); p;
-         p = FindItem(p->pBody->wParentID))
+    ARCH_VIEW_ENTRY* pRoot = FindItem(g_pSelfBody->wID);
+    if (!pRoot)
+        return false;
+    size_t nRemaining = m_mapNode.size();
+    while (pRoot->pParent)
     {
-        m_pRoot = p;
+        if (--nRemaining == 0)
+            return false; // Parent cycle: do not enter recursive layout.
+        pRoot = pRoot->pParent;
     }
-    if (!m_pRoot)
-    {
-        m_pRoot = FindItem(g_pSelfBody->wID);
-        if (!m_pRoot)
-            return false;
-    }
+    m_pRoot = pRoot;
 
     RECT rc;
-    LayoutNodeTree(&rc, m_pRoot, 0, 0, 0);
+    LayoutNodeTree(&rc, m_pRoot, 80, 16, 0);
     StackUnplacedNodes(&rc);
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return true;
 }
 
@@ -422,7 +410,10 @@ RECT* CServerArchitectureView::StackUnplacedNodes(RECT* pOut)
     pOut->top = 0;
     pOut->right = 0;
     pOut->bottom = 0;
-    int x = FindItem(g_pSelfBody->wID)->rc.left;
+    ARCH_VIEW_ENTRY* pSelf = g_pSelfBody ? FindItem(g_pSelfBody->wID) : NULL;
+    if (!pSelf)
+        return pOut;
+    int x = pSelf->rc.left;
     int y = -(m_nNodeHeight + m_nGapY);
     for (ArchViewNodeMap::iterator it = m_mapNode.begin(); it != m_mapNode.end(); ++it)
     {
@@ -534,6 +525,8 @@ LRESULT CServerArchitectureView::OnLButtonDown(WPARAM /*wParam*/, LPARAM lParam)
     m_nLastY = pt.y;
     ARCH_VIEW_ENTRY* pHit = HitTestNode(pt);
     m_pSelected = NULL;
+    m_bPanning = false;
+    SetCapture(m_hWnd);
     if (pHit)
     {
         m_hCursor = LoadCursorA(NULL, IDC_ARROW);
@@ -541,30 +534,34 @@ LRESULT CServerArchitectureView::OnLButtonDown(WPARAM /*wParam*/, LPARAM lParam)
     }
     else
     {
-        SetCapture(m_hWnd);
         m_bPanning = true;
         m_hCursor = LoadCursorA(NULL, IDC_HAND);
     }
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     SetCursor(m_hCursor);
     return 0;
 }
 
 LRESULT CServerArchitectureView::OnLButtonUp(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    ReleaseCapture();
+    if (GetCapture() == m_hWnd)
+        ReleaseCapture();
     m_pSelected = NULL;
     m_bPanning = false;
     m_hCursor = LoadCursorA(NULL, IDC_ARROW);
     SetCursor(m_hCursor);
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 
 LRESULT CServerArchitectureView::OnMouseMove(WPARAM wParam, LPARAM lParam)
 {
-    if (!(wParam & MK_LBUTTON))
+    if (!(wParam & MK_LBUTTON) || GetCapture() != m_hWnd)
+    {
+        if (m_bPanning || m_pSelected)
+            OnLButtonUp(0, 0);
         return 0;
+    }
 
     int x = (short)LOWORD(lParam);
     int y = (short)HIWORD(lParam);
@@ -589,7 +586,7 @@ LRESULT CServerArchitectureView::OnMouseMove(WPARAM wParam, LPARAM lParam)
     m_nLastX = x;
     m_nLastY = y;
     if (delta.x || delta.y)
-        Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+        Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 
@@ -636,7 +633,7 @@ LRESULT CServerArchitectureView::OnRButtonUp(WPARAM /*wParam*/, LPARAM /*lParam*
         if (nCmd == IDM_ARCH_REARRANGE)
         {
             RECT rc;
-            LayoutNodeTree(&rc, m_pRoot, 0, 0, 0);
+            LayoutNodeTree(&rc, m_pRoot, 80, 16, 0);
             StackUnplacedNodes(&rc);
             m_nOriginX = 0;
             m_nOriginY = 0;
@@ -652,7 +649,7 @@ LRESULT CServerArchitectureView::OnRButtonUp(WPARAM /*wParam*/, LPARAM /*lParam*
         else
             bRedraw = false;
         if (bRedraw)
-            Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+            Redraw(RDW_INVALIDATE | RDW_ERASE);
     }
     DestroyMenu(hView);
     DestroyMenu(hMenu);
@@ -667,13 +664,13 @@ LRESULT CServerArchitectureView::OnArchLoaded(WPARAM /*wParam*/, LPARAM /*lParam
 
 LRESULT CServerArchitectureView::OnCordChanged(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 
 LRESULT CServerArchitectureView::OnBodyChanged(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    Redraw(RDW_INVALIDATE | RDW_INTERNALPAINT);
+    Redraw(RDW_INVALIDATE | RDW_ERASE);
     return 0;
 }
 

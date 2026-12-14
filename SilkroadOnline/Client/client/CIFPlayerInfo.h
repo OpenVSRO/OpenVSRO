@@ -38,7 +38,7 @@ public:
     virtual void UpdateChildrenAndOrder();
     // slot 23 (0x6B8310): shown with a local player of some strength: the gauges jump to a start value.
     // Then CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
 
 public:
     // 0x6B8210
@@ -124,15 +124,15 @@ private:
     CIFPlayerInfo& operator=(const CIFPlayerInfo&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPlayerInfo) == 0x3DC);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pLevelText)       == 0x36C);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pCampRow)         == 0x380);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pStrengthButton)  == 0x394);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pHpGauge)         == 0x39C);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pPhyAttackText)   == 0x3A4);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pParryRateText)   == 0x3C0);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pJobAliasText)    == 0x3C4);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pJobExpGauge)     == 0x3D8);
+C_ASSERT(sizeof(CIFPlayerInfo) == (sizeof(void*) == 8 ? 1232 : 0x3DC));
+C_ASSERT(offsetof(CIFPlayerInfo, m_pLevelText) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFPlayerInfo, m_pCampRow) == (sizeof(void*) == 8 ? 1048 : 0x380));
+C_ASSERT(offsetof(CIFPlayerInfo, m_pStrengthButton) == (sizeof(void*) == 8 ? 1088 : 0x394));
+C_ASSERT(offsetof(CIFPlayerInfo, m_pHpGauge) == (sizeof(void*) == 8 ? 1104 : 0x39C));
+C_ASSERT(offsetof(CIFPlayerInfo, m_pPhyAttackText) == (sizeof(void*) == 8 ? 1120 : 0x3A4));
+C_ASSERT(offsetof(CIFPlayerInfo, m_pParryRateText) == (sizeof(void*) == 8 ? 1176 : 0x3C0));
+C_ASSERT(offsetof(CIFPlayerInfo, m_pJobAliasText) == (sizeof(void*) == 8 ? 1184 : 0x3C4));
+C_ASSERT(offsetof(CIFPlayerInfo, m_pJobExpGauge) == (sizeof(void*) == 8 ? 1224 : 0x3D8));
 
 // 0x00EEA7E8: the CIFPlayerInfo runtime-class record (defined in CIFPlayerInfo.cpp).
 extern SGWndRuntimeClass g_CIFPlayerInfoRuntimeClass;

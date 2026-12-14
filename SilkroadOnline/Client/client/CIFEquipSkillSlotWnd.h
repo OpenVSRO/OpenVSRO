@@ -66,9 +66,9 @@ private:
     CIFEquipSkillSlotWnd& operator=(const CIFEquipSkillSlotWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFEquipSkillSlotWnd) == 0x38C);
-C_ASSERT(offsetof(CIFEquipSkillSlotWnd, m_apSkillSlots) == 0x36C);
-C_ASSERT(offsetof(CIFEquipSkillSlotWnd, m_apFrames)     == 0x37C);
+C_ASSERT(sizeof(CIFEquipSkillSlotWnd) == (sizeof(void*) == 8 ? 1072 : 0x38C));
+C_ASSERT(offsetof(CIFEquipSkillSlotWnd, m_apSkillSlots) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFEquipSkillSlotWnd, m_apFrames) == (sizeof(void*) == 8 ? 1040 : 0x37C));
 
 // 0x00EEA780: the CIFEquipSkillSlotWnd runtime-class record (defined in CIFEquipSkillSlotWnd.cpp).
 extern SGWndRuntimeClass g_CIFEquipSkillSlotWndRuntimeClass;

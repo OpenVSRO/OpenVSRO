@@ -32,4 +32,4 @@ public:
     HINTERNET   m_hConnect;     // +8
 };
 
-C_ASSERT(sizeof(CSimpleFTP) == 0x0C);
+C_ASSERT(sizeof(CSimpleFTP) == (sizeof(void*) == 8 ? 24 : 0x0C));

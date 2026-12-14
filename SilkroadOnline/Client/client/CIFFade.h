@@ -48,8 +48,8 @@ private:
     CIFFade& operator=(const CIFFade&); // not defined
 };
 
-C_ASSERT(sizeof(CIFFade) == 0x370);
-C_ASSERT(offsetof(CIFFade, m_dwColor) == 0x36C);
+C_ASSERT(sizeof(CIFFade) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFFade, m_dwColor) == (sizeof(void*) == 8 ? 1008 : 0x36C));
 
 // 0xEECA34: the CIFFade runtime-class record (defined in CIFFade.cpp).
 extern SGWndRuntimeClass g_CIFFadeRuntimeClass;

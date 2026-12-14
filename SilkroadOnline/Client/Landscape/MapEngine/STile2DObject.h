@@ -16,5 +16,5 @@ struct STile2DObject
     CCompoundObj*   pModel;         // +0x04 SWorld::m_resourceCache's value of the name
 };
 
-C_ASSERT(FIELD_OFFSET(STile2DObject, pModel) == 4);
-C_ASSERT(sizeof(STile2DObject) == 8);
+C_ASSERT(FIELD_OFFSET(STile2DObject, pModel) == (sizeof(void*) == 8 ? 8 : 4));
+C_ASSERT(sizeof(STile2DObject) == (sizeof(void*) == 8 ? 16 : 8));

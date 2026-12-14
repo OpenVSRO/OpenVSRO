@@ -61,11 +61,11 @@ public:
     virtual int DispatchEnabledPhases();
     // slot 23 (0x6D30F0): shown: the first tab and page, the packages and the buy-back items; hidden:
     // the sell cursor ends. Then CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 28 (0x6D4D10): pSource was dropped on the store: an inventory item is sold (asks first for
     // a buy-back-less item), a trade pet's goods go to the specialty deal, the rest is refused with a
     // message; a pet summon item (slot kind 39) sells the summoned pet. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x6D2800): while the interface closes stores itself (m_by7B4): the close sound and the
     // NPC trade windows; 0. Else 1.
     virtual char CloseWindow();
@@ -179,24 +179,24 @@ private:
     CIFStoreForPackage& operator=(const CIFStoreForPackage&); // not defined
 };
 
-C_ASSERT(sizeof(CIFStoreForPackage) == 0x2634);
-C_ASSERT(offsetof(CIFStoreForPackage, m_apTabs)          == 0x7BC);
-C_ASSERT(offsetof(CIFStoreForPackage, m_apPackageSlots)  == 0x7C0);
-C_ASSERT(offsetof(CIFStoreForPackage, m_mapItemPrices)   == 0x7C4);
-C_ASSERT(offsetof(CIFStoreForPackage, m_apPackages)      == 0x7D0);
-C_ASSERT(offsetof(CIFStoreForPackage, m_apGoods)         == 0x16D0);
-C_ASSERT(offsetof(CIFStoreForPackage, m_bSellCursor)     == 0x25D0);
-C_ASSERT(offsetof(CIFStoreForPackage, m_nCurTab)         == 0x25D8);
-C_ASSERT(offsetof(CIFStoreForPackage, m_nCurPage)        == 0x25DC);
-C_ASSERT(offsetof(CIFStoreForPackage, m_wShopGroupId)    == 0x25E0);
-C_ASSERT(offsetof(CIFStoreForPackage, m_pPurchaseButton1) == 0x25E4);
-C_ASSERT(offsetof(CIFStoreForPackage, m_pPageSpin)       == 0x25EC);
-C_ASSERT(offsetof(CIFStoreForPackage, m_bCosTradeMode)       == 0x25F0);
-C_ASSERT(offsetof(CIFStoreForPackage, m_bHasTradeGoods)     == 0x25F4);
-C_ASSERT(offsetof(CIFStoreForPackage, m_anTabIds)        == 0x25F8);
-C_ASSERT(offsetof(CIFStoreForPackage, m_apBuybackSlots)  == 0x2608);
-C_ASSERT(offsetof(CIFStoreForPackage, m_apBuybackItems)  == 0x261C);
-C_ASSERT(offsetof(CIFStoreForPackage, m_pPendingSellSlot) == 0x2630);
+C_ASSERT(sizeof(CIFStoreForPackage) == (sizeof(void*) == 8 ? 17744 : 0x2634));
+C_ASSERT(offsetof(CIFStoreForPackage, m_apTabs) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFStoreForPackage, m_apPackageSlots) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFStoreForPackage, m_mapItemPrices) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
+C_ASSERT(offsetof(CIFStoreForPackage, m_apPackages) == (sizeof(void*) == 8 ? 2224 : 0x7D0));
+C_ASSERT(offsetof(CIFStoreForPackage, m_apGoods) == (sizeof(void*) == 8 ? 9904 : 0x16D0));
+C_ASSERT(offsetof(CIFStoreForPackage, m_bSellCursor) == (sizeof(void*) == 8 ? 17584 : 0x25D0));
+C_ASSERT(offsetof(CIFStoreForPackage, m_nCurTab) == (sizeof(void*) == 8 ? 17592 : 0x25D8));
+C_ASSERT(offsetof(CIFStoreForPackage, m_nCurPage) == (sizeof(void*) == 8 ? 17596 : 0x25DC));
+C_ASSERT(offsetof(CIFStoreForPackage, m_wShopGroupId) == (sizeof(void*) == 8 ? 17600 : 0x25E0));
+C_ASSERT(offsetof(CIFStoreForPackage, m_pPurchaseButton1) == (sizeof(void*) == 8 ? 17608 : 0x25E4));
+C_ASSERT(offsetof(CIFStoreForPackage, m_pPageSpin) == (sizeof(void*) == 8 ? 17624 : 0x25EC));
+C_ASSERT(offsetof(CIFStoreForPackage, m_bCosTradeMode) == (sizeof(void*) == 8 ? 17632 : 0x25F0));
+C_ASSERT(offsetof(CIFStoreForPackage, m_bHasTradeGoods) == (sizeof(void*) == 8 ? 17636 : 0x25F4));
+C_ASSERT(offsetof(CIFStoreForPackage, m_anTabIds) == (sizeof(void*) == 8 ? 17640 : 0x25F8));
+C_ASSERT(offsetof(CIFStoreForPackage, m_apBuybackSlots) == (sizeof(void*) == 8 ? 17656 : 0x2608));
+C_ASSERT(offsetof(CIFStoreForPackage, m_apBuybackItems) == (sizeof(void*) == 8 ? 17696 : 0x261C));
+C_ASSERT(offsetof(CIFStoreForPackage, m_pPendingSellSlot) == (sizeof(void*) == 8 ? 17736 : 0x2630));
 
 // 0x00EEADB0: the CIFStoreForPackage runtime-class record (defined in CIFStoreForPackage.cpp).
 extern SGWndRuntimeClass g_CIFStoreForPackageRuntimeClass;

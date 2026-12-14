@@ -34,10 +34,10 @@ struct SSiegeFortressRecord
     DWORD ReadRecord(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators);
 };
 
-C_ASSERT(offsetof(SSiegeFortressRecord, strCodeName) == 0x04);
-C_ASSERT(offsetof(SSiegeFortressRecord, strText74)   == 0x74);
-C_ASSERT(offsetof(SSiegeFortressRecord, byValue90)   == 0x90);
-C_ASSERT(offsetof(SSiegeFortressRecord, wValue96)    == 0x96);
-C_ASSERT(offsetof(SSiegeFortressRecord, dwValue98)   == 0x98);
-C_ASSERT(offsetof(SSiegeFortressRecord, strText9C)   == 0x9C);
-C_ASSERT(sizeof(SSiegeFortressRecord) == 0xB8);
+C_ASSERT(offsetof(SSiegeFortressRecord, strCodeName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SSiegeFortressRecord, strText74) == (sizeof(void*) == 8 ? 136 : 0x74));
+C_ASSERT(offsetof(SSiegeFortressRecord, byValue90) == (sizeof(void*) == 8 ? 168 : 0x90));
+C_ASSERT(offsetof(SSiegeFortressRecord, wValue96) == (sizeof(void*) == 8 ? 174 : 0x96));
+C_ASSERT(offsetof(SSiegeFortressRecord, dwValue98) == (sizeof(void*) == 8 ? 176 : 0x98));
+C_ASSERT(offsetof(SSiegeFortressRecord, strText9C) == (sizeof(void*) == 8 ? 184 : 0x9C));
+C_ASSERT(sizeof(SSiegeFortressRecord) == (sizeof(void*) == 8 ? 216 : 0xB8));

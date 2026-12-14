@@ -1,3 +1,4 @@
+#include "SR_GameServer/Region.h"
 #include "SR_GameServer/GObj.h"
 #include "SR_GameServer/GameWorld.h"
 #include "SR_GameServer/GObjPC.h"
@@ -112,9 +113,10 @@ const unsigned int GOBJ_CHAR_INSTANCE_WORLD_TABLE = 0x1A;
 // sub_4840B0 (region in edi, buffer in esi): the region ID (+0x10 points to it, asserted).
 WORD* GameRegion_GetID(void* pRegion, WORD* pwRegionID)
 {
-    if (!*(const WORD* const*)((const BYTE*)pRegion + 0x10))
+    const CRegion* region = static_cast<const CRegion*>(pRegion);
+    if (!region || !region->m_pRef)
         BSAssertFail();
-    *pwRegionID = **(const WORD* const*)((const BYTE*)pRegion + 0x10);
+    *pwRegionID = region->m_pRef->wRegionID;
     return pwRegionID;
 }
 
@@ -589,8 +591,11 @@ GOBJ_REF_FLAG(CanTrade,  IsItem(), 0)               // 49  0x483D50
 
 GOBJ_REF_FLAG(CanSell,   IsItem() || IsCOS(), 1)    // 50  0x483D80
 
-// BUG(GS-553): bit 3 (0x8) is never set by RefObjCommon::Read; always FALSE.
-GOBJ_REF_FLAG(CanBorrow, IsItem(), 3)               // 51  0x483DB0
+// CGObj::vf51 (0x483DB0). The loader keeps both borrow modes separately.
+int CGObj::CanBorrow()
+{
+    return CanBorrowFlag80() || CanBorrowFlag40();
+}
 
 GOBJ_REF_FLAG(CanDrop,   IsItem(), 4)               // 52  0x483DE0
 

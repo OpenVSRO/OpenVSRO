@@ -143,17 +143,17 @@ public:
     int                    m_nSelectedArenaRow;           // +0x838 (ctor -1)
 };
 
-C_ASSERT(sizeof(CNIFBattleArenaGuildWnd::SMember) == 0x24);
+C_ASSERT(sizeof(CNIFBattleArenaGuildWnd::SMember) == (sizeof(void*) == 8 ? 40 : 0x24));
 C_ASSERT(offsetof(CNIFBattleArenaGuildWnd::SMember, dwMemberId) == 0x04);
 C_ASSERT(offsetof(CNIFBattleArenaGuildWnd::SMember, strName)    == 0x08);
-C_ASSERT(sizeof(CNIFBattleArenaGuildWnd) == 0x83C);
-C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_wRuleMask)         == 0x798);
-C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_listGuildMembers)  == 0x79C);
-C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_listArenaMembers)  == 0x7A8);
-C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_aGuildSlots)       == 0x7B4);
-C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_aArenaSlots)       == 0x7F4);
-C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_nSelectedGuildRow) == 0x834);
-C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_nSelectedArenaRow) == 0x838);
+C_ASSERT(sizeof(CNIFBattleArenaGuildWnd) == (sizeof(void*) == 8 ? 2456 : 0x83C));
+C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_wRuleMask) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_listGuildMembers) == (sizeof(void*) == 8 ? 2160 : 0x79C));
+C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_listArenaMembers) == (sizeof(void*) == 8 ? 2176 : 0x7A8));
+C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_aGuildSlots) == (sizeof(void*) == 8 ? 2192 : 0x7B4));
+C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_aArenaSlots) == (sizeof(void*) == 8 ? 2320 : 0x7F4));
+C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_nSelectedGuildRow) == (sizeof(void*) == 8 ? 2448 : 0x834));
+C_ASSERT(offsetof(CNIFBattleArenaGuildWnd, m_nSelectedArenaRow) == (sizeof(void*) == 8 ? 2452 : 0x838));
 
 // 0x00EE80B0: the CNIFBattleArenaGuildWnd runtime-class record (defined in CNIFBattleArenaGuildWnd.cpp).
 struct SGWndRuntimeClass;

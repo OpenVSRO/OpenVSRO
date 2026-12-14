@@ -38,6 +38,7 @@
 #include "SkillManager.h"                // the skill action handlers (0xA56600 .. 0xA56720)
 #include "CIFDelayGaugeBoard.h"   // the delay gauges (panel 40)
 #include "CIFTargetWindow.h"      // the target window (16)
+#include "project/client_runtime_report.h"
 
 // 0x0110A7D0: a skill action message arrived (set by OnSkillAction; read by the skill deco code).
 BYTE g_bSkillActionReceived = 0;
@@ -627,6 +628,12 @@ void CNetProcessIn::OnSkillCast(CMsgStreamBuffer* pMsg)
     *pMsg >> dwSkillId;
     *pMsg >> dwToken;
     CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId);
+    if (!pSkill)
+    {
+        ClientRuntimeReport::Event("SKILL_MISSING_BUFF_RECORD", dwSkillId, dwCasterGID, dwToken, _ReturnAddress());
+        pMsg->m_nRead = pMsg->m_nWritten;
+        return;
+    }
     BYTE byCastKind = CAST_KIND_DEFAULT;
     if ( pSkill->m_params.pEfta )
         *pMsg >> byCastKind;
@@ -700,6 +707,12 @@ void CNetProcessIn::OnOwnBuffStarted(CMsgStreamBuffer* pMsg)
     *pMsg >> dwParam;
     *pMsg >> strExtra;
     CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId);
+    if (!pSkill)
+    {
+        ClientRuntimeReport::Event("SKILL_MISSING_OWN_BUFF_RECORD", dwSkillId, 0, dwToken, _ReturnAddress());
+        pMsg->m_nRead = pMsg->m_nWritten;
+        return;
+    }
     if ( pSkill->m_params.pGetvRPBU || pSkill->m_params.pGetvSTDU )
         *pMsg >> dwStateFlag;
 

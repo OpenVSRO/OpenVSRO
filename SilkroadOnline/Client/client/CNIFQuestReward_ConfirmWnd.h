@@ -83,12 +83,12 @@ public:
     LVector<DWORD>::Type    m_vec7C4;                    // +0x7C4 (only built and torn down here)
 };
 
-C_ASSERT(sizeof(CNIFQuestReward_ConfirmWnd) == 0x7D4);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_apSlotHosts)  == 0x798);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_pScrollBar)   == 0x7AC);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_pItemIds)     == 0x7B0);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_vecSlotHosts) == 0x7B4);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_vec7C4)       == 0x7C4);
+C_ASSERT(sizeof(CNIFQuestReward_ConfirmWnd) == (sizeof(void*) == 8 ? 2256 : 0x7D4));
+C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_apSlotHosts) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_pScrollBar) == (sizeof(void*) == 8 ? 2192 : 0x7AC));
+C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_pItemIds) == (sizeof(void*) == 8 ? 2200 : 0x7B0));
+C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_vecSlotHosts) == (sizeof(void*) == 8 ? 2208 : 0x7B4));
+C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_vec7C4) == (sizeof(void*) == 8 ? 2232 : 0x7C4));
 
 // 0x00EE91F8: the CNIFQuestReward_ConfirmWnd runtime-class record (defined in
 // CNIFQuestReward_ConfirmWnd.cpp).

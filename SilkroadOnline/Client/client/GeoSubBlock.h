@@ -52,6 +52,6 @@ public:
     LVector<GeoTriangle>::Type  m_tris;    // +0x2C  collision triangles (proxy +0x2C, first +0x30; stride 6)
 };
 
-C_ASSERT(sizeof(GeoSubBlock)              == 0x3C);
-C_ASSERT(offsetof(GeoSubBlock, m_verts)  == 0x1C);
-C_ASSERT(offsetof(GeoSubBlock, m_tris)   == 0x2C);
+C_ASSERT(sizeof(GeoSubBlock) == (sizeof(void*) == 8 ? 80 : 0x3C));
+C_ASSERT(offsetof(GeoSubBlock, m_verts) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(GeoSubBlock, m_tris) == (sizeof(void*) == 8 ? 56 : 0x2C));

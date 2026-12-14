@@ -6,11 +6,6 @@
 
 #include "BSLib/BSDebug.h"
 
-namespace
-{
-
-}  // namespace
-
 // One edge test of NavTriangle::IntersectSegment: the side of pPoint against the edge pFrom - pTo
 // (the cross product of the normal and the edge, dotted with pPoint - pFrom; the floats are
 // stored as the binary does).
@@ -277,11 +272,11 @@ BOOL NavTriangle::HasMinAngles(const Vector3* pA, const Vector3* pB, const Vecto
     Vector3::Angle(&vBA, &vAC);
     Vector3::Angle(&vCB, &vBA);
     // 30 degrees (0.5235988f); a NaN angle passes.
-    if (Vector3::Angle(&vAC, &vCB) < 0.52359879f)
+    if (Vector3::Angle(&vAC, &vCB) < EngineAngle::PiOver6)
         return FALSE;
-    if (Vector3::Angle(&vBA, &vAC) < 0.52359879f)
+    if (Vector3::Angle(&vBA, &vAC) < EngineAngle::PiOver6)
         return FALSE;
-    if (Vector3::Angle(&vCB, &vBA) < 0.52359879f)
+    if (Vector3::Angle(&vCB, &vBA) < EngineAngle::PiOver6)
         return FALSE;
     return TRUE;
 }

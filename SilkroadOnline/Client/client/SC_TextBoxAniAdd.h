@@ -32,12 +32,12 @@ public:
     LWString m_strText;                     // +0x20 expanded (CGScript::ExpandText)
 };
 
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwIntervalMs) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwStartMs) == 0x10);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_nFont) == 0x14);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byRed) == 0x18);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byGreen) == 0x19);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byBlue) == 0x1A);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwId) == 0x1C);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_strText) == 0x20);
-C_ASSERT(sizeof(SC_TextBoxAniAdd) == 0x3C);
+C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwIntervalMs) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwStartMs) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_TextBoxAniAdd, m_nFont) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byRed) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byGreen) == (sizeof(void*) == 8 ? 37 : 0x19));
+C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byBlue) == (sizeof(void*) == 8 ? 38 : 0x1A));
+C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwId) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SC_TextBoxAniAdd, m_strText) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(sizeof(SC_TextBoxAniAdd) == (sizeof(void*) == 8 ? 80 : 0x3C));

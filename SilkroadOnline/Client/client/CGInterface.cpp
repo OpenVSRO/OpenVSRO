@@ -93,7 +93,6 @@
 #include "CICCos.h"                             // g_CICCosRuntimeClass
 #include "CICUser.h"                            // g_CICUserRuntimeClass
 #include "CICMonsterNPC.h"                      // g_CICMonsterNPCRuntimeClass
-#include "SNIFCommunityWndView.h"
 #include "BSLib/BSDebug.h"                      // BSAssertDialog
 #include "CIFStretchWnd.h"                      // the notice lines' frames (LoadEdgeTextures)
 #include "CIFHelperBubbleWindow.h"
@@ -143,6 +142,7 @@
 #include "NavPlaceMath.h"                       // the free navigation helpers (0x9EC850 .. 0x9ED850)
 #include "NearestItemSearch.h"                  // FindNearestItemId (0x9E18F0)
 #include "CCObjAnimation.h"                     // ScreenToWorldRay (0xA5ADE0)
+#include <algorithm>
 #include <math.h>                               // sin
 #include "CNIFBlockWnd.h"                       // the chat block list (LeaveGame)
 #include "CIFConsole.h"                         // g_Game.m_pConsole
@@ -799,7 +799,7 @@ void CGInterface::ClearQueuedActions()
 }
 
 // 0x783BC0
-void CGInterface::AddPendingAction(int nAction, int nParam)
+void CGInterface::AddPendingAction(int nAction, INT_PTR nParam)
 {
     SGInterfaceValuePair entry;
     entry.nFirst = nAction;
@@ -1150,11 +1150,11 @@ CNIFFreeBattlePvp* CGInterface::GetFrPvpWnd()
 // 0x7994F0: the tab window of the community window (no NULL test, as the original).
 CGWnd* CGInterface::GetCommunityTabWnd()
 {
-    return reinterpret_cast<SNIFCommunityWndView*>(g_NInterfaceResource.GetInterface(NIF_COMMUNITY))->pTabWnd;
+    return static_cast<CNIFGuildWnd*>(g_NInterfaceResource.GetInterface(NIF_COMMUNITY))->m_pCommunityView;
 }
 
 // 0x798B70
-void CGInterface::CenterWndOnScreen(CGWnd* pWnd, int nUnused)
+void CGInterface::CenterWndOnScreen(CGWnd* pWnd, INT_PTR nUnused)
 {
     const SDisplayConfig* pDisplay = GetCurrentDisplayConfig();
     const int nCenterX = pDisplay->nScreenWidth / 2;
@@ -1767,7 +1767,7 @@ void CGInterface::LoadWindowPositions()
 // --- queued actions ---
 
 // 0x783B70
-void CGInterface::AddQueuedAction(int nAction, int nParam)
+void CGInterface::AddQueuedAction(int nAction, INT_PTR nParam)
 {
     SGInterfaceValuePair entry;
     entry.nFirst = nAction;
@@ -1776,7 +1776,7 @@ void CGInterface::AddQueuedAction(int nAction, int nParam)
 }
 
 // 0x783CB0: every entry of nAction takes nParam.
-void CGInterface::UpdateQueuedAction(int nAction, int nParam)
+void CGInterface::UpdateQueuedAction(int nAction, INT_PTR nParam)
 {
     for ( LList<SGInterfaceValuePair>::Type::iterator it = m_listQueuedActions.begin();
           it != m_listQueuedActions.end(); ++it )
@@ -3431,6 +3431,19 @@ void CGInterface::HandleEscape()
         pWnd->CloseWindow();
         return;
     }
+    if ( CIFWnd* pWnd = m_windows.FindValueByKey(WND_HONOR_RANK, true) )
+    {
+        pWnd->CloseWindow();
+        return;
+    }
+    if ( CIFWnd* pWnd = m_windows.FindValueByKey(CONTROL_QUEST_INFO, true) )
+    {
+        if ( pWnd->IsVisible() )
+        {
+            pWnd->CloseWindow();
+            return;
+        }
+    }
     if ( m_pWnd30->IsVisible() )
     {
         static_cast<CIFWnd*>(m_pWnd30)->CloseWindow();
@@ -4451,8 +4464,6 @@ namespace
     // original's test order.
     const int kMallDevices[] = { 6, 7, 8, 10, 9 };
 
-    // The inventory window's package item of a pending purchase (+0x3D4).
-    struct SInventoryWndView { BYTE abyIFWnd[0x3D4]; CSOPackageItem* pPendingPackage; };
 }
 
 // 0x7950B0
@@ -4510,7 +4521,7 @@ void CGInterface::SendItemMovePacket(int nSrcArea, int nSrcSlot, int nDstArea, i
             op.by002 = (BYTE)(nSrcSlot / kShopTabSlots);
             op.bySlotFrom = (BYTE)(nSrcSlot % kShopTabSlots);
             op.wQuantity = (WORD)nQuantity;
-            CSOPackageItem* pPackage = reinterpret_cast<SInventoryWndView*>(pInventory)->pPendingPackage;
+            CSOPackageItem* pPackage = pInventory->m_pPurchasePackage;
             if ( !pPackage )
                 break;
             op.byOperation = 8;
@@ -4729,8 +4740,10 @@ void CGInterface::SendItemMovePacket(int nSrcArea, int nSrcSlot, int nDstArea, i
         if ( nDstArea == kAreaInventory )
         {
             const int nInventorySize = pInventory->GetItemListSize();
-            GetMainPopup()->GetEquipment();          // read but unused by the original
-            if ( nSrcSlot < nInventorySize && nDstSlot < nInventorySize )
+            if ( nDstSlot == -1 )
+                nDstSlot = pInventory->FindFirstEmptySlotIndex();
+            if ( nSrcSlot >= 0 && nSrcSlot < CIFEquipment::AVATAR_SLOT_COUNT
+                 && nDstSlot >= 0 && nDstSlot < nInventorySize )
             {
                 op.bySlotFrom = (BYTE)nSrcSlot;
                 op.bySlotTo = (BYTE)(nDstSlot + kInv);
@@ -5260,6 +5273,8 @@ namespace
 // 0x793B00
 void CGInterface::OnHotkeyCommand(int /*nUnused*/, DWORD dwCommandId)
 {
+    if (!g_pLocalPlayer)
+        return;
     if ( IsUiBlockingInput(0) )
         return;
     g_GlobalDataManager.RequestHotkeyGuide(dwCommandId);
@@ -5272,6 +5287,8 @@ void CGInterface::OnHotkeyCommand(int /*nUnused*/, DWORD dwCommandId)
             if ( !g_pLocalPlayer )
                 return;
             CCOSDataMgr* pCosData = g_pLocalPlayer->GetCosDataMgr();
+            if (!pCosData)
+                return;
             SCOSInfo* pCos = pCosData->FindCos(pCosData->m_dwCurrentCosId);
             if ( !pCos || !pCos->IsStateTwoOrThree() )
                 return;
@@ -5607,7 +5624,7 @@ bool CGInterface::ExecuteActionAndClose(CIFMessageBox* pBox, int /*nUnused*/, LW
     const int nMsgType = pBox->m_nMsgType;
     if ( nMsgType == CIFMessageBox::MSGBOX_PARTYMATCH_JOIN )
         OnMessageBoxResult(nMsgType, pBox->m_nAnswer, &pBox->m_wstrName, pBox->m_dwTargetId,
-                           reinterpret_cast<DWORD>(pBox));
+                           reinterpret_cast<DWORD_PTR>(pBox));
     else
         OnMessageBoxResult(nMsgType, pBox->m_nAnswer, &pBox->m_wstrName, pBox->m_dwTargetId,
                            pBox->GetParam("default"));
@@ -5831,7 +5848,7 @@ char CGInterface::SendBuyItemMallItem(int nMallKind, DWORD dwShopId, BYTE byTab,
 
 // 0x797D90
 void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName, DWORD /*dwTargetId*/,
-                                     DWORD dwParam)
+                                     DWORD_PTR dwParam)
 {
     switch ( nMsgType )
     {
@@ -6955,7 +6972,8 @@ namespace
     const int   WND_STALL_NETWORK_150      = 150;   // m_windows key (CloseInterfaceWindows)
     const int   WND_OPEN_MARKET_190        = 190;
     const int   WND_OPEN_MARKET_197        = 197;
-    const float CAMERA_NEAR_CLEARANCE      = 5.0f;  // UpdateCameraCollision
+    const float CAMERA_NEAR_CLEARANCE      = 5.0f;  // desired gap between the eye and the wall
+    const float CAMERA_MIN_EYE_DISTANCE    = 0.01f; // keep the view direction defined at close range
 }
 
 
@@ -7077,6 +7095,9 @@ void CGInterface::InitializeGameWindows()
     AddTimer(TIMER_MESSAGE_TIP, MESSAGE_TIP_PERIOD_MS);
     AddTimer(TIMER_SLOT_FRAME, SLOT_FRAME_PERIOD_MS);
     AddTimer(TIMER_SECOND, SECOND_PERIOD_MS);
+    // Saved quick slots take precedence over tutorial/guide quest state.
+    if (g_nPendingQuickSlotCount > 0 && !g_bPendingQuickSlotsDiscarded)
+        g_pLocalPlayer->m_byUnknown20D9 = 0;
     RefreshQuickSlotBar();
     HideWnd34AndRefreshEquipState();
 
@@ -7151,7 +7172,6 @@ void CGInterface::InitializeGameWindows()
         }
         m_bEventGatesCreated = 1;
     }
-    g_GlobalDataManager.RequestActionGuide1();
     g_GlobalDataManager.RequestActionGuide4();
     if ( !g_charDependentData.HasTrainingCamp() && g_pLocalPlayer->m_byLevel < BEGINNER_GUIDE_MAX_LEVEL )
         g_pCGInterface->ShowBeginnerGuideIcon();
@@ -7163,8 +7183,8 @@ void CGInterface::InitializeGameWindows()
         {
             const SDefaultQuickSlot& slot = s_aDefaultQuickSlots[bySaved];
             GetUnderMenuBar()->SetQuickSlotData(slot.byIndex, slot.bySubKind, slot.dwData);
+            GetUnderMenuBar()->SendQuickSlotSave(slot.byIndex);
             ++bySaved;
-            GetUnderMenuBar()->SendQuickSlotSave(bySaved);
         }
         GetUnderMenuBar();   // 0x777F10: the lookup, then an empty call on it
     }
@@ -7267,12 +7287,15 @@ void CGInterface::UpdateCameraCollision(BYTE /*bUnused*/)
     D3DXVECTOR3 vBack = camera.vEye - camera.vLookAt;
     D3DXVec3Normalize(&vBack, &vBack);   // Vector3::Normalize 0x410CD0
     const D3DXVECTOR3 vFar = camera.vLookAt + vBack * m_fCameraZoom;
-    const D3DXVECTOR3 vNear = camera.vLookAt + vBack * CAMERA_NEAR_CLEARANCE;
+    // Starting at the clearance distance skips a wall when the player stands next to it.
     D3DXVECTOR3 vHit;
-    if ( g_World.IntersectVisibleWorld(&vNear, &vFar, &vHit, 1) )
+    if ( g_World.IntersectVisibleWorld(&camera.vLookAt, &vFar, &vHit, 1) )
     {
         const D3DXVECTOR3 vToHit = camera.vLookAt - vHit;
-        const float fDistance = D3DXVec3Length(&vToHit) - CAMERA_NEAR_CLEARANCE;   // Vector3::Length 0x4109F0
+        // Reduce the gap near the focus so the eye never moves behind the player.
+        const float fHitDistance = D3DXVec3Length(&vToHit);
+        const float fGap = (std::min)(CAMERA_NEAR_CLEARANCE, fHitDistance * 0.5f);
+        const float fDistance = (std::max)(CAMERA_MIN_EYE_DISTANCE, fHitDistance - fGap);
         camera.fDistance = fDistance;
         m_by3F4 = 1;
         m_f3F8 = fDistance;
@@ -7928,9 +7951,10 @@ namespace
 
 // 0x788840 (message map: the answer of a simple message box). dwBox is the id of a simple message
 // box (CreateSimpleMsgBox) or the box window itself; its "simple_msgbox_type" parameter decides.
-int CGInterface::HandleMessageBoxResult(DWORD dwBox, int nAnswer)
+int CGInterface::HandleMessageBoxResult(DWORD_PTR dwBox, int nAnswer)
 {
-    CIFMessageBox* pBox = static_cast<CIFMessageBox*>(GetSimpleMsgBox(dwBox));
+    CIFMessageBox* pBox = dwBox <= MAXDWORD
+        ? static_cast<CIFMessageBox*>(GetSimpleMsgBox(static_cast<DWORD>(dwBox))) : NULL;
     const bool bNotSimple = pBox == NULL;
     if ( bNotSimple )
         pBox = reinterpret_cast<CIFMessageBox*>(dwBox);
@@ -8070,7 +8094,7 @@ int CGInterface::HandleMessageBoxResult(DWORD dwBox, int nAnswer)
     if ( bNotSimple )
         CGWnd::ScheduleWindowDelete(pBox);
     else
-        CloseSimpleMsgBox(dwBox);
+        CloseSimpleMsgBox(static_cast<DWORD>(dwBox));
     return 1;
 }
 
@@ -8288,7 +8312,7 @@ void CGInterface::ApplyOptionMask(DWORD dwMask, int /*nUnused*/, const LVector<S
 // 0x78ABE0 (slot 28): an item dragged out of a slot and dropped on the bare interface: an inventory
 // item asks whether to drop it to the ground (the simple box keeps the slot), an equipment item is
 // refused with a message.
-char CGInterface::DefaultReject(CGWnd* pSource, int /*arg2*/, int nDepth)
+char CGInterface::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int nDepth)
 {
     if ( nDepth )
         return 0;

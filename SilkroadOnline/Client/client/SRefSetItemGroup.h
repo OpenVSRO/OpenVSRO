@@ -47,9 +47,9 @@ struct SRefSetItemGroup
                                  //     a two-slot piece)
 };
 
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, strSetName) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, str58) == 0x58);
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, byValue74) == 0x74);
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, adwBonusGroupId) == 0x78);
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, dwEquipSlotMask) == 0xA4);
-C_ASSERT(sizeof(SRefSetItemGroup) == 0xA8);
+C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, strSetName) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, str58) == (sizeof(void*) == 8 ? 104 : 0x58));
+C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, byValue74) == (sizeof(void*) == 8 ? 136 : 0x74));
+C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, adwBonusGroupId) == (sizeof(void*) == 8 ? 140 : 0x78));
+C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, dwEquipSlotMask) == (sizeof(void*) == 8 ? 184 : 0xA4));
+C_ASSERT(sizeof(SRefSetItemGroup) == (sizeof(void*) == 8 ? 192 : 0xA8));

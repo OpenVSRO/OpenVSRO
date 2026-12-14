@@ -39,5 +39,5 @@ public:
     DWORD               m_dwStep;       // +28 the step applied by the last Update
 };
 
-C_ASSERT(FIELD_OFFSET(CSimpleTimer, m_listStep) == 0x10);
-C_ASSERT(sizeof(CSimpleTimer) == 0x2C);
+C_ASSERT(FIELD_OFFSET(CSimpleTimer, m_listStep) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CSimpleTimer) == (sizeof(void*) == 8 ? 56 : 0x2C));

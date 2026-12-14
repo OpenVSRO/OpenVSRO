@@ -61,8 +61,8 @@ private:
     CIFApprenticeShipHonorSlot& operator=(const CIFApprenticeShipHonorSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFApprenticeShipHonorSlot) == 0x50C);
-C_ASSERT(offsetof(CIFApprenticeShipHonorSlot, m_pHonorIcon) == 0x508);
+C_ASSERT(sizeof(CIFApprenticeShipHonorSlot) == (sizeof(void*) == 8 ? 1456 : 0x50C));
+C_ASSERT(offsetof(CIFApprenticeShipHonorSlot, m_pHonorIcon) == (sizeof(void*) == 8 ? 1448 : 0x508));
 
 // 0x00EEC988: the CIFApprenticeShipHonorSlot runtime-class record (defined in CIFApprenticeShipHonorSlot.cpp).
 extern SGWndRuntimeClass g_CIFApprenticeShipHonorSlotRuntimeClass;

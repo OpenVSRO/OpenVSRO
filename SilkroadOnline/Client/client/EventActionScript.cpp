@@ -1,6 +1,9 @@
 #include "EventActionScript.h"
 #include <windows.h>
 #include "ED_Job.h"
+#include "BSNet/Msg.h"
+#include "CGame.h"
+#include "MsgStreamBuffer.h"
 #include "EDA_ShowMsg.h"
 #include "EDA_SpawnGObj.h"
 #include "ScriptKeywordTable.h"                 // RegisterScriptKeyword / LookupScriptKeyword, g_mapScriptKeywords
@@ -113,7 +116,7 @@ int LoadEventActionScript(const char* pszFile)
     if ( hFile == INVALID_HANDLE_VALUE )
         return 0;
     const DWORD dwSize = GetFileSize(hFile, NULL);
-    if ( !dwSize )
+    if ( !dwSize || dwSize == INVALID_FILE_SIZE || dwSize > 1024 * 1024 || (dwSize & 1) )
     {
         CloseHandle(hFile);
         return 0;
@@ -121,11 +124,11 @@ int LoadEventActionScript(const char* pszFile)
     // operator new maps to malloc in this CRT; the buffer is freed with free.
     wchar_t* pszText = static_cast<wchar_t*>(::operator new(sizeof(wchar_t) * ((dwSize >> 1) + 1)));
     pszText[dwSize >> 1] = 0;
-    DWORD dwRead;
-    ReadFile(hFile, pszText, dwSize, &dwRead, NULL);
+    DWORD dwRead = 0;
+    const BOOL bRead = ReadFile(hFile, pszText, dwSize, &dwRead, NULL);
     CloseHandle(hFile);
 
-    if ( !StripScriptComments(pszText) )
+    if ( !bRead || dwRead != dwSize || !StripScriptComments(pszText) )
     {
         free(pszText);
         return 0;
@@ -443,7 +446,8 @@ int LoadEventActionScript(const char* pszFile)
     }
 
     int nResult = 0;
-    if ( !bFailed && !job.m_strName.empty() )
+    if ( !bFailed && !job.m_strName.empty() && job.m_dw28 &&
+         !job.m_vecAction.empty() && job.m_vecAction.size() < 0xFF )
     {
         // A message job repeats its texts: the count is the repeat times the text count.
         if ( job.m_vecAction.size() == 1 && job.m_vecAction[0]->m_nType == ED_ACTION_SHOW_MSG )
@@ -452,7 +456,26 @@ int LoadEventActionScript(const char* pszFile)
             job.m_dw2C = pMsg->m_by08 * static_cast<DWORD>(pMsg->m_vecText.size());
             job.m_by20 = 1;
         }
-        nResult = 1;
+        CMsg payload;
+        payload.Reset();
+        try
+        {
+            if ( job.Write(&payload, ED_Job::VERSION) && BeginNetRequest(0x7010, FALSE) )
+            {
+                CMsgStreamBuffer msg(0x7010);
+                msg.BeginWrite();
+                msg << WORD(21);
+                msg.WriteBytes(payload.PtrAt(MSG_HEADER_SIZE), payload.GetPayloadSize());
+                msg.BeginRead();
+                SendNetMessage(&msg);
+                nResult = 1;
+            }
+        }
+        catch (int)
+        {
+            // The event script cannot fit in one legacy request.
+            nResult = 0;
+        }
     }
     job.Clear();
     free(pszText);

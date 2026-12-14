@@ -105,7 +105,7 @@ void* CNIFFriendWnd::GetSharedDispatchMetadata()
 }
 
 // slot 23 (0x5A9A40): the base call is CNIFWnd::SetVisible (0x46D760).
-int CNIFFriendWnd::SetVisible(unsigned char bVisible)
+INT_PTR CNIFFriendWnd::SetVisible(unsigned char bVisible)
 {
     if ( bVisible )
         RebuildFriendList();

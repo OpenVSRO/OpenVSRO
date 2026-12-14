@@ -47,8 +47,8 @@ private:
     static unsigned int HourMask(WORD wFrom, WORD wTo);
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Time)                     == 0x20);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_wStartHour)     == 0x14);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_wEndHour)       == 0x16);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_dwResourceIdA)  == 0x18);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_dwResourceIdB)  == 0x1C);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_Time) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_wStartHour) == (sizeof(void*) == 8 ? 28 : 0x14));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_wEndHour) == (sizeof(void*) == 8 ? 30 : 0x16));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_dwResourceIdA) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_dwResourceIdB) == (sizeof(void*) == 8 ? 36 : 0x1C));

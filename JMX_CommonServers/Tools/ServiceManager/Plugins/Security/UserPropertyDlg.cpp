@@ -99,13 +99,12 @@ LRESULT CUserPropertyDlg::OnInitDialog(WPARAM wParam, LPARAM lParam)
     return 0;
 }
 
-// Inlined in OnOK: the hex digits of the text's MD5 into a 32-byte field, with the terminator.
-// BUG(SMCSEC-004): the terminator goes into the first byte of the next field.
+// Inlined in OnOK: the hex digits of the text's MD5 into a 32-byte field.
 static void CopyMD5(char* pszField, const char* pszText)
 {
     CMD5 md5;
     md5.Compute(pszText);
-    strncpy_s(pszField, 33, md5.GetHexDigest(), _TRUNCATE);
+    memcpy(pszField, md5.GetHexDigest(), 32);
 }
 
 // Inlined in OnOK: the security group selected in the combo box; false when none is selected

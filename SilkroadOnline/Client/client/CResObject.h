@@ -119,8 +119,7 @@ public:
     PrimGroup* AssignMeshToGroup(int nKind, const LString& strGroup, CPrimMesh* pMesh);
     // 0xBD8C60: drop the group named strName (bReleaseMeshes 1: its meshes leave the object too).
     void RemoveMeshGroup(const LString& strName, BOOL bReleaseMeshes);
-    // 0xBD3C50: the first mesh (in list order, with serialized data) whose bounds the segment pStart..pEnd
-    // crosses and whose triangles it hits; the hit into pHit. TRUE on a hit.
+    // 0xBD3C50: return the nearest hit from pStart across all serialized meshes.
     BOOL IntersectSegment(const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd, SSegmentHit* pHit);
     // 0xBD2CD0 (CCompoundObj::RefreshResourceAnimations): recompute m_dwMeshKinds from the meshes, as
     // LoadMesh adds them: PASS_LIGHTMAP for a lightmap mesh, PASS_MESH for any other one unless it is a
@@ -221,34 +220,34 @@ public:
     BOOL                      m_bHasSerializedMesh;      // +0x310 a mesh's CPrimMesh::m_serializedFlag is set
                                                          //        (the constructor sets 1)
 };
-C_ASSERT(offsetof(CResObject, m_dwFileFlags)         == 0x004);
-C_ASSERT(offsetof(CResObject, m_generalInfo)         == 0x00C);
-C_ASSERT(offsetof(CResObject, m_dwRenderPasses)      == 0x038);
-C_ASSERT(offsetof(CResObject, m_pVertexBuffer)       == 0x040);
-C_ASSERT(offsetof(CResObject, m_apIndexBuffer)       == 0x044);
-C_ASSERT(offsetof(CResObject, m_avecBatches)         == 0x05C);
-C_ASSERT(offsetof(CResObject, m_pLightmapVertexBuffer) == 0x0AC);
-C_ASSERT(offsetof(CResObject, m_avecLightmapBatches) == 0x0B0);
-C_ASSERT(offsetof(CResObject, m_vecAnimGroups)       == 0x100);
-C_ASSERT(offsetof(CResObject, m_hashAnimGroups)      == 0x110);
-C_ASSERT(offsetof(CResObject, m_vecMeshGroups)       == 0x138);
-C_ASSERT(offsetof(CResObject, m_hashMeshGroups)      == 0x148);
-C_ASSERT(offsetof(CResObject, m_avecPrimitives)      == 0x170);
-C_ASSERT(offsetof(CResObject, m_strPath)             == 0x190);
-C_ASSERT(offsetof(CResObject, m_pPalette)            == 0x1AC);
-C_ASSERT(offsetof(CResObject, m_astrMaterialSetNames) == 0x1B0);
-C_ASSERT(offsetof(CResObject, m_apMaterialSets)      == 0x23C);
-C_ASSERT(offsetof(CResObject, m_pSkeleton)           == 0x250);
-C_ASSERT(offsetof(CResObject, m_nCacheRefCount)      == 0x254);
-C_ASSERT(offsetof(CResObject, m_strCacheKey)         == 0x258);
-C_ASSERT(offsetof(CResObject, m_vecNames)            == 0x274);
-C_ASSERT(offsetof(CResObject, m_vBoundMin)           == 0x284);
-C_ASSERT(offsetof(CResObject, m_vBoundMin2)          == 0x29C);
-C_ASSERT(offsetof(CResObject, m_bSectionsRead)       == 0x2B4);
-C_ASSERT(offsetof(CResObject, m_bSkinnedPass)        == 0x2B8);
-C_ASSERT(offsetof(CResObject, m_matLocal)            == 0x2C0);
-C_ASSERT(offsetof(CResObject, m_nCurMaterialSet)     == 0x30C);
-C_ASSERT(sizeof(CResObject) == 0x314);
+C_ASSERT(offsetof(CResObject, m_dwFileFlags) == (sizeof(void*) == 8 ? 8 : 0x004));
+C_ASSERT(offsetof(CResObject, m_generalInfo) == (sizeof(void*) == 8 ? 16 : 0x00C));
+C_ASSERT(offsetof(CResObject, m_dwRenderPasses) == (sizeof(void*) == 8 ? 72 : 0x038));
+C_ASSERT(offsetof(CResObject, m_pVertexBuffer) == (sizeof(void*) == 8 ? 80 : 0x040));
+C_ASSERT(offsetof(CResObject, m_apIndexBuffer) == (sizeof(void*) == 8 ? 88 : 0x044));
+C_ASSERT(offsetof(CResObject, m_avecBatches) == (sizeof(void*) == 8 ? 136 : 0x05C));
+C_ASSERT(offsetof(CResObject, m_pLightmapVertexBuffer) == (sizeof(void*) == 8 ? 256 : 0x0AC));
+C_ASSERT(offsetof(CResObject, m_avecLightmapBatches) == (sizeof(void*) == 8 ? 264 : 0x0B0));
+C_ASSERT(offsetof(CResObject, m_vecAnimGroups) == (sizeof(void*) == 8 ? 384 : 0x100));
+C_ASSERT(offsetof(CResObject, m_hashAnimGroups) == (sizeof(void*) == 8 ? 408 : 0x110));
+C_ASSERT(offsetof(CResObject, m_vecMeshGroups) == (sizeof(void*) == 8 ? 472 : 0x138));
+C_ASSERT(offsetof(CResObject, m_hashMeshGroups) == (sizeof(void*) == 8 ? 496 : 0x148));
+C_ASSERT(offsetof(CResObject, m_avecPrimitives) == (sizeof(void*) == 8 ? 560 : 0x170));
+C_ASSERT(offsetof(CResObject, m_strPath) == (sizeof(void*) == 8 ? 608 : 0x190));
+C_ASSERT(offsetof(CResObject, m_pPalette) == (sizeof(void*) == 8 ? 640 : 0x1AC));
+C_ASSERT(offsetof(CResObject, m_astrMaterialSetNames) == (sizeof(void*) == 8 ? 648 : 0x1B0));
+C_ASSERT(offsetof(CResObject, m_apMaterialSets) == (sizeof(void*) == 8 ? 808 : 0x23C));
+C_ASSERT(offsetof(CResObject, m_pSkeleton) == (sizeof(void*) == 8 ? 848 : 0x250));
+C_ASSERT(offsetof(CResObject, m_nCacheRefCount) == (sizeof(void*) == 8 ? 856 : 0x254));
+C_ASSERT(offsetof(CResObject, m_strCacheKey) == (sizeof(void*) == 8 ? 864 : 0x258));
+C_ASSERT(offsetof(CResObject, m_vecNames) == (sizeof(void*) == 8 ? 896 : 0x274));
+C_ASSERT(offsetof(CResObject, m_vBoundMin) == (sizeof(void*) == 8 ? 920 : 0x284));
+C_ASSERT(offsetof(CResObject, m_vBoundMin2) == (sizeof(void*) == 8 ? 944 : 0x29C));
+C_ASSERT(offsetof(CResObject, m_bSectionsRead) == (sizeof(void*) == 8 ? 968 : 0x2B4));
+C_ASSERT(offsetof(CResObject, m_bSkinnedPass) == (sizeof(void*) == 8 ? 972 : 0x2B8));
+C_ASSERT(offsetof(CResObject, m_matLocal) == (sizeof(void*) == 8 ? 980 : 0x2C0));
+C_ASSERT(offsetof(CResObject, m_nCurMaterialSet) == (sizeof(void*) == 8 ? 1064 : 0x30C));
+C_ASSERT(sizeof(CResObject) == (sizeof(void*) == 8 ? 1072 : 0x314));
 
 // 0x0111314C: a cloth mesh counts as a skinned one (LoadMesh / the render builders); never set by the
 // client.

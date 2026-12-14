@@ -417,7 +417,7 @@ int CIFEquipment::DispatchEnabledPhases()
 }
 
 // slot 23 (0x6AC010)
-int CIFEquipment::SetVisible(unsigned char bVisible)
+INT_PTR CIFEquipment::SetVisible(unsigned char bVisible)
 {
     const int nResult = CIFWnd::SetVisible(bVisible);
     if ( !bVisible )
@@ -439,8 +439,10 @@ int CIFEquipment::SetVisible(unsigned char bVisible)
 }
 
 // slot 28 (0x6AD180)
-char CIFEquipment::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFEquipment::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
+    if (!pSource || !pSource->IsKindOf(&g_CIFSlotWithHelpRuntimeClass) || !g_pLocalPlayer)
+        return 1;
     CIFSlotWithHelp* pSourceSlot = static_cast<CIFSlotWithHelp*>(pSource);
     if ( pSourceSlot->GetSlotKind() != SLOT_KIND_INVENTORY )
     {
@@ -448,7 +450,7 @@ char CIFEquipment::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
         return 1;
     }
     CSOItem* pItem = pSourceSlot->GetSlotObject();
-    if ( !pItem->GetRefObjData() )
+    if ( !pItem || !pItem->IsValid() || !pItem->GetRefObjData() )
         return 1;
     SItemRecord* pRecord = pItem->GetRefObjData();
     const STypeID type(pRecord->wTypeBits);
@@ -477,7 +479,10 @@ char CIFEquipment::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
         // An avatar piece: refused while its slot is taken, an attachment needs a dress; else it goes
         // to the first empty avatar slot.
         SItemRecord* pRecordById = g_GlobalDataManager.GetItemData(pItem->GetRefItemId());
-        CSOItem* pWorn = m_apAvatarSlots[type.GetTID4() - 1]->GetSlotObject();
+        const BYTE displaySlot = GetAvatarSlotIndex(pRecord->wTypeBits);
+        if (displaySlot >= AVATAR_SLOT_COUNT)
+            return 1;
+        CSOItem* pWorn = m_apAvatarSlots[displaySlot]->GetSlotObject();
         if ( pWorn && pWorn->IsValid() )
         {
             ShowErrorText(L"UIIT_MSG_STRGERR_EQUIPITEM");
@@ -492,15 +497,25 @@ char CIFEquipment::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
         BYTE byFree = 0;
         while ( byFree < AVATAR_SLOT_COUNT && m_aAvatarItems[byFree].IsValid() )
             ++byFree;
+        if (byFree >= AVATAR_SLOT_COUNT)
+            return 1;
         g_pCGInterface->SendItemMovePacket(pSourceSlot->GetSlotKind(), pSourceSlot->m_nSourceIndex,
                                            SLOT_KIND_AVATAR, byFree, 1, 0);
         return 1;
     }
     else if ( type.IsTypeId_3_1_14() )
     {
-        // A devil spirit: avatar slot 4.
-        g_pCGInterface->SendItemMovePacket(pSourceSlot->GetSlotKind(), pSourceSlot->m_nSourceIndex,
-                                           SLOT_KIND_AVATAR, 4, 1, 0);
+        // Storage positions are independent of the displayed devil-spirit slot.
+        for (int i = 0; i < AVATAR_SLOT_COUNT; ++i)
+            if (m_aAvatarItems[i].IsValid() && m_aAvatarItems[i].GetRefObjData()
+                && STypeID(m_aAvatarItems[i].GetRefObjData()->wTypeBits).IsTypeId_3_1_14())
+                return 1;
+        BYTE byFree = 0;
+        while (byFree < AVATAR_SLOT_COUNT && m_aAvatarItems[byFree].IsValid())
+            ++byFree;
+        if (byFree < AVATAR_SLOT_COUNT)
+            g_pCGInterface->SendItemMovePacket(pSourceSlot->GetSlotKind(), pSourceSlot->m_nSourceIndex,
+                                               SLOT_KIND_AVATAR, byFree, 1, 0);
         return 1;
     }
     else if ( pRecord->IsWeapon() )
@@ -610,6 +625,8 @@ void CIFEquipment::ConsumeAmmunition(int nUsed)
 // 0x6AE1B0
 void CIFEquipment::UpdateEquipSlot(int nSlot, CSOItem* pItem)
 {
+    if (nSlot < 0 || nSlot >= EQUIP_SLOT_COUNT || !pItem || !m_ppEquipSlots)
+        return;
     CIFSlotWithHelp* pShieldSlot = m_ppEquipSlots[EQUIP_SLOT_SHIELD];
     CSOItem& weapon = m_aEquipItems[EQUIP_SLOT_WEAPON];
     CSOItem& shield = m_aEquipItems[EQUIP_SLOT_SHIELD];
@@ -789,7 +806,7 @@ CIFSlotWithHelp* CIFEquipment::GetAvatarSlotWnd(unsigned int nIndex)
 // 0x6AB800
 CSOItem* CIFEquipment::GetAvatarSlotItem(int nSlot)
 {
-    if ( nSlot < AVATAR_SLOT_COUNT )
+    if ( nSlot >= 0 && nSlot < AVATAR_SLOT_COUNT )
         return &m_aAvatarItems[nSlot];
     return NULL;
 }
@@ -830,16 +847,18 @@ CIFSlotWithHelp* CIFEquipment::FindMatchingEquippedSlot(unsigned int nSlot)
 BYTE CIFEquipment::GetAvatarSlotIndex(WORD wTypeBits)
 {
     const STypeID type(wTypeBits);
-    if ( type.IsTypeId_3_1_13() )
+    if ( type.IsTypeId_3_1_13() && type.GetTID4() >= 1 && type.GetTID4() <= 4 )
         return (BYTE)(type.GetTID4() - 1);
-    if ( type.IsTypeId_3_1_14() )
-        return (BYTE)(type.GetTID4() + 3);
-    return 0;
+    if ( type.IsTypeId_3_1_14() && type.GetTID4() == 1 )
+        return 4;
+    return 0xFF;
 }
 
 // 0x6AE5B0
 void CIFEquipment::SetAvatarSlotItem(BYTE bySlot, CSOItem* pItem)
 {
+    if (bySlot >= AVATAR_SLOT_COUNT || !pItem)
+        return;
     CSOItem& slotItem = m_aAvatarItems[bySlot];
     CSOItem previous;
     previous = slotItem;
@@ -849,7 +868,11 @@ void CIFEquipment::SetAvatarSlotItem(BYTE bySlot, CSOItem* pItem)
     {
         // Taken off: its slot window empties. Without a dress the attachment slot works again; a
         // devil spirit takes its skills off the strip.
+        if (!previous.IsValid() || !previous.GetRefObjData())
+            return;
         const WORD wPrevious = previous.GetRefObjData()->wTypeBits;
+        if (GetAvatarSlotIndex(wPrevious) >= AVATAR_SLOT_COUNT)
+            return;
         CIFSlotWithHelp* pSlot = m_apAvatarSlots[GetAvatarSlotIndex(wPrevious)];
         pSlot->SetPrimaryTextureName(LString(""), 0, 0);
         m_apAvatarSlots[GetAvatarSlotIndex(previous.GetRefObjData()->wTypeBits)]->SetSlotObject(NULL);
@@ -873,6 +896,8 @@ void CIFEquipment::SetAvatarSlotItem(BYTE bySlot, CSOItem* pItem)
     if ( !pRecord )
         return;
     const STypeID type(pRecord->wTypeBits);
+    if (GetAvatarSlotIndex(pRecord->wTypeBits) >= AVATAR_SLOT_COUNT)
+        return;
 
     if ( type.IsTypeId_3_1_13() )
     {
@@ -899,26 +924,36 @@ void CIFEquipment::SetAvatarSlotItem(BYTE bySlot, CSOItem* pItem)
     {
         // A devil spirit: its skills (the active / passive ones of its option level) on the strip.
         SItemOptAbilityRecord* pAbility = g_GlobalDataManager.FindItemOptAbility(slotItem.GetRefItemId());
-        const SItemOptAbilityRecord::SSlot* pLevel = pAbility->FindSlotAtOrBelow(slotItem.GetOptLevel());
-        SItemOptLevelRecord* pLevelRecord = g_GlobalDataManager.FindItemOptLevel(pLevel->dwValue);
+        const SItemOptAbilityRecord::SSlot* pLevel = pAbility ? pAbility->FindSlotAtOrBelow(slotItem.GetOptLevel()) : NULL;
+        SItemOptLevelRecord* pLevelRecord = pLevel ? g_GlobalDataManager.FindItemOptLevel(pLevel->dwValue) : NULL;
+        m_pSkillStrip->ClearSkills();
+        m_pSkillStrip->SetVisible(0);
         if ( pLevelRecord )
         {
             BYTE byShown = 0;
-            m_pSkillStrip->ClearSkills();
+            bool occupied[CIFEquipSkillSlotWnd::SKILL_SLOT_COUNT] = {};
             const unsigned int nCount = (unsigned int)pLevelRecord->vecValueIds.size();
             for ( unsigned int i = 0; i < nCount; ++i )
             {
                 const DWORD dwSkillId = pLevelRecord->vecValueIds[i];
-                SSkillRecord* pSkill = g_GlobalDataManager.GetSkillData(dwSkillId);
-                if ( pSkill->byBasicActivity == 1 || pSkill->byBasicActivity == 2 )
+                CSkillData* pData = g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId);
+                const SSkillRecord* pSkill = pData ? pData->GetRecord() : NULL;
+                if (pSkill && (pSkill->byBasicActivity == 1 || pSkill->byBasicActivity == 2)
+                    && byShown < CIFEquipSkillSlotWnd::SKILL_SLOT_COUNT)
                 {
-                    const DWORD dwRow = g_GlobalDataManager.GetSkillData(dwSkillId)->dwUISkillRow;
-                    m_pSkillStrip->SetSkill(dwSkillId, (BYTE)(dwRow == 255 ? byShown : dwRow));
+                    DWORD slot = pSkill->dwUISkillRow;
+                    if (slot >= CIFEquipSkillSlotWnd::SKILL_SLOT_COUNT || occupied[slot])
+                    {
+                        slot = 0;
+                        while (occupied[slot])
+                            ++slot;
+                    }
+                    m_pSkillStrip->SetSkill(dwSkillId, static_cast<BYTE>(slot));
+                    occupied[slot] = true;
                     ++byShown;
                 }
             }
-            for ( unsigned int j = byShown; j < nCount; ++j )
-                m_pSkillStrip->SetSkill(0, (BYTE)j);
+
             if ( byShown && m_bAvatarMode )
                 m_pSkillStrip->SetVisible(1);
         }

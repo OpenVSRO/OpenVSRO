@@ -45,7 +45,7 @@ private:
     CIFFortressBusinessSlot& operator=(const CIFFortressBusinessSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFFortressBusinessSlot) == 0x36C);
+C_ASSERT(sizeof(CIFFortressBusinessSlot) == (sizeof(void*) == 8 ? 1008 : 0x36C));
 
 // 0x00EEBB40: the CIFFortressBusinessSlot runtime-class record (defined in CIFFortressBusinessSlot.cpp).
 extern SGWndRuntimeClass g_CIFFortressBusinessSlotRuntimeClass;

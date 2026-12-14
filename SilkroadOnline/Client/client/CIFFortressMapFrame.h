@@ -49,7 +49,7 @@ public:
     virtual char DispatchInputTree(MSG* pMsg);
     // slot 23 (0x75D7D0): the world map's show / hide; hidden: the refresh timer stops; shown with the
     // selected marker on: it runs.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 50 (0x75D840): in the large size the view is 608 x 386 at (3, 2) inside the window.
     virtual void UpdateViewport();
 
@@ -82,10 +82,10 @@ private:
     CIFFortressMapFrame& operator=(const CIFFortressMapFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CIFFortressMapFrame) == 0x99DC);
-C_ASSERT(offsetof(CIFFortressMapFrame, m_map99C8)        == 0x99C8);
-C_ASSERT(offsetof(CIFFortressMapFrame, m_pLastSelection) == 0x99D4);
-C_ASSERT(offsetof(CIFFortressMapFrame, m_pHelperBubble)  == 0x99D8);
+C_ASSERT(sizeof(CIFFortressMapFrame) == (sizeof(void*) == 8 ? 41168 : 0x99DC));
+C_ASSERT(offsetof(CIFFortressMapFrame, m_map99C8) == (sizeof(void*) == 8 ? 41136 : 0x99C8));
+C_ASSERT(offsetof(CIFFortressMapFrame, m_pLastSelection) == (sizeof(void*) == 8 ? 41152 : 0x99D4));
+C_ASSERT(offsetof(CIFFortressMapFrame, m_pHelperBubble) == (sizeof(void*) == 8 ? 41160 : 0x99D8));
 
 // 0x00EEBDB8: the CIFFortressMapFrame runtime-class record (defined in CIFFortressMapFrame.cpp).
 extern SGWndRuntimeClass g_CIFFortressMapFrameRuntimeClass;

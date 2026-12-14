@@ -40,9 +40,9 @@ struct SndTrack
 };
 
 C_ASSERT(offsetof(SndTrack, m_id)     == 0x00);
-C_ASSERT(offsetof(SndTrack, m_pSound) == 0x04);
-C_ASSERT(offsetof(SndTrack, m_name)   == 0x08);
-C_ASSERT(sizeof(SndTrack)             == 0x24);
+C_ASSERT(offsetof(SndTrack, m_pSound) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SndTrack, m_name) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(sizeof(SndTrack) == (sizeof(void*) == 8 ? 48 : 0x24));
 
 // 0x1114678 (static initialiser 0xD7A7E0)
 extern CMemPool<0x5330303032330000ui64, SndTrack, 1000, 1> g_poolSndTrack;

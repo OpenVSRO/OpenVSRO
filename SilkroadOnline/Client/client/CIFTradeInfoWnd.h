@@ -132,14 +132,14 @@ private:
     CIFTradeInfoWnd& operator=(const CIFTradeInfoWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTradeInfoWnd) == 0x800);
-C_ASSERT(offsetof(CIFTradeInfoWnd, m_lstStoreSlots)     == 0x7BC);
-C_ASSERT(offsetof(CIFTradeInfoWnd, m_vecStoreNpcIds)    == 0x7C8);
-C_ASSERT(offsetof(CIFTradeInfoWnd, m_lstQuotationSlots) == 0x7D8);
-C_ASSERT(offsetof(CIFTradeInfoWnd, m_vecQuotations)     == 0x7E4);
-C_ASSERT(offsetof(CIFTradeInfoWnd, m_pStoreScroll)      == 0x7F4);
-C_ASSERT(offsetof(CIFTradeInfoWnd, m_pQuotationScroll)  == 0x7F8);
-C_ASSERT(offsetof(CIFTradeInfoWnd, m_pSelectedStore)    == 0x7FC);
+C_ASSERT(sizeof(CIFTradeInfoWnd) == (sizeof(void*) == 8 ? 2296 : 0x800));
+C_ASSERT(offsetof(CIFTradeInfoWnd, m_lstStoreSlots) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFTradeInfoWnd, m_vecStoreNpcIds) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFTradeInfoWnd, m_lstQuotationSlots) == (sizeof(void*) == 8 ? 2232 : 0x7D8));
+C_ASSERT(offsetof(CIFTradeInfoWnd, m_vecQuotations) == (sizeof(void*) == 8 ? 2248 : 0x7E4));
+C_ASSERT(offsetof(CIFTradeInfoWnd, m_pStoreScroll) == (sizeof(void*) == 8 ? 2272 : 0x7F4));
+C_ASSERT(offsetof(CIFTradeInfoWnd, m_pQuotationScroll) == (sizeof(void*) == 8 ? 2280 : 0x7F8));
+C_ASSERT(offsetof(CIFTradeInfoWnd, m_pSelectedStore) == (sizeof(void*) == 8 ? 2288 : 0x7FC));
 
 // 0x00EE7B68: the CIFTradeInfoWnd runtime-class record (defined in CIFTradeInfoWnd.cpp).
 extern SGWndRuntimeClass g_CIFTradeInfoWndRuntimeClass;

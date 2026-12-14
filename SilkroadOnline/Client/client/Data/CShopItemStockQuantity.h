@@ -43,5 +43,5 @@ public:
     SShopItemStockQuantity m_Data;  // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CShopItemStockQuantity, m_Data) == 0x04);
-C_ASSERT(sizeof(CShopItemStockQuantity) == 0x14);
+C_ASSERT(FIELD_OFFSET(CShopItemStockQuantity, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CShopItemStockQuantity) == (sizeof(void*) == 8 ? 24 : 0x14));

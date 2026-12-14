@@ -18,5 +18,5 @@ struct SEventGatherItem
     int      nCount;    // +0x1C the stack count held (0: the letter is missing)
 };
 
-C_ASSERT(sizeof(SEventGatherItem) == 0x20);
-C_ASSERT(offsetof(SEventGatherItem, nCount) == 0x1C);
+C_ASSERT(sizeof(SEventGatherItem) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SEventGatherItem, nCount) == (sizeof(void*) == 8 ? 32 : 0x1C));

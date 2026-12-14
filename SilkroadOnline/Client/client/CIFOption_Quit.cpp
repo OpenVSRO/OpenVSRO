@@ -89,7 +89,7 @@ char CIFOption_Quit::OnCreate(int /*nParam*/)
 }
 
 // slot 23 (0x6F2A60)
-int CIFOption_Quit::SetVisible(unsigned char bVisible)
+INT_PTR CIFOption_Quit::SetVisible(unsigned char bVisible)
 {
     const int nResult = CIFWnd::SetVisible(bVisible);
     if ( bVisible )

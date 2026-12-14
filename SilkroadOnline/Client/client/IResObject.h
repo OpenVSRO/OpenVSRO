@@ -29,4 +29,4 @@ public:
     virtual void        ResetAnimations() = 0;
 };
 
-C_ASSERT(sizeof(IResObject) == 0x04);
+C_ASSERT(sizeof(IResObject) == (sizeof(void*) == 8 ? 8 : 0x04));

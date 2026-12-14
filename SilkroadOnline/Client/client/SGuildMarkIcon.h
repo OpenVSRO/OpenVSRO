@@ -21,5 +21,5 @@ struct SGuildMarkIcon
     SMapQuad            quad;       // +0x04
 };
 
-C_ASSERT(offsetof(SGuildMarkIcon, quad) == 0x04);
-C_ASSERT(sizeof(SGuildMarkIcon) == 0x64);
+C_ASSERT(offsetof(SGuildMarkIcon, quad) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(SGuildMarkIcon) == (sizeof(void*) == 8 ? 104 : 0x64));

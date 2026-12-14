@@ -66,21 +66,7 @@ static CAllocPool* CachePool()       { return &g_geometryCachePool; }
 // releasing the whole pool once the last live object is returned.
 static void PoolPushFree(CAllocPool* pool, void* object)
 {
-    void** block = reinterpret_cast<void**>(object);
-    *block = reinterpret_cast<void*>(0xFEEDFEEE);          // free-list poison marker (-17891602)
-
-    int* header = reinterpret_cast<int*>(object) - 2;      // 2-dword allocation header precedes the block
-    header[1] = 0;
-    ++pool->m_nFree;
-    header[0] = 0;
-    if (pool->m_pFreeHead)
-        *reinterpret_cast<int**>(pool->m_pFreeTail) = header;
-    else
-        pool->m_pFreeHead = reinterpret_cast<DWORD*>(header);
-    pool->m_pFreeTail = reinterpret_cast<DWORD*>(header);
-
-    if (pool->m_nAlloc-- == 1)
-        pool->FreeAll(FALSE);
+    pool->PushFree(object);
 }
 
 // 0xC3A5B0 wrapper: check, destroy the data stream, return the block (used by ClearRuntimeMeshes).
@@ -365,7 +351,7 @@ IDirect3DBaseTexture9* CRTGeometry::GetMaterialTexture(DWORD dwMaterialId)
     if (!m_materialOverrides.empty())
     {
         const DWORD dwKey = ((DWORD)(WORD)m_materialSet << 16) | (WORD)dwMaterialId;
-        LHashMap<DWORD, DWORD>::Type::iterator it = m_materialOverrides.find(dwKey);
+        LHashMap<DWORD, DWORD_PTR>::Type::iterator it = m_materialOverrides.find(dwKey);
         if (it != m_materialOverrides.end())
         {
             // The payload is the override object (stored as a DWORD).
@@ -431,29 +417,29 @@ IIndexBuffer<unsigned short>* CRTGeometry::GetLightmapIndexBuffer() const
 // --------------------------------------------------------------------------------------------------
 
 // 0xC3A970
-DWORD CRTGeometry::FindNamedGeometryValueA(const LString& name, DWORD key)
+DWORD_PTR CRTGeometry::FindNamedGeometryValueA(const LString& name, DWORD key)
 {
     LMap<LString, SCRTGeometryCacheElem*>::Type::iterator it = m_namedCaches.find(name);
     if (it == m_namedCaches.end())
         return 0;
     SCRTGeometryCacheElem* cache = it->second;
-    LHashMap<DWORD, DWORD>::Type::iterator found = cache->valuesA.find(key);
+    LHashMap<DWORD, DWORD_PTR>::Type::iterator found = cache->valuesA.find(key);
     return (found != cache->valuesA.end()) ? found->second : 0;
 }
 
 // 0xC3A9E0
-DWORD CRTGeometry::FindNamedGeometryValueB(const LString& name, DWORD key)
+DWORD_PTR CRTGeometry::FindNamedGeometryValueB(const LString& name, DWORD key)
 {
     LMap<LString, SCRTGeometryCacheElem*>::Type::iterator it = m_namedCaches.find(name);
     if (it == m_namedCaches.end())
         return 0;
     SCRTGeometryCacheElem* cache = it->second;
-    LHashMap<DWORD, DWORD>::Type::iterator found = cache->valuesB.find(key);
+    LHashMap<DWORD, DWORD_PTR>::Type::iterator found = cache->valuesB.find(key);
     return (found != cache->valuesB.end()) ? found->second : 0;
 }
 
 // 0xC40230
-DWORD* CRTGeometry::SetNamedGeometryCacheValueA(const LString& name, DWORD key, DWORD value)
+DWORD_PTR* CRTGeometry::SetNamedGeometryCacheValueA(const LString& name, DWORD key, DWORD_PTR value)
 {
     LMap<LString, SCRTGeometryCacheElem*>::Type::iterator it = m_namedCaches.find(name);
     SCRTGeometryCacheElem* cache;
@@ -466,13 +452,13 @@ DWORD* CRTGeometry::SetNamedGeometryCacheValueA(const LString& name, DWORD key, 
     {
         cache = it->second;
     }
-    DWORD& slot = cache->valuesA[key];    // hash_map::operator[] inserts the key if absent
+    DWORD_PTR& slot = cache->valuesA[key];    // hash_map::operator[] inserts the key if absent
     slot = value;
     return &slot;
 }
 
 // 0xC40340
-DWORD* CRTGeometry::SetNamedGeometryCacheValueB(const LString& name, DWORD key, DWORD value)
+DWORD_PTR* CRTGeometry::SetNamedGeometryCacheValueB(const LString& name, DWORD key, DWORD_PTR value)
 {
     LMap<LString, SCRTGeometryCacheElem*>::Type::iterator it = m_namedCaches.find(name);
     SCRTGeometryCacheElem* cache;
@@ -485,7 +471,7 @@ DWORD* CRTGeometry::SetNamedGeometryCacheValueB(const LString& name, DWORD key, 
     {
         cache = it->second;
     }
-    DWORD& slot = cache->valuesB[key];
+    DWORD_PTR& slot = cache->valuesB[key];
     slot = value;
     return &slot;
 }
@@ -495,14 +481,14 @@ DWORD* CRTGeometry::SetNamedGeometryCacheValueB(const LString& name, DWORD key, 
 // --------------------------------------------------------------------------------------------------
 
 // 0xC3F880
-BOOL CRTGeometry::SetMaterialPairOverride(unsigned first, unsigned second, DWORD value)
+BOOL CRTGeometry::SetMaterialPairOverride(unsigned first, unsigned second, DWORD_PTR value)
 {
     // Override material indices run 0..17; anything larger is rejected.
     if (first > 0x11 || second > 0x11)
         return FALSE;
 
     DWORD packedPair = ((first & 0xFFFF) << 16) | (second & 0xFFFF);   // first high WORD, second low WORD
-    LHashMap<DWORD, DWORD>::Type::iterator it = m_materialOverrides.find(packedPair);
+    LHashMap<DWORD, DWORD_PTR>::Type::iterator it = m_materialOverrides.find(packedPair);
     if (it == m_materialOverrides.end())
     {
         // Not present: a nonzero payload inserts; a zero payload is a no-op but still succeeds.

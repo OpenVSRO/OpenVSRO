@@ -72,7 +72,7 @@ public:
     virtual void UpdateChildrenAndOrder();
     // slot 28 (0x6D8420): plays the window-close sound and passes the drop on to the parent
     // (DefaultReject(pSource, this, nDepth + 1)).
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 30 (0x6D8500): a click selects the member's character as the target (when it is in sight)
     // and plays the window-open sound. 1.
     virtual int StubReturnZero30(int arg1, int arg2, int arg3);
@@ -162,19 +162,19 @@ private:
     CIFQuickPartySlot& operator=(const CIFQuickPartySlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFQuickPartySlot) == 0x584);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_strName)         == 0x36C);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_pFace)           == 0x388);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_pBuffViewer)     == 0x3A0);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_bDead)           == 0x3AC);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_byDistanceLevel) == 0x3AD);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_nPartySlotIndex) == 0x3B0);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_pMastery2)       == 0x3C4);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_nSlotNumber)     == 0x3CC);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_dwPlayerId)      == 0x3D4);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_pBufRender)      == 0x3D8);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_bFaceDirty)      == 0x3DC);
-C_ASSERT(offsetof(CIFQuickPartySlot, m_faceModel)       == 0x3E0);
+C_ASSERT(sizeof(CIFQuickPartySlot) == (sizeof(void*) == 8 ? 1696 : 0x584));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_strName) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_pFace) == (sizeof(void*) == 8 ? 1040 : 0x388));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_pBuffViewer) == (sizeof(void*) == 8 ? 1088 : 0x3A0));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_bDead) == (sizeof(void*) == 8 ? 1104 : 0x3AC));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_byDistanceLevel) == (sizeof(void*) == 8 ? 1105 : 0x3AD));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_nPartySlotIndex) == (sizeof(void*) == 8 ? 1108 : 0x3B0));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_pMastery2) == (sizeof(void*) == 8 ? 1144 : 0x3C4));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_nSlotNumber) == (sizeof(void*) == 8 ? 1156 : 0x3CC));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_dwPlayerId) == (sizeof(void*) == 8 ? 1164 : 0x3D4));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_pBufRender) == (sizeof(void*) == 8 ? 1168 : 0x3D8));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_bFaceDirty) == (sizeof(void*) == 8 ? 1176 : 0x3DC));
+C_ASSERT(offsetof(CIFQuickPartySlot, m_faceModel) == (sizeof(void*) == 8 ? 1184 : 0x3E0));
 
 // 0x00EEAE10: the CIFQuickPartySlot runtime-class record (defined in CIFQuickPartySlot.cpp).
 extern SGWndRuntimeClass g_CIFQuickPartySlotRuntimeClass;

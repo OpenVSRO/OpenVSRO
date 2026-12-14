@@ -149,19 +149,19 @@ public:
     DWORD                                   m_adwReserved3E4[2];// +0x3E4
 };
 
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecUnused34C)     == 0x34C);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecSlots)         == 0x36C);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_listSlots)        == 0x37C);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_pCurrentPage)     == 0x388);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecPages)         == 0x38C);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecUnused39C)     == 0x39C);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecSortedEntries) == 0x3AC);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_pSelectedSlot)    == 0x3BC);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_pPageManager)     == 0x3C4);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_apSortButtons)    == 0x3CC);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_byEntryCount)     == 0x3E0);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_byPageCount)      == 0x3E3);
-C_ASSERT(sizeof(CNIFOpenMarketBalanceWnd) == 0x3EC);
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecUnused34C) == (sizeof(void*) == 8 ? 976 : 0x34C));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecSlots) == (sizeof(void*) == 8 ? 1024 : 0x36C));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_listSlots) == (sizeof(void*) == 8 ? 1048 : 0x37C));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_pCurrentPage) == (sizeof(void*) == 8 ? 1064 : 0x388));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecPages) == (sizeof(void*) == 8 ? 1072 : 0x38C));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecUnused39C) == (sizeof(void*) == 8 ? 1096 : 0x39C));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_vecSortedEntries) == (sizeof(void*) == 8 ? 1120 : 0x3AC));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_pSelectedSlot) == (sizeof(void*) == 8 ? 1144 : 0x3BC));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_pPageManager) == (sizeof(void*) == 8 ? 1160 : 0x3C4));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_apSortButtons) == (sizeof(void*) == 8 ? 1176 : 0x3CC));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_byEntryCount) == (sizeof(void*) == 8 ? 1216 : 0x3E0));
+C_ASSERT(offsetof(CNIFOpenMarketBalanceWnd, m_byPageCount) == (sizeof(void*) == 8 ? 1219 : 0x3E3));
+C_ASSERT(sizeof(CNIFOpenMarketBalanceWnd) == (sizeof(void*) == 8 ? 1232 : 0x3EC));
 
 // 0x00EE8930: the CNIFOpenMarketBalanceWnd runtime-class record (defined in CNIFOpenMarketBalanceWnd.cpp).
 extern SGWndRuntimeClass g_CNIFOpenMarketBalanceWndRuntimeClass;

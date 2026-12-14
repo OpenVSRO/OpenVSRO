@@ -71,16 +71,16 @@ public:
     virtual void ReleaseCharData() {}                                       // 305
     // CGItem::vf306 (0x491750): asserts, 2. The use of the item by its owner: *pnCount gets the
     // stack count left, pMsg is the use packet (CGItemExpendable, GS23).
-    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD dwArg3);             // 306
+    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR dwArg3);             // 306
     // CGItem::vf307 (0x491760, also slot 308): asserts.
-    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD dwArg3); // 307
-    virtual void UsePotion(CMsg* pMsg, WORD* pwResult, DWORD dwArg3);       // 308
+    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3); // 307
+    virtual void UsePotion(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3);       // 308
     // CGItem::vf309 (0x491770): asserts.
-    virtual void UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD dwArg4); // 309
+    virtual void UseMiscItem(CMsg* pMsg, WORD* pwResult, int* pnUsed, DWORD_PTR dwArg4); // 309
     // CGItem::vf310 (0x48FC70): pPicker picks the item up into the slot.
     virtual int PickUp(BYTE bySlot, CGObjChar* pPicker);                    // 310
     // CGItem::vf311 (0x48FDF0): the item is dropped around the position.
-    virtual int DropToGround(DWORD dwWorldRegion, DWORD dwPlace00, DWORD dwPlace04, WORD wRegionID,
+    virtual int DropToGround(DWORD dwWorldRegion, DWORD_PTR dwPlace00, DWORD_PTR dwPlace04, WORD wRegionID,
                       float x, float y, float z, DWORD dwFlag);             // 311
     // CGItem::vf312 / vf313 (0x48F650 / 0x48F660): assert, 0 / 1. Slot 312 splits nCount of a
     // stack into a new item (NULL when it fails; CGStorageOP::SplitItemTo).

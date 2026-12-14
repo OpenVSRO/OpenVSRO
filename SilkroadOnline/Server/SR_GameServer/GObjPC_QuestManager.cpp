@@ -456,7 +456,7 @@ void CGObjPC_QuestManager::WriteToStream(CByteStream* pStream)
 // the pool or the existing one) get the text and the values, state 1; unless dwArg9 is set an
 // active quest sends its update (mask 0x10, 0x50 with NPC IDs; dwArg9 is tested as a DWORD).
 // FALSE without the quest; TRUE with dwArg9 or for an inactive quest, else the send result.
-BOOL CGObjPC_QuestManager::UpdateContentsString(DWORD dwQuestID, DWORD dwIndex, DWORD dwText,
+BOOL CGObjPC_QuestManager::UpdateContentsString(DWORD dwQuestID, DWORD dwIndex, DWORD_PTR dwText,
                                                 DWORD dwArg4, DWORD dwArg5, DWORD dwArg6,
                                                 DWORD dwArg7, DWORD dwArg8, DWORD dwArg9)
 {
@@ -524,7 +524,7 @@ BOOL CGObjPC_QuestManager::UpdateTimeLimit(DWORD dwQuestID, DWORD dwHours, DWORD
     else
     {
         int nDays = nHours / 24;
-        DWORD dwHourBits = ((nHours + 8 * nDays) << 15) & 0xF8000;
+        DWORD dwHourBits = ((dwHours + 8u * (DWORD)nDays) << 15) & 0xF8000;
         pData->m_dwTimeLimit = dwHourBits |
                                (((nDays & 0x1F) | (((int)dwMonth & 0x3F) << 10)) << 10);
     }
@@ -756,7 +756,7 @@ WORD CGObjPC_QuestManager::GetAchievementCount(DWORD dwQuestID)
 }
 
 // sub_5713F0: the end time of the quest (zero without it) into pOut; pOut.
-void* CGObjPC_QuestManager::GetQuestEndDate(DWORD dwQuestID, void* pOut)
+void* CGObjPC_QuestManager::GetQuestEndDate(DWORD_PTR dwQuestID, void* pOut)
 {
     sQuestManagerData* pData = (sQuestManagerData*)FindQuestData(dwQuestID);
     if (pData)
@@ -1054,7 +1054,7 @@ void CGObjPC_QuestManager::ResetQuestBlock()
 
 // sub_571FB0 (CGObjPC slot 166): the block of the name (a
 // std::string) with its value; asserted and 0 when it is there already, else 1.
-BYTE CGObjPC_QuestManager::RegisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2)
+BYTE CGObjPC_QuestManager::RegisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     const std::string& strName = *(const std::string*)dwArg1;
     if (m_mapNpcBlock.find(strName) != m_mapNpcBlock.end())
@@ -1068,7 +1068,7 @@ BYTE CGObjPC_QuestManager::RegisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg
 
 // sub_572080 (CGObjPC slot 167): the block of the name goes
 // (another value is asserted); asserted and 0 without it, else 1.
-BYTE CGObjPC_QuestManager::UnregisterNPCInteractionBlock(DWORD dwArg1, DWORD dwArg2)
+BYTE CGObjPC_QuestManager::UnregisterNPCInteractionBlock(DWORD_PTR dwArg1, DWORD dwArg2)
 {
     const std::string& strName = *(const std::string*)dwArg1;
     NpcBlockMap::iterator it = m_mapNpcBlock.find(strName);
@@ -1084,7 +1084,7 @@ BYTE CGObjPC_QuestManager::UnregisterNPCInteractionBlock(DWORD dwArg1, DWORD dwA
 }
 
 // sub_572100 (CGObjPC slot 168): 1 when the name has no block.
-int CGObjPC_QuestManager::IsInteractionAble(DWORD dwArg1)
+int CGObjPC_QuestManager::IsInteractionAble(DWORD_PTR dwArg1)
 {
     const std::string& strName = *(const std::string*)dwArg1;
     return m_mapNpcBlock.find(strName) == m_mapNpcBlock.end();

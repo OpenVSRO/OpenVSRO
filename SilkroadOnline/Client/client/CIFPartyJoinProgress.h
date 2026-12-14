@@ -60,9 +60,9 @@ public:
     // 0x731E20: deleting destructor (slot 2, flags 1) on a non-null object.
     static void DestroyObject(CIFPartyJoinProgress* pObject);
 
-    // 0x732000: the request state; state 1 shows "<pRequester> ..." (pMaster is not used), state 2 the
-    // duplicate-request error text.
+    // State 1 shows the party join message. State 2 shows the duplicate-request error.
     void SetJoinState(BYTE byState, const LWString* pRequester, const LWString* pMaster);
+    static LWString FormatPartyMatchMessage(const wchar_t* text, const LWString& requester, const LWString& master);
 
 private:
     // 0x731EB0: the title and the drag area span the width (less 21 pixels); the drag area's resize result.
@@ -82,12 +82,12 @@ private:
     CIFPartyJoinProgress& operator=(const CIFPartyJoinProgress&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPartyJoinProgress) == 0x7C8);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_pTitle)      == 0x7B0);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_pGauge)      == 0x7B8);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_fDuration)   == 0x7BC);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_dwStartTick) == 0x7C0);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_byJoinState) == 0x7C4);
+C_ASSERT(sizeof(CIFPartyJoinProgress) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFPartyJoinProgress, m_pTitle) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFPartyJoinProgress, m_pGauge) == (sizeof(void*) == 8 ? 2184 : 0x7B8));
+C_ASSERT(offsetof(CIFPartyJoinProgress, m_fDuration) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFPartyJoinProgress, m_dwStartTick) == (sizeof(void*) == 8 ? 2196 : 0x7C0));
+C_ASSERT(offsetof(CIFPartyJoinProgress, m_byJoinState) == (sizeof(void*) == 8 ? 2200 : 0x7C4));
 
 // 0x00EEB8A8: the CIFPartyJoinProgress runtime-class record (defined in CIFPartyJoinProgress.cpp).
 extern SGWndRuntimeClass g_CIFPartyJoinProgressRuntimeClass;

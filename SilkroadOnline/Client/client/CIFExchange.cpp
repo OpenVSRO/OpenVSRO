@@ -100,6 +100,57 @@ CIFExchange::~CIFExchange()
 {
 }
 
+int CIFExchange::RunContractCheck()
+{
+    CIFExchange exchange;
+    if (exchange.HasOffer() || exchange.GetItem(false, -1) || exchange.GetItem(true, SLOT_COUNT))
+        return 1;
+    exchange.m_n64SelfGold = exchange.m_n64PartnerGold = 100;
+    if (!exchange.HasOffer())
+        return 2;
+    exchange.m_n64SelfGold = 0;
+    if (!exchange.HasOffer())
+        return 3;
+    exchange.m_n64PartnerGold = 0;
+    CSOItem item;
+    exchange.SetSlotItem(false, -2, &item);
+    exchange.SetSlotItem(true, SLOT_COUNT, &item);
+    for (int i = 0; i < SLOT_COUNT; ++i)
+        exchange.m_aSelfItems[i].m_bValid = exchange.m_aPartnerItems[i].m_bValid = 1;
+    // A full offer must not address slot -1 or touch uncreated window controls.
+    exchange.SetSlotItem(false, -1, &item);
+    exchange.SetSlotItem(true, -1, &item);
+    if (exchange.GetItem(false, 0) != &exchange.m_aSelfItems[0]
+        || exchange.GetItem(true, 0) != &exchange.m_aPartnerItems[0])
+        return 4;
+    CIFStatic selfGold, partnerGold;
+    CIFButton confirm;
+    CIFSlotWithHelp selfSlots[SLOT_COUNT], partnerSlots[SLOT_COUNT];
+    exchange.m_pSelfGoldText = &selfGold;
+    exchange.m_pPartnerGoldText = &partnerGold;
+    exchange.m_pConfirmButton = &confirm;
+    for (int i = 0; i < SLOT_COUNT; ++i)
+    {
+        exchange.m_apSelfSlots[i] = &selfSlots[i];
+        exchange.m_apPartnerSlots[i] = &partnerSlots[i];
+    }
+    exchange.SetSelfLocked(1);
+    if (confirm.IsEnabled() || !exchange.IsSelfLocked() || exchange.IsPartnerLocked())
+        return 6;
+    exchange.SetPartnerLocked(1);
+    if (!confirm.IsEnabled() || exchange.IsConfirmed())
+        return 7;
+    exchange.SetSelfLocked(0);
+    exchange.SetPartnerLocked(0);
+    exchange.SetPartnerLocked(1);
+    if (!confirm.IsEnabled() || exchange.IsSelfLocked())
+        return 8;
+    exchange.SetSelfLocked(1);
+    if (!confirm.IsEnabled() || exchange.IsConfirmed())
+        return 9;
+    return 0;
+}
+
 // 0x7B2570
 CIFExchange* CIFExchange::CreateObject()
 {
@@ -171,6 +222,8 @@ bool CIFExchange::IsTrustedPartner()
 // 0x7B2320
 CSOItem* CIFExchange::GetItem(bool bPartner, int nIndex)
 {
+    if (nIndex < 0 || nIndex >= SLOT_COUNT)
+        return NULL;
     return bPartner ? &m_aPartnerItems[nIndex] : &m_aSelfItems[nIndex];
 }
 
@@ -210,8 +263,7 @@ bool CIFExchange::HasOffer()
         if ( m_aPartnerItems[i].IsValid() || m_aSelfItems[i].IsValid() )
             return true;
     }
-    // BUG(CL-2127): the gold test compares the two amounts, so equal non-zero offers count as empty.
-    return m_n64PartnerGold != m_n64SelfGold;
+    return m_n64PartnerGold > 0 || m_n64SelfGold > 0;
 }
 
 // 0x7B24D0
@@ -225,17 +277,19 @@ void CIFExchange::OnCancelClicked()
 // 0x7B2500
 void CIFExchange::OnGoldClicked()
 {
-    if ( !IsPartnerLocked() )
+    if ( !IsPartnerLocked() && !IsSelfLocked() )
         InventoryWnd()->OpenExchangeGoldDialog();
 }
 
 // slot 28 (0x7B2600): the target and the depth are not used.
-char CIFExchange::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFExchange::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
-    if ( !IsPartnerLocked() )
+    if ( !IsPartnerLocked() && !IsSelfLocked() && pSource
+         && pSource->IsKindOf(&g_CIFSlotWithHelpRuntimeClass) )
     {
         CIFSlotWithHelp* pSlot = static_cast<CIFSlotWithHelp*>(pSource);
-        if ( pSlot->GetSlotKind() == SLOT_KIND_INVENTORY && pSlot->GetSlotObject()->CanTrade(1) == 1 )
+        if ( pSlot->GetSlotKind() == SLOT_KIND_INVENTORY && pSlot->GetSlotObject()
+             && pSlot->GetSlotObject()->IsValid() && pSlot->GetSlotObject()->CanTrade(1) == 1 )
             InventoryWnd()->OpenExchangeDialog(pSlot, pSlot->GetSourceIndex());
     }
     return 1;
@@ -251,10 +305,12 @@ char CIFExchange::CloseWindow()
 // 0x7B2670
 void CIFExchange::SetSelfLocked(BYTE bLocked)
 {
-    m_pSelfGoldText->SetOverlayColor(STATIC_GRAYED);
+    m_pSelfGoldText->SetOverlayColor(bLocked ? STATIC_GRAYED : 0);
     m_bSelfLocked = bLocked;
-    if ( IsPartnerLocked() )
-        m_pConfirmButton->SetEnabled(true);
+    SetConfirmed(0);
+    m_pConfirmButton->SetEnabled(!bLocked || IsPartnerLocked());
+    if (bLocked && IsPartnerLocked())
+        m_pConfirmButton->SetText(Text(L"UIIT_CTL_ACKNOWLEDGMENT"));
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
         m_apSelfSlots[i]->SetExchangeMarked(bLocked ? 1 : 0);
@@ -265,11 +321,11 @@ void CIFExchange::SetSelfLocked(BYTE bLocked)
 // 0x7B2700
 void CIFExchange::SetPartnerLocked(BYTE bLocked)
 {
-    m_pPartnerGoldText->SetOverlayColor(STATIC_GRAYED);
+    m_pPartnerGoldText->SetOverlayColor(bLocked ? STATIC_GRAYED : 0);
     m_bPartnerLocked = bLocked;
     SetConfirmed(0);
-    m_pConfirmButton->SetEnabled(IsSelfLocked() != 0);
-    if ( bLocked )
+    m_pConfirmButton->SetEnabled(!IsSelfLocked() || bLocked);
+    if ( bLocked && IsSelfLocked() )
         m_pConfirmButton->SetText(Text(L"UIIT_CTL_ACKNOWLEDGMENT"));
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
@@ -327,6 +383,8 @@ char CIFExchange::OnCreate(int nParam)
 
 void CIFExchange::DressPreview(CCObjCharacter& preview, CICharactor* pCharacter)
 {
+    if (!pCharacter || !pCharacter->m_pAnimation)
+        return;
     SCharacterRecord* pRecord = g_GlobalDataManager.GetCharacterData(pCharacter->GetRefObjId());
     if ( !pRecord )
         return;
@@ -341,7 +399,11 @@ void CIFExchange::DressPreview(CCObjCharacter& preview, CICharactor* pCharacter)
 
     // Frame the head: the node's height places the model.
     const D3DXMATRIX* pHead = static_cast<const D3DXMATRIX*>(preview.FindNodeTransform(LString("Bip01 Head")));
+    if (!pHead || !preview.m_pAnim)
+        return;
     const float fHeadHeight = pHead->_42;
+    if (fHeadHeight <= 0.0f)
+        return;
     D3DXVECTOR3 vPosition(0.0f,
                           (float)-(fHeadHeight / 17.0 * (fHeadHeight * 0.5)),
                           (float)-(17.0 / fHeadHeight * 25.0));
@@ -485,10 +547,10 @@ void CIFExchange::OnConfirmClicked()
     }
     if ( IsConfirmed() )
         return;
-    SetConfirmed(1);
-
-    if ( !IsPartnerLocked() )
+    if ( !IsSelfLocked() )
     {
+        SetConfirmed(1);
+        m_pConfirmButton->SetEnabled(false);
         const LWString strText(Text(L"UIIT_MSG_EXCHANGE_DECEPTION_REAFFIRM"));
         g_pCGInterface->ShowNotificationIfNonEmpty(&strText);
         g_pCGInterface->ShowSystemMessageByType(0, strText.c_str());
@@ -498,6 +560,8 @@ void CIFExchange::OnConfirmClicked()
     }
     if ( !IsSelfLocked() || !IsPartnerLocked() )
         return;
+    SetConfirmed(1);
+    m_pConfirmButton->SetEnabled(false);
     const LWString strText(Text(L"UIIT_MSG_EXCHANGE_AGREEMENT_WAIT"));
     AddLogLine(m_pLog, strText, COLOR_LOG);
     g_InterfaceNetSender.SendExchangeAgree();
@@ -526,7 +590,7 @@ void CIFExchange::Reset()
 }
 
 // slot 23 (0x7B3790)
-int CIFExchange::SetVisible(unsigned char bVisible)
+INT_PTR CIFExchange::SetVisible(unsigned char bVisible)
 {
     if ( !IsKeepWhileHidden() && !CGInterface::s_vecHiddenWindows.empty() )
         return CIFWnd::SetVisible(bVisible);
@@ -580,11 +644,13 @@ int CIFExchange::SetVisible(unsigned char bVisible)
 // 0x7B3AD0
 void CIFExchange::SetSlotItem(bool bPartner, int nIndex, const CSOItem* pSource)
 {
+    if (!pSource)
+        return;
     CSOItem* aItems = bPartner ? m_aPartnerItems : m_aSelfItems;
     CIFSlotWithHelp** apSlots = bPartner ? m_apPartnerSlots : m_apSelfSlots;
     if ( nIndex == -1 )
     {
-        // BUG(CL-2127): with every slot taken the index stays -1 (the slot before the row is written).
+        // A full offer has no writable slot.
         for ( int i = 0; i < SLOT_COUNT; ++i )
         {
             if ( !aItems[i].IsValid() )
@@ -594,6 +660,8 @@ void CIFExchange::SetSlotItem(bool bPartner, int nIndex, const CSOItem* pSource)
             }
         }
     }
+    if (nIndex < 0 || nIndex >= SLOT_COUNT)
+        return;
     CSOItem& item = aItems[nIndex];
     CIFSlotWithHelp* pSlot = apSlots[nIndex];
     item = *pSource;

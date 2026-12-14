@@ -44,7 +44,7 @@ public:
     size_t              m_nTotalSize;   // +10
 };
 
-C_ASSERT(sizeof(CEEMemSaveArchive::SChunk) == 8);
-C_ASSERT(offsetof(CEEMemSaveArchive, m_chunks)     == 0x04);
-C_ASSERT(offsetof(CEEMemSaveArchive, m_nTotalSize) == 0x10);
-C_ASSERT(sizeof(CEEMemSaveArchive) == 0x14);
+C_ASSERT(sizeof(CEEMemSaveArchive::SChunk) == (sizeof(void*) == 8 ? 16 : 8));
+C_ASSERT(offsetof(CEEMemSaveArchive, m_chunks) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CEEMemSaveArchive, m_nTotalSize) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CEEMemSaveArchive) == (sizeof(void*) == 8 ? 32 : 0x14));

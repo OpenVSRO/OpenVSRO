@@ -115,16 +115,15 @@ BOOL CImgScrollBar::UpdateRects()
                    m_anHeight[PART_UP] + m_anHeight[PART_THUMB]);
 }
 
-// BUG(LD-123): a disabled bar draws the arrows' state 3, which lies right of the three-state
-// images.
 BOOL CImgScrollBar::Draw(CDC* pDC)
 {
     int nUp;
     int nDown;
     if (GetStyle() & WS_DISABLED)
     {
-        nUp = 3;
-        nDown = 3;
+        // The sprites have only normal, hover and pressed frames.
+        nUp = 0;
+        nDown = 0;
     }
     else
     {

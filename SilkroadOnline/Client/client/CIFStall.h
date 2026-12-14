@@ -67,9 +67,9 @@ public:
     virtual void UpdateChildrenAndOrder();
     // slot 23 (0x6B9730): shown: the enchant window closes and the inventory opens; hidden: the
     // inventory slots are released. Then CIFWnd's.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 28 (0x6B9EC0): an item dropped on a row (arg2, a CIFStallSlot) is placed there.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x6B96A0): close the own stall (request 0x70B2) or leave another one (0x70B5); 1.
     virtual char CloseWindow();
 
@@ -201,25 +201,25 @@ private:
     CIFStall& operator=(const CIFStall&); // not defined
 };
 
-C_ASSERT(sizeof(CIFStall::SStallItem) == 0x1E0);
-C_ASSERT(offsetof(CIFStall::SStallItem, byInventorySlot) == 0x1D8);
-C_ASSERT(sizeof(CIFStall) == 0x868);
-C_ASSERT(offsetof(CIFStall, m_byInputKind)         == 0x7BC);
-C_ASSERT(offsetof(CIFStall, m_pInputBox)           == 0x7C0);
-C_ASSERT(offsetof(CIFStall, m_strTitle)            == 0x7C4);
-C_ASSERT(offsetof(CIFStall, m_strMessage)          == 0x7E0);
-C_ASSERT(offsetof(CIFStall, m_dwOwnerGID)          == 0x7FC);
-C_ASSERT(offsetof(CIFStall, m_bTrading)            == 0x800);
-C_ASSERT(offsetof(CIFStall, m_pStartEndButton)     == 0x804);
-C_ASSERT(offsetof(CIFStall, m_pTitleText)          == 0x810);
-C_ASSERT(offsetof(CIFStall, m_pStateIcon)          == 0x818);
-C_ASSERT(offsetof(CIFStall, m_pChat)               == 0x820);
-C_ASSERT(offsetof(CIFStall, m_pRowList)            == 0x824);
-C_ASSERT(offsetof(CIFStall, m_apRows)              == 0x828);
-C_ASSERT(offsetof(CIFStall, m_pSellRow)            == 0x850);
-C_ASSERT(offsetof(CIFStall, m_listItems)           == 0x854);
-C_ASSERT(offsetof(CIFStall, m_apTabs)              == 0x860);
-C_ASSERT(offsetof(CIFStall, m_bNetworkStall)       == 0x864);
+C_ASSERT(sizeof(CIFStall::SStallItem) == (sizeof(void*) == 8 ? 552 : 0x1E0));
+C_ASSERT(offsetof(CIFStall::SStallItem, byInventorySlot) == (sizeof(void*) == 8 ? 544 : 0x1D8));
+C_ASSERT(sizeof(CIFStall) == (sizeof(void*) == 8 ? 2472 : 0x868));
+C_ASSERT(offsetof(CIFStall, m_byInputKind) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFStall, m_pInputBox) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFStall, m_strTitle) == (sizeof(void*) == 8 ? 2208 : 0x7C4));
+C_ASSERT(offsetof(CIFStall, m_strMessage) == (sizeof(void*) == 8 ? 2240 : 0x7E0));
+C_ASSERT(offsetof(CIFStall, m_dwOwnerGID) == (sizeof(void*) == 8 ? 2272 : 0x7FC));
+C_ASSERT(offsetof(CIFStall, m_bTrading) == (sizeof(void*) == 8 ? 2276 : 0x800));
+C_ASSERT(offsetof(CIFStall, m_pStartEndButton) == (sizeof(void*) == 8 ? 2280 : 0x804));
+C_ASSERT(offsetof(CIFStall, m_pTitleText) == (sizeof(void*) == 8 ? 2304 : 0x810));
+C_ASSERT(offsetof(CIFStall, m_pStateIcon) == (sizeof(void*) == 8 ? 2320 : 0x818));
+C_ASSERT(offsetof(CIFStall, m_pChat) == (sizeof(void*) == 8 ? 2336 : 0x820));
+C_ASSERT(offsetof(CIFStall, m_pRowList) == (sizeof(void*) == 8 ? 2344 : 0x824));
+C_ASSERT(offsetof(CIFStall, m_apRows) == (sizeof(void*) == 8 ? 2352 : 0x828));
+C_ASSERT(offsetof(CIFStall, m_pSellRow) == (sizeof(void*) == 8 ? 2432 : 0x850));
+C_ASSERT(offsetof(CIFStall, m_listItems) == (sizeof(void*) == 8 ? 2440 : 0x854));
+C_ASSERT(offsetof(CIFStall, m_apTabs) == (sizeof(void*) == 8 ? 2456 : 0x860));
+C_ASSERT(offsetof(CIFStall, m_bNetworkStall) == (sizeof(void*) == 8 ? 2464 : 0x864));
 
 // 0x00EEA808: the CIFStall runtime-class record (defined in CIFStall.cpp).
 extern SGWndRuntimeClass g_CIFStallRuntimeClass;

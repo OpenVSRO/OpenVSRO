@@ -131,14 +131,14 @@ private:
     CIFCOSCommand& operator=(const CIFCOSCommand&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCOSCommand::SCommandButton) == 0x0C);
-C_ASSERT(offsetof(CIFCOSCommand::SCommandButton, byCommand) == 0x08);
-C_ASSERT(sizeof(CIFCOSCommand) == 0x384);
-C_ASSERT(offsetof(CIFCOSCommand, m_bBarVisible)     == 0x36C);
-C_ASSERT(offsetof(CIFCOSCommand, m_bExpanded)       == 0x36D);
-C_ASSERT(offsetof(CIFCOSCommand, m_dwCosId)         == 0x370);
-C_ASSERT(offsetof(CIFCOSCommand, m_mapButtons)      == 0x374);
-C_ASSERT(offsetof(CIFCOSCommand, m_nNextControlId)  == 0x380);
+C_ASSERT(sizeof(CIFCOSCommand::SCommandButton) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CIFCOSCommand::SCommandButton, byCommand) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(sizeof(CIFCOSCommand) == (sizeof(void*) == 8 ? 1040 : 0x384));
+C_ASSERT(offsetof(CIFCOSCommand, m_bBarVisible) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFCOSCommand, m_bExpanded) == (sizeof(void*) == 8 ? 1009 : 0x36D));
+C_ASSERT(offsetof(CIFCOSCommand, m_dwCosId) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFCOSCommand, m_mapButtons) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFCOSCommand, m_nNextControlId) == (sizeof(void*) == 8 ? 1032 : 0x380));
 
 // 0x00EEC068: the CIFCOSCommand runtime-class record (defined in CIFCOSCommand.cpp).
 extern SGWndRuntimeClass g_CIFCOSCommandRuntimeClass;

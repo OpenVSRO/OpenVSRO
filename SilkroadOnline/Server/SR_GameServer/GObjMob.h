@@ -68,7 +68,7 @@ public:
     virtual BYTE GetMonsterClass();                         // 75
     // CGObjMob::vf184 (0x4C1E40): pPlace gets the place (GOBJ_PLACE*), pwAngle the angle in
     // degrees; the trap message 0x330F goes to the region and the monster dies.
-    virtual int REH_OnTrapped(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 184
+    virtual int REH_OnTrapped(DWORD dwArg1, GOBJ_PLACE* pPlace, WORD* pwAngle); // 184
     // CGObjMob::vf191 (0x4C21B0): event 30 (on) / 31 (off) of the command source.
     virtual BOOL ActivateAI(DWORD dwArg1);                  // 191
     // CGObjMob::vf192 (0x4C1C70)
@@ -93,8 +93,7 @@ public:
     {
         return (__int64)*(DWORD*)((BYTE*)m_pRecord + 0x20);
     }                                                       // 224
-    // CGObjMob::vf235 (0x4C1270): a monster outside a region (or in a region whose block +0x10
-    // has no BYTE +2) dies.
+    // A monster without a valid region is removed. Valid safe-region spawns remain alive.
     virtual void SetRegion(void* pRegion);                  // 235
     // CGObjMob::vf236 (0x4C1E00): event 13 of the command source first.
     virtual BOOL ChangeRegionLink(void* pLink, DWORD dwArg2, BYTE byReason); // 236
@@ -111,7 +110,7 @@ public:
     virtual void LoadRefParams(DWORD dwArg1);               // 346
     // CGObjMob::vf349 (0x4C12B0): the drops of the monster into its inventory; dwArg1 is the
     // spawn argument (+0x50: the rarity).
-    virtual int CreateInventory(DWORD dwArg1);              // 349
+    virtual int CreateInventory(CharData* pData);              // 349
     // Provided by GS45: CGObjMob::vf356 (0x5298C0) / vf357 (0x52CA70).
     virtual int IsEnemyDefault(DWORD_PTR dwArg1);               // 356
     virtual int IsEnemyInSiege(DWORD_PTR dwArg1);               // 357

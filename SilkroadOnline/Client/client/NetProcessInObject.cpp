@@ -637,8 +637,8 @@ void CNetProcessIn::OnItemOwnerReleased(CMsgStreamBuffer* pMsg)
     // The drop is listed again without an owner, with the decay time of its record.
     const SObjectDefinition* pRecord = g_GlobalDataManager.FindObjectRecordById(pItem->m_dwRefObjId);
     SDropSpawnPos place;
-    place.reserved00 = pItem->m_dwUnknown74;
-    place.reserved04 = pItem->m_dwUnknown78;
+    place.reserved00 = 0;
+    place.reserved04 = 0;
     place.wRegionID  = pItem->m_wRegionId;
     place.reserved0A = pItem->m_wPad7E;
     place.fPosX      = pItem->m_vLocalPos.x;
@@ -802,14 +802,20 @@ void CNetProcessIn::OnObjectHeadingByte(CMsgStreamBuffer* pMsg)
 // 0x8A7950 [0x3091]
 void CNetProcessIn::OnObjectActionState(CMsgStreamBuffer* pMsg)
 {
+    if (!pMsg || pMsg->m_nWritten - pMsg->m_nRead < 5)
+        return;
     DWORD dwGID = 0;
     BYTE  byParam = 0;
     *pMsg >> dwGID;
     *pMsg >> byParam;
-    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 3058));
+    CIGIDObject* pObject = CIGIDObject::GetGidObject(dwGID);
+    if (!pObject || !pObject->IsKindOf(&g_CICharactorRuntimeClass))
+        return;
+    CICharactor* pCharactor = static_cast<CICharactor*>(pObject);
     if ( pCharactor->IsKindOf(&g_CICUserRuntimeClass) )
     {
-        pCharactor->TryEnterState(STATE_ACTION_USER, byParam);
+        if (byParam <= 6)
+            pCharactor->TryEnterState(STATE_ACTION_USER, byParam);
         return;
     }
     if ( !pCharactor->IsKindOf(&g_CICCosRuntimeClass) )
@@ -819,7 +825,7 @@ void CNetProcessIn::OnObjectActionState(CMsgStreamBuffer* pMsg)
     }
     // A COS of TypeID4 3 / 4 takes the user state for parameter 1.
     const SCharacterRecord* pRecord = g_GlobalDataManager.GetCharacterData(pCharactor->m_dwRefObjId);
-    if ( byParam == 1 && STypeID(pRecord->wTypeBits).IsTypeId_1_2_3_Tier34() )
+    if ( pRecord && byParam == 1 && STypeID(pRecord->wTypeBits).IsTypeId_1_2_3_Tier34() )
         pCharactor->TryEnterState(STATE_ACTION_USER, 0);
     else
         pCharactor->TryEnterState(STATE_ACTION, byParam);

@@ -244,32 +244,32 @@ private:
     CIFEdit& operator=(const CIFEdit&); // not defined
 };
 
-C_ASSERT(sizeof(CIFEdit) == 0xB480);
-C_ASSERT(offsetof(CIFEdit, m_hEdit)                 == 0x380);
-C_ASSERT(offsetof(CIFEdit, m_caretTimer)            == 0x388);
-C_ASSERT(offsetof(CIFEdit, m_bCaretVisible)         == 0x3EC);
-C_ASSERT(offsetof(CIFEdit, m_hSavedImc)             == 0x3F0);
-C_ASSERT(offsetof(CIFEdit, m_nMaxBytes)             == 0x3FC);
-C_ASSERT(offsetof(CIFEdit, m_nMaxLength)            == 0x400);
-C_ASSERT(offsetof(CIFEdit, m_dwEditStyle)           == 0x404);
-C_ASSERT(offsetof(CIFEdit, m_nMinNumber)            == 0x408);
-C_ASSERT(offsetof(CIFEdit, m_nMaxNumber)            == 0x410);
-C_ASSERT(offsetof(CIFEdit, m_bClampMin)             == 0x418);
-C_ASSERT(offsetof(CIFEdit, m_bPlaceholder)          == 0x41A);
-C_ASSERT(offsetof(CIFEdit, m_nLastCaretIndex)       == 0x41C);
-C_ASSERT(offsetof(CIFEdit, m_strMultiByte)          == 0x420);
-C_ASSERT(offsetof(CIFEdit, m_pScrollBar)            == 0x43C);
-C_ASSERT(offsetof(CIFEdit, m_nLength)               == 0x440);
-C_ASSERT(offsetof(CIFEdit, m_nCaret)                == 0x448);
-C_ASSERT(offsetof(CIFEdit, m_nTargetStart)          == 0x458);
-C_ASSERT(offsetof(CIFEdit, m_bShowCompositionTarget)== 0x464);
-C_ASSERT(offsetof(CIFEdit, m_bComposing)            == 0x468);
-C_ASSERT(offsetof(CIFEdit, m_abCompositionAttr)     == 0x46C);
-C_ASSERT(offsetof(CIFEdit, m_adwCompositionClause)  == 0x1470);
-C_ASSERT(offsetof(CIFEdit, m_szText)                == 0x5474);
-C_ASSERT(offsetof(CIFEdit, m_szComposition)         == 0x7476);
-C_ASSERT(offsetof(CIFEdit, m_szSaved)               == 0x9478);
-C_ASSERT(offsetof(CIFEdit, m_bIsNT)                 == 0xB47C);
+C_ASSERT(sizeof(CIFEdit) == (sizeof(void*) == 8 ? 46384 : 0xB480));
+C_ASSERT(offsetof(CIFEdit, m_hEdit) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFEdit, m_caretTimer) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFEdit, m_bCaretVisible) == (sizeof(void*) == 8 ? 1160 : 0x3EC));
+C_ASSERT(offsetof(CIFEdit, m_hSavedImc) == (sizeof(void*) == 8 ? 1168 : 0x3F0));
+C_ASSERT(offsetof(CIFEdit, m_nMaxBytes) == (sizeof(void*) == 8 ? 1184 : 0x3FC));
+C_ASSERT(offsetof(CIFEdit, m_nMaxLength) == (sizeof(void*) == 8 ? 1188 : 0x400));
+C_ASSERT(offsetof(CIFEdit, m_dwEditStyle) == (sizeof(void*) == 8 ? 1192 : 0x404));
+C_ASSERT(offsetof(CIFEdit, m_nMinNumber) == (sizeof(void*) == 8 ? 1200 : 0x408));
+C_ASSERT(offsetof(CIFEdit, m_nMaxNumber) == (sizeof(void*) == 8 ? 1208 : 0x410));
+C_ASSERT(offsetof(CIFEdit, m_bClampMin) == (sizeof(void*) == 8 ? 1216 : 0x418));
+C_ASSERT(offsetof(CIFEdit, m_bPlaceholder) == (sizeof(void*) == 8 ? 1218 : 0x41A));
+C_ASSERT(offsetof(CIFEdit, m_nLastCaretIndex) == (sizeof(void*) == 8 ? 1220 : 0x41C));
+C_ASSERT(offsetof(CIFEdit, m_strMultiByte) == (sizeof(void*) == 8 ? 1224 : 0x420));
+C_ASSERT(offsetof(CIFEdit, m_pScrollBar) == (sizeof(void*) == 8 ? 1256 : 0x43C));
+C_ASSERT(offsetof(CIFEdit, m_nLength) == (sizeof(void*) == 8 ? 1264 : 0x440));
+C_ASSERT(offsetof(CIFEdit, m_nCaret) == (sizeof(void*) == 8 ? 1272 : 0x448));
+C_ASSERT(offsetof(CIFEdit, m_nTargetStart) == (sizeof(void*) == 8 ? 1288 : 0x458));
+C_ASSERT(offsetof(CIFEdit, m_bShowCompositionTarget) == (sizeof(void*) == 8 ? 1300 : 0x464));
+C_ASSERT(offsetof(CIFEdit, m_bComposing) == (sizeof(void*) == 8 ? 1304 : 0x468));
+C_ASSERT(offsetof(CIFEdit, m_abCompositionAttr) == (sizeof(void*) == 8 ? 1308 : 0x46C));
+C_ASSERT(offsetof(CIFEdit, m_adwCompositionClause) == (sizeof(void*) == 8 ? 5408 : 0x1470));
+C_ASSERT(offsetof(CIFEdit, m_szText) == (sizeof(void*) == 8 ? 21796 : 0x5474));
+C_ASSERT(offsetof(CIFEdit, m_szComposition) == (sizeof(void*) == 8 ? 29990 : 0x7476));
+C_ASSERT(offsetof(CIFEdit, m_szSaved) == (sizeof(void*) == 8 ? 38184 : 0x9478));
+C_ASSERT(offsetof(CIFEdit, m_bIsNT) == (sizeof(void*) == 8 ? 46380 : 0xB47C));
 
 // 0x00EE9540: the CIFEdit runtime-class record (defined in CIFEdit.cpp).
 struct SGWndRuntimeClass;

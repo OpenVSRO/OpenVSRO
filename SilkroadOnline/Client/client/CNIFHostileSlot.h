@@ -67,11 +67,11 @@ private:
     CNIFHostileSlot& operator=(const CNIFHostileSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFHostileSlot) == 0x4F4);
-C_ASSERT(offsetof(CNIFHostileSlot, m_dwGuildId)    == 0x4E4);
-C_ASSERT(offsetof(CNIFHostileSlot, m_bSelected)    == 0x4E8);
-C_ASSERT(offsetof(CNIFHostileSlot, m_pName)        == 0x4EC);
-C_ASSERT(offsetof(CNIFHostileSlot, m_pSecondColumn) == 0x4F0);
+C_ASSERT(sizeof(CNIFHostileSlot) == (sizeof(void*) == 8 ? 1432 : 0x4F4));
+C_ASSERT(offsetof(CNIFHostileSlot, m_dwGuildId) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
+C_ASSERT(offsetof(CNIFHostileSlot, m_bSelected) == (sizeof(void*) == 8 ? 1412 : 0x4E8));
+C_ASSERT(offsetof(CNIFHostileSlot, m_pName) == (sizeof(void*) == 8 ? 1416 : 0x4EC));
+C_ASSERT(offsetof(CNIFHostileSlot, m_pSecondColumn) == (sizeof(void*) == 8 ? 1424 : 0x4F0));
 
 // 0x00EE8090: the CNIFHostileSlot runtime-class record (defined in CNIFHostileSlot.cpp).
 extern SGWndRuntimeClass g_CNIFHostileSlotRuntimeClass;

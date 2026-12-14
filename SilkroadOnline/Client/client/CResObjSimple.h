@@ -12,4 +12,4 @@ public:
     // slot 0 scalar deleting destructor 0xBE8700
     virtual ~CResObjSimple() {}
 };
-C_ASSERT(sizeof(CResObjSimple) == 0x314);
+C_ASSERT(sizeof(CResObjSimple) == (sizeof(void*) == 8 ? 1072 : 0x314));

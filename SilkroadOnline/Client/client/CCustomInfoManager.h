@@ -64,9 +64,9 @@ public:
     BYTE                    abReserved0FD[3];
 };
 
-C_ASSERT(offsetof(CCustomInfoManager, m_pPreview)        == 0x04);
-C_ASSERT(offsetof(CCustomInfoManager, m_adwSelected)     == 0x0C);
-C_ASSERT(offsetof(CCustomInfoManager, m_anSelectedIndex) == 0x24);
-C_ASSERT(offsetof(CCustomInfoManager, m_avecItems)       == 0x3C);
-C_ASSERT(offsetof(CCustomInfoManager, m_byAppearance)    == 0xFC);
-C_ASSERT(sizeof(CCustomInfoManager)                      == 0x100);
+C_ASSERT(offsetof(CCustomInfoManager, m_pPreview) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CCustomInfoManager, m_adwSelected) == (sizeof(void*) == 8 ? 20 : 0x0C));
+C_ASSERT(offsetof(CCustomInfoManager, m_anSelectedIndex) == (sizeof(void*) == 8 ? 44 : 0x24));
+C_ASSERT(offsetof(CCustomInfoManager, m_avecItems) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(offsetof(CCustomInfoManager, m_byAppearance) == (sizeof(void*) == 8 ? 360 : 0xFC));
+C_ASSERT(sizeof(CCustomInfoManager) == (sizeof(void*) == 8 ? 368 : 0x100));

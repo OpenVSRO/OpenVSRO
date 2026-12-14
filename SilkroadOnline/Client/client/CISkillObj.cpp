@@ -141,12 +141,16 @@ void CISkillObj::Render()
         ApplyMaxToMaskedSlots(1, pStealth, adwStealth);
         if (!g_pLocalPlayer->GetDetectionLevels(adwDetect, adwRanges))
             return;
-        // BUG(CL-1032): only the last stealth kind the skill sets decides.
+        // Not in the original (fix): the object stays hidden as soon as one stealth kind it sets is not detected (the
+        // original let only the last kind decide).
         int nResult = STEALTH_NONE;
         for (int i = 0; i < kStealthKinds; ++i)
         {
-            if (adwStealth[i])
-                nResult = (adwDetect[i] >= adwStealth[i]) ? STEALTH_SEEN : STEALTH_HIDDEN;
+            if (!adwStealth[i])
+                continue;
+            nResult = (adwDetect[i] >= adwStealth[i]) ? STEALTH_SEEN : STEALTH_HIDDEN;
+            if (nResult == STEALTH_HIDDEN)
+                break;
         }
         if (nResult == STEALTH_HIDDEN)
             return;
@@ -169,7 +173,7 @@ void CISkillObj::OnRegionShift(const D3DXVECTOR3* pOffset)
 }
 
 // 0x9DFB00 (slot 15)
-void CISkillObj::OnTransformChanged(int nKind, int /*nParam*/)
+void CISkillObj::OnTransformChanged(int nKind, INT_PTR /*nParam*/)
 {
     if (nKind != TRANSFORM_POSITION || !m_pEffect)
         return;

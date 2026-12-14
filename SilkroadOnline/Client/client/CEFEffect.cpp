@@ -134,6 +134,8 @@ void CEFEffect::ResetForPool(int bHandOut)
         m_bLoop = 0;
         m_byAlpha = 0xFF;
         m_bTransformDirty = 0;
+        m_bHidden = 0;
+        m_nFrameStep = 0;
     }
 }
 
@@ -188,16 +190,18 @@ void CEFEffect::InitializeFromStoredEffect(CEFStoredEffect* pStored)
     g_EFEffectList.Append(this);
     m_pUpdater = pStored->InstantiateUpdater(this);
     m_pGroup = NULL;
-    CreateRootGroup();
-
     D3DXMatrixIdentity(&m_matLocal);
+    D3DXMatrixIdentity(&m_matResolved);
     D3DXMatrixIdentity(&m_matRotationVelocity);
     m_vPosition = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+    m_vSavedPosition = m_vPosition;
     m_vDisplacement = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
     D3DXMatrixIdentity(&m_matShapeRotation);
     D3DXMatrixIdentity(&m_matShapeRotVelocity);
     m_dwDiffuse = 0xFFFFFFFF;
     m_vScale = D3DXVECTOR3(pStored->m_fScale, pStored->m_fScale, pStored->m_fScale);
+    m_bMatrixChanged = 0;
+    CreateRootGroup();
 }
 
 // 0xCAF550

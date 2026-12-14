@@ -74,10 +74,10 @@ private:
     CIFVideoOptionSlot& operator=(const CIFVideoOptionSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CIFVideoOptionSlot) == 0x378);
-C_ASSERT(offsetof(CIFVideoOptionSlot, m_pLabel) == 0x36C);
-C_ASSERT(offsetof(CIFVideoOptionSlot, m_pCombo) == 0x370);
-C_ASSERT(offsetof(CIFVideoOptionSlot, m_nKind)  == 0x374);
+C_ASSERT(sizeof(CIFVideoOptionSlot) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFVideoOptionSlot, m_pLabel) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFVideoOptionSlot, m_pCombo) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFVideoOptionSlot, m_nKind) == (sizeof(void*) == 8 ? 1024 : 0x374));
 
 // 0x00EEB178: the CIFVideoOptionSlot runtime-class record (defined in CIFVideoOptionSlot.cpp).
 extern SGWndRuntimeClass g_CIFVideoOptionSlotRuntimeClass;

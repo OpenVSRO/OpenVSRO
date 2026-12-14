@@ -1441,6 +1441,7 @@ void CBattleArenaMgr::StartGameRandom(BYTE byMatch)
 
     TeamVector& vecTeam = m_avecTeam[0][byMatch];
     sBattleArenaTeam team;
+    BYTE byFirstMemberLevel = 0;
     for (LevelList::iterator it = listEntry.begin(); it != listEntry.end(); ++it)
     {
         DWORD dwJID = it->dwID;
@@ -1464,6 +1465,8 @@ void CBattleArenaMgr::StartGameRandom(BYTE byMatch)
         CUser* pUser = GetSingleton_CClientManager()->FindUserByJID(dwJID);
         if (pUser && pUser->GetCharID())
         {
+            if (team.m_listMember.empty())
+                byFirstMemberLevel = byLevel;
             team.m_dwLevelSum += byLevel;
             team.AddMember(dwJID);
         }
@@ -1472,8 +1475,8 @@ void CBattleArenaMgr::StartGameRandom(BYTE byMatch)
     {
         if (team.m_listMember.size() & 1)
         {
-            // BUG(SM-164): the level of the removed member stays in the level sum.
             DWORD dwJID = team.PopMember();
+            team.m_dwLevelSum -= byFirstMemberLevel;
             mapKick[dwJID] = BATTLEARENA_KICK_NO_PARTNER;
         }
         if (team.m_listMember.size())
@@ -1515,9 +1518,8 @@ void CBattleArenaMgr::StartGameRandom(BYTE byMatch)
     SendKicks(mapKick);
 }
 
-// Two parties / guilds of neighbouring level make one team, one per side. The party version
-// opens the layer before it looks up the members; the guild version looks them up first, picks
-// the 32 player layer for more than 16 members and takes the members out of their parties.
+// Two parties / guilds of neighbouring level make one team, one per side. Guild matches
+// use the 32 player layer for more than 16 members and take members out of their parties.
 template <class TKickMap>
 void CBattleArenaMgr::StartGameGroup(BYTE byKind, BYTE byMatch)
 {
@@ -1527,8 +1529,7 @@ void CBattleArenaMgr::StartGameGroup(BYTE byKind, BYTE byMatch)
     GroupMap& mapGroupMember = bGuild ? m_amapGuildMember[byMatch] : m_amapPartyMember[byMatch];
 
     TKickMap mapKick;
-    // BUG(SM-165): the list is not cleared first; a second start of the same match type takes
-    // the groups of the first one again.
+    listGroup.clear();
     for (ByteMap::iterator it = mapGroupLevel.begin(); it != mapGroupLevel.end(); ++it)
     {
         sArenaLevelEntry entry;
@@ -1555,18 +1556,14 @@ void CBattleArenaMgr::StartGameGroup(BYTE byKind, BYTE byMatch)
         itA = itB;
         ++itA;
 
-        GroupMap::iterator itMemberA = mapGroupMember.end();
-        GroupMap::iterator itMemberB = mapGroupMember.end();
+        GroupMap::iterator itMemberA = mapGroupMember.find(dwGroupA);
+        GroupMap::iterator itMemberB = mapGroupMember.find(dwGroupB);
+        if (itMemberA == mapGroupMember.end() || itMemberB == mapGroupMember.end())
+            continue;
+
         BYTE byArenaSize = 1;
-        if (bGuild)
-        {
-            itMemberA = mapGroupMember.find(dwGroupA);
-            itMemberB = mapGroupMember.find(dwGroupB);
-            if (itMemberA == mapGroupMember.end() || itMemberB == mapGroupMember.end())
-                continue;
-            if (itMemberA->second.size() + itMemberB->second.size() > 16)
-                byArenaSize = 2;
-        }
+        if (bGuild && itMemberA->second.size() + itMemberB->second.size() > 16)
+            byArenaSize = 2;
         if (!OpenArenaLayer(&team, byMatch, byArenaSize))
         {
             mapKick[dwGroupA] = BATTLEARENA_KICK_NO_LAYER;
@@ -1575,14 +1572,6 @@ void CBattleArenaMgr::StartGameGroup(BYTE byKind, BYTE byMatch)
         }
         team.m_byLevel = byLevelA;
         SendLayerOpened(team, byKind, byMatch);
-        if (!bGuild)
-        {
-            itMemberA = mapGroupMember.find(dwGroupA);
-            itMemberB = mapGroupMember.find(dwGroupB);
-            // BUG(SM-163): the layer is open and announced already; it is left behind.
-            if (itMemberA == mapGroupMember.end() || itMemberB == mapGroupMember.end())
-                continue;
-        }
 
         BYTE bySide = (BYTE)(rand() % 2);
         ByteMap::iterator itMember;

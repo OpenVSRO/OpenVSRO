@@ -35,5 +35,5 @@ struct SMentorRegPacket
 };
 
 C_ASSERT(offsetof(SMentorRegPacket, byRecruitKind) == 0x08);
-C_ASSERT(offsetof(SMentorRegPacket, strMessage)    == 0x0C);
-C_ASSERT(sizeof(SMentorRegPacket) == 0x28);
+C_ASSERT(offsetof(SMentorRegPacket, strMessage) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(SMentorRegPacket) == (sizeof(void*) == 8 ? 48 : 0x28));

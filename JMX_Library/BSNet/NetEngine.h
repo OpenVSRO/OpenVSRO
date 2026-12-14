@@ -45,8 +45,7 @@ struct NETENGINE_DATAGRAM
     // datagram peer process (g_dwNetDatagramTaskID) and starts one worker. FALSE on failure.
     BOOL CreateDatagramSocket(WORD wPort);
     // Session_QueueDatagramAndNotify (SockDatagram.cpp): sends pMsg to pTo on the engine's
-    // datagram socket. Returns the send result; when the send failed but left an extra
-    // reference, it is released.
+    // datagram socket. The socket handles release after submission.
     int SendDatagram(const struct sockaddr* pTo, CMsg* pMsg);
     // Sock_ReleaseToPool528AndClear (0x4962f0): a socket goes back to the datagram pool of the
     // global engine (when there is one); pSocket becomes NULL.

@@ -102,11 +102,11 @@ private:
     CIFPML& operator=(const CIFPML&); // not defined
 };
 
-C_ASSERT(sizeof(CIFPML) == 0x384);
-C_ASSERT(offsetof(CIFPML, m_bUnescapeQuoted) == 0x374);
-C_ASSERT(offsetof(CIFPML, m_pDocument)       == 0x378);
-C_ASSERT(offsetof(CIFPML, m_pLayer)          == 0x37C);
-C_ASSERT(offsetof(CIFPML, m_bScrollable)     == 0x380);
+C_ASSERT(sizeof(CIFPML) == (sizeof(void*) == 8 ? 1056 : 0x384));
+C_ASSERT(offsetof(CIFPML, m_bUnescapeQuoted) == (sizeof(void*) == 8 ? 1024 : 0x374));
+C_ASSERT(offsetof(CIFPML, m_pDocument) == (sizeof(void*) == 8 ? 1032 : 0x378));
+C_ASSERT(offsetof(CIFPML, m_pLayer) == (sizeof(void*) == 8 ? 1040 : 0x37C));
+C_ASSERT(offsetof(CIFPML, m_bScrollable) == (sizeof(void*) == 8 ? 1048 : 0x380));
 
 // 0x00EE9634: the CIFPML runtime-class record (defined in CIFPML.cpp).
 extern SGWndRuntimeClass g_CIFPMLRuntimeClass;

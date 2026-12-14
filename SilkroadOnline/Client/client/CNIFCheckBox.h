@@ -77,10 +77,10 @@ private:
     CNIFCheckBox& operator=(const CNIFCheckBox&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFCheckBox) == 0x350);
-C_ASSERT(offsetof(CNIFCheckBox, m_bChecked)   == 0x348);
-C_ASSERT(offsetof(CNIFCheckBox, m_bEnabled)   == 0x349);
-C_ASSERT(offsetof(CNIFCheckBox, m_pCheckMark) == 0x34C);
+C_ASSERT(sizeof(CNIFCheckBox) == (sizeof(void*) == 8 ? 984 : 0x350));
+C_ASSERT(offsetof(CNIFCheckBox, m_bChecked) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFCheckBox, m_bEnabled) == (sizeof(void*) == 8 ? 969 : 0x349));
+C_ASSERT(offsetof(CNIFCheckBox, m_pCheckMark) == (sizeof(void*) == 8 ? 976 : 0x34C));
 
 // 0x0115E0D0: the CNIFCheckBox runtime-class record (defined in CNIFCheckBox.cpp).
 extern SGWndRuntimeClass g_CNIFCheckBoxRuntimeClass;

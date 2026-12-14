@@ -205,10 +205,8 @@ int AI::CAISkill::Clear()
 void AI::CAISkill::AddCondSkill(CondVector* pVec, const RefSkill* pSkill,
                                 const RefAISkill* pAISkill)
 {
-    // The count is computed in 16 bits (signed) by the original.
-    WORD wCount = (WORD)((short)(WORD)(pVec->size() * sizeof(CAIExecConditioner)) / 24);
-    pVec->resize(wCount + 1, CAIExecConditioner());
-    pVec->at(wCount).Set(pSkill, pAISkill);
+    pVec->push_back(CAIExecConditioner());
+    pVec->back().Set(pSkill, pAISkill);
 }
 
 void AI::CAISkill::AddSkill(const RefSkill* pSkill, const RefAISkill* pAISkill)
@@ -435,12 +433,13 @@ BYTE AI::CAISkill_Basic::CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, con
     CGObjChar* pOwner = pTactics->m_pOwner;
     if (!pOwner)
         BSAssertFail();
-    BYTE byCheck = 1;
+    // A pursuing monster already in reach can attack its target before reaching its move endpoint.
+    if (CheckRange(pTactics, pTarget, pSelectedSkill))
+        return 1;
     BOOL bTargetMoves = pTarget->IsMoving();
     BOOL bOwnerMoves = pOwner->IsMoving();
-    if (!m_bPathMode || bTargetMoves == 1 || (!bTargetMoves && !bOwnerMoves))
-        byCheck = 0;
-    return (this->*m_apfnCheck[byCheck])(pTactics, pTarget, pSelectedSkill);
+    return m_bPathMode && !bTargetMoves && bOwnerMoves
+        ? (this->*m_apfnCheck[1])(pTactics, pTarget, pSelectedSkill) : 0;
 }
 
 BYTE AI::CAISkill_Basic::CheckRange(CTactics* pTactics, CGObjChar* pTarget, const RefSkill* pSelectedSkill)
@@ -462,11 +461,11 @@ BYTE AI::CAISkill_Basic::CheckAhead(CTactics* pTactics, CGObjChar* pTarget, cons
         return 0;
     // The move target of the owner (CGObjChar +156 the region, +158 .. +160 the integer
     // position).
-    const BYTE* pOwner = (const BYTE*)pTactics->m_pOwner;
-    place.wRegionID = *(const WORD*)(pOwner + 0x156);
-    place.x = (float)*(const int*)(pOwner + 0x158);
-    place.y = (float)*(const int*)(pOwner + 0x15C);
-    place.z = (float)*(const int*)(pOwner + 0x160);
+    const GOBJ_MOVE_INFO& move = pTactics->m_pOwner->m_Move;
+    place.wRegionID = move.wRegionID;
+    place.x = static_cast<float>(move.x);
+    place.y = static_cast<float>(move.y);
+    place.z = static_cast<float>(move.z);
     return pTactics->IsAhead(&place);
 }
 
@@ -498,14 +497,14 @@ inline int Summon_Slot06(const RefSkill** ppTarget, DWORD* pdwSummonTime, CTacti
 }
 
 // The HP grade share of the damage +B0 (percent of the owner's maximum HP; 1 at least).
-inline double Summon_DamagePercent(CTactics* pTactics, CGObjChar* pOwner)
+inline float Summon_DamagePercent(CTactics* pTactics, CGObjChar* pOwner)
 {
-    int nMaxHP = pOwner->GetMaxHP();
-    if (!nMaxHP)
+    DWORD dwMaxHP = (DWORD)pOwner->GetMaxHP();
+    if (!dwMaxHP)
         BSAssertFail();
-    if (nMaxHP <= 1)
-        nMaxHP = 1;
-    return (double)pTactics->m_dwB0 / (double)nMaxHP * 100.0;
+    if (dwMaxHP <= 1)
+        dwMaxHP = 1;
+    return (float)((double)pTactics->m_dwB0 / (double)dwMaxHP * 100.0);
 }
 
 } // namespace
@@ -565,7 +564,7 @@ BYTE AI::CAISkill_Unique_Summon_A::ChooseSkill(CTactics* pTactics, CGObjChar* pT
     CGObjChar* pOwner = pTactics->m_pOwner;
     if (!pOwner)
         return 0;
-    if (Summon_DamagePercent(pTactics, pOwner) < 10.0)
+    if (Summon_DamagePercent(pTactics, pOwner) < 10.0f)
         return CAISkill_Basic::ChooseSkill(pTactics, pTarget, ppSelectedSkill);
     switch (pTactics->GetHPGrade())
     {
@@ -631,7 +630,7 @@ BYTE AI::CAISkill_Unique_Summon_B::ChooseSkill(CTactics* pTactics, CGObjChar* pT
     CGObjChar* pOwner = pTactics->m_pOwner;
     if (!pOwner)
         return 0;
-    if (Summon_DamagePercent(pTactics, pOwner) < 10.0)
+    if (Summon_DamagePercent(pTactics, pOwner) < 10.0f)
         return CAISkill_Basic::ChooseSkill(pTactics, pTarget, ppSelectedSkill);
     DWORD dwBase = rand() % 1000 < 500 ? 0 : 4;
     switch (pTactics->GetHPGrade())

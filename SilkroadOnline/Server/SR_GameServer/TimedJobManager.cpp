@@ -71,7 +71,9 @@ BOOL CTimedJobManager::Init(CGObjChar* pOwner, CDBRecordList* pList)
     {
         ITimedJobCommonData* pRecord = static_cast<ITimedJobCommonData*>(*it);
         BYTE byCategory = pRecord->GetCategory();
-        CTimedJob* pJob = CreateJob(byCategory, pRecord->GetJobID());
+        // Equipment and its granted skills are ready by Start(), after character loading.
+        CTimedJob* pJob = byCategory == 0 && pRecord->GetData1() == CTJ_SkillKeeper::DEVIL_SPIRIT_JOB
+            ? g_TJSkillKeeperPool.Alloc() : CreateJob(byCategory, pRecord->GetJobID());
         if (!pJob)
         {
             // The record is skipped (the original keeps it the current one and logs it forever).
@@ -236,6 +238,18 @@ void CTimedJobManager::RegisterPKStateJob(CTimedJob* pJob)
 // sub_656370 (chunk 95). The binary returns slot 2's / the log's al.
 BOOL CTimedJobManager::OnJobInserted(DWORD dwResult, CTimedJob* pTimedJob)
 {
+    if (HasJob(pTimedJob) && pTimedJob->GetRecord()->GetCategory() == 0
+        && pTimedJob->GetData1() == CTJ_SkillKeeper::DEVIL_SPIRIT_JOB)
+    {
+        if (!dwResult)
+        {
+            m_setJobs.erase(pTimedJob);
+            pTimedJob->ReturnToPool();
+            return FALSE;
+        }
+        pTimedJob->SetRecordID((int)dwResult);
+        return pTimedJob->Start();
+    }
     if (!dwResult)
     {
         BSAssertFail();
@@ -275,12 +289,17 @@ int CTimedJobManager::HasJobOfCategory(BYTE byCategory)
 int CTimedJobManager::AddJob(int nCategory, int nJobID, int nTimeToKeep, int nData1, int nData2,
                              int nData3, int nData4, int nData5, __int64 nSerial64, int nJID)
 {
-    CTimedJob* pJob = CreateJob((BYTE)nCategory, nJobID);
+    const bool bStartAfterInsert = nCategory == 0 && nData1 == CTJ_SkillKeeper::DEVIL_SPIRIT_JOB;
+    // The normal cast already validated the skill and started its cooldown.
+    CTimedJob* pJob = bStartAfterInsert ? g_TJSkillKeeperPool.Alloc() : CreateJob((BYTE)nCategory, nJobID);
     if (!pJob)
         return 0;
     ITimedJobCommonData* pRecord = static_cast<ITimedJobCommonData*>(CreateRecord());
     if (!pRecord)
+    {
+        pJob->ReturnToPool();
         return 0;
+    }
     pRecord->SetCharID((int)GObj_Cast(m_pOwner)->GetID64());
     pRecord->SetCategory((BYTE)nCategory);
     pRecord->SetJobID(nJobID);
@@ -307,7 +326,7 @@ int CTimedJobManager::AddJob(int nCategory, int nJobID, int nTimeToKeep, int nDa
         pJob->ReturnToPool();
         return 0;
     }
-    if (!pJob->Start())
+    if (!bStartAfterInsert && !pJob->Start())
     {
         pJob->ReturnToPool();
         return 0;

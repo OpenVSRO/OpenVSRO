@@ -24,5 +24,5 @@ struct SRegionCacheHandle
     SRegionCache*   pRegion;    // +0x04 NULL: none held
 };
 
-C_ASSERT(offsetof(SRegionCacheHandle, pRegion) == 4);
-C_ASSERT(sizeof(SRegionCacheHandle) == 8);
+C_ASSERT(offsetof(SRegionCacheHandle, pRegion) == (sizeof(void*) == 8 ? 8 : 4));
+C_ASSERT(sizeof(SRegionCacheHandle) == (sizeof(void*) == 8 ? 16 : 8));

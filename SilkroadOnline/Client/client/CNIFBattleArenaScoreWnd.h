@@ -82,9 +82,9 @@ private:
     CNIFBattleArenaScoreWnd& operator=(const CNIFBattleArenaScoreWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFBattleArenaScoreWnd) == 0x358);
-C_ASSERT(offsetof(CNIFBattleArenaScoreWnd, m_nScoreA)      == 0x348);
-C_ASSERT(offsetof(CNIFBattleArenaScoreWnd, m_pTigerNumber) == 0x350);
+C_ASSERT(sizeof(CNIFBattleArenaScoreWnd) == (sizeof(void*) == 8 ? 992 : 0x358));
+C_ASSERT(offsetof(CNIFBattleArenaScoreWnd, m_nScoreA) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFBattleArenaScoreWnd, m_pTigerNumber) == (sizeof(void*) == 8 ? 976 : 0x350));
 
 // 0x00EE8130: the CNIFBattleArenaScoreWnd runtime-class record (defined in CNIFBattleArenaScoreWnd.cpp).
 extern SGWndRuntimeClass g_CNIFBattleArenaScoreWndRuntimeClass;

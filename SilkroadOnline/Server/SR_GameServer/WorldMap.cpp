@@ -29,6 +29,7 @@
 #include "SR_GameServer/GameEventArg.h"
 #include "SR_GameServer/GObj.h"
 #include "SR_GameServer/GObjPC.h"
+#include "project/game_region_report.h"
 #include "SR_GameServer/EventArg.h"
 
 // ---------------------------------------------------------------------------------------------
@@ -211,8 +212,23 @@ BOOL CWorldMap::LoadRegions()
 
 CRegion* CWorldMap::CreateRegion(const RefRegionRow* pRef, int nType)
 {
+    if (!pRef || !pRef->AssocServer || pRef->AssocServer > 255)
+        return NULL;
+    if (nType != 1 && pRef->AssocServer != g_wGameServerIndex)
+    {
+        LogPrintf(0x2000000, "Region ownership rejected: GS=%u region=%u owner=%u type=%d",
+                  g_wGameServerIndex, pRef->wRegionID, pRef->AssocServer, nType);
+        return NULL;
+    }
     WORD wRegionID = pRef->wRegionID;
-    WORD wServerIndex = g_wGameServerIndex;
+    // CRegion::GetBodyID is compared with certified server body IDs, not GS indexes.
+    WORD wServerIndex = CGame::GetGameServerIDByIndex((BYTE)pRef->AssocServer);
+    if (!wServerIndex)
+    {
+        LogPrintf(0x2000000, "Region owner is not certified: region=%u owner=%u",
+                  wRegionID, pRef->AssocServer);
+        return NULL;
+    }
     if (!g_pGameWorldMgr)
         BSAssertFail();
     if (g_pGameWorldMgr->CanReturnTo(m_wWorldID) == 1 && nType != 1 &&
@@ -250,6 +266,8 @@ CRegion* CWorldMap::CreateRegion(const RefRegionRow* pRef, int nType)
         return NULL;
     }
     m_mapRegion[pRef->wRegionID] = pRegion;
+    ReportGameRegionOwnership(m_wWorldID, wRegionID, pRef->AssocServer,
+                              wServerIndex, g_wGameServerIndex);
     return pRegion;
 }
 

@@ -13,5 +13,5 @@ struct SConsoleTimedCommand
     DWORD    dwDelayMs;     // +0x00
     LWString strLine;       // +0x04
 };
-C_ASSERT(sizeof(SConsoleTimedCommand) == 0x20);
-C_ASSERT(offsetof(SConsoleTimedCommand, strLine) == 0x04);
+C_ASSERT(sizeof(SConsoleTimedCommand) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SConsoleTimedCommand, strLine) == (sizeof(void*) == 8 ? 8 : 0x04));

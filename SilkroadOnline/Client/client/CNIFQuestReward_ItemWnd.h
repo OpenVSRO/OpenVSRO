@@ -103,15 +103,15 @@ public:
     BYTE                              m_pad3D5[3];
 };
 
-C_ASSERT(sizeof(CNIFQuestReward_ItemWnd) == 0x3D8);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecSlotHosts)   == 0x348);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecRewards)     == 0x358);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecSelectedIds) == 0x368);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_pItemList)      == 0x378);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_byChoiceCount)  == 0x37C);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_pScrollBar)     == 0x380);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_apSlotHosts)    == 0x384);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_byte3D4)        == 0x3D4);
+C_ASSERT(sizeof(CNIFQuestReward_ItemWnd) == (sizeof(void*) == 8 ? 1232 : 0x3D8));
+C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecSlotHosts) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecRewards) == (sizeof(void*) == 8 ? 992 : 0x358));
+C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecSelectedIds) == (sizeof(void*) == 8 ? 1016 : 0x368));
+C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_pItemList) == (sizeof(void*) == 8 ? 1040 : 0x378));
+C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_byChoiceCount) == (sizeof(void*) == 8 ? 1048 : 0x37C));
+C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_pScrollBar) == (sizeof(void*) == 8 ? 1056 : 0x380));
+C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_apSlotHosts) == (sizeof(void*) == 8 ? 1064 : 0x384));
+C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_byte3D4) == (sizeof(void*) == 8 ? 1224 : 0x3D4));
 
 // 0x00EE9258: the CNIFQuestReward_ItemWnd runtime-class record (defined in CNIFQuestReward_ItemWnd.cpp).
 struct SGWndRuntimeClass;

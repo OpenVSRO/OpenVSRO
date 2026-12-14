@@ -11,4 +11,4 @@ struct CharacterVisualChange::Condition_Avartar : public CharacterVisualChange::
     Condition_Avartar();
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Avartar) == 0x14);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_Avartar) == (sizeof(void*) == 8 ? 32 : 0x14));

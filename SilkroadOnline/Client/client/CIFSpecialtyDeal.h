@@ -134,16 +134,16 @@ private:
     CIFSpecialtyDeal& operator=(const CIFSpecialtyDeal&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSpecialtyDeal) == 0x808);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_pItem)               == 0x7BC);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_bBuying)             == 0x7C8);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_nCount)              == 0x7CC);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_n64UnitPrice)        == 0x7D0);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_n64SellTotal)        == 0x7E0);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_bDealing)            == 0x7E8);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_nSrcArea)            == 0x7F0);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_bScaleChangeEnabled) == 0x800);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_dwSimpleMsgBoxId)    == 0x804);
+C_ASSERT(sizeof(CIFSpecialtyDeal) == (sizeof(void*) == 8 ? 2280 : 0x808));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_pItem) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_bBuying) == (sizeof(void*) == 8 ? 2212 : 0x7C8));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_nCount) == (sizeof(void*) == 8 ? 2216 : 0x7CC));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_n64UnitPrice) == (sizeof(void*) == 8 ? 2224 : 0x7D0));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_n64SellTotal) == (sizeof(void*) == 8 ? 2240 : 0x7E0));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_bDealing) == (sizeof(void*) == 8 ? 2248 : 0x7E8));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_nSrcArea) == (sizeof(void*) == 8 ? 2256 : 0x7F0));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_bScaleChangeEnabled) == (sizeof(void*) == 8 ? 2272 : 0x800));
+C_ASSERT(offsetof(CIFSpecialtyDeal, m_dwSimpleMsgBoxId) == (sizeof(void*) == 8 ? 2276 : 0x804));
 
 // 0x00EEBAB4: the CIFSpecialtyDeal runtime-class record (defined in CIFSpecialtyDeal.cpp).
 extern SGWndRuntimeClass g_CIFSpecialtyDealRuntimeClass;

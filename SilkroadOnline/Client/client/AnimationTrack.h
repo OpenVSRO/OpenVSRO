@@ -19,5 +19,5 @@ struct AnimationTrack
     LString                      strBoneName;   // +0x00
     LVector<STransform7>::Type   vecKeys;       // +0x1C the keyframes (resize fill: identity rotation)
 };
-C_ASSERT(offsetof(AnimationTrack, vecKeys) == 0x1C);
-C_ASSERT(sizeof(AnimationTrack) == 44);
+C_ASSERT(offsetof(AnimationTrack, vecKeys) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(sizeof(AnimationTrack) == (sizeof(void*) == 8 ? 56 : 44));

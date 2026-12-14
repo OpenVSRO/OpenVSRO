@@ -65,10 +65,10 @@ private:
     CNIFBlockSlot& operator=(const CNIFBlockSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFBlockSlot) == 0x508);
-C_ASSERT(offsetof(CNIFBlockSlot, m_pIcon)   == 0x4E4);
-C_ASSERT(offsetof(CNIFBlockSlot, m_pName)   == 0x4E8);
-C_ASSERT(offsetof(CNIFBlockSlot, m_strName) == 0x4EC);
+C_ASSERT(sizeof(CNIFBlockSlot) == (sizeof(void*) == 8 ? 1456 : 0x508));
+C_ASSERT(offsetof(CNIFBlockSlot, m_pIcon) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
+C_ASSERT(offsetof(CNIFBlockSlot, m_pName) == (sizeof(void*) == 8 ? 1416 : 0x4E8));
+C_ASSERT(offsetof(CNIFBlockSlot, m_strName) == (sizeof(void*) == 8 ? 1424 : 0x4EC));
 
 // 0x00EE8170: the CNIFBlockSlot runtime-class record (defined in CNIFBlockSlot.cpp).
 extern SGWndRuntimeClass g_CNIFBlockSlotRuntimeClass;

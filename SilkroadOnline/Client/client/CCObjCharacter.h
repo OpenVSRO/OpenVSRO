@@ -285,31 +285,31 @@ public:
 };
 
 C_ASSERT(sizeof(CCObjCharacter::SEquipSlot)      == 0x0C);
-C_ASSERT(sizeof(CCObjCharacter::SEquipVisual)    == 0x20);
-C_ASSERT(offsetof(CCObjCharacter::SEquipVisual, dwVisualId) == 0x1C);
-C_ASSERT(sizeof(CCObjCharacter::SDefaultWear)    == 0x08);
+C_ASSERT(sizeof(CCObjCharacter::SEquipVisual) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(CCObjCharacter::SEquipVisual, dwVisualId) == (sizeof(void*) == 8 ? 36 : 0x1C));
+C_ASSERT(sizeof(CCObjCharacter::SDefaultWear) == (sizeof(void*) == 8 ? 16 : 0x08));
 C_ASSERT(sizeof(CCObjCharacter::SEquipSetTrack)  == 0x08);
-C_ASSERT(offsetof(CCObjCharacter, m_byBodyShape)                == 0x030);
-C_ASSERT(offsetof(CCObjCharacter, m_pOwner)                     == 0x034);
-C_ASSERT(offsetof(CCObjCharacter, m_slots)                      == 0x038);
-C_ASSERT(offsetof(CCObjCharacter, m_slotsTransformed)           == 0x0A4);
-C_ASSERT(offsetof(CCObjCharacter, m_mapEquipVisuals)            == 0x110);
-C_ASSERT(offsetof(CCObjCharacter, m_defaultWear)                == 0x11C);
-C_ASSERT(offsetof(CCObjCharacter, m_nSelectedAttachment)        == 0x134);
-C_ASSERT(offsetof(CCObjCharacter, m_nFortressVisualId)          == 0x140);
-C_ASSERT(offsetof(CCObjCharacter, m_mapAttach)                  == 0x144);
-C_ASSERT(offsetof(CCObjCharacter, m_mapAttachTransformed)       == 0x150);
-C_ASSERT(offsetof(CCObjCharacter, m_mapItemVisuals)             == 0x15C);
-C_ASSERT(offsetof(CCObjCharacter, m_mapItemVisualsTransformed)  == 0x168);
-C_ASSERT(offsetof(CCObjCharacter, m_dwVisualMask)               == 0x174);
-C_ASSERT(offsetof(CCObjCharacter, m_byVisualMaskFlag)           == 0x178);
-C_ASSERT(offsetof(CCObjCharacter, m_mapVisualMask)              == 0x17C);
-C_ASSERT(offsetof(CCObjCharacter, m_pVisualAnimationSet)        == 0x188);
-C_ASSERT(offsetof(CCObjCharacter, m_pAnimationSetName)          == 0x18C);
-C_ASSERT(offsetof(CCObjCharacter, m_pAppliedVisualAnimationSet) == 0x190);
-C_ASSERT(offsetof(CCObjCharacter, m_mapEquipSets)               == 0x194);
-C_ASSERT(offsetof(CCObjCharacter, m_bSetComplete)               == 0x1A0);
-C_ASSERT(sizeof(CCObjCharacter)                                 == 0x1A4);
+C_ASSERT(offsetof(CCObjCharacter, m_byBodyShape) == (sizeof(void*) == 8 ? 72 : 0x030));
+C_ASSERT(offsetof(CCObjCharacter, m_pOwner) == (sizeof(void*) == 8 ? 80 : 0x034));
+C_ASSERT(offsetof(CCObjCharacter, m_slots) == (sizeof(void*) == 8 ? 88 : 0x038));
+C_ASSERT(offsetof(CCObjCharacter, m_slotsTransformed) == (sizeof(void*) == 8 ? 196 : 0x0A4));
+C_ASSERT(offsetof(CCObjCharacter, m_mapEquipVisuals) == (sizeof(void*) == 8 ? 304 : 0x110));
+C_ASSERT(offsetof(CCObjCharacter, m_defaultWear) == (sizeof(void*) == 8 ? 320 : 0x11C));
+C_ASSERT(offsetof(CCObjCharacter, m_nSelectedAttachment) == (sizeof(void*) == 8 ? 360 : 0x134));
+C_ASSERT(offsetof(CCObjCharacter, m_nFortressVisualId) == (sizeof(void*) == 8 ? 372 : 0x140));
+C_ASSERT(offsetof(CCObjCharacter, m_mapAttach) == (sizeof(void*) == 8 ? 376 : 0x144));
+C_ASSERT(offsetof(CCObjCharacter, m_mapAttachTransformed) == (sizeof(void*) == 8 ? 392 : 0x150));
+C_ASSERT(offsetof(CCObjCharacter, m_mapItemVisuals) == (sizeof(void*) == 8 ? 408 : 0x15C));
+C_ASSERT(offsetof(CCObjCharacter, m_mapItemVisualsTransformed) == (sizeof(void*) == 8 ? 424 : 0x168));
+C_ASSERT(offsetof(CCObjCharacter, m_dwVisualMask) == (sizeof(void*) == 8 ? 440 : 0x174));
+C_ASSERT(offsetof(CCObjCharacter, m_byVisualMaskFlag) == (sizeof(void*) == 8 ? 444 : 0x178));
+C_ASSERT(offsetof(CCObjCharacter, m_mapVisualMask) == (sizeof(void*) == 8 ? 448 : 0x17C));
+C_ASSERT(offsetof(CCObjCharacter, m_pVisualAnimationSet) == (sizeof(void*) == 8 ? 464 : 0x188));
+C_ASSERT(offsetof(CCObjCharacter, m_pAnimationSetName) == (sizeof(void*) == 8 ? 472 : 0x18C));
+C_ASSERT(offsetof(CCObjCharacter, m_pAppliedVisualAnimationSet) == (sizeof(void*) == 8 ? 480 : 0x190));
+C_ASSERT(offsetof(CCObjCharacter, m_mapEquipSets) == (sizeof(void*) == 8 ? 488 : 0x194));
+C_ASSERT(offsetof(CCObjCharacter, m_bSetComplete) == (sizeof(void*) == 8 ? 504 : 0x1A0));
+C_ASSERT(sizeof(CCObjCharacter) == (sizeof(void*) == 8 ? 512 : 0x1A4));
 
 // 0xA5A7D0 (CObjCharacter.cpp): the animation set of a weapon by its type word (TypeID4) and the
 // wearer's race (byCountry: the one-handed sword of race 1); NULL for no weapon kind.

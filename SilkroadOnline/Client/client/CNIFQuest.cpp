@@ -121,7 +121,7 @@ int CNIFQuest::OnMouseWheel(int /*nKeys*/, int nDelta, int /*x*/, int /*y*/)
 }
 
 // slot 23 (0x6E12B0)
-int CNIFQuest::SetVisible(unsigned char bVisible)
+INT_PTR CNIFQuest::SetVisible(unsigned char bVisible)
 {
     // The original returns OnScrollChanged's eax residue.
     const int nResult = CNIFMainFrame::SetVisible(bVisible);

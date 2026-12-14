@@ -144,17 +144,17 @@ private:
     CIFFriend& operator=(const CIFFriend&); // not defined
 };
 
-C_ASSERT(sizeof(CIFFriend) == 0x7F4);
-C_ASSERT(offsetof(CIFFriend, m_mapSlotById)        == 0x7B0);
-C_ASSERT(offsetof(CIFFriend, m_mapSlotByFriendId)  == 0x7BC);
-C_ASSERT(offsetof(CIFFriend, m_listEmptySlots)     == 0x7C8);
-C_ASSERT(offsetof(CIFFriend, m_byState)            == 0x7D4);
-C_ASSERT(offsetof(CIFFriend, m_pCountLabel)        == 0x7D8);
-C_ASSERT(offsetof(CIFFriend, m_dwSelectedFriendId) == 0x7DC);
-C_ASSERT(offsetof(CIFFriend, m_bySortMode)         == 0x7E0);
-C_ASSERT(offsetof(CIFFriend, m_apSortButtons)      == 0x7E4);
-C_ASSERT(offsetof(CIFFriend, m_pList)              == 0x7E8);
-C_ASSERT(offsetof(CIFFriend, m_pAddFriendDialog)   == 0x7F0);
+C_ASSERT(sizeof(CIFFriend) == (sizeof(void*) == 8 ? 2272 : 0x7F4));
+C_ASSERT(offsetof(CIFFriend, m_mapSlotById) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFFriend, m_mapSlotByFriendId) == (sizeof(void*) == 8 ? 2184 : 0x7BC));
+C_ASSERT(offsetof(CIFFriend, m_listEmptySlots) == (sizeof(void*) == 8 ? 2200 : 0x7C8));
+C_ASSERT(offsetof(CIFFriend, m_byState) == (sizeof(void*) == 8 ? 2216 : 0x7D4));
+C_ASSERT(offsetof(CIFFriend, m_pCountLabel) == (sizeof(void*) == 8 ? 2224 : 0x7D8));
+C_ASSERT(offsetof(CIFFriend, m_dwSelectedFriendId) == (sizeof(void*) == 8 ? 2232 : 0x7DC));
+C_ASSERT(offsetof(CIFFriend, m_bySortMode) == (sizeof(void*) == 8 ? 2236 : 0x7E0));
+C_ASSERT(offsetof(CIFFriend, m_apSortButtons) == (sizeof(void*) == 8 ? 2240 : 0x7E4));
+C_ASSERT(offsetof(CIFFriend, m_pList) == (sizeof(void*) == 8 ? 2248 : 0x7E8));
+C_ASSERT(offsetof(CIFFriend, m_pAddFriendDialog) == (sizeof(void*) == 8 ? 2264 : 0x7F0));
 
 // 0x00EEB408: the CIFFriend runtime-class record (defined in CIFFriend.cpp).
 extern SGWndRuntimeClass g_CIFFriendRuntimeClass;

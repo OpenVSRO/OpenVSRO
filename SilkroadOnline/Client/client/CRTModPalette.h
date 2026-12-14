@@ -77,14 +77,14 @@ public:
     LVector<CRTModSet*>::Type             m_auxSets;       // +0x60  auxiliary set list (non-owning; cleared, not released)
 };
 
-C_ASSERT(sizeof(CRTModPalette) == 0x70);
-C_ASSERT(offsetof(CRTModPalette, m_pOwner)       == 0x04);
-C_ASSERT(offsetof(CRTModPalette, m_namedSets)    == 0x08);
-C_ASSERT(offsetof(CRTModPalette, m_geometrySets) == 0x30);
-C_ASSERT(offsetof(CRTModPalette, m_descSets)     == 0x40);
-C_ASSERT(offsetof(CRTModPalette, m_runtimeSets)  == 0x50);
-C_ASSERT(offsetof(CRTModPalette, m_pProgramSet)  == 0x5C);
-C_ASSERT(offsetof(CRTModPalette, m_auxSets)      == 0x60);
-C_ASSERT(sizeof(LHashMap<LString, CRTModSet*>::Type) == 0x28);
-C_ASSERT(sizeof(LVector<CRTModSet*>::Type)           == 0x10);
-C_ASSERT(sizeof(LSet<CRTModSet*>::Type)              == 0x0C);
+C_ASSERT(sizeof(CRTModPalette) == (sizeof(void*) == 8 ? 176 : 0x70));
+C_ASSERT(offsetof(CRTModPalette, m_pOwner) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CRTModPalette, m_namedSets) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(CRTModPalette, m_geometrySets) == (sizeof(void*) == 8 ? 80 : 0x30));
+C_ASSERT(offsetof(CRTModPalette, m_descSets) == (sizeof(void*) == 8 ? 104 : 0x40));
+C_ASSERT(offsetof(CRTModPalette, m_runtimeSets) == (sizeof(void*) == 8 ? 128 : 0x50));
+C_ASSERT(offsetof(CRTModPalette, m_pProgramSet) == (sizeof(void*) == 8 ? 144 : 0x5C));
+C_ASSERT(offsetof(CRTModPalette, m_auxSets) == (sizeof(void*) == 8 ? 152 : 0x60));
+C_ASSERT(sizeof(LHashMap<LString, CRTModSet*>::Type) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(sizeof(LVector<CRTModSet*>::Type) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(LSet<CRTModSet*>::Type) == (sizeof(void*) == 8 ? 16 : 0x0C));

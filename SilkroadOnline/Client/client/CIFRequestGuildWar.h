@@ -162,17 +162,17 @@ private:
     CIFRequestGuildWar& operator=(const CIFRequestGuildWar&); // not defined
 };
 
-C_ASSERT(sizeof(CIFRequestGuildWar) == 0x858);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_byDialogMode)     == 0x7B0);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_n64Gold)          == 0x7B8);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_strGuildName)     == 0x7C0);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_pOkButton)        == 0x7DC);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_pGoldBox)         == 0x7EC);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_params)           == 0x7F0);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_vecVictoryPoints) == 0x818);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_vecDays)          == 0x828);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_vecHours)         == 0x838);
-C_ASSERT(offsetof(CIFRequestGuildWar, m_vecMinutes)       == 0x848);
+C_ASSERT(sizeof(CIFRequestGuildWar) == (sizeof(void*) == 8 ? 2416 : 0x858));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_byDialogMode) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_n64Gold) == (sizeof(void*) == 8 ? 2176 : 0x7B8));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_strGuildName) == (sizeof(void*) == 8 ? 2184 : 0x7C0));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_pOkButton) == (sizeof(void*) == 8 ? 2216 : 0x7DC));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_pGoldBox) == (sizeof(void*) == 8 ? 2248 : 0x7EC));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_params) == (sizeof(void*) == 8 ? 2256 : 0x7F0));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_vecVictoryPoints) == (sizeof(void*) == 8 ? 2320 : 0x818));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_vecDays) == (sizeof(void*) == 8 ? 2344 : 0x828));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_vecHours) == (sizeof(void*) == 8 ? 2368 : 0x838));
+C_ASSERT(offsetof(CIFRequestGuildWar, m_vecMinutes) == (sizeof(void*) == 8 ? 2392 : 0x848));
 
 // 0x00EEB530: the CIFRequestGuildWar runtime-class record (defined in CIFRequestGuildWar.cpp).
 extern SGWndRuntimeClass g_CIFRequestGuildWarRuntimeClass;

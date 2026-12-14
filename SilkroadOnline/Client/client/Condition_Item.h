@@ -11,4 +11,4 @@ struct CharacterVisualChange::Condition_Item : public CharacterVisualChange::Con
     Condition_Item();
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Item) == 0x10);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_Item) == (sizeof(void*) == 8 ? 24 : 0x10));

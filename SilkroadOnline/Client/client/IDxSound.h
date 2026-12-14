@@ -22,4 +22,4 @@ public:
     virtual IDirectSound8* GetDirectSound() = 0;                                       // slot 5
 };
 
-C_ASSERT(sizeof(IDxSound) == 4);
+C_ASSERT(sizeof(IDxSound) == (sizeof(void*) == 8 ? 8 : 4));

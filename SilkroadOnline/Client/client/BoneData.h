@@ -35,8 +35,8 @@ struct BoneData
     LSet<LString>::Type childNames;   // +0x90  the names of the child bones (CPrimBranch::LinkHierarchy)
 };
 
-C_ASSERT(offsetof(BoneData, name1)      == 0x04);
-C_ASSERT(offsetof(BoneData, name2)      == 0x20);
-C_ASSERT(offsetof(BoneData, transform0) == 0x3C);
-C_ASSERT(offsetof(BoneData, childNames) == 0x90);
-C_ASSERT(sizeof(BoneData) == 0x9C);
+C_ASSERT(offsetof(BoneData, name1) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(BoneData, name2) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(BoneData, transform0) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(offsetof(BoneData, childNames) == (sizeof(void*) == 8 ? 160 : 0x90));
+C_ASSERT(sizeof(BoneData) == (sizeof(void*) == 8 ? 176 : 0x9C));

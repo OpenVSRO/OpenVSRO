@@ -1,0 +1,10 @@
+{
+  "base": "438cdc709afe55e323c835a49fc3a654b6e18c54",
+  "reviewed_upstream": "2ed28e3af9fc2d8b575fd1a8e79948103ec1c6f6",
+  "previous_reviewed_upstream": "2a0c19ed913bd0b3bad81407376251a4d9641213",
+  "status": "local AMD64 integration deployed; the configured AgentServer/GameServer pair is connected; shard activation in SMC and live character entry remain pending",
+  "reviewed_files": 528,
+  "reviewed_pull_requests": 40,
+  "review": "project/PR-REVIEW.md",
+  "history_merged": false
+}

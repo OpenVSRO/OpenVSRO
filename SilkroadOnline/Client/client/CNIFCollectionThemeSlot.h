@@ -59,8 +59,8 @@ private:
     CNIFCollectionThemeSlot& operator=(const CNIFCollectionThemeSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFCollectionThemeSlot) == 0x4E8);
-C_ASSERT(offsetof(CNIFCollectionThemeSlot, m_pTheme) == 0x4E4);
+C_ASSERT(sizeof(CNIFCollectionThemeSlot) == (sizeof(void*) == 8 ? 1416 : 0x4E8));
+C_ASSERT(offsetof(CNIFCollectionThemeSlot, m_pTheme) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
 
 // 0x00EE81F0: the CNIFCollectionThemeSlot runtime-class record (defined in CNIFCollectionThemeSlot.cpp).
 extern SGWndRuntimeClass g_CNIFCollectionThemeSlotRuntimeClass;

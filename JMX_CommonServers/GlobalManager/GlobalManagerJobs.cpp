@@ -89,7 +89,8 @@ COverlapJob_RefreshShardUser* COverlapJob_RefreshShardUser::Alloc()
 COverlapJob_UpdatePlayTimeOfUser* COverlapJob_UpdatePlayTimeOfUser::Alloc()
 {
     COverlapJob_UpdatePlayTimeOfUser* pJob = g_UpdatePlayTimeOfUserJobPool.Alloc();
-    pJob->AcquireId();
+    if (pJob)
+        pJob->AcquireId();
     return pJob;
 }
 
@@ -625,14 +626,17 @@ bool COverlapJob_ResetPlayTimeOfGlobalServer::Setup(int nType, DWORD dwTime)
         m_Query.m_nRowSize = 4;
         m_Query.m_nBufferSize = 4;
         m_Query.m_pBuffer = (BYTE*)&m_dwTime;
-        m_strQuery.assign("select * from _WriteOutResetPlayTime", 0x24);
+        m_strQuery = "select ISNULL(MAX(LatestResetTime), 0) from _WriteOutResetPlayTime";
         return true;
     case 1:
     {
-        char szQuery[256];
+        char szQuery[512];
         // The result is not checked (the text always fits).
-        StringCchPrintfA(szQuery, 0xFF, "update _WriteOutResetPlayTime set LatestResetTime = %d",
-                         dwTime);
+        StringCchPrintfA(szQuery, _countof(szQuery),
+            "SET XACT_ABORT ON; BEGIN TRANSACTION; "
+            "update _WriteOutResetPlayTime WITH (UPDLOCK, SERIALIZABLE) set LatestResetTime = %u; "
+            "IF @@ROWCOUNT = 0 insert into _WriteOutResetPlayTime (LatestResetTime) values (%u); "
+            "COMMIT TRANSACTION;", dwTime, dwTime);
         m_strQuery.assign(szQuery, strlen(szQuery));
         return true;
     }

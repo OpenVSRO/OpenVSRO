@@ -12,6 +12,7 @@
 #include "SR_GameServer/GObjChar.h"            // Provided by GS25 (branch wt/gs25)
 #include "SR_GameServer/GObjExtern.h"
 #include "SR_GameServer/GObjPC.h"
+#include "SR_GameServer/GObjCOS.h"
 #include "SR_GameServer/GObjSiegeStruct.h"
 #include "SR_GameServer/GItemExpendable.h"
 #include "SR_GameServer/GSkillObject.h"
@@ -101,7 +102,6 @@ void AddSkillRange(sAutoCommand* pCmd, CGObjChar* pOwner, const RefSkill* pSkill
     }
     fRange = (float)((1.0 - pOwner->GetRefParam(183) / 100.0) * fRange);
 
-    // BUG(GS-511): a range of exactly 10 adds nothing.
     if (fRange <= 4.0f)
     {
         pCmd->m_fMinRange = fRange + pCmd->m_fMinRange;
@@ -112,7 +112,7 @@ void AddSkillRange(sAutoCommand* pCmd, CGObjChar* pOwner, const RefSkill* pSkill
         pCmd->m_fMinRange = (float)(fRange - 2.0 + pCmd->m_fMinRange);
         pCmd->m_fMaxRange = fRange + pCmd->m_fMaxRange;
     }
-    else if (fRange > 10.0f)
+    else if (fRange >= 10.0f)
     {
         pCmd->m_fMinRange = (float)((double)0.7f * fRange + pCmd->m_fMinRange);
         pCmd->m_fMaxRange = fRange + pCmd->m_fMaxRange;
@@ -145,15 +145,15 @@ BOOL PushCast(CGObjChar* pOwner, Skill::sSkillPreEngageData* pTarget)
 }
 
 // +0xC44 of a character (the skill block +0x214): set while a cast keeps the character in place.
-inline DWORD CastLock(CGObjChar* pChar)
+inline bool CastLock(CGObjChar* pChar)
 {
-    return *(const DWORD*)((const BYTE*)pChar + 0xC44);
+    return pChar->m_SkillBlock.m_pStoneBuff != NULL;
 }
 
 // +0x1D18 of a player: the vehicle it rides (+8 its game ID).
-inline BYTE* RiddenCOS(CGObjChar* pPC)
+inline CGObjCOS* RiddenCOS(CGObjChar* pPC)
 {
-    return *(BYTE**)((BYTE*)pPC + 0x1D18);
+    return static_cast<CGObjPC*>(pPC)->m_COSManager.m_pRide;
 }
 
 // Queues the move to the destination: 0x70C5 (the vehicle and 1) for a player on a vehicle
@@ -166,7 +166,7 @@ CMsg* AllocMoveCmd(CGObjChar* pOwner, BOOL bAssertCOS)
         pMsg = pOwner->m_pCmdSource->AllocCmdMsg(0x70C5);
         if (bAssertCOS && !RiddenCOS(pOwner))
             BSAssertFail();
-        DWORD dwCOSID = *(DWORD*)(RiddenCOS(pOwner) + 8);
+        DWORD dwCOSID = RiddenCOS(pOwner)->GetGameID();
         pMsg->WriteBytes(&dwCOSID, 4);
         BYTE byOne = 1;
         pMsg->WriteBytes(&byOne, 1);
@@ -300,7 +300,7 @@ void CGCharAutoCommandActor::Release()
 
 CGCharAutoCommandActor::PFN_HANDLER& CGCharAutoCommandActor::HandlerAt(BYTE byType)
 {
-    return *(PFN_HANDLER*)((BYTE*)this + 0x18 + 4 * byType);
+    return m_apfnHandler[byType - 1];
 }
 
 void CGCharAutoCommandActor::ClearCommands()
@@ -414,13 +414,12 @@ int CGCharAutoCommandActor::Update(WORD* pwError)
             return 2;
         }
     }
-    if (!pCmd->m_pTarget || pCmd->m_byType > 5)
+    if (!pCmd->m_pTarget || pCmd->m_byType < 1 || pCmd->m_byType > 5 ||
+        !HandlerAt(pCmd->m_byType))
     {
         EndFirst();
         return 0;
     }
-    // BUG(GS-510): kind 0 passes the 0x7074 check and calls the bits of m_dwRequestTime (+0x18)
-    // as its handler.
     if (!(this->*HandlerAt(pCmd->m_byType))(pCmd, pwError))
     {
         EndFirst();
@@ -632,6 +631,8 @@ void CGCharAutoCommandActor::OnRequest(CMsg* pMsg, BOOL bReject)
 
 Fail:
     sAutoCommand::Delete(&pCmd);
+    // A skill can become unavailable before its queued target data is read.
+    pMsg->SkipRemaining();
     SendResult(3, 0x4004);
 }
 
@@ -673,7 +674,7 @@ BOOL CGCharAutoCommandActor::CheckTarget(sAutoCommand* pCmd)
             return FALSE;
         CGObj* pObj = (CGObj*)CGame::FindObjectByID(pTarget->vecTargets.at(0).dwGameID);
         // +0x14C of an item: its owner (being picked up).
-        if (!pObj || !pObj->IsItem() || *(CGObj**)((BYTE*)pObj + 0x14C))
+        if (!pObj || !pObj->IsItem() || static_cast<CGItem*>(pObj)->m_pOwner)
             return FALSE;
         WORD wObjRegion;
         WORD wOwnerRegion;
@@ -989,7 +990,7 @@ BOOL CGCharAutoCommandActor::HandlePickup(sAutoCommand* pCmd, WORD* pwError)
             return FALSE;
         }
         // +0x14C of an item: its owner (being picked up).
-        if (*(CGObj**)((BYTE*)pItem + 0x14C))
+        if (static_cast<CGItem*>(pItem)->m_pOwner)
         {
             *pwError = 0x1812;
             return FALSE;
@@ -1591,7 +1592,7 @@ void CGCharAutoNavigator::Update()
         // Already heading there (15 degrees at most).
         float fDot = (float)(vOffset.x * m_pOwner->m_vDir.x + m_pOwner->m_vDir.y * 0.0
                              + m_pOwner->m_vDir.z * vOffset.z);
-        if (acos(fDot) < 0.2617994f)
+        if (acos(fDot) < EngineAngle::PiOver12)
             return;
     }
     float fStep = fDist > (float)m_wMinRange ? fDist - (float)m_wMinRange : fDist;

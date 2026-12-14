@@ -52,9 +52,9 @@ public:
     DWORD   m_bActive;      // +14 1 after the ctor; 0 stops the job
 };
 
-C_ASSERT(FIELD_OFFSET(CTJ_PenaltyKeeper, m_bActive) == 0x14);
+C_ASSERT(FIELD_OFFSET(CTJ_PenaltyKeeper, m_bActive) == (sizeof(void*) == 8 ? 40 : 0x14));
 
-C_ASSERT(sizeof(CTJ_PenaltyKeeper) == 0x18);
+C_ASSERT(sizeof(CTJ_PenaltyKeeper) == (sizeof(void*) == 8 ? 48 : 0x18));
 
 // The pool of the penalty keepers (0xD15B78, the free-list limit 0xD15B88 that Free tests; the
 // dynamic initializer 0x6576C0 passes no init function, 500 items per block and the name

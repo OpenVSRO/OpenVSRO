@@ -104,7 +104,7 @@ int CIFPractice::SetExtentAlias(int cx, int cy)
 }
 
 // slot 23 (0x705E00)
-int CIFPractice::SetVisible(unsigned char bVisible)
+INT_PTR CIFPractice::SetVisible(unsigned char bVisible)
 {
     return CIFWnd::SetVisible(bVisible);
 }

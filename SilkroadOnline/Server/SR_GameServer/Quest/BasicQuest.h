@@ -122,38 +122,40 @@ struct sBasicQuestData
 // The volatile quest data of a player (IGObj::GetVolatileQuestData): the player event handlers
 // of the quest, one DWORD per event (RegisterEventHandler(1, quest ID, event)). The first five
 // are the ones of sQuestPlayerHandlers (QuestScriptUtil.h).
+#pragma pack(push, 1)
 struct sBasicQuestHandlers
 {
-    DWORD   m_dwEvent04;            // +00
-    DWORD   m_dwEvent09;            // +04
-    DWORD   m_dwEvent14;            // +08 or event 24 (sQuestCondition::m_byTimerKind 2)
-    DWORD   m_dwEvent15;            // +0C
-    DWORD   m_dwEvent21;            // +10
-    DWORD   m_dwEvent17;            // +14
-    DWORD   m_dw18;                 // +18
-    DWORD   m_dwEvent25;            // +1C
-    DWORD   m_dwEvent26;            // +20
-    DWORD   m_dwEvent27;            // +24
-    DWORD   m_dw28;                 // +28
-    DWORD   m_dwEvent29;            // +2C
-    DWORD   m_dwEvent30;            // +30
-    DWORD   m_dwEvent32;            // +34
-    DWORD   m_dwEvent33;            // +38
-    DWORD   m_dwEvent59;            // +3C
-    DWORD   m_dwEvent38;            // +40 (C125) the event 38 handler of the CQTUTORIAL2_CH_1 /
+    DWORD_PTR   m_dwEvent04;            // +00
+    DWORD_PTR   m_dwEvent09;            // +04
+    DWORD_PTR   m_dwEvent14;            // +08 or event 24 (sQuestCondition::m_byTimerKind 2)
+    DWORD_PTR   m_dwEvent15;            // +0C
+    DWORD_PTR   m_dwEvent21;            // +10
+    DWORD_PTR   m_dwEvent17;            // +14
+    DWORD_PTR   m_dw18;                 // +18
+    DWORD_PTR   m_dwEvent25;            // +1C
+    DWORD_PTR   m_dwEvent26;            // +20
+    DWORD_PTR   m_dwEvent27;            // +24
+    DWORD_PTR   m_dw28;                 // +28
+    DWORD_PTR   m_dwEvent29;            // +2C
+    DWORD_PTR   m_dwEvent30;            // +30
+    DWORD_PTR   m_dwEvent32;            // +34
+    DWORD_PTR   m_dwEvent33;            // +38
+    DWORD_PTR   m_dwEvent59;            // +3C
+    DWORD_PTR   m_dwEvent38;            // +40 (C125) the event 38 handler of the CQTUTORIAL2_CH_1 /
                                     //    EU_1 quests
-    DWORD   m_dwEvent39;            // +44 (C125: m_adw40[3] split) the event 39 handler of the
+    DWORD_PTR   m_dwEvent39;            // +44 (C125: m_adw40[3] split) the event 39 handler of the
                                     //    CQTUTORIAL2_CH_2 / EU_2 quests (the potion used)
-    DWORD   m_dwEvent40;            // +48 (C125: was m_dw48) the event 40 handler of the
+    DWORD_PTR   m_dwEvent40;            // +48 (C125: was m_dw48) the event 40 handler of the
                                     //    CQTUTORIAL2_CH_6 / EU_6 quests (the armour worn)
-    DWORD   m_dwEvent12;            // +4C (the CQTUTORIAL2_* quests)
-    DWORD   m_dwEvent53;            // +50
-    DWORD   m_dw54;                 // +54
-    DWORD   m_dwEvent61;            // +58
+    DWORD_PTR   m_dwEvent12;            // +4C (the CQTUTORIAL2_* quests)
+    DWORD_PTR   m_dwEvent53;            // +50
+    DWORD_PTR   m_dw54;                 // +54
+    DWORD_PTR   m_dwEvent61;            // +58
 };
+#pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(sBasicQuestHandlers, m_dwEvent12) == 0x4C);
-C_ASSERT(FIELD_OFFSET(sBasicQuestHandlers, m_dwEvent61) == 0x58);
+C_ASSERT(FIELD_OFFSET(sBasicQuestHandlers, m_dwEvent12) == (sizeof(void*) == 8 ? 152 : 0x4C));
+C_ASSERT(FIELD_OFFSET(sBasicQuestHandlers, m_dwEvent61) == (sizeof(void*) == 8 ? 176 : 0x58));
 
 // The mission kinds of the quest missions (sQuestMissionHead::m_dw09; m_vecMission, built by
 // sub_929660, chunk 73). The kind picks the mission handler of m_vecMissionHandler.
@@ -199,7 +201,7 @@ public:
 
     // 2 (vf02 0x91F840): the event to its handler slot (the events 1 .. 61, see the body); an
     // unknown event is asserted and traced. The binary returns nothing (eax is the slot's).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual int RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x9222D0): an accepted quest in progress resumes (slot 58).
     virtual int OnAccepted(CGObjPC* pPC);
     // 4 (vf04 0x91F280): "Quest Uninitialize": the NPC handlers unregistered, then slot 82.
@@ -406,7 +408,7 @@ public:
     // 87 (vf87 0x9223C0): IGObj::SendQuestNpcChat.
     virtual int SendNpcChat(IGObj* pObj, DWORD dwArg1, DWORD dwArg2);      // 87
     // 88 (vf88 0x9223E0): the result info of a mission bit.
-    virtual void UpdateMissionResult(IGObj* pPlayer, DWORD dwArg, BYTE byBit, int bForce); // 88
+    virtual int UpdateMissionResult(IGObj* pPlayer, DWORD dwArg, BYTE byBit, int bForce); // 88
     // 89 (vf89 0x926CC0): the quest ID registered at the item object (the map 0xD26274).
     virtual int RegisterAtItem(const char* pszCodeName);                    // 89
     // 90 (vf90 0x9261D0): the party condition of the quest (m_by2E) holds for the player.
@@ -506,6 +508,7 @@ protected:
     // The index of the NPC the code name of pNPC is (m_pNPCList), m_nCount without one
     // (also used by CQNO_RM_OLDWOMAN_4).
     int FindNPCIndex(IGObj* pNPC);
+    int MissionHandlerEnd() const;
 
 private:
     // The quest's code name as a C string (the short-string buffer below 16 characters).
@@ -532,12 +535,12 @@ public:
     BYTE                        m_ab30D[3];         // +30D
     sQuestNPCList*              m_pNPCList;         // +310
     CGObjChar*                  m_apNPC[8];         // +314 found by slot 72 / 74
-    DWORD                       m_adwNPCHandler01[8]; // +334 the handlers of the NPC events
-    DWORD                       m_adwNPCHandler10[8]; // +354
-    DWORD                       m_adwNPCHandler11[8]; // +374
-    DWORD                       m_adwNPCHandler60[8]; // +394
+    DWORD_PTR                       m_adwNPCHandler01[8]; // +334 the handlers of the NPC events
+    DWORD_PTR                       m_adwNPCHandler10[8]; // +354
+    DWORD_PTR                       m_adwNPCHandler11[8]; // +374
+    DWORD_PTR                       m_adwNPCHandler60[8]; // +394
     DWORD                       m_bContents;        // +3B4 slot 69 updates the contents string
-    DWORD                       m_dwContentsText;   // +3B8
+    DWORD_PTR                       m_dwContentsText;   // +3B8
     sQuestNPCList*              m_pNPCList2;        // +3BC
     ValueListMap                m_mapValueList;     // +3C0 sub_92AE60 (values new'd vectors)
     std::vector<std::string>    m_vecMissionNPC;    // +3CC
@@ -560,7 +563,7 @@ public:
     BYTE                        m_byRewardIndexCount; // +494
     BYTE                        m_byRewardKey;      // +495
     BYTE                        m_ab496[2];         // +496
-    DWORD                       m_adwTalkMenuTitle[8]; // +498 per NPC (more than one NPC)
+    DWORD_PTR                       m_adwTalkMenuTitle[8]; // +498 per NPC (more than one NPC)
     BYTE                        m_ab4B8[8];         // +4B8
     // +4C0: the talk texts and the single NPC's talk menu title (slot / event users).
     const char*                 m_pszTalkProgress;  // +4C0 [304] the quest is running
@@ -571,7 +574,7 @@ public:
     const char*                 m_pszTalkGiveAgain; // +4D4 [309] the give-again page (C131)
     const char*                 m_pszTalkFail;      // +4D8 [310] the items do not fit
     DWORD                       m_dw4DC;            // +4DC
-    DWORD                       m_dwTalkMenuTitle;  // +4E0 [312] the single NPC's title
+    DWORD_PTR                       m_dwTalkMenuTitle;  // +4E0 [312] the single NPC's title
     const char*                 m_pszChatComplete;  // +4E4 [313] completed
     DWORD                       m_dw4E8;            // +4E8
     const char*                 m_pszTalkRepeat;    // +4EC [315] the repeat count is used up
@@ -602,23 +605,23 @@ C_ASSERT(FIELD_OFFSET(CBasicQuest, m_bReady) == (sizeof(void*) == 8 ? 1488 : 0x3
 C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pCondition) == (sizeof(void*) == 8 ? 1496 : 0x308));
 C_ASSERT(FIELD_OFFSET(CBasicQuest, m_apNPC) == (sizeof(void*) == 8 ? 1520 : 0x314));
 C_ASSERT(FIELD_OFFSET(CBasicQuest, m_adwNPCHandler01) == (sizeof(void*) == 8 ? 1584 : 0x334));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_adwNPCHandler60) == (sizeof(void*) == 8 ? 1680 : 0x394));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pNPCList2) == (sizeof(void*) == 8 ? 1720 : 0x3BC));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_mapValueList) == (sizeof(void*) == 8 ? 1728 : 0x3C0));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_vecMission) == (sizeof(void*) == 8 ? 1792 : 0x3EC));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_mapReward) == (sizeof(void*) == 8 ? 1816 : 0x3FC));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_abPreQuestCount) == (sizeof(void*) == 8 ? 1856 : 0x418));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_vecMissionHandler) == (sizeof(void*) == 8 ? 1984 : 0x470));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_dw484) == (sizeof(void*) == 8 ? 2012 : 0x484));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_byRewardKey) == (sizeof(void*) == 8 ? 2029 : 0x495));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_adwTalkMenuTitle) == (sizeof(void*) == 8 ? 2032 : 0x498));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pszTalkProgress) == (sizeof(void*) == 8 ? 2072 : 0x4C0));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_dwTalkMenuTitle) == (sizeof(void*) == 8 ? 2132 : 0x4E0));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pszTalkParty) == (sizeof(void*) == 8 ? 2184 : 0x4FC));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_apszAnswer) == (sizeof(void*) == 8 ? 2192 : 0x500));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_bRepeatable) == (sizeof(void*) == 8 ? 2284 : 0x540));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pCatchMonster) == (sizeof(void*) == 8 ? 2328 : 0x568));
-C_ASSERT(FIELD_OFFSET(CBasicQuest, m_570) == (sizeof(void*) == 8 ? 2340 : 0x570));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_adwNPCHandler60) == (sizeof(void*) == 8 ? 1776 : 0x394));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pNPCList2) == (sizeof(void*) == 8 ? 1856 : 0x3BC));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_mapValueList) == (sizeof(void*) == 8 ? 1864 : 0x3C0));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_vecMission) == (sizeof(void*) == 8 ? 1928 : 0x3EC));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_mapReward) == (sizeof(void*) == 8 ? 1952 : 0x3FC));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_abPreQuestCount) == (sizeof(void*) == 8 ? 1992 : 0x418));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_vecMissionHandler) == (sizeof(void*) == 8 ? 2120 : 0x470));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_dw484) == (sizeof(void*) == 8 ? 2148 : 0x484));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_byRewardKey) == (sizeof(void*) == 8 ? 2165 : 0x495));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_adwTalkMenuTitle) == (sizeof(void*) == 8 ? 2168 : 0x498));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pszTalkProgress) == (sizeof(void*) == 8 ? 2240 : 0x4C0));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_dwTalkMenuTitle) == (sizeof(void*) == 8 ? 2304 : 0x4E0));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pszTalkParty) == (sizeof(void*) == 8 ? 2360 : 0x4FC));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_apszAnswer) == (sizeof(void*) == 8 ? 2368 : 0x500));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_bRepeatable) == (sizeof(void*) == 8 ? 2460 : 0x540));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_pCatchMonster) == (sizeof(void*) == 8 ? 2504 : 0x568));
+C_ASSERT(FIELD_OFFSET(CBasicQuest, m_570) == (sizeof(void*) == 8 ? 2516 : 0x570));
 
 // The quests with a C++ class of their own (QSP_*_EXINVENTORY_*, QNO_TQ_FINDTHIEF_*, ...; one
 // .h / .cpp per quest under Quest\): a CBasicQuest built with the quest's code name; the
@@ -663,11 +666,11 @@ struct sQuestMissionHead
     {
     }
 
-    DWORD       m_dwQuest;          // +00 not set by the constructors
+    DWORD_PTR       m_dwQuest;          // +00 not set by the constructors
     DWORD       m_dw04;             // +04
     BYTE        m_by08;             // +08
     DWORD       m_dw09;             // +09
-    DWORD       m_dw0D;             // +0D
+    DWORD_PTR       m_dw0D;             // +0D
     DWORD       m_dw11;             // +11 1
 
     // m_dwQuest as what it holds (C124m: the mission handlers call its slots 11 / 12 / 40).
@@ -677,7 +680,7 @@ struct sQuestMissionHead
     }
 };
 
-C_ASSERT(sizeof(sQuestMissionHead) == 0x15);
+C_ASSERT(sizeof(sQuestMissionHead) == (sizeof(void*) == 8 ? 29 : 0x15));
 
 // The mission object of kind 12 (0x3A bytes, packed).
 struct sQuestMission12 : public sQuestMissionHead
@@ -699,9 +702,9 @@ struct sQuestMission12 : public sQuestMissionHead
     DWORD       m_dw36;             // +36 1; the contents carry the mission
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestMission12, m_setWord) == 0x25);
+C_ASSERT(FIELD_OFFSET(sQuestMission12, m_setWord) == (sizeof(void*) == 8 ? 45 : 0x25));
 
-C_ASSERT(sizeof(sQuestMission12) == (sizeof(void*) == 8 ? 62 : 0x3A));
+C_ASSERT(sizeof(sQuestMission12) == (sizeof(void*) == 8 ? 70 : 0x3A));
 
 // The mission objects built by the quest setups (chunks 81, 101, 104, 120, 121: operator new,
 // the constructor, then the quest's values). The kind in the name is the one their callers
@@ -715,15 +718,15 @@ struct sQuestMission3 : public sQuestMissionHead
     // sub_872040: the head, then the members marked 0 / 1 below.
     sQuestMission3();
 
-    DWORD       m_dw15;             // +015
+    DWORD_PTR       m_dw15;             // +015
     BYTE        m_by19;             // +019 0
     DWORD       m_adw1A[10];        // +01A 0
-    DWORD       m_adw42[10];        // +042 item code names (not set)
+    DWORD_PTR       m_adw42[10];        // +042 item code names (not set)
     BYTE        m_by6A;             // +06A 0
     DWORD       m_adw6B[10];        // +06B 0
-    DWORD       m_adw93[11];        // +093 not set
+    DWORD_PTR       m_adw93[11];        // +093 not set
     BYTE        m_byBF;             // +0BF 0, the talk count
-    DWORD       m_adwC0[19];        // +0C0 talk strings (not set)
+    DWORD_PTR       m_adwC0[19];        // +0C0 talk strings (not set)
     DWORD       m_dw10C;            // +10C 1
     BYTE        m_by110;            // +110 0
     DWORD       m_dw111;            // +111 1
@@ -732,10 +735,10 @@ struct sQuestMission3 : public sQuestMissionHead
     DWORD       m_dw11D;            // +11D 0
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestMission3, m_adw42) == 0x42);
-C_ASSERT(FIELD_OFFSET(sQuestMission3, m_adwC0) == 0xC0);
-C_ASSERT(FIELD_OFFSET(sQuestMission3, m_dw10C) == 0x10C);
-C_ASSERT(sizeof(sQuestMission3) == 0x121);
+C_ASSERT(FIELD_OFFSET(sQuestMission3, m_adw42) == (sizeof(void*) == 8 ? 78 : 0x42));
+C_ASSERT(FIELD_OFFSET(sQuestMission3, m_adwC0) == (sizeof(void*) == 8 ? 288 : 0xC0));
+C_ASSERT(FIELD_OFFSET(sQuestMission3, m_dw10C) == (sizeof(void*) == 8 ? 440 : 0x10C));
+C_ASSERT(sizeof(sQuestMission3) == (sizeof(void*) == 8 ? 461 : 0x121));
 
 // The mission object of kind 4 (0x71 bytes).
 struct sQuestMission4 : public sQuestMissionHead
@@ -743,14 +746,14 @@ struct sQuestMission4 : public sQuestMissionHead
     // sub_8720D0: the head, the eleven DWORDs +19 and +6D zero.
     sQuestMission4();
 
-    DWORD       m_dw15;             // +15
+    DWORD_PTR       m_dw15;             // +15
     DWORD       m_adw19[11];        // +19 0
-    DWORD       m_adw45[10];        // +45 item code names (not set)
+    DWORD_PTR       m_adw45[10];        // +45 item code names (not set)
     DWORD       m_dw6D;             // +6D 0
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestMission4, m_adw45) == 0x45);
-C_ASSERT(sizeof(sQuestMission4) == 0x71);
+C_ASSERT(FIELD_OFFSET(sQuestMission4, m_adw45) == (sizeof(void*) == 8 ? 81 : 0x45));
+C_ASSERT(sizeof(sQuestMission4) == (sizeof(void*) == 8 ? 165 : 0x71));
 
 // The mission object of kind 6 (0xA7 bytes).
 struct sQuestMission6 : public sQuestMissionHead
@@ -758,17 +761,17 @@ struct sQuestMission6 : public sQuestMissionHead
     // sub_872110: the head, then the members marked 0 / 1 below.
     sQuestMission6();
 
-    DWORD       m_dw15;             // +15
-    DWORD       m_dw19;             // +19 not set
+    DWORD_PTR       m_dw15;             // +15
+    DWORD_PTR       m_dw19;             // +19 not set
     BYTE        m_by1D;             // +1D 0
-    DWORD       m_adw1E[19];        // +1E talk strings (not set)
+    DWORD_PTR       m_adw1E[19];        // +1E talk strings (not set)
     BYTE        m_by6A;             // +6A 0
     DWORD       m_dw6B;             // +6B 1
     DWORD       m_adw6F[14];        // +6F 0
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestMission6, m_by6A) == 0x6A);
-C_ASSERT(sizeof(sQuestMission6) == 0xA7);
+C_ASSERT(FIELD_OFFSET(sQuestMission6, m_by6A) == (sizeof(void*) == 8 ? 198 : 0x6A));
+C_ASSERT(sizeof(sQuestMission6) == (sizeof(void*) == 8 ? 259 : 0xA7));
 
 // The mission object of kind 8 (0x7E bytes): kind 4's members and four more.
 struct sQuestMission8 : public sQuestMission4
@@ -779,11 +782,11 @@ struct sQuestMission8 : public sQuestMission4
     DWORD       m_dw71;             // +71 1
     DWORD       m_dw75;             // +75 1
     BYTE        m_by79;             // +79 0
-    DWORD       m_dw7A;             // +7A 0
+    DWORD_PTR       m_dw7A;             // +7A 0
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestMission8, m_dw71) == 0x71);
-C_ASSERT(sizeof(sQuestMission8) == 0x7E);
+C_ASSERT(FIELD_OFFSET(sQuestMission8, m_dw71) == (sizeof(void*) == 8 ? 165 : 0x71));
+C_ASSERT(sizeof(sQuestMission8) == (sizeof(void*) == 8 ? 182 : 0x7E));
 
 // The mission objects the CBasicQuest slots read whose constructors come with sub_929660
 // (chunk 73). Only the members the slots read are named; the rest is kept by offset.
@@ -798,15 +801,15 @@ struct sQuestMission1 : public sQuestMissionHead
     {
     }
 
-    DWORD       m_dwNPCCodeName;    // +015 the NPC the mission is paid at
+    DWORD_PTR       m_dwNPCCodeName;    // +015 the NPC the mission is paid at
     int         m_nMonsterCount;    // +019 0
     // C124: m_adwMonster[10] + m_ab045[0x1F8] split by BuildMissions' copies (offsets kept).
-    DWORD       m_adwMonster[60];   // +01D monster code names
+    DWORD_PTR       m_adwMonster[60];   // +01D monster code names
     DWORD       m_dw10D;            // +10D 0
     BYTE        m_ab111[60];        // +111
     float       m_afDropRatio[60];  // +14D
     int         m_nItemNeed;        // +23D
-    DWORD       m_dwItemCodeName;   // +241
+    DWORD_PTR       m_dwItemCodeName;   // +241
     DWORD       m_dw245;            // +245 1
     DWORD       m_bTakeAll;         // +249 1; the pay takes every item, not the extra ones
     BYTE        m_byPayKind;        // +24D 0; 1: gold / exp per extra item
@@ -815,12 +818,12 @@ struct sQuestMission1 : public sQuestMissionHead
     int         m_nSPExpPerItem;    // +256 0
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestMission1, m_dw10D) == 0x10D);
-C_ASSERT(FIELD_OFFSET(sQuestMission1, m_afDropRatio) == 0x14D);
-C_ASSERT(sizeof(sQuestMission1) == 0x25A);
+C_ASSERT(FIELD_OFFSET(sQuestMission1, m_dw10D) == (sizeof(void*) == 8 ? 521 : 0x10D));
+C_ASSERT(FIELD_OFFSET(sQuestMission1, m_afDropRatio) == (sizeof(void*) == 8 ? 585 : 0x14D));
+C_ASSERT(sizeof(sQuestMission1) == (sizeof(void*) == 8 ? 858 : 0x25A));
 
-C_ASSERT(FIELD_OFFSET(sQuestMission1, m_nItemNeed) == 0x23D);
-C_ASSERT(FIELD_OFFSET(sQuestMission1, m_nSPExpPerItem) == 0x256);
+C_ASSERT(FIELD_OFFSET(sQuestMission1, m_nItemNeed) == (sizeof(void*) == 8 ? 825 : 0x23D));
+C_ASSERT(FIELD_OFFSET(sQuestMission1, m_nSPExpPerItem) == (sizeof(void*) == 8 ? 854 : 0x256));
 
 // The mission of kind 2 (kill monsters).
 struct sQuestMission2 : public sQuestMissionHead
@@ -832,7 +835,7 @@ struct sQuestMission2 : public sQuestMissionHead
     }
 
     int         m_nMonsterCount;    // +015 0
-    DWORD       m_adwMonster[60];   // +019 monster code names (C124: was [10])
+    DWORD_PTR       m_adwMonster[60];   // +019 monster code names (C124: was [10])
     DWORD       m_dw109;            // +109 0
     BYTE        m_ab10D[60];        // +10D
     DWORD       m_dw149;            // +149
@@ -840,8 +843,8 @@ struct sQuestMission2 : public sQuestMissionHead
     DWORD       m_dw14E;            // +14E 1
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestMission2, m_dw109) == 0x109);
-C_ASSERT(sizeof(sQuestMission2) == 0x152);
+C_ASSERT(FIELD_OFFSET(sQuestMission2, m_dw109) == (sizeof(void*) == 8 ? 513 : 0x109));
+C_ASSERT(sizeof(sQuestMission2) == (sizeof(void*) == 8 ? 586 : 0x152));
 
 // The mission of kind 9 (a different quest cleared; 0x1D bytes). Inlined constructor.
 struct sQuestMission9 : public sQuestMissionHead
@@ -855,7 +858,7 @@ struct sQuestMission9 : public sQuestMissionHead
     const char* m_pszQuestCodeName; // +19
 };
 
-C_ASSERT(sizeof(sQuestMission9) == (sizeof(void*) == 8 ? 33 : 0x1D));
+C_ASSERT(sizeof(sQuestMission9) == (sizeof(void*) == 8 ? 41 : 0x1D));
 
 // The mission of kind 10 (change an item).
 struct sQuestMission10 : public sQuestMissionHead
@@ -867,25 +870,32 @@ struct sQuestMission10 : public sQuestMissionHead
     {
     }
 
-    DWORD       m_dwItem2CodeName;  // +15
+    DWORD_PTR       m_dwItem2CodeName;  // +15
     DWORD       m_dw19;             // +19 the count of +15 (5 in CQNO_EU_EASTEU_1)
-    DWORD       m_dwItemCodeName;   // +1D
+    DWORD_PTR       m_dwItemCodeName;   // +1D
     DWORD       m_dw21;             // +21 1
     BYTE        m_by25;             // +25 0
 };
 
-C_ASSERT(sizeof(sQuestMission10) == 0x26);
+C_ASSERT(sizeof(sQuestMission10) == (sizeof(void*) == 8 ? 54 : 0x26));
 
-// The mission of kind 11 (the time limit; C124m). Its builder is not ported yet (not
-// BuildMissions); CMissionTimeCheck reads only the contents flag +0x21, the rest is kept by
-// offset (the size is unknown).
+// Kind 11: retain the timed choice fields and the contents flag read by CMissionTimeCheck.
 struct sQuestMission11 : public sQuestMissionHead
 {
-    DWORD       m_adw15[3];         // +15
+    sQuestMission11()
+        : m_by15(0), m_dwMinutes(0), m_dw1A(1), m_dw21(1)
+    {
+        m_ab1E[0] = m_ab1E[1] = m_ab1E[2] = 0;
+    }
+
+    BYTE        m_by15;             // +15
+    DWORD       m_dwMinutes;        // +16
+    DWORD       m_dw1A;             // +1A
+    BYTE        m_ab1E[3];          // +1E
     DWORD       m_dw21;             // +21 the contents carry the mission
 };
 
-C_ASSERT(FIELD_OFFSET(sQuestMission11, m_dw21) == 0x21);
+C_ASSERT(FIELD_OFFSET(sQuestMission11, m_dw21) == (sizeof(void*) == 8 ? 41 : 0x21));
 
 // The mission of kind 13 (a talisman collection).
 struct sQuestMission13 : public sQuestMissionHead
@@ -901,7 +911,7 @@ struct sQuestMission13 : public sQuestMissionHead
     DWORD       m_dw1D;             // +1D (C124)
 };
 
-C_ASSERT(sizeof(sQuestMission13) == (sizeof(void*) == 8 ? 37 : 0x21));
+C_ASSERT(sizeof(sQuestMission13) == (sizeof(void*) == 8 ? 45 : 0x21));
 #pragma pack(pop)
 
 // A world ID and layer pair, both 1 when constructed.
@@ -974,4 +984,4 @@ BYTE QuestScripts_Initialize();
 // sub_915530 (item in ebx, object in esi; the quest scripts of 0x8A3000 ..): while the object
 // has items of the kind (slot 137 InquireSameItem with 1), the slot of one (slot 137 with 0)
 // is deleted (slot 140 DelItem_EXT with the count); a result other than 1 stops.
-void QuestScript_RemoveItems(DWORD dwItem, IGObj* pObj);
+void QuestScript_RemoveItems(DWORD_PTR dwItem, IGObj* pObj);

@@ -23,8 +23,8 @@ struct SSkillGroupRecord
     LString     strIcon;            // +20 "icon\" + skillgroup\china\pack_sword_smash.ddj
 };
 
-C_ASSERT(FIELD_OFFSET(SSkillGroupRecord, strIcon) == 0x20);
-C_ASSERT(sizeof(SSkillGroupRecord) == 0x3C);
+C_ASSERT(FIELD_OFFSET(SSkillGroupRecord, strIcon) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(sizeof(SSkillGroupRecord) == (sizeof(void*) == 8 ? 72 : 0x3C));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -48,4 +48,4 @@ public:
     SSkillGroupRecord m_Data;   // +04
 };
 
-C_ASSERT(sizeof(CSkillGroupData) == 0x40);
+C_ASSERT(sizeof(CSkillGroupData) == (sizeof(void*) == 8 ? 80 : 0x40));

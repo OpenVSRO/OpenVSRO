@@ -16,5 +16,5 @@ struct SBoundModelSlot
     DWORD           bAnimating;   // +0x04 1 while the bound open / close animation runs
 };
 
-C_ASSERT(offsetof(SBoundModelSlot, bAnimating) == 0x04);
-C_ASSERT(sizeof(SBoundModelSlot) == 0x08);
+C_ASSERT(offsetof(SBoundModelSlot, bAnimating) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(SBoundModelSlot) == (sizeof(void*) == 8 ? 16 : 0x08));

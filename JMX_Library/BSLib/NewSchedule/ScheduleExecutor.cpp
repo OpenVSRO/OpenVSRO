@@ -50,6 +50,8 @@ CScheduleExecutor::~CScheduleExecutor()
 
 BOOL CScheduleExecutor::CreateJobList()
 {
+    if (m_pJobList)
+        return TRUE;
     m_pJobList = new ScheduleJobList;
     return m_pJobList != NULL;
 }
@@ -63,8 +65,8 @@ void CScheduleExecutor::DeleteAllJobs()
             delete pJob;
     }
     m_mapJob.clear();
-    if (m_pJobList)
-        delete m_pJobList;
+    delete m_pJobList;
+    m_pJobList = NULL;
 }
 
 void CScheduleExecutor::TickAllJobs()
@@ -124,7 +126,7 @@ void CScheduleExecutor::EndJob(DWORD dwScheduleID, const sScheduleInfo& info)
 
 BOOL CScheduleExecutor::RegisterJob(IScheduleJob* pJob)
 {
-    if (!pJob)
+    if (!pJob || !m_pJobList)
         return FALSE;
     PushJob(m_pJobList, pJob);
     return TRUE;

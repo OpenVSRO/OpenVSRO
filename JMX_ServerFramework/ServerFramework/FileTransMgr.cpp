@@ -14,6 +14,39 @@ CFileTransMgrDefault g_FileTransMgr;
 FileTransEntryList g_FileTransPendingList;
 std::string g_strFileTransDir;
 
+namespace
+{
+void ReleasePaths(FileTransEntryList& files)
+{
+    for (FileTransEntryList::iterator it = files.begin(); it != files.end(); ++it)
+        delete[] it->pszPath;
+    files.clear();
+}
+
+struct PendingFiles
+{
+    FileTransEntryList files;
+    ~PendingFiles() { ReleasePaths(files); }
+};
+
+bool AppendPathPart(char* path, const char* part)
+{
+    if (!part || !*part)
+        return true;
+    if (*path && FAILED(StringCchCatA(path, MAX_PATH, "\\")))
+        return false;
+    return SUCCEEDED(StringCchCatA(path, MAX_PATH, part));
+}
+}
+
+void FileXfer_ClearPendingFiles()
+{
+    // Queue entries borrow their paths from the pending list.
+    g_FileTransMgr.m_RecvQueue.clear();
+    g_FileTransMgr.m_dwServerSession = 0;
+    ReleasePaths(g_FileTransPendingList);
+}
+
 template <class TUncomp, class TPacker>
 BOOL CFileTransMgr<TUncomp, TPacker>::Init()
 {
@@ -29,31 +62,33 @@ template <class TUncomp, class TPacker>
 int CFileTransMgr<TUncomp, TPacker>::OnFileDone(IFile* pFile, DWORD dwSessionID)
 {
     if (!pFile)
-        BSAssertFail();
+        return -1;
     int nResult = -1;
-    DWORD dwFileHandle = pFile ? pFile->GetFileHandle() : 0;
-    if (pFile->GetMode() == -1)
-        BSAssertFail();
+    DWORD dwFileHandle = pFile->GetFileHandle();
 
     switch (pFile->GetMode())
     {
     case 0:
         if (m_dwFlags & FILETRANS_FLAG_SEND)
         {
+            // The local send completed even if the acknowledgement cannot be allocated.
+            nResult = 0;
             if (m_pEngine->GetSessionSocketState(dwSessionID) != -1)
             {
                 CMsg* pMsg = m_pEngine->AllocMsg(FALSE);
+                if (!pMsg)
+                    break; // Release the completion reference below.
                 pMsg->SetOpcode(FILETRANS_OPCODE_ACK);
                 BYTE bDone = 1;
                 pMsg->WriteBytes(&bDone, 1);
                 m_pEngine->SendMsg(dwSessionID, pMsg);
                 m_pEngine->ReleaseMsg(pMsg);
             }
-            nResult = 0;
         }
         break;
     case 1:
-        if ((m_dwFlags & FILETRANS_FLAG_RECV) && CheckQueueFront(pFile))
+        if ((m_dwFlags & FILETRANS_FLAG_RECV) && dwSessionID == m_dwServerSession &&
+            CheckQueueFront(pFile))
         {
             m_RecvQueue.pop_front();
             nResult = (int)m_RecvQueue.size();
@@ -77,83 +112,30 @@ BOOL CFileTransMgr<TUncomp, TPacker>::BuildRecvQueueAndStart(DWORD dwSessionID,
                                                              const char* pszSubDir,
                                                              const ModuleVersionFileList* pFiles)
 {
-    if (g_FileTransPendingList.size())
-    {
-        for (FileTransEntryList::iterator it = g_FileTransPendingList.begin();
-             it != g_FileTransPendingList.end(); ++it)
-        {
-            delete[] it->pszPath;
-        }
-        g_FileTransPendingList.clear();
-    }
+    if (!pFiles || pFiles->empty() || !dwSessionID || !(m_dwFlags & FILETRANS_FLAG_RECV))
+        return FALSE;
 
+    PendingFiles pending;
     for (ModuleVersionFileList::const_iterator it = pFiles->begin(); it != pFiles->end(); ++it)
     {
         const MODULE_VERSION_FILE* pSource = *it;
-        char* pszPath = new char[MAX_PATH];
-        strcpy_s(pszPath, MAX_PATH, g_ServerGlobals.szModuleDir);
-
-        // On a failed append the path buffer is lost and the pending list stays half built.
-        if (g_strFileTransDir.size() > 0)
-        {
-            if (strlen(pszPath) && StringCchCatA(pszPath, MAX_PATH, "\\") != S_OK)
-            {
-                BSAssertFail();
-                return FALSE;
-            }
-            if (StringCchCatA(pszPath, MAX_PATH, g_strFileTransDir.c_str()) != S_OK)
-            {
-                BSAssertFail();
-                return FALSE;
-            }
-        }
-        if (pszSubDir && strlen(pszSubDir))
-        {
-            if (strlen(pszPath) && StringCchCatA(pszPath, MAX_PATH, "\\") != S_OK)
-            {
-                BSAssertFail();
-                return FALSE;
-            }
-            if (StringCchCatA(pszPath, MAX_PATH, pszSubDir) != S_OK)
-            {
-                BSAssertFail();
-                return FALSE;
-            }
-        }
-        if (strlen(pSource->szPath))
-        {
-            if (strlen(pszPath) && StringCchCatA(pszPath, MAX_PATH, "\\") != S_OK)
-            {
-                BSAssertFail();
-                return FALSE;
-            }
-            if (StringCchCatA(pszPath, MAX_PATH, pSource->szPath) != S_OK)
-            {
-                BSAssertFail();
-                return FALSE;
-            }
-        }
-        if (strlen(pszPath) && StringCchCatA(pszPath, MAX_PATH, "\\") != S_OK)
-        {
-            BSAssertFail();
+        if (!pSource)
             return FALSE;
-        }
-        if (StringCchCatA(pszPath, MAX_PATH, pSource->szName) != S_OK)
-        {
-            BSAssertFail();
-            return FALSE;
-        }
-
-        FILE_TRANS_ENTRY entry;
+        FILE_TRANS_ENTRY entry = {};
         entry.dwFileID = pSource->dwID;
-        entry.pszPath = pszPath;
         entry.dwSize = pSource->dwSize;
-        entry.bC = 0;
-        entry.dwOffset = 0;
         entry.pSource = pSource;
-        g_FileTransPendingList.push_back(entry);
+        pending.files.push_back(entry);
+        char* path = new char[MAX_PATH];
+        pending.files.back().pszPath = path;
+        if (!path || FAILED(StringCchCopyA(path, MAX_PATH, g_ServerGlobals.szModuleDir)) ||
+            !AppendPathPart(path, g_strFileTransDir.c_str()) || !AppendPathPart(path, pszSubDir) ||
+            !AppendPathPart(path, pSource->szPath) || !AppendPathPart(path, pSource->szName))
+            return FALSE;
     }
 
+    m_RecvQueue.clear();
+    g_FileTransPendingList.swap(pending.files);
     return StartRecv(dwSessionID) != -1;
 }
 
@@ -190,19 +172,21 @@ int CFileTransMgr<TUncomp, TPacker>::SendFrontQueuedFile()
         return 0;
 
     FILE_TRANS_ENTRY& entry = m_RecvQueue.front();
+    CMsg* pMsg = m_pEngine->AllocMsg(FALSE);
+    if (!pMsg)
+        return -1;
     if (m_pEngine->BeginSessionFileTransfer(m_dwServerSession, std::string(entry.pszPath),
                                             entry.dwSize, entry.dwOffset, -1) != 1)
     {
+        m_pEngine->ReleaseMsg(pMsg);
         return -1;
     }
-
-    CMsg* pMsg = m_pEngine->AllocMsg(FALSE);
     pMsg->SetOpcode(FILETRANS_OPCODE_REQ);
     pMsg->WriteBytes(&entry.dwFileID, 4);
     pMsg->WriteBytes(&entry.dwOffset, 4);
-    m_pEngine->SendMsg(m_dwServerSession, pMsg);
+    int result = m_pEngine->SendMsg(m_dwServerSession, pMsg);
     m_pEngine->ReleaseMsg(pMsg);
-    return nCount;
+    return (result & 0x8000) ? -1 : nCount;
 }
 
 template <class TUncomp, class TPacker>
@@ -210,8 +194,8 @@ BOOL CFileTransMgr<TUncomp, TPacker>::CheckQueueFront(IFile* pFile)
 {
     if (pFile->GetMode() == -1)
         BSAssertFail();
-    if (pFile->GetMode() == 1)
-        m_RecvQueue.front();
+    if (pFile->GetMode() == 1 && m_RecvQueue.empty())
+        return FALSE;
     return TRUE;
 }
 
@@ -231,5 +215,6 @@ BOOL FileXfer_InitEngineAndName(const char* pszDir)
 
 void FileXfer_ResetQueueAndState_Global()
 {
+    FileXfer_ClearPendingFiles();
     g_FileTransMgr.Reset();
 }

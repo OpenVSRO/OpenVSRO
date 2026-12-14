@@ -77,10 +77,10 @@ public:
     // slot 10 (0x724AC0): the layout, the nine slots (kind 110), the effect picture, the quantity edit.
     virtual char OnCreate(int nParam);
     // slot 23 (0x725740): shown: the start button hidden, the slots emptied, the counts 0.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 28 (0x726930): an inventory item dropped on the pane goes into its slot (the Rondo /
     // recipe into slot 0, a material into the next free slot); other slots are given back.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x7267F0
@@ -160,18 +160,18 @@ private:
     CIFAlchemyProcess& operator=(const CIFAlchemyProcess&); // not defined
 };
 
-C_ASSERT(offsetof(CIFAlchemyProcess, m_nMode)            == 0x36C);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_dwRequested)      == 0x378);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_abySendSlots)     == 0x381);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_aSlots)           == 0x38C);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_abyMaterialOps)   == 0x420);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_byMinMaterialOps) == 0x424);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_mapMaterials)     == 0x428);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_bProcessing)      == 0x434);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_pEffect)          == 0x438);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_ppSlots)          == 0x43C);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_pButton30)        == 0x440);
-C_ASSERT(sizeof(CIFAlchemyProcess) == 0x444);
+C_ASSERT(offsetof(CIFAlchemyProcess, m_nMode) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_dwRequested) == (sizeof(void*) == 8 ? 1020 : 0x378));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_abySendSlots) == (sizeof(void*) == 8 ? 1029 : 0x381));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_aSlots) == (sizeof(void*) == 8 ? 1040 : 0x38C));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_abyMaterialOps) == (sizeof(void*) == 8 ? 1188 : 0x420));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_byMinMaterialOps) == (sizeof(void*) == 8 ? 1192 : 0x424));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_mapMaterials) == (sizeof(void*) == 8 ? 1200 : 0x428));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_bProcessing) == (sizeof(void*) == 8 ? 1216 : 0x434));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_pEffect) == (sizeof(void*) == 8 ? 1224 : 0x438));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_ppSlots) == (sizeof(void*) == 8 ? 1232 : 0x43C));
+C_ASSERT(offsetof(CIFAlchemyProcess, m_pButton30) == (sizeof(void*) == 8 ? 1240 : 0x440));
+C_ASSERT(sizeof(CIFAlchemyProcess) == (sizeof(void*) == 8 ? 1248 : 0x444));
 
 // 0x00EEB630: the CIFAlchemyProcess runtime-class record (defined in CIFAlchemyProcess.cpp).
 extern SGWndRuntimeClass g_CIFAlchemyProcessRuntimeClass;

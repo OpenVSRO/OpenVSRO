@@ -23,4 +23,4 @@ public:
     DWORD   m_dwStartTime;  // +0C timeGetTime at construction
 };
 
-C_ASSERT(sizeof(CTimeSleep) == 0x10);
+C_ASSERT(sizeof(CTimeSleep) == (sizeof(void*) == 8 ? 24 : 0x10));

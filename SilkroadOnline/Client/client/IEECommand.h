@@ -34,4 +34,4 @@ public:
     int     m_nIndex;   // +08 position of the command within its frame (CEEProgram / CEEOneCommand)
 };
 
-C_ASSERT(sizeof(IEECommand) == 0x0C);
+C_ASSERT(sizeof(IEECommand) == (sizeof(void*) == 8 ? 16 : 0x0C));

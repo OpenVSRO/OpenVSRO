@@ -2,6 +2,7 @@
 
 #include "EFGlobal.h"         // the resource caches
 #include "IEESaveArchive.h"
+#include "EESerialize.h"
 #include "GFXFileManager/JArchiveFm.h"
 
 // 0xCBCC70
@@ -76,12 +77,14 @@ IEESaveArchive& operator<<(IEESaveArchive& archive, SEFRenderData& data)
 CJArchiveFm& operator>>(CJArchiveFm& archive, SEFRenderData& data)
 {
     data.Reset();
-    archive.Read(reinterpret_cast<char*>(&data.states), sizeof(data.states));
+    ReadEffectBytes(archive, &data.states, sizeof(data.states));
     if (data.states.dwCullMode == 2)
         data.states.dwCullMode = 3;     // old files: CULL_NONE becomes CULL_CCW
 
     int nCount;
-    archive.ReadValue(nCount);
+    archive >> nCount;
+    if (nCount < 0 || static_cast<unsigned>(nCount) > archive.m_pFileManager->GetFileSize(archive.m_hFile, NULL) / 8)
+        throw std::invalid_argument("invalid particle resource count");
     data.resources.resize(nCount, NULL);
     for (int i = 0; i < nCount; ++i)
     {
@@ -89,16 +92,18 @@ CJArchiveFm& operator>>(CJArchiveFm& archive, SEFRenderData& data)
         data.resources[i] = pResource;
 
         LString shapeName;
-        archive.ReadString(shapeName);
+        ReadEffectName(archive, shapeName);
         pResource->pMesh = AcquireEFMeshByName(shapeName);
 
         int nTextures;
-        archive.ReadValue(nTextures);
+        archive >> nTextures;
+        if (nTextures < 0 || static_cast<unsigned>(nTextures) > archive.m_pFileManager->GetFileSize(archive.m_hFile, NULL) / 4)
+            throw std::invalid_argument("invalid particle texture count");
         pResource->textures.resize(nTextures, NULL);
         for (int j = 0; j < nTextures; ++j)
         {
             LString textureName;
-            archive.ReadString(textureName);
+            ReadEffectName(archive, textureName);
             pResource->textures[j] = AcquireEFTextureByName(textureName);
         }
     }

@@ -29,7 +29,7 @@ public:
     virtual void __stdcall ReturnToPool();                                  // 10
 };
 
-C_ASSERT(sizeof(CTJ_SkillKeeperForPet) == 0x30);
+C_ASSERT(sizeof(CTJ_SkillKeeperForPet) == (sizeof(void*) == 8 ? 88 : 0x30));
 
 // The pool of the pet skill keepers (0xD15E18; the dynamic initializer sub_660740 passes no init
 // function and 500 items per block; the name is set by the inlined SetName 0x660C40; defined in

@@ -27,5 +27,5 @@ struct SGhachaTreeCategory
 };
 
 C_ASSERT(offsetof(SGhachaTreeCategory, strName)  == 0x08);
-C_ASSERT(offsetof(SGhachaTreeCategory, mapItems) == 0x24);
-C_ASSERT(sizeof(SGhachaTreeCategory) == 0x30);
+C_ASSERT(offsetof(SGhachaTreeCategory, mapItems) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(sizeof(SGhachaTreeCategory) == (sizeof(void*) == 8 ? 56 : 0x30));

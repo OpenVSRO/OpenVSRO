@@ -27,4 +27,4 @@ public:
     static const SEERuntimeClass classCEFCNormalTimeLoopLife;
 };
 
-C_ASSERT(sizeof(CEFCNormalTimeLoopLife) == 0x14);
+C_ASSERT(sizeof(CEFCNormalTimeLoopLife) == (sizeof(void*) == 8 ? 40 : 0x14));

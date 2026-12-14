@@ -38,13 +38,13 @@ struct SRefPackageItemData
 };
 
 C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strCodeName)      == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, wSaleTag)         == 0x24);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strExpandTerm)    == 0x28);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strNameStrID)     == 0x44);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strDescStrID)     == 0x60);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strAssocFileIcon) == 0x7C);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, str98)            == 0x98);
-C_ASSERT(sizeof(SRefPackageItemData) == 0xB4);
+C_ASSERT(FIELD_OFFSET(SRefPackageItemData, wSaleTag) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strExpandTerm) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strNameStrID) == (sizeof(void*) == 8 ? 80 : 0x44));
+C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strDescStrID) == (sizeof(void*) == 8 ? 112 : 0x60));
+C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strAssocFileIcon) == (sizeof(void*) == 8 ? 144 : 0x7C));
+C_ASSERT(FIELD_OFFSET(SRefPackageItemData, str98) == (sizeof(void*) == 8 ? 176 : 0x98));
+C_ASSERT(sizeof(SRefPackageItemData) == (sizeof(void*) == 8 ? 208 : 0xB4));
 
 class CRefPackageItemData
 {
@@ -80,7 +80,7 @@ public:
 };
 
 C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_Data)           == 0x008);
-C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_vecItems)       == 0x0BC);
-C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_Payment)        == 0x0D0);
-C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_llPreviousCost) == 0x130);
-C_ASSERT(sizeof(CRefPackageItemData) == 0x138);
+C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_vecItems) == (sizeof(void*) == 8 ? 216 : 0x0BC));
+C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_Payment) == (sizeof(void*) == 8 ? 240 : 0x0D0));
+C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_llPreviousCost) == (sizeof(void*) == 8 ? 336 : 0x130));
+C_ASSERT(sizeof(CRefPackageItemData) == (sizeof(void*) == 8 ? 344 : 0x138));

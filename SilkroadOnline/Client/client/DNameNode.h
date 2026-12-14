@@ -24,4 +24,4 @@ public:
     int m_initialState;  // +0x04  zeroed by the constructor; meaning not established
 };
 
-C_ASSERT(offsetof(DNameNode, m_initialState) == 0x04);
+C_ASSERT(offsetof(DNameNode, m_initialState) == (sizeof(void*) == 8 ? 8 : 0x04));

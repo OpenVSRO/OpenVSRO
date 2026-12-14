@@ -54,13 +54,13 @@ public:
     // CGItemStorage::vf294 (0x4A2F50): CGItem's, then in mode 1 the DWORD of slot 326.
     virtual void WriteToStream(CByteStream* pStream, int nMode);                    // 294
     // Slot 306 of the vftable is CGItem::vf306 (0x491750) again (pure in the container).
-    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD dwArg3)                      // 306
+    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR dwArg3)                      // 306
     {
         return CGItem::DoJob(pnCount, pMsg, dwArg3);
     }
     // Slot 307: nullsub_7 (0x934DA0, retn 0Ch).
     virtual void UseSummonOrScroll(CMsg* /*pMsg*/, WORD* /*pwResult*/,
-                                   DWORD /*dwArg3*/) {}                            // 307
+                                   DWORD_PTR /*dwArg3*/) {}                            // 307
     // CGItemStorage::vf325 (0x4A2F90): for the item's own ID64 the storage is loaded from an
     // empty item entry and the record's Data becomes 0xFF; FALSE for another ID or on failure.
     virtual BOOL LoadEmptyStorage(__int64 nID64);                                   // 325

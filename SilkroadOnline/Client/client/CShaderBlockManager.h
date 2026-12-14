@@ -39,6 +39,6 @@ public:
     LString  m_str;      // +0x10  vestigial in the ported methods (only cleared/destroyed)
 };
 
-C_ASSERT(offsetof(CShaderBlockManager, m_blocks) == 0x04);
-C_ASSERT(offsetof(CShaderBlockManager, m_str)    == 0x10);
-C_ASSERT(sizeof(CShaderBlockManager)             == 0x2C);
+C_ASSERT(offsetof(CShaderBlockManager, m_blocks) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CShaderBlockManager, m_str) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CShaderBlockManager) == (sizeof(void*) == 8 ? 56 : 0x2C));

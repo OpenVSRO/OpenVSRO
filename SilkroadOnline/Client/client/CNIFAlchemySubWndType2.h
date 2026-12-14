@@ -53,7 +53,7 @@ private:
     CNIFAlchemySubWndType2& operator=(const CNIFAlchemySubWndType2&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFAlchemySubWndType2) == 0x360);
+C_ASSERT(sizeof(CNIFAlchemySubWndType2) == (sizeof(void*) == 8 ? 1008 : 0x360));
 
 // 0x00EE8528: the CNIFAlchemySubWndType2 runtime-class record (defined in CNIFAlchemySubWndType2.cpp).
 extern SGWndRuntimeClass g_CNIFAlchemySubWndType2RuntimeClass;

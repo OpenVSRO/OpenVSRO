@@ -36,8 +36,8 @@ struct FaceDataBlock
 };
 C_ASSERT(offsetof(FaceDataBlock, nBlockIndex)    == 0x00);
 C_ASSERT(offsetof(FaceDataBlock, pMesh)          == 0x08);
-C_ASSERT(offsetof(FaceDataBlock, avecLodIndices) == 0x0C);
-C_ASSERT(sizeof(FaceDataBlock) == 0x5C);
+C_ASSERT(offsetof(FaceDataBlock, avecLodIndices) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(sizeof(FaceDataBlock) == (sizeof(void*) == 8 ? 136 : 0x5C));
 
 // 0x011133C8: the FaceDataBlock pool ("S00058"; static initialiser 0xD792D0).
 extern CMemPool<0x5330303035380000ui64, FaceDataBlock, 1000, 1> g_poolFaceDataBlock;

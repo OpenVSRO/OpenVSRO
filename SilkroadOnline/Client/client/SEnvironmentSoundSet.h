@@ -18,6 +18,6 @@ struct SEnvironmentSoundSet
     LString                             strMusic;                  // +0x20 lower-case music file of the area
     int                                 nMusicRepeat;              // +0x3C repeats after the first play (-1: forever, the file's 0)
 };
-C_ASSERT(offsetof(SEnvironmentSoundSet, strMusic)     == 0x20);
-C_ASSERT(offsetof(SEnvironmentSoundSet, nMusicRepeat) == 0x3C);
-C_ASSERT(sizeof(SEnvironmentSoundSet)                 == 0x40);
+C_ASSERT(offsetof(SEnvironmentSoundSet, strMusic) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(SEnvironmentSoundSet, nMusicRepeat) == (sizeof(void*) == 8 ? 80 : 0x3C));
+C_ASSERT(sizeof(SEnvironmentSoundSet) == (sizeof(void*) == 8 ? 88 : 0x40));

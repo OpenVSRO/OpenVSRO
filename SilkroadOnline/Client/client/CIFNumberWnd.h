@@ -75,12 +75,12 @@ private:
     CIFNumberWnd& operator=(const CIFNumberWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFNumberWnd) == 0x4BC);
-C_ASSERT(offsetof(CIFNumberWnd, m_byAlign)          == 0x380);
-C_ASSERT(offsetof(CIFNumberWnd, m_nOriginX)         == 0x384);
-C_ASSERT(offsetof(CIFNumberWnd, m_nDigitHeight)     == 0x390);
-C_ASSERT(offsetof(CIFNumberWnd, m_astrDigitTexture) == 0x394);
-C_ASSERT(offsetof(CIFNumberWnd, m_vecDigits)        == 0x4AC);
+C_ASSERT(sizeof(CIFNumberWnd) == (sizeof(void*) == 8 ? 1400 : 0x4BC));
+C_ASSERT(offsetof(CIFNumberWnd, m_byAlign) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFNumberWnd, m_nOriginX) == (sizeof(void*) == 8 ? 1036 : 0x384));
+C_ASSERT(offsetof(CIFNumberWnd, m_nDigitHeight) == (sizeof(void*) == 8 ? 1048 : 0x390));
+C_ASSERT(offsetof(CIFNumberWnd, m_astrDigitTexture) == (sizeof(void*) == 8 ? 1056 : 0x394));
+C_ASSERT(offsetof(CIFNumberWnd, m_vecDigits) == (sizeof(void*) == 8 ? 1376 : 0x4AC));
 
 // 0xEE7940: the CIFNumberWnd runtime-class record (defined in CIFNumberWnd.cpp).
 extern SGWndRuntimeClass g_CIFNumberWndRuntimeClass;

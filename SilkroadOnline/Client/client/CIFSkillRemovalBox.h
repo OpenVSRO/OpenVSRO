@@ -115,15 +115,15 @@ private:
     CIFSkillRemovalBox& operator=(const CIFSkillRemovalBox&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSkillRemovalBox) == 0x804);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_byLayoutType)  == 0x7C0);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_pScrollItem)   == 0x7C4);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_dwRemovalId)   == 0x7C8);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_byLevel)       == 0x7CC);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_byMinLevel)    == 0x7CF);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_pSkillPoints)  == 0x7D0);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_pIncrease)     == 0x7F4);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_pCancelButton) == 0x800);
+C_ASSERT(sizeof(CIFSkillRemovalBox) == (sizeof(void*) == 8 ? 2320 : 0x804));
+C_ASSERT(offsetof(CIFSkillRemovalBox, m_byLayoutType) == (sizeof(void*) == 8 ? 2192 : 0x7C0));
+C_ASSERT(offsetof(CIFSkillRemovalBox, m_pScrollItem) == (sizeof(void*) == 8 ? 2200 : 0x7C4));
+C_ASSERT(offsetof(CIFSkillRemovalBox, m_dwRemovalId) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFSkillRemovalBox, m_byLevel) == (sizeof(void*) == 8 ? 2212 : 0x7CC));
+C_ASSERT(offsetof(CIFSkillRemovalBox, m_byMinLevel) == (sizeof(void*) == 8 ? 2215 : 0x7CF));
+C_ASSERT(offsetof(CIFSkillRemovalBox, m_pSkillPoints) == (sizeof(void*) == 8 ? 2216 : 0x7D0));
+C_ASSERT(offsetof(CIFSkillRemovalBox, m_pIncrease) == (sizeof(void*) == 8 ? 2288 : 0x7F4));
+C_ASSERT(offsetof(CIFSkillRemovalBox, m_pCancelButton) == (sizeof(void*) == 8 ? 2312 : 0x800));
 
 // 0x00EEB21C: the CIFSkillRemovalBox runtime-class record (defined in CIFSkillRemovalBox.cpp).
 extern SGWndRuntimeClass g_CIFSkillRemovalBoxRuntimeClass;

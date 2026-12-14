@@ -66,7 +66,6 @@ bool CASChatSession::SendOpen()
     return true;
 }
 
-// BUG(GM-029): the user notices are never released after SendMsg (as in the binary).
 void CASChatSession::SendOpenToUser()
 {
     if (!pProcess)
@@ -77,6 +76,7 @@ void CASChatSession::SendOpenToUser()
     pMsg->WriteBytes(&bType, 1);
     pMsg->WriteBytes(&dwChatID, 4);
     g_pBSNet->SendMsg(dwSessionID, pMsg);
+    g_pBSNet->ReleaseMsg(pMsg);
     dwState = 1;
 }
 
@@ -90,6 +90,7 @@ void CASChatSession::SendCloseToUser()
     pMsg->WriteBytes(&bType, 1);
     pMsg->WriteBytes(&dwChatID, 4);
     g_pBSNet->SendMsg(dwSessionID, pMsg);
+    g_pBSNet->ReleaseMsg(pMsg);
     dwState = 2;
 }
 
@@ -123,6 +124,7 @@ void CASChatSession::SendClosedToUser()
     pMsg->WriteBytes(&bType, 1);
     pMsg->WriteBytes(&dwChatID, 4);
     g_pBSNet->SendMsg(dwSessionID, pMsg);
+    g_pBSNet->ReleaseMsg(pMsg);
     dwState = 2;
 }
 
@@ -161,6 +163,7 @@ void CASChatSession::SendTextToUser(const std::string& strMsg)
     pMsg->WriteBytes(&dwChatID, 4);
     *pMsg << strMsg.c_str();
     g_pBSNet->SendMsg(dwSessionID, pMsg);
+    g_pBSNet->ReleaseMsg(pMsg);
 }
 
 CMassiveMsg* CASChat_WriteString(CMassiveMsg* pMsg, const std::string& str)
@@ -250,8 +253,6 @@ DWORD CCASChatManager::FindChatID(DWORD dwOwnerKey)
     return it->second;
 }
 
-// BUG(GM-028): the collected chat IDs are not used: the loop closes the chats whose IDs are the
-// indices 0..n-1 (as in the binary).
 void CCASChatManager::CloseAllOfSession(DWORD dwSessionID)
 {
     std::vector<DWORD> vecChatID;
@@ -262,7 +263,7 @@ void CCASChatManager::CloseAllOfSession(DWORD dwSessionID)
             vecChatID.push_back(it->first);
     }
     for (DWORD i = 0; i < vecChatID.size(); ++i)
-        CloseFromGM(i);
+        CloseFromGM(vecChatID[i]);
 }
 
 void CCASChatManager::CloseByOwnerKey(DWORD dwOwnerKey)

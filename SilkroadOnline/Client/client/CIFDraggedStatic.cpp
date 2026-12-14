@@ -60,13 +60,13 @@ char CIFDraggedStatic::DispatchInputTree(MSG* /*pMsg*/)
 }
 
 // slot 23 (0x634A50)
-int CIFDraggedStatic::SetVisible(unsigned char bVisible)
+INT_PTR CIFDraggedStatic::SetVisible(unsigned char bVisible)
 {
-    const int nResult = CIFWnd::SetVisible(bVisible);
+    const INT_PTR nResult = CIFWnd::SetVisible(bVisible);
     if ( !bVisible )
         return nResult;
     RequestTailReorder();
-    return (int)SetCapture();
+    return (INT_PTR)SetCapture();
 }
 
 // slot 52 (0x634A00)

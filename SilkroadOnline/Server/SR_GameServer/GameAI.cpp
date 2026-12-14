@@ -44,7 +44,7 @@ void MakeYawDirection(int nDegree, Vector3* pvOut)
 {
     float fOne = 1.0f - 0.0f;
     float fZero = 0.0f - 0.0f;
-    float fRadian = (float)((double)nDegree * 0.01745329238474369);
+    float fRadian = (float)((double)nDegree * EngineAngle::RadiansPerDegree);
     float fSin = (float)sin((double)fRadian);
     float fCos = (float)cos((double)fRadian);
     Vector3 v;
@@ -80,7 +80,7 @@ int GameWorldInstance_BuildHiveSlots(CGameWorldLayer* pInstance, CGameAI::HiveMa
         init.dwRespawn = 1;
         init.dwMaxTotalCount = 0;
         slot.dw34 = 0;
-        slot.vecNest.assign(pHive->m_mapNest.size(), init);
+        slot.vecNest.resize(pHive->m_mapNest.size(), init);
 
         std::vector<AI::CNest*>::iterator itNest = pHive->m_vecNest.begin();
         DWORD dwCount = (DWORD)pHive->m_mapNest.size();
@@ -217,8 +217,8 @@ DWORD CGameAI::Update()
                 continue;
             DWORD dwIndex = pHive->m_dwIndex;
             std::vector<CGameWorldLayer*>* pInstances = pWorld->GetLayers();
-            WORD wCount = (WORD)pInstances->size();
-            for (WORD i = 1; i < wCount; ++i)
+            size_t wCount = pInstances->size();
+            for (size_t i = 1; i < wCount; ++i)
             {
                 CGameWorldLayer* pInstance = pInstances->at(i);
                 if (!pInstance)
@@ -278,11 +278,11 @@ int CGameAI::BuildWorldHives()
 {
     HiveMap mapFirst;
     const GameWorldMap* pWorlds = &GetSingleton_CGameWorldMgr()->GetWorlds();
-    WORD wCount = (WORD)pWorlds->size();
+    size_t wCount = pWorlds->size();
     GameWorldMap::const_iterator it = pWorlds->begin();
     if (wCount)
     {
-        WORD i = 0;
+        size_t i = 0;
         do
         {
             CGameWorld* pWorld = it->second;
@@ -368,11 +368,20 @@ BYTE CGameAI::StartHives()
     for (WorldHiveMap::iterator it = m_mapWorldHive.begin(); it != m_mapWorldHive.end(); ++it)
     {
         HiveMap* pHives = it->second;
+        size_t nestCount = 0;
+        unsigned __int64 configuredCount = 0;
         for (HiveMap::iterator itHive = pHives->begin(); itHive != pHives->end(); ++itHive)
         {
-            if (!itHive->second->Start(it->first))
+            AI::CAIHive* hive = itHive->second;
+            if (!hive->Start(it->first))
                 return 0;
+            nestCount += hive->m_mapNest.size();
+            for (std::vector<AI::CNest*>::const_iterator nest = hive->m_vecNest.begin();
+                 nest != hive->m_vecNest.end(); ++nest)
+                configuredCount += (*nest)->m_pRef->MaxTotalCount;
         }
+        LogPrintf(0, "Spawn initialization: world=%u hives=%Iu nests=%Iu configured_nest_capacity=%I64u",
+                  it->first, pHives->size(), nestCount, configuredCount);
     }
     return 1;
 }
@@ -440,6 +449,8 @@ int CGameAI::CreateInstanceHiveSlots(CGameWorldLayer* pInstance, WORD wWorldID)
 
 void CGameAI::OnSchedule()
 {
+    LogPrintf(0, "AI population: active_tactics=%Iu world_objects=%Iu",
+              m_mapTactics.size(), GetSingleton_CGame()->m_mapObject.size());
     // The world ID and the instance ID, passed to the hives by address.
     WORD awID[2];
     awID[0] = 1;
@@ -456,8 +467,8 @@ void CGameAI::OnSchedule()
             continue;
         }
         std::vector<CGameWorldLayer*>* pInstances = pWorld->GetLayers();
-        WORD wCount = (WORD)pInstances->size();
-        for (WORD i = 1; i < wCount; ++i)
+        size_t wCount = pInstances->size();
+        for (size_t i = 1; i < wCount; ++i)
         {
             CGameWorldLayer* pInstance = pInstances->at(i);
             if (!pInstance)

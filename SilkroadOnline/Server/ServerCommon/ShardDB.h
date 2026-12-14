@@ -37,10 +37,10 @@ public:
     // 0x5276d0: registers the _Ref tables in a local keeper (124 slots; the table list depends
     // on the mode, other modes assert), reads them and builds the reference data from the rows.
     // The rows and tables are dropped afterwards. FALSE when the keeper cannot be set up, a
-    // table cannot be read or the build fails; a table that cannot be registered is skipped.
+    // selected table cannot be registered or read, or the build fails.
     BOOL RegisterRefTables();
     // 0x52ea90: the instance tables (57 slots) and, in mode 1, the log tables (7 slots). FALSE
-    // only when a keeper cannot be set up.
+    // on keeper setup or table registration failure.
     BOOL RegisterInstanceTables();
 
     // 0x527390: 1 when the lower-cased text contains a quote ("quotation"), a double quote ("dbl
@@ -180,6 +180,7 @@ public:
     // sub_4DE0F0 (goods in eax; sub_4E73D0, sub_617A50; GObjPC.cpp): the reference has exactly
     // one scrap item.
     BOOL IsSingleScrap() const;
+    bool HasValidScraps() const;
     // sub_4DE120 (quantity in cx, stock in esi; sub_4E73D0, sub_6186D0, sub_865D50;
     // GObjPC.cpp): the stock quantity of the record +18 (asserted without the update flag of
     // the table), then its dirty bits cleared; nothing without a record.

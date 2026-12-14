@@ -72,7 +72,7 @@ CNIFWnd::CNIFWnd()   // : CGWnd() (0xB9E270), CNIFTextBoard() (0x470400), then t
 
     // The default font (checked access: an empty table is a range failure, 0x4942B0).
     SNGFont* pFont = g_NGFontCharManager.m_fonts[0];
-    m_fontContextHandle = (DWORD)pFont;
+    m_fontContextHandle = pFont;
     m_font.SetFont(pFont);
     CNIFWnd::SetText(s_emptyWide);
     m_currentPrimaryTexture = 0;
@@ -333,7 +333,7 @@ int CNIFWnd::SetExtent(int cx, int cy)
 }
 
 // slot 23 (0x46D760)
-int CNIFWnd::SetVisible(unsigned char bVisible)
+INT_PTR CNIFWnd::SetVisible(unsigned char bVisible)
 {
     unsigned char bCurrent = IsVisible();
     if ( bCurrent == bVisible )

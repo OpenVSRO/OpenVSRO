@@ -45,7 +45,7 @@ public:
     static const SEERuntimeClass classCEFCDiffuseGraph;
 };
 
-C_ASSERT(offsetof(CEFCDiffuseGraph, m_pDiffuseGraph) == 0x14);
-C_ASSERT(offsetof(CEFCDiffuseGraph, m_alphaGraph)    == 0x18);
-C_ASSERT(offsetof(CEFCDiffuseGraph, m_colorGraph)    == 0x30);
-C_ASSERT(sizeof(CEFCDiffuseGraph) == 0x48);
+C_ASSERT(offsetof(CEFCDiffuseGraph, m_pDiffuseGraph) == (sizeof(void*) == 8 ? 40 : 0x14));
+C_ASSERT(offsetof(CEFCDiffuseGraph, m_alphaGraph) == (sizeof(void*) == 8 ? 48 : 0x18));
+C_ASSERT(offsetof(CEFCDiffuseGraph, m_colorGraph) == (sizeof(void*) == 8 ? 80 : 0x30));
+C_ASSERT(sizeof(CEFCDiffuseGraph) == (sizeof(void*) == 8 ? 112 : 0x48));

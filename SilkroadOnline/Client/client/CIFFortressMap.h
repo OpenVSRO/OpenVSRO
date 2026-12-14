@@ -69,7 +69,7 @@ public:
     virtual char OnCreate(int nParam);
     // slot 23 (0x75BFE0): the helper bubble hides; shown, the counter timer runs; hidden, the open box
     // closes and the timer stops.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 38 (0x75BE90): the move, then the world map scrolls along.
     virtual void MoveTo(int x, int y);
     // slot 39 (0x75C100): MoveTo (direct call).
@@ -137,13 +137,13 @@ private:
     CIFFortressMap& operator=(const CIFFortressMap&); // not defined
 };
 
-C_ASSERT(sizeof(CIFFortressMap) == 0x8D8);
-C_ASSERT(offsetof(CIFFortressMap, m_pWorldMap)           == 0x7C8);
-C_ASSERT(offsetof(CIFFortressMap, m_pMessageBox)         == 0x7D0);
-C_ASSERT(offsetof(CIFFortressMap, m_info)                == 0x7D8);
-C_ASSERT(offsetof(CIFFortressMap, m_dwFortressNpcId)     == 0x8C0);
-C_ASSERT(offsetof(CIFFortressMap, m_vecUpgradeTypeNames) == 0x8C4);
-C_ASSERT(offsetof(CIFFortressMap, m_dw8D4)               == 0x8D4);
+C_ASSERT(sizeof(CIFFortressMap) == (sizeof(void*) == 8 ? 2536 : 0x8D8));
+C_ASSERT(offsetof(CIFFortressMap, m_pWorldMap) == (sizeof(void*) == 8 ? 2208 : 0x7C8));
+C_ASSERT(offsetof(CIFFortressMap, m_pMessageBox) == (sizeof(void*) == 8 ? 2224 : 0x7D0));
+C_ASSERT(offsetof(CIFFortressMap, m_info) == (sizeof(void*) == 8 ? 2240 : 0x7D8));
+C_ASSERT(offsetof(CIFFortressMap, m_dwFortressNpcId) == (sizeof(void*) == 8 ? 2496 : 0x8C0));
+C_ASSERT(offsetof(CIFFortressMap, m_vecUpgradeTypeNames) == (sizeof(void*) == 8 ? 2504 : 0x8C4));
+C_ASSERT(offsetof(CIFFortressMap, m_dw8D4) == (sizeof(void*) == 8 ? 2528 : 0x8D4));
 
 // 0x00EEBD98: the CIFFortressMap runtime-class record (defined in CIFFortressMap.cpp).
 extern SGWndRuntimeClass g_CIFFortressMapRuntimeClass;

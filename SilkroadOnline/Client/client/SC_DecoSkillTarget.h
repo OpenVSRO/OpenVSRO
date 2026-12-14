@@ -26,9 +26,9 @@ public:
     DWORD m_dwFireDelayMs;                  // +0x1C
 };
 
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwSourceId) == 0x10);
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwTargetId) == 0x14);
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwSkillId) == 0x18);
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwFireDelayMs) == 0x1C);
-C_ASSERT(sizeof(SC_DecoSkillTarget) == 0x20);
+C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwSourceId) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwTargetId) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwSkillId) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwFireDelayMs) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(sizeof(SC_DecoSkillTarget) == (sizeof(void*) == 8 ? 48 : 0x20));

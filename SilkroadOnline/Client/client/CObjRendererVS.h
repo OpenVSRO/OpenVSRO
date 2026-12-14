@@ -196,12 +196,12 @@ public:
     int                         m_nCurrentShaderKey;        // +0x13C NO_SHADER when none is bound
 };
 
-C_ASSERT(sizeof(LHashMap<int, CVertexShader*>::Type) == 0x28);
-C_ASSERT(offsetof(CObjRendererVS, m_mapVertexShaders)       == 0xF0);
-C_ASSERT(offsetof(CObjRendererVS, m_pEnvironmentMatrix)     == 0x118);
-C_ASSERT(offsetof(CObjRendererVS, m_pLastBoneSet)           == 0x11C);
-C_ASSERT(offsetof(CObjRendererVS, m_dwFogOverrideFlags)     == 0x120);
-C_ASSERT(offsetof(CObjRendererVS, m_vPointLightPosition)    == 0x124);
-C_ASSERT(offsetof(CObjRendererVS, m_vNegatedLightDirection) == 0x130);
-C_ASSERT(offsetof(CObjRendererVS, m_nCurrentShaderKey)      == 0x13C);
-C_ASSERT(sizeof(CObjRendererVS)                             == 0x140);
+C_ASSERT(sizeof(LHashMap<int, CVertexShader*>::Type) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(offsetof(CObjRendererVS, m_mapVertexShaders) == (sizeof(void*) == 8 ? 344 : 0xF0));
+C_ASSERT(offsetof(CObjRendererVS, m_pEnvironmentMatrix) == (sizeof(void*) == 8 ? 408 : 0x118));
+C_ASSERT(offsetof(CObjRendererVS, m_pLastBoneSet) == (sizeof(void*) == 8 ? 416 : 0x11C));
+C_ASSERT(offsetof(CObjRendererVS, m_dwFogOverrideFlags) == (sizeof(void*) == 8 ? 424 : 0x120));
+C_ASSERT(offsetof(CObjRendererVS, m_vPointLightPosition) == (sizeof(void*) == 8 ? 428 : 0x124));
+C_ASSERT(offsetof(CObjRendererVS, m_vNegatedLightDirection) == (sizeof(void*) == 8 ? 440 : 0x130));
+C_ASSERT(offsetof(CObjRendererVS, m_nCurrentShaderKey) == (sizeof(void*) == 8 ? 452 : 0x13C));
+C_ASSERT(sizeof(CObjRendererVS) == (sizeof(void*) == 8 ? 456 : 0x140));

@@ -462,12 +462,9 @@ void CWicket::DeleteInstanceWorld(CGObj* pObj)
     if (!pObj->m_WorldContext.RemoveInstanceData(&m_Key.wWorldID))
         return;
     char szQuery[0xC00];
-    // BUG(GS-3070): the WorldID of the statement is the whole world key DWORD (world | layer <<
-    // 16), so for a layer other than 0 the row of the world is not deleted.
-    DWORD dwKey = *(const DWORD*)&m_Key;
     if (FAILED(StringCchPrintfA(szQuery, 0xC00,
                                 "delete _CharInstanceWorldData where CharID = %d and WorldID = %d",
-                                (DWORD)pObj->GetID64(), dwKey)))
+                                (DWORD)pObj->GetID64(), (int)m_Key.wWorldID)))
     {
         BSAssertFail();
         return;

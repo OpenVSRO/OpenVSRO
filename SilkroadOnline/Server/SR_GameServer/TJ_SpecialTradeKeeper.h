@@ -28,7 +28,7 @@ public:
     virtual BOOL Start();                                                   // 12
 };
 
-C_ASSERT(sizeof(CTJ_SpecialTradeKeeper) == 0x14);
+C_ASSERT(sizeof(CTJ_SpecialTradeKeeper) == (sizeof(void*) == 8 ? 40 : 0x14));
 
 extern CChunkAllocatorST<CTJ_SpecialTradeKeeper> g_TJSpecialTradeKeeperPool;   // 0xD15B18
 

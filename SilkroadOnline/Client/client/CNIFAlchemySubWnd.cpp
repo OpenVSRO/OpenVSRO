@@ -1,5 +1,6 @@
 #include "CNIFAlchemySubWnd.h"
 #include "CIFWnd.h"
+#include "SNIFSilkCaptionHostView.h"
 #include "CIFSlotWithHelp.h"
 #include "CNIFGauge.h"
 #include "CIFSlotWithHelpEx.h"                // CIFSlotWithHelpEx host of an item slot
@@ -18,19 +19,10 @@ BEGIN_MSGMAP(CNIFAlchemySubWnd, CNIFWnd)
     MSGMAP_ENTRY(0x8065, 0x0, 0, 0, MSGSIG_V_WPARAM_LPARAM, CNIFAlchemySubWnd::OnBindControls)   // 0x591670
 END_MSGMAP()
 
-namespace
-{
-    // Control 18 hosts a CIF label after its CNIFWnd part (its class is not identified).
-    struct SNIFCIFLabelHostView
-    {
-        BYTE     reserved_000[0x348];   // +0x000 .. +0x347 the CNIFWnd part
-        CIFWnd*  pLabel;                // +0x348 the hosted label
-    };
-    C_ASSERT(offsetof(SNIFCIFLabelHostView, pLabel) == 0x348);
-}
 
 // 0x59E800
 CNIFAlchemySubWnd::CNIFAlchemySubWnd()   // : CNIFWnd() (0x46C3D0)
+    : m_pHelpLabel(NULL), m_pHelpHost(NULL), m_pGauge(NULL)
 {
 }
 
@@ -81,7 +73,7 @@ void* CNIFAlchemySubWnd::GetSharedDispatchMetadata()
 int CNIFAlchemySubWnd::OnBindControls(const int* /*pInfo*/, const void* /*pArgument*/)
 {
     m_pHelpHost = static_cast<CNIFWnd*>(FindChildById(CONTROL_HELP_HOST));
-    m_pHelpLabel = reinterpret_cast<SNIFCIFLabelHostView*>(m_pHelpHost)->pLabel;
+    m_pHelpLabel = m_pHelpHost ? static_cast<SNIFSilkCaptionHostView*>(m_pHelpHost)->pCaption : NULL;
     m_pGauge = static_cast<CNIFGauge*>(FindChildById(CONTROL_GAUGE));
     return 1;
 }
@@ -89,7 +81,8 @@ int CNIFAlchemySubWnd::OnBindControls(const int* /*pInfo*/, const void* /*pArgum
 // 0x592810
 void CNIFAlchemySubWnd::SetHelpText(const LWString& strText)
 {
-    m_pHelpLabel->SetText(strText.c_str());
+    if (m_pHelpLabel)
+        m_pHelpLabel->SetText(strText.c_str());
 }
 
 CIFSlotWithHelp* CNIFAlchemySubWnd::GetSlot(BYTE byIndex)

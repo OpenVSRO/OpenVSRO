@@ -163,7 +163,7 @@ char CIFAlchemyBox::OnCreate(int /*nParam*/)
 }
 
 // slot 23 (0x7226C0)
-int CIFAlchemyBox::SetVisible(unsigned char bVisible)
+INT_PTR CIFAlchemyBox::SetVisible(unsigned char bVisible)
 {
     int nResult = CIFWnd::SetVisible(bVisible);
     if ( bVisible )

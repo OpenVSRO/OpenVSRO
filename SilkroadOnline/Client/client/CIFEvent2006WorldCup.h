@@ -80,11 +80,11 @@ private:
     CIFEvent2006WorldCup& operator=(const CIFEvent2006WorldCup&); // not defined
 };
 
-C_ASSERT(sizeof(CIFEvent2006WorldCup) == 0x388);
-C_ASSERT(offsetof(CIFEvent2006WorldCup, m_vecLetters) == 0x36C);
-C_ASSERT(offsetof(CIFEvent2006WorldCup, m_bCompleted) == 0x37C);
-C_ASSERT(offsetof(CIFEvent2006WorldCup, m_nEffectFrame) == 0x380);
-C_ASSERT(offsetof(CIFEvent2006WorldCup, m_pEffectTexture) == 0x384);
+C_ASSERT(sizeof(CIFEvent2006WorldCup) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFEvent2006WorldCup, m_vecLetters) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFEvent2006WorldCup, m_bCompleted) == (sizeof(void*) == 8 ? 1032 : 0x37C));
+C_ASSERT(offsetof(CIFEvent2006WorldCup, m_nEffectFrame) == (sizeof(void*) == 8 ? 1036 : 0x380));
+C_ASSERT(offsetof(CIFEvent2006WorldCup, m_pEffectTexture) == (sizeof(void*) == 8 ? 1040 : 0x384));
 
 // 0x00EEC888: the CIFEvent2006WorldCup runtime-class record (defined in CIFEvent2006WorldCup.cpp).
 struct SGWndRuntimeClass;

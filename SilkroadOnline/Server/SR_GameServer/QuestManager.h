@@ -41,10 +41,10 @@ namespace Quest
 class IQuestEventHandler
 {
 public:
-    virtual int CheckEvent0(DWORD dwID, DWORD dwArg) = 0;                   // 0
+    virtual int CheckEvent0(DWORD dwID, DWORD_PTR dwArg) = 0;                   // 0
     virtual BOOL GetObjEventIDs(CGObjChar* pObj, std::vector<DWORD>* pvecID) = 0; // 1
     virtual int CheckEvent2(DWORD dwID, CGObj* pObj) = 0;                   // 2
-    virtual int CheckEvent3(DWORD dwID, int nEvent, DWORD dwArg) = 0;       // 3
+    virtual int CheckEvent3(DWORD dwID, int nEvent, DWORD_PTR dwArg) = 0;       // 3
     virtual BOOL GetKind53EventIDs(std::vector<DWORD>* pvecID) = 0;         // 4
     virtual int CheckQuest5(DWORD dwQuestID) = 0;                           // 5
 };
@@ -81,12 +81,12 @@ public:
     // sub_57FFE0 (__stdcall; RegisterQuest): an event object goes to g_vecEventObject; a quest
     // into the map unless its ID is there (logged, the log's result returned), an automatic one
     // also to g_vecAutoQuest; slot 12 == 1 adds the ID to g_vecGlobalEventID.
-    void RegisterQuest(DWORD dwQuestID, DWORD dwQuest);     // 0x57FFE0
+    void RegisterQuest(DWORD dwQuestID, DWORD_PTR dwQuest);     // 0x57FFE0
     // sub_5800D0 / sub_580110 / sub_5800E0 / sub_5800F0 / sub_580120 / sub_580100 (manager in eax,
     // the arguments of the caller passed on): slots 0 .. 5 of the event handler +0x3C.
-    int CheckEventSlot0(DWORD dwID, DWORD dwArg);           // 0x5800D0
+    int CheckEventSlot0(DWORD dwID, DWORD_PTR dwArg);           // 0x5800D0
     int CheckEventSlot2(DWORD dwID, CGObj* pObj);           // 0x5800E0
-    int CheckEventSlot3(DWORD dwID, int nEvent, DWORD dwArg); // 0x5800F0
+    int CheckEventSlot3(DWORD dwID, int nEvent, DWORD_PTR dwArg); // 0x5800F0
     int Sub580100(DWORD dwQuestID);                         // 0x580100
     BOOL GetObjEventIDs(CGObjChar* pObj, std::vector<DWORD>* pvecID); // 0x580110
     BOOL GetKind53EventIDs(std::vector<DWORD>* pvecID);     // 0x580120

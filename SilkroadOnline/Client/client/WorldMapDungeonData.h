@@ -23,5 +23,5 @@ struct SWorldMapDungeonData
     int         nLinkID;            // +84 the last integer column
 };
 
-C_ASSERT(FIELD_OFFSET(SWorldMapDungeonData, anArea) == 0x40);
-C_ASSERT(sizeof(SWorldMapDungeonData) == 0x88);
+C_ASSERT(FIELD_OFFSET(SWorldMapDungeonData, anArea) == (sizeof(void*) == 8 ? 76 : 0x40));
+C_ASSERT(sizeof(SWorldMapDungeonData) == (sizeof(void*) == 8 ? 160 : 0x88));

@@ -51,7 +51,7 @@ private:
     CIFNormalTile& operator=(const CIFNormalTile&); // not defined
 };
 
-C_ASSERT(sizeof(CIFNormalTile) == 0x7B0);
+C_ASSERT(sizeof(CIFNormalTile) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
 
 // 0x00EECB74: the CIFNormalTile runtime-class record (defined in CIFNormalTile.cpp).
 struct SGWndRuntimeClass;

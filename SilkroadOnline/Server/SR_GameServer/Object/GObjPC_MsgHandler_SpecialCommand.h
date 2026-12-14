@@ -62,12 +62,12 @@ public:
     std::vector<ED_Action*>     m_vecAction; // +30
 };
 
-C_ASSERT(FIELD_OFFSET(ED_Job, m_strName) == 0x04);
+C_ASSERT(FIELD_OFFSET(ED_Job, m_strName) == (sizeof(void*) == 8 ? 8 : 0x04));
 
-C_ASSERT(FIELD_OFFSET(ED_Job, m_by20) == 0x20);
+C_ASSERT(FIELD_OFFSET(ED_Job, m_by20) == (sizeof(void*) == 8 ? 40 : 0x20));
 
-C_ASSERT(FIELD_OFFSET(ED_Job, m_dw2C) == 0x2C);
+C_ASSERT(FIELD_OFFSET(ED_Job, m_dw2C) == (sizeof(void*) == 8 ? 52 : 0x2C));
 
-C_ASSERT(FIELD_OFFSET(ED_Job, m_vecAction) == 0x30);
+C_ASSERT(FIELD_OFFSET(ED_Job, m_vecAction) == (sizeof(void*) == 8 ? 56 : 0x30));
 
-C_ASSERT(sizeof(ED_Job) == 0x40);
+C_ASSERT(sizeof(ED_Job) == (sizeof(void*) == 8 ? 80 : 0x40));

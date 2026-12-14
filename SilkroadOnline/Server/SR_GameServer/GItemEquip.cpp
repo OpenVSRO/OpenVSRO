@@ -1,4 +1,5 @@
 #include "SR_GameServer/GItemEquip.h"
+#include "SR_GameServer/SkillData.h"
 
 #include <map>
 #include <string>
@@ -382,17 +383,16 @@ void CGItemEquip::ApplyMagParams()
 
         WORD wHigh = 0;
         int nValue = 0;
-        const BYTE* pParam =
-            (const BYTE*)GetMagParamDesc(i, &wHigh, (DWORD*)&nValue, NULL);
+        mfunc_desc* pParam = GetMagParamDesc(i, &wHigh, (DWORD*)&nValue, NULL);
         if (!pParam)
             continue;
-        switch (*(const DWORD*)(pParam + 4))
+        switch (pParam->m_dwCode)
         {
         case MAGPARAM_DURU:
             nDurPercent += nValue;
             break;
         case MAGPARAM_NREP:
-            nDurPercent += *(const int*)(pParam + 0x10);
+            nDurPercent += (int)pParam->GetMin();
             break;
         case MAGPARAM_ER:
             m_fER = (float)((double)(DWORD)nValue / 100.0 * m_fER + m_fER);
@@ -759,7 +759,7 @@ BOOL CGItemEquip::CheckEquip(WORD* pwResult)
 // CGItemEquip::vf306 (0x497F20): the use of an avatar item (TypeID3 14) by its owner: TypeID4 1
 // runs slot 325, another TypeID4 is asserted and logged. *pnCount becomes 1; 2 (asserted)
 // without a player owner.
-WORD CGItemEquip::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
+WORD CGItemEquip::DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR nArg3)
 {
     if (!m_pOwner || !GObj_Cast(m_pOwner)->IsPC())
     {
@@ -787,7 +787,7 @@ WORD CGItemEquip::DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3)
 // CGItemEquip::vf325 (0x498060): an unused avatar item of a player in state 0x11 == 1 gets its
 // end time (now + the first parameter of the reference item in seconds) in Data, written by an
 // AQ_AvatarSpecial job (0x1811 when it cannot be filled or posted).
-void CGItemEquip::ActivateAvatarItem(CMsg* pMsg, WORD* pwResult, DWORD nArg3)
+void CGItemEquip::ActivateAvatarItem(CMsg* pMsg, WORD* pwResult, DWORD_PTR nArg3)
 {
     *pwResult = 2;
     CGObjPC* pPC = (CGObjPC*)m_pOwner;
@@ -824,6 +824,11 @@ void CGItemEquip::ActivateAvatarItem(CMsg* pMsg, WORD* pwResult, DWORD nArg3)
 // sub_498020
 void CGItemEquip::AttachOptLevelBonus(WORD* pwResult)
 {
+    if (!IsAvatarPeriodValid())
+    {
+        *pwResult = 1;
+        return;
+    }
     *pwResult = AttachAbilityByItemOptLevel();
     if (*pwResult == 1)
         *pwResult = AttachMagicOptByItemOptLevel();
@@ -899,7 +904,7 @@ WORD CGItemEquip::AttachMagicOptByItemOptLevel()
                   pRecord->RefItemID, pRecord->OptLevel);
         return 2;
     }
-    CGCharSkillBlock* pBlock = (CGCharSkillBlock*)((BYTE*)m_pOwner + 0xA30);
+    CGCharSkillBlock* pBlock = m_pOwner ? &static_cast<CGObjChar*>(m_pOwner)->m_SkillBlock : NULL;
     if (!pBlock)
         return 0x1811;
     for (size_t i = 0; i < vecRow.size(); ++i)
@@ -922,11 +927,17 @@ WORD CGItemEquip::DetachMagicOptByItemOptLevel()
                   pRecord->RefItemID, pRecord->OptLevel);
         return 2;
     }
-    CGCharSkillBlock* pBlock = (CGCharSkillBlock*)((BYTE*)m_pOwner + 0xA30);
+    CGCharSkillBlock* pBlock = m_pOwner ? &static_cast<CGObjChar*>(m_pOwner)->m_SkillBlock : NULL;
     if (!pBlock)
         return 0x1811;
     for (size_t i = 0; i < vecRow.size(); ++i)
-        pBlock->RemoveSkill(static_cast<const RefSkillByItemOptLevel*>(vecRow[i])->SkillID);
+    {
+        const DWORD id = static_cast<const RefSkillByItemOptLevel*>(vecRow[i])->SkillID;
+        const Skill::sSkill* skill = pBlock->FindLearnedSkill(id);
+        if (skill && skill->byState == 3
+            && !static_cast<CGObjChar*>(m_pOwner)->FindEquippedDevilSpirit(id, this))
+            pBlock->RemoveSkill(id);
+    }
     return 1;
 }
 
@@ -952,8 +963,9 @@ BOOL CGItem::IsAvatarPeriodValid()
 // "mdia" add the base modifier of their entry. The listed no-op codes return, the rest assert.
 void CGItemEquip::ApplyMagicOptParam(DWORD dwCode, int nValue, DWORD dwMLevel, void* pTarget)
 {
-    CParamKeeper* pKeeper = &static_cast<CGObjChar*>(m_pOwner)->m_Param;
-    BYTE* pBlock = (BYTE*)m_pOwner + 0xA30;
+    CGObjChar* pOwner = static_cast<CGObjChar*>(m_pOwner);
+    CParamKeeper* pKeeper = pOwner ? &pOwner->m_Param : NULL;
+    CGCharSkillBlock* pBlock = pOwner ? &pOwner->m_SkillBlock : NULL;
     if (!pKeeper || !pBlock)
     {
         BSAssertFail();

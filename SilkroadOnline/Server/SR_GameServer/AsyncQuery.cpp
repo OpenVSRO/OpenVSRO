@@ -578,9 +578,7 @@ BOOL AQ_COSManipulator::Init(DWORD_PTR dwSubject, int nKind, CGObjPC* pPC, DWORD
 
             m_COS.SetColumn(&InstanceCOSData::RefCharID, pRef->ID);
             m_COS.SetColumn(&InstanceCOSData::HP, pRef->MaxHP);
-            // BUG(GS-201): the MP column of the new COS record gets MaxHP; the statement below
-            // writes MaxMP.
-            m_COS.SetColumn(&InstanceCOSData::MP, pRef->MaxHP);
+            m_COS.SetColumn(&InstanceCOSData::MP, pRef->MaxMP);
             m_COS.SetColumn(&InstanceCOSData::KeeperNPC, 0);
             m_COS.SetColumn(&InstanceCOSData::Lvl, pRef->Lvl);
             m_COS.SetColumn(&InstanceCOSData::State, (BYTE)3);

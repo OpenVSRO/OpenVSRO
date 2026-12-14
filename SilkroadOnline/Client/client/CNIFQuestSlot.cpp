@@ -1,3 +1,4 @@
+#include "project/compat/quest_counter_format.h"
 #include "CNIFQuestSlot.h"
 #include "CIFQuestReward.h"
 #include "CNIFQuest.h"
@@ -286,7 +287,7 @@ void CNIFQuestSlot::SetQuest(SQuest* pQuest)
             // 4096, format} and copied onto the stack with the parameters for swprintf_s.
             wchar_t szText[4096];
             const LWString* pFormat = g_TextStringManager.GetText(pContents->m_text1);
-            vswprintf_s(szText, 4096, pFormat->c_str(), reinterpret_cast<va_list>(pContents->m_buffer44->entries));
+            FormatQuestCounters(szText, 4096, pFormat->c_str(), pContents->m_buffer44->entries, pContents->m_entryCount40);
             LWString strText;
             strText.assign(szText, wcslen(szText));
             if ( pQuestWnd->HasNextSlot() )

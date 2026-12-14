@@ -35,9 +35,9 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_CH_BIGMAN_1)
     const char*         m_apszBetAnswer[7]; // +598 the answer texts (six items and "_15")
 BASIC_QUEST_CLASS_END()
 
-C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_nBetAnswerCount) == 0x574);
-C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_nBetSum) == 0x590);
-C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_apszBetAnswer) == 0x598);
+C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_nBetAnswerCount) == (sizeof(void*) == 8 ? 2520 : 0x574));
+C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_nBetSum) == (sizeof(void*) == 8 ? 2548 : 0x590));
+C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_apszBetAnswer) == (sizeof(void*) == 8 ? 2560 : 0x598));
 
 // The global object (0xD31A20; dynamic initializer sub_8933F0, template Q001).
 extern CQNO_CH_BIGMAN_1 g_QNO_CH_BIGMAN_1;

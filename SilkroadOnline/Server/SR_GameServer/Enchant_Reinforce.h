@@ -57,7 +57,7 @@ private:
     void OnFail(DWORD* pdwFlags);
 };
 
-C_ASSERT(sizeof(CEnchant_Reinforce) == 0x44);
+C_ASSERT(sizeof(CEnchant_Reinforce) == (sizeof(void*) == 8 ? 136 : 0x44));
 
 // ---------------------------------------------------------------------------------------------
 // CEnchant_UpperReinforce (vftable 0xAF6A4C, 15 slots; ctor sub_506280)
@@ -92,7 +92,7 @@ public:
     CInstanceBindingOptionWithItem* m_pOption;  // +44 created by slot 9
 };
 
-C_ASSERT(sizeof(CEnchant_UpperReinforce) == 0x48);
+C_ASSERT(sizeof(CEnchant_UpperReinforce) == (sizeof(void*) == 8 ? 144 : 0x48));
 
 // ---------------------------------------------------------------------------------------------
 // ITEM_GRADE_INFO, RefObjItem::CheckGradeKind (sub_6BF210) and RefObjItem::GetGradeInfo

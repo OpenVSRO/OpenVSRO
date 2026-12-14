@@ -33,6 +33,6 @@ struct SAsyncRequestQueue
 
 C_ASSERT(offsetof(SAsyncRequestQueue, m_lPending) == 0x04);
 C_ASSERT(offsetof(SAsyncRequestQueue, m_requests) == 0x08);
-C_ASSERT(offsetof(SAsyncRequestQueue, m_hEvent)   == 0x14);
-C_ASSERT(offsetof(SAsyncRequestQueue, m_cs)       == 0x18);
-C_ASSERT(sizeof(SAsyncRequestQueue)               == 0x30);
+C_ASSERT(offsetof(SAsyncRequestQueue, m_hEvent) == (sizeof(void*) == 8 ? 24 : 0x14));
+C_ASSERT(offsetof(SAsyncRequestQueue, m_cs) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(sizeof(SAsyncRequestQueue) == (sizeof(void*) == 8 ? 72 : 0x30));

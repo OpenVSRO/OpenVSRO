@@ -45,7 +45,7 @@ public:
     // drop chance); 5: the quest is given; 6: the monster drops the herb; 8: the quest is
     // dropped; 9 / 21: the contents; 11: the talk menu item; 18: the first talk page; 60: the
     // reward item chosen.
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual int RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x88DB40): in progress (status 1 with quest data): the player handlers of the
     // events 4, 9 and 21 registered again, then the contents.
     virtual int OnAccepted(CGObjPC* pPC);
@@ -64,7 +64,7 @@ public:
 
     // sub_88CDD0 (NPC in edx, quest in esi): the handler of the merchant's event 1; 0 (asserted)
     // for another NPC.
-    DWORD GetTalkHandler(IGObj* pNPC);
+    DWORD_PTR GetTalkHandler(IGObj* pNPC);
     // sub_88CE00 (quest in edx, NPC in esi): the talk text nIndex of the merchant; NULL
     // (asserted) for another NPC.
     const char* GetTalkText(IGObj* pNPC, int nIndex);
@@ -93,17 +93,17 @@ public:
 public:
     CGObjChar*                  m_apNPC[QSP_POTION2_NPC_COUNT];             // +030
     // +038 per merchant: the handlers of the events 18, 1 and 11, then free DWORDs.
-    DWORD                       m_aadwHandler[QSP_POTION2_NPC_COUNT][32];
+    DWORD_PTR                       m_aadwHandler[QSP_POTION2_NPC_COUNT][32];
     sQuestReward*               m_pReward;          // +138
     const char*                 m_aapszTalk[QSP_POTION2_NPC_COUNT][5];      // +13C
     std::vector<std::string>    m_vecNPCName;       // +164 the NPCs of slot 20
 };
 
-C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_2, m_aadwHandler) == 0x38);
-C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_2, m_pReward) == 0x138);
-C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_2, m_aapszTalk) == 0x13C);
-C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_2, m_vecNPCName) == 0x164);
-C_ASSERT(sizeof(CQSP_ALL_POTION_2) == 0x174);
+C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_2, m_aadwHandler) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_2, m_pReward) == (sizeof(void*) == 8 ? 584 : 0x138));
+C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_2, m_aapszTalk) == (sizeof(void*) == 8 ? 592 : 0x13C));
+C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_2, m_vecNPCName) == (sizeof(void*) == 8 ? 672 : 0x164));
+C_ASSERT(sizeof(CQSP_ALL_POTION_2) == (sizeof(void*) == 8 ? 696 : 0x174));
 
 // 0xD2EEC8 (dynamic initializer sub_88CD20, chunk 137).
 extern CQSP_ALL_POTION_2 g_QSP_ALL_POTION_2;
@@ -112,6 +112,9 @@ extern CQSP_ALL_POTION_2 g_QSP_ALL_POTION_2;
 // to be deleted from the stacks of the player in turn. TRUE for a count of 0 or less; FALSE
 // when the player has no such item or a deletion fails (asserted).
 BOOL QSP_DeleteItemCount(int nCount, IGObj* pObj, const char* pszCodeName);
+
+BOOL QSP_ExchangePotionStack(IGObj* pPlayer, const char* pszInput, int nInput,
+                             const char* pszOutput, int nOutput, const char* pszRentCodeName);
 
 // sub_88E5A0 (count in ebx, player in edi, code name and rent code name pushed; C137,
 // QSP_ALL_POTION_2.cpp): nCount of the item given (with the binding option of the rent code name when it

@@ -52,12 +52,12 @@ struct SPartyMemberPacket
     DWORD    dwState2;         // +0x5C
     DWORD    dw60;             // +0x60 (not read by AddPartyMember)
 };
-C_ASSERT(sizeof(SPartyMemberPacket) == 0x64);
-C_ASSERT(offsetof(SPartyMemberPacket, strName)         == 0x04);
-C_ASSERT(offsetof(SPartyMemberPacket, strGuildName)    == 0x20);
-C_ASSERT(offsetof(SPartyMemberPacket, byLevel)         == 0x40);
-C_ASSERT(offsetof(SPartyMemberPacket, byHealthMana)    == 0x42);
-C_ASSERT(offsetof(SPartyMemberPacket, wRegionId)       == 0x44);
-C_ASSERT(offsetof(SPartyMemberPacket, nPosX)           == 0x48);
-C_ASSERT(offsetof(SPartyMemberPacket, dwPositionExtra) == 0x54);
-C_ASSERT(offsetof(SPartyMemberPacket, dwState1)        == 0x58);
+C_ASSERT(sizeof(SPartyMemberPacket) == (sizeof(void*) == 8 ? 112 : 0x64));
+C_ASSERT(offsetof(SPartyMemberPacket, strName)         == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SPartyMemberPacket, strGuildName) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SPartyMemberPacket, byLevel) == (sizeof(void*) == 8 ? 76 : 0x40));
+C_ASSERT(offsetof(SPartyMemberPacket, byHealthMana) == (sizeof(void*) == 8 ? 78 : 0x42));
+C_ASSERT(offsetof(SPartyMemberPacket, wRegionId) == (sizeof(void*) == 8 ? 80 : 0x44));
+C_ASSERT(offsetof(SPartyMemberPacket, nPosX) == (sizeof(void*) == 8 ? 84 : 0x48));
+C_ASSERT(offsetof(SPartyMemberPacket, dwPositionExtra) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(offsetof(SPartyMemberPacket, dwState1) == (sizeof(void*) == 8 ? 100 : 0x58));

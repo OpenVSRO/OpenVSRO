@@ -1,8 +1,13 @@
-#include "Common/Framework/LauncherHandle.h"
+#include "project/client_map_check.h"
+#include "project/client_audio_check.h"
+#include "project/client_runtime_report.h"
 #include "client.h"
 #include <mmsystem.h>                           // timeGetTime
 #include <dbghelp.h>                            // MINIDUMP_EXCEPTION_INFORMATION (before BSDebug.h)
 #include "BSLib/BSDebug.h"                      // BSDebugSet*, BSDebugOutput, BSDebugLoadDbgHelp, g_pfnMiniDumpWriteDump
+#include "project/client_effect_check.h"
+#include "CIFExchange.h"
+#include "project/client_interface_check.h"
 #include "BSLib/CrashReport.h"                  // not in the original: CrashReport_Configure / _SubmitCrashDump
 #include "BSLib/PoolStl.h"                      // LString
 #include "EngineCommon/MemPoolManager.h"        // g_MemPoolManager
@@ -72,7 +77,7 @@ static void AssertFailHandler(int nLine, const char* pszFile, const char* pszExp
 {
     s_cDumpTag = 'V';
     BSDebugOutput("ASSERT(\"%s\"), %d, %s", pszExpr, nLine, pszFile);
-    if ( !g_pCamera->m_bWindowed || !g_bDevMode )
+    if ( !g_pCamera || !g_pCamera->m_bWindowed || !g_bDevMode )
         *(volatile BYTE*)NULL = 0;   // access violation -> TopLevelExceptionFilter
 }
 
@@ -80,6 +85,7 @@ static void AssertFailHandler(int nLine, const char* pszFile, const char* pszExp
 // lines beyond MAX_LOG_LINES.
 static void EnqueueLogMessage(const char* pszText)
 {
+    ClientRuntimeReport::Debug(pszText);
     while ( s_logQueue.GetCount() >= MAX_LOG_LINES )
         delete s_logQueue.Pop();
 
@@ -90,33 +96,6 @@ static void EnqueueLogMessage(const char* pszText)
 }
 
 // --- start-up -------------------------------------------------------------------------------------------
-// 0x830C30: the launcher handshake: lpCmdLine carries the launcher's window handle. Both launcher
-// mutexes must exist; then the launcher is told to close (WM_DESTROY) and waited for (5 s).
-static bool CheckLauncherHandshake(const char* pszCmdLine)
-{
-    HWND hLauncher = LauncherWindowFromText(pszCmdLine);
-    HANDLE hLauncherMutex = CreateMutexA(NULL, FALSE, "Silkroad Online Launcher");
-    if ( GetLastError() != ERROR_ALREADY_EXISTS )
-        return false;
-    HANDLE hReadyMutex = CreateMutexA(NULL, FALSE, "Ready");
-    if ( GetLastError() != ERROR_ALREADY_EXISTS )
-        return false;
-    CloseHandle(hLauncherMutex);
-    CloseHandle(hReadyMutex);
-
-    DWORD dwProcessId;
-    GetWindowThreadProcessId(hLauncher, &dwProcessId);
-    typedef HANDLE (WINAPI* PFN_OPENPROCESS)(DWORD, BOOL, DWORD);
-    PFN_OPENPROCESS pfnOpenProcess =
-        (PFN_OPENPROCESS)GetProcAddress(GetModuleHandleA("kernel32.dll"), "OpenProcess");
-    HANDLE hProcess = pfnOpenProcess(PROCESS_ALL_ACCESS, FALSE, dwProcessId);
-    PostMessageA(hLauncher, WM_DESTROY, 0, 0);
-    if ( WaitForSingleObject(hProcess, 5000) == WAIT_TIMEOUT )
-        return false;
-    CloseHandle(hProcess);
-    return true;
-}
-
 // 0x8311C0: the window procedure. The server-status message goes to the server list screen when it is
 // the current process; everything else to the input controller.
 static LRESULT CALLBACK WndProc(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
@@ -184,8 +163,50 @@ static BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 }
 
 // 0x8328C0
-int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
+int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR commandLine, int nCmdShow)
 {
+    if (commandLine && (strcmp(commandLine, "--exchange-contract-check") == 0
+                       || strcmp(commandLine, "--interface-contract-check") == 0))
+    {
+        SetUnhandledExceptionFilter(TopLevelExceptionFilter);
+        ConfigureCrashReport();
+        g_pMainFrame = &g_Game;
+        g_Game.m_fonts.push_back(NULL);
+        const int result = RunClientInterfaceCheck();
+        g_Game.m_fonts.clear();
+        return result;
+    }
+    if (commandLine && strcmp(commandLine, "--map-data-check") == 0)
+        return RunClientMapCheck();
+    if (commandLine && strcmp(commandLine, "--refskill-data-check") == 0)
+        return RunClientRefSkillCheck();
+    if (commandLine && strcmp(commandLine, "--wave-data-check") == 0)
+        return RunClientWaveDataCheck();
+    if (commandLine && strcmp(commandLine, "--runtime-report-check") == 0)
+    {
+        ClientRuntimeReport::Frame frame;
+        ClientRuntimeReport::Event("SELF_TEST_BEGIN",0,0,0,_ReturnAddress());
+        Sleep(18000);
+        ClientRuntimeReport::Event("SELF_TEST_END",0,0,0,_ReturnAddress());
+        return 0;
+    }
+    if (commandLine && strncmp(commandLine, "--effect-check ", 15) == 0)
+        return RunClientEffectCheck(commandLine + 15);
+    if (commandLine && strncmp(commandLine, "--effect-render-list ", 21) == 0)
+    {
+        SetUnhandledExceptionFilter(TopLevelExceptionFilter);
+        return RunClientEffectCheck(commandLine + 21, true, true, true);
+    }
+    if (commandLine && strncmp(commandLine, "--effect-render ", 16) == 0)
+    {
+        SetUnhandledExceptionFilter(TopLevelExceptionFilter);
+        return RunClientEffectCheck(commandLine + 16, true, true);
+    }
+    if (commandLine && strncmp(commandLine, "--effect-run ", 13) == 0)
+    {
+        SetUnhandledExceptionFilter(TopLevelExceptionFilter);
+        return RunClientEffectCheck(commandLine + 13, true);
+    }
     // The original first calls the empty function 0x831B20 and returns when EAX is 0 afterwards (a
     // stripped start-up check); EAX is never 0 there, so start-up always continues.
     s_dwStartTime = timeGetTime();
@@ -199,32 +220,12 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
         BSDebugSetFlags(0x512, 0x501);
     BSDebugSetOutputCallback(EnqueueLogMessage);
     InitFrameTime();
-    BSDebugOutput("Start Program");
+    BSDebugOutput("Start Program | VSRO_188 | %s | pointerBits=%u", __DATE__ " " __TIME__, (unsigned)(sizeof(void*) * 8));
 
     LoadStringA(hInstance, IDS_APP_TITLE, s_szTitle, 100);
     LoadStringA(hInstance, IDC_CLIENT, s_szWindowClass, 100);
 
-    // One client at a time: a second start brings the running one to the front. (The original also
-    // passes three banner lines to a stripped logger, 0x49D620.)
-    CreateMutexA(NULL, FALSE, "Silkroad Client");
-    if ( GetLastError() == ERROR_ALREADY_EXISTS )
-    {
-        HWND hRunning = FindWindowA(s_szWindowClass, s_szTitle);
-        if ( hRunning )
-            SetForegroundWindow(hRunning);
-        return 0;
-    }
-
     srand(timeGetTime());
-
-    // The launcher handshake (0x8329E1): outside developer mode the client tells the launcher that
-    // started it to close and waits for it. The vSRO clients are patched at this spot: in the build
-    // of VSRO_Analysis (SHA-256 58b9da3a...) 0x8329DA jumps past the call too, in other builds
-    // (65393EEB...) only the failure branch after it (0x8329EB) is skipped. The rewrite follows the
-    // second one: the launcher is closed, and a client started without it still runs (no
-    // "Please Execute the Silkroad.exe" exit).
-    if ( !g_bDevMode )
-        CheckLauncherHandshake(lpCmdLine);
 
     g_Game.Startup();
     MsgHooker_Startup();
@@ -331,6 +332,7 @@ static void ConfigureCrashReport()
 // 0x832110
 LONG WINAPI TopLevelExceptionFilter(EXCEPTION_POINTERS* pExceptionInfo)
 {
+    RuntimeDiagnostics::WriteCrash(pExceptionInfo,GetCurrentThreadId());
     BSDebugOutput("Terminate Program");
 
     if ( !s_bDumpWritten )

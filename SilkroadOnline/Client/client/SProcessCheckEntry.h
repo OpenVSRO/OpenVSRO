@@ -12,5 +12,5 @@ struct SProcessCheckEntry
     BYTE    byKind;     // +0x00  1: a running-process name check
     LString strName;    // +0x04
 };
-C_ASSERT(offsetof(SProcessCheckEntry, strName) == 0x04);
-C_ASSERT(sizeof(SProcessCheckEntry) == 0x20);
+C_ASSERT(offsetof(SProcessCheckEntry, strName) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(SProcessCheckEntry) == (sizeof(void*) == 8 ? 40 : 0x20));

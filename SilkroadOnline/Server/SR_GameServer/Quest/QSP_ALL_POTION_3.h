@@ -48,7 +48,7 @@ public:
     // drop chance); 5: the quest is given; 6: the monster drops the item; 8: the quest is
     // dropped; 9: an item picked up; 11: the talk menu item; 15: an item used; 21: the contents;
     // 60: the reward item chosen (the objects per event: the body).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer);
+    virtual int RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer);
     // 3 (vf03 0x88F930): in progress (status 1 with quest data): the player handlers of the
     // events 4, 9, 15 and 21 registered again, then the contents.
     virtual int OnAccepted(CGObjPC* pPC);
@@ -94,7 +94,7 @@ public:
 public:
     CGObjChar*                  m_apNPC[QSP_POTION_NPC_COUNT];              // +030
     // +044 per merchant: the handlers of the events 1, 10 and 11, then free DWORDs.
-    DWORD                       m_aadwHandler[QSP_POTION_NPC_COUNT][32];
+    DWORD_PTR                       m_aadwHandler[QSP_POTION_NPC_COUNT][32];
     const char*                 m_aapszTalk[QSP_POTION_NPC_COUNT][8];       // +2C4
     const char*                 m_apszCommon[QSP_POTION3_TEXT_COUNT];       // +364
     sQuestReward*               m_pReward;          // +37C
@@ -102,11 +102,11 @@ public:
     std::vector<std::string>    m_vecNPCName;       // +384 the NPCs of slot 20
 };
 
-C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_3, m_aapszTalk) == 0x2C4);
-C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_3, m_apszCommon) == 0x364);
-C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_3, m_pReward) == 0x37C);
-C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_3, m_vecNPCName) == 0x384);
-C_ASSERT(sizeof(CQSP_ALL_POTION_3) == 0x394);
+C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_3, m_aapszTalk) == (sizeof(void*) == 8 ? 1376 : 0x2C4));
+C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_3, m_apszCommon) == (sizeof(void*) == 8 ? 1696 : 0x364));
+C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_3, m_pReward) == (sizeof(void*) == 8 ? 1744 : 0x37C));
+C_ASSERT(FIELD_OFFSET(CQSP_ALL_POTION_3, m_vecNPCName) == (sizeof(void*) == 8 ? 1760 : 0x384));
+C_ASSERT(sizeof(CQSP_ALL_POTION_3) == (sizeof(void*) == 8 ? 1784 : 0x394));
 
 // 0xD2F040 (dynamic initializer sub_88E700, chunk 98).
 extern CQSP_ALL_POTION_3 g_QSP_ALL_POTION_3;

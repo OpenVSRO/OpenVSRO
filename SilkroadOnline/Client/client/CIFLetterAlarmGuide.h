@@ -51,7 +51,7 @@ private:
     CIFLetterAlarmGuide& operator=(const CIFLetterAlarmGuide&); // not defined
 };
 
-C_ASSERT(sizeof(CIFLetterAlarmGuide) == 0x420);
+C_ASSERT(sizeof(CIFLetterAlarmGuide) == (sizeof(void*) == 8 ? 1200 : 0x420));
 
 // 0x00EEB448: the CIFLetterAlarmGuide runtime-class record (defined in CIFLetterAlarmGuide.cpp).
 extern SGWndRuntimeClass g_CIFLetterAlarmGuideRuntimeClass;

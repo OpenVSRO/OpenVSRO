@@ -52,9 +52,13 @@ public:
     D3DXMATRIX* m_pPose;                        // +0x20  3 identity matrices (192B pool @0x1113A70)
 };
 
+#ifdef _WIN64
+C_ASSERT(sizeof(void*) == 8);
+#else
 C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(offsetof(CPrimNode, m_pParent)   == 0x0C);
-C_ASSERT(offsetof(CPrimNode, m_pBoneData) == 0x10);
-C_ASSERT(offsetof(CPrimNode, m_children)  == 0x14);
-C_ASSERT(offsetof(CPrimNode, m_pPose)     == 0x20);
-C_ASSERT(sizeof(CPrimNode) == 0x24);
+#endif
+C_ASSERT(offsetof(CPrimNode, m_pParent) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(CPrimNode, m_pBoneData) == (sizeof(void*) == 8 ? 32 : 0x10));
+C_ASSERT(offsetof(CPrimNode, m_children) == (sizeof(void*) == 8 ? 40 : 0x14));
+C_ASSERT(offsetof(CPrimNode, m_pPose) == (sizeof(void*) == 8 ? 56 : 0x20));
+C_ASSERT(sizeof(CPrimNode) == (sizeof(void*) == 8 ? 64 : 0x24));

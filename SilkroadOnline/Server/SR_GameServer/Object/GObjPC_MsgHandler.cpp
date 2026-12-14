@@ -38,6 +38,7 @@
 #include "EngineCommon/EngineMath.h"
 #include "SR_GameServer/GObjCOS.h"
 #include "SR_GameServer/PCClientConfig.h"
+extern bool SaveClientConfigChanges(CPCClientConfig& config);
 #include "SR_GameServer/AsyncQuery_ItemQuotation.h"
 #include "SR_GameServer/OpenMarketAgent.h"          // CTimedJobManager::FindByCategory
 #include "SR_GameServer/OpenMarketMgr.h"
@@ -1744,7 +1745,7 @@ PFN_PC_MSG_HANDLER g_apfnPCMsgHandler[0x800];
 // The index of the last message slot 376 of a player dispatched (word_D6DE18).
 WORD g_wLastPCMsgIndex;
 
-C_ASSERT(sizeof(PFN_PC_MSG_HANDLER) == 8);
+C_ASSERT(sizeof(PFN_PC_MSG_HANDLER) == (sizeof(void*) == 8 ? 16 : 8));
 
 // The message goes to the suspected user log first (the NULL test does not guard the opcode
 // read); opcodes with bit 0x800 go to CGObjChar's dispatch (0x50EF60 is its thunk).
@@ -1818,7 +1819,7 @@ void CGObjPC::OnLogoutCancelReq(CMsg* /*pMsg*/)
         return;
     }
     SetStateByte11(1);
-    m_adw2018[5] = 0;
+    m_MenuContext.m_dwCountdown = 0;
     CMsg* pAns = AllocMsgForPeer(MSG_LOGOUT_CANCEL_ACK);
     BYTE byResult = 1;
     pAns->WriteBytes(&byResult, 1);
@@ -1907,7 +1908,7 @@ void CGObjPC::OnCampBoardRemoveReq(CMsg* pMsg)
 }
 
 // sub_519D10 (__thiscall player): the 0x747F request goes to the shard manager (0xBC00 relay).
-// BUG(GS-877): the relay carries the opcode of the 0x747E answer (0xB47E), not 0xB47F.
+// The original relay uses the 0xB47E answer code. Its protocol is unchanged by the guild chest fix.
 void CGObjPC::OnCampRelayReq(CMsg* pMsg)
 {
     GetSingleton_CGame();
@@ -2340,15 +2341,14 @@ PC_MSG_TABLE_INIT g_PCMsgTableInit;
 }  // namespace
 
 // The message is dropped (asserted unless this is a player in a region).
-int CGObjPC::vf422(DWORD dwArg1)
+CMsg* CGObjPC::vf422(CMsg* pMsg)
 {
-    CMsg* pMsg = (CMsg*)dwArg1;
     if (IsPC() != 1)
         BSAssertFail();
     if (!m_pRegionLink)
         BSAssertFail();
     pMsg->SkipRemaining();
-    return (int)pMsg;
+    return pMsg;
 }
 
 // sub_50EF70 (player in esi): the countdown (+0x202C) is 5 s, 20 s when the player is not safe
@@ -2357,7 +2357,7 @@ void CGObjPC::Logout(BOOL bSave)
 {
     vf426();
     SetStateByte11(4);
-    m_adw2018[5] = 5;
+    m_MenuContext.m_dwCountdown = 5;
     if (!bSave)
     {
         BYTE* pState = m_pLifeState;
@@ -2365,11 +2365,11 @@ void CGObjPC::Logout(BOOL bSave)
         {
             BYTE byState = pState[12];
             if (byState == 1 || byState == 2 || GetJobState() != 4)
-                m_adw2018[5] = 20;
+                m_MenuContext.m_dwCountdown = 20;
         }
     }
     if (IHaveTradeItem() == 1)
-        m_adw2018[5] = 60;
+        m_MenuContext.m_dwCountdown = 60;
     CloseTradeAndStall();
 }
 
@@ -2414,7 +2414,7 @@ void CGObjPC::OnLogoutReq(CMsg* pMsg)
     Logout(TRUE);
     BYTE byMode = pMsg->ReadForwardOnly<BYTE>();
     CMsg* pAns = AllocMsgForPeer(MSG_LOGOUT_ACK);
-    BYTE byCountdown = (BYTE)m_adw2018[5];
+    BYTE byCountdown = (BYTE)m_MenuContext.m_dwCountdown;
     BYTE byResult = 1;
     pAns->WriteBytes(&byResult, 1);
     pAns->WriteBytes(&byCountdown, 1);
@@ -2424,7 +2424,7 @@ void CGObjPC::OnLogoutReq(CMsg* pMsg)
 
 PFN_PC_STORAGE_OP g_apfnPCStorageOp[0x36];
 
-C_ASSERT(sizeof(PFN_PC_STORAGE_OP) == 8);
+C_ASSERT(sizeof(PFN_PC_STORAGE_OP) == (sizeof(void*) == 8 ? 16 : 8));
 
 // The equipment moves of the update and its sub-updates are collected (the update first for an
 // operation 0 into / out of an equipment slot or an operation 7 out of one, the sub-updates
@@ -2509,9 +2509,8 @@ WORD STORAGE_UPDATE::Post()
 // dwArg1: the storage request (CMsg*). The player stops, the update is read and checked, the
 // handler of the operation runs and the result is answered with 0xB034. A post failure (0x1811)
 // disconnects the player, a broken equipment / avatar set too (without an answer).
-void CGObjPC::StorageOperation(DWORD dwArg1)
+void CGObjPC::StorageOperation(CMsg* pMsg)
 {
-    CMsg* pMsg = (CMsg*)dwArg1;
     StopMove(GetMoveAngle(), 1);
     STORAGE_UPDATE update;
     update.Read(pMsg);
@@ -2597,9 +2596,14 @@ void CGObjPC::StorageOperation(DWORD dwArg1)
             update.m_pPC = this;
             update.m_pPC2 = this;
             wResult = (this->*g_apfnPCStorageOp[update.m_byOperation])(&update);
-            if (!m_Inventory.CheckEquipsetIntegrity()
-                || !m_AvatarInventory.CheckAvatarsetIntegrity())
+            const BOOL equipmentValid = m_Inventory.CheckEquipsetIntegrity();
+            const BOOL avatarValid = m_AvatarInventory.CheckAvatarsetIntegrity();
+            if (!equipmentValid || !avatarValid)
             {
+                LogPrintf(0x2000000,
+                          "Storage integrity disconnect: CharID=%u operation=%u source=%u destination=%u result=0x%04X equipmentValid=%d avatarValid=%d",
+                          GetCharID(), update.m_byOperation, update.m_bySrcSlot, update.m_bySlot,
+                          wResult, equipmentValid, avatarValid);
                 Disconnect(4);
                 return;
             }
@@ -2649,9 +2653,7 @@ void CGObjPC::StorageOperation(DWORD dwArg1)
                     if (update.m_pPC != this)
                         BSAssertFail();
                     __int64 nAmount = update.m_List.anValue[0];
-                    // BUG(GS-877): the guild chest gold goes back into the chest gold (+0x1CA8),
-                    // not into the guild chest gold (+0x2000).
-                    m_nChestGold += update.m_byOperation == 0x20 ? -nAmount : nAmount;
+                    m_nGuildChestGold += byOperation == 0x20 ? -nAmount : nAmount;
                     OffsetGold(update.m_byOperation == 0x20 ? nAmount : -nAmount, 0, 1, 0);
                 }
             }
@@ -2894,7 +2896,7 @@ void CGObjPC::OnNPCTalkReq(CMsg* pMsg)
     pAck->WriteBytes(&byOk, 1);
     pAck->WriteBytes(&byAnswerKind, 1);
     if (byKind == 12)
-        pAck->WriteBytes((BYTE*)GetSingleton_CMainProcess() + 0x42405, 1);
+        pAck->WriteBytes(&GetSingleton_CMainProcess()->m_ShardInfo.b05, 1);
     SendMsgToPeer(pAck);
     if (byKind == 12)
         RenewTradeTimedJob(this);
@@ -2935,9 +2937,9 @@ void CGObjPC::OnCloseNPCReq(CMsg* pMsg)
     CGObj* pNPC = GetFirstTarget(this);
     if (pNPC && m_pLifeState[6] == PC_STATE_TALK)
     {
-        DWORD dwEvent = m_adw2018[4];
+        DWORD_PTR dwEvent = m_MenuContext.m_dwHandler;
         if (dwEvent)
-            pNPC->RaiseEventSingle(dwEvent, 1, (DWORD)this);
+            pNPC->RaiseEventSingle(dwEvent, 1, (DWORD_PTR)this);
         else
             pNPC->RaiseEvent2(1, 1, this);
     }
@@ -3051,7 +3053,7 @@ void CGObjPC::OnUseItemReq(CMsg* pMsg)
     BYTE bySlot;
     *pMsg >> bySlot;
     *pMsg >> wTypeID;
-    DWORD dwResult = 1;
+    WORD dwResult = 1;
     if ((BYTE)(bySlot - USE_ITEM_FIRST_SLOT) > USE_ITEM_SLOT_RANGE)
     {
         SendUseItemError(this, pMsg, USE_ITEM_ERR_SLOT);
@@ -3169,7 +3171,7 @@ void CGObjPC::OnUseItemReq(CMsg* pMsg)
     DWORD dwTID = *GObj_Cast(pItem)->GetTID(&wTID);
     wTypeID = (WORD)dwTID;
     pItem->SetItemLock(1);
-    dwResult = pItem->DoJob(&nCount, pMsg, (DWORD)&dwSourceID);
+    dwResult = pItem->DoJob(&nCount, pMsg, reinterpret_cast<DWORD_PTR>(&dwSourceID));
     pItem->SetItemLock(0);
     if (!m_EventHandlers.IsEventBlocked(2, EVENT_USE_ITEM) &&
         FireUseItemEvent(this, 2, pItem))
@@ -3195,7 +3197,7 @@ void CGObjPC::OnUseItemReq(CMsg* pMsg)
         pItem->SetStockCount(nCount);
     }
     // The last item of the stack is deleted whatever slot 306 answered.
-    else if (!DelItem_EXT(0, bySlot, (DWORD)-1, (DWORD)&dwResult, 2, 0))
+    else if (!DelItem_EXT(0, bySlot, (DWORD)-1, &dwResult, 2, 0))
     {
         SendUseItemError(this, pMsg, USE_ITEM_ERR_DELETE);
         return;
@@ -3346,7 +3348,7 @@ BOOL CGObjPC::AddPetData(CharData* pData)
 // the player (4).
 void CGObjPC::ReleaseCOS(DWORD* pdwReason, BYTE byFlag, DWORD dwArg, DWORD dwCOSGameID)
 {
-    if (!m_COSManager.ReleaseCOSByID(dwCOSGameID, dwArg, byFlag, (DWORD)pdwReason))
+    if (!m_COSManager.ReleaseCOSByID(dwCOSGameID, dwArg, byFlag, (DWORD_PTR)pdwReason))
     {
         LogPrintf(0x1000000, "PC::RelaseCOS() Failed!!!");
         Disconnect(4);
@@ -3598,7 +3600,7 @@ void CGObjPC::OnCOSReleaseReq(CMsg* pMsg)
         pData->m_pCOS->DropItems(NULL);
     // The error DWORD goes to the unused fourth argument; it stays 2.
     DWORD dwError = 2;
-    if (!m_COSManager.ReleaseCOSByID(dwGameID, FALSE, 1, (DWORD)&dwError))
+    if (!m_COSManager.ReleaseCOSByID(dwGameID, FALSE, 1, (DWORD_PTR)&dwError))
     {
         SendError(MSG_COS_RELEASE_ACK, (WORD)dwError);
         return;
@@ -4138,8 +4140,8 @@ WORD CGObjPC::CheckTeleportLink(const RefTeleLink* pLink)
     }
     for (size_t i = 0; i < vecTakeSlot.size(); ++i)
     {
-        DWORD dwCount = 1;
-        if (!DelItem_EXT(0, vecTakeSlot[i], 1, (DWORD)&dwCount, 3, 0))
+        WORD wResult = 1;
+        if (!DelItem_EXT(0, vecTakeSlot[i], 1, &wResult, 3, 0))
             return LINK_ERROR_NO_ITEM;
     }
     return 1;
@@ -4318,7 +4320,9 @@ void CGObjPC::OnTeleportRelayReq(CMsg* pMsg)
                     break;
                 }
 
-                if (bRelay)
+                if (bRelay && !g_dwShardManagerSession)
+                    wResult = TELEPORT_ERROR_FAILED;
+                else if (bRelay)
                 {
                     CMsg* pRelay = g_pBSNet->AllocMsg(FALSE);
                     pRelay->SetOpcode(MSG_SM_TELEPORT_RELAY);
@@ -4329,8 +4333,8 @@ void CGObjPC::OnTeleportRelayReq(CMsg* pMsg)
                     pRelay->WriteBytes(&dwJID, 4);
                     pRelay->CopyPayloadFrom(pMsg, 0);
                     CMainProcess::SendToShardManager(pRelay);
-                    // BUG(GS-831): the relayed request falls through to the failure answer
-                    // with the error 1 (the result of the target search).
+                    pMsg->SkipRemaining();
+                    return;
                 }
             }
         }
@@ -4548,9 +4552,10 @@ void CGObjPC::OnPartyInviteReq(CMsg* pMsg)
     if (wResult != 1)
     {
         pMsg->SkipRemaining();
-        // BUG(GS-833): the refusal of the party manager goes out with the opcode of the
+        // Not in the original (fix): Use the party invitation response for an invitation refusal.
+        // Original: the refusal of the party manager goes out with the opcode of the
         // party creation answer.
-        SendError(MSG_PARTY_CREATE_ACK, wResult);
+        SendError(MSG_PARTY_INVITE_ACK, wResult);
     }
 }
 
@@ -4826,15 +4831,16 @@ void CGObjPC::OnGuildDisbandReq(CMsg* pMsg)
 {
     if (!m_pGuildMember)
         return;
-    // BUG(GS-834): the refusals before the NPC check go out with the opcode of the kick answer.
+    // Not in the original (fix): Use the guild disband response for permission and fortress refusals.
+    // Original: the refusals before the NPC check go out with the opcode of the kick answer.
     if (!Guild()->IsMemberMaster(CharID()))
     {
-        SendError(MSG_GUILD_KICK_ACK, GUILD_ERROR_PERMISSION);
+        SendError(MSG_GUILD_DISBAND_ACK, GUILD_ERROR_PERMISSION);
         return;
     }
     if (CGuild::HasFortress(Guild()))
     {
-        SendRefused(this, pMsg, MSG_GUILD_KICK_ACK, GUILD_ERROR_DISBAND);
+        SendRefused(this, pMsg, MSG_GUILD_DISBAND_ACK, GUILD_ERROR_DISBAND);
         return;
     }
     // Without the siege test of the other requests: sub_635470 decides alone.
@@ -5024,10 +5030,14 @@ void CGObjPC::OnBerserkReq(CMsg* pMsg)
         SendError(MSG_BERSERK_ACK, 3);
         return;
     }
+    // SECURITY: the client only ever sends kind 1 (CGInterface::ReleaseHwanIfFull ->
+    // SendHwanRelease(1), guarded by a full Hwan gauge). Any other kind is a crafted packet;
+    // refuse it like kind 0 instead of running SetBodyMode(byKind, 0xFF, 0.0f, 0), which would
+    // set an arbitrary, cost-free, non-expiring body mode (the "zerk" exploit). No BSAssertFail
+    // here: this path is attacker-triggerable, not a server invariant.
     if (byKind != 1)
     {
-        BSAssertFail();
-        SetBodyMode(byKind, 0xFF, 0.0f, 0);
+        SendError(MSG_BERSERK_ACK, 3);
         return;
     }
     m_SkillBlock.EndBuffsByFlags(4, NULL);
@@ -5208,8 +5218,9 @@ void CGObjPC::OnFMarketEnterReq(CMsg* pMsg)
     }
     if (QB_IsBlocked(QB_BLOCK_FMARKET))
     {
-        // BUG(GS-832): the refusal goes out with the opcode of the open answer.
-        SendRefused(this, pMsg, MSG_FMARKET_OPEN_ACK, FMARKET_ERROR_BLOCKED2);
+        // Not in the original (fix): Use the stall entry response when entry is blocked.
+        // Original: the refusal goes out with the opcode of the open answer.
+        SendRefused(this, pMsg, MSG_FMARKET_ENTER_ACK, FMARKET_ERROR_BLOCKED2);
         return;
     }
     DWORD dwTargetID = 0;
@@ -5324,10 +5335,10 @@ void CGObjPC::OnTalkMenuSelectReq(CMsg* pMsg)
         TerminateMenuReq();
         return;
     }
-    DWORD dwMenuEvent = m_adw2018[4];
+    DWORD_PTR dwMenuEvent = m_MenuContext.m_dwHandler;
     if (dwMenuEvent)
     {
-        pTarget->RaiseEventSingle(dwMenuEvent, 2, (DWORD)this);
+        pTarget->RaiseEventSingle(dwMenuEvent, 2, (DWORD_PTR)this);
         return;
     }
     size_t nCount = m_lst2194.size();
@@ -5345,7 +5356,7 @@ void CGObjPC::OnTalkMenuSelectReq(CMsg* pMsg)
             return;
         if (i == nIndex)
         {
-            pTarget->RaiseEventSingle(it->adw[1], 0, (DWORD)this);
+            pTarget->RaiseEventSingle(it->dwHandler, 0, (DWORD_PTR)this);
             return;
         }
     }
@@ -5878,12 +5889,18 @@ void CGObjPC::OnClientConfigRequest(CMsg* pMsg)
     {
     case 0:
         m_ClientConfig.Reset(pMsg);
+        if (!SaveClientConfigChanges(m_ClientConfig))
+            LogPrintf(0,"Client config: no changes queued object=%u kind=%u",GetGameID(),byKind);
         return;
     case 1:
         m_ClientConfig.OnSetQuickSlot(pMsg);
+        if (!SaveClientConfigChanges(m_ClientConfig))
+            LogPrintf(0,"Client config: no changes queued object=%u kind=%u",GetGameID(),byKind);
         return;
     case 2:
         m_ClientConfig.OnSetOptions(pMsg);
+        if (!SaveClientConfigChanges(m_ClientConfig))
+            LogPrintf(0,"Client config: no changes queued object=%u kind=%u",GetGameID(),byKind);
         return;
     }
     LogPrintf(0x2000001, "Unhandled Client Config Data Msg Type was Detected!!! (%d)", byKind);
@@ -5961,6 +5978,8 @@ void CGObjPC::OnCampCreateReq(CMsg* pMsg)
 {
     DWORD dwValue = 0;
     WORD wResult = CheckCreateCamp(&dwValue);
+    LogPrintf(0, "Academy create eligibility: char=%u level=%u result=0x%04X wait=%u",
+              (DWORD)GetID64(), GetLevel(), wResult, dwValue);
     if (wResult != 1)
     {
         pMsg->SkipRemaining();
@@ -5993,8 +6012,7 @@ void CGObjPC::OnCampReqB471(CMsg* pMsg)
     }
     if (wResult != 1)
     {
-        // BUG(GS-850): the refusal of the check is answered with the create opcode 0xB470.
-        SendRefused(this, pMsg, MSG_CAMP_CREATE_ACK, wResult);
+        SendRefused(this, pMsg, MSG_CAMP_B471_ACK, wResult);
         return;
     }
     AssertCampManager();
@@ -6116,8 +6134,9 @@ void CGObjPC::OnCampLeaveReq(CMsg* pMsg)
     }
     if (!pMember->IsPastFirstDay())
     {
-        // BUG(GS-851): this refusal is answered with the kick opcode 0xB473.
-        SendError(MSG_CAMP_KICK_ACK, CAMP_ERROR_LEAVE);
+        // Not in the original (fix): Use the training camp leave response for a first-day refusal.
+        // Original: this refusal is answered with the kick opcode 0xB473.
+        SendError(MSG_CAMP_LEAVE_ACK, CAMP_ERROR_LEAVE);
         return;
     }
     GetSingleton_CTrainingCampManager();
@@ -6762,11 +6781,11 @@ void CGObjPC::OnRewardSelectReq(CMsg* pMsg)
             for (int i = byCount; i; --i)
             {
                 *pMsg >> dwItem;
-                pNPC->RaiseEvent(dwID, 60, dwItem, (DWORD)this);
+                pNPC->RaiseEvent(dwID, 60, dwItem, (DWORD_PTR)this);
             }
-            DWORD dwMenuEvent = m_adw2018[4];
+            DWORD_PTR dwMenuEvent = m_MenuContext.m_dwHandler;
             if (dwMenuEvent)
-                pNPC->RaiseEventSingle(dwMenuEvent, 2, (DWORD)this);
+                pNPC->RaiseEventSingle(dwMenuEvent, 2, (DWORD_PTR)this);
             else
                 pNPC->RaiseEvent2(1, 2, this);
         }
@@ -6870,7 +6889,7 @@ void CGObjPC::OnFreeBattleTeamReq(CMsg* pMsg)
         return;
     }
     StopMove(GetMoveAngle(), 1);
-    StartState13Job((void*)(DWORD)byTeam);
+    StartState13Job((void*)(DWORD_PTR)byTeam);
     CMsg* pState = GameMsg_Alloc(MSG_FREE_BATTLE_STATE);
     BYTE byKind = 2;
     BYTE byValue = 1;
@@ -7084,8 +7103,9 @@ const BYTE* CReferenceData::PickFortressStruct(WORD wValue, BYTE byMode, DWORD d
     for (unsigned int i = 0; i < nCount; ++i, ++it)
     {
         const BYTE* pEntry = it->second;
-        const BYTE* pRefObj = *(const BYTE* const*)(pEntry + 0x30);
-        WORD wEntryValue = *(const WORD*)(pEntry + 0x48);
+        const RefTeleportRow* point = reinterpret_cast<const RefTeleportRow*>(pEntry);
+        const RefObjCommon* pRefObj = point->pAssocRefObj;
+        WORD wEntryValue = point->GenWorldID;
         BOOL bMatch = FALSE;
         if (byMode == 1)
         {
@@ -7095,8 +7115,8 @@ const BYTE* CReferenceData::PickFortressStruct(WORD wValue, BYTE byMode, DWORD d
             {
                 if (!g_pGameReferenceData)
                     BSAssertFail();
-                DWORD dwID = g_pGameReferenceData->FindFortressID(*(const std::string*)(pRefObj + 0x164));
-                WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+                DWORD dwID = g_pGameReferenceData->FindFortressID(pRefObj->AssocFile[4]);
+                WORD wTypeID = pRefObj->TypeID;
                 bMatch = (wTypeID & 2) == 0 && (wTypeID & 0x1C) == 0x10 &&
                          (wTypeID & 0x60) == 0x20 && (wTypeID & 0x780) == 0x80 &&
                          (wTypeID & 0xF800) == 0x800 && wEntryValue == 1 &&
@@ -7104,7 +7124,7 @@ const BYTE* CReferenceData::PickFortressStruct(WORD wValue, BYTE byMode, DWORD d
             }
             else
             {
-                WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+                WORD wTypeID = pRefObj->TypeID;
                 bMatch = (wTypeID & 2) == 0 && (wTypeID & 0x1C) == 0x10 &&
                          (wTypeID & 0x60) == 0x20 && (wTypeID & 0x780) == 0x80 &&
                          (wTypeID & 0xF800) == 0x800 && wEntryValue == wValue;
@@ -7114,7 +7134,7 @@ const BYTE* CReferenceData::PickFortressStruct(WORD wValue, BYTE byMode, DWORD d
         {
             if (!pRefObj)
                 continue;
-            WORD wTypeID = *(const WORD*)(pRefObj + 0x80);
+            WORD wTypeID = pRefObj->TypeID;
             bMatch = (wTypeID & 2) == 0 && (wTypeID & 0x1C) == 0x10 &&
                      (wTypeID & 0x60) == 0x20 && (wTypeID & 0x780) == 0x80 &&
                      (wTypeID & 0xF800) == 0x1000 && wEntryValue == wValue;
@@ -7190,10 +7210,8 @@ BOOL TypeID_Is3_3_12_1to3(const WORD* pwTypeID)
 
 void* CGuildManager::FindGuildByName(const std::string& strName)
 {
-    typedef stdext::hash_map<std::string, void*> GuildNameMap;
-    GuildNameMap& map = *(GuildNameMap*)((BYTE*)this + 0x2C);
-    GuildNameMap::iterator it = map.find(strName);
-    if (it == map.end())
+    GuildNameHashMap::iterator it = m_hashGuildByName.find(strName);
+    if (it == m_hashGuildByName.end())
         return NULL;
     return it->second;
 }

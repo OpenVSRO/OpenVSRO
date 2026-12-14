@@ -198,24 +198,24 @@ private:
     CIFItemMall& operator=(const CIFItemMall&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMall) == 0x9F0);
-C_ASSERT(offsetof(CIFItemMall, m_byCategory)        == 0x7BC);
-C_ASSERT(offsetof(CIFItemMall, m_ppCategoryTabs)    == 0x7C0);
-C_ASSERT(offsetof(CIFItemMall, m_pPreviewArea)      == 0x7C8);
-C_ASSERT(offsetof(CIFItemMall, m_apButtons)         == 0x7CC);
-C_ASSERT(offsetof(CIFItemMall, m_pFeaturedPage)     == 0x7E4);
-C_ASSERT(offsetof(CIFItemMall, m_pEventPopup)       == 0x7E8);
-C_ASSERT(offsetof(CIFItemMall, m_apShopWindows)     == 0x7EC);
-C_ASSERT(offsetof(CIFItemMall, m_pSilkBuyList)      == 0x80C);
-C_ASSERT(offsetof(CIFItemMall, m_pConfirmBox)       == 0x814);
-C_ASSERT(offsetof(CIFItemMall, m_bConfirmBoxShown)  == 0x818);
-C_ASSERT(offsetof(CIFItemMall, m_dwPendingPurchase) == 0x81C);
-C_ASSERT(offsetof(CIFItemMall, m_previewChar)       == 0x820);
-C_ASSERT(offsetof(CIFItemMall, m_listPreviewItems)  == 0x9C4);
-C_ASSERT(offsetof(CIFItemMall, m_listPurchases)     == 0x9D0);
-C_ASSERT(offsetof(CIFItemMall, m_llRemainingPoints) == 0x9E0);
-C_ASSERT(offsetof(CIFItemMall, m_bPurchasing)       == 0x9E8);
-C_ASSERT(offsetof(CIFItemMall, m_bShowEventFirst)   == 0x9E9);
+C_ASSERT(sizeof(CIFItemMall) == (sizeof(void*) == 8 ? 2952 : 0x9F0));
+C_ASSERT(offsetof(CIFItemMall, m_byCategory) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFItemMall, m_ppCategoryTabs) == (sizeof(void*) == 8 ? 2200 : 0x7C0));
+C_ASSERT(offsetof(CIFItemMall, m_pPreviewArea) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
+C_ASSERT(offsetof(CIFItemMall, m_apButtons) == (sizeof(void*) == 8 ? 2224 : 0x7CC));
+C_ASSERT(offsetof(CIFItemMall, m_pFeaturedPage) == (sizeof(void*) == 8 ? 2272 : 0x7E4));
+C_ASSERT(offsetof(CIFItemMall, m_pEventPopup) == (sizeof(void*) == 8 ? 2280 : 0x7E8));
+C_ASSERT(offsetof(CIFItemMall, m_apShopWindows) == (sizeof(void*) == 8 ? 2288 : 0x7EC));
+C_ASSERT(offsetof(CIFItemMall, m_pSilkBuyList) == (sizeof(void*) == 8 ? 2352 : 0x80C));
+C_ASSERT(offsetof(CIFItemMall, m_pConfirmBox) == (sizeof(void*) == 8 ? 2368 : 0x814));
+C_ASSERT(offsetof(CIFItemMall, m_bConfirmBoxShown) == (sizeof(void*) == 8 ? 2376 : 0x818));
+C_ASSERT(offsetof(CIFItemMall, m_dwPendingPurchase) == (sizeof(void*) == 8 ? 2380 : 0x81C));
+C_ASSERT(offsetof(CIFItemMall, m_previewChar) == (sizeof(void*) == 8 ? 2384 : 0x820));
+C_ASSERT(offsetof(CIFItemMall, m_listPreviewItems) == (sizeof(void*) == 8 ? 2896 : 0x9C4));
+C_ASSERT(offsetof(CIFItemMall, m_listPurchases) == (sizeof(void*) == 8 ? 2912 : 0x9D0));
+C_ASSERT(offsetof(CIFItemMall, m_llRemainingPoints) == (sizeof(void*) == 8 ? 2936 : 0x9E0));
+C_ASSERT(offsetof(CIFItemMall, m_bPurchasing) == (sizeof(void*) == 8 ? 2944 : 0x9E8));
+C_ASSERT(offsetof(CIFItemMall, m_bShowEventFirst) == (sizeof(void*) == 8 ? 2945 : 0x9E9));
 
 // 0x00EEC2E8: the CIFItemMall runtime-class record (defined in CIFItemMall.cpp).
 extern SGWndRuntimeClass g_CIFItemMallRuntimeClass;

@@ -18,5 +18,5 @@ struct SItemOptMagicEntry
     LWString    strText08;      // +08 column 6
 };
 
-C_ASSERT(offsetof(SItemOptMagicEntry, strText08) == 0x08);
-C_ASSERT(sizeof(SItemOptMagicEntry) == 0x24);
+C_ASSERT(offsetof(SItemOptMagicEntry, strText08) == 8);
+C_ASSERT(sizeof(SItemOptMagicEntry) == (sizeof(void*) == 8 ? 40 : 0x24));

@@ -87,6 +87,8 @@ char CIFEquipSkillSlotWnd::OnCreate(int /*nParam*/)
 // 0x6AEC30
 void CIFEquipSkillSlotWnd::SetSkill(DWORD dwSkillId, BYTE byIndex)
 {
+    if (byIndex >= SKILL_SLOT_COUNT)
+        return;
     CIFSkillSlot* pSlot = m_apSkillSlots[byIndex];
     if ( dwSkillId )
     {

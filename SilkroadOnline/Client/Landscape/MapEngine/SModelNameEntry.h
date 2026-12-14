@@ -17,4 +17,4 @@ struct SModelNameEntry
     DWORD       dwFlags;    // +0x1C object.ifo's flags (SMapObjectRecord::NAME_*); 0 when RegisterWorldObject adds it
 };
 
-C_ASSERT(sizeof(SModelNameEntry) == 0x20);
+C_ASSERT(sizeof(SModelNameEntry) == (sizeof(void*) == 8 ? 40 : 0x20));

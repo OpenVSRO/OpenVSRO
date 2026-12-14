@@ -96,10 +96,10 @@ private:
     CIFTreeCtrl& operator=(const CIFTreeCtrl&); // not defined
 };
 
-C_ASSERT(offsetof(CIFTreeCtrl, m_dwSelectedId) == 0x36C);
-C_ASSERT(offsetof(CIFTreeCtrl, m_root)         == 0x370);
-C_ASSERT(offsetof(CIFTreeCtrl, m_mapNodes)     == 0x3A8);
-C_ASSERT(sizeof(CIFTreeCtrl) == 0x3B4);
+C_ASSERT(offsetof(CIFTreeCtrl, m_dwSelectedId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFTreeCtrl, m_root) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFTreeCtrl, m_mapNodes) == (sizeof(void*) == 8 ? 1080 : 0x3A8));
+C_ASSERT(sizeof(CIFTreeCtrl) == (sizeof(void*) == 8 ? 1096 : 0x3B4));
 
 // 0x00EE97A0: the CIFTreeCtrl runtime-class record (defined in CIFTreeCtrl.cpp).
 extern SGWndRuntimeClass g_CIFTreeCtrlRuntimeClass;

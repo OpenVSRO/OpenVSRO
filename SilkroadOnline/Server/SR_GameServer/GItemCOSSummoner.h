@@ -39,8 +39,8 @@ public:
     // 0x49A140 (folded, GS23's range): *pwError = 3, 0.
     virtual int CheckUnequip(WORD* pwError);                                // 301
     virtual int CheckEquip(WORD* pwError);                                  // 302
-    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD dwArg3) = 0;         // 306
-    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD dwArg3) = 0; // 307
+    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR dwArg3) = 0;         // 306
+    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR dwArg3) = 0; // 307
     virtual int GetStockCount() { return 1; }                               // 314 0x5ECFD0
     virtual int SetStockCount(int nArg1) { return 1; }                      // 315 0x677A00
     // CGItemContainer::vf321 (0x492B00, a jump to CGItem::vf321)
@@ -80,9 +80,9 @@ public:
     // 0x4939F0
     virtual void ReleaseCharData();                                         // 305
     // 0x493070
-    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3);              // 306
+    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR nArg3);              // 306
     // 0x493100
-    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD nArg3); // 307
+    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR nArg3); // 307
     // 0x493960
     virtual int SendStateToOwner();                                         // 325
     // 0x493440

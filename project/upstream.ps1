@@ -14,6 +14,17 @@ if ($Action -eq 'Check') {
     $upstream = Invoke-Git rev-parse upstream/master
     $lines = @("Local: $head", "Upstream: $upstream", "Merge base: $base", '',
         'Incoming commits (patch-equivalent commits are omitted):')
+    $statePath = Join-Path $PSScriptRoot 'upstream-state.json'
+    if (Test-Path -LiteralPath $statePath) {
+        $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json
+        $reviewed = [string]$state.reviewed_upstream
+        if ($reviewed -notmatch '^[a-f0-9]{40}$') { throw 'Invalid reviewed upstream revision.' }
+        $lines += @("Working-tree review checkpoint: $reviewed", "Status: $($state.status)",
+            'This checkpoint does not replace a Git merge commit. Ancestry entries below may already be adapted locally.',
+            '', 'Commits newer than the working-tree review checkpoint:')
+        $lines += @(Invoke-Git log --oneline "$reviewed..upstream/master")
+        $lines += @('', 'Full ancestry comparison:')
+    }
     $lines += @(Invoke-Git log --cherry-pick --right-only --no-merges --oneline HEAD...upstream/master)
     $lines += @('', 'Patch equivalence: - means already applied, + means incoming:')
     $lines += @(Invoke-Git cherry HEAD upstream/master)

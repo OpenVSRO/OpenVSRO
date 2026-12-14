@@ -90,13 +90,13 @@ struct ModDataMtrl : public IModData
     unsigned int    m_dw70;         // +0x70: trailing serialized word (ctor 0)
 };
 
-C_ASSERT(offsetof(ModDataMtrl, m_dw24)       == 0x24);
-C_ASSERT(offsetof(ModDataMtrl, m_flags)      == 0x28);
-C_ASSERT(offsetof(ModDataMtrl, m_dw2C)       == 0x2C);
-C_ASSERT(offsetof(ModDataMtrl, m_layers)     == 0x30);
-C_ASSERT(offsetof(ModDataMtrl, m_texFrames)  == 0x40);
-C_ASSERT(offsetof(ModDataMtrl, m_dw50)       == 0x50);
-C_ASSERT(offsetof(ModDataMtrl, m_dw5C)       == 0x5C);
-C_ASSERT(offsetof(ModDataMtrl, m_renderState) == 0x60);
-C_ASSERT(offsetof(ModDataMtrl, m_dw70)       == 0x70);
-C_ASSERT(sizeof(ModDataMtrl) == 0x74);
+C_ASSERT(offsetof(ModDataMtrl, m_dw24) == (sizeof(void*) == 8 ? 40 : 0x24));
+C_ASSERT(offsetof(ModDataMtrl, m_flags) == (sizeof(void*) == 8 ? 44 : 0x28));
+C_ASSERT(offsetof(ModDataMtrl, m_dw2C) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(offsetof(ModDataMtrl, m_layers) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(offsetof(ModDataMtrl, m_texFrames) == (sizeof(void*) == 8 ? 80 : 0x40));
+C_ASSERT(offsetof(ModDataMtrl, m_dw50) == (sizeof(void*) == 8 ? 104 : 0x50));
+C_ASSERT(offsetof(ModDataMtrl, m_dw5C) == (sizeof(void*) == 8 ? 116 : 0x5C));
+C_ASSERT(offsetof(ModDataMtrl, m_renderState) == (sizeof(void*) == 8 ? 120 : 0x60));
+C_ASSERT(offsetof(ModDataMtrl, m_dw70) == (sizeof(void*) == 8 ? 136 : 0x70));
+C_ASSERT(sizeof(ModDataMtrl) == (sizeof(void*) == 8 ? 144 : 0x74));

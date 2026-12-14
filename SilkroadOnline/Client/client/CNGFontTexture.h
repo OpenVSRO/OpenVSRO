@@ -152,21 +152,21 @@ private:
     CNGFontTexture(const CNGFontTexture&);              // not defined
     CNGFontTexture& operator=(const CNGFontTexture&);   // not defined
 };
-C_ASSERT(sizeof(CNGFontTexture) == 0x6C);
-C_ASSERT(offsetof(CNGFontTexture, m_pFont)          == 0x04);
-C_ASSERT(offsetof(CNGFontTexture, m_dwBackColor)    == 0x0C);
-C_ASSERT(offsetof(CNGFontTexture, m_dwDefaultColor) == 0x10);
-C_ASSERT(offsetof(CNGFontTexture, m_adwColorSlot)   == 0x14);
-C_ASSERT(offsetof(CNGFontTexture, m_nLineCount)     == 0x28);
-C_ASSERT(offsetof(CNGFontTexture, m_nMaxWidth)      == 0x2C);
-C_ASSERT(offsetof(CNGFontTexture, m_nLineSpacing)   == 0x30);
-C_ASSERT(offsetof(CNGFontTexture, m_fScale)         == 0x3C);
-C_ASSERT(offsetof(CNGFontTexture, m_bWideBackBox)   == 0x40);
-C_ASSERT(offsetof(CNGFontTexture, m_listGlyphs)     == 0x44);
-C_ASSERT(offsetof(CNGFontTexture, m_nTextWidth)     == 0x50);
-C_ASSERT(offsetof(CNGFontTexture, m_adwMaskSlot)    == 0x54);
-C_ASSERT(offsetof(CNGFontTexture, m_nStyle)         == 0x64);
-C_ASSERT(offsetof(CNGFontTexture, m_dwUnderline)    == 0x68);
+C_ASSERT(sizeof(CNGFontTexture) == (sizeof(void*) == 8 ? 128 : 0x6C));
+C_ASSERT(offsetof(CNGFontTexture, m_pFont) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CNGFontTexture, m_dwBackColor) == (sizeof(void*) == 8 ? 20 : 0x0C));
+C_ASSERT(offsetof(CNGFontTexture, m_dwDefaultColor) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CNGFontTexture, m_adwColorSlot) == (sizeof(void*) == 8 ? 28 : 0x14));
+C_ASSERT(offsetof(CNGFontTexture, m_nLineCount) == (sizeof(void*) == 8 ? 48 : 0x28));
+C_ASSERT(offsetof(CNGFontTexture, m_nMaxWidth) == (sizeof(void*) == 8 ? 52 : 0x2C));
+C_ASSERT(offsetof(CNGFontTexture, m_nLineSpacing) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(offsetof(CNGFontTexture, m_fScale) == (sizeof(void*) == 8 ? 68 : 0x3C));
+C_ASSERT(offsetof(CNGFontTexture, m_bWideBackBox) == (sizeof(void*) == 8 ? 72 : 0x40));
+C_ASSERT(offsetof(CNGFontTexture, m_listGlyphs) == (sizeof(void*) == 8 ? 80 : 0x44));
+C_ASSERT(offsetof(CNGFontTexture, m_nTextWidth) == (sizeof(void*) == 8 ? 96 : 0x50));
+C_ASSERT(offsetof(CNGFontTexture, m_adwMaskSlot) == (sizeof(void*) == 8 ? 100 : 0x54));
+C_ASSERT(offsetof(CNGFontTexture, m_nStyle) == (sizeof(void*) == 8 ? 116 : 0x64));
+C_ASSERT(offsetof(CNGFontTexture, m_dwUnderline) == (sizeof(void*) == 8 ? 120 : 0x68));
 
 // 0x475870 (colour in EAX; CNGFontTexture::DrawTextAt and CNIFEdit::Render: the underline and the caret):
 // one pre-transformed line (x1, y1) - (x2, y2) at depth fZ in dwColor (the texture factor), untextured

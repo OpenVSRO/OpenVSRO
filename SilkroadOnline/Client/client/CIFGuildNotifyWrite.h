@@ -100,11 +100,11 @@ private:
     CIFGuildNotifyWrite& operator=(const CIFGuildNotifyWrite&); // not defined
 };
 
-C_ASSERT(sizeof(CIFGuildNotifyWrite) == 0x7D0);
-C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pTitleEdit) == 0x7B0);
-C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pCaption) == 0x7BC);
-C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pDragBar) == 0x7C8);
-C_ASSERT(offsetof(CIFGuildNotifyWrite, m_byNoticeType) == 0x7CC);
+C_ASSERT(sizeof(CIFGuildNotifyWrite) == (sizeof(void*) == 8 ? 2232 : 0x7D0));
+C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pTitleEdit) == (sizeof(void*) == 8 ? 2168 : 0x7B0));
+C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pCaption) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pDragBar) == (sizeof(void*) == 8 ? 2216 : 0x7C8));
+C_ASSERT(offsetof(CIFGuildNotifyWrite, m_byNoticeType) == (sizeof(void*) == 8 ? 2224 : 0x7CC));
 
 // 0x00EEB368: the CIFGuildNotifyWrite runtime-class record (defined in CIFGuildNotifyWrite.cpp).
 struct SGWndRuntimeClass;

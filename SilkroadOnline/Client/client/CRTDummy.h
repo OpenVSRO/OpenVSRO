@@ -38,8 +38,12 @@ public:
     virtual void UpdateTransform();
 };
 
+#ifdef _WIN64
+C_ASSERT(sizeof(void*) == 8);
+#else
 C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(sizeof(CRTDummy) == 0x98);   // no own members over CRTSocket
+#endif
+C_ASSERT(sizeof(CRTDummy) == (sizeof(void*) == 8 ? 184 : 0x98));   // no own members over CRTSocket
 
 // 0x11144C0 ("S00054"): the pool every runtime dummy comes from (New 0xC51E80, Delete 0xC4AFF0).
 extern CMemPool<0x5330303035340000ui64, CRTDummy, 1000, 1> g_runtimeDummyPool;

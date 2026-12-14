@@ -26,7 +26,7 @@ struct SObjectDefinition;
 //
 // Vtable (slot: address name), inherited slots in brackets:
 //   0 0x84B240 GetClassMetadataAddress      1 0x84B250 GetClassMetadataValue    2 0x84B260 ~CPSMission
-//  [3, 4 CObjChild]                         5 0x84AC30 OnTimer (CPSilkroad's)   6 0x84CAB0 ReturnZeroForArgument
+//  [3, 4 CObjChild]                         5 0x84AC30 OnTimer                 6 0x84CAB0 ReturnZeroForArgument
 //  [7..9 CGWndBase]                        10 0x84C8D0 OnCreate                11 0x84AB70 OnDestroy
 //  12 0x84C300 UpdateChildrenAndOrder      13 0x84AC70 DispatchEnabledPhases
 //  [14..16 CGWnd]                          17 0x84AC40 DispatchInputTree
@@ -42,7 +42,7 @@ public:
     // frees through MemCacheFree.
     virtual ~CPSMission();
 
-    // slot 5 (0x84AC30, a jump): CPSilkroad::OnTimer (which skips its distance timer on this class).
+    // slot 5 (0x84AC30): retry the welcome guide and forward other timers to CPSilkroad.
     virtual void OnTimer(DWORD dwTimerId);
     // slot 6 (0x84CAB0): the game server's messages (pMsg is a CMsgStreamBuffer). Returns the
     // dispatch result; 0 when the character data arrives unexpectedly (the client restarts), 1 for a
@@ -110,6 +110,9 @@ public:
 
         TIMER_MISSION           = 1,    // started by the constructor (no handler of its own)
         MISSION_TIMER_MS        = 2000,
+        TIMER_WELCOME_RETRY     = 2,
+        WELCOME_RETRY_MS        = 3000,
+        WELCOME_MAX_RETRIES     = 2,
 
         // Control ids of the loading screen.
         CONTROL_LOADING_PICTURE = 1,    // the layout's picture (FindValueByKey)
@@ -158,22 +161,22 @@ extern SObjectDefinition* g_pSubstituteMonsterRecord;
 // 0x0110A7D4: ++ by every loading screen (CIDecoSkill 0xA54180 compares it).
 extern int g_nRegionLoadCount;
 
-C_ASSERT(sizeof(CPSMission) == 0x13C);
-C_ASSERT(offsetof(CPSMission, m_nState)           == 0x0E0);
-C_ASSERT(offsetof(CPSMission, m_bLoading)         == 0x0E4);
-C_ASSERT(offsetof(CPSMission, m_bLoadReady)       == 0x0E5);
-C_ASSERT(offsetof(CPSMission, m_loadingLayout)    == 0x0E8);
-C_ASSERT(offsetof(CPSMission, m_bWaitMyCharData)  == 0x118);
-C_ASSERT(offsetof(CPSMission, m_pNetProcessIn)    == 0x11C);
-C_ASSERT(offsetof(CPSMission, m_pWeather)         == 0x120);
-C_ASSERT(offsetof(CPSMission, m_dwLocalRealTime)  == 0x124);
-C_ASSERT(offsetof(CPSMission, m_wLocalDay)        == 0x128);
-C_ASSERT(offsetof(CPSMission, m_byLocalMinute)    == 0x12B);
-C_ASSERT(offsetof(CPSMission, m_byWeatherType)    == 0x12D);
-C_ASSERT(offsetof(CPSMission, m_byWeatherIntensity) == 0x12E);
-C_ASSERT(offsetof(CPSMission, m_pEnvironments)    == 0x130);
-C_ASSERT(offsetof(CPSMission, m_pNetProcessSecond) == 0x134);
-C_ASSERT(offsetof(CPSMission, m_pNetProcessThird) == 0x138);
+C_ASSERT(sizeof(CPSMission) == (sizeof(void*) == 8 ? 432 : 0x13C));
+C_ASSERT(offsetof(CPSMission, m_nState) == (sizeof(void*) == 8 ? 296 : 0x0E0));
+C_ASSERT(offsetof(CPSMission, m_bLoading) == (sizeof(void*) == 8 ? 300 : 0x0E4));
+C_ASSERT(offsetof(CPSMission, m_bLoadReady) == (sizeof(void*) == 8 ? 301 : 0x0E5));
+C_ASSERT(offsetof(CPSMission, m_loadingLayout) == (sizeof(void*) == 8 ? 304 : 0x0E8));
+C_ASSERT(offsetof(CPSMission, m_bWaitMyCharData) == (sizeof(void*) == 8 ? 368 : 0x118));
+C_ASSERT(offsetof(CPSMission, m_pNetProcessIn) == (sizeof(void*) == 8 ? 376 : 0x11C));
+C_ASSERT(offsetof(CPSMission, m_pWeather) == (sizeof(void*) == 8 ? 384 : 0x120));
+C_ASSERT(offsetof(CPSMission, m_dwLocalRealTime) == (sizeof(void*) == 8 ? 392 : 0x124));
+C_ASSERT(offsetof(CPSMission, m_wLocalDay) == (sizeof(void*) == 8 ? 396 : 0x128));
+C_ASSERT(offsetof(CPSMission, m_byLocalMinute) == (sizeof(void*) == 8 ? 399 : 0x12B));
+C_ASSERT(offsetof(CPSMission, m_byWeatherType) == (sizeof(void*) == 8 ? 401 : 0x12D));
+C_ASSERT(offsetof(CPSMission, m_byWeatherIntensity) == (sizeof(void*) == 8 ? 402 : 0x12E));
+C_ASSERT(offsetof(CPSMission, m_pEnvironments) == (sizeof(void*) == 8 ? 408 : 0x130));
+C_ASSERT(offsetof(CPSMission, m_pNetProcessSecond) == (sizeof(void*) == 8 ? 416 : 0x134));
+C_ASSERT(offsetof(CPSMission, m_pNetProcessThird) == (sizeof(void*) == 8 ? 424 : 0x138));
 
 // 0x84C700 (cdecl; defined in CPSMission.cpp): the world's render-phase hook CGame::InitializeGame installs
 // (phase 1: the weather + the interface render states; phase 2: the distance indexes to the world).

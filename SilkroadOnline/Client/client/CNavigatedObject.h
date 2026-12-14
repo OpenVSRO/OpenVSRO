@@ -44,15 +44,15 @@ public:
     DWORD       flags;         // +0x84  bit0: wander offset pulled toward target; bit1: Y upward-only
 };
 
-C_ASSERT(offsetof(CNavigatedObject, prevPos)      == 0x04);
-C_ASSERT(offsetof(CNavigatedObject, curPos)       == 0x10);
-C_ASSERT(offsetof(CNavigatedObject, targetPos)    == 0x1C);
-C_ASSERT(offsetof(CNavigatedObject, speed)        == 0x28);
-C_ASSERT(offsetof(CNavigatedObject, range)        == 0x2C);
-C_ASSERT(offsetof(CNavigatedObject, path)         == 0x30);
-C_ASSERT(offsetof(CNavigatedObject, segIndex)     == 0x74);
-C_ASSERT(offsetof(CNavigatedObject, segT)         == 0x78);
-C_ASSERT(offsetof(CNavigatedObject, lastSegIndex) == 0x7C);
-C_ASSERT(offsetof(CNavigatedObject, segLength)    == 0x80);
-C_ASSERT(offsetof(CNavigatedObject, flags)        == 0x84);
-C_ASSERT(sizeof(CNavigatedObject)                 == 0x88);
+C_ASSERT(offsetof(CNavigatedObject, prevPos) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CNavigatedObject, curPos) == (sizeof(void*) == 8 ? 20 : 0x10));
+C_ASSERT(offsetof(CNavigatedObject, targetPos) == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(CNavigatedObject, speed) == (sizeof(void*) == 8 ? 44 : 0x28));
+C_ASSERT(offsetof(CNavigatedObject, range) == (sizeof(void*) == 8 ? 48 : 0x2C));
+C_ASSERT(offsetof(CNavigatedObject, path) == (sizeof(void*) == 8 ? 56 : 0x30));
+C_ASSERT(offsetof(CNavigatedObject, segIndex) == (sizeof(void*) == 8 ? 152 : 0x74));
+C_ASSERT(offsetof(CNavigatedObject, segT) == (sizeof(void*) == 8 ? 156 : 0x78));
+C_ASSERT(offsetof(CNavigatedObject, lastSegIndex) == (sizeof(void*) == 8 ? 160 : 0x7C));
+C_ASSERT(offsetof(CNavigatedObject, segLength) == (sizeof(void*) == 8 ? 164 : 0x80));
+C_ASSERT(offsetof(CNavigatedObject, flags) == (sizeof(void*) == 8 ? 168 : 0x84));
+C_ASSERT(sizeof(CNavigatedObject) == (sizeof(void*) == 8 ? 176 : 0x88));

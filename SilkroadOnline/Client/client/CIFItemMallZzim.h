@@ -101,10 +101,10 @@ private:
     CIFItemMallZzim& operator=(const CIFItemMallZzim&); // not defined
 };
 
-C_ASSERT(sizeof(CIFItemMallZzim) == 0x438);
-C_ASSERT(offsetof(CIFItemMallZzim, m_pConfirmBox)       == 0x428);
-C_ASSERT(offsetof(CIFItemMallZzim, m_nPendingPackages)  == 0x42C);
-C_ASSERT(offsetof(CIFItemMallZzim, m_llRemainingPoints) == 0x430);
+C_ASSERT(sizeof(CIFItemMallZzim) == (sizeof(void*) == 8 ? 1304 : 0x438));
+C_ASSERT(offsetof(CIFItemMallZzim, m_pConfirmBox) == (sizeof(void*) == 8 ? 1280 : 0x428));
+C_ASSERT(offsetof(CIFItemMallZzim, m_nPendingPackages) == (sizeof(void*) == 8 ? 1288 : 0x42C));
+C_ASSERT(offsetof(CIFItemMallZzim, m_llRemainingPoints) == (sizeof(void*) == 8 ? 1296 : 0x430));
 
 // 0x00EEC4A8: the CIFItemMallZzim runtime-class record (defined in CIFItemMallZzim.cpp).
 extern SGWndRuntimeClass g_CIFItemMallZzimRuntimeClass;

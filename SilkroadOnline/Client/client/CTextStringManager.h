@@ -14,7 +14,7 @@ struct STextStringEntry
     DWORD       dwSize;         // +08 its size in bytes
     LWString*   pText;          // +0C NULL until read; from the text pool (0xEEDE38)
 };
-C_ASSERT(sizeof(STextStringEntry) == 0x10);
+C_ASSERT(sizeof(STextStringEntry) == (sizeof(void*) == 8 ? 24 : 0x10));
 
 // CTextStringManager (RTTI .?AVCTextStringManager@@, vftable 0xDDF368, TextStringManager.cpp): the UI
 // text table. LoadTextStrings indexes the text tables of the media pack (key -> file position); a
@@ -61,7 +61,7 @@ private:
     wchar_t*            m_pReadBuffer;          // +58 ReadTextEntry's file buffer
     DWORD               m_nReadBufferChars;     // +5C its capacity in characters
 };
-C_ASSERT(sizeof(CTextStringManager) == 0x60);
+C_ASSERT(sizeof(CTextStringManager) == (sizeof(void*) == 8 ? 160 : 0x60));
 
 // 0x00EEDE90: the UI text table.
 extern CTextStringManager g_TextStringManager;

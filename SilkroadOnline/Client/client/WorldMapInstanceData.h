@@ -21,4 +21,4 @@ struct SWorldMapInstanceData
     WORD        wInstanceRegion;    // +30 bits 0..14 the instance region again; bit 15 is kept
 };
 
-C_ASSERT(sizeof(SWorldMapInstanceData) == 0x34);
+C_ASSERT(sizeof(SWorldMapInstanceData) == (sizeof(void*) == 8 ? 64 : 0x34));

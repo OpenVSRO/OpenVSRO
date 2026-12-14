@@ -29,7 +29,7 @@ struct SMagicOptGroupRecord
     DWORD ParseRecord(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators);
 };
 
-C_ASSERT(offsetof(SMagicOptGroupRecord, dwID)      == 0x1C);
-C_ASSERT(offsetof(SMagicOptGroupRecord, adwParam)  == 0x30);
-C_ASSERT(offsetof(SMagicOptGroupRecord, astrParam) == 0x38);
-C_ASSERT(sizeof(SMagicOptGroupRecord) == 0x70);
+C_ASSERT(offsetof(SMagicOptGroupRecord, dwID)      == (sizeof(void*) == 8 ? 32 : 0x1C));
+C_ASSERT(offsetof(SMagicOptGroupRecord, adwParam)  == (sizeof(void*) == 8 ? 52 : 0x30));
+C_ASSERT(offsetof(SMagicOptGroupRecord, astrParam) == (sizeof(void*) == 8 ? 64 : 0x38));
+C_ASSERT(sizeof(SMagicOptGroupRecord) == (sizeof(void*) == 8 ? 128 : 0x70));

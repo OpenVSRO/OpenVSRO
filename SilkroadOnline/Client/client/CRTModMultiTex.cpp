@@ -1,4 +1,5 @@
 #include "CRTModMultiTex.h"
+#include "ModDataMultiTex.h"
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "ResourceMgr.h"   // CResourceMgr::AcquirePrimitive / ReleasePrimitiveRef
 #include "CPrimTexture.h"  // the detail texture (its runtime texture)
@@ -9,21 +10,6 @@
 extern int g_renderPassCounter_11143BC;   // 0x11143BC
 
 
-
-// The detail-texture mesh/material subobject m_field04 points to.
-struct MultiTexMeshView
-{
-    BYTE    _r00[0x14];
-    int     id;           // +0x14  matched against the render-pass id
-    BYTE    _r18[0x0C];
-    int     selector;     // +0x24  picks m_pApply[0|1] / m_pTeardown[0|1]
-    LString name;         // +0x28  detail-texture name
-    int     colorFactor;  // +0x44  D3DRS_TEXTUREFACTOR value for the apply pass
-};
-C_ASSERT(offsetof(MultiTexMeshView, id)          == 0x14);
-C_ASSERT(offsetof(MultiTexMeshView, selector)    == 0x24);
-C_ASSERT(offsetof(MultiTexMeshView, name)        == 0x28);
-C_ASSERT(offsetof(MultiTexMeshView, colorFactor) == 0x44);
 
 // 0xC82EC0
 CRTModMultiTex::CRTModMultiTex()
@@ -46,13 +32,16 @@ CRTModMultiTex::~CRTModMultiTex()
 }
 
 // 0xC82E00 (vslot 1)
-int CRTModMultiTex::Initialize(int param0C, int context08, int param10, int param04, int param14)
+int CRTModMultiTex::Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14)
 {
-    int result = CRTMod::Initialize(param0C, context08, param10, param04, param14);
+    INT_PTR result = CRTMod::Initialize(param0C, context08, param10, param04, param14);
     if (!result)
         return result;
     m_pDetailTexture = 0;
-    const char* src = reinterpret_cast<const MultiTexMeshView*>(param04)->name.c_str();
+    const ModDataMultiTex* data = reinterpret_cast<const ModDataMultiTex*>(param04);
+    if (!data || data->m_texIndex < 0 || data->m_texIndex > 1)
+        return 0;
+    const char* src = reinterpret_cast<const ModDataMultiTex*>(param04)->m_name.c_str();
     m_name2.assign(src, strlen(src));
     return 1;
 }
@@ -72,41 +61,46 @@ int CRTModMultiTex::AcquireResource()
 {
     BYTE byLoadContext;     // the original's empty constructor (0xBC49B0) leaves it unset
     CPrim* pTexture = 0;
-    int result = g_GlobalObj.GetResourceManager()->AcquirePrimitive(4, m_name2, &byLoadContext, &pTexture);
+    INT_PTR result = g_GlobalObj.GetResourceManager()->AcquirePrimitive(4, m_name2, &byLoadContext, &pTexture);
     m_pDetailTexture = static_cast<CPrimTexture*>(pTexture);
     return result;
 }
 
 // 0xC82CE0 (vslot 4)
-int CRTModMultiTex::Reserved04(int id, int /*param2*/, int* pStateFlags)
+INT_PTR CRTModMultiTex::Reserved04(int id, INT_PTR /*param2*/, int* pStateFlags)
 {
-    int result = reinterpret_cast<int>(pStateFlags);
+    INT_PTR result = reinterpret_cast<INT_PTR>(pStateFlags);
     if ((*pStateFlags & 0x20000) == 0 && MeetsContextThreshold())
     {
-        const MultiTexMeshView* mesh = reinterpret_cast<const MultiTexMeshView*>(m_field04);
-        if (mesh->id == id)
+        const ModDataMultiTex* mesh = reinterpret_cast<const ModDataMultiTex*>(m_field04);
+        if (mesh->m_word3 == id)
         {
             m_stage = ++g_renderPassCounter_11143BC;
             if (m_pDetailTexture == 0)
                 AcquireResource();
+            if (!m_pDetailTexture)
+            {
+                --g_renderPassCounter_11143BC;
+                return 0;
+            }
             g_RStateMgr.SetTexture(m_stage, m_pDetailTexture->m_runtime.GetTexture());
-            return m_pApply[mesh->selector](this);
+            return m_pApply[mesh->m_texIndex](this);
         }
     }
     return result;
 }
 
 // 0xC82BA0 (vslot 5)
-int CRTModMultiTex::Reserved05(int id, int* pStateFlags)
+INT_PTR CRTModMultiTex::Reserved05(int id, int* pStateFlags)
 {
-    int result = reinterpret_cast<int>(pStateFlags);
+    INT_PTR result = reinterpret_cast<INT_PTR>(pStateFlags);
     if ((*pStateFlags & 0x20000) == 0 && MeetsContextThreshold())
     {
-        const MultiTexMeshView* mesh = reinterpret_cast<const MultiTexMeshView*>(m_field04);
-        if (mesh->id == id)
+        const ModDataMultiTex* mesh = reinterpret_cast<const ModDataMultiTex*>(m_field04);
+        if (mesh->m_word3 == id)
         {
             g_RStateMgr.SetTexture(m_stage, 0);
-            m_pTeardown[mesh->selector](this);
+            m_pTeardown[mesh->m_texIndex](this);
             result = --g_renderPassCounter_11143BC;
             m_stage = result;
         }
@@ -118,8 +112,8 @@ int CRTModMultiTex::Reserved05(int id, int* pStateFlags)
 int CRTModMultiTex::ApplyPass0(CRTModMultiTex* self)
 {
     g_RStateMgr.SetTextureStageState(self->m_stage, D3DTSS_COLOROP, 14);
-    const MultiTexMeshView* mesh = reinterpret_cast<const MultiTexMeshView*>(self->m_field04);
-    g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, mesh->colorFactor);
+    const ModDataMultiTex* mesh = reinterpret_cast<const ModDataMultiTex*>(self->m_field04);
+    g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, mesh->m_option);
     return 16;
 }
 

@@ -31,7 +31,7 @@ public:
     virtual CCompositeItemWork* CreateWork(DWORD dwKind);                   // 15
 };
 
-C_ASSERT(sizeof(CTJ_CompositeItemKeeperForPet) == 0x18);
+C_ASSERT(sizeof(CTJ_CompositeItemKeeperForPet) == (sizeof(void*) == 8 ? 48 : 0x18));
 
 // The pool of the pet composite item keepers (0xD15E78; the dynamic initializer sub_660980
 // passes no init function and 500 items per block; the name is set by the inlined SetName

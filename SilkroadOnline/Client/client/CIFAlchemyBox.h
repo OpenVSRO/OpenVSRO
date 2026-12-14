@@ -57,7 +57,7 @@ public:
     // processing tab, and the inventory shown next to the window. AL=1.
     virtual char OnCreate(int nParam);
     // slot 23 (0x7226C0): CIFWnd's; shown, the current tab again.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 45 (0x722400): the title (control 0) takes the text.
     virtual char SetText(const wchar_t* pszText);
 
@@ -99,12 +99,12 @@ private:
     CIFAlchemyBox& operator=(const CIFAlchemyBox&); // not defined
 };
 
-C_ASSERT(sizeof(CIFAlchemyBox) == 0x390);
-C_ASSERT(offsetof(CIFAlchemyBox, m_byTab) == 0x36C);
-C_ASSERT(offsetof(CIFAlchemyBox, m_pProcess) == 0x370);
-C_ASSERT(offsetof(CIFAlchemyBox, m_pTitle) == 0x37C);
-C_ASSERT(offsetof(CIFAlchemyBox, m_ppTabs) == 0x388);
-C_ASSERT(offsetof(CIFAlchemyBox, m_ppTabLamps) == 0x38C);
+C_ASSERT(sizeof(CIFAlchemyBox) == (sizeof(void*) == 8 ? 1080 : 0x390));
+C_ASSERT(offsetof(CIFAlchemyBox, m_byTab) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFAlchemyBox, m_pProcess) == (sizeof(void*) == 8 ? 1016 : 0x370));
+C_ASSERT(offsetof(CIFAlchemyBox, m_pTitle) == (sizeof(void*) == 8 ? 1040 : 0x37C));
+C_ASSERT(offsetof(CIFAlchemyBox, m_ppTabs) == (sizeof(void*) == 8 ? 1064 : 0x388));
+C_ASSERT(offsetof(CIFAlchemyBox, m_ppTabLamps) == (sizeof(void*) == 8 ? 1072 : 0x38C));
 
 // 0x00EEB5F0: the CIFAlchemyBox runtime-class record (defined in CIFAlchemyBox.cpp).
 struct SGWndRuntimeClass;

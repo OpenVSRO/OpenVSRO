@@ -90,17 +90,17 @@ private:
     CCountBox& operator=(const CCountBox&);   // not defined
 };
 
-C_ASSERT(sizeof(CCountBox) == 0x4B8);
-C_ASSERT(offsetof(CCountBox, m_wBatteryLevel)       == 0x380);
-C_ASSERT(offsetof(CCountBox, m_wPad382)             == 0x382);
-C_ASSERT(offsetof(CCountBox, m_dwBlinking)          == 0x384);
-C_ASSERT(offsetof(CCountBox, m_dwHasBatteryUi)      == 0x388);
-C_ASSERT(offsetof(CCountBox, m_dwBatteryActive)     == 0x38C);
-C_ASSERT(offsetof(CCountBox, m_dwHasPowerIndicator) == 0x390);
-C_ASSERT(offsetof(CCountBox, m_nPowerValue)         == 0x394);
-C_ASSERT(offsetof(CCountBox, m_nAnchorX)            == 0x398);
-C_ASSERT(offsetof(CCountBox, m_nAnchorY)            == 0x39C);
-C_ASSERT(offsetof(CCountBox, m_astrBatteryTexture)  == 0x3A0);
+C_ASSERT(sizeof(CCountBox) == (sizeof(void*) == 8 ? 1384 : 0x4B8));
+C_ASSERT(offsetof(CCountBox, m_wBatteryLevel) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CCountBox, m_wPad382) == (sizeof(void*) == 8 ? 1034 : 0x382));
+C_ASSERT(offsetof(CCountBox, m_dwBlinking) == (sizeof(void*) == 8 ? 1036 : 0x384));
+C_ASSERT(offsetof(CCountBox, m_dwHasBatteryUi) == (sizeof(void*) == 8 ? 1040 : 0x388));
+C_ASSERT(offsetof(CCountBox, m_dwBatteryActive) == (sizeof(void*) == 8 ? 1044 : 0x38C));
+C_ASSERT(offsetof(CCountBox, m_dwHasPowerIndicator) == (sizeof(void*) == 8 ? 1048 : 0x390));
+C_ASSERT(offsetof(CCountBox, m_nPowerValue) == (sizeof(void*) == 8 ? 1052 : 0x394));
+C_ASSERT(offsetof(CCountBox, m_nAnchorX) == (sizeof(void*) == 8 ? 1056 : 0x398));
+C_ASSERT(offsetof(CCountBox, m_nAnchorY) == (sizeof(void*) == 8 ? 1060 : 0x39C));
+C_ASSERT(offsetof(CCountBox, m_astrBatteryTexture) == (sizeof(void*) == 8 ? 1064 : 0x3A0));
 
 // 0x00EE7480: the CCountBox runtime-class record (defined in CCountBox.cpp).
 struct SGWndRuntimeClass;

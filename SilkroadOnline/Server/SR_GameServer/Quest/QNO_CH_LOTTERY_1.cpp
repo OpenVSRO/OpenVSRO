@@ -28,7 +28,7 @@ int CQNO_CH_LOTTERY_1::SetupConfig()
     m_pNPCList->m_dwFlags |= 1;
     m_pNPCList->m_nCount = 1;
     m_pNPCList->m_apszNPC[0] = "NPC_CH_LOTTERY";
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_LOTTERY_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_LOTTERY_QS";
     return 1;
 }
 
@@ -46,7 +46,7 @@ int CQNO_CH_LOTTERY_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     pPlayer->GetQuestData(m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 0)
     {
         if (pPlayer->GetQuestStatus(m_dwID) == 4)
@@ -95,7 +95,7 @@ int CQNO_CH_LOTTERY_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* 
                                      dwHandler);
     }
     case 2:
-        pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_CH_LOTTERY_1_08", 1, 0);
+        pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_QNO_CH_LOTTERY_1_08", 1, 0);
         pPlayer->TerminateMenu();
         return UpdateSpots(pPlayer, pNPC);
     case 10:

@@ -1,4 +1,5 @@
 #include "CRTModMtrl.h"
+#include "ModDataMtrl.h"
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
 #include "CCompoundObj.h" // the context model: its runtime geometries (slot 68 GetGeometryStorage)
 #include "CRTGeometry.h"  // a runtime geometry's material batches
@@ -6,9 +7,6 @@
 
 // The context object m_context08 points to (the CCompoundObj the modifier animates). Reserved04 reads a
 // "lighting disabled" byte at +0x1EC.
-struct MtrlContextFlags { BYTE _r00[0x1EC]; BYTE noLighting; };
-C_ASSERT(offsetof(MtrlContextFlags, noLighting) == 0x1EC);
-
 // The colour block Initialize copies from a batch: diffuse, ambient, specular, emissive (16 floats),
 // then the specular power.
 C_ASSERT(offsetof(SCRTGeometryBatchElem, field44)  == offsetof(SCRTGeometryBatchElem, diffuse) + 0x10);
@@ -19,45 +17,6 @@ C_ASSERT(offsetof(SCRTGeometryBatchElem, field64)  == offsetof(SCRTGeometryBatch
 struct ColorKey { unsigned key; float c1, c2, c3, c4; };   // 0x14 stride
 struct PowerKey { unsigned key; float value; };            // 0x08 stride
 
-// The animated material mesh subobject m_field04 points to.
-struct MtrlMeshView
-{
-    BYTE  _r00[0x14];
-    int   id;                 // +0x14  matched against the render-pass id
-    BYTE  _r18[0x0C];
-    int   period;             // +0x24  frame-advance period
-    int   flags;              // +0x28  bit0/1 colour target, bit2 two-sided
-    int   advanceMode;        // +0x2C  picks m_pAdvance[0..2]
-    BYTE  _r30[0x04];         // +0x30  colour keyframe vector proxy
-    const ColorKey* colorKeyFirst;  // +0x34
-    const ColorKey* colorKeyLast;   // +0x38
-    BYTE  _r3C[0x08];         // +0x3C  colour vector end-cap + power vector proxy (+0x40)
-    const PowerKey* powerKeyFirst;  // +0x44
-    const PowerKey* powerKeyLast;   // +0x48
-    BYTE  _r4C[0x04];         // +0x4C
-    int   lightingEnable;     // +0x50
-    int   fogBlock;           // +0x54
-    int   blendEnable;        // +0x58
-    int   alphaAnimEnable;    // +0x5C
-    BYTE  state19;            // +0x60
-    BYTE  state20;            // +0x61
-    BYTE  stageArg[6];        // +0x62..+0x67
-    BYTE  state24;            // +0x68
-    BYTE  state25;            // +0x69
-    BYTE  minAlpha;           // +0x6A
-    BYTE  maxAlpha;           // +0x6B
-    float alphaSpeed;         // +0x6C
-    int   zwriteMode;         // +0x70
-};
-C_ASSERT(offsetof(MtrlMeshView, period)        == 0x24);
-C_ASSERT(offsetof(MtrlMeshView, flags)         == 0x28);
-C_ASSERT(offsetof(MtrlMeshView, colorKeyFirst) == 0x34);
-C_ASSERT(offsetof(MtrlMeshView, powerKeyFirst) == 0x44);
-C_ASSERT(offsetof(MtrlMeshView, lightingEnable)== 0x50);
-C_ASSERT(offsetof(MtrlMeshView, state19)       == 0x60);
-C_ASSERT(offsetof(MtrlMeshView, alphaSpeed)    == 0x6C);
-C_ASSERT(offsetof(MtrlMeshView, zwriteMode)    == 0x70);
-
 // Output material block written by the render pass.
 struct MtrlMaterialOut
 {
@@ -67,7 +26,7 @@ struct MtrlMaterialOut
     BYTE  _r30[0x10];
     float power;         // +0x40
 };
-C_ASSERT(offsetof(MtrlMaterialOut, power) == 0x40);
+C_ASSERT(offsetof(MtrlMaterialOut, power) == 64);
 
 // 0xC81CB0
 CRTModMtrl::CRTModMtrl()
@@ -99,7 +58,7 @@ char* CRTModMtrl::GetNameStorage()
 }
 
 // 0xC82050 (vslot 1)
-int CRTModMtrl::Initialize(int param0C, int context08, int param10, int param04, int param14)
+int CRTModMtrl::Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14)
 {
     int result = CRTMod::Initialize(param0C, context08, param10, param04, param14);
     if (!result)
@@ -114,8 +73,8 @@ int CRTModMtrl::Initialize(int param0C, int context08, int param10, int param04,
         return 0;   // no geometry for this id
 
     const LVector<SCRTGeometryBatchElem*>::Type& batches = itGeometry->second->m_batches;
-    const MtrlMeshView* mesh = reinterpret_cast<const MtrlMeshView*>(m_field04);
-    DWORD dwMaterialId = (mesh->id != -1) ? (DWORD)mesh->id : 0;
+    const ModDataMtrl* mesh = reinterpret_cast<const ModDataMtrl*>(m_field04);
+    DWORD dwMaterialId = (mesh->m_word3 != -1) ? (DWORD)mesh->m_word3 : 0;
 
     for (LVector<SCRTGeometryBatchElem*>::Type::const_iterator it = batches.begin(); it != batches.end(); ++it)
     {
@@ -128,7 +87,7 @@ int CRTModMtrl::Initialize(int param0C, int context08, int param10, int param04,
         }
     }
 
-    m_alpha = static_cast<float>(mesh->minAlpha);
+    m_alpha = static_cast<float>(mesh->m_renderState.m_stateA);
     return 1;
 }
 
@@ -140,9 +99,9 @@ int CRTModMtrl::Reserved02(int deltaMs)
         return result;
 
     int dt = (deltaMs < 0) ? 0 : deltaMs;
-    const MtrlMeshView* mesh = reinterpret_cast<const MtrlMeshView*>(m_field04);
-    if (mesh->flags)
-        m_pAdvance[mesh->advanceMode](this, dt);
+    const ModDataMtrl* mesh = reinterpret_cast<const ModDataMtrl*>(m_field04);
+    if (mesh->m_flags && mesh->m_dw2C < 3)
+        m_pAdvance[mesh->m_dw2C](this, dt);
     UpdateAlpha(dt);
     return UpdateColorKeyframes(dt);
 }
@@ -150,23 +109,23 @@ int CRTModMtrl::Reserved02(int deltaMs)
 // 0xC81A60
 void CRTModMtrl::UpdateAlpha(int deltaMs)
 {
-    const MtrlMeshView* mesh = reinterpret_cast<const MtrlMeshView*>(m_field04);
-    if (!mesh->alphaAnimEnable)
+    const ModDataMtrl* mesh = reinterpret_cast<const ModDataMtrl*>(m_field04);
+    if (!mesh->m_dw5C)
         return;
 
     bool fadingDown = (m_alphaDir == 0);
     m_packedAlpha = static_cast<int>(static_cast<BYTE>(static_cast<int>(m_alpha))) << 24;
 
-    float step = mesh->alphaSpeed * static_cast<float>(deltaMs) * 0.01f;
+    float step = mesh->m_renderState.m_mipLodBias * static_cast<float>(deltaMs) * 0.01f;
     if (fadingDown)
         m_alpha = m_alpha - step;
     else
         m_alpha = step + m_alpha;
 
-    int lo = mesh->minAlpha;
+    int lo = mesh->m_renderState.m_stateA;
     if (static_cast<double>(lo) <= m_alpha)
     {
-        int hi = mesh->maxAlpha;
+        int hi = mesh->m_renderState.m_stateB;
         if (static_cast<double>(hi) < m_alpha)
         {
             m_alphaDir = 0;
@@ -184,18 +143,18 @@ void CRTModMtrl::UpdateAlpha(int deltaMs)
 int CRTModMtrl::UpdateColorKeyframes(int deltaMs)
 {
     (void)deltaMs;   // the original reads only the stored phase, not the delta
-    const MtrlMeshView* mesh = reinterpret_cast<const MtrlMeshView*>(m_field04);
-    int flags = mesh->flags;
+    const ModDataMtrl* mesh = reinterpret_cast<const ModDataMtrl*>(m_field04);
+    int flags = mesh->m_flags;
     int result = flags;
 
-    if ((flags & 3) != 0)
+    if ((flags & 3) != 0 && !mesh->m_layers.empty())
     {
         const ColorKey* lower = 0;
         const ColorKey* upper = 0;
-        const ColorKey* p = mesh->colorKeyFirst;
+        const ColorKey* p = reinterpret_cast<const ColorKey*>(mesh->m_layers.data());
         for (;;)
         {
-            if (p == mesh->colorKeyLast) { upper = lower; break; }
+            if (p == reinterpret_cast<const ColorKey*>(mesh->m_layers.data()) + mesh->m_layers.size()) { upper = lower; break; }
             if (static_cast<unsigned>(m_phase) < p->key) { upper = p; if (!lower) lower = p; break; }
             lower = p;
             ++p;
@@ -215,13 +174,13 @@ int CRTModMtrl::UpdateColorKeyframes(int deltaMs)
         if ((flags & 2) != 0) { m_colors[0] = r; m_colors[1] = g; m_colors[2]  = b; m_colors[3]  = a; }
     }
 
-    if ((flags & 4) != 0)
+    if ((flags & 4) != 0 && !mesh->m_texFrames.empty())
     {
         const PowerKey* lower = 0;
-        const PowerKey* upper = mesh->powerKeyFirst;
+        const PowerKey* upper = reinterpret_cast<const PowerKey*>(mesh->m_texFrames.data());
         for (;;)
         {
-            if (upper == mesh->powerKeyLast) { upper = lower; break; }
+            if (upper == reinterpret_cast<const PowerKey*>(mesh->m_texFrames.data()) + mesh->m_texFrames.size()) { upper = lower; break; }
             if (static_cast<unsigned>(m_phase) < upper->key) break;
             lower = upper;
             ++upper;
@@ -244,7 +203,7 @@ unsigned CRTModMtrl::FrameAdvanceWrap(CRTModMtrl* self, int dt)
 {
     self->m_phase += dt;
     unsigned result = self->m_phase;
-    unsigned period = static_cast<unsigned>(reinterpret_cast<const MtrlMeshView*>(self->m_field04)->period);
+    unsigned period = static_cast<unsigned>(reinterpret_cast<const ModDataMtrl*>(self->m_field04)->m_dw24);
     if (result >= period && period)
     {
         self->m_phase = result % period;
@@ -256,7 +215,7 @@ unsigned CRTModMtrl::FrameAdvanceWrap(CRTModMtrl* self, int dt)
 // 0xC81B80: ping-pong the frame phase (m_pAdvance[1]).
 unsigned CRTModMtrl::FrameAdvancePingPong(CRTModMtrl* self, int dt)
 {
-    unsigned period = static_cast<unsigned>(reinterpret_cast<const MtrlMeshView*>(self->m_field04)->period);
+    unsigned period = static_cast<unsigned>(reinterpret_cast<const ModDataMtrl*>(self->m_field04)->m_dw24);
     unsigned result;
     if (self->m_frameMode == 1)
     {
@@ -289,7 +248,7 @@ unsigned CRTModMtrl::FrameAdvancePingPong(CRTModMtrl* self, int dt)
 unsigned CRTModMtrl::FrameAdvanceClamp(CRTModMtrl* self, int dt)
 {
     unsigned result = self->m_phase;
-    unsigned period = static_cast<unsigned>(reinterpret_cast<const MtrlMeshView*>(self->m_field04)->period);
+    unsigned period = static_cast<unsigned>(reinterpret_cast<const ModDataMtrl*>(self->m_field04)->m_dw24);
     if (result < period)
     {
         result += dt;
@@ -303,47 +262,47 @@ unsigned CRTModMtrl::FrameAdvanceClamp(CRTModMtrl* self, int dt)
 }
 
 // 0xC821F0 (vslot 4)
-int CRTModMtrl::Reserved04(int id, int param2, int* pStateFlags)
+INT_PTR CRTModMtrl::Reserved04(int id, INT_PTR param2, int* pStateFlags)
 {
     int result = MeetsContextThreshold();
     if (!result)
         return result;
 
-    const MtrlMeshView* mesh = reinterpret_cast<const MtrlMeshView*>(m_field04);
-    result = mesh->id;
+    const ModDataMtrl* mesh = reinterpret_cast<const ModDataMtrl*>(m_field04);
+    result = mesh->m_word3;
     if (result != id)
         return result;
 
 
-    if (mesh->lightingEnable)
+    if (mesh->m_dw50)
     {
         g_RStateMgr.SetRenderState(D3DRS_ALPHATESTENABLE, 1);
-        g_RStateMgr.SetRenderState(D3DRS_ALPHAREF, mesh->state24);
-        g_RStateMgr.SetRenderState(D3DRS_ALPHAFUNC, mesh->state25);
+        g_RStateMgr.SetRenderState(D3DRS_ALPHAREF, mesh->m_renderState.m_alphaRef);
+        g_RStateMgr.SetRenderState(D3DRS_ALPHAFUNC, mesh->m_renderState.m_mipFilter);
     }
-    if (mesh->fogBlock)
+    if (mesh->m_dw54)
     {
         g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, 1);
-        g_RStateMgr.SetRenderState(D3DRS_SRCBLEND, mesh->state19);
-        g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, mesh->state20);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, mesh->stageArg[0]);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, mesh->stageArg[1]);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, mesh->stageArg[2]);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, mesh->stageArg[3]);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, mesh->stageArg[4]);
-        g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG2, mesh->stageArg[5]);
-        if (mesh->alphaAnimEnable)
+        g_RStateMgr.SetRenderState(D3DRS_SRCBLEND, mesh->m_renderState.m_srcBlend);
+        g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, mesh->m_renderState.m_dstBlend);
+        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, mesh->m_renderState.m_blendOp);
+        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, mesh->m_renderState.m_colorWrite);
+        g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, mesh->m_renderState.m_addrU);
+        g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, mesh->m_renderState.m_addrV);
+        g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, mesh->m_renderState.m_minFilter);
+        g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG2, mesh->m_renderState.m_magFilter);
+        if (mesh->m_dw5C)
             g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, m_packedAlpha);
     }
-    if (mesh->blendEnable)
+    if (mesh->m_dw58)
         g_RStateMgr.SetRenderState(D3DRS_ZWRITEENABLE, 0);
-    if ((mesh->flags & 4) != 0)
+    if ((mesh->m_flags & 4) != 0)
         g_RStateMgr.SetRenderState(D3DRS_SPECULARENABLE, 1);
-    if (mesh->zwriteMode == 1)
+    if (mesh->m_dw70 == 1)
         g_RStateMgr.SetRenderState(D3DRS_CULLMODE, 1);
 
-    const MtrlContextFlags* ctx = reinterpret_cast<const MtrlContextFlags*>(m_context08);
-    if (!ctx->noLighting)
+    const CCompoundObj* ctx = reinterpret_cast<const CCompoundObj*>(m_context08);
+    if (!ctx->m_movementEnabled)
     {
         float ambient[4];
         float light[4];
@@ -367,7 +326,7 @@ int CRTModMtrl::Reserved04(int id, int param2, int* pStateFlags)
         out->specular[1] = m_colors[9];
         out->specular[2] = m_colors[10];
         out->specular[3] = m_colors[11];
-        if ((mesh->flags & 1) != 0)
+        if ((mesh->m_flags & 1) != 0)
         {
             out->ambient[0] = out->diffuse[0];
             out->ambient[1] = out->diffuse[1];
@@ -378,29 +337,29 @@ int CRTModMtrl::Reserved04(int id, int param2, int* pStateFlags)
     }
 
     *pStateFlags |= 0x10000000u;
-    return reinterpret_cast<int>(pStateFlags);
+    return reinterpret_cast<INT_PTR>(pStateFlags);
 }
 
 // 0xC82450 (vslot 5)
-int CRTModMtrl::Reserved05(int id, int* /*pStateFlags*/)
+INT_PTR CRTModMtrl::Reserved05(int id, int* /*pStateFlags*/)
 {
     int result = MeetsContextThreshold();
     if (!result)
         return result;
 
-    const MtrlMeshView* mesh = reinterpret_cast<const MtrlMeshView*>(m_field04);
-    result = mesh->id;
+    const ModDataMtrl* mesh = reinterpret_cast<const ModDataMtrl*>(m_field04);
+    result = mesh->m_word3;
     if (result != id)
         return result;
 
 
-    if (mesh->lightingEnable)
+    if (mesh->m_dw50)
     {
         g_RStateMgr.SetRenderState(D3DRS_ALPHATESTENABLE, 0);
         g_RStateMgr.SetRenderState(D3DRS_ALPHAREF, 128);
         g_RStateMgr.SetRenderState(D3DRS_ALPHAFUNC, 7);
     }
-    if (mesh->fogBlock)
+    if (mesh->m_dw54)
     {
         g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
         g_RStateMgr.SetRenderState(D3DRS_SRCBLEND, 5);
@@ -412,11 +371,11 @@ int CRTModMtrl::Reserved05(int id, int* /*pStateFlags*/)
         g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, 2);
         result = g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG2, 0);
     }
-    if (mesh->blendEnable)
+    if (mesh->m_dw58)
         g_RStateMgr.SetRenderState(D3DRS_ZWRITEENABLE, 1);
-    if ((mesh->flags & 4) != 0)
+    if ((mesh->m_flags & 4) != 0)
         g_RStateMgr.SetRenderState(D3DRS_SPECULARENABLE, 0);
-    if (mesh->zwriteMode == 1)
+    if (mesh->m_dw70 == 1)
         g_RStateMgr.SetRenderState(D3DRS_CULLMODE, 3);
 
     return result;

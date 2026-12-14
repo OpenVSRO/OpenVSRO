@@ -80,12 +80,12 @@ private:
     CIFButtonPopup& operator=(const CIFButtonPopup&);   // not defined
 };
 
-C_ASSERT(offsetof(CIFButtonPopup, m_nNextButtonId)   == 0x380);
-C_ASSERT(offsetof(CIFButtonPopup, m_rcContent)       == 0x384);
-C_ASSERT(offsetof(CIFButtonPopup, m_nSelectedId)     == 0x394);
-C_ASSERT(offsetof(CIFButtonPopup, m_vecButtons)      == 0x398);
-C_ASSERT(offsetof(CIFButtonPopup, m_mapButtonValues) == 0x3A8);
-C_ASSERT(sizeof(CIFButtonPopup) == 0x3B4);
+C_ASSERT(offsetof(CIFButtonPopup, m_nNextButtonId) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFButtonPopup, m_rcContent) == (sizeof(void*) == 8 ? 1036 : 0x384));
+C_ASSERT(offsetof(CIFButtonPopup, m_nSelectedId) == (sizeof(void*) == 8 ? 1052 : 0x394));
+C_ASSERT(offsetof(CIFButtonPopup, m_vecButtons) == (sizeof(void*) == 8 ? 1056 : 0x398));
+C_ASSERT(offsetof(CIFButtonPopup, m_mapButtonValues) == (sizeof(void*) == 8 ? 1080 : 0x3A8));
+C_ASSERT(sizeof(CIFButtonPopup) == (sizeof(void*) == 8 ? 1096 : 0x3B4));
 
 // 0x00EE94B8: the CIFButtonPopup runtime-class record (defined in CIFButtonPopup.cpp).
 extern SGWndRuntimeClass g_CIFButtonPopupRuntimeClass;

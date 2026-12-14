@@ -27,6 +27,6 @@ struct SVScrollColumn
     CIFWnd*     pCurrentPage;   // +0x18 the shown page
 };
 
-C_ASSERT(offsetof(SVScrollColumn, mapPages)     == 0x0C);
-C_ASSERT(offsetof(SVScrollColumn, pCurrentPage) == 0x18);
-C_ASSERT(sizeof(SVScrollColumn) == 0x1C);
+C_ASSERT(offsetof(SVScrollColumn, mapPages) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(SVScrollColumn, pCurrentPage) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(sizeof(SVScrollColumn) == (sizeof(void*) == 8 ? 40 : 0x1C));

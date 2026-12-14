@@ -229,6 +229,28 @@ static IDirect3DTexture9* InitializeWaterBumpTexture(D3DFORMAT /*format*/)
 
     D3DSURFACE_DESC desc;
     pSource->GetLevelDesc(0, &desc);
+    // The gradient reader below requires one 32-bit pixel per sample, not DXT blocks.
+    if (desc.Format != D3DFMT_A8R8G8B8 && desc.Format != D3DFMT_X8R8G8B8)
+    {
+        IDirect3DTexture9* converted = NULL;
+        IDirect3DSurface9* sourceSurface = NULL;
+        IDirect3DSurface9* destinationSurface = NULL;
+        HRESULT result = g_RStateMgr.m_pDevice->CreateTexture(desc.Width, desc.Height, 1, 0,
+            D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &converted, NULL);
+        if (SUCCEEDED(result)) result = pSource->GetSurfaceLevel(0, &sourceSurface);
+        if (SUCCEEDED(result)) result = converted->GetSurfaceLevel(0, &destinationSurface);
+        if (SUCCEEDED(result)) result = D3DXLoadSurfaceFromSurface(destinationSurface, NULL, NULL,
+            sourceSurface, NULL, NULL, D3DX_FILTER_NONE, 0);
+        if (destinationSurface) destinationSurface->Release();
+        if (sourceSurface) sourceSurface->Release();
+        pSource->Release();
+        if (FAILED(result))
+        {
+            if (converted) converted->Release();
+            return NULL;
+        }
+        pSource = converted;
+    }
     if ( g_RStateMgr.m_pDevice->CreateTexture(desc.Width, desc.Height, 1, 0, D3DFMT_V8U8, D3DPOOL_MANAGED,
                                               &pBumpTexture, NULL) < 0 )
     {
@@ -237,9 +259,15 @@ static IDirect3DTexture9* InitializeWaterBumpTexture(D3DFORMAT /*format*/)
     }
 
     D3DLOCKED_RECT sourceRect;
-    pSource->LockRect(0, &sourceRect, NULL, 0);
+    if (FAILED(pSource->LockRect(0, &sourceRect, NULL, D3DLOCK_READONLY)))
+    {
+        pBumpTexture->Release(); pSource->Release(); return NULL;
+    }
     D3DLOCKED_RECT bumpRect;
-    pBumpTexture->LockRect(0, &bumpRect, NULL, 0);
+    if (FAILED(pBumpTexture->LockRect(0, &bumpRect, NULL, 0)))
+    {
+        pSource->UnlockRect(0); pBumpTexture->Release(); pSource->Release(); return NULL;
+    }
     const BYTE* pSourceBits = static_cast<const BYTE*>(sourceRect.pBits);
     BYTE* pBumpRow = static_cast<BYTE*>(bumpRect.pBits);
     const UINT nWidth = desc.Width;
@@ -752,9 +780,9 @@ int SWorld::UpdateWorld(SGFXCamera* pCamera)
 
     // A new generation: the fades and the animations of the objects around.
     DWORD dwGeneration = ++m_nTextureLodGeneration;
-    typedef fast_set<DWORD>::SNode RegionNode;
+    typedef fast_set<DWORD_PTR>::SNode RegionNode;
     for ( RegionNode* pNode = s_setSortedRegions.First(); pNode != s_setSortedRegions.End();
-          pNode = fast_set<DWORD>::Next(pNode) )
+          pNode = fast_set<DWORD_PTR>::Next(pNode) )
     {
         SRegionCache* pRegion = reinterpret_cast<SRegionCache*>(pNode->key);
         for ( LHashMap<DWORD, SIsBig*>::Type::iterator it = pRegion->mapLargeObjects.begin();
@@ -1135,8 +1163,7 @@ namespace
     // flare draws, F5).
     const float s_afQuadTexCoord[8] = { 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f };
 
-    // A water quad vertex of the surface seen from above (D3DFVF_XYZ | D3DFVF_TEX3, 28-byte stride:
-    // the third coordinate set is never sampled).
+    // Two texture coordinate sets match the 28-byte water vertex stride.
     struct SWaterVertex
     {
         D3DXVECTOR3 vPosition;
@@ -1441,6 +1468,7 @@ void SWorld::RenderTerrainPasses()
 // 0xA2DF70
 void SWorld::DrawWaterSurfaces()
 {
+    g_RStateMgr.SetVertexShader(NULL);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_CURRENT);
@@ -1521,7 +1549,7 @@ void SWorld::DrawWaterSurfaces()
                 g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
                 g_RStateMgr.SetTextureStageState(2, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
                 g_RStateMgr.SetTextureStageState(2, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-                g_RStateMgr.SetFVF(D3DFVF_XYZ | D3DFVF_TEX3);
+                g_RStateMgr.SetFVF(D3DFVF_XYZ | D3DFVF_TEX2);
 
                 // The four corners: the quad's own coordinates, then the shared corner table.
                 SWaterVertex aVertex[4];
@@ -2607,9 +2635,9 @@ void SWorld::DrawDungeonWorld()
                     SLight* pNearest = pObjectBlock->FindNearestLight(&pObject->m_vLocalPos, NULL);
                     // The model keeps the light as its auxiliary value.
                     if ( pNearest )
-                        pModel->SetAuxiliaryValue(reinterpret_cast<int>(pNearest->pLight));
+                        pModel->SetAuxiliaryValue(pNearest->pLight);
                     else
-                        pModel->SetAuxiliaryValue(reinterpret_cast<int>(m_pDungeon->GetLight()));
+                        pModel->SetAuxiliaryValue(m_pDungeon->GetLight());
                 }
             }
             pObject->Render();
@@ -2689,9 +2717,9 @@ void SWorld::RenderVisibleObjects()
     CFrustum* pFrustum = m_apFrustum[FRUSTUM_FIELD];
 
     // The large objects of the sorted regions.
-    typedef fast_set<DWORD>::SNode RegionNode;
+    typedef fast_set<DWORD_PTR>::SNode RegionNode;
     for ( RegionNode* pNode = s_setSortedRegions.First(); pNode != s_setSortedRegions.End();
-          pNode = fast_set<DWORD>::Next(pNode) )
+          pNode = fast_set<DWORD_PTR>::Next(pNode) )
     {
         SRegionCache* pRegion = reinterpret_cast<SRegionCache*>(pNode->key);
         for ( LHashMap<DWORD, SIsBig*>::Type::iterator it = pRegion->mapLargeObjects.begin();
@@ -4195,10 +4223,8 @@ namespace
 
 // slot 30 (0xA142B0; the last argument is not read): the point of the visible world the segment
 // pStart -> pEnd hits nearest to pStart, into *pHit. In a dungeon the current dungeon block's own test
-// (CRTDunBlock slot 10). In the field, the nearest (at most 10) visible blocks whose horizon quads were
-// drawn and whose box the segment crosses: their cell's map objects (each tested once per call: the
-// segment taken into the model's frame, CCompoundObj::TestGeometryIntersection), their plain water
-// (type 1) and their 16x16 terrain cells, two triangles each. False when nothing is hit.
+// (CRTDunBlock slot 10). Outdoors, check map objects independently of terrain height,
+// then test water and terrain in the nearest visible blocks. Keep the closest hit.
 bool SWorld::IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd, D3DXVECTOR3* pHit,
                                    int /*nUnused*/)
 {
@@ -4215,10 +4241,17 @@ bool SWorld::IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3*
 
     ++m_dwIntersectStamp;
     float fBestDistanceSq = kNoIntersection;
-    for ( int nBlock = 0; nBlock < m_nSortedBlocks && nBlock < kIntersectBlockCount; ++nBlock )
+
+    // A building can extend above the terrain box of any cell it occupies. The same
+    // gate in Jangan spans cells with very different height limits. Use the segment's
+    // XZ extent for object candidates, even if the ground is outside the view frustum.
+    for ( int i = 0; i < m_nVisibleBlocks; ++i )
     {
-        SBlockCache* pBlock = m_ppSortedBlocks[nBlock];
-        if ( !pBlock->bHorizonTested || !reinterpret_cast<const SCompoundBounds*>(pBlock->GetWorldAabb())->IntersectsSegment(pStart, pEnd) )
+        SBlockCache* pBlock = m_ppVisibleBlocks[i];
+        if ( (pStart->x < pBlock->vWorldMin.x && pEnd->x < pBlock->vWorldMin.x) ||
+             (pStart->x > pBlock->vWorldMax.x && pEnd->x > pBlock->vWorldMax.x) ||
+             (pStart->z < pBlock->vWorldMin.z && pEnd->z < pBlock->vWorldMin.z) ||
+             (pStart->z > pBlock->vWorldMax.z && pEnd->z > pBlock->vWorldMax.z) )
             continue;
 
         // The map objects of the block's cell (the cell's other blocks share them: the stamp).
@@ -4247,9 +4280,9 @@ bool SWorld::IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3*
             D3DXVec3TransformCoord(&vLocalEnd, &vEndOffset, &matInverse);
             SSegmentHit localHit;                                                 // 0xBBDF60
             // The slot's neutral int arguments are the two vectors and the hit.
-            if ( !pObject->pResource->TestGeometryIntersection(reinterpret_cast<int>(&vLocalStart),
-                                                               reinterpret_cast<int>(&vLocalEnd),
-                                                               reinterpret_cast<int>(&localHit)) )
+            if ( !pObject->pResource->TestGeometryIntersection(reinterpret_cast<INT_PTR>(&vLocalStart),
+                                                               reinterpret_cast<INT_PTR>(&vLocalEnd),
+                                                               reinterpret_cast<INT_PTR>(&localHit)) )
                 continue;
             D3DXVECTOR3 vHit;
             D3DXVec3TransformCoord(&vHit, &localHit.point, &matRotation);
@@ -4261,6 +4294,13 @@ bool SWorld::IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3*
                 *pHit = vHit;
             }
         }
+    }
+
+    for ( int nBlock = 0; nBlock < m_nSortedBlocks && nBlock < kIntersectBlockCount; ++nBlock )
+    {
+        SBlockCache* pBlock = m_ppSortedBlocks[nBlock];
+        if ( !pBlock->bHorizonTested || !reinterpret_cast<const SCompoundBounds*>(pBlock->GetWorldAabb())->IntersectsSegment(pStart, pEnd) )
+            continue;
 
         D3DXVECTOR3 aQuad[4];
         D3DXVECTOR3 vHit;
@@ -5950,7 +5990,7 @@ void SWorld::ClearObjectCaches()
 // 0xD7D180 / 0xD7D1C0 / 0xD7D160 / 0xD7D1A0)
 fast_set<DWORD>                     SWorld::s_setVisibleCells;
 fast_multi_map<DWORD, SBlockCache*> SWorld::s_mapBlocksByDistance;
-fast_set<DWORD>                     SWorld::s_setSortedRegions;
+fast_set<DWORD_PTR>                 SWorld::s_setSortedRegions;
 fast_set<WORD>                      SWorld::s_setTerrainLayerKeys;
 
 // 0x0110951C: the view pyramid of the last CollectVisibleWorldBlocks: the eye, then the far corners
@@ -6127,12 +6167,12 @@ void SWorld::PrepareVisibleBlocks()
     {
         SBlockCache* pBlock = pNode->value;
         m_ppSortedBlocks[m_nSortedBlocks++] = pBlock;
-        s_setSortedRegions.InsertKey(reinterpret_cast<DWORD>(pBlock->pRegion));
+        s_setSortedRegions.InsertKey(reinterpret_cast<DWORD_PTR>(pBlock->pRegion));
     }
 
-    typedef fast_set<DWORD>::SNode RegionNode;
+    typedef fast_set<DWORD_PTR>::SNode RegionNode;
     for ( RegionNode* pNode = s_setSortedRegions.First(); pNode != s_setSortedRegions.End();
-          pNode = fast_set<DWORD>::Next(pNode) )
+          pNode = fast_set<DWORD_PTR>::Next(pNode) )
         reinterpret_cast<SRegionCache*>(pNode->key)->LoadTerrainTexture(m_dwObjectContext);
 
     for ( int i = 0; i < m_nTerrainBlocks; ++i )
@@ -6153,7 +6193,7 @@ void SWorld::PrepareVisibleBlocks()
     }
 
     for ( RegionNode* pNode = s_setSortedRegions.First(); pNode != s_setSortedRegions.End();
-          pNode = fast_set<DWORD>::Next(pNode) )
+          pNode = fast_set<DWORD_PTR>::Next(pNode) )
         reinterpret_cast<SRegionCache*>(pNode->key)->PrepareRegionObjects();
 }
 

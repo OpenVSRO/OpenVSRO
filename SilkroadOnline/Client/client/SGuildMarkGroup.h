@@ -69,9 +69,9 @@ private:
 };
 
 C_ASSERT(offsetof(SGuildMarkGroup, pFrameTex)  == 0x08);
-C_ASSERT(offsetof(SGuildMarkGroup, frameQuad)  == 0x14);
-C_ASSERT(offsetof(SGuildMarkGroup, ptMap)      == 0x74);
-C_ASSERT(offsetof(SGuildMarkGroup, wRegion)    == 0x7C);
-C_ASSERT(offsetof(SGuildMarkGroup, vWorldPos)  == 0x80);
-C_ASSERT(offsetof(SGuildMarkGroup, vecIcons)   == 0x90);
-C_ASSERT(sizeof(SGuildMarkGroup) == 0xA0);
+C_ASSERT(offsetof(SGuildMarkGroup, frameQuad) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SGuildMarkGroup, ptMap) == (sizeof(void*) == 8 ? 128 : 0x74));
+C_ASSERT(offsetof(SGuildMarkGroup, wRegion) == (sizeof(void*) == 8 ? 136 : 0x7C));
+C_ASSERT(offsetof(SGuildMarkGroup, vWorldPos) == (sizeof(void*) == 8 ? 140 : 0x80));
+C_ASSERT(offsetof(SGuildMarkGroup, vecIcons) == (sizeof(void*) == 8 ? 160 : 0x90));
+C_ASSERT(sizeof(SGuildMarkGroup) == (sizeof(void*) == 8 ? 184 : 0xA0));

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <list>
+#include <vector>
 #include <string>
 
 #include "BSLib/DB/Database.h"
@@ -11,6 +12,8 @@
 #include "SR_GameServer/GStorageOP.h"
 
 class CGObjPC;
+class CGStorage;
+class CGItem;
 
 // What an AQ_CharDataLoader loads (+0x28).
 enum
@@ -36,6 +39,8 @@ enum
 
 // AQ_CharDataLoader (vftable 0xAE3510): loads the data of a character from the shard database
 // (the lobby: the login; the chest, COS, memo and guild chest requests of a player).
+class CGObjNPCNPC;
+
 class AQ_CharDataLoader : public AQ_Base
 {
     AQ_JOB_PARTS(AQ_CharDataLoader)
@@ -60,7 +65,7 @@ public:
 
     // sub_43D140 (JID in ebx, job in esi, __stdcall): asserts JID and character ID; character
     // data still held is asserted and released first.
-    void Init(DWORD dwJID, DWORD dwCharID, int nTarget, DWORD dw34);
+    void Init(DWORD dwJID, DWORD dwCharID, int nTarget, CGObjNPCNPC* pRequestNPC);
 
     // sub_43E770 (list in ecx, job in edx, __stdcall): the COS of the summon items of the
     // inventory (added to the COS of pCOSList, NULL for none) become the entries of
@@ -72,7 +77,7 @@ public:
     int             m_nTarget;          // +28 CHAR_DATA_LOAD_*
     DWORD           m_dwJID;            // +2C
     DWORD           m_dwCharID;         // +30
-    DWORD           m_dw34;             // +34
+    CGObjNPCNPC*    m_pRequestNPC;             // +34
     DWORD           m_dwShardID;        // +38 the guild chest load
     DWORD           m_dw3C;             // +3C
     PCData          m_Data;             // +40
@@ -84,15 +89,15 @@ C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_nTarget) == (sizeof(void*) == 8 ? 56 
 
 C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_dwJID) == (sizeof(void*) == 8 ? 60 : 0x2C));
 
-C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_dwShardID) == (sizeof(void*) == 8 ? 72 : 0x38));
+C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_dwShardID) == (sizeof(void*) == 8 ? 80 : 0x38));
 
-C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_Data) == (sizeof(void*) == 8 ? 80 : 0x40));
+C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_Data) == (sizeof(void*) == 8 ? 88 : 0x40));
 
-C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_listMemo) == (sizeof(void*) == 8 ? 416 : 0x130));
+C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_listMemo) == (sizeof(void*) == 8 ? 424 : 0x130));
 
-C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_listBlocked) == (sizeof(void*) == 8 ? 432 : 0x13C));
+C_ASSERT(FIELD_OFFSET(AQ_CharDataLoader, m_listBlocked) == (sizeof(void*) == 8 ? 440 : 0x13C));
 
-C_ASSERT(sizeof(AQ_CharDataLoader) == (sizeof(void*) == 8 ? 448 : 0x148));
+C_ASSERT(sizeof(AQ_CharDataLoader) == (sizeof(void*) == 8 ? 456 : 0x148));
 
 AQ_JOB_POOL_DECL(AQ_CharDataLoader);
 
@@ -175,10 +180,11 @@ struct TRADE_SIDE
     // (the result of the last loop compare).
     bool CopyTo(TRADE_SIDE* pDest) const;
     // sub_47EF00 (__stdcall; CTradeMgr::SendSideItems): the ID, the item count (BYTE) and per
-    // item of the list (found by its DBID in the inventory of the side's player, asserted) the
+    // item of the list (resolved by DBID before either player is notified) the
     // inventory slot (only with bWithSlot), the index and the item (mode 1), through the
     // shared stream g_PCDataStream.
-    void WriteItems(CMsg* pMsg, BOOL bWithSlot) const;
+    void WriteItems(CMsg* pMsg, BOOL bWithSlot, CGStorage* pInventory,
+                    const std::vector<CGItem*>& items) const;
 
     DWORD           dwID;       // +00
     std::string     strName;    // +04
@@ -215,6 +221,4 @@ class CFMarketManager;
 // Provided by the storage part
 
 class CGObjChar;
-
-class CGItem;
 

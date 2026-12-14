@@ -33,7 +33,7 @@ struct stAbsorptionParticle
     STrajectory          trajectory;    // +0x08 (position +0x14, target +0x20)
     DWORD                dwTargetGID;   // +0x3C 0: fly to the local character
 };
-C_ASSERT(offsetof(stAbsorptionParticle, pEffect)     == 0x04);
-C_ASSERT(offsetof(stAbsorptionParticle, trajectory)  == 0x08);
-C_ASSERT(offsetof(stAbsorptionParticle, dwTargetGID) == 0x3C);
-C_ASSERT(sizeof(stAbsorptionParticle) == 0x40);
+C_ASSERT(offsetof(stAbsorptionParticle, pEffect)     == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(stAbsorptionParticle, trajectory)  == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(stAbsorptionParticle, dwTargetGID) == (sizeof(void*) == 8 ? 68 : 0x3C));
+C_ASSERT(sizeof(stAbsorptionParticle) == (sizeof(void*) == 8 ? 72 : 0x40));

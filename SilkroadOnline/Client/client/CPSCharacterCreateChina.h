@@ -188,15 +188,15 @@ private:
 // 0x00EED8B4: the CPSCharacterCreateChina runtime-class record (defined in CPSCharacterCreateChina.cpp).
 extern SGWndRuntimeClass g_CPSCharacterCreateChinaRuntimeClass;
 
-C_ASSERT(sizeof(CPSCharacterCreateChina::SSliderSlot) == 0x0C);
+C_ASSERT(sizeof(CPSCharacterCreateChina::SSliderSlot) == (sizeof(void*) == 8 ? 16 : 0x0C));
 C_ASSERT(offsetof(CPSCharacterCreateChina::SSliderNotify, nPos) == 0x0C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_vecSliders)         == 0x10C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_customInfo)         == 0x11C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_pPreview)           == 0x21C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_fYaw)               == 0x220);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_bZoomedIn)          == 0x228);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_previewCamera)      == 0x22C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_vZoomTarget)        == 0x344);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_nDescriptionMode)   == 0x350);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_bCreateConfirmed)   == 0x355);
-C_ASSERT(sizeof(CPSCharacterCreateChina)                         == 0x358);
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_vecSliders) == (sizeof(void*) == 8 ? 352 : 0x10C));
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_customInfo) == (sizeof(void*) == 8 ? 376 : 0x11C));
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_pPreview) == (sizeof(void*) == 8 ? 744 : 0x21C));
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_fYaw) == (sizeof(void*) == 8 ? 752 : 0x220));
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_bZoomedIn) == (sizeof(void*) == 8 ? 760 : 0x228));
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_previewCamera) == (sizeof(void*) == 8 ? 768 : 0x22C));
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_vZoomTarget) == (sizeof(void*) == 8 ? 1152 : 0x344));
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_nDescriptionMode) == (sizeof(void*) == 8 ? 1164 : 0x350));
+C_ASSERT(offsetof(CPSCharacterCreateChina, m_bCreateConfirmed) == (sizeof(void*) == 8 ? 1169 : 0x355));
+C_ASSERT(sizeof(CPSCharacterCreateChina) == (sizeof(void*) == 8 ? 1176 : 0x358));

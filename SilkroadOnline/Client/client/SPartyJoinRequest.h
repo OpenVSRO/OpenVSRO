@@ -50,6 +50,6 @@ struct SPartyJoinRequest
     SPartyMemberPacket  member;         // +0x10 the applicant
 };
 
-C_ASSERT(sizeof(SPartyJoinRequest) == 0x74);
+C_ASSERT(sizeof(SPartyJoinRequest) == (sizeof(void*) == 8 ? 128 : 0x74));
 C_ASSERT(offsetof(SPartyJoinRequest, byObjectKind) == 0x0C);
 C_ASSERT(offsetof(SPartyJoinRequest, member)       == 0x10);

@@ -38,9 +38,9 @@ const char* const s_aapszTalk[QSP_POTION2_NPC_COUNT][5] =
 // The player handlers of the events 4, 9 and 21.
 void RegisterPlayerHandlers(IGObj* pObj, DWORD dwQuestID, sQuestPlayerHandlers* pHandlers)
 {
-    pHandlers->m_dwEvent04 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 4);
-    pHandlers->m_dwEvent09 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 9);
-    pHandlers->m_dwEvent21 = (DWORD)(DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 21);
+    pHandlers->m_dwEvent04 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 4);
+    pHandlers->m_dwEvent09 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 9);
+    pHandlers->m_dwEvent21 = (DWORD_PTR)pObj->RegisterEventHandler(1, dwQuestID, 21);
 }
 
 void UnregisterPlayerHandlers(IGObj* pObj, DWORD dwQuestID)
@@ -56,22 +56,22 @@ void UnregisterPlayerHandlers(IGObj* pObj, DWORD dwQuestID)
 // sub_88CBF0. DelItem_EXT writes its result into the checked WORD.
 BOOL QSP_DeleteItemCount(int nCount, IGObj* pObj, const char* pszCodeName)
 {
-    DWORD dwChecked = 0;
+    WORD dwChecked = 0;
     while (nCount > 0)
     {
-        int nStack = pObj->InquireSameItem(0, (DWORD)(DWORD_PTR)pszCodeName, 1, (DWORD)-1, 1);
+        int nStack = pObj->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszCodeName, 1, (DWORD)-1, 1);
         if (!nStack)
             return FALSE;
-        int nSlot = pObj->InquireSameItem(0, (DWORD)(DWORD_PTR)pszCodeName, 0, (DWORD)-1, 1);
+        int nSlot = pObj->InquireSameItem(0, (DWORD_PTR)(DWORD_PTR)pszCodeName, 0, (DWORD)-1, 1);
         if (nCount < nStack)
         {
-            pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, (DWORD)(DWORD_PTR)&dwChecked, 0, 0);
+            pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nCount, &dwChecked, 0, 0);
             if ((WORD)dwChecked == 1)
                 return TRUE;
             BSAssertFail();
             return FALSE;
         }
-        pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nStack, (DWORD)(DWORD_PTR)&dwChecked, 0, 0);
+        pObj->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nStack, &dwChecked, 0, 0);
         if ((WORD)dwChecked != 1)
         {
             BSAssertFail();
@@ -92,7 +92,7 @@ CQSP_ALL_POTION_2::CQSP_ALL_POTION_2(const char* pszCodeName)
 }
 
 // sub_88CDD0
-DWORD CQSP_ALL_POTION_2::GetTalkHandler(IGObj* pNPC)
+DWORD_PTR CQSP_ALL_POTION_2::GetTalkHandler(IGObj* pNPC)
 {
     for (int i = 0; i < QSP_POTION2_NPC_COUNT; ++i)
     {
@@ -132,15 +132,15 @@ int CQSP_ALL_POTION_2::Slot17()
         const char* pszNPC = g_apszQSPPotionNPC[QSP_POTION2_NPC_FIRST + i];
         CGObjChar* pChar = g_pEventGameServer->FindNPCByCodeName(pszNPC);
         m_apNPC[i] = pChar;
-        DWORD* pHandler = m_aadwHandler[i];
+        DWORD_PTR* pHandler = m_aadwHandler[i];
         pHandler[0] = 0;
         pHandler[1] = 0;
         if (!pChar)
             continue;
         IGObj* pNPC = pChar;
-        pHandler[0] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 18);
-        pHandler[1] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
-        pHandler[2] = (DWORD)(DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
+        pHandler[0] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 18);
+        pHandler[1] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 1);
+        pHandler[2] = (DWORD_PTR)pNPC->RegisterEventHandler(1, m_dwID, 11);
         RegisterAtNPC(pszNPC);
     }
     return LoadReward(m_dwID, this) != 0;
@@ -171,7 +171,7 @@ void CQSP_ALL_POTION_2::SendNpcIDs(IGObj* pObj)
 
 // vf02. The objects of the events: 1 / 11 / 18 (NPC, player), 4 (player, monster), 5 (-,
 // player), 6 (monster, player), 8 / 9 / 21 (player). Every talk needs level 20.
-int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer)
+int CQSP_ALL_POTION_2::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer)
 {
     IGObj* pArg1 = (IGObj*)(DWORD_PTR)dwArg1;
     IGObj* pArg4 = (IGObj*)(DWORD_PTR)dwPlayer;
@@ -239,12 +239,9 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
                 if (nHeld + nUnits > 30)
                     nGive = 30 - nHeld;
             }
-            // BUG(GS-3711): ten herbs per unit are deleted even when the 30 cap gives fewer
-            // potions, and the potions are added with AddItem_EXT's dry-run mode (argument 7 = 1):
-            // the herbs are taken and no potion is given (with a potion stack to merge into, the
-            // dry run fails and the talk shows the failure page after the herbs are gone).
+            // GS-3711: both operations validate only the capped exchange here.
             BOOL bOk = TRUE;
-            int nDelete = 10 * nUnits;
+            int nDelete = 10 * nGive;
             DWORD dwCursor = 0;
             while (nDelete > 0)
             {
@@ -259,8 +256,12 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
                 DWORD dwResult = 0;
                 if (nStack > nDelete)
                 {
-                    pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nDelete, (DWORD)(DWORD_PTR)&dwResult,
+                    {
+                        WORD wDeleteResult1 = 0;
+                        pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nDelete, &wDeleteResult1,
                                          0, 1);
+                        dwResult = wDeleteResult1;
+                    }
                     if ((WORD)dwResult != 1)
                     {
                         bOk = FALSE;
@@ -270,8 +271,12 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
                 }
                 else
                 {
-                    pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nStack, (DWORD)(DWORD_PTR)&dwResult,
+                    {
+                        WORD wDeleteResult2 = 0;
+                        pPlayer->DelItem_EXT(0, (DWORD)nSlot, (DWORD)nStack, &wDeleteResult2,
                                          0, 1);
+                        dwResult = wDeleteResult2;
+                    }
                     if ((WORD)dwResult != 1)
                     {
                         bOk = FALSE;
@@ -296,8 +301,8 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
                                 GetTalkHandler(pNPC));
             }
             pCtx->m_dwPage = 4;
-            DWORD dwHandler = GetTalkHandler(pNPC);
-            return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)GetTalkText(pNPC, 3),
+            DWORD_PTR dwHandler = GetTalkHandler(pNPC);
+            return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)GetTalkText(pNPC, 3),
                                              dwHandler);
         }
         case 1:
@@ -417,9 +422,8 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
     {
         if (!m_pReward)
             return 0;
-        // BUG(GS-2455): the chosen reward item is looked up by the quest ID (find, 0x5A2090), as
-        // in QNO_WC_PRIEST3_1 and CQSP_ALL_POTION_3.
-        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(m_dwID);
+        // GS-2455: event 60 supplies the selected item ID in dwKind.
+        sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(dwKind);
         if (it == m_pReward->m_mapItem.end())
             return 1;   // eax: the iterator compare's TRUE
         sQuestRewardItem* pItem = it->second;
@@ -428,8 +432,10 @@ int CQSP_ALL_POTION_2::RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWO
         return (int)(DWORD_PTR)pItem;
     }
     default:
-        // eax: dwEvent - 1 (its low byte is returned).
-        return (int)(dwEvent - 1);
+        // For events 1..60, AL holds the default dispatch index from 0x88DAE8.
+        if (dwEvent - 1 > 0x3B)
+            return (int)(dwEvent - 1);
+        return 9;
     }
 }
 
@@ -440,7 +446,7 @@ int CQSP_ALL_POTION_2::OnAccepted(CGObjPC* pPC)
     BYTE byStatus = pObj->GetQuestStatus(m_dwID);
     if (byStatus != 1)
         return byStatus;
-    int nData = pObj->GetQuestData(m_dwID);
+    INT_PTR nData = pObj->GetQuestData(m_dwID);
     if (!nData)
         return 0;
     RegisterPlayerHandlers(pObj, m_dwID, GetPlayerHandlers(pObj, m_dwID));
@@ -486,26 +492,24 @@ int CQSP_ALL_POTION_2::DropQuest(IGObj* pPlayer)
 // sub_88DDE0
 int CQSP_ALL_POTION_2::UpdateContents(IGObj* pPlayer, DWORD dwArg)
 {
-    int nData = pPlayer->GetQuestData(m_dwID);
+    INT_PTR nData = pPlayer->GetQuestData(m_dwID);
     if (!nData)
         return 0;
     BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
     if (byStatus != 1)
         return byStatus;
     int nCount = InquireItem(pPlayer, s_pszHerb, 2, (DWORD)-1);
-    return pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD)(DWORD_PTR)"SN_CON_QSP_ALL_POTION_2",
+    return pPlayer->UpdateQuestContentsString(m_dwID, 1, (DWORD_PTR)(DWORD_PTR)"SN_CON_QSP_ALL_POTION_2",
                                               1, (DWORD)nCount, 0, 0, 1, dwArg);
 }
 
 // sub_88DE50
 int CQSP_ALL_POTION_2::LoadReward(DWORD dwQuestID, CQSP_ALL_POTION_2* pQuest)
 {
-    return LoadRewardGroups(dwQuestID, pQuest->m_pReward);
+    return LoadRewardGroups(dwQuestID, pQuest->m_pReward, true);
 }
 
-// sub_88E330. Group 0 is looked up with find (0x5A2090, named STL_tree_LowerBound_3 in the
-// database). BUG(GS-3712): LoadRewardGroups (sub_88DE50) skips group 0, so the group is never
-// there and the exchange of talk page 4 always fails (the quest is never closed there).
+// GS-3712: page 4 exchanges group 0, explicitly included by LoadReward.
 int CQSP_ALL_POTION_2::ExchangeGroupItems(IGObj* pPlayer)
 {
     if (!m_pReward)
@@ -513,6 +517,7 @@ int CQSP_ALL_POTION_2::ExchangeGroupItems(IGObj* pPlayer)
     sQuestReward::GroupMap::iterator it = m_pReward->m_mapGroup.find(0);
     if (it == m_pReward->m_mapGroup.end())
         return 0;
+    bool bExchanged = false;
     std::vector<sQuestRewardGroupItem*>* pVec = it->second;
     for (std::vector<sQuestRewardGroupItem*>::iterator itItem = pVec->begin();
          itItem != pVec->end(); ++itItem)
@@ -529,48 +534,54 @@ int CQSP_ALL_POTION_2::ExchangeGroupItems(IGObj* pPlayer)
         const char* pszItem = pRef->CodeName128.c_str();
         int nMaxStack = pRef->MaxStack;
         int nPerUnit = (int)pItem->m_dw1C;
+        if (nPerUnit <= 0 || nMaxStack <= 0)
+            return 0;
         int nUnits = InquireItem(pPlayer, pszCodeName, 2, (DWORD)-1) / nPerUnit;
         int nHeld = InquireItem(pPlayer, s_pszPotion1, 2, (DWORD)-1);
         if (nUnits >= 30 - nHeld)
             nUnits = 30 - nHeld;
-        int nStacks = nUnits / nMaxStack;
-        int nRest = nUnits % nMaxStack;
-        for (int i = 0; i < nStacks; ++i)
+        if (nUnits <= 0)
+            continue;
+        while (nUnits > 0)
         {
-            DWORD dwSlot;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+            int nStack = nUnits < nMaxStack ? nUnits : nMaxStack;
+            if (!QSP_ExchangePotionStack(pPlayer, pszCodeName, nStack * nPerUnit,
+                                         pszItem, nStack, pszRentCodeName))
                 return 0;
-            QSP_DeleteItemCount(nMaxStack * nPerUnit, pPlayer, pszCodeName);
-            if (!QSP_GivePotionItem(nMaxStack, pPlayer, pszItem, pszRentCodeName))
-                return 0;
+            nUnits -= nStack;
         }
-        if (nRest)
-        {
-            DWORD dwSlot;
-            if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
-                return 0;
-            QSP_DeleteItemCount(nPerUnit * nRest, pPlayer, pszCodeName);
-            if (!QSP_GivePotionItem(nRest, pPlayer, pszItem, pszRentCodeName))
-                return 0;
-        }
+        bExchanged = true;
     }
-    return 1;
+    return bExchanged ? 1 : 0;
 }
 
-// sub_88E5A0 (C137; count in ebx, player in edi, code name and rent code name pushed): CBasicQuest::
-// GiveItem's code (vf99) without the test flag: AddItem_EXT with the rent code name only when it
-// is a known binding option entry; 1 on the WORD result 1, else logged and 0. The result slot
-// is the stack slot of the code name argument (its low WORD is read when AddItem_EXT does not
-// write it).
+// Validate the actual configured output before consuming any inputs for this stack.
+// AddItem_EXT mode 1 checks the reference, binding and free slot without creating an item.
+BOOL QSP_ExchangePotionStack(IGObj* pPlayer, const char* pszInput, int nInput,
+                             const char* pszOutput, int nOutput, const char* pszRentCodeName)
+{
+    DWORD dwSlot = 0;
+    if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlot))
+        return FALSE;
+    DWORD dwResult = 0;
+    int nRent = GetSingleton_CGameReferenceData()->FindRentItem(pszRentCodeName)
+        ? (int)(DWORD_PTR)pszRentCodeName : 0;
+    pPlayer->AddItem_EXT(0, pszOutput, nOutput, &dwResult, 0, 0, 1, 0, 0, 1, 0, nRent);
+    if ((WORD)dwResult != 1 || !QSP_DeleteItemCount(nInput, pPlayer, pszInput))
+        return FALSE;
+    return QSP_GivePotionItem(nOutput, pPlayer, pszOutput, pszRentCodeName);
+}
+
+// sub_88E5A0
 int QSP_GivePotionItem(int nCount, IGObj* pPlayer, const char* pszCodeName,
                        const char* pszRentCodeName)
 {
-    DWORD dwResult = (DWORD)(DWORD_PTR)pszCodeName;
+    DWORD dwResult = 0;
     if (!GetSingleton_CGameReferenceData()->FindRentItem(pszRentCodeName))
         pPlayer->AddItem_EXT(0, pszCodeName, nCount, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
     else
         pPlayer->AddItem_EXT(0, pszCodeName, nCount, &dwResult, 0, 0, 0, 0, 0, 1, 0,
-                             (int)(DWORD_PTR)pszRentCodeName);
+                             (DWORD_PTR)(DWORD_PTR)pszRentCodeName);
     if ((WORD)dwResult == 1)
         return 1;
     g_pEventGameServer->Log(0x1000000, " don`t have QuestItem! CharName[%s] PayQuestItem code[%d]",

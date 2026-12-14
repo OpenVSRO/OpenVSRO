@@ -73,7 +73,7 @@ public:
     __PML_DATA_OUTPUT*                  m_pDocument;    // +0x1C the document being filled
 };
 
-C_ASSERT(sizeof(CPMLParser) == 0x20);
-C_ASSERT(offsetof(CPMLParser, m_tableStack) == 0x04);
-C_ASSERT(offsetof(CPMLParser, m_openTags)   == 0x10);
-C_ASSERT(offsetof(CPMLParser, m_pDocument)  == 0x1C);
+C_ASSERT(sizeof(CPMLParser) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(CPMLParser, m_tableStack) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CPMLParser, m_openTags) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(offsetof(CPMLParser, m_pDocument) == (sizeof(void*) == 8 ? 40 : 0x1C));

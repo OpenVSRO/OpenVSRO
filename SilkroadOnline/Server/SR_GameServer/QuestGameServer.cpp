@@ -85,7 +85,9 @@ inline int InquireItem(IGObj* pObj, DWORD dwItem, int nKind, int nSlot)
 // to the out parameter, the last argument 1 for the check pass.
 inline BOOL DelItem(IGObj* pObj, int nSlot, int nCount, DWORD* pdwResult, int nCheck)
 {
-    pObj->DelItem_EXT(0, nSlot, nCount, (DWORD)(DWORD_PTR)pdwResult, 0, nCheck);
+    WORD wResult = 0;
+    pObj->DelItem_EXT(0, nSlot, nCount, &wResult, 0, nCheck);
+    *pdwResult = wResult;
     return (WORD)*pdwResult == 1;
 }
 
@@ -278,7 +280,7 @@ int Quest::CGameServer::SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind,
             return 0;
     }
     void* pTactics = GetSingleton_CGameReferenceData()->FindTactics(dwTacticsID);
-    float fAngle = (float)((double)(WORD)dwAngle * 0.01745329238474369);
+    float fAngle = (float)((double)(WORD)dwAngle * EngineAngle::RadiansPerDegree);
     IGObj* pSpawnOwner = NULL;
     if (byKind == 2)
     {
@@ -292,7 +294,7 @@ int Quest::CGameServer::SpawnMonster(const DWORD* pdwWorldInstance, BYTE byKind,
     // The BYTE argument goes out in a DWORD whose upper bytes are left from the TypeID (kinds
     // 0 .. 2) or from the stack.
     return (int)(INT_PTR)GetSingleton_CGameWorldMgr()->SpawnMonster(
-        &place, *pdwWorldInstance, (int)(INT_PTR)pSpawnOwner, pRefObj, 0, (int)(INT_PTR)pTactics,
+        &place, *pdwWorldInstance, (DWORD_PTR)(INT_PTR)pSpawnOwner, pRefObj, 0, (DWORD_PTR)(INT_PTR)pTactics,
         fAngle, fRadius, (BYTE)(byFlags & 0x0F), 0, 0, 0.0f, 1);
 }
 
@@ -410,7 +412,7 @@ int Quest::CGameServer::DelItems(IGObj* pObj, const DWORD* pdwItem, int nItemCou
     }
 }
 
-void Quest::CGameServer::RegisterQuest(DWORD dwQuestID, DWORD dwQuest)
+void Quest::CGameServer::RegisterQuest(DWORD dwQuestID, DWORD_PTR dwQuest)
 {
     GetSingleton_CQuestManager()->RegisterQuest(dwQuestID, dwQuest);
 }

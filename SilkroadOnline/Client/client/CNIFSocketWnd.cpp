@@ -678,7 +678,7 @@ void CNIFSocketWnd::OnSocketResult(BYTE byInventorySlot)
     CIFSlotWithHelp* pInventorySlot = MainInventory()->GetSlotWnd(byInventorySlot - kInventoryFirstSlot);
     ResetUi();
     // The item is dropped on the page again: the sockets show its new state.
-    DefaultReject(pInventorySlot, (int)m_pItemSlot, 0);
+    DefaultReject(pInventorySlot, (INT_PTR)m_pItemSlot, 0);
 }
 
 // 0x59F250
@@ -701,7 +701,7 @@ void CNIFSocketWnd::CopySlotItem(CIFSlotWithHelp* pSource, CIFSlotWithHelp* pTar
 }
 
 // slot 28 (0x59F3E0)
-char CNIFSocketWnd::DefaultReject(CGWnd* pSourceWnd, int arg2, int /*nDepth*/)
+char CNIFSocketWnd::DefaultReject(CGWnd* pSourceWnd, INT_PTR arg2, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSource = static_cast<CIFSlotWithHelp*>(pSourceWnd);
     CIFSlotWithHelp* pTarget = reinterpret_cast<CIFSlotWithHelp*>(arg2);

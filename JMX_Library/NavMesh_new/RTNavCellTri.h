@@ -35,7 +35,7 @@ public:
     // (0xD6CB38).
     virtual Vector3* GetWorldNormal(const NavPlace* pPlace);                // 4
     // CRTNavCellTri::vf05 (0x9C05F0, retn 4; this unused): the cell of the place (+00).
-    virtual DWORD GetPlaceCell(const NavPlace* pPlace);                     // 5
+    virtual DWORD_PTR GetPlaceCell(const NavPlace* pPlace);                     // 5
     // CRTNavCellTri::vf06 (0x9C0600, retn 4; this unused): the cell index of the place in the
     // dungeon mesh of its block (_SDunBlock +0xEC; CRTNavMeshDungeon::FindCellIndex). Client
     // (slot 8, 0x45E020): the index of the place's block (_SDunBlock::m_dwIndex; the client
@@ -60,7 +60,7 @@ public:
     }
     // sub_9C04A0 (cell in eax, index in ecx): the side value of the index (the mesh builder
     // keeps the address of the side's edge there; no range check).
-    DWORD GetSideValue(int nIndex) const
+    DWORD_PTR GetSideValue(int nIndex) const
     {
         return m_adw28[nIndex];
     }
@@ -81,15 +81,15 @@ public:
     // Chunk 79: the setters of the mesh builder (cell in eax, corners in esi / edx / ecx).
     // sub_9C01D0 (retn 0x0C): +04 / +08, the corners, the centre (+18 / +1C: the x / z sums of
     // the corners divided by 3.0 in x87 precision), +20 and +8B cleared. eax: this.
-    CRTNavCellTri* Init(Vector3* pV0, Vector3* pV1, Vector3* pV2, DWORD dw04, DWORD dw08,
+    CRTNavCellTri* Init(Vector3* pV0, Vector3* pV1, Vector3* pV2, DWORD_PTR dw04, DWORD dw08,
                         WORD w20);                                          // 0x9C01D0
     // sub_9C0220: the corners and the centre only. eax: this.
     CRTNavCellTri* SetVertices(Vector3* pV0, Vector3* pV1, Vector3* pV2);  // 0x9C0220
     // sub_9C0250 (side 0 in ecx, side 1 in edx, side 2 pushed): the three side values. eax: this.
-    CRTNavCellTri* SetSides(DWORD dwSide0, DWORD dwSide1, DWORD dwSide2);  // 0x9C0250
+    CRTNavCellTri* SetSides(DWORD_PTR dwSide0, DWORD_PTR dwSide1, DWORD_PTR dwSide2);  // 0x9C0250
     // sub_9C0300 (value in edx): a non-zero value joins the side values at the count +24, which
     // grows, up to three. eax: this.
-    CRTNavCellTri* AddSide(DWORD dwSide);                                   // 0x9C0300
+    CRTNavCellTri* AddSide(DWORD_PTR dwSide);                                   // 0x9C0300
     // sub_9B6750 (cell in eax; RTNavMeshObj.cpp range, the edge collapse of the builder): +20
     // and the event byte +8B are both 0 (was SNavBuildRecord8C::IsFree, chunk 106b).
     BOOL IsFree() const;                                                    // 0x9B6750
@@ -100,7 +100,7 @@ public:
     float       m_f1C;              // +1C the centre z
     WORD        m_w20;              // +20 (copied, not cleared by the default constructor)
     DWORD       m_dw24;             // +24 the count of m_adw28 (AddSide)
-    DWORD       m_adw28[3];         // +28 one per side (sub_9C04A0 reads it by index)
+    DWORD_PTR   m_adw28[3];         // +28 one per side (sub_9C04A0 reads it by index)
     NavTriangle m_Triangle;         // +34 GetTriangle
     Plane       m_Plane;            // +74 GetPlane
     float       m_fSlope;           // +84 GetSlope
@@ -111,11 +111,11 @@ public:
                                     //     event kind, bits 0 .. 5 its index (FindEdgeCross)
 };
 
-C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_apVertex) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_w20) == 0x20);
-C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_adw28) == 0x28);
-C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_Triangle) == 0x34);
-C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_Plane) == 0x74);
-C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_fSlope) == 0x84);
-C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_bTriangleValid) == 0x88);
-C_ASSERT(sizeof(CRTNavCellTri) == 0x8C);
+C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_apVertex) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_w20) == (sizeof(void*) == 8 ? 56 : 0x20));
+C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_adw28) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_Triangle) == (sizeof(void*) == 8 ? 88 : 0x34));
+C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_Plane) == (sizeof(void*) == 8 ? 152 : 0x74));
+C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_fSlope) == (sizeof(void*) == 8 ? 168 : 0x84));
+C_ASSERT(FIELD_OFFSET(CRTNavCellTri, m_bTriangleValid) == (sizeof(void*) == 8 ? 172 : 0x88));
+C_ASSERT(sizeof(CRTNavCellTri) == (sizeof(void*) == 8 ? 176 : 0x8C));

@@ -582,23 +582,23 @@ void CIFSlotWithHelp::OnWndMessage(const MSG* pMsg)
 }
 
 // slot 25 (0x667FA0)
-char CIFSlotWithHelp::OnDragBegin(int /*nParam*/)
+char CIFSlotWithHelp::OnDragBegin(INT_PTR /*nParam*/)
 {
     if ( HasNoIcon() )
         return 0;
-    return m_pParent->OnDragBegin((int)this);
+    return m_pParent->OnDragBegin((INT_PTR)this);
 }
 
 // slot 26 (0x666590)
-void CIFSlotWithHelp::OnDragEnd(int /*nParam*/)
+void CIFSlotWithHelp::OnDragEnd(INT_PTR /*nParam*/)
 {
-    m_pParent->OnDragEnd((int)this);
+    m_pParent->OnDragEnd((INT_PTR)this);
 }
 
 // slot 28 (0x666560)
-char CIFSlotWithHelp::DefaultReject(CGWnd* pSource, int /*arg2*/, int nDepth)
+char CIFSlotWithHelp::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int nDepth)
 {
-    return m_pParent->DefaultReject(pSource, (int)this, nDepth + 1);
+    return m_pParent->DefaultReject(pSource, (INT_PTR)this, nDepth + 1);
 }
 
 // slot 32 (0x6665B0)
@@ -4141,8 +4141,8 @@ namespace
         DWORD                                     dwVftable;   // +0x00
         LVector<SGachaFreeParamTerm*>::Type       vecTerms;    // +0x04
     };
-    C_ASSERT(sizeof(SGachaFreeParamView) == 0x14);
-    C_ASSERT(offsetof(SGachaFreeParamTerm, dwValue) == 0x08);
+    C_ASSERT(sizeof(SGachaFreeParamView) == (sizeof(void*) == 8 ? 32 : 0x14));
+    C_ASSERT(offsetof(SGachaFreeParamTerm, dwValue) == 8);
 }
 
 // 0x679E40: the reinforcement level the free gacha shows for the item of a preview slot (kind 140):
@@ -4683,9 +4683,12 @@ char CIFSlotWithHelp::AppendPetHelp(CIFHelperBubbleWindow* pBubble)
     switch ( type.GetTID4() )
     {
     case 1:
-        // BUG(CL-2117): the recall time line ("PARAM_RECALL_TIME <n> s" of parameter 0) is formatted
-        // but never added; nothing is shown.
-        return 0;
+        // Not in the original (fix): the recall time line of parameter 0 is added (the original formatted it with the
+        // cool-down line's format, 0xDA1E34, and left without adding it).
+        swprintf_s(szLine, 256, L"%s %d%s", Text(L"PARAM_RECALL_TIME"), (int)pRecord->adwParamType[0] / 1000,
+                   Text(L"PARAM_SECOND"));
+        pBubble->AddTextLine(LWString(szLine), 0, kColorWhite, 0, 1);
+        return 1;
     case 6: case 7: case 8: case 9: case 11:
     {
         // the cool-down: the remaining time of the group / item delay (re-shown every second), else
@@ -5710,7 +5713,7 @@ int CIFSlotWithHelp::StubReturnZero29(int nFlags, int x, int y)
         if ( CIFGhaCha::IsDrawing() )
             return 0;
         m_b596 = 1;
-        FindInterfaceWnd(WND_GACHA)->SendCommandMessage(CMD_GACHA_SLOT_CLICKED, (int)this, 0);
+        FindInterfaceWnd(WND_GACHA)->SendCommandMessage(CMD_GACHA_SLOT_CLICKED, (INT_PTR)this, 0);
     }
 
     if ( g_pCGInterface->GetMessageBoxManager()->HasMessageBoxes() || m_primaryTextureName.empty()
@@ -5847,6 +5850,15 @@ int CIFSlotWithHelp::StubReturnZero29(int nFlags, int x, int y)
             return 0;
         switch ( GetSlotKind() )
         {
+        case SLOT_KIND_RENT_ITEM:
+        {
+            CIFEquipment* pEquipment = g_pCGInterface->GetMainPopup()->GetEquipment();
+            const int nAvatarSlot = pEquipment ? pEquipment->GetAvatarItemIndex(pItem) : -1;
+            if ( nAvatarSlot >= 0 )
+                g_pCGInterface->SendItemMovePacket(CIFEquipment::SLOT_KIND_AVATAR, nAvatarSlot,
+                                                   AREA_INVENTORY, -1, 1, 0);
+            return 1;
+        }
         case SLOT_KIND_REUSE_ITEM:
         {
             // from the inventory: to the alchemy / socket page, the pet, the storage, the guild

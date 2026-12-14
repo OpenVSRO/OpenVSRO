@@ -48,10 +48,10 @@ private:
     CIDecoAppear& operator=(const CIDecoAppear&);   // not defined
 };
 
-C_ASSERT(sizeof(CIDecoAppear) == 0x60);
-C_ASSERT(offsetof(CIDecoAppear, m_fAlpha)           == 0x54);
-C_ASSERT(offsetof(CIDecoAppear, m_fAlphaPerSecond)  == 0x58);
-C_ASSERT(offsetof(CIDecoAppear, m_dwTargetEntityId) == 0x5C);
+C_ASSERT(sizeof(CIDecoAppear) == (sizeof(void*) == 8 ? 144 : 0x60));
+C_ASSERT(offsetof(CIDecoAppear, m_fAlpha) == (sizeof(void*) == 8 ? 128 : 0x54));
+C_ASSERT(offsetof(CIDecoAppear, m_fAlphaPerSecond) == (sizeof(void*) == 8 ? 132 : 0x58));
+C_ASSERT(offsetof(CIDecoAppear, m_dwTargetEntityId) == (sizeof(void*) == 8 ? 136 : 0x5C));
 
 // 0x0110A770: the CIDecoAppear runtime-class record (defined in CIDecoAppear.cpp).
 struct SGWndRuntimeClass;

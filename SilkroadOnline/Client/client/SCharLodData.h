@@ -43,19 +43,19 @@ struct SCharLodData
     short    nConfiguredHeight;      // +0x40  column 13: CICharactor::GetConfiguredHeight
     BYTE     reserved_42[2];         // +0x42
 };
-C_ASSERT(sizeof(SCharLodData) == 0x44);
-C_ASSERT(offsetof(SCharLodData, pSoundClass)       == 0x04);
-C_ASSERT(offsetof(SCharLodData, fHeight)           == 0x08);
-C_ASSERT(offsetof(SCharLodData, vEffectOffset)     == 0x0C);
-C_ASSERT(offsetof(SCharLodData, byRideMode)        == 0x18);
-C_ASSERT(offsetof(SCharLodData, pHitEffectFile)    == 0x1C);
-C_ASSERT(offsetof(SCharLodData, pHitEffectFile2)   == 0x20);
-C_ASSERT(offsetof(SCharLodData, pRideModelFile)    == 0x24);
-C_ASSERT(offsetof(SCharLodData, pModelFile28)      == 0x28);
-C_ASSERT(offsetof(SCharLodData, pName2C)           == 0x2C);
-C_ASSERT(offsetof(SCharLodData, pEffectBoneName)   == 0x30);
-C_ASSERT(offsetof(SCharLodData, pSoundName)        == 0x34);
-C_ASSERT(offsetof(SCharLodData, byDisplayEffect)   == 0x38);
-C_ASSERT(offsetof(SCharLodData, byFlags)           == 0x39);
-C_ASSERT(offsetof(SCharLodData, dwSpawnEffectId)   == 0x3C);
-C_ASSERT(offsetof(SCharLodData, nConfiguredHeight) == 0x40);
+C_ASSERT(sizeof(SCharLodData) == (sizeof(void*) == 8 ? 112 : 0x44));
+C_ASSERT(offsetof(SCharLodData, pSoundClass) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SCharLodData, fHeight) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(SCharLodData, vEffectOffset) == (sizeof(void*) == 8 ? 20 : 0x0C));
+C_ASSERT(offsetof(SCharLodData, byRideMode) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(SCharLodData, pHitEffectFile) == (sizeof(void*) == 8 ? 40 : 0x1C));
+C_ASSERT(offsetof(SCharLodData, pHitEffectFile2) == (sizeof(void*) == 8 ? 48 : 0x20));
+C_ASSERT(offsetof(SCharLodData, pRideModelFile) == (sizeof(void*) == 8 ? 56 : 0x24));
+C_ASSERT(offsetof(SCharLodData, pModelFile28) == (sizeof(void*) == 8 ? 64 : 0x28));
+C_ASSERT(offsetof(SCharLodData, pName2C) == (sizeof(void*) == 8 ? 72 : 0x2C));
+C_ASSERT(offsetof(SCharLodData, pEffectBoneName) == (sizeof(void*) == 8 ? 80 : 0x30));
+C_ASSERT(offsetof(SCharLodData, pSoundName) == (sizeof(void*) == 8 ? 88 : 0x34));
+C_ASSERT(offsetof(SCharLodData, byDisplayEffect) == (sizeof(void*) == 8 ? 96 : 0x38));
+C_ASSERT(offsetof(SCharLodData, byFlags) == (sizeof(void*) == 8 ? 97 : 0x39));
+C_ASSERT(offsetof(SCharLodData, dwSpawnEffectId) == (sizeof(void*) == 8 ? 100 : 0x3C));
+C_ASSERT(offsetof(SCharLodData, nConfiguredHeight) == (sizeof(void*) == 8 ? 104 : 0x40));

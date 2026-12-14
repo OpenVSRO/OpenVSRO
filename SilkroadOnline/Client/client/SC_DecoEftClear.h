@@ -17,5 +17,5 @@ public:
     DWORD m_dwObjectId;                     // +0x0C
 };
 
-C_ASSERT(offsetof(SC_DecoEftClear, m_dwObjectId) == 0x0C);
-C_ASSERT(sizeof(SC_DecoEftClear) == 0x10);
+C_ASSERT(offsetof(SC_DecoEftClear, m_dwObjectId) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(sizeof(SC_DecoEftClear) == (sizeof(void*) == 8 ? 32 : 0x10));

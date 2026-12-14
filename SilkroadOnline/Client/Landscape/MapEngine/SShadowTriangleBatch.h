@@ -20,4 +20,4 @@ struct SShadowTriangleBatch
 
 C_ASSERT(FIELD_OFFSET(SShadowTriangleBatch, vBlockPosition) == 0x04);
 C_ASSERT(FIELD_OFFSET(SShadowTriangleBatch, vecVertex)      == 0x10);
-C_ASSERT(sizeof(SShadowTriangleBatch) == 32);
+C_ASSERT(sizeof(SShadowTriangleBatch) == (sizeof(void*) == 8 ? 40 : 32));

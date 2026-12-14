@@ -1,3 +1,4 @@
+#include "project/client_runtime_report.h"
 // CICharactorStates.cpp: the character-state table g_aStateHandlers (0x00EC5FB8) and the CICharactor
 // member functions it points at (0xA59400 .. 0xA5A6B0), plus UpdateLoopMotion (0xA592F0), which the
 // standing / cast states call. The handler pointers are written by the static initialiser 0xD772A0;
@@ -72,7 +73,7 @@ namespace
     const WORD   kGroundSand      = 1;       // SNavCellView::GetGroundInfo high word
     const WORD   kGroundSnow      = 9;
 
-    SNavCellView* AsNavCell(DWORD dwCell)
+    SNavCellView* AsNavCell(DWORD_PTR dwCell)
     {
         return reinterpret_cast<SNavCellView*>(dwCell);
     }
@@ -232,7 +233,7 @@ void CICharactor::State1_Enter(int nPrevStates)
 }
 
 // 0xA59E30
-void CICharactor::State1_AnimEvent(int nZero, int nKind, int /*nParam*/, int /*nExtra*/)
+void CICharactor::State1_AnimEvent(int nZero, int nKind, INT_PTR /*nParam*/, INT_PTR /*nExtra*/)
 {
     if (nZero)
         return;
@@ -295,7 +296,7 @@ void CICharactor::State2_Enter(int /*nPrevStates*/)
             const SSkillAfterimage* pImage = HighestAfterimage(this);
             if (pImage)
                 pModel->StartFirstAfterimage(nShieldKey, pImage->byKey,
-                                             reinterpret_cast<DWORD>(pImage->pTexture), pImage->dwColor,
+                                             reinterpret_cast<INT_PTR>(pImage->pTexture), pImage->dwColor,
                                              pImage->dwBlend, 0);
         }
         int nWeaponKey = pModel->FindResourceKeyByKind(kPartWeapon);
@@ -304,7 +305,7 @@ void CICharactor::State2_Enter(int /*nPrevStates*/)
             const SSkillAfterimage* pImage = HighestAfterimage(this);
             if (pImage)
                 pModel->StartSecondAfterimage(nWeaponKey, pImage->byKey,
-                                              reinterpret_cast<DWORD>(pImage->pTexture), pImage->dwColor,
+                                              reinterpret_cast<INT_PTR>(pImage->pTexture), pImage->dwColor,
                                               pImage->dwBlend, 0);
         }
     }
@@ -312,13 +313,13 @@ void CICharactor::State2_Enter(int /*nPrevStates*/)
     {
         const SSkillAfterimage* pImage = HighestAfterimage(this);
         if (pImage)
-            pModel->StartFirstAfterimage(1, pImage->byKey, reinterpret_cast<DWORD>(pImage->pTexture),
+            pModel->StartFirstAfterimage(1, pImage->byKey, reinterpret_cast<INT_PTR>(pImage->pTexture),
                                          pImage->dwColor, pImage->dwBlend, 0);
     }
 }
 
 // 0xA59970
-void CICharactor::State2_AnimEvent(int nZero, int nKind, int nParam, int /*nExtra*/)
+void CICharactor::State2_AnimEvent(int nZero, int nKind, INT_PTR nParam, INT_PTR /*nExtra*/)
 {
     CIDecoSkill* pDeco = CastDeco(m_pCurrentStateSlot);
     if (!pDeco)
@@ -328,12 +329,13 @@ void CICharactor::State2_AnimEvent(int nZero, int nKind, int nParam, int /*nExtr
     }
     if (nZero)
         return;
+    ClientRuntimeReport::Event("CAST_ANIMATION_EVENT",(unsigned)nKind,(int)((DWORD_PTR)nParam == pDeco->m_dwAnimHandle),pDeco->m_nSkillId,_ReturnAddress());
     if (nKind == EVENT_HIT)
     {
-        if ((DWORD)nParam == pDeco->m_dwAnimHandle)
+        if ((DWORD_PTR)nParam == pDeco->m_dwAnimHandle)
             pDeco->ExecuteNextEffectGroup();
     }
-    else if (nKind == EVENT_END && (DWORD)nParam == pDeco->m_dwAnimHandle)
+    else if (nKind == EVENT_END && (DWORD_PTR)nParam == pDeco->m_dwAnimHandle)
     {
         if (pDeco->AdvanceSkillPhase() != 1)
             ClearState(STATE_CAST);
@@ -476,7 +478,7 @@ void CICharactor::State7_Enter(int /*nPrevStates*/)
 }
 
 // 0xA59540
-void CICharactor::State7_AnimEvent(int /*nZero*/, int nKind, int /*nParam*/, int /*nExtra*/)
+void CICharactor::State7_AnimEvent(int /*nZero*/, int nKind, INT_PTR /*nParam*/, INT_PTR /*nExtra*/)
 {
     if (nKind == EVENT_END)
     {
@@ -488,7 +490,7 @@ void CICharactor::State7_AnimEvent(int /*nZero*/, int nKind, int /*nParam*/, int
 // 0xA59560
 void CICharactor::State7_Leave()
 {
-    SetAnimationOption(m_pCurrentStateSlot->nParam, m_pCurrentStateSlot->dwData0C);
+    SetAnimationOption(static_cast<int>(m_pCurrentStateSlot->nParam), m_pCurrentStateSlot->dwData0C);
 }
 
 // ---- state 8: standing ------------------------------------------------------------------------------
@@ -549,7 +551,7 @@ void CICharactor::State9_Update()
 }
 
 // 0xA5A3F0: a footprint decal of the stepping foot on sand or snow.
-void CICharactor::State9_AnimEvent(int /*nZero*/, int nKind, int /*nParam*/, int nExtra)
+void CICharactor::State9_AnimEvent(int /*nZero*/, int nKind, INT_PTR /*nParam*/, INT_PTR nExtra)
 {
     if (nKind != EVENT_STEP || m_byVisibilityMode == 4)
         return;
@@ -613,9 +615,9 @@ void CICharactor::State9_Leave()
     {
         SAnimationEventKey key;
         key.nFoot = 0;
-        State9_AnimEvent(0, EVENT_STEP, 0, reinterpret_cast<int>(&key));
+        State9_AnimEvent(0, EVENT_STEP, 0, reinterpret_cast<INT_PTR>(&key));
         key.nFoot = 1;
-        State9_AnimEvent(0, EVENT_STEP, 0, reinterpret_cast<int>(&key));
+        State9_AnimEvent(0, EVENT_STEP, 0, reinterpret_cast<INT_PTR>(&key));
     }
     m_movement.ClearPendingAction();
 }
@@ -626,13 +628,13 @@ void CICharactor::State9_Leave()
 void CICharactor::State10_Enter(int /*nPrevStates*/)
 {
     m_pCurrentStateSlot->dwData0C = 0;
-    m_pCurrentStateSlot->nParam = reinterpret_cast<int>(PlayAnimation(38, 200, 200, 0, 1.0f, 1.0f));
+    m_pCurrentStateSlot->nParam = reinterpret_cast<INT_PTR>(PlayAnimation(38, 200, 200, 0, 1.0f, 1.0f));
     if (!m_pCurrentStateSlot->nParam)
         ClearState(STATE_10);
 }
 
 // 0xA59A60
-void CICharactor::State10_AnimEvent(int /*nZero*/, int nKind, int nParam, int /*nExtra*/)
+void CICharactor::State10_AnimEvent(int /*nZero*/, int nKind, INT_PTR nParam, INT_PTR /*nExtra*/)
 {
     if (nKind == EVENT_STEP)
     {
@@ -659,17 +661,17 @@ void CICharactor::State11_Enter(int nPrevStates)
 {
     if (nPrevStates & 0x10)
     {
-        m_pCurrentStateSlot->nParam = reinterpret_cast<int>(PlayAnimation(64, 0, 200, 0, 1.0f, 1.0f));
+        m_pCurrentStateSlot->nParam = reinterpret_cast<INT_PTR>(PlayAnimation(64, 0, 200, 0, 1.0f, 1.0f));
         m_aStateSlot[STATE_STAND].nTimer = 64;   // the loop motion (UpdateLoopMotion)
     }
     else
     {
-        m_pCurrentStateSlot->nParam = reinterpret_cast<int>(PlayAnimation(3, 0, 200, 0, 1.0f, 1.0f));
+        m_pCurrentStateSlot->nParam = reinterpret_cast<INT_PTR>(PlayAnimation(3, 0, 200, 0, 1.0f, 1.0f));
     }
 }
 
 // 0xA59B70
-void CICharactor::State11_AnimEvent(int /*nZero*/, int /*nKind*/, int nParam, int /*nExtra*/)
+void CICharactor::State11_AnimEvent(int /*nZero*/, int /*nKind*/, INT_PTR nParam, INT_PTR /*nExtra*/)
 {
     if (nParam == m_pCurrentStateSlot->nParam)
         ClearState(STATE_11);
@@ -697,7 +699,7 @@ void CICharactor::State12_Leave()
 // 0xA59BC0: motion 50 + the entry parameter; the attachments are hidden by rule 0x2000 meanwhile.
 void CICharactor::State13_Enter(int /*nPrevStates*/)
 {
-    int nMotion = m_pCurrentStateSlot->nParam;
+    int nMotion = static_cast<int>(m_pCurrentStateSlot->nParam);
     if (PlayAnimation(nMotion + 50, 200, 200, 0, 1.0f, 1.0f))
         ApplyActionFlagRule(3, 1, 0, NULL, 0, 0x2000, nMotion);
     else
@@ -705,7 +707,7 @@ void CICharactor::State13_Enter(int /*nPrevStates*/)
 }
 
 // 0xA59C30
-void CICharactor::State13_AnimEvent(int /*nZero*/, int /*nKind*/, int /*nParam*/, int /*nExtra*/)
+void CICharactor::State13_AnimEvent(int /*nZero*/, int /*nKind*/, INT_PTR /*nParam*/, INT_PTR /*nExtra*/)
 {
     ClearState(STATE_13);
 }
@@ -713,7 +715,7 @@ void CICharactor::State13_AnimEvent(int /*nZero*/, int /*nKind*/, int /*nParam*/
 // 0xA59C40
 void CICharactor::State13_Leave()
 {
-    int nMotion = m_pCurrentStateSlot->nParam;
+    int nMotion = static_cast<int>(m_pCurrentStateSlot->nParam);
     SetAnimationOption(nMotion + 50, 200);
     ApplyActionFlagRule(3, 2, 0, NULL, 0, 0x2000, nMotion);
 }

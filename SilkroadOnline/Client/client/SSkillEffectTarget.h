@@ -41,14 +41,14 @@ private:
     SSkillEffectTarget();   // otherwise a view only
 };
 
-C_ASSERT(sizeof(SSkillEffectTarget) == 0x18);
-C_ASSERT(offsetof(SSkillEffectTarget, pOffset) == 0x04);
-C_ASSERT(offsetof(SSkillEffectTarget, wKind)   == 0x08);
-C_ASSERT(offsetof(SSkillEffectTarget, vOffset) == 0x0C);
+C_ASSERT(sizeof(SSkillEffectTarget) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(SSkillEffectTarget, pOffset) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SSkillEffectTarget, wKind) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(SSkillEffectTarget, vOffset) == (sizeof(void*) == 8 ? 20 : 0x0C));
 // The view matches both columns of the entry.
-C_ASSERT(offsetof(SSkillEffectPhase, pOffsetA)     - offsetof(SSkillEffectPhase, pTargetA) == 0x04);
-C_ASSERT(offsetof(SSkillEffectPhase, wTargetKindA) - offsetof(SSkillEffectPhase, pTargetA) == 0x08);
-C_ASSERT(offsetof(SSkillEffectPhase, vOffsetA)     - offsetof(SSkillEffectPhase, pTargetA) == 0x0C);
-C_ASSERT(offsetof(SSkillEffectPhase, pOffsetB)     - offsetof(SSkillEffectPhase, pTargetB) == 0x04);
-C_ASSERT(offsetof(SSkillEffectPhase, wTargetKindB) - offsetof(SSkillEffectPhase, pTargetB) == 0x08);
-C_ASSERT(offsetof(SSkillEffectPhase, vOffsetB)     - offsetof(SSkillEffectPhase, pTargetB) == 0x0C);
+C_ASSERT(offsetof(SSkillEffectPhase, pOffsetA)     - offsetof(SSkillEffectPhase, pTargetA) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SSkillEffectPhase, wTargetKindA) - offsetof(SSkillEffectPhase, pTargetA) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(SSkillEffectPhase, vOffsetA)     - offsetof(SSkillEffectPhase, pTargetA) == (sizeof(void*) == 8 ? 20 : 0x0C));
+C_ASSERT(offsetof(SSkillEffectPhase, pOffsetB)     - offsetof(SSkillEffectPhase, pTargetB) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SSkillEffectPhase, wTargetKindB) - offsetof(SSkillEffectPhase, pTargetB) == (sizeof(void*) == 8 ? 16 : 0x08));
+C_ASSERT(offsetof(SSkillEffectPhase, vOffsetB)     - offsetof(SSkillEffectPhase, pTargetB) == (sizeof(void*) == 8 ? 20 : 0x0C));

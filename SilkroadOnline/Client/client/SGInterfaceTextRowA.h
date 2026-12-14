@@ -19,8 +19,8 @@ struct SGInterfaceTextRowA
     BYTE    by28;           // +0x28
     BYTE    abyPad29[3];
 };
-C_ASSERT(sizeof(SGInterfaceTextRowA) == 0x2C);
-C_ASSERT(offsetof(SGInterfaceTextRowA, strText) == 0x04);
-C_ASSERT(offsetof(SGInterfaceTextRowA, by20) == 0x20);
-C_ASSERT(offsetof(SGInterfaceTextRowA, dw24) == 0x24);
-C_ASSERT(offsetof(SGInterfaceTextRowA, by28) == 0x28);
+C_ASSERT(sizeof(SGInterfaceTextRowA) == (sizeof(void*) == 8 ? 56 : 0x2C));
+C_ASSERT(offsetof(SGInterfaceTextRowA, strText) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(SGInterfaceTextRowA, by20) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(offsetof(SGInterfaceTextRowA, dw24) == (sizeof(void*) == 8 ? 44 : 0x24));
+C_ASSERT(offsetof(SGInterfaceTextRowA, by28) == (sizeof(void*) == 8 ? 48 : 0x28));

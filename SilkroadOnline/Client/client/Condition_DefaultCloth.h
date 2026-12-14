@@ -11,4 +11,4 @@ struct CharacterVisualChange::Condition_DefaultCloth : public CharacterVisualCha
     Condition_DefaultCloth();
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_DefaultCloth) == 0x10);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_DefaultCloth) == (sizeof(void*) == 8 ? 24 : 0x10));

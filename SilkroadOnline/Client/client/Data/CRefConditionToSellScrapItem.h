@@ -23,13 +23,13 @@ struct SRefConditionToSellScrapItem
     int      nItemID;              // +98  resolved item id (the key, Parse's return)
 };
 
-C_ASSERT(sizeof(SRefConditionToSellScrapItem) == 0x9C);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, abyCond) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, dwUnused90) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, nID) == 0x94);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, nItemID) == 0x98);
+C_ASSERT(sizeof(SRefConditionToSellScrapItem) == (sizeof(void*) == 8 ? 176 : 0x9C));
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, anParam) == 8);
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, astrParamDesc) == 24);
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, abyCond) == (sizeof(void*) == 8 ? 152 : 0x88));
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, dwUnused90) == (sizeof(void*) == 8 ? 160 : 0x90));
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, nID) == (sizeof(void*) == 8 ? 164 : 0x94));
+C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, nItemID) == (sizeof(void*) == 8 ? 168 : 0x98));
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -51,5 +51,5 @@ public:
     SRefConditionToSellScrapItem m_Data;    // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CRefConditionToSellScrapItem, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefConditionToSellScrapItem) == 0xA0);
+C_ASSERT(FIELD_OFFSET(CRefConditionToSellScrapItem, m_Data) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(sizeof(CRefConditionToSellScrapItem) == (sizeof(void*) == 8 ? 184 : 0xA0));

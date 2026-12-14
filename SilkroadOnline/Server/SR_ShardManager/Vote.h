@@ -78,7 +78,7 @@ public:
     // CVote::vf08 (0x461990): ID, kind, guild, choice count and the choices.
     virtual void WriteToMsg(CMsg* pMsg);                                    // 8
 
-    // CVote::Reset (0x4612d0): the ballot map is emptied without releasing the ballots.
+    // CVote::Reset (0x4612d0): release ballots and clear the tally before reuse.
     void Reset();
     void ResetForPool()
     {

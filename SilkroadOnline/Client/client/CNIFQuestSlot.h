@@ -106,13 +106,13 @@ public:
     int               m_nElapsedMs;         // +0x35C time since the row was created (ctor 0)
 };
 
-C_ASSERT(sizeof(CNIFQuestSlot) == 0x360);
-C_ASSERT(offsetof(CNIFQuestSlot, m_pQuest)         == 0x348);
-C_ASSERT(offsetof(CNIFQuestSlot, m_pContents)      == 0x34C);
-C_ASSERT(offsetof(CNIFQuestSlot, m_byte350)        == 0x350);
-C_ASSERT(offsetof(CNIFQuestSlot, m_pTrackCheck)    == 0x354);
-C_ASSERT(offsetof(CNIFQuestSlot, m_bObjectiveMode) == 0x358);
-C_ASSERT(offsetof(CNIFQuestSlot, m_nElapsedMs)     == 0x35C);
+C_ASSERT(sizeof(CNIFQuestSlot) == (sizeof(void*) == 8 ? 1008 : 0x360));
+C_ASSERT(offsetof(CNIFQuestSlot, m_pQuest) == (sizeof(void*) == 8 ? 968 : 0x348));
+C_ASSERT(offsetof(CNIFQuestSlot, m_pContents) == (sizeof(void*) == 8 ? 976 : 0x34C));
+C_ASSERT(offsetof(CNIFQuestSlot, m_byte350) == (sizeof(void*) == 8 ? 984 : 0x350));
+C_ASSERT(offsetof(CNIFQuestSlot, m_pTrackCheck) == (sizeof(void*) == 8 ? 992 : 0x354));
+C_ASSERT(offsetof(CNIFQuestSlot, m_bObjectiveMode) == (sizeof(void*) == 8 ? 1000 : 0x358));
+C_ASSERT(offsetof(CNIFQuestSlot, m_nElapsedMs) == (sizeof(void*) == 8 ? 1004 : 0x35C));
 
 // 0x00EEAED8: the CNIFQuestSlot runtime-class record (defined in CNIFQuestSlot.cpp).
 struct SGWndRuntimeClass;

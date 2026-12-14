@@ -79,15 +79,15 @@ private:
     CIFSelectableArea& operator=(const CIFSelectableArea&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSelectableArea) == 0x3F0);
-C_ASSERT(offsetof(CIFSelectableArea, m_pSelectedTexture)     == 0x380);
-C_ASSERT(offsetof(CIFSelectableArea, m_pDisabledTexture)     == 0x388);
-C_ASSERT(offsetof(CIFSelectableArea, m_strSelectedTexture)   == 0x38C);
-C_ASSERT(offsetof(CIFSelectableArea, m_strUnselectedTexture) == 0x3A8);
-C_ASSERT(offsetof(CIFSelectableArea, m_strDisabledTexture)   == 0x3C4);
-C_ASSERT(offsetof(CIFSelectableArea, m_dwUserData)           == 0x3E8);
-C_ASSERT(offsetof(CIFSelectableArea, m_bSelected)            == 0x3EC);
-C_ASSERT(offsetof(CIFSelectableArea, m_bDisabled)            == 0x3ED);
+C_ASSERT(sizeof(CIFSelectableArea) == (sizeof(void*) == 8 ? 1168 : 0x3F0));
+C_ASSERT(offsetof(CIFSelectableArea, m_pSelectedTexture) == (sizeof(void*) == 8 ? 1032 : 0x380));
+C_ASSERT(offsetof(CIFSelectableArea, m_pDisabledTexture) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFSelectableArea, m_strSelectedTexture) == (sizeof(void*) == 8 ? 1056 : 0x38C));
+C_ASSERT(offsetof(CIFSelectableArea, m_strUnselectedTexture) == (sizeof(void*) == 8 ? 1088 : 0x3A8));
+C_ASSERT(offsetof(CIFSelectableArea, m_strDisabledTexture) == (sizeof(void*) == 8 ? 1120 : 0x3C4));
+C_ASSERT(offsetof(CIFSelectableArea, m_dwUserData) == (sizeof(void*) == 8 ? 1160 : 0x3E8));
+C_ASSERT(offsetof(CIFSelectableArea, m_bSelected) == (sizeof(void*) == 8 ? 1164 : 0x3EC));
+C_ASSERT(offsetof(CIFSelectableArea, m_bDisabled) == (sizeof(void*) == 8 ? 1165 : 0x3ED));
 
 // 0x00EE96C0: the CIFSelectableArea runtime-class record (defined in CIFSelectableArea.cpp).
 struct SGWndRuntimeClass;

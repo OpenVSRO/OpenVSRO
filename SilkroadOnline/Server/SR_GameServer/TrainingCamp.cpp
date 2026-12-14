@@ -435,7 +435,7 @@ WORD CTrainingCampManager::RequestNotice(CGObjPC* pPC, std::string* pText, std::
     size_t nText = pText->size();
     if (!nText || nText > 0x800)
         return CAMP_ERROR_BAD_NOTICE;
-    return SendJobReq(7, pPC, NULL, (DWORD)pTitle->c_str(), (DWORD)pText->c_str(), 0) != 0
+    return SendJobReq(7, pPC, NULL, (DWORD_PTR)pTitle->c_str(), (DWORD_PTR)pText->c_str(), 0) != 0
                ? 1 : 2;
 }
 
@@ -559,6 +559,8 @@ int CTrainingCampManager::SendBoardJob(CMsg* pMsg, CGObjPC* pPC, BYTE byQueryTyp
         BSAssertFail();
         break;
     }
+    LogPrintf(0, "Academy request: type=%u char=%u camp=%u target_jid=%u",
+              byQueryType, (DWORD)pPC->GetID64(), pPC->GetTrainingCampID(), pJob->m_dwTarget);
     int nResult = GetSingleton_COverlappedJobMgr()->Start(pJob);
     if (nResult != 1)
     {
@@ -584,7 +586,7 @@ static const char* const CAMP_JOB_NO_MEMBER =
 
 // sub_5DF5C0: the binary would write through the NULL result of a failed operator new.
 int CTrainingCampManager::SendJobReq(BYTE byQueryType, CGObjPC* pPC, void* pArg,
-                                     DWORD dwValue1, DWORD dwValue2, DWORD dwValue3)
+                                     DWORD_PTR dwValue1, DWORD_PTR dwValue2, DWORD dwValue3)
 {
     trs_sm_trainingcampjob* pJob = new trs_sm_trainingcampjob(pPC->m_dwGameID);
     pJob->m_byQueryType = byQueryType;
@@ -666,6 +668,8 @@ int CTrainingCampManager::SendJobReq(BYTE byQueryType, CGObjPC* pPC, void* pArg,
         delete pJob;
         return 0;
     }
+    LogPrintf(0, "Academy request: type=%u char=%u camp=%u target_jid=%u",
+              byQueryType, (DWORD)pPC->GetID64(), pPC->GetTrainingCampID(), pJob->m_dwTarget);
     int nResult = GetSingleton_COverlappedJobMgr()->Start(pJob);
     if (nResult != 1)
     {
@@ -767,6 +771,11 @@ BYTE CTrainingCamp::EngageHonorBuffs(CGObjPC* pPC)
     if (!m_pCamp)
         return (BYTE)LogPrintf(0x2000001, "m_pTrainingCampData is NULL!!");
     BYTE byRank = m_pCamp->Rank;
+    if (!byRank || byRank > TRAINING_CAMP_HONOR_BUFF_COUNT)
+    {
+        LogPrintf(0x2000001, "Invalid academy honor rank: camp=%u rank=%u", GetID(), byRank);
+        return 0;
+    }
     for (int i = TRAINING_CAMP_HONOR_BUFF_COUNT - 1; i >= 0; --i)
     {
         const std::string& strCode = g_astrTrainingCampHonorBuffSkill[i];
@@ -1039,29 +1048,43 @@ BOOL CTrainingCampManager::Load()
     return TRUE;
 }
 
-// CTrainingCampManager::vf02 (0x5DEC40): the board packet is released, both maps are emptied
-// (the camps are not freed; the base's Clear is not called).
+// CTrainingCampManager::vf02 (0x5DEC40). AddCamp owns the camps in the derived ID map.
 void CTrainingCampManager::Clear()
 {
-    // BUG(GS-2790): the camps of the map +0x14 are dropped, not deleted.
     if (m_pBoardMsg)
     {
         g_pBSNet->ReleaseMsg(m_pBoardMsg);
         m_pBoardMsg = NULL;
     }
-    m_mapCampByID.clear();
     m_mapCampByChar.clear();
+    for (std::map<DWORD, void*>::iterator it = m_mapCampByID.begin(); it != m_mapCampByID.end();
+         ++it)
+    {
+        CTrainingCamp* pCamp = static_cast<CTrainingCamp*>(it->second);
+        for (TrainingCampMemberMap::iterator member = pCamp->m_mapMember.begin();
+             member != pCamp->m_mapMember.end(); ++member)
+        {
+            CGObjPC* pPC = (CGObjPC*)member->second->m_pUser;
+            if (pPC && pPC->m_pTrainingCamp == pCamp)
+                pPC->m_pTrainingCamp = NULL;
+        }
+        delete pCamp; // ~CTrainingCampCommon returns the members and DB record.
+    }
+    m_mapCampByID.clear();
 }
 
-// CTrainingCampManager::vf03 (0x5DEBD0): both maps emptied (the camps are not freed), then
-// ClearAndLoad (0x441900, shared body); the process ends when that fails.
+// CTrainingCampManager::vf03 (0x5DEBD0). ClearAndLoad calls virtual Clear before Load.
 BOOL CTrainingCampManager::Reload()
 {
-    // BUG(GS-2790): the camps of the map +0x14 are dropped, not deleted.
-    m_mapCampByID.clear();
-    m_mapCampByChar.clear();
     if (!ClearAndLoad())
         exit(0);
+    for (TrainingCampCharMap::iterator it = m_mapCampByChar.begin(); it != m_mapCampByChar.end();
+         ++it)
+    {
+        CGObjPC* pPC = CGame::FindPCByCharID(it->first);
+        if (pPC)
+            static_cast<CTrainingCamp*>(it->second)->AttachPC(pPC);
+    }
     return TRUE;
 }
 
@@ -1197,9 +1220,8 @@ BOOL CTrainingCampManager::OnSaveUpBuffChanged(DWORD dwCharID, BYTE byKind)
     AQ_TrainingCampQuery* pJob;
     {
         char szPoint[0x10] = { 0 };
-        // BUG(GS-1752): the string is the one character _itoa_s returns (0), not szPoint.
-        std::string strPoint;
-        strPoint.assign(1, (char)_itoa_s(nOldPoint, szPoint, sizeof(szPoint), 10)); // sub_5E25A0
+        _itoa_s(nOldPoint, szPoint, sizeof(szPoint), 10);
+        std::string strPoint(szPoint);
         pJob = AQ_TrainingCampQuery::Alloc();                           // sub_441480
         if (pJob->Init(CAMP_QUERY_SAVE_UP_BUFF, dwCharID, 0, byKind, &strPoint, -1))
         {
@@ -1797,10 +1819,11 @@ int TrainingCampMember::AddHonorPoint(int nOffset)
         BSAssertFail();
         return 0;
     }
-    if (m_pRecord->HonorPoint + nOffset < 0)
+    const __int64 total = static_cast<__int64>(m_pRecord->HonorPoint) + nOffset;
+    if (total < 0 || total > 0x7FFFFFFF)
         BSAssertFail();
     else
-        TrainingCampMemberRecord_SetHonorPoint(m_pRecord, m_pRecord->HonorPoint + nOffset);
+        TrainingCampMemberRecord_SetHonorPoint(m_pRecord, static_cast<int>(total));
     return m_pRecord->HonorPoint;
 }
 
@@ -2311,10 +2334,8 @@ int CTrainingCampManager::UpdateExpBuff(CGObjPC* pPC, DWORD dwCharID, BYTE byKin
     AQ_TrainingCampQuery* pJob;
     {
         char szValue[0x10] = { 0 };
-        // BUG(GS-1752): the same one-character string (_itoa_s's result) as in
-        // OnSaveUpBuffChanged.
-        std::string strValue;
-        strValue.assign(1, (char)_itoa_s(nValue, szValue, sizeof(szValue), 10));   // sub_5E25A0
+        _itoa_s(nValue, szValue, sizeof(szValue), 10);
+        std::string strValue(szValue);
         pJob = AQ_TrainingCampQuery::Alloc();                           // sub_441480
         if (pJob->Init(CAMP_QUERY_EXP_BUFF, dwCharID, dwDonorCharID, byKind, &strValue, nValue))
         {
@@ -2533,6 +2554,8 @@ void CTrainingCampManager::SendCreateFailed(trs_wait_response* pJob, WORD wError
 // asserts.
 void CTrainingCampManager::OnTrsFailed(trs_wait_response* pJob, WORD wError)
 {
+    LogPrintf(0x1000000, "Academy request failed: type=%u jid=%u error=0x%04X",
+              pJob->m_byQueryType, pJob->m_dwRequester, wError);
     if (pJob->m_wOpcode == 0x3080)
     {
         if (pJob->m_byQueryType == 9)

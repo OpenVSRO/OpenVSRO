@@ -144,30 +144,30 @@ int CQNO_CH_HWAN_1_5::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_CH_SHAMAN"));
     m_dw484 = 2;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CH_HWAN_1_5";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CH_HWAN_1_5";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_CH_CHARGHOST_01";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_CH_CHARGHOST_01";
     pKill->m_dw109 = 1;
     pKill->m_ab10D[0] = 1;
     pKill->m_dw149 = 1;
     m_vecMission.push_back(pKill);
     sQuestMission4* pBring = new sQuestMission4;
-    pBring->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pBring->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pBring->m_dw04 = m_dwID;
     pBring->m_by08 = 1;
     pBring->m_dw09 = QUEST_MISSION_GATHER_FROM_NPC;
-    pBring->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_CH_HWAN_1_5";
+    pBring->m_dw0D = (DWORD_PTR)"SN_CON_QNO_CH_HWAN_1_5";
     pBring->m_adw19[0] = 1;
-    pBring->m_dw15 = (DWORD)(DWORD_PTR)"NPC_CH_SHAMAN";
-    pBring->m_adw45[0] = (DWORD)(DWORD_PTR)s_pszChHwan15Item;
+    pBring->m_dw15 = (DWORD_PTR)"NPC_CH_SHAMAN";
+    pBring->m_adw45[0] = (DWORD_PTR)s_pszChHwan15Item;
     pBring->m_adw19[1] = 1;
     pBring->m_dw6D = 0;
     m_vecMission.push_back(pBring);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_CH_SHAMAN_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_CH_SHAMAN_QS";
     m_pszTalkProgress = "SN_TALK_QNO_CH_HWAN_1_5_01";
     m_pszTalkAccept = "SN_TALK_QNO_CH_HWAN_1_5_02";
     m_pszTalkNoReward = "SN_TALK_QNO_CH_HWAN_1_5_05";
@@ -258,18 +258,18 @@ int CQNO_EU_HWAN_1_1::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_GENERAL"));
     m_dw484 = 1;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw04 = m_dwID;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_HWAN_1_1";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_HWAN_1_1";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_EU_SOLDIER_01_1";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_EU_SOLDIER_01_1";
     pKill->m_dw109 = 1;
     pKill->m_ab10D[0] = 1;
     pKill->m_dw149 = 1;
     pKill->m_by08 = 0;
     m_vecMission.push_back(pKill);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_GENERAL_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_GENERAL_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_HWAN_1_1_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_HWAN_1_1_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_HWAN_1_1_03";
@@ -289,8 +289,7 @@ int CQNO_EU_HWAN_1_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
 // vf103 (0x8FA850, group Q026): 12 minutes.
 BOOL CQNO_EU_HWAN_1_1::CreateInstance(IGObj* pPlayer)
 {
-    // BUG(GS-3870): the "no job" text of QNO_CH_HWAN_1_1, not this quest's.
-    return QuestScript::CreateJobInstance(this, pPlayer, 720000, "SN_TALK_QNO_CH_HWAN_1_1_10");
+    return QuestScript::CreateJobInstance(this, pPlayer, 720000, "SN_TALK_QNO_EU_HWAN_1_1_10");
 }
 
 // sub_902360 (slot 104, folded; QNO_CH_HWAN_2_1.cpp).
@@ -390,17 +389,17 @@ int CQNO_EU_HWAN_1_2::SetupConfig()
     m_vecMissionNPC.push_back(std::string("NPC_EU_WITCH"));
     m_dw484 = 1;
     sQuestMission6* pDialog = new sQuestMission6;
-    pDialog->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pDialog->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pDialog->m_dw04 = m_dwID;
     pDialog->m_by08 = 0;
     pDialog->m_dw09 = QUEST_MISSION_DIALOG;
-    pDialog->m_dw15 = (DWORD)(DWORD_PTR)"NPC_EU_WITCH";
-    pDialog->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_HWAN_1_2";
+    pDialog->m_dw15 = (DWORD_PTR)"NPC_EU_WITCH";
+    pDialog->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_HWAN_1_2";
     pDialog->m_by6A = 1;
-    pDialog->m_adw1E[0] = (DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_HWAN_1_2_05";
+    pDialog->m_adw1E[0] = (DWORD_PTR)"SN_TALK_QNO_EU_HWAN_1_2_05";
     m_vecMission.push_back(pDialog);
-    m_adwTalkMenuTitle[0] = (DWORD)(DWORD_PTR)"SN_NPC_EU_GENERAL_QS";
-    m_adwTalkMenuTitle[1] = (DWORD)(DWORD_PTR)"SN_NPC_EU_WITCH_QS";
+    m_adwTalkMenuTitle[0] = (DWORD_PTR)"SN_NPC_EU_GENERAL_QS";
+    m_adwTalkMenuTitle[1] = (DWORD_PTR)"SN_NPC_EU_WITCH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_HWAN_1_2_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_HWAN_1_2_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_HWAN_1_2_03";

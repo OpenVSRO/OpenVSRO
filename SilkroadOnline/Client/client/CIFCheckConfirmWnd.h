@@ -90,8 +90,8 @@ private:
     CIFCheckConfirmWnd& operator=(const CIFCheckConfirmWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFCheckConfirmWnd) == 0x7CC);
-C_ASSERT(offsetof(CIFCheckConfirmWnd, m_vecChecks) == 0x7BC);
+C_ASSERT(sizeof(CIFCheckConfirmWnd) == (sizeof(void*) == 8 ? 2216 : 0x7CC));
+C_ASSERT(offsetof(CIFCheckConfirmWnd, m_vecChecks) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
 
 // 0x00EEBAD4: the CIFCheckConfirmWnd runtime-class record (defined in CIFCheckConfirmWnd.cpp).
 struct SGWndRuntimeClass;

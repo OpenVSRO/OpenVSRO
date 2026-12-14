@@ -74,8 +74,7 @@ DWORD COneByOneProcessor::Run(volatile LONG* pbStop, int nIndex)
             CheckJobTimeouts();
             if (!m_bBusy && m_deqPending.size())
             {
-                m_bBusy = TRUE;
-                unsigned __int64 qwKey = *PopPendingKey();
+                unsigned __int64 qwKey = PopPendingKey();
                 DispatchJob(qwKey);
             }
             Sleep(10);
@@ -89,7 +88,6 @@ DWORD COneByOneProcessor::Run(volatile LONG* pbStop, int nIndex)
 // vf06: only the two requests of the processor (no framework handlers).
 void COneByOneProcessor::InitMsgHandlers()
 {
-    RegisterHandler(0xB91E, &COneByOneProcessor::OnSilkRelayFailure);
     RegisterHandler(ONE_BY_ONE_MSG_REQUEST, &COneByOneProcessor::OnMsg_791F);
     RegisterHandler(ONE_BY_ONE_MSG_RESULT, &COneByOneProcessor::OnMsg_B91F);
 }
@@ -109,9 +107,8 @@ void COneByOneProcessor::OnMsg_B91F(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
 
 void __stdcall COneByOneProcessor::PostMsg(CMsg* pMsg)
 {
-    if (!g_pOneByOneProcessor)
-        BSAssertFail();
-    CTask* pTask = (CTask*)g_pOneByOneProcessor->GetOwner();
-    if (pTask)
-        pTask->m_pQueue->Push(pMsg);
+    COneByOneProcessor* pProcessor = g_pOneByOneProcessor;
+    CTask* pTask = pProcessor ? (CTask*)pProcessor->GetOwner() : NULL;
+    if (!pTask || !pTask->m_pQueue || !pTask->m_pQueue->Push(pMsg))
+        g_pBSNet->ReleaseMsg(pMsg);
 }

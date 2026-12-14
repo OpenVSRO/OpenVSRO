@@ -122,17 +122,17 @@ private:
     CNIFSilkBuyList& operator=(const CNIFSilkBuyList&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFSilkBuyList) == 0x7EC);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_pCaption)     == 0x798);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_pStatus)      == 0x7A0);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_pTotal)       == 0x7A4);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_pPeriodCombo) == 0x7B0);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_pScrollBar)   == 0x7B4);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_bBusy)        == 0x7BC);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_dwTotal)      == 0x7C0);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_mapRecords)   == 0x7C4);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_listSlots)    == 0x7D0);
-C_ASSERT(offsetof(CNIFSilkBuyList, m_vecSlots)     == 0x7DC);
+C_ASSERT(sizeof(CNIFSilkBuyList) == (sizeof(void*) == 8 ? 2280 : 0x7EC));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_pCaption) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_pStatus) == (sizeof(void*) == 8 ? 2168 : 0x7A0));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_pTotal) == (sizeof(void*) == 8 ? 2176 : 0x7A4));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_pPeriodCombo) == (sizeof(void*) == 8 ? 2192 : 0x7B0));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_pScrollBar) == (sizeof(void*) == 8 ? 2200 : 0x7B4));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_bBusy) == (sizeof(void*) == 8 ? 2212 : 0x7BC));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_dwTotal) == (sizeof(void*) == 8 ? 2216 : 0x7C0));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_mapRecords)   == (sizeof(void*) == 8 ? 2224 : 0x7C4));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_listSlots) == (sizeof(void*) == 8 ? 2240 : 0x7D0));
+C_ASSERT(offsetof(CNIFSilkBuyList, m_vecSlots) == (sizeof(void*) == 8 ? 2256 : 0x7DC));
 
 // 0x00EEC728: the CNIFSilkBuyList runtime-class record (defined in CNIFSilkBuyList.cpp).
 struct SGWndRuntimeClass;

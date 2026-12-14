@@ -66,7 +66,7 @@ public:
     // longer be shown (then the interface drops the selection too). CIFWnd's update is not called.
     virtual void UpdateChildrenAndOrder();
     // slot 23 (0x698B50): hiding hides the pages (not the player page) and the buff viewer first.
-    virtual int SetVisible(unsigned char bVisible);
+    virtual INT_PTR SetVisible(unsigned char bVisible);
     // slot 43 (0x69A300): drop the target, hide, give the focus back to the parent, tell the
     // interface and stop the buff timer. AL=1.
     virtual char CloseWindow();
@@ -108,15 +108,15 @@ private:
     CIFTargetWindow& operator=(const CIFTargetWindow&); // not defined
 };
 
-C_ASSERT(sizeof(CIFTargetWindow) == 0x38C);
-C_ASSERT(offsetof(CIFTargetWindow, m_dwRefObjId)      == 0x36C);
-C_ASSERT(offsetof(CIFTargetWindow, m_dwTargetId)      == 0x370);
-C_ASSERT(offsetof(CIFTargetWindow, m_pCommonEnemyPage) == 0x374);
-C_ASSERT(offsetof(CIFTargetWindow, m_pPlayerPage)     == 0x378);
-C_ASSERT(offsetof(CIFTargetWindow, m_pJobPlayerPage)  == 0x37C);
-C_ASSERT(offsetof(CIFTargetWindow, m_pSpecialMobPage) == 0x380);
-C_ASSERT(offsetof(CIFTargetWindow, m_pFortressPage)   == 0x384);
-C_ASSERT(offsetof(CIFTargetWindow, m_pBuffViewer)     == 0x388);
+C_ASSERT(sizeof(CIFTargetWindow) == (sizeof(void*) == 8 ? 1064 : 0x38C));
+C_ASSERT(offsetof(CIFTargetWindow, m_dwRefObjId) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFTargetWindow, m_dwTargetId) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFTargetWindow, m_pCommonEnemyPage) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFTargetWindow, m_pPlayerPage) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFTargetWindow, m_pJobPlayerPage) == (sizeof(void*) == 8 ? 1032 : 0x37C));
+C_ASSERT(offsetof(CIFTargetWindow, m_pSpecialMobPage) == (sizeof(void*) == 8 ? 1040 : 0x380));
+C_ASSERT(offsetof(CIFTargetWindow, m_pFortressPage) == (sizeof(void*) == 8 ? 1048 : 0x384));
+C_ASSERT(offsetof(CIFTargetWindow, m_pBuffViewer) == (sizeof(void*) == 8 ? 1056 : 0x388));
 
 // 0x00EEA57C: the CIFTargetWindow runtime-class record (defined in CIFTargetWindow.cpp).
 extern SGWndRuntimeClass g_CIFTargetWindowRuntimeClass;

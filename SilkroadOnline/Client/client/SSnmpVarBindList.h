@@ -10,4 +10,4 @@ struct SSnmpVarBindList
     UINT          count;     // +0x04
 };
 
-C_ASSERT(sizeof(SSnmpVarBindList) == 0x08);
+C_ASSERT(sizeof(SSnmpVarBindList) == (sizeof(void*) == 8 ? 16 : 0x08));

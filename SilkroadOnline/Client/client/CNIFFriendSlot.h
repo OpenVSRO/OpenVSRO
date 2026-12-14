@@ -64,11 +64,11 @@ private:
     CNIFFriendSlot& operator=(const CNIFFriendSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFFriendSlot) == 0x4F4);
-C_ASSERT(offsetof(CNIFFriendSlot, m_pStatusIcon)  == 0x4E4);
-C_ASSERT(offsetof(CNIFFriendSlot, m_pName)        == 0x4E8);
-C_ASSERT(offsetof(CNIFFriendSlot, m_pKindredIcon) == 0x4EC);
-C_ASSERT(offsetof(CNIFFriendSlot, m_dwFriendId)   == 0x4F0);
+C_ASSERT(sizeof(CNIFFriendSlot) == (sizeof(void*) == 8 ? 1440 : 0x4F4));
+C_ASSERT(offsetof(CNIFFriendSlot, m_pStatusIcon) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
+C_ASSERT(offsetof(CNIFFriendSlot, m_pName) == (sizeof(void*) == 8 ? 1416 : 0x4E8));
+C_ASSERT(offsetof(CNIFFriendSlot, m_pKindredIcon) == (sizeof(void*) == 8 ? 1424 : 0x4EC));
+C_ASSERT(offsetof(CNIFFriendSlot, m_dwFriendId) == (sizeof(void*) == 8 ? 1432 : 0x4F0));
 
 // 0x00EE8670: the CNIFFriendSlot runtime-class record (defined in CNIFFriendSlot.cpp).
 extern SGWndRuntimeClass g_CNIFFriendSlotRuntimeClass;

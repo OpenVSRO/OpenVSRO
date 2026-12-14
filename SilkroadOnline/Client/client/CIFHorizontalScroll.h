@@ -65,10 +65,10 @@ private:
     CIFHorizontalScroll& operator=(const CIFHorizontalScroll&); // not defined
 };
 
-C_ASSERT(sizeof(CIFHorizontalScroll) == 0x3B8);
-C_ASSERT(offsetof(CIFHorizontalScroll, m_pLeftButton)  == 0x3AC);
-C_ASSERT(offsetof(CIFHorizontalScroll, m_pRightButton) == 0x3B0);
-C_ASSERT(offsetof(CIFHorizontalScroll, m_pThumbButton) == 0x3B4);
+C_ASSERT(sizeof(CIFHorizontalScroll) == (sizeof(void*) == 8 ? 1112 : 0x3B8));
+C_ASSERT(offsetof(CIFHorizontalScroll, m_pLeftButton) == (sizeof(void*) == 8 ? 1088 : 0x3AC));
+C_ASSERT(offsetof(CIFHorizontalScroll, m_pRightButton) == (sizeof(void*) == 8 ? 1096 : 0x3B0));
+C_ASSERT(offsetof(CIFHorizontalScroll, m_pThumbButton) == (sizeof(void*) == 8 ? 1104 : 0x3B4));
 
 // 0x00EE9908: the CIFHorizontalScroll runtime-class record (defined in CIFHorizontalScroll.cpp).
 extern SGWndRuntimeClass g_CIFHorizontalScrollRuntimeClass;

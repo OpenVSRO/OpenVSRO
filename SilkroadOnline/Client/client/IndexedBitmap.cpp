@@ -127,10 +127,17 @@ int WriteIndexedBmpWithTag(const LString& strSource, const LString& strDest, DWO
         paQuads[nColor].rgbBlue = pabyPalette[3 * nColor + 2];
         paQuads[nColor].rgbGreen = pabyPalette[3 * nColor + 1];
         paQuads[nColor].rgbRed = pabyPalette[3 * nColor];
-        // BUG(CL-2212): rgbReserved is left uninitialized and written to the file.
+        // Not in the original (fix): the original wrote rgbReserved uninitialized.
+        paQuads[nColor].rgbReserved = 0;
     }
 
+    // Not in the original (fix): the original wrote to a failed destination and deleted the source anyway.
     HANDLE hDest = CreateFileA(strDest.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (hDest == INVALID_HANDLE_VALUE)
+    {
+        free(paQuads);
+        return 0;
+    }
     WriteFile(hDest, &fileHeader, sizeof(fileHeader), &dwRead, NULL);
     WriteFile(hDest, &info, sizeof(info), &dwRead, NULL);
     WriteFile(hDest, paQuads, dwPaletteBytes, &dwRead, NULL);

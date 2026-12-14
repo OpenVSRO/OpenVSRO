@@ -72,12 +72,12 @@ private:
     CIFSkillGroup& operator=(const CIFSkillGroup&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSkillGroup) == 0x388);
-C_ASSERT(offsetof(CIFSkillGroup, m_byMode)      == 0x36C);
-C_ASSERT(offsetof(CIFSkillGroup, m_dwMasteryId) == 0x370);
-C_ASSERT(offsetof(CIFSkillGroup, m_nRow)        == 0x374);
-C_ASSERT(offsetof(CIFSkillGroup, m_pIcon)       == 0x378);
-C_ASSERT(offsetof(CIFSkillGroup, m_mapSlots)    == 0x37C);
+C_ASSERT(sizeof(CIFSkillGroup) == (sizeof(void*) == 8 ? 1048 : 0x388));
+C_ASSERT(offsetof(CIFSkillGroup, m_byMode) == (sizeof(void*) == 8 ? 1008 : 0x36C));
+C_ASSERT(offsetof(CIFSkillGroup, m_dwMasteryId) == (sizeof(void*) == 8 ? 1012 : 0x370));
+C_ASSERT(offsetof(CIFSkillGroup, m_nRow) == (sizeof(void*) == 8 ? 1016 : 0x374));
+C_ASSERT(offsetof(CIFSkillGroup, m_pIcon) == (sizeof(void*) == 8 ? 1024 : 0x378));
+C_ASSERT(offsetof(CIFSkillGroup, m_mapSlots) == (sizeof(void*) == 8 ? 1032 : 0x37C));
 
 // 0x00EEA63C: the CIFSkillGroup runtime-class record (defined in CIFSkillGroup.cpp).
 extern SGWndRuntimeClass g_CIFSkillGroupRuntimeClass;

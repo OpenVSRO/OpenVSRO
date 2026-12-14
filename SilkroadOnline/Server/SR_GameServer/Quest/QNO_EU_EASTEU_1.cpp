@@ -28,15 +28,15 @@ inline sBasicQuestData* East1Data(IGObj* pPlayer, DWORD dwQuestID)
 }
 
 inline int ShowEast1Menu(IGObj* pPlayer, DWORD dwQuestID, const char* pszText,
-                         const char* const* ppszAnswer, int nAnswerCount, DWORD dwHandler)
+                         const char* const* ppszAnswer, int nAnswerCount, DWORD_PTR dwHandler)
 {
-    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD)(DWORD_PTR)pszText,
-                             (DWORD)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
+    return pPlayer->ShowMenu(dwQuestID, 4, (DWORD_PTR)(DWORD_PTR)pszText,
+                             (DWORD_PTR)(DWORD_PTR)ppszAnswer, (DWORD)nAnswerCount, dwHandler, 0, 0);
 }
 
 inline void SendEast1Message(IGObj* pPlayer, const char* pszText)
 {
-    pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)pszText, 1, 0);
+    pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)pszText, 1, 0);
 }
 }  // namespace
 
@@ -55,26 +55,26 @@ int CQNO_EU_EASTEU_1::SetupConfig()
     m_vecNPC2.push_back(std::string("NPC_EU_WITCH"));
     m_dw484 = 2;
     sQuestMission2* pKill = new sQuestMission2;
-    pKill->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pKill->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pKill->m_dw09 = QUEST_MISSION_KILL_MONSTER;
     pKill->m_dw04 = m_dwID;
     pKill->m_by08 = 0;
-    pKill->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_1_01";
+    pKill->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_1_01";
     pKill->m_nMonsterCount = 1;
-    pKill->m_adwMonster[0] = (DWORD)(DWORD_PTR)"MOB_QT_01_BAROI";
+    pKill->m_adwMonster[0] = (DWORD_PTR)"MOB_QT_01_BAROI";
     pKill->m_dw149 = 25;
     m_vecMission.push_back(pKill);
     sQuestMission10* pChange = new sQuestMission10;
-    pChange->m_dwQuest = (DWORD)(DWORD_PTR)g_pEventGameServer;
+    pChange->m_dwQuest = (DWORD_PTR)g_pEventGameServer;
     pChange->m_dw04 = m_dwID;
     pChange->m_by08 = 1;
     pChange->m_dw09 = QUEST_MISSION_CHANGE_ITEM;
-    pChange->m_dw0D = (DWORD)(DWORD_PTR)"SN_CON_QNO_EU_EASTEU_1_02";
-    pChange->m_dwItem2CodeName = (DWORD)(DWORD_PTR)s_pszEast1Source;
+    pChange->m_dw0D = (DWORD_PTR)"SN_CON_QNO_EU_EASTEU_1_02";
+    pChange->m_dwItem2CodeName = (DWORD_PTR)s_pszEast1Source;
     pChange->m_dw19 = 5;
-    pChange->m_dwItemCodeName = (DWORD)(DWORD_PTR)s_pszEast1Item;
+    pChange->m_dwItemCodeName = (DWORD_PTR)s_pszEast1Item;
     m_vecMission.push_back(pChange);
-    m_dwTalkMenuTitle = (DWORD)(DWORD_PTR)"SN_NPC_EU_WITCH_QS";
+    m_dwTalkMenuTitle = (DWORD_PTR)"SN_NPC_EU_WITCH_QS";
     m_pszTalkProgress = "SN_TALK_QNO_EU_EASTEU_1_01";
     m_pszTalkAccept = "SN_TALK_QNO_EU_EASTEU_1_02";
     m_pszTalkNoReward = "SN_TALK_QNO_EU_EASTEU_1_03";
@@ -87,15 +87,14 @@ int CQNO_EU_EASTEU_1::SetupConfig()
 
 // vf22 (0x8AA0C0; pNPC, event, the answer kind, player). One NPC (handler 0). Without a reward
 // the "cannot" text of the quest (m_pszTalkCannot, shared by every player) is switched by the
-// source items: "_05" with some (page 0), "_04" without (page 10). eax: the call results; the
-// paths the binary leaves without a call return 0.
+// source items: "_05" with some (page 0), "_04" without (page 10).
 int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* pPlayer)
 {
     if (!m_bReady)
         return 0;
     sQuestMenuContext* pMenu = QuestScript::GetMenuContext(pPlayer);
     sBasicQuestData* pData = East1Data(pPlayer, m_dwID);
-    DWORD dwHandler = m_adwNPCHandler01[0];
+    DWORD_PTR dwHandler = m_adwNPCHandler01[0];
     if (nKind == 1)
         return UpdateSpots(pPlayer, pNPC);
     if (nKind == 2)
@@ -109,7 +108,7 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
                 return UpdateSpots(pPlayer, pNPC);
             }
             if (dwPage != 1)
-                return 0;
+                return (int)(dwPage - 2);
             DWORD dwResponse = pMenu->m_dwResponse;
             pMenu->m_dwPage = 2;
             if (dwResponse != 5)
@@ -120,7 +119,7 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
                 StartQuest(pPlayer);
                 ShowEast1Menu(pPlayer, m_dwID, m_pszTalkAccept, &m_apszAnswer[0], 1, dwHandler);
             }
-            return pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)m_pszChatDeliver, 1, 0);
+            return pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)m_pszChatDeliver, 1, 0);
         }
         BOOL bPaid = FALSE;
         DWORD dwPage = pMenu->m_dwPage;
@@ -159,11 +158,11 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
         }
         pPlayer->TerminateMenu();
         if (bPaid && m_dw48C)
-            pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
+            pPlayer->SendQuestEventMessage((DWORD_PTR)(DWORD_PTR)"SN_TALK_COMMON_END", 1, 0);
         return UpdateSpots(pPlayer, pNPC);
     }
     if (nKind != 0)
-        return 0;
+        return (int)((DWORD)nKind - 2);
     if (pPlayer->GetQuestStatus(m_dwID) == 4)
     {
         pMenu->m_dwPage = 1;
@@ -191,7 +190,7 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
             if (CanPayQuest(pPlayer))
             {
                 int nResult = pPlayer->ShowRewardWindow(m_dwID, 4,
-                                                        (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+                                                        (DWORD_PTR)(DWORD_PTR)m_pszTalkReward, dwHandler);
                 pMenu->m_dwPage = 3;
                 return nResult;
             }
@@ -204,10 +203,11 @@ int CQNO_EU_EASTEU_1::OnEvent01(IGObj* pNPC, int /*nEvent*/, int nKind, IGObj* p
         }
         return ShowEast1Menu(pPlayer, m_dwID, m_pszTalkCannot, &m_apszAnswer[0], 1, dwHandler);
     }
-    if (pPlayer->GetQuestStatus(m_dwID) != 2)
-        return 0;
+    BYTE byStatus = pPlayer->GetQuestStatus(m_dwID);
+    if (byStatus != 2)
+        return byStatus;
     pMenu->m_dwPage = 3;
-    return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD)(DWORD_PTR)m_pszTalkReward, dwHandler);
+    return pPlayer->ShowRewardWindow(m_dwID, 4, (DWORD_PTR)(DWORD_PTR)m_pszTalkReward, dwHandler);
 }
 
 // vf103 (0x8AA590; group Q037)
@@ -216,36 +216,12 @@ int CQNO_EU_EASTEU_1::TakeQuestItems(IGObj* pPlayer)
     return QuestScript::DeleteStacksByCount(pPlayer, s_pszEast1Source);
 }
 
-// vf38 (0x8AA630, event 24; group Q073 with CQNO_TQ_ORNAMENT_3's 0x8D6B10). The binary returns a
-// BYTE in al over the quest data pointer: eax is (pData & ~0xFF) | the low byte of the last
-// call's result (or of the count read).
+// vf38 (0x8AA630, event 24; group Q073 with CQNO_TQ_ORNAMENT_3's 0x8D6B10).
+// Only the zero-timer path keeps the upper bytes of the data pointer.
 int CQNO_EU_EASTEU_1::OnEvent24(IGObj* pPlayer, int /*nEvent*/, int /*nKind*/, IGObj* /*pOther*/)
 {
-    DWORD dwResult = 0;
-    sBasicQuestData* pData = East1Data(pPlayer, m_dwID);
-    if (!pData)
-        return 0;
-    DWORD dwHigh = (DWORD)(DWORD_PTR)pData & ~0xFFu;
-    BYTE byLeft = pData->m_byRemainTime;
-    if (!byLeft)
-        return (int)dwHigh;
-    pData->m_byRemainTime = byLeft - 1;
-    BYTE byLow = (BYTE)pPlayer->SaveQuestNow(m_dwID);
-    if (pData->m_byRemainTime)
-        return (int)(dwHigh | byLow);
-    if (rand() % 101 <= 50)
-    {
-        byLow = (BYTE)pPlayer->AddItem_EXT(0, s_pszEast1Item, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
-        // The item code name goes in the fifth (unread) argument of slot 69, not the fourth.
-        if ((WORD)dwResult == 1)
-            byLow = (BYTE)CheckComplete(pPlayer, 0, 0, NULL, (int)(DWORD_PTR)s_pszEast1Item);
-    }
-    else
-    {
-        byLow = (BYTE)pPlayer->SendQuestEventMessage((DWORD)(DWORD_PTR)"SN_TALK_QNO_EU_EASTEU_1_12",
-                                                     1, 0);
-    }
-    return (int)(dwHigh | byLow);
+    return QuestScript::TimeBarItemRoll(this, pPlayer, 50, s_pszEast1Item,
+                                       "SN_TALK_QNO_EU_EASTEU_1_12");
 }
 
 // vf01 (0x8AA700; player, item). The target place's WORD +0x0A is not set by the binary (a
@@ -295,7 +271,7 @@ int CQNO_EU_EASTEU_1::CheckRaise(DWORD dwPlayer, DWORD dwItem)
         SendEast1Message(pPlayer, "SN_TALK_QNO_EU_EASTEU_1_11");
         return 0;
     }
-    if (!pPlayer->FindEmptySlotNum(0, (DWORD)(DWORD_PTR)&dwSlots))
+    if (!pPlayer->FindEmptySlotNum(0, (DWORD_PTR)(DWORD_PTR)&dwSlots))
     {
         SendEast1Message(pPlayer, "SN_TALK_QNO_EU_EASTEU_1_10");
         return 0;

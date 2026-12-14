@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <strsafe.h>
+#include <algorithm>
+#include "project/server_health.h"
+#include "project/server_route_search.h"
 #include "BSLib/thread/ThreadManager.h"
 #include "BSLib/thread/Task.h"
 #include "BSLib/thread/System.h"
@@ -19,6 +22,12 @@
 #include "BSNet/security/MD5.h"
 #include "BSNet/security/BlowFish.h"
 #include "ServerFramework/CertRecordCodec.h"
+#include "ServerFramework/RuntimeReport.h"
+#include "BSLib/RuntimeDiagnostics.h"
+#include "BSLib/thread/ScriptState.h"
+#include "ServerFramework/LocalJobMessage.h"
+#include "project/captcha/Render.h"
+#include "ThirdParty/zlib-1.1.4/zlib.h"
 #include "BSNet/SessionEvent.h"
 #include "ServerFramework/ServerProcessMain.h"
 #include "BSLib/PointerTokenMap.h"
@@ -36,6 +45,18 @@ void NetEngineLog(DWORD, const char*, ...) {}
 static void Require(bool value, const char* message)
 {
     if (!value) { fprintf(stderr, "FAIL: %s\n", message); exit(1); }
+}
+
+static RuntimeDiagnostics::CrashFiles s_DiagnosticFiles;
+static LONG CaptureDiagnostic(EXCEPTION_POINTERS* exception)
+{
+    return RuntimeDiagnostics::WriteCrash(exception, GetCurrentThreadId(), &s_DiagnosticFiles)
+        ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH;
+}
+static void RaiseDiagnosticException()
+{
+    __try { RaiseException(0xE0421880, 0, 0, NULL); }
+    __except (CaptureDiagnostic(GetExceptionInformation())) { }
 }
 
 struct Payload
@@ -77,6 +98,137 @@ struct NativeCallback : CallbackBase1, CallbackBase2
 
 int main()
 {
+    {
+        std::vector<ServerRouteSearch::Edge> edges;
+        // Put the dense cross-links before the parent links: DFS can select loops here.
+        for (int a = 0; a < 8; ++a)
+            for (int g = 0; g < 8; ++g)
+                edges.push_back(ServerRouteSearch::Edge((WORD)(100+a), (WORD)(200+g), 1000+a*8+g));
+        for (int g = 0; g < 8; ++g)
+            for (int other = 0; other < g; ++other)
+                edges.push_back(ServerRouteSearch::Edge((WORD)(200+g), (WORD)(200+other), 2000+g*8+other));
+        edges.push_back(ServerRouteSearch::Edge(2,6,62));
+        edges.push_back(ServerRouteSearch::Edge(4,2,42));
+        for (int i = 0; i < 8; ++i) {
+            edges.push_back(ServerRouteSearch::Edge((WORD)(100+i),6,3000+i));
+            edges.push_back(ServerRouteSearch::Edge((WORD)(200+i),6,4000+i));
+        }
+        for (int a = 0; a < 8; ++a) {
+            std::map<WORD,DWORD> routes=ServerRouteSearch::FirstHops((WORD)(100+a),edges);
+            Require(routes[2]==DWORD(3000+a),"every Agent reaches Global through Farm, not a mesh loop");
+            Require(routes[4]==DWORD(3000+a),"Gateway return route uses the shortest parent path");
+            Require(routes[200+a]==DWORD(1000+a*8+a),"direct GameServer routes remain direct");
+            Require(routes.find(999)==routes.end(),"unreachable bodies have no fabricated route");
+            Require(routes.find((WORD)(100+a))==routes.end(),"self is never a forwarding route");
+        }
+        std::reverse(edges.begin(),edges.end());
+        for (int a = 0; a < 8; ++a)
+            Require(ServerRouteSearch::FirstHops((WORD)(100+a),edges)[2]==DWORD(3000+a),
+                    "Agent login route does not depend on certification edge order");
+    }
+    {
+        ServerHealth::Snapshot status;ServerHealth::Read(&status);
+        Require(status.status==ServerHealth::Loading&&!status.initialized,"opened process is not automatically ready");
+        ServerHealth::Phase("Database","Connecting");ServerHealth::Database(true);
+        ServerHealth::Read(&status);Require(status.status==ServerHealth::Loading&&status.database==2,"database connection alone is not full readiness");
+        ServerHealth::ObserveLog("GlobalManager is initialized successfully");
+        ServerHealth::Read(&status);Require(status.status==ServerHealth::Loading,"legacy success log does not bypass lifecycle completion");
+        ServerHealth::Disconnected("Parent unavailable");ServerHealth::Complete();ServerHealth::Read(&status);
+        Require(status.status==ServerHealth::Offline,"completed loading does not conceal a disconnected parent");
+        ServerHealth::Reconnected();ServerHealth::Read(&status);Require(status.status==ServerHealth::Ready,"parent reconnect restores initialized service");
+        ServerHealth::Fail("Database query","SQL query failed",true);ServerHealth::Complete();ServerHealth::Stop();ServerHealth::Read(&status);
+        Require(status.status==ServerHealth::Error&&status.database==3&&!strcmp(status.phase,"Database query"),"failure survives completion and shutdown");
+        ServerHealth::Fail("Shutdown","secondary failure");ServerHealth::Read(&status);
+        Require(!strcmp(status.detail,"SQL query failed")&&status.failures==2,"first failure cause retained");
+        printf("PASS: native health loading, database, offline, reconnect and sticky error lifecycle\n");
+    }
+    {
+        for (int i = 0; i < 32; ++i)
+        {
+            CScriptState state;
+            Require(state.m_pMainState != NULL, "Lua main interpreter initialized");
+            Require(state.DoString("assert(math.floor(2.9) == 2)"), "Lua standard libraries initialized");
+            Require(state.OpenLibState() && state.OpenLibState(), "temporary Lua interpreter can be replaced");
+            state.Close(); state.Close();
+            Require(state.m_pState == NULL && state.m_pMainState != NULL, "Lua close is idempotent and preserves main owner");
+            Require(state.DoString("assert(1 + 1 == 2)"), "main Lua interpreter remains usable");
+        }
+        Require(&g_EventScriptState == &GetEventScriptState(), "event interpreter initializes on first use");
+    }
+    {
+        RaiseDiagnosticException();
+        FILE* file = NULL;
+        fopen_s(&file, s_DiagnosticFiles.text, "rb");
+        Require(file != NULL, "exception text report exists");
+        char text[4096] = {0}; fread(text, 1, sizeof(text) - 1, file); fclose(file);
+        Require(strstr(text, "ExceptionCode: 0xE0421880") && strstr(text, "DumpStatus: written"),
+                "exception code and actual dump result recorded");
+        fopen_s(&file, s_DiagnosticFiles.dump, "rb");
+        Require(file != NULL, "exception dump exists");
+        char signature[4]; size_t read = fread(signature, 1, sizeof(signature), file); fclose(file);
+        Require(read == 4 && memcmp(signature, "MDMP", 4) == 0, "real Windows minidump signature");
+        Require(DeleteFileA(s_DiagnosticFiles.text) && DeleteFileA(s_DiagnosticFiles.dump),
+                "diagnostic fixture files removed");
+    }
+    {
+        BYTE image[2048], second[2048], bits[1600];
+        wchar_t text[] = L"ABC123", other[] = L"XYZ789";
+        int size = RenderCaptcha(image, sizeof(image), 200, 64, text, 0, 0, 5, 0, 31, 0, 0);
+        Require(size > 8 && size <= sizeof(image), "native captcha fits the existing packet");
+        WORD header[4]; memcpy(header, image, sizeof(header));
+        Require(header[0] == size - 8 && header[1] == sizeof(bits) && header[2] == 200 && header[3] == 64,
+                "captcha header matches the client wire format");
+        uLongf length = sizeof(bits);
+        Require(uncompress(bits, &length, image + 8, header[0]) == Z_OK && length == sizeof(bits),
+                "client zlib decoder accepts native captcha pixels");
+        int changed = 0; for (int i = 0; i < sizeof(bits); ++i) if (bits[i] != 255) ++changed;
+        Require(changed > 30, "captcha contains visible glyphs and interference lines");
+        int secondSize = RenderCaptcha(second, sizeof(second), 200, 64, other, 0, 0, 5, 0, 31, 0, 0);
+        Require(secondSize > 8 && (secondSize != size || memcmp(image, second, size)), "captcha depicts the supplied challenge");
+        Require(RenderCaptcha(image, 8, 200, 64, text, 0, 0, 0, 0, 0, 0, 0) == 0,
+                "captcha refuses an undersized output buffer");
+        wchar_t empty[] = L"";
+        int blankSize = RenderCaptcha(image, sizeof(image), 200, 64, empty, 0, 0, 0, 0, 0, 0, 0);
+        Require(blankSize > 8, "zero-length configured challenge produces a valid image");
+        memcpy(header, image, sizeof(header));
+        length = sizeof(bits);
+        Require(header[0] == blankSize - 8 &&
+                uncompress(bits, &length, image + 8, header[0]) == Z_OK && length == sizeof(bits),
+                "client decoder accepts the zero-length challenge packet");
+        for (int i = 0; i < sizeof(bits); ++i)
+            Require(bits[i] == 255, "zero-length challenge contains no glyphs or noise");
+    }
+    {
+        CMsg message; message.Reset();
+        void* expected = (void*)(sizeof(void*) == 8 ? UINT_PTR(0x123456789ABCULL) : UINT_PTR(0x12345678));
+        WriteLocalJobPointer(&message, expected);
+        Require(message.m_wWritePos - message.m_wReadPos == sizeof(void*), "local job pointer uses native width");
+        void* actual = NULL; message >> actual;
+        Require(actual == expected, "local job queue retains addresses above 4 GB");
+    }
+    {
+        char folder[MAX_PATH], path[MAX_PATH];
+        Require(GetTempPathA(MAX_PATH, folder) != 0, "report temporary directory");
+        Require(GetTempFileNameA(folder, "ovr", 0, path) != 0, "report temporary file");
+        strcpy_s(RuntimeReport::GetState().path, path);
+        RuntimeReport::Write("test", "opcode=0x%04X bytes=%u", 0x6003, 12u);
+        FILE* file = NULL;
+        fopen_s(&file, path, "rb");
+        Require(file != NULL, "report written without network or GUI");
+        char text[512] = {0}; fread(text, 1, sizeof(text) - 1, file); fclose(file);
+        Require(strstr(text, "[test] opcode=0x6003 bytes=12") != NULL,
+                "report timestamp and formatted metadata retained");
+        HANDLE handle = CreateFileA(path, GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
+        Require(handle != INVALID_HANDLE_VALUE, "report rotation fixture opened");
+        SetFilePointer(handle, 16 * 1024 * 1024, NULL, FILE_BEGIN);
+        Require(SetEndOfFile(handle) != 0, "report rotation threshold fixture");
+        CloseHandle(handle);
+        RuntimeReport::Write("test", "after rotation");
+        char previous[MAX_PATH]; sprintf_s(previous, "%s.previous", path);
+        Require(GetFileAttributesA(previous) != INVALID_FILE_ATTRIBUTES, "bounded report rotated");
+        Require(DeleteFileA(path) && DeleteFileA(previous), "report fixture removed");
+        RuntimeReport::GetState().path[0] = 0;
+    }
     {
         NativeCallback receiver;
         CScheduledCallbacker<NativeCallback, DWORD> scheduler;

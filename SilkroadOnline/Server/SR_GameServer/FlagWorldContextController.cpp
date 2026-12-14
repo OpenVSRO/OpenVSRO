@@ -25,7 +25,7 @@ int CFlagWorldContextController::CheckAttackable(CGObjChar* pChar, INT_PTR nArg1
 int CFlagWorldContextController::CanEnterJobMode(CGObjChar* pChar, DWORD dwKind,
                                                  WORD* pwResult)
 {
-    return static_cast<CGObjPC*>(pChar)->vf409(dwKind, (DWORD)pwResult);
+    return static_cast<CGObjPC*>(pChar)->vf409(dwKind, (DWORD_PTR)pwResult);
 }
 
 // CFlagWorldContextController::vf07

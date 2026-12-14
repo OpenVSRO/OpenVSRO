@@ -60,8 +60,7 @@ struct RefMagicOpt
     // is an object code name (asserts when there is no such object, appended anyway).
     // 0x42EC20
     static void ParseAvailItemType(const char* pszName, std::vector<RefMagicOptAvailItem>& vecItem);
-    // RefMagicOpt::IsKnownParamCode (0x430670): 1 for a known parameter code; for any other code
-    // the code itself (or its distance to 'vtni' between 'atni' and 'acul'), which may also be 1.
+    // RefMagicOpt::IsKnownParamCode (SM 0x430670, GS 0x72FD40) returns 1 for known codes and 0 otherwise.
     static DWORD IsKnownParamCode(DWORD dwCode);            // 0x430670
 };
 
@@ -92,7 +91,7 @@ struct RefOptionalTeleport
 
     int              ID;                         // +0
     std::string      ObjName128;                 // +4
-    DWORD            dwRegion;                   // +20  region value looked up by RegionID
+    DWORD_PTR        dwRegion;                   // +20  region value looked up by RegionID
     WORD             w24;                        // +24
     WORD             Pos_X;                      // +26
     WORD             Pos_Y;                      // +28
@@ -103,7 +102,7 @@ struct RefOptionalTeleport
     DWORD            adw34[3];                   // +34  three later columns
 };
 
-C_ASSERT(sizeof(RefOptionalTeleport) == (sizeof(void*) == 8 ? 72 : 64));
+C_ASSERT(sizeof(RefOptionalTeleport) == (sizeof(void*) == 8 ? 80 : 64));
 
 // _RefQuest row (236 bytes): RefData_RecCtor_RefQuest 0x4d3200 / RefData_RecDtor_RefQuest
 // 0x4dcce0.
@@ -750,7 +749,7 @@ public:
     RefOptionalTeleport m_Row;                      // +30  parsed row
 };
 
-C_ASSERT(sizeof(CRefOptionalTeleport) == (sizeof(void*) == 8 ? 144 : 0x70));
+C_ASSERT(sizeof(CRefOptionalTeleport) == (sizeof(void*) == 8 ? 152 : 0x70));
 C_ASSERT(FIELD_OFFSET(CRefOptionalTeleport, m_Row) == (sizeof(void*) == 8 ? 72 : 48));
 
 // _REFEVENTZONE

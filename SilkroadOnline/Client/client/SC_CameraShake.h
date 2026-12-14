@@ -27,8 +27,8 @@ public:
     DWORD m_dwIntervalMs;                   // +0x18
 };
 
-C_ASSERT(offsetof(SC_CameraShake, m_nAxis) == 0x0C);
-C_ASSERT(offsetof(SC_CameraShake, m_nAmplitude) == 0x10);
-C_ASSERT(offsetof(SC_CameraShake, m_dwDurationMs) == 0x14);
-C_ASSERT(offsetof(SC_CameraShake, m_dwIntervalMs) == 0x18);
-C_ASSERT(sizeof(SC_CameraShake) == 0x1C);
+C_ASSERT(offsetof(SC_CameraShake, m_nAxis) == (sizeof(void*) == 8 ? 24 : 0x0C));
+C_ASSERT(offsetof(SC_CameraShake, m_nAmplitude) == (sizeof(void*) == 8 ? 28 : 0x10));
+C_ASSERT(offsetof(SC_CameraShake, m_dwDurationMs) == (sizeof(void*) == 8 ? 32 : 0x14));
+C_ASSERT(offsetof(SC_CameraShake, m_dwIntervalMs) == (sizeof(void*) == 8 ? 36 : 0x18));
+C_ASSERT(sizeof(SC_CameraShake) == (sizeof(void*) == 8 ? 40 : 0x1C));

@@ -16,6 +16,6 @@ struct SGroupWorldConfig
     LString     strIconUrl;     // +3C TIMEDJOB_ICONURL_FORCLIENT (converted to ANSI)
 };
 
-C_ASSERT(FIELD_OFFSET(SGroupWorldConfig, strExplanation) == 0x20);
-C_ASSERT(FIELD_OFFSET(SGroupWorldConfig, strIconUrl) == 0x3C);
-C_ASSERT(sizeof(SGroupWorldConfig) == 0x58);
+C_ASSERT(FIELD_OFFSET(SGroupWorldConfig, strExplanation) == (sizeof(void*) == 8 ? 40 : 0x20));
+C_ASSERT(FIELD_OFFSET(SGroupWorldConfig, strIconUrl) == (sizeof(void*) == 8 ? 72 : 0x3C));
+C_ASSERT(sizeof(SGroupWorldConfig) == (sizeof(void*) == 8 ? 104 : 0x58));

@@ -11,4 +11,4 @@ struct CharacterVisualChange::Condition_Skill : public CharacterVisualChange::Co
     Condition_Skill();
 };
 
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Skill) == 0x1C);
+C_ASSERT(sizeof(CharacterVisualChange::Condition_Skill) == (sizeof(void*) == 8 ? 32 : 0x1C));

@@ -33,10 +33,10 @@ struct SStructureVisual
     DWORD                                  adwSoundParam[MODEL_STAGE_COUNT];   // +0x108 "#SOUND" camera shake
 };
 
-C_ASSERT(offsetof(SStructureVisual, awstrSound)    == 0x54);
-C_ASSERT(offsetof(SStructureVisual, avecEffect)    == 0xA8);
-C_ASSERT(offsetof(SStructureVisual, adwSoundParam) == 0x108);
-C_ASSERT(sizeof(SStructureVisual) == 0x114);
+C_ASSERT(offsetof(SStructureVisual, awstrSound) == (sizeof(void*) == 8 ? 96 : 0x54));
+C_ASSERT(offsetof(SStructureVisual, avecEffect) == (sizeof(void*) == 8 ? 192 : 0xA8));
+C_ASSERT(offsetof(SStructureVisual, adwSoundParam) == (sizeof(void*) == 8 ? 336 : 0x108));
+C_ASSERT(sizeof(SStructureVisual) == (sizeof(void*) == 8 ? 352 : 0x114));
 
 class CICATStruct;
 class ICompoundObj;

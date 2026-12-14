@@ -63,10 +63,10 @@ private:
     CSoundCache& operator=(const CSoundCache&);   // not defined
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(CSoundCache::PFN_LOAD) == 16);
-C_ASSERT(offsetof(CSoundCache, m_map)          == 0x0C);
-C_ASSERT(offsetof(CSoundCache, m_pOwner)       == 0x18);
-C_ASSERT(offsetof(CSoundCache, m_pfnLoad)      == 0x20);
-C_ASSERT(offsetof(CSoundCache, m_pfnRelease)   == 0x30);
-C_ASSERT(offsetof(CSoundCache, m_dwMaxEntries) == 0x40);
-C_ASSERT(sizeof(CSoundCache)                   == 0x44);
+C_ASSERT(sizeof(CSoundCache::PFN_LOAD) == (sizeof(void*) == 8 ? 24 : 16));
+C_ASSERT(offsetof(CSoundCache, m_map) == (sizeof(void*) == 8 ? 16 : 0x0C));
+C_ASSERT(offsetof(CSoundCache, m_pOwner) == (sizeof(void*) == 8 ? 32 : 0x18));
+C_ASSERT(offsetof(CSoundCache, m_pfnLoad) == (sizeof(void*) == 8 ? 44 : 0x20));
+C_ASSERT(offsetof(CSoundCache, m_pfnRelease) == (sizeof(void*) == 8 ? 68 : 0x30));
+C_ASSERT(offsetof(CSoundCache, m_dwMaxEntries) == (sizeof(void*) == 8 ? 92 : 0x40));
+C_ASSERT(sizeof(CSoundCache) == (sizeof(void*) == 8 ? 96 : 0x44));

@@ -123,14 +123,14 @@ private:
     CIFSupporterChatWnd& operator=(const CIFSupporterChatWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CIFSupporterChatWnd) == 0x888);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_bExpanded)      == 0x7BC);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcWindow)       == 0x7C0);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcFrame12)      == 0x800);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcSlider)       == 0x860);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_pChat)          == 0x870);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_pInput)         == 0x880);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_pSlider)        == 0x884);
+C_ASSERT(sizeof(CIFSupporterChatWnd) == (sizeof(void*) == 8 ? 2424 : 0x888));
+C_ASSERT(offsetof(CIFSupporterChatWnd, m_bExpanded) == (sizeof(void*) == 8 ? 2192 : 0x7BC));
+C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcWindow) == (sizeof(void*) == 8 ? 2196 : 0x7C0));
+C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcFrame12) == (sizeof(void*) == 8 ? 2260 : 0x800));
+C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcSlider) == (sizeof(void*) == 8 ? 2356 : 0x860));
+C_ASSERT(offsetof(CIFSupporterChatWnd, m_pChat) == (sizeof(void*) == 8 ? 2376 : 0x870));
+C_ASSERT(offsetof(CIFSupporterChatWnd, m_pInput) == (sizeof(void*) == 8 ? 2408 : 0x880));
+C_ASSERT(offsetof(CIFSupporterChatWnd, m_pSlider) == (sizeof(void*) == 8 ? 2416 : 0x884));
 
 // 0x00EE7AE0: the CIFSupporterChatWnd runtime-class record (defined in CIFSupporterChatWnd.cpp).
 extern SGWndRuntimeClass g_CIFSupporterChatWndRuntimeClass;

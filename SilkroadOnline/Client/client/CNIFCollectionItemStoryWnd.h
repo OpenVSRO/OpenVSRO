@@ -71,9 +71,9 @@ private:
     CNIFCollectionItemStoryWnd& operator=(const CNIFCollectionItemStoryWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFCollectionItemStoryWnd) == 0x7A4);
-C_ASSERT(offsetof(CNIFCollectionItemStoryWnd, m_pName)  == 0x798);
-C_ASSERT(offsetof(CNIFCollectionItemStoryWnd, m_pStory) == 0x7A0);
+C_ASSERT(sizeof(CNIFCollectionItemStoryWnd) == (sizeof(void*) == 8 ? 2176 : 0x7A4));
+C_ASSERT(offsetof(CNIFCollectionItemStoryWnd, m_pName) == (sizeof(void*) == 8 ? 2152 : 0x798));
+C_ASSERT(offsetof(CNIFCollectionItemStoryWnd, m_pStory) == (sizeof(void*) == 8 ? 2168 : 0x7A0));
 
 // 0x00EE8190: the CNIFCollectionItemStoryWnd runtime-class record (defined in the .cpp).
 struct SGWndRuntimeClass;

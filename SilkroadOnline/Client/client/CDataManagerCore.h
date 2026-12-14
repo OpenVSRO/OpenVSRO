@@ -67,6 +67,6 @@ public:
     ItemIdVector m_vecItemIds;   // +0x10  item ref-ids that carry a visual change
 };
 
-C_ASSERT(offsetof(CharacterVisualChange::CDataManagerCore, m_mapObjects) == 0x04);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManagerCore, m_vecItemIds) == 0x10);
-C_ASSERT(sizeof(CharacterVisualChange::CDataManagerCore)                 == 0x20);
+C_ASSERT(offsetof(CharacterVisualChange::CDataManagerCore, m_mapObjects) == (sizeof(void*) == 8 ? 8 : 0x04));
+C_ASSERT(offsetof(CharacterVisualChange::CDataManagerCore, m_vecItemIds) == (sizeof(void*) == 8 ? 24 : 0x10));
+C_ASSERT(sizeof(CharacterVisualChange::CDataManagerCore) == (sizeof(void*) == 8 ? 48 : 0x20));

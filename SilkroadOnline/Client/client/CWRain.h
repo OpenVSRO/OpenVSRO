@@ -55,9 +55,9 @@ private:
     CWRain& operator=(const CWRain&);   // not defined
 };
 
-C_ASSERT(sizeof(CWRain) == 0x88);
-C_ASSERT(offsetof(CWRain, m_rainLink)     == 0x74);
-C_ASSERT(offsetof(CWRain, m_fWaterHeight) == 0x84);
+C_ASSERT(sizeof(CWRain) == (sizeof(void*) == 8 ? 216 : 0x88));
+C_ASSERT(offsetof(CWRain, m_rainLink) == (sizeof(void*) == 8 ? 176 : 0x74));
+C_ASSERT(offsetof(CWRain, m_fWaterHeight) == (sizeof(void*) == 8 ? 208 : 0x84));
 
 // 0x0110A3E0: the CWRain runtime-class record (defined in CWRain.cpp).
 struct SGWndRuntimeClass;

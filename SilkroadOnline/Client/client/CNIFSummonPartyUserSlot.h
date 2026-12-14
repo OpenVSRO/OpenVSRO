@@ -78,11 +78,11 @@ private:
     CNIFSummonPartyUserSlot& operator=(const CNIFSummonPartyUserSlot&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFSummonPartyUserSlot) == 0x4FC);
-C_ASSERT(offsetof(CNIFSummonPartyUserSlot, m_pName)     == 0x4E4);
-C_ASSERT(offsetof(CNIFSummonPartyUserSlot, m_pMinutes)  == 0x4F0);
-C_ASSERT(offsetof(CNIFSummonPartyUserSlot, m_pEntry)    == 0x4F4);
-C_ASSERT(offsetof(CNIFSummonPartyUserSlot, m_bCooldown) == 0x4F8);
+C_ASSERT(sizeof(CNIFSummonPartyUserSlot) == (sizeof(void*) == 8 ? 1456 : 0x4FC));
+C_ASSERT(offsetof(CNIFSummonPartyUserSlot, m_pName) == (sizeof(void*) == 8 ? 1408 : 0x4E4));
+C_ASSERT(offsetof(CNIFSummonPartyUserSlot, m_pMinutes) == (sizeof(void*) == 8 ? 1432 : 0x4F0));
+C_ASSERT(offsetof(CNIFSummonPartyUserSlot, m_pEntry) == (sizeof(void*) == 8 ? 1440 : 0x4F4));
+C_ASSERT(offsetof(CNIFSummonPartyUserSlot, m_bCooldown) == (sizeof(void*) == 8 ? 1448 : 0x4F8));
 
 // 0x00EE9278: the CNIFSummonPartyUserSlot runtime-class record (defined in CNIFSummonPartyUserSlot.cpp).
 extern SGWndRuntimeClass g_CNIFSummonPartyUserSlotRuntimeClass;

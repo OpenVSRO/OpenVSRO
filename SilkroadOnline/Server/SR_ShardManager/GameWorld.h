@@ -119,8 +119,11 @@ public:
     static BOOL GetDisappearanceTime(CReferenceData* pRefData, const std::string& strGroup,
                                      std::vector<int>& vecValue);
 
-    // The slot of a layer ID, through vector::at like the original.
-    GameWorldLayer*& LayerAt(WORD wLayerID) { return m_vecLayer.at(wLayerID); }
+    // A saved position or delayed reply can refer to a layer that no longer exists.
+    GameWorldLayer* LayerAt(WORD wLayerID) const
+    {
+        return wLayerID < m_vecLayer.size() ? m_vecLayer[wLayerID] : NULL;
+    }
 
     RefGameWorld*                               m_pRef;             // +4
     std::vector<RefInstanceWorldStartPosData*>  m_vecStartPos;      // +8
