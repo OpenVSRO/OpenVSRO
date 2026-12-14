@@ -337,8 +337,7 @@ BOOL CGObjChar::SendProxyChatArgs(DWORD dwText, DWORD dwArgs)
             break;
         case 4:
         case 5:
-            // BUG(GS-590): kinds 4 and 5 go out as kind 3 (a WORD) followed by one BYTE.
-            byValue = 3;
+            byValue = (BYTE)it->dwKind;
             pMsg->WriteBytes(&byValue, 1);
             byValue = (BYTE)it->dwValue;
             pMsg->WriteBytes(&byValue, 1);

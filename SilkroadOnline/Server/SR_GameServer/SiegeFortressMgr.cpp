@@ -771,12 +771,13 @@ void CSiegeFortressMgr::OnQuestKill(DWORD dwFortressID, CGObjChar* pAttacker, CG
         BSAssertFail();
         return;
     }
-    // Use the same character for progress, reward and reset. The killer is the
-    // existing reward fallback when the top attacker has left the server.
+    // The kill counts for the top attacker; he is also the one rewarded when online, and
+    // the killer only receives the rewards as the fallback when he has left (GS-2332:
+    // progress and the reset stay with the counted character).
     CGObjPC* pPC = CGame::FindPCByCharID(pTop->m_dwAttackerID);
     if (!pPC)
         pPC = (CGObjPC*)pAttacker;
-    DWORD dwCreditID = (DWORD)pPC->GetID64();
+    DWORD dwCreditID = pTop->m_dwAttackerID;
     sSiegeQuestPCStatus* pCount = AddQuestKill(dwCreditID, nQuestType);
     if (!pCount)
     {

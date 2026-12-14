@@ -407,8 +407,7 @@ void COverlapJob_QueryUserByUserID::Setup(CTask* pTask, const char* pszUserID,
     p->Init(pTask);
     p->m_dwSessionID = dwSessionID;
     p->m_strUserID.assign(pszUserID, strlen(pszUserID));
-    // BUG(GM-008): the answer of 0x7410 has the opcode of 0x7409's answer.
-    p->m_pReply = NewReply(0xB409);
+    p->m_pReply = NewReply(0xB410);
     WriteByte(p->m_pReply, 1);
 }
 
