@@ -79,6 +79,9 @@ namespace
     const char* const s_szBadgeSale      = "interface\\mall\\mall_icon_sale.ddj";
     const char* const s_szBadgePopular   = "interface\\mall\\mall_icon_popular.ddj";
     const char* const s_szBadgeRecommend = "interface\\mall\\mall_icon_recommendation .ddj";
+    // The countdown badge: the mall has no countdown picture (the original showed the
+    // recommendation picture a second time); the trade-timer icon is the timer asset in the data.
+    const char* const s_szBadgeCountdown = "icon\\etc\\icon_trade_timer.ddj";
 
     CIFNewItemMall* ItemMall()   // 0x7995E0 (inline)
     {
@@ -458,8 +461,7 @@ void CIFNewItemMallShopItemSlot::CreateItemBadges()
     {
         m_bCountdownActive = 1;
         RefreshSaleCountdown();
-        // BUG(CL-2153): the countdown badge shows the recommendation picture.
-        maker.Add(s_szBadgeRecommend);
+        maker.Add(s_szBadgeCountdown);
     }
 }
 
