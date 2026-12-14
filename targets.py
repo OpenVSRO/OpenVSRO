@@ -9,6 +9,7 @@ IDE projects from here as well.
     build.cmd client_lib        the ported sro_client files into build\lib\sro_client.lib
     build.cmd client            sro_client.exe
     build.cmd launcher          Silkroad.exe
+    build.cmd replacer          Replacer.exe
     build.cmd gfxfilemanager    GFXFileManager.dll
     build.cmd clean             deletes the configuration's output folder
 
@@ -489,6 +490,31 @@ def describe(b, o):
     b.link(BIN + '\\Silkroad.exe', LDFLAGS,
            ln(LAUNCHER) + LN_ZLIB + ln_res + LN_LIBS + LN_SYSLIBS, manifest=1)
     b.alias('launcher', BIN + '\\Silkroad.exe')
+
+    # ------------------------------------------------------------------ Replacer
+    # Replacer.exe (SilkroadOnline\Client\Replacer): the MFC dialog the launcher starts after a
+    # patch download; it moves the received plain files from TempPath into place, rewrites
+    # the client version in Media.pk2 (SV.T) and starts the client. MFC linked statically
+    # like the launcher (no _AFXDLL); the Blowfish of BSNet\security is compiled in again
+    # (the version cipher of the original). Resources are rebuilt from Replacer.rc.
+    rc = b.compiler(CFLAGS, OBJ, {'SilkroadOnline\\Client\\Replacer': 'Replacer',
+                                  'JMX_Library\\BSNet\\security': 'Replacer\\BSNet'})
+    REPLACER_RES = OBJ + '\\Replacer\\Replacer.res'
+    b.command(REPLACER_RES, ['SilkroadOnline\\Client\\Replacer\\Replacer.rc',
+                              'SilkroadOnline\\Client\\Replacer\\resource.h',
+                              'SilkroadOnline\\Client\\Replacer\\Replacer.ico'],
+              'rc /fo%s SilkroadOnline\\Client\\Replacer\\Replacer.rc' % REPLACER_RES, 'RC')
+    REPLACER_SYSLIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'shell32.lib',
+                        'ole32.lib', 'oleaut32.lib', 'comctl32.lib', 'comdlg32.lib', 'winspool.lib',
+                        'shlwapi.lib', 'oledlg.lib', 'uuid.lib']
+    b.link(BIN + '\\Replacer.exe', LDFLAGS,
+           rc(['SilkroadOnline\\Client\\Replacer\\Replacer.cpp',
+               'SilkroadOnline\\Client\\Replacer\\ReplacerDlg.cpp',
+               'SilkroadOnline\\Client\\Replacer\\FStream.cpp',
+               'SilkroadOnline\\Client\\Replacer\\AutoFileManager.cpp',
+               'JMX_Library\\BSNet\\security\\BlowFish.cpp']) + [REPLACER_RES] + REPLACER_SYSLIBS,
+           manifest=1)
+    b.alias('replacer', BIN + '\\Replacer.exe')
 
     # ------------------------------------------------------------------ GFXFileManager.dll
     # JMX_Library\gfx\GFXFileManager, Joymax build 1.0.0.7 of 2006-07-11: the pack file / plain
