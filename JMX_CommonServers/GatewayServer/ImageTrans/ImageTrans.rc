@@ -1,0 +1,50 @@
+#include <windows.h>
+
+// Resources of ImageTrans.dll, from the original: the ATL registry script
+// (named type REGISTRY, id 101, language 1042), the type library (id 1,
+// language 1033), the embedded glyph font table (extracted .data), the
+// string "ImageTrans" (id 99) and the version block. The manifest goes
+// in as RT_MANIFEST 2 at link time, as in the original.
+LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
+
+101 REGISTRY "res\\ImageTrans_reg.txt"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_DEFAULT
+
+1 TYPELIB "res\\ImageTrans.tlb"
+
+LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
+
+1 RCDATA "res\\glyphs.bin"
+
+STRINGTABLE
+BEGIN
+    99 "ImageTrans"
+END
+
+1 VERSIONINFO
+FILEVERSION 1,0,0,1
+PRODUCTVERSION 1,0,0,1
+FILEOS 0x00000004
+FILETYPE 2
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904e4"
+        BEGIN
+            VALUE "CompanyName", "TODO: <Company name>"
+            VALUE "FileDescription", "TODO: <File description>"
+            VALUE "FileVersion", "1.0.0.1"
+            VALUE "LegalCopyright", "TODO: (c) <Company name>.  All rights reserved."
+            VALUE "InternalName", "ImageTrans.dll"
+            VALUE "OriginalFilename", "ImageTrans.dll"
+            VALUE "ProductName", "TODO: <Product name>"
+            VALUE "ProductVersion", "1.0.0.1"
+            VALUE "OLESelfRegister", ""
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1252
+    END
+END

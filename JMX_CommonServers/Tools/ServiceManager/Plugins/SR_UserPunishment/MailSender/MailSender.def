@@ -1,0 +1,3 @@
+LIBRARY MailSender
+EXPORTS
+    SendMail @1

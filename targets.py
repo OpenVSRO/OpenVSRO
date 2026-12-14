@@ -297,6 +297,61 @@ def describe(b, o):
            fw(FW_MODULE) + LIBS + GATEWAY_SYSLIBS, manifest=1)
     b.alias('cert', [BIN + '\\CertificationServer.exe', BIN + '\\ServerFrameworkRes.dll'])
 
+    # ------------------------------------------------------------------ the runtime DLLs
+    # The companion DLLs the servers load by name, clean-room rewrites of the originals
+    # (their exports come from the .def files, which pin the names and ordinals):
+    # ImageTrans.dll (GatewayServer's IBUV captcha renderer; the glyph font table and the
+    # registry/typelib resources are extracted from the original into res\), XTrap4Server.dll
+    # (AgentServer's XTrap server module), VerData.dll (the service manager ModulePatch
+    # version database) and MailSender.dll (the punishment mailer, Outlook automation).
+    img_src = 'JMX_CommonServers\\GatewayServer\\ImageTrans'
+    img_obj = OBJ + '\\ImageTrans'
+    imgcc = b.compiler(CFLAGS + ['/IThirdParty\\zlib-1.1.4', '/IThirdParty\\jpeg-6b'], img_obj,
+                       {img_src: ''})
+    img_res = img_obj + '\\ImageTrans.res'
+    b.command(img_res, [img_src + '\\ImageTrans.rc', img_src + '\\res\\glyphs.bin',
+                        img_src + '\\res\\ImageTrans.tlb', img_src + '\\res\\ImageTrans_reg.txt'],
+              'rc /fo%s %s\\ImageTrans.rc' % (img_res, img_src), 'RC')
+    zlibcc = b.compiler(CFLAGS + ['/IThirdParty\\zlib-1.1.4', '/wd4131', '/wd4244', '/wd4996'],
+                        img_obj + '\\zlib')
+    jpegcc = b.compiler(CFLAGS + ['/IThirdParty\\jpeg-6b', '/wd4244', '/wd4267', '/wd4996'],
+                        img_obj + '\\jpeg')
+    b.link(BIN + '\\ImageTrans.dll',
+           LDFLAGS + ['/DLL', '/DEF:%s\\ImageTrans.def' % img_src],
+           imgcc([img_src + '\\ImageTrans.cpp']) + zlibcc(ZLIB) + jpegcc(CL_JPEG) +
+           [img_res, 'kernel32.lib', 'user32.lib', 'advapi32.lib', 'ole32.lib', 'oleaut32.lib',
+            'shell32.lib'],
+           manifest=2, deps=[img_src + '\\ImageTrans.def'])
+    b.alias('imagetrans', BIN + '\\ImageTrans.dll')
+    xt_src = 'JMX_CommonServers\\AgentServer\\XTrap4Server'
+    xtcc = b.compiler(CFLAGS, OBJ + '\\XTrap4Server', {xt_src: ''})
+    b.link(BIN + '\\XTrap4Server.dll',
+           LDFLAGS + ['/DLL', '/DEF:%s\\XTrap4Server.def' % xt_src],
+           xtcc([xt_src + '\\XTrap4Server.cpp']) + ['kernel32.lib', 'user32.lib'],
+           deps=[xt_src + '\\XTrap4Server.def'])
+    b.alias('xtrap4server', BIN + '\\XTrap4Server.dll')
+    vd_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\ModulePatch\\VerData'
+    vdcc = b.compiler(CFLAGS, OBJ + '\\VerData', {vd_src: ''})
+    vd_res = OBJ + '\\VerData\\VerData.res'
+    b.command(vd_res, [vd_src + '\\VerData.rc'],
+              'rc /fo%s %s\\VerData.rc' % (vd_res, vd_src), 'RC')
+    b.link(BIN + '\\VerData.dll',
+           LDFLAGS + ['/DLL', '/DEF:%s\\VerData.def' % vd_src],
+           vdcc([vd_src + '\\VerData.cpp']) + [vd_res, 'kernel32.lib'],
+           deps=[vd_src + '\\VerData.def'])
+    b.alias('verdata', BIN + '\\VerData.dll')
+    ms_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\SR_UserPunishment\\MailSender'
+    mscc = b.compiler(CFLAGS, OBJ + '\\MailSender', {ms_src: ''})
+    ms_res = OBJ + '\\MailSender\\MailSender.res'
+    b.command(ms_res, [ms_src + '\\MailSender.rc'],
+              'rc /fo%s %s\\MailSender.rc' % (ms_res, ms_src), 'RC')
+    b.link(BIN + '\\MailSender.dll',
+           LDFLAGS + ['/DLL', '/DEF:%s\\MailSender.def' % ms_src],
+           mscc([ms_src + '\\MailSender.cpp']) +
+           [ms_res, 'kernel32.lib', 'user32.lib', 'ole32.lib', 'oleaut32.lib'],
+           deps=[ms_src + '\\MailSender.def'])
+    b.alias('mailsender', BIN + '\\MailSender.dll')
+
     # ------------------------------------------------------------------ FarmManager
     # The 2007 framework (FARM_DEFS, FARM_LIBS above); the FarmManager sources are compiled with
     # the same defines. GUI exe like the original; it keeps the framework's NT service code.
@@ -364,7 +419,8 @@ def describe(b, o):
                 cc(['SilkroadOnline\\Server\\SR_ShardManager\\ShardScheduleJob.cpp'])
                 if name == 'sched' else []))
 
-    b.alias('servers', ['gateway', 'download', 'machine', 'cert', 'farm', 'agent', 'global', 'shard'])
+    b.alias('servers', ['gateway', 'download', 'machine', 'cert', 'farm', 'agent', 'global', 'shard',
+                        'imagetrans', 'xtrap4server', 'verdata', 'mailsender'])
 
     # ------------------------------------------------------------------ SR_GameServer
     # SilkroadOnline\Server\SR_GameServer, the August 2011 game server (not part of "servers";
@@ -651,6 +707,45 @@ def describe(b, o):
            fail=None if o.DXSDK_LIB is not None else
            'build.cmd client needs DXSDK_LIB=^<DirectX 9 SDK Lib folder^> (see targets.py)')
     b.alias('client', BIN + '\\sro_client.exe')
+
+    # ------------------------------------------------------------------ OpenVSROStudio
+    # The internal asset viewer / editor (tools\OpenVSROStudio): its own Win32 + Direct3D 9 + ImGui
+    # host, linked against the ported client library so every viewer drives the real engine loaders
+    # (SWorld, CGame, CResourceMgr, CCompoundObj, CDungeonObj, CGWnd / .2dt, CIntro camera scripts).
+    # Read-only by design; SRO_CLIENT + the client include paths give it the same structures the
+    # client build uses.
+    ST_SRC = 'tools\\OpenVSROStudio'
+    st_defs = ['/I' + ST_SRC, '/I' + ST_SRC + '\\thirdparty\\imgui',
+               '/ISilkroadOnline\\Client', '/ISilkroadOnline']
+    st_cc = b.compiler(CFLAGS + CL_DEFS + st_defs, OBJ + '\\studio')
+    ST_SOURCES = files(r"""
+        tools\OpenVSROStudio\main.cpp
+        tools\OpenVSROStudio\StudioApp.cpp
+        tools\OpenVSROStudio\core\Dx9Host.cpp
+        tools\OpenVSROStudio\core\EngineGuard.cpp
+        tools\OpenVSROStudio\core\OrbitCamera.cpp
+        tools\OpenVSROStudio\core\PackWorkspace.cpp
+        tools\OpenVSROStudio\core\ForceLinkRuntimeClasses.cpp
+        tools\OpenVSROStudio\core\PrimMeshView.cpp
+        tools\OpenVSROStudio\core\StudioLog.cpp
+        tools\OpenVSROStudio\core\ViewportRT.cpp
+        tools\OpenVSROStudio\modules\GuiViewerModule.cpp
+        tools\OpenVSROStudio\modules\MapViewerModule.cpp
+        tools\OpenVSROStudio\modules\ModelViewerModule.cpp
+        tools\OpenVSROStudio\modules\Pk2BrowserModule.cpp
+        tools\OpenVSROStudio\thirdparty\imgui\imgui.cpp
+        tools\OpenVSROStudio\thirdparty\imgui\imgui_draw.cpp
+        tools\OpenVSROStudio\thirdparty\imgui\imgui_tables.cpp
+        tools\OpenVSROStudio\thirdparty\imgui\imgui_widgets.cpp
+        tools\OpenVSROStudio\thirdparty\imgui\imgui_impl_dx9.cpp
+        tools\OpenVSROStudio\thirdparty\imgui\imgui_impl_win32.cpp
+    """)
+    b.link(BIN + '\\OpenVSROStudio.exe', LDFLAGS,
+           st_cc(ST_SOURCES) + [LIBDIR + '\\sro_client.lib'] + LN_ZLIB +
+           CL_DXLIBS + CL_SYSLIBS + ['comdlg32.lib', 'dbghelp.lib'], manifest=1,
+           fail=None if o.DXSDK_LIB is not None else
+           'build.cmd studio needs DXSDK_LIB=^<DirectX 9 SDK Lib folder^> (see targets.py)')
+    b.alias('studio', BIN + '\\OpenVSROStudio.exe')
 
 
 # ---------------------------------------------------------------------- the source lists
