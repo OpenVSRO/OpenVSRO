@@ -86,6 +86,7 @@
     <ClCompile Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\SR_UserPunishment\PunishmentWindow.cpp" />
     <ClCompile Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\SR_UserPunishment\SR_UserPunishment.cpp" />
     <ClCompile Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\SR_UserPunishment\UserListWindow.cpp" />
+    <ClCompile Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\SR_UserPunishment\MailSender\MailSender.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\SR_UserPunishment\MainWindow.h" />
@@ -99,6 +100,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\SR_UserPunishment\SR_UserPunishment.rc" />
+    <None Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\SR_UserPunishment\MailSender\MailSender.def" />
+    <None Include="..\JMX_CommonServers\Tools\ServiceManager\Plugins\SR_UserPunishment\MailSender\MailSender.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

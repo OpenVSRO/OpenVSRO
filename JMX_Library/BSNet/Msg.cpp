@@ -14,8 +14,8 @@ CMsg::CMsg()
     m_wWritePos = 0;
     m_dw4160 = 0;
     m_lRefCount = 0;
-    // BUG(BSNET-004): the original copies m_pData into m_WsaBuf.buf before it is set; not
-    // reproduced (AttachBuffer overwrites it anyway).
+    // The original copies the uninitialised m_pData into m_WsaBuf.buf before setting it;
+    // AttachBuffer overwrites the buffer right after anyway.
     m_pData = NULL;
     AttachBuffer(m_InlineBuf, MSG_INLINE_BUF_SIZE);
     m_pExtBuf = NULL;

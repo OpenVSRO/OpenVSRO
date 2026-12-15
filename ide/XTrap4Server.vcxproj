@@ -41,14 +41,22 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) xtrap4server</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) clean xtrap4server</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\bin\XTrap4Server.dll</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);OPENVSRO_STL_CHECKS_INVALID_PARAMETER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\x64\fast\stl</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 xtrap4server</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean xtrap4server</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(RepoRoot)build\fast\bin\XTrap4Server.dll</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);OPENVSRO_FAST_BUILD;OPENVSRO_STL_CHECKS_INVALID_PARAMETER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\x64\fast\stl</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(RepoRoot)build\x64\bin\</OutDir>

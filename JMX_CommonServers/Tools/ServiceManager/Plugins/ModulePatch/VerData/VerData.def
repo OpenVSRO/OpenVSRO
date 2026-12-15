@@ -1,0 +1,7 @@
+LIBRARY VerData
+EXPORTS
+    VDDLL_GetFileExtList      @1
+    VDDLL_GetFileExtVersion   @2
+    VDDLL_GetFileVersion      @3
+    VDDLL_GetPakName          @4
+    VDDLL_GetPathName         @5

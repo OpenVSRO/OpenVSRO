@@ -1387,8 +1387,7 @@ void CGInterface::RestartTimer(BYTE byTimerId, BYTE byPeriod)
 {
     KillTimer(byTimerId);
     m_nCapeBlinkTicks = 1000 * byPeriod;
-    // BUG(CL-1912): the timer runs with byPeriod milliseconds, not the byPeriod seconds kept at +0x708.
-    AddTimer(byTimerId, byPeriod);
+    AddTimer(byTimerId, m_nCapeBlinkTicks);
 }
 
 // 0x778650: select pTarget (NULL: clear the selection id only). The marker decal follows the target

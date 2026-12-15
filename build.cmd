@@ -10,7 +10,7 @@ rem   build.cmd client                sro_client.exe (needs DXSDK_LIB, docs\INST
 rem   build.cmd FAST=1 client         the same without /GL /LTCG, below build\fast
 rem   build.cmd TOOLSET=vc80 servers  with VC++ 2005 SP1, below build\vc80
 rem   build.cmd ARCH=x64 servers gameserver gfxfilemanager      64-bit servers, below build\x64
-rem   build.cmd ARCH=x64 imagetrans xtrap4server  rebuilt 64-bit ImageTrans.dll / XTrap4Server.dll
+rem   build.cmd imagetrans xtrap4server verdata mailsender  rebuilt runtime DLLs (v145, x86/x64)
 rem   build.cmd NO_UI=1 servers gameserver    servers without any window code, below build\noui
 rem   build.cmd tests                 the tests (tests\*.cpp), run with it
 rem   build.cmd clean                 deletes the output folder of the configuration

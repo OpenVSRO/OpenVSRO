@@ -29,7 +29,7 @@ namespace
     const WORD  PACKED_PERCENT_MASK         = 0x7F00;
     const BYTE  PACKED_CUSTOM_INTERVAL      = 0x80;
     const BYTE  PACKED_INTERVAL_MASK        = 0x7F;
-    const int   PACKED_MAX_SLOT             = 40;   // the original clamp, no longer used (Not in the original (fix): )
+    const int   PACKED_MAX_SLOT             = 51;   // AUTO_POTION_MAX_SLOT, as SetPotionSlotValue allows
 }
 
 // 0x82D010. m_bCustomInterval is not set by the original (operator new memory).

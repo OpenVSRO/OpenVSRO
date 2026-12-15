@@ -72,6 +72,7 @@ private:
     Files m_originalFiles;
     Files m_localFiles;
     TransferPaths m_transfers;
+    Files m_uploadFiles;
     BYTE m_moduleID;
     BYTE m_contentID;
     bool m_pack;

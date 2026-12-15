@@ -1172,7 +1172,10 @@ void CIFSlotWithHelp::AppendSocketHelp(CIFHelperBubbleWindow* pBubble)
         if ( pSocket->dwId )
         {
             SItemRecord* pStone = g_GlobalDataManager.GetItemData(pSocket->dwId);
-            SSkillRecord* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(pSocket->dwValue)->GetRecord();
+            CSkillData* pSkillData = g_GlobalDataManager.FindSkillDataOnDemand(pSocket->dwValue);
+            SSkillRecord* pSkill = pSkillData ? pSkillData->GetRecord() : NULL;
+            if ( !pStone || !pSkill )
+                continue;
             wchar_t szLine[128];
             swprintf_s(szLine, 128, L"%s %s%d", Text(pStone->strNameStrID), Text(L"UIIT_STT_LEVEL_LV"),
                        pSkill->byBasicLevel);
@@ -1873,10 +1876,11 @@ BOOL CIFSlotWithHelp::BuildRelatedItemTooltip()
 
         DWORD dwKind;
         DWORD dwSkillId = m_slotItem.GetMagicOptionSlot(i)->dwValue;
-        if ( dwSkillId )
+        CSkillData* pSkillData = dwSkillId ? g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId) : NULL;
+        SSkillRecord* pSkill = pSkillData ? pSkillData->GetRecord() : NULL;
+        if ( dwSkillId && pSkill )
         {
             pEntry->m_nSourceIndex = GetEquipSlotFromTypeId(m_slotItem.GetRefObjData()->wTypeBits);   // inline 0x6667D0
-            SSkillRecord* pSkill = g_GlobalDataManager.GetSkillData(dwSkillId);
             pEntry->SetHelpTarget(dwSkillId);
             pEntry->SetSlotWindowKind(pOption->dwId);
             pEntry->SetPrimaryTextureName(pSkill->strUIIconFile, 0, 0);

@@ -130,9 +130,11 @@ CSOItem::CSOItem()
     Reset();
 }
 
-// 0x8BEDD0. The members tear themselves down; the timed effects are not freed. BUG(CL-1607).
+// 0x8BEDD0. The members tear themselves down; the timed effect entries are freed too.
 CSOItem::~CSOItem()
 {
+    for (TimedEffectVec::iterator it = m_vecTimedEffects.begin(); it != m_vecTimedEffects.end(); ++it)
+        free(*it);      // allocated with ::operator new in SetTimedEffect
 }
 
 // 0x5D2CB0 (slot 2): scalar deleting destructor emitted from the virtual ~CSOItem: ~CSOItem, then
@@ -157,6 +159,8 @@ void CSOItem::Reset()
     m_strName.clear();
     m_byState = 1;
     m_n64RemainMs = -1;
+    for (TimedEffectVec::iterator it = m_vecTimedEffects.begin(); it != m_vecTimedEffects.end(); ++it)
+        free(*it);      // allocated with ::operator new in SetTimedEffect
     m_vecTimedEffects.clear();
     m_vecCategoryOptions.clear();
     m_dwRefItemId = 0;
@@ -305,9 +309,12 @@ void CSOItem::ReadOptionData(CMsgStreamBuffer* pMsg)
             pMsg->ReadBytes(&value, 8);
             if (byType == 1)
             {
-                // The fixed magic options: the id in the high dword, the low byte as the value.
+                // The fixed magic options: the id in the high dword, the option id
+                // (the low WORD of dwLow; the server packs nOptLvl above it) as the value.
+                // Keeping only the low byte truncated skill ids >= 256, and the socket
+                // window's skill lookup then loaded a wrong/nonexistent skill.
                 m_aMagicOptions[bySlot].dwId = value.dwHigh;
-                m_aMagicOptions[bySlot].dwValue = (BYTE)value.dwLow;
+                m_aMagicOptions[bySlot].dwValue = (WORD)value.dwLow;
             }
             else if (byType == 2)
             {

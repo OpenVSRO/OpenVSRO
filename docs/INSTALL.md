@@ -439,8 +439,9 @@ in one farm, with the same databases, data folders and client. The client and th
 
 - Put the 64-bit `GFXFileManager.dll` next to 64-bit servers. A DLL of the other kind is refused
   with a line in the log.
-- `build.cmd ARCH=x64 imagetrans xtrap4server` builds rebuilt 64-bit `ImageTrans.dll` and
-  `XTrap4Server.dll`. Without them, AgentServer runs without XTrap, and GatewayServer has no
+- `build.cmd imagetrans xtrap4server` builds rebuilt `ImageTrans.dll` and `XTrap4Server.dll`
+  (v145, for x86 and with `ARCH=x64` for 64-bit; part of `servers`). Without them, AgentServer
+  runs without XTrap, and GatewayServer has no
   image code and then needs `IBUVEnabled "0"` (below), otherwise it does not start. The billing
   DLL exists as a 32-bit one only: GlobalManager runs without it.
 - The 64-bit servers use more memory (SR_GameServer about 3.5 GB instead of 2.2 GB after some

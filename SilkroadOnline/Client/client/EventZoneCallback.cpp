@@ -42,8 +42,8 @@ int __cdecl OnEventZoneObject(void* pZone, DWORD dwFlags, void* pObj)
     if (g_pLocalPlayer && g_pLocalPlayer->m_byEventTeam != 0xFF)
         return GetEventZoneState(dwZoneId) == 0;
 
-    // BUG(CL-1020): the rule map is keyed by a BYTE, so only the low byte of the zone id is looked up.
-    SEventZoneRecord* pRule = g_GlobalDataManager.FindEventZone((BYTE)dwZoneId);
+    // The rule map is keyed by the full zone id.
+    SEventZoneRecord* pRule = g_GlobalDataManager.FindEventZone(dwZoneId);
     if (!pRule)
         return 0;
 

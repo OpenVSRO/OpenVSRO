@@ -2865,8 +2865,9 @@ void SWorld::DrawPlainWaterSurfaces()
                     continue;
 
                 int nPortalFrame = GetWaterTextureFrame();
-                // BUG(CL-1076): the portal id is taken as the portal's colour.
-                DWORD dwPortalColor = (DWORD)pBlock->GetPortalId();
+                // The portal surface takes the block's ambient colour at 0xB4 alpha (the
+                // original used the portal id as a colour, which is nearly black).
+                DWORD dwPortalColor = pBlock->GetAmbientColor();
                 g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, (dwPortalColor & 0x00FFFFFF) | 0xB4000000);
                 g_RStateMgr.SetTexture(0, m_apWaterTexture[nPortalFrame]);
                 FogParameter* pFog = pBlock->GetFogParameters();

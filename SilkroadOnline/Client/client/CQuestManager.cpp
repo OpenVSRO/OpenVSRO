@@ -70,6 +70,7 @@ void CQuestManager::RemoveQuestEntry(DWORD dwQuestId)
         BSDebugOutput("CQuestManager: Skip and return");
         return;
     }
+    SQuest* pQuest = it->second;
     for ( QuestList::iterator itList = m_listQuests.begin(); itList != m_listQuests.end(); ++itList )
     {
         if ( *itList == it->second )
@@ -79,6 +80,7 @@ void CQuestManager::RemoveQuestEntry(DWORD dwQuestId)
         }
     }
     m_mapQuests.erase(it);
+    delete pQuest;      // the record AddQuest allocated; nothing owns it after the erases
 }
 
 // 0x8B9290

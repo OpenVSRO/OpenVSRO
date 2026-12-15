@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The Solution Explorer folders of Replacer.vcxproj: the source tree, one folder per
+     directory. Written by tools\gen_ide_projects.py. -->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\SilkroadOnline\Client\Replacer\AutoFileManager.cpp" />
+    <ClCompile Include="..\SilkroadOnline\Client\Replacer\FStream.cpp" />
+    <ClCompile Include="..\SilkroadOnline\Client\Replacer\Replacer.cpp" />
+    <ClCompile Include="..\SilkroadOnline\Client\Replacer\ReplacerDlg.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\SilkroadOnline\Client\Replacer\AutoFileManager.h" />
+    <ClInclude Include="..\SilkroadOnline\Client\Replacer\FStream.h" />
+    <ClInclude Include="..\SilkroadOnline\Client\Replacer\Replacer.h" />
+    <ClInclude Include="..\SilkroadOnline\Client\Replacer\ReplacerDlg.h" />
+    <ClInclude Include="..\SilkroadOnline\Client\Replacer\resource.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\SilkroadOnline\Client\Replacer\Replacer.rc" />
+  </ItemGroup>
+</Project>

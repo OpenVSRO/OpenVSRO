@@ -17,7 +17,8 @@ CMentorRegDataMgr::CMentorRegDataMgr()
     Clear();    // 0x776200
 }
 
-// 0x7760B0
+// 0x7760B0. The pooled pages still in the map are returned to their pool (the original left
+// them to leak at exit); the implicit member destructors then free the map nodes and strings.
 CMentorRegDataMgr::~CMentorRegDataMgr()
 {
     // Not in the original (fix): like CPartyRegDataMgr (CL-0987) the pages left in m_mapPages go back to their pool

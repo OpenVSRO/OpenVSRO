@@ -1426,10 +1426,9 @@ void CGScript::Parse_S_ObjectAniToIndexDel(CScriptCommandBase** ppCommand, CStri
     LWString strName;
     if ( strArg.c_str()[0] == L'*' )
         strName.assign(strArg.substr(1, strArg.size() - 1), 0, LWString::npos);
-    // BUG(CL-1920): the name is looked up among the loaded animation files (a handle), not in the
-    // animation index table S_ObjectAniToIndex uses, although Process_S_ObjectAniToIndexDel takes it
-    // as an index.
-    pCommand->m_dwAnimation = reinterpret_cast<DWORD>(FindAnimationHandle(strName));
+    // The name resolves through the animation index table, as in S_ObjectAniToIndex (the
+    // original looked it up among the loaded animation files and passed the handle as an index).
+    pCommand->m_dwAnimation = (DWORD)g_ICScriptObjManager.GetAnimationID(strName);
 }
 
 // 0x527900

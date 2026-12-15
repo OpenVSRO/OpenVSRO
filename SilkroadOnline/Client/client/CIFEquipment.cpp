@@ -727,6 +727,8 @@ int CIFEquipment::GetHwanSocketBonus()
             if ( pOption->dwId == (DWORD)-1 || !pOption->dwId )
                 continue;
             CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(pOption->dwValue);
+            if ( !pSkill || !pSkill->GetRecord() )
+                continue;
             const LWString& strCode = pSkill->GetRecord()->strBasicCode;
             if ( strCode == L"SKILL_ITEM_ETC_SOCKET_STONE_HWAN_E_01"
                  || strCode == L"SKILL_ITEM_ETC_SOCKET_STONE_HWAN_E_02"

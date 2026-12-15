@@ -2039,7 +2039,7 @@ void CGObjPC::OnSkippedReq70ED(CMsg* pMsg)
 }
 
 // sub_518080 (__thiscall player): the 0x7303 request goes to the shard manager (0xBC00 relay).
-// BUG(GS-878): the relay carries the opcode 0xB302 (the answer of 0x7302), not 0xB303.
+// The original relay uses the 0xB302 answer code.
 void CGObjPC::OnMessengerRelayReq(CMsg* pMsg)
 {
     GetSingleton_CGame();
@@ -4828,7 +4828,7 @@ void CGObjPC::OnGuildDisbandReq(CMsg* pMsg)
     CSiegeFortressMgr* pSiegeMgr = GetSingleton_CSiegeFortressMgr();
     if (!pSiegeMgr->Sub635470(GetGuildID()))
     {
-        SendRefused(this, pMsg, MSG_GUILD_KICK_ACK, GUILD_ERROR_SIEGE_DISBAND);
+        SendRefused(this, pMsg, MSG_GUILD_DISBAND_ACK, GUILD_ERROR_SIEGE_DISBAND);
         return;
     }
     DWORD dwNPCID = pMsg->ReadForwardOnly<DWORD>();

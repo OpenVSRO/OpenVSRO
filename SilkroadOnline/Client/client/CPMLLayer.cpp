@@ -631,6 +631,7 @@ int CPMLLayer::AppendResourceLine(int nY, int nHeight, int nSpacing, char alignm
     pLine->nY       = nY;
     pLine->nHeight  = nHeight;
     pLine->nSpacing = nSpacing;
+    pLine->bAlignmentApplied = 0;   // a pooled record may carry a previous line's flag
     if (!pCurrentLine || alignment)
         pLine->alignment = alignment;
     else
@@ -648,7 +649,7 @@ void CPMLLayer::ApplyLineAlignment()
     for (LList<_PMLResList*>::Type::iterator itLine = m_lineResourceList.begin(); itLine != m_lineResourceList.end(); ++itLine)
     {
         _PMLResList* pLine = *itLine;
-        if (pLine->resources.empty() || pLine->alignment == 1)
+        if (pLine->resources.empty() || pLine->alignment == 1 || pLine->bAlignmentApplied)
             continue;
 
         const SPMLResource* pFirst = pLine->resources.front();
@@ -659,7 +660,7 @@ void CPMLLayer::ApplyLineAlignment()
         else if (pLine->alignment == 3)
             nShift = (short)(size.cx - (pLast->nX + pLast->nWidth));
 
-        // BUG(CL-2218): a second call shifts the already shifted resources again.
+        // Shifted once; a second call leaves the line alone (bAlignmentApplied above).
         for (LVector<SPMLResource*>::Type::iterator it = pLine->resources.begin(); it != pLine->resources.end(); ++it)
         {
             SPMLResource* pResource = *it;
@@ -689,6 +690,7 @@ void CPMLLayer::ApplyLineAlignment()
                 break;
             }
         }
+        pLine->bAlignmentApplied = 1;
     }
 }
 

@@ -375,6 +375,9 @@ void CEDA_ObjSpawner::SpawnMonsters(int nTick, int nTickCount)
         float fAngle = (float)((double)rand() / 32767.0);
         fAngle = (float)(fAngle * EngineAngle::TwoPi + 0.0);
         GetRandomPlace(&genPlace, &spawnPlace, 50.0f);
+        // The binary raised the height before copying the generation place over it, so the
+        // step was lost; lift the chosen place instead.
+        spawnPlace.pos.y += 15.0f;
         CGameWorldMgr* pWorldMgr = GetSingleton_CGameWorldMgr();
         GOBJ_POSITION pos;
         DWORD dwWorld = *(DWORD*)GetDaemon()->GetWorldID(&pos);

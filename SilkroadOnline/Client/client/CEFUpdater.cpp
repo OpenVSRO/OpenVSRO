@@ -265,8 +265,8 @@ void CEFUpdater::AgeElementsNeverExtinct()
 {
     for (CEFElement* pElement = m_elements.GetHead(); pElement; pElement = m_elements.GetNext(pElement))
     {
-        // BUG(CL-2057): an element at frame 1 never ages again (most likely meant -1).
-        if (pElement->m_nFrame != 1)
+        // The not-started frame (-1) does not age; every other frame does.
+        if (pElement->m_nFrame != -1)
             pElement->m_nFrame += m_pEffect->m_nFrameStep;
         if (!GetElementLife(pElement))
             pElement->QueueRetirement();

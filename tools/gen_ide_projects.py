@@ -37,7 +37,7 @@ Two configurations on two platforms, all the same build:
     Debug|x64       build.cmd FAST=1 ARCH=x64 <target> as Debug, 64-bit, output in build\x64\fast\bin
 
 The x64 platform is the ARCH=x64 option of targets.py. A project whose target a platform does
-not define (ImageTrans and XTrap4Server on Win32, which are x64-only rebuilds) is there for
+not define (Replacer and SMCInit on x64, which are x86-only) is there for
 navigation only on that platform and is not built there.
 
 FAST=1 is the FAST option of targets.py: the code
@@ -145,10 +145,15 @@ PROJECTS = [
     (CLIENT, 'Client', 'client', ['SilkroadOnline/Client/client'], [], None),
     (CLIENT, 'Landscape', None, ['SilkroadOnline/Client/Landscape'], [], 'client'),
     (CLIENT, 'Launcher', 'launcher', ['SilkroadOnline/Client/Launcher'], [], None),
+    (CLIENT, 'Replacer', 'replacer', ['SilkroadOnline/Client/Replacer'], [], None),
     (SMC, 'SMC', 'smc', [(SMC_ROOT + '/SMC', 'SMC'), (SMC_ROOT + '/Framework', 'Framework')],
      [], None),
     (SMC, 'CommonGuiControl', 'smc_commongui', [SMC_ROOT + '/CommonGuiControl'], [], None),
     (SMC, 'SMPluginsCommon', None, [SMC_ROOT + '/Plugins/Common'], [], 'smc_scheduler'),
+    (SMC, 'VerData', 'verdata', [SMC_ROOT + '/Plugins/ModulePatch/VerData'], [], None),
+    (SMC, 'MailSender', 'mailsender',
+     [SMC_ROOT + '/Plugins/SR_UserPunishment/MailSender'], [], None),
+    (TOOLS, 'SMCInit', 'smcinit', ['tools/SMCInit'], [], None),
 ] + [(SMC, name, target, [SMC_ROOT + '/Plugins/' + name], [], None)
      for name, target in SMC_PLUGINS]
 
