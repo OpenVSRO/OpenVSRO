@@ -1,0 +1,8 @@
+// ImageTrans.rc: the glyph table of the rebuilt ImageTrans.dll. ImageTransGlyphs.bin is the
+// original DLL's 65536 x 184-byte bitmap font compressed with zlib
+// (tools\extract_imagetrans_glyphs.py); DllMain uncompresses it.
+
+#include <windows.h>
+#include "resource.h"
+
+IDR_GLYPHS RCDATA "ImageTransGlyphs.bin"

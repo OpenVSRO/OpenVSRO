@@ -10,6 +10,8 @@ IDE projects from here as well.
     build.cmd client            sro_client.exe
     build.cmd launcher          Silkroad.exe
     build.cmd gfxfilemanager    GFXFileManager.dll
+    build.cmd ARCH=x64 imagetrans     ImageTrans.dll (64-bit only)
+    build.cmd ARCH=x64 xtrap4server   XTrap4Server.dll (64-bit only)
     build.cmd tests             the tests of tests\, built and run
     build.cmd gamemath          the math of SR_GameServer (tests\GameMath.cpp), built and run
     build.cmd clean             deletes the configuration's output folder
@@ -173,6 +175,9 @@ def describe(b, o):
                '/IJMX_CommonServers', '/I.']
     if noui:
         CFLAGS.append('/DOPENVSRO_NO_UI')
+    if fast:
+        # Names the build in the server window footer (ServerFrameWindow.cpp).
+        CFLAGS.append('/DOPENVSRO_FAST_BUILD')
     if wire:
         CFLAGS.append('/DOPENVSRO_WIRE_CHECK')
     if o.SECURITY_CONSTANTS is not None:
@@ -549,6 +554,48 @@ def describe(b, o):
                                                             'gdi32.lib']), manifest=2,
            deps=[GFX_SRC + '\\GFXFileManager.def'])
     b.alias('gfxfilemanager', BIN + '\\GFXFileManager.dll')
+
+    # ------------------------------------------------------------------ ImageTrans.dll
+    # JMX_CommonServers\ImageTrans: the captcha image library GatewayServer loads
+    # (CIBUVProcess), rebuilt from the original 32-bit DLL (VC++ 2005, /MT, zlib 1.1.4, libjpeg
+    # 6a; ImageTrans.cpp). Built in the ARCH=x64 configuration only: the 32-bit servers load the
+    # original. The exports are the __declspec(dllexport) functions of ImageTrans.h (ordinals 1-6
+    # in name order, as the original's); the glyph table goes in as RCDATA (ImageTrans.rc,
+    # ImageTransGlyphs.bin from tools\extract_imagetrans_glyphs.py). zlib and libjpeg 6b
+    # (ThirdParty) are compiled for it into its own object folder.
+    if x64:
+        IT_SRC, IT_OBJ = 'JMX_CommonServers\\ImageTrans', OBJ + '\\imagetrans'
+        IT_INC = ['/IThirdParty\\zlib-1.1.4', '/IThirdParty\\jpeg-6b']
+        cc = b.compiler(CFLAGS + IT_INC + ['/D_CRT_SECURE_NO_DEPRECATE',
+                                           '/DOPENVSRO_STL_CHECKS_INVALID_PARAMETER'],
+                        IT_OBJ, {IT_SRC: ''})
+        zlib = b.compiler(CFLAGS + ['/wd4131', '/wd4244', '/wd4267', '/wd4996'], IT_OBJ,
+                          {'ThirdParty\\zlib-1.1.4': 'zlib'})
+        jpeg = b.compiler(CFLAGS + IT_INC + ['/wd4244', '/wd4267', '/wd4996'], IT_OBJ,
+                          {'ThirdParty\\jpeg-6b': 'jpeg'})
+        res = IT_OBJ + '\\ImageTrans.res'
+        b.command(res, [IT_SRC + '\\ImageTrans.rc', IT_SRC + '\\resource.h',
+                        IT_SRC + '\\ImageTransGlyphs.bin'],
+                  'rc /i%s /fo%s %s\\ImageTrans.rc' % (IT_SRC, res, IT_SRC), 'RC')
+        b.link(BIN + '\\ImageTrans.dll',
+               [f for f in LDFLAGS if not f.startswith('/ENTRY:')] + ['/DLL'],
+               cc([IT_SRC + '\\ImageTrans.cpp']) + zlib(ZLIB) + jpeg(CL_JPEG)
+               + [res, 'kernel32.lib', 'user32.lib'], manifest=2)
+        b.alias('imagetrans', BIN + '\\ImageTrans.dll')
+
+        # ------------------------------------------------------------------ XTrap4Server.dll
+        # JMX_CommonServers\XTrap4Server: the server side of the XTrap client check AgentServer
+        # loads (AgentServer\XTrap.cpp), rebuilt from the original 32-bit DLL (VC++ 6, MSVCRT;
+        # XTrap4Server.cpp). Built in the ARCH=x64 configuration only: the 32-bit AgentServer loads
+        # the original. The exports are the __declspec(dllexport) functions of XTrap4Server.h
+        # (ordinals 1-14 in name order, as the original's).
+        XT_SRC, XT_OBJ = 'JMX_CommonServers\\XTrap4Server', OBJ + '\\xtrap4server'
+        cc = b.compiler(CFLAGS + ['/DOPENVSRO_STL_CHECKS_INVALID_PARAMETER'], XT_OBJ,
+                        {XT_SRC: ''})
+        b.link(BIN + '\\XTrap4Server.dll',
+               [f for f in LDFLAGS if not f.startswith('/ENTRY:')] + ['/DLL'],
+               cc([XT_SRC + '\\XTrap4Server.cpp']) + ['kernel32.lib'], manifest=2)
+        b.alias('xtrap4server', BIN + '\\XTrap4Server.dll')
 
     # The rest are programs with windows. In an x64 build only the client is tried out
     # (docs\MODERNIZE.md); the launcher and the service manager stay x86.
