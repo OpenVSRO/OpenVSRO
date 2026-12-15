@@ -71,7 +71,9 @@ BOOL CTga::Load(LPCSTR pszFileName)
     m_nPitch = hdr.wWidth * (m_nBitCount / 8);
     m_nWidth = hdr.wWidth;
     m_nHeight = hdr.wHeight;
-    m_pData = new BYTE[m_nHeight * m_nPitch];
+    // Not in the original (fix): one run-length packet (up to 128 pixels of 4 bytes) of slack behind the pixels, so a
+    // packet that crosses the end of the last row decoded no longer writes behind the buffer.
+    m_pData = new BYTE[m_nHeight * m_nPitch + 128 * 4];
     if (!m_pData)
     {
         CloseHandle(hFile);
@@ -509,7 +511,7 @@ BOOL CTga::LoadFromArchive(const char* pszName, IFileManager* pFileManager)
     m_nHeight = hdr.wHeight;
     m_nWidth = hdr.wWidth;
     m_nPitch = hdr.wWidth * (m_nBitCount / 8);
-    m_pData = new BYTE[m_nPitch * m_nHeight];
+    m_pData = new BYTE[m_nPitch * m_nHeight + 128 * 4];   // Not in the original (fix): the slack of Load
     if (!m_pData)
     {
         Release();

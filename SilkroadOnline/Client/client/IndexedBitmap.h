@@ -23,6 +23,6 @@ int BmpToPaletteIndices(const char* pszPath, BYTE* pabyIndices, const BYTE* paby
 // 0x4FB2A0 (cdecl): turns the 256 palette indices of the file strSource into the 8-bit bitmap
 // strDest (the silk.dat palette, then the indices, then dwTag as four extra bytes behind the
 // pixels) and deletes strSource. 1 when written, 0 when strSource cannot be opened or is not exactly
-// kCrestImageBytes long. BUG(CL-2212): the palette's reserved bytes are written uninitialized and
-// the failure of the destination file is not checked (strSource is deleted anyway).
+// kCrestImageBytes long, or when strDest cannot be created (Not in the original (fix): the original wrote to it and
+// deleted strSource anyway; the palette's reserved bytes are written as 0).
 int WriteIndexedBmpWithTag(const LString& strSource, const LString& strDest, DWORD dwTag);

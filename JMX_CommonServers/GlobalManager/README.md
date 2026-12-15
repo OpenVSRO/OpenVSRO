@@ -89,8 +89,8 @@ There are no other credentials or keys in these sources; the billing server's ad
 ## Notable bugs of the original
 
 The historical reports live in `docs/original-bugs`. The rewrite now handles billing
-heartbeat timeouts (GM-017), RIR summary types and country statistics (GM-020 through GM-023),
-chat IDs and notice ownership (GM-028 and GM-029), and patch progress (GM-005).
+heartbeat timeouts, RIR summary types and country statistics, chat IDs and notice ownership,
+and patch progress.
 Other fixes include the division by a shard user limit of 0, the
 security data leaks on failed queries, the punishment timer's erased iterator, the repeated failing
 silk history poll and the 0x620C billing message leak for unknown shards. The default

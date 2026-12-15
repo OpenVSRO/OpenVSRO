@@ -39,7 +39,7 @@ struct SNetSnmpExtension
     // pEntries; returns the number of accepted entries.
     int  EnumerateCpuInfo(int nOption1, int nOption2);
     // 0xB41AA0: dedupes / filters the entries of 0xB41EF0 into pDest.
-    void FillCpuInfoArray(SCpuInfoEntry* pDest);
+    void FillCpuInfoArray(SCpuInfoEntry* pDest, int nMax);
 };
 
 C_ASSERT(sizeof(SNetSnmpExtension) == 0x34);

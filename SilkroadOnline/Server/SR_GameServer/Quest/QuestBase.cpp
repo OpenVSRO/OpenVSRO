@@ -121,7 +121,7 @@ sQuestScriptBlock& Block()
 }
 
 // The quest of the ID in g_vecBasicQuest (the search over the vector 0xD67510 the functions
-// inline, slot 6 GetID). GS-3670: a miss must not turn a script argument into a quest.
+// inline, slot 6 GetID). A miss must not turn a script argument into a quest.
 CBasicQuest* FindQuestByID(DWORD dwID)
 {
     // C141: the vector holds CQuestBase* (events too); the binary uses the match as a quest.

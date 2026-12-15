@@ -45,7 +45,6 @@ public:
 
     // 0x527390: 1 when the lower-cased text contains a quote ("quotation"), a double quote ("dbl
     // quotation") or one of the keywords (the keyword) - written to strFound - otherwise 0.
-    // See SM-083.
     int CheckSqlInjection(const std::string& str, std::string& strFound);
 
     // +0x08 / +0x0C (CShardDB::GetLogSession: the character log of DB_AddLogChar).

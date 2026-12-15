@@ -23,8 +23,10 @@ int CRefAccessPermissionOfShop::Parse(CStringProcessW* pLine, STRING_SEPARATORS_
     m_Data.nID = pLine->ReadInt(NULL, true);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): the shop lookup result is dereferenced without a null check.
-    m_Data.nShopID = g_GlobalDataManager.FindShopByName(strToken)->GetData()->nID;
+    // Not in the original (fix): the original dereferenced the shop lookup without a null check; an unknown
+    // shop gives ID 0.
+    CRefShopdata* pShop = g_GlobalDataManager.FindShopByName(strToken);
+    m_Data.nShopID = pShop ? pShop->GetData()->nID : 0;
 
     m_Data.byType = (BYTE)pLine->ReadInt(NULL, true);
     m_Data.nValue = pLine->ReadInt(NULL, true);

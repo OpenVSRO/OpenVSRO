@@ -80,11 +80,10 @@ BOOL CLogViewer::Create(CLogViewerMgr* pManager, DWORD dwHandle, BOOL bEnableSav
 // 0xBBAE30
 BOOL CLogViewer::Close()
 {
-    // BUG(CL-002): DestroyWindow sends WM_DESTROY, whose handler has the manager delete this
+    // Not in the original (fix): in the original, DestroyWindow sends WM_DESTROY and the manager deletes this
     // object; m_hWnd is then read from freed memory and WM_DESTROY is sent once more to the
     // destroyed window.
     DestroyWindow(m_hWnd);
-    SendMessageA(m_hWnd, WM_DESTROY, 0, 0);
     return TRUE;
 }
 
@@ -145,17 +144,16 @@ BOOL CLogViewer::SaveLog()
     for (UINT i = 0; i < nLines; ++i)
     {
         memset(szBuffer, 0, sizeof(szBuffer));
-        // BUG(CL-001): EM_GETLINE takes the buffer size from the first WORD of the buffer; the
-        // text "1" makes it 0x31, so only the first 49 characters of each line are saved.
-        wsprintfA(szBuffer, "%d", 1);
+        // Not in the original (fix): EM_GETLINE takes the buffer size from the first WORD of the buffer (the original
+        // wrote the text "1" there, 0x31, so only 49 characters were saved); leave room for "\r\n".
+        *(WORD*)szBuffer = (WORD)(sizeof(szBuffer) - 3);
         LRESULT nLength = SendMessageA(m_hEdit, EM_GETLINE, i, (LPARAM)szBuffer);
         if (nLength != 0)
         {
-            // The line is not terminated by EM_GETLINE: the source of this wsprintfA (the same
-            // buffer) ends at the zeroes left by the memset.
-            wsprintfA(szBuffer, "%s\r\n", szBuffer);
+            szBuffer[nLength] = '\r';
+            szBuffer[nLength + 1] = '\n';
             DWORD dwWritten;
-            WriteFile(hFile, szBuffer, nLength + 2, &dwWritten, NULL);
+            WriteFile(hFile, szBuffer, (DWORD)nLength + 2, &dwWritten, NULL);
         }
     }
     CloseHandle(hFile);

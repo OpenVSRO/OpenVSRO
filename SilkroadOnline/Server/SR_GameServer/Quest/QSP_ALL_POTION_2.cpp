@@ -240,7 +240,7 @@ INT_PTR CQSP_ALL_POTION_2::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwK
                 if (nHeld + nUnits > 30)
                     nGive = 30 - nHeld;
             }
-            // GS-3711: both operations validate only the capped exchange here.
+            // Both operations validate only the capped exchange here.
             BOOL bOk = TRUE;
             int nDelete = 10 * nGive;
             DWORD dwCursor = 0;
@@ -415,7 +415,7 @@ INT_PTR CQSP_ALL_POTION_2::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwK
     {
         if (!m_pReward)
             return 0;
-        // GS-2455: event 60 supplies the selected item ID in dwKind.
+        // Event 60 supplies the selected item ID in dwKind.
         sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(dwKind);
         if (it == m_pReward->m_mapItem.end())
             return 1;   // eax: the iterator compare's TRUE

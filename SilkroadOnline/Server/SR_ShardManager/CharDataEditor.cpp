@@ -521,7 +521,12 @@ bool ReadCharRename(CCharDataEditor* pEditor, CMsg* pMsg, CDE_TEXT& text)
         return false;
     const char* pszOld = pEditor->m_strOldName.c_str();
     const char* pszNew = pEditor->m_strNewName.c_str();
-    text.Query("exec _RenameCharNameByID %d, '%s' ", dwCharID, pszNew);
+    // Not in the original (fix): the original runs "exec _RenameCharNameByID %d, '%s' ". The procedure ends with
+    // "return 1" and no row, so Execute answered AQ_RESULT_NO_ROW after the rename was committed and
+    // skipped the SMC log and the 0x6210 to the GlobalManager. The return value is selected on
+    // success only, as the other edit procedures do ("select 1"); a failure still gets no row.
+    text.Query("declare @r int exec @r = _RenameCharNameByID %d, '%s' if @r = 1 select @r",
+               dwCharID, pszNew);
     text.Desc("Modifying Character Name [Frm:%s To: %s]", pszOld, pszNew);
     text.Log("[%s] -> [%s]", pszOld, pszNew);
     return true;

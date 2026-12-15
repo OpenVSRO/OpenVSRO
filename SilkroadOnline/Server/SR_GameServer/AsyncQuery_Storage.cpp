@@ -2254,7 +2254,7 @@ bool AQ_StorageUpdaterForPacakageItem::Execute()
         LogPrintf(0x2000000, "_STRG_ADD_PACKAGEITEM Failed (%d)", 2940);
         return false;
     }
-    // GS-696: the query completed, but rejected rows must not update rental IDs
+    // The query completed, but rejected rows must not update rental IDs
     // or issue follow-up SQL. OnComplete still delivers the result to the player.
     if (IsPurchaseRejected() || IsCashItemOperation() != 1)
         return true;

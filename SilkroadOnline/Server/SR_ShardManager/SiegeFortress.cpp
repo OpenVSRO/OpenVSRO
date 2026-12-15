@@ -37,8 +37,8 @@ void CSiegeFortressMgr::InitSiegeScheduleTimes()
     sShardInfo* pSiege = &g_pMainProcess->m_ShardInfo;
     NewSchedule::CScheduleManager* pMgr = &g_ShardScheduleManager;
 
-    // The period is cleared before each use and at the end instead of being destroyed
-    // (BUG(FW11-023)).
+    // The period is cleared before each use and at the end instead of being destroyed.
+    // ZeroScheduleStruct clears the name through the string (the original zeroed the live object).
     NewSchedule::sSchedulePeriod period;
     NewSchedule::ZeroScheduleStruct(period);
     CDateTime now(_time32(NULL));

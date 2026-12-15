@@ -347,7 +347,7 @@ INT_PTR CQSP_ALL_POTION_3::RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwK
     {
         if (!m_pReward)
             return 0;
-        // GS-2455: event 60 supplies the selected item ID in dwKind.
+        // Event 60 supplies the selected item ID in dwKind.
         sQuestReward::ItemMap::iterator it = m_pReward->m_mapItem.find(dwKind);
         if (it == m_pReward->m_mapItem.end())
             return 1;   // 0x870EC0 leaves the iterator equality result in AL.

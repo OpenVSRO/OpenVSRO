@@ -63,12 +63,16 @@ int CShopItemStockPeriod::Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pSe
     m_Data.nID = pLine->ReadInt(NULL, true);
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): mapping lookup result dereferenced without a null check.
-    m_Data.wGroupID = g_GlobalDataManager.FindShopGroupByName(strToken)->GetData()->wGroupID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    CRefShopGroupData* pGroup = g_GlobalDataManager.FindShopGroupByName(strToken);
+    m_Data.wGroupID = pGroup ? pGroup->GetData()->wGroupID : 0;
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    // BUG(CL-SHOP-NULLDEREF): package lookup result dereferenced without a null check.
-    m_Data.nPackageID = g_GlobalDataManager.FindPackageByName(strToken)->GetData()->nID;
+    // Not in the original (fix): the original dereferenced the lookup without a null check; an
+    // unknown name gives 0.
+    CRefPackageItemData* pPackage = g_GlobalDataManager.FindPackageByName(strToken);
+    m_Data.nPackageID = pPackage ? pPackage->GetData()->nID : 0;
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
     ParseStockDate(strToken, m_Data.tmBegin);

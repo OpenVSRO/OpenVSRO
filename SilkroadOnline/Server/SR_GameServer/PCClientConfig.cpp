@@ -283,6 +283,8 @@ void CPCClientConfig::OnSetOptions(CMsg* pMsg)
 {
     for (int i = 0; i < 3; ++i)
     {
+        // Not in the original (fix): the original reads the WORD into the low half of a stack int (0x407EE0, v24) and saves
+        // the whole int as the record's Data, so the high half is stack garbage; only the value read is saved.
         WORD wValue;
         *pMsg >> wValue;
         m_aOptionW[i].wValue = wValue;

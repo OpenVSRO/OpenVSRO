@@ -287,10 +287,13 @@ void CGlobalManagerMainProcess::OnCordEstablished(SERVER_CORD*, SERVER_BODY* pPe
             bAllUp = false;
             break;
         }
-        // Checked for every connected cord before the first one that is not.
-        if (pPeer->pModule == CertModule_FindByName("FarmManager") && IsPlayTimeResetDue())
-            g_pGlobalManagerProcess->OnPlayTimeResetTimer(0x21);
+        // The original checks the reset here, for every connected cord before the
+        // first one that is not, so a list that starts with a cord still down skips it.
     }
+    // Not in the original (fix): check the play time reset once when the FarmManager connects, whatever the
+    // order of the cord list (it follows pointer order in the CertificationServer's set).
+    if (pPeer->pModule == CertModule_FindByName("FarmManager") && IsPlayTimeResetDue())
+        g_pGlobalManagerProcess->OnPlayTimeResetTimer(0x21);
     ServerBody_SetStateAndBroadcast2005(bAllUp ? 5 : 4, g_pSelfBody->wID, 0);
 }
 

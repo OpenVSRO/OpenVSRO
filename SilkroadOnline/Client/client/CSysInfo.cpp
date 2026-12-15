@@ -385,7 +385,7 @@ void CSysInfo::InitCpuInfo()
         {
             memset(m_pCpuInfoArray, 0, m_nCpuInfoArrayCount * sizeof(SCpuInfoEntry));
             m_dwCpuInfoArrayValid = 1;
-            m_snmp.FillCpuInfoArray(m_pCpuInfoArray);
+            m_snmp.FillCpuInfoArray(m_pCpuInfoArray, m_nCpuInfoArrayCount);
         }
     }
 }
@@ -519,7 +519,12 @@ void CSysInfo::CheckAdminToken()
             do
             {
                 if (pGroups != NULL)
+                {
                     free(pGroups);
+                    // Not in the original (fix): the original kept the freed pointer until the new
+                    // allocation returned, so a throwing operator new freed it again below.
+                    pGroups = NULL;
+                }
                 // ::operator new is malloc in this CRT: freed with free below.
                 pGroups = ::operator new(dwSize);
                 if (pGroups == NULL)

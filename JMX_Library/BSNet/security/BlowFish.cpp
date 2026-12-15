@@ -273,8 +273,7 @@ void CBlowFish::DecryptBlock(DWORD* pL, DWORD* pR) const
     *pL = R;
 }
 
-// BUG(SEC-001): the last-block test compares against dwLen - 7 unsigned, so for dwLen < 7 the
-// only block is treated as full: 8 bytes are read from pSrc and nothing is zero-padded.
+// Not in the original (fix): the original tail test wrapped for short inputs. Compare the bytes remaining.
 DWORD CBlowFish::Encrypt(const void* pSrc, void* pDst, DWORD dwLen) const
 {
     const BYTE* pIn = (const BYTE*)pSrc;
@@ -286,7 +285,7 @@ DWORD CBlowFish::Encrypt(const void* pSrc, void* pDst, DWORD dwLen) const
     {
         if (bInPlace)
         {
-            if (dwPos >= dwLen - 7)
+            if (dwLen - dwPos < 8)
             {
                 int nPad = (int)(dwAligned - dwLen);
                 if (nPad > 0)
@@ -297,7 +296,7 @@ DWORD CBlowFish::Encrypt(const void* pSrc, void* pDst, DWORD dwLen) const
         }
         else
         {
-            if (dwPos >= dwLen - 7)
+            if (dwLen - dwPos < 8)
             {
                 int nRest = (int)(dwLen - dwPos);
                 int nCopied = 0;

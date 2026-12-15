@@ -209,14 +209,18 @@ void CServerEventLogWindow::ReadReply(CMassiveMsg& reply)
     for (unsigned i = 0; i < byCount; ++i)
     {
         TIMESTAMP_STRUCT time;
-        BYTE byEventID, byType;
+        // Not in the original (fix): the ShardManager writes ServerEventID with 4 bytes
+        // (AQServerEvent.cpp) and this window sends it with 4 bytes; the original read 1, so every
+        // row after the first was misread and a non-empty log ended in the MassiveMsg assertion.
+        DWORD dwEventID;
+        BYTE byType;
         std::string strDescription;
-        reply >> m_dwLastID >> time >> byEventID >> byType;
+        reply >> m_dwLastID >> time >> dwEventID >> byType;
         ReadMassiveString(&reply, strDescription);
         const int nRow = (int)ListView_AppendItemText(hList, "", 0);
         ListView_SetItemTextF(hList, nRow, 0, "%d", (int)m_dwLastID);
         ListView_SetItemTextF(hList, nRow, 1, "%s", Timestamp_Format(&time).c_str());
-        ListView_SetItemTextF(hList, nRow, 2, "%d", byEventID);
+        ListView_SetItemTextF(hList, nRow, 2, "%d", (int)dwEventID);
         ListView_SetItemTextF(hList, nRow, 3, "%s", EventTypeName(byType));
         ListView_SetItemTextF(hList, nRow, 4, "%s", strDescription.c_str());
     }

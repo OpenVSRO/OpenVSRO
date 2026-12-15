@@ -361,9 +361,12 @@ int CPrimMesh::LoadNavigationMesh(CJArchiveFm& ar, const PrimMeshHeader& hdr)
 {
     if (!m_node254)
     {
-        // BUG(CL-PRIMMESH-NAVNULL): the pool allocation is dereferenced without a NULL check.
+        // Not in the original (fix): the original dereferenced the pool allocation without a NULL check;
+        // the load fails without it.
         m_node254 = CreateSkinedNavMesh();
         SkinedNavMesh* nav = m_node254;
+        if (!nav)
+            return 0;
 
         // Rewind over the unread buffered bytes, then seek to the absolute nav offset; the next Read
         // refills from there.
@@ -399,8 +402,9 @@ int CPrimMesh::LoadNavigationMesh(CJArchiveFm& ar, const PrimMeshHeader& hdr)
 }
 
 // 0xC1A4A0. Progressive-mesh LOD index tables over the non-skinned (vec44) vertex list.
-// BUG(CL-PRIMMESH-LOD800): a 0x800-format mesh reaches here with an empty vec44, so m_vec44[v] is
-// out of range (the original's checked iterator terminates). The 0x800 format is unsupported here.
+// Not in the original (fix): a 0x800-format mesh reaches here with an empty vec44, so the original's
+// m_vec44[index] was out of range (its checked iterator terminates). The collapse walk stops at
+// the end of vec44, so such a mesh keeps its full triangle list at every LOD.
 void CPrimMesh::BuildLodIndices()
 {
     int vertexCount   = VertexCount();
@@ -432,7 +436,7 @@ void CPrimMesh::BuildLodIndices()
             for (int c = 0; c < 3; ++c)
             {
                 unsigned index = (unsigned)(short)corner[c];
-                while ((int)index >= cut)
+                while ((int)index >= cut && index < m_vec44.size())
                     index = (unsigned)m_vec44[index].collapseParent;
                 m_wideVec[lod][3 * t + c] = (unsigned short)index;
             }

@@ -295,7 +295,7 @@ int CQNO_CA_WAREHOUSE_2::OnMissionTalk(IGObj* pNPC, int nEvent, int nKind, IGObj
                 pPlayer->AddItem_EXT(0, s_pszWarehouse2Item2, 1, &dwResult, 0, 0, 0, 0, 0, 1, 0, 0);
             if ((WORD)dwResult != 1)
             {
-                // GS-3832: restore the pending dialog bit saved by OnEvent and keep _01.
+                // Restore the pending dialog bit saved by OnEvent and keep _01.
                 pData->m_bStarted = byStarted;
                 pData->m_byMissionMask = byMask;
                 pPlayer->SaveQuestNow(m_dwID);

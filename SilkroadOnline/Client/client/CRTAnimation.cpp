@@ -27,10 +27,11 @@ CRTAnimation::CRTAnimation()
     m_bindingId = -1;
     m_flag84 = 0;
 
-    // BUG(CL-ANIM-CTOR): the original leaves m_hasRegisteredTargets (+0x40) and m_binding (+0x5C)
-    // uninitialized here; the initializers set them later and Reset safely skips the target loop because
-    // m_modSet is null. Deterministically zeroing them would be a behaviour change, so they are left
-    // uninitialized to match the binary.
+    // Not in the original (fix): the original leaves m_hasRegisteredTargets (+0x40) and m_binding (+0x5C)
+    // uninitialized here; both initializers set them before any use, so zeroing them only removes the
+    // indeterminate values.
+    m_hasRegisteredTargets = 0;
+    m_binding = NULL;
 
     // The constructor calls the base Reset directly (not a derived virtual dispatch).
     CRTAnimation::Reset();

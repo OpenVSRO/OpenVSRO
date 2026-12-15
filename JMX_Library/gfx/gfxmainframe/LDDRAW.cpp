@@ -31,24 +31,25 @@ BOOL CLDDRAW::Release()
     return ReleaseDirectDraw();
 }
 
-// 0xBAC140. BUG(CL-0930): m_pDD is cleared before its Release, so the DirectDraw object is never
-// released and the function always returns TRUE.
+// 0xBAC140. Not in the original (fix): the DirectDraw object is released before its pointer is cleared (the
+// original cleared it first, so it was never released and the function always returned TRUE).
 BOOL CLDDRAW::ReleaseDirectDraw()
 {
     if (m_pDD)
         m_pDD->SetCooperativeLevel(m_hWnd, DDSCL_NORMAL);
+    LPDIRECTDRAW7 pDD = m_pDD;
     m_pDD = NULL;
     if (m_pPrimary)
         m_pPrimary->Release();
     m_pBackBuffer = NULL;
     m_pPrimary = NULL;
-    if (m_pDD && m_pDD->Release() > 0)
+    if (pDD && pDD->Release() > 0)
         return FALSE;
     return TRUE;
 }
 
-// 0xBAC1C0. BUG(CL-0931): the DDSURFACEDESC2 is passed with dwSize = sizeof(DDSURFACEDESC) (0x6C
-// instead of 0x7C), which IDirectDrawSurface7::Lock rejects: the full-screen lock always fails.
+// 0xBAC1C0. Not in the original (fix): the original passed the size of DDSURFACEDESC to
+// IDirectDrawSurface7::Lock, which accepts the size of DDSURFACEDESC2.
 BOOL CLDDRAW::Lock(SVideoLock* pLock)
 {
     if (pLock->bLocked == TRUE)
@@ -57,7 +58,7 @@ BOOL CLDDRAW::Lock(SVideoLock* pLock)
         return FALSE;
 
     DDSURFACEDESC2 ddsd;
-    ddsd.dwSize = sizeof(DDSURFACEDESC);
+    ddsd.dwSize = sizeof(ddsd);
     if (m_pOffscreen->Lock(NULL, &ddsd, DDLOCK_WAIT | DDLOCK_WRITEONLY, NULL) != DD_OK)
         return FALSE;
     pLock->nWidth = ddsd.dwWidth;

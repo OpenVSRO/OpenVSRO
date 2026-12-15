@@ -160,7 +160,7 @@ void AQ_SiegeDataSelector::WriteFortressData(CDBRecordList* pFortresses,
         pMsg->Write(&byNone, 1);
     }
 
-    // SM-316: count exactly the rows that will be written, in request order.
+    // Count exactly the rows that will be written, in request order.
     typedef std::pair<CInstanceSiegeFortressRequest*, CGuildCommon*> RequestRow;
     std::vector<RequestRow> requests;
     for (it = pRequests->begin(); it != pRequests->end(); ++it)
