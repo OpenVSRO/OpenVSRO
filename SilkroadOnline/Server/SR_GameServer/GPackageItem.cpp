@@ -1036,9 +1036,8 @@ WORD CGShop::OnItemBought(CGItem* pItem, CGObjPC* pPC, BYTE byTraderFlag)
         (CGObj*)pItem);
 }
 
-// sub_6186D0. BUG(GS-2733): the reason of the gold payment is a DWORD whose low byte is set
-// (0, 0x13 for a trade good package); the binary leaves its upper bytes uninitialised (the
-// rewrite passes the byte).
+// sub_6186D0. The original passed the reason of the gold payment as a DWORD with only its low byte
+// set (0, 0x13 for a trade good package); the byte is passed here.
 WORD CGShop::PayAndUpdateStock(STORAGE_UPDATE* pUpdate, CGObjPC* pPC, CGPackageItem* pPackageItem)
 {
     RefPrice price;
