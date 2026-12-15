@@ -12,8 +12,11 @@ IDE projects from here as well.
     build.cmd replacer          Replacer.exe
     build.cmd smcinit          SMCInit.exe
     build.cmd gfxfilemanager    GFXFileManager.dll
-    build.cmd imagetrans     ImageTrans.dll (v145, x86 and x64)
-    build.cmd xtrap4server   XTrap4Server.dll (v145, x86 and x64)
+    build.cmd imagetrans     ImageTrans.dll (x86 and x64; vc80 x86 too)
+    build.cmd xtrap4server   XTrap4Server.dll (x86 and x64; vc80 x86 too)
+    build.cmd verdata        VerData.dll (x86 and x64; vc80 x86 too)
+    build.cmd mailsender     MailSender.dll (x86 and x64; vc80 x86 too)
+    build.cmd serverframeworkres  ServerFrameworkRes.dll (x86 and x64)
     build.cmd tests             the tests of tests\, built and run
     build.cmd gamemath          the math of SR_GameServer (tests\GameMath.cpp), built and run
     build.cmd clean             deletes the configuration's output folder
@@ -395,7 +398,11 @@ def describe(b, o):
               [CERT_RES_SRC + '\\state%d.ico' % i for i in range(9)] +
               [CERT_RES_SRC + '\\overlay.ico'],
               'rc /fo%s %s\\ServerFrameworkRes.rc' % (CERT_RES, CERT_RES_SRC), 'RC')
-    b.link(BIN + '\\ServerFrameworkRes.dll', LDFLAGS + ['/DLL', '/NOENTRY'], [CERT_RES], manifest=2)
+    # No object sets the machine (a res-only DLL): name it, or the link defaults to X86.
+    b.link(BIN + '\\ServerFrameworkRes.dll',
+           LDFLAGS + ['/DLL', '/NOENTRY', '/MACHINE:X64' if x64 else '/MACHINE:X86'],
+           [CERT_RES], manifest=2)
+    b.alias('serverframeworkres', BIN + '\\ServerFrameworkRes.dll')
     b.link(BIN + '\\CertificationServer.exe', LDFLAGS + NOREF_INCLUDES,
            cc(['JMX_CommonServers\\CertificationServer\\WinMain.cpp']) + cc(CERT) +
            fw(FW_MODULE) + LIBS + GATEWAY_SYSLIBS, manifest=1)
@@ -405,33 +412,32 @@ def describe(b, o):
     # Companion DLLs the service manager loads by name, clean-room rewrites of the originals
     # (their exports come from the .def files, which pin the names and ordinals), from PR #53:
     # VerData.dll (the ModulePatch version database) and MailSender.dll (the punishment
-    # mailer, Outlook automation). Built with v145 for x86 and x64 here, like ImageTrans.dll
-    # and XTrap4Server.dll below; the vc80 build loads the originals. ImageTrans/XTrap4Server
+    # mailer, Outlook automation). Built for x86 here (v145 and vc80) and for x64 (v145), like
+    # ImageTrans.dll and XTrap4Server.dll below. ImageTrans/XTrap4Server
     # keep this branch's implementations (below, from feature/x64-servers) instead of PR #53's.
-    if not vc80:
-        vd_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\ModulePatch\\VerData'
-        vdcc = b.compiler(CFLAGS, OBJ + '\\VerData', {vd_src: ''})
-        vd_res = OBJ + '\\VerData\\VerData.res'
-        b.command(vd_res, [vd_src + '\\VerData.rc'],
-                  'rc /fo%s %s\\VerData.rc' % (vd_res, vd_src), 'RC')
-        b.link(BIN + '\\VerData.dll',
-               [f for f in LDFLAGS if not f.startswith('/ENTRY:')] +
-               ['/DLL', '/DEF:%s\\VerData.def' % vd_src],
-               vdcc([vd_src + '\\VerData.cpp']) + [vd_res, 'kernel32.lib'],
-               deps=[vd_src + '\\VerData.def'])
-        b.alias('verdata', BIN + '\\VerData.dll')
-        ms_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\SR_UserPunishment\\MailSender'
-        mscc = b.compiler(CFLAGS, OBJ + '\\MailSender', {ms_src: ''})
-        ms_res = OBJ + '\\MailSender\\MailSender.res'
-        b.command(ms_res, [ms_src + '\\MailSender.rc'],
-                  'rc /fo%s %s\\MailSender.rc' % (ms_res, ms_src), 'RC')
-        b.link(BIN + '\\MailSender.dll',
-               [f for f in LDFLAGS if not f.startswith('/ENTRY:')] +
-               ['/DLL', '/DEF:%s\\MailSender.def' % ms_src],
-               mscc([ms_src + '\\MailSender.cpp']) +
-               [ms_res, 'kernel32.lib', 'user32.lib', 'ole32.lib', 'oleaut32.lib'],
-               deps=[ms_src + '\\MailSender.def'])
-        b.alias('mailsender', BIN + '\\MailSender.dll')
+    vd_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\ModulePatch\\VerData'
+    vdcc = b.compiler(CFLAGS, OBJ + '\\VerData', {vd_src: ''})
+    vd_res = OBJ + '\\VerData\\VerData.res'
+    b.command(vd_res, [vd_src + '\\VerData.rc'],
+              'rc /fo%s %s\\VerData.rc' % (vd_res, vd_src), 'RC')
+    b.link(BIN + '\\VerData.dll',
+           [f for f in LDFLAGS if not f.startswith('/ENTRY:')] +
+           ['/DLL', '/DEF:%s\\VerData.def' % vd_src],
+           vdcc([vd_src + '\\VerData.cpp']) + [vd_res, 'kernel32.lib'],
+           deps=[vd_src + '\\VerData.def'])
+    b.alias('verdata', BIN + '\\VerData.dll')
+    ms_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\SR_UserPunishment\\MailSender'
+    mscc = b.compiler(CFLAGS, OBJ + '\\MailSender', {ms_src: ''})
+    ms_res = OBJ + '\\MailSender\\MailSender.res'
+    b.command(ms_res, [ms_src + '\\MailSender.rc'],
+              'rc /fo%s %s\\MailSender.rc' % (ms_res, ms_src), 'RC')
+    b.link(BIN + '\\MailSender.dll',
+           [f for f in LDFLAGS if not f.startswith('/ENTRY:')] +
+           ['/DLL', '/DEF:%s\\MailSender.def' % ms_src],
+           mscc([ms_src + '\\MailSender.cpp']) +
+           [ms_res, 'kernel32.lib', 'user32.lib', 'ole32.lib', 'oleaut32.lib'],
+           deps=[ms_src + '\\MailSender.def'])
+    b.alias('mailsender', BIN + '\\MailSender.dll')
 
     # ------------------------------------------------------------------ FarmManager
     # The 2007 framework (FARM_DEFS, FARM_LIBS above); the FarmManager sources are compiled with
@@ -500,8 +506,8 @@ def describe(b, o):
                 cc(['SilkroadOnline\\Server\\SR_ShardManager\\ShardScheduleJob.cpp'])
                 if name == 'sched' else []))
 
-    b.alias('servers', ['gateway', 'download', 'machine', 'cert', 'farm', 'agent', 'global', 'shard'] +
-            ([] if vc80 else ['imagetrans', 'xtrap4server', 'verdata', 'mailsender']))
+    b.alias('servers', ['gateway', 'download', 'machine', 'cert', 'farm', 'agent', 'global', 'shard',
+                     'imagetrans', 'xtrap4server', 'verdata', 'mailsender'])
 
     # ------------------------------------------------------------------ SR_GameServer
     # SilkroadOnline\Server\SR_GameServer, the August 2011 game server (not part of "servers";
@@ -593,44 +599,44 @@ def describe(b, o):
     # ------------------------------------------------------------------ ImageTrans.dll
     # JMX_CommonServers\ImageTrans: the captcha image library GatewayServer loads
     # (CIBUVProcess), rebuilt from the original 32-bit DLL (VC++ 2005, /MT, zlib 1.1.4, libjpeg
-    # 6a; ImageTrans.cpp). Built for x86 and x64 with TOOLSET=v145 (in the "servers" build);
-    # the vc80 build loads the original. The exports are the __declspec(dllexport) functions of ImageTrans.h (ordinals 1-6
+    # 6a; ImageTrans.cpp). Built for x86 (TOOLSET=v145 and vc80) and x64 (v145), in the "servers"
+    # build. The exports are the __declspec(dllexport) functions of ImageTrans.h (ordinals 1-6
     # in name order, as the original's); the glyph table goes in as RCDATA (ImageTrans.rc,
     # ImageTransGlyphs.bin from tools\extract_imagetrans_glyphs.py). zlib and libjpeg 6b
     # (ThirdParty) are compiled for it into its own object folder.
-    if not vc80:
-        IT_SRC, IT_OBJ = 'JMX_CommonServers\\ImageTrans', OBJ + '\\imagetrans'
-        IT_INC = ['/IThirdParty\\zlib-1.1.4', '/IThirdParty\\jpeg-6b']
-        cc = b.compiler(CFLAGS + IT_INC + ['/D_CRT_SECURE_NO_DEPRECATE',
-                                           '/DOPENVSRO_STL_CHECKS_INVALID_PARAMETER'],
-                        IT_OBJ, {IT_SRC: ''})
-        zlib = b.compiler(CFLAGS + ['/wd4131', '/wd4244', '/wd4267', '/wd4996'], IT_OBJ,
-                          {'ThirdParty\\zlib-1.1.4': 'zlib'})
-        jpeg = b.compiler(CFLAGS + IT_INC + ['/wd4244', '/wd4267', '/wd4996'], IT_OBJ,
-                          {'ThirdParty\\jpeg-6b': 'jpeg'})
-        res = IT_OBJ + '\\ImageTrans.res'
-        b.command(res, [IT_SRC + '\\ImageTrans.rc', IT_SRC + '\\resource.h',
-                        IT_SRC + '\\ImageTransGlyphs.bin'],
-                  'rc /i%s /fo%s %s\\ImageTrans.rc' % (IT_SRC, res, IT_SRC), 'RC')
-        b.link(BIN + '\\ImageTrans.dll',
-               [f for f in LDFLAGS if not f.startswith('/ENTRY:')] + ['/DLL'],
-               cc([IT_SRC + '\\ImageTrans.cpp']) + zlib(ZLIB) + jpeg(CL_JPEG)
-               + [res, 'kernel32.lib', 'user32.lib'], manifest=2)
-        b.alias('imagetrans', BIN + '\\ImageTrans.dll')
+    IT_SRC, IT_OBJ = 'JMX_CommonServers\\ImageTrans', OBJ + '\\imagetrans'
+    IT_INC = ['/IThirdParty\\zlib-1.1.4', '/IThirdParty\\jpeg-6b']
+    cc = b.compiler(CFLAGS + IT_INC + ['/D_CRT_SECURE_NO_DEPRECATE',
+                                       '/DOPENVSRO_STL_CHECKS_INVALID_PARAMETER'],
+                    IT_OBJ, {IT_SRC: ''})
+    zlib = b.compiler(CFLAGS + ['/wd4131', '/wd4244', '/wd4267', '/wd4996'], IT_OBJ,
+                      {'ThirdParty\\zlib-1.1.4': 'zlib'})
+    jpeg = b.compiler(CFLAGS + IT_INC + ['/wd4244', '/wd4267', '/wd4996'], IT_OBJ,
+                      {'ThirdParty\\jpeg-6b': 'jpeg'})
+    res = IT_OBJ + '\\ImageTrans.res'
+    b.command(res, [IT_SRC + '\\ImageTrans.rc', IT_SRC + '\\resource.h',
+                    IT_SRC + '\\ImageTransGlyphs.bin'],
+              'rc /i%s /fo%s %s\\ImageTrans.rc' % (IT_SRC, res, IT_SRC), 'RC')
+    b.link(BIN + '\\ImageTrans.dll',
+           [f for f in LDFLAGS if not f.startswith('/ENTRY:')] + ['/DLL'],
+           cc([IT_SRC + '\\ImageTrans.cpp']) + zlib(ZLIB) + jpeg(CL_JPEG)
+           + [res, 'kernel32.lib', 'user32.lib'], manifest=2)
+    b.alias('imagetrans', BIN + '\\ImageTrans.dll')
 
-        # ------------------------------------------------------------------ XTrap4Server.dll
-        # JMX_CommonServers\XTrap4Server: the server side of the XTrap client check AgentServer
-        # loads (AgentServer\XTrap.cpp), rebuilt from the original 32-bit DLL (VC++ 6, MSVCRT;
-        # XTrap4Server.cpp). Built for x86 and x64 with TOOLSET=v145; the vc80 build loads
-        # the original. The exports are the __declspec(dllexport) functions of XTrap4Server.h
-        # (ordinals 1-14 in name order, as the original's).
-        XT_SRC, XT_OBJ = 'JMX_CommonServers\\XTrap4Server', OBJ + '\\xtrap4server'
-        cc = b.compiler(CFLAGS + ['/DOPENVSRO_STL_CHECKS_INVALID_PARAMETER'], XT_OBJ,
-                        {XT_SRC: ''})
-        b.link(BIN + '\\XTrap4Server.dll',
-               [f for f in LDFLAGS if not f.startswith('/ENTRY:')] + ['/DLL'],
-               cc([XT_SRC + '\\XTrap4Server.cpp']) + ['kernel32.lib'], manifest=2)
-        b.alias('xtrap4server', BIN + '\\XTrap4Server.dll')
+    # ------------------------------------------------------------------ XTrap4Server.dll
+    # JMX_CommonServers\XTrap4Server: the server side of the XTrap client check AgentServer
+    # loads (AgentServer\XTrap.cpp), rebuilt from the original 32-bit DLL (VC++ 6, MSVCRT;
+    # XTrap4Server.cpp). Built for x86 (v145 and vc80) and x64 (v145). The exports are the
+    # __declspec(dllexport) functions of XTrap4Server.h
+    # (ordinals 1-14 in name order, as the original's).
+    XT_SRC, XT_OBJ = 'JMX_CommonServers\\XTrap4Server', OBJ + '\\xtrap4server'
+    cc = b.compiler(CFLAGS + ['/D_CRT_SECURE_NO_WARNINGS',
+                               '/DOPENVSRO_STL_CHECKS_INVALID_PARAMETER'], XT_OBJ,
+                    {XT_SRC: ''})
+    b.link(BIN + '\\XTrap4Server.dll',
+           [f for f in LDFLAGS if not f.startswith('/ENTRY:')] + ['/DLL'],
+           cc([XT_SRC + '\\XTrap4Server.cpp']) + ['kernel32.lib'], manifest=2)
+    b.alias('xtrap4server', BIN + '\\XTrap4Server.dll')
 
     # The rest are programs with windows. In an x64 build only the client is tried out
     # (docs\MODERNIZE.md); the launcher and the service manager stay x86.

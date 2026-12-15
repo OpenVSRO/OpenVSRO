@@ -278,8 +278,7 @@ file to a project is only for navigation; what actually gets compiled is the sou
 3. Pick `Debug | Win32` or `Release | Win32` in the toolbar (see the table above), then
    `Build > Build Solution`, or right-click a single project → `Build`. The `x64` configurations
    (`Release | x64`, `Debug | x64`) run the same build with `ARCH=x64`, below `build\x64`;
-   projects a platform does not build (ImageTrans/XTrap4Server on Win32) are navigation-only
-   there.
+   projects a platform does not build (Replacer/SMCInit on x64) are navigation-only there.
 4. Solution Explorer shows each project as its source folders (`GatewayServer`, `ServerCommon`,
    `SR_GameServer`, `client` ...) — the same tree Rider shows. `Ctrl+,` searches all of them.
 5. To debug a server, right-click it → `Set as Startup Project` and press `F5`. The debugger
@@ -440,7 +439,9 @@ in one farm, with the same databases, data folders and client. The client and th
 - Put the 64-bit `GFXFileManager.dll` next to 64-bit servers. A DLL of the other kind is refused
   with a line in the log.
 - `build.cmd imagetrans xtrap4server` builds rebuilt `ImageTrans.dll` and `XTrap4Server.dll`
-  (v145, for x86 and with `ARCH=x64` for 64-bit; part of `servers`). Without them, AgentServer
+  (for x86 — also with `TOOLSET=vc80` — and with `ARCH=x64` under v145 for 64-bit; part of
+  `servers`). `VerData.dll`, `MailSender.dll` and `ServerFrameworkRes.dll` are built the same
+  way. Without them, AgentServer
   runs without XTrap, and GatewayServer has no
   image code and then needs `IBUVEnabled "0"` (below), otherwise it does not start. The billing
   DLL exists as a 32-bit one only: GlobalManager runs without it.

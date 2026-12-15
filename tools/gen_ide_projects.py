@@ -136,6 +136,8 @@ PROJECTS = [
     (COMMON, 'MachineManager', 'machine', ['JMX_CommonServers/MachineManager'], [], None),
     (COMMON, 'ImageTrans', 'imagetrans', ['JMX_CommonServers/ImageTrans'], [], None),
     (COMMON, 'XTrap4Server', 'xtrap4server', ['JMX_CommonServers/XTrap4Server'], [], None),
+    (COMMON, 'ServerFrameworkRes', 'serverframeworkres',
+     ['JMX_CommonServers/CertificationServer/res'], [], None),
     (CONTENTS, 'SR_GameServer', 'gameserver', ['SilkroadOnline/Server/SR_GameServer'],
      ['SilkroadOnline/Server/SR_GameServer/Quest/'], None),
     (CONTENTS, 'SR_Quest', None, ['SilkroadOnline/Server/SR_GameServer/Quest'], [],

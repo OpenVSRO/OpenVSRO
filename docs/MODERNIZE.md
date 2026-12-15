@@ -103,15 +103,17 @@ A loop over such a container visits the elements in another order than before. T
 - The compiled event scripts come from a 32-bit `luac`; Lua reads them in a 64-bit server too.
 - Floating point is SSE2, x64 has no other. Compared with x86, about 360 of 1.8 million integer
   results of the game math are 1 off, none more.
-- `ServerFrameworkRes.dll` is opened for its resources only, so the 32-bit one works.
+- `ServerFrameworkRes.dll` is opened for its resources only, so the 32-bit one works; a rebuilt
+  one is built for x86 and x64 alike (`build.cmd serverframeworkres`).
 - A 32-bit DLL in a 64-bit server is refused with a line in the log. AgentServer then runs without
   XTrap and GlobalManager without billing. GatewayServer does not start without `ImageTrans.dll`
   unless `IBUVEnabled` is `"0"`.
-- `build.cmd imagetrans xtrap4server` (v145, x86 and x64; part of `servers`) builds rebuilt
+- `build.cmd imagetrans xtrap4server` (x86 and x64; part of `servers`) builds rebuilt
   `ImageTrans.dll` and `XTrap4Server.dll` (from `JMX_CommonServers\ImageTrans` / `XTrap4Server`,
   checked against the originals), so an x64 farm keeps the login image code and XTrap.
-  `VerData.dll` and `MailSender.dll` from PR #53 are built the same way. There is still no
-  64-bit billing DLL; the vc80 build loads the original DLLs.
+  `VerData.dll` and `MailSender.dll` from PR #53 and `ServerFrameworkRes.dll` are built the same
+  way. x86 builds with `TOOLSET=v145` and with `TOOLSET=vc80`; the x64 ones need v145. There is
+  still no 64-bit billing DLL.
 
 ### Packets
 
@@ -263,8 +265,9 @@ answers for all items and monsters.
 - **Packets between the servers** were not recorded. Their types have the same sizes
   (`check_packets.py`) and servers of different builds work together.
 - **Billing on x64.** There is no 64-bit billing DLL. Refusing the 32-bit one was tested.
-  `ImageTrans.dll` and `XTrap4Server.dll` do have rebuilt builds for x86 and x64 (v145,
-  `imagetrans xtrap4server`); without them an x64 farm runs without the image code
+  `ImageTrans.dll` and `XTrap4Server.dll` do have rebuilt builds for x86 and x64
+  (`imagetrans xtrap4server`; x86 also with `TOOLSET=vc80`); without them an x64 farm runs
+  without the image code
   (`IBUVEnabled "0"`) and XTrap.
 - **Certification server.** The Rust server in this repository was not built here (no Rust
   toolchain on the machine).
