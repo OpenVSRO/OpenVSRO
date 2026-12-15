@@ -284,6 +284,8 @@ CNIFWorldMap::~CNIFWorldMap()
             ReleaseCachedTextureByName(LString(szName));
         }
     }
+    // Not in the original (fix): 0x621ED0 frees the list nodes without releasing the markers.
+    ClearMapDestinationMarkers(m_listDestinationMarkers);
     CGWnd::ScheduleWindowDelete(m_pDestinationPopup);
 
     if ( m_pDungeonInfo )
@@ -1816,6 +1818,8 @@ void CNIFWorldMap::ClearMapOverlays()
 // 0x6192F0
 void CNIFWorldMap::LoadDestinationMarkers()
 {
+    // Not in the original (fix): 0x6192F0 rebuilds the list without releasing the old markers.
+    ClearMapDestinationMarkers(m_listDestinationMarkers);
     g_GlobalDataManager.BuildMapDisplayRecords(&m_listDestinationMarkers);
     for ( LList<SMapMarker*>::Type::iterator it = m_listDestinationMarkers.begin(); it != m_listDestinationMarkers.end(); ++it )
     {
@@ -3041,8 +3045,8 @@ void CNIFWorldMap::LoadGuildMarks()
         const DWORD dwX = pFortress->anValue1C[2];
         const DWORD dwY = pFortress->anValue1C[3];
         pGroup->SetRegionId(MAKEWORD((BYTE)dwRegionX, (BYTE)dwRegionZ));
-        // BUG(CL-2030): the world z takes the region z column instead of the position.
-        pGroup->SetWorldPosition((float)dwX, 0.0f, (float)dwRegionZ);
+        // Not in the original (fix): the world z is the position column (the original passed the region z column).
+        pGroup->SetWorldPosition((float)dwX, 0.0f, (float)dwY);
         POINT ptMap;
         ptMap.x = dwX + kRegionPixels * (dwRegionX - nRegionLeft);
         ptMap.y = dwY + kRegionPixels * (nRegionTop - dwRegionZ);

@@ -218,6 +218,9 @@ void CNIFAlchemyWnd::StartEffect()
     m_pEffect->SetVisible(1);
     m_pEffect->SetDecorationProgress(0);
     m_pEffect->MoveToAlias(x, y);
+    // Not in the original (fix): the original (0x0059C7F7) resets the progress of the dismantling
+    // manager whatever the page; the progress of the active page is reset.
+    pManager->ResetProgress();
     AddTimer(TIMER_EFFECT, TIMER_TICK_MS);
     AddTimer(TIMER_PROGRESS, TIMER_TICK_MS);
     pManager->ResetProgress();

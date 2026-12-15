@@ -29,7 +29,7 @@ namespace
     const WORD  PACKED_PERCENT_MASK         = 0x7F00;
     const BYTE  PACKED_CUSTOM_INTERVAL      = 0x80;
     const BYTE  PACKED_INTERVAL_MASK        = 0x7F;
-    const int   PACKED_MAX_SLOT             = 40;
+    const int   PACKED_MAX_SLOT             = 40;   // the original clamp, no longer used (Not in the original (fix): )
 }
 
 // 0x82D010. m_bCustomInterval is not set by the original (operator new memory).
@@ -192,8 +192,8 @@ void CAutoPotion::UpdateCurePotion()
 
 // 0x82CF60. One WORD per entry: bit 15 enabled, bits 8..14 percent, bits 4..7 the slot's tens
 // digit + 1, bits 0..3 its units (10 for a multiple of ten). The byte: bit 7 custom interval,
-// bits 0..6 the interval in 100 ms. BUG(CL-1953): the slot is clamped to 40 here, while
-// SetPotionSlotValue allows up to 51 and SendSettings packs any slot.
+// bits 0..6 the interval in 100 ms. Not in the original (fix): the slot is clamped to 51 like SetPotionSlotValue
+// (the original clamped it to 40, so a potion on slot 41..51 fired slot 40 after the next login).
 BYTE CAutoPotion::ApplyPackedSettings(WORD wHealth, WORD wMana, WORD wCure, BYTE byInterval)
 {
     for (int i = 0; i < AUTO_POTION_COUNT; ++i)
@@ -214,8 +214,8 @@ BYTE CAutoPotion::ApplyPackedSettings(WORD wHealth, WORD wMana, WORD wCure, BYTE
         if (byTens || byUnits)
         {
             int nSlot = byUnits + 10 * (BYTE)(byTens - 1);
-            if (nSlot >= PACKED_MAX_SLOT)
-                nSlot = PACKED_MAX_SLOT;
+            if (nSlot >= AUTO_POTION_MAX_SLOT)
+                nSlot = AUTO_POTION_MAX_SLOT;
             config.action.dwSlot = nSlot;
         }
         else
