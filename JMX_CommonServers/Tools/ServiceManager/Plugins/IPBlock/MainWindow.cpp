@@ -49,7 +49,7 @@ bool CMainWindow::Create(HINSTANCE hInstance, HWND hParent)
     m_hIPType = GetItem(IDC_IP_TYPE);
     m_hList = GetItem(IDC_IP_LIST);
     m_hIP = GetItem(IDC_IP);
-    SendMessageA(m_hIP, IPM_CLEARADDRESS, 0, 0);
+    SendMessageA(m_hIP, IPM_SETADDRESS, 0, 0);    // 0x465: the original shows 0.0.0.0, not an empty field
     SetLocaleFont(m_hList, 12);
     SendMessageA(m_hList, LVM_SETEXTENDEDLISTVIEWSTYLE, 0, LVS_EX_FULLROWSELECT);
     AddAnchor(m_hList, 0xF);
@@ -191,7 +191,7 @@ LRESULT CMainWindow::OnCopyToClipboard(WPARAM /*wParam*/, LPARAM /*lParam*/)
 // 0x10002CA0
 LRESULT CMainWindow::OnClear(WPARAM /*wParam*/, LPARAM /*lParam*/)
 {
-    SendMessageA(m_hIP, IPM_CLEARADDRESS, 0, 0);
+    SendMessageA(m_hIP, IPM_SETADDRESS, 0, 0);    // 0x465: the original shows 0.0.0.0, not an empty field
     SendMessageA(m_hList, LVM_DELETEALLITEMS, 0, 0);
     EnableItem(IDC_IP_TYPE, true);
     return 0;
