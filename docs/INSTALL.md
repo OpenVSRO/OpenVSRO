@@ -276,7 +276,10 @@ file to a project is only for navigation; what actually gets compiled is the sou
    and open without retargeting.
 2. `File > Open > Project/Solution` → `OpenVSRO.sln`.
 3. Pick `Debug | Win32` or `Release | Win32` in the toolbar (see the table above), then
-   `Build > Build Solution`, or right-click a single project → `Build`.
+   `Build > Build Solution`, or right-click a single project → `Build`. The `x64` configurations
+   (`Release | x64`, `Debug | x64`) run the same build with `ARCH=x64`, below `build\x64`;
+   projects a platform does not build (ImageTrans/XTrap4Server on Win32) are navigation-only
+   there.
 4. Solution Explorer shows each project as its source folders (`GatewayServer`, `ServerCommon`,
    `SR_GameServer`, `client` ...) — the same tree Rider shows. `Ctrl+,` searches all of them.
 5. To debug a server, right-click it → `Set as Startup Project` and press `F5`. The debugger
@@ -436,9 +439,10 @@ in one farm, with the same databases, data folders and client. The client and th
 
 - Put the 64-bit `GFXFileManager.dll` next to 64-bit servers. A DLL of the other kind is refused
   with a line in the log.
-- The closed DLLs exist as 32-bit ones only: AgentServer runs without XTrap, GlobalManager without
-  a billing DLL, and GatewayServer has no image code. The gateway then needs `IBUVEnabled "0"`
-  (below), otherwise it does not start.
+- `build.cmd ARCH=x64 imagetrans xtrap4server` builds rebuilt 64-bit `ImageTrans.dll` and
+  `XTrap4Server.dll`. Without them, AgentServer runs without XTrap, and GatewayServer has no
+  image code and then needs `IBUVEnabled "0"` (below), otherwise it does not start. The billing
+  DLL exists as a 32-bit one only: GlobalManager runs without it.
 - The 64-bit servers use more memory (SR_GameServer about 3.5 GB instead of 2.2 GB after some
   hours of testing with all regions loaded), but have no 2 to 4 GB limit.
 

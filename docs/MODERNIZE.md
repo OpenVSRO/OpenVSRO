@@ -107,6 +107,10 @@ A loop over such a container visits the elements in another order than before. T
 - A 32-bit DLL in a 64-bit server is refused with a line in the log. AgentServer then runs without
   XTrap and GlobalManager without billing. GatewayServer does not start without `ImageTrans.dll`
   unless `IBUVEnabled` is `"0"`.
+- `build.cmd ARCH=x64 imagetrans xtrap4server` builds rebuilt 64-bit `ImageTrans.dll` and
+  `XTrap4Server.dll` (from `JMX_CommonServers\ImageTrans` / `XTrap4Server`, checked against the
+  originals), so an x64 farm keeps the login image code and XTrap. There is still no 64-bit
+  billing DLL.
 
 ### Packets
 
@@ -257,8 +261,10 @@ answers for all items and monsters.
 
 - **Packets between the servers** were not recorded. Their types have the same sizes
   (`check_packets.py`) and servers of different builds work together.
-- **Image code, XTrap and billing on x64.** There is no 64-bit `ImageTrans.dll`, `XTrap4Server.dll`
-  or billing DLL. Refusing the 32-bit ones was tested, working ones could not be.
+- **Billing on x64.** There is no 64-bit billing DLL. Refusing the 32-bit one was tested.
+  `ImageTrans.dll` and `XTrap4Server.dll` do have rebuilt 64-bit builds (`ARCH=x64 imagetrans
+  xtrap4server`); without them an x64 farm runs without the image code (`IBUVEnabled "0"`) and
+  XTrap.
 - **Certification server.** The Rust server in this repository was not built here (no Rust
   toolchain on the machine).
 - **Linux.** Nothing was compiled or run there. [LINUX.md](LINUX.md) lists what is missing.
