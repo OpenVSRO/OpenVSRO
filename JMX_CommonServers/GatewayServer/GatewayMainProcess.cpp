@@ -134,6 +134,59 @@ void CGatewayMainProcess::InitMsgHandlers()
     RegisterHandler(GATEWAY_MSG_VALIDATION_OK_ACK, &CGatewayMainProcess::OnMsg_A112);
 }
 
+// SECURITY (not in the original): the opcodes a client / launcher actually sends to the gateway.
+// Everything else the gateway handles is server-to-server (relay requests, acks, shard and farm
+// bookkeeping) and arrives only over an established cord.
+bool CGatewayMainProcess::IsClientRequestAllowed(WORD wOpcode)
+{
+    switch (wOpcode)
+    {
+    case GATEWAY_MSG_VERSION_REQ:       // 0x6100  version / patch check
+    case GATEWAY_MSG_SHARD_LIST_REQ:    // 0x6101  shard list
+    case GATEWAY_MSG_LOGIN_REQ:         // 0x6102  login
+    case GATEWAY_MSG_NOTICE_REQ:        // 0x6104  notices
+    case GATEWAY_MSG_FARM_MANAGER_REQ:  // 0x6106  shard-list ping (CClientNetBase::RequestShardListPing)
+    case IBUV_MSG_IMAGE_REQ:            // 0x6321  image-code request (CIBUVProcess also handles it)
+    case GATEWAY_MSG_IBUV_ANSWER_REQ:   // 0x6323  image-code answer / string request
+        return true;
+    case 0x2001:                        // framework introduction: a peer identifies itself before
+                                        // it becomes a cord. OnMsg_2001 authenticates it by module
+                                        // name + configured IP and drops a client that forges it.
+        return true;
+    case 0x2002:                        // keep-alive: the client sends it while it waits (login
+        return true;                    // screen, shard list). OnMsg_2002 ignores it.
+    default:
+        break;
+    }
+    // Local session events (0x1001-0x1006) are posted in-process by the engine, never received
+    // from the wire (BSNet drops 0x1002-0x1006 and routes 0x1001 as file data before dispatch).
+    return wOpcode >= 0x1001 && wOpcode <= 0x1006;
+}
+
+void CGatewayMainProcess::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
+                                   CMassiveMsg* pMassive)
+{
+    WORD wOpcode = pMassive ? pMassive->m_wOpcode : pMsg->GetOpcode();
+    DWORD dwSessionID = pMassive ? pMassive->m_dw36 : pMsg->m_dwSessionID;
+    // Filter client sessions only while in service; during startup/certification there are no
+    // client sessions and the introduction/certification traffic must pass unfiltered.
+    if (dwSessionID && g_pSelfBody && g_pSelfBody->nState == 5
+        && !IsClientRequestAllowed(wOpcode)
+        && !ServerCordMap_FindBySession(dwSessionID))
+    {
+        std::string strIP;
+        g_pBSNet->GetSessionPeerAddress(dwSessionID, &strIP, NULL, NULL);
+        LogPrintf(0x2000001,
+                  "[Whitelist] GatewayServer: session %u (%s) sent non-client opcode 0x%X; closing",
+                  dwSessionID, strIP.c_str(), wOpcode);
+        if (pMsg)
+            pMsg->SkipRemaining();
+        g_pBSNet->DisconnectSession(dwSessionID, 1);
+        return;
+    }
+    CServerProcessMain::Dispatch(pMsg, dwRelayID, dwContext, pMassive);
+}
+
 void CGatewayMainProcess::OnRelayFailed(WORD wOpcode, DWORD_PTR dwContext)
 {
     if (wOpcode > GATEWAY_MSG_AGENT_LOGIN_REQ)
