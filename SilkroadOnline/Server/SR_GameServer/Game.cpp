@@ -725,6 +725,9 @@ void CGame::Shutdown()
     RunCharDataQueries(&lstQuery);
     g_mapParamDef.clear();                                          // 0x4B40A0
     GetSingleton_CMap()->Clear();
+    // Not in the original (fix): the worlds go here, not in the static destructor of their manager:
+    // by then the pools of their layers and triggers are already destroyed.
+    GetSingleton_CGameWorldMgr()->DeleteWorlds();
     if (!g_pTrainingCampManager)
         BSAssertFail();
     g_pTrainingCampManager->Clear();

@@ -328,9 +328,10 @@ public:
     void OnMsgBC10(CMsg* pMsg);
     void OnMsg3C15(CMsg* pMsg);
 
-private:
-    // sub_5F6CC0 (manager in eax; the destructor): every world of the map +0x04 gets slot 4
-    // (Release) and is deleted (a NULL entry is skipped); then the map is emptied.
+public:
+    // sub_5F6CC0 (manager in eax; the destructor, here also CGame::Shutdown): every world of the
+    // map +0x04 gets slot 4 (Release) and is deleted (a NULL entry is skipped); then the map is
+    // emptied.
     void DeleteWorlds();
 
 private:

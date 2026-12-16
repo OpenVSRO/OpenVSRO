@@ -203,8 +203,12 @@ void CMap::Clear()
             pWorld->SetWorldMap(NULL);
         else
             BSAssertFail();
-        pMap->Release();
+        delete pMap;
     }
+    // Not in the original (fix): the world maps are deleted (the binary only releases them) and the
+    // map is emptied, so that a second Clear (the destructor's) finds no world map whose world is
+    // already gone.
+    m_mapWorld.clear();
     MapData_Clear();
     g_pRegionManager->Clear();
 }

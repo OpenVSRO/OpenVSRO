@@ -42,7 +42,8 @@ public:
     // sub_4011C0: TRUE when a process (after the first of the snapshot) has an exe name that is a
     // part of strName.
     static bool IsProcessRunning(std::string strName);      // 0x4011C0
-    // Func (0x4016d0): the _onexit handler: fatal log line, then an assertion.
+    // Func (0x4016d0): the _onexit handler: fatal log line, then an assertion
+    // unless the server was shut down.
     static int __cdecl LogOnExit();                         // 0x4016D0
     static void __cdecl OnAbort(int);                       // 0x4016F0
     // sub_401390: the endless loop checker. Every second it compares the main process' loop tick

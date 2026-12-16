@@ -195,7 +195,9 @@ BOOL GameServer_StartEndlessLoopChecker()
 int __cdecl CGameServer::LogOnExit()
 {
     FatalLog_AppendLine("OnExit() Called");
-    BSAssertFail();
+    // Not in the original (fix): an exit after OnShutdown (it stops the watchdog) is the normal end.
+    if (g_bGameServerWatchdogRun)
+        BSAssertFail();
     return 0;
 }
 
