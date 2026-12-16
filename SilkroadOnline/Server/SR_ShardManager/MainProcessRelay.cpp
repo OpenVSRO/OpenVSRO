@@ -548,7 +548,7 @@ void CMainProcess::StartAdminQueryJob(AQ_Base* pJob, WORD wOpcode, CMsg* pMsg, D
         GetSingleton_CMainProcess()->SendOverlapJob(pJob, m_pOverlapProcessTask);
         return;
     }
-    pJob->OnInitFailed((WORD)(wOpcode | 0x8000));
+    pJob->OnInitFailed((WORD)(wOpcode + 0x4000));
     pJob->ReturnToPool();
 }
 

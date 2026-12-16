@@ -72,6 +72,7 @@ bool AQ_SiegeDataUpdater::ReadRequest(CMsg* pMsg, DWORD dwRelayID)
     catch (...)
     {
         LogPrintf(0x2000001, "UpdateSiegeData Request Message is invalid!!");
+        m_byResult = AQ_RESULT_INJECTION;
         return false;
     }
 
