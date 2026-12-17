@@ -632,23 +632,29 @@ int CIFMinimap::DispatchEnabledPhases()
             aTile[2].fTileU = fClipRight / m_fZoom; aTile[2].fTileV = fClipBottom / m_fZoom;
             aTile[3].fTileU = fClipLeft / m_fZoom;  aTile[3].fTileV = fClipBottom / m_fZoom;
 
-            // The tint: the world's ambient light * 400.
-            // BUG(CL-2034): each channel is cut to a byte before the clamp to 255 (a bright light wraps),
-            // and the stage 1 colour stays SELECTARG1 (the texture), so the tint is never applied.
+            // The tint: the world's ambient light * 400, clamped to a byte channel before the
+            // conversion (a bright light clamped at 255 instead of wrapping), and modulated
+            // onto the tile texture on stage 1.
             const D3DXVECTOR3* pAmbient = static_cast<const D3DXVECTOR3*>(g_World.GetEnvironmentColorData());
-            float fRed = (float)(BYTE)(int)(pAmbient->x * kAmbientTint);
-            float fGreen = (float)(BYTE)(int)(pAmbient->y * kAmbientTint);
-            float fBlue = (float)(BYTE)(int)(kAmbientTint * pAmbient->z);
-            if ( fRed >= 255.0f )
-                fRed = 255.0f;
-            if ( fGreen >= 255.0f )
-                fGreen = 255.0f;
-            if ( fBlue >= 255.0f )
-                fBlue = 255.0f;
-            const DWORD dwTint = D3DCOLOR_ARGB(0xFF, (BYTE)(int)fRed, (BYTE)(int)fGreen, (BYTE)(int)fBlue);
+            int nRed = (int)(pAmbient->x * kAmbientTint);
+            int nGreen = (int)(pAmbient->y * kAmbientTint);
+            int nBlue = (int)(kAmbientTint * pAmbient->z);
+            if ( nRed > 255 )
+                nRed = 255;
+            else if ( nRed < 0 )
+                nRed = 0;
+            if ( nGreen > 255 )
+                nGreen = 255;
+            else if ( nGreen < 0 )
+                nGreen = 0;
+            if ( nBlue > 255 )
+                nBlue = 255;
+            else if ( nBlue < 0 )
+                nBlue = 0;
+            const DWORD dwTint = D3DCOLOR_ARGB(0xFF, (BYTE)nRed, (BYTE)nGreen, (BYTE)nBlue);
 
             g_RStateMgr.SetTexture(1, m_apTileTex[nColumn * TILE_ROWS + nRow]);
-            g_RStateMgr.SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
+            g_RStateMgr.SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
             g_RStateMgr.SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
             g_RStateMgr.SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_TFACTOR);
             g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, dwTint);

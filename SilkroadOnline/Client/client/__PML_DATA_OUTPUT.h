@@ -17,12 +17,12 @@ struct __PML_DATA_OUTPUT
     // list and the table map.
     void ClearTags();
     // 0x9B65A0: the counters of a table, NULL when there is none under the key.
-    SPMLTableInfo* FindTable(char chKey);
+    SPMLTableInfo* FindTable(DWORD dwKey);
     // 0x9B6540 (the const instance of the same lookup).
-    const SPMLTableInfo* FindTable(char chKey) const;
+    const SPMLTableInfo* FindTable(DWORD dwKey) const;
 
     LList<__PML_TAG_BASIC*>::Type       m_listTags;    // +0x00 the tags in text order (owned, pooled)
-    LMap<char, SPMLTableInfo>::Type     m_mapTables;   // +0x0C the tables by key
+    LMap<DWORD, SPMLTableInfo>::Type    m_mapTables;   // +0x0C the tables by id (Not in the original (fix): char key in the original)
 };
 
 C_ASSERT(offsetof(__PML_DATA_OUTPUT, m_mapTables) == 0x0C);

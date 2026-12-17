@@ -84,7 +84,7 @@ struct SQuestGuide
     SQuestGuide() : pGuide(NULL) {}
 
     LWString                     strName;        // +0x00 (obj +0xD4) token2
-    BYTE                         bFlag;          // +0x1C (obj +0xF0) (BYTE)ReadInt -- truncated to 8 bits // BUG(CL-0989)
+    int                          bFlag;          // +0x1C (obj +0xF0) full ReadInt (the original stored only its low byte, in the padding before pGuide)
     CWorldMapGuideDataManager*   pGuide;         // +0x20 (obj +0xF4) FindNamedRecordAt1924(token3); NULL on miss
     int                          nA;             // +0x24 (obj +0xF8) ReadInt, after 2 skipped tokens
     int                          nB;             // +0x28 (obj +0xFC)

@@ -618,7 +618,7 @@ public:
     // 0x8CBA10 (inline): the structures of the event zones (+0x584).
     LMap<BYTE, SStructNameRecord*>::Type* GetStructureMap() { return &m_mapStructure; } // 0x8CBA10
     // 0x9383E0 (index name FindRecordAt1364): the event zone byZoneId (map +0x554); NULL if none.
-    SEventZoneRecord*          FindEventZone(BYTE byZoneId);                       // 0x9383E0
+    SEventZoneRecord*          FindEventZone(DWORD dwZoneId);                     // 0x9383E0
     // 0x9384C0 (index FindRecordAt1436): the item forge of the siege fortress byFortressId (map +0x59C);
     // NULL if none.
     SSiegeItemForgeRecord*     FindSiegeItemForge(BYTE byFortressId);              // 0x9384C0
@@ -728,7 +728,7 @@ public:
     LMap<LWString, CStallNetworkData*>::Type        m_mapFmnCategoryTree;       // +530 fmncategorytreedata.txt
     LMap<WORD, SFmnTidGroupMapRecord*>::Type        m_mapFmnTidGroup;           // +53C fmntidgroupmapdata.txt
     LMap<DWORD, SSiegeFortressRecord*>::Type        m_mapSiegeFortress;         // +548 siegefortress.txt
-    LMap<BYTE, SEventZoneRecord*>::Type             m_mapEventZone;             // +554 eventzonedata.txt
+    LMap<DWORD, SEventZoneRecord*>::Type            m_mapEventZone;             // +554 eventzonedata.txt (full zone id)
     LMultiMap<LWString, SEventZoneRecord*>::Type    m_mapEventZoneByName;       // +560
     LMultiMap<LWString, SEventZoneRecord*>::Type    m_mapBarricadeByName;       // +56C BARRICADE zones
     LMultiMap<LWString, SEventZoneRecord*>::Type    m_mapHeadquartersByName;    // +578 HEADQUARTERS zones

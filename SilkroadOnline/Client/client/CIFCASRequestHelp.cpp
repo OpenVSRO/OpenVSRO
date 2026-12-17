@@ -273,8 +273,10 @@ void CIFCASRequestHelp::ValidateAndSubmitRequest()
     if ( wcslen(m_strContents.c_str()) > CONTENTS_MAX || wcslen(m_strEmail.c_str()) > EMAIL_MAX
          || wcslen(m_strCharName.c_str()) > CHAR_NAME_MAX )
     {
-        // BUG(CL-2192): the over-long input is reported, but the confirm box still opens below.
+        // Not in the original (fix): the over-long input is reported and the request stops here, like every other input
+        // error (the original still opened the confirm box below).
         ShowInputError(L"UIIT_MSG_CAS_CUSTOMER_CENTER_ERR_INPUTERR");
+        return;
     }
     ShowRequestConfirmation();
 }

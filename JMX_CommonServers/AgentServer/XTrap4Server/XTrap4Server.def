@@ -1,0 +1,16 @@
+LIBRARY XTrap4Server
+EXPORTS
+    XTrap_CS_Loading        @1
+    XTrap_CS_Step1          @2
+    XTrap_CS_Step3          @3
+    XTrap_S_GetServerBuffer @4
+    XTrap_S_RecvGamePacket  @5
+    XTrap_S_SaveLog         @6
+    XTrap_S_SendGamePacket  @7
+    XTrap_S_SessionInit     @8
+    XTrap_S_SessionReset    @9
+    XTrap_S_SetActiveCode   @10
+    XTrap_S_SetModuleOff    @11
+    XTrap_S_SetModuleOn     @12
+    XTrap_S_SetOption       @13
+    XTrap_S_Start           @14

@@ -101,12 +101,13 @@ public:
     // CPMLLayer::_PMLResList: one layout line (pool "PML007" 0xEEF010; New 0x9AEBA0 zeroes the scalars).
     struct _PMLResList
     {
-        _PMLResList() : nY(0), nHeight(0), nSpacing(0), alignment(0) {}
+        _PMLResList() : nY(0), nHeight(0), nSpacing(0), alignment(0), bAlignmentApplied(0) {}
 
         int                            nY;          // +0x00 the line's top in the layer
         int                            nHeight;     // +0x04 the tallest resource of the line
         int                            nSpacing;    // +0x08 the space below the line
         char                           alignment;   // +0x0C 1 left, 2 center, 3 right (0 = inherit)
+        char                           bAlignmentApplied; // +0x0D ApplyLineAlignment already shifted this line
         LVector<SPMLResource*>::Type   resources;   // +0x10 the line's resources, left to right (owned)
     };
 

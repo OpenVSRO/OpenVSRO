@@ -220,6 +220,7 @@ void CNIFAlchemyWnd::StartEffect()
     m_pEffect->MoveToAlias(x, y);
     AddTimer(TIMER_EFFECT, TIMER_TICK_MS);
     AddTimer(TIMER_PROGRESS, TIMER_TICK_MS);
+    // The active page's progress is reset (the original reset the dismantling manager's).
     pManager->ResetProgress();
 }
 

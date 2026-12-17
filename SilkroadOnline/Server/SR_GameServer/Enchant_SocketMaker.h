@@ -41,7 +41,8 @@ public:
     // object.
     virtual WORD SetItem(DWORD dwSlot, CGItem* pItem);                      // 0
     // CEnchant_SocketMaker::vf01 (0x5045C0): the socket count of the target is below the
-    // reference's Params[15] and the socket is new; then slot 9.
+    // reference's Params[19] (the +0x500 dword the item log also reads as the hole
+    // maximum) and the socket is new; then slot 9.
     virtual WORD Execute(DWORD* pdwFlags);                                  // 1
     // sub_504810 (identical code folded with the eraser): CEnchant::ConsumeItems on the entries
     // of the object.

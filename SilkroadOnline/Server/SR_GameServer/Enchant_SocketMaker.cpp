@@ -180,7 +180,7 @@ WORD CEnchant_SocketMaker::Execute(DWORD* pdwFlags)
         return wResult;
     CGItem* pTarget = (CGItem*)m_aEntry[0].dw4;
     const RefObjItem* pRef = GetRefItem(pTarget);
-    DWORD dwMax = pRef ? (DWORD)pRef->Params[15].Param : 0;
+    DWORD dwMax = pRef ? (DWORD)pRef->Params[19].Param : 0;
     if (pTarget->GetBindingOption1() >= dwMax)
         return SOCKET_ERR_SOCKETS_FULL;
     if (pTarget->GetSocketState(m_bySocket))
@@ -201,7 +201,7 @@ WORD CEnchant_SocketMaker::CheckItems()
     if (!m_aEntry[1].dw4)
         return SOCKET_ERR_NO_STONE;
     const RefObjItem* pRef = GetRefItem(pTarget);
-    if (pRef && pRef->Params[15].Param > 0)
+    if (pRef && pRef->Params[19].Param > 0)
         return 1;
     return SOCKET_ERR_NO_SOCKETS;
 }

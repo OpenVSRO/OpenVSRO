@@ -336,8 +336,8 @@ void AI::CAIHive::UpdateSpawnRate(DWORD dwPCCount, AI_HIVE_SLOT* pSlot)
         pSlot->dwPCSamples = 0;
     }
     pSlot->dwPCCount = pSlot->dwPCAverage;
-    // BUG(GS-1073): with a zero divisor the x87 FISTP at 55F224 stores
-    // the 64-bit integer indefinite. The multiply uses its low DWORD (zero).
+    // A zero divisor takes a rate of 0 steps (the original's FISTP at 55F224 stored the
+    // integer indefinite, whose low DWORD the multiply read as zero).
     DWORD dwSteps = m_dwMaxCount
         ? (DWORD)(__int64)((double)pSlot->dwPCAverage / (double)m_dwMaxCount)
         : 0;

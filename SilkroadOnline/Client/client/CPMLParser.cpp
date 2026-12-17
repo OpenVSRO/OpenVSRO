@@ -216,8 +216,7 @@ BOOL CPMLParser::IsSml2Text(const LWString& strText)
 {
     if (strText.size() <= 13)
         return FALSE;
-    // BUG(CL-1900): the closing-tag test is find() != 0, so a text without "</sml2>" passes too.
-    return strText.substr(0, 6) == L"<sml2>" && strText.find(L"</sml2>") != 0;
+    return strText.substr(0, 6) == L"<sml2>" && strText.find(L"</sml2>") != LWString::npos;
 }
 
 // 0x9B3B60
@@ -299,7 +298,7 @@ void CPMLParser::ProcessTableRow(const __PML_TAG_COMMAND* pTag)
 {
     if (m_pDocument->m_mapTables.empty())
         return;
-    SPMLTableInfo* pInfo = m_pDocument->FindTable((char)m_tableStack.front());
+    SPMLTableInfo* pInfo = m_pDocument->FindTable(m_tableStack.front());
     if (!pInfo)
         return;
 
@@ -323,7 +322,7 @@ void CPMLParser::ProcessTableCell(const __PML_TAG_COMMAND* pTag)
 {
     if (m_pDocument->m_mapTables.empty())
         return;
-    SPMLTableInfo* pInfo = m_pDocument->FindTable((char)m_tableStack.front());
+    SPMLTableInfo* pInfo = m_pDocument->FindTable(m_tableStack.front());
     if (!pInfo || pTag->m_btClosing)
         return;
 
@@ -485,13 +484,14 @@ void CPMLParser::ProcessTableTag(const __PML_TAG_COMMAND* pTag)
         m_tableStack.pop_front();
         return;
     }
-    // BUG(CL-2219): the table is looked up by its TAG id (always 10, <table>) but stored by its own id,
-    // so any table whose id truncates to the char 10 makes every later <table> be skipped.
-    if (m_pDocument->FindTable((char)pTag->m_dwTagId))
+    // Not in the original (fix): the table is looked up and stored by its own full id (the original looked it up by
+    // the TAG id, always 10, and keyed the map by a char, so a table whose id truncated to 10 made every
+    // later <table> be skipped, and ids 256 apart collided).
+    if (m_pDocument->FindTable(pTag->m_dwId))
         return;
 
     SPMLTableInfo info;
     info.dwTagId = pTag->m_dwId;
-    m_pDocument->m_mapTables.insert(std::make_pair((char)pTag->m_dwId, info));
+    m_pDocument->m_mapTables.insert(std::make_pair(pTag->m_dwId, info));
     m_tableStack.push_front(pTag->m_dwId);
 }

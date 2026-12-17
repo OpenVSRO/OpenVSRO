@@ -27,5 +27,9 @@ private:
     typedef int (WINAPI *GetPakName)(int, char*, int);
     HMODULE m_module;
     GetPakName m_getPakName;
+    // Resolved by the original's Load (all five VDDLL entries) but never called.
+    FARPROC m_pfnGetFileVersion;
+    FARPROC m_pfnGetFileExtVersion;
+    FARPROC m_pfnGetPathName;
     std::vector<FileGroup> m_groups;
 };

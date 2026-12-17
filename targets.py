@@ -9,6 +9,8 @@ IDE projects from here as well.
     build.cmd client_lib        the ported sro_client files into build\lib\sro_client.lib
     build.cmd client            sro_client.exe
     build.cmd launcher          Silkroad.exe
+    build.cmd replacer          Replacer.exe
+    build.cmd smcinit          SMCInit.exe
     build.cmd gfxfilemanager    GFXFileManager.dll
     build.cmd clean             deletes the configuration's output folder
 
@@ -297,6 +299,61 @@ def describe(b, o):
            fw(FW_MODULE) + LIBS + GATEWAY_SYSLIBS, manifest=1)
     b.alias('cert', [BIN + '\\CertificationServer.exe', BIN + '\\ServerFrameworkRes.dll'])
 
+    # ------------------------------------------------------------------ the runtime DLLs
+    # The companion DLLs the servers load by name, clean-room rewrites of the originals
+    # (their exports come from the .def files, which pin the names and ordinals):
+    # ImageTrans.dll (GatewayServer's IBUV captcha renderer; the glyph font table and the
+    # registry/typelib resources are extracted from the original into res\), XTrap4Server.dll
+    # (AgentServer's XTrap server module), VerData.dll (the service manager ModulePatch
+    # version database) and MailSender.dll (the punishment mailer, Outlook automation).
+    img_src = 'JMX_CommonServers\\GatewayServer\\ImageTrans'
+    img_obj = OBJ + '\\ImageTrans'
+    imgcc = b.compiler(CFLAGS + ['/IThirdParty\\zlib-1.1.4', '/IThirdParty\\jpeg-6b'], img_obj,
+                       {img_src: ''})
+    img_res = img_obj + '\\ImageTrans.res'
+    b.command(img_res, [img_src + '\\ImageTrans.rc', img_src + '\\res\\glyphs.bin',
+                        img_src + '\\res\\ImageTrans.tlb', img_src + '\\res\\ImageTrans_reg.txt'],
+              'rc /fo%s %s\\ImageTrans.rc' % (img_res, img_src), 'RC')
+    zlibcc = b.compiler(CFLAGS + ['/IThirdParty\\zlib-1.1.4', '/wd4131', '/wd4244', '/wd4996'],
+                        img_obj + '\\zlib')
+    jpegcc = b.compiler(CFLAGS + ['/IThirdParty\\jpeg-6b', '/wd4244', '/wd4267', '/wd4996'],
+                        img_obj + '\\jpeg')
+    b.link(BIN + '\\ImageTrans.dll',
+           LDFLAGS + ['/DLL', '/DEF:%s\\ImageTrans.def' % img_src],
+           imgcc([img_src + '\\ImageTrans.cpp']) + zlibcc(ZLIB) + jpegcc(CL_JPEG) +
+           [img_res, 'kernel32.lib', 'user32.lib', 'advapi32.lib', 'ole32.lib', 'oleaut32.lib',
+            'shell32.lib'],
+           manifest=2, deps=[img_src + '\\ImageTrans.def'])
+    b.alias('imagetrans', BIN + '\\ImageTrans.dll')
+    xt_src = 'JMX_CommonServers\\AgentServer\\XTrap4Server'
+    xtcc = b.compiler(CFLAGS, OBJ + '\\XTrap4Server', {xt_src: ''})
+    b.link(BIN + '\\XTrap4Server.dll',
+           LDFLAGS + ['/DLL', '/DEF:%s\\XTrap4Server.def' % xt_src],
+           xtcc([xt_src + '\\XTrap4Server.cpp']) + ['kernel32.lib', 'user32.lib'],
+           deps=[xt_src + '\\XTrap4Server.def'])
+    b.alias('xtrap4server', BIN + '\\XTrap4Server.dll')
+    vd_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\ModulePatch\\VerData'
+    vdcc = b.compiler(CFLAGS, OBJ + '\\VerData', {vd_src: ''})
+    vd_res = OBJ + '\\VerData\\VerData.res'
+    b.command(vd_res, [vd_src + '\\VerData.rc'],
+              'rc /fo%s %s\\VerData.rc' % (vd_res, vd_src), 'RC')
+    b.link(BIN + '\\VerData.dll',
+           LDFLAGS + ['/DLL', '/DEF:%s\\VerData.def' % vd_src],
+           vdcc([vd_src + '\\VerData.cpp']) + [vd_res, 'kernel32.lib'],
+           deps=[vd_src + '\\VerData.def'])
+    b.alias('verdata', BIN + '\\VerData.dll')
+    ms_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\SR_UserPunishment\\MailSender'
+    mscc = b.compiler(CFLAGS, OBJ + '\\MailSender', {ms_src: ''})
+    ms_res = OBJ + '\\MailSender\\MailSender.res'
+    b.command(ms_res, [ms_src + '\\MailSender.rc'],
+              'rc /fo%s %s\\MailSender.rc' % (ms_res, ms_src), 'RC')
+    b.link(BIN + '\\MailSender.dll',
+           LDFLAGS + ['/DLL', '/DEF:%s\\MailSender.def' % ms_src],
+           mscc([ms_src + '\\MailSender.cpp']) +
+           [ms_res, 'kernel32.lib', 'user32.lib', 'ole32.lib', 'oleaut32.lib'],
+           deps=[ms_src + '\\MailSender.def'])
+    b.alias('mailsender', BIN + '\\MailSender.dll')
+
     # ------------------------------------------------------------------ FarmManager
     # The 2007 framework (FARM_DEFS, FARM_LIBS above); the FarmManager sources are compiled with
     # the same defines. GUI exe like the original; it keeps the framework's NT service code.
@@ -364,7 +421,8 @@ def describe(b, o):
                 cc(['SilkroadOnline\\Server\\SR_ShardManager\\ShardScheduleJob.cpp'])
                 if name == 'sched' else []))
 
-    b.alias('servers', ['gateway', 'download', 'machine', 'cert', 'farm', 'agent', 'global', 'shard'])
+    b.alias('servers', ['gateway', 'download', 'machine', 'cert', 'farm', 'agent', 'global', 'shard',
+                        'imagetrans', 'xtrap4server', 'verdata', 'mailsender'])
 
     # ------------------------------------------------------------------ SR_GameServer
     # SilkroadOnline\Server\SR_GameServer, the August 2011 game server (not part of "servers";
@@ -433,6 +491,52 @@ def describe(b, o):
     b.link(BIN + '\\Silkroad.exe', LDFLAGS,
            ln(LAUNCHER) + LN_ZLIB + ln_res + LN_LIBS + LN_SYSLIBS, manifest=1)
     b.alias('launcher', BIN + '\\Silkroad.exe')
+
+    # ------------------------------------------------------------------ Replacer
+    # Replacer.exe (SilkroadOnline\Client\Replacer): the MFC dialog the launcher starts after a
+    # patch download; it moves the received plain files from TempPath into place, rewrites
+    # the client version in Media.pk2 (SV.T) and starts the client. MFC linked statically
+    # like the launcher (no _AFXDLL); the Blowfish of BSNet\security is compiled in again
+    # (the version cipher of the original). Resources are rebuilt from Replacer.rc.
+    rc = b.compiler(CFLAGS, OBJ, {'SilkroadOnline\\Client\\Replacer': 'Replacer',
+                                  'JMX_Library\\BSNet\\security': 'Replacer\\BSNet'})
+    REPLACER_RES = OBJ + '\\Replacer\\Replacer.res'
+    b.command(REPLACER_RES, ['SilkroadOnline\\Client\\Replacer\\Replacer.rc',
+                              'SilkroadOnline\\Client\\Replacer\\resource.h',
+                              'SilkroadOnline\\Client\\Replacer\\Replacer.ico'],
+              'rc /fo%s SilkroadOnline\\Client\\Replacer\\Replacer.rc' % REPLACER_RES, 'RC')
+    REPLACER_SYSLIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'shell32.lib',
+                        'ole32.lib', 'oleaut32.lib', 'comctl32.lib', 'comdlg32.lib', 'winspool.lib',
+                        'shlwapi.lib', 'oledlg.lib', 'uuid.lib']
+    b.link(BIN + '\\Replacer.exe', LDFLAGS,
+           rc(['SilkroadOnline\\Client\\Replacer\\Replacer.cpp',
+               'SilkroadOnline\\Client\\Replacer\\ReplacerDlg.cpp',
+               'SilkroadOnline\\Client\\Replacer\\FStream.cpp',
+               'SilkroadOnline\\Client\\Replacer\\AutoFileManager.cpp',
+               'JMX_Library\\BSNet\\security\\BlowFish.cpp']) + [REPLACER_RES] + REPLACER_SYSLIBS,
+           manifest=1)
+    b.alias('replacer', BIN + '\\Replacer.exe')
+
+    # ------------------------------------------------------------------ SMCInit
+    # SMCInit.exe (tools\SMCInit): the standalone SMC helper. It asks
+    # for the Silkroad client folder and writes the InstallPath registry value SR_UserEdit
+    # reads (HKLM\SOFTWARE\Joymax\Silkroad), and it creates SMC_ServerControl.cfg (the
+    # ServerControl architecture layout, version 2) with the plugin's own figure defaults
+    # for a told shard/machine count.
+    smcinit = b.compiler(CFLAGS, OBJ, {'tools\\SMCInit': 'SMCInit'})
+    SMCINIT_RES = OBJ + '\\SMCInit\\SMCInit.res'
+    b.command(SMCINIT_RES, ['tools\\SMCInit\\SMCInit.rc',
+                              'tools\\SMCInit\\resource.h',
+                              'tools\\SMCInit\\SMCInit.manifest'],
+              'rc /fo%s tools\\SMCInit\\SMCInit.rc' % SMCINIT_RES, 'RC')
+    SMCINIT_SYSLIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib',
+                        'shell32.lib', 'shlwapi.lib', 'ole32.lib', 'uuid.lib']
+    # No manifest=1: SMCInit.rc embeds SMCInit.manifest (requireAdministrator, so
+    # every launch passes the UAC prompt and the HKLM write needs no relaunch).
+    b.link(BIN + '\\SMCInit.exe', LDFLAGS,
+           smcinit(['tools\\SMCInit\\SMCInit.cpp']) +
+           [SMCINIT_RES] + SMCINIT_SYSLIBS)
+    b.alias('smcinit', BIN + '\\SMCInit.exe')
 
     # ------------------------------------------------------------------ GFXFileManager.dll
     # JMX_Library\gfx\GFXFileManager, Joymax build 1.0.0.7 of 2006-07-11: the pack file / plain
@@ -651,7 +755,6 @@ def describe(b, o):
            fail=None if o.DXSDK_LIB is not None else
            'build.cmd client needs DXSDK_LIB=^<DirectX 9 SDK Lib folder^> (see targets.py)')
     b.alias('client', BIN + '\\sro_client.exe')
-
 
 # ---------------------------------------------------------------------- the source lists
 # In link order (see the top). The framework module files of DownloadServer / MachineManager.

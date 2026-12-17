@@ -436,15 +436,14 @@ void SendWarValue(CGuild* pGuild, BYTE byKind, const DWORD* pdwWarID, const void
     pGuild->BroadcastToLocalMember(pMsg, 0);
 }
 
-// The other guild's name of 0x38F5 kind 29: an extra empty string before a name from the packet
-// (see GS-1734), else the member's name.
+// The other guild's name of 0x38F5 kind 29: the name from the packet when given, else the
+// member's name.
 void WriteWarKillName(CMsg* pMsg, const std::string& strUnused, const std::string& strName,
                       GuildMember* pMember)
 {
+    (void)strUnused;
     if (strName.size())
     {
-        // BUG(GS-1734): the never read string goes first.
-        *pMsg << strUnused.c_str();
         *pMsg << strName.c_str();
     }
     else
@@ -4156,22 +4155,16 @@ BOOL CGuildCommon::Initialize(CInstanceGuild* pRecord)
         BSAssertFail();
         return FALSE;
     }
-    // BUG(SM-202): the same code as SR_ShardManager's: the result is zero-extended from its low
-    // byte before it is compared with -3 and -1, so neither failure is ever logged.
-    int nResult = (BYTE)llValue;
+    // Not in the original (fix): the original zero-extended the result from its low byte before
+    // comparing it with -3 and -1, so neither failure was ever logged. Both are logged now; the guild
+    // still loads, as it always did in the original (the branches meant to stop the load were never
+    // reached, and a failed clean-up of the GP history must not drop the guild at start-up).
+    int nResult = (int)llValue;
     if (nResult == -3)
-    {
         LogPrintf(0x2000001, "Failed to delete gp history. Unknown DB Error[%d]. GuildID[%d]",
                   nExec, m_pRecord->ID);
-        BSAssertFail();
-        return FALSE;
-    }
     if (nResult == -1)
-    {
         LogPrintf(0x2000001, "Failed to delete gp history. Not found guild[%d]", m_pRecord->ID);
-        BSAssertFail();
-        return FALSE;
-    }
     memset(szSql, 0, sizeof(szSql));
     if (StringCchPrintfA(szSql, 0xC00, "SELECT TOP 100 * FROM _GPHistory WHERE GuildID = %d AND "
                          "UsedTime >= ( GETDATE() - 30 ) ORDER BY ID DESC", m_pRecord->ID))

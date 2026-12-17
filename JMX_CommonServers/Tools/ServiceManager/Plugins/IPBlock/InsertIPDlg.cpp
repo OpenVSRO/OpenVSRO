@@ -24,8 +24,8 @@ LRESULT CInsertIPDlg::OnInitDialog(WPARAM wParam, LPARAM lParam)
     CWin32Dialog::OnInitDialog(wParam, lParam);
     m_hIPBegin = GetItem(IDC_IP_BEGIN);
     m_hIPEnd = GetItem(IDC_IP_END);
-    SendMessageA(m_hIPBegin, IPM_CLEARADDRESS, 0, 0);
-    SendMessageA(m_hIPEnd, IPM_CLEARADDRESS, 0, 0);
+    SendMessageA(m_hIPBegin, IPM_SETADDRESS, 0, 0);    // 0x465: the original shows 0.0.0.0, not an empty field
+    SendMessageA(m_hIPEnd, IPM_SETADDRESS, 0, 0);    // 0x465: the original shows 0.0.0.0, not an empty field
     m_strIPBegin = "";
     m_strIPEnd = "";
     return 0;
