@@ -247,7 +247,7 @@ void CServiceManagerProcess::OnCordClosed()
 }
 
 // ---------------------------------------------------------------------------------------------
-// 0x7104 {BYTE module, BYTE}: prepare a patch; 0xA308 {BYTE result}: the answers of 0x6308.
+// 0x7104 {BYTE module, BYTE}: prepare a patch; 0xA309 {BYTE result}: the answers of 0x6308.
 
 static void SendPrepareResult(DWORD dwSessionID, BYTE byReason)
 {
