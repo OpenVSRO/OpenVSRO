@@ -122,7 +122,14 @@ DWORD* CCOSDataMgr::ReadCosInfo(DWORD* pCosIdOut, CMsgStreamBuffer* pMsg)
 
     if (byType == 3)
     {
-        pMsg->ReadBytes(&dwQwordLo, 8);   // qword into dwQwordLo/dwQwordHi
+        // The original (0x9A1900) reads the qword into two adjacent stack DWORDs. Here they are
+        // separate locals, so it is read into a qword: read into dwQwordLo, its high half
+        // overwrote the local the compiler placed next (the COS ref id: no pet icon or HP, and
+        // RefreshCosStats read address 0x218 on login; or this: a crash) for a pet with experience.
+        ULONGLONG qwExp = 0;
+        pMsg->ReadBytes(&qwExp, 8);
+        dwQwordLo = (DWORD)qwExp;
+        dwQwordHi = (DWORD)(qwExp >> 32);
         pMsg->ReadBytes(&byField12, 1);
         pMsg->ReadBytes(&wHunger, 2);
     }
