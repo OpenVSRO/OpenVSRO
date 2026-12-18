@@ -41,6 +41,7 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | [GS-041](GS-041.md) | SR_GameServer reference data | minor | The skill level cost uses a stale or uninitialised grade |
 | [GS-200](GS-200.md) | SR_GameServer database jobs | minor | The gold of a trade is logged only when it is negative |
 | [GS-220](GS-220.md) | SR_GameServer database jobs | minor | AQ_BindOptionWithItem binds two parameters to a statement with one marker |
+| [GS-222](GS-222.md) | SR_GameServer database jobs | wrong | Buying back an item with binding options fails when the database gives it another number |
 | [GS-230](GS-230.md) | SR_GameServer database jobs | wrong | AQ_QuestDataManager always passes operation 0 to _quest_manage |
 | [GS-394](GS-394.md) | SR_GameServer movers | wrong | The destination mover compares angles without wrapping them |
 | [GS-410](GS-410.md) | SR_GameServer skill objects | wrong | An area buff target in a far region keeps the buff |

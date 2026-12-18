@@ -1261,10 +1261,12 @@ BOOL AQ_StorageUpdater::BuildRestoreSoldItem(CGObjPC* pPC, CGStorage* pStorage, 
             else
             {
                 DWORD dwRefID = GObj_Cast(pItem)->GetRefObjID();
+                // Not in the original (fix, GS-222): the old item number goes out as 0, see
+                // BuildRestoreSoldItemMagic.
                 hr = StringCchPrintfA(szSql, STORAGE_SQL_SIZE,
                                       "{CALL _STRG_RESTORE_SOLDITEM_EQUIP_NORMAL (%I64d, ?, ?, "
                                       "%d,%d,%d, %d,%d,%I64d,%d, %I64d)}",
-                                      m_Update.m_nValue, m_Update.m_byOperation, dwCharID,
+                                      (__int64)0, m_Update.m_byOperation, dwCharID,
                                       m_Update.m_bySlot, dwRefID, pRecord->OptLevel,
                                       pRecord->Variance, pRecord->Data, nGold);
             }
@@ -1305,10 +1307,20 @@ BOOL AQ_StorageUpdater::BuildRestoreSoldItemMagic(CGItem* pItem, DWORD dwCharID,
     CInstanceItem* pRecord = pItem->GetRecord();
     memcpy(anParams, pRecord->MagParam, sizeof(anParams));
     DWORD dwRefID = GObj_Cast(pItem)->GetRefObjID();
+    // Not in the original (fix, GS-222): the old item number goes out as 0 (as for an expendable),
+    // so the restore procedure no longer moves the _BindingOptionWithItem rows of the old number
+    // to the new one. The original passed the sold item's number (m_Update.m_nValue): when the
+    // database gave the item another number, the rows were moved and the binding options that
+    // Execute then adds from the item (_Bind_Option_Manager job 3) were refused as already there
+    // (-1 / -2), so the update failed and the player was dropped; when the old number had been
+    // reused meanwhile, the move took the binding options of the item now holding it. The rows
+    // of the new number are already gone (_STRG_ALLOC_ITEM_NoTX deletes them), so the item's own
+    // binding options are always added once; those left under the old number go when it is
+    // allocated again.
     if (StringCchPrintfA(pszSql, STORAGE_SQL_SIZE,
                          "{CALL _STRG_RESTORE_SOLDITEM_ITEM_MAGIC (%I64d, ?, ?, %d, %d,%d, "
                          "%d,%d,%I64d,%d, %d",
-                         m_Update.m_nValue, m_Update.m_byOperation, dwCharID, m_Update.m_bySlot,
+                         (__int64)0, m_Update.m_byOperation, dwCharID, m_Update.m_bySlot,
                          dwRefID, pRecord->OptLevel, pRecord->Variance, pRecord->Data, byCount))
     {
         BSAssertFail();
