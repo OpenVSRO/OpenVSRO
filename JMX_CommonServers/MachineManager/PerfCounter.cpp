@@ -1,5 +1,6 @@
 #include "PerfCounter.h"
 
+#include <limits.h>
 #include <new>
 
 const char* const g_apszPerfCounterPath[2] =
@@ -52,6 +53,18 @@ bool PerfCounter_Add(int nIndex)
     return false;
 }
 
+// Not in the original (fix, MM-006): the values are read as 64-bit (PDH_FMT_LARGE) and limited to
+// LONG_MAX for the LONG fields of 0x6304. The original read them as PDH_FMT_LONG: above 2 GB of
+// committed memory the value does not fit and comes back as -2147483648.
+static LONG PerfCounter_ToLong(LONGLONG llValue)
+{
+    if (llValue > LONG_MAX)
+        return LONG_MAX;
+    if (llValue < LONG_MIN)
+        return LONG_MIN;
+    return (LONG)llValue;
+}
+
 void PerfCounter_CollectAll()
 {
     if (PdhCollectQueryData(g_hPerfQuery) != ERROR_SUCCESS)
@@ -61,12 +74,12 @@ void PerfCounter_CollectAll()
     {
         PERF_COUNTER* p = it->second;
         PDH_FMT_COUNTERVALUE value;
-        if (PdhGetFormattedCounterValue(p->hCounter, PDH_FMT_LONG, NULL, &value) != ERROR_SUCCESS
+        if (PdhGetFormattedCounterValue(p->hCounter, PDH_FMT_LARGE, NULL, &value) != ERROR_SUCCESS
             || value.CStatus != ERROR_SUCCESS)
         {
             continue;
         }
-        p->lValue = value.longValue;
+        p->lValue = PerfCounter_ToLong(value.largeValue);
         if (PdhGetRawCounterValue(p->hCounter, NULL, &p->aRaw[p->nNext]) != ERROR_SUCCESS)
             continue;
         int nCount = p->nCount + 1;
@@ -78,14 +91,15 @@ void PerfCounter_CollectAll()
         if (nCount >= PERF_COUNTER_SAMPLES)
             p->nFirst = nNext;
         PDH_STATISTICS stats;
-        if (PdhComputeCounterStatistics(p->hCounter, PDH_FMT_LONG, p->nFirst, nCount, p->aRaw,
+        if (PdhComputeCounterStatistics(p->hCounter, PDH_FMT_LARGE, p->nFirst, nCount, p->aRaw,
                                         &stats) != ERROR_SUCCESS)
         {
             continue;
         }
-        p->lMin = stats.min.CStatus == ERROR_SUCCESS ? stats.min.longValue : 0;
-        p->lMax = stats.max.CStatus == ERROR_SUCCESS ? stats.max.longValue : 0;
-        p->lMean = stats.mean.CStatus == ERROR_SUCCESS ? stats.mean.longValue : 0;
+        p->lMin = stats.min.CStatus == ERROR_SUCCESS ? PerfCounter_ToLong(stats.min.largeValue) : 0;
+        p->lMax = stats.max.CStatus == ERROR_SUCCESS ? PerfCounter_ToLong(stats.max.largeValue) : 0;
+        p->lMean =
+            stats.mean.CStatus == ERROR_SUCCESS ? PerfCounter_ToLong(stats.mean.largeValue) : 0;
     }
 }
 
