@@ -40,12 +40,17 @@ public:
     // The destructor (sub_88B0C0, the string only) is the compiler's; not virtual.
 
     // CBasicQuest::vf79 (0x926B20; BasicQuest.cpp). The same code is a slot of several
-    // classes (CNormalEvent 27 0x92E9A0, CQNO_WC_SOLDIER_SO_1 24 0x89A3F0, CSummonScrollEvent
-    // 25 0x934B20, CQSP_ALL_POTION_1 / 2 / 3 21 0x88B490 / 0x88CF70 / 0x88EAF0); those slots
-    // call this. m_dwID is added to the IDs of the reference object of the code name in
+    // classes (CQNO_WC_SOLDIER_SO_1 24 0x89A3F0, CQSP_ALL_POTION_1 / 2 / 3 21 0x88B490 /
+    // 0x88CF70 / 0x88EAF0); those slots call this. m_dwID is added to the IDs of the reference object of the code name in
     // g_mapRefObjQuestIDs (a new vector for its first ID); TRUE. Without such an object
     // BSAssertFail, FALSE.
     int RegisterAtRefObj(const char* pszCodeName);
+
+    // CNormalEvent 27 (0x92E9A0) and CSummonScrollEvent 25 (0x934B20): the same code, with
+    // g_mapRefObjItemQuestIDs (0xD26274), the map item use reads (CGetHaveQuestID::
+    // HasItemQuestID). Not in the original as a function of its own (fix: the slots called
+    // RegisterAtRefObj, so the event items were never found).
+    int RegisterAtItemObj(const char* pszCodeName);
 
     // 0 (mov eax, 1 / ret 8).
     virtual int Slot00(DWORD dwArg1, DWORD dwArg2)

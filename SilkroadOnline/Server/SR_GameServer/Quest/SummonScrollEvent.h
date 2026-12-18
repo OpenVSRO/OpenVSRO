@@ -60,7 +60,7 @@ public:
     {
         return 1;
     }
-    // 25 (vf25 0x934B20; the code of 0x926B20, CQuestBase::RegisterAtRefObj): the event is
+    // 25 (vf25 0x934B20; CQuestBase::RegisterAtItemObj, the map item use reads): the event is
     // registered at the reference object of the drop item code name.
     virtual int RegisterAtItem(const char* pszCodeName);                    // 25
     // 26 (vf26 0x933980): the event is registered at the reference object of the monster code

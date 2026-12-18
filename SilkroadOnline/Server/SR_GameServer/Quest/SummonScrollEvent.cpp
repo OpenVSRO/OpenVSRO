@@ -483,10 +483,11 @@ DWORD CSummonScrollEvent::GetRefObjID(const char* pszCodeName)
     return 0;
 }
 
-// vf25 (0x934B20): the same code as CBasicQuest::vf79 (0x926B20).
+// vf25 (0x934B20): CQuestBase::RegisterAtItemObj.
 int CSummonScrollEvent::RegisterAtItem(const char* pszCodeName)
 {
-    return RegisterAtRefObj(pszCodeName);
+    // Not in the original (fix): RegisterAtRefObj, so item use never found the event.
+    return RegisterAtItemObj(pszCodeName);
 }
 
 // CSummonScrollEvent::ctor (0x933560; C140 porter; the name in edx, the object pushed):

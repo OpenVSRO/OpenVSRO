@@ -810,10 +810,11 @@ int EventScript_LoadFiles()
     return 1;
 }
 
-// vf27 (0x92E9A0): the same code as CBasicQuest::vf79 (0x926B20).
+// vf27 (0x92E9A0): CQuestBase::RegisterAtItemObj.
 int CNormalEvent::CheckItemCodeName(const char* pszCodeName)
 {
-    return RegisterAtRefObj(pszCodeName);
+    // Not in the original (fix): RegisterAtRefObj, so item use never found the event.
+    return RegisterAtItemObj(pszCodeName);
 }
 
 // ---------------------------------------------------------------------------------------------

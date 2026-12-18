@@ -128,8 +128,8 @@ public:
     virtual int GiveEventItems(IGObj* pObj);
     // 26 (vf26 0x92EE90)
     virtual int GiveReward(IGObj* pObj, IGObj* pSource);
-    // 27 (vf27 0x92E9A0; the code of 0x926B20, CQuestBase::RegisterAtRefObj): the event is
-    // registered at the reference object of the drop item code name.
+    // 27 (vf27 0x92E9A0; CQuestBase::RegisterAtItemObj): the event is registered at the
+    // reference object of the drop item code name, in the map item use reads.
     virtual int CheckItemCodeName(const char* pszCodeName);
     // 28 (vf28 0x92F740)
     virtual int SetupNPCs();
