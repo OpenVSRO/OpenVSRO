@@ -905,7 +905,11 @@ BOOL IsCastStoppedByState(CGObjChar* pChar, const RefSkill* pSkill, BOOL bSleepS
         }
         return TRUE;
     }
-    if ((pChar->m_AbnormalStatus.m_dwMask & 0x4041) && !Ptr(pSkill, SKILLPTR_nmf))
+    // Not in the original (fix, GS-4130): the sleep bit (0x40) does not stop the three sleep
+    // skills here either. Original (0x58DAEF): 0x4041 without the sleep skill flag, so the
+    // skills let through by the sleep test above are cancelled anyway while the caster sleeps.
+    DWORD dwStopMask = bSleepSkill ? 0x4001 : 0x4041;
+    if ((pChar->m_AbnormalStatus.m_dwMask & dwStopMask) && !Ptr(pSkill, SKILLPTR_nmf))
     {
         if (!strstr(Obj(pChar)->GetCodeName(), "MOB_RM_SEALSTONE"))
             return TRUE;
