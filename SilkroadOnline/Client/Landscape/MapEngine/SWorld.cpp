@@ -1502,7 +1502,10 @@ void SWorld::DrawWaterSurfaces()
             // by the original; COUNT3 never reads it).
             D3DXMATRIX matProjection;
             memset(&matProjection, 0, sizeof(matProjection));
-            matProjection._11 = 0.65f;
+            // Not in the original (fix): the horizontal scale of the camera's own projection. The original's 0.65 is
+            // that value for 4:3 at 60 degrees; on a wider window the sides read past the reflection
+            // texture, which wraps: two vertical seams near the edges of the water and the ice.
+            matProjection._11 = 0.5f * m_camera2.matProj._11;
             matProjection._31 = 0.5f;
             matProjection._33 = 1.0f;
             const float kQuadSide = 320.0f;
@@ -2996,7 +2999,11 @@ void SWorld::DrawReflectionTexture(float fWaterHeight)
     BOOL bParticles = g_GlobalObj.IsParticleRenderEnabled();   // 0xBBDF90
     if ( bParticles )
         g_GlobalObj.SetParticleRenderEnabled(FALSE);           // 0xBBDAF0
-    pDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+    // Not in the original (fix): the colour is cleared too (the original clears the depth only). What the pass
+    // does not draw again kept the earlier frames, repeated on the water and the ice as the camera
+    // moved; without a depth surface the depth clear is no clear at all.
+    pDevice->Clear(0, NULL, m_pReflectionDepth ? D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER : D3DCLEAR_TARGET,
+                   m_dwFogColor, 1.0f, 0);
 
     SGFXCamera savedCamera = m_camera2;     // 0x6D8000
     D3DXVECTOR3 vRight(1.0f, fWaterHeight, 0.0f);
@@ -4857,9 +4864,16 @@ int SWorld::SetOption(UINT nOption, int nValue)
                 if ( !m_pReflectionTexture )
                     g_RStateMgr.m_pDevice->CreateTexture(512, 512, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
                                                          D3DPOOL_DEFAULT, &m_pReflectionTexture, NULL);
+                // Not in the original (fix): quality 0 and no multisampling, like the 512x512 target it is used with.
+                // The original asks quality 1 of the screen's multisample type: without antialiasing
+                // that is invalid and the surface was not made (the reflection had no depth).
                 if ( !m_pReflectionDepth )
-                    g_RStateMgr.m_pDevice->CreateDepthStencilSurface(512, 512, D3DFMT_D16, m_multiSampleType, 1,
-                                                                     FALSE, &m_pReflectionDepth, NULL);
+                {
+                    HRESULT hr = g_RStateMgr.m_pDevice->CreateDepthStencilSurface(
+                        512, 512, D3DFMT_D16, D3DMULTISAMPLE_NONE, 0, FALSE, &m_pReflectionDepth, NULL);
+                    if ( FAILED(hr) )
+                        BSDebugOutput("water reflection: no depth surface (0x%08X)\n", hr);
+                }
             }
             else
             {
