@@ -242,7 +242,9 @@ BOOL CAssociationReputationMgr::DecideTempleWinner(int nTemple)
         else if (m_Haroeris.nHunter < m_Haroeris.nRobber)
             m_nHaroerisWinner = ASSOC_WINNER_ROBBER;
         else
-            m_nHaroerisWinner = ASSOC_WINNER_DRAW;
+            // As the original: 0. The game servers take 3 for Haroeris only on teenage shards
+            // (CGameSJ_TempleOfHaroerisGate::OpenGates and GameMsg_3CDE_TempleGate assert on it).
+            m_nHaroerisWinner = ASSOC_WINNER_NONE;
     }
     else
     {
