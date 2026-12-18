@@ -132,6 +132,11 @@ public:
                                                                           pTactics));
         return pTactics;
     }
+    // Not in the original: whether a new object can take a tactics. An object without an owner (a nest's
+    // monster or NPC) leaves the last AITacticsReserve of the pool to the objects of the
+    // players (their pets, horses and mercenaries); the original fills the pool with monsters,
+    // and a pet summoned then disconnected its owner.
+    BOOL CanAllocTactics(BOOL bOwned) const;
 
 public:
     AI::CInstancePool<AI::CTactics>     m_TacticsPool;          // +04

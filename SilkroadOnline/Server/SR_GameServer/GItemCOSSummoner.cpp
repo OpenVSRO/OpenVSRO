@@ -9,6 +9,7 @@
 #include "ServerCommon/TableKeeper.h"
 #include "ServerFramework/ServerDataExtern.h"
 #include "SR_GameServer/GameExtern.h"
+#include "SR_GameServer/GameAI.h"                  // CGameAI::CanAllocTactics
 #include "SR_GameServer/InstanceItem.h"
 #include "SR_GameServer/GameServerExtern.h"
 #include "SR_GameServer/GStorageOP.h"
@@ -352,6 +353,13 @@ void CGItemCOSSummoner::UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD nArg
     if (byLevel < 5)
     {
         *pwResult = 0x186C;
+        return;
+    }
+    // Not in the original: with the AI tactics pool full the COS could not be spawned, and the failed spawn
+    // of the database answer disconnected the player. Refused here, before the COS is made.
+    if (!GetSingleton_CGameAI()->CanAllocTactics(TRUE))
+    {
+        *pwResult = 0x1811;                                         // COS_ERROR_SUMMON_FAILED
         return;
     }
 

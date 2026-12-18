@@ -39,12 +39,13 @@ public:
     }
 
     // sub_54D5E0 (__stdcall): the array of 50000 objects, numbered from 1, all free. Returns 1.
-    BYTE Initialize()
+    // Not in the original: the count is a parameter (server.cfg AITacticsCount), 50000 by default.
+    BYTE Initialize(DWORD dwCount = INSTANCE_COUNT)
     {
-        m_dwCount = INSTANCE_COUNT;
-        m_pInstances = new T[INSTANCE_COUNT];
+        m_dwCount = dwCount;
+        m_pInstances = new T[dwCount];
         DWORD dwID = 0;
-        for (DWORD i = 0; i < INSTANCE_COUNT; ++i)
+        for (DWORD i = 0; i < dwCount; ++i)
         {
             T* pObj = &m_pInstances[i];
             pObj->SetID(++dwID);
@@ -92,6 +93,12 @@ public:
         m_mapUsed.erase(it);
         m_listFree.push_back(pObj);
         return TRUE;
+    }
+
+    // Not in the original: the number of free objects.
+    DWORD GetFreeCount() const
+    {
+        return (DWORD)m_listFree.size();
     }
 
 public:

@@ -335,6 +335,11 @@ void* CGameWorld::SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefO
         }
     }
 
+    // Not in the original: without a tactics for the object it is not made at all (the original made it and
+    // took it back with its record already let go).
+    if (!GetSingleton_CGameAI()->CanAllocTactics(pOwner != NULL))
+        return NULL;
+
     AI::CNest* pNest = NULL;
     CharData localData;
     int bLocalData = 0;

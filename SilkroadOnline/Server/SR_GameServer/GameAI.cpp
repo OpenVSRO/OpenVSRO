@@ -12,6 +12,7 @@
 #include "SR_GameServer/AINavDataManager.h"
 #include "SR_GameServer/AIStateManager.h"
 #include "SR_GameServer/GameExtern.h"              // g_pGameAI
+#include "SR_GameServer/GameTime.h"                // GameConfig_GetValue
 #include "EngineCommon/EngineMath.h"                // RegionID::GetOffset, Vector3::Normalize
 #include "SR_GameServer/GameServerExtern.h"        // GetSingleton_CGameWorldMgr
 #include "SR_GameServer/GameWorld.h"
@@ -138,6 +139,43 @@ CGameAI::~CGameAI()
     Release();
 }
 
+// Not in the original: the size of the tactics pool and the part of it kept for the objects of the players
+// (server.cfg AITacticsCount, AITacticsReserve).
+static DWORD s_dwTacticsReserve = 1000;
+
+static DWORD GameAI_ReadCount(const char* pszName, DWORD dwDefault, DWORD dwMin, DWORD dwMax)
+{
+    const char* pszValue = GameConfig_GetValue(pszName);
+    if (!pszValue)
+        return dwDefault;
+    long nValue = atol(pszValue);
+    if (nValue < (long)dwMin)
+        return dwMin;
+    if ((DWORD)nValue > dwMax)
+        return dwMax;
+    return (DWORD)nValue;
+}
+
+BOOL CGameAI::CanAllocTactics(BOOL bOwned) const
+{
+    DWORD dwFree = m_TacticsPool.GetFreeCount();
+    if (dwFree && (bOwned || dwFree > s_dwTacticsReserve))
+        return TRUE;
+    // One line a minute at most: a full pool refuses many spawns a second.
+    static DWORD s_dwLastLog = 0;
+    DWORD dwNow = GetTickCount();
+    if (!s_dwLastLog || dwNow - s_dwLastLog > 60000)
+    {
+        s_dwLastLog = dwNow;
+        LogPrintf(0x2000001,
+                  "AI tactics pool is full: %u of %u free (reserve %u), %s refused. "
+                  "Raise AITacticsCount or lower the nests.",
+                  dwFree, m_TacticsPool.m_dwCount, s_dwTacticsReserve,
+                  bOwned ? "a player's object" : "monster spawns");
+    }
+    return FALSE;
+}
+
 BOOL CGameAI::Initialize()
 {
     g_dwAITick = GetTickCount();
@@ -146,7 +184,13 @@ BOOL CGameAI::Initialize()
         return FALSE;
     m_pSquadManager = new AI::CSquadManager;
     m_pSquadManager->InitPlaceDirections();
-    m_TacticsPool.Initialize();
+    DWORD dwTactics = GameAI_ReadCount("AITacticsCount",
+                                       AI::CInstancePool<AI::CTactics>::INSTANCE_COUNT,
+                                       AI::CInstancePool<AI::CTactics>::INSTANCE_COUNT, 500000);
+    s_dwTacticsReserve = GameAI_ReadCount("AITacticsReserve", 1000, 0, dwTactics / 2);
+    LogPrintf(0x2000001, "AI tactics pool: %u (reserve %u for the players' objects)", dwTactics,
+              s_dwTacticsReserve);
+    m_TacticsPool.Initialize(dwTactics);
     if (!g_pAINavDataManager)
         BSAssertFail();
     g_pAINavDataManager->LoadNavData();
