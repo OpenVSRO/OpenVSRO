@@ -428,18 +428,25 @@ SCHEDULE_DATA* CopyScheduleRow(const SCHEDULE_DATA* pSrc, SCHEDULE_DATA* pDst)
     pDst->nRepeatLength = pSrc->nRepeatLength;
     strcpy_s(pDst->szName, sizeof(pDst->szName), pSrc->szName);
     strcpy_s(pDst->szParam, sizeof(pDst->szParam), pSrc->szParam);
-    pDst->stBegin.wYear = pSrc->stBegin.wYear;
-    pDst->stBegin.wMonth = pSrc->stBegin.wMonth;
-    pDst->stBegin.wDay = pSrc->stBegin.wDay;
-    pDst->stBegin.wHour = pSrc->stBegin.wHour;
-    pDst->stBegin.wMinute = pSrc->stBegin.wMinute;
-    pDst->stBegin.wSecond = pSrc->stBegin.wSecond;
-    pDst->stEnd.wYear = pSrc->stEnd.wYear;
-    pDst->stEnd.wMonth = pSrc->stEnd.wMonth;
-    pDst->stEnd.wDay = pSrc->stEnd.wDay;
-    pDst->stEnd.wHour = pSrc->stEnd.wHour;
-    pDst->stEnd.wMinute = pSrc->stEnd.wMinute;
-    pDst->stEnd.wSecond = pSrc->stEnd.wSecond;
+    // As the original (0x663560): the dates of the rows are TIMESTAMP_STRUCTs (year, month, day,
+    // hour, minute, second) in the places of the SYSTEMTIMEs: the database binds them as
+    // SQL_C_TYPE_TIMESTAMP, and the console sends them so (RowDate in AQScheduleJobs.cpp).
+    // Copied as SYSTEMTIME fields, the day took the hour (almost always 0), so mktime moved
+    // every begin and end date to the last day of the month before.
+    const WORD* pBegin = (const WORD*)&pSrc->stBegin;
+    const WORD* pEnd = (const WORD*)&pSrc->stEnd;
+    pDst->stBegin.wYear = pBegin[0];
+    pDst->stBegin.wMonth = pBegin[1];
+    pDst->stBegin.wDay = pBegin[2];
+    pDst->stBegin.wHour = pBegin[3];
+    pDst->stBegin.wMinute = pBegin[4];
+    pDst->stBegin.wSecond = pBegin[5];
+    pDst->stEnd.wYear = pEnd[0];
+    pDst->stEnd.wMonth = pEnd[1];
+    pDst->stEnd.wDay = pEnd[2];
+    pDst->stEnd.wHour = pEnd[3];
+    pDst->stEnd.wMinute = pEnd[4];
+    pDst->stEnd.wSecond = pEnd[5];
     return pDst;
 }
 
