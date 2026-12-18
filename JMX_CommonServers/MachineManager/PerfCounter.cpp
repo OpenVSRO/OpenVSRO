@@ -31,11 +31,28 @@ void PerfCounter_CloseAll()
     g_mapPerfCounter.clear();
 }
 
+// Not in the original (fix, MM-005): PdhAddCounterA wants the counter names in the language of
+// Windows, so on a Windows that is not in English no counter is added and every value of 0x6304
+// is 0. PdhAddEnglishCounterA (Windows Vista and later) takes the English names everywhere; it
+// is looked up at run time so that the module still starts on Windows XP.
+typedef PDH_STATUS (WINAPI* PDH_ADD_COUNTER_A)(PDH_HQUERY, LPCSTR, DWORD_PTR, PDH_HCOUNTER*);
+
+static PDH_STATUS PerfCounter_AddEnglish(LPCSTR pszPath, DWORD_PTR dwUserData,
+                                         PDH_HCOUNTER* phCounter)
+{
+    HMODULE hPdh = GetModuleHandleA("pdh.dll");
+    PDH_ADD_COUNTER_A pfnAddEnglish =
+        hPdh ? (PDH_ADD_COUNTER_A)GetProcAddress(hPdh, "PdhAddEnglishCounterA") : NULL;
+    if (pfnAddEnglish)
+        return pfnAddEnglish(g_hPerfQuery, pszPath, dwUserData, phCounter);
+    return PdhAddCounterA(g_hPerfQuery, pszPath, dwUserData, phCounter);
+}
+
 bool PerfCounter_Add(int nIndex)
 {
     PERF_COUNTER* pCounter = (PERF_COUNTER*)operator new(sizeof(PERF_COUNTER));
-    if (PdhAddCounterA(g_hPerfQuery, g_apszPerfCounterPath[nIndex], (DWORD_PTR)pCounter,
-                       &pCounter->hCounter) != ERROR_SUCCESS)
+    if (PerfCounter_AddEnglish(g_apszPerfCounterPath[nIndex], (DWORD_PTR)pCounter,
+                               &pCounter->hCounter) != ERROR_SUCCESS)
     {
         operator delete(pCounter);
         return false;
