@@ -175,6 +175,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int)
                 }
             } while (GetMessageA(&msg, NULL, 0, 0));
         }
+        // Not in the original (fix): WM_QUIT also comes from any plugin window that is not a dialog
+        // (CWindowBase posts it on WM_DESTROY), so the frame and the plugin windows can outlive
+        // the loop. Destroy them while the plugin DLLs are loaded: at process exit their static
+        // destructors (Security's ClearUsers) would message windows whose handler maps are gone.
+        if (IsWindow(frame.m_hWnd))
+            DestroyWindow(frame.m_hWnd);
         frame.ClearPlugins();
         g_ServerArchitecture.Clear();
         g_SMNet.Shutdown();
