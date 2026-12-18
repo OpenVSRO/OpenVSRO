@@ -2960,7 +2960,8 @@ void CGObjChar::EndObserverMenus()
 // The menu of a player ends: a talk or menu (states 5 / 6) ends with the NPC (a trader cart
 // registers the trader and renews the timed job of kind 7; another NPC gets event 10), the state
 // goes to 0 and the first relation leaves; a pending talk flag (+0x1CA0) in state 0 only clears.
-// Both answer {1}; any other state answers error 0x1C0D. The talk menu is cleared at the end.
+// Both answer {1}; any other state answers error 0x1C0D. The talk menu and the menu event are
+// cleared at the end.
 void CGObjPC::TerminateMenuReq()
 {
     BYTE byState = m_pLifeState[6];
@@ -3003,6 +3004,10 @@ void CGObjPC::TerminateMenuReq()
         SendError(MSG_NPC_MENU_END, NPC_MENU_ERR_NOT_TALKING);
     }
     ClearTalkMenu();
+    // Not in the original (fix, GS-4132): the menu event (+0x2028) of a script ends with the menu.
+    // Original (0x5107C0): it is only replaced by the next ShowMenu / ShowRewardWindow, so once
+    // the NPC is selected again every menu answer (0x30D4) still runs the script's handler.
+    m_adw2018[4] = 0;
 }
 
 // The slot byte and the TypeID WORD of the item are read; the item is used through its slot 306
@@ -5317,13 +5322,18 @@ CGObj* CGObjChar::GetFirstTarget(CGObjPC* pPC)
 // target NPC. The BYTE goes to the unaligned DWORD +0x201D of the player. With a running menu
 // event (+0x2028) the target hears (event, 2, player); otherwise entry 5 and later select the
 // entries of the list +0x2194 (the target hears (entry DWORD +4, 0, player)). Without an NPC
-// target or for an entry out of range the menu ends.
+// target, outside a talk or menu (GS-4132) or for an entry out of range the menu ends.
 void CGObjPC::OnTalkMenuSelectReq(CMsg* pMsg)
 {
     DWORD dwChoice = pMsg->ReadForwardOnly<BYTE>();
     *(DWORD*)((BYTE*)this + 0x201D) = dwChoice;
     CGObj* pTarget = GetFirstTarget(this);
-    if (!pTarget || !pTarget->IsNPCNPC())
+    // Not in the original (fix, GS-4132): an answer counts only in a talk or menu (states 5 / 6).
+    // Original (0x516670): the NPC selected again is enough, without a talk the entries of its
+    // talk menu still raise their events.
+    BYTE byState = m_pLifeState[6];
+    if (!pTarget || !pTarget->IsNPCNPC()
+        || (byState != PC_STATE_TALK && byState != PC_STATE_MENU))
     {
         TerminateMenuReq();
         return;
