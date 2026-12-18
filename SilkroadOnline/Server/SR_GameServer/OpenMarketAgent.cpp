@@ -565,7 +565,11 @@ BOOL COpenMarketAgent::OnServiceEnded(GoodsList* pOut, DWORD dwServiceRefID)
     const BYTE* pRef = (const BYTE*)GetSingleton_CGameReferenceData()->FindRefObj(dwServiceRefID);
     if (!pRef)
         return FALSE;
-    CTimeSpan spanService(0, 0, 0, reinterpret_cast<const RefObjItem*>(pRef)->Params[1].Param);
+    // Not in the original (fix, GS-4131): the extra time of the ticket (Params[2], the Data2 that
+    // RegisterGoods adds), only off the goods on sale registered with it. Original (0x478828,
+    // 0x478896): Params[1] (+0x2C0, the number of lots) off every goods on sale and off every
+    // goods of the ticket, bought or expired ones included.
+    CTimeSpan spanService(0, 0, 0, reinterpret_cast<const RefObjItem*>(pRef)->Params[2].Param);
     CTimeSpan spanKeep(0, 0, 0, OPEN_MARKET_KEEP_SECONDS);
     TIMESTAMP_STRUCT now;
     GM_GetLocalTimestamp(&now);
@@ -574,8 +578,7 @@ BOOL COpenMarketAgent::OnServiceEnded(GoodsList* pOut, DWORD dwServiceRefID)
         openmarket_goods* pGoods = *it;
         if (!pGoods)
             return FALSE;
-        // Every goods on sale loses the period, with or without the service.
-        if (pGoods->Status && dwServiceRefID != (DWORD)pGoods->UseCash)
+        if (pGoods->Status || dwServiceRefID != (DWORD)pGoods->UseCash)
             continue;
         CDateTime dtEnd(pGoods->EndDate.year, pGoods->EndDate.month, pGoods->EndDate.day,
                         pGoods->EndDate.hour, pGoods->EndDate.minute, pGoods->EndDate.second);

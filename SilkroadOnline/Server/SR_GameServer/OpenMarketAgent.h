@@ -237,8 +237,8 @@ public:
     WORD PutoutItemOverTime(CGObjPC* pPC, GoodsList* pOut);
     // sub_4787F0 (__stdcall; agent, list, service RefItemID; COpenMarketMgr::
     // UpdateOpenMarketGoods sub_47A2E0): the service of the player ended. The goods on sale
-    // and the goods registered with the service lose its period (Params[1] of the service's
-    // reference item, seconds); the ones that are over then get 28 more days with status 2.
+    // registered with the service lose its extra time (Params[2] of the service's reference
+    // item, seconds; GS-4131); the ones that are over then get 28 more days with status 2.
     // All of them go to pOut. FALSE for an unknown service or a NULL entry.
     BOOL OnServiceEnded(GoodsList* pOut, DWORD dwServiceRefID);
     // sub_4789D0 (__stdcall; agent, list; sub_47A2E0): the goods on sale that are over get 28
