@@ -130,6 +130,7 @@
 #include "CIFJobAlias.h"
 #include "CIFNotify.h"   // ShowNotification (0x7B3EB0)
 #include "CIFTaxManagement.h"
+#include "AutoSkill.h"   // not in the original: the auto growth answers
 
 
 namespace
@@ -4268,6 +4269,7 @@ void CNetProcessIn::OnSkillLearned(CMsgStreamBuffer* pMsg)
 {
     BYTE byResult = 0;
     *pMsg >> byResult;
+    AutoSkill::OnAnswer(byResult == 1);   // not in the original
     if ( byResult == 1 )
     {
         DWORD dwSkillId = 0;
@@ -4293,6 +4295,7 @@ void CNetProcessIn::OnMasteryLevelUp(CMsgStreamBuffer* pMsg)
 {
     BYTE byResult = 0;
     *pMsg >> byResult;
+    AutoSkill::OnAnswer(byResult == 1);   // not in the original
     if ( byResult == 1 )
     {
         DWORD dwMasteryId = 0;

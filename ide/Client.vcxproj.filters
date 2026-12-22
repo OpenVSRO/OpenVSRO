@@ -377,6 +377,7 @@
     <ClCompile Include="..\SilkroadOnline\Client\client\CIFSilkRecieveListSlot.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\client\CIFSimpleListCtrl.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\client\CIFSimpleMsgBox.cpp" />
+    <ClCompile Include="..\SilkroadOnline\Client\client\AutoSkill.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\client\CIFSkill.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\client\CIFSkillBoard.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\client\CIFSkillGroup.cpp" />
@@ -1363,6 +1364,7 @@
     <ClInclude Include="..\SilkroadOnline\Client\client\CIFSilkRecieveListSlot.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\CIFSimpleListCtrl.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\CIFSimpleMsgBox.h" />
+    <ClInclude Include="..\SilkroadOnline\Client\client\AutoSkill.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\CIFSkill.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\CIFSkillBoard.h" />
     <ClInclude Include="..\SilkroadOnline\Client\client\CIFSkillGroup.h" />
