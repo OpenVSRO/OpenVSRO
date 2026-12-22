@@ -1981,6 +1981,7 @@ CLIENT = files(r"""
     SilkroadOnline\Client\client\CIFSkill.cpp
     SilkroadOnline\Client\client\CIFSkillBoard.cpp
     SilkroadOnline\Client\client\CIFSimpleMsgBox.cpp
+    SilkroadOnline\Client\client\AutoStat.cpp
     SilkroadOnline\Client\client\CIFSpin_Option.cpp
     SilkroadOnline\Client\client\CIFSkillWithdrawal.cpp
     SilkroadOnline\Client\client\CIFSkillGroup.cpp
