@@ -4,6 +4,9 @@
 #include "CIFConsole.h"   // ConsolePrintf (0x541DB0)
 #include "CIFGuildMasterElection.h"
 #include "CNetProcessIn.h"
+#ifdef CLIENT_CHAT_ITEM_LINK
+#include "ChatItemLink.h"                       // not in the original: the chat item links
+#endif
 #include "MsgStreamBuffer.h"
 #include "CIGIDObject.h"
 #include "CICUser.h"
@@ -5241,6 +5244,9 @@ void CNetProcessIn::ShowChatMessage(BYTE byChatType, const LWString* pSender, DW
 {
     LWString strSender(*pSender);
     LWString strText(*pText);
+#ifdef CLIENT_CHAT_ITEM_LINK
+    ChatItemLink::CIncomingLine linkLine(&strText);   // not in the original: "{L...}" -> "<name>"
+#endif
 
     // A permanently blocked sender: the private channels drop the line.
     CNIFWnd* pCommunityTab = static_cast<CNIFWnd*>(g_pCGInterface->GetCommunityTabWnd());

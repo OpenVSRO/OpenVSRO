@@ -67,6 +67,10 @@ OPTIONS = {
     # login flags instead of the zero-initialised Korean ones. A known name still wins.
     # CLIENT_DEFAULT_LANGUAGE= (empty) keeps the original. See docs\hotfixes\client-language.md.
     'CLIENT_DEFAULT_LANGUAGE': '4',
+    # Not in the original: item links in the chat (Alt + click an item: "<name>" in the chat input, its
+    # tooltip over the name in the chat), ChatItemLink.cpp. Off by default (not compiled in);
+    # CLIENT_CHAT_ITEM_LINK=1 builds it.
+    'CLIENT_CHAT_ITEM_LINK': None,
     # The Lib folder of a DirectX 9 SDK with the static d3dx9.lib (Summer 2004 or older) for the
     # client link (ThirdParty\DirectX\DX90\README.txt); the repository has no DirectX libraries.
     'DXSDK_LIB': None,
@@ -620,6 +624,11 @@ def describe(b, o):
         CL_DEFS.append('/DCLIENT_UI_LANGUAGE_OVERRIDE=' + o.CLIENT_UI_LANGUAGE)
     if o.CLIENT_DEFAULT_LANGUAGE:
         CL_DEFS.append('/DCLIENT_DEFAULT_LANGUAGE=' + o.CLIENT_DEFAULT_LANGUAGE)
+    # The optional client features of OPTIONS: off unless given, then their define and sources.
+    cl_optional = []
+    if o.CLIENT_CHAT_ITEM_LINK is not None:
+        CL_DEFS.append('/DCLIENT_CHAT_ITEM_LINK')
+        cl_optional.append('SilkroadOnline\\Client\\client\\ChatItemLink.cpp')
     # zlib 1.1.4 headers for Common\Framework\FileTransMgrFM.cpp (uncompress); the library
     # objects are the launcher's (LN_ZLIB), linked when the client exe is.
     CL_DEFS += CL_VORBIS_INC + CL_JPEG_INC + ['/IThirdParty\\zlib-1.1.4']
@@ -633,7 +642,7 @@ def describe(b, o):
                                  'ThirdParty\\libvorbis-1.2.0\\lib'})
     jpeg = b.compiler(CFLAGS + CL_JPEG_INC + ['/wd4244', '/wd4267', '/wd4996'], CL_OBJ,
                       {'ThirdParty\\jpeg-6b': 'ThirdParty\\jpeg-6b'})
-    CL_OBJS = cc(CLIENT) + ogg(CL_OGG) + vorbis(CL_VORBIS) + jpeg(CL_JPEG)
+    CL_OBJS = cc(CLIENT + cl_optional) + ogg(CL_OGG) + vorbis(CL_VORBIS) + jpeg(CL_JPEG)
     b.lib(LIBDIR + '\\sro_client.lib', CL_OBJS)
     b.alias('client_lib', LIBDIR + '\\sro_client.lib')
 
