@@ -142,6 +142,13 @@ public:
     virtual int OnAnimationEvent(int nParam1, int nParam2, int nParam3);
 
 public:
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+    // Not in the original: CGame::OnInputEvent passes every WM_LBUTTONDBLCLK here, as the screen is
+    // disabled (input lock) while the camera moves; the second click on the character the first
+    // chose starts the game.
+    void OnLeftDoubleClick();
+#endif
+
     // 0x860820: the bases, the empty lists, the models; no character chosen.
     CPSCharacterSelect();
 
