@@ -38,7 +38,9 @@
 #include "CGFontTexture.h"                      // the version label's colour
 #include "CMsgHooker.h"                         // g_pMsgHooker
 #include "CControler.h"                         // g_szScreenShotTag
+#ifdef CLIENT_SERVER_LIST_PING
 #include "ServerListExtra.h"                    // not in the original: the ping dots and location flags
+#endif
 #include "CNGFontCharManager.h"                 // SNGFont (the block-detail button font)
 #include "StringConvert.h"                      // WideToLString / MultiToWide / MultiToLWString
 #include "CGame.h"                              // g_Game: the client settings, the media pack; GetCurrentDisplayConfig
@@ -429,7 +431,9 @@ void CPSTitle::SServerEntry::AssignShard(const SShardInfo& shard)
     {
         bTaggedServer = 0;
     }
+#ifdef CLIENT_SERVER_LIST_PING
     ServerListExtra::OnShard(shard, &strDisplayName);   // not in the original: "Name#EU" -> "Name", EU
+#endif
 }
 
 // 0x864790
@@ -739,6 +743,7 @@ char CPSTitle::OnCreate(int nParam)
     {
         g_pClientNet->SetShardListFormat(4);
     }
+#ifdef CLIENT_SERVER_LIST_PING
     // Not in the original: the server list pings for every language (the original: language 1
     // only), for the ping dots of ServerListExtra. Formats 1 and 4 read the shard list alike.
     if ( g_Game.m_settings.dwLanguage != 1 )
@@ -747,6 +752,7 @@ char CPSTitle::OnCreate(int nParam)
         if ( g_Game.m_settings.dwLanguage != 5 )      // 5 asked for the ping list above
             g_pClientNet->RequestShardListPing();
     }
+#endif
     g_nOuterScreenFlag = 1;   // setter 0x849C50
     g_World.SetOption(WORLD_OPTION_LOD, 0);
     g_World.SetTimeOfDay(kTitleTimesOfDay[rand() % 4], 0);
@@ -840,13 +846,20 @@ char CPSTitle::OnCreate(int nParam)
     pServerSlider->SetTrackLength(246);
     CIFOListCtrl* pList = static_cast<CIFOListCtrl*>(FindControl(CONTROL_SERVER_LIST));
     pList->SetMaxVisibleRows(13);
+#ifndef CLIENT_SERVER_LIST_PING
+    pList->AddColumn(15, 120);    // server name
+    pList->AddColumn(100, 45);    // ping
+    pList->AddColumn(152, 45);    // status
+#endif
     pList->SetHighlightRect(0, 0, 204, 20);
     pList->SetSelectionTexture(LString("interface\\outer\\server_select.ddj"));
     pList->SetHoverTexture(LString("interface\\outer\\server_rollover.ddj"));
     pList->SetColumnAlignment(COLUMN_PING, 2);
+#ifdef CLIENT_SERVER_LIST_PING
     // Not in the original: four columns (Ping | Server | Located In | Status) under a header row in
     // a wider window; the original's were AddColumn(15, 120) name, (100, 45) ping, (152, 45) status.
     ServerListExtra::Attach(this, pList, FindControl(CONTROL_SERVER_LIST_WINDOW), pServerSlider);
+#endif
 
     CIFStatic* pConfirm = static_cast<CIFStatic*>(FindControl(CONTROL_LOGIN_CONFIRM));
     pConfirm->SetOverlayColor(kBlackOverlay);
@@ -1102,7 +1115,9 @@ void CPSTitle::LayoutLoginControls()
     FindControl(CONTROL_SERVER_LIST_WINDOW)->MoveTo(nListX, nListY);
     FindControl(CONTROL_SERVER_LIST_OK)->MoveTo(nListX + 21, nListY + 350);
     FindControl(CONTROL_SERVER_LIST_CANCEL)->MoveTo(nListX + 130, nListY + 350);
+#ifdef CLIENT_SERVER_LIST_PING
     ServerListExtra::OnLayout(FindControl(CONTROL_SERVER_LIST_WINDOW));   // not in the original: wider
+#endif
 
     FindControl(CONTROL_LOG_TEXTBOX)->MoveTo(rcBottom.left + 9, rcBottom.top + 24);
     FindControl(CONTROL_LOG_TEXTBOX)->SetExtentAlias(GetCurrentDisplayConfig()->nScreenWidth, 73);
@@ -1407,8 +1422,12 @@ void CPSTitle::PopulateServerList()
         int nRow = pList->m_nRowCount;
         pList->InsertRow(nRow, row.strDisplayName, 0, row.bTaggedServer ? kTaggedRowColor : kRowColor);
 
+#ifdef CLIENT_SERVER_LIST_PING
         // Not in the original: with the overlay the ping is a dot (ServerListExtra), the column empty.
         if ( g_pClientNet->m_dwShardListFormat == 1 && !ServerListExtra::DrawsPing() )
+#else
+        if ( g_pClientNet->m_dwShardListFormat == 1 )
+#endif
         {
             LMap<DWORD, SPingServer>::Type::iterator itPing = m_pingServers.find(row.byFarmId);
             if ( itPing != m_pingServers.end() )
