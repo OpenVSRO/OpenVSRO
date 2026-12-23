@@ -218,33 +218,42 @@ void CGWndBase::UpdateChildrenAndOrder()
     }
 }
 
-#pragma warning(push)
-#pragma warning(disable: 4700 4701)   // the closed-gate path returns EAX untouched (original)
-// 0xB8F210 (slot 13)
+// 0xB8F210 (slot 13). The virtual slot-13 call draws the derived class; the phase gate is
+// cleared around it so a bare CGWndBase (whose slot 13 is this body) returns at once instead
+// of recursing forever, and the closed-gate path returns 0 (the original left EAX untouched).
 int CGWndBase::DispatchEnabledPhases()
 {
     if ( m_bVisible && m_byPhaseGate )
     {
-        this->DispatchEnabledPhases();     // slot 13 via [vptr+0x34]: self-recurses on a bare base
+        unsigned char byGate = m_byPhaseGate;
+        m_byPhaseGate = 0;
+        this->DispatchEnabledPhases();     // slot 13 via [vptr+0x34]
+        m_byPhaseGate = byGate;
         this->OnPhaseMiddle();             // slot 14 via [vptr+0x38]
         return this->OnPhaseLast();        // slot 15 via [vptr+0x3C], tail
     }
-    int residue;
-    return residue;
+    return 0;
 }
-#pragma warning(pop)
 
 // 0xB8F240 (slot 14), raw body C3 - no-op, EAX untouched.
+#ifdef _WIN64
+int CGWndBase::OnPhaseMiddle() { return 0; }
+#else
 __declspec(naked) int CGWndBase::OnPhaseMiddle()
 {
     __asm { ret }
 }
+#endif
 
 // 0xB8F250 (slot 15), raw body C3 - no-op, EAX untouched.
+#ifdef _WIN64
+int CGWndBase::OnPhaseLast() { return 0; }
+#else
 __declspec(naked) int CGWndBase::OnPhaseLast()
 {
     __asm { ret }
 }
+#endif
 
 // 0xB8F260 (slot 16): tail jump to the base DispatchEnabledPhases body (static, not a virtual call).
 int CGWndBase::DispatchEnabledPhasesAlias()
@@ -259,10 +268,14 @@ char CGWndBase::RejectMessageArgument(const MSG* /*pMsg*/)
 }
 
 // 0xB8F3C0 (slot 19), raw body C2 04 00 - no-op with one argument, EAX untouched.
+#ifdef _WIN64
+void CGWndBase::OnWndMessage(const MSG* /*pMsg*/) {}
+#else
 __declspec(naked) void CGWndBase::OnWndMessage(const MSG* /*pMsg*/)
 {
     __asm { ret 4 }
 }
+#endif
 
 // 0xB90C00 (slot 20): byte-identical to RequestTailReorderAlternate (0xB90BD0).
 char CGWndBase::RequestTailReorder()

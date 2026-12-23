@@ -57,7 +57,7 @@ WORD SocketSetTarget(CEnchant* pEnchant, DWORD dwSlot, CGItem* pItem)
     if (pEnchant->m_aEntry[0].dw4)
         return SOCKET_ERR_ENTRY_USED;
     pEnchant->m_aEntry[0].dwSlot = dwSlot;
-    pEnchant->m_aEntry[0].dw4 = (DWORD)pItem;
+    pEnchant->m_aEntry[0].dw4 = (DWORD_PTR)pItem;
     pEnchant->m_aEntry[0].dw8 = 1;
     return 1;
 }
@@ -75,9 +75,11 @@ void SocketConsumeItems(CEnchant* pEnchant, BOOL bWithTarget)
         if (!pItem || (i == 0 && !bWithTarget))
             continue;
         if (InstanceItem_IsTypeID(GetTypeID(pItem), 2, 3, 1))
-            pEnchant->m_pPC->DelItem_EXT(6, (BYTE)entry.dwSlot, entry.dw8, (DWORD)&nResult, 4, 0);
+            pEnchant->m_pPC->DelItem_EXT(6, (BYTE)entry.dwSlot, entry.dw8, (DWORD_PTR)&nResult, 4,
+                                         0);
         else
-            pEnchant->m_pPC->DelItem_EXT(0, (BYTE)entry.dwSlot, entry.dw8, (DWORD)&nResult, 4, 0);
+            pEnchant->m_pPC->DelItem_EXT(0, (BYTE)entry.dwSlot, entry.dw8, (DWORD_PTR)&nResult, 4,
+                                         0);
     }
 }
 
@@ -133,7 +135,7 @@ WORD SocketFindStone(CEnchant* pEnchant, int nTypeID4)
         if (pItem && InstanceItem_IsTypeID(GetTypeID(pItem), 3, 11, nTypeID4))
         {
             pEnchant->m_aEntry[1].dwSlot = nSlot;
-            pEnchant->m_aEntry[1].dw4 = (DWORD)pItem;
+            pEnchant->m_aEntry[1].dw4 = (DWORD_PTR)pItem;
             pEnchant->m_aEntry[1].dw8 = 1;
             break;
         }
@@ -180,7 +182,7 @@ WORD CEnchant_SocketMaker::Execute(DWORD* pdwFlags)
         return wResult;
     CGItem* pTarget = (CGItem*)m_aEntry[0].dw4;
     const RefObjItem* pRef = GetRefItem(pTarget);
-    DWORD dwMax = pRef ? (DWORD)pRef->Params[15].Param : 0;
+    DWORD dwMax = pRef ? (DWORD)pRef->Params[19].Param : 0;
     if (pTarget->GetBindingOption1() >= dwMax)
         return SOCKET_ERR_SOCKETS_FULL;
     if (pTarget->GetSocketState(m_bySocket))
@@ -201,7 +203,7 @@ WORD CEnchant_SocketMaker::CheckItems()
     if (!m_aEntry[1].dw4)
         return SOCKET_ERR_NO_STONE;
     const RefObjItem* pRef = GetRefItem(pTarget);
-    if (pRef && pRef->Params[15].Param > 0)
+    if (pRef && pRef->Params[19].Param > 0)
         return 1;
     return SOCKET_ERR_NO_SOCKETS;
 }
@@ -353,7 +355,7 @@ WORD CEnchant_SocketStoneInserter::SetItem(DWORD dwSlot, CGItem* pItem)
     if (pEntry->dw4)
         return SOCKET_ERR_ENTRY_USED;
     pEntry->dwSlot = dwSlot;
-    pEntry->dw4 = (DWORD)pItem;
+    pEntry->dw4 = (DWORD_PTR)pItem;
     pEntry->dw8 = 1;
     return 1;
 }

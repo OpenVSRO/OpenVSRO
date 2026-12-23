@@ -206,8 +206,8 @@ BOOL AQ_ItemXChanger::Init(const STORAGE_UPDATE* pUpdate, const TRADE_INFO* pTra
                 LogTradedItem(116, pReceiver, pGiver, pEntry, pItem);
             }
         }
-        // Exchange stores each player's net gain. Log both sides once from the payer.
-        if (side.nGold < 0)
+        // Exchange stores each player's net gain. Log the gold of a side that moved any.
+        if (side.nGold != 0)
         {
             if (GObj_Cast(pGiver)->IsPC() != 1 || GObj_Cast(pReceiver)->IsPC() != 1)
                 BSAssertFail();
@@ -361,7 +361,7 @@ bool AQ_ItemXChanger::OnComplete()
             CGObjChar* pChar = CGame::FindObjectByID(m_Trade.dwContextID);
             if (!pChar)
                 return false;
-            ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, TRUE);
+            ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, TRUE);
             return true;
         }
     default:
@@ -396,7 +396,7 @@ bool AQ_ItemXChanger::OnFail()
             CGObjChar* pChar = CGame::FindObjectByID(m_Trade.dwContextID);
             if (!pChar)
                 return false;
-            ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD)this, FALSE);
+            ((CGObjPC*)pChar)->OnAsyncQueryResult((DWORD_PTR)this, FALSE);
             return true;
         }
     default:

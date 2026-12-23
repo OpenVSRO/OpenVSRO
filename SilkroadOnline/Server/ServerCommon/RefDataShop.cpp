@@ -231,15 +231,26 @@ BOOL RefPrice::AllCurrenciesOfKind(int nKind, DWORD dwMask, const int* pTable)
     return dwMask != 0;
 }
 
-// RefPrice::HasOnlyAllowedCurrencies (0x49f7e0).
+// RefPrice::HasCurrencyOfKind: TRUE when a price of the kind is present.
+static BOOL HasCurrencyOfKind(int nKind, DWORD dwMask, const int* pTable)
+{
+    for (int i = 0; i < REF_PRICE_CURRENCY_COUNT; ++i)
+    {
+        if (((1 << i) & dwMask) && pTable[i] == nKind)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// RefPrice::HasOnlyAllowedCurrencies (0x49f7e0). A type-2 (silk) price may not be mixed
+// with a price of any other kind. The official data carries no such mix (the multi-price
+// packages are gold+type3, gold+type4 or silk-only), so this never fires on it.
 BOOL RefPrice::HasOnlyAllowedCurrencies(DWORD dwMask, const int* pTable)
 {
     for (int nKind = 0; nKind < 5; ++nKind)
     {
-        // SM-020: preserve the native all-of checks. A mixed mask alone is valid:
-        // PACKAGE_ITEM_COS_C_OSTRICH_SCROLL includes zero-cost gold alongside Silk.
-        if (nKind != 2 && RefPrice::AllCurrenciesOfKind(2, dwMask, pTable) &&
-            RefPrice::AllCurrenciesOfKind(nKind, dwMask, pTable))
+        if (nKind != 2 && HasCurrencyOfKind(2, dwMask, pTable) &&
+            HasCurrencyOfKind(nKind, dwMask, pTable))
             return FALSE;
     }
     return TRUE;

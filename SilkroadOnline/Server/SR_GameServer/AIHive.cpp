@@ -16,6 +16,7 @@
 #include "SR_GameServer/AINavDataManager.h"
 #include "SR_GameServer/AISquadManager.h"
 #include "SR_GameServer/Game.h"
+#include "SR_GameServer/Region.h"
 
 // AIHive.cpp: AI::CAIHive (0x55E440 .. 0x55F190): the nests of a _RefHive row in a game world and
 // their spawn passes.
@@ -123,7 +124,7 @@ int AI::CAIHive::CreateNest(const RefNestRow* pNestRef, WORD wWorldID, DWORD dwI
     CNest* pNest = new CNest;
     CWorldMap* pWorldMap = GetSingleton_CMap()->FindWorldMap(wWorldID);
     const BYTE* pRegion = GameWorld_FindRegion(pWorldMap, pNestRef->RegionDBID);
-    if (!pRegion || !*(const DWORD*)(pRegion + 0x0C))
+    if (!pRegion || !((const CRegion*)pRegion)->m_dw0C)
     {
         if (pNest)
             delete pNest;
@@ -336,8 +337,8 @@ void AI::CAIHive::UpdateSpawnRate(DWORD dwPCCount, AI_HIVE_SLOT* pSlot)
         pSlot->dwPCSamples = 0;
     }
     pSlot->dwPCCount = pSlot->dwPCAverage;
-    // BUG(GS-1073): with a zero divisor the x87 FISTP at 55F224 stores
-    // the 64-bit integer indefinite. The multiply uses its low DWORD (zero).
+    // A zero divisor takes a rate of 0 steps (the original's FISTP at 55F224 stored the
+    // integer indefinite, whose low DWORD the multiply read as zero).
     DWORD dwSteps = m_dwMaxCount
         ? (DWORD)(__int64)((double)pSlot->dwPCAverage / (double)m_dwMaxCount)
         : 0;

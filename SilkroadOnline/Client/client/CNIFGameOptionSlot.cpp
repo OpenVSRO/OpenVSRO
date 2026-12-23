@@ -137,6 +137,8 @@ void CNIFGameOptionSlot::SetOption(SGameOptionEntry* pEntry)
         return;
     }
     m_pLabel->SetText(pEntry->strName.c_str());
+    // Not in the original (fix): the original 0x6ECF00 calls SetChecked before enabling a reused row.
+    SetOptionEnabled(1);
     SetChecked(pEntry->bChecked);
     SetOptionEnabled(pEntry->bEnabled);
     SetVisible(1);

@@ -517,14 +517,13 @@ int AcquireDungeonByType(DWORD dwPackedType, const LString& strKey, CDungeonObj*
 // Path helpers
 // ---------------------------------------------------------------------------------------------------------
 
-// 0xBEAFD0
-// BUG(CL-1907): a name without a '\\' gives an empty file name, not the whole name.
+// 0xBEAFD0. A name without a '\\' is its own file name.
 void ExtractFileName(const LString& strPath, LString& strOut)
 {
     LString::size_type nPos = strPath.rfind('\\');
     if (nPos == LString::npos)
     {
-        strOut.clear();
+        strOut = strPath;
         return;
     }
     strOut = strPath.substr(nPos + 1, strPath.size() - nPos - 1);

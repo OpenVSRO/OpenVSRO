@@ -79,11 +79,9 @@ BOOL EDA_SpawnGObj::Write(CMsg* pMsg)
         WritePos(&m_Pos2, pMsg);
     pMsg->WriteBytes(&m_by26C, 1);
     pMsg->WriteBytes(&m_w26E, 2);
-    // BUG(GS-872): written as one BYTE although Read takes a DWORD.
-    BYTE by270 = (BYTE)m_dw270;
-    pMsg->WriteBytes(&by270, 1);
+    pMsg->WriteBytes(&m_dw270, 4);
     pMsg->WriteBytes(&m_by274, 1);
-    pMsg->WriteBytes(&m_dw278, 4);
+    pMsg->WriteDword(m_dw278);
     return TRUE;
 }
 
@@ -137,7 +135,7 @@ BOOL EDA_SpawnGObj::Read(CMsg* pMsg)
     *pMsg >> m_w26E;
     *pMsg >> m_dw270;
     *pMsg >> m_by274;
-    *pMsg >> m_dw278;
+    pMsg->ReadDword(m_dw278);
     return TRUE;
 }
 

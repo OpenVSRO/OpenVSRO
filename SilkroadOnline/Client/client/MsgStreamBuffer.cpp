@@ -88,8 +88,7 @@ CMsgStreamBuffer::CMsgStreamBuffer(WORD wMsgID, const void* pData, int nSize, in
         {
             m_pCur->pData = const_cast<char*>(src);     // borrow the source slice
         }
-        // As WriteBytes, a full last node is followed by an empty one.
-        if (remaining < 4096)
+        if (remaining <= 4096)
             break;
         src += 4096;
         remaining -= 4096;
@@ -133,7 +132,13 @@ int CMsgStreamBuffer::ReadBytes(void* pDest, int nSize)
         {
             size_t chunk = remaining;
             int off = m_nRead % 4096;
-            SMsgStreamNode* cur = m_pCur;
+            // The node holding the read offset. A read ending exactly on a node boundary
+            // leaves m_pCur on the next node (or NULL when the writer allocated no spare),
+            // so re-derive it from the head instead of trusting the saved cursor.
+            SMsgStreamNode* cur = m_pHead;
+            for (int nIndex = m_nRead / 4096; nIndex > 0 && cur; --nIndex)
+                cur = cur->pNext;
+            m_pCur = cur;
             void* data = cur->pData;
             if (remaining >= 4096 - off)
             {
@@ -172,11 +177,23 @@ void* CMsgStreamBuffer::WriteBytes(const void* pSrc, int nSize)
         {
             size_t chunk = nSize;
             int off = m_nWritten % 4096;
-            SMsgStreamNode* cur = m_pCur;
+            // The node holding the write offset, allocated when the chain ends before it.
+            // This replaces the original's spare node on an exact-fill write: the successor
+            // is linked only when a later write actually needs it.
+            SMsgStreamNode* cur = m_pHead;
+            for (int nIndex = m_nWritten / 4096; nIndex > 0 && cur; --nIndex)
+            {
+                if (!cur->pNext)
+                    cur->pNext = AllocNode();
+                cur = cur->pNext;
+                if (!cur)
+                    break;
+            }
+            m_pCur = cur;
             void* data = cur->pData;
-            // A write that fills the node moves on to the next one (allocated when absent), since
-            // the offset in the node is m_nWritten % 4096.
-            if (nSize >= 4096 - off)   // BUG(CL-0965): writing exactly 4096 allocates an extra node.
+            // Only a write that crosses the node boundary moves on to the next one
+            // (allocated when absent), since the offset in the node is m_nWritten % 4096.
+            if (nSize > 4096 - off)
             {
                 chunk = 4096 - off;
                 SMsgStreamNode* next = cur->pNext;

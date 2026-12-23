@@ -150,13 +150,18 @@ CIFNewItemMallShopSlot::CIFNewItemMallShopSlot()   // : CIFWnd() (0x654520), the
         m_astrSpecialNames[i] = s_aszSpecialNames[i];
 }
 
-// 0x7E5740 (scalar deleting 0x7E5E90)
+// 0x7E5740 (scalar deleting 0x7E5E90). The CMallItemData records of m_mapShopItems (new'd by
+// BuildSubcategoryItems) are deleted here; the clean-up 0x7E5540 of the original had no caller.
+// The containers then tear down (reverse order), then ~CIFWnd (0x653720) - implicit. The windows
+// are children of the panel and go with it.
 CIFNewItemMallShopSlot::~CIFNewItemMallShopSlot()
 {
-    // The containers (in reverse order), then ~CIFWnd (0x653720) - implicit. The windows are children
-    // of the panel and go with it.
-    // BUG(CL-2158): the records of m_mapShopItems (new'd by BuildSubcategoryItems) are never deleted;
-    // the clean-up 0x7E5540 has no caller.
+    for ( ShopItemMap::iterator itTab = m_mapShopItems.begin(); itTab != m_mapShopItems.end(); ++itTab )
+    {
+        SlotItemMap& slots = itTab->second;
+        for ( SlotItemMap::iterator it = slots.begin(); it != slots.end(); ++it )
+            delete it->second;
+    }
 }
 
 // 0x7E6050
@@ -776,7 +781,7 @@ void CIFNewItemMallShopSlot::BuildSubcategoryItems(CIFNewItemMallShopMainSlot* p
                 if ( wSaleTag & SALE_TAG_ADVERTISING )
                     m_avecSpecial[4].push_back(pItem);
                 if ( wSaleTag & SALE_TAG_LIMITED_PERIOD )
-                    m_avecSpecial[4].push_back(pItem);   // BUG(CL-2157): the advertising list, not [5]
+                    m_avecSpecial[5].push_back(pItem);   // its own list, not the advertising list [4]
                 g_pCGInterface->AddPendingAction(PackageIdOf(pItem->GetPackageItem()), reinterpret_cast<int>(pItem));
             }
             // The original reads the package's first scrap entry (checked) and drops it; the first
@@ -866,12 +871,15 @@ void CIFNewItemMallShopSlot::BuildShopCategories()
         }
     }
 
-    // The special lists by sale tag bit (no list for the limited-period bit).
+    // The special lists by sale tag bit. The limited-period list has no name key in the
+    // original client (only five are loaded), so its tab button text stays empty until a
+    // sixth key exists in the text data.
     m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_UPDATE, &m_avecSpecial[0]));
     m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_BEST_SELLER, &m_avecSpecial[1]));
     m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_ADVERTISING, &m_avecSpecial[4]));
     m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_SALE, &m_avecSpecial[2]));
     m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_RECOMMENDATION, &m_avecSpecial[3]));
+    m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_LIMITED_PERIOD, &m_avecSpecial[5]));
     BuildSpecialCategories(pHotTab);
     m_pTabBarHost->LayoutSlots();
     m_pScrollView->RefreshLayout();

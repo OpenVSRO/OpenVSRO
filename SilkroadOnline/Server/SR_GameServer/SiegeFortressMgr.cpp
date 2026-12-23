@@ -1,4 +1,6 @@
 #include "SR_GameServer/SiegeFortressCommon.h"
+#include "NavMesh_new/RegionManagerBody.h"
+#include "ServerCommon/RefDataTeleport.h"
 #include "SR_GameServer/SiegeFortressMgr.h"
 
 #include <map>
@@ -172,7 +174,7 @@ DWORD CSiegeFortressMgr::Sub6353A0(DWORD dwID)
     CSiegeFortress* pFortress = FindFortress(dwID);
     if (!pFortress)
         return 0;
-    return ((DWORD)(DWORD_PTR)pFortress & 0xFFFF0000) | pFortress->GetWord10();
+    return ((DWORD_PTR)pFortress & 0xFFFF0000) | pFortress->GetWord10();
 }
 
 // sub_62E540
@@ -771,12 +773,13 @@ void CSiegeFortressMgr::OnQuestKill(DWORD dwFortressID, CGObjChar* pAttacker, CG
         BSAssertFail();
         return;
     }
-    // Use the same character for progress, reward and reset. The killer is the
-    // existing reward fallback when the top attacker has left the server.
+    // The kill counts for the top attacker; he is also the one rewarded when online, and
+    // the killer only receives the rewards as the fallback when he has left (GS-2332:
+    // progress and the reset stay with the counted character).
     CGObjPC* pPC = CGame::FindPCByCharID(pTop->m_dwAttackerID);
     if (!pPC)
         pPC = (CGObjPC*)pAttacker;
-    DWORD dwCreditID = (DWORD)pPC->GetID64();
+    DWORD dwCreditID = pTop->m_dwAttackerID;
     sSiegeQuestPCStatus* pCount = AddQuestKill(dwCreditID, nQuestType);
     if (!pCount)
     {
@@ -865,8 +868,8 @@ void CSiegeFortressMgr::OnQuestKill(DWORD dwFortressID, CGObjChar* pAttacker, CG
                         BSAssertFail();
                         return;
                     }
-                    DWORD dwSP = *(const DWORD*)(pLevelData + 0x1C) * pReward->RewardValue
-                                 / (DWORD)pParty->m_listMember.size();
+                    DWORD dwSP = (DWORD)((const RefLevelData*)pLevelData)->GUST_Mob_Exp *
+                                 pReward->RewardValue / (DWORD)pParty->m_listMember.size();
                     GiveQuestSPToParty(pParty, dwFortressID, pPC, (int)dwSP);
                     continue;
                 }
@@ -876,7 +879,7 @@ void CSiegeFortressMgr::OnQuestKill(DWORD dwFortressID, CGObjChar* pAttacker, CG
                     BSAssertFail();
                     return;
                 }
-                int nSP = *(const int*)(pLevelData + 0x1C) * pReward->RewardValue;
+                int nSP = ((const RefLevelData*)pLevelData)->GUST_Mob_Exp * pReward->RewardValue;
                 pPC->OffsetExpPoint(0, 0, 0, nSP, 0, 0);
                 CLogBuilder* pLog = GetSingleton_CLogBuilder();
                 pLog->LogSiegeFortress(dwFortressID, "Skill Point", 26, (DWORD)pPC->GetID64(),
@@ -1212,12 +1215,12 @@ inline DWORD SiegeSpot_GetID(const BYTE* pEntry)
 
 inline const std::string& SiegeSpot_GetStructCodeName(const BYTE* pEntry)
 {
-    return *(const std::string*)(pEntry + 0x50);
+    return ((const RefTeleportLinkedEvent*)pEntry)->astrParam[0];
 }
 
 inline const std::string& SiegeSpot_GetWorldCodeName(const BYTE* pEntry)
 {
-    return *(const std::string*)(pEntry + 0x6C);
+    return ((const RefTeleportLinkedEvent*)pEntry)->astrParam[1];
 }
 
 // The entries of the vector +0xA34 (CReferenceData::FindA34ByName, by the structure's code
@@ -1225,12 +1228,12 @@ inline const std::string& SiegeSpot_GetWorldCodeName(const BYTE* pEntry)
 // each level 0 .. 3 (std::string +0x3C + 0x1C * level).
 inline const std::string& SiegeUpgrade_GetBaseCodeName(const BYTE* pEntry)
 {
-    return *(const std::string*)(pEntry + 0x20);
+    return ((const RefSiegeStructUpgrade*)pEntry)->BaseStructcodename;
 }
 
 inline const std::string& SiegeUpgrade_GetLevelCodeName(const BYTE* pEntry, BYTE byLevel)
 {
-    return *(const std::string*)(pEntry + 0x3C + 0x1C * byLevel);
+    return ((const RefSiegeStructUpgrade*)pEntry)->UpgradeStructname[byLevel];
 }
 
 // The ItemRefID of a forge (sub_61C9F0, the GuildID getter folded for the DWORD +0x1C; the
@@ -1389,7 +1392,7 @@ int SiegeForgeJob_Collect(CSiegeFortressMgr* pMgr, CGObjPC* pPC, CMsg* pMsg, BYT
                 {
                     dwError = 0x281B;
                 }
-                else if (!pPC->FindEmptySlotNum(0, (DWORD)&dwError))
+                else if (!pPC->FindEmptySlotNum(0, (DWORD_PTR)&dwError))
                 {
                     dwError = 0x281C;
                 }
@@ -2707,7 +2710,7 @@ int CSiegeFortressMgr::Sub630760(CGObjPC* pPC, CMsg* pMsg, CGObjChar* /*pNPC*/)
             dwError = 0x2847;
             goto SendError;
         }
-        if (*(const WORD*)(pWorldRef + 0x24) == (WORD)dungeon.m_by41)
+        if ((WORD)((const RefGameWorld*)pWorldRef)->WorldMaxUserCount == (WORD)dungeon.m_by41)
         {
             dwError = 0x2849;
             goto SendError;
@@ -2910,7 +2913,7 @@ BYTE CSiegeFortressMgr::OnGameWorldsCreated()
         }
         m_dw10 = 1;
         return (BYTE)g_pRegionManager->SetMemberCC(
-            (DWORD)(DWORD_PTR)&CSiegeFortressMgr::OnZoneEvent);
+            (DWORD_PTR)&CSiegeFortressMgr::OnZoneEvent);
     }
     if (bySiege)
         return bySiege;
@@ -2981,22 +2984,22 @@ BOOL __cdecl CSiegeFortressMgr::OnZoneEvent(void* pZone)
 {
     if (!pZone)
         return 1;
-    const BYTE* pData = (const BYTE*)pZone;
-    if (*(const DWORD*)(pData + 0x2C) != 1)
+    const SNavCallBack* pData = (const SNavCallBack*)pZone;
+    if (pData->m_dwGate != 1)
         return 0;
     if (!g_pGame)
         BSAssertFail();
-    return CGame::IsRef0D0FortressFree(*(const DWORD*)(pData + 0x04));     // sub_418170
+    return CGame::IsRef0D0FortressFree(pData->m_dwZoneID);     // sub_418170
 }
 
 // sub_6354F0. The FortressID of the log is read from the record (asserted).
-DWORD CSiegeFortressMgr::OnSiegeStarted()
+DWORD_PTR CSiegeFortressMgr::OnSiegeStarted()
 {
     if (!g_pMainProcess)
         BSAssertFail();
     g_pMainProcess->m_ShardInfo.bSiegeRunning = 1;
     if (m_dw10)
-        return (DWORD)(DWORD_PTR)g_pMainProcess;
+        return (DWORD_PTR)g_pMainProcess;
     for (FortressMap::iterator it = m_mapFortress.begin(); it != m_mapFortress.end(); ++it)
     {
         CSiegeFortress* pFortress = it->second;
@@ -3008,7 +3011,7 @@ DWORD CSiegeFortressMgr::OnSiegeStarted()
         DWORD dwFortressID = (DWORD)AssertedRecord(pFortress->GetRecord())->FortressID;
         GetSingleton_CLogBuilder()->LogSiegeFortress(dwFortressID, NULL, 1, 0, 0, 0);
     }
-    return g_pRegionManager->SetMemberCC((DWORD)(DWORD_PTR)&CSiegeFortressMgr::OnZoneEvent);
+    return g_pRegionManager->SetMemberCC((DWORD_PTR)&CSiegeFortressMgr::OnZoneEvent);
 }
 
 // sub_6355E0
@@ -3036,7 +3039,7 @@ DWORD CSiegeFortressMgr::OnSiegeEnded(const SYSTEMTIME* pEnd, const SYSTEMTIME* 
             pFortress->ClearRequests();                                     // sub_628CA0
     }
     m_dw10 = 0;
-    return g_pRegionManager->SetMemberCC(0);
+    return (DWORD)g_pRegionManager->SetMemberCC(0);
 }
 
 namespace
@@ -3088,7 +3091,7 @@ void CSiegeFortressMgr::OnShardMsg(CMsg* pMsg)
             CLogBuilder* pLog = GetSingleton_CLogBuilder();
             pLog->LogSiegeFortress(pFortress->GetFortressID(), NULL, 1, 0, 0, 0);
         }
-        g_pRegionManager->SetMemberCC((DWORD)(DWORD_PTR)&CSiegeFortressMgr::OnZoneEvent);
+        g_pRegionManager->SetMemberCC((DWORD_PTR)&CSiegeFortressMgr::OnZoneEvent);
         return;
     }
     case 3:

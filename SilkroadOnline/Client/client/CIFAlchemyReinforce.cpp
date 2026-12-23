@@ -604,9 +604,8 @@ char CIFAlchemyReinforce::DefaultReject(CGWnd* pSourceWnd, int /*arg2*/, int /*n
             groups.insert(strToken);
 
         int nMatch;
-        // BUG(CL-1962): a repairable piece is matched against the "weapon" group here (the attribute
-        // stones above use "honor").
-        if ( (pTargetItem->HasRepairParam() && HasGroup(groups, kGroupWeapon))
+        // A repairable piece matches the "honor" group, as with the attribute stones above.
+        if ( (pTargetItem->HasRepairParam() && HasGroup(groups, kGroupHonor))
              || (pTargetRecord->IsWeapon() && HasGroup(groups, kGroupWeapon))
              || (targetType.IsShield() && HasGroup(groups, kGroupShield)) )
         {

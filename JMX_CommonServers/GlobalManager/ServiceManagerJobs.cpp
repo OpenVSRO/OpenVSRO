@@ -13,6 +13,7 @@
 #include "PunishmentMgr.h"
 #include "BSLib/BSDebug.h"
 #include "BSLib/DB/DBQuery.h"
+#include "BSLib/Util/StringUtil.h"
 #include "BSNet/IBSNet.h"
 #include "BSNet/Msg.h"
 #include "ServerFramework/CertArch.h"
@@ -89,7 +90,7 @@ static void SendFailure(WORD wOpcode, DWORD dwSessionID)
     pMsg->SendTo(dwSessionID, FALSE);
 }
 
-static void SendAndRelease(DWORD dwSessionID, CMsg* pMsg)
+static void SendAndRelease(DWORD_PTR dwSessionID, CMsg* pMsg)
 {
     g_pBSNet->SendMsg(dwSessionID, pMsg);
     g_pBSNet->ReleaseMsg(pMsg);
@@ -146,7 +147,7 @@ static void ReplaceQuotesWithSpace(std::string* pstr)
     {
         if (*p == '\'' || *p == '"')
             *p = ' ';
-        p = CharNextA(p);
+        p = BSCharNext(p);
     } while (*p);
 }
 
@@ -367,7 +368,7 @@ COverlapJob_AutomatedPunishmentJob* COverlapJob_AutomatedPunishmentJob::Alloc()
 
 void COverlapJob_AutomatedPunishmentJob::Setup(CTask* pTask, std::string* pstrUserID,
                                                std::string* pstr2, std::string* pstr3,
-                                               std::string* pstr4, DWORD dwParam)
+                                               std::string* pstr4, DWORD_PTR dwParam)
 {
     COverlapJob_AutomatedPunishmentJob* p = this;
     p->Init(pTask);
@@ -407,8 +408,7 @@ void COverlapJob_QueryUserByUserID::Setup(CTask* pTask, const char* pszUserID,
     p->Init(pTask);
     p->m_dwSessionID = dwSessionID;
     p->m_strUserID.assign(pszUserID, strlen(pszUserID));
-    // BUG(GM-008): the answer of 0x7410 has the opcode of 0x7409's answer.
-    p->m_pReply = NewReply(0xB409);
+    p->m_pReply = NewReply(0xB410);
     WriteByte(p->m_pReply, 1);
 }
 
@@ -517,12 +517,12 @@ bool COverlapJob_ModuleVersionData::Prepare()
     return g_pBSNet->GetSessionSocketState(m_dwSessionID) != -1;
 }
 
-int COverlapJob_ModuleVersionData::OnModuleRow(DWORD dwQuery, DWORD)
+int COverlapJob_ModuleVersionData::OnModuleRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnJobRow((CDBQuery*)dwQuery, m_pReply, &m_Module, sizeof(m_Module));
 }
 
-int COverlapJob_ModuleVersionData::OnFileRow(DWORD dwQuery, DWORD)
+int COverlapJob_ModuleVersionData::OnFileRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnJobRow((CDBQuery*)dwQuery, m_pReply, &m_File, sizeof(m_File));
 }
@@ -588,7 +588,7 @@ bool COverlapJob_SM_ModuleVersion::Prepare()
     return true;
 }
 
-int COverlapJob_SM_ModuleVersion::OnModuleRow(DWORD dwQuery, DWORD)
+int COverlapJob_SM_ModuleVersion::OnModuleRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnJobRow((CDBQuery*)dwQuery, m_pReply, &m_Module, sizeof(m_Module));
 }
@@ -635,7 +635,7 @@ bool COverlapJob_SM_ModuleVersionFile::Prepare()
     return true;
 }
 
-int COverlapJob_SM_ModuleVersionFile::OnFileRow(DWORD dwQuery, DWORD)
+int COverlapJob_SM_ModuleVersionFile::OnFileRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnJobRow((CDBQuery*)dwQuery, m_pReply, &m_File, sizeof(m_File));
 }
@@ -836,10 +836,10 @@ bool COverlapJob_RefreshSecurityData_n_SendToSM::Prepare()
     return true;
 }
 
-int COverlapJob_RefreshSecurityData_n_SendToSM::OnSecurityRow(DWORD dwQuery, DWORD)
+int COverlapJob_RefreshSecurityData_n_SendToSM::OnSecurityRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
-    DWORD dwType = pQuery->m_dwParam;
+    DWORD_PTR dwType = pQuery->m_dwParam;
     if (!pQuery->m_bRowFetched)
     {
         switch (dwType)
@@ -983,7 +983,7 @@ bool COverlapJob_QueryUser::Prepare()
     return true;
 }
 
-int COverlapJob_QueryUser::OnRow(DWORD dwQuery, DWORD)
+int COverlapJob_QueryUser::OnRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnReplyRow((CDBQuery*)dwQuery, sizeof(SM_USER_RECORD));
 }
@@ -997,7 +997,7 @@ bool COverlapJob_QueryUser::Execute()
     CDBQuery query;
     query.m_pSession = g_pDefaultDBSession;
     query.m_pTrigger = &trigger;
-    query.m_dwParam = (DWORD)&row;
+    query.m_dwParam = (DWORD_PTR)&row;
     query.m_pUserData = m_pReply;
     query.m_nSession = 0;
     if (query.ExecuteFormat("exec _QueryUser '%s'", SqlQuoted(m_strUserID).c_str()) >= 0)
@@ -1058,7 +1058,7 @@ bool COverlapJob_QuerySMLog::Prepare()
     return true;
 }
 
-int COverlapJob_QuerySMLog::OnRow(DWORD dwQuery, DWORD)
+int COverlapJob_QuerySMLog::OnRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnReplyRow((CDBQuery*)dwQuery, sizeof(SM_LOG_ROW));
 }
@@ -1070,7 +1070,7 @@ bool COverlapJob_QuerySMLog::Execute()
     SM_LOG_ROW row;
     // The query is not cleared.
     CDBQuery query;
-    query.m_dwParam = (DWORD)&row;
+    query.m_dwParam = (DWORD_PTR)&row;
     query.m_pSession = g_pDefaultDBSession;
     query.m_pTrigger = &trigger;
     query.m_pUserData = m_pReply;
@@ -1106,7 +1106,7 @@ bool COverlapJob_QueryContentUserAccount::Prepare()
     return true;
 }
 
-int COverlapJob_QueryContentUserAccount::OnRow(DWORD dwQuery, DWORD)
+int COverlapJob_QueryContentUserAccount::OnRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnReplyRow((CDBQuery*)dwQuery, sizeof(SM_CONTENT_ACCOUNT_ROW));
 }
@@ -1120,7 +1120,7 @@ bool COverlapJob_QueryContentUserAccount::Execute()
     CDBQuery query;
     query.m_pSession = g_pAccountDBSession;
     query.m_pTrigger = &trigger;
-    query.m_dwParam = (DWORD)&row;
+    query.m_dwParam = (DWORD_PTR)&row;
     query.m_pUserData = m_pReply;
     query.m_nSession = 0;
     if (query.ExecuteFormat("exec _ViewContentUser %d,'%s'", m_byType,
@@ -1151,7 +1151,7 @@ bool COverlapJob_QueryPunishment::Prepare()
     return true;
 }
 
-int COverlapJob_QueryPunishment::OnRow(DWORD dwQuery, DWORD)
+int COverlapJob_QueryPunishment::OnRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnReplyRow((CDBQuery*)dwQuery, sizeof(SM_PUNISHMENT_ROW));
 }
@@ -1183,9 +1183,13 @@ bool COverlapJob_QueryPunishment::Execute()
         if (query.ExecuteFormat("exec _GetUserInfo %d", dwJID) >= 0)
         {
             m_pReply->Write(&dwJID, 4);
-            // Packed SQL text can fill its entire field without a terminator.
-            // GM-006: keep the native TelP/Tel mapping until the second offset is known.
-            static const size_t bounds[] = { 0, 0x14, 0x2A, 0x3A, sizeof(info.ab) };
+            // The _GetUserInfo row is packed at each column's descriptor width:
+            // convert(varchar(20), Name), convert(varchar(6), ''), convert(varchar(16), phone),
+            // convert(varchar(16), mobile), convert(varchar(70), email) -- 128 bytes in all.
+            // The five strings the SMC reads (Name, TelP, Tel, Mobile, Email) are those columns
+            // in order; the original sent the TelP text twice and never sent the phone column
+            // at offset 0x1A. Packed SQL text can fill its entire field without a terminator.
+            static const size_t bounds[] = { 0, 0x14, 0x1A, 0x2A, 0x3A, sizeof(info.ab) };
             char field[sizeof(info.ab) + 1];
             for (size_t i = 0; i + 1 < _countof(bounds); ++i)
             {
@@ -1193,14 +1197,12 @@ bool COverlapJob_QueryPunishment::Execute()
                 memcpy(field, info.ab + bounds[i], width);
                 field[width] = 0;
                 m_pReply->WriteString(field);
-                if (i == 1)
-                    m_pReply->WriteString(field);
             }
             SM_PUNISHMENT_ROW row;
             memset(&query, 0, sizeof(query));
             query.m_pTrigger = &trigger;
             query.m_pSession = g_pAccountDBSession;
-            query.m_dwParam = (DWORD)&row;
+            query.m_dwParam = (DWORD_PTR)&row;
             query.m_pUserData = m_pReply;
             query.m_nSession = 0;
             if (query.ExecuteFormat("select * from _Punishment where UserJID = %d", dwJID) >= 0)
@@ -1348,7 +1350,7 @@ bool COverlapJob_AutomatedPunishmentJob::Execute()
     char szQuery[0x2800];
     sprintf_s(szQuery, 0x2800, "EXEC _RegisterAutomatedPunishment '%s',%d,'%s','%s','%s',%d",
               SqlQuoted(m_strUserID).c_str(), 1, SqlQuoted(m_str2).c_str(),
-              SqlQuoted(m_str3).c_str(), SqlQuoted(m_str4).c_str(), m_dwParam);
+              SqlQuoted(m_str3).c_str(), SqlQuoted(m_str4).c_str(), (DWORD)m_dwParam);
     // The formatted text is executed as it is (not as a format a second time).
     if (query.ExecuteFormat("%s", szQuery) < 0)
     {
@@ -1386,7 +1388,7 @@ bool COverlapJob_QueryCharOwnedUser::Prepare()
     return true;
 }
 
-int COverlapJob_QueryCharOwnedUser::OnRow(DWORD dwQuery, DWORD)
+int COverlapJob_QueryCharOwnedUser::OnRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnReplyRow((CDBQuery*)dwQuery, sizeof(SM_CHAR_OWNER_ROW));
 }
@@ -1400,7 +1402,7 @@ bool COverlapJob_QueryCharOwnedUser::Execute()
     memset(&query, 0, sizeof(query));
     query.m_pSession = g_pAccountDBSession;
     query.m_pTrigger = &trigger;
-    query.m_dwParam = (DWORD)&row;
+    query.m_dwParam = (DWORD_PTR)&row;
     query.m_pUserData = m_pReply;
     query.m_nSession = 0;
     if (query.ExecuteFormat("exec _QueryCharOwnedUser '%s'", SqlQuoted(m_strName).c_str()) >= 0)
@@ -1428,7 +1430,7 @@ bool COverlapJob_QueryUserByUserID::Prepare()
     return true;
 }
 
-int COverlapJob_QueryUserByUserID::OnRow(DWORD dwQuery, DWORD)
+int COverlapJob_QueryUserByUserID::OnRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     return OnReplyRow((CDBQuery*)dwQuery, sizeof(SM_CHAR_OWNER_ROW));
 }
@@ -1442,7 +1444,7 @@ bool COverlapJob_QueryUserByUserID::Execute()
     memset(&query, 0, sizeof(query));
     query.m_pSession = g_pAccountDBSession;
     query.m_pTrigger = &trigger;
-    query.m_dwParam = (DWORD)&row;
+    query.m_dwParam = (DWORD_PTR)&row;
     query.m_pUserData = m_pReply;
     query.m_nSession = 0;
     if (query.ExecuteFormat("exec _QueryUserByUserID '%s'", SqlQuoted(m_strUserID).c_str()) >= 0)
@@ -1473,7 +1475,7 @@ bool COverlapJob_PreparePatch::Prepare()
     return g_pBSNet->GetSessionSocketState(m_dwSessionID) != -1;
 }
 
-int COverlapJob_PreparePatch::OnPatchRow(DWORD dwQuery, DWORD)
+int COverlapJob_PreparePatch::OnPatchRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     int nSize = pQuery->m_pUserData ? (int)sizeof(MODULE_VERSION_FILE)
@@ -1503,7 +1505,7 @@ bool COverlapJob_PreparePatch::Execute()
     memset(&query, 0, sizeof(query));
     query.m_pSession = g_pDefaultDBSession;
     query.m_pTrigger = &trigger;
-    query.m_dwParam = (DWORD)&module;
+    query.m_dwParam = (DWORD_PTR)&module;
     query.m_pUserData = NULL;
     query.m_nSession = 0;
     if (query.ExecuteFormat("select * from _ModuleVersion with(NOLOCK) where nModuleID = %d and "
@@ -1529,7 +1531,7 @@ bool COverlapJob_PreparePatch::Execute()
     memset(&query, 0, sizeof(query));
     query.m_pSession = g_pDefaultDBSession;
     query.m_pTrigger = &trigger;
-    query.m_dwParam = (DWORD)&file;
+    query.m_dwParam = (DWORD_PTR)&file;
     query.m_pUserData = (void*)1;
     query.m_nSession = 0;
     if (query.ExecuteFormat("select * from _ModuleVersionFile with(NOLOCK) where nModuleID = %d "
@@ -1570,7 +1572,7 @@ bool COverlapJob_ArticleJob::Prepare()
 }
 
 // Article row: DWORD ID, BYTE, title (80), text (1024), TIMESTAMP_STRUCT edit date.
-int COverlapJob_ArticleJob::OnArticleRow(DWORD dwQuery, DWORD)
+int COverlapJob_ArticleJob::OnArticleRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
@@ -1688,7 +1690,7 @@ bool COverlapJob_ConcurrentUserLogJob::Prepare()
     return true;
 }
 
-int COverlapJob_ConcurrentUserLogJob::OnLogRow(DWORD dwQuery, DWORD)
+int COverlapJob_ConcurrentUserLogJob::OnLogRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
     if (pQuery->m_bRowFetched)
