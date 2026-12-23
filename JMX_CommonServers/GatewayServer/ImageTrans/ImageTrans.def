@@ -1,0 +1,13 @@
+LIBRARY ImageTrans
+EXPORTS
+    ?fnImageTransGetModuleVersion@@YAHXZ          @1
+    ?fnImageTransSetCodePage@@YAHK@Z              @2
+    ?fnImageTransToJpeg@@YAHPAD0JJJ0JJJJJJJ@Z     @3
+    ?fnImageTransToJpegW@@YAHPAD0JJJPA_WJJJJJJJ@Z @4
+    ?fnImageTransToMem@@YAHPAEJJJPADJJJJJJJ@Z     @5
+    ?fnImageTransToMemW@@YAHPAEJJJPA_WJJJJJJJ@Z   @6
+    DllCanUnloadNow                               @7
+    DllGetClassObject                             @8
+    DllMain                                       @9
+    DllRegisterServer                             @10
+    DllUnregisterServer                           @11

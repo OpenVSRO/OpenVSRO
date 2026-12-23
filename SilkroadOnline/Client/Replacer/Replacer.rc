@@ -1,0 +1,64 @@
+// Replacer.rc: the resources of Replacer.exe, rebuilt from the original's
+// templates: the 206x26 updater dialog (IDD 102) with its progress bar, the
+// wizard About box (IDD 100), the application icon and the version block.
+// The original was built for Korean Windows (language 0x0412, font Gulim).
+#pragma code_page(949)
+#include "resource.h"
+#include "afxres.h"
+
+LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
+
+IDD_REPLACER_DIALOG DIALOGEX 0, 0, 206, 26
+STYLE 0x900000C0
+EXSTYLE 0x00040000
+FONT 9, "굴림", 0, 0, 0x01
+BEGIN
+    CONTROL "Progress1", IDC_PROGRESS1, "msctls_progress32", 0x50800001, 16, 9, 176, 9
+END
+
+IDD_ABOUTBOX DIALOG 0, 0, 235, 55
+STYLE 0x80C800C0
+FONT 9, "굴림"
+CAPTION "Replacer 정보"
+BEGIN
+    ICON IDR_MAINFRAME, IDC_STATIC, 11, 17, 20, 20
+    CONTROL "Replacer 버전 1.0", IDC_STATIC, "STATIC", 0x50020080, 40, 10, 119, 8
+    CONTROL "Copyright (C) 2003", IDC_STATIC, "STATIC", 0x50020000, 40, 25, 119, 8
+    CONTROL "확인", 1, "BUTTON", 0x50030001, 178, 7, 50, 14
+END
+
+// The original numbers the icon group 129 but loads 128, so its dialog has no icon. Not in the
+// original (fix): the group is IDR_MAINFRAME.
+IDR_MAINFRAME ICON "Replacer.ico"
+
+STRINGTABLE
+BEGIN
+    IDS_ABOUTBOX "Replacer 정보(&A)..."
+END
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,1
+ PRODUCTVERSION 1,0,0,1
+ FILEOS 0x40004
+ FILETYPE 0x1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041204B0"
+        BEGIN
+            VALUE "CompanyName", ""
+            VALUE "FileDescription", "Replacer MFC 응용 프로그램"
+            VALUE "FileVersion", "1, 0, 0, 1"
+            VALUE "InternalName", "Replacer"
+            VALUE "LegalCopyright", "Copyright (C) 2003"
+            VALUE "LegalTrademarks", ""
+            VALUE "OriginalFilename", "Replacer.EXE"
+            VALUE "ProductName", "Replacer 응용 프로그램"
+            VALUE "ProductVersion", "1, 0, 0, 1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x412, 0x4B0
+    END
+END

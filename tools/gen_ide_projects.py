@@ -119,7 +119,9 @@ PROJECTS = [
     (COMMON, 'CertificationServer', 'cert', ['JMX_CommonServers/CertificationServer'], [], None),
     (COMMON, 'DownloadServer', 'download', ['JMX_CommonServers/DownloadServer'], [], None),
     (COMMON, 'FarmManager', 'farm', ['JMX_CommonServers/FarmManager'], [], None),
-    (COMMON, 'GatewayServer', 'gateway', ['JMX_CommonServers/GatewayServer'], [], None),
+    (COMMON, 'GatewayServer', 'gateway', ['JMX_CommonServers/GatewayServer'],
+     ['JMX_CommonServers/GatewayServer/ImageTrans/'], None),
+    (COMMON, 'ImageTrans', 'imagetrans', ['JMX_CommonServers/GatewayServer/ImageTrans'], [], None),
     (COMMON, 'GlobalManager', 'global', ['JMX_CommonServers/GlobalManager'], [], None),
     (COMMON, 'MachineManager', 'machine', ['JMX_CommonServers/MachineManager'], [], None),
     (CONTENTS, 'SR_GameServer', 'gameserver', ['SilkroadOnline/Server/SR_GameServer'],
@@ -131,11 +133,17 @@ PROJECTS = [
     (CLIENT, 'Client', 'client', ['SilkroadOnline/Client/client'], [], None),
     (CLIENT, 'Landscape', None, ['SilkroadOnline/Client/Landscape'], [], 'client'),
     (CLIENT, 'Launcher', 'launcher', ['SilkroadOnline/Client/Launcher'], [], None),
+    (CLIENT, 'Replacer', 'replacer', ['SilkroadOnline/Client/Replacer'], [], None),
     (SMC, 'SMC', 'smc', [(SMC_ROOT + '/SMC', 'SMC'), (SMC_ROOT + '/Framework', 'Framework')],
      [], None),
     (SMC, 'CommonGuiControl', 'smc_commongui', [SMC_ROOT + '/CommonGuiControl'], [], None),
+    (SMC, 'VerData', 'verdata', [SMC_ROOT + '/Plugins/ModulePatch/VerData'], [], None),
+    (SMC, 'MailSender', 'mailsender', [SMC_ROOT + '/Plugins/SR_UserPunishment/MailSender'], [],
+     None),
     (SMC, 'SMPluginsCommon', None, [SMC_ROOT + '/Plugins/Common'], [], 'smc_scheduler'),
-] + [(SMC, name, target, [SMC_ROOT + '/Plugins/' + name], [], None)
+] + [(SMC, name, target, [SMC_ROOT + '/Plugins/' + name],
+      [SMC_ROOT + '/Plugins/ModulePatch/VerData/',
+       SMC_ROOT + '/Plugins/SR_UserPunishment/MailSender/'], None)
      for name, target in SMC_PLUGINS]
 
 

@@ -135,8 +135,9 @@ build.cmd servers             every server exe
 build.cmd gameserver          SR_GameServer.exe
 build.cmd gfxfilemanager      GFXFileManager.dll
 build.cmd launcher            Silkroad.exe
+build.cmd replacer            Replacer.exe (the launcher's patch replacer)
 build.cmd client              sro_client.exe
-build.cmd smc_all             SMC: smc.exe, CommonGuiControl.dll, SMPlugins\*.dll
+build.cmd smc_all             SMC: smc.exe, CommonGuiControl.dll, VerData.dll, MailSender.dll, SMPlugins\*.dll
 build.cmd clean               delete build\
 build.cmd clean gameserver    a clean SR_GameServer.exe
 build.cmd FAST=1 client       without /GL and /LTCG, into build\fast\bin
@@ -170,11 +171,12 @@ IDE file lists.
 | Target | Builds |
 |---|---|
 | `all` (default) | the static libraries, base build and per-module builds |
-| `servers` | `gateway download machine farm agent global shard` |
+| `servers` | `gateway download machine cert farm agent global shard imagetrans` |
 | `gameserver` | `SR_GameServer.exe` |
 | `client_lib` | the ported client files into `build\lib\sro_client.lib` |
 | `client` | `sro_client.exe` |
 | `launcher` | `Silkroad.exe` |
+| `replacer` | `Replacer.exe` |
 | `gfxfilemanager` | `GFXFileManager.dll` |
 | `clean` | removes `build\` |
 
@@ -193,10 +195,10 @@ the folders on disk keep the original source tree.
 |---|---|
 | `10-Library` | `BSLib`, `BSNet`, `EngineCommon`, `GFXFileManager` (`gfxfilemanager`), `gfxmainframe`, `NavMesh_new`, `ThirdParty` |
 | `20-Framework` | `ClientNet` (`Common\Framework`), `ServerFramework` (`all`, the libraries) |
-| `30-Common Servers` | `AgentServer` (`agent`), `CertificationServer` (`cert`), `DownloadServer` (`download`), `FarmManager` (`farm`), `GatewayServer` (`gateway`), `GlobalManager` (`global`), `MachineManager` (`machine`) |
+| `30-Common Servers` | `AgentServer` (`agent`), `CertificationServer` (`cert`), `DownloadServer` (`download`), `FarmManager` (`farm`), `GatewayServer` (`gateway`), `ImageTrans` (`imagetrans`), `GlobalManager` (`global`), `MachineManager` (`machine`) |
 | `40-ContentsServers` | `SR_GameServer` (`gameserver`), `SR_Quest` (`SR_GameServer\Quest`), `SR_ShardManager` (`shard`), `ServerCommon` |
 | `50-Tools` | `ServiceManager` (the SMC and its plugins) |
-| `60-Client` | `Client` (`client`), `Landscape`, `Launcher` (`launcher`) |
+| `60-Client` | `Client` (`client`), `Landscape`, `Launcher` (`launcher`), `Replacer` (`replacer`) |
 
 The projects without a target are for navigation only: their code is compiled into the exes that
 use it, so they are not part of the solution build. The built projects depend on each other in
@@ -479,9 +481,9 @@ the SMC block of `targets.py`). To run it, put next to `smc.exe`:
   ```
 
 - for the plugins that read them: `SR_GameRefData\` (SR_UserData, SR_UserEdit, SR_UserLog,
-  SR_Statistics), `SMC_ServerControl.cfg`, `SMC_Punishment.cfg` and `MailSender.dll`
-  (SR_UserPunishment), `verdata.dll` / `gfxfilemanager.dll` (ModulePatch) - from your own SMC
-  folder.
+  SR_Statistics), `SMC_ServerControl.cfg`, `SMC_Punishment.cfg`
+  (SR_UserPunishment) and `gfxfilemanager.dll` (ModulePatch) - from your own SMC folder.
+  `MailSender.dll` (SR_UserPunishment) and `VerData.dll` (ModulePatch) are built by `smc_all`.
 
 Start it with `smc.exe 1` (like the original it refuses to start without the argument `1`,
 which `SMCUpdater.exe` passes). The certification server and the GlobalManager must be running:
@@ -509,8 +511,9 @@ interface).
 build\bin\
     GatewayServer.exe  DownloadServer.exe  MachineManager.exe  FarmManager.exe
     AgentServer.exe    GlobalManager.exe   SR_ShardManager.exe SR_GameServer.exe
-    GFXFileManager.dll Silkroad.exe        sro_client.exe
-    smc.exe            CommonGuiControl.dll SMPlugins\*.dll
+    ImageTrans.dll
+    GFXFileManager.dll Silkroad.exe        Replacer.exe       sro_client.exe
+    smc.exe            CommonGuiControl.dll VerData.dll       MailSender.dll     SMPlugins\*.dll
 ```
 
 Running any of them needs your own legitimately obtained game files, database and configuration.

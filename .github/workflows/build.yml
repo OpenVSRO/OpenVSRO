@@ -141,6 +141,7 @@ jobs:
               build/bin/AgentServer.exe
               build/bin/GlobalManager.exe
               build/bin/SR_ShardManager.exe
+              build/bin/ImageTrans.dll
           - target: gameserver
             group: GameServer
             files: build/bin/SR_GameServer.exe
@@ -150,6 +151,9 @@ jobs:
           - target: launcher
             group: Client
             files: build/bin/Silkroad.exe
+          - target: replacer
+            group: Client
+            files: build/bin/Replacer.exe
           - target: client
             group: Client
             dxsdk: true
@@ -159,6 +163,8 @@ jobs:
             files: |
               build/bin/smc.exe
               build/bin/CommonGuiControl.dll
+              build/bin/VerData.dll
+              build/bin/MailSender.dll
               build/bin/SMPlugins/CAS.dll
               build/bin/SMPlugins/ConcurrentUserLog.dll
               build/bin/SMPlugins/IPBlock.dll
@@ -299,8 +305,8 @@ jobs:
             echo "Built from $short by the Build workflow (run $GITHUB_RUN_ID)."
             echo
             echo "One zip per part: Servers (CertificationServer.exe included), GameServer, Client"
-            echo "(sro_client.exe, Silkroad.exe, GFXFileManager.dll) and SMC (smc.exe,"
-            echo "CommonGuiControl.dll, SMPlugins\\; start with \`smc.exe 1\`, see docs/INSTALL.md)."
+            echo "(sro_client.exe, Silkroad.exe, Replacer.exe, GFXFileManager.dll) and SMC (smc.exe,"
+            echo "CommonGuiControl.dll, VerData.dll, MailSender.dll, SMPlugins\\; start with \`smc.exe 1\`, see docs/INSTALL.md)."
             echo
             echo "No key is compiled in. Before starting the servers, put the keys of your setup into"
             echo "Server.cfg: \`SilkDataHashKey\` in the \`SR_GameServer\` block and \`CertifyUserKey\` in the"

@@ -65,12 +65,19 @@ namespace
     }
 
     // 0x10004F70: DWORD original size followed by the zlib stream.
+    // Not in the original (fix): a failed read or a failed write of the packed file fails the file. The
+    // original checks neither (it compares the destination handle with NULL), so a missing packed file
+    // counts as compressed.
     bool CompressPatchFile(const std::string& source, const std::string& target, DWORD& packedSize)
     {
         const HANDLE input = CreateFileA(source.c_str(), GENERIC_READ, 0, NULL, OPEN_EXISTING,
                                          FILE_ATTRIBUTE_NORMAL, NULL);
         if (input == INVALID_HANDLE_VALUE)
+        {
+            SMLog(SM_LOG_FATAL, "^2Failed To Open File(len: %d, GetLastError: %d): %s",
+                  static_cast<int>(source.size()), static_cast<int>(GetLastError()), source.c_str());
             return false;
+        }
         LARGE_INTEGER size;
         if (!GetFileSizeEx(input, &size) || size.HighPart != 0 ||
             size.QuadPart + size.QuadPart / 10 + 64 + sizeof(DWORD) > MAXDWORD)
@@ -472,11 +479,8 @@ void CModulePatchWindow::ScanPatchFiles(unsigned& directories)
             if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
             {
                 const std::string child = relative.empty() ? data.cFileName : relative + '\\' + data.cFileName;
-                if (!(data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT))
-                {
-                    paths.push_back(child);
-                    ++directories;
-                }
+                paths.push_back(child);
+                ++directories;
                 continue;
             }
             if (relative.size() >= sizeof(((MODULE_VERSION_FILE*)0)->szPath) ||
@@ -605,11 +609,16 @@ LRESULT CModulePatchWindow::OnStartUpload(WPARAM, LPARAM)
         MODULE_VERSION_FILE& file = upload[index];
         const std::string relative = FileRelativePath(file);
         const std::string target = targetRoot + relative;
-        SMLog(SM_LOG_NOTIFY, "compress : ^3%s\\^4%s", file.szPath, file.szName);
+        char nameBase[MAX_PATH] = {0};
+        char ext[MAX_PATH] = {0};
+        _splitpath_s(file.szName, NULL, 0, NULL, 0, nameBase, _countof(nameBase), ext,
+                     _countof(ext));
+        SMLog(SM_LOG_NOTIFY, "compress : ^3%s\\^4%s^0.^2%s", file.szPath, nameBase,
+              ext[0] ? ext + 1 : "");
         if (!CompressPatchFile(m_source + '\\' + relative, target, file.dwSize))
         {
-            SMLog(SM_LOG_FATAL, "^2compress failed ^0: ^3%s\\^4%s", file.szPath, file.szName);
-            SetButtons(true, false, false, true);
+            SMLog(SM_LOG_FATAL, "^2compress failed ^0: ^3%s\\^4%s^0.^2%s", file.szPath, nameBase,
+                  ext[0] ? ext + 1 : "");
             return 0;
         }
         file.ab8[0] = version.ab0[4];
@@ -625,6 +634,7 @@ LRESULT CModulePatchWindow::OnStartUpload(WPARAM, LPARAM)
         staged[file.dwID] = target;
     }
     m_transfers.swap(staged);
+    m_uploadFiles = upload;
     CMassiveMsg* msg = CMassiveMsg::Alloc(MASSIVE_MODE_WRITE);
     msg->SetOpcode(UploadManifest);
     *msg << version << static_cast<WORD>(upload.size());
@@ -700,7 +710,10 @@ void CModulePatchWindow::SendRequestedFile(CMsg& msg)
     if (path != m_transfers.end() && !m_activeFileSession &&
         msg.m_dwSessionID == m_net->GetSessionID())
     {
-        SMLog(SM_LOG_NOTIFY, "start transfer file : ^4%s", path->second.c_str());
+        const MODULE_VERSION_FILE* rec =
+            ((size_t)id < m_uploadFiles.size()) ? &m_uploadFiles[(size_t)id] : NULL;
+        SMLog(SM_LOG_NOTIFY, "start transfer file : ^4%s\\^2%s", rec ? rec->szPath : "",
+              rec ? rec->szName : "");
         if ((m_fileTransfer.m_dwFlags & FILETRANS_FLAG_SEND) &&
             m_fileTransfer.m_pEngine->SendFile(msg.m_dwSessionID, path->second, offset, -1))
         {

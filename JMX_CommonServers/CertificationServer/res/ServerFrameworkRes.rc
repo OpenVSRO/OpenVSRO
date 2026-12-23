@@ -3,21 +3,31 @@
 // Resources of the framework server window (ServerFrameworkRes.dll): menu 101
 // (IDR_SERVER_FRAME_MENU) and the architecture view state icons 102..113
 // (IDI_ARCH_STATE0..8 at 0x66..0x71 without 0x6D/0x6E, IDI_ARCH_OVERLAY at 0x6F).
-// The File popup's third item is the popup the frame window appends its
-// "MainView" submenu to (GetSubMenu(GetSubMenu(hMenu, 0), 2)).
-// The .ico files are the original icons extracted from the Joymax
-// ServerFrameworkRes.dll (86x build, sha256 4390a1998033bde4...).
+// The menu, ids and icons are the original 86x build's (sha256
+// de48b3ffdb8f8032bdb79141b437b2848f43532795073b10fc8ac1de55a95833): "Application"
+// holds ModuleInfo (the About command, 0x9C43), the View popup and Exit
+// (0x9C41); "Server" holds BodyInfo (the Dump command, 0x9C44). The .ico files
+// carry every image of the original icon groups (16x16 and 32x32 8bpp, plus the
+// 32x32 4bpp of state5), extracted from the original DLL.
+LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
 
 101 MENU DISCARDABLE
 BEGIN
-    POPUP "&File"
+    POPUP "Application"
     BEGIN
-        MENUITEM "&Exit", 40065
-        MENUITEM "&Dump", 40068
-        POPUP "&View"
+        MENUITEM "ModuleInfo", 40003
+        MENUITEM "", 0
+        POPUP "View"
         BEGIN
-            MENUITEM "&About", 40067
+            MENUITEM "Moniter Graph View", 40005
+            MENUITEM "Log View", 40007
         END
+        MENUITEM "", 0
+        MENUITEM "Exit", 40001
+    END
+    POPUP "Server"
+    BEGIN
+        MENUITEM "BodyInfo", 40004
     END
 END
 

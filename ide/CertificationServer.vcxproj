@@ -34,12 +34,8 @@
     <NMakeBuildCommandLine>$(OpenVsroBuild) cert</NMakeBuildCommandLine>
     <NMakeReBuildCommandLine>$(OpenVsroBuild) clean cert</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
-    <NMakeOutput>$(RepoRoot)build\bin\CertificationServer.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
-    <LocalDebuggerCommand>$(RepoRoot)build\bin\CertificationServer.exe</LocalDebuggerCommand>
-    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
-    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
@@ -47,12 +43,8 @@
     <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 cert</NMakeBuildCommandLine>
     <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean cert</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
-    <NMakeOutput>$(RepoRoot)build\fast\bin\CertificationServer.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
-    <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\CertificationServer.exe</LocalDebuggerCommand>
-    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
-    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="..\JMX_CommonServers\CertificationServer\BillingServer.cpp" />
@@ -66,6 +58,9 @@
     <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertDB.h" />
     <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertificationMainProcess.h" />
     <ClInclude Include="..\JMX_CommonServers\CertificationServer\CertificationServer.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\JMX_CommonServers\CertificationServer\res\ServerFrameworkRes.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
