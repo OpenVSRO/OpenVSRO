@@ -254,7 +254,7 @@ void CIFSpecialtyDeal::CloseDeal()
 }
 
 // 0x74E230
-int CIFSpecialtyDeal::CalculateTradeScale(unsigned __int64 /*n64Total*/)
+int CIFSpecialtyDeal::CalculateTradeScale(unsigned __int64 n64Total)
 {
     const DWORD dwDivisor = LevelGoldDivisor();
     float fRarityFactor = 1.0f;
@@ -264,8 +264,13 @@ int CIFSpecialtyDeal::CalculateTradeScale(unsigned __int64 /*n64Total*/)
     else if ( dwRarity == 2 )
         fRarityFactor = 30.0f;
 
-    // BUG(CL-2141): the points come from the quantity, the total passed in is not used.
-    const DWORD dwPoints = (DWORD)(348 * m_nCount) / dwDivisor;
+    // Not in the original (fix): the points come from the total passed in: total / unit price is the quantity it buys
+    // (348 is TRADE_SCALE_POINT, the same constant OnTradeScaleChanged inverts). With a zero
+    // unit price the current quantity stands in.
+    const DWORD dwCount = m_n64UnitPrice
+        ? (DWORD)(n64Total / (unsigned __int64)m_n64UnitPrice)
+        : m_nCount;
+    const DWORD dwPoints = (DWORD)(348 * dwCount) / dwDivisor;
     const __int64 n64Points = (__int64)((double)dwPoints / (40.0 / fRarityFactor));
     if ( !n64Points )
         return 0;

@@ -393,7 +393,9 @@ int CAlchemyMgrReinforce::ValidateItem(CIFSlotWithHelp* pSource, CIFSlotWithHelp
         size_t nPos = 0;
         while ( SplitToken(pRecord->astrParam[3], &strGroup, L",", &nPos) )
             groups.insert(strGroup);
-        return MatchesItemGroups(groups, pEquipmentItem, pEquipmentRecord, L"weapon", false) ? 0 : 13;
+        // Not in the original (fix): "honor", as in CIFAlchemyReinforce::DefaultReject; the original takes
+        // "weapon".
+        return MatchesItemGroups(groups, pEquipmentItem, pEquipmentRecord, L"honor", false) ? 0 : 13;
     }
 
     if ( type.IsTypeId_3_3_11_1() || type.IsTypeId_3_3_11_7() )

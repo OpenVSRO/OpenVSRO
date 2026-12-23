@@ -246,7 +246,7 @@ void CIFFortressMap::RefreshStructureActions()
 
     EnableButton(m_resource, CONTROL_REPAIR, true);
     EnableButton(m_resource, CONTROL_UPGRADE, true);
-    const SEventZoneRecord* pZone = g_GlobalDataManager.FindEventZone((BYTE)m_info.dwFieldB8);
+    const SEventZoneRecord* pZone = g_GlobalDataManager.FindEventZone(m_info.dwFieldB8);
     const SStructNameRecord* pStruct = g_GlobalDataManager.FindStructure((BYTE)pZone->dwID);
     if ( pZone->strZoneType == L"DEFENSIVE_POSITION" )
     {
@@ -419,7 +419,7 @@ void CIFFortressMap::OnUpgradeClicked()
     if ( !m_pWorldMap->m_pSelectedMarker || !m_pWorldMap->m_pSelectedMarker->dwID )
         return;
     m_info.dwFieldB8 = m_pWorldMap->m_pSelectedMarker->dwID;
-    const SEventZoneRecord* pZone = g_GlobalDataManager.FindEventZone((BYTE)m_info.dwFieldB8);
+    const SEventZoneRecord* pZone = g_GlobalDataManager.FindEventZone(m_info.dwFieldB8);
     if ( pZone->strZoneType.compare(0, pZone->strZoneType.size(), L"GUARD_TOWER", 11) != 0
       || g_GlobalDataManager.FindStructure((BYTE)m_info.dwFieldB8)->byValue18 != 1 )
     {

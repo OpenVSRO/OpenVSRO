@@ -102,8 +102,8 @@ public:
     void CloseDeal();
     // 0x74E900: the progress box (once).
     void ShowPurchaseProgress();
-    // 0x74E230: the trade scale (row of the scale table) of the deal - computed from the quantity;
-    // n64Total is not used (see BUG(CL-2141)).
+    // 0x74E230: the trade scale (row of the scale table) of the deal - computed from n64Total
+    // (fix: the original uses the current quantity).
     int  CalculateTradeScale(unsigned __int64 n64Total);
     // 0x74E340: the scale combo's selection reports are taken (OnTradeScaleChanged).
     void SetScaleChangeEnabled(BYTE bEnabled) { m_bScaleChangeEnabled = bEnabled; }

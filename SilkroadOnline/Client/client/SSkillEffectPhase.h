@@ -35,7 +35,7 @@ struct SSkillEffectPhase
     enum
     {
         TARGET_NONE_OR_AT  = 0,   // "none", or a name after '@'
-        TARGET_STAR_B      = 1,   // '*' in the second column (BUG(CL-2007))
+        TARGET_STAR_B      = 1,   // '*' in the second column
         TARGET_NAME        = 2,   // a plain name
         TARGET_STAR        = 3,   // '*' in the first column
         TARGET_HASH        = 6    // a name after '#'

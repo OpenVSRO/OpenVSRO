@@ -44,10 +44,11 @@ BYTE* CTga::Create(int nWidth, int nHeight)
     return m_pData;
 }
 
-// 0xBB96B0. BUG(CL-008): the row order
-// tests descriptor bit 0x10 (right-to-left) instead of 0x20 (top-to-bottom), and a run-length
-// packet that crosses the end of a row goes on writing behind it (behind the buffer for the first
-// row of a bottom-up image); every other bit depth than 24 is read as 32-bit runs.
+// 0xBB96B0.
+// Not in the original (fix): the row order comes from descriptor bit 0x20 (top-to-bottom), bit 0x10 mirrors
+// the rows, run-length packets are decoded as one stream across the rows and only 24- and 32-bit
+// images are accepted. The original takes the row order from bit 0x10, writes a packet that crosses a
+// row end behind the row and reads every depth other than 24 as 32-bit runs.
 BOOL CTga::Load(LPCSTR pszFileName)
 {
     HANDLE hFile = CreateFileA(pszFileName, GENERIC_READ, 0, NULL, OPEN_EXISTING,
@@ -71,8 +72,12 @@ BOOL CTga::Load(LPCSTR pszFileName)
     m_nPitch = hdr.wWidth * (m_nBitCount / 8);
     m_nWidth = hdr.wWidth;
     m_nHeight = hdr.wHeight;
-    // Not in the original (fix): one run-length packet (up to 128 pixels of 4 bytes) of slack behind the pixels, so a
-    // packet that crosses the end of the last row decoded no longer writes behind the buffer.
+    if (m_nBitCount != 24 && m_nBitCount != 32)
+    {
+        CloseHandle(hFile);
+        Release();
+        return FALSE;
+    }
     m_pData = new BYTE[m_nHeight * m_nPitch + 128 * 4];
     if (!m_pData)
     {
@@ -81,112 +86,76 @@ BOOL CTga::Load(LPCSTR pszFileName)
         return FALSE;
     }
 
-    for (int y = 0; y < m_nHeight; ++y)
+    // The packets form one stream over the whole image (a packet may cross a row end).
+    // Descriptor bit 0x20 (top-to-bottom) selects the stored row order, bit 0x10
+    // (right-to-left) mirrors each row.
     {
-        BYTE* p;
-        if (hdr.byDescriptor & 0x10)
-            p = m_pData + y * m_nPitch;
-        else
-            p = m_pData + m_nPitch * (m_nHeight - y - 1);
+        const int nBpp = m_nBitCount / 8;
+        const int nTotal = m_nWidth * m_nHeight;
+        int nDecoded = 0;
         if (hdr.byImageType == 10)
         {
-            int nCount = 0;
-            char cPacket;
-            BYTE byBlue, byGreen, byRed, byAlpha;
-            if (m_nBitCount == 24)
+            while (nDecoded < nTotal)
             {
-                while (nCount < m_nWidth)
+                char cPacket = 0;
+                ReadFile(hFile, &cPacket, 1, &dwRead, NULL);
+                int n = (cPacket & 0x7F) + 1;
+                BYTE pixel[4] = { 0, 0, 0, 0 };
+                if (cPacket < 0)
                 {
-                    ReadFile(hFile, &cPacket, 1, &dwRead, NULL);
-                    WORD n = (WORD)((cPacket & 0x7F) + 1);
-                    if (cPacket >= 0)
+                    ReadFile(hFile, pixel, nBpp, &dwRead, NULL);
+                    for (int k = 0; k < n; ++k)
                     {
-                        // Raw packet: n pixels follow.
-                        if (n)
+                        if (nDecoded < nTotal)
                         {
-                            nCount += n;
-                            do
-                            {
-                                --n;
-                                ReadFile(hFile, &byBlue, 1, &dwRead, NULL);
-                                ReadFile(hFile, &byGreen, 1, &dwRead, NULL);
-                                ReadFile(hFile, &byRed, 1, &dwRead, NULL);
-                                *p++ = byBlue;
-                                *p++ = byGreen;
-                                *p++ = byRed;
-                            } while (n);
+                            const int nFileRow = nDecoded / m_nWidth;
+                            int nCol = nDecoded % m_nWidth;
+                            if (hdr.byDescriptor & 0x10)
+                                nCol = m_nWidth - 1 - nCol;
+                            const int nMemRow = (hdr.byDescriptor & 0x20) ? nFileRow : m_nHeight - 1 - nFileRow;
+                            memcpy(m_pData + (nMemRow * m_nWidth + nCol) * nBpp, pixel, nBpp);
                         }
-                    }
-                    else
-                    {
-                        // Run packet: one pixel n times.
-                        ReadFile(hFile, &byBlue, 1, &dwRead, NULL);
-                        ReadFile(hFile, &byGreen, 1, &dwRead, NULL);
-                        ReadFile(hFile, &byRed, 1, &dwRead, NULL);
-                        if (n)
-                        {
-                            nCount += n;
-                            do
-                            {
-                                *p++ = byBlue;
-                                *p++ = byGreen;
-                                --n;
-                                *p++ = byRed;
-                            } while (n);
-                        }
+                        ++nDecoded;
                     }
                 }
-            }
-            else
-            {
-                while (nCount < m_nWidth)
+                else
                 {
-                    ReadFile(hFile, &cPacket, 1, &dwRead, NULL);
-                    WORD n = (WORD)((cPacket & 0x7F) + 1);
-                    if (cPacket >= 0)
+                    for (int k = 0; k < n; ++k)
                     {
-                        if (n)
+                        ReadFile(hFile, pixel, nBpp, &dwRead, NULL);
+                        if (nDecoded < nTotal)
                         {
-                            nCount += n;
-                            do
-                            {
-                                --n;
-                                ReadFile(hFile, &byBlue, 1, &dwRead, NULL);
-                                ReadFile(hFile, &byGreen, 1, &dwRead, NULL);
-                                ReadFile(hFile, &byRed, 1, &dwRead, NULL);
-                                ReadFile(hFile, &byAlpha, 1, &dwRead, NULL);
-                                *p++ = byBlue;
-                                *p++ = byGreen;
-                                *p++ = byRed;
-                                *p++ = byAlpha;
-                            } while (n);
+                            const int nFileRow = nDecoded / m_nWidth;
+                            int nCol = nDecoded % m_nWidth;
+                            if (hdr.byDescriptor & 0x10)
+                                nCol = m_nWidth - 1 - nCol;
+                            const int nMemRow = (hdr.byDescriptor & 0x20) ? nFileRow : m_nHeight - 1 - nFileRow;
+                            memcpy(m_pData + (nMemRow * m_nWidth + nCol) * nBpp, pixel, nBpp);
                         }
-                    }
-                    else
-                    {
-                        ReadFile(hFile, &byBlue, 1, &dwRead, NULL);
-                        ReadFile(hFile, &byGreen, 1, &dwRead, NULL);
-                        ReadFile(hFile, &byRed, 1, &dwRead, NULL);
-                        ReadFile(hFile, &byAlpha, 1, &dwRead, NULL);
-                        if (n)
-                        {
-                            nCount += n;
-                            do
-                            {
-                                *p++ = byBlue;
-                                *p++ = byGreen;
-                                *p++ = byRed;
-                                --n;
-                                *p++ = byAlpha;
-                            } while (n);
-                        }
+                        ++nDecoded;
                     }
                 }
             }
         }
         else
         {
-            ReadFile(hFile, p, m_nPitch, &dwRead, NULL);
+            BYTE* pRow = new BYTE[m_nPitch];
+            for (int nFileRow = 0; nFileRow < m_nHeight; ++nFileRow)
+            {
+                ReadFile(hFile, pRow, m_nPitch, &dwRead, NULL);
+                const int nMemRow = (hdr.byDescriptor & 0x20) ? nFileRow : m_nHeight - 1 - nFileRow;
+                BYTE* pDest = m_pData + nMemRow * m_nPitch;
+                if (hdr.byDescriptor & 0x10)
+                {
+                    for (int x = 0; x < m_nWidth; ++x)
+                        memcpy(pDest + x * nBpp, pRow + (m_nWidth - 1 - x) * nBpp, nBpp);
+                }
+                else
+                {
+                    memcpy(pDest, pRow, m_nPitch);
+                }
+            }
+            delete[] pRow;
         }
     }
     CloseHandle(hFile);
@@ -491,7 +460,7 @@ BOOL CTga::ConvertTo32()
 
 // 0xBBA720. The archive's inline constructor, reads (CJArchiveFm::ReadValue), Skip (out-of-line
 // 0x43CE10) and destructor (inline at the early returns, 0x425D70 after the failed allocation).
-// BUG(CL-008) as in Load. The version check's result is not used.
+// The decoding fixes are those of Load. The version check's result is not used.
 BOOL CTga::LoadFromArchive(const char* pszName, IFileManager* pFileManager)
 {
     pFileManager->CheckVersion(GFXDLL_INTERFACE_VERSION);
@@ -511,6 +480,11 @@ BOOL CTga::LoadFromArchive(const char* pszName, IFileManager* pFileManager)
     m_nHeight = hdr.wHeight;
     m_nWidth = hdr.wWidth;
     m_nPitch = hdr.wWidth * (m_nBitCount / 8);
+    if (m_nBitCount != 24 && m_nBitCount != 32)
+    {
+        Release();
+        return FALSE;
+    }
     m_pData = new BYTE[m_nPitch * m_nHeight + 128 * 4];   // Not in the original (fix): the slack of Load
     if (!m_pData)
     {
@@ -518,106 +492,74 @@ BOOL CTga::LoadFromArchive(const char* pszName, IFileManager* pFileManager)
         return FALSE;
     }
 
-    for (int y = 0; y < m_nHeight; ++y)
+    // One stream over the whole image, as in Load.
     {
-        BYTE* p;
-        if (hdr.byDescriptor & 0x10)
-            p = m_pData + y * m_nPitch;
-        else
-            p = m_pData + m_nPitch * (m_nHeight - y - 1);
+        const int nBpp = m_nBitCount / 8;
+        const int nTotal = m_nWidth * m_nHeight;
+        int nDecoded = 0;
         if (hdr.byImageType == 10)
         {
-            BYTE byPacket, byBlue, byGreen, byRed, byAlpha;
-            if (m_nBitCount == 24)
+            while (nDecoded < nTotal)
             {
-                int nCount = 0;
-                while (nCount < m_nWidth)
+                BYTE byPacket = 0;
+                ar.ReadValue(byPacket);
+                int n = (byPacket & 0x7F) + 1;
+                BYTE pixel[4] = { 0, 0, 0, 0 };
+                if (byPacket & 0x80)
                 {
-                    ar.ReadValue(byPacket);
-                    WORD n = (WORD)((byPacket & 0x7F) + 1);
-                    if (byPacket & 0x80)
+                    ar.Read((char*)pixel, nBpp);
+                    for (int k = 0; k < n; ++k)
                     {
-                        // Run packet: one pixel n times.
-                        ar.ReadValue(byBlue);
-                        ar.ReadValue(byGreen);
-                        ar.ReadValue(byRed);
-                        if (n)
+                        if (nDecoded < nTotal)
                         {
-                            nCount += n;
-                            do
-                            {
-                                *p++ = byBlue;
-                                *p++ = byGreen;
-                                --n;
-                                *p++ = byRed;
-                            } while (n);
+                            const int nFileRow = nDecoded / m_nWidth;
+                            int nCol = nDecoded % m_nWidth;
+                            if (hdr.byDescriptor & 0x10)
+                                nCol = m_nWidth - 1 - nCol;
+                            const int nMemRow = (hdr.byDescriptor & 0x20) ? nFileRow : m_nHeight - 1 - nFileRow;
+                            memcpy(m_pData + (nMemRow * m_nWidth + nCol) * nBpp, pixel, nBpp);
                         }
-                    }
-                    else
-                    {
-                        // Raw packet: n pixels follow.
-                        nCount += n;
-                        do
-                        {
-                            --n;
-                            ar.ReadValue(byBlue);
-                            ar.ReadValue(byGreen);
-                            ar.ReadValue(byRed);
-                            *p++ = byBlue;
-                            *p++ = byGreen;
-                            *p++ = byRed;
-                        } while (n);
+                        ++nDecoded;
                     }
                 }
-            }
-            else
-            {
-                int nCount = 0;
-                while (nCount < m_nWidth)
+                else
                 {
-                    ar.ReadValue(byPacket);
-                    WORD n = (WORD)((byPacket & 0x7F) + 1);
-                    if (byPacket & 0x80)
+                    for (int k = 0; k < n; ++k)
                     {
-                        ar.ReadValue(byBlue);
-                        ar.ReadValue(byGreen);
-                        ar.ReadValue(byRed);
-                        ar.ReadValue(byAlpha);
-                        if (n)
+                        ar.Read((char*)pixel, nBpp);
+                        if (nDecoded < nTotal)
                         {
-                            nCount += n;
-                            do
-                            {
-                                *p++ = byBlue;
-                                *p++ = byGreen;
-                                *p++ = byRed;
-                                --n;
-                                *p++ = byAlpha;
-                            } while (n);
+                            const int nFileRow = nDecoded / m_nWidth;
+                            int nCol = nDecoded % m_nWidth;
+                            if (hdr.byDescriptor & 0x10)
+                                nCol = m_nWidth - 1 - nCol;
+                            const int nMemRow = (hdr.byDescriptor & 0x20) ? nFileRow : m_nHeight - 1 - nFileRow;
+                            memcpy(m_pData + (nMemRow * m_nWidth + nCol) * nBpp, pixel, nBpp);
                         }
-                    }
-                    else
-                    {
-                        nCount += n;
-                        do
-                        {
-                            --n;
-                            ar.ReadValue(byBlue);
-                            ar.ReadValue(byGreen);
-                            ar.ReadValue(byRed);
-                            ar.ReadValue(byAlpha);
-                            *p++ = byBlue;
-                            *p++ = byGreen;
-                            *p++ = byRed;
-                            *p++ = byAlpha;
-                        } while (n);
+                        ++nDecoded;
                     }
                 }
             }
         }
         else
         {
-            ar.Read((char*)p, m_nPitch);
+            BYTE* pRow = new BYTE[m_nPitch];
+            for (int nFileRow = 0; nFileRow < m_nHeight; ++nFileRow)
+            {
+                ar.Read((char*)pRow, m_nPitch);
+                const int nMemRow = (hdr.byDescriptor & 0x20) ? nFileRow : m_nHeight - 1 - nFileRow;
+                BYTE* pDest = m_pData + nMemRow * m_nPitch;
+                if (hdr.byDescriptor & 0x10)
+                {
+                    for (int x = 0; x < m_nWidth; ++x)
+                        memcpy(pDest + x * nBpp, pRow + (m_nWidth - 1 - x) * nBpp, nBpp);
+                }
+                else
+                {
+                    memcpy(pDest, pRow, m_nPitch);
+                }
+            }
+            delete[] pRow;
         }
     }
     return TRUE;

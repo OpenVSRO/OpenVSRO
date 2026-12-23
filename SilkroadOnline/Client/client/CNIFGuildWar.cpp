@@ -270,22 +270,29 @@ void CNIFGuildWar::ResetSelection()
     KillTimer(TIMER_TIME_LEFT);
 }
 
-// 0x5AD780: only the selected war's time is counted down (BUG(CL-2017)).
+// 0x5AD780: the selected war's text is refreshed.
+// Not in the original (fix): every running war counts down; the original counts down only the selected one.
 void CNIFGuildWar::TickTimeLeft()
 {
-    SHostileGuildWar* pWar = static_cast<SHostileGuildWar*>(g_charDependentData.FindHostileGuild(m_dwSelectedWarId));
-    if ( !pWar || pWar->dwField3C == TIME_UNLIMITED )
-        return;
-    if ( (int)pWar->dwField3C > 0 )
+    for ( LVector<DWORD>::Type::iterator it = m_vecWarIds.begin(); it != m_vecWarIds.end(); ++it )
     {
-        --pWar->dwField3C;
-        wchar_t szTime[128];
-        FormatTimeLeft(szTime, 128, pWar->dwField3C);
-        m_pTimeLeft->SetText(szTime);
-    }
-    else
-    {
-        pWar->dwField3C = 0;
+        SHostileGuildWar* pWar = static_cast<SHostileGuildWar*>(g_charDependentData.FindHostileGuild(*it));
+        if ( !pWar || pWar->dwField3C == TIME_UNLIMITED )
+            continue;
+        if ( (int)pWar->dwField3C > 0 )
+        {
+            --pWar->dwField3C;
+            if ( *it == m_dwSelectedWarId )
+            {
+                wchar_t szTime[128];
+                FormatTimeLeft(szTime, 128, pWar->dwField3C);
+                m_pTimeLeft->SetText(szTime);
+            }
+        }
+        else
+        {
+            pWar->dwField3C = 0;
+        }
     }
 }
 

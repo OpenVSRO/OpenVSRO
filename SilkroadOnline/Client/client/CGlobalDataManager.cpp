@@ -1761,7 +1761,7 @@ BOOL CGlobalDataManager::LoadData(IFileManager* pFM, const char* pszPath, int nD
                 if (pZone->strZoneType == L"HEADQUARTERS")
                     m_mapHeadquartersByName.insert(std::make_pair(strName, pZone));
                 m_mapEventZoneByName.insert(std::make_pair(strName, pZone));
-                m_mapEventZone.insert(std::make_pair((BYTE)dwID, pZone));
+                m_mapEventZone.insert(std::make_pair(dwID, pZone));
                 m_mapStructure.insert(std::make_pair((BYTE)dwID, new SStructNameRecord));
             }
             break;
@@ -2889,9 +2889,10 @@ CRefShopGroupData* CGlobalDataManager::FindShopGroupByName(const LWString& strCo
 }
 
 // 0x9383E0
-SEventZoneRecord* CGlobalDataManager::FindEventZone(BYTE byZoneId)
+// Not in the original (fix): keyed by the full zone id; the original keeps only its low byte.
+SEventZoneRecord* CGlobalDataManager::FindEventZone(DWORD dwZoneId)
 {
-    LMap<BYTE, SEventZoneRecord*>::Type::iterator it = m_mapEventZone.find(byZoneId);
+    LMap<DWORD, SEventZoneRecord*>::Type::iterator it = m_mapEventZone.find(dwZoneId);
     if (it == m_mapEventZone.end())
         return NULL;
     return it->second;

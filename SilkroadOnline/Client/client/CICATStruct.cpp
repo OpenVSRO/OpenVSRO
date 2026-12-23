@@ -417,7 +417,7 @@ void CICATStruct::ReadSpawnData(CMsgStreamBuffer* pMsg)
     LoadReferenceModel(1);                          // slot 24
 
     // The structure stands at the height of its zone's anchor.
-    SEventZoneRecord* pZone = g_GlobalDataManager.FindEventZone((BYTE)m_dwStructId);
+    SEventZoneRecord* pZone = g_GlobalDataManager.FindEventZone(m_dwStructId);
     m_movement.serverPos.place.y = pZone->pZoneObject->m_fY;
     SetWorldPosition(&m_movement.serverPos.place);  // slot 37
 

@@ -1227,10 +1227,10 @@ static void ReadSkillObjectEffectRecord(CStringProcessW** ppLine)
     }
     else if ( strToken[0] == L'*' )
     {
-        // BUG(CL-2007): '*' in the second column changes the first column's fields.
-        entry.wTargetKindA |= 2;
-        entry.pTargetA = NULL;
+        // Not in the original (fix): '*' in the second column sets the second column's fields only; the
+        // original changes wTargetKindA and pTargetA.
         entry.wTargetKindB = SSkillEffectPhase::TARGET_STAR_B;
+        entry.pTargetB = NULL;
     }
     else
     {

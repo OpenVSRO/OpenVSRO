@@ -77,6 +77,9 @@ int CBufRender::BeginRendering(int oldSceneState)
     if (m_blOldRendring)
         if (!BSAssertDialog(50, s_szBufRenderFile, "m_blOldRendring == false"))
             __debugbreak();
+    // Not in the original (fix): already rendering: refuse instead of overwriting the held surface references.
+    if (m_blRendering || m_blOldRendring)
+        return 0;
 
     // If asked to take over an already-running scene, end it first; any nonzero result aborts.
     if (oldSceneState != 0)
@@ -87,19 +90,42 @@ int CBufRender::BeginRendering(int oldSceneState)
     m_blRendering   = 1;
 
     // Acquire the texture's level-0 surface and save the device's current target + depth.
-    m_pTexture->GetSurfaceLevel(0, &m_pSurface);
-    g_RStateMgr.m_pDevice->GetRenderTarget(0, &m_pSavedTarget);
-    g_RStateMgr.m_pDevice->GetDepthStencilSurface(&m_pSavedDepth);
+    // Not in the original (fix): every step is checked; a failure rolls back the flags and releases what was acquired.
+    HRESULT hr = m_pTexture->GetSurfaceLevel(0, &m_pSurface);
+    if (hr == D3D_OK)
+        hr = g_RStateMgr.m_pDevice->GetRenderTarget(0, &m_pSavedTarget);
+    if (hr == D3D_OK)
+        hr = g_RStateMgr.m_pDevice->GetDepthStencilSurface(&m_pSavedDepth);
 
     // Bind our own targets.
-    g_RStateMgr.m_pDevice->SetRenderTarget(0, m_pSurface);
-    g_RStateMgr.m_pDevice->SetDepthStencilSurface(m_pDepthSurface);
+    if (hr == D3D_OK)
+        hr = g_RStateMgr.m_pDevice->SetRenderTarget(0, m_pSurface);
+    if (hr == D3D_OK)
+        hr = g_RStateMgr.m_pDevice->SetDepthStencilSurface(m_pDepthSurface);
 
-    // BUG(CL-0985): no result above is checked and a failed BeginScene still returns 1 active.
-    // Begin the scene; clear only on signed-success.
-    if ((int)g_RStateMgr.m_pDevice->BeginScene() >= 0)
-        g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xFF000000, 1.0f, 0);
+    if (hr == D3D_OK)
+        hr = g_RStateMgr.m_pDevice->BeginScene();
 
+    if (hr != D3D_OK)
+    {
+        // Put the saved targets back when binding got that far, then drop every reference.
+        if (m_pSavedTarget || m_pSavedDepth)
+        {
+            g_RStateMgr.m_pDevice->SetRenderTarget(0, m_pSavedTarget);
+            g_RStateMgr.m_pDevice->SetDepthStencilSurface(m_pSavedDepth);
+        }
+        if (m_pSavedTarget) { m_pSavedTarget->Release(); m_pSavedTarget = 0; }
+        if (m_pSavedDepth)  { m_pSavedDepth->Release();  m_pSavedDepth  = 0; }
+        if (m_pSurface)     { m_pSurface->Release();     m_pSurface     = 0; }
+        m_blRendering   = 0;
+        m_blOldRendring = 0;
+        // The caller's scene was ended above: it goes on.
+        if (oldSceneState != 0)
+            g_RStateMgr.m_pDevice->BeginScene();
+        return 0;
+    }
+
+    g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xFF000000, 1.0f, 0);
     return 1;
 }
 
@@ -109,10 +135,9 @@ int CBufRender::EndRendering()
     if (!m_blRendering)
         return 0;
 
-    // BUG(CL-0985): a nonzero EndScene result exits before any restore/release (object stays
-    // active).
-    if (g_RStateMgr.m_pDevice->EndScene() != 0)
-        return 0;
+    // Not in the original (fix): a failed EndScene still restores the saved bindings and releases the references;
+    // only the return value reports the failure.
+    const int nEndResult = g_RStateMgr.m_pDevice->EndScene();
 
     // Restore the saved device target and depth.
     g_RStateMgr.m_pDevice->SetRenderTarget(0, m_pSavedTarget);
@@ -129,5 +154,5 @@ int CBufRender::EndRendering()
 
     m_blRendering   = 0;
     m_blOldRendring = 0;
-    return 1;
+    return nEndResult == 0 ? 1 : 0;
 }

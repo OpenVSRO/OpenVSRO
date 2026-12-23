@@ -192,7 +192,7 @@ LWString* CWorldMapGuideData::ReadEventGuide(LWString* pOutKey, CStringProcessW*
     pLine->ReadToken(&strToken, pSeparators, true, false);
     m_quest.strName = strToken;
 
-    m_quest.bFlag = (BYTE)pLine->ReadInt(NULL, true);               // BUG(CL-0989): truncated to 8 bits
+    m_quest.bFlag = pLine->ReadInt(NULL, true);                     // Not in the original (fix): not cut to a BYTE
 
     pLine->ReadToken(&strToken, pSeparators, true, false);
     if (CWorldMapGuideDataManager* pRecord = g_GlobalDataManager.FindNamedRecordAt1924(strToken))
