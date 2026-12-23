@@ -288,6 +288,12 @@ void RefPackageItem::ValidateCost(const RefPricePolicyOfItem& policy)
             DebugBreak();
         exit(0);
     }
+    // Not in the original (fix): a gift silk (4) or silk point (16) row of cost 0 is no price. The original
+    // registers it anyway, and the purchase (CGShop::CheckPayment, GPackageItem.cpp) then charges the
+    // silk price (device 2) from the gift silk / silk points first, so a silk purchase empties
+    // the gift silk while the own silk stays untouched.
+    if (policy.Cost == 0 && (policy.PaymentDevice == 4 || policy.PaymentDevice == 16))
+        return;
     for (int nCurrency = 0; nCurrency < REF_PRICE_CURRENCY_COUNT; ++nCurrency)
     {
         if ((1 << nCurrency) & policy.PaymentDevice)
