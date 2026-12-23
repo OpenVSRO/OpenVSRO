@@ -371,7 +371,7 @@ C_ASSERT(FIELD_OFFSET(COverlapJob_AutomatedPunishmentJob, m_str4) == 0x78);
 C_ASSERT(sizeof(COverlapJob_AutomatedPunishmentJob) == 0x98);
 
 // COverlapJob_QueryCharOwnedUser (0x44 bytes): 0x7409, the account of a character (0xB409).
-// COverlapJob_QueryUserByUserID (0x44 bytes): 0x7410, an account by name (also 0xB409).
+// COverlapJob_QueryUserByUserID (0x44 bytes): 0x7410, an account by name (0xB410).
 class COverlapJob_QueryCharOwnedUser : public ServerFramework::COverlapJob_Local
 {
 public:

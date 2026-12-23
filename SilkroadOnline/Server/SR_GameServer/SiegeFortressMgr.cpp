@@ -749,10 +749,10 @@ void CSiegeFortressMgr::GiveQuestSPToParty(CParty* pParty, DWORD dwFortressID, C
     }
 }
 
-// sub_631050: the kill of a victim with a quest type; the top attacker (or, when he is
-// offline, the killer) counts it, then every quest row of the type whose target count he has
-// reached gives its rewards (item 1, skill points 2; to his party when he has one) and a row that
-// does not accumulate starts his count again.
+// sub_631050: the kill of a victim with a quest type; it counts for the top attacker,
+// then every quest row of the type whose target count is reached gives its rewards (item 1, skill
+// points 2) to the top attacker, or to the killer when the top attacker is offline (to the party when
+// there is one), and a row that does not accumulate starts the top attacker's count again.
 void CSiegeFortressMgr::OnQuestKill(DWORD dwFortressID, CGObjChar* pAttacker, CGObjChar* pChar,
                                     int nQuestType)
 {
@@ -771,12 +771,12 @@ void CSiegeFortressMgr::OnQuestKill(DWORD dwFortressID, CGObjChar* pAttacker, CG
         BSAssertFail();
         return;
     }
-    // Use the same character for progress, reward and reset. The killer is the
-    // existing reward fallback when the top attacker has left the server.
+    // Not in the original (fix): the progress and its reset belong to the top attacker, online or not.
+    // The killer receives the rewards as the fallback when the top attacker has left the server.
     CGObjPC* pPC = CGame::FindPCByCharID(pTop->m_dwAttackerID);
     if (!pPC)
         pPC = (CGObjPC*)pAttacker;
-    DWORD dwCreditID = (DWORD)pPC->GetID64();
+    DWORD dwCreditID = pTop->m_dwAttackerID;
     sSiegeQuestPCStatus* pCount = AddQuestKill(dwCreditID, nQuestType);
     if (!pCount)
     {
