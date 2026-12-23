@@ -104,7 +104,7 @@ BOOL CGuildCommon::Initialize(CInstanceGuild* pRecord)
     int nResult = (int)llValue;
     if (nResult == -3)
         LogPrintf(0x2000001, "Failed to delete gp history. Unknown DB Error[%d]. GuildID[%d]",
-                  nResult, m_pRecord->ID);
+                  nExec, m_pRecord->ID);   // the exec result, as the original (0x44045b)
     if (nResult == -1)
         LogPrintf(0x2000001, "Failed to delete gp history. Not found guild[%d]", m_pRecord->ID);
     memset(szSql, 0, sizeof(szSql));

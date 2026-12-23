@@ -176,11 +176,9 @@ BOOL CRegionManagerBody::Load(IFileManager* pFileManager, const char* pszPath,
     CMapLoader* pLoader = CMapLoader::GetInstance();
     if (!pLoader->Initialize(pFileManager, pszPath))
         return FALSE;
-    if (!LoadEventZones(pLoader->m_pFileManager, bSkipRegionInfo))
-    {
-        pLoader->Clear();
-        return FALSE;
-    }
+    // The event zones are optional, as in the original 0x98A660, which ignores this result: a
+    // missing navmesh\objectstring.ifo leaves no zones.
+    LoadEventZones(pLoader->m_pFileManager, bSkipRegionInfo);
     return TRUE;
 }
 
@@ -1270,7 +1268,7 @@ void CRegionManagerBody::RegisterInstanceZone(CRTNavMeshTerrain* pTerrain, SNavM
         pObj->m_fY = pInst->m_vPos.y;
         pObj->m_fZ = pInst->m_vPos.z;
     }
-    // The float pi / 2 widened to double (1.570796370506287).
+    // The float pi / 2 widened to double (1.5707963705062866).
     pObj->m_fRadius = (float)(pInst->m_fYaw - EngineAngle::HalfPi + pInfo->m_fYaw);
     pObj->m_pInst = pInst;
     rm.m_mapZoneObject[*pstrName] = pObj;

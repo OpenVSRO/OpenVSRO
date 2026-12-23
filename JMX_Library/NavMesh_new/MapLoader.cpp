@@ -464,8 +464,19 @@ BOOL CMapLoader::FindNvmObject(SNvmObjEntry* pOut, DWORD dwID)
 
 BOOL CMapLoader::LoadDungeonInfo(HANDLE hSrc)
 {
+    // An empty dungeoninfo.txt is an empty list, as in the original 0x9A8B10 (no lines, no
+    // dungeons), and still goes through the objext.ifo check below; only an unreadable file fails.
     int nSize = 0;
-    char* pBuffer = ReadWholeFile(m_pFileManager, hSrc, &nSize);
+    char* pBuffer;
+    if (hSrc != INVALID_HANDLE_VALUE && m_pFileManager->GetFileSize(hSrc, NULL) == 0)
+    {
+        pBuffer = (char*)::operator new(1);
+        pBuffer[0] = 0;
+    }
+    else
+    {
+        pBuffer = ReadWholeFile(m_pFileManager, hSrc, &nSize);
+    }
     CNavTextReader reader;
     std::string strToken;
     STRING_SEPARATORS separators;
@@ -555,7 +566,7 @@ BOOL CMapLoader::InitDirectionTable()
 {
     for (int i = 0; i < 256; ++i)
     {
-        float fAngle = (float)((double)i * 0.02454360015690327);
+        float fAngle = (float)((double)i * 0.024543600156903267);
         m_afDir[i][0] = (float)cos((double)fAngle);
         m_afDir[i][1] = (float)-sin((double)fAngle);
     }

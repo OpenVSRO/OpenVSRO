@@ -582,13 +582,28 @@ LONG CServerApp::OnControlMsg(CMsg* pMsg)
         break;
 
     case SERVER_CONTROL_INIT_LOCAL_DATA:
+#ifdef JMX_FRAMEWORK_2011
         InitLocalData();
         g_dwSelfDivisionID = g_pSelfBody->byDivisionID;
         OnLocalDataInitialized();
         InitMonitorCounters();
-#ifdef JMX_FRAMEWORK_2011
         // AgentServer 0x430d20
         LogPrintf(0x2000001, "%s is initialized successfully", g_ServerGlobals.szServiceName);
+#else
+        {
+            // Not in the original: the 2005 / 2007 frameworks log nothing here (and ignore both
+            // results). Every module now reports in the fatal log whether its local data is
+            // ready, so a script starting the servers in order knows when to start the next one
+            // and when to stop waiting; the ready line is the 2011 framework's.
+            bool bLocalData = InitLocalData();
+            g_dwSelfDivisionID = g_pSelfBody->byDivisionID;
+            bool bInitialized = OnLocalDataInitialized();
+            InitMonitorCounters();
+            if (bLocalData && bInitialized)
+                LogPrintf(0x2000001, "%s is initialized successfully", g_ServerGlobals.szServiceName);
+            else
+                LogPrintf(0x2000001, "%s failed to initialize its local data", g_ServerGlobals.szServiceName);
+        }
 #endif
         break;
     }

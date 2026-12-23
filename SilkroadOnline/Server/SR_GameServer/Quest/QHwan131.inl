@@ -251,7 +251,7 @@ int CQHwan131<TQuest>::CheckRaise(DWORD_PTR dwPlayer, DWORD_PTR dwItem)
     placeSpawn.wRegionID = entry.wRegionID;
     placeSpawn.pos = entry.vPos;
     float fUnit = (float)((double)rand() / 32767.0);
-    float fAngle = (float)(fUnit * 6.283185482025146 + 0.0);
+    float fAngle = (float)(fUnit * 6.2831854820251465 + 0.0);
     fUnit = (float)((double)rand() / 32767.0);
     float fRadius = (float)(fUnit * 10.0 + 90.0);
     std::string strMob(s_pszHwan131Mob);

@@ -708,7 +708,7 @@ BYTE CGInterface::SetWindowReference(CGWnd* pWnd, BYTE byIndex)
 // 0x7787E0
 void CGInterface::ClearMessageBoxReference(CObj* pWnd)
 {
-    if ( pWnd->IsKindOf(&g_CIFMessageBoxRuntimeClass) )
+    if ( pWnd->IsKindOf(&g_CIFPracticeRuntimeClass) )
         m_pMessageBox = NULL;
 }
 
@@ -4858,12 +4858,12 @@ void CGInterface::UpdateFollowCamera()
 
     SGFXCamera& camera = g_pMainFrame->m_Camera;
     if ( m_nCameraMode == 1 )
-        camera.fYaw = (float)(1.570000052452087 - pPlayer->m_fYaw + 1.570796370506287);
+        camera.fYaw = (float)(1.5700000524520874 - pPlayer->m_fYaw + 1.5707963705062866);
 
     if ( camera.fPitch < 0.0f )
     {
         // a low camera: the zoom is limited to 40 .. 150 by the pitch
-        double fLimit = (1.0 - sin(1.570796370506287 * ((0.0 - camera.fPitch) / 0.8999999761581421))) * 110.0 + 40.0;
+        double fLimit = (1.0 - sin(1.5707963705062866 * ((0.0 - camera.fPitch) / 0.8999999761581421))) * 110.0 + 40.0;
         float fZoom = (float)fLimit;
         if ( m_fCameraZoom < fLimit && m_fCameraDistance < fZoom )
             fZoom = m_fCameraDistance;
@@ -4877,7 +4877,7 @@ void CGInterface::UpdateFollowCamera()
     float fModelHeight = pPlayer->m_fModelHeight;
     float fEyeHeight = pRide ? (float)(fModelHeight * 0.25) : (float)(fModelHeight - 3.799999952316284);
     float fZoom = m_by3F4 ? m_f3F8 : m_fCameraZoom;
-    float fLift = (float)((14.19999980926514 - fEyeHeight) / 140.0 * (fZoom - 150.0) + 14.19999980926514);
+    float fLift = (float)((14.199999809265137 - fEyeHeight) / 140.0 * (fZoom - 150.0) + 14.199999809265137);
     camera.vLookAt.x = m_f418 + fX;
     camera.vLookAt.y = m_f41C + fLift + fBaseHeight;
     camera.vLookAt.z = fZ;

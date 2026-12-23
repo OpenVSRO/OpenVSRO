@@ -856,7 +856,7 @@ void CPSCharacterCreateEurope::UpdateChildrenAndOrder()
     // The world camera turns slowly with the frame time.
     SGFXCamera& worldCamera = g_pMainFrame->m_Camera;
     worldCamera.fPitch    = 0.0f;
-    worldCamera.fYaw      = (float)((double)g_dwFrameTime / 30000.0 + 0.390955001115799);
+    worldCamera.fYaw      = (float)((double)g_dwFrameTime / 30000.0 + 0.39095500111579895);
     worldCamera.fRoll     = 0.0f;
     worldCamera.fDistance = 0.1f;
     g_World.UpdateWorld(&worldCamera);

@@ -28,7 +28,7 @@ struct SSiegeFortressRecord
     BYTE        byValue95;          // +95 column 10
     WORD        wValue96;           // +96 column 11
     DWORD       dwValue98;          // +98 column 12
-    LString     strText9C;          // +9C column 13 (ANSI)
+    LString     strText9C;          // +9C column 13 (ANSI, behind "icon\"): the flag icon
 
     // 0x750620: the row after the service column; returns dwID.
     DWORD ReadRecord(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators);

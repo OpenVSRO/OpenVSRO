@@ -2,6 +2,7 @@
 
 #include "gfx/gfxmainframe/StringProcessW.h"       // CStringProcessW (ReadInt / ReadToken)
 #include "gfx/gfxmainframe/StringSeparatorsW.h"    // STRING_SEPARATORS_W
+#include "client/RefDataString.h"                  // SetRefDataString
 #include "client/StringConvert.h"                  // WideToLString
 
 // 0x750620
@@ -24,7 +25,7 @@ DWORD SSiegeFortressRecord::ReadRecord(CStringProcessW* pLine, STRING_SEPARATORS
     wValue96 = (WORD)pLine->ReadInt(NULL, true);
     dwValue98 = pLine->ReadInt(NULL, true);
     pLine->ReadToken(&strToken, pSeparators, true, false);
-    strText9C = WideToLString(strToken);
+    SetRefDataString(&strText9C, WideToLString(strToken).c_str(), REFDATA_FOLDER_ICON);
     pLine->ReadToken(&strToken, pSeparators, true, false);
     strText20.assign(strToken, 0, LWString::npos);
     return dwID;

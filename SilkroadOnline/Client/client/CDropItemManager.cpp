@@ -12,6 +12,7 @@
 #include "TypeID.h"             // STypeID::IsGold (0x871DE0)
 #include "CIGIDObject.h"        // CIGIDObject::GetGidObject (0x9C3220)
 #include "CIItem.h"             // g_CIItemRuntimeClass, CIItem::m_dwPickerGID
+#include "CICCos.h"                             // g_CICCosRuntimeClass
 #include "NavPlaceMath.h"                // the free navigation helpers (0x9EC850 .. 0x9ED850)
 
 // ---- globals (addresses in comments; real pooled std::map, real pool) ----------------------------
@@ -276,6 +277,10 @@ bool CDropItemManager::UpdatePetPickup(int nDtMs)
         {
             if (pCosObj->m_wActiveStates & 0x400)
                 continue;   // 0x8AFC7E..0x8AFC8B: a suppressed live COS does not use the fallback
+            if (!pCosObj->IsExactKindOf(&g_CICCosRuntimeClass)
+                && !BSAssertDialog(250, "D:\\vss-od\\Silkroad\\Client\\client\\DropItemManager.cpp",
+                                   "pObj->IsSame( GFX_RUNTIME_CLASS(CICCos) )"))
+                __debugbreak();
             wRegion = pCosObj->m_movement.serverPos.place.wRegionID;
             pSearchPos = &pCosObj->m_movement.serverPos.place.x;
         }

@@ -990,7 +990,7 @@ BOOL CPFileManager::WriteRaw(const void* pBuffer, DWORD cb, DWORD* pcbWritten)
 
     *pcbWritten = cbDone;
     m_qwIoPos += cbDone;
-    if (m_qwFileSize <= m_qwIoPos)
+    if ((__int64)m_qwFileSize <= (__int64)m_qwIoPos)
         m_qwFileSize = m_qwIoPos;
     return TRUE;
 }

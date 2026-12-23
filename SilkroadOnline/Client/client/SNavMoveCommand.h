@@ -18,7 +18,7 @@ struct SNavMoveCommand
     // The heading word of the packets: fRadians in degrees, scaled to 0..65535 (inlined).
     static WORD AngleToWord(float fRadians)
     {
-        const float fDegrees = (float)(fRadians * 57.29578018188477);
+        const float fDegrees = (float)(fRadians * 57.295780181884766);
         return (WORD)(int)(fDegrees / 360.0 * 65535.0);
     }
 

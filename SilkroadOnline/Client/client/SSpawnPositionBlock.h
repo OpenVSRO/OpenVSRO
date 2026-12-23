@@ -19,9 +19,9 @@ struct SSpawnPositionBlock
     void Set(const D3DXVECTOR3* pPos, float fRadians)
     {
         if ( fRadians < 0.0f )
-            fRadians = (float)(fRadians + 6.283185482025146);
+            fRadians = (float)(fRadians + 6.2831854820251465);
         vPos = *pPos;
-        const float fDegrees = (float)(fRadians * 57.29578018188477);
+        const float fDegrees = (float)(fRadians * 57.295780181884766);
         wHeading = (WORD)(int)(fDegrees / 360.0 * 65535.0);
     }
 };

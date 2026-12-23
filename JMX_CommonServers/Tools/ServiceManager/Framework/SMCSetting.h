@@ -12,11 +12,13 @@
 
 // The values of one block of ServiceManager.cfg (key -> value).
 typedef std::map<std::string, std::string> SMCSettingValueMap;
-// Block name -> its values (the map objects are allocated by SetValue and never freed).
+// Block name -> its owned value map.
 typedef std::map<std::string, SMCSettingValueMap*> SMCSettingSectionMap;
 
 struct sSMCSetting
 {
+    ~sSMCSetting();
+
     // sub_45F1C0: stores the value under the block and key (an existing key keeps its value).
     void SetValue(const char* pszSection, const char* pszKey, const char* pszValue);
 

@@ -1465,7 +1465,7 @@ namespace
 {
 
 // (double)0.1f: the floor of a level state's chance is a tenth of its float base chance.
-const double SKILL_STATE_MIN_CHANCE_RATE = 0.1000000014901161;
+const double SKILL_STATE_MIN_CHANCE_RATE = 0.10000000149011612;
 
 // The tick interval of a state without 'puls'.
 const DWORD SKILL_STATE_DEFAULT_INTERVAL = 2000;
@@ -3197,7 +3197,7 @@ WORD CheckSkillPreEngageCondition_2(CGObjChar* pChar, Skill::sSkillPreEngageData
         if (*(const BYTE*)pReqc & 4)
         {
             double dCurHP = (double)pChar->GetCurHP();
-            if ((double)pChar->GetMaxHP() * 0.300000011920929 < dCurHP)
+            if ((double)pChar->GetMaxHP() * 0.30000001192092896 < dCurHP)
                 return 0x3036;
         }
         DWORD dwReqc = *Ptr(pSkill, SKILLPTR_reqc);

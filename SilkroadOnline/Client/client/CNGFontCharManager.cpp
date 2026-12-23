@@ -533,7 +533,7 @@ void CNGFontCharManager::DrawScaledGlyph(DWORD color, SNGFontChar* glyph, float 
     g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAOP, 1);
 
     // near unit scale -> point sampling, otherwise linear (min/mag filter)
-    if (fabs(scale - 1.0f) <= 0.1000000014901161)
+    if (fabs(scale - 1.0f) <= 0.10000000149011612)
     {
         g_RStateMgr.SetSamplerState(0, D3DSAMP_MINFILTER, 1);
         g_RStateMgr.SetSamplerState(0, D3DSAMP_MAGFILTER, 1);

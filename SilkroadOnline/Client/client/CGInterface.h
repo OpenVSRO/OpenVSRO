@@ -138,7 +138,7 @@ public:
     // 0x778A10: the chat module remembered in reference slot byIndex (1: the stall chat) appends pszText
     // in dwColor.
     void  AppendWindowRefChat(BYTE byIndex, const wchar_t* pszText, DWORD dwColor);
-    // 0x7787E0: forget the message box when pWnd is one (CObj::IsKindOf CIFMessageBox).
+    // 0x7787E0: forget the message box when pWnd is a practice box (CObj::IsKindOf CIFPractice).
     void  ClearMessageBoxReference(CObj* pWnd);
     // 0x779340: the pending item record becomes the item of the code name pszCodeName unless one is
     // pending or the name is empty; 1 when taken.

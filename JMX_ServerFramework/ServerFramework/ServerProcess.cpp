@@ -237,7 +237,13 @@ BOOL CServerProcessBase::PostTimerTick()
 {
     CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
     pMsg->SetOpcode(SERVER_MSG_TIMER_TICK);
-    return ((CTask*)m_pOwner)->m_pQueue->Push(pMsg);
+    if (!((CTask*)m_pOwner)->m_pQueue->Push(pMsg))
+    {
+        // Not in the original (fix): a message refused by a stopped queue returns to its pool.
+        g_pBSNet->ReleaseMsg(pMsg);
+        return FALSE;
+    }
+    return TRUE;
 }
 
 void CServerProcessBase::OnTimerTick(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*)

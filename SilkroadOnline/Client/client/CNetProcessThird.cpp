@@ -1433,9 +1433,11 @@ void CNetProcessThird::OnTrainingCampMemberBuffs(CMsgStreamBuffer* pMsg)
 // the mode tooltip of the under menu bar follow.
 void CNetProcessThird::OnFatigueTime(CMsgStreamBuffer* pMsg)
 {
-    // Function statics of the original (0xEEC004 / 0xEEC005, guard 0xEEC008).
-    static BYTE s_byStartHour = 0;
-    static BYTE s_byEndHour = 0;
+    // The hours are the function statics of 0x77BA50 (0xEEC004 / 0xEEC005, guard 0xEEC008), shared
+    // with CGInterface::GetFatigueThresholds, which the state board reads for the icon durations.
+    BYTE* pbyHours = CGInterface::GetFatigueThresholds();
+    BYTE& s_byStartHour = pbyHours[0];
+    BYTE& s_byEndHour = pbyHours[1];
 
     WORD wPlayTime = 0;
     BYTE byStartHour = 0;

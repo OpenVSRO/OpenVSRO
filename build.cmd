@@ -15,10 +15,12 @@ rem   build.cmd NO_UI=1 servers gameserver    servers without any window code, b
 rem   build.cmd tests                 the tests (tests\*.cpp), run with it
 rem   build.cmd clean                 deletes the output folder of the configuration
 rem
-rem Options are NAME=VALUE arguments (targets.py OPTIONS). tools\gen_ninja.py writes
-rem <output folder>\build.ninja from targets.py when it is missing or the options changed, and
-rem runs toolchain\ninja\ninja.exe on it; the build file writes itself again when targets.py
-rem changes.
+rem NAME=VALUE arguments are options of targets.py (FAST, OUT, DXSDK_LIB, CLIENT_RES,
+rem LAUNCHER_RES, CLIENT_UI_LANGUAGE, CLIENT_DEFAULT_LANGUAGE, SECURITY_CONSTANTS, DB_FETCH_SINGLE_ROW,
+rem OPENVSRO_RELEASE, CRASH_REPORT_URL, AGENT_XTRAP_DETECTION_OFF), the others are targets. tools\gen_ninja.py writes
+rem build\build.ninja (FAST=1: build\fast\build.ninja) from targets.py when it is missing or the
+rem options changed, and runs toolchain\ninja\ninja.exe on it; the build file writes itself again
+rem when targets.py changes. "clean" deletes the configuration's output folder.
 rem
 rem Needs the toolchain, toolchain\ninja (tools\setup.ps1 fetches it), Python on PATH and, for the
 rem client, DXSDK_LIB - toolchain\local.cmd sets that, and tools\setup.ps1 writes it.

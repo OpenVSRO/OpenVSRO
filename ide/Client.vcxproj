@@ -45,7 +45,7 @@
     <NMakeReBuildCommandLine>$(OpenVsroBuild) clean client</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\sro_client.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);SRO_CLIENT;CLIENT_UI_LANGUAGE_OVERRIDE=4;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);SRO_CLIENT;CLIENT_UI_LANGUAGE_OVERRIDE=4;CLIENT_DEFAULT_LANGUAGE=4;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl;$(RepoRoot)ThirdParty\DirectX\DX90\Include;$(RepoRoot)ThirdParty\libogg-1.1.3\include;$(RepoRoot)ThirdParty\libvorbis-1.2.0\include;$(RepoRoot)ThirdParty\jpeg-6b;$(RepoRoot)ThirdParty\zlib-1.1.4;$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\bin\sro_client.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
@@ -58,7 +58,7 @@
     <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean client</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\fast\bin\sro_client.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);OPENVSRO_FAST_BUILD;SRO_CLIENT;CLIENT_UI_LANGUAGE_OVERRIDE=4;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);OPENVSRO_FAST_BUILD;SRO_CLIENT;CLIENT_UI_LANGUAGE_OVERRIDE=4;CLIENT_DEFAULT_LANGUAGE=4;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\fast\stl;$(RepoRoot)ThirdParty\DirectX\DX90\Include;$(RepoRoot)ThirdParty\libogg-1.1.3\include;$(RepoRoot)ThirdParty\libvorbis-1.2.0\include;$(RepoRoot)ThirdParty\jpeg-6b;$(RepoRoot)ThirdParty\zlib-1.1.4;$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\sro_client.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>

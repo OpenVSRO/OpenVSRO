@@ -559,11 +559,8 @@ void CContentUserManager::WriteBillingUserList(CMassiveMsg* pMsg)
 
 void CContentUserManager::ResetPlayTimes()
 {
+    // The daily visits roll over at the first login of the new day (Register), as in the original.
     CSingleLockBS lock(&m_cs, TRUE);
-    SYSTEMTIME st;
-    GetLocalTime(&st);
-    // A login may already have rolled the visit set over before the midnight timer ran.
-    ResetDailyVisitorsIfNeeded(st);
     for (ContentUserMap::iterator it = m_mapUser.begin(); it != m_mapUser.end(); ++it)
         it->second->PlayTime.SetNow();
 }
@@ -630,17 +627,15 @@ int ContentUser_LoadFranchiseIPs()
     for (ContentUserIPMap::iterator it = pManager->m_mapIP.begin();
          it != pManager->m_mapIP.end(); ++it)
     {
+        // The capacity stays until the entry is released, as in the original.
         if (it->second->m_bFranchise)
-        {
-            // Existing users stay connected when the new limit is below occupancy.
-            it->second->m_nLimit = ContentUser_IsOfficialIP(it->first) ? -1 : g_nMaxUserPerIP;
             it->second->m_bFranchise = FALSE;
-        }
     }
     for (size_t i = 0; i < rows.size(); ++i)
     {
         const FRANCHISE_IP_ROW& entry = rows[i];
         CSingleIPContentUserMap* pMap = pManager->AddIP(entry.dwIP, TRUE);
+        // Existing users stay connected when the new capacity is below occupancy.
         pMap->m_nLimit = entry.nCapacity;
         pMap->m_bFranchise = TRUE;
     }

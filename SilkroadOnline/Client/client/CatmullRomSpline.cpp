@@ -14,8 +14,8 @@ namespace
     }
 
     // 2pi and pi as the floats the original compares and adds with.
-    const double kTwoPi = 6.283185482025146;
-    const double kPi    = 3.141592741012573;
+    const double kTwoPi = 6.2831854820251465;
+    const double kPi    = 3.1415927410125732;
 
     // Moves *pAngle by whole turns until it lies on the near side of *pPrevious: when the difference
     // is further than half a turn the angle is lowered to (or raised to) the previous one.

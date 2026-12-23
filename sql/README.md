@@ -8,8 +8,10 @@ binaries and with this rewrite. The file name says which database a script goes 
 Rules:
 
 - A procedure Joymax made is copied byte for byte from the official vSRO package. Nothing is
-  rewritten, with two exceptions: SQL-003 adds a view for a table that no official database has,
-  and SQL-005 changes one line of an official procedure that cannot work as shipped.
+  rewritten, with four exceptions: SQL-003 adds a view for a table that no official database has,
+  and SQL-005, SQL-007 and SQL-008 change one line of an official procedure that fails as shipped
+  (SQL-008: two declarations).
+- The scripts run on SQL Server 2008 and later (no `DROP ... IF EXISTS`).
 - Data is added only when the official package is missing it; the starting value is written down.
 
 | Script | Database | What it does |
@@ -18,3 +20,5 @@ Rules:
 | [SQL-002](SQL-002_account_WriteOutResetPlayTime.sql) | account | The one row of `_WriteOutResetPlayTime` (`LatestResetTime = 1`, "never reset"). The table ships empty, so the GlobalManager asserts when the FarmManager links, resets every user's play time on every start instead of once a day, and its daily `update` changes no row. |
 | [SQL-003](SQL-003_account_sr_member1.sql) | account | A view `sr_member1` (JID and account name over `TB_User`). `_RegisterPunishment` and `_UpdatePunishment` read the account name from it, and no vSRO database has it. Without it, an SMC punishment is recorded but never applied (no `_BlockedUser` row) and cannot be changed or lifted. |
 | [SQL-005](SQL-005_shard_SMC_EDIT_TRIJOB.sql) | shard | `_SMC_EDIT_TRIJOB` with `SELECT @CharID = CharID` instead of `SELECT CharID`. As shipped, `@CharID` stays NULL, so every Trijob edit from the SMC fails (-2). |
+| [SQL-007](SQL-007_shard_ClearCOSInvItems.sql) | shard | `_ClearCOSInvItems` with `SET NOCOUNT ON`. As shipped, deleting a pet or transport that holds an item without its `_ItemPool` row makes ODBC report `SQL_NO_DATA` for `_DeleteCharCOS`; the GameServer takes it as a query error and logs the player out, although the delete was committed. |
+| [SQL-008](SQL-008_shard_DeleteGPHistory.sql) | shard | `_DeleteGPHistory` with `@CurCount` as `int` (and the count converted to `VARCHAR(10)`). As shipped, the GP history of a guild is counted into a `TINYINT`: a guild with more than 255 history rows makes the procedure fail with an arithmetic overflow, and the ShardManager and the GameServer assert and do not load the guild. History is only trimmed when a guild loads. |

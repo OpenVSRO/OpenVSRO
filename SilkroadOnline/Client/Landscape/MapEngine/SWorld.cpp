@@ -310,7 +310,7 @@ namespace
     // texture: nStep / 96, squeezed to 1/1024 .. 1 - 1/1024.
     double RegionTextureCoordinate(int nStep)
     {
-        return (double)nStep * 0.25 * 0.04166666666666666 * 0.998046875 + 0.0009765625;
+        return (double)nStep * 0.25 * 0.041666666666666664 * 0.998046875 + 0.0009765625;
     }
 
     // The terrain grid: a region is 6x6 blocks of 320 units.

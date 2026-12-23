@@ -43,6 +43,18 @@
 // 0xD6A9F8
 CManager_D6A9F8* g_pRocTopManager = NULL;
 
+namespace
+{
+    // Destroyed after g_RocTopManager and its list, as in sub_649E30.
+    struct CRocTopManagerPointerReset
+    {
+        CRocTopManagerPointerReset() {}
+        ~CRocTopManagerPointerReset() { g_pRocTopManager = NULL; }
+    };
+
+    CRocTopManagerPointerReset s_RocTopManagerPointerReset;
+}
+
 // 0xD159D0 (dynamic initializer sub_649DA0, atexit destructor sub_649E30).
 CManager_D6A9F8 g_RocTopManager;
 

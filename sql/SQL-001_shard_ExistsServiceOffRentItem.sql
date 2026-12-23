@@ -5,7 +5,7 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-DROP PROCEDURE IF EXISTS [dbo].[_ExistsServiceOffRentItem]
+IF OBJECT_ID('dbo._ExistsServiceOffRentItem', 'P') IS NOT NULL DROP PROCEDURE [dbo].[_ExistsServiceOffRentItem]
 GO
 
 

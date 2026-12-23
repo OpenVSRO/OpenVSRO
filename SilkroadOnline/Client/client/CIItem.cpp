@@ -31,10 +31,19 @@ namespace
     const LString s_strGoldPileModel("res\\item\\etc\\drop_ch_money_ing.bsr");
     // 0xEC4F70: the mod set a firework shot activates on its model.
     const LString s_strFireworkSpray("firework_spray");
-    // 0xEC5000 / 0xEC501C: the small firework sounds (the other firework sounds of the same
-    // initializer, 0xEC4F90 .. 0xEC4FE4 and 0xEC5038, have no reader in the class).
-    const LString s_strSmallFireworkShot("prim\\snd\\firework\\smallfirework_shot.wav");
-    const LString s_strSmallFireworkExplosion("prim\\snd\\firework\\smallfirework_explosion.wav");
+    // 0xEC4F90: CIItem sound paths, in static initialization order.
+    const LString s_astrFireworkSounds[7] =
+    {
+        "prim\\snd\\firework\\firework_shot.wav",
+        "prim\\snd\\firework\\firework_explosion.wav",
+        "prim\\snd\\firework\\firework_spin.wav",
+        "prim\\snd\\firework\\firework_spray.wav",
+        "prim\\snd\\firework\\smallfirework_shot.wav",
+        "prim\\snd\\firework\\smallfirework_explosion.wav",
+        "prim\\snd\\firework\\campfire.wav",
+    };
+    const LString& s_strSmallFireworkShot = s_astrFireworkSounds[4];
+    const LString& s_strSmallFireworkExplosion = s_astrFireworkSounds[5];
 }
 
 // --- foreign globals (owned elsewhere; typed externs with their addresses) ---------------------------

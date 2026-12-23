@@ -143,7 +143,7 @@ namespace
         { L"ANI_HANDLOOF", 188 },
         { L"ANI_TROW", 189 },
         { L"ANI_SHOT", 191 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7140
@@ -151,7 +151,7 @@ namespace
     {
         { L"INVSRCALPHA", 6 },
         { L"ONE", 2 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7158
@@ -167,7 +167,7 @@ namespace
         { L"ACT_L", 7 },
         { L"DEACT", 8 },
         { L"S_RETURN", 9 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC71B0
@@ -177,7 +177,7 @@ namespace
         { L"false", 0 },
         { L"TRUE", 1 },
         { L"true", 1 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC71D8
@@ -187,7 +187,7 @@ namespace
         { L"NOR", 1 },
         { L"CRI", 2 },
         { L"HWAN", 4 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7200
@@ -196,7 +196,7 @@ namespace
         { L"none", 0 },
         { L"CHAR_BASE", 1 },
         { L"MOB_BASE", 2 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7220
@@ -209,7 +209,7 @@ namespace
         { L"RollR", 4 },
         { L"YawR", 5 },
         { L"PitchR", 6 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7260
@@ -218,7 +218,7 @@ namespace
         { L"none", 0 },
         { L"RT_FIXED", 1 },
         { L"RT_DUMMY", 2 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7280
@@ -236,7 +236,7 @@ namespace
         { L"AT_MOV_APIECE", 9 },
         { L"AT_MOV_SPLASH", 10 },
         { L"AT_MOV_PIERCE", 11 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC72E8
@@ -248,7 +248,7 @@ namespace
         { L"MOV_UPR", 3 },
         { L"MOV_ROUND", 4 },
         { L"MOV_HWAN", 5 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7320
@@ -259,14 +259,14 @@ namespace
         { L"efp", 2 },
         { L"wav", 3 },
         { L"ddj", 4 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7350
     const SEffectEnumNameW s_aLightTypeNames[] =
     {
         { L"POINT", 0 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7360
@@ -274,7 +274,7 @@ namespace
     {
         { L"none", 0 },
         { L"DEFFECT_FLASH", 1 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7378
@@ -295,7 +295,7 @@ namespace
         { L"SCT_MAT", 2048 },
         { L"SCT_CHAR_SCALE", 4096 },
         { L"SCT_EFFECT_SCALE", 8192 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC73F8
@@ -338,7 +338,7 @@ namespace
         { L"SYSTEM_FREEPVP_CHANGE_BLUE", 0x80000033 },
         { L"SYSTEM_FREEPVP_CHANGE_WHITE", 0x80000034 },
         { L"SYSTEM_FREEPVP_CHANGE_YELLOW", 0x80000035 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 
     // 0x00EC7528
@@ -348,7 +348,7 @@ namespace
         { "green", 1 },
         { "blue", 2 },
         { "red", 3 },
-        { NULL, 0 }
+        { NULL, 0xFFFFFFFF }
     };
 }
 

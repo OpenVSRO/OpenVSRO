@@ -25,21 +25,29 @@ enum
     CAS_GMCALL_USER_CHAT        = 3,
 };
 
-CGMCallManager* CGMCallManager::s_pInstance = NULL;    // 0x101143E0
+CGMCallManager* CGMCallManagerRegistration::s_pInstance = NULL;    // 0x101143E0
 
 static CGMCallManager g_GMCallManager;                  // 0x10114238
+
+CGMCallManagerRegistration::CGMCallManagerRegistration()
+{
+    s_pInstance = static_cast<CGMCallManager*>(this);
+}
+
+CGMCallManagerRegistration::~CGMCallManagerRegistration()
+{
+    s_pInstance = NULL;
+}
 
 // 0x10005190
 CGMCallManager::CGMCallManager()
 {
-    s_pInstance = this;
 }
 
 // 0x10005260
 CGMCallManager::~CGMCallManager()
 {
     Clear();
-    s_pInstance = NULL;
 }
 
 // 0x10002170

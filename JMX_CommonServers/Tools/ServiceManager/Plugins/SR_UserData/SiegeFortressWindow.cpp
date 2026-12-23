@@ -129,11 +129,15 @@ void CSiegeFortressWindow::ReadSiegeData(ServerFramework::CMassiveMsg* pMassive)
     UserDataRead(message, tax);
     // The shard manager writes the introduction and its modification permission here. The original
     // page does not read them, takes the rest of the answer from the wrong place and leaves its
-    // Introduction box (1193) empty.
+    // Introduction box (1193) empty. A fortress without a record has neither field
+    // (AQ_SiegeDataSelector::WriteFortressData sends the text below as its owner).
     std::string introduction;
-    BYTE modification;
-    UserDataReadText(message, introduction);
-    UserDataRead(message, modification);
+    if (owner != "(ERROR: !!!PATCH_WARNING!!!)")
+    {
+        BYTE modification;
+        UserDataReadText(message, introduction);
+        UserDataRead(message, modification);
+    }
     SetItemText(1099, owner.c_str());
     SetItemInt(1114, ratio, true);
     char number[64];

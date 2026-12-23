@@ -249,7 +249,7 @@ int CNavigationDeadreckon::ComputeApproachDirection()
         const float fSpeed = pMove->afSpeed[pMove->bRun] * fScale;
         double dLead = (float)(fScale * (fSpeed * 500.0 / 1000.0));
         if ( fDist > dLead )
-            dLead = (float)(fDist * 1.799999952316284);
+            dLead = (float)(fDist * 1.7999999523162842);
         // Aim at the point dLead ahead of the walk, seen from the server position.
         vSteer.x = (float)(vWalk.x * dLead) + fOwnerX - vServer.x;
         vSteer.y = (float)(vWalk.y * dLead) + 0.0f - vServer.y;

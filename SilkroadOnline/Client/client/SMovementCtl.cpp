@@ -40,6 +40,10 @@ namespace
     // The CGInterface timer killed when a heading move of the local player restarts.
     const DWORD  kInterfaceTurnTimer = 7;
 
+    // Not in the original (fix): within this distance an owner that passes its destination along its
+    // walking direction counts as arrived (AdvanceMovement).
+    const float  kArrivalPassRange = 5.0f;
+
     float Dot(const Vector3& a, const Vector3& b)
     {
         return a.y * b.y + a.x * b.x + a.z * b.z;
@@ -432,15 +436,18 @@ int SMovementCtl::AdvanceMovement(float fDistance)
 
     int bArrived = 0;
     float fStep = fSpeedScale * fDistance;
+    Vector3 vToDest;
     if (byMode == MODE_TO_POSITION)
     {
         NavPlace ownerPlace = pOwner->GetCurrentPlace();
-        float fRest = ComputeRegionDistanceXZ(&ownerPlace, &destPos.place, NULL);
-        if (fStep >= fRest)
-        {
+        float fRest = ComputeRegionDistanceXZ(&ownerPlace, &destPos.place, &vToDest);
+        // Not in the original (fix): the owner also arrives once a step reaches or passes the
+        // destination along its walking direction. The original's straight-line test alone misses
+        // a destination the float-rounded path passes beside (see StepMovement and
+        // docs/hotfixes/client-movement-arrival.md); the arrival then lands on the destination.
+        // Only near it: a steering owner may face away from a destination that is still far.
+        if (fStep >= fRest || (fRest < kArrivalPassRange && !(fStep < Dot(vToDest, vDirection))))
             bArrived = 1;
-            fStep = fRest;
-        }
     }
 
     // The next place along the facing direction; the move check fills its cell. (w0A is left
@@ -450,9 +457,18 @@ int SMovementCtl::AdvanceMovement(float fDistance)
     next.dw04      = 0;
     next.wRegionID = pOwner->m_wRegionId;
     next.w0A       = 0;
-    next.x         = pOwner->m_vLocalPos.x + vDirection.x * fStep;
-    next.y         = pOwner->m_vLocalPos.y + vDirection.y * fStep;
-    next.z         = pOwner->m_vLocalPos.z + vDirection.z * fStep;
+    if (bArrived)
+    {
+        next.x = pOwner->m_vLocalPos.x + vToDest.x;
+        next.y = pOwner->m_vLocalPos.y + vDirection.y * fStep;
+        next.z = pOwner->m_vLocalPos.z + vToDest.z;
+    }
+    else
+    {
+        next.x = pOwner->m_vLocalPos.x + vDirection.x * fStep;
+        next.y = pOwner->m_vLocalPos.y + vDirection.y * fStep;
+        next.z = pOwner->m_vLocalPos.z + vDirection.z * fStep;
+    }
 
     // The check starts from the server position's cell, not from the owner's (exact).
     DWORD dwResult = g_pRegionManager->ResolveMove(IsDrivenByLocalPlayer(), 1, &serverPos.place, &next,
@@ -560,15 +576,22 @@ int SMovementCtl::StepMovement()
     float fSpeed = (0.0f == pOwner->m_fUnknown444) ? afSpeed[bRun] * fSpeedScale : pOwner->m_fUnknown444;
     float fStep  = fSpeed * g_fElapsedTime;
     int bArrived = 0;
+    // Not in the original (fix): a move to a position is computed back from the destination
+    // instead of adding fStep to the last place. The original adds a small step every frame and
+    // arrives only when one step reaches the remaining straight-line distance. With the large
+    // absolute coordinates of a dungeon (x/z up to ~20000, float32 resolution 0.001-0.002) and a
+    // high frame rate (0.1-unit steps) the float rounding of every addition has the same sign,
+    // the path drifts 0.2-0.5 units beside the destination, no single step reaches it, and the
+    // server position runs on until the next correction snaps the owner away and back
+    // (docs/hotfixes/client-movement-arrival.md).
+    Vector3 vToDest;
+    float fAhead = 0.0f;
     if (byMode == MODE_TO_POSITION)
     {
-        Vector3 vDelta;
-        float fRest = ComputeRegionDistanceXZ(&serverPos.place, &serverDest.place, &vDelta);
-        if (!(fStep < fRest))
-        {
+        ComputeRegionDistanceXZ(&serverPos.place, &serverDest.place, &vToDest);
+        fAhead = Dot(vToDest, vServerDir);   // what is left along the walking direction
+        if (!(fStep < fAhead))
             bArrived = 1;
-            fStep = fRest;
-        }
     }
     if (bArrived)
     {
@@ -583,9 +606,21 @@ int SMovementCtl::StepMovement()
     next.dw04      = 0;
     next.wRegionID = serverPos.place.wRegionID;
     next.w0A       = 0;
-    next.x         = serverPos.place.x + vServerDir.x * fStep;
-    next.y         = serverPos.place.y + vServerDir.y * fStep;
-    next.z         = serverPos.place.z + vServerDir.z * fStep;
+    if (byMode == MODE_TO_POSITION || bArrived)
+    {
+        // The destination in this place's region frame, minus what is still to walk: no error
+        // accumulates, and an arrival lands exactly on the destination.
+        float fLeft = bArrived ? 0.0f : fAhead - fStep;
+        next.x = serverPos.place.x + vToDest.x - vServerDir.x * fLeft;
+        next.y = serverPos.place.y + vServerDir.y * fStep;
+        next.z = serverPos.place.z + vToDest.z - vServerDir.z * fLeft;
+    }
+    else
+    {
+        next.x = serverPos.place.x + vServerDir.x * fStep;
+        next.y = serverPos.place.y + vServerDir.y * fStep;
+        next.z = serverPos.place.z + vServerDir.z * fStep;
+    }
 
     DWORD dwResult = g_pRegionManager->ResolveMove(IsDrivenByLocalPlayer(), 1, &serverPos.place, &next,
                                                    NULL, AsMoveObject(pOwner));

@@ -85,6 +85,11 @@ OPTIONS = {
     # default; CLIENT_UI_LANGUAGE= (empty) keeps the language of the client settings, like the
     # original. Only the text column changes, not the runtime / protocol language.
     'CLIENT_UI_LANGUAGE': '4',
+    # Not in the original: the type.txt language (CGame::LoadStartupOptions) when type.txt names
+    # none the client knows (the stock vSRO "Vietnam"), 4 = English by default: its word wrap and
+    # login flags instead of the zero-initialised Korean ones. A known name still wins.
+    # CLIENT_DEFAULT_LANGUAGE= (empty) keeps the original. See docs\hotfixes\client-language.md.
+    'CLIENT_DEFAULT_LANGUAGE': '4',
     # The Lib folder of a DirectX 9 SDK with the static d3dx9.lib (Summer 2004 or older) for the
     # client link (ThirdParty\DirectX\DX90\README.txt); the repository has no DirectX libraries.
     'DXSDK_LIB': None,
@@ -906,6 +911,8 @@ def describe(b, o):
               ['/I' + DX_INC]
     if o.CLIENT_UI_LANGUAGE:
         CL_DEFS.append('/DCLIENT_UI_LANGUAGE_OVERRIDE=' + o.CLIENT_UI_LANGUAGE)
+    if o.CLIENT_DEFAULT_LANGUAGE:
+        CL_DEFS.append('/DCLIENT_DEFAULT_LANGUAGE=' + o.CLIENT_DEFAULT_LANGUAGE)
     # zlib 1.1.4 headers for Common\Framework\FileTransMgrFM.cpp (uncompress); the library
     # objects are the launcher's (LN_ZLIB), linked when the client exe is.
     CL_DEFS += CL_VORBIS_INC + CL_JPEG_INC + ['/IThirdParty\\zlib-1.1.4']

@@ -3,6 +3,13 @@
 // 0x4ED1C0 (dynamic initializer sub_4217C0)
 sSMCSetting g_SMCSetting;
 
+// 0x45EFE0
+sSMCSetting::~sSMCSetting()
+{
+    for (SMCSettingSectionMap::iterator it = mapSection.begin(); it != mapSection.end(); ++it)
+        delete it->second;
+}
+
 // 0x45F1C0
 void sSMCSetting::SetValue(const char* pszSection, const char* pszKey, const char* pszValue)
 {

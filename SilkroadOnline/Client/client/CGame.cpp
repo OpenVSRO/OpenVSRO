@@ -1578,6 +1578,18 @@ namespace
         { "Arabic",   11, true,  false, true  },
     };
 
+    // The assignments of a matched Language name; the flags are only cleared, never set.
+    void ApplyLanguage(SClientSettings& settings, const SLanguageName& language)
+    {
+        settings.dwLanguage = language.dwLanguage;
+        if ( language.bClearOption12C )
+            settings.by12C = 0;
+        if ( language.bClearOption12E )
+            settings.byLoginOption12E = 0;
+        if ( language.bClearOption129 )
+            settings.byLoginOption129 = 0;
+    }
+
     // The data tables of LoadGameData: path format (after the media path), data type and the
     // file-list flag of CGlobalDataManager::LoadData.
     struct SDataTableFile
@@ -1959,6 +1971,7 @@ void CGame::LoadStartupOptions()
 
     // type.txt of Media.pk2: Language, GameType, GameGuard, MarkFTPAddr, MarkFTPPath. Each key test
     // reads the current token, which a matched key has replaced by its value.
+    bool bLanguageMatched = false;   // Not in the original: for CLIENT_DEFAULT_LANGUAGE below
     if ( char* pszText = ReadPackTextFile(m_pMediaFM, "type.txt", &dwSize) )
     {
         CStringLineReader reader(TRUE, TRUE);
@@ -1977,13 +1990,8 @@ void CGame::LoadStartupOptions()
                     const SLanguageName& language = kLanguageNames[i];
                     if ( strcmp(language.pszName, strToken.c_str()) )
                         continue;
-                    m_settings.dwLanguage = language.dwLanguage;
-                    if ( language.bClearOption12C )
-                        m_settings.by12C = 0;
-                    if ( language.bClearOption12E )
-                        m_settings.byLoginOption12E = 0;
-                    if ( language.bClearOption129 )
-                        m_settings.byLoginOption129 = 0;
+                    ApplyLanguage(m_settings, language);
+                    bLanguageMatched = true;
                 }
             }
             if ( IsTypeFileKey(strToken, "GameType") )
@@ -2024,6 +2032,22 @@ void CGame::LoadStartupOptions()
         }
         free(pszText);   // operator new is malloc in this CRT
     }
+#if defined(CLIENT_DEFAULT_LANGUAGE)
+    // Not in the original: CLIENT_DEFAULT_LANGUAGE (targets.py, 4 = English by default). When
+    // type.txt has no Language line or a name the table does not know (the stock vSRO "Vietnam"),
+    // the original keeps the zero-initialised language 0 (Korean) and its flags, so text wraps
+    // inside words (by12C). Here the table entry of that language applies instead. A known name
+    // still wins, and the runtime language stays 5 (WinMain), so no packet changes.
+    // See docs/hotfixes/client-language.md.
+    if ( !bLanguageMatched )
+    {
+        for ( size_t i = 0; i < sizeof(kLanguageNames) / sizeof(kLanguageNames[0]); ++i )
+        {
+            if ( kLanguageNames[i].dwLanguage == CLIENT_DEFAULT_LANGUAGE )
+                ApplyLanguage(m_settings, kLanguageNames[i]);
+        }
+    }
+#endif
 
     // config\define.txt: <name> <value> lines into m_mapDefineValues; a value of 0 becomes 1 (the
     // original logs "%s Value 0 => 1" through a debug print that is empty in this client).

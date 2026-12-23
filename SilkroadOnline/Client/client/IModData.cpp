@@ -55,12 +55,16 @@ int IModData::Serialize(SModDataArchive* ar)
     if ( (unsigned int)(ar->cursor + 1) > (unsigned int)ar->end ) AsArchive(ar)->Flush();
     *ar->cursor = (int)m_word5;               ar->cursor += 1;
 
-    unsigned char* bytes = (unsigned char*)ar->cursor;
-    bytes[0] = m_byte1;
-    bytes[1] = m_byte2;
-    bytes[2] = m_byte3;
-    bytes[3] = m_byte4;
-    ar->cursor = (int*)(bytes + 4);
+    // The four bytes one at a time, each after its own buffer check (0xC5C1F8..0xC5C28B).
+    const unsigned char abBytes[4] = { (unsigned char)m_byte1, (unsigned char)m_byte2,
+                                       (unsigned char)m_byte3, (unsigned char)m_byte4 };
+    for ( int i = 0; i < 4; ++i )
+    {
+        if ( (unsigned int)ar->cursor + 1 > (unsigned int)ar->end ) AsArchive(ar)->Flush();
+        unsigned char* p = (unsigned char*)ar->cursor;
+        *p = abBytes[i];
+        ar->cursor = (int*)(p + 1);
+    }
     return (int)ar;
 }
 

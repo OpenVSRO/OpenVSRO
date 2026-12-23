@@ -7,8 +7,8 @@
 namespace
 {
     // 2pi and pi as the floats the original compares and subtracts with.
-    const double kTwoPi = 6.283185482025146;
-    const double kPi    = 3.141592741012573;
+    const double kTwoPi = 6.2831854820251465;
+    const double kPi    = 3.1415927410125732;
 
     // The angle brought into 0..2pi (the quotient is truncated, one less for a negative angle).
     float WrapAngle(float fAngle)

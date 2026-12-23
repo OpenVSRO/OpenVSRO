@@ -19,7 +19,20 @@ typedef std::map<DWORD, CGMCallDlg*> GMCallDlgMap;
 // registered (by the session of the division manager). The process page and the direct GM call
 // page invite a user (Invite, 0x7416 {0}); the answers 0xB416 and the notifications 0x3417 open,
 // feed and close the dialogs; when a session ends its chat is saved (0x7418).
-class CGMCallManager
+class CGMCallManager;
+
+// Its lifetime encloses the two maps. The base has no instance fields.
+class CGMCallManagerRegistration
+{
+protected:
+    CGMCallManagerRegistration();
+    ~CGMCallManagerRegistration();
+
+public:
+    static CGMCallManager* s_pInstance;     // 0x101143E0
+};
+
+class CGMCallManager : public CGMCallManagerRegistration
 {
 public:
     // 0x10005190 (the dynamic initializer of the static object): keeps itself in s_pInstance.
@@ -63,8 +76,6 @@ public:
 public:
     GMCallDlgMap    m_mapSession;   // +0   registered, by session
     GMCallDlgMap    m_mapWaiting;   // +C   waiting for the user, by JID
-
-    static CGMCallManager* s_pInstance;     // 0x101143E0
 };
 
 C_ASSERT(FIELD_OFFSET(CGMCallManager, m_mapWaiting) == 0xC);

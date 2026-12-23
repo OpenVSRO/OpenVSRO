@@ -577,7 +577,7 @@ void CPrimSound::Compute3DPan(float* pSelf, float* pListenerPos, int* pOutRange,
     *pOutPan = (DWORD)abs((int)(panValue / cam[13] * 10000.0f));
     // 0x45C590 (Vector3::Angle, receiver cam + 9: the camera's direction vector).
     Vector3 probe = { dx, dy, dz };
-    if (Vector3::Angle(reinterpret_cast<const Vector3*>(&cam[9]), &probe) < 1.570796370506287)
+    if (Vector3::Angle(reinterpret_cast<const Vector3*>(&cam[9]), &probe) < 1.5707963705062866)
         *pOutPan = (DWORD)(-(int)*pOutPan);
 }
 

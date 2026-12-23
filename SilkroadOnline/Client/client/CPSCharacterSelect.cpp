@@ -724,14 +724,14 @@ void CPSCharacterSelect::SetSelectedCharacter(BYTE bEnter)
         if ( pInfo->m_entry.bDeleting )
             dHeight = pInfo->GetBodyScale() * 8.5 - 30.0;
         else
-            dHeight = pInfo->GetBodyScale() * 15.0 - 28.77917289733887;
+            dHeight = pInfo->GetBodyScale() * 15.0 - 28.779172897338867;
     }
     else
     {
         if ( pInfo->m_entry.bDeleting )
             dHeight = pInfo->GetBodyScale() * 9.0 - 29.0;
         else
-            dHeight = pInfo->GetBodyScale() * 16.0 - 28.77917289733887;
+            dHeight = pInfo->GetBodyScale() * 16.0 - 28.779172897338867;
     }
     vPosition.y = (float)dHeight;
     float fSeconds = (float)(2.0 / (double)(2 - bEnter));

@@ -91,7 +91,7 @@ namespace
 
     // The projected camera: the matrix columns' halves and the yaw offset of the facing rotation.
     const double kHalf   = 0.5;
-    const double kHalfPi = 1.570796370506287;
+    const double kHalfPi = 1.5707963705062866;
 
     // The overlay quad: FVF XYZRHW, 16 bytes.
     struct SOverlayVertex

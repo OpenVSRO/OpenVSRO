@@ -69,7 +69,7 @@ void SGFontChar::Draw(float x, float y, DWORD dwColor, int bShadow, float fScale
     g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
 
     // Point sampling near the unit scale, linear otherwise.
-    if ( fabs(fScale - 1.0f) <= 0.1000000014901161 )
+    if ( fabs(fScale - 1.0f) <= 0.10000000149011612 )
     {
         g_RStateMgr.SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
         g_RStateMgr.SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);

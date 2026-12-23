@@ -990,7 +990,7 @@ namespace
 
     float DegreesToRadians(double fDegrees)
     {
-        return (float)(fDegrees / 360.0 * 6.283185482025146);
+        return (float)(fDegrees / 360.0 * 6.2831854820251465);
     }
 
     // The comma between two numbers of a column (asserted; the original has both spellings of the

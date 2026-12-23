@@ -54,9 +54,9 @@ namespace
 // 0x9C4060
 float AngleMinusHalfPiNormalized(float fRadians)
 {
-    float fAngle = (float)(fRadians - 1.570796370506287);
+    float fAngle = (float)(fRadians - 1.5707963705062866);
     while ( fAngle < 0.0f )
-        fAngle = (float)(fAngle + 6.283185482025146);
+        fAngle = (float)(fAngle + 6.2831854820251465);
     return fAngle;
 }
 

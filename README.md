@@ -18,7 +18,8 @@ between the two, and how it was checked, is in [docs/MODERNIZE.md](docs/MODERNIZ
 | `JMX_CommonServers/` | Server applications: GatewayServer, DownloadServer, MachineManager, FarmManager (`build.cmd gateway download machine farm`). FarmManager is built on the older 2007 framework, see [its README](JMX_CommonServers/FarmManager/README.md) |
 | `docs/address-map.tsv` | Original function address and IDA name for every ported function |
 | `docs/original-bugs/` | Bugs found in the originals; reproduced on purpose and marked `BUG(<ID>)` in the code |
-| `toolchain/test/` | Smoke test: `hello.cpp` reports the compiler (`_MSC_VER` 1950 or later, 1400 with VC++ 2005) |
+| `docs/hotfixes/` | Deliberate deviations from the originals, with the binary evidence behind each one |
+| `toolchain/test/` | Smoke test: `hello.cpp` must report `_MSC_FULL_VER=140050727` |
 
 ## Build
 
@@ -70,6 +71,23 @@ The original source paths survive in assert strings (`D:\WORK2005\JMX_Library\BS
 `D:\WORK2005\JMX_ServerFramework\ServerFramework\...`, `D:\WORK2005\JMX_CommonServers\<Server>\...`);
 the repo follows that layout. Where a file name is not recorded (the network library is only known
 from the `IBSNet` interface), the name is a guess.
+
+### Client language
+
+The client's language comes from `type.txt` in `Media.pk2` (`Language = "..."`). The stock vSRO
+file says `"Vietnam"`, a name the shipped 1.188 client no longer recognises (its Vietnam branch
+is patched dead). The original therefore keeps the Korean defaults, and text breaks lines
+inside words. Two build options of `targets.py`, neither in the original, handle this:
+
+| Option | Default | Effect |
+|---|---|---|
+| `CLIENT_UI_LANGUAGE` | `4` (English) | The text column of the text tables. Only the texts change. |
+| `CLIENT_DEFAULT_LANGUAGE` | `4` (English) | The language whose word wrap and login flags apply when `type.txt` names no known language. A known name still wins. |
+
+An empty value (`CLIENT_DEFAULT_LANGUAGE=`) builds the original behaviour. Neither option
+changes what the client sends to the server. The client always runs as language 5 after
+startup (`WinMain`), and the language never appears in a packet. Details, addresses and the
+checks behind this are in [docs/hotfixes/client-language.md](docs/hotfixes/client-language.md).
 
 ## Toolchain
 
