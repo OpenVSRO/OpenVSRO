@@ -375,7 +375,7 @@ public:
     int SelectByKey(int nConn, CDBRecordList* pList, int nTemplate, int nArgs, ...);
     // 0x4785a0: m_strCount formatted with the key values; the count, 0 on failure.
     DWORD CountByKey(int nConn, int nArgs, ...);
-    // 0x4786e0: delete by key (DBTABLE_DELETE). See DB-005.
+    // 0x4786e0: delete by key (DBTABLE_DELETE).
     int DeleteByKey(int nConn, int nArgs, ...);
     // CDBTable_ColumnCountEquals (0x476810).
     BOOL CheckKeyArgCount(int nArgs);

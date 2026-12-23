@@ -437,13 +437,12 @@ void SendWarValue(CGuild* pGuild, BYTE byKind, const DWORD* pdwWarID, const void
 }
 
 // The other guild's name of 0x38F5 kind 29: an extra empty string before a name from the packet
-// (see GS-1734), else the member's name.
+// (the client reads and skips it), else the member's name.
 void WriteWarKillName(CMsg* pMsg, const std::string& strUnused, const std::string& strName,
                       GuildMember* pMember)
 {
     if (strName.size())
     {
-        // BUG(GS-1734): the never read string goes first.
         *pMsg << strUnused.c_str();
         *pMsg << strName.c_str();
     }

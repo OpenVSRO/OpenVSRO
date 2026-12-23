@@ -740,7 +740,7 @@ bool ReadItemEdit(CCharDataEditor* pEditor, CMsg* pMsg, CDE_TEXT& text)
     }
     if (byOp == 3 || byOp == 2)
     {
-        // SM-341: the row must refer to the owner checked above.
+        // The row must refer to the owner checked above.
         CDE_ITEM item = { 0 };
         *pMsg >> item;
         if (!memchr(item.szOwner, 0, sizeof(item.szOwner)) ||

@@ -394,7 +394,7 @@ public:
     // sub_5CB430 (__fastcall manager, packet): war ID, points, the killer's guild, CharID and name,
     // the victim's guild, CharID and name: the war's point gain of the killer's side, the
     // killer's contribution and kill count, the victim's death count; 0x38F5 {29, 1, ...} to the
-    // killer's guild, {29, 2, ...} to the victim's. BUG(GS-1734): a name from the packet is
+    // killer's guild, {29, 2, ...} to the victim's. A name from the packet is
     // preceded by an extra empty string.
     void OnGuildWarKill(CMsg* pMsg);
     // sub_5CB9A0 (packet in eax, manager pushed): (the guild war table asserted) guild ID,

@@ -48,7 +48,7 @@ bool CMachineManagerMainProcess::CloseOrTerminateProcess(const char* pszName)
     HANDLE hProcess = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE, dwProcessID);
     if (!hProcess)
         return false;
-    // MM-003: a NULL window posts to our own thread. Preserve the normal grace period.
+    // A NULL window posts to our own thread. Preserve the normal grace period.
     if (hWnd)
         PostMessageA(hWnd, WM_CLOSE, 0, 0);
     DWORD dwTimeout = 15000;

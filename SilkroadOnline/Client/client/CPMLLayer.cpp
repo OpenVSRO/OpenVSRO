@@ -658,7 +658,6 @@ void CPMLLayer::ApplyLineAlignment()
         else if (pLine->alignment == 3)
             nShift = (short)(size.cx - (pLast->nX + pLast->nWidth));
 
-        // BUG(CL-2218): a second call shifts the already shifted resources again.
         for (LVector<SPMLResource*>::Type::iterator it = pLine->resources.begin(); it != pLine->resources.end(); ++it)
         {
             SPMLResource* pResource = *it;

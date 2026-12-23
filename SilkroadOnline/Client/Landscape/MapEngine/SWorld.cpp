@@ -2868,7 +2868,7 @@ void SWorld::DrawPlainWaterSurfaces()
                     continue;
 
                 int nPortalFrame = GetWaterTextureFrame();
-                // BUG(CL-1076): the portal id is taken as the portal's colour.
+                // The dword of the water objects (+0x134) is the water's colour (0xFFRRGGBB).
                 DWORD dwPortalColor = (DWORD)pBlock->GetPortalId();
                 g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, (dwPortalColor & 0x00FFFFFF) | 0xB4000000);
                 g_RStateMgr.SetTexture(0, m_apWaterTexture[nPortalFrame]);

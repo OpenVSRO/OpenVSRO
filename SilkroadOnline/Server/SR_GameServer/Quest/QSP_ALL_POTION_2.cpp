@@ -501,7 +501,7 @@ int CQSP_ALL_POTION_2::LoadReward(DWORD dwQuestID, CQSP_ALL_POTION_2* pQuest)
     return LoadRewardGroups(dwQuestID, pQuest->m_pReward, true);
 }
 
-// GS-3712: page 4 exchanges group 0, explicitly included by LoadReward.
+// Page 4 exchanges group 0, explicitly included by LoadReward.
 int CQSP_ALL_POTION_2::ExchangeGroupItems(IGObj* pPlayer)
 {
     if (!m_pReward)

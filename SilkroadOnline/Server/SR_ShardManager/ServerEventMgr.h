@@ -33,7 +33,7 @@ enum
     SERVER_EVENT_MSG_REWARD_PROGRESS = 9,
 };
 
-// SM-137: the earliest deadline must be on top because ProcessDelayJobs stops
+// The earliest deadline must be on top because ProcessDelayJobs stops
 // at the first job that is not due. Use the same calculation as IsDue.
 struct ServerEventDelayJobGreater
 {

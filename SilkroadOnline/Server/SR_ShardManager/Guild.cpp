@@ -1156,7 +1156,7 @@ void CGuildManager::OnLevelUpGuild(CMsg* pMsg)
         return;
     }
     SendLevelUpResult(dwGuildID, pGuild->GetLevel(), pGuild->m_pRecord->GatheredSP);
-    // SM-200: the stored master character ID also works when the master is offline.
+    // The stored master character ID also works when the master is offline.
     // The level change has committed, so a missing history row cannot undo its result.
     if (pGuild->m_pMasterRecord &&
         AddGPHistoryForCharacter(pGuild, pGuild->m_pMasterRecord->CharID,

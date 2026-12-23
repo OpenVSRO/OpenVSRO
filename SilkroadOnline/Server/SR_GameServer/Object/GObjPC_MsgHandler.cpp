@@ -2054,7 +2054,7 @@ void CGObjPC::OnSkippedReq70ED(CMsg* pMsg)
 }
 
 // sub_518080 (__thiscall player): the 0x7303 request goes to the shard manager (0xBC00 relay).
-// BUG(GS-878): the relay carries the opcode 0xB302 (the answer of 0x7302), not 0xB303.
+// The relay carries the opcode 0xB302, as in the original.
 void CGObjPC::OnMessengerRelayReq(CMsg* pMsg)
 {
     GetSingleton_CGame();

@@ -28,9 +28,9 @@ ModDataTexAni::ModDataTexAni()
     m_animParam3 = 1;
     m_animParam4 = 1;
 
-    // BUG(CL-0986): the original zeroes the matrix, writes an identity diagonal, then zeroes the same
-    // 64 bytes again - so the identity is immediately overwritten and the matrix is left all zeros.
-    // Reproduced faithfully (final state is the zero matrix).
+    // The original zeroes the matrix, writes an identity diagonal, then zeroes the same
+    // 64 bytes again - so the identity is a dead store. Zero is the right default: the fields are scroll
+    // velocities (CRTModTexAni::ScrollMatrix 0xC82830 adds them times the elapsed time).
     memset(m_texMatrix, 0, sizeof(m_texMatrix));
     m_texMatrix[15] = 1.0f;
     m_texMatrix[10] = 1.0f;
