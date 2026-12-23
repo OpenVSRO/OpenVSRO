@@ -181,7 +181,9 @@
 #include "CNIFHostileGuild.h"
 #include "CNIFLetter.h"                         // the letter window (OnTimer 25)
 #include "CIFSlotWithHelp.h"                    // the pending sale slot (HandleMessageBoxResult)
+#ifdef CLIENT_AUTO_SKILL
 #include "AutoSkill.h"                     // not in the original: the auto mastery / skill boxes
+#endif
 
 // Module statics of ICPlayer.cpp: the auto potion settings of the character (CNetProcessIn::
 // ReadCharacterOptionWords writes them).
@@ -583,7 +585,9 @@ void* CGInterface::GetSharedDispatchMetadata()
 // clear the party and the global entry values, and destroy the panels of the layout.
 char CGInterface::OnDestroy()
 {
+#ifdef CLIENT_AUTO_SKILL
     AutoSkill::Reset();    // not in the original: its check boxes go with the windows
+#endif
     ClearGuilds();
     delete m_pCameraSlid;   // vslot 0, flags 1; the pointer is not cleared
     g_charDependentData.ClearPartyMembers();
@@ -7443,7 +7447,9 @@ void CGInterface::UpdateChildrenAndOrder()
     }
     if ( !g_pLocalPlayer )
         return;
+#ifdef CLIENT_AUTO_SKILL
     AutoSkill::Update();   // not in the original: the auto mastery / skill boxes
+#endif
 
     SGFXCamera& camera = g_pMainFrame->m_Camera;
     if ( m_pCameraSlid->m_bTurning )
