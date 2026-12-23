@@ -81,6 +81,7 @@
 #include "CControler.h"                         // g_pControler
 #include "CICPlayer.h"                          // g_pLocalPlayer
 #include "CQuestManager.h"
+#include "SQuest.h"                             // RemoveQuest deletes the record
 #include "CNIFQuest.h"
 #include "CNIFMiniQuestWnd.h"
 #include "SQuestInfo.h"
@@ -1350,6 +1351,7 @@ void CGInterface::RefreshQuest(const SQuestInfo* pQuest)
 // 0x778D10
 void CGInterface::RemoveQuest(DWORD dwQuestId)
 {
+    SQuest* pQuest = g_pLocalPlayer->GetQuestManager()->FindQuest(dwQuestId);
     g_pLocalPlayer->GetQuestManager()->RemoveQuestEntry(dwQuestId);
     if ( g_NInterfaceResource.GetInterface(NIF_QUEST_LIST) )
         static_cast<CNIFQuest*>(g_NInterfaceResource.GetInterface(NIF_QUEST_LIST))->RefreshQuestList();
@@ -1357,6 +1359,17 @@ void CGInterface::RemoveQuest(DWORD dwQuestId)
         static_cast<CNIFMiniQuestWnd*>(g_NInterfaceResource.GetInterface(NIF_MINI_QUEST))->RemoveActiveQuest(dwQuestId);
     if ( dwQuestId == CNIFQuest::s_dwSelectedQuestId )
         CNIFQuest::s_dwSelectedQuestId = 0;
+
+    // Not in the original (fix): the quest record is deleted, once no window points to it any more; the
+    // original leaks it.
+    if ( pQuest )
+    {
+        if ( g_NInterfaceResource.GetInterface(NIF_QUEST_LIST) )
+            static_cast<CNIFQuest*>(g_NInterfaceResource.GetInterface(NIF_QUEST_LIST))->ForgetQuest(pQuest);
+        if ( g_NInterfaceResource.GetInterface(NIF_MINI_QUEST) )
+            static_cast<CNIFMiniQuestWnd*>(g_NInterfaceResource.GetInterface(NIF_MINI_QUEST))->ForgetQuest(pQuest);
+        delete pQuest;
+    }
 }
 
 // 0x778E50
@@ -1388,7 +1401,7 @@ void CGInterface::RestartTimer(BYTE byTimerId, BYTE byPeriod)
 {
     KillTimer(byTimerId);
     m_nCapeBlinkTicks = 1000 * byPeriod;
-    // BUG(CL-1912): the timer runs with byPeriod milliseconds, not the byPeriod seconds kept at +0x708.
+    // +0x708 is the number of ticks left (OnTimer counts it down), byPeriod the length of one tick.
     AddTimer(byTimerId, byPeriod);
 }
 

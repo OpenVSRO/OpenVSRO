@@ -155,8 +155,35 @@ CIFNewItemMallShopSlot::~CIFNewItemMallShopSlot()
 {
     // The containers (in reverse order), then ~CIFWnd (0x653720) - implicit. The windows are children
     // of the panel and go with it.
-    // BUG(CL-2158): the records of m_mapShopItems (new'd by BuildSubcategoryItems) are never deleted;
-    // the clean-up 0x7E5540 has no caller.
+    // Not in the original (fix): the records of m_mapShopItems (new'd by BuildSubcategoryItems) are
+    // deleted; the original leaks them (its clean-up 0x7E5540 has no caller). A record the basket
+    // still points to stays: the basket outlives the panel and takes the new record only when the next
+    // panel builds one for the package.
+    for ( ShopItemMap::iterator itTab = m_mapShopItems.begin(); itTab != m_mapShopItems.end(); ++itTab )
+    {
+        for ( SlotItemMap::iterator it = itTab->second.begin(); it != itTab->second.end(); ++it )
+        {
+            const int nRecord = reinterpret_cast<int>(it->second);
+            bool bInBasket = false;
+            if ( g_pCGInterface )   // NULL while the interface itself is destroyed
+            {
+                typedef LList<SGInterfaceValuePair>::Type PairList;
+                PairList& basket = g_pCGInterface->m_listQueuedActions;
+                for ( PairList::iterator itPair = basket.begin(); itPair != basket.end(); ++itPair )
+                    bInBasket = bInBasket || itPair->nSecond == nRecord;
+                PairList& pending = g_pCGInterface->m_listPendingActions;
+                for ( PairList::iterator itPair = pending.begin(); itPair != pending.end(); )
+                {
+                    if ( itPair->nSecond == nRecord )
+                        itPair = pending.erase(itPair);
+                    else
+                        ++itPair;
+                }
+            }
+            if ( !bInBasket )
+                delete it->second;
+        }
+    }
 }
 
 // 0x7E6050

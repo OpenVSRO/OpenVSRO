@@ -189,6 +189,17 @@ void CNIFMiniQuestWnd::RemoveActiveQuest(DWORD dwQuestId)
     RefreshQuestEntries();
 }
 
+// Not in the original: see CGInterface::RemoveQuest. A slot emptied by RefreshQuestEntries keeps its
+// last quest.
+void CNIFMiniQuestWnd::ForgetQuest(SQuest* pQuest)
+{
+    for ( size_t i = 0; i < m_vecSlots.size(); ++i )
+    {
+        if ( m_vecSlots[i]->GetQuest() == pQuest )
+            m_vecSlots[i]->m_pQuest = NULL;
+    }
+}
+
 // 0x5C8FB0
 void CNIFMiniQuestWnd::RefreshQuest(DWORD dwQuestId)
 {

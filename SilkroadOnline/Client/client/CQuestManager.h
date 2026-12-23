@@ -38,7 +38,7 @@ public:
     // 0x8B9150: the state the NPC dwNpcGID shows a mark for; NULL when none.
     SQuestStateRecord* FindActiveQuest(DWORD dwNpcGID);
     // 0x8B91B0: take the quest dwQuestId out of the map and the list (a debug line when it is not
-    // there). BUG(CL-2105): the SQuest is not deleted.
+    // there). The SQuest is not deleted: CGInterface::RemoveQuest does it.
     void RemoveQuestEntry(DWORD dwQuestId);
     // 0x8B9290: the quest dwQuestId; NULL when it is not there.
     SQuest* FindQuest(DWORD dwQuestId);

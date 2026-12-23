@@ -60,6 +60,8 @@ public:
     // 0x6E3810: the quest list again from the player's quest manager; timed quests join the timed set
     // (the timer starts); the scroll bar is reset to the quest count; the rows are filled.
     void RefreshQuestList();
+    // Not in the original (CGInterface::RemoveQuest): drop every pointer to pQuest, which is deleted.
+    void ForgetQuest(SQuest* pQuest);
     // 0x6DCD50 (CNIFQuestSlot::SetQuest): a row is left after the current one.
     bool HasNextSlot() const;
     // 0x6E0570 (CNIFQuestSlot::SetQuest): the next row shows an objective (bInProgress, strText).

@@ -314,6 +314,8 @@ int CNIFQuestSlot::OnBindControls(const int* /*pInfo*/, const void* /*pArgument*
 // 0x6E51E0
 void CNIFQuestSlot::OnSelect()
 {
+    if ( !m_pQuest )   // Not in the original: CNIFQuest::ForgetQuest clears it
+        return;
     const DWORD dwQuestId = m_pQuest->m_questId;
     if ( static_cast<CNIFWorldMap*>(g_pCGInterface->GetWorldMapWnd())->ValidateMapDestination(dwQuestId) )
     {

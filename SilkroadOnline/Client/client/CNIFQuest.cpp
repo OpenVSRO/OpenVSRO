@@ -188,6 +188,21 @@ void CNIFQuest::RefreshQuestList()
     OnScrollChanged(0, 0);
 }
 
+// Not in the original: see CGInterface::RemoveQuest.
+void CNIFQuest::ForgetQuest(SQuest* pQuest)
+{
+    m_setTimedQuests.erase(pQuest);
+    for ( size_t i = 0; i < m_vecSlots.size(); ++i )
+    {
+        // A row that shows an objective now keeps the quest it showed before.
+        if ( m_vecSlots[i]->m_pQuest == pQuest )
+        {
+            m_vecSlots[i]->m_pQuest = NULL;
+            m_vecSlots[i]->m_pContents = NULL;
+        }
+    }
+}
+
 // 0x6DCD50
 bool CNIFQuest::HasNextSlot() const
 {

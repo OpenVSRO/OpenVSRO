@@ -59,6 +59,8 @@ public:
     void RemoveTrackedQuest(SQuest* pQuest);
     // 0x5C8DB0: stop tracking the quest dwQuestId; its slot's objective list is opened again.
     void RemoveActiveQuest(DWORD dwQuestId);
+    // Not in the original (CGInterface::RemoveQuest): no slot points to pQuest, which is deleted.
+    void ForgetQuest(SQuest* pQuest);
     // 0x5C8FB0: the quest dwQuestId changed: its slot shows it again; the list is laid out again.
     void RefreshQuest(DWORD dwQuestId);
     // 0x5C8BA0 (the saved mini quest list): append the ids of the tracked quests to vecQuestIds.

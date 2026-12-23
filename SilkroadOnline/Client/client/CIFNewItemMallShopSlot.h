@@ -176,7 +176,7 @@ public:
     DWORD                       m_adw3E0[2];            // +0x3E0 (not accessed)
     LVector<DWORD>::Type        m_vecTabIndices;        // +0x3E8 one entry per shop tab built (not read)
     ShopItemMap                 m_mapShopItems;         // +0x3F8 the records of the shop tabs (owned,
-                                                        //        see BUG(CL-2158))
+                                                        //        see the destructor)
     DWORD                       m_dw404;                // +0x404 (not accessed)
     SMallItemMenuListRecord*    m_pMenu;                // +0x408 the menu row being built
     DWORD                       m_dwShopId;             // +0x40C its shop (SRefShopData::nID)

@@ -792,6 +792,10 @@ char CIFNewItemMall::RefreshPreview()
     ResetCharacterPreview();
 
     // A new shop panel with the old selection.
+    // Not in the original: the old panel deletes its goods records (its destructor), so it gives them up
+    // (they leak, as in the original) while a dialog or a purchase may still point to them.
+    if ( m_pShopSlot && (m_bModalActive || m_dwPendingPurchase || !m_listPurchases.empty()) )
+        m_pShopSlot->m_mapShopItems.clear();
     CGWnd::ScheduleWindowDelete(m_pShopSlot);
     m_pShopSlot = NULL;
     m_pShopSlot = static_cast<CIFNewItemMallShopSlot*>(CGWnd::CreateWnd(this, &g_CIFNewItemMallShopSlotRuntimeClass,
