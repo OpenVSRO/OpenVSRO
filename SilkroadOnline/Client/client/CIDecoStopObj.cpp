@@ -179,7 +179,7 @@ void CIDecoStopObj::OnTransformChanged(int nKind, int /*nParam*/)
             switch (m_byRotationAxis)
             {
             case ROTATION_AXIS_X: D3DXMatrixRotationX(&matTransform, m_fYaw); break;
-            case ROTATION_AXIS_Y: D3DXMatrixRotationY(&matTransform, m_fYaw); break;
+            case ROTATION_AXIS_Y: Matrix44_RotationY(reinterpret_cast<Matrix44*>(&matTransform), m_fYaw); break;   // the transpose of D3DXMatrixRotationY
             case ROTATION_AXIS_Z: D3DXMatrixRotationZ(&matTransform, m_fYaw); break;
             default:              D3DXMatrixIdentity(&matTransform);          break;
             }
