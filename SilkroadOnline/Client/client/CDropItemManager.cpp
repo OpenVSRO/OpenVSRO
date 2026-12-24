@@ -1,5 +1,8 @@
 #include "CDropItemManager.h"
 #include "CCOSDataMgr.h"        // CCOSDataMgr, SCOSInfo (real COS record and its named fields)
+#include "CGInterface.h"        // g_pCGInterface
+#include "CIFCOSManager.h"      // the command bar of a pet
+#include "CIFCOSCommand.h"
 #include "CICPlayer.h"          // g_pLocalPlayer (the local character)
 #include "CCharacterDependentData.h"  // g_charDependentData (the local party)
 #include "MsgStreamBuffer.h"    // CMsgStreamBuffer (real, ported) for the 0x70C5 pickup packet
@@ -184,7 +187,7 @@ bool CDropItemManager::FindNearestPickupItem(BYTE byPickupMask, WORD wRegion, co
 }
 
 // ---- HandlePickupResult (0x8AF960) ---------------------------------------------------------------
-void CDropItemManager::HandlePickupResult(DWORD dwCosId, BYTE byResult, DWORD dwGID)
+void CDropItemManager::HandlePickupResult(DWORD dwCosId, WORD wResult, DWORD dwGID)
 {
     // 0x8AF967..0x8AF98A: no COS id, or a COS the local player does not own, ends here.
     if (dwCosId == 0)
@@ -195,7 +198,7 @@ void CDropItemManager::HandlePickupResult(DWORD dwCosId, BYTE byResult, DWORD dw
         return;
     pCos->dwField163B4 &= ~1;   // clear the "pickup in flight" bit
 
-    if (byResult == 1 && dwGID == 0)
+    if (wResult == 1 && dwGID == 0)
         return;
     if (dwGID == 0)
     {
@@ -208,16 +211,48 @@ void CDropItemManager::HandlePickupResult(DWORD dwCosId, BYTE byResult, DWORD dw
     if (it == m_mapDropItems.end())
         return;
 
-    // quirk(CL #1): the 0xB0C5 handler (0x872654..0x872664) pushes the whole zero-extended error
-    // word, but this function reads only its low byte (0x8AF998 mov bl,[esp+0x1C]; 0x8AFA12
-    // movzx eax,bl) and then compares it to 16-bit error codes. So the branches for 0x1899/0x1812/
-    // 0x1813/0x1839 (0x8AFA3E: item flag 4, 5000 ms item lock), 0x18B4/0x18B5 (0x8AFA98: drop item
-    // flag 2, pet lock 1000 ms) and 0x189C/0x4414 (0x8AFAE6: drop item flag 2, pet lock 3000 ms)
-    // can never be taken in the shipped binary; only results 1..3 - "item taken/gone" - execute.
-    if (byResult == 1 || byResult == 2 || byResult == 3)
+    stDropItemData* pRec = it->second;
+
+    // Original bug, fixed here: 0x8AF998 reads only the low byte of the result and 0x8AFA12
+    // compares it to 16-bit error codes, so only the results 1..3 were handled. After any other
+    // error the item kept flag 0x2 and the pet never asked for it again.
+    switch (wResult)
     {
-        g_poolDropItemData.FreeRaw(it->second);
+    case 1:         // 0x8AFA75: taken or gone
+    case 2:
+    case 3:
+    case 0x18B1:    // speciality goods are not for pets
+        g_poolDropItemData.FreeRaw(pRec);
         m_mapDropItems.erase(it);
+        break;
+
+    case 0x1812:    // 0x8AFA3E: not this item for now
+    case 0x1813:
+    case 0x1839:
+    case 0x1899:
+        pRec->dwFlags = (pRec->dwFlags & ~0x2) | 0x4;
+        pRec->dwPickupLockMs = 5000;
+        break;
+
+    case 0x18B4:    // 0x8AFA98: no room; the auto pickup of the pet goes off
+    case 0x18B5:
+    {
+        pRec->dwFlags &= ~0x2;
+        CIFCOSManager* pManager = static_cast<CIFCOSManager*>(g_pCGInterface->GetCosManagerWnd());
+        CIFCOSCommand* pCommand = pManager ? pManager->FindCOSControlWindow(dwCosId) : NULL;
+        if (pCommand)
+            pCommand->SetPickupEnabled(1);
+        pCos->dwField163B4 |= 0x2;
+        pCos->dwField163C8 = 1000;
+        break;
+    }
+
+    case 0x189C:    // 0x8AFAE6: the pet gave it up
+    case 0x4414:
+        pRec->dwFlags &= ~0x2;
+        pCos->dwField163B4 |= 0x2;
+        pCos->dwField163C8 = 3000;
+        break;
     }
 }
 
