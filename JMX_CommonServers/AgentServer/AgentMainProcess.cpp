@@ -367,6 +367,13 @@ void CAgentMainProcess::Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
         (this->*m_aHandler[wOpcode])(pMsg, dwRelayID, dwContext, pMassive);
 }
 
+// What the character selection of the client asks the shard manager: 0x7001 enters the game, 0x7007
+// is the lobby (list, create, delete, check a name, restore), 0x7450 a new name.
+static bool IsLobbyMsg(WORD wOpcode)
+{
+    return wOpcode == 0x7001 || wOpcode == 0x7007 || wOpcode == 0x7450;
+}
+
 void CAgentMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
                                        CMassiveMsg* pMassive)
 {
@@ -397,6 +404,18 @@ void CAgentMainProcess::OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwCont
         if (pMsg)
             pMsg->SkipRemaining();
         g_pBSNet->DisconnectSession(pUser->dwSessionID, 1);
+        return;
+    }
+    // Not in the original (fix): until a game server has the user, the packets go to the shard
+    // manager, which cannot tell them from those of the game servers. The original passes on every
+    // opcode Dispatch lets through, so a client in the character selection can send 0x7005 {JID, 4}
+    // (the user of any JID is disconnected) or 0x34BB (the level 3 uniques spawn). A late game
+    // packet can also come here after a restart, so it is only dropped.
+    if (pMsg && pUser->wTargetBodyID == pUser->wHomeBodyID && !IsLobbyMsg(pMsg->GetOpcode()))
+    {
+        LogPrintf(0x2000001, "[Lobby] [%s] sent 0x%X from the character selection. dropped.",
+                  pUser->strID.c_str(), pMsg->GetOpcode());
+        pMsg->SkipRemaining();
         return;
     }
     // The client's packet goes on to the game server with the JID at the end (read back from
