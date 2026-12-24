@@ -41,6 +41,11 @@ struct PC_BLOCK_1F40
     // BYTE, then RefObjID / duration of every entry with a record), the same for the skill cool
     // times. Counts include only serialized records.
     void OnEnterWorld();
+    // Not in the original (fix; CLobby::OnPCLeftWorld): the running cool times without a record
+    // (below 5 minutes) and with 5 seconds or more left go into new JobID 100 / 200 rows of
+    // _TimedJob, five skills or two items each. The next login or teleport restores them like the
+    // long ones (RestoreFromRecord).
+    void SaveRunningCoolTimes();
     // sub_64CC40 (block in eax; sub_59A680 with the owner +0x1F40): the common and chain delays
     // (+0x50 .. +0x5C) cleared. Returns the block.
     PC_BLOCK_1F40* ResetDelays();

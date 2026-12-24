@@ -110,6 +110,20 @@ const RefSkill* FindRefSkill(DWORD dwSkillID)
     return it == skills.end() ? NULL : it->second;
 }
 
+// The reuse delay a saved skill cool time starts from: a chain start skill without its cast and
+// action time.
+int GetSavedSkillDelay(const RefSkill* pSkill)
+{
+    int nDelay = (int)CoolSkill_GetReuseDelay(pSkill);
+    if (CoolSkill_GetActivity(pSkill) == 2)
+    {
+        int nAction = (int)CoolSkill_GetActionDuration(pSkill);
+        if (nAction)
+            nDelay -= nAction + (int)CoolSkill_GetCastingTime(pSkill);
+    }
+    return nDelay;
+}
+
 // Not in the original (fix): the key of a skill in m_mapSkill. Every level of a skill has its own
 // ID, so a cool time kept by the ID was gone after a level change. A learnable skill without a
 // cool time group uses the first level of its line. The other parts of a chain (not learnable)
@@ -158,6 +172,37 @@ void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map, CGCharSkillBloc
             pMsg->WriteBytes(&pInfo->dwDuration, 4);
         }
     }
+}
+
+// Shorter rests are not worth a statement.
+const DWORD COOLTIME_SAVE_MIN = 5000;
+
+// The time left (ms) of an entry SaveRunningCoolTimes has to write; 0: none (over, almost over or
+// already kept in a record).
+DWORD GetTimeToSave(const sCoolTimeInfo* pInfo)
+{
+    if (pInfo->pRecord)
+        return 0;
+    DWORD dwElapsed = GetTickCount() - pInfo->dwStartTick;
+    if (pInfo->dwDuration < dwElapsed + COOLTIME_SAVE_MIN)
+        return 0;
+    return pInfo->dwDuration - dwElapsed;
+}
+
+// A new category 6 row of _TimedJob (Data1 .. Data8 in anData). Posted without a return value, so
+// not the {?=CALL} form of CTimedJob::BuildInsertQuery.
+void PostCoolTimeRow(DWORD dwCharID, int nJobID, int nSlots, const int* anData, __int64 nSerial64)
+{
+    char szQuery[256];
+    if (StringCchPrintfA(szQuery, sizeof(szQuery),
+                         "exec _AddTimedJob %d,6,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%I64d,0", dwCharID,
+                         nJobID, nSlots, anData[0], anData[1], anData[2], anData[3], anData[4],
+                         anData[5], anData[6], anData[7], nSerial64))
+    {
+        BSAssertFail();
+        return;
+    }
+    AQ_BrutalQuery::Post(szQuery);
 }
 
 }  // namespace
@@ -271,13 +316,7 @@ BOOL PC_BLOCK_1F40::RestoreSkillCoolTime(int nElapsed, CInstanceTimedJob* pRecor
     const RefSkill* pSkill = FindRefSkill(dwSkillID);
     if (!pSkill)
         return FALSE;
-    int nDelay = (int)CoolSkill_GetReuseDelay(pSkill);
-    if (CoolSkill_GetActivity(pSkill) == 2)
-    {
-        int nAction = (int)CoolSkill_GetActionDuration(pSkill);
-        if (nAction)
-            nDelay -= nAction + (int)CoolSkill_GetCastingTime(pSkill);
-    }
+    int nDelay = GetSavedSkillDelay(pSkill);
     if (nDelay <= 0)
         return FALSE;
     DWORD dwLeft = (DWORD)nDelay;
@@ -558,6 +597,67 @@ void PC_BLOCK_1F40::OnEnterWorld()
     WriteCoolTimes(pMsg, m_mapItem, NULL);
     WriteCoolTimes(pMsg, m_mapSkill, &m_pOwner->m_SkillBlock);
     m_pOwner->SendMsgToPeer(pMsg);
+}
+
+// Not in the original (fix). The slots are filled as in StartItemCoolTime / StartSkillCoolTime.
+void PC_BLOCK_1F40::SaveRunningCoolTimes()
+{
+    __time32_t tNow;
+    _time32(&tNow);
+    DWORD dwCharID = m_pOwner->GetCharID();
+
+    // Items: two slots (Data1 .. Data3, Data6 .. Data8), the time left as the duration.
+    int anData[8] = { 0 };
+    int nCount = 0;
+    for (CoolTimeMap::iterator it = m_mapItem.begin(); it != m_mapItem.end(); ++it)
+    {
+        DWORD dwLeft = GetTimeToSave(it->second);
+        if (!dwLeft)
+            continue;
+        int* pnSlot = &anData[nCount * 5];
+        pnSlot[0] = (int)it->first;
+        pnSlot[1] = (int)tNow;
+        pnSlot[2] = (int)dwLeft;
+        if (++nCount == 2)
+        {
+            PostCoolTimeRow(dwCharID, 100, 3, anData, 0);
+            nCount = 0;
+        }
+    }
+    if (nCount)
+    {
+        memset(&anData[5], 0, 3 * sizeof(int));
+        PostCoolTimeRow(dwCharID, 100, 1, anData, 0);
+    }
+
+    // Skills: five slots, the last one in Serial64. RestoreSkillCoolTime counts from the reuse
+    // delay of the skill, so the start time is taken back from the time left.
+    memset(anData, 0, sizeof(anData));
+    nCount = 0;
+    for (CoolTimeMap::iterator it = m_mapSkill.begin(); it != m_mapSkill.end(); ++it)
+    {
+        DWORD dwLeft = GetTimeToSave(it->second);
+        if (!dwLeft)
+            continue;
+        // Learnable skills only: IsSkillReady does not wait for chain parts, and the skills of
+        // items and fortress blessings have 5 minutes or more, so a record keeps them.
+        const RefSkill* pSkill = FindRefSkill(it->first);
+        if (!pSkill->ReqLearn_SP)
+            continue;
+        int nStart = (int)tNow - (GetSavedSkillDelay(pSkill) - (int)dwLeft) / 1000;
+        if (nCount == 4)
+        {
+            PostCoolTimeRow(dwCharID, 200, 0x1F, anData, ((__int64)it->first << 32) | (DWORD)nStart);
+            memset(anData, 0, sizeof(anData));
+            nCount = 0;
+            continue;
+        }
+        anData[nCount * 2] = (int)it->first;
+        anData[nCount * 2 + 1] = nStart;
+        ++nCount;
+    }
+    if (nCount)
+        PostCoolTimeRow(dwCharID, 200, (1 << nCount) - 1, anData, 0);
 }
 
 // sub_64CC40
