@@ -16,6 +16,8 @@
 #include "BSLib/PoolStl.h"          // LList
 #include "client/SkillCoolTime.h"
 
+struct SSkillRecord;
+
 // CSkillCoolTimeManager (vftable 0xDE1B84, 1 slot), size 0x14.
 class CSkillCoolTimeManager
 {
@@ -55,9 +57,10 @@ public:
     float GetSkillCooldownTailRatio(DWORD dwSkillId);
 
 private:
-    // The entry of dwSkillId or of another skill of byGroup (the shared walk of 0x9BB9C0 /
-    // 0x9BBA90 / 0x9BBB60, inlined there); end() when none.
-    LList<SSkillCoolTime>::Type::iterator FindSkillEntry(DWORD dwSkillId, BYTE byGroup);
+    // The entry of the skill, of another skill of its cool-down group or, without a group, of
+    // another level of its line (the shared walk of 0x9BB9C0 / 0x9BBA90 / 0x9BBB60, inlined
+    // there); end() when none.
+    LList<SSkillCoolTime>::Type::iterator FindSkillEntry(const SSkillRecord* pSkill);
     // The first group entry of byGroup (the walk of 0x9BB620 / 0x9BB670 / 0x9BB6C0); end() when
     // none or byGroup is 0.
     LList<SSkillCoolTime>::Type::iterator FindGroupEntry(BYTE byGroup);

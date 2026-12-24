@@ -68,14 +68,14 @@ struct PC_BLOCK_1F40
     // sub_64B5F0 (remaining ms in eax; block, record, kind, RefObjID, elapsed seconds pushed;
     // RestoreFromRecord): an item cool time of the record restarts with the time left after
     // the elapsed seconds; FALSE for an unknown item, no time or 3 ms and less left. The entry
-    // (new from the pool) is set for the RefObjID and for every group byte of the item's
-    // CoolTimeID.
+    // (new from the pool when there is none) is set for the RefObjID and for every group byte
+    // of the item's CoolTimeID.
     BOOL RestoreItemCoolTime(DWORD dwRemain, CInstanceTimedJob* pRecord, DWORD dwKind,
                              DWORD dwRefObjID, int nElapsed);
     // sub_64B6E0 (elapsed seconds in eax, block in ecx; record, kind, skill ID pushed;
     // RestoreFromRecord): the same for a skill: its reuse delay (a chain start skill without
-    // its cast and action time) less the elapsed time; the entry is set for the skill and for
-    // its group byte (+0x8F).
+    // its cast and action time) less the elapsed time; the entry is set for the skill (its
+    // GetSkillKey key) and for its group byte (+0x8F).
     BOOL RestoreSkillCoolTime(int nElapsed, CInstanceTimedJob* pRecord, DWORD dwKind,
                               DWORD dwSkillID);
     // sub_64BC40 (__fastcall: block, record; CTJ_CoolTimeKeeper::Start): every used slot of a
@@ -89,7 +89,7 @@ struct PC_BLOCK_1F40
     CGObjPC*                        m_pOwner;           // +00
     std::set<CInstanceTimedJob*>    m_setRecord;        // +04 the JobID 100 records
     CoolTimeMap                     m_mapItem;          // +10 by RefObjID
-    CoolTimeMap                     m_mapSkill;         // +1C by skill ID
+    CoolTimeMap                     m_mapSkill;         // +1C by skill ID (GetSkillKey, CoolTime.cpp)
     GroupMap                        m_mapGroup;         // +28 by group byte
     DWORD                           m_dwCommonTick;     // +50
     DWORD                           m_dwCommonDelay;    // +54

@@ -100,8 +100,43 @@ void CommitRecord(CInstanceTimedJob* pRecord, PC_BLOCK_1F40* pBlock, CInstanceTi
     }
 }
 
-// The entries of one cool time map in OnEnterWorld's packet.
-void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map)
+// sub_404CA0 (asserts) + sub_46C1F0 on the skill map +0x888 of the reference data: NULL for an
+// unknown ID.
+const RefSkill* FindRefSkill(DWORD dwSkillID)
+{
+    const CReferenceData::RefSkillMap& skills =
+        GetSingleton_CGameReferenceData()->m_mapSkill;
+    CReferenceData::RefSkillMap::const_iterator it = skills.find(dwSkillID);
+    return it == skills.end() ? NULL : it->second;
+}
+
+// Not in the original (fix): the key of a skill in m_mapSkill. Every level of a skill has its own
+// ID, so a cool time kept by the ID was gone after a level change. A learnable skill without a
+// cool time group uses the first level of its line. The other parts of a chain (not learnable)
+// keep their own ID.
+DWORD GetSkillKey(const RefSkill* pSkill)
+{
+    if (pSkill->ReqLearn_SP && !CoolSkill_GetCoolTimeGroup(pSkill))
+    {
+        while (pSkill->m_pPrevLevel)
+            pSkill = pSkill->m_pPrevLevel;
+    }
+    return CoolSkill_GetID(pSkill);
+}
+
+// The learned level of the line of a GetSkillKey key; the key itself when none is learned.
+DWORD GetLearnedSkillID(CGCharSkillBlock& skillBlock, DWORD dwKey)
+{
+    const RefSkill* pSkill = FindRefSkill(dwKey);
+    if (!pSkill->ReqLearn_SP)
+        return dwKey;
+    const RefSkill* pLearned = skillBlock.FindTopSkillOfGroup((DWORD)pSkill->GroupID);
+    return pLearned ? CoolSkill_GetID(pLearned) : dwKey;
+}
+
+// The entries of one cool time map in OnEnterWorld's packet; pSkillBlock: of the skill map, else
+// NULL.
+void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map, CGCharSkillBlock* pSkillBlock)
 {
     BYTE byCount = 0;
     for (PC_BLOCK_1F40::CoolTimeMap::iterator it = map.begin(); it != map.end() && byCount < 255; ++it)
@@ -117,20 +152,12 @@ void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map)
         {
             --byCount;
             DWORD dwKey = it->first;
+            if (pSkillBlock && !pInfo->byGroup)
+                dwKey = GetLearnedSkillID(*pSkillBlock, dwKey);
             pMsg->WriteBytes(&dwKey, 4);
             pMsg->WriteBytes(&pInfo->dwDuration, 4);
         }
     }
-}
-
-// sub_404CA0 (asserts) + sub_46C1F0 on the skill map +0x888 of the reference data: NULL for an
-// unknown ID.
-const RefSkill* FindRefSkill(DWORD dwSkillID)
-{
-    const CReferenceData::RefSkillMap& skills =
-        GetSingleton_CGameReferenceData()->m_mapSkill;
-    CReferenceData::RefSkillMap::const_iterator it = skills.find(dwSkillID);
-    return it == skills.end() ? NULL : it->second;
 }
 
 }  // namespace
@@ -217,14 +244,17 @@ BOOL PC_BLOCK_1F40::RestoreItemCoolTime(DWORD dwRemain, CInstanceTimedJob* pReco
     }
     if (dwLeft <= 3)
         return FALSE;
-    sCoolTimeInfo* pInfo = g_CoolTimeInfoPool.Alloc();                 // sub_64CDD0
+    // An entry of the item is used again (the original replaced it and never freed it).
+    sCoolTimeInfo*& pEntry = m_mapItem[dwRefObjID];
+    if (!pEntry)
+        pEntry = g_CoolTimeInfoPool.Alloc();                            // sub_64CDD0
+    sCoolTimeInfo* pInfo = pEntry;
     BYTE byGroup = (BYTE)pRef->CoolTimeID;
     pInfo->dwKind = dwKind;
     pInfo->dwDuration = dwLeft;
     pInfo->dwStartTick = GetTickCount();
     pInfo->byGroup = byGroup;
     pInfo->pRecord = pRecord;
-    m_mapItem[dwRefObjID] = pInfo;
     for (int nShift = 0; nShift < 32; nShift += 8)
     {
         BYTE byByte = (BYTE)((DWORD)pRef->CoolTimeID >> nShift);
@@ -261,13 +291,16 @@ BOOL PC_BLOCK_1F40::RestoreSkillCoolTime(int nElapsed, CInstanceTimedJob* pRecor
     if (dwLeft <= 3)
         return FALSE;
     BYTE byGroup = CoolSkill_GetCoolTimeGroup(pSkill);
-    sCoolTimeInfo* pInfo = g_CoolTimeInfoPool.Alloc();                 // sub_64CDD0
+    // As in RestoreItemCoolTime.
+    sCoolTimeInfo*& pEntry = m_mapSkill[GetSkillKey(pSkill)];
+    if (!pEntry)
+        pEntry = g_CoolTimeInfoPool.Alloc();                            // sub_64CDD0
+    sCoolTimeInfo* pInfo = pEntry;
     pInfo->dwKind = dwKind;
     pInfo->dwDuration = dwLeft;
     pInfo->dwStartTick = GetTickCount();
     pInfo->byGroup = byGroup;
     pInfo->pRecord = pRecord;
-    m_mapSkill[dwSkillID] = pInfo;
     if (byGroup)
         m_mapGroup[byGroup] = pInfo;
     return TRUE;
@@ -471,7 +504,7 @@ BOOL PC_BLOCK_1F40::IsSkillReady(const RefSkill* pSkill, int nFlag, BYTE bAnySki
         }
         return FALSE;
     }
-    CoolTimeMap::iterator it = m_mapSkill.find(CoolSkill_GetID(pSkill));
+    CoolTimeMap::iterator it = m_mapSkill.find(GetSkillKey(pSkill));
     if (it == m_mapSkill.end())
         return TRUE;
     sCoolTimeInfo* pInfo = it->second;
@@ -522,8 +555,8 @@ void PC_BLOCK_1F40::Clear()
 void PC_BLOCK_1F40::OnEnterWorld()
 {
     CMsg* pMsg = m_pOwner->AllocMsgForPeer(0x3077);
-    WriteCoolTimes(pMsg, m_mapItem);
-    WriteCoolTimes(pMsg, m_mapSkill);
+    WriteCoolTimes(pMsg, m_mapItem, NULL);
+    WriteCoolTimes(pMsg, m_mapSkill, &m_pOwner->m_SkillBlock);
     m_pOwner->SendMsgToPeer(pMsg);
 }
 
@@ -689,8 +722,9 @@ void PC_BLOCK_1F40::StartSkillCoolTime(const RefSkill* pSkill)
 
     BYTE byGroup = CoolSkill_GetCoolTimeGroup(pSkill);
     DWORD dwSkillID = CoolSkill_GetID(pSkill);
+    DWORD dwKey = GetSkillKey(pSkill);
     sCoolTimeInfo* pInfo = NULL;
-    CoolTimeMap::iterator itSkill = m_mapSkill.find(dwSkillID);
+    CoolTimeMap::iterator itSkill = m_mapSkill.find(dwKey);
     if (itSkill != m_mapSkill.end())
         pInfo = itSkill->second;
 
@@ -699,7 +733,7 @@ void PC_BLOCK_1F40::StartSkillCoolTime(const RefSkill* pSkill)
         if (!pInfo)
         {
             pInfo = g_CoolTimeInfoPool.Alloc();     // sub_64CDD0
-            m_mapSkill[dwSkillID] = pInfo;
+            m_mapSkill[dwKey] = pInfo;
         }
         pInfo->Set(0, dwDuration, byGroup, NULL);
         if (byGroup)
@@ -717,7 +751,7 @@ void PC_BLOCK_1F40::StartSkillCoolTime(const RefSkill* pSkill)
         if (!pInfo)
         {
             pInfo = g_CoolTimeInfoPool.Alloc();
-            m_mapSkill[dwSkillID] = pInfo;
+            m_mapSkill[dwKey] = pInfo;
         }
         __time32_t tNow;
         DWORD dwKind;
