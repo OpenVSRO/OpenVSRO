@@ -36,11 +36,14 @@ void CGMsgFilterRule::AddOpcode(WORD wOpcode)
 }
 
 // sub_427940
+// Not in the original (fix): the opcodes are compared without the top four bits, as DispatchMsg
+// finds the handler. The original compares the whole opcode, so a refused request passed in
+// another form: 0x5150 reaches the handler of 0x7150.
 BOOL CGMsgFilterRule::IsNotListed(WORD wOpcode)
 {
     for (size_t i = 0; i < m_vecOpcodes.size(); ++i)
     {
-        if (m_vecOpcodes[i] == wOpcode)
+        if ((m_vecOpcodes[i] & 0xFFF) == (DWORD)(wOpcode & 0xFFF))
             return FALSE;
     }
     return TRUE;
