@@ -27,6 +27,9 @@ public:
 
     // 0x9B7D50 (inline in the destructor's out-of-line copy): empties all three stores.
     void Clear();
+    // Not in the original (fix; packet handler 0x88E090): empties the group and item delays; the
+    // list by kind stays.
+    void ClearItemDelays();
     // 0x9B9F60 (CGInterface 0x77B140, every frame): counts every delay down by g_dwElapsedTime
     // and sets its rate; expired list delays are erased (except REUSE_DELAY_KIND_PERSISTENT,
     // held at 1 ms), expired group / item delays are collected and erased after the walk.

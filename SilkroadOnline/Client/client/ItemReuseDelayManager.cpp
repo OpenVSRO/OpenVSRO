@@ -17,6 +17,11 @@ CItemReuseDelayManager::~CItemReuseDelayManager()
 void CItemReuseDelayManager::Clear()
 {
     m_listDelay.clear();
+    ClearItemDelays();
+}
+
+void CItemReuseDelayManager::ClearItemDelays()
+{
     m_mapGroupDelay.clear();
     m_mapItemDelay.clear();
 }
