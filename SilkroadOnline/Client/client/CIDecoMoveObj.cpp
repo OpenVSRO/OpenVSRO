@@ -576,7 +576,7 @@ void CIDecoMoveObj::Update()
         {
             trail.pEffect->SetLoop(1);
             D3DXMATRIX matTransform;
-            D3DXMatrixRotationY(&matTransform, m_fYaw);   // 0x43CDA0
+            Matrix44_RotationY(reinterpret_cast<Matrix44*>(&matTransform), m_fYaw);   // 0x43CDA0, the transpose of D3DXMatrixRotationY
             matTransform._41 = m_vWorldPos.x;
             matTransform._42 = m_vWorldPos.y;
             matTransform._43 = m_vWorldPos.z;
