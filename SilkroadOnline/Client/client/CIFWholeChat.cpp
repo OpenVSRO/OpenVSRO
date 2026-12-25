@@ -1,4 +1,7 @@
 #include "CIFWholeChat.h"
+#ifdef CLIENT_CHAT_ITEM_LINK
+#include "ChatItemLink.h"                       // not in the original: the chat item links
+#endif
 #include "CIFStatic.h"
 #include "CIFEdit.h"
 #include "CIFButton.h"
@@ -187,7 +190,17 @@ void CIFWholeChat::SubmitMessage()
         else if ( pFilter->IsBannedText(strMessage) )
             ShowNotice(L"UIIT_MSG_WHOLECHATERR_NOTINUSEMSG");
         else
+#ifdef CLIENT_CHAT_ITEM_LINK
+        {
+            // Not in the original: the item links become their codes; too long: not sent.
+            LWString strLinked(strMessage);
+            if ( !ChatItemLink::EncodeOutgoing(&strLinked) )
+                return;     // the input stays
+            g_pCGInterface->UseGlobalChatItem(GetInventorySlot(), strLinked);
+        }
+#else
             g_pCGInterface->UseGlobalChatItem(GetInventorySlot(), strMessage);
+#endif
     }
     m_pInput->SetText(L"");
 }

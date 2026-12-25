@@ -298,6 +298,9 @@ char CIFTextBox::AppendWrappedLine(const SIFTextBoxLine* pLine)
             item.CreateText(m_fontContextHandle, pLine->dwColor, strRow, pLine->dwMaskValue);
             item.dwData = pLine->dwData;
             item.byId = bFirstRow ? SIFListItem::ID_GROUP_START : 0;
+#ifdef CLIENT_CHAT_ITEM_LINK
+            item.dw04 = pLine->dw30;    // not in the original: the chat link tag of the row
+#endif
             item.pFont->SetColorSlot(COLOR_SLOT_NORMAL, pLine->dwColor);
             item.pFont->SetColorSlot(COLOR_SLOT_HOVER, pLine->dwHoverColor);
             item.pFont->SetColorSlot(COLOR_SLOT_SELECTED, pLine->dwSelectedColor);

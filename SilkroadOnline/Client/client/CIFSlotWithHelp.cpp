@@ -3,6 +3,9 @@
 #include "CIFCOSStatus.h"
 #include "CIFAction.h"
 #include "CIFSlotWithHelp.h"
+#ifdef CLIENT_CHAT_ITEM_LINK
+#include "ChatItemLink.h"                       // not in the original: the chat item links
+#endif
 #include "CIFSlotWithHelpEx.h"                // g_CIFSlotWithHelpExRuntimeClass
 #include "CIFDelayGaugeBoard.h"
 #include "CIFCOSCommand.h"                      // the pet command icons and tooltips
@@ -5586,6 +5589,10 @@ namespace
     const int   AREA_EXCHANGE            = 26;
     const int   AREA_INVENTORY           = 70;
     const int   AREA_COS                 = 122;
+#ifdef CLIENT_CHAT_ITEM_LINK
+    const int   AREA_EQUIPMENT           = 71;    // not in the original: the chat item links
+    const int   AREA_AVATAR              = 78;
+#endif
     const int   AREA_GUILD_STORAGE       = 145;
     // The pages of the old item store (CIFStore: 8 pages of 30 per shop tab) and of the pet inventory.
     const int   STORE_PAGES_PER_TAB      = 8;
@@ -5926,8 +5933,18 @@ int CIFSlotWithHelp::StubReturnZero29(int nFlags, int x, int y)
                 if ( CIFWnd* pExchange = FindInterfaceWnd(WND_EXCHANGE) )
                     pExchange->DefaultReject(this, 0, 0);
             }
+#ifdef CLIENT_CHAT_ITEM_LINK
+            else
+                ChatItemLink::LinkItem(pItem);     // not in the original: the item linked in the chat
+#endif
             return 1;
         }
+#ifdef CLIENT_CHAT_ITEM_LINK
+        case AREA_EQUIPMENT:
+        case AREA_AVATAR:
+            ChatItemLink::LinkItem(pItem);         // not in the original: the item linked in the chat
+            return 1;
+#endif
         case AREA_COS:
         {
             // from the pet inventory to the inventory

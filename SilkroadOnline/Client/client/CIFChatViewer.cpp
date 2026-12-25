@@ -1,4 +1,7 @@
 #include "CIFChatViewer.h"
+#ifdef CLIENT_CHAT_ITEM_LINK
+#include "ChatItemLink.h"                       // not in the original: the chat item links
+#endif
 #include "CIFCOSManager.h"
 #include "CIFChatModeViewer.h"
 #include "CIFWhisperList.h"
@@ -117,7 +120,13 @@ namespace
                            DWORD dwHoverColor, DWORD dwMaskValue)
     {
         if ( pBoard )
+#ifdef CLIENT_CHAT_ITEM_LINK
+            // Not in the original: the line's link tag in the unread dw30 (the rows' dw04).
+            pBoard->AddTextW(LWString(pszText), dwData, dwColor, dwHoverColor, 0xFFFFFFFF,
+                             ChatItemLink::CurrentLineTag(), dwMaskValue);
+#else
             pBoard->AddTextW(LWString(pszText), dwData, dwColor, dwHoverColor, 0xFFFFFFFF, 0, dwMaskValue);
+#endif
     }
 
     // The linked-scroll part of a board.
@@ -748,6 +757,12 @@ int CIFChatViewer::OnKeyDownSubmitChat(int nKey, int /*nParam2*/, int /*nParam3*
             strPrefix = szPrefix;
             chat.strMessage.assign(strPrefix + chat.strMessage, 0, LWString::npos);
         }
+#ifdef CLIENT_CHAT_ITEM_LINK
+        // Not in the original: the item links become their codes; too long for the server: not sent
+        // (the input stays).
+        if ( !ChatItemLink::EncodeOutgoing(&chat.strMessage) )
+            return 1;
+#endif
         g_pCGInterface->QueueChatMessage(&chat);
         if ( BeginNetRequest(OP_CHAT, FALSE) )
         {
@@ -1356,17 +1371,22 @@ void CIFChatViewer::AppendChatMessage(int nType, DWORD dwColor, const wchar_t* p
         return;
     }
 
+#ifdef CLIENT_CHAT_ITEM_LINK
+    const DWORD dwLinkTag = ChatItemLink::CurrentLineTag();     // not in the original: the rows' link tag
+#else
+    const DWORD dwLinkTag = 0;
+#endif
     if ( m_apBoards[0] )
     {
         const BYTE bySeq = NextLineSeq(m_abyLineSeq[0]);
         m_apBoards[0]->AddTextW(LWString(pszText), nType == CHAT_TYPE_NO_LINE_ID ? 0 : bySeq, dwColor, dwColor,
-                                0xFFFFFFFF, 0, dwMaskValue);
+                                0xFFFFFFFF, dwLinkTag, dwMaskValue);
     }
     if ( pChannelBoard )
     {
         const BYTE bySeq = NextLineSeq(m_abyLineSeq[nSeqSlot]);
         pChannelBoard->AddTextW(LWString(pszText), nType == CHAT_TYPE_NO_LINE_ID ? 0 : bySeq, dwColor, dwColor,
-                                0xFFFFFFFF, 0, dwMaskValue);
+                                0xFFFFFFFF, dwLinkTag, dwMaskValue);
     }
 
     // Notices and the general types also go to the four channel boards.

@@ -182,6 +182,9 @@
 #include "CNIFHostileGuild.h"
 #include "CNIFLetter.h"                         // the letter window (OnTimer 25)
 #include "CIFSlotWithHelp.h"                    // the pending sale slot (HandleMessageBoxResult)
+#ifdef CLIENT_CHAT_ITEM_LINK
+#include "ChatItemLink.h"                       // not in the original: the chat item links
+#endif
 
 // Module statics of ICPlayer.cpp: the auto potion settings of the character (CNetProcessIn::
 // ReadCharacterOptionWords writes them).
@@ -583,6 +586,9 @@ void* CGInterface::GetSharedDispatchMetadata()
 // clear the party and the global entry values, and destroy the panels of the layout.
 char CGInterface::OnDestroy()
 {
+#ifdef CLIENT_CHAT_ITEM_LINK
+    ChatItemLink::Reset();      // not in the original: its windows go with the chat window
+#endif
     ClearGuilds();
     delete m_pCameraSlid;   // vslot 0, flags 1; the pointer is not cleared
     g_charDependentData.ClearPartyMembers();
@@ -7454,6 +7460,9 @@ void CGInterface::UpdateChildrenAndOrder()
     }
     if ( !g_pLocalPlayer )
         return;
+#ifdef CLIENT_CHAT_ITEM_LINK
+    ChatItemLink::Update();     // not in the original: the tooltip of the chat link under the mouse
+#endif
 
     SGFXCamera& camera = g_pMainFrame->m_Camera;
     if ( m_pCameraSlid->m_bTurning )
