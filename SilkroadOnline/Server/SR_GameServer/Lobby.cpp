@@ -435,6 +435,8 @@ int CLobby::OnPCLeftWorld(CGObjPC* pPC)
         pPC->GetPCRecord()->SetColumn(&InstancePCData::LastLogout, tsNow);
         if (CanEnter(dwJID) == 0x401 && Enter(pEntry))
         {
+            // Posted to the task of the saver before it: the rows are there before the next load.
+            pPC->m_Block1F40.SaveRunningCoolTimes();
             AQ_CharDataSaver* pJob = AQ_CharDataSaver::Alloc();
             pOwnEntry = NULL;
             if (!pJob->Init(pEntry->m_pPC, -1, 0))

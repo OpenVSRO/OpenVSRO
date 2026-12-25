@@ -713,6 +713,10 @@ void CNetProcessSecond::OnMentorMatchDeleted(CMsgStreamBuffer* pMsg)
 // 0x88E090 [0x3077]
 void CNetProcessSecond::OnCooldownList(CMsgStreamBuffer* pMsg)
 {
+    // Not in the original (fix): the list replaces the running cool downs. They stood still during
+    // the loading screen, and the new entries came behind them or were not inserted.
+    g_pCGInterface->m_pSkillCoolTime->ClearCooldowns();
+    g_pCGInterface->m_pItemReuseDelay->ClearItemDelays();
     BYTE byItemCount = 0;
     *pMsg >> byItemCount;
     for ( int nLeft = byItemCount; nLeft > 0; --nLeft )
