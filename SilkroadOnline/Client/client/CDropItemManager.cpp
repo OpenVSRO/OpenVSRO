@@ -221,14 +221,14 @@ void CDropItemManager::HandlePickupResult(DWORD dwCosId, WORD wResult, DWORD dwG
     case 1:         // 0x8AFA75: taken or gone
     case 2:
     case 3:
+    case 0x1812:    // 0x8AFA30: owned by another
+    case 0x1839:    // 0x8AFA37: cannot be picked
     case 0x18B1:    // speciality goods are not for pets
         g_poolDropItemData.FreeRaw(pRec);
         m_mapDropItems.erase(it);
         break;
 
-    case 0x1812:    // 0x8AFA3E: not this item for now
-    case 0x1813:
-    case 0x1839:
+    case 0x1813:    // 0x8AFA3E: not this item for now
     case 0x1899:
         pRec->dwFlags = (pRec->dwFlags & ~0x2) | 0x4;
         pRec->dwPickupLockMs = 5000;
