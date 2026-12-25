@@ -60,6 +60,14 @@ public:
     virtual int SignalStop();                                                   // 4
     // InitMsgHandlers (0x405030): the base handlers and the gateway opcodes.
     virtual void InitMsgHandlers();                                             // 6
+    // SECURITY (not in the original): client-opcode whitelist. In service a session that is not
+    // an established server cord may send only the opcodes the real client/launcher send;
+    // anything else (relay, ack and other internal opcodes) closes the session. Overrides the
+    // framework dispatch (vtable slot 8); the base body runs for everything that passes.
+    virtual void Dispatch(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+                          ServerFramework::CMassiveMsg* pMassive);              // 8
+    // The opcodes a non-cord (client) session may send to the gateway.
+    static bool IsClientRequestAllowed(WORD wOpcode);
     // OnRelayMsgError (0x406000): a relay of a login failed: 0xA102 {2, 6} to the client.
     virtual void OnRelayFailed(WORD wOpcode, DWORD dwContext);                  // 17
     // OnMsg_1001_SessionCreated (0x406500): counted for the monitor graph.
