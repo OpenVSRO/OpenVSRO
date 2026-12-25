@@ -10,4 +10,3 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 
 | ID | Area | Severity | Summary |
 |---|---|---|---|
-| [CL-014](CL-014.md) | sro_client CItemReuseDelayManager | minor | The delay rate divides by a zero total time |

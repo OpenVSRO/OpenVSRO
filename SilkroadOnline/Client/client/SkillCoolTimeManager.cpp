@@ -23,8 +23,9 @@ void CSkillCoolTimeManager::ClearCooldowns()
     m_listCoolTime.clear();
 }
 
-// 0x9BB870. The elapsed time is read once. As in CItemReuseDelayManager::Update (BUG(CL-014)),
-// an entry with a total time of 0 and time left divides by zero (x87 default masks: +inf rate).
+// 0x9BB870. The elapsed time is read once. As in CItemReuseDelayManager::Update, the
+// original divides by zero for an entry with a total time of 0 and time left (x87 default masks:
+// +inf rate). Not in the original (fix): its rate is 0.
 void CSkillCoolTimeManager::UpdateCooldowns()
 {
     int nElapsed = (int)g_dwElapsedTime;
@@ -39,7 +40,7 @@ void CSkillCoolTimeManager::UpdateCooldowns()
         {
             int nRemain = it->nRemainTime - nElapsed;
             it->nRemainTime = (nRemain <= 0) ? 0 : nRemain;
-            float fRate = (float)it->nRemainTime / it->nTotalTime;
+            float fRate = it->nTotalTime ? (float)it->nRemainTime / it->nTotalTime : 0.0f;   // Not in the original (fix): no division by a total time of 0
             if (fRate <= 0.0f)
                 fRate = 0.0f;
             it->fRemainRate = fRate;

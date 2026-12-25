@@ -139,8 +139,8 @@ void CIFJobRank::RefreshPage()
         const SGInterfaceTextRowA& row = *it;
         const SLevelRecord* pLevel = g_GlobalDataManager.GetLevelData(row.by20);
 
-        // BUG(CL-2229): a row kind other than 0 / 1 formats nothing; the original then looks up
-        // whatever the uninitialised buffer holds.
+        // Not in the original (fix): for a row kind other than 0 / 1 the original looked up whatever the
+        // uninitialised buffer held; the key starts empty.
         wchar_t szClassKey[256];
         szClassKey[0] = L'\0';
         int nLevelJobExp;

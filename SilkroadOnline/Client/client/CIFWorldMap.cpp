@@ -255,6 +255,7 @@ CIFWorldMap::~CIFWorldMap()
             ReleaseCachedTextureByName(LString(szName));
         }
     }
+    ClearMapDestinationMarkers(m_listDestinationMarkers);   // Not in the original (fix): 0x692560 frees the nodes only
     CGWnd::ScheduleWindowDelete(m_pDestinationPopup);
 }
 
@@ -965,6 +966,7 @@ void CIFWorldMap::CenterOnPlayer()
 // 0x692180
 void CIFWorldMap::LoadDestinationMarkers()
 {
+    ClearMapDestinationMarkers(m_listDestinationMarkers);   // Not in the original (fix): as CNIFWorldMap (0x692180)
     g_GlobalDataManager.BuildMapDisplayRecords(&m_listDestinationMarkers);
     for ( LList<SMapMarker*>::Type::iterator it = m_listDestinationMarkers.begin(); it != m_listDestinationMarkers.end(); ++it )
     {
