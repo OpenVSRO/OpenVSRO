@@ -800,10 +800,10 @@ void CIFNewItemMallShopSlot::BuildSubcategoryItems(CIFNewItemMallShopMainSlot* p
                     m_avecSpecial[2].push_back(pItem);
                 if ( wSaleTag & SALE_TAG_RECOMMENDATION )
                     m_avecSpecial[3].push_back(pItem);
-                if ( wSaleTag & SALE_TAG_ADVERTISING )
+                // The limited-period goods share the list of the limited-quantity ones ("limited sale" in
+                // the game data). Not in the original (fix): goods with both tags are listed once.
+                if ( wSaleTag & (SALE_TAG_ADVERTISING | SALE_TAG_LIMITED_PERIOD) )
                     m_avecSpecial[4].push_back(pItem);
-                if ( wSaleTag & SALE_TAG_LIMITED_PERIOD )
-                    m_avecSpecial[4].push_back(pItem);   // BUG(CL-2157): the advertising list, not [5]
                 g_pCGInterface->AddPendingAction(PackageIdOf(pItem->GetPackageItem()), reinterpret_cast<int>(pItem));
             }
             // The original reads the package's first scrap entry (checked) and drops it; the first
@@ -893,7 +893,7 @@ void CIFNewItemMallShopSlot::BuildShopCategories()
         }
     }
 
-    // The special lists by sale tag bit (no list for the limited-period bit).
+    // The special lists by sale tag bit (the limited-period goods are in the advertising list).
     m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_UPDATE, &m_avecSpecial[0]));
     m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_BEST_SELLER, &m_avecSpecial[1]));
     m_mapSpecialLists.insert(SpecialListMap::value_type(SALE_TAG_ADVERTISING, &m_avecSpecial[4]));

@@ -18,8 +18,8 @@ class CGWnd;
 // Several slots are TREE WALKERS whose base body re-dispatches the same slot virtually on `this`
 // (the per-window hook a derived class overrides) and then recurses NON-virtually into the children:
 // UpdateChildrenAndOrder (12), DispatchEnabledPhases (13), DispatchInputTree (17). On a bare
-// CGWndBase the virtual self-call recurses forever (original hazard, see CL-0982); every live window
-// is a CGWnd-derived class that overrides the hook slot.
+// CGWndBase the virtual self-call of slots 12 and 17 recurses forever (original hazard); every live
+// window is a CGWnd-derived class that overrides the hook slot. Slot 13 has a guard (s_pDrawnWnd).
 //
 // Vtable slots 0..23 in declaration order. Slots 3..6 stay inherited CObjChild bodies and are NOT
 // redeclared here. The geometry/anchoring helpers are non-virtual. The base calls CGWnd's slot 37
@@ -164,6 +164,9 @@ public:
     // 0x0110F614: one-shot "skip" flag: a child dispatch that sees it set clears it and continues
     // routing instead of stopping on a handled result.
     static int s_nInputSkipOnce;
+    // Not in the original (fix): the window whose own picture (slot 13) a tree walker is asking for.
+    // The base slot 13 returns at once when it is entered for that window: it has no picture.
+    static CGWndBase* s_pDrawnWnd;
 
 public:
     int           m_nListLockRead;       // +0x20  (original name m_lnListLockRead, from the asserts)

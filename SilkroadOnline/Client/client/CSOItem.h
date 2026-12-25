@@ -2,6 +2,7 @@
 
 #include <windows.h>    // BYTE, WORD, DWORD, C_ASSERT
 #include <stddef.h>     // offsetof
+#include <stdlib.h>     // free
 
 #include "BSLib/PoolStl.h"          // LWString, LMap, LVector
 #include "CSObject.h"
@@ -103,7 +104,8 @@ public:
     struct STimedEffect
     {
         BYTE    byKind;             // +00 0 or 5; 0 marks a free entry for SetTimedEffect
-        BYTE    abyPad01[3];
+        BYTE    byPad01;
+        WORD    wRefs;              // +02 not in the original (padding there): the items that hold the entry
         DWORD   dwId;               // +04
         DWORD   dwRemainMs;         // +08
         DWORD   dwParam;            // +0C kind 5: a tag ('1SCB' = 0x42435331 starts the COS entry)
@@ -112,13 +114,58 @@ public:
 
     typedef LMap<WORD, DWORD>::Type                 MagicParamMap;      // option id -> value
     typedef LVector<SMagicOptionRecord*>::Type      CategoryOptionVec;
-    typedef LVector<STimedEffect*>::Type            TimedEffectVec;
+
+    // The timed effects of an item. An item copy shares the entries with its source, as in the
+    // original (the slot windows count the entries of their item down).
+    // Not in the original (fix): the entries are counted, so the last item that holds an entry frees
+    // it. The original freed an entry only when it ran out: it leaked with the item, and the copies
+    // kept a pointer to the freed entry.
+    class TimedEffectVec : public LVector<STimedEffect*>::Type
+    {
+        typedef LVector<STimedEffect*>::Type Base;
+    public:
+        TimedEffectVec() {}
+        TimedEffectVec(const TimedEffectVec& other) : Base(other) { AddRefs(); }
+        ~TimedEffectVec() { ReleaseEntries(); }
+        TimedEffectVec& operator=(const TimedEffectVec& other)
+        {
+            if (this != &other)
+            {
+                other.AddRefs();
+                ReleaseEntries();
+                Base::operator=(other);
+            }
+            return *this;
+        }
+        void clear()
+        {
+            ReleaseEntries();
+            Base::clear();
+        }
+        // One holder less; the last one frees the entry.
+        static void Release(STimedEffect* pEffect)
+        {
+            if (--pEffect->wRefs == 0)
+                free(pEffect);      // allocated with ::operator new (malloc) in SetTimedEffect
+        }
+    private:
+        void AddRefs() const
+        {
+            for (const_iterator it = begin(); it != end(); ++it)
+                ++(*it)->wRefs;
+        }
+        void ReleaseEntries()
+        {
+            for (iterator it = begin(); it != end(); ++it)
+                Release(*it);
+        }
+    };
 
 public:
     // 0x8BEF90: the empty item (Reset).
     CSOItem();
-    // 0x8BEDD0 (scalar deleting dtor 0x5D2CB0, slot 2). The timed effects are not freed (leak),
-    // only the vector buffers.
+    // 0x8BEDD0 (scalar deleting dtor 0x5D2CB0, slot 2). The members free what they hold,
+    // the timed effects included (see TimedEffectVec).
     virtual ~CSOItem();
 
     // --- static helpers on an item record (cdecl in the original) ---
@@ -196,7 +243,7 @@ public:
     bool IsRemainTimeRunning();
     // 0x8BAED0: a running clock loses nElapsedMs (floored at 0). The time left, -1 when not running.
     __int64 DecreaseRemainTime(int nElapsedMs);
-    // 0x8BD7C0: every timed effect loses nElapsedMs; the first one that runs out is freed.
+    // 0x8BD7C0: every timed effect loses nElapsedMs; the first one that runs out is dropped.
     void UpdateTimedEffects(int nElapsedMs);
     // 0x8BE270: the timed effect dwId (or the first free entry) takes the values; else a new one.
     STimedEffect* SetTimedEffect(BYTE byKind, DWORD dwId, DWORD dwRemainMs, DWORD dwParam, BYTE byValue);
@@ -282,6 +329,7 @@ C_ASSERT(offsetof(CSOItem::SStats, nParryTotal)   == 0x4C);
 C_ASSERT(offsetof(CSOItem::SStats, byRollPhyAtk)  == 0x54);
 C_ASSERT(sizeof(CSOItem::SStats) == 0x64);
 C_ASSERT(sizeof(CSOItem::STimedEffect) == 0x14);
+C_ASSERT(sizeof(CSOItem::TimedEffectVec) == sizeof(LVector<CSOItem::STimedEffect*>::Type));
 C_ASSERT(offsetof(CSOItem, m_bValid)            == 0x028);
 C_ASSERT(offsetof(CSOItem, m_dwSlot)            == 0x02C);
 C_ASSERT(offsetof(CSOItem, m_bHasReinforceParam) == 0x030);

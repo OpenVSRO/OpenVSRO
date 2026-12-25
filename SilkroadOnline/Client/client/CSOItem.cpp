@@ -130,7 +130,7 @@ CSOItem::CSOItem()
     Reset();
 }
 
-// 0x8BEDD0. The members tear themselves down; the timed effects are not freed. BUG(CL-1607).
+// 0x8BEDD0. The members tear themselves down (the timed effects too: TimedEffectVec).
 CSOItem::~CSOItem()
 {
 }
@@ -599,7 +599,7 @@ void CSOItem::UpdateTimedEffects(int nElapsedMs)
             pEffect->dwRemainMs = 0;
         if ((int)pEffect->dwRemainMs / 1000 == 0)
         {
-            free(pEffect);      // allocated with ::operator new (malloc) in SetTimedEffect
+            TimedEffectVec::Release(pEffect);
             m_vecTimedEffects.erase(it);
             return;
         }
@@ -622,9 +622,10 @@ CSOItem::STimedEffect* CSOItem::SetTimedEffect(BYTE byKind, DWORD dwId, DWORD dw
             return pEffect;
         }
     }
-    // ::operator new maps to malloc in this CRT; UpdateTimedEffects frees the entry with free.
+    // ::operator new maps to malloc in this CRT; TimedEffectVec::Release frees the entry with free.
     STimedEffect* pEffect = static_cast<STimedEffect*>(::operator new(sizeof(STimedEffect)));
     pEffect->byKind = byKind;
+    pEffect->wRefs = 1;
     pEffect->dwId = dwId;
     pEffect->dwRemainMs = dwRemainMs;
     pEffect->dwParam = dwParam;

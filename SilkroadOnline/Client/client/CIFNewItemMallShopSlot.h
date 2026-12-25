@@ -209,7 +209,7 @@ public:
     int                         m_nSpecialIdCounter;    // +0x8A0
     SpecialListMap              m_mapSpecialLists;      // +0x8A4 sale tag bit -> m_avecSpecial entry
     SpecialListMap              m_mapSpecialListsB;     // +0x8B0 (constructed / destroyed only)
-    MallItemVector              m_avecSpecial[SPECIAL_LIST_COUNT];      // +0x8BC (see BUG(CL-2157))
+    MallItemVector              m_avecSpecial[SPECIAL_LIST_COUNT];      // +0x8BC ([5] stays empty)
     LSet<DWORD>::Type           m_setListedPackages;    // +0x91C package ids already in a hot list
     LWString                    m_astrSpecialNames[SPECIAL_LIST_COUNT]; // +0x928 text keys (5 set)
     DWORD                       m_dw9D0;                // +0x9D0 (not accessed)

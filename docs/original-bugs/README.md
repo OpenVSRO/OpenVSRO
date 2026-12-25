@@ -11,6 +11,3 @@ down), **wrong** (wrong result or lost data), **minor** (cosmetic, leak, dead co
 | ID | Area | Severity | Summary |
 |---|---|---|---|
 | [CL-014](CL-014.md) | sro_client CItemReuseDelayManager | minor | The delay rate divides by a zero total time |
-| [SM-020](SM-020.md) | SR_ShardManager reference data | minor | The silk price check of the package items never fails |
-| [CL-0982](CL-0982.md) | sro_client CGWnd | hang / uninit-read | DispatchEnabledPhases recurses forever on a bare CGWnd and returns uninitialized on the disabled path |
-| [CL-0987](CL-0987.md) | sro_client CPartyRegDataMgr | minor | Destructor leaks the pooled CPartyRegData registration values (only ClearRegistrations deletes them) |

@@ -2846,7 +2846,7 @@ void SWorld::DrawPlainWaterSurfaces()
 
         if ( (short)m_wCurrentRegion < 0 )
         {
-            // In a dungeon: the portals of the current block and of its linked blocks, each in its
+            // In a dungeon: the water of the current block and of its linked blocks, each in its
             // block's fog.
             g_RStateMgr.SetFVF(D3DFVF_XYZ | D3DFVF_TEX1);
             g_RStateMgr.SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
@@ -2863,15 +2863,15 @@ void SWorld::DrawPlainWaterSurfaces()
             for ( std::vector<DWORD>::iterator it = vecBlocks.begin(); it != vecBlocks.end(); ++it )
             {
                 CRTDunBlock* pBlock = m_pDungeon->GetBlock(*it);
-                LVector<D3DXVECTOR3>::Type& vecPortal = *pBlock->GetPortalVertices();
-                if ( vecPortal.empty() )
+                LVector<D3DXVECTOR3>::Type& vecWater = *pBlock->GetWaterVertices();
+                if ( vecWater.empty() )
                     continue;
 
-                int nPortalFrame = GetWaterTextureFrame();
+                int nWaterFrame = GetWaterTextureFrame();
                 // The dword of the water objects (+0x134) is the water's colour (0xFFRRGGBB).
-                DWORD dwPortalColor = (DWORD)pBlock->GetPortalId();
-                g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, (dwPortalColor & 0x00FFFFFF) | 0xB4000000);
-                g_RStateMgr.SetTexture(0, m_apWaterTexture[nPortalFrame]);
+                DWORD dwWaterColor = (DWORD)pBlock->GetWaterColor();
+                g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, (dwWaterColor & 0x00FFFFFF) | 0xB4000000);
+                g_RStateMgr.SetTexture(0, m_apWaterTexture[nWaterFrame]);
                 FogParameter* pFog = pBlock->GetFogParameters();
                 g_RStateMgr.SetRenderState(D3DRS_FOGCOLOR, pFog->dwColor);
                 g_RStateMgr.SetRenderState(D3DRS_FOGSTART, FloatBits(pFog->fNear));
@@ -2883,13 +2883,13 @@ void SWorld::DrawPlainWaterSurfaces()
                 // The four outline points (checked subscripts), the texture tiled every 200 units.
                 STexturedVertex aVertex[4];
                 for ( int i = 0; i < 4; ++i )
-                    aVertex[i].vPosition = vecPortal[i];
+                    aVertex[i].vPosition = vecWater[i];
                 D3DXVECTOR3 vMin(1e38f, 1e38f, 1e38f);
                 D3DXVECTOR3 vMax(-1e38f, -1e38f, -1e38f);
                 for ( int i = 0; i < 4; ++i )
                 {
-                    D3DXVec3Minimize(&vMin, &vMin, &vecPortal[i]);   // 0x9F74C0
-                    D3DXVec3Maximize(&vMax, &vMax, &vecPortal[i]);
+                    D3DXVec3Minimize(&vMin, &vMin, &vecWater[i]);   // 0x9F74C0
+                    D3DXVec3Maximize(&vMax, &vMax, &vecWater[i]);
                 }
                 float fSpanU = (float)((vMax.x - vMin.x) / 20.0 / 10.0 * 4.0);
                 float fSpanV = (float)((vMax.z - vMin.z) / 20.0 / 10.0 * 4.0);

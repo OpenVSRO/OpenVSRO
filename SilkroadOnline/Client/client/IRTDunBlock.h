@@ -45,9 +45,9 @@ public:
     virtual const float* GetBounds() = 0;                                                      // 12
     // The block's rotation about Y; bRecomputeBounds also recomputes the bounds from its model.
     virtual void SetRotation(float fRotationY, BOOL bRecomputeBounds) = 0;                     // 13
-    // The outline of the block's portal (four points per portal quad) and the portal id.
-    virtual LVector<D3DXVECTOR3>::Type* GetPortalVertices() = 0;                               // 14
-    virtual int GetPortalId() = 0;                                                             // 15
+    // The outline of the block's water (four points per water quad) and its colour (0xFFRRGGBB).
+    virtual LVector<D3DXVECTOR3>::Type* GetWaterVertices() = 0;                               // 14
+    virtual int GetWaterColor() = 0;                                                             // 15
     virtual D3DXMATRIX* GetTransform() = 0;                                                    // 16
     virtual D3DXVECTOR3* GetPosition(D3DXVECTOR3* pOut) = 0;                                   // 17
     virtual float GetRotation() = 0;                                                           // 18

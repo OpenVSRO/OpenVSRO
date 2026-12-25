@@ -20,8 +20,8 @@ CMentorRegDataMgr::CMentorRegDataMgr()
 // 0x7760B0
 CMentorRegDataMgr::~CMentorRegDataMgr()
 {
-    // BUG(CL-1943): like CPartyRegDataMgr (CL-0987) the destructor does not pool-delete the pages left
-    // in m_mapPages; the implicit member destructors free only the map nodes and the entry's strings.
+    // As in the original the pages are not returned here: the store belongs to a global object and the
+    // global page pool may already be destroyed. CGame::Shutdown calls Clear before.
 }
 
 // 0x776200

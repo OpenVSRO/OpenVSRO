@@ -472,6 +472,10 @@ char CGame::Shutdown()
     CGFXMainFrame::Shutdown();
     g_GlobalEffectManager.ClearSkillEffectTables();
     g_charDependentData.ClearTrainingCampMembers();
+    // Not in the original (fix): the party and mentor match pages go back to their pools here. The
+    // destructors of the two stores leave them (they run at exit, after the pools may be gone).
+    g_charDependentData.m_partyReg.ClearRegistrations();
+    g_charDependentData.m_mentorReg.Clear();
     g_GFontCharManager.ClearGlyphCache();
     g_NGFontCharManager.m_cache.DrainAll();   // 0x468C40
     DestroyAllTexturePages();                 // 0xBBDD00

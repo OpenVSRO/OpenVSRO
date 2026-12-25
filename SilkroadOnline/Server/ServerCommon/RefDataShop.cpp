@@ -10,6 +10,7 @@
 #include "ServerCommon/RefDataObj.h"
 #include "ServerCommon/ReferenceData.h"
 #include "ServerCommon/RefInstanceGenerator.h"
+#include "ServerFramework/ServerDataExtern.h"
 
 // The source paths of the assert dialogs.
 static const char s_szReferenceDataCpp[] =
@@ -231,18 +232,35 @@ BOOL RefPrice::AllCurrenciesOfKind(int nKind, DWORD dwMask, const int* pTable)
     return dwMask != 0;
 }
 
-// RefPrice::HasOnlyAllowedCurrencies (0x49f7e0).
+// RefPrice::HasOnlyAllowedCurrencies (0x49f7e0): FALSE when prices of kind 2 (the silk prices) are
+// mixed with prices of another kind.
+// Not in the original (fix): the original asked for all prices to be of kind 2 and of another kind at
+// once, which cannot be.
 BOOL RefPrice::HasOnlyAllowedCurrencies(DWORD dwMask, const int* pTable)
 {
-    for (int nKind = 0; nKind < 5; ++nKind)
+    BOOL bSilkSuit = FALSE;
+    BOOL bOther = FALSE;
+    for (int i = 0; i < REF_PRICE_CURRENCY_COUNT; ++i)
     {
-        // SM-020: preserve the native all-of checks. A mixed mask alone is valid:
-        // PACKAGE_ITEM_COS_C_OSTRICH_SCROLL includes zero-cost gold alongside Silk.
-        if (nKind != 2 && RefPrice::AllCurrenciesOfKind(2, dwMask, pTable) &&
-            RefPrice::AllCurrenciesOfKind(nKind, dwMask, pTable))
-            return FALSE;
+        if (!((1 << i) & dwMask))
+            continue;
+        if (pTable[i] == 2)
+            bSilkSuit = TRUE;
+        else
+            bOther = TRUE;
     }
-    return TRUE;
+    return !(bSilkSuit && bOther);
+}
+
+DWORD RefPrice::GetChargedMask() const
+{
+    DWORD dwCharged = 0;
+    for (int i = 0; i < REF_PRICE_CURRENCY_COUNT; ++i)
+    {
+        if (((1 << i) & dwMask) && aCost[i])
+            dwCharged |= 1 << i;
+    }
+    return dwCharged;
 }
 
 // RefPrice::GetSilkCost (0x49f780): the amount of the first silk price, 0 without one.
@@ -280,19 +298,20 @@ void RefPrice::SetCost(int nCurrency, __int64 nCost)
 
 void RefPackageItem::ValidateCost(const RefPricePolicyOfItem& policy)
 {
-    if (!RefPrice::HasOnlyAllowedCurrencies(Price.dwMask, RefPrice::GetCurrencyTypeTable()))
-    {
-        BSMessageBoxPrintf("Remove all price of (%s) except silkprice suit.",
-                           CodeName128.c_str());
-        if (!BSAssertDialog(3291, s_szReferenceDataCpp, "FALSE"))
-            DebugBreak();
-        exit(0);
-    }
     for (int nCurrency = 0; nCurrency < REF_PRICE_CURRENCY_COUNT; ++nCurrency)
     {
         if ((1 << nCurrency) & policy.PaymentDevice)
         {
+            // Not in the original (fix): the silk price check works, on the prices that cost
+            // something (PACKAGE_ITEM_COS_C_OSTRICH_SCROLL has a gold price of 0 beside its silk
+            // price). It logs once per package; the original's message box and exit(0) would stop
+            // servers that run with such data today.
+            const int* pTable = RefPrice::GetCurrencyTypeTable();
+            const BOOL bWasAllowed = RefPrice::HasOnlyAllowedCurrencies(Price.GetChargedMask(), pTable);
             Price.SetCost(nCurrency, (__int64)policy.Cost);
+            if (bWasAllowed && !RefPrice::HasOnlyAllowedCurrencies(Price.GetChargedMask(), pTable))
+                LogPrintf(0x2000001, "Remove all price of (%s) except silkprice suit.",
+                          CodeName128.c_str());
             return;
         }
     }

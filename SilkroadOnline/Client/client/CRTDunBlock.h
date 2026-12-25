@@ -18,7 +18,7 @@ class IDungeonObj;
 // CRTDunBlock (RTTI .?AVCRTDunBlock@@, vftable 0xE0E424, 19 slots; sizeof 0x148): one render block of a
 // dungeon (objengine\RTDunBlock.cpp of the SimpleViewer object engine). It owns the block's model
 // (made from its resource on first use), its placed objects and lights, two fog-carrier models, the
-// portal outline and an optional motion of its dynamic objects. CDungeonObj allocates the blocks from
+// water outline and an optional motion of its dynamic objects. CDungeonObj allocates the blocks from
 // g_dunBlockPool, sets m_pOwner and loads them from the ".dof" archive (Load).
 //
 // The editor-side members (Save 0xC69160, the render helpers 0xC68900 / 0xC68A40, the environment
@@ -55,8 +55,8 @@ public:
     virtual const LString* GetName();          // 11 0xC66A70
     virtual const float* GetBounds();          // 12 0xC66A80
     virtual void SetRotation(float fRotationY, BOOL bRecomputeBounds);          // 13 0xC67720
-    virtual LVector<D3DXVECTOR3>::Type* GetPortalVertices(); // 14 0xC66AB0
-    virtual int GetPortalId();         // 15 0xC66AC0
+    virtual LVector<D3DXVECTOR3>::Type* GetWaterVertices(); // 14 0xC66AB0
+    virtual int GetWaterColor();         // 15 0xC66AC0
     virtual D3DXMATRIX* GetTransform();           // 16 0xC6D710
     virtual D3DXVECTOR3* GetPosition(D3DXVECTOR3* pOut);                        // 17 0xC6D730
     virtual float GetRotation();        // 18 0xC6D720
@@ -79,8 +79,8 @@ public:
     void ClearLights();
     // 0xC6DA30: objects, lights and the block's model gone; the layer lists emptied.
     void Clear();
-    // 0xC6C870: the outline of every portal object's quad (its two triangles) into m_PortalVertices.
-    int BuildPortalVertices();
+    // 0xC6C870: the outline of every water object's quad (its two triangles) into m_WaterVertices.
+    int BuildWaterVertices();
 
 public:
     IDungeonObj*                        m_pOwner;           // +0x004 the dungeon (set by CDungeonObj, not by the constructor)
@@ -111,8 +111,8 @@ public:
     D3DXVECTOR3                         m_vMotionOrientation; // +0x120
     int                                 m_nNameIndex;       // +0x12C
     int                                 m_nFloorIndex;      // +0x130
-    int                                 m_nPortalId;        // +0x134
-    LVector<D3DXVECTOR3>::Type          m_PortalVertices;   // +0x138
+    int                                 m_nWaterColor;        // +0x134
+    LVector<D3DXVECTOR3>::Type          m_WaterVertices;   // +0x138
 
 private:
     CRTDunBlock(const CRTDunBlock&);
@@ -135,8 +135,8 @@ C_ASSERT(offsetof(CRTDunBlock, m_byMotionMode)     == 0x10C);
 C_ASSERT(offsetof(CRTDunBlock, m_vMotionStart)     == 0x110);
 C_ASSERT(offsetof(CRTDunBlock, m_dwMotionPeriod)   == 0x11C);
 C_ASSERT(offsetof(CRTDunBlock, m_nNameIndex)       == 0x12C);
-C_ASSERT(offsetof(CRTDunBlock, m_nPortalId)        == 0x134);
-C_ASSERT(offsetof(CRTDunBlock, m_PortalVertices)   == 0x138);
+C_ASSERT(offsetof(CRTDunBlock, m_nWaterColor)        == 0x134);
+C_ASSERT(offsetof(CRTDunBlock, m_WaterVertices)   == 0x138);
 C_ASSERT(sizeof(CRTDunBlock) == 0x148);
 
 // 0x11140A0 ("S00007"): the pool CDungeonObj draws its blocks from (New = the factory 0xC20BF0).

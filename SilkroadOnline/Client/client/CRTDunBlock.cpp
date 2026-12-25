@@ -6,9 +6,9 @@
 #include "EngineCommon/EngineMath.h"        // Vector3, Matrix44 (Vector3::TransformCoord 0x410C30)
 #include "GFXFileManager/JArchiveFm.h"      // CJArchiveFm
 #include "CCompoundObj.h"                   // the block / object / fog models
-#include "CRTGeometry.h"                    // CRTGeometry::m_resource (BuildPortalVertices)
+#include "CRTGeometry.h"                    // CRTGeometry::m_resource (BuildWaterVertices)
 #include "CResObject.h"                     // CResObject::m_avecPrimitives
-#include "CPrimMesh.h"                      // the portal quad meshes
+#include "CPrimMesh.h"                      // the water quad meshes
 #include "CDungeonObj.h"                    // IDungeonObj::GetLight (the owner's light)
 #include "CFrustum.h"                       // CFrustum, g_matrixPool64_1112F10
 #include "CGlobalObj.h"                     // g_GlobalObj: resource manager, renderer, scratch matrices
@@ -232,7 +232,7 @@ CRTDunBlock::CRTDunBlock()
     m_vMotionOrientation = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
     m_nNameIndex = -1;
     m_nFloorIndex = -1;
-    m_nPortalId = -1;
+    m_nWaterColor = -1;
     m_dwMotionTime = 0;
     m_dwMotionPeriod = 60000;
 }
@@ -358,17 +358,17 @@ int CRTDunBlock::LoadRuntimeObjects()
 
     m_DynamicObjects.resize(m_nDynamicObjects, NULL);
     size_t nDynamic = 0;
-    BOOL bHasPortal = FALSE;
+    BOOL bHasWater = FALSE;
     for (LVector<SDunBlockObject>::Type::iterator it = m_Objects.begin(); it != m_Objects.end(); ++it)
     {
         if (it->dwFlags & SDunBlockObject::FLAG_DYNAMIC)
             m_DynamicObjects.at(nDynamic++) = &*it;
         LoadDungeonObject(this, &*it);
-        if (it->dwFlags & SDunBlockObject::FLAG_PORTAL)
-            bHasPortal = TRUE;
+        if (it->dwFlags & SDunBlockObject::FLAG_WATER)
+            bHasWater = TRUE;
     }
-    if (bHasPortal)
-        BuildPortalVertices();
+    if (bHasWater)
+        BuildWaterVertices();
     return 1;
 }
 
@@ -405,7 +405,7 @@ void CRTDunBlock::Update(DWORD dwElapsed, CFrustum* pFrustum)
     pRenderer->QueueRenderItem(m_pObjectFogModel, 0);
     for (LVector<SDunBlockObject>::Type::iterator it = m_Objects.begin(); it != m_Objects.end(); ++it)
     {
-        if (it->dwFlags & SDunBlockObject::FLAG_PORTAL)
+        if (it->dwFlags & SDunBlockObject::FLAG_WATER)
             continue;
         CCompoundObj* pModel = it->pObject;
         if (pFrustum)
@@ -508,15 +508,15 @@ void CRTDunBlock::SetRotation(float fRotationY, BOOL bRecomputeBounds)
 }
 
 // 0xC66AB0
-LVector<D3DXVECTOR3>::Type* CRTDunBlock::GetPortalVertices()
+LVector<D3DXVECTOR3>::Type* CRTDunBlock::GetWaterVertices()
 {
-    return &m_PortalVertices;
+    return &m_WaterVertices;
 }
 
 // 0xC66AC0
-int CRTDunBlock::GetPortalId()
+int CRTDunBlock::GetWaterColor()
 {
-    return m_nPortalId;
+    return m_nWaterColor;
 }
 
 // 0xC6D710
@@ -582,14 +582,14 @@ D3DLIGHT9* CRTDunBlock::GetLight(int nIndex)
 }
 
 // 0xC6C870
-int CRTDunBlock::BuildPortalVertices()
+int CRTDunBlock::BuildWaterVertices()
 {
-    m_PortalVertices.clear();
+    m_WaterVertices.clear();
     for (LVector<SDunBlockObject>::Type::iterator it = m_Objects.begin(); it != m_Objects.end(); ++it)
     {
-        if (!(it->dwFlags & SDunBlockObject::FLAG_PORTAL))
+        if (!(it->dwFlags & SDunBlockObject::FLAG_WATER))
             continue;
-        m_nPortalId = it->nPortalId;
+        m_nWaterColor = it->nWaterColor;
         if (!it->pObject && !BSAssertDialog(741, s_szRTDunBlockCpp, "objdata.pObject"))
             __debugbreak();
 
@@ -646,16 +646,16 @@ int CRTDunBlock::BuildPortalVertices()
                     if (nVertex == nOnlyFirst)
                         continue;
                     const float* pPos = pMesh->m_vec44.at(nVertex).pos;
-                    m_PortalVertices.push_back(D3DXVECTOR3(vBase.x + pPos[0], vBase.y + pPos[1], vBase.z + pPos[2]));
+                    m_WaterVertices.push_back(D3DXVECTOR3(vBase.x + pPos[0], vBase.y + pPos[1], vBase.z + pPos[2]));
                     if (bFirst)
                     {
                         const float* pOnly = pMesh->m_vec44.at(nOnlyFirst).pos;
-                        m_PortalVertices.push_back(D3DXVECTOR3(pOnly[0] + vBase.x, vBase.y + pOnly[1], vBase.z + pOnly[2]));
+                        m_WaterVertices.push_back(D3DXVECTOR3(pOnly[0] + vBase.x, vBase.y + pOnly[1], vBase.z + pOnly[2]));
                         bFirst = FALSE;
                     }
                 }
                 const float* pOnly = pMesh->m_vec44.at(nOnlySecond).pos;
-                m_PortalVertices.push_back(D3DXVECTOR3(pOnly[0] + vBase.x, vBase.y + pOnly[1], vBase.z + pOnly[2]));
+                m_WaterVertices.push_back(D3DXVECTOR3(pOnly[0] + vBase.x, vBase.y + pOnly[1], vBase.z + pOnly[2]));
             }
         }
     }
@@ -733,8 +733,8 @@ int CRTDunBlock::Load(CJArchiveFm* pArchive)
             pArchive->ReadValue(it->dwFlags);
             pArchive->ReadValue(it->nLightIndex);
             pArchive->ReadValue(it->fRadiusSq);
-            if (it->dwFlags & SDunBlockObject::FLAG_PORTAL)
-                pArchive->ReadValue(it->nPortalId);
+            if (it->dwFlags & SDunBlockObject::FLAG_WATER)
+                pArchive->ReadValue(it->nWaterColor);
         }
     }
 

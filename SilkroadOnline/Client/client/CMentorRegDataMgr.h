@@ -22,7 +22,7 @@ public:
 
     // 0x776470: the own entry and the empty page map, then Clear.
     CMentorRegDataMgr();
-    // 0x7760B0: BUG(CL-1943) the pages still mapped are not returned to the pool (only Clear does);
+    // 0x7760B0: the pages still mapped are not returned to the pool (CGame::Shutdown calls Clear before);
     // the map frees its nodes, the own entry its strings.
     ~CMentorRegDataMgr();
 

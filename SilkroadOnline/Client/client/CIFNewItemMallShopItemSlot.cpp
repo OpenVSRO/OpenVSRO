@@ -458,8 +458,10 @@ void CIFNewItemMallShopItemSlot::CreateItemBadges()
     {
         m_bCountdownActive = 1;
         RefreshSaleCountdown();
-        // BUG(CL-2153): the countdown badge shows the recommendation picture.
-        maker.Add(s_szBadgeRecommend);
+        // The game data has one "limited sale" category and picture for the limited quantity and the
+        // limited period. Not in the original (fix): a package with both tags shows the badge once.
+        if ( !(wTag & TAG_RECOMMENDED) )
+            maker.Add(s_szBadgeRecommend);
     }
 }
 

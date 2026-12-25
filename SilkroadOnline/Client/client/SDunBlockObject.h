@@ -15,11 +15,11 @@ struct SDunBlockObject
     enum
     {
         FLAG_DYNAMIC = 0x02,    // listed in CRTDunBlock::m_DynamicObjects; its model follows the block's motion
-        FLAG_PORTAL  = 0x04,    // a portal quad: not drawn, its outline goes to the portal vertices
+        FLAG_WATER   = 0x04,    // a water quad: not drawn, its outline goes to the water vertices
     };
 
     SDunBlockObject()
-        : dwFlags(0), fRadiusSq(0.0f), dwField64(0), nLightIndex(0), pObject(NULL), nPortalId(0)
+        : dwFlags(0), fRadiusSq(0.0f), dwField64(0), nLightIndex(0), pObject(NULL), nWaterColor(0)
     {
         vPosition = vRotation = vScale = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
     }
@@ -34,7 +34,7 @@ struct SDunBlockObject
     DWORD           dwField64;      // +0x64 (copied only)
     int             nLightIndex;    // +0x68 the block light the model is lit by (CRTDunBlock::GetLight)
     CCompoundObj*   pObject;        // +0x6C the model
-    int             nPortalId;      // +0x70 portals only
+    int             nWaterColor;    // +0x70 water only: its colour (0xFFRRGGBB)
 };
 C_ASSERT(offsetof(SDunBlockObject, strPath)     == 0x1C);
 C_ASSERT(offsetof(SDunBlockObject, dwFlags)     == 0x38);
@@ -43,5 +43,5 @@ C_ASSERT(offsetof(SDunBlockObject, vScale)      == 0x54);
 C_ASSERT(offsetof(SDunBlockObject, fRadiusSq)   == 0x60);
 C_ASSERT(offsetof(SDunBlockObject, nLightIndex) == 0x68);
 C_ASSERT(offsetof(SDunBlockObject, pObject)     == 0x6C);
-C_ASSERT(offsetof(SDunBlockObject, nPortalId)   == 0x70);
+C_ASSERT(offsetof(SDunBlockObject, nWaterColor) == 0x70);
 C_ASSERT(sizeof(SDunBlockObject) == 0x74);

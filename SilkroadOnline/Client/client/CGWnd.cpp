@@ -88,24 +88,24 @@ void CGWnd::UpdateChildrenAndOrder()
     // Empty hook (single `retn`).
 }
 
-#pragma warning(push)
-#pragma warning(disable: 4700 4701)   // the hidden path returns EAX untouched (original)
-// slot 13 (0xB9D850)
+// slot 13 (0xB9D850). The hidden path returns 0 (the original leaves EAX untouched).
 int CGWnd::DispatchEnabledPhases()
 {
-    // BUG(CL-0982): with the constructor default visible gate (+0x61 == 1) this immediately calls
-    // itself (slot 13), so a bare CGWnd recurses until the stack overflows; only a derived override of
-    // slot 13 breaks the recursion. On the hidden path the original returns without setting EAX.
-    int residue;   // deliberately uninitialized: the hidden-path return value in the original
+    // Not in the original (fix): entered again for its own picture, a bare window has none (the
+    // original called itself until the stack overflowed).
+    if ( s_pDrawnWnd == this )
+        return 0;
     if ( m_bVisible )
     {
-        DispatchEnabledPhases();
+        CGWndBase* pOuter = s_pDrawnWnd;
+        s_pDrawnWnd = this;
+        DispatchEnabledPhases();           // virtual: the window's own picture
+        s_pDrawnWnd = pOuter;
         OnPhaseMiddle();
         return OnPhaseLast();
     }
-    return residue;
+    return 0;
 }
-#pragma warning(pop)
 
 // slot 14 (0xBA0300): run the middle phase over the window's children. Under the child-list lock,
 // dispatch the base enabled-phase routine on each alive non-top-level owned child; then, outside the

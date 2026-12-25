@@ -488,7 +488,11 @@ the SMC block of `targets.py`). To run it, put next to `smc.exe`:
 Start it with `smc.exe 1` (like the original it refuses to start without the argument `1`,
 which `SMCUpdater.exe` passes). The certification server and the GlobalManager must be running:
 the console logs in with an SMC account of the GlobalManager and closes when the connection
-drops. The rebuilt console also loads the original plugins and the other way round (same plugin
+drops. The character position window of SR_UserEdit reads `Setting\gmwpfort.dat` of a client: set
+`InstallPath` (a string value) under `HKLM\SOFTWARE\Joymax\Silkroad`
+(`HKLM\SOFTWARE\WOW6432Node\Joymax\Silkroad` on 64-bit Windows) to the client folder. An
+`SMC_ServerControl.cfg` of another version or server list can be deleted; the console starts with its
+default layout then. The rebuilt console also loads the original plugins and the other way round (same plugin
 interface).
 
 ## 8. Troubleshooting

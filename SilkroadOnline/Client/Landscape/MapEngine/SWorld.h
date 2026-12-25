@@ -286,7 +286,7 @@ struct SWorld : public IMAP
     // entities, then the characters above the water line.
     void  DrawOutdoorWorld();
     // 0xA255C0 (1530 bytes): the current dungeon block and its linked blocks (the block's fog, ambient
-    // light and clear colour), its characters lit by the nearest block light, the portals; through an
+    // light and clear colour), its characters lit by the nearest block light, the water; through an
     // entrance the field outside (DrawOutdoorWorld from m_camera2); then the entities.
     void  DrawDungeonWorld();
     // 0xA1E530 (1686 bytes): with option 21, the map objects of the frame (a new
@@ -302,7 +302,7 @@ struct SWorld : public IMAP
     static void FlushGlobalObjectQueue(BYTE byQueue);
     // 0xA220B0 (4584 bytes; index DrawEnvironmentObjects): with option 52, the water without the
     // reflection: in the field the blocks' water planes (type 0 through the depth alpha, type 1 the
-    // plain texture), in a dungeon the portals of the linked blocks, in the animated water texture.
+    // plain texture), in a dungeon the water of the linked blocks, in the animated water texture.
     void  DrawPlainWaterSurfaces();
 
     // --- the visible blocks (the visibility sets below; F2) ---

@@ -93,7 +93,6 @@ namespace
     const int   kDungeonRegionBase = 128;      // a dungeon cell's region numbers count from 128
     const DWORD kMarkerFVF        = D3DFVF_XYZRHW | D3DFVF_TEX1;     // 0x104
     const DWORD kColorFVF         = D3DFVF_XYZRHW | D3DFVF_DIFFUSE;  // 0x44
-    const float kAmbientTint      = 400.0f;    // the tile tint: the world's ambient light * 400
 
     // The text style bits of the floor name (CGFontTexture mask slots).
     const DWORD kFloorNameMaskAdd    = 2;
@@ -632,26 +631,12 @@ int CIFMinimap::DispatchEnabledPhases()
             aTile[2].fTileU = fClipRight / m_fZoom; aTile[2].fTileV = fClipBottom / m_fZoom;
             aTile[3].fTileU = fClipLeft / m_fZoom;  aTile[3].fTileV = fClipBottom / m_fZoom;
 
-            // The tint: the world's ambient light * 400.
-            // BUG(CL-2034): each channel is cut to a byte before the clamp to 255 (a bright light wraps),
-            // and the stage 1 colour stays SELECTARG1 (the texture), so the tint is never applied.
-            const D3DXVECTOR3* pAmbient = static_cast<const D3DXVECTOR3*>(g_World.GetEnvironmentColorData());
-            float fRed = (float)(BYTE)(int)(pAmbient->x * kAmbientTint);
-            float fGreen = (float)(BYTE)(int)(pAmbient->y * kAmbientTint);
-            float fBlue = (float)(BYTE)(int)(kAmbientTint * pAmbient->z);
-            if ( fRed >= 255.0f )
-                fRed = 255.0f;
-            if ( fGreen >= 255.0f )
-                fGreen = 255.0f;
-            if ( fBlue >= 255.0f )
-                fBlue = 255.0f;
-            const DWORD dwTint = D3DCOLOR_ARGB(0xFF, (BYTE)(int)fRed, (BYTE)(int)fGreen, (BYTE)(int)fBlue);
-
+            // Not in the original (fix): the original also computed a tint from the world's ambient light
+            // here (with a byte wrap) and set it as the texture factor, but stage 1 shows the texture
+            // alone, so the tint was never visible.
             g_RStateMgr.SetTexture(1, m_apTileTex[nColumn * TILE_ROWS + nRow]);
             g_RStateMgr.SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
             g_RStateMgr.SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-            g_RStateMgr.SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_TFACTOR);
-            g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, dwTint);
             g_RStateMgr.DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, aTile, sizeof(SMinimapTileVertex));
         }
     }

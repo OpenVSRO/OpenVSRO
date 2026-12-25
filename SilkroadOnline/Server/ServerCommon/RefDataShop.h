@@ -273,6 +273,8 @@ struct RefPrice
     // by the storage jobs of the game server).
     __int64 GetSilkCost() const;                            // 0x49F780
     static BOOL HasOnlyAllowedCurrencies(DWORD dwMask, const int* pTable); // 0x49F7E0
+    // Not in the original: the mask of the currencies with an amount other than 0.
+    DWORD GetChargedMask() const;
     static BOOL AllCurrenciesOfKind(int nKind, DWORD dwMask, const int* pTable); // 0x49F830
 };
 

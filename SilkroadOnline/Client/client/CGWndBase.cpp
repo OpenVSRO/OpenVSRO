@@ -20,6 +20,7 @@ SGWndRuntimeClass g_CGWndBaseRuntimeClass("CGWndBase", CGWndBase::CreateObject, 
 LList<CGWndBase*>::Type CGWndBase::s_topLevelWindows;   // 0x0110F618
 int CGWndBase::s_nInputConsumed = 0;                    // 0x0110F610
 int CGWndBase::s_nInputSkipOnce = 0;                    // 0x0110F614
+CGWndBase* CGWndBase::s_pDrawnWnd = NULL;
 
 // The CGWnd view of a base window (every live CGWndBase is a CGWnd; see the class note).
 static CGWnd* AsWnd(CGWndBase* pWnd)
@@ -218,21 +219,24 @@ void CGWndBase::UpdateChildrenAndOrder()
     }
 }
 
-#pragma warning(push)
-#pragma warning(disable: 4700 4701)   // the closed-gate path returns EAX untouched (original)
-// 0xB8F210 (slot 13)
+// 0xB8F210 (slot 13). The closed-gate path returns 0 (the original leaves EAX untouched).
 int CGWndBase::DispatchEnabledPhases()
 {
+    // Not in the original (fix): entered again for its own picture, a bare window has none (the
+    // original called itself until the stack overflowed).
+    if ( s_pDrawnWnd == this )
+        return 0;
     if ( m_bVisible && m_byPhaseGate )
     {
-        this->DispatchEnabledPhases();     // slot 13 via [vptr+0x34]: self-recurses on a bare base
+        CGWndBase* pOuter = s_pDrawnWnd;
+        s_pDrawnWnd = this;
+        this->DispatchEnabledPhases();     // slot 13 via [vptr+0x34]: the window's own picture
+        s_pDrawnWnd = pOuter;
         this->OnPhaseMiddle();             // slot 14 via [vptr+0x38]
         return this->OnPhaseLast();        // slot 15 via [vptr+0x3C], tail
     }
-    int residue;
-    return residue;
+    return 0;
 }
-#pragma warning(pop)
 
 // 0xB8F240 (slot 14), raw body C3 - no-op, EAX untouched.
 __declspec(naked) int CGWndBase::OnPhaseMiddle()
