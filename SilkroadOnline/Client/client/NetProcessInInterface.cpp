@@ -130,6 +130,9 @@
 #include "CIFJobAlias.h"
 #include "CIFNotify.h"   // ShowNotification (0x7B3EB0)
 #include "CIFTaxManagement.h"
+#ifdef CLIENT_AUTO_STAT
+#include "AutoStat.h"   // not in the original: the auto growth answers
+#endif
 
 
 namespace
@@ -665,6 +668,9 @@ void CNetProcessIn::OnStatPointUsed(CMsgStreamBuffer* pMsg)
 {
     BYTE byResult = 0;
     *pMsg >> byResult;
+#ifdef CLIENT_AUTO_STAT
+    AutoStat::OnAnswer(byResult == 1);   // not in the original
+#endif
     if ( byResult == 1 )
     {
         --g_pLocalPlayer->m_wStatPoints;
