@@ -1,5 +1,6 @@
 #include "NavMesh_new/RegionManagerBody.h"      // g_pRegionManager / IDungeon (winsock2.h before windows.h)
 #include "Landscape/MapEngine/SWorld.h"
+#include <float.h>                              // FLT_MAX
 #include <math.h>                               // pow
 #include <stdio.h>                              // sprintf_s
 #include <stdlib.h>                             // free
@@ -81,6 +82,9 @@ static D3DXVECTOR3 s_vDirection1944;
 static D3DXVECTOR3 s_vDirection9510;
 // 0x00EC54B0: the object view distance, 0.8 * the world's view distance, at most 2500 (SetOption 8).
 static float s_fObjectViewDistance = 2500.0f;
+// The visible-block buffers (constructor; filled by CollectVisibleWorldBlocks).
+static const int kMaxVisibleBlocks = 4096;
+static const size_t kVisibleBlockBytes = kMaxVisibleBlocks * sizeof(SBlockCache*);
 
 // 0x01109658 / 0x011096A0 (SBlockGridVertex.h): filled by BuildGeodesicDirectionTable (0xA38270, the
 // constructor).
@@ -435,18 +439,19 @@ SWorld::SWorld()
     D3DXMatrixTranslation(&m_matTerrainWorld, 0.0f, 0.0f, 0.0f);
     D3DXMatrixIdentity(&m_matTextureRotation);
 
-    // Four 8 KB buffers (2048 block pointers each; the visible-block list at +0x2787 is a second
-    // pointer to the one at +0x278B). operator new is malloc in this CRT; the destructor frees them
+    // Four buffers of kMaxVisibleBlocks block pointers (2048 each, 8 KB, in the original, with no check;
+    // not in the original (fix): 4096, as a wide window sees more blocks); the visible-block list at +0x2787 is a second
+    // pointer to the one at +0x278B. operator new is malloc in this CRT; the destructor frees them
     // with free.
-    m_ppSortedBlocks = static_cast<SBlockCache**>(operator new(0x2000));
-    m_apVisibleBlockBuffer[0] = static_cast<SBlockCache**>(operator new(0x2000));
-    m_apVisibleBlockBuffer[1] = static_cast<SBlockCache**>(operator new(0x2000));
-    m_ppReflectionBlocks = static_cast<SBlockCache**>(operator new(0x2000));
+    m_ppSortedBlocks = static_cast<SBlockCache**>(operator new(kVisibleBlockBytes));
+    m_apVisibleBlockBuffer[0] = static_cast<SBlockCache**>(operator new(kVisibleBlockBytes));
+    m_apVisibleBlockBuffer[1] = static_cast<SBlockCache**>(operator new(kVisibleBlockBytes));
+    m_ppReflectionBlocks = static_cast<SBlockCache**>(operator new(kVisibleBlockBytes));
     m_ppVisibleBlocks = m_apVisibleBlockBuffer[0];
-    memset(m_ppSortedBlocks, 0, 0x2000);
-    memset(m_apVisibleBlockBuffer[0], 0, 0x2000);
-    memset(m_apVisibleBlockBuffer[1], 0, 0x2000);
-    memset(m_ppReflectionBlocks, 0, 0x2000);
+    memset(m_ppSortedBlocks, 0, kVisibleBlockBytes);
+    memset(m_apVisibleBlockBuffer[0], 0, kVisibleBlockBytes);
+    memset(m_apVisibleBlockBuffer[1], 0, kVisibleBlockBytes);
+    memset(m_ppReflectionBlocks, 0, kVisibleBlockBytes);
 
     m_nSortedBlocks = 0;
     m_nVisibleBlocks = 0;
@@ -5984,9 +5989,11 @@ fast_set<WORD>                      SWorld::s_setTerrainLayerKeys;
 static D3DXVECTOR3 s_avViewPyramid[5];
 
 // 0xA40FE0 (1859 bytes, free; index RasterizeExpandedTriangleKeys): the cells (z | x << 16) of the
-// triangle (in block units; y ignored) widened by 2 away from its centroid, added to pSet: the corners
-// sorted by z, the rows from the top corner to the middle one and on to the bottom one between the long
-// edge and the short edges (the x steps per row are the edges' x spans over their row counts).
+// triangle (in block units; y ignored) widened by 2 away from its centroid, added to pSet.
+// Not in the original (fix): every row takes the whole x range the triangle covers in it. The original walks the long
+// edge against the short ones and picks the left side by comparing the top corner's x with the middle
+// one's; that is wrong at many camera angles when the horizontal field of view is over 90 degrees (wider
+// than 16:9), and then most rows of the triangle are lost: the terrain disappears.
 static void RasterizeExpandedTriangleKeys(float fX1, float /*fY1*/, float fZ1, float fX2, float /*fY2*/,
                                           float fZ2, float fX3, float /*fY3*/, float fZ3, fast_set<DWORD>* pSet)
 {
@@ -6004,69 +6011,50 @@ static void RasterizeExpandedTriangleKeys(float fX1, float /*fY1*/, float fZ1, f
         avCorner[i].z = vOut.z * 2.0f + avCorner[i].z;
     }
 
-    // The corners by z (the original's comparison order, which settles ties).
-    const D3DXVECTOR3& vA = avCorner[0];
-    const D3DXVECTOR3& vB = avCorner[1];
-    const D3DXVECTOR3& vC = avCorner[2];
-    const D3DXVECTOR3* pTop;
-    const D3DXVECTOR3* pMiddle;
-    const D3DXVECTOR3* pBottom;
-    if ( vB.z > vA.z && vC.z > vA.z )
+    // The rows inside the key's range (12 bits per axis).
+    const float kMaxCell = 4095.0f;
+    float fMinZ = min(avCorner[0].z, min(avCorner[1].z, avCorner[2].z));
+    float fMaxZ = max(avCorner[0].z, max(avCorner[1].z, avCorner[2].z));
+    if ( !(fMaxZ >= 0.0f && fMinZ <= kMaxCell) )
+        return;
+    int nLastZ = (int)min(fMaxZ, kMaxCell);
+    for ( int nZ = (int)max(fMinZ, 0.0f); nZ <= nLastZ; ++nZ )
     {
-        pTop = &vA;
-        pMiddle = (vB.z >= vC.z) ? &vC : &vB;
-        pBottom = (vB.z >= vC.z) ? &vB : &vC;
-    }
-    else if ( vB.z > vA.z || vC.z <= vB.z )
-    {
-        pTop = &vC;
-        pMiddle = (vB.z > vA.z) ? &vA : &vB;
-        pBottom = (vB.z > vA.z) ? &vB : &vA;
-    }
-    else
-    {
-        pTop = &vB;
-        pMiddle = (vC.z > vA.z) ? &vA : &vC;
-        pBottom = (vC.z > vA.z) ? &vC : &vA;
-    }
-
-    // The x step per row of the long edge (top - bottom) and of the two short edges.
-    int nRows = (int)(pBottom->z - pTop->z + 1.0);
-    float fLongStep = nRows > 0 ? (float)((pBottom->x - pTop->x) / (double)nRows) : 0.0f;
-    nRows = (int)(pMiddle->z - pTop->z + 1.0);
-    float fUpperStep = nRows > 0 ? (float)((pMiddle->x - pTop->x) / (double)nRows) : 0.0f;
-    nRows = (int)(pBottom->z - pMiddle->z + 1.0);
-    float fLowerStep = nRows > 0 ? (float)((pBottom->x - pMiddle->x) / (double)nRows) : 0.0f;
-
-    // The long edge is on the left when the top corner is not left of the middle one.
-    bool bLongLeft = !(pTop->x >= pMiddle->x);
-    float fLongX = pTop->x;
-    float fShortX = pTop->x;
-    for ( int nZ = (int)pTop->z; (double)nZ <= pMiddle->z; ++nZ )
-    {
-        int nFrom = bLongLeft ? (int)fLongX : (int)fShortX;
-        int nTo = bLongLeft ? (int)fShortX : (int)fLongX;
-        for ( int nX = nFrom; nX <= nTo; ++nX )
+        // The x range of the three edges cut to the row (nZ .. nZ + 1).
+        float fRowTop = (float)nZ;
+        float fRowBottom = fRowTop + 1.0f;
+        float fMinX = FLT_MAX;
+        float fMaxX = -FLT_MAX;
+        for ( int i = 0; i < 3; ++i )
+        {
+            const D3DXVECTOR3* pFrom = &avCorner[i];
+            const D3DXVECTOR3* pTo = &avCorner[(i + 1) % 3];
+            if ( pFrom->z > pTo->z )
+            {
+                const D3DXVECTOR3* pSwap = pFrom;
+                pFrom = pTo;
+                pTo = pSwap;
+            }
+            if ( pTo->z < fRowTop || pFrom->z > fRowBottom )
+                continue;
+            // An end outside the row means the edge crosses that side of it, so its z span is not 0.
+            float fFromX = pFrom->x;
+            float fToX = pTo->x;
+            if ( pFrom->z < fRowTop && pTo->z > pFrom->z )
+                fFromX = pFrom->x + (pTo->x - pFrom->x) * ((fRowTop - pFrom->z) / (pTo->z - pFrom->z));
+            if ( pTo->z > fRowBottom && pTo->z > pFrom->z )
+                fToX = pFrom->x + (pTo->x - pFrom->x) * ((fRowBottom - pFrom->z) / (pTo->z - pFrom->z));
+            fMinX = min(fMinX, min(fFromX, fToX));
+            fMaxX = max(fMaxX, max(fFromX, fToX));
+        }
+        if ( !(fMaxX >= 0.0f && fMinX <= kMaxCell) )
+            continue;
+        int nLastX = (int)min(fMaxX, kMaxCell);
+        for ( int nX = (int)max(fMinX, 0.0f); nX <= nLastX; ++nX )
         {
             DWORD dwKey = (DWORD)nZ | ((DWORD)nX << 16);
             pSet->InsertKey(dwKey);     // 0x9FEB90
         }
-        fLongX = fLongStep + fLongX;
-        fShortX = fUpperStep + fShortX;
-    }
-    fLongX = fLongX - fLongStep;
-    fShortX = pMiddle->x;
-    for ( int nZ = (int)pMiddle->z; (double)nZ <= pBottom->z; ++nZ )
-    {
-        int nFrom = bLongLeft ? (int)fLongX : (int)fShortX;
-        int nTo = bLongLeft ? (int)fShortX : (int)fLongX;
-        for ( int nX = nFrom; nX <= nTo; ++nX )
-        {
-            DWORD dwKey = (DWORD)nZ | ((DWORD)nX << 16);
-            pSet->InsertKey(dwKey);
-        }
-        fLongX = fLongStep + fLongX;
-        fShortX = fLowerStep + fShortX;
     }
 }
 
@@ -6128,11 +6116,13 @@ namespace
     }
 
     // The far corner of the view pyramid in the direction (fX, fY, fZ) of the camera space.
-    D3DXVECTOR3 ViewPyramidCorner(float fX, float fY, float fZ, float fScale, const D3DXMATRIX& matInvView)
+    // Not in the original (fix): at the depth fDepth (the far plane). The original puts every corner at the same distance
+    // from the eye (the view distance over the squared cosine of the half field of view), so the pyramid
+    // gets shorter as the window gets wider and misses the far blocks.
+    D3DXVECTOR3 ViewPyramidCorner(float fX, float fY, float fZ, float fDepth, const D3DXMATRIX& matInvView)
     {
         D3DXVECTOR3 vDirection(fX, fY, fZ);
-        D3DXVec3Normalize(&vDirection, &vDirection);
-        vDirection *= fScale;
+        vDirection *= fDepth / fZ;
         D3DXVECTOR4 vWorld;
         D3DXVec3Transform(&vWorld, &vDirection, &matInvView);
         return D3DXVECTOR3(vWorld.x, vWorld.y, vWorld.z);
@@ -6233,13 +6223,10 @@ void SWorld::CollectVisibleWorldBlocks(float fX, float fY, float fZ)
 
     pFrustum->UpdateFromMatrices(&m_camera2.matProj, &m_camera2.matView, m_fViewDistance);
 
-    // The view pyramid: the eye and the four far corners, at the view distance over the half field of
-    // view.
+    // The view pyramid: the eye and the four far corners.
     const D3DXVECTOR3& vEye = m_camera2.vEye;
     float fHalfFov = m_camera2.fFovDegrees * 0.5f * 0.017453292f;
     float fAspect = g_fBackBufferWidth / g_fBackBufferHeight;
-    float fCos = (float)cos(fHalfFov);
-    float fFarScale = m_fViewDistance / fCos / fCos;
     D3DXMATRIX matHalfFov;
     D3DXMatrixRotationY(&matHalfFov, fHalfFov);
     D3DXVECTOR4 vRotated;
@@ -6249,10 +6236,10 @@ void SWorld::CollectVisibleWorldBlocks(float fX, float fY, float fZ)
     float fForward = vRotated.z;
     D3DXMATRIX matInvView;
     D3DXMatrixInverse(&matInvView, NULL, &m_camera2.matView);
-    D3DXVECTOR3 vCornerLT = ViewPyramidCorner(-fSin * fAspect, fSin, fForward, fFarScale, matInvView);
-    D3DXVECTOR3 vCornerRT = ViewPyramidCorner(fSin * fAspect, fSin, fForward, fFarScale, matInvView);
-    D3DXVECTOR3 vCornerRB = ViewPyramidCorner(fSin * fAspect, -fSin, fForward, fFarScale, matInvView);
-    D3DXVECTOR3 vCornerLB = ViewPyramidCorner(-fSin * fAspect, -fSin, fForward, fFarScale, matInvView);
+    D3DXVECTOR3 vCornerLT = ViewPyramidCorner(-fSin * fAspect, fSin, fForward, m_fViewDistance, matInvView);
+    D3DXVECTOR3 vCornerRT = ViewPyramidCorner(fSin * fAspect, fSin, fForward, m_fViewDistance, matInvView);
+    D3DXVECTOR3 vCornerRB = ViewPyramidCorner(fSin * fAspect, -fSin, fForward, m_fViewDistance, matInvView);
+    D3DXVECTOR3 vCornerLB = ViewPyramidCorner(-fSin * fAspect, -fSin, fForward, m_fViewDistance, matInvView);
     s_avViewPyramid[0] = vEye;
     s_avViewPyramid[1] = vCornerLT;
     s_avViewPyramid[2] = vCornerRT;
@@ -6291,6 +6278,8 @@ void SWorld::CollectVisibleWorldBlocks(float fX, float fY, float fZ)
     for ( CellNode* pNode = s_setVisibleCells.First(); pNode != s_setVisibleCells.End(); pNode = fast_set<DWORD>::Next(pNode) )
     {
         DWORD dwKey = CellToBlockKey(pNode->key);
+        if ( m_nVisibleBlocks >= kMaxVisibleBlocks )
+            break;
         SBlockCache* pBlock = m_blockCache.Acquire(dwKey);
         if ( !pBlock )
             continue;

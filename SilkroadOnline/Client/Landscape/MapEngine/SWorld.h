@@ -431,10 +431,10 @@ public:
     BYTE                    m_b274E;                    // +0x274E 1: tile2d.ifo is the "1000" format (no texture column; set per line)
     LHashMap<DWORD, DWORD>::Type m_mapTileTextureRefs;  // +0x274F "m_s2DTileCache": tile -> the terrain layers using its m_apTerrainTexture
     LList<SDecalObj2*>::Type m_listDecals;              // +0x2777 m_decalObjectPool's decals in use
-    SBlockCache**           m_ppSortedBlocks;           // +0x2783 8 KB, zeroed (constructor): the visible blocks nearest first
+    SBlockCache**           m_ppSortedBlocks;           // +0x2783 16 KB, zeroed (constructor): the visible blocks nearest first
     SBlockCache**           m_ppVisibleBlocks;          // +0x2787 one of m_apVisibleBlockBuffer: the visible blocks
-    SBlockCache**           m_apVisibleBlockBuffer[2];  // +0x278B 8 KB each: m_ppVisibleBlocks alternates between them (CollectVisibleWorldBlocks)
-    SBlockCache**           m_ppReflectionBlocks;       // +0x2793 8 KB, zeroed (constructor): m_ppSortedBlocks while DrawReflectionTexture re-sorts the blocks
+    SBlockCache**           m_apVisibleBlockBuffer[2];  // +0x278B 16 KB each: m_ppVisibleBlocks alternates between them (CollectVisibleWorldBlocks)
+    SBlockCache**           m_ppReflectionBlocks;       // +0x2793 16 KB, zeroed (constructor): m_ppSortedBlocks while DrawReflectionTexture re-sorts the blocks
     BYTE                    m_ab2797[0x10];             // +0x2797
     D3DMULTISAMPLE_TYPE     m_multiSampleType;          // +0x27A7 of the reflection depth-stencil surface
     BYTE                    m_ab27AB[0xC];              // +0x27AB
