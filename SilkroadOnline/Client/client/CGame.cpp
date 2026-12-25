@@ -34,6 +34,9 @@
 #include "CProcess.h"
 #include "CPSilkroad.h"                         // ShowQuitDialog (slot 40)
 #include "CPSMission.h"                         // UiRenderStateCallback (0x84C700): the world render-phase hook
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+#include "CPSCharacterSelect.h"                 // not in the original: the double click start
+#endif
 #include "CGWnd.h"
 #include "CGEffSoundBody.h"
 #include "CGFontTexture.h"
@@ -645,6 +648,15 @@ int CGame::OnInputEvent(MSG* pMsg)
         pMsg->message = 0;
         m_pSoundBody->AdvanceMusic((int)pMsg->lParam);   // slot 25
     }
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+    // Not in the original: the character select screen is disabled while its camera moves, so its
+    // double click is passed on from here, where every message comes first.
+    else if ( pMsg->message == WM_LBUTTONDBLCLK && m_pProcess
+              && m_pProcess->IsExactKindOf(&g_CPSCharacterSelectRuntimeClass) )
+    {
+        static_cast<CPSCharacterSelect*>(m_pProcess)->OnLeftDoubleClick();
+    }
+#endif
     return 1;
 }
 

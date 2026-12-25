@@ -82,6 +82,25 @@ int g_bUnityServer = 0;
 
 // --- statics ---
 BYTE CPSCharacterSelect::s_bySelectedCharacter = CPSCharacterSelect::NO_SELECTION;   // 0xEC2D60
+
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+// Not in the original: a double click on a character starts the game, as the Start button. The
+// first click chooses the character (the camera starts moving to it); the window class has
+// CS_DBLCLKS, so the second click comes as WM_LBUTTONDBLCLK (Windows checks the double-click time
+// and distance) and sends the join request at once, without waiting for the camera (not for a
+// character being deleted or one that must be renamed first). The screen is disabled while the
+// camera moves, so the double click comes from CGame::OnInputEvent, not DispatchInputTree.
+namespace
+{
+    BYTE s_byFirstClickCharacter = CPSCharacterSelect::NO_SELECTION;   // chosen by the last click
+}
+
+// The focused character may start: not one being deleted, not one that must be renamed first.
+static bool CanStartSelected(CPSCharacterSelect::SCharacterInfo* pInfo)
+{
+    return pInfo && !pInfo->m_entry.bDeleting && !pInfo->m_bMustRename && !pInfo->m_bGuildMustRename;
+}
+#endif
 BYTE CPSCharacterSelect::s_bCameraPathActive   = 1;                                 // 0xEC2D61
 int  CPSCharacterSelect::s_nHoveredRace        = -1;                                // 0xEC2D64
 int  CPSCharacterSelect::s_nChosenRace         = -1;                                // 0xEC2D68
@@ -1181,6 +1200,19 @@ void CPSCharacterSelect::OnTimer(DWORD dwTimerId)
     }
 }
 
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+// Not in the original: the second click of a double click on the character the first click chose.
+void CPSCharacterSelect::OnLeftDoubleClick()
+{
+    if ( s_byFirstClickCharacter == NO_SELECTION || s_byFirstClickCharacter != s_bySelectedCharacter
+         || (m_nState != STATE_FOCUS && m_nState != STATE_FOCUSED) )
+        return;
+    s_byFirstClickCharacter = NO_SELECTION;
+    if ( CanStartSelected(GetSelectedCharacter()) )
+        OnStartClicked();           // the camera may still be on its way
+}
+#endif
+
 // slot 17 (0x85DDB0)
 char CPSCharacterSelect::DispatchInputTree(MSG* pMsg)
 {
@@ -1190,10 +1222,16 @@ char CPSCharacterSelect::DispatchInputTree(MSG* pMsg)
     }
     else if ( pMsg->message == WM_LBUTTONDOWN )
     {
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+        s_byFirstClickCharacter = NO_SELECTION;
+#endif
         if ( s_bySelectedCharacter != NO_SELECTION && m_nState == STATE_SELECT )
         {
             m_bySelectAction = SELECT_CLICKED;
             SetSelectedCharacter(1);
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+            s_byFirstClickCharacter = s_bySelectedCharacter;     // not in the original: the first click
+#endif
         }
         if ( s_nHoveredRace != -1 && m_nState == STATE_RACE_SELECT )
         {
