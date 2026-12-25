@@ -238,13 +238,13 @@ void CIFChangePlayerModel::UpdateChildrenAndOrder()
 // slot 15 (0x7EE800)
 int CIFChangePlayerModel::OnPhaseLast()
 {
-    RECT rcWindow;   // {x, y, cx, cy}
-    GetRect(&rcWindow);
-    if ( rcWindow.left <= 0 || rcWindow.top <= 0 || g_fBackBufferWidth <= (float)(rcWindow.left + rcWindow.right)
-         || g_fBackBufferHeight <= (float)(rcWindow.top + rcWindow.bottom) )
+    RECT rcPreview;   // {x, y, cx, cy}
+    m_pPreview->GetRect(&rcPreview);
+    if ( rcPreview.left <= 0 || rcPreview.top <= 0 || g_fBackBufferWidth <= (float)(rcPreview.left + rcPreview.right)
+         || g_fBackBufferHeight <= (float)(rcPreview.top + rcPreview.bottom) )
         return 0;
 
-    SetClippedViewport(&rcWindow);
+    SetClippedViewport(&rcPreview);
     g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, 1);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
