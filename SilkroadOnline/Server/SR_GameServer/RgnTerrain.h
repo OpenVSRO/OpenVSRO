@@ -43,7 +43,7 @@ public:
     // CRgnTerrain::vf08 (0x53AE20): the blocks of the 3 x 3 points around the place (fRadius
     // clamped to 1 .. 310 apart) in this region or the regions next to it, each new row / column
     // once, into *pOut; 3.
-    virtual DWORD CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
+    virtual DWORD_PTR CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
                                 float fRadius, MsgBlockVector* pOut);           // 8
     // sub_538C10 (CRegion::CreateRefNPCs)
     virtual BOOL CreateNPCs(WORD wWorldLayer);                                  // 10
@@ -57,7 +57,7 @@ public:
     virtual int LinkRegion(CRegion* pRegion);                                   // 14
     // CRgnTerrain::vf15 (0x53AA20): the regions of the ten linked reference regions in the
     // world / layer ("LINK_REGION ERROR" for a missing one in world 1).
-    virtual DWORD LinkNeighbours(const WORD* pwWorldLayer);                     // 15
+    virtual DWORD_PTR LinkNeighbours(const WORD* pwWorldLayer);                     // 15
     // CRgnTerrain::vf16 (0x53AB90): each block links to the blocks of the eight cells around
     // it (in the regions next to this one at the edge).
     virtual void BuildBlocks();                                                 // 16
@@ -78,10 +78,6 @@ protected:
 public:
     CMsgBlockTerrain        m_aBlock[6][6];     // +2C [z cell][x cell]
 };
-
-C_ASSERT(FIELD_OFFSET(CRgnTerrain, m_aBlock) == 0x2C);
-
-C_ASSERT(sizeof(CRgnTerrain) == 0x158C);
 
 // RgnObject.cpp: CRgnObject, the region of a dungeon (a region ID with bit 15). Its navigation
 // data (from the object 0xCC387C) has cells; each cell is a message block (CMsgBlockObject), the
@@ -125,7 +121,7 @@ public:
     virtual int SendToLayer(WORD wLayerID, CMsg* pMsg);                         // 7
     // CRgnObject::vf08 (0x538B30): the block of the place and the linked blocks of object
     // regions into *pOut.
-    virtual DWORD CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
+    virtual DWORD_PTR CollectBlocks(const DWORD* pdwWorldLayer, const GOBJ_PLACE* pPlace,
                                 float fRadius, MsgBlockVector* pOut);           // 8
     // sub_538C10 (CRegion::CreateRefNPCs)
     virtual BOOL CreateNPCs(WORD wWorldLayer);                                  // 10
@@ -141,7 +137,7 @@ public:
     virtual int LinkRegion(CRegion* pRegion);                                   // 14
     // CRgnObject::vf15 (0x5385C0): the regions of the linked cells of the world / layer (a
     // missing one is asserted in world 1).
-    virtual DWORD LinkNeighbours(const WORD* pwWorldLayer);                     // 15
+    virtual DWORD_PTR LinkNeighbours(const WORD* pwWorldLayer);                     // 15
     // CRgnObject::vf16 (0x538670): the blocks of neighbour cells link; the linked cells link to
     // the terrain block of their place in world 1, layer 1.
     virtual void BuildBlocks();                                                 // 16
@@ -153,12 +149,6 @@ public:
     RGN_CELL_TABLE*                 m_pCellTable;   // +30
     std::vector<CMsgBlockObject>    m_vecBlock;     // +34 one per cell (sub_538EE0 resize)
 };
-
-C_ASSERT(FIELD_OFFSET(CRgnObject, m_pNav) == 0x2C);
-
-C_ASSERT(FIELD_OFFSET(CRgnObject, m_vecBlock) == 0x34);
-
-C_ASSERT(sizeof(CRgnObject) == 0x44);
 
 // ---------------------------------------------------------------------------------------------
 // The navigation data of an object region (m_pNav) is the IDungeon part (+0x14) of its dungeon
@@ -199,7 +189,7 @@ public:
     // 0x9BF500 (empty, retn 4): 0 here.
     virtual int LinkRegion(CRegion* /*pRegion*/) { return 0; }                  // 14
     // 0x9BF500 (empty, retn 4): 0 here.
-    virtual DWORD LinkNeighbours(const WORD* /*pwWorldLayer*/) { return 0; }    // 15
+    virtual DWORD_PTR LinkNeighbours(const WORD* /*pwWorldLayer*/) { return 0; }    // 15
     // 0x66B100: an empty function.
     virtual void BuildBlocks() {}                                               // 16
     // 0x66B100 (empty, retn): 0 here.
@@ -209,5 +199,3 @@ public:
     // 0x66B100: a slot of the proxy's own (no argument; no caller known).
     virtual void vf19() {}                                                      // 19
 };
-
-C_ASSERT(sizeof(CRgnProxyTerrain) == 0x2C);

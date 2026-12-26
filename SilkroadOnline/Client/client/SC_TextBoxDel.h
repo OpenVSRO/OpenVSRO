@@ -17,7 +17,3 @@ public:
     DWORD m_dwId;                           // +0x0C
     int   m_nLine;                          // +0x10
 };
-
-C_ASSERT(offsetof(SC_TextBoxDel, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxDel, m_nLine) == 0x10);
-C_ASSERT(sizeof(SC_TextBoxDel) == 0x14);

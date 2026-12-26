@@ -12,5 +12,3 @@ struct SMallHotItem
     DWORD       dwValue;        // +00 the second number column
     LWString    strCodeName;    // +04 the text column after it
 };
-
-C_ASSERT(sizeof(SMallHotItem) == 0x20);

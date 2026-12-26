@@ -23,7 +23,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifnewitemslotpopupwnd.txt";
+    const char* const s_szCIFNewItemSlotPopupWndLayout      = "resinfo\\ifnewitemslotpopupwnd.txt";
     const char* const s_szTilePicture = "interface\\mall\\mall_item_wnd.ddj";
 }
 
@@ -70,9 +70,9 @@ void* CIFNewItemSlotPopupWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7E6640): the dword at record+0x0C (0xEEC6F4).
-int CIFNewItemSlotPopupWnd::GetClassMetadataValue()
+INT_PTR CIFNewItemSlotPopupWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFNewItemSlotPopupWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFNewItemSlotPopupWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x7E6550)
@@ -85,7 +85,7 @@ void* CIFNewItemSlotPopupWnd::GetSharedDispatchMetadata()
 char CIFNewItemSlotPopupWnd::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFNewItemSlotPopupWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pPreviewButton = static_cast<CIFButton*>(m_resource.FindValueByKey(CONTROL_PREVIEW, true));
     m_pPreviewButton->SetEnabled(false);

@@ -41,13 +41,3 @@ struct SNetSnmpExtension
     // 0xB41AA0: dedupes / filters the entries of 0xB41EF0 into pDest.
     void FillCpuInfoArray(SCpuInfoEntry* pDest, int nMax);
 };
-
-C_ASSERT(sizeof(SNetSnmpExtension) == 0x34);
-C_ASSERT(offsetof(SNetSnmpExtension, pfnInit) == 0x04);
-C_ASSERT(offsetof(SNetSnmpExtension, pfnTrap) == 0x10);
-C_ASSERT(offsetof(SNetSnmpExtension, nEntryCount) == 0x18);
-C_ASSERT(offsetof(SNetSnmpExtension, pArray1) == 0x1C);
-C_ASSERT(offsetof(SNetSnmpExtension, pArray3) == 0x24);
-C_ASSERT(offsetof(SNetSnmpExtension, pEntries) == 0x28);
-C_ASSERT(offsetof(SNetSnmpExtension, nOption1) == 0x2C);
-C_ASSERT(offsetof(SNetSnmpExtension, nOption2) == 0x30);

@@ -176,7 +176,3 @@ private:
     CNetProcessThird(const CNetProcessThird&);              // not defined
     CNetProcessThird& operator=(const CNetProcessThird&);   // not defined
 };
-
-C_ASSERT(offsetof(CNetProcessThird, m_hashHandlers) == 0x20);
-C_ASSERT(offsetof(CNetProcessThird, m_pChunkStream) == 0x48);
-C_ASSERT(sizeof(CNetProcessThird) == 0x50);

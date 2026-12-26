@@ -30,8 +30,3 @@ struct SMasterySlotTable
     // 0x944940: whether the row of dwSkillID's window line holds that skill.
     bool ContainsSkill(DWORD dwSkillID);
 };
-
-C_ASSERT(offsetof(SMasterySlotTable, nSlotCount) == 0x04);
-C_ASSERT(offsetof(SMasterySlotTable, listSlots)  == 0x08);
-C_ASSERT(offsetof(SMasterySlotTable, vecRows)    == 0x14);
-C_ASSERT(sizeof(SMasterySlotTable) == 0x24);

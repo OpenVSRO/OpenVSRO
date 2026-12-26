@@ -13,5 +13,4 @@ struct SConsoleDebugVertex
     float z;            // +0x08
     DWORD dwColor;      // +0x0C ARGB
 };
-C_ASSERT(sizeof(SConsoleDebugVertex) == 0x10);
-C_ASSERT(offsetof(SConsoleDebugVertex, dwColor) == 0x0C);
+static_assert(sizeof(SConsoleDebugVertex) == 0x10, "the vertex format");

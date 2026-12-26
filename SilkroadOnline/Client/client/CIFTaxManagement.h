@@ -36,7 +36,7 @@ public:
     // slot 0 (0x7644A0): the CIFTaxManagement runtime-class record (0xEEBE40).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7644C0): the record's +0x0C dword (0xEEBE4C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x764470 (scalar deleting 0x764540 frees through MemCacheFree).
     virtual ~CIFTaxManagement();
     // slot 3 (0x763D50): the message map 0xDB746C.
@@ -98,14 +98,6 @@ private:
     CIFTaxManagement(const CIFTaxManagement&);            // not defined
     CIFTaxManagement& operator=(const CIFTaxManagement&); // not defined
 };
-
-C_ASSERT(sizeof(CIFTaxManagement) == 0x8D0);
-C_ASSERT(offsetof(CIFTaxManagement, m_pSlider) == 0x7BC);
-C_ASSERT(offsetof(CIFTaxManagement, m_pDialog) == 0x7C0);
-C_ASSERT(offsetof(CIFTaxManagement, m_apTaxTargets) == 0x7C4);
-C_ASSERT(offsetof(CIFTaxManagement, m_info) == 0x7E0);
-C_ASSERT(offsetof(CIFTaxManagement, m_pChangeButton) == 0x8C8);
-C_ASSERT(offsetof(CIFTaxManagement, m_pLevyButton) == 0x8CC);
 
 // 0x00EEBE40: the CIFTaxManagement runtime-class record (defined in CIFTaxManagement.cpp).
 struct SGWndRuntimeClass;

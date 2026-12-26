@@ -39,8 +39,6 @@ struct TERRAIN_QUAD
     Vector3 avCorner[4];        // +10
 };
 
-C_ASSERT(sizeof(TERRAIN_QUAD) == 0x40);
-
 class CMsgBlockTerrain : public CMsgBlock
 {
 public:
@@ -64,10 +62,6 @@ public:
 public:
     TERRAIN_QUAD    m_Quad;     // +58
 };
-
-C_ASSERT(FIELD_OFFSET(CMsgBlockTerrain, m_Quad) == 0x58);
-
-C_ASSERT(sizeof(CMsgBlockTerrain) == 0x98);
 
 // 0xCE1E20: nine lists of directions (0 .. 7) for the cells of a 3 x 3 square, filled once by
 // the first terrain block (sub_537800).

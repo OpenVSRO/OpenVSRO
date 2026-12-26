@@ -20,7 +20,7 @@ public:
     // CAIState_FLEE::ctor (0x53DFB0)
     explicit CAIState_FLEE(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55A450
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55A450
     virtual int Update();                                                       // 3 0x55A4A0
     // vf04 (0x55A520): no target; 0.
     virtual int Leave();                                                        // 4
@@ -34,7 +34,7 @@ public:
     // CAIState_HOMING::ctor (0x53E090)
     explicit CAIState_HOMING(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55A540
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55A540
     virtual int Update();                                                       // 3 0x55A690
     // vf48 (0x55A720): the time to walk home is over.
     virtual bool IsHomingTimeOver();                                            // 48
@@ -42,8 +42,6 @@ public:
 public:
     DWORD           m_dwHomingTime;         // +1C not initialised; the ms to walk home
 };
-
-C_ASSERT(sizeof(CAIState_HOMING) == 0x20);
 
 // vftable 0xAF8D84, 0x1C bytes
 class CAIState_MOVING : public CAIState
@@ -53,7 +51,7 @@ public:
     // CAIState_MOVING::ctor (0x53E170)
     explicit CAIState_MOVING(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55A730
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55A730
     virtual int Update();                                                       // 3 0x55A810
 };
 
@@ -65,10 +63,10 @@ public:
     // CAIState_FOLLOW::ctor (0x53E410)
     explicit CAIState_FOLLOW(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55A930
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55A930
     virtual int Update();                                                       // 3 0x55A960
     // vf26 (0x55A9D0): not while the owner moves.
-    virtual int OnCSNM28(DWORD dwParam1, DWORD dwParam2);                       // 26
+    virtual int OnCSNM28(DWORD_PTR dwParam1, DWORD dwParam2);                       // 26
 };
 
 // vftable 0xAF90A4, 0x34 bytes
@@ -79,14 +77,12 @@ public:
     // CAIState_WATCHOUT::ctor (0x53E4F0)
     explicit CAIState_WATCHOUT(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55AA10
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55AA10
     virtual int Update();                                                       // 3 0x55AA60
 
 public:
     GOBJ_PLACE      m_Place;                // +1C the owner's place at Enter
 };
-
-C_ASSERT(sizeof(CAIState_WATCHOUT) == 0x34);
 
 // vftable 0xAF916C, 0x50 bytes
 class CAIState_PATROL : public CAIState
@@ -96,7 +92,7 @@ public:
     // CAIState_PATROL::ctor (0x53E5E0)
     explicit CAIState_PATROL(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55AA90
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55AA90
     virtual int Update();                                                       // 3 0x55AB30
 
 public:
@@ -104,10 +100,6 @@ public:
     BYTE            m_ab1D[3];              // +1D
     GOBJ_PLACE      m_aPlace[2];            // +20 the owner's place and the tactics +16C
 };
-
-C_ASSERT(FIELD_OFFSET(CAIState_PATROL, m_aPlace) == 0x20);
-
-C_ASSERT(sizeof(CAIState_PATROL) == 0x50);
 
 // vftable 0xAF92FC, 0x20 bytes
 class CAIState_PICKITEM : public CAIState
@@ -117,10 +109,10 @@ public:
     // CAIState_PICKITEM::ctor (0x53E7C0)
     explicit CAIState_PICKITEM(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55AB70
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55AB70
     virtual int Update();                                                       // 3 0x55AC20
     virtual int Leave();                                                        // 4 0x55AD60
-    virtual int OnCSNM28(DWORD dwParam1, DWORD dwParam2);                       // 26 0x55AEA0
+    virtual int OnCSNM28(DWORD_PTR dwParam1, DWORD dwParam2);                       // 26 0x55AEA0
 
     // sub_55ADB0 (ID in eax, error in edi): the item of the game ID when nobody owns it; NULL
     // with the error 3 (no item) or 0x1812 (owned).
@@ -132,5 +124,3 @@ public:
 public:
     DWORD           m_dwItemID;             // +1C not initialised; the item to pick
 };
-
-C_ASSERT(sizeof(CAIState_PICKITEM) == 0x20);

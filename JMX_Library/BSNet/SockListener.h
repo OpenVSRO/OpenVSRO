@@ -2,57 +2,40 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <list>
 
-#include "BSLib/BSAlloc.h"
-#include "BSNet/BaseSocket.h"
+#include "BSLib/thread/SynchObject.h"
+#include "BSNet/NetSocket.h"
 
 class CSockStream;
-struct IBSNet;
 
-// Listening socket. With completion ports it keeps a number of AcceptEx calls pending on
-// pooled CSockStream objects; with the event proactor it accept()s on demand.
-class CSockListener : public CBaseSocket
+// Listening socket. It keeps a number of accepts pending, each on a pooled CSockStream.
+class CSockListener
 {
 public:
     CSockListener();
-    virtual ~CSockListener();                                                   // 0
-
-    // AssociateHandle only (accepts are posted by ListenAndPostAccepts).
-    virtual BOOL AttachToProactor(CServiceObjectSock* pProactor, HANDLE hHandle); // 1
-    // An AcceptEx completed (completion ports) or a connection is waiting (event model).
-    virtual int OnIOCompletion(DWORD dwBytes, LPOVERLAPPED pOverlapped);         // 2
-    virtual int Close();                                                        // 4
+    ~CSockListener();
 
     // TCP socket, SO_REUSEADDR, bind. Resets the pending accept count.
     BOOL CreateAndBind(const sockaddr* pAddr);
-    // listen, attach to the proactor, post the initial accepts (completion ports).
-    BOOL ListenAndPostAccepts(CServiceObjectSock* pProactor);
-    // Takes one socket from the accept pool and posts AcceptEx on the listener; on failure the
-    // socket goes back to the pool. TRUE when posted.
-    static BOOL PostOneAccept(IBSNet* pEngine);
-    // A closed accepted socket gets a new AcceptEx; FALSE when that fails.
-    BOOL RepostAcceptForSocket(CSockStream* pSock);
+    // listen, then the initial accepts.
+    BOOL ListenAndPostAccepts();
+    void Close();
 
-protected:
-    void ReplenishAcceptsLocked();
-    int CreateSessionForAccepted(CSockStream* pSock);
+    // An accept ended: starts the next one and gives the connection a session; on failure the socket
+    // goes back to its pool.
+    void OnAccepted(CSockStream* pSock, bool bOk);
+
+private:
+    // Takes one socket from the accept pool and starts an accept on it. TRUE when started.
+    BOOL PostOneAccept();
+    // As many accepts as needed to keep the configured number pending.
+    void ReplenishAccepts();
+
+private:
+    CNetTcpListener         m_Listener;     // under m_cs
+    CCriticalSectionBS      m_cs;
 
 public:
-    int                     m_nBacklog;     // +50  0x7FFFFFFF
-    // +54  not used by the listener code
-    std::list<CSockStream*, BSAlloc<CSockStream*>::Type> m_list54;
-    CCriticalSectionBS      m_csAccept;     // +60  guards the pending accept count
-
-    // Number of AcceptEx calls pending (0x4F9D0C).
+    // Number of accepts pending (0x4F9D0C); under m_cs.
     static int ms_nPendingAccepts;
-    // The proactor's close path: sockets of kind SOCK_KIND_LISTENER are ignored (returns 1),
-    // otherwise the socket's session is closed with dwReason.
-    int ForwardHandlerClosed(CBaseSocket* pSock, DWORD dwReason);
 };
-
-C_ASSERT(FIELD_OFFSET(CSockListener, m_nBacklog) == 0x50);
-C_ASSERT(FIELD_OFFSET(CSockListener, m_list54) == 0x54);
-C_ASSERT(FIELD_OFFSET(CSockListener, m_csAccept) == 0x60);
-C_ASSERT(sizeof(CSockListener) == 0x9C);
-

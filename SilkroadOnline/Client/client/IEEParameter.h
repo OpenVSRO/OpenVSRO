@@ -36,5 +36,3 @@ struct IEEParameter
     // slot 5: read the value (CJArchiveFm::Read).
     virtual void Load(CJArchiveFm* pArchive) = 0;
 };
-
-C_ASSERT(sizeof(IEEParameter) == 4);

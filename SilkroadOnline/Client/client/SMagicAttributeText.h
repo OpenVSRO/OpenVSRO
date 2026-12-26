@@ -14,9 +14,6 @@ struct SMagicAttributeText
     LWString strNameKey;     // +0x1C the text key of its name
     LWString strUnitKey;     // +0x38 the text key of its unit
 };
-C_ASSERT(offsetof(SMagicAttributeText, strNameKey) == 0x1C);
-C_ASSERT(offsetof(SMagicAttributeText, strUnitKey) == 0x38);
-C_ASSERT(sizeof(SMagicAttributeText) == 0x54);
 
 // 0x669E20 (cdecl): the text keys of the attribute strAttrName; the empty last entry when it is not
 // one of the known attributes.

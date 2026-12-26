@@ -165,15 +165,15 @@ public:
     // sub_4B9060
     void CheckRentalItemValidity();                         // 0x4B9060
     // sub_4B90D0
-    void ApplySetItemOptLevel2ThisGroup(DWORD dwArg1, DWORD dwArg2); // 0x4B90D0
+    void ApplySetItemOptLevel2ThisGroup(DWORD_PTR dwArg1, DWORD dwArg2); // 0x4B90D0
     // sub_4B9150: 0 / 0.
-    BOOL PushItem(DWORD dwArg1, DWORD dwArg2);              // 0x4B9150
+    BOOL PushItem(DWORD_PTR dwArg1, DWORD_PTR dwArg2);              // 0x4B9150
     // sub_4B91D0 (operation slot 2): NULL / NULL.
-    CGItem* PopItemByUpdate(int nSlot);                     // 0x4B91D0
+    CGItem* PopItemByUpdate(INT_PTR nSlot);                     // 0x4B91D0
     // sub_4B9240: 0 / 0.
-    BOOL AttachLinkedStorageToItem(DWORD dwArg);            // 0x4B9240
+    BOOL AttachLinkedStorageToItem(DWORD_PTR dwArg);            // 0x4B9240
     // sub_4B92B0: 0 / 0.
-    BOOL CanPushItem(DWORD dwArg);                          // 0x4B92B0
+    BOOL CanPushItem(DWORD_PTR dwArg);                          // 0x4B92B0
     // sub_4B9320: 0 / 0xFF.
     BYTE GetLatestAvailableSlot();                          // 0x4B9320
     // sub_4B93A0
@@ -185,8 +185,8 @@ public:
     void DumpToFatalLog(int nFirst, int nEnd);              // rewrite helper
     CGStorageOP* FindOP(const char* pszFunc, int nLine);    // rewrite helper
     // rewrite helper
-    int LoadItems(int nRowLimit, int nType, DWORD dwOwner, CDBRecordList* pItems, int nArg5,
-                  int nArg6, PCDATA_ITEM_ENTRY* pEntry);
+    int LoadItems(int nRowLimit, int nType, DWORD_PTR dwOwner, CDBRecordList* pItems, INT_PTR nArg5,
+                  INT_PTR nArg6, PCDATA_ITEM_ENTRY* pEntry);
     BOOL PutItem(int nSlot, CGItem* pItem);                 // rewrite helper
 
 public:
@@ -216,14 +216,5 @@ public:
         return m_nType != 0 ? 0 : 13;
     }
 };
-
-C_ASSERT(sizeof(GItemVector) == 0x10);
-C_ASSERT(FIELD_OFFSET(CGStorage, m_vecItem) == 0x04);
-C_ASSERT(FIELD_OFFSET(CGStorage, m_pOwner) == 0x14);
-C_ASSERT(FIELD_OFFSET(CGStorage, m_nType) == 0x18);
-C_ASSERT(FIELD_OFFSET(CGStorage, m_nCapacity) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CGStorage, m_nSize) == 0x20);
-C_ASSERT(sizeof(CGStorage) == 0x24);
-
 
 // sub_4A6A50 (the operator of the type) and the CGStorageOP slots: GStorageOP.h.

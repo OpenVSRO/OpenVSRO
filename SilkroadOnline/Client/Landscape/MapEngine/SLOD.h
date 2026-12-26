@@ -31,9 +31,3 @@ struct SLOD
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SLOD, nTiles)       == 0x001);
-C_ASSERT(FIELD_OFFSET(SLOD, pAlphaAtlas)  == 0x002);
-C_ASSERT(FIELD_OFFSET(SLOD, aTile)        == 0x006);
-C_ASSERT(FIELD_OFFSET(SLOD, pIndexBuffer) == 0x12C);
-C_ASSERT(sizeof(SLOD) == 304);

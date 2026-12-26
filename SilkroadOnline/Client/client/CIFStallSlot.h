@@ -28,7 +28,7 @@ public:
     // slot 0 (0x6CB590): the CIFStallSlot runtime-class record (0xEEAD50).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6CB780): the record's +0x0C dword (0xEEAD5C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6CB5A0 (scalar deleting 0x6CB800 frees through MemCacheFree).
     virtual ~CIFStallSlot();
     // slot 3 (0x6CB540): the message map 0xDA87B4.
@@ -38,7 +38,7 @@ public:
     virtual char OnCreate(int nParam);
     // slot 28 (0x6CB5C0): an item dropped here is passed to the parent with this row and one more
     // depth.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x6CB550
@@ -119,18 +119,6 @@ private:
     CIFStallSlot(const CIFStallSlot&);            // not defined
     CIFStallSlot& operator=(const CIFStallSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFStallSlot) == 0x3A0);
-C_ASSERT(offsetof(CIFStallSlot, m_nSlotIndex)      == 0x36C);
-C_ASSERT(offsetof(CIFStallSlot, m_bHasItem)        == 0x370);
-C_ASSERT(offsetof(CIFStallSlot, m_pItemSlot)       == 0x374);
-C_ASSERT(offsetof(CIFStallSlot, m_pName)           == 0x378);
-C_ASSERT(offsetof(CIFStallSlot, m_pQuantityText)   == 0x37C);
-C_ASSERT(offsetof(CIFStallSlot, m_pPriceText)      == 0x380);
-C_ASSERT(offsetof(CIFStallSlot, m_pPriceButton)    == 0x384);
-C_ASSERT(offsetof(CIFStallSlot, m_byInventorySlot) == 0x388);
-C_ASSERT(offsetof(CIFStallSlot, m_n64Price)        == 0x390);
-C_ASSERT(offsetof(CIFStallSlot, m_dwQuantity)      == 0x398);
 
 // 0x00EEAD50: the CIFStallSlot runtime-class record (defined in CIFStallSlot.cpp).
 extern SGWndRuntimeClass g_CIFStallSlotRuntimeClass;

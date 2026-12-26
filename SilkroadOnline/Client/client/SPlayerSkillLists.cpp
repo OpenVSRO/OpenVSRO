@@ -7,7 +7,7 @@
 
 namespace
 {
-    const char kSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\Skill\\SkillStructureByServer.cpp";
+    const char kSPlayerSkillListsSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\Skill\\SkillStructureByServer.cpp";
     const int  ASSERT_LINE_REPLACE_NOT_LEARNED = 319;
     const int  ASSERT_LINE_REMOVE_NOT_LEARNED  = 337;
     const int  ASSERT_LINE_ADD_LEARNED         = 346;
@@ -122,7 +122,7 @@ SSkillListEntry* SPlayerSkillLists::FindMastery(DWORD dwMasteryId)
 void SPlayerSkillLists::RemoveSkill(DWORD dwSkillId)
 {
     EntryMap::iterator it = skills.find(dwSkillId);
-    if ( it == skills.end() && !BSAssertDialog(ASSERT_LINE_REMOVE_NOT_LEARNED, kSourceFile, "Not Learned Skill ID, Can't Delete") )
+    if ( it == skills.end() && !BSAssertDialog(ASSERT_LINE_REMOVE_NOT_LEARNED, kSPlayerSkillListsSourceFile, "Not Learned Skill ID, Can't Delete") )
         __debugbreak();
     if ( it != skills.end() )
     {
@@ -134,7 +134,7 @@ void SPlayerSkillLists::RemoveSkill(DWORD dwSkillId)
 // 0x9C12B0
 void SPlayerSkillLists::AddSkill(DWORD dwSkillId)
 {
-    if ( skills.find(dwSkillId) != skills.end() && !BSAssertDialog(ASSERT_LINE_ADD_LEARNED, kSourceFile, "Learned Skill ID, Can't Learn") )
+    if ( skills.find(dwSkillId) != skills.end() && !BSAssertDialog(ASSERT_LINE_ADD_LEARNED, kSPlayerSkillListsSourceFile, "Learned Skill ID, Can't Learn") )
         __debugbreak();
     CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId);
     skills.insert(EntryMap::value_type(dwSkillId, NewSkillEntry(dwSkillId, pSkill)));
@@ -210,7 +210,7 @@ void SPlayerSkillLists::LearnSkill(DWORD dwSkillId)
 void SPlayerSkillLists::ReplaceSkill(DWORD dwLearnedSkillId, DWORD dwNewSkillId)
 {
     EntryMap::iterator it = skills.find(dwLearnedSkillId);
-    if ( it == skills.end() && !BSAssertDialog(ASSERT_LINE_REPLACE_NOT_LEARNED, kSourceFile, "Not Learned Skill ID, Can't Delete") )
+    if ( it == skills.end() && !BSAssertDialog(ASSERT_LINE_REPLACE_NOT_LEARNED, kSPlayerSkillListsSourceFile, "Not Learned Skill ID, Can't Delete") )
         __debugbreak();
     if ( it != skills.end() )
     {

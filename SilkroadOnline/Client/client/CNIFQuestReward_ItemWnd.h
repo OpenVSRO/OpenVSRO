@@ -28,7 +28,7 @@ public:
     // slot 0 (0x6068E0): the CNIFQuestReward_ItemWnd runtime-class record (0xEE9258).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x606900): the record's +0x0C dword (0xEE9264, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x606910 (scalar deleting 0x606FA0 frees through MemCacheFree).
     virtual ~CNIFQuestReward_ItemWnd();
     // slot 3 (0x605A30): the message map 0xD97D04.
@@ -102,16 +102,6 @@ public:
     BYTE                              m_byte3D4;          // +0x3D4 (ctor 0)
     BYTE                              m_pad3D5[3];
 };
-
-C_ASSERT(sizeof(CNIFQuestReward_ItemWnd) == 0x3D8);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecSlotHosts)   == 0x348);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecRewards)     == 0x358);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_vecSelectedIds) == 0x368);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_pItemList)      == 0x378);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_byChoiceCount)  == 0x37C);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_pScrollBar)     == 0x380);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_apSlotHosts)    == 0x384);
-C_ASSERT(offsetof(CNIFQuestReward_ItemWnd, m_byte3D4)        == 0x3D4);
 
 // 0x00EE9258: the CNIFQuestReward_ItemWnd runtime-class record (defined in CNIFQuestReward_ItemWnd.cpp).
 struct SGWndRuntimeClass;

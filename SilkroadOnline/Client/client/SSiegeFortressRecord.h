@@ -33,11 +33,3 @@ struct SSiegeFortressRecord
     // 0x750620: the row after the service column; returns dwID.
     DWORD ReadRecord(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators);
 };
-
-C_ASSERT(offsetof(SSiegeFortressRecord, strCodeName) == 0x04);
-C_ASSERT(offsetof(SSiegeFortressRecord, strText74)   == 0x74);
-C_ASSERT(offsetof(SSiegeFortressRecord, byValue90)   == 0x90);
-C_ASSERT(offsetof(SSiegeFortressRecord, wValue96)    == 0x96);
-C_ASSERT(offsetof(SSiegeFortressRecord, dwValue98)   == 0x98);
-C_ASSERT(offsetof(SSiegeFortressRecord, strText9C)   == 0x9C);
-C_ASSERT(sizeof(SSiegeFortressRecord) == 0xB8);

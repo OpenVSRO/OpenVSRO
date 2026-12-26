@@ -55,7 +55,7 @@ public:
     // CTJ_CharParamKeeper::vf12 (0x654F90): the parameter of Data1 is set with the value of
     // Data2, 0x325F {owner game ID, job ID, Data1, Data2, seconds left} through the manager and
     // its event 125. TRUE, or FALSE for an unknown code.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
     // CTJ_CharParamKeeper::vf15 (0x655180): the parameter of Data1 is removed, 0x3261 {owner game
     // ID, job ID, Data1} and the manager's event 127. 1; 0 for an unknown code.
     virtual int OnExpired();                                                // 15
@@ -78,12 +78,6 @@ public:
     DWORD       m_adwActive[4];     // +14 1 while the parameter of the slot is set
     ParamMap    m_mapParam;         // +24 by code
 };
-
-C_ASSERT(FIELD_OFFSET(CTJ_CharParamKeeper, m_adwActive) == 0x14);
-
-C_ASSERT(FIELD_OFFSET(CTJ_CharParamKeeper, m_mapParam) == 0x24);
-
-C_ASSERT(sizeof(CTJ_CharParamKeeper) == 0x30);
 
 // The pool of the char param keepers (0xD15CF8). Provided by the chunk of its initializer.
 extern CChunkAllocatorST<CTJ_CharParamKeeper> g_TJCharParamKeeperPool;

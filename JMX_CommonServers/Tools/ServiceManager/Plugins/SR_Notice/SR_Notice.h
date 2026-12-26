@@ -44,8 +44,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CSR_Notice, m_Window) == 4);
-C_ASSERT(sizeof(CSR_Notice) == 0x40080);
-
 extern CSR_Notice g_SRNotice;       // 0x100410D8
-

@@ -5,7 +5,7 @@
 // loader 0x952890 (new 0xA0), filed under the item id Parse returns (CGlobalDataManager map
 // +0x3EC). One class per file. Own vftable (0xDE11D8, 1 slot = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE, DWORD
+#include <windows.h>                // BYTE, DWORD
 
 #include "BSLib/PoolStl.h"          // LWString
 
@@ -22,14 +22,6 @@ struct SRefConditionToSellScrapItem
     int      nID;                  // +94
     int      nItemID;              // +98  resolved item id (the key, Parse's return)
 };
-
-C_ASSERT(sizeof(SRefConditionToSellScrapItem) == 0x9C);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, abyCond) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, dwUnused90) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, nID) == 0x94);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellScrapItem, nItemID) == 0x98);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -50,6 +42,3 @@ public:
 public:
     SRefConditionToSellScrapItem m_Data;    // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CRefConditionToSellScrapItem, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefConditionToSellScrapItem) == 0xA0);

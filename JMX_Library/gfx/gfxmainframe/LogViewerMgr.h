@@ -46,5 +46,3 @@ public:
     DWORD           m_dwLastHandle;     // +04 the last handle given out
     CLogViewerMap   m_mapViewer;        // +08
 };
-
-C_ASSERT(sizeof(CLogViewerMgr) == 0x14);

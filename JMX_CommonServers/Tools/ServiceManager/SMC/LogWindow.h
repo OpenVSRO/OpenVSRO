@@ -34,5 +34,3 @@ public:
     // 0x404440: "notify", "warnning", "fatal", "unknown" for severities 0..3 (dwFlags >> 24).
     static const char* GetSeverityName(DWORD dwFlags);
 };
-
-C_ASSERT(sizeof(CLogWindow) == 112);

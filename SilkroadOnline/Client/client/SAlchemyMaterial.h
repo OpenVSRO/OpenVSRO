@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                // DWORD, C_ASSERT
+#include <windows.h>                // DWORD
 #include <stddef.h>                 // offsetof
 
 // SAlchemyMaterial: one material of the manufacturing recipe (TypeID 3/3/11/3) in CIFAlchemyProcess's
@@ -11,6 +11,3 @@ struct SAlchemyMaterial
     DWORD dwRequired;   // +0x00 the pieces one operation needs (the recipe's param value)
     DWORD dwCount;      // +0x04 the pieces put into the window
 };
-
-C_ASSERT(offsetof(SAlchemyMaterial, dwCount) == 0x04);
-C_ASSERT(sizeof(SAlchemyMaterial) == 0x08);

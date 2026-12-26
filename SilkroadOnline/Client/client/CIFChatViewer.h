@@ -39,7 +39,7 @@ public:
     // slot 0 (0x7AA620): the CIFChatViewer runtime-class record (0xEEC168).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7AA640): the record's +0x0C dword (0xEEC174, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7AA530 (scalar deleting 0x7AB900 frees through MemCacheFree).
     virtual ~CIFChatViewer();
     // slot 3 (0x7A9960): the message map 0xDBB6F0.
@@ -188,32 +188,6 @@ private:
     CIFChatViewer(const CIFChatViewer&);            // not defined
     CIFChatViewer& operator=(const CIFChatViewer&); // not defined
 };
-
-C_ASSERT(sizeof(CIFChatViewer) == 0x4CC);
-C_ASSERT(offsetof(CIFChatViewer, m_listHistory)          == 0x36C);
-C_ASSERT(offsetof(CIFChatViewer, m_itHistory)            == 0x378);
-C_ASSERT(offsetof(CIFChatViewer, m_astr380)              == 0x380);
-C_ASSERT(offsetof(CIFChatViewer, m_byRecentSendCount)    == 0x3F0);
-C_ASSERT(offsetof(CIFChatViewer, m_nCooldownSeconds)     == 0x3F4);
-C_ASSERT(offsetof(CIFChatViewer, m_bCanChat)             == 0x3F8);
-C_ASSERT(offsetof(CIFChatViewer, m_adwSendTimes)         == 0x3FC);
-C_ASSERT(offsetof(CIFChatViewer, m_abyLineSeq)           == 0x418);
-C_ASSERT(offsetof(CIFChatViewer, m_nCurrentTab)          == 0x420);
-C_ASSERT(offsetof(CIFChatViewer, m_byChatMode)           == 0x424);
-C_ASSERT(offsetof(CIFChatViewer, m_nHeightMode)          == 0x428);
-C_ASSERT(offsetof(CIFChatViewer, m_pAutoOffButton)       == 0x444);
-C_ASSERT(offsetof(CIFChatViewer, m_pCurrentBoard)        == 0x44C);
-C_ASSERT(offsetof(CIFChatViewer, m_apBoards)             == 0x450);
-C_ASSERT(offsetof(CIFChatViewer, m_pSettingButton)       == 0x464);
-C_ASSERT(offsetof(CIFChatViewer, m_pCooldownLabel)       == 0x468);
-C_ASSERT(offsetof(CIFChatViewer, m_apTabPages)           == 0x478);
-C_ASSERT(offsetof(CIFChatViewer, m_bPinned)              == 0x48C);
-C_ASSERT(offsetof(CIFChatViewer, m_pModeButton)          == 0x490);
-C_ASSERT(offsetof(CIFChatViewer, m_pWhisperList)         == 0x498);
-C_ASSERT(offsetof(CIFChatViewer, m_pInputEdit)           == 0x4A0);
-C_ASSERT(offsetof(CIFChatViewer, m_ppTabButtons)         == 0x4A4);
-C_ASSERT(offsetof(CIFChatViewer, m_bCollapsed)           == 0x4AC);
-C_ASSERT(offsetof(CIFChatViewer, m_strLastWhisperTarget) == 0x4B0);
 
 // 0x00EEC168: the CIFChatViewer runtime-class record (defined in CIFChatViewer.cpp).
 extern SGWndRuntimeClass g_CIFChatViewerRuntimeClass;

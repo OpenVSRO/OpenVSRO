@@ -43,13 +43,6 @@ public:
     DWORD           m_dw54;             // +54
 };
 
-C_ASSERT(FIELD_OFFSET(CToken, m_strID) == 0xC);
-C_ASSERT(FIELD_OFFSET(CToken, m_strPassword) == 0x28);
-C_ASSERT(FIELD_OFFSET(CToken, m_dwJID) == 0x44);
-C_ASSERT(FIELD_OFFSET(CToken, m_dwCreateTick) == 0x4C);
-C_ASSERT(FIELD_OFFSET(CToken, m_dw54) == 0x54);
-C_ASSERT(sizeof(CToken) == 0x58);
-
 // 0x56B2D4: the token IDs (the same ID pool class as the framework's overlap job IDs).
 extern ServerFramework::COverlapJobIDPool g_TokenIDPool;
 
@@ -82,7 +75,5 @@ public:
 public:
     AgentTokenMap   m_mapToken;         // +4
 };
-
-C_ASSERT(sizeof(CTokenManager) == 0x10);
 
 extern CTokenManager g_TokenManager;

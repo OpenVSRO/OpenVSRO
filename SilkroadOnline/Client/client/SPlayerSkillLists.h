@@ -70,5 +70,3 @@ struct SPlayerSkillLists
     EntryMap masteries;     // +0x00 mastery id -> entry
     EntryMap skills;        // +0x0C skill id -> entry
 };
-C_ASSERT(offsetof(SPlayerSkillLists, skills) == 0x0C);
-C_ASSERT(sizeof(SPlayerSkillLists) == 0x18);

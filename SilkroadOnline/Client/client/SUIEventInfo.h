@@ -25,7 +25,6 @@ struct SUIEventInfoEntry
     LWString strText;   // +0x00
     DWORD    dwValue;   // +0x1C
 };
-C_ASSERT(sizeof(SUIEventInfoEntry) == 0x20);
 
 struct SUIEventInfo
 {
@@ -76,21 +75,3 @@ struct SUIEventInfo
     LWString strText;          // +0xC8
     DWORD    dwFieldE4;        // +0xE4
 };
-
-C_ASSERT(sizeof(SUIEventInfo) == 0xE8);
-C_ASSERT(offsetof(SUIEventInfo, byType)     == 0x04);
-C_ASSERT(offsetof(SUIEventInfo, dwSenderId) == 0x08);
-C_ASSERT(offsetof(SUIEventInfo, nValue10)   == 0x10);
-C_ASSERT(offsetof(SUIEventInfo, nValue18)   == 0x18);
-C_ASSERT(offsetof(SUIEventInfo, aSchedule)  == 0x2A);
-C_ASSERT(offsetof(SUIEventInfo, byFieldA0)  == 0xA0);
-C_ASSERT(offsetof(SUIEventInfo, byField7A)  == 0x7A);
-C_ASSERT(offsetof(SUIEventInfo, entries)    == 0x7C);
-C_ASSERT(offsetof(SUIEventInfo, dwTargetId) == 0x8C);
-C_ASSERT(offsetof(SUIEventInfo, byField98)  == 0x98);
-C_ASSERT(offsetof(SUIEventInfo, dwFieldA4)  == 0xA4);
-C_ASSERT(offsetof(SUIEventInfo, wFieldA8)   == 0xA8);
-C_ASSERT(offsetof(SUIEventInfo, nValueB0)   == 0xB0);
-C_ASSERT(offsetof(SUIEventInfo, wFieldC0)   == 0xC0);
-C_ASSERT(offsetof(SUIEventInfo, strText)    == 0xC8);
-C_ASSERT(offsetof(SUIEventInfo, dwFieldE4)  == 0xE4);

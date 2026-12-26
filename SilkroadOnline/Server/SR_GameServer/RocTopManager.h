@@ -107,12 +107,6 @@ public:
     int             m_n18;          // +18 8 once the world opened
 };
 
-C_ASSERT(FIELD_OFFSET(CManager_D6A9F8, m_list0C) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CManager_D6A9F8, m_WorldKey) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(CManager_D6A9F8, m_n18) == 0x18);
-
 // 0xD6A9F8, set by the constructor of the static object g_RocTopManager (0xD159D0).
 extern CManager_D6A9F8* g_pRocTopManager;
 

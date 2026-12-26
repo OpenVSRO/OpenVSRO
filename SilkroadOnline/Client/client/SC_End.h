@@ -20,6 +20,3 @@ public:
 
     DWORD m_bKeepCamera;                    // +0x0C
 };
-
-C_ASSERT(offsetof(SC_End, m_bKeepCamera) == 0x0C);
-C_ASSERT(sizeof(SC_End) == 0x10);

@@ -53,7 +53,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char s_szLayout[] = "resinfo\\ifminimap.txt";
+    const char s_szCIFMinimapLayout[] = "resinfo\\ifminimap.txt";
 
     // The sign textures OnCreate loads by name; OnDestroy releases them in this order.
     const char s_szPartyArrowSign[]      = "interface\\minimap\\mm_sign_partyarrow.ddj";
@@ -145,12 +145,6 @@ namespace
         g_RStateMgr.DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, quad.aVertices, sizeof(SIFVertex));
     }
 
-    // The text pszKey of the text table.
-    const LWString& Text(const wchar_t* pszKey)
-    {
-        return *g_TextStringManager.GetText(pszKey);
-    }
-
     // The local player's navigation place.
     NavPlace GetPlayerPlace()
     {
@@ -230,9 +224,9 @@ void* CIFMinimap::GetClassMetadataAddress()
 }
 
 // slot 1 (0x660D00): the dword at record+0x0C (0xEE9AD4).
-int CIFMinimap::GetClassMetadataValue()
+INT_PTR CIFMinimap::GetClassMetadataValue()
 {
-    return (int)g_CIFMinimapRuntimeClass.pParent;
+    return (INT_PTR)g_CIFMinimapRuntimeClass.pParent;
 }
 
 // slot 3 (0x660610)
@@ -287,7 +281,7 @@ char CIFMinimap::OnCreate(int /*nParam*/)
     m_pAnimalTex          = AcquireCachedTextureByName(LString(s_szAnimalSign));
     m_pHuntingPointTex    = AcquireCachedTextureByName(LString(s_szHuntingPointSign));
 
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFMinimapLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     // The mask picture is only a texture source.
@@ -299,9 +293,9 @@ char CIFMinimap::OnCreate(int /*nParam*/)
     m_pAreaName = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_AREA_NAME, true));
     m_pCoordX = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_X, true));
     m_pCoordY = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_Y, true));
-    m_pAreaName->m_dw1EC = (DWORD)this;
-    m_pCoordX->m_dw1EC = (DWORD)this;
-    m_pCoordY->m_dw1EC = (DWORD)this;
+    m_pAreaName->m_dw1EC = (DWORD_PTR)this;
+    m_pCoordX->m_dw1EC = (DWORD_PTR)this;
+    m_pCoordY->m_dw1EC = (DWORD_PTR)this;
     m_pAreaName->SetVisible(1);
     m_pCoordX->SetVisible(1);
     m_pCoordY->SetVisible(1);
@@ -312,7 +306,7 @@ char CIFMinimap::OnCreate(int /*nParam*/)
     m_nRegionY = -1;
     m_nRegionX = -1;
 
-    const LWString strTooltip(Text(L"UIIT_STT_TOGGLE_WORLD_MAP"));
+    const LWString strTooltip(TextRef(L"UIIT_STT_TOGGLE_WORLD_MAP"));
     m_pWorldMapButton->SetTooltipText(&strTooltip);
     m_pWorldMapButton->AddStyle(CIFWnd::STYLE_TOOLTIP);
 

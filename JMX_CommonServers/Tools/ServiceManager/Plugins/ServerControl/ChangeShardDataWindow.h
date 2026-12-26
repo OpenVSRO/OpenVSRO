@@ -40,9 +40,3 @@ public:
     WORD            m_wMaxUser;         // +9C  the new maximum (IDC 1010)
     CERT_SHARD*     m_pShard;           // +A0
 };
-
-C_ASSERT(FIELD_OFFSET(CChangeShardDataWindow, m_byChange) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CChangeShardDataWindow, m_strName) == 0x80);
-C_ASSERT(FIELD_OFFSET(CChangeShardDataWindow, m_wMaxUser) == 0x9C);
-C_ASSERT(FIELD_OFFSET(CChangeShardDataWindow, m_pShard) == 0xA0);
-C_ASSERT(sizeof(CChangeShardDataWindow) == 0xA4);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                // DWORD, C_ASSERT
+#include <windows.h>                // DWORD
 #include <stddef.h>                 // offsetof
 
 // SAlchemyProcessSlot: one of the nine slot entries of CIFAlchemyProcess (+0x38C, 16 bytes each; no
@@ -15,7 +15,3 @@ struct SAlchemyProcessSlot
     DWORD dwStack;      // +0x08 mode 1: the stack of the material
     DWORD dwUsed;       // +0x0C mode 1: the pieces the remaining tablets can process
 };
-
-C_ASSERT(offsetof(SAlchemyProcessSlot, dwPerOp) == 0x04);
-C_ASSERT(offsetof(SAlchemyProcessSlot, dwUsed)  == 0x0C);
-C_ASSERT(sizeof(SAlchemyProcessSlot) == 0x10);

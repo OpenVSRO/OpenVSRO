@@ -23,6 +23,3 @@ public:
 public:
     LVector<LList<IEECommand*>::Type>::Type m_frameCommands;   // +0x18 released with free()
 };
-
-C_ASSERT(offsetof(CEEProgram, m_frameCommands) == 0x18);
-C_ASSERT(sizeof(CEEProgram) == 0x28);

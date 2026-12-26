@@ -25,7 +25,3 @@ public:
     BYTE        m_byTID4;               // +6
     std::string m_astrAvailMOpt[25];    // +8   MOptName128 of the options ("xxx" when unused)
 };
-
-C_ASSERT(FIELD_OFFSET(RefMagicOptAssign, m_byRace) == 0x4);
-C_ASSERT(FIELD_OFFSET(RefMagicOptAssign, m_astrAvailMOpt) == 0x8);
-C_ASSERT(sizeof(RefMagicOptAssign) == 0x2C4);

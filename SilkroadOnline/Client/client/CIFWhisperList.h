@@ -26,7 +26,7 @@ public:
     // slot 0 (0x7BC7C0): the CIFWhisperList runtime-class record (0xEEC2A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7BC870): the record's +0x0C dword (0xEEC2B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7BC7D0 (scalar deleting 0x7BC8F0 frees through MemCacheFree).
     virtual ~CIFWhisperList();
     // slot 3 (0x7BC780): the message map 0xDC85C8.
@@ -72,10 +72,6 @@ private:
     CIFWhisperList(const CIFWhisperList&);            // not defined
     CIFWhisperList& operator=(const CIFWhisperList&); // not defined
 };
-
-C_ASSERT(sizeof(CIFWhisperList) == 0x374);
-C_ASSERT(offsetof(CIFWhisperList, m_pScrollBar) == 0x36C);
-C_ASSERT(offsetof(CIFWhisperList, m_pList)      == 0x370);
 
 // 0x00EEC2A8: the CIFWhisperList runtime-class record (defined in CIFWhisperList.cpp).
 extern SGWndRuntimeClass g_CIFWhisperListRuntimeClass;

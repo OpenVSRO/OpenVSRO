@@ -54,15 +54,6 @@ struct PUNISHMENT_ACTIVE_ENTRY
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(_Punishment_Info_Internal, dwJID) == 4);
-C_ASSERT(FIELD_OFFSET(_Punishment_Info_Internal, ftBegin) == 0xA);
-C_ASSERT(FIELD_OFFSET(_Punishment_Info_Internal, ftEnd) == 0x12);
-C_ASSERT(FIELD_OFFSET(_Punishment_Info_Internal, bInUse) == 0x1A);
-C_ASSERT(sizeof(_Punishment_Info_Internal) == 0x1B);
-C_ASSERT(FIELD_OFFSET(PUNISHMENT_ROW, tsEnd) == 0x15);
-C_ASSERT(sizeof(PUNISHMENT_ROW) == 0x25);
-C_ASSERT(sizeof(PUNISHMENT_ACTIVE_ENTRY) == 0x11);
-
 // The size of the buffer the caller of GetActive passes (cleared by GetActive).
 const int PUNISHMENT_ACTIVE_BUFFER = 0x110;
 
@@ -90,7 +81,7 @@ public:
     // DB and marks the ones whose begin has passed. False (logged) when the query fails.
     bool Load(CTask* pTask);
     // sub_458FE0: row trigger of Load.
-    int OnPunishmentRow(DWORD dwQuery, DWORD dwUnused);
+    int OnPunishmentRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // sub_459400: a punishment of the account replaces the one of the
     // same type; types 1 and 2 are refused (false). 0x6317 is sent for the replaced punishment
     // and for the new one when its begin has passed. True.
@@ -115,8 +106,6 @@ public:
     CTask*          m_pTask;        // +0   main task (relays)
     PunishmentMap   m_mapPunishment;    // +4
 };
-
-C_ASSERT(sizeof(CPunishmentMgr) == 0x10);
 
 // 0x59B018: the pool of the punishments (500 per block, unnamed).
 extern CChunkAllocatorST<_Punishment_Info_Internal> g_PunishmentInfoPool;

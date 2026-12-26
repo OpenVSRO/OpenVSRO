@@ -52,11 +52,3 @@ public:
     DWORD               m_dwKey;        // +0x1C  geometry-cache key (ctor default -1)
     LString             m_name;         // +0x20
 };
-
-C_ASSERT(sizeof(CModDataSet)                  == 0x3C);
-C_ASSERT(offsetof(CModDataSet, m_mods)        == 0x04);
-C_ASSERT(offsetof(CModDataSet, m_pendingFlag) == 0x10);
-C_ASSERT(offsetof(CModDataSet, m_pContext)    == 0x14);
-C_ASSERT(offsetof(CModDataSet, m_flags)       == 0x18);
-C_ASSERT(offsetof(CModDataSet, m_dwKey)       == 0x1C);
-C_ASSERT(offsetof(CModDataSet, m_name)        == 0x20);

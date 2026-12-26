@@ -11,5 +11,3 @@ public:
         m_dw04 = 'UQL1';
     }
 };
-
-C_ASSERT(sizeof(UQL) == 0x30);

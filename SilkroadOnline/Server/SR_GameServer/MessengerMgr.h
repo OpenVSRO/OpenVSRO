@@ -142,14 +142,6 @@ public:
     static BYTE SendFriendRequest(CGObjPC* pPC, const char* pszName); // 0x5D7CC0
 };
 
-C_ASSERT(FIELD_OFFSET(CMessenger, m_pPC) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CMessenger, m_mapFriend) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CMessenger, m_vecMemo) == 0x18);
-
-C_ASSERT(sizeof(CMessenger) == 0x28);
-
 // ---------------------------------------------------------------------------------------------
 // CMessengerMgr (vftable 0xAFED70, 0x10 bytes; the object 0xD6A998, GetSingleton_CMessengerMgr;
 // formerly CManager_D6A998): the messengers of the logged-in players by JID. The constructor,
@@ -205,7 +197,7 @@ public:
     // sub_5D77D0 (player in eax, CharID in esi; CGObjPC::OnMessengerReqB304): 2 without a player
     // or CharID, 0x6407 without a messenger, 3 for an unknown friend, else SendJob 2: 1, or 2
     // when it did not start (ax).
-    static WORD RequestRemoveFriend(CGObjPC* pPC, DWORD dwFriendCharID);       // 0x5D77D0
+    static WORD RequestRemoveFriend(CGObjPC* pPC, DWORD_PTR dwFriendCharID);       // 0x5D77D0
     // sub_5D7890 (player in ecx, the recipient in edx, the text in eax; CGObjPC::
     // OnMessengerReqB309): 2 without a player, 3 for an empty recipient, 0x6410 for a text of 0
     // or more than 1000 characters, else SendJob 3: 1 or 2.
@@ -245,10 +237,6 @@ public:
 public:
     MessengerMap    m_mapMessenger;     // +0x04
 };
-
-C_ASSERT(FIELD_OFFSET(CMessengerMgr, m_mapMessenger) == 0x04);
-
-C_ASSERT(sizeof(CMessengerMgr) == 0x10);
 
 // 0xCF707C: the static object (dynamic initializer sub_5D72C0).
 extern CMessengerMgr g_MessengerMgr;

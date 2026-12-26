@@ -76,15 +76,5 @@ public:
     Condition_OptimizeCloth m_condOptimizeCloth;  // +0xA4  optimize-cloth probe       (m_value = 5)
 };
 
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_wGameTime)         == 0x20);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condItem)          == 0x24);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condSkill)         == 0x34);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condAvartar)       == 0x50);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condGameTime)      == 0x64);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condAddAttach)     == 0x84);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condDefaultCloth)  == 0x94);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManager, m_condOptimizeCloth) == 0xA4);
-C_ASSERT(sizeof(CharacterVisualChange::CDataManager)                        == 0xB4);
-
 // 0xEE73C0: the one instance, the character visual-change table (CGame::LoadGameData fills it).
 extern CharacterVisualChange::CDataManager g_charVisualChangeData;

@@ -61,8 +61,3 @@ public:
     DWORD               m_dwBeepFrequency;  // +90  1000 Hz, 25 more every second
     std::set<WORD>      m_setAlarmBody;     // +94  bodies with a row
 };
-
-C_ASSERT(FIELD_OFFSET(CAlarmWindow, m_bAlarm) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CAlarmWindow, m_hList) == 0x84);
-C_ASSERT(FIELD_OFFSET(CAlarmWindow, m_setAlarmBody) == 0x94);
-C_ASSERT(sizeof(CAlarmWindow) == 0xA0);

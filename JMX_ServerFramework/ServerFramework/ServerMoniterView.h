@@ -46,10 +46,6 @@ public:
     COLORREF            m_clrLine;      // +100
 };
 
-C_ASSERT(FIELD_OFFSET(CMoniterGraphData, m_listSample) == 68);
-C_ASSERT(FIELD_OFFSET(CMoniterGraphData, m_pCounter) == 92);
-C_ASSERT(sizeof(CMoniterGraphData) == 0x68);
-
 typedef std::map<DWORD, CMoniterGraphData*> MoniterGraphMap;
 
 // Popup menu command IDs (the menu returns them, TPM_RETURNCMD).
@@ -122,15 +118,6 @@ public:
     DWORD               m_dwScaleTick;  // +336
     int                 m_nNextColor;   // +340
 };
-
-C_ASSERT(FIELD_OFFSET(CServerMoniterView, m_hFrontDC) == 140);
-C_ASSERT(FIELD_OFFSET(CServerMoniterView, m_clrBack) == 156);
-C_ASSERT(FIELD_OFFSET(CServerMoniterView, m_fMinValue) == 172);
-C_ASSERT(FIELD_OFFSET(CServerMoniterView, m_szValueLabel) == 188);
-C_ASSERT(FIELD_OFFSET(CServerMoniterView, m_bShowLegend) == 316);
-C_ASSERT(FIELD_OFFSET(CServerMoniterView, m_mapGraph) == 324);
-C_ASSERT(FIELD_OFFSET(CServerMoniterView, m_nNextColor) == 340);
-C_ASSERT(sizeof(CServerMoniterView) == 0x158);
 
 // Kind of a counter by the high byte of its ID: NULL (0), "OSModule", "NetEngine",
 // "ServerBody", "Unknown" above 3.

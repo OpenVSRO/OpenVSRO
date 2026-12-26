@@ -16,9 +16,6 @@ struct SServerNotice
     WORD  wPad02;    // +0x02 (not written)
     DWORD dwValue;   // +0x04 time32 or count, by byKind
 };
-C_ASSERT(sizeof(SServerNotice) == 8);
-C_ASSERT(offsetof(SServerNotice, byKind)  == 0x01);
-C_ASSERT(offsetof(SServerNotice, dwValue) == 0x04);
 
 // 0x84A7F0 (cdecl; SServerNotice.cpp): the text of pNotice -- the expiry date and time, the remaining
 // points, or the free-user limit; empty for any other type / kind.

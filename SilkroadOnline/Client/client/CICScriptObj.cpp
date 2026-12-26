@@ -112,9 +112,9 @@ void* CICScriptObj::GetClassMetadataAddress()
 }
 
 // 0x9E45C0 (slot 1)
-int CICScriptObj::GetClassMetadataValue()
+INT_PTR CICScriptObj::GetClassMetadataValue()
 {
-    return (int)g_CICScriptObjRuntimeClass.pParent;
+    return (INT_PTR)g_CICScriptObjRuntimeClass.pParent;
 }
 
 // --- slots ---------------------------------------------------------------------------------------------
@@ -173,7 +173,7 @@ void CICScriptObj::Despawn(int bImmediate)
 }
 
 // 0x9E2320 (CAnimationCallback slot 0)
-int CICScriptObj::OnAnimationEvent(int /*nKind*/, int /*nParam*/, int /*nExtra*/)
+int CICScriptObj::OnAnimationEvent(int /*nKind*/, INT_PTR /*nParam*/, int /*nExtra*/)
 {
     return 0;
 }

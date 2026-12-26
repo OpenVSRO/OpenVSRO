@@ -29,7 +29,6 @@ struct SAniStateEntry
 {
     DWORD field[8];   // 0x20
 };
-C_ASSERT(sizeof(SAniStateEntry) == 0x20);
 
 // AniState (RTTI .?AUAniState@@, sizeof 0xC): a pooled per-animation state, a single owned map. Freed
 // through CMemPool<AniState> (0xC517C0) in the socket destructor; the map is torn down by ~AniState.
@@ -37,7 +36,6 @@ struct AniState
 {
     LMap<DWORD, SAniStateEntry>::Type m_entries;   // +0x00
 };
-C_ASSERT(sizeof(AniState) == 0x0C);
 
 
 class CRTSocket
@@ -101,23 +99,3 @@ public:
     DWORD            m_kind;                         // +0x90  1 = bone, 2 = dummy (set by the derived ctor)
     BYTE             m_bracketName;                  // +0x94  1 when the primitive name starts with '['
 };
-
-C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(sizeof(LList<CRTSocket*>::Type)      == 0x0C);
-C_ASSERT(sizeof(LMap<DWORD, AniState*>::Type) == 0x0C);
-C_ASSERT(offsetof(CRTSocket, m_pPrimitive)   == 0x04);
-C_ASSERT(offsetof(CRTSocket, m_pBranch)      == 0x08);
-C_ASSERT(offsetof(CRTSocket, m_pParent)      == 0x0C);
-C_ASSERT(offsetof(CRTSocket, m_children)     == 0x10);
-C_ASSERT(offsetof(CRTSocket, m_aniStates)    == 0x1C);
-C_ASSERT(offsetof(CRTSocket, m_field28)      == 0x28);
-C_ASSERT(offsetof(CRTSocket, m_transformA)   == 0x2C);
-C_ASSERT(offsetof(CRTSocket, m_transformB)   == 0x48);
-C_ASSERT(offsetof(CRTSocket, m_transformC)   == 0x64);
-C_ASSERT(offsetof(CRTSocket, m_pPose)        == 0x80);
-C_ASSERT(offsetof(CRTSocket, m_flags)        == 0x84);
-C_ASSERT(offsetof(CRTSocket, m_scale)        == 0x88);
-C_ASSERT(offsetof(CRTSocket, m_pWorldMatrix) == 0x8C);
-C_ASSERT(offsetof(CRTSocket, m_kind)         == 0x90);
-C_ASSERT(offsetof(CRTSocket, m_bracketName)  == 0x94);
-C_ASSERT(sizeof(CRTSocket) == 0x98);

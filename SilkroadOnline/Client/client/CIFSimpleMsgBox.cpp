@@ -62,9 +62,9 @@ void* CIFSimpleMsgBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x561ED0): the dword at record+0x0C.
-int CIFSimpleMsgBox::GetClassMetadataValue()
+INT_PTR CIFSimpleMsgBox::GetClassMetadataValue()
 {
-    return (int)g_CIFSimpleMsgBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSimpleMsgBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x561A60)
@@ -99,12 +99,12 @@ char CIFSimpleMsgBox::OnCreate(int nParam)
 // slot 43 (0x561A90)
 char CIFSimpleMsgBox::CloseWindow()
 {
-    GetParent()->SendCommandMessage(CMD_RESULT, (int)this, CONTROL_BUTTON_2);
+    GetParent()->SendCommandMessage(CMD_RESULT, (INT_PTR)this, CONTROL_BUTTON_2);
     return 1;
 }
 
 // 0x561A70 (controls 18 / 19)
 void CIFSimpleMsgBox::SendResultCommand(UINT nId)
 {
-    GetParent()->SendCommandMessage(CMD_RESULT, (int)this, nId);
+    GetParent()->SendCommandMessage(CMD_RESULT, (INT_PTR)this, nId);
 }

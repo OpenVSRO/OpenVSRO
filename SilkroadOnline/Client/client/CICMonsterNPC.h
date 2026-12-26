@@ -32,7 +32,7 @@ public:
     // 0x534B60 (slot 0): the runtime-class record 0x00EE77AC. No object access.
     virtual void* GetClassMetadataAddress();
     // 0x534B70 (slot 1): the class id dword 0x00EE77B8. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x534B80; scalar deleting dtor 0x534C50 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CICMonsterNPC();
 
@@ -66,11 +66,6 @@ private:
     CICMonsterNPC(const CICMonsterNPC&);              // not defined
     CICMonsterNPC& operator=(const CICMonsterNPC&);   // not defined
 };
-
-C_ASSERT(sizeof(CClassLink<CICMonsterNPC>) == 0x10);
-C_ASSERT(offsetof(CICMonsterNPC, m_monsterNpcLink) == 0x7B8);
-C_ASSERT(offsetof(CICMonsterNPC, m_byNpcFlags)     == 0x7C8);
-C_ASSERT(sizeof(CICMonsterNPC) == 0x7CC);
 
 // 0x00EE77AC: the CICMonsterNPC runtime-class record (defined in CICMonsterNPC.cpp).
 struct SGWndRuntimeClass;

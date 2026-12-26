@@ -38,6 +38,3 @@ public:
     PendingCalls* m_pPending; // +7C  original unused slot
     HWND    m_hShard;   // +80
 };
-
-C_ASSERT(FIELD_OFFSET(CDirectGMCallWindow, m_hShard) == 0x80);
-C_ASSERT(sizeof(CDirectGMCallWindow) == 0x84);

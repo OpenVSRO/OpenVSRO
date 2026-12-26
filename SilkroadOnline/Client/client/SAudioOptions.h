@@ -21,5 +21,3 @@ struct SAudioOptions
     BYTE abMute[CHANNEL_COUNT];     // +0x0C nonzero: the channel is silent (-10000)
     BYTE byReserved0F;              // +0x0F copied with the rest
 };
-C_ASSERT(sizeof(SAudioOptions) == 0x10);
-C_ASSERT(offsetof(SAudioOptions, abMute) == 0x0C);

@@ -16,7 +16,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifspin_option.txt";
+    const char* const s_szCIFSpin_OptionLayout = "resinfo\\ifspin_option.txt";
     const int WIDE_WIDTH        = 176;
     const int NARROW_WIDTH      = 156;
     const int BAR_HEIGHT        = 24;
@@ -68,9 +68,9 @@ void* CIFSpin_Option::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6F4A40): the dword at record+0x0C.
-int CIFSpin_Option::GetClassMetadataValue()
+INT_PTR CIFSpin_Option::GetClassMetadataValue()
 {
-    return (int)g_CIFSpin_OptionRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSpin_OptionRuntimeClass.pParent;
 }
 
 // slot 3 (0x6F4890)
@@ -82,7 +82,7 @@ void* CIFSpin_Option::GetSharedDispatchMetadata()
 // slot 10 (0x6F4DF0)
 char CIFSpin_Option::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSpin_OptionLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pBar        = m_resource.FindValueByKey(CONTROL_BAR, true);
     m_pPrevButton = m_resource.FindValueByKey(CONTROL_PREV, true);

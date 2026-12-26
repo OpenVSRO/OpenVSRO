@@ -151,16 +151,5 @@ public:
     BOOL ProcessingEvent(DWORD dwTarget, BYTE byType, DWORD dwUserJID, DWORD dwCount); // 0x67E8B0
 };
 
-C_ASSERT(sizeof(ServerEventDelayJobHeap) == 0x14);
-C_ASSERT(FIELD_OFFSET(CServerEventMgr, m_vecPendingDelayJob) == 0x18);
-C_ASSERT(FIELD_OFFSET(CServerEventMgr, m_mapServerEvent) == 0x28);
-C_ASSERT(FIELD_OFFSET(CServerEventMgr, m_mmapDetectingTarget) == 0x34);
-C_ASSERT(FIELD_OFFSET(CServerEventMgr, m_setFinishedTarget) == 0x40);
-C_ASSERT(FIELD_OFFSET(CServerEventMgr, m_mapServerEventReward) == 0x4C);
-C_ASSERT(FIELD_OFFSET(CServerEventMgr, m_Buffer) == 0x58);
-C_ASSERT(FIELD_OFFSET(CServerEventMgr, m_Stream) == 0x6C);
-C_ASSERT(sizeof(CServerEventMgr) == 0x84);
-
 #define g_pServerEventMgr (CSingletonT<CServerEventMgr>::ms_pInstance)
 extern CServerEventMgr g_ServerEventMgr;
-

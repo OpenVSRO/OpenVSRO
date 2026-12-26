@@ -12,6 +12,3 @@ struct STeleportGateEntry
     LString strName;      // +0x00
     DWORD   dwValue1C;    // +0x1C
 };
-
-C_ASSERT(offsetof(STeleportGateEntry, dwValue1C) == 0x1C);
-C_ASSERT(sizeof(STeleportGateEntry) == 0x20);

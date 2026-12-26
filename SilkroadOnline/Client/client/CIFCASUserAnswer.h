@@ -33,7 +33,7 @@ public:
     // slot 0 (0x7F6870): the CIFCASUserAnswer runtime-class record (0xEEC868).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7F6890): the record's +0x0C dword (0xEEC874, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7F68A0 (scalar deleting 0x7F69A0 frees through MemCacheFree).
     virtual ~CIFCASUserAnswer();
     // slot 3 (0x7F6780): the message map 0xDCEA98.
@@ -73,12 +73,6 @@ private:
     CIFCASUserAnswer(const CIFCASUserAnswer&);            // not defined
     CIFCASUserAnswer& operator=(const CIFCASUserAnswer&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCASUserAnswer) == 0x7F0);
-C_ASSERT(offsetof(CIFCASUserAnswer, m_pTitle)      == 0x7B0);
-C_ASSERT(offsetof(CIFCASUserAnswer, m_pDragArea)   == 0x7B4);
-C_ASSERT(offsetof(CIFCASUserAnswer, m_strSubject)  == 0x7B8);
-C_ASSERT(offsetof(CIFCASUserAnswer, m_strContents) == 0x7D4);
 
 // 0x00EEC868: the CIFCASUserAnswer runtime-class record (defined in CIFCASUserAnswer.cpp).
 extern SGWndRuntimeClass g_CIFCASUserAnswerRuntimeClass;

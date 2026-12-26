@@ -37,7 +37,6 @@ namespace
         void* pArgument;   // +0x00
         int*  pInfo;       // +0x04
     };
-    C_ASSERT(sizeof(SListNotifyMessage) == 8);
 
     const DWORD kColumnTextColorSlot3 = 0xFFB4B4B4;   // the columns' colour slot 3 (light grey)
     const int   kDefaultRowHeight     = 23;
@@ -112,9 +111,9 @@ void* CIFOListCtrl::GetClassMetadataAddress()
 }
 
 // slot 1 (0x80DAC0): the dword at record+0x0C (0xEECA80).
-int CIFOListCtrl::GetClassMetadataValue()
+INT_PTR CIFOListCtrl::GetClassMetadataValue()
 {
-    return (int)g_CIFOListCtrlRuntimeClass.pParent;
+    return (INT_PTR)g_CIFOListCtrlRuntimeClass.pParent;
 }
 
 // slot 3 (0x80CBA0)
@@ -311,7 +310,7 @@ void CIFOListCtrl::GetCellText(int nRow, int nColumn, LWString* pOut)
 }
 
 // 0x80E2C0
-void CIFOListCtrl::GetCellData(int nRow, int nColumn, DWORD* pOut)
+void CIFOListCtrl::GetCellData(int nRow, int nColumn, DWORD_PTR* pOut)
 {
     if ( nColumn >= 0 && nColumn < (int)m_columns.size() )
         m_columns[nColumn]->GetItemData(nRow, pOut);

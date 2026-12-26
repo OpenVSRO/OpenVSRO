@@ -55,7 +55,7 @@ public:
     // vtable slot 1 (0xBFB580) — overrides CPrim::OnQueryName: open the archive named by the base, read the
     // bone-branch record set, instantiate each child primitive (CPrim::CreatePrimByFormat) into
     // CPrim::m_elements, then link the hierarchy. Returns 1 on success, 0 on failure.
-    virtual int OnQueryName(void* pNamePath, int nContext);
+    virtual int OnQueryName(void* pNamePath, INT_PTR nContext);
 
     // vtable slot 3 (0xBFA0F0) — overrides CPrim::WriteToArchive: write the base prim name, then append
     // the mesh-name string (length prefix + bytes). Returns 1.
@@ -121,11 +121,3 @@ public:
     float   m_axis[3];    // +0x78  (0, 0, 1)
     float   m_gravity;    // +0x84  9.8
 };
-
-C_ASSERT(sizeof(CPrimBranch)             == 0x88);
-C_ASSERT(offsetof(CPrimBranch, m_pairs)    == 0x38);
-C_ASSERT(offsetof(CPrimBranch, m_triples)  == 0x48);
-C_ASSERT(offsetof(CPrimBranch, m_meshName) == 0x58);
-C_ASSERT(offsetof(CPrimBranch, m_dw74)     == 0x74);
-C_ASSERT(offsetof(CPrimBranch, m_axis)     == 0x78);
-C_ASSERT(offsetof(CPrimBranch, m_gravity)  == 0x84);

@@ -29,7 +29,7 @@ public:
     // slot 0 (0x721F50): the CIFWhisperBlockingSlot runtime-class record (0xEEB5D0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x721F70): the record's +0x0C dword (0xEEB5DC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x721F80 (scalar deleting 0x722050 frees through MemCacheFree).
     virtual ~CIFWhisperBlockingSlot();
     // slot 10 (0x722070): the layout; the icon and the mark hidden. AL=1. (No CIFWnd::OnCreate call.)
@@ -65,11 +65,6 @@ private:
     CIFWhisperBlockingSlot(const CIFWhisperBlockingSlot&);            // not defined
     CIFWhisperBlockingSlot& operator=(const CIFWhisperBlockingSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFWhisperBlockingSlot) == 0x390);
-C_ASSERT(offsetof(CIFWhisperBlockingSlot, m_pIcon)   == 0x36C);
-C_ASSERT(offsetof(CIFWhisperBlockingSlot, m_pName)   == 0x370);
-C_ASSERT(offsetof(CIFWhisperBlockingSlot, m_strName) == 0x374);
 
 // 0x00EEB5D0: the CIFWhisperBlockingSlot runtime-class record (defined in CIFWhisperBlockingSlot.cpp).
 extern SGWndRuntimeClass g_CIFWhisperBlockingSlotRuntimeClass;

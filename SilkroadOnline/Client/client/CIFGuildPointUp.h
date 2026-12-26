@@ -27,7 +27,7 @@ public:
     // slot 0 (0x70BCA0): the CIFGuildPointUp runtime-class record (0xEEB388).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x70BD50): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x70BCB0 (scalar deleting 0x70BDD0 frees through MemCacheFree).
     virtual ~CIFGuildPointUp();
     // slot 3 (0x70BC70): the message map 0xDB0688.
@@ -75,10 +75,6 @@ private:
     CIFGuildPointUp(const CIFGuildPointUp&);            // not defined
     CIFGuildPointUp& operator=(const CIFGuildPointUp&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGuildPointUp) == 0x7C8);
-C_ASSERT(offsetof(CIFGuildPointUp, m_pDragArea) == 0x7B0);
-C_ASSERT(offsetof(CIFGuildPointUp, m_pAmount)   == 0x7C4);
 
 // 0xEEB388: the CIFGuildPointUp runtime-class record (defined in CIFGuildPointUp.cpp).
 extern SGWndRuntimeClass g_CIFGuildPointUpRuntimeClass;

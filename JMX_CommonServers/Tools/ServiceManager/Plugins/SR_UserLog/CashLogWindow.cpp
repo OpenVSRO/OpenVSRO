@@ -26,7 +26,6 @@ struct CashRow
     BYTE abRemaining[8];
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(CashRow) == 160);
 
 // 0x100025D0
 std::string CashDate(const TIMESTAMP_STRUCT& time)

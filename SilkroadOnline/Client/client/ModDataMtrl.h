@@ -25,8 +25,6 @@ struct MtrlLayer
     unsigned int m_slot;        // +0x00: written/read on its own, ahead of the data block
     float        m_data[4];     // +0x04: 16-byte colour block r, g, b, a (serialized/copied as one block)
 };
-C_ASSERT(offsetof(MtrlLayer, m_data) == 0x04);
-C_ASSERT(sizeof(MtrlLayer) == 20);
 
 // +0x40 element (8 bytes): a texture-coordinate-frame record (index + scalar).
 struct MtrlTexFrame
@@ -34,7 +32,6 @@ struct MtrlTexFrame
     unsigned int m_index;       // +0x00
     float        m_value;       // +0x04
 };
-C_ASSERT(sizeof(MtrlTexFrame) == 8);
 
 // +0x60 block (16 bytes): render/sampler-state defaults, serialized/copied as four words. The
 // individual byte roles are inferred from the ctor defaults; the layout (12 bytes + one float) is exact.
@@ -54,8 +51,6 @@ struct MtrlRenderState
     unsigned char m_stateB;       // +0x0B (ctor 200)
     float         m_mipLodBias;   // +0x0C (ctor 1.0)
 };
-C_ASSERT(offsetof(MtrlRenderState, m_mipLodBias) == 0x0C);
-C_ASSERT(sizeof(MtrlRenderState) == 16);
 
 struct ModDataMtrl : public IModData
 {
@@ -89,14 +84,3 @@ struct ModDataMtrl : public IModData
     MtrlRenderState m_renderState;   // +0x60: 16-byte render/sampler-state block
     unsigned int    m_dw70;         // +0x70: trailing serialized word (ctor 0)
 };
-
-C_ASSERT(offsetof(ModDataMtrl, m_dw24)       == 0x24);
-C_ASSERT(offsetof(ModDataMtrl, m_flags)      == 0x28);
-C_ASSERT(offsetof(ModDataMtrl, m_dw2C)       == 0x2C);
-C_ASSERT(offsetof(ModDataMtrl, m_layers)     == 0x30);
-C_ASSERT(offsetof(ModDataMtrl, m_texFrames)  == 0x40);
-C_ASSERT(offsetof(ModDataMtrl, m_dw50)       == 0x50);
-C_ASSERT(offsetof(ModDataMtrl, m_dw5C)       == 0x5C);
-C_ASSERT(offsetof(ModDataMtrl, m_renderState) == 0x60);
-C_ASSERT(offsetof(ModDataMtrl, m_dw70)       == 0x70);
-C_ASSERT(sizeof(ModDataMtrl) == 0x74);

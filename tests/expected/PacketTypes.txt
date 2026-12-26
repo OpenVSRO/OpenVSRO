@@ -1,0 +1,2322 @@
+AgentServer\AgentMainProcess.obj
+  AGENT_MAC_ADDRESS, 6 bytes
+  AGENT_XTRAP_PACKET, 1025 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+AgentServer\XTrap.obj
+  BYTE, 1 bytes
+AgentServer\fw\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+AgentServer\fw\ServerApp.obj
+  DWORD, 4 bytes
+AgentServer\fw\ServerConfig.obj
+  char, 1 bytes
+BSLib\CrashReport.obj
+  char, 1 bytes
+BSLib\StringCheck.obj
+  wchar_t, 2 bytes
+BSNet\Msg.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  wchar_t, 2 bytes
+BSNet\Session.obj
+  DWORD, 4 bytes
+BSNet\SockStream.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  KEYEXCHANGE_CHALLENGE, 12 bytes
+  KEYEXCHANGE_SERVER_PARAM, 20 bytes
+  unsigned __int64, 8 bytes
+CertificationServer\CertificationMainProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  int, 4 bytes
+CertificationServer\fw\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+CertificationServer\fw\ServerApp.obj
+  DWORD, 4 bytes
+CertificationServer\fw\ServerConfig.obj
+  char, 1 bytes
+DownloadServer\DownloadServerMainProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  MODULE_VERSION, 332 bytes
+  MODULE_VERSION_FILE, 550 bytes
+  WORD, 2 bytes
+DownloadServer\fw\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+DownloadServer\fw\ServerApp.obj
+  DWORD, 4 bytes
+DownloadServer\fw\ServerConfig.obj
+  char, 1 bytes
+FarmManager\fw\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+FarmManager\fw\ServerApp.obj
+  DWORD, 4 bytes
+FarmManager\fw\ServerConfig.obj
+  char, 1 bytes
+GatewayServer\ArticleManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  char, 1 bytes
+GatewayServer\GatewayMainProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  MODULE_VERSION, 332 bytes
+  MODULE_VERSION_FILE, 550 bytes
+  WORD, 2 bytes
+GatewayServer\GatewayMainProcessCert.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+GatewayServer\IBUVProcess.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+GatewayServer\ShardConditionManager.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+GatewayServer\UserCertifier.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+GlobalManager\CASChat.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+GlobalManager\ContentUser.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  char, 1 bytes
+GlobalManager\GlobalManager.obj
+  BYTE, 1 bytes
+GlobalManager\GlobalManagerJobs.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+GlobalManager\GlobalManagerMainProcess.obj
+  $$BY05E, 6 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  GM_MAC_ADDRESS, 6 bytes
+  GM_SILK_HISTORY_REQ, 14 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+GlobalManager\GlobalManagerSlave.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SILK_HISTORY_ENTRY, 8 bytes
+  SILK_HISTORY_REQ, 14 bytes
+  SILK_POLL_ROW, 16 bytes
+  WORD, 2 bytes
+GlobalManager\IPCountryTable.obj
+  char, 1 bytes
+GlobalManager\PunishmentMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  _SYSTEMTIME, 16 bytes
+GlobalManager\ServiceManagerAccount.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  DWORD, 4 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+  SM_USER_RECORD, 518 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  char, 1 bytes
+  int, 4 bytes
+GlobalManager\ServiceManagerControl.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+GlobalManager\ServiceManagerJobs.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+GlobalManager\ServiceManagerPatch.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  MODULE_VERSION, 332 bytes
+  MODULE_VERSION_FILE, 550 bytes
+  WORD, 2 bytes
+GlobalManager\ServiceManagerProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+GlobalManager\StandardBillingMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+GlobalManager\fw\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+GlobalManager\fw\ServerApp.obj
+  DWORD, 4 bytes
+GlobalManager\fw\ServerConfig.obj
+  char, 1 bytes
+MachineManager\MachineManagerMainProcess.obj
+  BYTE, 1 bytes
+  long, 4 bytes
+MachineManager\fw\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+MachineManager\fw\ServerApp.obj
+  DWORD, 4 bytes
+MachineManager\fw\ServerConfig.obj
+  char, 1 bytes
+Replacer\ReplacerDlg.obj
+  SVersionFile, 1024 bytes
+SMC\FrameWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SMC\SMNet.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMC\SMProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SMC\ServerArchitecture.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DATA_GROUP, 289 bytes
+  CERT_DATA_GROUP_IP, 5 bytes
+  CERT_DATA_SETTING, 324 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  DWORD, 4 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+SMC\WinMain.obj
+  char, 1 bytes
+SMPlugins\CAS\CASUtil.obj
+  WORD, 2 bytes
+  char, 1 bytes
+SMPlugins\CAS\DirectGMCallWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SMPlugins\CAS\GMCallDlg.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SMPlugins\CAS\GMCallManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SMPlugins\CAS\GMCallSearchWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\CAS\MainWindow.obj
+  BYTE, 1 bytes
+SMPlugins\CAS\ProcessWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\CAS\SearchWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\CAS\StatisticsWindow.obj
+  BYTE, 1 bytes
+  ST_ROW_CATEGORY, 21 bytes
+  ST_ROW_GM, 40 bytes
+  ST_ROW_HOUR, 52 bytes
+  ST_ROW_SHARD, 22 bytes
+SMPlugins\ConcurrentUserLog\MainWindow.obj
+  BYTE, 1 bytes
+  CUL_LOG_RECORD, 38 bytes
+  WORD, 2 bytes
+SMPlugins\ModulePatch\ModulePatchWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  MODULE_VERSION, 332 bytes
+  MODULE_VERSION_FILE, 550 bytes
+  WORD, 2 bytes
+SMPlugins\Notice\MainWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\SR_Notice\MainWindow.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_Scheduler\MassiveString.obj
+  WORD, 2 bytes
+  char, 1 bytes
+SMPlugins\SR_Scheduler\ScheduleControler.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SH_SCHEDULE_ROW, 2323 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\SR_Scheduler\ScheduleLog.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\SR_Statistics\RefDataParser.obj
+  wchar_t, 2 bytes
+SMPlugins\SR_Statistics\StatisticsWindow.obj
+  ?A::AccountGoldRow, 136 bytes
+  ?A::CharacterGoldRow, 72 bytes
+  ?A::GoldRow, 16 bytes
+  ?A::GuildRow, 68 bytes
+  ?A::JobRow, 9 bytes
+  ?A::LevelGoldRow, 22 bytes
+  ?A::LevelRow, 6 bytes
+  ?A::LogoutRow, 42 bytes
+  ?A::ObjectCountRow, 8 bytes
+  ?A::RankRow, 74 bytes
+  ?A::TradeRow, 56 bytes
+  ?A::TrainingRow, 69 bytes
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\CRefDataParser.obj
+  char, 1 bytes
+SMPlugins\SR_UserData\CharacterWindow.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\GuildWindow.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\MassiveString.obj
+  WORD, 2 bytes
+  char, 1 bytes
+SMPlugins\SR_UserData\PetWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\QuestWindow.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\SiegeFortressWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SMPlugins\SR_UserData\SkillWindow.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\TrainingCampWindow.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\TrijobRankingWindow.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\UserDataUtil.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserData\UserWindow.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserEdit\CharAttrWindow.obj
+  BYTE, 1 bytes
+  CharAttributeRecord, 28 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\CharItemWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  UserEditItemRecord, 323 bytes
+  __int64, 8 bytes
+  unsigned __int64, 8 bytes
+SMPlugins\SR_UserEdit\CharNameChangeWindow.obj
+  BYTE, 1 bytes
+  CHAR_NAME_ROW, 68 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\CharPKWindow.obj
+  BYTE, 1 bytes
+  CHAR_PK_DATA, 7 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\CharPositionWindow.obj
+  BYTE, 1 bytes
+  CHAR_POSITION_WAYPOINT, 20 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  float, 4 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\CharTimedJobWindow.obj
+  BYTE, 1 bytes
+  CharTimedJobData, 40 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserEdit\CharTrijobWindow.obj
+  BYTE, 1 bytes
+  CHAR_TRIJOB_DATA, 14 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\GuildItemWindow.obj
+  BYTE, 1 bytes
+  UserEditItemRecord, 323 bytes
+  __int64, 8 bytes
+  unsigned __int64, 8 bytes
+SMPlugins\SR_UserEdit\GuildMemberNickWindow.obj
+  BYTE, 1 bytes
+  GuildMemberNickRow, 81 bytes
+  WORD, 2 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\GuildWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  GUILD_EDIT_ROW, 77 bytes
+  WORD, 2 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\ItemUtil.obj
+  BYTE, 1 bytes
+  UserEditItemRecord, 323 bytes
+  WORD, 2 bytes
+  long, 4 bytes
+  unsigned __int64, 8 bytes
+SMPlugins\SR_UserEdit\MainWindow.obj
+  BYTE, 1 bytes
+SMPlugins\SR_UserEdit\RefDataParser.obj
+  BYTE, 1 bytes
+SMPlugins\SR_UserEdit\TrainingCampMemberWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  TrainingCampMemberRow, 73 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\TrainingCampWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  TrainingCampRow, 13 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  long, 4 bytes
+SMPlugins\SR_UserEdit\TrijobNickWindow.obj
+  $$BY0BB@D, 17 bytes
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  long, 4 bytes
+SMPlugins\SR_UserLog\CashLogWindow.obj
+  ?A::CashRow, 160 bytes
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SMPlugins\SR_UserLog\GameLogWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\SR_UserLog\ItemSerialHistoryDlg.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  __int64, 8 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\SR_UserLog\MassiveString.obj
+  WORD, 2 bytes
+  char, 1 bytes
+SMPlugins\SR_UserLog\RefDataParser.obj
+  wchar_t, 2 bytes
+SMPlugins\SR_UserLog\SMLogWindow.obj
+  ?A::SMLogRow, 401 bytes
+  BYTE, 1 bytes
+SMPlugins\SR_UserLog\ServerEventLogWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\SR_UserLog\SiegeLogWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\SR_UserPunishment\MassiveString.obj
+  WORD, 2 bytes
+  char, 1 bytes
+SMPlugins\SR_UserPunishment\PunishmentUtil.obj
+  char, 1 bytes
+SMPlugins\SR_UserPunishment\PunishmentWindow.obj
+  BYTE, 1 bytes
+  CERT_SHARD, 559 bytes
+  DWORD, 4 bytes
+  UP_PUNISHMENT_ROW, 2124 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SMPlugins\SR_UserPunishment\UserListWindow.obj
+  BYTE, 1 bytes
+  UP_CONTENT_ACCOUNT, 165 bytes
+SMPlugins\Security\SecurityDescriptionWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SMPlugins\Security\UserSecurityGroupWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SEC_SMC_USER, 518 bytes
+SMPlugins\ServerControl\ArchitectureView.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  int, 4 bytes
+  tagPOINT, 8 bytes
+  tagRECT, 16 bytes
+SMPlugins\ServerControl\ServerControlWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SMPlugins\UserControl\UserControlWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  char, 1 bytes
+SR_ShardManager\AQBase.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SR_ShardManager\AQCharDataQueries.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+  float, 4 bytes
+  int, 4 bytes
+  short, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SR_ShardManager\AQCharDataSelector.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  unsigned __int64, 8 bytes
+SR_ShardManager\AQLogSelector.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SR_ShardManager\AQScheduleJobs.obj
+  AQ_STANDARD_SCHEDULE_ROW, 2443 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  NewSchedule::SCHEDULE_DATA, 2323 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SR_ShardManager\AQServerEvent.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SR_ShardManager\AQSiegeJobs.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+  int, 4 bytes
+  short, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+SR_ShardManager\AQStatementJobs.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+SR_ShardManager\AdminQueryJobs.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SR_ShardManager\BattleArena.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\CallUserMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  sCallUserPos, 12 bytes
+SR_ShardManager\CharDataEditor.obj
+  ?A::CDE_ITEM, 323 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  unsigned __int64, 8 bytes
+SR_ShardManager\Character.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+  short, 2 bytes
+SR_ShardManager\ClientManager.obj
+  ?A::LOGIN_MAC_BLOCK, 6 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\ClientManagerWorld1.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\Climate.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SR_ShardManager\CrestUploader.obj
+  BYTE, 1 bytes
+  CREST_DATA, 256 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\FlagWorld.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\GameWorld.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\Guild.obj
+  BYTE, 1 bytes
+  CREST_DATA, 256 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+SR_ShardManager\GuildSiegeAuthority.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\MainProcess.obj
+  DWORD, 4 bytes
+SR_ShardManager\MainProcessEvent.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\MainProcessRelay.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+SR_ShardManager\MainProcessServer.obj
+  ?A::PUNISHMENT_BLOCK, 272 bytes
+  ?A::PUNISHMENT_DATA, 16 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SilkHistoryRequest, 14 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  char, 1 bytes
+SR_ShardManager\MainProcessUser.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\MainProcessWorld1.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+SR_ShardManager\Messenger.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+SR_ShardManager\OneByOneProcessor.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SilkHistoryRequest, 14 bytes
+  WORD, 2 bytes
+  unsigned __int64, 8 bytes
+SR_ShardManager\OneByOneProcessorMain.obj
+  DWORD, 4 bytes
+SR_ShardManager\OverlappedJobMgr.obj
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\PartyManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+SR_ShardManager\ServerEventMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  int, 4 bytes
+SR_ShardManager\ShardData.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  int, 4 bytes
+SR_ShardManager\ShardMaintainer.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\ShardSchedule.obj
+  DWORD, 4 bytes
+  int, 4 bytes
+SR_ShardManager\ShardScheduleJob.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  _SYSTEMTIME, 16 bytes
+SR_ShardManager\ShardTempleGate.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+SR_ShardManager\SiegeDataUpdaterWorld1.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SR_ShardManager\SiegeFortress.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\TrainingCamp.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+SR_ShardManager\Transaction.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+SR_ShardManager\UserCharacter.obj
+  BYTE, 1 bytes
+SR_ShardManager\Vote.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+SR_ShardManager\fw\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+SR_ShardManager\fw\ServerApp.obj
+  DWORD, 4 bytes
+SR_ShardManager\fw\ServerConfig.obj
+  char, 1 bytes
+ServerCommon\GameWorldCommon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+ServerCommon\GuildCommon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  int, 4 bytes
+ServerCommon\InstanceRecords.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+  int, 4 bytes
+  short, 2 bytes
+ServerCommon\PartyInfo.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  short, 2 bytes
+ServerCommon\RefDataDrop.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+ServerCommon\RefDataGacha.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+ServerCommon\RefDataMisc.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+ServerCommon\RefDataObj.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+ServerCommon\RefDataQuest.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+ServerCommon\RefDataShop.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+  unsigned __int64, 8 bytes
+ServerCommon\RefDataTeleport.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  float, 4 bytes
+  int, 4 bytes
+  short, 2 bytes
+ServerCommon\ReferenceData.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+  short, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+ServerCommon\TrainingCampCommon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+ServerFramework\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+ServerFramework\CertData.obj
+  BYTE, 1 bytes
+  CERT_DATA_GROUP, 289 bytes
+  CERT_DATA_GROUP_IP, 5 bytes
+  CERT_DATA_SETTING, 324 bytes
+ServerFramework\FileTransMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+ServerFramework\LogQueue.obj
+  DWORD, 4 bytes
+ServerFramework\MassiveMsg.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+ServerFramework\ModuleVersion.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+ServerFramework\OverlapJob.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+ServerFramework\ServerApp.obj
+  DWORD, 4 bytes
+ServerFramework\ServerBody.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+ServerFramework\ServerConfig.obj
+  char, 1 bytes
+ServerFramework\ServerConsole.obj
+  char, 1 bytes
+ServerFramework\ServerProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+ServerFramework\ServerProcessMain.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SERVER_CORD, 17 bytes
+  UINT, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+VerData\VerData.obj
+  BYTE, 1 bytes
+cl\Common\Framework\FileTransMgrFM.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\Common\Framework\MassiveMsg.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+cl\JMX_Library\BSLib\CrashReport.obj
+  char, 1 bytes
+cl\JMX_Library\BSLib\Util\StringCheck.obj
+  wchar_t, 2 bytes
+cl\JMX_Library\BSNet\Msg.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  wchar_t, 2 bytes
+cl\JMX_Library\BSNet\Session.obj
+  DWORD, 4 bytes
+cl\JMX_Library\BSNet\SockStream.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  KEYEXCHANGE_CHALLENGE, 12 bytes
+  KEYEXCHANGE_SERVER_PARAM, 20 bytes
+  unsigned __int64, 8 bytes
+cl\JMX_Library\GFXFileManager\JArchiveFm.obj
+  BYTE, 1 bytes
+  UINT, 4 bytes
+  char, 1 bytes
+  int, 4 bytes
+cl\JMX_Library\NavMesh_new\MapLoader.obj
+  $$BY02K, 12 bytes
+  ?A::SFileSignature, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SMapInfo, 12 bytes
+  SNavCpdHeader, 40 bytes
+  SNavObjFileHeader, 60 bytes
+  SNavResHeader, 64 bytes
+  SNvmObjEntry, 30 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+cl\JMX_Library\NavMesh_new\RTNavEdge.obj
+  BYTE, 1 bytes
+  Point2D, 8 bytes
+  WORD, 2 bytes
+cl\JMX_Library\NavMesh_new\RTNavEdgeGlobal.obj
+  BYTE, 1 bytes
+  Line2D, 16 bytes
+cl\JMX_Library\NavMesh_new\RTNavMeshDungeon.obj
+  ?A::SDofSignature, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  NavBox, 24 bytes
+  SNavDofHeader, 44 bytes
+  Vector3, 12 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\JMX_Library\NavMesh_new\RTNavMeshObj.obj
+  ?A::SNavObjCellRecord, 8 bytes
+  ?A::SNavObjEdgeRecord, 9 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SNavObjFileHeader, 60 bytes
+  Vector3, 12 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\JMX_Library\NavMesh_new\RTNavMeshTerrain.obj
+  BYTE, 1 bytes
+  CRTNavMeshTerrain::STile, 8 bytes
+  DWORD, 4 bytes
+  SNavMeshInstLink, 6 bytes
+  SNvmObjEntry, 30 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\JMX_Library\NavMesh_new\RegionManagerBody.obj
+  char, 1 bytes
+cl\JMX_Library\gfx\gfxmainframe\LogViewer.obj
+  char, 1 bytes
+cl\JMX_Library\gfx\gfxmainframe\Tga.obj
+  BYTE, 1 bytes
+  STgaHeader, 18 bytes
+  char, 1 bytes
+cl\SilkroadOnline\Client\Landscape\MapEngine\SEnvironmentRecord.obj
+  UINT, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\Landscape\MapEngine\SRegionCache.obj
+  ?A::SRegionTextureHeader, 12 bytes
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\Landscape\MapEngine\SWorld.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SBlockMapData, 2575 bytes
+  SIfoHeader, 12 bytes
+  SMapObjectRecord, 30 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  short, 2 bytes
+cl\SilkroadOnline\Client\client\Animation.obj
+  DWORD, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\AnimationTrack.obj
+  STransform7, 28 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\AutoPotion.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CCOSDataMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  unsigned __int64, 8 bytes
+cl\SilkroadOnline\Client\client\CCameraScenario.obj
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CCharacterDependentData.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CCompoundObj.obj
+  DWORD, 4 bytes
+  SCompoundFileHeader, 40 bytes
+cl\SilkroadOnline\Client\client\CDDJFile.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\CDataManagerCore.obj
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CDropItemManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CDungeonObj.obj
+  DWORD, 4 bytes
+  SDunAABB, 24 bytes
+  SDunFileHeader, 44 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CEEGlobalData.obj
+  DWORD, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CEESourceList.obj
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CEFCBAN.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CEFCDiffuseGraph.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CEFCLinkMode.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CEFCScaleGraph.obj
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CEFCShape.obj
+  SEFRenderStates, 36 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CEFCStaticEmit.obj
+  SEFStaticEmit, 20 bytes
+cl\SilkroadOnline\Client\client\CEFStoredEffect.obj
+  DWORD, 4 bytes
+  float, 4 bytes
+cl\SilkroadOnline\Client\client\CEFStoredObject.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  char, 1 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CGEffSoundBody.obj
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\CGFontCharManager.obj
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\CGInterface.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  float, 4 bytes
+  int, 4 bytes
+  long, 4 bytes
+cl\SilkroadOnline\Client\client\CGScript.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CGame.obj
+  ?A::SVersionFile, 1024 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  char, 1 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CGlobalDataManager.obj
+  BYTE, 1 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CICATStruct.obj
+  DWORD, 4 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CICCos.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CICGuard.obj
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CICMonster.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\CICPlayer.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  unsigned __int64, 8 bytes
+cl\SilkroadOnline\Client\client\CICUser.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CICharactor.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  float, 4 bytes
+cl\SilkroadOnline\Client\client\CIDecoSkill.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CIEventRuntimeObj.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CIFApprenticeShip.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CIFCOSCommand.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CIFCOSInfo.obj
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CIFChatModule.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\CIFChatOptionBoard.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\CIFChatViewer.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CIFCompositeItemWnd.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CIFConsole.obj
+  BYTE, 1 bytes
+  D3DXVECTOR3, 12 bytes
+  DWORD, 4 bytes
+  SConsoleWaypoint, 20 bytes
+  UINT, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  int, 4 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CIFEventGate.obj
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CIFExchange.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CIFExtQuickSlot.obj
+  BYTE, 1 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CIFGNGWCRank.obj
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\CIFGhaCha.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CIFItemMall.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CIFItemMallZzim.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CIFMallNotifyWnd.obj
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CIFNewItemMall.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CIFNewItemMallMessageBox.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CIFSilkBuyList.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\CIFSilkRecieveList.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\CIFSlotWithHelp.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CIFSupporterChatWnd.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\CIFTDocument.obj
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\CIFUnderBar.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CIF_NPCTalk.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CIGIDObject.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SSpawnPositionBlock, 16 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CIItem.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CIRuntimeStruct.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CISkillObj.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CIntro.obj
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CLayerEntity.obj
+  DWORD, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CModDataSet.obj
+  DWORD, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CModPalette.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFBattleArenaRuleWnd.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFBlockWnd.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  char, 1 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFGuildGrantPow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFGuildWnd.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFOpenMarketBalanceWnd.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFOpenMarketRegistrationSlot.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFOpenMarketRegistrationWnd.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  __int64, 8 bytes
+cl\SilkroadOnline\Client\client\CNIFOpenMarketSearchSlot.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFOpenMarketSearchWnd.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  __int64, 8 bytes
+  long, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFQuestReward.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CNIFSilkBuyList.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\CNIFStallNetwork.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+cl\SilkroadOnline\Client\client\CNIFUnderMenuBar.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CNInterfaceResource.obj
+  DWORD, 4 bytes
+  SNInterfaceFileRecord, 976 bytes
+cl\SilkroadOnline\Client\client\CNavigationDeadreckon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CNetProcessIn.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CNetProcessSecond.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CNetProcessThird.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  float, 4 bytes
+  int, 4 bytes
+  long, 4 bytes
+cl\SilkroadOnline\Client\client\COggStreamDecoder.obj
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CPSCharacterCreateChina.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CPSCharacterCreateEurope.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CPSCharacterSelect.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CPSQuickStart.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CPSRestart.obj
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CPSTitle.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CPSVersionCheck.obj
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CPartyRegDataMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CPreUseItem.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\CPrim.obj
+  UINT, 4 bytes
+cl\SilkroadOnline\Client\client\CPrimBranch.obj
+  BYTE, 1 bytes
+  UINT, 4 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CPrimMesh.obj
+  CPrimMesh::Elem12, 12 bytes
+  CPrimMesh::Elem44, 44 bytes
+  CPrimMesh::Elem52, 52 bytes
+  CPrimMesh::Elem6, 6 bytes
+  CPrimMesh::Elem8, 8 bytes
+  CPrimMesh::Elem80, 80 bytes
+  CPrimMesh::PrimMeshHeader, 60 bytes
+  DWORD, 4 bytes
+  GeoVec3, 12 bytes
+  MeshSkinWeights2, 6 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CPrimMtrl.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  _D3DCOLORVALUE, 16 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CPrimMtrlSet.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CRTDunBlock.obj
+  BYTE, 1 bytes
+  D3DXVECTOR3, 12 bytes
+  DWORD, 4 bytes
+  Vector3, 12 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CResAttachable.obj
+  DWORD, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CResChar.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CResObject.obj
+  D3DXMATRIX, 64 bytes
+  D3DXVECTOR3, 12 bytes
+  DWORD, 4 bytes
+  UINT, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\CSOItem.obj
+  BYTE, 1 bytes
+  CSOItem::?5??ReadOptionData::<unnamed-type-value>, 8 bytes
+  CSOItem::?7??ReadMagicParams::<unnamed-type-param>, 8 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  long, 4 bytes
+  unsigned __int64, 8 bytes
+cl\SilkroadOnline\Client\client\CShaderBlock.obj
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\CTaga.obj
+  BYTE, 1 bytes
+  STgaHeader, 18 bytes
+cl\SilkroadOnline\Client\client\CTextStringManager.obj
+  char, 1 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\CTextureLoadingManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\CWaveFile.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\ClientFileHelpers.obj
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\ClientNet.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\ClientOptions.obj
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\ClientProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  PACKET_DATETIME, 16 bytes
+  SConfirmCodeImageView, 10 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\ConsoleLocalMessage.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\DDJTexture.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  long, 4 bytes
+cl\SilkroadOnline\Client\client\EDA_ShowMsg.obj
+  BYTE, 1 bytes
+cl\SilkroadOnline\Client\client\EDA_SpawnGObj.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+cl\SilkroadOnline\Client\client\ED_Job.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\EFGlobal.obj
+  CPrimMesh::Elem44, 44 bytes
+  CPrimMesh::PrimMeshHeader, 60 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\EasyFx.obj
+  DWORD, 4 bytes
+  Matrix, 64 bytes
+  SEFStaticEmit, 20 bytes
+  Vector, 12 bytes
+  Vector4, 16 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\EventActionScript.obj
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\FlagWarStatus.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\GeoSubBlock.obj
+  GeoTriangle, 6 bytes
+  GeoVec3, 12 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\GhostUserSpawn.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SSpawnPositionBlock, 16 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+cl\SilkroadOnline\Client\client\GlobalEffectManager.obj
+  char, 1 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\IFTText.obj
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\IModData.obj
+  UINT, 4 bytes
+  float, 4 bytes
+cl\SilkroadOnline\Client\client\IndexedBitmap.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  tagBITMAPFILEHEADER, 14 bytes
+  tagBITMAPINFOHEADER, 40 bytes
+  tagRGBQUAD, 4 bytes
+cl\SilkroadOnline\Client\client\InterfaceNetSender.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  unsigned __int64, 8 bytes
+cl\SilkroadOnline\Client\client\JpegFile.obj
+  BYTE, 1 bytes
+  SScreenshotChecksum, 16 bytes
+  UINT, 4 bytes
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\ModDataBumpEnv.obj
+  BYTE, 1 bytes
+  UINT, 4 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ModDataEnvMap.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ModDataMtrl.obj
+  MtrlRenderState, 16 bytes
+  UINT, 4 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ModDataMultiTex.obj
+  UINT, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ModDataMultiTexRev.obj
+  UINT, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ModDataParticle.obj
+  BYTE, 1 bytes
+  UINT, 4 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ModDataSound.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ModDataTexAni.obj
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\MsgStreamBuffer.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  short, 2 bytes
+  wchar_t, 2 bytes
+cl\SilkroadOnline\Client\client\NetProcessInInner.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\NetProcessInInterface.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+  long, 4 bytes
+  unsigned __int64, 8 bytes
+cl\SilkroadOnline\Client\client\NetProcessInNavAndSkill.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SSpawnPositionBlock, 16 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\NetProcessInObject.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SPendingQuickSlot, 6 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\ObjGeneralInfo.obj
+  UINT, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\PrimAniGroup.obj
+  D3DXVECTOR2, 8 bytes
+  DWORD, 4 bytes
+  float, 4 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ResourceMgr.obj
+  DWORD, 4 bytes
+  SResFileHeader, 64 bytes
+cl\SilkroadOnline\Client\client\SCameraScalarTrack.obj
+  SScalarKey, 8 bytes
+  UINT, 4 bytes
+cl\SilkroadOnline\Client\client\SCameraVecTrack.obj
+  SPosKey, 16 bytes
+  UINT, 4 bytes
+cl\SilkroadOnline\Client\client\SCharacterCreateRequest.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\SCharacterListEntry.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+cl\SilkroadOnline\Client\client\SEESourceRecord.obj
+  BYTE, 1 bytes
+  float, 4 bytes
+cl\SilkroadOnline\Client\client\SEFRenderData.obj
+  SEFRenderStates, 36 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\SInstanceEnterRequest.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\SItemOperation.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+cl\SilkroadOnline\Client\client\SMoveDestination.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  short, 2 bytes
+cl\SilkroadOnline\Client\client\SNavMoveCommand.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\SPartyMemberPacket.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\SPrimSoundDesc.obj
+  DWORD, 4 bytes
+  _GUID, 16 bytes
+  float, 4 bytes
+  long, 4 bytes
+cl\SilkroadOnline\Client\client\SQuestInfo.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\SSkillResult.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\ScriptText.obj
+  char, 1 bytes
+cl\SilkroadOnline\Client\client\SkillManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+cl\SilkroadOnline\Client\client\SndSet.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\SndTrack.obj
+  int, 4 bytes
+cl\SilkroadOnline\Client\client\__SQuestContents.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+cl\SilkroadOnline\Client\client\client.obj
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  char, 1 bytes
+gfx\CPFileManager.obj
+  BYTE, 1 bytes
+gs\Common\Framework\MassiveMsg.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\JMX_Library\BSLib\CrashReport.obj
+  char, 1 bytes
+gs\JMX_Library\BSLib\Util\StringCheck.obj
+  wchar_t, 2 bytes
+gs\JMX_Library\BSNet\Msg.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  wchar_t, 2 bytes
+gs\JMX_Library\BSNet\Session.obj
+  DWORD, 4 bytes
+gs\JMX_Library\BSNet\SockStream.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  KEYEXCHANGE_CHALLENGE, 12 bytes
+  KEYEXCHANGE_SERVER_PARAM, 20 bytes
+  unsigned __int64, 8 bytes
+gs\JMX_Library\GFXFileManager\JArchiveFm.obj
+  BYTE, 1 bytes
+  UINT, 4 bytes
+  char, 1 bytes
+  int, 4 bytes
+gs\JMX_Library\NavMesh_new\MapLoader.obj
+  $$BY02K, 12 bytes
+  ?A::SFileSignature, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SMapInfo, 12 bytes
+  SNavCpdHeader, 40 bytes
+  SNavObjFileHeader, 60 bytes
+  SNavResHeader, 64 bytes
+  SNvmObjEntry, 30 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\JMX_Library\NavMesh_new\RTNavEdge.obj
+  BYTE, 1 bytes
+  Point2D, 8 bytes
+  WORD, 2 bytes
+gs\JMX_Library\NavMesh_new\RTNavEdgeGlobal.obj
+  BYTE, 1 bytes
+  Line2D, 16 bytes
+gs\JMX_Library\NavMesh_new\RTNavMeshDungeon.obj
+  ?A::SDofSignature, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  NavBox, 24 bytes
+  SNavDofHeader, 44 bytes
+  Vector3, 12 bytes
+  float, 4 bytes
+  int, 4 bytes
+gs\JMX_Library\NavMesh_new\RTNavMeshObj.obj
+  ?A::SNavObjCellRecord, 8 bytes
+  ?A::SNavObjEdgeRecord, 9 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SNavObjFileHeader, 60 bytes
+  Vector3, 12 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+gs\JMX_Library\NavMesh_new\RTNavMeshTerrain.obj
+  BYTE, 1 bytes
+  CRTNavMeshTerrain::STile, 8 bytes
+  DWORD, 4 bytes
+  SNavMeshInstLink, 6 bytes
+  SNvmObjEntry, 30 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+gs\JMX_Library\NavMesh_new\RegionManagerBody.obj
+  char, 1 bytes
+gs\JMX_ServerFramework\ServerFramework\CertArch.obj
+  BYTE, 1 bytes
+  CERT_CONTENT, 65 bytes
+  CERT_DIVISION, 291 bytes
+  CERT_FARM, 290 bytes
+  CERT_FARM_CONTENT, 6 bytes
+  CERT_MACHINE, 71 bytes
+  CERT_MODULE, 65 bytes
+  CERT_SHARD, 559 bytes
+  SERVER_BODY, 40 bytes
+  SERVER_CORD, 17 bytes
+gs\JMX_ServerFramework\ServerFramework\CertData.obj
+  BYTE, 1 bytes
+  CERT_DATA_GROUP, 289 bytes
+  CERT_DATA_GROUP_IP, 5 bytes
+  CERT_DATA_SETTING, 324 bytes
+gs\JMX_ServerFramework\ServerFramework\FileTransMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\JMX_ServerFramework\ServerFramework\LogQueue.obj
+  DWORD, 4 bytes
+gs\JMX_ServerFramework\ServerFramework\ModuleVersion.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\JMX_ServerFramework\ServerFramework\OverlapJob.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\JMX_ServerFramework\ServerFramework\ServerApp.obj
+  DWORD, 4 bytes
+gs\JMX_ServerFramework\ServerFramework\ServerBody.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\JMX_ServerFramework\ServerFramework\ServerConfig.obj
+  char, 1 bytes
+gs\JMX_ServerFramework\ServerFramework\ServerConsole.obj
+  char, 1 bytes
+gs\JMX_ServerFramework\ServerFramework\ServerProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\JMX_ServerFramework\ServerFramework\ServerProcessMain.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SERVER_CORD, 17 bytes
+  UINT, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\AISkill.obj
+  BYTE, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\AIState.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\AIState_PICKITEM.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\AITactics.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\AgentMsg.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\AssociationReputationMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\BattleArenaInfo.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\BattleArenaInfoFlag.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\BattleArenaInfoOccupy.obj
+  BYTE, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\BattleArenaInfoPoint.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\BuffCharacterStatus.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\BuffCharacterStatusForPet.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\BuffItem.obj
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\CmdDispatcher.obj
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\CollectionBook.obj
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\CoolTime.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\DataDrivenGameWorld.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\EDA_ShowMsg.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Enchant_Reinforce.obj
+  BYTE, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Enchant_SocketStoneInserter.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\EventArg.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\EventDaemon_Action.obj
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\FleaMarket.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GAvatarInventoryOP.obj
+  BYTE, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GCharAbnormalStatusMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GCharAutoCommandActor.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GEventDaemon.obj
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GItem.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GItemCOSSummoner.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GItemExpendable.obj
+  ?A::GuildCrestData, 256 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GItemStorage.obj
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObj.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  GOBJ_POS_ANGLE, 14 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjCOS.obj
+  ?A::COS_CMD_POS, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjCOS_Mercenary.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjCOS_Pet.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjChar.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjChar_2.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjMob.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjMoverByCmd.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjNPC.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjNPCNPC.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjPC.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+  int, 4 bytes
+  long, 4 bytes
+  short, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjPCTokenMap.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjPC_2.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjPC_COSManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  short, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjPC_QuestManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjPC_SpotManager.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjPC_StorageManipulator.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjRelationMgr.obj
+  BYTE, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjSiegeObject.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjSiegeStruct.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GObjStruct.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GPackageItem.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GSkillObject.obj
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GStorageOP.obj
+  BYTE, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Game.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  Vector3, 12 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  float, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GameSJ_TempleOfAnubisAndIsisGate.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GameSJ_TempleOfHaroerisGate.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GameSJ_TempleOfSelkisAndNeithGate.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GameTime.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GameWorld.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GameWorldContextEX.obj
+  BYTE, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GameWorld_Siege.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Guild.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\GuildMgrCommon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\InstanceItem.obj
+  BYTE, 1 bytes
+  __int64, 8 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Lobby.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  GAME_USER_INFO_TAIL, 272 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  short, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\MainProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\MakeStuff.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\MakeStuff_ResolveEquip.obj
+  BYTE, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\MessengerMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Object\GObjPC_MsgHandler.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  GOBJ_POSITION, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+  unsigned __int64, 8 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Object\GObjPC_MsgHandler_SpecialCommand.obj
+  ?A::GM_POS, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\OpenMarketMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+  long, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\OverlappedJobMgr.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\PCClientConfig.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Party.obj
+  ?A::MSG3833_POS, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  GOBJ_POSITION, 4 bytes
+  Vector3, 12 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  short, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Region.obj
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\RocTopManager.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\ServerEvent_Middleman.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  float, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\SiegeFortressCommon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\SiegeFortressMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  _SYSTEMTIME, 16 bytes
+  __int64, 8 bytes
+  short, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TJ_CharParamKeeper.obj
+  DWORD, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TJ_EnterWorldGroupKeeper.obj
+  BYTE, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TJ_NoneSkillExpDateJob.obj
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TJ_OpenMarketTicketKeeper.obj
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TJ_PenaltyKeeper.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TJ_PremiumKeeper.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TJ_SkillKeeper.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TJ_SpecialTradeKeeper.obj
+  BYTE, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TradeMgr.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TrainingCamp.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Transaction.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TriggeredActor.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\TrijobMgr.obj
+  BYTE, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\UsedObjectLimit.obj
+  BYTE, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\UserMsgDumpMgr.obj
+  char, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\Vote.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\WhisperManager.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+gs\SilkroadOnline\Server\SR_GameServer\WorldLayerObjContainer.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\WorldMap.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\ZoeZoeRnd.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\sSpot.obj
+  ?A::SPOT_POSITION, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+gs\SilkroadOnline\Server\SR_GameServer\sTargetHitResult.obj
+  ?A::SKILL_POS12, 12 bytes
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  SKILLOBJ_TARGET, 8 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\SR_GameServer\skill\SkillGlobal.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  Vector3i, 12 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\ServerCommon\GameWorldCommon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+gs\SilkroadOnline\Server\ServerCommon\GuildCommon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\ServerCommon\InstanceRecords.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  char, 1 bytes
+  int, 4 bytes
+  short, 2 bytes
+gs\SilkroadOnline\Server\ServerCommon\PartyInfo.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  short, 2 bytes
+gs\SilkroadOnline\Server\ServerCommon\RefDataDrop.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\ServerCommon\RefDataGacha.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\ServerCommon\RefDataMisc.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+gs\SilkroadOnline\Server\ServerCommon\RefDataObj.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+gs\SilkroadOnline\Server\ServerCommon\RefDataQuest.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+gs\SilkroadOnline\Server\ServerCommon\RefDataShop.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+  unsigned __int64, 8 bytes
+gs\SilkroadOnline\Server\ServerCommon\RefDataTeleport.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  __int64, 8 bytes
+  float, 4 bytes
+  int, 4 bytes
+  short, 2 bytes
+gs\SilkroadOnline\Server\ServerCommon\ReferenceData.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  float, 4 bytes
+  int, 4 bytes
+  short, 2 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+gs\SilkroadOnline\Server\ServerCommon\TrainingCampCommon.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  WORD, 2 bytes
+  int, 4 bytes
+  tagTIMESTAMP_STRUCT, 16 bytes
+ln\BSLib\CrashReport.obj
+  char, 1 bytes
+ln\BSLib\StringCheck.obj
+  wchar_t, 2 bytes
+ln\BSNet\Msg.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+  wchar_t, 2 bytes
+ln\BSNet\Session.obj
+  DWORD, 4 bytes
+ln\BSNet\SockStream.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  KEYEXCHANGE_CHALLENGE, 12 bytes
+  KEYEXCHANGE_SERVER_PARAM, 20 bytes
+  unsigned __int64, 8 bytes
+ln\Common\Framework\FileTransMgrFM.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+ln\Common\Framework\MassiveMsg.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+ln\SilkroadOnline\Client\Launcher\Agreement.obj
+  BYTE, 1 bytes
+ln\SilkroadOnline\Client\Launcher\BSClientDlg.obj
+  BYTE, 1 bytes
+  char, 1 bytes
+ln\SilkroadOnline\Client\Launcher\ClientNet.obj
+  BYTE, 1 bytes
+  WORD, 2 bytes
+ln\SilkroadOnline\Client\Launcher\ClientProcess.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  PACKET_DATETIME, 16 bytes
+  WORD, 2 bytes
+  char, 1 bytes
+ln\SilkroadOnline\Client\Launcher\ConfigWindow.obj
+  BYTE, 1 bytes
+  DWORD, 4 bytes
+  int, 4 bytes
+  wchar_t, 2 bytes
+ln\SilkroadOnline\Client\Launcher\ImageResource.obj
+  BYTE, 1 bytes
+ln\SilkroadOnline\Client\Launcher\LauncherConfig.obj
+  char, 1 bytes
+ln\SilkroadOnline\Client\Launcher\TextStringManager.obj
+  wchar_t, 2 bytes

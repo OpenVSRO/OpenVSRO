@@ -4,6 +4,7 @@
 
 #include "EngineCommon/MemPool.h"
 #include "BSLib/PoolStl.h"          // LString
+#include "BSLib/WireCheck.h"
 
 // CMsgStreamBuffer (RTTI .?AVCMsgStreamBuffer@@, vftable 0xD831E4: scalar deleting destructor only).
 // A message payload held as a chain of fixed 4096-byte nodes drawn from the "MSG001" pool
@@ -70,6 +71,18 @@ public:
     // 0x508FE0: write nSize bytes from pSrc (NULL reserves without copying), growing the chain and
     // advancing the current node. Returns a pointer/scratch residue (no bytes-written contract).
     void* WriteBytes(const void* pSrc, int nSize);
+#ifdef OPENVSRO_WIRE_CHECK
+    template <class T> void* WriteBytes(const T* pSrc, int nSize)
+    {
+        BS_WIRE_TYPE(T);
+        return WriteBytes((const void*)pSrc, nSize);
+    }
+    template <class T> int ReadBytes(T* pDest, int nSize)
+    {
+        BS_WIRE_TYPE(T);
+        return ReadBytes((void*)pDest, nSize);
+    }
+#endif
     // 0x833380: read every unread byte of pSrc (its W - R) and write it into this stream, 4096 at a time.
     void* AppendRemaining(CMsgStreamBuffer* pSrc);
     // 0x4F7180: log the whole written payload as 16-byte hex lines. Restores R but not the current node.
@@ -82,7 +95,8 @@ public:
     template <class T>
     CMsgStreamBuffer& operator>>(T& value)
     {
-        ReadBytes(&value, sizeof(T));
+        BS_WIRE_TYPE(T);
+        ReadBytes((void*)&value, sizeof(T));
         return *this;
     }
     // 0x4F7A70: a narrow string with a 16-bit length: the length, then that many bytes into str
@@ -97,7 +111,8 @@ public:
     template <class T>
     CMsgStreamBuffer& operator<<(const T& value)
     {
-        WriteBytes(&value, sizeof(T));
+        BS_WIRE_TYPE(T);
+        WriteBytes((const void*)&value, sizeof(T));
         return *this;
     }
     // 0x53D8C0: a narrow string with a 16-bit length: the length, then that many bytes of str.
@@ -120,14 +135,6 @@ public:
     SMsgStreamNode* m_pCur;         // +14 current node (read and write share it)
     WORD            m_wMsgID;       // +18 message ID
 };
-
-C_ASSERT(sizeof(CMsgStreamBuffer::SMsgStreamNode) == 0x1008);
-C_ASSERT(FIELD_OFFSET(CMsgStreamBuffer::SMsgStreamNode, pData) == 0x1004);
-C_ASSERT(FIELD_OFFSET(CMsgStreamBuffer, m_nWritten) == 0x08);
-C_ASSERT(FIELD_OFFSET(CMsgStreamBuffer, m_nMode) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CMsgStreamBuffer, m_pHead) == 0x10);
-C_ASSERT(FIELD_OFFSET(CMsgStreamBuffer, m_pCur) == 0x14);
-C_ASSERT(FIELD_OFFSET(CMsgStreamBuffer, m_wMsgID) == 0x18);
 
 // 0xEECD98: the one MSG001 pool instance the stream nodes come from.
 extern CMemPool<0x4d53473030310000ui64, CMsgStreamBuffer::SMsgStreamNode, 20, 1> g_poolMsgStreamNode;

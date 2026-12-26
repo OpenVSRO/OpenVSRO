@@ -100,9 +100,9 @@ void* CIEntity::GetClassMetadataAddress()
 }
 
 // 0xB93B60 (slot 1)
-int CIEntity::GetClassMetadataValue()
+INT_PTR CIEntity::GetClassMetadataValue()
 {
-    return (int)g_CIEntityRuntimeClass.pParent;
+    return (INT_PTR)g_CIEntityRuntimeClass.pParent;
 }
 
 // 0x52EA70 (slot 7)
@@ -144,7 +144,7 @@ bool CIEntity::HandleQueuedEvent(SEntityEvent* /*pEvent*/)
 }
 
 // 0x4DFDC0 (slot 13)
-int CIEntity::OnEntityMessage(DWORD /*dwMessage*/, DWORD /*dwParam*/)
+INT_PTR CIEntity::OnEntityMessage(DWORD /*dwMessage*/, DWORD /*dwParam*/)
 {
     return 0;
 }

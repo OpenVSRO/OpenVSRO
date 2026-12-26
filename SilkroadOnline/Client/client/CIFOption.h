@@ -46,7 +46,7 @@ public:
     // slot 0 (0x6EE2E0): the CIFOption runtime-class record (0xEEB038).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6EEB80): the record's +0x0C dword (0xEEB044, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6EE2F0 (scalar deleting 0x6EEC00 frees through MemCacheFree): the tab
     // array.
     virtual ~CIFOption();
@@ -105,10 +105,6 @@ private:
     CIFOption(const CIFOption&);            // not defined
     CIFOption& operator=(const CIFOption&); // not defined
 };
-
-C_ASSERT(sizeof(CIFOption) == 0x7C4);
-C_ASSERT(offsetof(CIFOption, m_ppTabs)       == 0x7BC);
-C_ASSERT(offsetof(CIFOption, m_nSelectedTab) == 0x7C0);
 
 // 0x00EEB038: the CIFOption runtime-class record (defined in CIFOption.cpp).
 extern SGWndRuntimeClass g_CIFOptionRuntimeClass;

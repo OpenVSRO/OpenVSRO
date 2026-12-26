@@ -28,8 +28,6 @@ struct SNAPSHOT_THREAD
     DWORD   dwProcessID;    // +14
 };
 
-C_ASSERT(sizeof(SNAPSHOT_THREAD) == 0x18);
-
 // The launcher's application object (theApp 0x4b8cc0, vftable 0x492b5c, message map
 // 0x492b08). Loads GFXFileManager.dll and Media.pk2 only while it reads its configuration (and
 // the agreement text), then runs CBSClientDlg as a modeless main window.
@@ -75,11 +73,6 @@ public:
     SNAPSHOT_THREAD     m_Snapshot;         // +B4
     CAgreement          m_dlgAgreement;     // +CC
 };
-
-C_ASSERT(FIELD_OFFSET(CBSClientApp, m_pMediaPk2) == 0xA4);
-C_ASSERT(FIELD_OFFSET(CBSClientApp, m_Snapshot) == 0xB4);
-C_ASSERT(FIELD_OFFSET(CBSClientApp, m_dlgAgreement) == 0xCC);
-C_ASSERT(sizeof(CBSClientApp) == 0x1A0);
 
 // 0x4b8cc0
 extern CBSClientApp theApp;

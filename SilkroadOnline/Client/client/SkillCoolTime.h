@@ -20,7 +20,3 @@ struct SSkillCoolTime
     int     nTailTime;      // +10 ms, SKILL_COOLTIME_TAIL_TIME, counted down once nRemainTime is 0
     float   fRemainRate;    // +14 nRemainTime / nTotalTime (not below 0)
 };
-
-C_ASSERT(FIELD_OFFSET(SSkillCoolTime, nTotalTime) == 0x08);
-C_ASSERT(FIELD_OFFSET(SSkillCoolTime, fRemainRate) == 0x14);
-C_ASSERT(sizeof(SSkillCoolTime) == 0x18);

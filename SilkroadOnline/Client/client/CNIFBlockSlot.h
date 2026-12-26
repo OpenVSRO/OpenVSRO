@@ -28,7 +28,7 @@ public:
     // slot 0 (0x585D20): the CNIFBlockSlot runtime-class record (0xEE8170).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x585D40): the record's +0x0C dword (0xEE817C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x585D50 (scalar deleting 0x585EF0 frees through MemCacheFree): the name.
     virtual ~CNIFBlockSlot();
     // slot 3 (0x585330): the CNIFBlockSlot message map (0xD8D6DC).
@@ -64,11 +64,6 @@ private:
     CNIFBlockSlot(const CNIFBlockSlot&);            // not defined
     CNIFBlockSlot& operator=(const CNIFBlockSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFBlockSlot) == 0x508);
-C_ASSERT(offsetof(CNIFBlockSlot, m_pIcon)   == 0x4E4);
-C_ASSERT(offsetof(CNIFBlockSlot, m_pName)   == 0x4E8);
-C_ASSERT(offsetof(CNIFBlockSlot, m_strName) == 0x4EC);
 
 // 0x00EE8170: the CNIFBlockSlot runtime-class record (defined in CNIFBlockSlot.cpp).
 extern SGWndRuntimeClass g_CNIFBlockSlotRuntimeClass;

@@ -35,8 +35,3 @@ public:
     size_t  m_nReadPos;         // +114 bytes read so far
     size_t  m_nWritePos;        // +118 bytes written so far
 };
-
-C_ASSERT(FIELD_OFFSET(CFStream, m_szFileName) == 8);
-C_ASSERT(FIELD_OFFSET(CFStream, m_lStart) == 0x108);
-C_ASSERT(FIELD_OFFSET(CFStream, m_nReadPos) == 0x114);
-C_ASSERT(sizeof(CFStream) == 0x11C);

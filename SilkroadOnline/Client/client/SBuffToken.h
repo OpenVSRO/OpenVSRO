@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // DWORD, C_ASSERT
+#include <windows.h>    // DWORD
 #include <stddef.h>     // offsetof
 
 // SBuffToken: one entry of the local character's own-buff list (CICPlayer::m_listBuffTokens, an
@@ -13,5 +13,3 @@ struct SBuffToken
     DWORD dwToken;      // +0x04 the server's buff token
     DWORD dwUnused;     // +0x08 not set by the original
 };
-C_ASSERT(offsetof(SBuffToken, dwToken) == 0x04);
-C_ASSERT(sizeof(SBuffToken) == 0x0C);

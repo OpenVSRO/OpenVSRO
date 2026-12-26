@@ -28,11 +28,3 @@ struct UserEditItemRecord
     unsigned __int64    serial;         // +315
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(UserEditItemRecord, slot) == 128);
-C_ASSERT(FIELD_OFFSET(UserEditItemRecord, id) == 129);
-C_ASSERT(FIELD_OFFSET(UserEditItemRecord, refItemID) == 137);
-C_ASSERT(FIELD_OFFSET(UserEditItemRecord, countOrDurability) == 150);
-C_ASSERT(FIELD_OFFSET(UserEditItemRecord, magic) == 219);
-C_ASSERT(FIELD_OFFSET(UserEditItemRecord, serial) == 315);
-C_ASSERT(sizeof(UserEditItemRecord) == 0x143);

@@ -62,7 +62,7 @@ void CSession::CloseInternal(DWORD dwReason)
         NetEngine_Cast(g_pNetEngine)->ClearKeepAliveSession(m_dwID);
     if (m_pSocket)
     {
-        m_pSocket->CloseAndRelease(g_pNetEngine);
+        m_pSocket->CloseAndRelease();
         m_pSocket = NULL;
     }
     CloseTransferFile();
@@ -77,7 +77,7 @@ void CSession::DisconnectSocketIfAny()
 }
 
 // Session_PostEvent (0x492320).
-BOOL CSession::PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam)
+BOOL CSession::PostEvent(WORD wEvent, DWORD dwID, DWORD_PTR dwParam)
 {
     CTask* pTask = CSession::FindTask(m_dwTaskID);
     if (!pTask || !pTask->GetJob() || !pTask->m_pQueue)
@@ -89,7 +89,10 @@ BOOL CSession::PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam)
     pMsg->SetOpcode(wEvent);
     pMsg->m_dwSessionID = dwID;
     pMsg->WriteBytes(&dwID, 4);
-    pMsg->WriteBytes(&dwParam, 4);
+    pMsg->WriteDword(dwParam);
+    // This message never leaves the process; the other half of the IFile*.
+    if (wEvent == SESSION_EVENT_FILE_DONE)
+        pMsg->WriteDword(dwParam >> 32);
     if (pMsg->m_nCapacity >= MSG_HEADER_SIZE)
         pMsg->m_wReadPos = MSG_HEADER_SIZE;
     // A stopped queue refuses the event.
@@ -103,15 +106,12 @@ BOOL CSession::PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam)
 BOOL CSession::Bind(CSockStream* pSock, DWORD dwID, DWORD dwTaskID)
 {
     CSingleLockBS lock(&m_cs, TRUE);
-    // OnIOCompletion also takes this lock. It must not dispatch a receive before CONNECTED.
+    // OnNetIo also takes this lock. It must not dispatch a receive before CONNECTED.
     CSingleLockBS socketLock(&pSock->m_cs, TRUE);
     m_pSocket = pSock;
     m_dwID = dwID;
     pSock->m_pSession = this;
-    CTask* pIO = CSession::FindTask(NETENGINE_TASK_IO);
-    if (!pIO || !AttachTask(dwTaskID) ||
-        !pSock->AttachToProactor(static_cast<CServiceObjectSock*>(pIO->GetJob()),
-                                 (HANDLE)pSock->m_hSocket))
+    if (!AttachTask(dwTaskID) || !pSock->StartReceive())
     {
         pSock->m_pSession = NULL;
         pSock->m_pTask = NULL;
@@ -141,7 +141,7 @@ BOOL CSession::IsAlive(DWORD dwTimeout)
 {
     CSingleLockBS lock(&m_cs, TRUE);
     CSockStream* pSock = m_pSocket;
-    if (!pSock || pSock->m_hSocket == INVALID_SOCKET)
+    if (!pSock || !pSock->IsOpen())
         return FALSE;
     if (pSock->m_dwCloseState == 6)
         return FALSE;
@@ -162,7 +162,7 @@ BOOL CSession::StartHandshake(SECURITY_HANDSHAKE_PARAM* pParam)
 // CSession::SendMsg (0x492d70).
 int CSession::SendMsg(CMsg* pMsg)
 {
-    if (m_pSocket && m_pSocket->m_hSocket != INVALID_SOCKET)
+    if (m_pSocket && m_pSocket->IsOpen())
         return m_pSocket->SendMsg(pMsg);
     return SOCK_ERR_CLOSED;
 }

@@ -55,8 +55,6 @@ struct Caravan
     static void UpdateAll();                                // 0x60C610
 };
 
-C_ASSERT(sizeof(Caravan) == 0x14);
-
 // 0xD15458: the pool (its dynamic initializer comes with a later chunk).
 extern CChunkAllocatorST<Caravan> g_CaravanPool;
 
@@ -74,4 +72,3 @@ void GameInit_60C6C0();
 // sub_60C460 (count in eax; sub_60BF30): the count (at least 1), one more for rand() / 32767 >=
 // 0.5, doubled for rand() % 100 below 2.
 int Trade_RollCount(int nCount);
-

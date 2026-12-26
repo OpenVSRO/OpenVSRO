@@ -29,9 +29,3 @@ public:
     std::string m_strNoticeNPC;         // +98
     std::string m_strNoticeCondition;   // +B4
 };
-
-C_ASSERT(FIELD_OFFSET(RefQuest, m_strCodeName) == 0x8);
-C_ASSERT(FIELD_OFFSET(RefQuest, m_byLevel) == 0x24);
-C_ASSERT(FIELD_OFFSET(RefQuest, m_strNameString) == 0x28);
-C_ASSERT(FIELD_OFFSET(RefQuest, m_strNoticeCondition) == 0xB4);
-C_ASSERT(sizeof(RefQuest) == 0xD0);

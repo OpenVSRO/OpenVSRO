@@ -30,7 +30,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifsystemmessage.txt";
+    const char* const s_szCIFSystemMessageLayout      = "resinfo\\ifsystemmessage.txt";
 
     const int   kRightMargin          = 357;    // the window's left edge from the screen's right edge
     const int   kTopMargin            = 375;    // its top at the full height, from the screen's bottom
@@ -90,9 +90,9 @@ void* CIFSystemMessage::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7B8700): the dword at record+0x0C (0xEEC274).
-int CIFSystemMessage::GetClassMetadataValue()
+INT_PTR CIFSystemMessage::GetClassMetadataValue()
 {
-    return (int)g_CIFSystemMessageRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSystemMessageRuntimeClass.pParent;
 }
 
 // slot 3 (0x7B8440)
@@ -104,7 +104,7 @@ void* CIFSystemMessage::GetSharedDispatchMetadata()
 // slot 10 (0x7BC150)
 char CIFSystemMessage::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSystemMessageLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pFilterButton = m_resource.FindValueByKey(CONTROL_FILTER_BUTTON, true);
     m_pSizeButton = m_resource.FindValueByKey(CONTROL_SIZE_BUTTON, true);
@@ -114,7 +114,7 @@ char CIFSystemMessage::OnCreate(int /*nParam*/)
 
     // The text box: its owner, 14-pixel rows, 100 lines kept, the lines of the height shown at the
     // bottom, wrapped lines indented, bars the text wide; linked to the bar.
-    m_pTextBox->m_dw1EC = (DWORD)this;
+    m_pTextBox->m_dw1EC = (DWORD_PTR)this;
     m_pTextBox->SetRowHeight(kRowHeight);
     m_pTextBox->m_nMaxItems = MAX_LINES;
     m_pTextBox->m_nMaxVisibleRows = LINES_PER_STEP * m_nSizeStep;

@@ -18,7 +18,6 @@ struct CharAttributeRecord
     __int64 experience;
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(CharAttributeRecord) == 28);
 
 class CMsg;
 

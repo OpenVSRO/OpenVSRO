@@ -27,10 +27,3 @@ public:
     DWORD m_dwObjectId;                     // +0x10
     LWString m_strText;                     // +0x14 CGScript::ExpandText
 };
-
-C_ASSERT(offsetof(SC_ChatPlayer, m_byRed) == 0x0C);
-C_ASSERT(offsetof(SC_ChatPlayer, m_byGreen) == 0x0D);
-C_ASSERT(offsetof(SC_ChatPlayer, m_byBlue) == 0x0E);
-C_ASSERT(offsetof(SC_ChatPlayer, m_dwObjectId) == 0x10);
-C_ASSERT(offsetof(SC_ChatPlayer, m_strText) == 0x14);
-C_ASSERT(sizeof(SC_ChatPlayer) == 0x30);

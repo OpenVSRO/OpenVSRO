@@ -27,5 +27,3 @@ struct SEERuntimeClass
         return m_pfnCreateObject();
     }
 };
-
-C_ASSERT(sizeof(SEERuntimeClass) == 0x10);

@@ -24,9 +24,7 @@ enum
     IDM_FRAME_EXIT          = 0x9C41,   // posts WM_CLOSE
     IDM_FRAME_ABOUT         = 0x9C43,   // empty message box
     IDM_FRAME_DUMP          = 0x9C44,   // diagnostic dump
-#ifdef JMX_FRAMEWORK_2011
     IDM_FRAME_COMMAND       = 0x9C48,   // AgentServer: passed to the server application
-#endif
     IDM_FRAME_ARCH_VIEW     = 0xBB9,    // "ArchitectureView" of the MainView submenu
     IDM_FRAME_CHILD_VIEW    = 0xBBA,    // menu item of an added view
 
@@ -35,24 +33,14 @@ enum
     IDM_LOG_SAVE            = 0x101,
     IDM_LOG_CLEAR           = 0x102,
     IDM_LOG_COPY            = 0x103,
-#ifdef JMX_FRAMEWORK_2011
     // AgentServer: passed to the server application (OnSuspectedUserCommand 0 / 1 / 2)
     IDM_LOG_REGISTER_SUSPECTED_USER     = 0x104,
     IDM_LOG_UNREGISTER_SUSPECTED_USER   = 0x105,
     IDM_LOG_SHOW_SUSPECTED_USERS        = 0x106,
-#endif
 
     WM_SERVER_FRAME_9000    = 0x9000,   // passed to the server application
     SERVER_FRAME_TIMER_ID   = 0,
     SERVER_LOG_MAX_ITEMS    = 500,
-};
-
-// Diagnostic dump flags (m_dwDumpFlags).
-enum
-{
-    SERVER_DUMP_ENGINE_VERSION  = 0x1,
-    SERVER_DUMP_MSG_USAGE       = 0x2,
-    SERVER_DUMP_CUSTOM          = 0x4,
 };
 
 typedef std::list<CServerChildWindowBase*> ServerChildWindowList;
@@ -75,11 +63,9 @@ public:
     virtual LRESULT OnNotify(WPARAM wParam, LPARAM lParam);            // 14  WM_NOTIFY
     virtual LRESULT OnEraseBkgnd(WPARAM wParam, LPARAM lParam);        // 15
     virtual LRESULT OnSysCommand(WPARAM wParam, LPARAM lParam);        // 16
-#ifdef JMX_FRAMEWORK_2011
     // AgentServer 0x457a80: IDM_FRAME_COMMAND, calls the application's OnFrameCommand. 0.
     // The next three slots are 18..20.
     virtual LRESULT OnFrameCommand(WPARAM wParam, LPARAM lParam);      // 17
-#endif
     virtual LRESULT OnArchViewCommand(WPARAM wParam, LPARAM lParam);   // 17  first view
     virtual LRESULT OnChildViewCommand(WPARAM wParam, LPARAM lParam);  // 18  last view
     virtual LRESULT OnMessage9000(WPARAM wParam, LPARAM lParam);       // 19
@@ -116,16 +102,8 @@ public:
     HWND                    m_hLogListPane;     // +184
     CServerMoniterView*     m_pMoniterView;     // +188
     CServerArchitectureView* m_pArchView;       // +192
-    DWORD                   m_dwDumpFlags;      // +196
+    DWORD                   m_dwDumpFlags;      // +196 SERVER_DUMP_* (ServerApp.h)
 };
-
-C_ASSERT(FIELD_OFFSET(CServerFrameWindow, m_hLogList) == 140);
-C_ASSERT(FIELD_OFFSET(CServerFrameWindow, m_listChild) == 152);
-C_ASSERT(FIELD_OFFSET(CServerFrameWindow, m_listMainView) == 164);
-C_ASSERT(FIELD_OFFSET(CServerFrameWindow, m_hMoniterView) == 176);
-C_ASSERT(FIELD_OFFSET(CServerFrameWindow, m_pMoniterView) == 188);
-C_ASSERT(FIELD_OFFSET(CServerFrameWindow, m_dwDumpFlags) == 196);
-C_ASSERT(sizeof(CServerFrameWindow) == 0xC8);
 
 // CServerFrameWindow_CreateListView (0x45df70)
 HWND CServerFrameWindow_CreateListView(CServerFrameWindow* pFrame, HINSTANCE hInstance, RECT rc);

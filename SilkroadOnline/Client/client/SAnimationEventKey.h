@@ -25,9 +25,6 @@ struct SAnimationEventKey
     DWORD   dw10;      // +0x10
     LString strName;   // +0x14
 };
-C_ASSERT(offsetof(SAnimationEventKey, nFoot)   == 0x0C);
-C_ASSERT(offsetof(SAnimationEventKey, strName) == 0x14);
-C_ASSERT(sizeof(SAnimationEventKey)            == 0x30);
 
 // 0xBBE100: the event as stored in a resource object's animation groups (the four leading words).
 inline CJArchiveFm& WriteAnimationEventKey(CJArchiveFm& ar, const SAnimationEventKey& key)

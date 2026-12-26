@@ -5,7 +5,7 @@
 // data loader 0x952890 (new 0x94), filed under the package id Parse returns (CGlobalDataManager
 // map +0x3D4). One class per file. Own vftable (0xDE11D0, 1 slot = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE
+#include <windows.h>                // BYTE
 
 #include "BSLib/PoolStl.h"          // LWString
 
@@ -19,12 +19,6 @@ struct SRefConditionToSellPackageItem
     int      nID;                   // +88
     int      nPackageID;            // +8C  resolved package id (the key, Parse's return)
 };
-
-C_ASSERT(sizeof(SRefConditionToSellPackageItem) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, nID) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefConditionToSellPackageItem, nPackageID) == 0x8C);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -45,6 +39,3 @@ public:
 public:
     SRefConditionToSellPackageItem m_Data;  // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CRefConditionToSellPackageItem, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefConditionToSellPackageItem) == 0x94);

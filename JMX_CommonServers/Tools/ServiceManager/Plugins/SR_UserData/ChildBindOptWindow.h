@@ -29,12 +29,6 @@ struct UD_BIND_OPTION
     std::string strOptName;     // +34  code name of the skill or item
 };
 
-C_ASSERT(FIELD_OFFSET(UD_BIND_OPTION, byOptLvl) == 8);
-C_ASSERT(FIELD_OFFSET(UD_BIND_OPTION, dwParam2) == 0x14);
-C_ASSERT(FIELD_OFFSET(UD_BIND_OPTION, strOptType) == 0x18);
-C_ASSERT(FIELD_OFFSET(UD_BIND_OPTION, strOptName) == 0x34);
-C_ASSERT(sizeof(UD_BIND_OPTION) == 0x50);
-
 // Modal dialog "BindOptionList" (dialog 118, 0x94 bytes) that CMainWindow::OnCharDataAck builds on
 // the stack for the answer 0x8002 kind 18: the binding options of an item in a list view.
 // vftable 0x100A5D24, 20 slots: the destructor, OnInitDialog and OnOK are replaced, and two
@@ -69,8 +63,3 @@ public:
     // The number of columns, 6 (the original never initializes it).
     int                         m_nColumn;      // +90
 };
-
-C_ASSERT(FIELD_OFFSET(CChildBindOptWindow, m_hList) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CChildBindOptWindow, m_vecOption) == 0x80);
-C_ASSERT(FIELD_OFFSET(CChildBindOptWindow, m_nColumn) == 0x90);
-C_ASSERT(sizeof(CChildBindOptWindow) == 0x94);

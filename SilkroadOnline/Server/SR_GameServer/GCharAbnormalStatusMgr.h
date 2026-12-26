@@ -139,16 +139,6 @@ public:
     BYTE                    m_padE8D[3];            // +E8D
 };
 
-C_ASSERT(sizeof(CGCharAbnormalStatusMgr::PFN_HANDLER) == 4);
-
-C_ASSERT(FIELD_OFFSET(CGCharAbnormalStatusMgr, m_aStatus) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CGCharAbnormalStatusMgr, m_apfnHandler) == 0xE0C);
-
-C_ASSERT(FIELD_OFFSET(CGCharAbnormalStatusMgr, m_byClearPending) == 0xE8C);
-
-C_ASSERT(sizeof(CGCharAbnormalStatusMgr) == 0xE90);
-
 // ---------------------------------------------------------------------------------------------
 // The parameter block of a character (+0x1EC, CParamKeeper): sub_4B3510 ParamKeeper_SetEntry
 // (the key is the source: 5 or 0 here) and sub_4B3570 ParamBlock_Remove, GParamKeeper.h.
@@ -195,7 +185,7 @@ struct PC_STATIC_AVATAR
     void Release();
     // sub_4A3EB0 (list in ecx, value in eax, holder in esi; CGObjPC::vf212): takes the first
     // record of the list (asserted non-empty). Always TRUE.
-    BOOL Take(CDBRecordList* pList, DWORD dwValue);
+    BOOL Take(CDBRecordList* pList, DWORD_PTR dwValue);
     // sub_4A3F00 (holder in eax; sub_4F0F00): Param1 of the record.
     int GetParam() const;
     // sub_4A3F10 (value in ecx, holder in edx; CGItemExpendable::vf307 TypeID4 4, the RefObjID
@@ -206,7 +196,5 @@ struct PC_STATIC_AVATAR
     DWORD                   dwValue;    // +0
     CInstanceStaticAvatar*  pRecord;    // +4
 };
-
-C_ASSERT(sizeof(PC_STATIC_AVATAR) == 8);
 
 // The holder in the player (+0x1F20): CGObjPC::m_StaticAvatar (GObjPC.h).

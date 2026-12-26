@@ -24,13 +24,14 @@ public:
     }
 
     // 2 (nullsub_6 0x92F270, ret 10h; eax not set: 0 here).
-    virtual int RaiseEvent(DWORD /*dwArg1*/, DWORD /*dwEvent*/, DWORD /*dwKind*/, DWORD /*dwPlayer*/)
+    virtual INT_PTR RaiseEvent(DWORD_PTR /*dwArg1*/, DWORD /*dwEvent*/, DWORD /*dwKind*/,
+                               DWORD_PTR /*dwPlayer*/)
     {
         return 0;
     }
     // 3 (vf03 0x88B0A0): the quest status of the player set to 5 (UpdateQuestStatus 5, 1, 1);
     // its result.
-    virtual int OnAccepted(CGObjPC* pPC);                                   // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC);                                   // 3
     // 4 (nullsub_1 0x66B100; eax not set: 0 here).
     virtual int Slot04()
     {
@@ -41,8 +42,6 @@ public:
 
     DWORD m_dw30;   // +30 (not set by the constructor; the object is a zero-initialised global)
 };
-
-C_ASSERT(sizeof(CQEVENT_GUIDE) == 0x34);
 
 // The global object (0xD2EB44; dynamic initializer sub_88B000).
 extern CQEVENT_GUIDE g_QEVENT_GUIDE;

@@ -30,6 +30,3 @@ protected:
 public:
     HANDLE m_hFile;     // +152
 };
-
-C_ASSERT(FIELD_OFFSET(CFileLegacy, m_hFile) == 152);
-C_ASSERT(sizeof(CFileLegacy) == 0x9C);

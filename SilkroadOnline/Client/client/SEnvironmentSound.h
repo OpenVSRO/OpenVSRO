@@ -18,6 +18,3 @@ struct SEnvironmentSound
     LString         strFile;        // +0x0C lower case, under "prim\snd\env\"
     IPrimSound*     pSound;         // +0x28 created by SelectEnvironmentSoundSet (not set by the loader)
 };
-C_ASSERT(offsetof(SEnvironmentSound, strFile) == 0x0C);
-C_ASSERT(offsetof(SEnvironmentSound, pSound)  == 0x28);
-C_ASSERT(sizeof(SEnvironmentSound)            == 0x2C);

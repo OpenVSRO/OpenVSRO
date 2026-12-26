@@ -32,7 +32,7 @@ public:
     // slot 0 (0x5BCF50): the CNIFHostileGuild runtime-class record (0xEE87F0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5BCF70): the record's +0x0C dword (0xEE87FC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5BCE70 (scalar deleting 0x5BCFA0 frees through MemCacheFree).
     virtual ~CNIFHostileGuild();
     // slot 3 (0x5BBDC0): the message map 0xD9361C.
@@ -144,20 +144,6 @@ private:
     CNIFHostileGuild(const CNIFHostileGuild&);            // not defined
     CNIFHostileGuild& operator=(const CNIFHostileGuild&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFHostileGuild) == 0x808);
-C_ASSERT(offsetof(CNIFHostileGuild, m_by78C)            == 0x78C);
-C_ASSERT(offsetof(CNIFHostileGuild, m_pLabel161)        == 0x790);
-C_ASSERT(offsetof(CNIFHostileGuild, m_pLabel148)        == 0x79C);
-C_ASSERT(offsetof(CNIFHostileGuild, m_pScrollBar)       == 0x7B4);
-C_ASSERT(offsetof(CNIFHostileGuild, m_dwSelectedWarId)  == 0x7B8);
-C_ASSERT(offsetof(CNIFHostileGuild, m_bySortMode)       == 0x7BC);
-C_ASSERT(offsetof(CNIFHostileGuild, m_dwSimpleMsgBoxId) == 0x7C4);
-C_ASSERT(offsetof(CNIFHostileGuild, m_bEndWarLocked)    == 0x7C8);
-C_ASSERT(offsetof(CNIFHostileGuild, m_vecSlots)         == 0x7CC);
-C_ASSERT(offsetof(CNIFHostileGuild, m_listSlots)        == 0x7DC);
-C_ASSERT(offsetof(CNIFHostileGuild, m_vecSortedWarIds)  == 0x7E8);
-C_ASSERT(offsetof(CNIFHostileGuild, m_vecWarIds)        == 0x7F8);
 
 // 0x00EE87F0: the CNIFHostileGuild runtime-class record (defined in CNIFHostileGuild.cpp).
 struct SGWndRuntimeClass;

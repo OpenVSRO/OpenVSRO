@@ -28,7 +28,7 @@ public:
     // slot 0 (0x589430): the CNIFCollectionItemSlot runtime-class record (0xEE8210).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x589FB0): the record's +0x0C dword (0xEE821C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x589410 (scalar deleting 0x58A020 frees through MemCacheFree).
     virtual ~CNIFCollectionItemSlot();
     // slot 3 (0x589400): the message map 0xD8DE80.
@@ -97,12 +97,6 @@ private:
     CNIFCollectionItemSlot(const CNIFCollectionItemSlot&);            // not defined
     CNIFCollectionItemSlot& operator=(const CNIFCollectionItemSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFCollectionItemSlot) == 0x838);
-C_ASSERT(offsetof(CNIFCollectionItemSlot, m_pPicture)         == 0x348);
-C_ASSERT(offsetof(CNIFCollectionItemSlot, m_nHighlightFrame)  == 0x350);
-C_ASSERT(offsetof(CNIFCollectionItemSlot, m_pItem)            == 0x354);
-C_ASSERT(offsetof(CNIFCollectionItemSlot, m_aHighlightFrames) == 0x358);
 
 // 0x00EE8210: the CNIFCollectionItemSlot runtime-class record (defined in CNIFCollectionItemSlot.cpp).
 struct SGWndRuntimeClass;

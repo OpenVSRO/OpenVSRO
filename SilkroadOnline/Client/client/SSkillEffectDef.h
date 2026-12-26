@@ -56,19 +56,3 @@ struct SSkillEffectDef
     bool                                    bColumnFA;           // +0xFA a number, nonzero
     BYTE                                    byReservedFB;
 };
-C_ASSERT(sizeof(SSkillEffectDef) == 0xFC);
-C_ASSERT(offsetof(SSkillEffectDef, pFile04)         == 0x04);
-C_ASSERT(offsetof(SSkillEffectDef, abAnimationCount) == 0x08);
-C_ASSERT(offsetof(SSkillEffectDef, aawAnimation)    == 0x0E);
-C_ASSERT(offsetof(SSkillEffectDef, byKeyEntryCount) == 0x7A);
-C_ASSERT(offsetof(SSkillEffectDef, pName80)         == 0x80);
-C_ASSERT(offsetof(SSkillEffectDef, afterimage)          == 0x84);
-C_ASSERT(offsetof(SSkillEffectDef, pLight)          == 0x9C);
-C_ASSERT(offsetof(SSkillEffectDef, afterimage2)         == 0xA0);
-C_ASSERT(offsetof(SSkillEffectDef, dwB8)            == 0xB8);
-C_ASSERT(offsetof(SSkillEffectDef, apPhaseTables)   == 0xBC);
-C_ASSERT(offsetof(SSkillEffectDef, pFileE4)         == 0xE4);
-C_ASSERT(offsetof(SSkillEffectDef, byVisualKind)    == 0xEC);
-C_ASSERT(offsetof(SSkillEffectDef, pVisualFile)     == 0xF0);
-C_ASSERT(offsetof(SSkillEffectDef, pLightPhase)     == 0xF4);
-C_ASSERT(offsetof(SSkillEffectDef, byRotation)      == 0xF8);

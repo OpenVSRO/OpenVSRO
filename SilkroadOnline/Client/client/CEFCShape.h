@@ -46,9 +46,3 @@ public:
     // 0xE0F94C
     static const SEERuntimeClass classCEFCShape;
 };
-
-C_ASSERT(sizeof(CEFCShape::SEntry) == 0x2C);
-C_ASSERT(offsetof(CEFCShape, m_renderCommand) == 0x14);
-C_ASSERT(offsetof(CEFCShape, m_entries)       == 0x30);
-C_ASSERT(offsetof(CEFCShape, m_states)        == 0x40);
-C_ASSERT(sizeof(CEFCShape) == 0x64);

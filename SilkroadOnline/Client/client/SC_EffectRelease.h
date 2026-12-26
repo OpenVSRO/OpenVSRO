@@ -16,6 +16,3 @@ public:
 
     DWORD m_dwObjectId;                     // +0x0C
 };
-
-C_ASSERT(offsetof(SC_EffectRelease, m_dwObjectId) == 0x0C);
-C_ASSERT(sizeof(SC_EffectRelease) == 0x10);

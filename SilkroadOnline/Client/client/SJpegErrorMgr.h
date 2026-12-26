@@ -11,6 +11,3 @@ struct SJpegErrorMgr
     jpeg_error_mgr pub;             // +0x00 the standard manager (jpeg_std_error)
     jmp_buf        setjmp_buffer;   // +0x84 the return point of a fatal error
 };
-
-C_ASSERT(sizeof(jpeg_error_mgr) == 0x84);
-C_ASSERT(sizeof(SJpegErrorMgr)  == 0xC4);

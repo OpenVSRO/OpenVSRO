@@ -5,17 +5,15 @@
 CMsg::CMsg()
 {
     ZeroMemory(&m_Overlapped, sizeof(m_Overlapped));
-    m_dw32 = 1;
     m_bReadForward = 1;
-    m_dw28 = 0;
-    m_dwIoType = 2;
     m_dw24 = 0;
     m_wReadPos = 0;
     m_wWritePos = 0;
     m_dw4160 = 0;
     m_lRefCount = 0;
-    // The original copies the uninitialised m_pData into m_WsaBuf.buf before setting it;
-    // AttachBuffer overwrites the buffer right after anyway.
+    m_dwPoolNext = 0;
+    m_dwPoolNumber = 0;
+    m_dwPoolList = 0;
     m_pData = NULL;
     AttachBuffer(m_InlineBuf, MSG_INLINE_BUF_SIZE);
     m_pExtBuf = NULL;
@@ -60,7 +58,6 @@ void CMsg::AttachBuffer(BYTE* pBuf, int nCapacity)
         *(DWORD*)pBuf = *(DWORD*)pOld;
         *(WORD*)(pBuf + 4) = *(WORD*)(pOld + 4);
     }
-    m_WsaBuf.buf = (char*)pBuf;
 }
 
 void CMsg::AllocLargeBuffer(WORD wSize)
@@ -259,7 +256,3 @@ CMsg* CMsg::RestoreSavedReadCursor()
 }
 
 // GatewayServer 0x40b830.
-DWORD CMsg::GetIoType() const
-{
-    return m_dwIoType;
-}

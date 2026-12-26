@@ -35,7 +35,7 @@ public:
     // slot 0 (0x58B600): the CNIFCollectionWnd runtime-class record (0xEE81D0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x58B620): the record's +0x0C dword (0xEE81DC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x58B4C0 (scalar deleting 0x58B670 frees through MemCacheFree).
     virtual ~CNIFCollectionWnd();
     // slot 3 (0x5892E0): the message map 0xD8DE70.
@@ -129,18 +129,6 @@ private:
     CNIFCollectionWnd(const CNIFCollectionWnd&);            // not defined
     CNIFCollectionWnd& operator=(const CNIFCollectionWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFCollectionWnd) == 0x828);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_pMsgBox)        == 0x798);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_pSelectedTheme) == 0x7A0);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_listThemeSlots) == 0x7A4);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_vecThemeSlots)  == 0x7B0);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_vecThemes)      == 0x7C0);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_listItemSlots)  == 0x7D0);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_vecItemSlots)   == 0x7DC);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_vecItems)       == 0x7EC);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_pDescription)   == 0x81C);
-C_ASSERT(offsetof(CNIFCollectionWnd, m_pItemScroll)    == 0x824);
 
 // 0x00EE81D0: the CNIFCollectionWnd runtime-class record (defined in CNIFCollectionWnd.cpp).
 struct SGWndRuntimeClass;

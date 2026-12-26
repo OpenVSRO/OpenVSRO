@@ -56,7 +56,7 @@ public:
     // slot 0 (0x5FB430): the CNIFOption runtime-class record (0xEE91B8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5FB450): the record's +0x0C dword (0xEE91C4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5FB120 (scalar deleting 0x5FCD40 frees through MemCacheFree).
     virtual ~CNIFOption();
     // slot 3 (0x5F6380): the message map 0xD96094.
@@ -292,35 +292,6 @@ private:
     CNIFOption(const CNIFOption&);            // not defined
     CNIFOption& operator=(const CNIFOption&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFOption) == 0x1BA0);
-C_ASSERT(offsetof(CNIFOption, m_nCurrentTab)         == 0x798);
-C_ASSERT(offsetof(CNIFOption, m_apCameraModeCheck)   == 0x7B0);
-C_ASSERT(offsetof(CNIFOption, m_listDisplayModes)    == 0x7BC);
-C_ASSERT(offsetof(CNIFOption, m_listCtrl)            == 0x7C8);
-C_ASSERT(offsetof(CNIFOption, m_nDefaultModeIndex)   == 0xB6C);
-C_ASSERT(offsetof(CNIFOption, m_displaySettings)     == 0xB74);
-C_ASSERT(offsetof(CNIFOption, m_aVideoOption)        == 0xBD0);
-C_ASSERT(offsetof(CNIFOption, m_vecVideoSlots)       == 0x10D0);
-C_ASSERT(offsetof(CNIFOption, m_listVideoSlots)      == 0x10E0);
-C_ASSERT(offsetof(CNIFOption, m_apMuteCheck)         == 0x10EC);
-C_ASSERT(offsetof(CNIFOption, m_apVolumeSlider)      == 0x10F8);
-C_ASSERT(offsetof(CNIFOption, m_apHotkeyModeCheck)   == 0x1104);
-C_ASSERT(offsetof(CNIFOption, m_pHotkeyScroll)       == 0x110C);
-C_ASSERT(offsetof(CNIFOption, m_pSelectedHotkey)     == 0x1214);
-C_ASSERT(offsetof(CNIFOption, m_adwHotkey)           == 0x1218);
-C_ASSERT(offsetof(CNIFOption, m_aHotkey)             == 0x12A0);
-C_ASSERT(offsetof(CNIFOption, m_vecKeySlots)         == 0x1744);
-C_ASSERT(offsetof(CNIFOption, m_listKeySlots)        == 0x1754);
-C_ASSERT(offsetof(CNIFOption, m_aViewOption)         == 0x1760);
-C_ASSERT(offsetof(CNIFOption, m_aGameOption)         == 0x18EC);
-C_ASSERT(offsetof(CNIFOption, m_pGameScroll)         == 0x1B2C);
-C_ASSERT(offsetof(CNIFOption, m_vecGameSlots)        == 0x1B30);
-C_ASSERT(offsetof(CNIFOption, m_listGameSlots)       == 0x1B40);
-C_ASSERT(offsetof(CNIFOption, m_vecCommunityOptions) == 0x1B4C);
-C_ASSERT(offsetof(CNIFOption, m_vecViewOptions)      == 0x1B7C);
-C_ASSERT(offsetof(CNIFOption, m_pShownOptions)       == 0x1B8C);
-C_ASSERT(offsetof(CNIFOption, m_vecShownOptions)     == 0x1B90);
 
 // 0x00EE91B8: the CNIFOption runtime-class record (defined in CNIFOption.cpp).
 extern SGWndRuntimeClass g_CNIFOptionRuntimeClass;

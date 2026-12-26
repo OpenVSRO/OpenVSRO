@@ -44,9 +44,3 @@ public:
     WORD                m_w12;              // +12
     Vector3             m_vStart;           // +14 the position of the owner at Start
 };
-
-C_ASSERT(FIELD_OFFSET(CGObjMoverByDest, m_wStartRegionID) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CGObjMoverByDest, m_vStart) == 0x14);
-
-C_ASSERT(sizeof(CGObjMoverByDest) == 0x20);

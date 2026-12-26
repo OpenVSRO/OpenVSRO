@@ -30,7 +30,7 @@ public:
     // 0x469350: create the resource manager on the first call and hand it dwRMHandle and the editor
     // mode; set the editor mode of the interface manager; register the five interface fonts (face
     // pszFontFace, default "GulimChe"); remember the screen size when given. `ret 18h`.
-    void Initialize(DWORD dwRMHandle, BYTE byLanguage, BYTE byImeLanguage, BYTE bEditMode, const SIZE* pScreenSize,
+    void Initialize(DWORD_PTR dwRMHandle, BYTE byLanguage, BYTE byImeLanguage, BYTE bEditMode, const SIZE* pScreenSize,
                      const char* pszFontFace);
     // 0x4694D0
     void SetScreenSize(const SIZE* pSize);
@@ -81,17 +81,5 @@ private:
     CNInterfaceResource(const CNInterfaceResource&);            // not defined
     CNInterfaceResource& operator=(const CNInterfaceResource&); // not defined
 };
-
-C_ASSERT(sizeof(CNInterfaceResource) == 0x6C);
-C_ASSERT(offsetof(CNInterfaceResource, m_interfacemap) == 0x04);
-C_ASSERT(offsetof(CNInterfaceResource, m_str10)        == 0x10);
-C_ASSERT(offsetof(CNInterfaceResource, m_pFileManager) == 0x2C);
-C_ASSERT(offsetof(CNInterfaceResource, m_bEditMode)    == 0x30);
-C_ASSERT(offsetof(CNInterfaceResource, m_byLanguage)     == 0x31);
-C_ASSERT(offsetof(CNInterfaceResource, m_byImeLanguage)  == 0x32);
-C_ASSERT(offsetof(CNInterfaceResource, m_bBreakAnywhere) == 0x33);
-C_ASSERT(offsetof(CNInterfaceResource, m_sizeScreen)   == 0x34);
-C_ASSERT(offsetof(CNInterfaceResource, m_setKeptIds)   == 0x3C);
-C_ASSERT(offsetof(CNInterfaceResource, m_str50)        == 0x50);
 
 extern CNInterfaceResource g_NInterfaceResource;   // 0x115DD40

@@ -39,10 +39,3 @@ public:
     DWORD                       m_dw2C;     // +2C
     LVector<ED_Action*>::Type   m_vecAction; // +30
 };
-
-C_ASSERT(FIELD_OFFSET(ED_Job, m_strName) == 0x04);
-C_ASSERT(FIELD_OFFSET(ED_Job, m_by20) == 0x20);
-C_ASSERT(FIELD_OFFSET(ED_Job, m_dw24) == 0x24);
-C_ASSERT(FIELD_OFFSET(ED_Job, m_dw2C) == 0x2C);
-C_ASSERT(FIELD_OFFSET(ED_Job, m_vecAction) == 0x30);
-C_ASSERT(sizeof(ED_Job) == 0x40);

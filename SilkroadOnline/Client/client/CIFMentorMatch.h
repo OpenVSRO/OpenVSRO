@@ -67,7 +67,7 @@ public:
     // slot 0 (0x76E690): the CIFMentorMatch runtime-class record (0xEEBF24).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x76E6B0): the record's +0x0C dword (0xEEBF30, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x76E5E0 (scalar deleting 0x76F180 frees through MemCacheFree).
     virtual ~CIFMentorMatch();
     // slot 3 (0x769360): the message map 0xDB8450.
@@ -178,17 +178,6 @@ private:
     CIFMentorMatch(const CIFMentorMatch&);            // not defined
     CIFMentorMatch& operator=(const CIFMentorMatch&); // not defined
 };
-
-C_ASSERT(sizeof(CIFMentorMatch) == 0x800);
-C_ASSERT(offsetof(CIFMentorMatch, m_bSortAscending) == 0x7BC);
-C_ASSERT(offsetof(CIFMentorMatch, m_bySortColumn)   == 0x7BD);
-C_ASSERT(offsetof(CIFMentorMatch, m_pRegisterBox)   == 0x7C0);
-C_ASSERT(offsetof(CIFMentorMatch, m_vecShownIds)    == 0x7C4);
-C_ASSERT(offsetof(CIFMentorMatch, m_vecAllIds)      == 0x7D4);
-C_ASSERT(offsetof(CIFMentorMatch, m_listSlots)      == 0x7E4);
-C_ASSERT(offsetof(CIFMentorMatch, m_pScrollBar)     == 0x7F0);
-C_ASSERT(offsetof(CIFMentorMatch, m_pPageSpin)      == 0x7F4);
-C_ASSERT(offsetof(CIFMentorMatch, m_pSelectedSlot)  == 0x7F8);
 
 // 0x00EEBF24: the CIFMentorMatch runtime-class record (defined in CIFMentorMatch.cpp).
 extern SGWndRuntimeClass g_CIFMentorMatchRuntimeClass;

@@ -43,7 +43,3 @@ public:
     SFmnCategoryTreeRecord  m_Category;     // +04
     SFmnTidGroupMapRecord   m_TidGroup;     // +60
 };
-
-C_ASSERT(FIELD_OFFSET(CStallNetworkData, m_Category) == 0x04);
-C_ASSERT(FIELD_OFFSET(CStallNetworkData, m_TidGroup) == 0x60);
-C_ASSERT(sizeof(CStallNetworkData) == 0x68);

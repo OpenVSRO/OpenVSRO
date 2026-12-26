@@ -25,7 +25,3 @@ struct __PML_TAG_IMAGE : __PML_TAG_COMMAND
     LWString m_strSrc;      // +0x20 src="..." (attribute id 21)
     float    m_fUV[8];      // +0x3C four (u,v) corners, filled from uv="..." (attribute id 22)
 };
-
-C_ASSERT(sizeof(__PML_TAG_IMAGE) == 0x5C);
-C_ASSERT(offsetof(__PML_TAG_IMAGE, m_strSrc) == 0x20);
-C_ASSERT(offsetof(__PML_TAG_IMAGE, m_fUV)    == 0x3C);

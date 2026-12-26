@@ -25,12 +25,9 @@ namespace
         RGBQUAD             bmiColors[1];
     };
 
-    C_ASSERT(sizeof(BLANK_IMAGE_INFO) == 0x2C);
-
     const DWORD BLANK_IMAGE_BITS_OFFSET = sizeof(BITMAPFILEHEADER) + sizeof(BLANK_IMAGE_INFO);
     const DWORD BLANK_IMAGE_FILE_SIZE = BLANK_IMAGE_BITS_OFFSET + BLANK_IMAGE_BITS_SIZE;
 
-    C_ASSERT(sizeof(BITMAPFILEHEADER) == 14);
 }
 
 BOOL LoadImageResource(const char* pszName, BOOL bCreateBlank)

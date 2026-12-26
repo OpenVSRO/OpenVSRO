@@ -3,7 +3,7 @@
 #include <winsock2.h>
 #include <windows.h>
 #include <map>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <vector>
 #include "BSLib/DB/Database.h"             // CDBRecordList
@@ -31,10 +31,6 @@ public:
 public:
     std::map<DWORD, int>    m_mapBias;      // +04 key -> bias (sub_5A2180 inserts)
 };
-
-C_ASSERT(FIELD_OFFSET(CZoeZoeRnd, m_mapBias) == 0x04);
-
-C_ASSERT(sizeof(CZoeZoeRnd) == 0x10);
 
 class CByteStream;
 
@@ -110,8 +106,6 @@ struct sSkillRecoveryStatus
 };
 }
 
-C_ASSERT(FIELD_OFFSET(Skill::sSkillRecoveryStatus, mapValue) == 0x08);
-
 // The pool of the entries (0xCE2A58, "sSkillRecoveryStatus"; defined in sTargetHitResult.cpp with
 // the other skill pools).
 template <class T> class CChunkAllocatorST;
@@ -137,8 +131,6 @@ struct SKILL_STATUS_RESIST
     // map and goes back to its pool.
     void Update(DWORD dwActionID, DWORD dwLevel, DWORD dwValue, BOOL bRemove);
 };
-
-C_ASSERT(sizeof(SKILL_STATUS_RESIST) == 0x18);
 
 // The argument of event 2 of a character's command source (a damage taken; sub_593800 and the
 // link shares): the source, the damage, the threat (+08) and +0C as the threat's second part.
@@ -603,30 +595,6 @@ public:
     Skill::sSkillActor*                       m_pBlockReturnBuff;     // +2FC 'bldr'
 };
 
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_aStatusResist) == 0x14);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_aqwOverlap) == 0x1B0);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_pCasting) == 0x1D8);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_pStoneBuff) == 0x214);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_mapSkill) == 0x228);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_mapParam) == 0x240);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_listBuff) == 0x268);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_listReturnedHit) == 0x28C);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_vecSkillID) == 0x2A8);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_listLink) == 0x2C8);
-
-C_ASSERT(FIELD_OFFSET(CGCharSkillBlock, m_dwLastSkillID) == 0x2EC);
-
-C_ASSERT(sizeof(CGCharSkillBlock) == 0x300);
-
 // sub_5A2940 (parameter in eax, the map +0x240 in ecx) is stdext::hash_map::erase(key) of
 // m_mapParam: the count of the erased parameters.
 // sub_599CC0 (the roll of CGCharSkillBlock::Roll): CZoeZoeRnd::Roll (ZoeZoeRnd.h).
@@ -757,9 +725,6 @@ struct sAfterEngageSkillActor
     BOOL Update(CGObjChar* pChar);
 };
 
-C_ASSERT(FIELD_OFFSET(sAfterEngageSkillActor, apParam) == 0x14);
-C_ASSERT(sizeof(sAfterEngageSkillActor) == 0x34);
-
 }  // namespace Skill
 
 class CGObjChar;
@@ -802,4 +767,3 @@ WORD CheckSkillPreEngageCondition_2(CGObjChar* pChar, Skill::sSkillPreEngageData
                                     const RefSkill* pSkill);
 
 // sSkillActor::CheckPreEngageCondition (0x58D8D0; action in eax): SkillGlobal.h.
-

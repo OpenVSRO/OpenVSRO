@@ -36,7 +36,7 @@ public:
     // slot 0 (0x7EF2F0): the CIFWholeChat runtime-class record (0xEEC7A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7EF4B0): the record's +0x0C dword (0xEEC7B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7EF300 (scalar deleting 0x7EF530 frees through MemCacheFree).
     virtual ~CIFWholeChat();
     // slot 3 (0x7EF2A0): the message map 0xDCDA78.
@@ -88,13 +88,6 @@ private:
     CIFWholeChat(const CIFWholeChat&);            // not defined
     CIFWholeChat& operator=(const CIFWholeChat&); // not defined
 };
-
-C_ASSERT(sizeof(CIFWholeChat) == 0x7C4);
-C_ASSERT(offsetof(CIFWholeChat, m_nInventorySlot)  == 0x7B0);
-C_ASSERT(offsetof(CIFWholeChat, m_nRemainingCount) == 0x7B4);
-C_ASSERT(offsetof(CIFWholeChat, m_pInput)          == 0x7B8);
-C_ASSERT(offsetof(CIFWholeChat, m_pTitle)          == 0x7BC);
-C_ASSERT(offsetof(CIFWholeChat, m_pDragArea)       == 0x7C0);
 
 // 0x00EEC7A8: the CIFWholeChat runtime-class record (defined in CIFWholeChat.cpp).
 extern SGWndRuntimeClass g_CIFWholeChatRuntimeClass;

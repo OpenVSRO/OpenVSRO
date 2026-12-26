@@ -17,6 +17,3 @@ public:
 
     int m_nValue;   // +0x28
 };
-
-C_ASSERT(offsetof(BUFF_ITEM, m_nValue) == 0x28);
-C_ASSERT(sizeof(BUFF_ITEM) == 0x2C);

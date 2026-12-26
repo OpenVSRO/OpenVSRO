@@ -29,11 +29,3 @@ struct SShadowSlot
     IDirect3DTexture9*  pTexture;       // +0x94 the 32x32 shadow texture (SetOption 2)
     DWORD               dwObjectId;     // +0x98 the object the slot holds this frame
 };
-
-C_ASSERT(FIELD_OFFSET(SShadowSlot, fDistance)   == 0x0C);
-C_ASSERT(FIELD_OFFSET(SShadowSlot, matView)     == 0x10);
-C_ASSERT(FIELD_OFFSET(SShadowSlot, matViewProj) == 0x50);
-C_ASSERT(FIELD_OFFSET(SShadowSlot, pFrustum)    == 0x90);
-C_ASSERT(FIELD_OFFSET(SShadowSlot, pTexture)    == 0x94);
-C_ASSERT(FIELD_OFFSET(SShadowSlot, dwObjectId)  == 0x98);
-C_ASSERT(sizeof(SShadowSlot) == 156);

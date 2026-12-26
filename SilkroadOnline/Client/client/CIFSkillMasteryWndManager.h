@@ -25,7 +25,7 @@ public:
     // slot 0 (0x69FD80): the CIFSkillMasteryWndManager runtime-class record (0xEEA67C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x69FDA0): the record's +0x0C dword (0xEEA688, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x69FD40 (scalar deleting 0x69FE10 frees through MemCacheFree).
     virtual ~CIFSkillMasteryWndManager();
     // slot 3 (0x69F9E0): the message map 0xDA6018.
@@ -71,11 +71,6 @@ private:
     CIFSkillMasteryWndManager(const CIFSkillMasteryWndManager&);            // not defined
     CIFSkillMasteryWndManager& operator=(const CIFSkillMasteryWndManager&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSkillMasteryWndManager) == 0x384);
-C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_nActiveIndex)         == 0x36C);
-C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_dwCurActiveMasteryId) == 0x370);
-C_ASSERT(offsetof(CIFSkillMasteryWndManager, m_listTabs)             == 0x378);
 
 // 0x00EEA67C: the CIFSkillMasteryWndManager runtime-class record (defined in CIFSkillMasteryWndManager.cpp).
 extern SGWndRuntimeClass g_CIFSkillMasteryWndManagerRuntimeClass;

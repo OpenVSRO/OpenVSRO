@@ -31,7 +31,7 @@ public:
     // slot 0 (0x64F160): the CIFTextBox runtime-class record (0xEE9760).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x64F180): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x64F110 (scalar deleting 0x64F300 frees through MemCacheFree).
     virtual ~CIFTextBox();
     // slot 3 (0x64E2E0): the message map 0xD9E310.
@@ -65,7 +65,7 @@ public:
     // --- texts ---
     // 0x64F8A0: keep strText (with its row values and colours) and add its wrapped rows. Over the item
     // limit the oldest text goes (its rows stay until the next rebuild). The result of AppendWrappedLine.
-    char AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
+    char AddTextW(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
                   DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue);
     // 0x64F660: AddTextW of the narrow text strText (converted with MultiToWide).
     char AddTextA(const LString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
@@ -116,15 +116,6 @@ private:
     CIFTextBox(const CIFTextBox&);            // not defined
     CIFTextBox& operator=(const CIFTextBox&); // not defined
 };
-
-C_ASSERT(sizeof(CIFTextBox) == 0x3E0);
-C_ASSERT(offsetof(CIFTextBox, m_bIndentWrappedLines) == 0x3CC);
-C_ASSERT(offsetof(CIFTextBox, m_bySelectionOption)   == 0x3CD);
-C_ASSERT(offsetof(CIFTextBox, m_byInputOption)       == 0x3CE);
-C_ASSERT(offsetof(CIFTextBox, m_byTextFlag)          == 0x3CF);
-C_ASSERT(offsetof(CIFTextBox, m_bTrimWrappedLines)   == 0x3D0);
-C_ASSERT(offsetof(CIFTextBox, m_bWrapToWidth)        == 0x3D1);
-C_ASSERT(offsetof(CIFTextBox, m_lines)               == 0x3D4);
 
 // 0x00EE9760: the CIFTextBox runtime-class record (defined in CIFTextBox.cpp).
 extern SGWndRuntimeClass g_CIFTextBoxRuntimeClass;

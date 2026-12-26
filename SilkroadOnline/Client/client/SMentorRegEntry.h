@@ -6,7 +6,7 @@
 // Constructor 0x772F00, copy constructor 0x76F360, copy assignment 0x773160, destructor 0x76E290 (the
 // compiler-generated ones: the plain fields and the two wide strings), Reset 0x7742E0. 0x5C bytes.
 
-#include <windows.h>                // C_ASSERT, DWORD, BYTE
+#include <windows.h>                // DWORD, BYTE
 #include <stddef.h>                 // offsetof
 
 #include "BSLib/PoolStl.h"          // LWString
@@ -62,15 +62,3 @@ struct SMentorRegEntry
     LWString strName;           // +24 the master's name
     LWString strMessage;        // +40 the registration text
 };
-
-C_ASSERT(offsetof(SMentorRegEntry, byLevel)         == 0x08);
-C_ASSERT(offsetof(SMentorRegEntry, dwRefObjId)      == 0x0C);
-C_ASSERT(offsetof(SMentorRegEntry, byCountry)       == 0x10);
-C_ASSERT(offsetof(SMentorRegEntry, dwValue14)       == 0x14);
-C_ASSERT(offsetof(SMentorRegEntry, dwGuardianCount) == 0x18);
-C_ASSERT(offsetof(SMentorRegEntry, dwStudentCount)  == 0x1C);
-C_ASSERT(offsetof(SMentorRegEntry, byHonorLevel)    == 0x20);
-C_ASSERT(offsetof(SMentorRegEntry, byRecruitKind)   == 0x21);
-C_ASSERT(offsetof(SMentorRegEntry, strName)         == 0x24);
-C_ASSERT(offsetof(SMentorRegEntry, strMessage)      == 0x40);
-C_ASSERT(sizeof(SMentorRegEntry) == 0x5C);

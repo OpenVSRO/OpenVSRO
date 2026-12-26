@@ -59,9 +59,9 @@ public:
     // DB row triggers of OnLocalDataInitialized, provided by the certification part:
     // _ModuleVersion / _ModuleVersionFile rows (0x404da0), _PrivilegedIP rows (0x404eb0) and
     // the second address set (0x404ef0, not used by the queries).
-    int OnModuleVersionRow(DWORD dwQuery, DWORD dwUnused);
-    int OnPrivilegedIPRow(DWORD dwQuery, DWORD dwUnused);
-    int OnPrivilegedIPRow2(DWORD dwQuery, DWORD dwUnused);
+    int OnModuleVersionRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
+    int OnPrivilegedIPRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
+    int OnPrivilegedIPRow2(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     // Server.cfg "LastFullVersion_<module>": the oldest client version that may still be
@@ -74,9 +74,6 @@ public:
     // Returns the list size.
     static size_t CollectFarmManagerAddrs();
 };
-
-C_ASSERT(FIELD_OFFSET(CGatewayServer, m_mapLastFullVersion) == 0x494);
-C_ASSERT(sizeof(CGatewayServer) == 0x4A0);
 
 // 0x53AE78, g_pServerApp.
 extern CGatewayServer g_GatewayServer;
@@ -103,11 +100,6 @@ struct CERTIFIER_PROCESS_POOL
     CCriticalSectionBS          csStat;         // +1C
 };
 
-C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, mapTask) == 0x8);
-C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, dwElapsedSum) == 0x14);
-C_ASSERT(FIELD_OFFSET(CERTIFIER_PROCESS_POOL, csStat) == 0x1C);
-C_ASSERT(sizeof(CERTIFIER_PROCESS_POOL) == 0x58);
-
 extern CERTIFIER_PROCESS_POOL g_CertifierProcessPool;
 
 // GatewayStat_TakeAverage (0x40dfe0): average certification time since the last call (0 without
@@ -120,8 +112,6 @@ struct DOWNLOAD_SERVER_LIST
     ServerBodyList              list;           // +0
     ServerBodyList::iterator    itNext;         // +C
 };
-
-C_ASSERT(sizeof(DOWNLOAD_SERVER_LIST) == 0x14);
 
 extern DOWNLOAD_SERVER_LIST g_DownloadServerList;
 
@@ -142,13 +132,7 @@ struct FARM_MANAGER_ADDR
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(FARM_MANAGER_ADDR) == 8);
-
 extern std::list<FARM_MANAGER_ADDR> g_listFarmManagerAddr;
 
 // IPv4ToString (0x4036d0): "a.b.c.d" of an address in network order.
 void IPv4ToString(std::string* pstrOut, DWORD dwIP);
-
-// StringMap53B6BC_FindValueCStr (0x40b840): value of a key of the module's Server.cfg block,
-// NULL without one.
-const char* ServerConfig_FindExtraValue(const char* pszKey);

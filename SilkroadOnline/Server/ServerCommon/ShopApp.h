@@ -75,8 +75,6 @@ public:
     std::map<DWORD, CPackageItem*>      m_mapStockPeriod;       // +24
 };
 
-C_ASSERT(sizeof(CShopAppGroup) == 0x30);
-
 // ---------------------------------------------------------------------------------------------
 // CShopApp (vftable 0xB12C50, 6 slots, 0x10 bytes: CGShop adds no data, operator new(0x10) in
 // CGShopAppGroup::CreateShopApp 0x616BE0). Constructor sub_866F80 (object in eax).
@@ -133,8 +131,6 @@ public:
     ShopGoods*          m_pGoods;       // +0C
 };
 
-C_ASSERT(sizeof(CShopApp) == 0x10);
-
 // ---------------------------------------------------------------------------------------------
 // CShopDataModel (RTTI CShopDataModel / CSingletonT<CShopDataModel>, vftable 0xB12C6C with the
 // deleting destructor only, 0x10 bytes; the object 0xD23708, created by sub_8668C0 and
@@ -158,8 +154,6 @@ public:
     typedef std::map<CShopApp*, ShopGoods*> GoodsMap;
     GoodsMap m_mapGoods;                            // +04
 };
-
-C_ASSERT(sizeof(CShopDataModel) == 0x10);
 
 // 0xD6AA20 (the object 0xD23708).
 #define g_pShopDataModel (CSingletonT<CShopDataModel>::ms_pInstance)

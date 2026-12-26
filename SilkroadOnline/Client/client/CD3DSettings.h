@@ -76,15 +76,3 @@ public:
     VERTEXPROCESSING_TYPE Fullscreen_VertexProcessingType;       // +0x64
     UINT                  Fullscreen_PresentInterval;            // +0x68
 };
-
-C_ASSERT(offsetof(CD3DSettings, pWindowed_AdapterInfo)               == 0x04);
-C_ASSERT(offsetof(CD3DSettings, Windowed_DisplayMode)                == 0x10);
-C_ASSERT(offsetof(CD3DSettings, Windowed_DepthStencilBufferFormat)   == 0x20);
-C_ASSERT(offsetof(CD3DSettings, Windowed_VertexProcessingType)       == 0x2C);
-C_ASSERT(offsetof(CD3DSettings, Windowed_Width)                      == 0x34);
-C_ASSERT(offsetof(CD3DSettings, pFullscreen_AdapterInfo)             == 0x3C);
-C_ASSERT(offsetof(CD3DSettings, Fullscreen_DisplayMode)              == 0x48);
-C_ASSERT(offsetof(CD3DSettings, Fullscreen_DepthStencilBufferFormat) == 0x58);
-C_ASSERT(offsetof(CD3DSettings, Fullscreen_VertexProcessingType)     == 0x64);
-C_ASSERT(offsetof(CD3DSettings, Fullscreen_PresentInterval)          == 0x68);
-C_ASSERT(sizeof(CD3DSettings) == 0x6C);

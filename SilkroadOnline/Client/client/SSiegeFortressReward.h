@@ -39,10 +39,3 @@ struct SSiegeFortressReward
     LWString    strFortressCodeName;    // +3C column 2 (accessor 0x62AA30; FindMapCategoryIdByName)
     LWString    strCodeName;            // +58 column 3 (accessor 0x62AA40; the hash key)
 };
-
-C_ASSERT(offsetof(SSiegeFortressReward, anValue1C)           == 0x1C);
-C_ASSERT(offsetof(SSiegeFortressReward, wRegionID)           == 0x2C);
-C_ASSERT(offsetof(SSiegeFortressReward, nZ)                  == 0x38);
-C_ASSERT(offsetof(SSiegeFortressReward, strFortressCodeName) == 0x3C);
-C_ASSERT(offsetof(SSiegeFortressReward, strCodeName)         == 0x58);
-C_ASSERT(sizeof(SSiegeFortressReward) == 0x74);

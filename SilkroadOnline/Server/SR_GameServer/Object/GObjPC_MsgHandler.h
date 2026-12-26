@@ -140,12 +140,6 @@ struct sAbnormalStatus
     void SetIndex(BYTE byIndex);  // 0x5AA450
 };
 
-C_ASSERT(FIELD_OFFSET(sAbnormalStatus, byIndex) == 0x05);
-
-C_ASSERT(FIELD_OFFSET(sAbnormalStatus, dwCasterID) == 0x4C);
-
-C_ASSERT(sizeof(sAbnormalStatus) == 0x60);
-
 }  // namespace Skill
 
 // ---------------------------------------------------------------------------------------------
@@ -172,12 +166,6 @@ struct sGCharAbnormalStatus : public Skill::sAbnormalStatus
     BYTE            byCasterLost;   // +6C the caster died or left (no kill credit)
     BYTE            pad6D[3];       // +6D
 };
-
-C_ASSERT(FIELD_OFFSET(sGCharAbnormalStatus, byActive) == 0x60);
-
-C_ASSERT(FIELD_OFFSET(sGCharAbnormalStatus, byCasterLost) == 0x6C);
-
-C_ASSERT(sizeof(sGCharAbnormalStatus) == 0x70);
 
 class CGObjPC;
 
@@ -253,7 +241,7 @@ class CInstanceQuest;
 // and the two quest data values.
 struct PC_QUEST_DATA_HEAD
 {
-    BYTE            ab00[0x0D];     // +00
+    BYTE            ab00[3 * sizeof(void*) + 1]; // +00
     CInstanceQuest* pRecord;        // +0D
     __int64         nQuestData1;    // +11
     __int64         nQuestData2;    // +19
@@ -262,8 +250,6 @@ struct PC_QUEST_DATA_HEAD
     void StoreQuestData();
 };
 #pragma pack(pop)
-
-C_ASSERT(sizeof(PC_QUEST_DATA_HEAD) == 0x21);
 
 // ---------------------------------------------------------------------------------------------
 // GObjPC_NPCTalk.cpp (part 41); CGObjPC::TerminateMenuReq (sub_5107C0) is declared in
@@ -415,4 +401,3 @@ struct TrainingCampMember;
 
 // sub_5DD3F0 / sub_5DD490 (a jump to sub_5DD3F0): TrainingCampMember::IsPastFirstDay
 // (TrainingCampCommon.h), the member may be kicked / may leave.
-

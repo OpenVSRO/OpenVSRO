@@ -96,9 +96,10 @@ public:
     // of the spawn kind), the place, the angle, the spawn kind byte, the character data
     // (CharData*; NULL: a COS record is made here) and the home radius of the tactics. NULL on
     // failure.
-    virtual void* SpawnObject(DWORD dwWorldRegion, int nOwner, const BYTE* pRefObj, int nArg6,
-                              int nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
-                              int nArg11, float f3);                                // 6
+    virtual void* SpawnObject(DWORD dwWorldRegion, INT_PTR nOwner, const BYTE* pRefObj,
+                              INT_PTR nArg6,
+                              INT_PTR nAI, GOBJ_PLACE* pPlace, float fAngle, DWORD dwFlags,
+                              INT_PTR nArg11, float f3);                                // 6
     // CGameWorld::vf07 (0x5EBF30; slots 7 and 8 are this one body, used by SpawnObject for the
     // TypeIDs 1-2-5 / 1-2-4): the NPC of the character data (*ppData) at the place; NULL
     // (asserted) without data. The other arguments are not used.
@@ -112,9 +113,9 @@ public:
     virtual void SetWorldMap(CWorldMap* pMap);                                      // 9
     // CGameWorld::vf10 (0x5EB7E0): dispatches by the kind to slots 11 / 12 (CGameWorld_Siege
     // also 55 .. 58).
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
-    virtual int Slot11(const WORD* pwWorldID, DWORD dwArg1, DWORD dwArg2);                  // 11
-    virtual int Slot12(const WORD* pwWorldID, DWORD dwArg1, DWORD dwArg2);                  // 12
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
+    virtual int Slot11(const WORD* pwWorldID, DWORD_PTR dwArg1, DWORD_PTR dwArg2);  // 11
+    virtual int Slot12(const WORD* pwWorldID, DWORD_PTR dwArg1, DWORD_PTR dwArg2);  // 12
     // CGameWorld::vf13 (0x5EB830): a layer (from the free list; when it is empty, with
     // WorldMaxCount the first empty slot >= 1 gets a new pool layer, else a new pool layer) is
     // set up (its slot 4) and put into slot wLayerID. *pbyResult: 1, 8 for layer 0
@@ -186,7 +187,7 @@ public:
     virtual BOOL GetReturnPoint(CGObjPC* pPC, WORD* pwWorld, WORD* pwRegion, 
                                 Vector3* pPos);                                       // 36
     virtual int Slot37();                                                           // 37
-    virtual void Slot38(DWORD dwArg);                                                  // 38
+    virtual void Slot38(DWORD_PTR dwArg);                                                  // 38
     virtual int Slot39();                                                           // 39
     virtual int Slot40();                                                           // 40
     virtual int Slot41();                                                           // 41
@@ -275,18 +276,6 @@ public:
     std::map<DWORD, CRegion*>* GetRegionMap();              // rewrite helper (RegionMap*)
 };
 
-C_ASSERT(FIELD_OFFSET(CGameWorld, m_vecLayer) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CGameWorld, m_listLayer) == 0x1C);
-
-C_ASSERT(FIELD_OFFSET(CGameWorld, m_vecStartPos) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(CGameWorld, m_mapVariable) == 0x40);
-
-C_ASSERT(FIELD_OFFSET(CGameWorld, m_pController) == 0x38);
-
-C_ASSERT(sizeof(CGameWorld) == 0x4C);
-
 // ---------------------------------------------------------------------------------------------
 // CGameWorld_Default (vftable 0xAFFE54, 55 slots; ctor 0x5F0A20: the base and the vftable;
 // deleting slot 0 0x5F0A80, dtor sub_5F0AA0 only the base destructor; so 0x4C bytes): the
@@ -302,8 +291,6 @@ public:
     virtual void Update() {}                                                        // 16
 };
 
-C_ASSERT(sizeof(CGameWorld_Default) == 0x4C);
-
 // ---------------------------------------------------------------------------------------------
 // The handlers the battle arena world adds (0x24 bytes each: the CEVENTHandler base and the
 // vftable).
@@ -313,8 +300,7 @@ C_ASSERT(sizeof(CGameWorld_Default) == 0x4C);
     {                                                                                       \
     public:                                                                                 \
         virtual int Handle(CGameEventArg* pArg);                                            \
-    };                                                                                      \
-    C_ASSERT(sizeof(Name) == 0x24);
+    };
 
 namespace BATTLE_ARENA_EVENT_HANDLERS
 {
@@ -353,10 +339,8 @@ public:
 
     // Slot 10 (sub_5EE6B0, the folded body of CGameWorld_RocTop::Slot10): the world ID must be
     // the reference's (asserted otherwise, 0). eax: the reference.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
 };
-
-C_ASSERT(sizeof(CGameWorld_Chins) == 0x4C);
 
 // ---------------------------------------------------------------------------------------------
 // CGameWorld_BattleArena (vftable 0xAFF6F4, 55 slots; ctor 0x5EE4A0 = the base and the vftable,
@@ -371,7 +355,7 @@ public:
 
     // Slot 10 (sub_5EE6B0, the folded body of CGameWorld_RocTop::Slot10): the world ID must be
     // the reference's (asserted otherwise, 0). eax: the reference.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
     // CGameWorld_BattleArena::vf13 (0x5EE6D0): CGameWorld::CreateLayer; when the battle arena
     // manager (asserted) knows the world (BattleArena_HasGameWorld 1) the new layer gets the
     // handlers OnUpdate_OnPlayStarted and OnUpdate_Arena (kind 2, event 19). Without a layer
@@ -391,8 +375,6 @@ public:
     // the base's 0 (0x559C70).
     virtual BOOL Slot30() { return 1; }                                             // 30
 };
-
-C_ASSERT(sizeof(CGameWorld_BattleArena) == 0x4C);
 
 // ---------------------------------------------------------------------------------------------
 // The handlers the flag world adds (0x24 bytes each: the CEVENTHandler base and the vftable,
@@ -433,7 +415,7 @@ public:
 
     // Slot 10 (sub_5EE6B0, the folded body of CGameWorld_RocTop::Slot10): the world ID must be
     // the reference's (asserted otherwise, 0). eax: the reference.
-    virtual int Slot10(const WORD* pwWorldID, WORD wKind, DWORD dwArg1, DWORD dwArg2);      // 10
+    virtual INT_PTR Slot10(const WORD* pwWorldID, WORD wKind, DWORD_PTR dwArg1, DWORD dwArg2); // 10
     // CGameWorld_Flag::vf13 (0x5F14D0): CGameWorld::CreateLayer; a new layer gets the handlers
     // OnUpdate_InitialSpawn, OnUpdate_OnPlayStarted and OnUpdate_FlagChecker (kind 2, event
     // 19). eax: the layer.
@@ -453,5 +435,3 @@ public:
     DWORD               m_dw4C;             // +4C
     DWORD               m_dw50;             // +50
 };
-
-C_ASSERT(sizeof(CGameWorld_Flag) == 0x54);

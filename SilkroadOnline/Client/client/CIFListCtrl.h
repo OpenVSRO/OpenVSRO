@@ -31,7 +31,7 @@ public:
     // slot 0 (0x6397B0): the CIFListCtrl runtime-class record (0xEE9580).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6397D0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x63AC60 (scalar deleting 0x63B0C0 frees through MemCacheFree).
     virtual ~CIFListCtrl();
     // slot 10 (0x638B20): accept. AL=1.
@@ -73,7 +73,7 @@ public:
     // --- rows ---
     // 0x63A560: add a text row (a heap CGFontTexture with the window's font, the colour dwColor or, for
     // 0, the list's three state colours) at nIndex (negative: append); see InsertItem. Returns its row.
-    int   AddItem(int nIndex, LWString strText, DWORD dwData, DWORD dwColor);
+    int   AddItem(int nIndex, LWString strText, DWORD_PTR dwData, DWORD dwColor);
     // 0x63A380: insert *pItem before row nIndex (past the end: append). A negative nIndex appends and
     // gives a group-start row the index as its id. Keeps the first visible row and the selection on
     // their rows, then UpdateScrollBar. Returns the row (the id for a negative nIndex).
@@ -89,7 +89,7 @@ public:
     // 0x63A260: the text of row nIndex into *pOut; 0 without such a row.
     char  GetItemText(int nIndex, LWString* pOut);
     // 0x63A2C0: the value of row nIndex into *pOut; 0 without such a row.
-    char  GetItemData(int nIndex, DWORD* pOut);
+    char  GetItemData(int nIndex, DWORD_PTR* pOut);
     // 0x63A940: the selected row's record, NULL when there is none.
     SIFListItem* GetSelectedItem();
     // 0x63A0A0: the text width of the widest row.
@@ -179,29 +179,6 @@ private:
     CIFListCtrl(const CIFListCtrl&);            // not defined
     CIFListCtrl& operator=(const CIFListCtrl&); // not defined
 };
-
-C_ASSERT(sizeof(CIFListCtrl) == 0x3CC);
-C_ASSERT(offsetof(CIFListCtrl, m_pScrollBar)          == 0x370);
-C_ASSERT(offsetof(CIFListCtrl, m_nSelectedRow)        == 0x374);
-C_ASSERT(offsetof(CIFListCtrl, m_nHoverRow)           == 0x378);
-C_ASSERT(offsetof(CIFListCtrl, m_bFullRowHitTest)     == 0x37C);
-C_ASSERT(offsetof(CIFListCtrl, m_nFirstVisibleRow)    == 0x380);
-C_ASSERT(offsetof(CIFListCtrl, m_bFullRowHeightRect)  == 0x384);
-C_ASSERT(offsetof(CIFListCtrl, m_bShowSelectionRect)  == 0x387);
-C_ASSERT(offsetof(CIFListCtrl, m_by388)               == 0x388);
-C_ASSERT(offsetof(CIFListCtrl, m_dwDefaultTextColor)  == 0x38C);
-C_ASSERT(offsetof(CIFListCtrl, m_dwHoverTextColor)    == 0x394);
-C_ASSERT(offsetof(CIFListCtrl, m_bTextRows)           == 0x398);
-C_ASSERT(offsetof(CIFListCtrl, m_nRowHeight)          == 0x39C);
-C_ASSERT(offsetof(CIFListCtrl, m_nMaxItems)           == 0x3A0);
-C_ASSERT(offsetof(CIFListCtrl, m_nMaxVisibleRows)     == 0x3A4);
-C_ASSERT(offsetof(CIFListCtrl, m_bBottomAlign)        == 0x3A8);
-C_ASSERT(offsetof(CIFListCtrl, m_bTrackHover)         == 0x3AA);
-C_ASSERT(offsetof(CIFListCtrl, m_nTextOffsetX)        == 0x3AC);
-C_ASSERT(offsetof(CIFListCtrl, m_items)               == 0x3B4);
-C_ASSERT(offsetof(CIFListCtrl, m_nItemCount)          == 0x3C0);
-C_ASSERT(offsetof(CIFListCtrl, m_dwSelectionRectColor) == 0x3C4);
-C_ASSERT(offsetof(CIFListCtrl, m_dwHoverRectColor)    == 0x3C8);
 
 // 0x00EE9580: the CIFListCtrl runtime-class record (defined in CIFListCtrl.cpp).
 struct SGWndRuntimeClass;

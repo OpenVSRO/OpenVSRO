@@ -11,7 +11,7 @@ SGWndRuntimeClass g_CIFChatBubbleWindowRuntimeClass("CIFChatBubbleWindow", CIFCh
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifchatbubblewindow.txt";
+    const char* const s_szCIFChatBubbleWindowLayout = "resinfo\\ifchatbubblewindow.txt";
     const DWORD TEXT_COLOR_WHITE = 0xFFFFFFFF;
 }
 
@@ -52,15 +52,15 @@ void* CIFChatBubbleWindow::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7765E0): the dword at record+0x0C.
-int CIFChatBubbleWindow::GetClassMetadataValue()
+INT_PTR CIFChatBubbleWindow::GetClassMetadataValue()
 {
-    return (int)g_CIFChatBubbleWindowRuntimeClass.pParent;
+    return (INT_PTR)g_CIFChatBubbleWindowRuntimeClass.pParent;
 }
 
 // slot 10 (0x776740)
 char CIFChatBubbleWindow::OnCreate(int nParam)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFChatBubbleWindowLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     SetPrimaryTextureName(LString("interface\\conversation\\chatbubblewindow.ddj"), 0, 0);
     m_pText  = static_cast<CIFTextBox*>(m_resource.FindValueByKey(CONTROL_TEXT, true));

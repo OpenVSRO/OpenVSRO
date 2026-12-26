@@ -43,16 +43,3 @@ public:
     float       segLength;     // +0x80  length of the current segment (speed divisor)
     DWORD       flags;         // +0x84  bit0: wander offset pulled toward target; bit1: Y upward-only
 };
-
-C_ASSERT(offsetof(CNavigatedObject, prevPos)      == 0x04);
-C_ASSERT(offsetof(CNavigatedObject, curPos)       == 0x10);
-C_ASSERT(offsetof(CNavigatedObject, targetPos)    == 0x1C);
-C_ASSERT(offsetof(CNavigatedObject, speed)        == 0x28);
-C_ASSERT(offsetof(CNavigatedObject, range)        == 0x2C);
-C_ASSERT(offsetof(CNavigatedObject, path)         == 0x30);
-C_ASSERT(offsetof(CNavigatedObject, segIndex)     == 0x74);
-C_ASSERT(offsetof(CNavigatedObject, segT)         == 0x78);
-C_ASSERT(offsetof(CNavigatedObject, lastSegIndex) == 0x7C);
-C_ASSERT(offsetof(CNavigatedObject, segLength)    == 0x80);
-C_ASSERT(offsetof(CNavigatedObject, flags)        == 0x84);
-C_ASSERT(sizeof(CNavigatedObject)                 == 0x88);

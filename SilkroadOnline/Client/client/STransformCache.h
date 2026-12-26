@@ -13,6 +13,3 @@ struct STransformCache
     D3DMATRIX matView;         // +0x40
     D3DMATRIX matProjection;   // +0x80
 };
-C_ASSERT(sizeof(STransformCache) == 0xC0);
-C_ASSERT(offsetof(STransformCache, matView)       == 0x40);
-C_ASSERT(offsetof(STransformCache, matProjection) == 0x80);

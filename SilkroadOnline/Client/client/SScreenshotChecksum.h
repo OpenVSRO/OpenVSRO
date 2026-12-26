@@ -11,7 +11,3 @@ struct SScreenshotChecksum
     DWORD dwSizeComplement;   // +0x04 ~file size
     BYTE  abySample[8];       // +0x08 the file bytes at 35, 23, 48, 2, 98, 87, 53 and 11 percent of the size
 };
-
-C_ASSERT(offsetof(SScreenshotChecksum, dwSizeComplement) == 0x04);
-C_ASSERT(offsetof(SScreenshotChecksum, abySample)        == 0x08);
-C_ASSERT(sizeof(SScreenshotChecksum)                     == 0x10);

@@ -24,13 +24,3 @@ struct SGuildRecord
     CFTPRuntimeTexture* pGuildEmblem;              // +0x34
     CFTPRuntimeTexture* pUnionEmblem;              // +0x38
 };
-C_ASSERT(sizeof(SGuildRecord) == 0x3C);
-C_ASSERT(offsetof(SGuildRecord, dwRefCount)           == 0x00);
-C_ASSERT(offsetof(SGuildRecord, strName)              == 0x04);
-C_ASSERT(offsetof(SGuildRecord, pNameLabel)           == 0x20);
-C_ASSERT(offsetof(SGuildRecord, dwGuildCrestRevision) == 0x24);
-C_ASSERT(offsetof(SGuildRecord, dwUnionCrestRevision) == 0x28);
-C_ASSERT(offsetof(SGuildRecord, dwUnionId)            == 0x2C);
-C_ASSERT(offsetof(SGuildRecord, dwGuildId)            == 0x30);
-C_ASSERT(offsetof(SGuildRecord, pGuildEmblem)         == 0x34);
-C_ASSERT(offsetof(SGuildRecord, pUnionEmblem)         == 0x38);

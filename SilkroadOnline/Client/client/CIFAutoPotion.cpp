@@ -37,7 +37,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifautopotion.txt";
+    const char* const s_szCIFAutoPotionLayout = "resinfo\\ifautopotion.txt";
 
     const int   COMBO_VISIBLE_ROWS  = 4;
     const float DELAY_DIVISOR       = 1000.0f;    // the delay is shown in seconds, one decimal
@@ -123,9 +123,9 @@ void* CIFAutoPotion::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7417E0): the dword at record+0x0C (0xEEB978).
-int CIFAutoPotion::GetClassMetadataValue()
+INT_PTR CIFAutoPotion::GetClassMetadataValue()
 {
-    return (int)g_CIFAutoPotionRuntimeClass.pParent;
+    return (INT_PTR)g_CIFAutoPotionRuntimeClass.pParent;
 }
 
 // slot 3 (0x741310)
@@ -146,7 +146,7 @@ char CIFAutoPotion::CloseWindow()
 char CIFAutoPotion::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFAutoPotionLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("AbnormalSlot"), this);
     m_resource.CreateControlsFromLayout(LString("PotionDelaySlot"), this);

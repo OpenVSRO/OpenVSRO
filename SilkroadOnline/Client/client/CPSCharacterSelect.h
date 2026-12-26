@@ -112,7 +112,7 @@ public:
     // slot 0 (0x860800): return the CPSCharacterSelect runtime-class record (0x00EED914).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x860810): return the record's +0x0C dword (0x00EED920, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0x8606C0 (the models, the map, the vectors, then the base); scalar
     // deleting thunk 0x860930 frees through MemCacheFree.
     virtual ~CPSCharacterSelect();
@@ -139,7 +139,7 @@ public:
     virtual char DispatchInputTree(MSG* pMsg);
 
     // CAnimationCallback slot 0 (0x8548A0): 0.
-    virtual int OnAnimationEvent(int nParam1, int nParam2, int nParam3);
+    virtual int OnAnimationEvent(int nParam1, INT_PTR nParam2, int nParam3);
 
 public:
 #ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
@@ -313,21 +313,3 @@ private:
 
 // 0x00EED914: the CPSCharacterSelect runtime-class record (defined in CPSCharacterSelect.cpp).
 extern SGWndRuntimeClass g_CPSCharacterSelectRuntimeClass;
-
-C_ASSERT(sizeof(CPSCharacterSelect::SCameraKey)     == 0x20);
-C_ASSERT(sizeof(CPSCharacterSelect::SSlotPlacement) == 0x10);
-C_ASSERT(offsetof(CPSCharacterSelect, m_adwReserved110)  == 0x110);
-C_ASSERT(offsetof(CPSCharacterSelect, m_bRaceClicked)    == 0x118);
-C_ASSERT(offsetof(CPSCharacterSelect, m_bListReceived)   == 0x11C);
-C_ASSERT(offsetof(CPSCharacterSelect, m_fMinuteTimer)    == 0x120);
-C_ASSERT(offsetof(CPSCharacterSelect, m_byCharacterCount)== 0x12C);
-C_ASSERT(offsetof(CPSCharacterSelect, m_bySelectAction)  == 0x12F);
-C_ASSERT(offsetof(CPSCharacterSelect, m_vecSorted)       == 0x130);
-C_ASSERT(offsetof(CPSCharacterSelect, m_vecCharacters)   == 0x140);
-C_ASSERT(offsetof(CPSCharacterSelect, m_mapSortKeys)     == 0x150);
-C_ASSERT(offsetof(CPSCharacterSelect, m_nRenameReason)   == 0x15C);
-C_ASSERT(offsetof(CPSCharacterSelect, m_aIdols)          == 0x160);
-C_ASSERT(offsetof(CPSCharacterSelect, m_box)             == 0x1F0);
-C_ASSERT(offsetof(CPSCharacterSelect, m_bLizardPlaying)  == 0x220);
-C_ASSERT(offsetof(CPSCharacterSelect, m_apRaceWnd)       == 0x228);
-C_ASSERT(sizeof(CPSCharacterSelect)                      == 0x230);

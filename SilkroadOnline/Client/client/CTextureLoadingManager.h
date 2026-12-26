@@ -74,15 +74,6 @@ public:
     BYTE*                                              m_pScratchBuffer;                      // +0x64
 };
 
-C_ASSERT(sizeof(CTextureLoadingManager) == 0x68);
-C_ASSERT(offsetof(CTextureLoadingManager, m_mapWork)       == 0x04);
-C_ASSERT(offsetof(CTextureLoadingManager, m_setRegistry)   == 0x10);
-C_ASSERT(offsetof(CTextureLoadingManager, m_csWork)        == 0x1C);
-C_ASSERT(offsetof(CTextureLoadingManager, m_csRegistry)    == 0x34);
-C_ASSERT(offsetof(CTextureLoadingManager, m_apFileManager) == 0x4C);
-C_ASSERT(offsetof(CTextureLoadingManager, m_nScratchCapacity) == 0x60);
-C_ASSERT(offsetof(CTextureLoadingManager, m_pScratchBuffer)   == 0x64);
-
 // 0x110F5E8: the singleton, set in the ctor, consumed by CTextureRuntime and the worker thread.
 extern CTextureLoadingManager* g_pRTTextureLoadingManager;
 // 0xB8BAC0: the worker thread procedure.

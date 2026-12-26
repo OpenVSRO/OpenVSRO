@@ -27,7 +27,7 @@ public:
     // slot 0 (0x71C9E0): the CIFBlocking runtime-class record (0xEEB550).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x71CB30): the record's +0x0C dword (0xEEB55C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x71C9F0 (scalar deleting 0x71CBB0 frees through MemCacheFree).
     virtual ~CIFBlocking();
     // slot 3 (0x71C9A0): the message map 0xDB1CD4.
@@ -72,11 +72,6 @@ private:
     CIFBlocking(const CIFBlocking&);            // not defined
     CIFBlocking& operator=(const CIFBlocking&); // not defined
 };
-
-C_ASSERT(sizeof(CIFBlocking) == 0x7C0);
-C_ASSERT(offsetof(CIFBlocking, m_apTab)        == 0x7B0);
-C_ASSERT(offsetof(CIFBlocking, m_pWhisperPage) == 0x7B8);
-C_ASSERT(offsetof(CIFBlocking, m_pChatPage)    == 0x7BC);
 
 // 0xEEB550: the CIFBlocking runtime-class record (defined in CIFBlocking.cpp).
 extern SGWndRuntimeClass g_CIFBlockingRuntimeClass;

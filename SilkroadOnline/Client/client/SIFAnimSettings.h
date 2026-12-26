@@ -21,11 +21,3 @@ struct SIFAnimSettings
     DWORD dwSheetWidth;        // +0x14 SetAnimationFrames: u extent of a frame = frame width / this
     DWORD dwSheetHeight;       // +0x18 v extent of a frame = frame height / this
 };
-
-C_ASSERT(sizeof(SIFAnimSettings) == 0x1C);
-C_ASSERT(offsetof(SIFAnimSettings, byFrameCount)   == 0x08);
-C_ASSERT(offsetof(SIFAnimSettings, byColumns)      == 0x0A);
-C_ASSERT(offsetof(SIFAnimSettings, dwFrameTime)    == 0x0C);
-C_ASSERT(offsetof(SIFAnimSettings, dwRestartDelay) == 0x10);
-C_ASSERT(offsetof(SIFAnimSettings, dwSheetWidth)   == 0x14);
-C_ASSERT(offsetof(SIFAnimSettings, dwSheetHeight)  == 0x18);

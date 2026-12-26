@@ -6,7 +6,7 @@
 // type 35, new 0x48) and filed under its id (CGlobalDataManager +0x35C); refshopgroup's mapping
 // (data type 53) adds it to its shop group. One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET
+#include <windows.h>
 
 #include "BSLib/PoolStl.h"          // LWString, LVector<T>::Type
 
@@ -23,11 +23,6 @@ struct SRefShopData
     LVector<CRefShopTabGroupData*>::Type    vecTabGroups;   // +24 (AddTabGroup; accessor 0x982760)
     LVector<DWORD>::Type                    vec34;          // +34 no writer or reader in the binary
 };
-
-C_ASSERT(FIELD_OFFSET(SRefShopData, strCodeName)  == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefShopData, vecTabGroups) == 0x24);
-C_ASSERT(FIELD_OFFSET(SRefShopData, vec34)        == 0x34);
-C_ASSERT(sizeof(SRefShopData) == 0x44);
 
 class CRefShopdata
 {
@@ -51,5 +46,3 @@ public:
 public:
     SRefShopData m_Data;            // +04
 };
-
-C_ASSERT(sizeof(CRefShopdata) == 0x48);

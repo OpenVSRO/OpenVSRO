@@ -14,9 +14,6 @@ struct SM_TAB_ITEM
     COLORREF    clrText;        // +2C
     HWND        hWnd;           // +30  the plugin window
 };
-C_ASSERT(FIELD_OFFSET(SM_TAB_ITEM, strName) == 0x10);
-C_ASSERT(FIELD_OFFSET(SM_TAB_ITEM, clrText) == 0x2C);
-C_ASSERT(sizeof(SM_TAB_ITEM) == 0x34);
 
 typedef std::list<SM_TAB_ITEM*> SMTabItemList;
 

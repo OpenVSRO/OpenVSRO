@@ -32,10 +32,6 @@ struct STORAGE_UPDATE_LIST
     __int64     anValue[16];    // +08
 };
 
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE_LIST, anValue) == 0x08);
-
-C_ASSERT(sizeof(STORAGE_UPDATE_LIST) == 0x88);
-
 // The description of an inventory / storage operation (0x138 bytes) that the AQ storage jobs
 // (AQ_StorageUpdater, AQ_SlotUpdater, AQ_ItemXChanger, ...) and CGObjPC keep and copy
 // (0x42CBF0 is the operator=, 0x42DAB0 the copy constructor; both member-wise). Operation
@@ -69,10 +65,10 @@ struct STORAGE_UPDATE
     CGObjPC*            m_pPC2;         // +2C
     DWORD               m_dw30;         // +30
     DWORD               m_dwOwnerID;    // +34
-    DWORD               m_adwParam[6];  // +38
+    DWORD_PTR           m_adwParam[6];  // +38
     __int64             m_nValue;       // +50
     __int64             m_nItemSerial;  // +58
-    DWORD               m_dwPackageOrder; // +60
+    DWORD_PTR           m_dwPackageOrder; // +60
     std::vector<BYTE>   m_vec64;        // +64
     std::vector<DWORD>  m_vec74;        // +74
     STORAGE_UPDATE_LIST m_List;         // +88
@@ -93,24 +89,6 @@ struct STORAGE_UPDATE
     // request form. An unknown operation is asserted.
     void Write(CMsg* pMsg, int nMode);
 };
-
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE, m_vecSub) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE, m_pPC) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE, m_nValue) == 0x50);
-
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE, m_vec64) == 0x64);
-
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE, m_vec74) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE, m_List) == 0x88);
-
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE, m_dwGuildID) == 0x110);
-
-C_ASSERT(FIELD_OFFSET(STORAGE_UPDATE, m_str11C) == 0x11C);
-
-C_ASSERT(sizeof(STORAGE_UPDATE) == 0x138);
 
 class CMsg;
 
@@ -151,8 +129,6 @@ private:
 public:
     ItemVector  m_vecItems;     // +00
 };
-
-C_ASSERT(sizeof(CBuyBackList) == 0x10);
 
 // ---------------------------------------------------------------------------------------------
 // Provided by the item part (0x846280 is not in GS7)
@@ -256,7 +232,3 @@ public:
 public:
     void*   m_pSource;      // +14 the packet / buffer object
 };
-
-C_ASSERT(FIELD_OFFSET(CMsgStream, m_pSource) == 0x14);
-
-C_ASSERT(sizeof(CMsgStream) == 0x18);

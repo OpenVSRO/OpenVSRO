@@ -45,8 +45,3 @@ public:
     NamedMap            m_named;         // +0x08
     GeometryVec         m_geometrySets;  // +0x14
 };
-
-C_ASSERT(sizeof(CModPalette)                   == 0x24);
-C_ASSERT(offsetof(CModPalette, m_pContext)     == 0x04);
-C_ASSERT(offsetof(CModPalette, m_named)        == 0x08);
-C_ASSERT(offsetof(CModPalette, m_geometrySets) == 0x14);

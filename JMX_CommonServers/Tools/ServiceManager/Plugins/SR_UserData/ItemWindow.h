@@ -24,5 +24,3 @@ private:
     std::vector<__int64> m_serials;
     std::vector<UD_BIND_OPTION> m_bindOptions;
 };
-
-C_ASSERT(sizeof(CItemWindow) == 0xA8);

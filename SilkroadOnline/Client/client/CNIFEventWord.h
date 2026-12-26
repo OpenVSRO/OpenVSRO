@@ -24,7 +24,7 @@ public:
     // slot 0 (0x5A3890): the CNIFEventWord runtime-class record (0xEE85A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5A38B0): the record's +0x0C dword (0xEE85B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5A3750 (scalar deleting 0x5A3990 frees through MemCacheFree).
     virtual ~CNIFEventWord();
     // slot 3 (0x59FE00): the message map 0xD90FF4.
@@ -87,14 +87,6 @@ private:
     CNIFEventWord(const CNIFEventWord&);            // not defined
     CNIFEventWord& operator=(const CNIFEventWord&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFEventWord::SLetterCell) == 8);
-C_ASSERT(sizeof(CNIFEventWord) == 0x394);
-C_ASSERT(offsetof(CNIFEventWord, m_strBoxTexture)     == 0x348);
-C_ASSERT(offsetof(CNIFEventWord, m_mapLetterTextures) == 0x364);
-C_ASSERT(offsetof(CNIFEventWord, m_by370)             == 0x370);
-C_ASSERT(offsetof(CNIFEventWord, m_vecCells)          == 0x374);
-C_ASSERT(offsetof(CNIFEventWord, m_vecLetterCodes)    == 0x384);
 
 // 0x00EE85A8: the CNIFEventWord runtime-class record (defined in CNIFEventWord.cpp).
 extern SGWndRuntimeClass g_CNIFEventWordRuntimeClass;

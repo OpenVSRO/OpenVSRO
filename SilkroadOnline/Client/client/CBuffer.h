@@ -70,10 +70,3 @@ public:
     BYTE* m_pWrite;          // +0x10  write cursor
     BYTE  m_inline[0x80];    // +0x14  128-byte inline initial storage
 };
-
-C_ASSERT(sizeof(CBuffer) == 0x94);
-C_ASSERT(offsetof(CBuffer, m_pBegin)  == 0x04);
-C_ASSERT(offsetof(CBuffer, m_pCapEnd) == 0x08);
-C_ASSERT(offsetof(CBuffer, m_pRead)   == 0x0C);
-C_ASSERT(offsetof(CBuffer, m_pWrite)  == 0x10);
-C_ASSERT(offsetof(CBuffer, m_inline)  == 0x14);

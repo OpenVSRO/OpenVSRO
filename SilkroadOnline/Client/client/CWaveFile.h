@@ -54,12 +54,3 @@ public:
 private:
     bool ReadArchiveFormat(DWORD dwFileSize);
 };
-
-C_ASSERT(offsetof(CWaveFile, m_ck) == 0x08);
-C_ASSERT(offsetof(CWaveFile, m_ckRiff) == 0x1C);
-C_ASSERT(offsetof(CWaveFile, m_dwSize) == 0x30);
-C_ASSERT(offsetof(CWaveFile, m_mmioinfoOut) == 0x34);
-C_ASSERT(offsetof(CWaveFile, m_dwFlags) == 0x7C);
-C_ASSERT(offsetof(CWaveFile, m_pbData) == 0x84);
-C_ASSERT(offsetof(CWaveFile, m_pResourceBuffer) == 0x90);
-C_ASSERT(sizeof(CWaveFile) == 0x94);

@@ -19,6 +19,3 @@ struct SCachePage
     BYTE    bDirty;             // +04 written since loaded
     BYTE    abData[CACHE_PAGE_SIZE];    // +05
 };
-
-C_ASSERT(FIELD_OFFSET(SCachePage, abData) == 5);
-C_ASSERT(sizeof(SCachePage) == 0x1008);

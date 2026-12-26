@@ -215,9 +215,9 @@ void* CNIFUnderMenuBar::GetClassMetadataAddress()
 }
 
 // slot 1 (0x60AEC0): the dword at record+0x0C (0xEE92E4).
-int CNIFUnderMenuBar::GetClassMetadataValue()
+INT_PTR CNIFUnderMenuBar::GetClassMetadataValue()
 {
-    return (int)g_CNIFUnderMenuBarRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFUnderMenuBarRuntimeClass.pParent;
 }
 
 // slot 3 (0x60A590)
@@ -283,7 +283,7 @@ void CNIFUnderMenuBar::UpdateChildrenAndOrder()
 }
 
 // slot 26 (0x60C1B0)
-void CNIFUnderMenuBar::OnDragEnd(int nParam)
+void CNIFUnderMenuBar::OnDragEnd(INT_PTR nParam)
 {
     if ( !m_bClearOnDragEnd )
     {
@@ -300,7 +300,7 @@ void CNIFUnderMenuBar::OnDragEnd(int nParam)
 }
 
 // slot 28 (0x60E950)
-char CNIFUnderMenuBar::DefaultReject(CGWnd* pSource, int nTarget, int /*nDepth*/)
+char CNIFUnderMenuBar::DefaultReject(CGWnd* pSource, INT_PTR nTarget, int /*nDepth*/)
 {
     CIFSlotWithHelp* pFrom = static_cast<CIFSlotWithHelp*>(pSource);
     CIFSlotWithHelp* pTo = reinterpret_cast<CIFSlotWithHelp*>(nTarget);

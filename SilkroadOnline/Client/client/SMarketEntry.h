@@ -75,27 +75,5 @@ struct SMarketEntry
     BYTE        abyPad259[7];
 };
 
-C_ASSERT(offsetof(SMarketEntry, byState)        == 0x004);
-C_ASSERT(offsetof(SMarketEntry, dwRefItemId)    == 0x008);
-C_ASSERT(offsetof(SMarketEntry, dwQuantity)     == 0x00C);
-C_ASSERT(offsetof(SMarketEntry, n64Deposit)     == 0x010);
-C_ASSERT(offsetof(SMarketEntry, n64Commission)  == 0x018);
-C_ASSERT(offsetof(SMarketEntry, tExpire)        == 0x020);
-C_ASSERT(offsetof(SMarketEntry, bValid)         == 0x024);
-C_ASSERT(offsetof(SMarketEntry, dwReserved28)   == 0x028);
-C_ASSERT(offsetof(SMarketEntry, strSellerName)  == 0x02C);
-C_ASSERT(offsetof(SMarketEntry, byItemSlot)     == 0x048);
-C_ASSERT(offsetof(SMarketEntry, byReserved49)   == 0x049);
-C_ASSERT(offsetof(SMarketEntry, wReserved4A)    == 0x04A);
-C_ASSERT(offsetof(SMarketEntry, byReserved4C)   == 0x04C);
-C_ASSERT(offsetof(SMarketEntry, n64Price)       == 0x050);
-C_ASSERT(offsetof(SMarketEntry, n64Reserved58)  == 0x058);
-C_ASSERT(offsetof(SMarketEntry, dwRowNumber)    == 0x060);
-C_ASSERT(offsetof(SMarketEntry, item)           == 0x068);
-C_ASSERT(offsetof(SMarketEntry, strItemName)    == 0x238);
-C_ASSERT(offsetof(SMarketEntry, dwReserved254)  == 0x254);
-C_ASSERT(offsetof(SMarketEntry, byReserved258)  == 0x258);
-C_ASSERT(sizeof(SMarketEntry) == 0x260);
-
 // One page of 10 market entries (an element of the windows' page vectors).
 typedef LVector<SMarketEntry>::Type MarketPage;

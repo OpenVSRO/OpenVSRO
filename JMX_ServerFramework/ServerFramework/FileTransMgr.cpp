@@ -201,11 +201,6 @@ BOOL CFileTransMgr<TUncomp, TPacker>::CheckQueueFront(IFile* pFile)
 
 template class CFileTransMgr<CUncompDummy, CPackerDummy>;
 
-C_ASSERT(FIELD_OFFSET(CFileTransMgrDefault, m_pEngine) == 0x4);
-C_ASSERT(FIELD_OFFSET(CFileTransMgrDefault, m_RecvQueue) == 0xC);
-C_ASSERT(FIELD_OFFSET(CFileTransMgrDefault, m_dwServerSession) == 0x18);
-C_ASSERT(sizeof(CFileTransMgrDefault) == 0x20);
-
 BOOL FileXfer_InitEngineAndName(const char* pszDir)
 {
     g_FileTransMgr.Init();

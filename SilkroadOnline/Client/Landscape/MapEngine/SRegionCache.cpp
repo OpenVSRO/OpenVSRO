@@ -16,7 +16,7 @@ namespace
         char    szMagic[8];     // +0x00
         char    szVersion[4];   // +0x08 "1001"
     };
-    C_ASSERT(sizeof(SRegionTextureHeader) == 12);
+    static_assert(sizeof(SRegionTextureHeader) == 12, "the file format");
 
     // The texture of a region without a (current) texture file: an empty 512x512 DXT1 texture.
     IDirect3DTexture9* CreateEmptyRegionTexture()

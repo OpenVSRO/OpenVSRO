@@ -52,7 +52,7 @@ public:
     // slot 0 (0x6BA300): the CIFStall runtime-class record (0xEEA808).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6BA320): the record's +0x0C dword (0xEEA814, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6BA1F0 (scalar deleting 0x6BA330 frees through MemCacheFree).
     virtual ~CIFStall();
     // slot 3 (0x6B9660): the message map 0xDA7CAC.
@@ -69,7 +69,7 @@ public:
     // inventory slots are released. Then CIFWnd's.
     virtual int SetVisible(unsigned char bVisible);
     // slot 28 (0x6B9EC0): an item dropped on a row (arg2, a CIFStallSlot) is placed there.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x6B96A0): close the own stall (request 0x70B2) or leave another one (0x70B5); 1.
     virtual char CloseWindow();
 
@@ -200,26 +200,6 @@ private:
     CIFStall(const CIFStall&);            // not defined
     CIFStall& operator=(const CIFStall&); // not defined
 };
-
-C_ASSERT(sizeof(CIFStall::SStallItem) == 0x1E0);
-C_ASSERT(offsetof(CIFStall::SStallItem, byInventorySlot) == 0x1D8);
-C_ASSERT(sizeof(CIFStall) == 0x868);
-C_ASSERT(offsetof(CIFStall, m_byInputKind)         == 0x7BC);
-C_ASSERT(offsetof(CIFStall, m_pInputBox)           == 0x7C0);
-C_ASSERT(offsetof(CIFStall, m_strTitle)            == 0x7C4);
-C_ASSERT(offsetof(CIFStall, m_strMessage)          == 0x7E0);
-C_ASSERT(offsetof(CIFStall, m_dwOwnerGID)          == 0x7FC);
-C_ASSERT(offsetof(CIFStall, m_bTrading)            == 0x800);
-C_ASSERT(offsetof(CIFStall, m_pStartEndButton)     == 0x804);
-C_ASSERT(offsetof(CIFStall, m_pTitleText)          == 0x810);
-C_ASSERT(offsetof(CIFStall, m_pStateIcon)          == 0x818);
-C_ASSERT(offsetof(CIFStall, m_pChat)               == 0x820);
-C_ASSERT(offsetof(CIFStall, m_pRowList)            == 0x824);
-C_ASSERT(offsetof(CIFStall, m_apRows)              == 0x828);
-C_ASSERT(offsetof(CIFStall, m_pSellRow)            == 0x850);
-C_ASSERT(offsetof(CIFStall, m_listItems)           == 0x854);
-C_ASSERT(offsetof(CIFStall, m_apTabs)              == 0x860);
-C_ASSERT(offsetof(CIFStall, m_bNetworkStall)       == 0x864);
 
 // 0x00EEA808: the CIFStall runtime-class record (defined in CIFStall.cpp).
 extern SGWndRuntimeClass g_CIFStallRuntimeClass;

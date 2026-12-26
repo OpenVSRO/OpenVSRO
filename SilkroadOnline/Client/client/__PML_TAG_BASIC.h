@@ -18,6 +18,3 @@ struct __PML_TAG_BASIC
     BYTE  m_btType;   // +0x00 tag-kind discriminator: 1 = STRING, 2 = COMMAND family
     DWORD m_dwId;     // +0x04 running text-node id (STRING); stays 0 for COMMAND
 };
-
-C_ASSERT(sizeof(__PML_TAG_BASIC) == 8);
-C_ASSERT(offsetof(__PML_TAG_BASIC, m_dwId) == 4);

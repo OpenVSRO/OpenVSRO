@@ -30,7 +30,7 @@ namespace
     const int GUIDE_POSITION_EVENT_CATEGORY = 1;
     const int GUIDE_POSITION_X = 30;
     const int GUIDE_POSITION_Y = 80;
-    const char* const s_szLayout          = "resinfo\\ifgameguide.txt";
+    const char* const s_szCIFGameGuideLayout          = "resinfo\\ifgameguide.txt";
     const char* const s_szScrollThumb     = "interface\\guide\\gd_scroll_button.ddj";
     const char* const s_szScrollDown      = "interface\\guide\\gd_scroll_down.ddj";
     const char* const s_szScrollUp        = "interface\\guide\\gd_scroll_up.ddj";
@@ -89,9 +89,9 @@ void* CIFGameGuide::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7657E0): the dword at record+0x0C (0xEEBEAC).
-int CIFGameGuide::GetClassMetadataValue()
+INT_PTR CIFGameGuide::GetClassMetadataValue()
 {
-    return (int)g_CIFGameGuideRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGameGuideRuntimeClass.pParent;
 }
 
 // slot 3 (0x765510)
@@ -104,7 +104,7 @@ void* CIFGameGuide::GetSharedDispatchMetadata()
 char CIFGameGuide::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGameGuideLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pMenu = static_cast<CIFGGMenu*>(m_resource.FindValueByKey(CONTROL_MENU, true));
     m_pSideButton = m_resource.FindValueByKey(CONTROL_SIDE_BUTTON, true);

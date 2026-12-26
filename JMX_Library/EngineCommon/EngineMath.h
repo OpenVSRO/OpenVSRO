@@ -20,8 +20,6 @@ struct Vector2
     float   y;              // +4
 };
 
-C_ASSERT(sizeof(Vector2) == 0x08);
-
 // A 3D vector (0x0C): positions, directions and offsets everywhere (the client's D3DXVECTOR3 has
 // the same layout).
 struct Vector3
@@ -69,8 +67,6 @@ struct Vector3
     static BOOL IsEqual(const Vector3* pA, const Vector3* pB);              // 0x9BF8B0
 };
 
-C_ASSERT(sizeof(Vector3) == 0x0C);
-
 // A 3D vector of ints (0x0C): Vector3::ToInt writes it (the mover grid code).
 struct Vector3i
 {
@@ -78,8 +74,6 @@ struct Vector3i
     int     y;              // +4
     int     z;              // +8
 };
-
-C_ASSERT(sizeof(Vector3i) == 0x0C);
 
 // A 4D vector (0x10; RTTI .?AVVector4@@ as a template argument of the client's effect parameters,
 // SEEConvertParameter<Vector4,Matrix>). Added for sro_client; the servers do not use it.
@@ -95,7 +89,6 @@ public:
     // not above 0 makes it 0 / 0 / 0 / 0.
     void Normalize();
 };
-C_ASSERT(sizeof(Vector4) == 0x10);
 
 // A 4x4 matrix (0x40), D3D convention: row-major, rows 0 .. 2 the rotation, row 3 the
 // translation; a point is a row vector multiplied from the left (the client's D3DXMATRIX).
@@ -114,8 +107,6 @@ struct Matrix44
     };
 };
 
-C_ASSERT(sizeof(Matrix44) == 0x40);
-
 // A plane (0x10): a * x + b * y + c * z + d = 0 (a, b, c the normal).
 struct Plane
 {
@@ -130,8 +121,6 @@ struct Plane
     static void FromPoints(Plane* pPlane, const Vector3* p1, const Vector3* p2,
                            const Vector3* p3);                                // 0x537E10
 };
-
-C_ASSERT(sizeof(Plane) == 0x10);
 
 // A point / a segment of the X-Z plane of the navigation mesh (the 2D edge an edge of the mesh
 // caches, sub_9C00C0: x / z of its two corners).
@@ -148,15 +137,11 @@ struct Point2D
     float   z;              // +4
 };
 
-C_ASSERT(sizeof(Point2D) == 0x08);
-
 struct Line2D
 {
     Point2D p0;             // +0
     Point2D p1;             // +8
 };
-
-C_ASSERT(sizeof(Line2D) == 0x10);
 
 // A triangle of a navigation mesh (0x40; sub_9BF8F0 reads floats 0 .. 8 the corners, 9 .. 11 the
 // normal, 12 .. 15 the plane).
@@ -191,8 +176,6 @@ struct NavTriangle
     bool ProjectContains(Vector3* pPos) const;                              // 0x9C0620
 };
 
-C_ASSERT(sizeof(NavTriangle) == 0x40);
-
 // SR_GameServer stores single-precision angles widened to double for arithmetic.
 namespace EngineAngle
 {
@@ -210,8 +193,6 @@ namespace EngineAngle
 
 // The direction of an object (0x02): 0 .. 0xFFFF for 0 .. 2 pi.
 typedef WORD ObjAngle;
-
-C_ASSERT(sizeof(ObjAngle) == 0x02);
 
 // ---------------------------------------------------------------------------------------------
 // Vector helpers
@@ -244,4 +225,3 @@ int Line2D_Intersect(const Line2D* pA, Point2D* pOut, const Line2D* pB);
 const float REGION_FAR_DISTANCE = 9.9999997e37f;
 // 1920.0 (0xB45AD0): the edge of a field region.
 const double REGION_SIZE = 1920.0;
-

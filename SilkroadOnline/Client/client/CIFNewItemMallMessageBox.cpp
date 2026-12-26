@@ -59,7 +59,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifnewitemmallmessagebox.txt";
+    const char* const s_szCIFNewItemMallMessageBoxLayout       = "resinfo\\ifnewitemmallmessagebox.txt";
     const char* const s_szFrame        = "interface\\frame\\mall_ms_wnd_";
     const char* const s_szSubFrame     = "interface\\mall\\mall_sub_frame.ddj";
     const char* const s_szScrollUp     = "interface\\mall\\mall_scroll_up.ddj";
@@ -116,16 +116,6 @@ namespace
     CMallItemData* BasketItem(const SGInterfaceValuePair& entry)
     {
         return reinterpret_cast<CMallItemData*>(entry.nSecond);
-    }
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
-    const wchar_t* Text(const LWString& strKey)
-    {
-        return g_TextStringManager.GetText(strKey)->c_str();
     }
 
     // "icon\xxx.ddj" -> "icon64\xxx.ddj"
@@ -207,9 +197,9 @@ void* CIFNewItemMallMessageBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7D9F30): the dword at record+0x0C (0xEEC634).
-int CIFNewItemMallMessageBox::GetClassMetadataValue()
+INT_PTR CIFNewItemMallMessageBox::GetClassMetadataValue()
 {
-    return (int)g_CIFNewItemMallMessageBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CIFNewItemMallMessageBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x7D9AB0)
@@ -222,7 +212,7 @@ void* CIFNewItemMallMessageBox::GetSharedDispatchMetadata()
 char CIFNewItemMallMessageBox::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFNewItemMallMessageBoxLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     SetPrimaryTextureName(LString(s_szFrame), 0, 0);
     NewItemMall()->m_pActiveDialog = this;
@@ -600,7 +590,7 @@ void CIFNewItemMallMessageBox::OnBasketConfirm()
     const int nPackageId = m_pPackageItem->GetPackage()->GetData()->nID;
     if ( m_bAddToBasket )
     {
-        g_pCGInterface->AddQueuedAction(nPackageId, reinterpret_cast<int>(m_pItem));
+        g_pCGInterface->AddQueuedAction(nPackageId, reinterpret_cast<INT_PTR>(m_pItem));
     }
     else
     {

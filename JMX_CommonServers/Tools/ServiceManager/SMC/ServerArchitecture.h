@@ -1,8 +1,8 @@
 #pragma once
 
 #include <windows.h>
-#include <hash_map>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <string>
@@ -125,19 +125,6 @@ public:
     BYTE                                        m_byCurrentDivisionID;      // +1A0
     std::map<WORD, BYTE>                        m_mapShardServiceType;      // +1A4
 };
-
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_listModule) == 0x4);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_listSecurityGroupAssign) == 0x88);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_mapModule) == 0x94);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_mapShard) == 0x10C);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_hsetUnused) == 0x118);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_hmapGroupDesc) == 0x140);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_hmapGroup) == 0x168);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_pCurrentDivision) == 0x190);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_listCurrentContent) == 0x194);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_byCurrentDivisionID) == 0x1A0);
-C_ASSERT(FIELD_OFFSET(CServerArchitecture, m_mapShardServiceType) == 0x1A4);
-C_ASSERT(sizeof(CServerArchitecture) == 0x1B0);
 
 // 0x4ED010 and the pointer the plugins get (dword_4ECFFC).
 extern CServerArchitecture g_ServerArchitecture;

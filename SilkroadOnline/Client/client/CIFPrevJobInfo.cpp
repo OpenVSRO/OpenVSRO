@@ -25,7 +25,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifprevjobinfo.txt";
+    const char* const s_szCIFPrevJobInfoLayout = "resinfo\\ifprevjobinfo.txt";
 
     const BYTE  COUNTRY_CHINESE   = 0;
     const BYTE  COUNTRY_EUROPEAN  = 1;
@@ -133,9 +133,9 @@ void* CIFPrevJobInfo::GetClassMetadataAddress()
 }
 
 // slot 1 (0x74D840): the dword at record+0x0C (0xEEBAA0).
-int CIFPrevJobInfo::GetClassMetadataValue()
+INT_PTR CIFPrevJobInfo::GetClassMetadataValue()
 {
-    return (int)g_CIFPrevJobInfoRuntimeClass.pParent;
+    return (INT_PTR)g_CIFPrevJobInfoRuntimeClass.pParent;
 }
 
 // slot 3 (0x74D7A0)
@@ -148,7 +148,7 @@ void* CIFPrevJobInfo::GetSharedDispatchMetadata()
 char CIFPrevJobInfo::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFPrevJobInfoLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

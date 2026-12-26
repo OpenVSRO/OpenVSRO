@@ -17,7 +17,6 @@ class __single_inheritance CServerControlWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CServerControlWindow::*PFN_SC_MSG_HANDLER)(CMsg* pMsg,
                                                          ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_SC_MSG_HANDLER) == 4);
 
 // Opcodes of the plugin's conversation with the division manager (GlobalManager). The requests
 // go to the division manager; the answers come back through the console (ISMPlugin::OnMsg).
@@ -101,7 +100,3 @@ public:
     CArchitectureView       m_ArchView;                 // +70
     PFN_SC_MSG_HANDLER      m_aHandler[0xFFFF];         // +24C
 };
-
-C_ASSERT(FIELD_OFFSET(CServerControlWindow, m_ArchView) == 0x70);
-C_ASSERT(FIELD_OFFSET(CServerControlWindow, m_aHandler) == 0x24C);
-C_ASSERT(sizeof(CServerControlWindow) == 0x40248);

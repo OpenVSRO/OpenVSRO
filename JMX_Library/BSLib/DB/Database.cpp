@@ -12,31 +12,19 @@
 // Discarded trace output of the originals (empty function); the argument is still evaluated.
 #define DB_TRACE(x) ((void)(x))
 
-#ifdef JMX_FRAMEWORK_2011_01
 // GlobalManager 0x4caa70: the January 2011 source tree and its line numbers.
 static const char s_szDatabaseCpp[] =
     "D:\\WORK2005\\Source\\JMX_Library\\BSLib\\DB\\Database.cpp";
 #define DB_ASSERT_LINE_STRING_SIZE  1571
 #define DB_ASSERT_LINE_OFFSET       1587
 // The January 2011 tree breaks through the DebugBreak import (GlobalManager / SR_ShardManager /
-// SR_GameServer DescribeColumns); the older one with an int 3.
+// SR_GameServer DescribeColumns).
 #define DB_ASSERT_BREAK()           DebugBreak()
-#else
-#define DB_ASSERT_BREAK()           __debugbreak()
-static const char s_szDatabaseCpp[] = "D:\\WORK2005\\JMX_Library\\BSLib\\DB\\Database.cpp";
-#define DB_ASSERT_LINE_STRING_SIZE  1524
-#define DB_ASSERT_LINE_OFFSET       1540
-#endif
 
 SQLHENV g_hDBEnv = NULL;
 std::string g_strDBConnect;
-#ifdef JMX_FRAMEWORK_2011_01
 std::set<CDBSessionMgr*>* g_pSetDBSessionMgr = NULL;
 #define DB_SESSION_SET (*g_pSetDBSessionMgr)
-#else
-std::set<CDBSessionMgr*> g_setDBSessionMgr;
-#define DB_SESSION_SET g_setDBSessionMgr
-#endif
 
 // ---------------------------------------------------------------------------------------------
 // Type helpers
@@ -125,8 +113,9 @@ int DB_ColumnTypeAlignment(int nType)
         return 2;
     case DBTYPE_INT:
     case DBTYPE_FLOAT:
-    case DBTYPE_STRING:
         return 4;
+    case DBTYPE_STRING:
+        return __alignof(std::string);
     case DBTYPE_INT64:
         return 8;
     default:
@@ -195,17 +184,11 @@ CDBSessionMgr::~CDBSessionMgr()
     Close();
 }
 
-#ifdef JMX_FRAMEWORK_2011_08
 // SR_ShardManager 0x6b1740
 BOOL CDBSessionMgr::Open(const char* pszConnect, int nCount)
 {
     if (nCount <= 0)
         return FALSE;
-#else
-BOOL CDBSessionMgr::Open(const char* pszConnect)
-{
-    const int nCount = DB_SESSION_COUNT;
-#endif
     SQLCHAR szConnOut[1024];
     SQLSMALLINT cbConnOut;
 
@@ -260,11 +243,9 @@ SQLHDBC CDBSessionMgr::GetConnection(CDBSessionMgr* pSession, int nIndex)
 
 BOOL CDatabase::InitEnvironment(const char* pszDefaultConnect)
 {
-#ifdef JMX_FRAMEWORK_2011_01
     // GlobalManager 0x4c8720: the registry is created first, also when the environment fails.
     if (g_pSetDBSessionMgr == NULL)
         g_pSetDBSessionMgr = new std::set<CDBSessionMgr*>;
-#endif
     if (!SQL_SUCCEEDED(SQLAllocHandle(SQL_HANDLE_ENV, SQL_NULL_HANDLE, &g_hDBEnv)))
     {
         g_hDBEnv = NULL;
@@ -281,39 +262,26 @@ BOOL CDatabase::InitEnvironment(const char* pszDefaultConnect)
     return TRUE;
 }
 
-#ifdef JMX_FRAMEWORK_2011_08
 // SR_ShardManager 0x6b1ad0
 CDBSessionMgr* CDatabase::CreateSession(int nCount, const char* pszConnect)
-#else
-CDBSessionMgr* CDatabase::CreateSession(const char* pszConnect)
-#endif
 {
     if (g_hDBEnv == NULL)
         return NULL;
 
     CDBSessionMgr* pSession = new CDBSessionMgr;
-#ifdef JMX_FRAMEWORK_2011_08
     if (!pSession->Open(pszConnect, nCount))
-#else
-    if (!pSession->Open(pszConnect))
-#endif
     {
         if (pSession)
             delete pSession;
         return NULL;
     }
-#ifdef JMX_FRAMEWORK_2011_01
     // GlobalManager 0x4c8980
     g_pSetDBSessionMgr->insert(pSession);
-#else
-    g_setDBSessionMgr.insert(pSession);
-#endif
     return pSession;
 }
 
 void CDatabase::DestroySession(CDBSessionMgr* pSession)
 {
-#ifdef JMX_FRAMEWORK_2011_01
     // GlobalManager 0x4c8a40; nothing without a registry (before InitEnvironment, after
     // DestroyAllSessions).
     if (g_pSetDBSessionMgr == NULL)
@@ -323,12 +291,6 @@ void CDatabase::DestroySession(CDBSessionMgr* pSession)
     if (it == setSessions.end())
         return;
     setSessions.erase(it);
-#else
-    std::set<CDBSessionMgr*>::iterator it = g_setDBSessionMgr.find(pSession);
-    if (it == g_setDBSessionMgr.end())
-        return;
-    g_setDBSessionMgr.erase(it);
-#endif
     if (pSession->IsOpen())
         pSession->Close();
     if (pSession)
@@ -365,12 +327,10 @@ BOOL CDatabase::Rollback(CDBSessionMgr* pSession, int nConn)
 
 void CDatabase::DestroyAllSessions()
 {
-#ifdef JMX_FRAMEWORK_2011_01
     // GlobalManager 0x4c8810: nothing at all (not even the environment) without a registry;
     // the registry is deleted at the end.
     if (g_pSetDBSessionMgr == NULL)
         return;
-#endif
     for (std::set<CDBSessionMgr*>::iterator it = DB_SESSION_SET.begin();
          it != DB_SESSION_SET.end(); ++it)
     {
@@ -387,13 +347,11 @@ void CDatabase::DestroyAllSessions()
         SQLFreeHandle(SQL_HANDLE_ENV, g_hDBEnv);
         g_hDBEnv = NULL;
     }
-#ifdef JMX_FRAMEWORK_2011_01
     if (g_pSetDBSessionMgr)
     {
         delete g_pSetDBSessionMgr;
         g_pSetDBSessionMgr = NULL;
     }
-#endif
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -434,7 +392,7 @@ int CDatabase::ExecDirectWithReturnValue(CDBSessionMgr* pSession, int nConn, con
     if (hStmt == NULL)
         return -3;
 
-    SQLINTEGER cbValue = 0;
+    SQLLEN cbValue = 0;
     if (dwFlags & DBEXEC_RETURN_INT)
     {
         if (pValue)
@@ -505,14 +463,12 @@ int CDatabase::ExecDirectWithParams(CDBSessionMgr* pSession, int nConn, const ch
             nCType = SQL_C_DOUBLE;
             nSqlType = SQL_DOUBLE;
             break;
-#ifdef JMX_FRAMEWORK_2011_01
         case DBPARAM_VARCHAR:
             // GlobalManager 0x4c9b27: the string itself, cbValue as column size, buffer length
             // and indicator.
             SQLBindParameter(hStmt, nParam + 1, param.nIOType, SQL_C_CHAR, SQL_VARCHAR,
                              param.cbValue, 0, param.pszValue, param.cbValue, &param.cbValue);
             continue;
-#endif
         default:
             NetEngineLog(0x2000001, "unknown parameter type %d : %s", (int)param.nType, pszSql);
             nRet = SQL_ERROR;
@@ -552,12 +508,8 @@ int CDatabase::HandleSQLError(SQLRETURN nRet, SQLHANDLE hStmt, const char* pszQu
     const char* pszText = pszQuery;
     if (pszText == NULL)
         pszText = "[Unknown query]";
-#ifdef JMX_FRAMEWORK_2011_01
     // GlobalManager 0x4cce90: the result code is logged with the query.
     NetEngineLog(0x2000001, "Query Error!!! Query Result : %d, Query : %s", (int)nRet, pszText);
-#else
-    NetEngineLog(0x2000001, "%s", pszText);
-#endif
 
     if (nRet == SQL_NO_DATA)
     {
@@ -631,10 +583,6 @@ BS_IMPLEMENT_RUNTIME_CLASS(CDBRecStream, NULL, NULL, &CDBRecord::classCDBRecord)
 
 CDBRecord::CDBRecord()
 {
-#ifndef JMX_FRAMEWORK_2011_08
-    m_dw04 = 0;
-    m_dw14 = 0;
-#endif
     m_qwDirty = 0;
     m_pOwner = NULL;
 }
@@ -643,7 +591,6 @@ CDBRecord::~CDBRecord()
 {
 }
 
-#ifdef JMX_FRAMEWORK_2011_08
 // SR_ShardManager 0x404080
 void CDBRecord::InitData()
 {
@@ -812,7 +759,6 @@ void CDBRecStream::WriteRaw(WORD nSize, const void* pData)
         m_nWritePos += nSize;
     }
 }
-#endif
 
 // The shift is done on the low byte of the group number (_allshl): 0 from 64 on.
 static unsigned __int64 DirtyBit(int nGroup)
@@ -840,7 +786,6 @@ void CDBRecord::ClearAllDirty()
 
 void CDBRecord::ClearDirty(int nGroup)
 {
-#ifdef JMX_FRAMEWORK_2011_08
     // SR_ShardManager 0x43f920: a group from 64 on asserts; a negative one clears the bit of
     // its low byte like DirtyBit (January 2011: both ignored).
     if (nGroup >= 64)
@@ -848,10 +793,6 @@ void CDBRecord::ClearDirty(int nGroup)
         BSAssertFail();
         return;
     }
-#else
-    if ((unsigned)nGroup > 63)
-        return;
-#endif
     m_qwDirty &= ~DirtyBit(nGroup);
 }
 
@@ -865,9 +806,15 @@ public:
     {
     }
 
-    void Push(DWORD dw)
+    void Push(DWORD_PTR dw)
     {
         m_vec[--m_nTop] = dw;
+    }
+
+    // A 64-bit integer or a double: one slot (two DWORDs in the original).
+    void PushQword(const void* p)
+    {
+        Push(*(const DWORD64*)p);
     }
 
     // Pushes the value of one column the way the original's switch does.
@@ -877,17 +824,15 @@ public:
         switch (col.nType)
         {
         case DBTYPE_INT64:
-            Push(((const DWORD*)p)[1]);
-            Push(((const DWORD*)p)[0]);
+            PushQword(p);
             break;
         case DBTYPE_STRING:
-            Push((DWORD)((const std::string*)p)->c_str());
+            Push((DWORD_PTR)((const std::string*)p)->c_str());
             break;
         case DBTYPE_FLOAT:
             {
                 double d = *(const float*)p;
-                Push(((const DWORD*)&d)[1]);
-                Push(((const DWORD*)&d)[0]);
+                PushQword(&d);
             }
             break;
         case DBTYPE_TIMESTAMP:
@@ -929,7 +874,7 @@ public:
     }
 
 private:
-    std::vector<DWORD> m_vec;
+    std::vector<DWORD_PTR> m_vec;
     size_t m_nTop;
 };
 
@@ -978,15 +923,11 @@ int CDBRecord::BuildUpdate(std::string& strOut, int nGroup)
                 return 0;
             strOut.assign(szText);
         }
-#ifdef JMX_FRAMEWORK_2011_08
         // SR_ShardManager 0x6b52aa: a negative group asserts instead of being cleared.
         if (nGroup < 0)
             BSAssertFail();
         else
             ClearDirty(nGroup);
-#else
-        ClearDirty(nGroup);
-#endif
         return 1;
     }
 
@@ -1027,7 +968,6 @@ int CDBRecord::BuildUpdate(std::string& strOut, int nGroup)
     return 1;
 }
 
-#ifdef JMX_FRAMEWORK_2011_08
 // SR_ShardManager 0x6b2f60: always connection 0, through ExecDirectWithReturnValue without an
 // output parameter.
 int CDBRecord::Update(CDBTable* pTable, int nGroup)
@@ -1037,15 +977,6 @@ int CDBRecord::Update(CDBTable* pTable, int nGroup)
         return 0;
     return CDatabase::ExecDirectWithReturnValue(pTable->m_pSession, 0, strSql.c_str(), 0, NULL);
 }
-#else
-int CDBRecord::Update(CDBTable* pTable, int nConn, int nGroup)
-{
-    std::string strSql;
-    if (BuildUpdate(strSql, nGroup) != 1)
-        return 0;
-    return CDatabase::ExecDirect(strSql.c_str(), pTable->m_pSession, nConn);
-}
-#endif
 
 // ---------------------------------------------------------------------------------------------
 // _record_allocator
@@ -1392,6 +1323,9 @@ void CDBTable::GetRecordUsage(DWORD* pdwUsed, DWORD* pdwTotal)
         m_pAllocator->vf03(pdwTotal, pdwUsed);
 }
 
+// The length or NULL mark of a bound value: 8 bytes (4 in the original).
+enum { DB_INDICATOR_SIZE = sizeof(SQLLEN) };
+
 // Fetch helpers: the shared tail of the three fetch functions.
 static int FinishFetch(SQLRETURN nRet, SQLHSTMT hStmt, const char* pszSql, int nResult)
 {
@@ -1405,7 +1339,7 @@ static int FinishFetch(SQLRETURN nRet, SQLHSTMT hStmt, const char* pszSql, int n
 // Clears a bound value the driver reported as NULL.
 static void ClearNullValue(const DBColumnInfo& col, BYTE* pValue)
 {
-    if (col.bNullable && *(SQLINTEGER*)(pValue + col.nSize) == SQL_NULL_DATA)
+    if (col.bNullable && *(SQLLEN*)(pValue + col.nSize) == SQL_NULL_DATA)
     {
         if (col.nType == DBTYPE_STRING)
             *pValue = 0;
@@ -1414,14 +1348,16 @@ static void ClearNullValue(const DBColumnInfo& col, BYTE* pValue)
     }
 }
 
-// Each bound column includes a four-byte indicator. Check before multiplying.
+// Each bound column includes an indicator. Check before multiplying.
 static int BoundRowSize(const CDBTableInfo* pInfo)
 {
     if (!pInfo || pInfo->m_nRowSize <= 0 || pInfo->m_nColumns <= 0
         || pInfo->m_nRowSize > DB_FETCH_BUFFER_SIZE
-        || pInfo->m_nColumns > (DB_FETCH_BUFFER_SIZE - pInfo->m_nRowSize) / 4)
+        || pInfo->m_nColumns > (DB_FETCH_BUFFER_SIZE - pInfo->m_nRowSize) / DB_INDICATOR_SIZE)
         return 0;
-    return pInfo->m_nRowSize + 4 * pInfo->m_nColumns;
+    // Each bound value is followed by its indicator, which is a SQLLEN; the row
+    // layout below spaces them by DB_INDICATOR_SIZE, so the row has to reserve that.
+    return pInfo->m_nRowSize + DB_INDICATOR_SIZE * pInfo->m_nColumns;
 }
 
 int CDBTable::FetchBoundByOrdinal(int nConn, const char* pszSql, CDBRecordList* pList)
@@ -1432,21 +1368,18 @@ int CDBTable::FetchBoundByOrdinal(int nConn, const char* pszSql, CDBRecordList* 
     int nRowSize = BoundRowSize(m_pInfo);
     if (!nRowSize)
         return 0;
-    SQLUINTEGER nRows = DB_FETCH_BUFFER_SIZE / (unsigned)nRowSize;
-#ifdef DB_FETCH_SINGLE_ROW
-    // Not in the original: a rowset of more than one row makes the SQL Server drivers open a
-    // server cursor with one round trip per rowset; one row gets the default result set, which
-    // the server streams in one go. For a database behind a high-latency link.
-    nRows = 1;
-#endif
+    // Not in the original (it fills abBuffer, DB_FETCH_BUFFER_SIZE / nRowSize rows): a rowset of
+    // more than one row makes the SQL Server drivers open a server cursor with one round trip per
+    // rowset; one row gets the default result set, which the server streams in one go.
+    const SQLUINTEGER nRows = 1;
     int nResult = 0;
-    SQLUINTEGER nFetched = 0;
+    SQLULEN nFetched = 0;
     SQLHSTMT hStmt = CDatabase::AllocStmt(m_pSession, nConn);
     if (hStmt == NULL)
         return 0;
 
-    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER)nRowSize, 0);
-    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)nRows, 0);
+    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER)(INT_PTR)nRowSize, 0);
+    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)(INT_PTR)nRows, 0);
     SQLSetStmtAttr(hStmt, SQL_ATTR_ROWS_FETCHED_PTR, &nFetched, 0);
 
     SQLRETURN nRet;
@@ -1456,9 +1389,9 @@ int CDBTable::FetchBoundByOrdinal(int nConn, const char* pszSql, CDBRecordList* 
         DBColumnVector& vec = it->second.vecColumns;
         for (DBColumnVector::iterator col = vec.begin(); col != vec.end(); ++col)
         {
-            BYTE* pValue = abBuffer + col->nBufOffset + 4 * (col->nOrdinal - 1);
+            BYTE* pValue = abBuffer + col->nBufOffset + DB_INDICATOR_SIZE * (col->nOrdinal - 1);
             nRet = SQLBindCol(hStmt, (SQLUSMALLINT)col->nOrdinal, DB_ColumnTypeToCType(col->nType),
-                              pValue, col->nSize, (SQLINTEGER*)(pValue + col->nSize));
+                              pValue, col->nSize, (SQLLEN*)(pValue + col->nSize));
             if (!SQL_SUCCEEDED(nRet))
                 goto finish;
         }
@@ -1478,7 +1411,7 @@ int CDBTable::FetchBoundByOrdinal(int nConn, const char* pszSql, CDBRecordList* 
         if (!SQL_SUCCEEDED(nRet) || nFetched > nRows)
             goto finish;
         BYTE* pRow = abBuffer;
-        for (SQLUINTEGER nRow = 0; nRow < nFetched; ++nRow)
+        for (SQLULEN nRow = 0; nRow < nFetched; ++nRow)
         {
             CDBRecord* pRecord = CreateRecord();
             for (DBFieldGroupMap::iterator it = groups.begin(); it != groups.end(); ++it)
@@ -1486,7 +1419,7 @@ int CDBTable::FetchBoundByOrdinal(int nConn, const char* pszSql, CDBRecordList* 
                 DBColumnVector& vec = it->second.vecColumns;
                 for (DBColumnVector::iterator col = vec.begin(); col != vec.end(); ++col)
                 {
-                    BYTE* pValue = pRow + col->nBufOffset + 4 * (col->nOrdinal - 1);
+                    BYTE* pValue = pRow + col->nBufOffset + DB_INDICATOR_SIZE * (col->nOrdinal - 1);
                     ClearNullValue(*col, pValue);
                     pRecord->SetField(&*col, pValue);
                 }
@@ -1512,18 +1445,15 @@ int CDBTable::FetchBoundSequential(int nConn, const char* pszSql, CDBRecordList*
     int nRowSize = BoundRowSize(m_pInfo);
     if (!nRowSize)
         return 0;
-    SQLUINTEGER nRows = DB_FETCH_BUFFER_SIZE / (unsigned)nRowSize;
-#ifdef DB_FETCH_SINGLE_ROW
-    nRows = 1;      // see FetchBoundByOrdinal
-#endif
+    const SQLUINTEGER nRows = 1;        // see FetchBoundByOrdinal
     int nResult = 0;
-    SQLUINTEGER nFetched = 0;
+    SQLULEN nFetched = 0;
     SQLHSTMT hStmt = CDatabase::AllocStmt(m_pSession, nConn);
     if (hStmt == NULL)
         return 0;
 
-    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER)nRowSize, 0);
-    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)nRows, 0);
+    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER)(INT_PTR)nRowSize, 0);
+    SQLSetStmtAttr(hStmt, SQL_ATTR_ROW_ARRAY_SIZE, (SQLPOINTER)(INT_PTR)nRows, 0);
     SQLSetStmtAttr(hStmt, SQL_ATTR_ROWS_FETCHED_PTR, &nFetched, 0);
 
     SQLRETURN nRet;
@@ -1536,8 +1466,8 @@ int CDBTable::FetchBoundSequential(int nConn, const char* pszSql, CDBRecordList*
         for (DBColumnVector::iterator col = vec.begin(); col != vec.end(); ++col)
         {
             nRet = SQLBindCol(hStmt, nColumn, DB_ColumnTypeToCType(col->nType), pValue,
-                              col->nSize, (SQLINTEGER*)(pValue + col->nSize));
-            pValue += col->nSize + 4;
+                              col->nSize, (SQLLEN*)(pValue + col->nSize));
+            pValue += col->nSize + DB_INDICATOR_SIZE;
             if (!SQL_SUCCEEDED(nRet))
                 goto finish;
             ++nColumn;
@@ -1560,7 +1490,7 @@ int CDBTable::FetchBoundSequential(int nConn, const char* pszSql, CDBRecordList*
             if (!SQL_SUCCEEDED(nRet) || nFetched > nRows)
                 goto finish;
             pValue = abBuffer;
-            for (SQLUINTEGER nRow = 0; nRow < nFetched; ++nRow)
+            for (SQLULEN nRow = 0; nRow < nFetched; ++nRow)
             {
                 CDBRecord* pRecord = CreateRecord();
                 for (DBFieldGroupMap::iterator it = groups.begin(); it != groups.end(); ++it)
@@ -1570,7 +1500,7 @@ int CDBTable::FetchBoundSequential(int nConn, const char* pszSql, CDBRecordList*
                     {
                         ClearNullValue(*col, pValue);
                         pRecord->SetField(&*col, pValue);
-                        pValue += col->nSize + 4;
+                        pValue += col->nSize + DB_INDICATOR_SIZE;
                     }
                 }
                 pList->push_back(pRecord);
@@ -1594,16 +1524,16 @@ int CDBTable::FetchWithGetData(const char* pszSql, CDBTable* pTable, int nConn,
     BYTE abValue[DB_STATEMENT_SIZE];
     SQLSMALLINT nColumns;
     SQLSMALLINT nDataType;
-    SQLUINTEGER nColumnSize;
+    SQLULEN nColumnSize;
     SQLSMALLINT nNullable;
-    SQLINTEGER nIndicator;
+    SQLLEN nIndicator;
 
     int nResult = 0;
     SQLHSTMT hStmt = CDatabase::AllocStmt(pTable->m_pSession, nConn);
     if (hStmt == NULL)
         return 0;
 
-    SQLUINTEGER nFetchedUnused = 0;
+    SQLULEN nFetchedUnused = 0;
     SQLSetStmtAttr(hStmt, SQL_ATTR_ROWS_FETCHED_PTR, &nFetchedUnused, 0);
     SQLRETURN nRet = SQLExecDirect(hStmt, (SQLCHAR*)pszSql, SQL_NTS);
     if (!SQL_SUCCEEDED(nRet))
@@ -1676,18 +1606,18 @@ int CDBTable::DescribeColumns()
 {
     char szColumn[129];
     char szTypeName[129];
-    SQLINTEGER cbColumn;
+    SQLLEN cbColumn;
     SQLSMALLINT nDataType;
-    SQLINTEGER cbDataType;
-    SQLINTEGER cbTypeName;
+    SQLLEN cbDataType;
+    SQLLEN cbTypeName;
     SQLINTEGER nColumnSize;
-    SQLINTEGER cbColumnSize;
+    SQLLEN cbColumnSize;
     SQLINTEGER nBufferLength;
-    SQLINTEGER cbBufferLength;
+    SQLLEN cbBufferLength;
     SQLSMALLINT nNullable;
-    SQLINTEGER cbNullable;
+    SQLLEN cbNullable;
     SQLINTEGER nOrdinal;
-    SQLINTEGER cbOrdinal;
+    SQLLEN cbOrdinal;
 
     szColumn[0] = 0;
     memset(szColumn + 1, 0, 128);
@@ -1943,7 +1873,7 @@ DWORD CDBTable::CountByKey(int nConn, int nArgs, ...)
         return 0;
 
     SQLUINTEGER nCount = 0;
-    SQLINTEGER cbCount = 0;
+    SQLLEN cbCount = 0;
     SQLHSTMT hStmt = CDatabase::AllocStmt(m_pSession, nConn);
     if (hStmt == NULL)
         return 0;

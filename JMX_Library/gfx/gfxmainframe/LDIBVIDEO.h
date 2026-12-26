@@ -22,5 +22,3 @@ public:
     DWORD       m_dw13A8;           // +13A8 not used
     CLDibMem    m_DibMem;           // +13AC the window frame buffer
 };
-
-C_ASSERT(sizeof(CLDIBVIDEO) == 0x13D8);

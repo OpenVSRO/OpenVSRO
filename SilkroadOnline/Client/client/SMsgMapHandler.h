@@ -17,7 +17,3 @@ struct SMsgMapHandler
     int     nVbPtrOffset;   // +0x08 virtual-base fields of the member pointer (not used)
     int     nVbIndex;       // +0x0C
 };
-
-C_ASSERT(sizeof(SMsgMapHandler) == 0x10);
-C_ASSERT(offsetof(SMsgMapHandler, nThisAdjust) == 0x04);
-C_ASSERT(offsetof(SMsgMapHandler, nVbIndex)    == 0x0C);

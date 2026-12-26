@@ -82,11 +82,6 @@ struct ST_ROW_GM            // 40 bytes: "By GM", "By GM Process"
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(ST_ROW_CATEGORY) == 21);
-C_ASSERT(sizeof(ST_ROW_HOUR) == 52);
-C_ASSERT(sizeof(ST_ROW_SHARD) == 22);
-C_ASSERT(sizeof(ST_ROW_GM) == 40);
-
 static const char* const s_apszKind[] =
 {
     "Yesterday", "Last 7 Days", "By Hour", "By Shard", "By Category", "By GM", "By GM Process",

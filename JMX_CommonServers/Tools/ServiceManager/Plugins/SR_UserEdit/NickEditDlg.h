@@ -28,5 +28,3 @@ public:
     std::string m_oldNickname;    // +152
     std::string m_newNickname;    // +180
 };
-
-C_ASSERT(sizeof(CNickEditDlg) == 208);

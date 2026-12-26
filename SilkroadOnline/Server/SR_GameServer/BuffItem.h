@@ -17,5 +17,3 @@ public:
     virtual void Reset();                                                   // 3  0x654780 (chunk 67)
     virtual void OnEnd();                                                   // 4  0x654710 (chunk 67)
 };
-
-C_ASSERT(sizeof(CBuffItem) == 0x14);

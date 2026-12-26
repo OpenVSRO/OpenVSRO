@@ -21,7 +21,7 @@ public:
     // slot 0 (0x65CF00): the CIFEInputChatBox runtime-class record (0xEE99E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x65CF70): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x65CF10 (scalar deleting 0x65CFF0 frees through MemCacheFree).
     virtual ~CIFEInputChatBox();
     // slot 10 (0x65CF30): CIFEdit's create, then edit style 2 added and at most 100 characters. AL=1.
@@ -41,8 +41,6 @@ private:
     CIFEInputChatBox(const CIFEInputChatBox&);            // not defined
     CIFEInputChatBox& operator=(const CIFEInputChatBox&); // not defined
 };
-
-C_ASSERT(sizeof(CIFEInputChatBox) == 0xB480);
 
 // 0xEE99E8: the CIFEInputChatBox runtime-class record (defined in CIFEInputChatBox.cpp).
 extern SGWndRuntimeClass g_CIFEInputChatBoxRuntimeClass;

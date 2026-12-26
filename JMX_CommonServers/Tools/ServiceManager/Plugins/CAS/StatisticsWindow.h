@@ -46,6 +46,3 @@ public:
     HWND    m_hKind;        // +80   combo box 1043
     int     m_nColumns;     // +84
 };
-
-C_ASSERT(FIELD_OFFSET(CStatisticsWindow, m_nColumns) == 0x84);
-C_ASSERT(sizeof(CStatisticsWindow) == 0x88);

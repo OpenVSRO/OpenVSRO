@@ -33,7 +33,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout   = "resinfo\\ifwhisperblocking.txt";
+    const char* const s_szCIFWhisperBlockingLayout   = "resinfo\\ifwhisperblocking.txt";
     const char* const s_szRowImage = "interface\\guild\\gil_bar02_deselect.ddj";
 
     // The list (CIFScrollManager) of the rows: 312 x 24, 23 pixels apart, 10 visible.
@@ -98,9 +98,9 @@ void* CIFWhisperBlocking::GetClassMetadataAddress()
 }
 
 // slot 1 (0x721D40): the dword at record+0x0C (0xEEB5BC).
-int CIFWhisperBlocking::GetClassMetadataValue()
+INT_PTR CIFWhisperBlocking::GetClassMetadataValue()
 {
-    return (int)g_CIFWhisperBlockingRuntimeClass.pParent;
+    return (INT_PTR)g_CIFWhisperBlockingRuntimeClass.pParent;
 }
 
 // slot 3 (0x71FBD0)
@@ -112,7 +112,7 @@ void* CIFWhisperBlocking::GetSharedDispatchMetadata()
 // slot 4 (0x71FBE0)
 int CIFWhisperBlocking::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     if ( nId < CONTROL_SLOT_BASE || nId >= CONTROL_SLOT_BASE + MAX_BLOCKED )
         return -1;
     return CONTROL_SLOT_BASE;
@@ -122,7 +122,7 @@ int CIFWhisperBlocking::ReturnMinusOneForArgument(void* pId)
 char CIFWhisperBlocking::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFWhisperBlockingLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("WhisperBlockingList"), this);
     m_resource.CreateControlsFromLayout(LString("CommandButton"), this);

@@ -19,7 +19,7 @@ extern DWORD GetGoldAmountColor(__int64 n64Gold);
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifstallnetworkslot.txt";
+    const char* const s_szCIFStallNetworkSlotLayout      = "resinfo\\ifstallnetworkslot.txt";
     const char* const s_szBar         = "interface\\ifcommon\\com_bar01_";
     const char* const s_szBarSelected = "interface\\ifcommon\\com_bar01select_";
 
@@ -69,15 +69,15 @@ void* CIFStallNetworkSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6CA820): the dword at record+0x0C (0xEEAD3C).
-int CIFStallNetworkSlot::GetClassMetadataValue()
+INT_PTR CIFStallNetworkSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFStallNetworkSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFStallNetworkSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x6CB2D0)
 char CIFStallNetworkSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFStallNetworkSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pItemSlot = static_cast<CIFSlotWithHelp*>(m_resource.FindValueByKey(CONTROL_ITEM_SLOT, true));
     m_pItemSlot->SetFlag64(0);

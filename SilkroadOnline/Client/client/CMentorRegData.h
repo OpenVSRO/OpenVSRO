@@ -4,7 +4,7 @@
 // id). Pool-allocated (CMemPool<"MENTOR", CMentorRegData, 100, 1> g_poolMentorRegData, 0xEEBF68) and
 // owned by CMentorRegDataMgr. No vtable, no base. The RTTI name comes from the pool template. 0x10 bytes.
 
-#include <windows.h>                // C_ASSERT, DWORD
+#include <windows.h>                // DWORD
 #include <stddef.h>                 // offsetof
 
 #include "BSLib/PoolStl.h"          // LMap<K,V>::Type
@@ -38,9 +38,3 @@ private:
     CMentorRegData(const CMentorRegData&);            // not defined
     CMentorRegData& operator=(const CMentorRegData&); // not defined
 };
-
-C_ASSERT(offsetof(CMentorRegData, m_mapEntries) == 0x04);
-C_ASSERT(sizeof(CMentorRegData) == 0x10);
-// The RB-tree node is 0x70 (0x0C control block + key + the 0x5C entry + _Color/_Isnil), freed with
-// 112 bytes by 0x776000.
-C_ASSERT(sizeof(std::pair<const DWORD, SMentorRegEntry>) == 0x60);

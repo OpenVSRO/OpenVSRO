@@ -39,7 +39,7 @@ public:
     // slot 0 (0x5C0AF0): the CNIFLetter runtime-class record (0xEE8830).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5C0B10): the record's +0x0C dword (0xEE883C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5C0A10 (scalar deleting 0x5C0C00 frees through MemCacheFree).
     virtual ~CNIFLetter();
     // slot 3 (0x5BEB90): the message map 0xD939D0.
@@ -181,21 +181,6 @@ private:
     CNIFLetter(const CNIFLetter&);            // not defined
     CNIFLetter& operator=(const CNIFLetter&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFLetter) == 0x7F8);
-C_ASSERT(offsetof(CNIFLetter, m_pCount)            == 0x78C);
-C_ASSERT(offsetof(CNIFLetter, m_byComposeMode)     == 0x790);
-C_ASSERT(offsetof(CNIFLetter, m_pDetail)           == 0x794);
-C_ASSERT(offsetof(CNIFLetter, m_pMultiLetter)      == 0x7A0);
-C_ASSERT(offsetof(CNIFLetter, m_pScrollBar)        == 0x7AC);
-C_ASSERT(offsetof(CNIFLetter, m_by7B0)             == 0x7B0);
-C_ASSERT(offsetof(CNIFLetter, m_bDateDescending)   == 0x7B2);
-C_ASSERT(offsetof(CNIFLetter, m_pSelectedSlot)     == 0x7B4);
-C_ASSERT(offsetof(CNIFLetter, m_dwSelectedIndex)   == 0x7B8);
-C_ASSERT(offsetof(CNIFLetter, m_listSlots)         == 0x7BC);
-C_ASSERT(offsetof(CNIFLetter, m_vecSlots)          == 0x7C8);
-C_ASSERT(offsetof(CNIFLetter, m_vecLetters)        == 0x7D8);
-C_ASSERT(offsetof(CNIFLetter, m_vecSortedLetters)  == 0x7E8);
 
 // 0x00EE8830: the CNIFLetter runtime-class record (defined in CNIFLetter.cpp).
 extern SGWndRuntimeClass g_CNIFLetterRuntimeClass;

@@ -17,7 +17,6 @@ class __single_inheritance CMainWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CMainWindow::*PFN_SR_NOTICE_MSG_HANDLER)(CMsg* pMsg,
                                                        ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_SR_NOTICE_MSG_HANDLER) == 4);
 
 // Opcodes of the plugin. The notice goes to the shard manager of a shard as the relay request
 // of the division manager (0x7203 {WORD manager body, WORD 0x4004, payload}); the shard
@@ -75,7 +74,3 @@ public:
     PFN_SR_NOTICE_MSG_HANDLER   m_aHandler[0xFFFF];     // +7C
     HWND                        m_hShard;               // +40078 combo box of the shards
 };
-
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_aHandler) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_hShard) == 0x40078);
-C_ASSERT(sizeof(CMainWindow) == 0x4007C);

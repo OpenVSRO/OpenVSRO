@@ -28,7 +28,7 @@ public:
     // slot 0 (0x6086B0): the CNIFSummonPartyUserWnd runtime-class record (0xEE9298).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6086D0): the record's +0x0C dword (0xEE92A4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x608610 (scalar deleting 0x608720 frees through MemCacheFree).
     virtual ~CNIFSummonPartyUserWnd();
     // slot 3 (0x607650): the message map 0xD97EEC.
@@ -96,15 +96,6 @@ private:
     CNIFSummonPartyUserWnd(const CNIFSummonPartyUserWnd&);            // not defined
     CNIFSummonPartyUserWnd& operator=(const CNIFSummonPartyUserWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFSummonPartyUserWnd) == 0x7D0);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_listSlots)      == 0x798);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_vecSlots)       == 0x7A4);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_listEntries)    == 0x7B4);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_pSelectedSlot)  == 0x7C0);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_pRequestBox)    == 0x7C4);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_dwRequestId)    == 0x7C8);
-C_ASSERT(offsetof(CNIFSummonPartyUserWnd, m_dwRequestValue) == 0x7CC);
 
 // 0x00EE9298: the CNIFSummonPartyUserWnd runtime-class record (defined in CNIFSummonPartyUserWnd.cpp).
 struct SGWndRuntimeClass;

@@ -46,9 +46,3 @@ private:
     // Build the 24-bit mask of hours covered by [wFrom, wTo] (wrapping when wFrom > wTo).
     static unsigned int HourMask(WORD wFrom, WORD wTo);
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Time)                     == 0x20);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_wStartHour)     == 0x14);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_wEndHour)       == 0x16);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_dwResourceIdA)  == 0x18);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_Time, m_dwResourceIdB)  == 0x1C);

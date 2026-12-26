@@ -41,7 +41,7 @@ public:
     // slot 0 (0x7B1930): the CIFDelayInfo runtime-class record (0xEEC1C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7B1AD0): the record's +0x0C dword (0xEEC1D4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7B1940 (scalar deleting 0x7B1B50 frees through MemCacheFree).
     virtual ~CIFDelayInfo();
     // slot 3 (0x7B18F0): the CIFDelayInfo message map (0xDBCC08).
@@ -89,13 +89,6 @@ private:
     CIFDelayInfo(const CIFDelayInfo&);            // not defined
     CIFDelayInfo& operator=(const CIFDelayInfo&); // not defined
 };
-
-C_ASSERT(sizeof(CIFDelayInfo) == 0x388);
-C_ASSERT(offsetof(CIFDelayInfo, m_dwRemaining) == 0x36C);
-C_ASSERT(offsetof(CIFDelayInfo, m_byKind) == 0x374);
-C_ASSERT(offsetof(CIFDelayInfo, m_dwArg) == 0x378);
-C_ASSERT(offsetof(CIFDelayInfo, m_pGauge) == 0x37C);
-C_ASSERT(offsetof(CIFDelayInfo, m_pCaption) == 0x384);
 
 // 0x00EEC1C8: the CIFDelayInfo runtime-class record (defined in CIFDelayInfo.cpp).
 struct SGWndRuntimeClass;

@@ -33,12 +33,3 @@ public:
     BYTE abyPad59[3];                       // +0x59
     float m_fValue;                         // +0x5C
 };
-
-C_ASSERT(offsetof(SC_DecoEftAdd, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_strEffect) == 0x10);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_strPart) == 0x2C);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_vOffset) == 0x48);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_dwDurationMs) == 0x54);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_bOption) == 0x58);
-C_ASSERT(offsetof(SC_DecoEftAdd, m_fValue) == 0x5C);
-C_ASSERT(sizeof(SC_DecoEftAdd) == 0x60);

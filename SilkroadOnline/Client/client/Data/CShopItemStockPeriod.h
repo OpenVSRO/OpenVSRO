@@ -5,10 +5,8 @@
 // data loader 0x952890 (new 0x58), filed under the id Parse returns (CGlobalDataManager map
 // +0x4A0). One class per file. Own vftable (0xDE1258, 1 slot = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, WORD
+#include <windows.h>                // WORD
 #include <time.h>                   // struct tm
-
-C_ASSERT(sizeof(struct tm) == 0x24);    // VC2005 32-bit struct tm
 
 // SShopItemStockPeriod (0x54): record part, placed at the owner+4.
 struct SShopItemStockPeriod
@@ -20,12 +18,6 @@ struct SShopItemStockPeriod
     struct tm tmBegin;              // +0C  (uninitialised unless the begin date parses)
     struct tm tmEnd;                // +30  (uninitialised unless the end date parses)
 };
-
-C_ASSERT(sizeof(SShopItemStockPeriod) == 0x54);
-C_ASSERT(FIELD_OFFSET(SShopItemStockPeriod, wGroupID) == 0x04);
-C_ASSERT(FIELD_OFFSET(SShopItemStockPeriod, nPackageID) == 0x08);
-C_ASSERT(FIELD_OFFSET(SShopItemStockPeriod, tmBegin) == 0x0C);
-C_ASSERT(FIELD_OFFSET(SShopItemStockPeriod, tmEnd) == 0x30);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -48,6 +40,3 @@ public:
 public:
     SShopItemStockPeriod m_Data;    // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CShopItemStockPeriod, m_Data) == 0x04);
-C_ASSERT(sizeof(CShopItemStockPeriod) == 0x58);

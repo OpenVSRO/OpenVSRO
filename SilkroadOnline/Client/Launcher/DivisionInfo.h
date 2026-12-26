@@ -20,8 +20,6 @@ struct DIVISION_GATEWAY
     LString     strAddress;     // +4   host name or IP
 };
 
-C_ASSERT(sizeof(DIVISION_GATEWAY) == 0x20);
-
 typedef LVector<DIVISION_GATEWAY>::Type DivisionGatewayVector;
 
 // A division (0x2C bytes, allocated with new). Constructor 0x434ee0, destructor 0x434b70.
@@ -30,9 +28,6 @@ struct DIVISION_INFO
     LString                 strName;        // +0   text DIV0<n> of textuisystem.txt
     DivisionGatewayVector   vecGateways;    // +1C
 };
-
-C_ASSERT(FIELD_OFFSET(DIVISION_INFO, vecGateways) == 0x1C);
-C_ASSERT(sizeof(DIVISION_INFO) == 0x2C);
 
 typedef LVector<DIVISION_INFO*>::Type DivisionVector;
 

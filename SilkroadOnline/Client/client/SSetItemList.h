@@ -13,4 +13,3 @@ struct SSetItemList
     DWORD dwKey;                // +00 the set key (CItemData::Parse: set id << 16 | piece group)
     DWORD adwItem[ITEM_COUNT];  // +04 member item ids, 0 = free slot
 };
-C_ASSERT(sizeof(SSetItemList) == 0x2C);

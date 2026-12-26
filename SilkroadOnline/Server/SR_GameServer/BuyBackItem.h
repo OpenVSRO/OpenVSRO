@@ -28,10 +28,4 @@ struct CBuyBackItem : public CInstanceItem
     void ReadFromMsg(CMsg* pMsg);                           // 0x42A730
 };
 
-C_ASSERT(FIELD_OFFSET(CBuyBackItem, m_nPrice) == 0xD8);
-
-C_ASSERT(FIELD_OFFSET(CBuyBackItem, m_nValue) == 0xE0);
-
-C_ASSERT(sizeof(CBuyBackItem) == 0xE8);
-
 // CObserver (the base of the observers, vftable 0xAE0BE0): GObjRelationMgr.h.

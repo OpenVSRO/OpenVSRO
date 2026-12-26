@@ -39,22 +39,12 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifskillremovalbox.txt";
-    const char* const s_szSourceFile = "IFSkillRemovalBox.cpp";
+    const char* const s_szCIFSkillRemovalBoxLayout     = "resinfo\\ifskillremovalbox.txt";
+    const char* const s_szCIFSkillRemovalBoxSourceFile = "IFSkillRemovalBox.cpp";
     const int   WND_SKILL_WITHDRAWAL = 43;          // CGInterface panel: CIFSkillWithdrawal (0x799570)
     const int   GROUP_DIGITS         = 3;
     const int   SKILL_POINT_PENALTY  = 20;          // % of the skill points kept back in the paid layout
     const wchar_t* const s_szCountZero = L"0";
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
-    const wchar_t* Text(const LWString& strKey)
-    {
-        return g_TextStringManager.GetText(strKey)->c_str();
-    }
 
     // The gold of one withdrawn level: (byLevel / 10 + 1) * the level's gold base, rounded.
     int LevelGoldCost(int nLevel, double dGoldBase)
@@ -109,9 +99,9 @@ void* CIFSkillRemovalBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x706F10): the dword at record+0x0C (0xEEB228).
-int CIFSkillRemovalBox::GetClassMetadataValue()
+INT_PTR CIFSkillRemovalBox::GetClassMetadataValue()
 {
-    return (int)g_CIFSkillRemovalBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSkillRemovalBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x706B80)
@@ -124,7 +114,7 @@ void* CIFSkillRemovalBox::GetSharedDispatchMetadata()
 char CIFSkillRemovalBox::OnCreate(int nParam)
 {
     CIFPractice::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSkillRemovalBoxLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pSkillPoints  = static_cast<CIFStatic*>(m_resource.FindValueByKey(11, true));
     m_pGoldCost     = static_cast<CIFStatic*>(m_resource.FindValueByKey(12, true));
@@ -142,7 +132,7 @@ char CIFSkillRemovalBox::OnCreate(int nParam)
 
     CIFWnd* pWithdrawal = g_pCGInterface->m_windows.FindValueByKey(WND_SKILL_WITHDRAWAL, true);
     if ( !pWithdrawal )
-        if ( !BSAssertDialog(102, s_szSourceFile, "m_pGInterface->GetSkillWithdrawal()") )
+        if ( !BSAssertDialog(102, s_szCIFSkillRemovalBoxSourceFile, "m_pGInterface->GetSkillWithdrawal()") )
             __debugbreak();
     SetLayoutType(static_cast<CIFSkillWithdrawal*>(
         g_pCGInterface->m_windows.FindValueByKey(WND_SKILL_WITHDRAWAL, true))->GetSkillWindowType());

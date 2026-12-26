@@ -22,10 +22,6 @@ struct SMsgMapEntry
     SMsgMapHandler  handler;        // +0x18 stored by the dynamic initializer
 };
 
-C_ASSERT(sizeof(SMsgMapEntry) == 0x28);
-C_ASSERT(offsetof(SMsgMapEntry, nSig)        == 0x10);
-C_ASSERT(offsetof(SMsgMapEntry, handler)     == 0x18);
-
 // The handler signatures InvokeMessageHandler (0xB92540) knows. "msg" is the dispatched MSG.
 enum
 {

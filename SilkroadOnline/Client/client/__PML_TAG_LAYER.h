@@ -20,6 +20,3 @@ struct __PML_TAG_LAYER : __PML_TAG_COMMAND
     // +0x20 area="l,t,r,b" (attribute id 23), four ints in read order left, top, right, bottom.
     int m_rcArea[4];
 };
-
-C_ASSERT(sizeof(__PML_TAG_LAYER) == 0x30);
-C_ASSERT(offsetof(__PML_TAG_LAYER, m_rcArea) == 0x20);

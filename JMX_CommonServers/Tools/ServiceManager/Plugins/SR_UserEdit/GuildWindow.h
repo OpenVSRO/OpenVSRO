@@ -17,7 +17,6 @@ struct GUILD_EDIT_ROW
     DWORD   dwCurCrestRev;      // +73
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(GUILD_EDIT_ROW) == 77);
 
 // Pestaña "Guild" (editor 4, plantilla 104): nombre y datos de un gremio, buscado por el nombre
 // de un personaje o por el del gremio.

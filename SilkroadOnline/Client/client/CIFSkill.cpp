@@ -32,8 +32,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifskill.txt";
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFSkill.cpp";
+    const char* const s_szCIFSkillLayout     = "resinfo\\ifskill.txt";
+    const char* const s_szCIFSkillSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFSkill.cpp";
     const int         ASSERT_LINE_WITHDRAWAL_TYPE = 339;
     const char* const s_szTabOff     = "interface\\ifcommon\\com_tab_off.ddj";
     const char* const s_szTabOn      = "interface\\ifcommon\\com_tab_on.ddj";
@@ -154,9 +154,9 @@ void* CIFSkill::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6AAB20): the dword at record+0x0C (0xEEA748).
-int CIFSkill::GetClassMetadataValue()
+INT_PTR CIFSkill::GetClassMetadataValue()
 {
-    return (int)g_CIFSkillRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSkillRuntimeClass.pParent;
 }
 
 // slot 3 (0x6A5100)
@@ -170,7 +170,7 @@ char CIFSkill::OnCreate(int /*nParam*/)
 {
     RECT rcUnused;      // the original reads the window rect and does not use it
     GetRect(&rcUnused);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSkillLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }
@@ -218,7 +218,7 @@ void CIFSkill::UpdateMasterySkills(int nMastery)
 int CIFSkill::UpdateWithdrawalInfo()
 {
     if ( m_byWindowType != SKILLWND_TYPE_WITHDRAWAL && m_byWindowType != SKILLWND_TYPE_CIRCULAR_GROWUP
-      && !BSAssertDialog(ASSERT_LINE_WITHDRAWAL_TYPE, s_szSourceFile,
+      && !BSAssertDialog(ASSERT_LINE_WITHDRAWAL_TYPE, s_szCIFSkillSourceFile,
                          "m_bySkillWndType == SKILLWND_TYPE_CIRCULAR_GROWUP || m_bySkillWndType == SKILLWND_TYPE_WITHDRAWAL") )
         __debugbreak();
     return ShowWithdrawalItem(*this, m_byWindowType);

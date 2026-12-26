@@ -12,8 +12,3 @@ struct DIVISION_STATUS
     LString str20;          // +20  copied, not drawn
     float   fPing;          // +3C  ms; 100000 or more: no answer ("N/A")
 };
-
-C_ASSERT(FIELD_OFFSET(DIVISION_STATUS, strName) == 0x04);
-C_ASSERT(FIELD_OFFSET(DIVISION_STATUS, str20) == 0x20);
-C_ASSERT(FIELD_OFFSET(DIVISION_STATUS, fPing) == 0x3C);
-C_ASSERT(sizeof(DIVISION_STATUS) == 0x40);

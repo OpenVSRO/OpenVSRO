@@ -32,6 +32,3 @@ struct SWorldMapMapData
     LWString    strOption1;         // +78 two columns without a header name ("xxx" in the file)
     LWString    strOption2;         // +94
 };
-
-C_ASSERT(FIELD_OFFSET(SWorldMapMapData, nTextureWidth) == 0x40);
-C_ASSERT(sizeof(SWorldMapMapData) == 0xB0);

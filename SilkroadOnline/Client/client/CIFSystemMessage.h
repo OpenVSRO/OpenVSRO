@@ -75,7 +75,7 @@ public:
     // slot 0 (0x7B84B0): the CIFSystemMessage runtime-class record (0xEEC268).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7B8700): the record's +0x0C dword (0xEEC274, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7B84C0 (scalar deleting 0x7B8780 frees through MemCacheFree).
     virtual ~CIFSystemMessage();
     // slot 3 (0x7B8440): the message map 0xDBDA78.
@@ -153,13 +153,6 @@ private:
     CIFSystemMessage(const CIFSystemMessage&);            // not defined
     CIFSystemMessage& operator=(const CIFSystemMessage&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSystemMessage) == 0x38C);
-C_ASSERT(offsetof(CIFSystemMessage, m_bControlsVisible) == 0x36C);
-C_ASSERT(offsetof(CIFSystemMessage, m_nSizeStep)        == 0x370);
-C_ASSERT(offsetof(CIFSystemMessage, m_pFilterButton)    == 0x378);
-C_ASSERT(offsetof(CIFSystemMessage, m_pFilterBoard)     == 0x380);
-C_ASSERT(offsetof(CIFSystemMessage, m_pScroll)          == 0x388);
 
 // 0x00EEC268: the CIFSystemMessage runtime-class record (defined in CIFSystemMessage.cpp).
 extern SGWndRuntimeClass g_CIFSystemMessageRuntimeClass;

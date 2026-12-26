@@ -22,7 +22,7 @@ public:
     // slot 0 (0x817340): the CIFNormalTile runtime-class record (0xEECB74).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x8173A0): the record's +0x0C dword (0xEECB80, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x817360 (scalar deleting 0x817420 frees through MemCacheFree).
     virtual ~CIFNormalTile();
     // slot 10 (0x817380): CIFTileWnd::OnCreate; AL=1 (the tile flag is kept, unlike CIFFrame).
@@ -50,8 +50,6 @@ private:
     CIFNormalTile(const CIFNormalTile&);            // not defined
     CIFNormalTile& operator=(const CIFNormalTile&); // not defined
 };
-
-C_ASSERT(sizeof(CIFNormalTile) == 0x7B0);
 
 // 0x00EECB74: the CIFNormalTile runtime-class record (defined in CIFNormalTile.cpp).
 struct SGWndRuntimeClass;

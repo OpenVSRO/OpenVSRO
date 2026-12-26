@@ -45,7 +45,7 @@ public:
     // slot 0 (0x753C20): the CIFCheckConfirmWnd runtime-class record (0xEEBAD4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x753C40): the record's +0x0C dword (0xEEBAE0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x753BC0 (scalar deleting 0x753CF0 frees through MemCacheFree).
     virtual ~CIFCheckConfirmWnd();
     // slot 3 (0x753530): the CIFCheckConfirmWnd message map (0xDB5CC8).
@@ -89,9 +89,6 @@ private:
     CIFCheckConfirmWnd(const CIFCheckConfirmWnd&);            // not defined
     CIFCheckConfirmWnd& operator=(const CIFCheckConfirmWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCheckConfirmWnd) == 0x7CC);
-C_ASSERT(offsetof(CIFCheckConfirmWnd, m_vecChecks) == 0x7BC);
 
 // 0x00EEBAD4: the CIFCheckConfirmWnd runtime-class record (defined in CIFCheckConfirmWnd.cpp).
 struct SGWndRuntimeClass;

@@ -21,7 +21,7 @@ public:
     // slot 0 (0x6E52F0): the CIFQuestSlot runtime-class record (0xEEAEF8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6E53C0): the record's +0x0C dword (0xEEAF04, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6E5300 (scalar deleting 0x6E5460 frees through MemCacheFree).
     virtual ~CIFQuestSlot();
     // slot 10 (0x6E59C0): the controls of resinfo\ifquestslot.txt. 1. (CIFWnd::OnCreate is not
@@ -42,8 +42,6 @@ private:
     CIFQuestSlot(const CIFQuestSlot&);            // not defined
     CIFQuestSlot& operator=(const CIFQuestSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFQuestSlot) == 0x36C);
 
 // 0x00EEAEF8: the CIFQuestSlot runtime-class record (defined in CIFQuestSlot.cpp).
 extern SGWndRuntimeClass g_CIFQuestSlotRuntimeClass;

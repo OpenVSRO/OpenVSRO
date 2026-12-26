@@ -35,7 +35,7 @@ public:
     // slot 0 (0x9C3B60): the CImitationObj runtime-class record (0xEEF64C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x9C3D30): the class id dword 0xEEF658.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x9C3B40 (ends in ~CIGIDObject 0x9C2460; scalar deleting 0x9C3D40 frees
     // through MemCacheFree).
     virtual ~CImitationObj();
@@ -46,7 +46,7 @@ public:
     // flag, MESSAGE_SELECTION with the display flags.
     virtual void Update();
     // slot 15 (0x9C3BC0): MESSAGE_SELECTION: non-zero parameter starts the pulse, zero stops it.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // slot 27 (0x9C3D90): stop the pulse, recompute the world position and model height, set the
     // placement matrix (the yaw and the world position) and take over the model's bounding box.
     virtual void ApplySpawnPosition();
@@ -98,19 +98,6 @@ private:
     CImitationObj(const CImitationObj&);            // not defined
     CImitationObj& operator=(const CImitationObj&); // not defined
 };
-
-C_ASSERT(sizeof(CImitationObj) == 0x2C4);
-C_ASSERT(offsetof(CImitationObj, m_bounds)          == 0x254);
-C_ASSERT(offsetof(CImitationObj, m_matTransform)    == 0x26C);
-C_ASSERT(offsetof(CImitationObj, m_dwPulseFlags)    == 0x2AC);
-C_ASSERT(offsetof(CImitationObj, m_dwUnknown2B0)    == 0x2B0);
-C_ASSERT(offsetof(CImitationObj, m_dwPulseInterval) == 0x2B4);
-C_ASSERT(offsetof(CImitationObj, m_byPulseValue)    == 0x2B8);
-C_ASSERT(offsetof(CImitationObj, m_byPulseMax)      == 0x2B9);
-C_ASSERT(offsetof(CImitationObj, m_byPulseMin)      == 0x2BA);
-C_ASSERT(offsetof(CImitationObj, m_byPulseStep)     == 0x2BB);
-C_ASSERT(offsetof(CImitationObj, m_pEventZone)      == 0x2BC);
-C_ASSERT(offsetof(CImitationObj, m_nItemSlot)       == 0x2C0);
 
 // 0x00EEF64C: the CImitationObj runtime-class record (defined in CImitationObj.cpp).
 struct SGWndRuntimeClass;

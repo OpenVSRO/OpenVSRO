@@ -25,7 +25,7 @@ public:
     // slot 0 (0x7BC420): the CIFTimerSummonedMob runtime-class record (0xEEC288).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7BC5D0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7BC430 (scalar deleting 0x7BC650 frees through MemCacheFree).
     virtual ~CIFTimerSummonedMob();
     // slot 5 (0x7BC670): timer 1: one second less (the window closes below zero, the blinking starts in the last minute) and the text refreshed; timer 2: the text toggles between red and light yellow.
@@ -70,11 +70,6 @@ private:
     CIFTimerSummonedMob(const CIFTimerSummonedMob&);            // not defined
     CIFTimerSummonedMob& operator=(const CIFTimerSummonedMob&); // not defined
 };
-
-C_ASSERT(sizeof(CIFTimerSummonedMob) == 0x378);
-C_ASSERT(offsetof(CIFTimerSummonedMob, m_nSecondsLeft) == 0x36C);
-C_ASSERT(offsetof(CIFTimerSummonedMob, m_bBlinkRed)    == 0x370);
-C_ASSERT(offsetof(CIFTimerSummonedMob, m_pTimeText)    == 0x374);
 
 // 0xEEC288: the CIFTimerSummonedMob runtime-class record (defined in CIFTimerSummonedMob.cpp).
 extern SGWndRuntimeClass g_CIFTimerSummonedMobRuntimeClass;

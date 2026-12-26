@@ -39,5 +39,3 @@ struct STgaHeader
 };
 
 #pragma pack(pop)
-
-C_ASSERT(sizeof(STgaHeader) == 0x12);

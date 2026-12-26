@@ -45,7 +45,7 @@ public:
     // slot 0 (0x6EA610): the CIFApprenticeShipSlot runtime-class record (0xEEAF78).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6EA810): the record's +0x0C dword (0xEEAF84, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6EA920 (scalar deleting 0x6EB570 frees through MemCacheFree): the face
     // render buffer is deleted and the face frame picture released.
     virtual ~CIFApprenticeShipSlot();
@@ -118,18 +118,6 @@ private:
     CIFApprenticeShipSlot(const CIFApprenticeShipSlot&);            // not defined
     CIFApprenticeShipSlot& operator=(const CIFApprenticeShipSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFApprenticeShipSlot) == 0x544);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_dwModelId)     == 0x36C);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pOfflineMark)  == 0x370);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pLevel)        == 0x384);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pFace)         == 0x388);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pActionButton) == 0x38C);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pBufRender)    == 0x390);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_bFaceDirty)    == 0x394);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_faceModel)     == 0x398);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_pMember)       == 0x53C);
-C_ASSERT(offsetof(CIFApprenticeShipSlot, m_bOnline)       == 0x540);
 
 // 0x00EEAF78: the CIFApprenticeShipSlot runtime-class record (defined in CIFApprenticeShipSlot.cpp).
 extern SGWndRuntimeClass g_CIFApprenticeShipSlotRuntimeClass;

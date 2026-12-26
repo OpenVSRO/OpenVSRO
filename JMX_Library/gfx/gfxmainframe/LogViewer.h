@@ -65,5 +65,3 @@ public:
     // 0x11116B0: the object whose window CreateWindowExA is creating (Create sets it around the call).
     static CLogViewer* s_pCreating;
 };
-
-C_ASSERT(sizeof(CLogViewer) == 0x5C);

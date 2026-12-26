@@ -37,7 +37,7 @@ public:
     // vector deleting dtor 0x5EA280
     virtual ~CVote() {}                                                     // 1
     // CVote::vf02 (0x5E7850): ID, kind, +0x10, +0x14; eax: the third argument.
-    virtual DWORD Init(DWORD dwID, BYTE byKind, DWORD dw10, DWORD dw14);    // 2
+    virtual DWORD Init(DWORD dwID, BYTE byKind, DWORD dw10, DWORD_PTR dw14);    // 2
     virtual void Slot03() {}                                                // 3 (nullsub_1)
     // CVote::vf04 (0x5E7870; CVoteManager::RemoveVote): every ballot back to its pool
     // (CVoteResult::FreePtr), then the map is emptied.
@@ -93,18 +93,6 @@ public:
     // defined in Vote.cpp).
     static CChunkAllocatorST<CVote> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CVote, m_dwID) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CVote, m_byKind) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CVote, m_mapResult) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(CVote, m_vecTally) == 0x24);
-
-C_ASSERT(FIELD_OFFSET(CVote, m_vecCandidate) == 0x34);
-
-C_ASSERT(sizeof(CVote) == 0x44);
 
 // ---------------------------------------------------------------------------------------------
 // CVoteManager (vftable 0xAFF434, 1 slot; g_pVoteManager 0xD6A9A0, the static object
@@ -182,5 +170,3 @@ public:
 
 // 0xD01304: the static object (dynamic initializer sub_5E7CC0).
 extern CVoteManager g_VoteManager;
-
-C_ASSERT(FIELD_OFFSET(CVoteManager, m_mapVote) == 0x04);

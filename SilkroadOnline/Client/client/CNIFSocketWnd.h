@@ -63,7 +63,7 @@ public:
     // slot 0 (0x591870): the CNIFSocketWnd runtime-class record (0xEE8588).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x592040): the record's +0x0C dword (0xEE8594, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x591880 (scalar deleting 0x592180 frees through MemCacheFree).
     virtual ~CNIFSocketWnd();
     // slot 3 (0x591820): the message map 0xD8ED14.
@@ -75,7 +75,7 @@ public:
     // slot 28 (0x59F3E0): an item dropped on the page (pSource: its slot, arg2: the target window): an
     // equipment item of class 11 or more with sockets goes into the item slot; a socket stone on an
     // empty, open socket asks for the insert (box job 3). Error lines in the system messages.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x591830
@@ -180,20 +180,6 @@ private:
     CNIFSocketWnd(const CNIFSocketWnd&);            // not defined
     CNIFSocketWnd& operator=(const CNIFSocketWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFSocketWnd) == 0x7E0);
-C_ASSERT(offsetof(CNIFSocketWnd, m_nState)           == 0x78C);
-C_ASSERT(offsetof(CNIFSocketWnd, m_bBusy)            == 0x790);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pItemName)        == 0x798);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pItemSlot)        == 0x7A0);
-C_ASSERT(offsetof(CNIFSocketWnd, m_apSocketSlots)    == 0x7A4);
-C_ASSERT(offsetof(CNIFSocketWnd, m_apSocketMarks)    == 0x7B0);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pMakeButton)      == 0x7BC);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pGauge)           == 0x7C4);
-C_ASSERT(offsetof(CNIFSocketWnd, m_bySelectedSocket) == 0x7C8);
-C_ASSERT(offsetof(CNIFSocketWnd, m_dwDurationMs)     == 0x7CC);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pConfirmBox)      == 0x7D8);
-C_ASSERT(offsetof(CNIFSocketWnd, m_pEffect)          == 0x7DC);
 
 // 0x00EE8588: the CNIFSocketWnd runtime-class record (defined in CNIFSocketWnd.cpp).
 extern SGWndRuntimeClass g_CNIFSocketWndRuntimeClass;

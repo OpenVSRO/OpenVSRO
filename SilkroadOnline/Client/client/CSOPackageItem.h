@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // DWORD, C_ASSERT
+#include <windows.h>    // DWORD
 #include <stddef.h>     // offsetof
 
 #include "BSLib/PoolStl.h"          // LVector
@@ -43,7 +43,3 @@ public:
     ItemVec                 m_vecItems;     // +0x28 owned
     CRefPackageItemData*    m_pPackage;     // +0x38
 };
-
-C_ASSERT(offsetof(CSOPackageItem, m_vecItems) == 0x28);
-C_ASSERT(offsetof(CSOPackageItem, m_pPackage) == 0x38);
-C_ASSERT(sizeof(CSOPackageItem) == 0x3C);

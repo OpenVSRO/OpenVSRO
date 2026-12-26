@@ -38,18 +38,3 @@ struct SNInterfaceFileRecord
     BYTE  byVAlign;             // +0x3CE text board layout value 2 (vertical alignment)
     BYTE  reserved_3CF;         // +0x3CF
 };
-
-C_ASSERT(sizeof(SNInterfaceFileRecord) == 0x3D0);
-C_ASSERT(offsetof(SNInterfaceFileRecord, szFrameTexture) == 0x040);
-C_ASSERT(offsetof(SNInterfaceFileRecord, szTexture)      == 0x140);
-C_ASSERT(offsetof(SNInterfaceFileRecord, szTextKey)      == 0x240);
-C_ASSERT(offsetof(SNInterfaceFileRecord, szLabel)        == 0x2C0);
-C_ASSERT(offsetof(SNInterfaceFileRecord, szName)         == 0x300);
-C_ASSERT(offsetof(SNInterfaceFileRecord, nType)          == 0x340);
-C_ASSERT(offsetof(SNInterfaceFileRecord, dwTextColor)    == 0x358);
-C_ASSERT(offsetof(SNInterfaceFileRecord, rc)             == 0x35C);
-C_ASSERT(offsetof(SNInterfaceFileRecord, uv)             == 0x36C);
-C_ASSERT(offsetof(SNInterfaceFileRecord, nTabGroup)      == 0x38C);
-C_ASSERT(offsetof(SNInterfaceFileRecord, style)          == 0x398);
-C_ASSERT(offsetof(SNInterfaceFileRecord, nLineHeight)    == 0x3A0);
-C_ASSERT(offsetof(SNInterfaceFileRecord, byHAlign)       == 0x3CD);

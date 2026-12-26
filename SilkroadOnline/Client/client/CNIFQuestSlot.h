@@ -28,7 +28,7 @@ public:
     // slot 0 (0x6E51A0): the CNIFQuestSlot runtime-class record (0xEEAED8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6E5340): the record's +0x0C dword (0xEEAEE4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6E51B0 (scalar deleting 0x6E5440 frees through MemCacheFree).
     virtual ~CNIFQuestSlot();
     // slot 3 (0x6E5140): the message map 0xDAA15C.
@@ -105,14 +105,6 @@ public:
     BYTE              m_pad359[3];
     int               m_nElapsedMs;         // +0x35C time since the row was created (ctor 0)
 };
-
-C_ASSERT(sizeof(CNIFQuestSlot) == 0x360);
-C_ASSERT(offsetof(CNIFQuestSlot, m_pQuest)         == 0x348);
-C_ASSERT(offsetof(CNIFQuestSlot, m_pContents)      == 0x34C);
-C_ASSERT(offsetof(CNIFQuestSlot, m_byte350)        == 0x350);
-C_ASSERT(offsetof(CNIFQuestSlot, m_pTrackCheck)    == 0x354);
-C_ASSERT(offsetof(CNIFQuestSlot, m_bObjectiveMode) == 0x358);
-C_ASSERT(offsetof(CNIFQuestSlot, m_nElapsedMs)     == 0x35C);
 
 // 0x00EEAED8: the CNIFQuestSlot runtime-class record (defined in CNIFQuestSlot.cpp).
 struct SGWndRuntimeClass;

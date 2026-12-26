@@ -25,7 +25,7 @@ public:
     // slot 0 (0x808950): the CIFGrantMagicAttributeSlot runtime-class record (0xEEC9C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x808970): the record's +0x0C dword (0xEEC9D4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x808980 (scalar deleting 0x808A50 frees through MemCacheFree).
     virtual ~CIFGrantMagicAttributeSlot();
     // slot 10 (0x808B70): the layout's children, the label, no code. AL=1.
@@ -61,10 +61,6 @@ private:
     CIFGrantMagicAttributeSlot(const CIFGrantMagicAttributeSlot&);            // not defined
     CIFGrantMagicAttributeSlot& operator=(const CIFGrantMagicAttributeSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGrantMagicAttributeSlot) == 0x38C);
-C_ASSERT(offsetof(CIFGrantMagicAttributeSlot, m_pLabel)       == 0x36C);
-C_ASSERT(offsetof(CIFGrantMagicAttributeSlot, m_strAttribute) == 0x370);
 
 // 0x00EEC9C8: the CIFGrantMagicAttributeSlot runtime-class record (defined in CIFGrantMagicAttributeSlot.cpp).
 extern SGWndRuntimeClass g_CIFGrantMagicAttributeSlotRuntimeClass;

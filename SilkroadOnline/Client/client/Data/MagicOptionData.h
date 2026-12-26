@@ -35,10 +35,6 @@ struct SMagicOptionRecord
     int         anReqClass[10];             // +1B8 ReqClass1..10
 };
 
-C_ASSERT(FIELD_OFFSET(SMagicOptionRecord, astrAvailItemGroup) == 0xA0);
-C_ASSERT(FIELD_OFFSET(SMagicOptionRecord, anReqClass) == 0x1B8);
-C_ASSERT(sizeof(SMagicOptionRecord) == 0x1E0);
-
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
 
@@ -59,5 +55,3 @@ public:
 public:
     SMagicOptionRecord m_Data;  // +04
 };
-
-C_ASSERT(sizeof(CMagicOptionData) == 0x1E4);

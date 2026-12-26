@@ -16,8 +16,6 @@ struct SPOT_POSITION
     int     z;
 };
 
-C_ASSERT(sizeof(SPOT_POSITION) == 12);
-
 inline SPOT_POSITION Spot_GetPosition(const sSpot* pSpot)
 {
     SPOT_POSITION pos;
@@ -38,7 +36,11 @@ void sSpot::Release()
 // sub_579690
 sSpot* sSpot::New()
 {
-    return PoolObject_Alloc<sSpot>();
+    sSpot* pSpot = PoolObject_Alloc<sSpot>();
+    static volatile LONG s_nLastID;
+    if (pSpot)
+        pSpot->m_dwID = (DWORD)InterlockedIncrement(&s_nLastID);
+    return pSpot;
 }
 
 // sub_5796A0

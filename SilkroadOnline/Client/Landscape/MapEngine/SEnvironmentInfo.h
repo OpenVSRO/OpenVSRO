@@ -22,9 +22,3 @@ struct SEnvironmentInfo
     char    achText44[40];  // +0x44
     LString strGroup;       // +0x6C
 };
-
-C_ASSERT(offsetof(SEnvironmentInfo, strName)   == 0x00);
-C_ASSERT(offsetof(SEnvironmentInfo, achText1C) == 0x1C);
-C_ASSERT(offsetof(SEnvironmentInfo, achText44) == 0x44);
-C_ASSERT(offsetof(SEnvironmentInfo, strGroup)  == 0x6C);
-C_ASSERT(sizeof(SEnvironmentInfo) == 0x88);

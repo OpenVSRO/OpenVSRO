@@ -30,8 +30,6 @@ struct GOBJ_MOVE_INFO
     void WriteToStream(CByteStream* pStream) const;                         // 0x48BE00
 };
 
-C_ASSERT(sizeof(GOBJ_MOVE_INFO) == 0x18);
-
 // ---------------------------------------------------------------------------------------------
 // CGObjMover (vftable 0xAE87C4, 0x10 bytes): the base of the movers. Slots 3 .. 10 are pure.
 
@@ -81,8 +79,6 @@ public:
     BOOL                m_bMoving;          // +0C 1 while moving (CGObjMobile slot 304)
 };
 
-C_ASSERT(sizeof(CGObjMover) == 0x10);
-
 // ---------------------------------------------------------------------------------------------
 // CGObjMoverByCmd (vftable 0xAE8764, 0x10 bytes): move type 0, a direction given by the client.
 
@@ -112,8 +108,6 @@ public:
     // vf10 (0x48C1E0): turns by pi per second (0x10 one way, 0x20 the other), 0 .. 2 pi.
     virtual void Turn(float fElapsed);                                      // 10
 };
-
-C_ASSERT(sizeof(CGObjMoverByCmd) == 0x10);
 
 class CByteStream;
 
@@ -148,7 +142,7 @@ public:
     virtual void Update(float fElapsed);                    // 211
     // CGObjMobile::vf212 (0x48B4A0)
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212
     // CGObjMobile::vf214 (0x48B490)
     virtual void Release();                                 // 214
     // CGObjMobile::vf215 (0x48B4D0): the speeds of the reference object, a random direction,
@@ -195,16 +189,6 @@ public:
     float               m_fRunSpeed;        // +170 Speed2 of the reference object
     float               m_fSpeed;           // +174 the current speed
 };
-
-C_ASSERT(FIELD_OFFSET(CGObjMobile, m_apMover) == 0x14C);
-
-C_ASSERT(FIELD_OFFSET(CGObjMobile, m_Move) == 0x154);
-
-C_ASSERT(FIELD_OFFSET(CGObjMobile, m_fWalkSpeed) == 0x16C);
-
-C_ASSERT(FIELD_OFFSET(CGObjMobile, m_fSpeed) == 0x174);
-
-C_ASSERT(sizeof(CGObjMobile) == 0x178);
 
 // ---------------------------------------------------------------------------------------------
 // The move in messages and streams

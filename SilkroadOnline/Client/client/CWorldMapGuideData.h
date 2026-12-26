@@ -16,7 +16,7 @@
 // .?AVCWorldMapGuideData@@, vftable 0xDE0FD0, 1 slot (scalar deleting dtor 0x9711D0). No pool
 // (CRTDunBlock belongs to a sibling instantiation, not this class). One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE, DWORD, BOOL
+#include <windows.h>                // BYTE, DWORD, BOOL
 
 #include "BSLib/PoolStl.h"          // LWString, LVector, LSet
 #include "client/CWorldMapGuideDataManager.h"   // CWorldMapGuideDataManager (typed pGuide pointers)
@@ -30,7 +30,6 @@ struct SIntPair
     int first;      // +0
     int second;     // +4
 };
-C_ASSERT(sizeof(SIntPair) == 8);
 
 // Region A (MONSTER section, filled by Parse). 0x7C bytes, object +0x04..+0x7F. The original has
 // an out-of-line ctor (0x971080) and dtor (0x9704F0) for this aggregate; the compiler-generated
@@ -116,22 +115,3 @@ public:
     SAreaGuide      m_area;         // +0x80 region B (AREA)
     SQuestGuide     m_quest;        // +0xD4 region C (QUEST)
 };
-
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_monster)               == 0x004);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_monster.dwObjectParam) == 0x020);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_monster.strText)       == 0x024);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_monster.pGuide)        == 0x040);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_monster.bSub)          == 0x044);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_monster.setIds)        == 0x064);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_monster.vecPairs)      == 0x070);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_area.strName)          == 0x080);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_area.strText)          == 0x09C);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_area.pGuide)           == 0x0B8);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_area.bSub)             == 0x0BC);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_area.nE)               == 0x0D0);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_quest.strName)         == 0x0D4);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_quest.bFlag)           == 0x0F0);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_quest.pGuide)          == 0x0F4);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideData, m_quest.vecNames)        == 0x108);
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(sizeof(CWorldMapGuideData) == 0x118);

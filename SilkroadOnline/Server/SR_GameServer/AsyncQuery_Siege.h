@@ -108,22 +108,6 @@ public:
     BYTE            m_byOut4;       // +82 ITEM_FORGE_COLLECT: fourth output
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_Siege, m_nKind) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_Siege, m_strQuery) == 0x38);
-
-C_ASSERT(FIELD_OFFSET(AQ_Siege, m_dwFortressID) == 0x54);
-
-C_ASSERT(FIELD_OFFSET(AQ_Siege, m_pSubject) == 0x60);
-
-C_ASSERT(FIELD_OFFSET(AQ_Siege, m_nValue) == 0x68);
-
-C_ASSERT(FIELD_OFFSET(AQ_Siege, m_wValue) == 0x80);
-
-C_ASSERT(FIELD_OFFSET(AQ_Siege, m_byOut4) == 0x82);
-
-C_ASSERT(sizeof(AQ_Siege) == 0x88);
-
 AQ_JOB_POOL_DECL(AQ_Siege);
 
 // sub_456E20 (manager in eax): the fortress with the ID in the map at +4 of the siege

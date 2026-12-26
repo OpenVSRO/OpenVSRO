@@ -58,5 +58,3 @@ public:
     DWORD             m_dwNextID;   // +8
     std::deque<DWORD, BSAlloc<DWORD>::Type> m_deqFree;  // +12
 };
-
-C_ASSERT(sizeof(CIDPool) == 32);

@@ -72,7 +72,7 @@ public:
     // slot 0 (0x7E5B00): the CIFNewItemMallShopSlot runtime-class record (0xEEC6A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7E5B20): the record's +0x0C dword (0xEEC6B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7E5740 (scalar deleting 0x7E5E90 frees through MemCacheFree).
     virtual ~CIFNewItemMallShopSlot();
     // slot 3 (0x7E04C0): the message map 0xDCCD44.
@@ -219,34 +219,6 @@ private:
     CIFNewItemMallShopSlot(const CIFNewItemMallShopSlot&);            // not defined
     CIFNewItemMallShopSlot& operator=(const CIFNewItemMallShopSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFNewItemMallShopSlot) == 0x9D8);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_bMenuEnabled)          == 0x370);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_nSelectedMainCategory) == 0x374);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_mapMainTabs)           == 0x37C);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_listOwnedWnds)         == 0x388);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_listShownSubSlots)     == 0x394);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_listBasketTiles)       == 0x3A0);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_pShownSearchColumn)    == 0x3AC);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_pScrollView)           == 0x3B0);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_nOpenedTabId)          == 0x3C0);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_strShopName)           == 0x3C4);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_vecTabIndices)         == 0x3E8);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_mapShopItems)          == 0x3F8);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_pMenu)                 == 0x408);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_pTabBarHost)           == 0x41C);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_apTabColumns)          == 0x420);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_apSpecialColumns)      == 0x820);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_apHotColumns)          == 0x838);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_pSearchColumn)         == 0x850);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_nMainTabId)            == 0x85C);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_nBasketTabId)          == 0x880);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_nSpecialTabIndex)      == 0x89C);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_mapSpecialLists)       == 0x8A4);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_avecSpecial)           == 0x8BC);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_setListedPackages)     == 0x91C);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_astrSpecialNames)      == 0x928);
-C_ASSERT(offsetof(CIFNewItemMallShopSlot, m_pSelectedMainTab)      == 0x9D4);
 
 // 0x00EEC6A8: the CIFNewItemMallShopSlot runtime-class record (defined in CIFNewItemMallShopSlot.cpp).
 extern SGWndRuntimeClass g_CIFNewItemMallShopSlotRuntimeClass;

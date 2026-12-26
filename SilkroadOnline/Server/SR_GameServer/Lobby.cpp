@@ -30,7 +30,7 @@
 // The character record of a player (+0x34).
 CInstancePC* CGObjPC::GetPCRecord()
 {
-    return *(CInstancePC**)((BYTE*)this + 0x34);
+    return (CInstancePC*)m_pRecord;
 }
 
 // The 0x110 bytes of GAME_USER_INFO from +0x1C, read as one value (CMsg::Read_Bytes272).
@@ -556,7 +556,7 @@ void CLobby::OnAgentServerClosed(WORD wAgentServerID)
     }
 }
 
-C_ASSERT(sizeof(GAME_USER_INFO_TAIL) == sizeof(GAME_USER_INFO) - 0x1C);
+static_assert(sizeof(GAME_USER_INFO_TAIL) == sizeof(GAME_USER_INFO) - 0x1C, "one is read as the other");
 
 // sub_439190
 void GAME_USER_INFO::Read(CMsg* pMsg)

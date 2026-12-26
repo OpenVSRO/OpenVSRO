@@ -64,6 +64,9 @@ bool CCertificationServer::RegisterMainProcessTask()
         && g_pBSNet->StartProactorWorkers(SERVER_TASK_MAIN, 1, 0, 0, 0, NULL) != FALSE;
 }
 
+// Connections per database.
+static const int CERTIFICATION_DB_SESSION_COUNT = 30;
+
 // The certification server is the root: there is nobody to certify against. Load the
 // architecture from SRO_CERTIFICATION instead (the framework then treats this module
 // exactly like every other one: listener, architecture view, status broadcasts), switch
@@ -81,7 +84,7 @@ bool CCertificationServer::RequestServerCertification()
         LogPrintf(0x2000000, "cannot initialize DB environment");
         return false;
     }
-    g_pCertificationDBSession = CDatabase::CreateSession(NULL);
+    g_pCertificationDBSession = CDatabase::CreateSession(CERTIFICATION_DB_SESSION_COUNT, NULL);
     if (!g_pCertificationDBSession)
     {
         LogPrintf(0x2000000, "cannot connect DB");
@@ -92,7 +95,7 @@ bool CCertificationServer::RequestServerCertification()
     const char* pszAccountDB = FindConfigValue("AccountDBConfig");
     if (pszAccountDB)
     {
-        g_pAccountDBSession = CDatabase::CreateSession(pszAccountDB);
+        g_pAccountDBSession = CDatabase::CreateSession(CERTIFICATION_DB_SESSION_COUNT, pszAccountDB);
         if (!g_pAccountDBSession)
             LogPrintf(0x2000000, "cannot connect to account DB : billing_silkdatacall answers -1");
         else

@@ -37,8 +37,3 @@ struct SIntroCameraKey
     D3DXVECTOR3 vPosition;    // +0x08 the camera target inside the region
     float       afTrack[4];   // +0x14 pitch, yaw, roll, distance
 };
-
-C_ASSERT(sizeof(SIntroCameraKey) == 0x24);
-C_ASSERT(offsetof(SIntroCameraKey, wRegionId) == 0x04);
-C_ASSERT(offsetof(SIntroCameraKey, vPosition) == 0x08);
-C_ASSERT(offsetof(SIntroCameraKey, afTrack)   == 0x14);

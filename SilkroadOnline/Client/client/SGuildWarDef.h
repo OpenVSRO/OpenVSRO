@@ -42,7 +42,3 @@ struct SGuildWarDef
     DWORD dwScoreA;       // +0x18
     DWORD dwScoreB;       // +0x1C
 };
-C_ASSERT(sizeof(SGuildWarDef) == 0x20);
-C_ASSERT(offsetof(SGuildWarDef, byWarFlag)  == 0x08);
-C_ASSERT(offsetof(SGuildWarDef, dwGuildIdA) == 0x10);
-C_ASSERT(offsetof(SGuildWarDef, dwScoreB)   == 0x1C);

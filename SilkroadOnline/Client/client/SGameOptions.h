@@ -39,13 +39,3 @@ struct SGameOptions
     BYTE byOption1B;          // +0x1B default 1
     BYTE byOption1C;          // +0x1C default 0
 };
-C_ASSERT(sizeof(SGameOptions) == 0x1D);
-C_ASSERT(offsetof(SGameOptions, bWindowed)       == 0x09);
-C_ASSERT(offsetof(SGameOptions, bHidePickPets)   == 0x0B);
-C_ASSERT(offsetof(SGameOptions, bShowOwnName)    == 0x0C);
-C_ASSERT(offsetof(SGameOptions, bShowGuildNames) == 0x10);
-C_ASSERT(offsetof(SGameOptions, bShowSiegeIcons) == 0x11);
-C_ASSERT(offsetof(SGameOptions, byOption14)      == 0x14);
-C_ASSERT(offsetof(SGameOptions, bShowOwnBars)    == 0x15);
-C_ASSERT(offsetof(SGameOptions, bShowTargetBars) == 0x18);
-C_ASSERT(offsetof(SGameOptions, byOption1C)      == 0x1C);

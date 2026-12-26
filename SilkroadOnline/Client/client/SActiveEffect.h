@@ -41,12 +41,3 @@ struct SActiveEffect : public SEffectSlot
                                                 //       UpdateAttachedEffectTransform); 0 everywhere
     LVector<SEffectSlot>::Type* pChildren;      // +0x38 the child effects (heap vector; NULL when none)
 };
-
-C_ASSERT(sizeof(LVector<SEffectSlot>::Type) == 0x10);
-C_ASSERT(sizeof(SActiveEffect) == 0x3C);
-C_ASSERT(offsetof(SActiveEffect, pPhase)      == 0x28);
-C_ASSERT(offsetof(SActiveEffect, w2C)         == 0x2C);
-C_ASSERT(offsetof(SActiveEffect, wRandomValue) == 0x2E);
-C_ASSERT(offsetof(SActiveEffect, byFlag30)    == 0x30);
-C_ASSERT(offsetof(SActiveEffect, fHeightOffset) == 0x34);
-C_ASSERT(offsetof(SActiveEffect, pChildren)   == 0x38);

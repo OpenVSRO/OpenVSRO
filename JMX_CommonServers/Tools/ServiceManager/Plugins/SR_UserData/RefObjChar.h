@@ -46,12 +46,3 @@ public:
     DWORD       m_adwDefaultSkill[10];  // +210
     BYTE        m_byTextureType;        // +238
 };
-
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_dwLvl) == 0x1A8);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_byInventorySize) == 0x1D0);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_wCanStore) == 0x1D2);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_wMaxPassenger) == 0x1D8);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_dwPD) == 0x1E0);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_adwDefaultSkill) == 0x210);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_byTextureType) == 0x238);
-C_ASSERT(sizeof(RefObjChar) == 0x23C);

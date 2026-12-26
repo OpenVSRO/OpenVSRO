@@ -22,36 +22,18 @@ servers were built later, and the modules that are not ported yet later still:
 | SR_ShardManager.exe, SR_GameServer.exe | 2011-08-08 |
 | _SMM.exe | 2011-12-23 |
 
-FarmManager therefore links an older version of JMX_Library and JMX_ServerFramework. The rewrite keeps
-one copy of the library sources. The 2007 behaviour is written under `#ifdef JMX_FRAMEWORK_2007` next
-to the current code, each block with a comment naming the FarmManager address. Without the define
-the sources compile exactly as before, so the other servers do not see these blocks.
-
-### How the farm build is put together
-
-Two of the differences change class layouts (`CServerProcessMain` loses a virtual slot,
-`CServerArchitectureView` is 4 bytes shorter), and the others are spread over BSLib, BSNet and the
-framework. So that no object of the FarmManager link mixes the 2007 and 2008 versions of a class,
-`build.cmd farm` builds all three libraries a second time from the same sources:
-
-- `FARM_DEFS` = `/DJMX_FRAMEWORK_2007 /DSERVER_MODULE_NAME="FarmManager"
-  /DSERVER_CONFIG_MODULE_NAME="FarmManager"`;
-- objects in `build\obj\farm\{BSLib,BSNet,ServerFramework}`, libraries in
-  `build\lib\farm\{BSLib,BSNet,ServerFramework}.lib` (`FARM_LIBS`);
-- the FarmManager sources (`build\obj\FarmManager`) are compiled with `FARM_DEFS` too, and
-  `FarmManager.exe` links `FARM_LIBS` instead of the shared libraries. The module name defines
-  reach every farm framework file; only `CertArch.cpp`, `ServerApp.cpp` and `ServerConfig.cpp`
-  use them.
-
-`SERVER_MAIN_PROCESS_631D` (in `ServerProcessMain.h`) is derived from `JMX_FRAMEWORK_2007`
-(0 with it, 1 without) and does not need to be set separately.
+The original FarmManager therefore links an older version of JMX_Library and JMX_ServerFramework.
+The rewrite links the same framework as every other server
+(`JMX_ServerFramework\FRAMEWORK.md`), so the behaviour in the last column of the table applies here
+too. The UDP ping port is the exception: FarmManager still listens on 15850, because the game
+client pings it there.
 
 ### Differences from the 2008 framework
 
 | Original (FarmManager) | Function (rewrite file) | 2007 behaviour | 2008 behaviour |
 |---|---|---|---|
 | 0x402500 | `CServerProcessMain::InitMsgHandlers` / vtable (ServerProcessMain.h/.cpp) | No `OnMsg_631D` virtual and no 0x631D registration; the main process vtable has 48 slots instead of 49 | 0x631D handled, 49 slots |
-| 0x459820 | UDP ping service (`UDPPING_SERVER_PORT`, UdpPing.h) | Port **15850** | Port 15851 |
+| 0x459820 | UDP ping service (`UDPPING_SERVER_PORT`, UdpPing.h) | Port **15850** (kept) | Port 15851 |
 | 0x4029c0 | `OnMsg_2001` (ServerProcessMain.cpp) | The 0x6005 query lists every other server body routed through the new cord, then the cords of each | Only the cord's peer body and its cords |
 | 0x4134f0 | `ServerCord_OnEstablished` (ServerBody.cpp) | If the cord already has a session, "server cord already established : created session overlapped : %d, %s(%d)" is logged, the *new* session is disconnected and the cord is returned anyway | The old session is disconnected and replaced |
 | 0x4138b0 | `ServerCord_OnClosed` (ServerBody.cpp) | Every body routed through the closed cord goes to state 0 with its cords; the entry is always removed and logged | Only the peer body, nothing without `g_pSelfBody` |
@@ -72,14 +54,3 @@ framework. So that no object of the FarmManager link mixes the 2007 and 2008 ver
 These differ only in generated code and are not reproduced: inlined `CMsg` reads that call
 `BSAssertFail` before the deliberate fault (no visible effect with the default debug flags),
 `_vsnprintf` instead of `_vsnprintf_s`, and the older `stdext::hash_map` code.
-
-Fixed bugs of the 2007 code: a refused second cord session is no longer treated as established, and
-the 0x6005 query of a session without cord no longer lists every unreachable body.
-
-## Moving FarmManager to the current framework
-
-To bring FarmManager up to the 2008 framework later, drop `/DJMX_FRAMEWORK_2007` from `FARM_DEFS`
-(or link the shared libraries with the per-server module name files like DownloadServer). The
-table above lists what changes for the servers around it. The UDP ping port is the one other
-components are most likely to notice: anything that pings FarmManager on 15850 would have to use
-15851.

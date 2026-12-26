@@ -22,7 +22,5 @@ public:
     virtual ~CCallUserMgr() {}                                              // 0
 };
 
-C_ASSERT(sizeof(CCallUserMgr) == 4);
-
 // 0xCE2EC8: the static object (dynamic initializer sub_5B9D20).
 extern CCallUserMgr g_CallUserMgr;

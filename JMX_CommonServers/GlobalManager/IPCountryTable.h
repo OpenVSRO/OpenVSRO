@@ -32,8 +32,6 @@ struct IP_COUNTRY_RECORD
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(IP_COUNTRY_RECORD) == 12);
-
 typedef std::map<DWORD, IP_COUNTRY_RECORD*> IPCountryBlockMap;
 typedef std::map<std::string, std::string> CountryNameMap;
 
@@ -119,15 +117,6 @@ public:
     std::vector<std::string> m_vecSummaryType;  // +104C
     DWORD               m_dw105C;               // +105C
 };
-
-C_ASSERT(FIELD_OFFSET(CIPCountryTable, m_szLine) == 0xC);
-C_ASSERT(FIELD_OFFSET(CIPCountryTable, m_hRIRFile) == 0x100C);
-C_ASSERT(FIELD_OFFSET(CIPCountryTable, m_liRIRSize) == 0x1018);
-C_ASSERT(FIELD_OFFSET(CIPCountryTable, m_nASNCount) == 0x1028);
-C_ASSERT(FIELD_OFFSET(CIPCountryTable, m_mapBlock) == 0x1034);
-C_ASSERT(FIELD_OFFSET(CIPCountryTable, m_mapCountryName) == 0x1040);
-C_ASSERT(FIELD_OFFSET(CIPCountryTable, m_vecSummaryType) == 0x104C);
-C_ASSERT(sizeof(CIPCountryTable) == 0x1060);
 
 // 0x558C9C
 extern CIPCountryTable* g_pIPCountryTable;

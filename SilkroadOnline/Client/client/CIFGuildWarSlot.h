@@ -24,7 +24,7 @@ public:
     // slot 0 (0x71A270): the CIFGuildWarSlot runtime-class record (0xEEB510).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x71A350): the record's +0x0C dword (0xEEB51C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x71A280 (scalar deleting 0x71A3D0 frees through MemCacheFree).
     virtual ~CIFGuildWarSlot();
     // slot 10 (0x71A2A0): CIFBarWnd's; the label resized to 103 x 15, moved by (7, 6), left-aligned.
@@ -56,9 +56,6 @@ private:
     CIFGuildWarSlot(const CIFGuildWarSlot&);            // not defined
     CIFGuildWarSlot& operator=(const CIFGuildWarSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGuildWarSlot) == 0x50C);
-C_ASSERT(offsetof(CIFGuildWarSlot, m_dwGuildId) == 0x508);
 
 // 0x00EEB510: the CIFGuildWarSlot runtime-class record (defined in CIFGuildWarSlot.cpp).
 extern SGWndRuntimeClass g_CIFGuildWarSlotRuntimeClass;

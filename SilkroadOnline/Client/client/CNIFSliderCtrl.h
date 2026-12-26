@@ -29,7 +29,7 @@ public:
     // slot 0 (0x4884D0): the CNIFSliderCtrl runtime-class record (0x115E150).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x4884E0): the record's +0x0C dword (0x115E15C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x488640 (scalar deleting 0x488620 frees through MemCacheFree).
     virtual ~CNIFSliderCtrl();
     // slot 3 (0x488580): the CNIFSliderCtrl message map (0xE15EF0).
@@ -122,21 +122,6 @@ private:
     CNIFSliderCtrl(const CNIFSliderCtrl&);            // not defined
     CNIFSliderCtrl& operator=(const CNIFSliderCtrl&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFSliderCtrl) == 0x3A8);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_nThumbBase)          == 0x354);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_pDecButton)          == 0x358);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_pThumb)              == 0x360);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_nTrackLength)        == 0x364);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_nThumbOffset)        == 0x368);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_by36C)               == 0x36C);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_nMin)                == 0x370);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_nRange)              == 0x378);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_nStep)               == 0x37C);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_bHorizontal)         == 0x380);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_pTrackTexture)       == 0x384);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_strTrackTextureName) == 0x388);
-C_ASSERT(offsetof(CNIFSliderCtrl, m_nPos)                == 0x3A4);
 
 // 0x0115E150: the CNIFSliderCtrl runtime-class record (defined in CNIFSliderCtrl.cpp).
 extern SGWndRuntimeClass g_CNIFSliderCtrlRuntimeClass;

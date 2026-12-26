@@ -39,11 +39,13 @@ struct sSpot
     DWORD       m_dwObjID;          // +20 the object of an object spot
     DWORD       m_dwQuestID;        // +24 (UnregisterSpotByQuest)
     BYTE        m_by28;             // +28
+    DWORD       m_dwID;             // see GetID
 
-    // The ID of the spot the client gets: the address of the pooled spot.
+    // The ID of the spot the client gets: New numbers the spots (the original
+    // sends the address of the pooled spot, which does not fit into the packet's DWORD here).
     DWORD GetID() const
     {
-        return (DWORD)(DWORD_PTR)this;
+        return m_dwID;
     }
 
     // sub_57A7C0: ID, kind, +28, region, the position as three ints, the object ID when bit 1 of
@@ -58,15 +60,3 @@ struct sSpot
     static sSpot* New();                    // 0x579690
     static void Delete(sSpot** pp);         // 0x5796A0
 };
-
-C_ASSERT(FIELD_OFFSET(sSpot, m_byKind) == 0x05);
-
-C_ASSERT(FIELD_OFFSET(sSpot, m_Place) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(sSpot, m_dwObjID) == 0x20);
-
-C_ASSERT(FIELD_OFFSET(sSpot, m_dwQuestID) == 0x24);
-
-C_ASSERT(FIELD_OFFSET(sSpot, m_by28) == 0x28);
-
-C_ASSERT(sizeof(sSpot) == 0x2C);

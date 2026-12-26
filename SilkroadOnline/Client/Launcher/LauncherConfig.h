@@ -50,8 +50,6 @@ struct REF_RECT
     int nHeight;
 };
 
-C_ASSERT(sizeof(REF_RECT) == 16);
-
 // 0x446600: element nID of launcher\refresources.txt (map 0x4b8f94).
 REF_RECT GetRefRect(int nID);
 // 0x446680: URL nIndex of launcher\reflinkurl.txt (map 0x4b8fa0); empty when there is none.

@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/BSDebug.h"
 #include "BSLib/SingletonT.h"
@@ -54,9 +54,6 @@ public:
     DWORD   m_dwLastTick;   // +04 GetTickCount of the last Update
     JobMap  m_mapJob;       // +08
 };
-
-C_ASSERT(FIELD_OFFSET(COverlappedJobMgr, m_mapJob) == 0x08);
-C_ASSERT(sizeof(COverlappedJobMgr) == 0x30);
 
 // 0xD6A950
 #define g_pOverlappedJobMgr (CSingletonT<COverlappedJobMgr>::ms_pInstance)

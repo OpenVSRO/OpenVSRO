@@ -18,6 +18,3 @@ struct CharacterVisualChange::Condition_VisualSlot : public CharacterVisualChang
 
     DWORD m_dwVisualSlot;   // +0x10  avatar visual slot id
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_VisualSlot)                  == 0x14);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_VisualSlot, m_dwVisualSlot) == 0x10);

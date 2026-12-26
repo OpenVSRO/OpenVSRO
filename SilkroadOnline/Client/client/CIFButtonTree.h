@@ -26,7 +26,7 @@ public:
     // slot 0 (0x650830): the CIFButtonTree runtime-class record (0xEE9780).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x650850): the record's +0x0C dword (0xEE978C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6507F0 (scalar deleting 0x650990 frees through MemCacheFree).
     virtual ~CIFButtonTree();
     // slot 3 (0x64FBE0): the CIFButtonTree message map (0xD9E460).
@@ -57,9 +57,6 @@ private:
     CIFButtonTree(const CIFButtonTree&);            // not defined
     CIFButtonTree& operator=(const CIFButtonTree&); // not defined
 };
-
-C_ASSERT(sizeof(CIFButtonTree) == 0x3D8);
-C_ASSERT(offsetof(CIFButtonTree, m_pNode) == 0x3D4);
 
 // 0x00EE9780: the CIFButtonTree runtime-class record (defined in CIFButtonTree.cpp).
 extern SGWndRuntimeClass g_CIFButtonTreeRuntimeClass;

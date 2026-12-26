@@ -14,7 +14,7 @@ SGWndRuntimeClass g_CNIFDragableAreaRuntimeClass("CNIFDragableArea",
 
 namespace
 {
-    const char* const s_szSourceFile = "D:\\vss-od\\JMX_Library\\sriflib\\sriflib\\NIFDraggableArea.cpp";
+    const char* const s_szCNIFDragableAreaSourceFile = "D:\\vss-od\\JMX_Library\\sriflib\\sriflib\\NIFDraggableArea.cpp";
 }
 
 // (inlined into 0x482660)
@@ -56,9 +56,9 @@ void* CNIFDragableArea::GetClassMetadataAddress()
 }
 
 // slot 1 (0x482650): the dword at record+0x0C (0x115E0BC).
-int CNIFDragableArea::GetClassMetadataValue()
+INT_PTR CNIFDragableArea::GetClassMetadataValue()
 {
-    return (int)g_CNIFDragableAreaRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFDragableAreaRuntimeClass.pParent;
 }
 
 // slot 10 (0x482790)
@@ -102,7 +102,7 @@ int CNIFDragableArea::StubReturnZero29(int /*nFlags*/, int /*x*/, int /*y*/)
 char CNIFDragableArea::DispatchInputTree(MSG* pMsg)
 {
     CNIFWnd* pParent = static_cast<CNIFWnd*>(GetParent());
-    if ( !pParent && !BSAssertDialog(66, s_szSourceFile, "") )     // byte_E1869C: an empty text
+    if ( !pParent && !BSAssertDialog(66, s_szCNIFDragableAreaSourceFile, "") )     // byte_E1869C: an empty text
         __debugbreak();
 
     switch ( pMsg->message )

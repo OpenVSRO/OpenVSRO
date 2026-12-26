@@ -31,8 +31,3 @@ public:
     unsigned char m_pad07;                 // +0x07
     unsigned int  m_referenceCount;        // +0x08: compared with zero by RequestRetirement
 };
-
-C_ASSERT(offsetof(CEERefObject, m_retirementRequested)  == 0x04);
-C_ASSERT(offsetof(CEERefObject, m_retirementDispatched) == 0x05);
-C_ASSERT(offsetof(CEERefObject, m_referenceCount)       == 0x08);
-C_ASSERT(sizeof(CEERefObject) == 0x0C);

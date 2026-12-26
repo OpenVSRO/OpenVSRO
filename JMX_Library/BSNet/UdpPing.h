@@ -8,16 +8,13 @@
 #include "BSLib/BSAlloc.h"
 
 // UDP round-trip measurement. The client sends 16-byte "REQ" datagrams carrying a timestamp,
-// the server (port 15851) echoes them as "ACK"; the client posts the round-trip time to a
+// the server echoes them as "ACK"; the client posts the round-trip time to a
 // window. Both own a Winsock start-up and a receive thread.
 
 enum
 {
-#ifdef JMX_FRAMEWORK_2007
-    UDPPING_SERVER_PORT = 15850,    // FarmManager 0x459820
-#else
-    UDPPING_SERVER_PORT = 15851,
-#endif
+    UDPPING_SERVER_PORT = 15851,        // GatewayServer (pinged by the launcher)
+    UDPPING_FARM_SERVER_PORT = 15850,   // FarmManager 0x459820 (pinged by the client)
     UDPPING_PACKET_SIZE = 16,
     UDPPING_ID_ANY      = 0xFFFF,
     // High word of wParam of the client's window message when the target is unreachable
@@ -41,17 +38,15 @@ public:
     DWORD   m_dwType;   // +4  0 server, 1 client
 };
 
-C_ASSERT(sizeof(CUdpPingBase) == 8);
-
 class CUdpPingServer : public CUdpPingBase
 {
 public:
     CUdpPingServer();
     virtual ~CUdpPingServer();                                      // 0
 
-    // UDP socket bound to strHost:15851 and a suspended receive thread. Returns the thread
+    // UDP socket bound to strHost:wPort and a suspended receive thread. Returns the thread
     // handle.
-    HANDLE Open(const std::string& strHost);
+    HANDLE Open(const std::string& strHost, u_short wPort = UDPPING_SERVER_PORT);
     // Closes the socket and waits for the receive thread (resumed first if suspended).
     void Stop();
     // WorkerThread_ResumeFully: resumes until the suspend count is 0. FALSE without a thread
@@ -70,18 +65,12 @@ public:
     volatile LONG   m_bSuspended;   // +10
 };
 
-C_ASSERT(FIELD_OFFSET(CUdpPingServer, m_hSocket) == 8);
-C_ASSERT(FIELD_OFFSET(CUdpPingServer, m_bSuspended) == 0x10);
-C_ASSERT(sizeof(CUdpPingServer) == 0x14);
-
 // A ping target of the client.
 struct UDPPING_TARGET
 {
     WORD        wID;        // +0
     sockaddr_in Addr;       // +4
 };
-
-C_ASSERT(sizeof(UDPPING_TARGET) == 20);
 
 class CUdpPingClient : public CUdpPingBase
 {
@@ -119,15 +108,7 @@ public:
     TargetMap       m_mapTargets;   // +28
 };
 
-C_ASSERT(FIELD_OFFSET(CUdpPingClient, m_hWnd) == 8);
-C_ASSERT(FIELD_OFFSET(CUdpPingClient, m_hSocket) == 0x10);
-C_ASSERT(FIELD_OFFSET(CUdpPingClient, m_bHighRes) == 0x18);
-C_ASSERT(FIELD_OFFSET(CUdpPingClient, m_liFrequency) == 0x20);
-C_ASSERT(FIELD_OFFSET(CUdpPingClient, m_mapTargets) == 0x28);
 #ifdef SRO_CLIENT
-// sro_client uses this same class (CPSTitle's member at +0x148, constructed by 0x4AB180): the
-// 12-byte map control block ends at +0x34, the LARGE_INTEGER rounds the object up to 0x38.
-C_ASSERT(sizeof(CUdpPingClient) == 0x38);
 #endif
 
 // UdpPing_SendReq / CUdpPingServer::SendAck: 16-byte "REQ" / "ACK" datagram with two DWORDs

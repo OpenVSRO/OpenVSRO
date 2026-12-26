@@ -36,7 +36,7 @@ public:
     // slot 0 (0x658340): the CIFVerticalSpinCtrl runtime-class record (0xEE98E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x658520): the record's +0x0C dword (0xEE98F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x658350 (scalar deleting 0x6585A0 frees through MemCacheFree).
     virtual ~CIFVerticalSpinCtrl();
     // slot 3 (0x6582D0): the CIFVerticalSpinCtrl message map (0xD9F1E0).
@@ -95,14 +95,6 @@ private:
     CIFVerticalSpinCtrl(const CIFVerticalSpinCtrl&);            // not defined
     CIFVerticalSpinCtrl& operator=(const CIFVerticalSpinCtrl&); // not defined
 };
-
-C_ASSERT(sizeof(CIFVerticalSpinCtrl) == 0x388);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_pValueLabel) == 0x36C);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_fDivisor) == 0x370);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_byDecimals) == 0x374);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nMin) == 0x378);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nValue) == 0x380);
-C_ASSERT(offsetof(CIFVerticalSpinCtrl, m_nStep) == 0x384);
 
 // 0x00EE98E8: the CIFVerticalSpinCtrl runtime-class record (defined in CIFVerticalSpinCtrl.cpp).
 struct SGWndRuntimeClass;

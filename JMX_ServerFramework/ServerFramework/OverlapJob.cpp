@@ -13,16 +13,11 @@ namespace ServerFramework
 // thread: the ID pool is used under s_csOverlapJobID, the job pools lock themselves.
 COverlapJobIDPool g_OverlapJobIDPool;
 static CCriticalSectionBS s_csOverlapJobID;
-#ifdef JMX_FRAMEWORK_2011
 // AgentServer 0x42de40 / 0x44aed0: the pools are named.
 CChunkAllocatorMT<COverlapJob_InitializeLocalData> g_OverlapJobInitLocalDataPool(
     NULL, 0, 500, "COverlapJob_InitializeLocalData");
 CChunkAllocatorMT<COverlapJob_RelayMsg> g_OverlapJobRelayMsgPool(NULL, 0, 500,
                                                                  "COverlapJob_RelayMsg");
-#else
-CChunkAllocatorMT<COverlapJob_InitializeLocalData> g_OverlapJobInitLocalDataPool;
-CChunkAllocatorMT<COverlapJob_RelayMsg> g_OverlapJobRelayMsgPool;
-#endif
 
 // ---------------------------------------------------------------------------------------------
 // COverlapJobIDPool
@@ -69,14 +64,14 @@ DWORD COverlapJobIDPool::Pop()
     return dwID;
 }
 
-void COverlapJobIDPool::Push(DWORD dwID)
+void COverlapJobIDPool::Push(DWORD_PTR dwID)
 {
     if (!m_dwInUse)
         BSAssertFail();
     m_dwStatNextID = m_dwNextID;
     --m_dwInUse;
     m_dwStatFree = m_dwNextID - m_dwInUse;
-    m_deqFree.push_back(dwID);
+    m_deqFree.push_back((DWORD)dwID);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -166,7 +161,7 @@ void COverlapJob_RelayMsg::ReturnToPool()
 }
 
 void COverlapJob_RelayMsg::Setup(CTask* pOwner, WORD wTargetBody, WORD wOpcode,
-                                 WORD wSourceBody, DWORD dwSourceJobID, DWORD dwContext)
+                                 WORD wSourceBody, DWORD dwSourceJobID, DWORD_PTR dwContext)
 {
     Init(pOwner);
     m_wTargetBody = wTargetBody;
@@ -260,7 +255,7 @@ void COverlapJobManager::SweepTimedOutJobs()
         pMsg->SetOpcode(0xA008);
         DWORD dwID = pJob->m_dwID;
         WORD wOpcode = pJob->m_wOpcode;
-        DWORD dwContext = pJob->m_dwContext;
+        DWORD dwContext = (DWORD)pJob->m_dwContext;   // not read by anyone, 4 bytes in the message
         BYTE bResult = 2;
         pMsg->WriteBytes(&bResult, 1);
         pMsg->WriteBytes(&dwID, 4);
@@ -309,7 +304,7 @@ DWORD ServerFramework::COverlapJob_RelayMsg::GetSourceJobID() const
     return m_dwSourceJobID;
 }
 
-DWORD ServerFramework::COverlapJob_RelayMsg::GetContext() const
+DWORD_PTR ServerFramework::COverlapJob_RelayMsg::GetContext() const
 {
     return m_dwContext;
 }

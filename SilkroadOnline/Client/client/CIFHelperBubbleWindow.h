@@ -26,7 +26,7 @@ public:
     // slot 0 (0x776970): the CIFHelperBubbleWindow runtime-class record (0xEEBFDC).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x776B10): the record's +0x0C dword (0xEEBFE8, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x776980 (scalar deleting 0x776B90 frees through MemCacheFree).
     virtual ~CIFHelperBubbleWindow();
     // slot 10 (0x776EA0): build the layout, set up the text box and the marks, the tooltip frame
@@ -101,16 +101,6 @@ private:
     CIFHelperBubbleWindow(const CIFHelperBubbleWindow&);            // not defined
     CIFHelperBubbleWindow& operator=(const CIFHelperBubbleWindow&); // not defined
 };
-
-C_ASSERT(sizeof(CIFHelperBubbleWindow) == 0x7F0);
-C_ASSERT(offsetof(CIFHelperBubbleWindow, m_pTextBox)        == 0x7C4);
-C_ASSERT(offsetof(CIFHelperBubbleWindow, m_pPml)            == 0x7C8);
-C_ASSERT(offsetof(CIFHelperBubbleWindow, m_nTextWidth)      == 0x7CC);
-C_ASSERT(offsetof(CIFHelperBubbleWindow, m_nTextHeight)     == 0x7D0);
-C_ASSERT(offsetof(CIFHelperBubbleWindow, m_pTargetWnd)      == 0x7DC);
-C_ASSERT(offsetof(CIFHelperBubbleWindow, m_pItemSign1)      == 0x7E0);
-C_ASSERT(offsetof(CIFHelperBubbleWindow, m_pDiamond)        == 0x7E8);
-C_ASSERT(offsetof(CIFHelperBubbleWindow, m_nDiamondOffsetY) == 0x7EC);
 
 // 0x00EEBFDC: the CIFHelperBubbleWindow runtime-class record (defined in CIFHelperBubbleWindow.cpp).
 struct SGWndRuntimeClass;

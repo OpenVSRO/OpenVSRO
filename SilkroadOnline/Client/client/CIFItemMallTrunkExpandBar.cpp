@@ -16,7 +16,7 @@ SGWndRuntimeClass g_CIFItemMallTrunkExpandBarRuntimeClass("CIFItemMallTrunkExpan
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifitemmalltrunkexpbar.txt";
+    const char* const s_szCIFItemMallTrunkExpandBarLayout = "resinfo\\ifitemmalltrunkexpbar.txt";
 
     enum
     {
@@ -66,15 +66,15 @@ void* CIFItemMallTrunkExpandBar::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7D3780): the dword at record+0x0C (0xEEC574).
-int CIFItemMallTrunkExpandBar::GetClassMetadataValue()
+INT_PTR CIFItemMallTrunkExpandBar::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallTrunkExpandBarRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallTrunkExpandBarRuntimeClass.pParent;
 }
 
 // slot 10 (0x7D3950): CIFWnd's OnCreate is not called.
 char CIFItemMallTrunkExpandBar::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFItemMallTrunkExpandBarLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pIcon = m_resource.FindValueByKey(CONTROL_ICON, true);
     m_pCaption = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_CAPTION, true));

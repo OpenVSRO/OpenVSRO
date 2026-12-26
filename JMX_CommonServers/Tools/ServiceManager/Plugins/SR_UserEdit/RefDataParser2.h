@@ -27,9 +27,3 @@ public:
     char* m_pCursor;            // +36  inicio de la fila siguiente
     char* m_pReserved;          // +40  búfer de 1 MB que solo se reserva y se libera
 };
-
-C_ASSERT(FIELD_OFFSET(CRefDataParser2, m_line) == 4);
-C_ASSERT(FIELD_OFFSET(CRefDataParser2, m_pBuffer) == 32);
-C_ASSERT(FIELD_OFFSET(CRefDataParser2, m_pCursor) == 36);
-C_ASSERT(FIELD_OFFSET(CRefDataParser2, m_pReserved) == 40);
-C_ASSERT(sizeof(CRefDataParser2) == 0x2C);

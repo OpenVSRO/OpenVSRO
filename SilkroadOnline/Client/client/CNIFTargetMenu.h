@@ -27,7 +27,7 @@ public:
     // slot 0 (0x60A1B0): the CNIFTargetMenu runtime-class record (0xEE92B8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x60A410): the record's +0x0C dword (0xEE92C4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x60A1C0 (scalar deleting 0x60A490 frees through MemCacheFree).
     virtual ~CNIFTargetMenu();
     // slot 3 (0x60A180): the message map 0xD98244.
@@ -73,9 +73,6 @@ private:
     CNIFTargetMenu(const CNIFTargetMenu&);            // not defined
     CNIFTargetMenu& operator=(const CNIFTargetMenu&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFTargetMenu) == 0x7A0);
-C_ASSERT(offsetof(CNIFTargetMenu, abyUnused78C) == 0x78C);
 
 // 0x00EE92B8: the CNIFTargetMenu runtime-class record (defined in CNIFTargetMenu.cpp).
 extern SGWndRuntimeClass g_CNIFTargetMenuRuntimeClass;

@@ -46,7 +46,7 @@ public:
     // slot 0 (0x46C210): the CNIFWnd runtime-class record (0x115DEA0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x46C220): the record's +0x0C dword (0x115DEAC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x46C690 (scalar deleting thunk 0x46C620 frees through MemCacheFree).
     virtual ~CNIFWnd();
     // slot 3 (0x46C3C0): the CNIFWnd message map (0xE15F38).
@@ -267,33 +267,15 @@ private:
     CNIFWnd& operator=(const CNIFWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFWnd) == 0x348);
-C_ASSERT(offsetof(CNIFWnd, m_bNoInheritedAlpha)  == 0x188);
-C_ASSERT(offsetof(CNIFWnd, m_nFadeMode)          == 0x18C);
-C_ASSERT(offsetof(CNIFWnd, m_dwStyle)            == 0x190);
-C_ASSERT(offsetof(CNIFWnd, m_rcMargins)          == 0x194);
-C_ASSERT(offsetof(CNIFWnd, m_wstrText)           == 0x1A4);
-C_ASSERT(offsetof(CNIFWnd, m_bConsumeMouse)      == 0x1C0);
-C_ASSERT(offsetof(CNIFWnd, m_dwPreOverlayColor)  == 0x1C4);
-C_ASSERT(offsetof(CNIFWnd, m_dwPostOverlayColor) == 0x1C8);
-C_ASSERT(offsetof(CNIFWnd, m_fScaleX)            == 0x1CC);
-C_ASSERT(offsetof(CNIFWnd, m_fScaleY)            == 0x1D0);
-C_ASSERT(offsetof(CNIFWnd, m_dwTooltipAnchor)    == 0x1D4);
-C_ASSERT(offsetof(CNIFWnd, m_wstrTooltip)        == 0x1D8);
-C_ASSERT(offsetof(CNIFWnd, m_byFlag1F4)          == 0x1F4);
-C_ASSERT(offsetof(CNIFWnd, m_pLayoutRoot)        == 0x1F8);
-C_ASSERT(offsetof(CNIFWnd, m_strPath)            == 0x1FC);
-C_ASSERT(offsetof(CNIFWnd, m_nPathKey)           == 0x218);
-C_ASSERT(offsetof(CNIFWnd, m_uvQuad)             == 0x21C);
-C_ASSERT(offsetof(CNIFWnd, m_aVertices)          == 0x23C);
-C_ASSERT(offsetof(CNIFWnd, m_vecBorderWnds)      == 0x32C);
-C_ASSERT(offsetof(CNIFWnd, m_bBorderWndsVisible) == 0x33C);
-C_ASSERT(offsetof(CNIFWnd, m_n340)               == 0x340);
-C_ASSERT(offsetof(CNIFWnd, m_dw344)              == 0x344);
-
 // 0x0115DEA0: the CNIFWnd runtime-class record (defined in CNIFWnd.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CNIFWndRuntimeClass;
 
 // 0x00E15F38: the CNIFWnd message map (CNIFWnd.cpp), the base map of its derived classes' maps.
 extern SMsgMap g_CNIFWndMessageMap;
+
+// The child window nControlId of pParent, NULL when there is none.
+inline CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
+{
+    return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
+}

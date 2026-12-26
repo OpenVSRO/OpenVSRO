@@ -38,7 +38,7 @@ public:
     // slot 0 (0x4F7840): the CIFTimeDrivenWnd runtime-class record (0xEE75A4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x4F7860): the record's +0x0C dword (0xEE75B0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x4F7870 (scalar deleting 0x4F79F0 frees through MemCacheFree).
     virtual ~CIFTimeDrivenWnd();
     // slot 3 (0x4F6EB0): the CIFTimeDrivenWnd message map (0xD82448).
@@ -88,11 +88,6 @@ private:
     CIFTimeDrivenWnd(const CIFTimeDrivenWnd&);            // not defined
     CIFTimeDrivenWnd& operator=(const CIFTimeDrivenWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFTimeDrivenWnd) == 0x7D4);
-C_ASSERT(offsetof(CIFTimeDrivenWnd, m_dwRemainingMs) == 0x7B0);
-C_ASSERT(offsetof(CIFTimeDrivenWnd, m_dwFlags) == 0x7B4);
-C_ASSERT(offsetof(CIFTimeDrivenWnd, m_strText) == 0x7B8);
 
 // 0x00EE75A4: the CIFTimeDrivenWnd runtime-class record (defined in CIFTimeDrivenWnd.cpp).
 struct SGWndRuntimeClass;

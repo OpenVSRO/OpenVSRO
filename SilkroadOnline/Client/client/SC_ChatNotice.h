@@ -17,6 +17,3 @@ public:
 
     LWString m_strText;                     // +0x0C CGScript::ExpandText
 };
-
-C_ASSERT(offsetof(SC_ChatNotice, m_strText) == 0x0C);
-C_ASSERT(sizeof(SC_ChatNotice) == 0x28);

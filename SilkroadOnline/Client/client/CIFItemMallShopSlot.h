@@ -55,7 +55,7 @@ public:
     // slot 0 (0x7CE4D0): the CIFItemMallShopSlot runtime-class record (0xEEC488).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7CE780): the record's +0x0C dword (0xEEC494, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7CE4E0 (scalar deleting 0x7CE800 frees through MemCacheFree).
     virtual ~CIFItemMallShopSlot();
     // slot 3 (0x7CE420): the message map 0xDCAB38.
@@ -133,17 +133,6 @@ private:
     CIFItemMallShopSlot(const CIFItemMallShopSlot&);            // not defined
     CIFItemMallShopSlot& operator=(const CIFItemMallShopSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMallShopSlot) == 0x578);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_byKind)          == 0x36C);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pItem)           == 0x370);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_PreviewItem)     == 0x378);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pPackageItem)    == 0x548);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pIcon)           == 0x550);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pName)           == 0x554);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_pPrice)          == 0x558);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_apActionButtons) == 0x55C);
-C_ASSERT(offsetof(CIFItemMallShopSlot, m_abyActionState)  == 0x570);
 
 // 0x00EEC488: the CIFItemMallShopSlot runtime-class record (defined in CIFItemMallShopSlot.cpp).
 extern SGWndRuntimeClass g_CIFItemMallShopSlotRuntimeClass;

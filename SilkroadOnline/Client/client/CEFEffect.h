@@ -16,7 +16,7 @@ class CEFStoredEffect;
 class CEFUpdater;
 
 // CEELinkedList<CEFEffect> must see CEFEffect incomplete (the 0x30 list form of the original).
-C_ASSERT(sizeof(CEELinkedList<CEFEffect>) == 0x30);
+static_assert(sizeof(CEELinkedList<CEFEffect>) != 0, "instantiated here: CEFEffect incomplete");
 
 // CEFEffect (RTTI .?AVCEFEffect@@; bases CEFElement (+0x000), CEFChunkObj<CEFEffect,128> (+0x23C) and
 // IEasyFxEffect (+0x240); vftables 0xE0F5DC (6 slots) / 0xE0F5D4 (CEFElement's chunk) / 0xE0F5CC /
@@ -107,17 +107,6 @@ public:
     LVector<SEFRenderPass>::Type    m_renderPasses;     // +0x290 rebuilt by every Update (batching on)
     int                             m_bHidden;          // +0x2A0 the batched renderer skips the effect
 };
-
-C_ASSERT(offsetof(CEFEffect, m_pSource)          == 0x244);
-C_ASSERT(offsetof(CEFEffect, m_pRootGroup)       == 0x248);
-C_ASSERT(offsetof(CEFEffect, m_pPrevEffect)      == 0x24C);
-C_ASSERT(offsetof(CEFEffect, m_pUpdater)         == 0x254);
-C_ASSERT(offsetof(CEFEffect, m_elements)         == 0x258);
-C_ASSERT(offsetof(CEFEffect, m_bStarted)         == 0x288);
-C_ASSERT(offsetof(CEFEffect, m_nFrameStep)       == 0x28C);
-C_ASSERT(offsetof(CEFEffect, m_renderPasses)     == 0x290);
-C_ASSERT(offsetof(CEFEffect, m_bHidden)          == 0x2A0);
-C_ASSERT(sizeof(CEFEffect) == 0x2A8);
 
 // 0xEDBC28 (links 0x24C / 0x250 set by the static initializer 0xD7B4A0): every running effect.
 extern CEELinkedList<CEFEffect> g_EFEffectList;

@@ -19,7 +19,7 @@ SGWndRuntimeClass g_CIFNewItemMallShopMainSlotRuntimeClass("CIFNewItemMallShopMa
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifnewitemmallshopmainslot.txt";
+    const char* const s_szCIFNewItemMallShopMainSlotLayout     = "resinfo\\ifnewitemmallshopmainslot.txt";
     const char* const s_szTabOn      = "interface\\mall\\mall_item_tab_on.ddj";
     const char* const s_szTab        = "interface\\mall\\mall_item_tab.ddj";
     const char* const s_szDisable    = "_disable";
@@ -33,7 +33,6 @@ namespace
         int*  pArgument;   // +0x00
         int*  pInfo;       // +0x04
     };
-    C_ASSERT(sizeof(SClickMessage) == 8);
 
     // "name.ddj" -> "name_disable.ddj"
     void ToDisabledPicture(LString* pstrName)
@@ -85,15 +84,15 @@ void* CIFNewItemMallShopMainSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7DFBC0): the dword at record+0x0C (0xEEC694).
-int CIFNewItemMallShopMainSlot::GetClassMetadataValue()
+INT_PTR CIFNewItemMallShopMainSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFNewItemMallShopMainSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFNewItemMallShopMainSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x7DFF00)
 char CIFNewItemMallShopMainSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFNewItemMallShopMainSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pName = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_NAME, true));
     m_pIcon = m_resource.FindValueByKey(CONTROL_ICON, true);

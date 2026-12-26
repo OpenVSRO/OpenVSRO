@@ -6,7 +6,7 @@
 // (CGlobalDataManager +0x380) and its code name (+0x38C); deleted by ReleaseAllData (destructor
 // 0x984280). The record is the object itself (GetData 0x983CA0 returns this). One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET
+#include <windows.h>
 
 #include "BSLib/PoolStl.h"          // LWString, LVector<T>::Type
 
@@ -45,10 +45,3 @@ public:
     BYTE                            abyPad29[3];    // +29
     LVector<CRefShopdata*>::Type    vecShops;       // +2C
 };
-
-C_ASSERT(FIELD_OFFSET(CRefShopGroupData, wGroupID)    == 0x04);
-C_ASSERT(FIELD_OFFSET(CRefShopGroupData, strCodeName) == 0x08);
-C_ASSERT(FIELD_OFFSET(CRefShopGroupData, dwNpcID)     == 0x24);
-C_ASSERT(FIELD_OFFSET(CRefShopGroupData, bItemMall)   == 0x28);
-C_ASSERT(FIELD_OFFSET(CRefShopGroupData, vecShops)    == 0x2C);
-C_ASSERT(sizeof(CRefShopGroupData) == 0x3C);

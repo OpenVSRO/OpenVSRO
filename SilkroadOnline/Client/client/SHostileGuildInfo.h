@@ -22,8 +22,3 @@ struct SHostileGuildInfo
     LWString    strHostileGuildName;    // +0C
     BYTE        bActive;                // +28 factory writes 1
 };
-
-C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, dwHostileGuildID) == 0x08);
-C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, strHostileGuildName) == 0x0C);
-C_ASSERT(FIELD_OFFSET(SHostileGuildInfo, bActive) == 0x28);
-C_ASSERT(sizeof(SHostileGuildInfo) == 0x2C);

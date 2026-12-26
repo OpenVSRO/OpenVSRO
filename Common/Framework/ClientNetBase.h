@@ -76,7 +76,7 @@ public:
 
     // Initialises the engine on the first call, then connects to the first gateway of
     // pGateways that accepts (its ID goes to *pbyGatewayID). CLIENTNET_START_*.
-    virtual BYTE Start(DWORD dwStartMode, DWORD dwTaskParam, BYTE byLocale,
+    virtual BYTE Start(DWORD dwStartMode, DWORD_PTR dwTaskParam, BYTE byLocale,
                        const char* pszClientName, DWORD dwVersion,
                        const GatewayAddrMap* pGateways, BYTE* pbyGatewayID, WORD wPort,
                        const char* pszClientPath, DWORD dwUnused,
@@ -99,7 +99,7 @@ public:
     virtual LONG ReleaseMsg(CMsg* pMsg);                                            // 10
     // Sends to the server session and releases the message; -1 without a session.
     virtual int SendMsg(CMsg* pMsg);                                                // 11
-    virtual CQueMT9x<CMsg*>* GetRecvQueue();                                        // 12
+    virtual CQueMT<CMsg*>* GetRecvQueue();                                        // 12
     virtual PatchFileList* GetPatchFileList();                                      // 13
     virtual FarmList* GetFarmList();                                                // 14
     virtual ShardList* GetShardList();                                              // 15

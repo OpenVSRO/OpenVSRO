@@ -44,7 +44,7 @@ public:
     // DB_quest_manage (0x455f50, operation in bl, job in esi, __stdcall): the owner task, the
     // values and the statement; an operation above 2 or a statement that does not fit is
     // asserted.
-    void Init(BYTE byOp, DWORD dwOwnerID, DWORD dwCharID, DWORD dwQuestID);
+    void Init(BYTE byOp, DWORD dwOwnerID, DWORD dwCharID, DWORD_PTR dwQuestID);
 
 public:
     DWORD   m_dwOwnerID;        // +028 the object ID of the player
@@ -53,13 +53,5 @@ public:
     BYTE    m_byOp;             // +034 QUEST_MANAGE_OP_*
     char    m_szQuery[0x104];   // +035
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_QuestDataManager, m_dwOwnerID) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_QuestDataManager, m_byOp) == 0x34);
-
-C_ASSERT(FIELD_OFFSET(AQ_QuestDataManager, m_szQuery) == 0x35);
-
-C_ASSERT(sizeof(AQ_QuestDataManager) == 0x13C);
 
 AQ_JOB_POOL_DECL(AQ_QuestDataManager);

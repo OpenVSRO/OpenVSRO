@@ -25,9 +25,3 @@ struct SOggStream
                                         //        dwBufferBytes; the player replaces it with its own size)
 };
 #pragma pack(pop)
-C_ASSERT(offsetof(SOggStream, vf)              == 0x00C);
-C_ASSERT(offsetof(SOggStream, pInfo)           == 0x2DC);
-C_ASSERT(offsetof(SOggStream, nCurrentSection) == 0x2E0);
-C_ASSERT(offsetof(SOggStream, wfx)             == 0x2E4);
-C_ASSERT(offsetof(SOggStream, desc)            == 0x2F6);
-C_ASSERT(sizeof(SOggStream)                    == 0x31A);

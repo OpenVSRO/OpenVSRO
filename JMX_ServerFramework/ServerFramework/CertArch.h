@@ -6,10 +6,6 @@
 // global lists and maps, answering 0x6003 certification requests (certification server side) and
 // freeing everything at shutdown.
 
-#ifndef SERVER_MODULE_NAME
-#define SERVER_MODULE_NAME "GatewayServer"
-#endif
-
 typedef std::set<SERVER_BODY*>  ServerBodySet;
 typedef std::set<SERVER_CORD*>  ServerCordSet;
 

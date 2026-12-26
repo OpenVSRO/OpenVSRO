@@ -1,7 +1,8 @@
 #pragma once
 
 #include <windows.h>
-#include <vector>
+
+#include <atomic>
 
 #include "BSLib/BSAlloc.h"
 #include "BSLib/ChunkAllocator.h"
@@ -26,7 +27,7 @@ public:
     // sessions, their IDs and the pool counters are left alone.
     void CloseAll();
     // The session in slot dwID. Unknown IDs return NULL.
-    CSession* FindSession(DWORD dwID);
+    CSession* FindSession(DWORD_PTR dwID);
 
     // Takes a session and an ID, grows the slot vector when needed and binds the socket
     // (CSession::Bind). Returns the ID, 0 on failure.
@@ -50,16 +51,19 @@ public:
     CCriticalSectionBS              m_cs;               // +0
     CIDPool                         m_IDPool;           // +3C
     CChunkAllocatorST<CSession>     m_SessionPool;      // +5C
-    std::vector<CSession*, BSAlloc<CSession*>::Type> m_vecSessions;  // +9C  indexed by session ID
-};
 
-C_ASSERT(FIELD_OFFSET(CSessionTable, m_IDPool) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CSessionTable, m_SessionPool) == 0x5C);
-#ifdef JMX_FRAMEWORK_2011
-// AgentServer 0x46b080: the session pool is 0x5C bytes.
-C_ASSERT(FIELD_OFFSET(CSessionTable, m_vecSessions) == 0xB8);
-C_ASSERT(sizeof(CSessionTable) == 0xC8);
-#else
-C_ASSERT(FIELD_OFFSET(CSessionTable, m_vecSessions) == 0x9C);
-C_ASSERT(sizeof(CSessionTable) == 0xAC);
-#endif
+private:
+    // The slots of the sessions by ID, in segments that never move: FindSession, which every sent
+    // message calls, reads them without the lock. Not in the original (fix), whose vector needs it.
+    enum
+    {
+        SEGMENT_SIZE    = 4096,
+        SEGMENT_COUNT   = 1024,
+    };
+    typedef std::atomic<CSession*> SLOT;
+
+    // Under m_cs: the slot of an ID, NULL when there cannot be one.
+    SLOT* GetSlot(DWORD dwID);
+
+    std::atomic<SLOT*>              m_apSegment[SEGMENT_COUNT];
+};

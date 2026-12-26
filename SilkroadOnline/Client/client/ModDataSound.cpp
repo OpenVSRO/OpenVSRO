@@ -5,10 +5,6 @@
 #include "GFXFileManager/JArchiveFm.h"
 #include "SndSet.h"
 
-// The SModDataArchive the slots receive is the IModData view of a CJArchiveFm (shared +0x20 cursor /
-// +0x24 end), as in ModDataParticle.
-static inline CJArchiveFm* AsArchive(SModDataArchive* ar) { return reinterpret_cast<CJArchiveFm*>(ar); }
-
 // 0xC0B310
 ModDataSound::ModDataSound()
 {

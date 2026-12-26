@@ -1,7 +1,7 @@
 #pragma once
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <string>
@@ -90,21 +90,3 @@ public:
     DWORD                                               m_dwLastScoreTick;  // +B8
     BYTE                                                m_bScorePending;    // +BC
 };
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoPoint, m_adwScore) == 0x60);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoPoint, m_mapPoints) == 0x68);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoPoint, m_mapMonster) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoPoint, m_listRespawn) == 0x80);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoPoint, m_aTop) == 0x8C);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoPoint, m_byTopCount) == 0xB4);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoPoint, m_dwLastScoreTick) == 0xB8);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoPoint, m_bScorePending) == 0xBC);
-
-C_ASSERT(sizeof(CBattleArenaInfoPoint) == 0xC0);

@@ -1,12 +1,13 @@
 # Install and build
 
-Everything this repository needs lives inside the repository folder: the compiler is a portable
-copy, the DirectX SDK is reached through a junction, and the machine specific paths sit in one
-generated file. Nothing is installed system wide, and no original game data is ever copied in.
+The compiler is Visual Studio 2026 (MSVC v145), and everything is built as 64-bit programs. The rest
+of what the build needs lives inside the repository folder: Ninja is fetched into `toolchain\ninja`,
+D3DX into `toolchain\d3dx`, and the machine specific paths sit in one generated file. No original
+game data is ever copied in.
 
 - [1. What you need](#1-what-you-need)
 - [2. Clone](#2-clone)
-- [3. The DirectX SDK](#3-the-directx-sdk-client-only)
+- [3. D3DX](#3-d3dx-client-only)
 - [4. Run the setup script](#4-run-the-setup-script)
 - [5. Build from the command line](#5-build-from-the-command-line)
 - [6. Build in an IDE](#6-build-in-an-ide)
@@ -19,14 +20,31 @@ generated file. Nothing is installed system wide, and no original game data is e
 
 | | Why | Where |
 |---|---|---|
-| **Windows 10/11, x64** | the build is x86, the tools are Windows only | — |
+| **Windows 10/11, x64** | the programs are 64-bit, the tools are Windows only | — |
 | **Git** | clone the repository | <https://git-scm.com/download/win> |
 | **Python 3.8+ on `PATH` as `python`** | `build.cmd` runs `tools\gen_ninja.py` and the resource copier, and the key generators are Python | <https://www.python.org/downloads/windows/> — tick *Add python.exe to PATH* |
-| **Visual C++ 2005 SP1** | the compiler the original binaries were built with (`cl 14.00.50727.762`) | fetched into `toolchain\msvc8sp1` by the setup script — **nothing is installed** |
-| **DirectX SDK (August 2009)** | only to link `sro_client.exe` | see [step 3](#3-the-directx-sdk-client-only) |
+| **Visual Studio 2026** (any edition, or the *Build Tools for Visual Studio 2026*) | the compiler: MSVC v145 (`cl 19.5x`), x64 | <https://visualstudio.microsoft.com/downloads/> — see [below](#visual-studio-2026) |
 | **Your own original binaries** | they carry the resources and the server keys that are not in this repository | your own legitimately obtained copy of the game |
 
-Visual Studio is **not** required to build. It is only one of the ways to drive the build, see
+The original binaries are 32-bit programs of Visual C++ 2005 SP1. That compiler and 32-bit builds are
+not supported any more; [MODERNIZE.md](MODERNIZE.md) says what differs from the originals.
+
+### Visual Studio 2026
+
+Install either Visual Studio 2026 (Community, Professional or Enterprise) or the smaller *Build
+Tools for Visual Studio 2026* with:
+
+| Component (Visual Studio Installer) | Needed for |
+|---|---|
+| **Desktop development with C++** workload (it brings *MSVC v145 - VS 2026 C++ x64/x86 build tools* and a Windows 11 SDK) | everything |
+| **C++ MFC for latest v145 build tools (x86 & x64)** (*Individual components*) | `build.cmd launcher` (the launcher is an MFC application) |
+
+An existing install gets the MFC component through *Visual Studio Installer > Modify >
+Individual components*. `toolchain\env.cmd` finds the newest Visual Studio 2026 with `vswhere`
+and loads its x64 compiler through `vcvarsall.bat`; `OPENVSRO_VS=<install folder>` picks another install.
+Visual Studio updates keep the compiler current; nothing is pinned in the repository.
+
+The IDE itself is optional: `build.cmd` only needs the build tools. The IDEs are covered in
 [step 6](#6-build-in-an-ide).
 
 ### The original binaries
@@ -53,42 +71,22 @@ git clone https://github.com/OpenVSRO/OpenVSRO
 cd OpenVSRO
 ```
 
-Keep the path short and free of spaces if you can — the 2005 toolchain is old enough to dislike
-very long paths.
+Keep the path short if you can: some of the source paths are long.
 
 ---
 
-## 3. The DirectX SDK (client only)
+## 3. D3DX (client only)
 
-Needed only for `build.cmd client`: the client links `d3d9.lib`, `d3dx9.lib`, `dsound.lib`,
-`ddraw.lib` and `dxguid.lib`. The **headers** are already in `ThirdParty\DirectX`, so only the
-libraries come from the SDK. Server builds do not need it at all.
+Needed only for `build.cmd client`. The setup script downloads it; by hand:
 
-Use the **August 2009** SDK — the same vintage as the original client:
+```bat
+python -I toolchain\fetch_d3dx.py
+```
 
-1. Download `DXSDK_Aug09.exe`: <https://archive.org/details/dxsdk_aug09>
-2. Run it and accept the licence.
-3. On the **Installation Options** page, open the dropdown next to **DirectX Symbol Files** and
-   pick *This feature will be installed on local hard drive*. The other features can stay as they
-   are.
-
-   ```
-   Install DirectX Runtime
-   DirectX Documentation
-   DirectX Samples and Source Code
-   DirectX Utilities
-   DirectX Headers and Libs          <- needed
-   DirectX Redistributable Files
-   DirectX Symbol Files              <- switch this on
-   ```
-4. Finish the install. The default location is
-   `C:\Program Files (x86)\Microsoft DirectX SDK (August 2009)`.
-
-The setup script finds it there by itself. If you installed it somewhere else, pass the folder:
-`-DxSdk "E:\SDKs\Microsoft DirectX SDK (August 2009)"`.
-
-> The June 2010 SDK also works for the libraries, but its installer fails with error **S1023** on
-> machines that have a newer Visual C++ 2010 redistributable. August 2009 avoids that.
+It is the last D3DX 9 of Microsoft's NuGet package `Microsoft.DXSDK.D3DX`, pinned by its SHA-256, in
+`toolchain\d3dx`. The other DirectX headers and libraries are in the Windows SDK, so no DirectX SDK
+has to be installed. The client needs `toolchain\d3dx\bin\x64\D3DX9_43.dll` next to it (the
+*DirectX End-User Runtimes* of June 2010 install it too).
 
 ---
 
@@ -108,11 +106,12 @@ What it does:
 
 | Step | Result |
 |---|---|
-| fetches the compiler | `toolchain\msvc8sp1` (~300 MB, pinned by SHA-256 and cross-checked against a second copy) |
-| finds the DirectX SDK | `toolchain\dxsdk` — a directory junction, so no absolute SDK path ends up in the build |
+| checks the compiler | Visual Studio 2026 with the C++ build tools, and the MFC component the launcher needs |
+| fetches Ninja | `toolchain\ninja` (pinned by SHA-256) |
+| fetches D3DX | `toolchain\d3dx` (pinned by SHA-256) |
 | finds your originals (`-Originals`) | the `sro_client.exe` / `silkroad.exe` whose resources the client and launcher builds copy |
-| writes `toolchain\local.cmd` | `DXSDK_LIB`, and `CLIENT_RES` / `LAUNCHER_RES` when the matching exe was found |
-| checks | prints the `cl` banner; it must say `14.00.50727.762` |
+| writes `toolchain\local.cmd` | `CLIENT_RES` / `LAUNCHER_RES` when the matching exe was found |
+| checks | prints the `cl` banner of `toolchain\env.cmd`; it must say `Version 19.5x... for x64` |
 
 `toolchain\env.cmd` calls `toolchain\local.cmd`, so the command line build and the IDE projects
 both see those variables. Both generated files are in `.gitignore`.
@@ -121,9 +120,8 @@ Options:
 
 | Option | Meaning |
 |---|---|
-| `-DxSdk <folder>` | use this DirectX SDK instead of searching |
 | `-Originals <folder>[,<folder>...]` | folders holding your own original binaries |
-| `-SkipToolchain` | do not download the compiler and Ninja |
+| `-SkipToolchain` | do not download Ninja and D3DX |
 
 ---
 
@@ -140,19 +138,18 @@ build.cmd client              sro_client.exe
 build.cmd smc_all             SMC: smc.exe, CommonGuiControl.dll, VerData.dll, MailSender.dll, SMPlugins\*.dll
 build.cmd clean               delete build\
 build.cmd clean gameserver    a clean SR_GameServer.exe
-build.cmd FAST=1 client       without /GL and /LTCG, into build\fast\bin
 ```
 
-`build.cmd` puts the portable toolchain on `PATH` for that one call and builds the targets with
+`build.cmd` puts the Visual Studio 2026 toolchain on `PATH` for that one call
+(`toolchain\env.cmd`) and builds the targets with
 Ninja (`toolchain\ninja\ninja.exe`, fetched by `tools\setup.ps1` or `toolchain\fetch_ninja.ps1`).
 The build description is `targets.py` in the repository root: per target its compile flags and
 defines, its source files in link order, libraries, resources and link options, with the
-reasons. `tools\gen_ninja.py` turns it into `build\build.ninja` (`FAST=1`:
-`build\fast\build.ninja`) and `build\compile_commands.json`: one compile per object with
+reasons. `tools\gen_ninja.py` turns it into `build\build.ninja` and `build\compile_commands.json`: one compile per object with
 `/showIncludes`, so Ninja knows every header each object includes. A changed header, define or
 flag rebuilds exactly the objects it affects; the build file writes itself again when
-`targets.py` changes, and `build.cmd` writes it again when its options (`FAST=1`,
-`DXSDK_LIB=...`, `CLIENT_UI_LANGUAGE=...`, ...) or the ones of `toolchain\local.cmd` change.
+`targets.py` changes, and `build.cmd` writes it again when its options
+(`CLIENT_UI_LANGUAGE=...`, ...) or the ones of `toolchain\local.cmd` change.
 Everything lands in `build\bin`.
 
 `build.cmd` is the only entry point; `toolchain\env.cmd` alone puts the toolchain on `PATH` of
@@ -206,27 +203,16 @@ a chain, so the IDE never runs two builds at once (the build compiles in paralle
 `tools\gen_ide_projects.py` writes the solution and the projects; run it again after adding or
 removing files.
 
-They are MSBuild **Makefile projects**: the IDE never compiles anything itself, it runs `build.cmd`, which
-uses the 2005 toolchain. The IDE's own compiler is irrelevant to the result — it is used only for
-code navigation and IntelliSense, from the include paths and defines in `ide\OpenVSRO.props`.
+They are MSBuild **Makefile projects** for the v145 toolset: the IDE never compiles anything
+itself, it runs `build.cmd`, which uses the same Visual Studio 2026 compiler. IntelliSense uses
+the toolset's own headers plus the include paths and defines in `ide\OpenVSRO.props` and the
+projects.
 
-### The two configurations
+### The configuration
 
-Both of them are the same build, with the `FAST` option of `targets.py` as the difference:
-
-| Configuration | Runs | Code generation | Output |
-|---|---|---|---|
-| `Release` | `build.cmd <target>` | `/O2 /GL` + `/LTCG` | `build\bin` |
-| `Debug` | `build.cmd FAST=1 <target>` | `/O2`, no `/GL`, no `/LTCG` | `build\fast\bin` |
-
-`Release` is the build that reproduces the originals' code layout, and the one to ship. Its
-single-threaded LTCG link is slow — about 13 minutes for `SR_GameServer.exe`. `Debug` moves the
-code generation into the parallel compile instead, which makes the link short; use it while
-working. Neither is a `/MD` + `_DEBUG` build (there is no debug CRT here, the originals are `/MT`
-release builds), and **both** are `/Z7 /DEBUG` builds with a PDB next to the exe, so you can set
-breakpoints and get a real call stack in either one.
-
-The two trees are separate, so switching configuration does not invalidate the other build.
+There is one, `Release | x64`: it runs `build.cmd <target>` and the output is in `build\bin`. The
+build is optimised (`/O2 /MT`; there is no debug CRT here, the originals are `/MT` release builds)
+and has a PDB next to every exe, so you can set breakpoints and get a real call stack.
 
 ### Regenerating the project files
 
@@ -245,12 +231,12 @@ no longer warns about "Wildcards and/or some other MSBuild constructs" on every 
 file to a project is only for navigation; what actually gets compiled is the source list in
 `targets.py`.
 
-### Visual Studio 2022 (and newer)
+### Visual Studio 2026
 
-1. Install the **Desktop development with C++** workload (the C++ project system; its toolset is
-   not used for the build).
+1. Install the components of [step 1](#visual-studio-2026). The projects use the v145 toolset
+   and open without retargeting.
 2. `File > Open > Project/Solution` → `OpenVSRO.sln`.
-3. Pick `Debug | Win32` or `Release | Win32` in the toolbar (see the table above), then
+3. Pick `Release | x64` in the toolbar, then
    `Build > Build Solution`, or right-click a single project → `Build`.
 4. Solution Explorer shows each project as its source folders (`GatewayServer`, `ServerCommon`,
    `SR_GameServer`, `client` ...) — the same tree Rider shows. `Ctrl+,` searches all of them.
@@ -260,11 +246,11 @@ file to a project is only for navigation; what actually gets compiled is the sou
 
 ### JetBrains Rider
 
-1. Rider needs a Microsoft toolchain present for the C++ project model — the Build Tools for
-   Visual Studio are enough, no full VS install.
+1. Rider needs the Visual Studio 2026 toolchain for the C++ project model — the Build Tools for
+   Visual Studio 2026 are enough, no full VS install.
 2. `File > Open` → `OpenVSRO.sln`. Rider loads the same MSBuild Makefile projects, with the same folders
    and the same two configurations.
-3. Pick `Debug | Win32` or `Release | Win32` in the configuration dropdown and press
+3. Pick `Release | x64` in the configuration dropdown and press
    `Build Solution`.
 4. The projects that produce an exe come with their debugger command set, so Rider's generated
    run configuration starts the right binary. `Run > Edit Configurations` → an *Executable*
@@ -274,17 +260,9 @@ file to a project is only for navigation; what actually gets compiled is the sou
 
 CLion does not read `.sln`. Open the repository folder and add a **custom build target**
 (`Settings > Build, Execution, Deployment > Custom Build Targets`) with a toolchain whose build
-tool is `build.cmd` and the target name as its argument. For CLion to accept a Visual Studio
-toolchain at all, `vcvarsall.bat` has to define `VisualStudioVersion`; the
-[SRO_DevKit notes](https://florian0.gitlab.io/sro_devkit/getting-started/supported-ides/clion/)
-describe that trick for Visual Studio 2005.
-
-### Visual Studio 2005
-
-Not needed, and not supported as a project: `.vcxproj` is a 2010-and-later format. The compiler in
-`toolchain\msvc8sp1` *is* the 2005 compiler, so if you have the 2005 IDE installed, use its
-command prompt — or just this repository's `build.cmd`, which is independent of any installed
-Visual Studio.
+tool is `build.cmd` and the target name as its argument, and a *Visual Studio* toolchain (Visual
+Studio 2026, architecture `x64`) for code insight. `build\compile_commands.json` (written by
+`build.cmd`) can serve as the compilation database instead.
 
 ### Visual Studio Code
 
@@ -358,12 +336,77 @@ Common
 Only a valid `a.b.c.d` value is taken; without the line the detected address is used, as in the
 original. The original servers ignore the line.
 
+### Window or console
+
+Not in the originals. Every server runs with its window (the default) or in a console:
+
+```
+Common
+{
+	ServerUI                        "console"
+	...
+}
+```
+
+`"window"` is the other value; any other one is a configuration error. The line can also stand in
+one module's block. A switch on the command line comes first:
+
+```
+GatewayServer.exe -console
+GatewayServer.exe -window
+```
+
+Console mode does not load `ServerFrameworkRes.dll`. The log goes to a console of its own or, when
+the output is redirected, into that file or pipe. Nothing waits for a click: message boxes and
+failed assertions become log lines. The exit code is 0 after a regular stop, and not 0 when the
+start failed.
+
+The commands of the window's menus are typed there:
+
+| Command | What it does |
+|---|---|
+| `status` | state and counters of the server (the monitor view) |
+| `servers` | the servers of the farm and the links of this one |
+| `dump [version \| msg \| custom \| all]` | the diagnostic dumps |
+| `log save \| clear \| saveclear` | the log since the start, as `ReportLog_[...].txt` |
+| `suspected register \| unregister \| show` | suspected users (SR_ShardManager) |
+| `reload` | quest scripts (SR_GameServer) |
+| `quit` | stops the server, like Ctrl+C. With `PromptAtClose` it has to be typed twice |
+
+Use `quit`, Ctrl+C or MachineManager to stop a server. Windows itself ends a console program a few
+seconds after its window is closed, and SR_ShardManager needs up to 45 seconds to save everything
+(that is why the close button is switched off there).
+
+MachineManager starts the other servers without a switch, so they follow `Server.cfg`. It asks
+them to stop through an event and waits up to 120 seconds (`ShutdownProcessTimeout`, in
+milliseconds, changes that); only then it ends the process.
+
+After a restart of SR_ShardManager restart SR_GameServer too. A running game server connects
+again, but its monster counters start from zero and it writes more than a thousand dump files when
+it stops.
+
+`build.cmd NO_UI=1 servers gameserver gfxfilemanager` builds servers without any window code, below
+`build\noui`. They always run in console mode.
+
+### DLLs next to the servers
+
+The servers are 64-bit programs, so are their DLLs: take `GFXFileManager.dll` and `ImageTrans.dll` from
+the same build. A 32-bit DLL is refused with a line in the log. XTrap and the billing DLLs exist as
+32-bit ones only: AgentServer runs without XTrap, GlobalManager without a billing DLL. The
+packets are those of the originals.
+
+### Login without the image code
+
+Not in the originals. `IBUVEnabled "0"` in the `GatewayServer` block of `Server.cfg` switches the
+image code at the login off: `ImageTrans.dll` is not loaded and the client is let in without the
+question. The default is the original behaviour.
+
 ### Certification server
 
 `CertificationServer.exe` (`build.cmd cert`) is the certification root and the billing side. It
 reads `Server.cfg` next to the exe: its own address in `common` (`certification "<ip>", <port>`)
 and a `Certification` block with `CertificationDBConfig` and `AccountDBConfig` (ODBC connection
-strings, a 32-bit driver such as `{SQL Server}`), `BillingIP` and `BillingPort` (the billing
+strings, a 64-bit driver such as `{SQL Server}`), `BillingIP` and `BillingPort` (the billing
 pages; no port: off), `BillingWhitelistIPs` / `BillingWhitelistHosts` and `SilkDataHashKey`.
 `build.cmd cert` also builds `ServerFrameworkRes.dll` (the window menu and the architecture icons).
 
@@ -499,13 +542,15 @@ interface).
 
 | Message | Cause |
 |---|---|
-| `'cl' is not recognized` | the toolchain is missing or `env.cmd` was not called — run `tools\setup.ps1`, or use `build.cmd` |
-| `build.cmd client needs DXSDK_LIB=<DirectX 9 SDK Lib folder>` | the setup script found no SDK: install the August 2009 SDK or pass `-DxSdk` |
+| `'cl' is not recognized` | `toolchain\env.cmd` was not called in that shell — use `build.cmd`, or call `toolchain\env.cmd` first |
+| `No Visual Studio 2026 with the MSVC v145 x64/x86 build tools found` | install Visual Studio 2026 or its Build Tools with the *Desktop development with C++* workload ([step 1](#visual-studio-2026)) |
+| `Cannot open include file: 'afxwin.h'` (launcher) | the *C++ MFC for latest v145 build tools (x86 & x64)* component is not installed |
+| `fatal error C1900` / `LNK1257` / `LNK1000` after a Visual Studio update | objects of the previous compiler version: `build.cmd clean <target>` |
+| `Cannot open include file: 'd3dx9.h'` (client) | `toolchain\d3dx` is missing: `python -I toolchain\fetch_d3dx.py` |
 | `the silk data key ... was not found` (or another generator's "not found") | the file is not the module the script reads (e.g. GatewayServer.exe given to the silk script), or a build whose code has a different shape |
-| `LNK1104: cannot open file 'd3d9.lib'` | `DXSDK_LIB` points at a folder without the x86 libraries — it must be the SDK's `Lib\x86` |
 | *Failed to getting silk data: received md5 string is invalid* | `SilkDataHashKey` is missing from the `SR_GameServer` block of `Server.cfg`, or it differs from the billing side's key |
 | `python is not recognized` | Python is not on `PATH` under the name `python` (`build.cmd` runs `tools\gen_ninja.py` with it) |
-| the toolchain download fails a SHA-256 check | the pinned archive changed upstream — do not bypass the check, open an issue |
+| the Ninja download fails a SHA-256 check | the pinned archive changed upstream — do not bypass the check, open an issue |
 
 ---
 

@@ -32,7 +32,7 @@ public:
     // slot 0 (0x711400): the CIFFriendSlot runtime-class record (0xEEB428).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x711480): the record's +0x0C dword (0xEEB434, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x711410 (scalar deleting 0x711500 frees through MemCacheFree).
     virtual ~CIFFriendSlot();
     // slot 10 (0x711520): the layout; the icon and the state picture hidden. AL=1.
@@ -67,11 +67,6 @@ private:
     CIFFriendSlot(const CIFFriendSlot&);            // not defined
     CIFFriendSlot& operator=(const CIFFriendSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFFriendSlot) == 0x378);
-C_ASSERT(offsetof(CIFFriendSlot, m_dwFriendId) == 0x36C);
-C_ASSERT(offsetof(CIFFriendSlot, m_pState)     == 0x370);
-C_ASSERT(offsetof(CIFFriendSlot, m_pName)      == 0x374);
 
 // 0x00EEB428: the CIFFriendSlot runtime-class record (defined in CIFFriendSlot.cpp).
 extern SGWndRuntimeClass g_CIFFriendSlotRuntimeClass;

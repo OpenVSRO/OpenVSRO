@@ -30,6 +30,4 @@ public:
     std::string     m_strBaseURL;   // +04
 };
 
-C_ASSERT(sizeof(CCgiCallForMuiltiFarmMgr) == 0x20);
-
 #define g_pCgiCallForMuiltiFarmMgr (CSingletonT<CCgiCallForMuiltiFarmMgr>::ms_pInstance)

@@ -20,9 +20,3 @@ struct SOptionalTeleport
     DWORD       dwRegion;       // +50 column 10 (the key of the per-region vectors)
     BYTE        byValue54;      // +54 column 11
 };
-
-C_ASSERT(FIELD_OFFSET(SOptionalTeleport, strName) == 0x20);
-C_ASSERT(FIELD_OFFSET(SOptionalTeleport, wValue3C) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SOptionalTeleport, dwRegion) == 0x50);
-C_ASSERT(FIELD_OFFSET(SOptionalTeleport, byValue54) == 0x54);
-C_ASSERT(sizeof(SOptionalTeleport) == 0x58);

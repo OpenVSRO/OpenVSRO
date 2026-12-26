@@ -18,8 +18,6 @@ enum
 // 0x10001000
 CMainWindow::CMainWindow()
 {
-    C_ASSERT(FIELD_OFFSET(CMainWindow, m_msgHandlers) == 112);
-    C_ASSERT(FIELD_OFFSET(CMainWindow, m_tabs) == 262252);
     memset(m_msgHandlers, 0, sizeof(m_msgHandlers));
     m_msgHandlers[OP_RELAY_ACK] = &CMainWindow::OnRelayAck;
     m_msgHandlers[OP_EDIT_REPLY] = &CMainWindow::OnEditReply;

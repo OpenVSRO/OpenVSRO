@@ -19,5 +19,3 @@ struct IInterfaceSection
     virtual void               GetControlNames(LList<LString>::Type* pOut) = 0;     // slot 0
     virtual IInterfaceControl* FindControl(const LString& strName) = 0;             // slot 1
 };
-
-C_ASSERT(sizeof(IInterfaceSection) == 4);

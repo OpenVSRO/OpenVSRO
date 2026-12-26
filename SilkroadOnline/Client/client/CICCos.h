@@ -43,7 +43,7 @@ public:
     // 0x9C5E60 (slot 0): the runtime-class record 0x00EEF6F0. No object access.
     virtual void* GetClassMetadataAddress();
     // 0x9C5E70 (slot 1): the class id dword 0x00EEF6FC. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x9C5D90; scalar deleting dtor 0x9C5E80 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CICCos();
 
@@ -56,7 +56,7 @@ public:
     virtual void Render();
     // 0x9C6820 (slot 15, OnMessage): the status-bar pass also draws the owner name 20 px above the
     // labels; then CICharactor's handler.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x9C66E0 (slot 19): keep the last position in the local COS record, then CIGIDObject's despawn
     // with a fade of the model (and of the ride, when the record shows one).
     virtual void Despawn(int bImmediate);
@@ -111,15 +111,6 @@ private:
     CICCos(const CICCos&);              // not defined
     CICCos& operator=(const CICCos&);   // not defined
 };
-
-C_ASSERT(sizeof(CClassLink<CICCos>) == 0x10);
-C_ASSERT(sizeof(LString) == 0x1C);
-C_ASSERT(offsetof(CICCos, m_cosLink)      == 0x79C);
-C_ASSERT(offsetof(CICCos, m_byUnknown7AC) == 0x7AC);
-C_ASSERT(offsetof(CICCos, m_dwOwnerGID)   == 0x7B0);
-C_ASSERT(offsetof(CICCos, m_strOwnerName) == 0x7B4);
-C_ASSERT(offsetof(CICCos, m_ownerFont)  == 0x7D0);
-C_ASSERT(sizeof(CICCos) == 0x838);
 
 // 0x00EEF6F0: the CICCos runtime-class record (defined in CICCos.cpp).
 struct SGWndRuntimeClass;

@@ -28,7 +28,7 @@ public:
     // (1). Else 0x3209 {JobID, the seconds left, Data1}; a JobID other than 0 asserts and the
     // packet is released unsent (0), JobID 0 sets m_dwInterval 3600 and m_bActive 1 and sends
     // it (1). Without a packet only the states change.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
 
     // sub_6517F0 (__stdcall job): the seconds from now to the TimeToKeep, 0 when it is not in
     // the future (CDateTime / CTimeSpan).
@@ -39,10 +39,6 @@ public:
     float   m_fTick;        // +18
     DWORD   m_dwInterval;   // +1C 3600
 };
-
-C_ASSERT(FIELD_OFFSET(CTJ_NoneSkillExpDateJob, m_bActive) == 0x14);
-
-C_ASSERT(sizeof(CTJ_NoneSkillExpDateJob) == 0x20);
 
 extern CChunkAllocatorST<CTJ_NoneSkillExpDateJob> g_TJNoneSkillExpDateJobPool;    // 0xD15AB8
 

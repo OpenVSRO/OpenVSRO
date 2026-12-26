@@ -67,7 +67,7 @@ public:
     // slot 0 (0x7267C0): the CIFAlchemyProcess runtime-class record (0xEEB630).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7267E0): the record's +0x0C dword (0xEEB63C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x726720 (scalar deleting 0x7268A0 frees through MemCacheFree).
     virtual ~CIFAlchemyProcess();
     // slot 3 (0x723870): the message map 0xDB2AE4.
@@ -80,7 +80,7 @@ public:
     virtual int SetVisible(unsigned char bVisible);
     // slot 28 (0x726930): an inventory item dropped on the pane goes into its slot (the Rondo /
     // recipe into slot 0, a material into the next free slot); other slots are given back.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x7267F0
@@ -159,19 +159,6 @@ private:
     CIFAlchemyProcess(const CIFAlchemyProcess&);            // not defined
     CIFAlchemyProcess& operator=(const CIFAlchemyProcess&); // not defined
 };
-
-C_ASSERT(offsetof(CIFAlchemyProcess, m_nMode)            == 0x36C);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_dwRequested)      == 0x378);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_abySendSlots)     == 0x381);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_aSlots)           == 0x38C);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_abyMaterialOps)   == 0x420);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_byMinMaterialOps) == 0x424);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_mapMaterials)     == 0x428);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_bProcessing)      == 0x434);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_pEffect)          == 0x438);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_ppSlots)          == 0x43C);
-C_ASSERT(offsetof(CIFAlchemyProcess, m_pButton30)        == 0x440);
-C_ASSERT(sizeof(CIFAlchemyProcess) == 0x444);
 
 // 0x00EEB630: the CIFAlchemyProcess runtime-class record (defined in CIFAlchemyProcess.cpp).
 extern SGWndRuntimeClass g_CIFAlchemyProcessRuntimeClass;

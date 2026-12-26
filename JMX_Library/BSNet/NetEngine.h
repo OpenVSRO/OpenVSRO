@@ -26,10 +26,6 @@ extern IBSNet* g_pNetEngine;
 // state reset, sessions are not closed any more and ReleaseMsg does nothing.
 extern BOOL g_bNetEngineShutdown;
 
-// I/O model (0x4F8128) = OS_IsNotWinNT(), set by the CNetEngine constructor: 0 completion ports
-// (NT), 1 event proactor (9x), -1 before the engine exists or when GetVersionEx failed.
-extern int g_nNetIoModel;
-
 // Task ID of the datagram peer process (0x4F841C, NETENGINE_TASK_DATAGRAM).
 extern DWORD g_dwNetDatagramTaskID;
 
@@ -70,11 +66,9 @@ public:
     ~CNetEngineDatagram();
 
     // NetEngine_RegisterPeerProcessClass: stores dwTaskIDArg and registers the peer process
-    // class of the I/O model as task g_dwNetDatagramTaskID.
+    // class as task g_dwNetDatagramTaskID.
     BOOL RegisterPeerProcessClass(DWORD dwTaskIDArg);
 };
-
-C_ASSERT(sizeof(CNetEngineDatagram) == 8);
 
 typedef std::list<KEEPALIVE_ENTRY, BSAlloc<KEEPALIVE_ENTRY>::Type> KeepAliveList;
 
@@ -113,7 +107,7 @@ public:
                                           SECURITY_HANDSHAKE_PARAM* pParam);            // 17
     virtual CMsg* __stdcall AllocMsg(BOOL bEncrypted);                                  // 18
     virtual LONG __stdcall ReleaseMsg(CMsg* pMsg);                                      // 19
-    virtual int __stdcall SendMsg(DWORD dwSessionID, CMsg* pMsg);                       // 20
+    virtual int __stdcall SendMsg(DWORD_PTR dwSessionID, CMsg* pMsg);                       // 20
     virtual BOOL __stdcall BeginSessionFileTransfer(DWORD dwSessionID, std::string strPath,
                                                     DWORD dwSize, DWORD dwOffset,
                                                     int nFileType);                     // 21
@@ -138,26 +132,24 @@ public:
     virtual BOOL __stdcall RegisterDatagramProactor(DWORD dwTaskID);                    // 37
     virtual int __stdcall OpenDatagramSocket(WORD wPort);                               // 38
     virtual int __stdcall SendDatagram(const sockaddr* pTo, CMsg* pMsg);                // 39
-#if defined(JMX_FRAMEWORK_2011) || defined(BSNET_WININET_SLOT)
     // CNetEngine::SetWinInetMaxConnectionsKey with the WinINet key; not called in AgentServer.
     virtual bool __stdcall SetWinInetMaxConnections(DWORD dwUnused);                    // 41
-#endif
 
     // keep-alive list (KeepAlive.cpp), all under m_csKeepAlive
     void AddKeepAliveEntry(const KEEPALIVE_ENTRY* pEntry);
-    // Connects every entry without a session (with the lock held); logs an entry once it
-    // failed more than 15 times in a row.
+    // Connects every entry without a session; logs an entry once it failed more than 15 times in
+    // a row.
     void TryKeepAliveConnect();
+    void StoreKeepAliveResult(const KEEPALIVE_ENTRY* pTried, DWORD dwSessionID);
     // A connected session closed: its entry gets reconnected by the next TryKeepAliveConnect.
     void ClearKeepAliveSession(DWORD dwSessionID);
 
 public:
-    // Offsets of 2008; the 2011 framework (bigger engine parameters and chunk allocators) in
-    // the C_ASSERTs below.
+    // Offsets of 2008; the 2011 framework has bigger engine parameters and chunk allocators.
+    CNetIoContext           m_IoContext;        // first: it outlives the sockets of the pools
     DWORD                   m_dw4;              // +4    0
     BSNET_INIT_PARAM        m_Config;           // +8
     CCriticalSectionBS      m_csKeepAlive;      // +9C   keep-alive list, session cleanup
-    CCriticalSectionBS      m_csMsg;            // +D8   AllocMsg / ReleaseMsg
     CSockListener*          m_pListener;        // +114
     CSockStreamPool         m_ConnectPool;      // +118
     CSockStreamPool         m_AcceptPool;       // +194
@@ -181,35 +173,7 @@ public:
     CSockStream* AllocConnectSocket();
 };
 
-#ifdef JMX_FRAMEWORK_2011
 // AgentServer 0x46b510
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_Config) == 0x8);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_csKeepAlive) == 0x11C);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_csMsg) == 0x158);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_pListener) == 0x194);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_ConnectPool) == 0x198);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_AcceptPool) == 0x230);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_DatagramPool) == 0x2C8);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_SessionTable) == 0x360);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_Datagram) == 0x428);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_MsgPool) == 0x430);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_listKeepAlive) == 0x4D4);
-C_ASSERT(sizeof(CNetEngine) == 0x4E0);
-
-#else
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_Config) == 0x8);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_csKeepAlive) == 0x9C);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_csMsg) == 0xD8);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_pListener) == 0x114);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_ConnectPool) == 0x118);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_AcceptPool) == 0x194);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_DatagramPool) == 0x210);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_SessionTable) == 0x28C);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_Datagram) == 0x338);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_MsgPool) == 0x340);
-C_ASSERT(FIELD_OFFSET(CNetEngine, m_listKeepAlive) == 0x3C8);
-C_ASSERT(sizeof(CNetEngine) == 0x3D4);
-#endif
 
 // ---------------------------------------------------------------------------------------------
 // What the sockets, proactors and the maintainer read from the engine. They take the IBSNet
@@ -226,17 +190,10 @@ inline BYTE NetEngine_GetSecurityMode(IBSNet* pEngine)
     return NetEngine_Cast(pEngine)->m_Config.bSecurityMode;
 }
 
-// +0x10: number of AcceptEx calls kept pending (at least 10 are used).
+// +0x10: number of accepts kept pending (at least 10 are used).
 inline int NetEngine_GetAcceptCount(IBSNet* pEngine)
 {
     return NetEngine_Cast(pEngine)->m_Config.nAcceptCount;
-}
-
-// +0x14: an AcceptEx socket connected longer than this (seconds) is dropped; -1 disables the
-// check.
-inline DWORD NetEngine_GetMaxConnectTime(IBSNet* pEngine)
-{
-    return NetEngine_Cast(pEngine)->m_Config.dwMaxConnectTime;
 }
 
 inline NETENGINE_SOCKET_CONFIG* NetEngine_GetSocketConfig(IBSNet* pEngine, int nRole)
@@ -250,7 +207,7 @@ inline DWORD NetEngine_GetAcceptSessionParam(IBSNet* pEngine)
     return NetEngine_Cast(pEngine)->m_Config.aSocket[0].dwSessionParam;
 }
 
-// +0x114: the listener. When it exists, handler closes go through it.
+// +0x114: the listener.
 inline CSockListener* NetEngine_GetListener(IBSNet* pEngine)
 {
     return NetEngine_Cast(pEngine)->m_pListener;
@@ -275,12 +232,6 @@ inline CSockDatagramPool* NetEngine_GetDatagramPool(IBSNet* pEngine)
 inline int NetEngine_CloseSession(DWORD dwSessionID, DWORD dwReason)
 {
     return g_pNetEngine->DisconnectSession(dwSessionID, dwReason);
-}
-
-// Engine slot 19 (+0x4C): returns a CMsg to the pool.
-inline void NetEngine_ReleaseMsg(LPOVERLAPPED pOverlapped)
-{
-    g_pNetEngine->ReleaseMsg((CMsg*)pOverlapped);
 }
 
 // The engine jobs and the session creation (CNetEngine::ReapExpiredSessions, CreateNewSession,

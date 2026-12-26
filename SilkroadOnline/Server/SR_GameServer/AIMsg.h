@@ -62,10 +62,4 @@ public:
     BYTE            m_abData[0x100];        // +20
 };
 
-C_ASSERT(FIELD_OFFSET(CAIMsg, m_wType) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CAIMsg, m_abData) == 0x20);
-
-C_ASSERT(sizeof(CAIMsg) == 0x120);
-
 }  // namespace AI

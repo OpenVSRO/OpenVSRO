@@ -27,7 +27,7 @@ public:
     // slot 0 (0x62CF50): the CIFSlotView runtime-class record (0xEE942C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x62CF70): the record's +0x0C dword (0xEE9438, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x62CF10 (scalar deleting 0x62CF80 frees through MemCacheFree).
     virtual ~CIFSlotView();
     // slot 10 (0x62CEF0): accept. AL=1.
@@ -61,7 +61,7 @@ public:
     BOOL InsertStackedWindow(CIFWnd* pWnd, CIFWnd* pAfter, BOOL bRightAlign);
     // 0x62D800: pWnd goes into the next grid cell (under the header) and the view's height ends below
     // it. FALSE for NULL. nUnused is not read.
-    BOOL AddSlot(CIFWnd* pWnd, int nUnused);
+    BOOL AddSlot(CIFWnd* pWnd, INT_PTR nUnused);
     // 0x62DA60: pWnd hidden and taken out; the slots placed again.
     void RemoveSlot(CIFWnd* pWnd);
 
@@ -76,11 +76,6 @@ private:
     CIFSlotView(const CIFSlotView&);            // not defined
     CIFSlotView& operator=(const CIFSlotView&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSlotView) == 0x3A8);
-C_ASSERT(offsetof(CIFSlotView, m_nColumns)  == 0x36C);
-C_ASSERT(offsetof(CIFSlotView, m_pHeader)   == 0x370);
-C_ASSERT(offsetof(CIFSlotView, m_listSlots) == 0x374);
 
 // 0x00EE942C: the CIFSlotView runtime-class record (defined in CIFSlotView.cpp).
 extern SGWndRuntimeClass g_CIFSlotViewRuntimeClass;

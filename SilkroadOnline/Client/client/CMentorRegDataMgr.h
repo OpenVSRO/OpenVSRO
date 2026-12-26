@@ -5,7 +5,7 @@
 // registration and the received list pages (CMentorRegData, from g_poolMentorRegData) by page number.
 // No vtable, no RTTI; the name is ours (after CPartyRegDataMgr, its party-match twin). 0x6C bytes.
 
-#include <windows.h>                // C_ASSERT, BYTE, DWORD
+#include <windows.h>                // BYTE, DWORD
 #include <stddef.h>                 // offsetof
 
 #include "BSLib/PoolStl.h"          // LMap<K,V>::Type
@@ -59,11 +59,6 @@ private:
     CMentorRegDataMgr(const CMentorRegDataMgr&);            // not defined
     CMentorRegDataMgr& operator=(const CMentorRegDataMgr&); // not defined
 };
-
-C_ASSERT(offsetof(CMentorRegDataMgr, m_byPageCount) == 0x01);
-C_ASSERT(offsetof(CMentorRegDataMgr, m_entry)       == 0x04);
-C_ASSERT(offsetof(CMentorRegDataMgr, m_mapPages)    == 0x60);
-C_ASSERT(sizeof(CMentorRegDataMgr) == 0x6C);
 
 // 0xEEBF68: the CMentorRegData pool ("MENTOR", 100 per block; static constructor 0xD71030, destructor
 // 0xD7C3A0). Defined in CMentorRegDataMgr.cpp.

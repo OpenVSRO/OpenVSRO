@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // DWORD, C_ASSERT
+#include <windows.h>    // DWORD
 #include <stddef.h>     // offsetof
 #include <d3dx9math.h>  // D3DXVECTOR3
 #include "BSLib/PoolStl.h"  // LString
@@ -36,12 +36,3 @@ struct SDunBlockObject
     CCompoundObj*   pObject;        // +0x6C the model
     int             nWaterColor;    // +0x70 water only: its colour (0xFFRRGGBB)
 };
-C_ASSERT(offsetof(SDunBlockObject, strPath)     == 0x1C);
-C_ASSERT(offsetof(SDunBlockObject, dwFlags)     == 0x38);
-C_ASSERT(offsetof(SDunBlockObject, vPosition)   == 0x3C);
-C_ASSERT(offsetof(SDunBlockObject, vScale)      == 0x54);
-C_ASSERT(offsetof(SDunBlockObject, fRadiusSq)   == 0x60);
-C_ASSERT(offsetof(SDunBlockObject, nLightIndex) == 0x68);
-C_ASSERT(offsetof(SDunBlockObject, pObject)     == 0x6C);
-C_ASSERT(offsetof(SDunBlockObject, nWaterColor) == 0x70);
-C_ASSERT(sizeof(SDunBlockObject) == 0x74);

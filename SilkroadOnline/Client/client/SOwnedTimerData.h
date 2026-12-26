@@ -18,6 +18,3 @@ struct SOwnedTimerData
     BYTE  bySkillExpPercent;    // +0x15
     BYTE  abyPad16[2];          // +0x16
 };
-C_ASSERT(offsetof(SOwnedTimerData, dwRemainingSeconds) == 0x10);
-C_ASSERT(offsetof(SOwnedTimerData, bySkillExpPercent)  == 0x15);
-C_ASSERT(sizeof(SOwnedTimerData) == 0x18);

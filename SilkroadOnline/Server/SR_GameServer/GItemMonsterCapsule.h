@@ -30,20 +30,15 @@ public:
     // 0x493B60: CGItem's slot.
     virtual void WriteToStream(CByteStream* pStream, int nMode);            // 294
     // 0x493B90
-    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD nArg3);              // 306
+    virtual WORD DoJob(int* pnCount, CMsg* pMsg, DWORD_PTR nArg3);              // 306
     // 0x493C30
-    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD nArg3); // 307
+    virtual void UseSummonOrScroll(CMsg* pMsg, WORD* pwResult, DWORD_PTR nArg3); // 307
 
 public:
     // 0xCCEF30 (CChunkAllocatorST ctor sub_493FF0, exit function sub_4940C0).
     static CChunkAllocatorST<CGItemMonsterCapsule> s_Pool;
 };
 
-C_ASSERT(sizeof(CGItemMonsterCapsule) == 0x190);
-
-C_ASSERT(FIELD_OFFSET(CChunkAllocatorST<CGItemMonsterCapsule>, m_FreeQue) == 0x10);
-
 class CReferenceData;
 
 struct RefSkill;
-

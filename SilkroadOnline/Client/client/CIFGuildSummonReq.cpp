@@ -22,7 +22,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifmessagebox.txt";
+    const char* const s_szCIFGuildSummonReqLayout = "resinfo\\ifmessagebox.txt";
     const DWORD REQUEST_TIMEOUT     = 180000;       // ms
     const int   HEADER_LEFT         = 10;
     const int   HEADER_RIGHT_MARGIN = 21;
@@ -31,10 +31,6 @@ namespace
     const int   BODY_WIDTH          = 330;
     const int   BODY_HEIGHT         = 110;
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x660130
@@ -78,9 +74,9 @@ void* CIFGuildSummonReq::GetClassMetadataAddress()
 }
 
 // slot 1 (0x65FF50): the dword at record+0x0C (0xEE9A94).
-int CIFGuildSummonReq::GetClassMetadataValue()
+INT_PTR CIFGuildSummonReq::GetClassMetadataValue()
 {
-    return (int)g_CIFGuildSummonReqRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGuildSummonReqRuntimeClass.pParent;
 }
 
 // slot 3 (0x65FD90)
@@ -103,7 +99,7 @@ void CIFGuildSummonReq::OnTimer(DWORD dwTimerId)
 char CIFGuildSummonReq::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGuildSummonReqLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("MsgBoxSimple"), this);
 

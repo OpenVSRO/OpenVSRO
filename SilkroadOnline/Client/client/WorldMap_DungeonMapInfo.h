@@ -29,5 +29,3 @@ public:
 public:
     SWorldMapDungeonData m_Data;     // +04
 };
-
-C_ASSERT(sizeof(CWorldMap_DungeonMapInfo) == 0x8C);

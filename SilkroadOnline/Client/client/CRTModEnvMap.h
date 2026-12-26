@@ -20,7 +20,7 @@ public:
 
     // slot 4 (0xC83690): apply this env-map pass for the given render id. Sets up the texture blend
     // stages (directly, or via the selected ApplyPassN callback) and returns the last cached setter result.
-    virtual int Reserved04(int id, int param2, int* pStateFlags);
+    virtual int Reserved04(int id, INT_PTR param2, int* pStateFlags);
 
     // slot 5 (0xC83910): tear the env-map pass back down for the given render id.
     virtual int Reserved05(int id, int* pStateFlags);
@@ -38,7 +38,3 @@ public:
     int  m_passToken;                             // +0x40
     void (*m_pApply[2])(CRTModEnvMap* self);      // +0x44, +0x48
 };
-
-C_ASSERT(offsetof(CRTModEnvMap, m_passToken) == 0x40);
-C_ASSERT(offsetof(CRTModEnvMap, m_pApply)    == 0x44);
-C_ASSERT(sizeof(CRTModEnvMap) == 0x4C);

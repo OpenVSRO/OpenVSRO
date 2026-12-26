@@ -19,8 +19,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifgngwcrankslot.txt";
-    const char* const s_szSectionCreate = "Create";
+    const char* const s_szCIFGNGWCRankSlotLayout        = "resinfo\\ifgngwcrankslot.txt";
+    const char* const s_szCIFGNGWCRankSlotSectionCreate = "Create";
     const int         SCORE_ALIGN_RIGHT = 2;   // the score's text-board layout value 1
 }
 
@@ -65,9 +65,9 @@ void* CIFGNGWCRankSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x55C1E0): the dword at record+0x0C (0xEE7904).
-int CIFGNGWCRankSlot::GetClassMetadataValue()
+INT_PTR CIFGNGWCRankSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFGNGWCRankSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGNGWCRankSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x55C0A0)
@@ -79,8 +79,8 @@ void* CIFGNGWCRankSlot::GetSharedDispatchMetadata()
 // slot 10 (0x55C310)
 char CIFGNGWCRankSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFGNGWCRankSlotLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFGNGWCRankSlotSectionCreate), this);
     m_pRank  = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_RANK, true));
     m_pName  = m_resource.FindValueByKey(CONTROL_NAME, true);
     m_pScore = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_SCORE, true));

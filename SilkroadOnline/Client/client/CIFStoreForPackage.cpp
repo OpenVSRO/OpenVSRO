@@ -54,7 +54,7 @@ class CIFMainPopup;
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifstore.txt";
+    const char* const s_szCIFStoreForPackageLayout      = "resinfo\\ifstore.txt";
     const char* const s_szTabOff      = "interface\\ifcommon\\com_short_tab_off.ddj";
     const char* const s_szTabOn       = "interface\\ifcommon\\com_short_tab_on.ddj";
 
@@ -175,9 +175,9 @@ void* CIFStoreForPackage::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6D53B0): the dword at record+0x0C (0xEEADBC).
-int CIFStoreForPackage::GetClassMetadataValue()
+INT_PTR CIFStoreForPackage::GetClassMetadataValue()
 {
-    return (int)g_CIFStoreForPackageRuntimeClass.pParent;
+    return (INT_PTR)g_CIFStoreForPackageRuntimeClass.pParent;
 }
 
 // slot 3 (0x6D2740)
@@ -189,7 +189,7 @@ void* CIFStoreForPackage::GetSharedDispatchMetadata()
 // slot 4 (0x6D2750)
 int CIFStoreForPackage::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         if ( nId == CONTROL_TAB + i )
@@ -346,7 +346,7 @@ void CIFStoreForPackage::ResetBuybackSlots()
 char CIFStoreForPackage::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFStoreForPackageLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pPurchaseButton1 = m_resource.FindValueByKey(CONTROL_PURCHASE_1, true);
     m_pPurchaseButton2 = m_resource.FindValueByKey(CONTROL_PURCHASE_2, true);
@@ -642,7 +642,7 @@ void CIFStoreForPackage::LoadStoreData(DWORD dwNpcId, int nTabGroupId, int /*nUn
 }
 
 // slot 28 (0x6D4D10): the target and the depth are not used.
-char CIFStoreForPackage::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFStoreForPackage::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSlot = static_cast<CIFSlotWithHelp*>(pSource);
 

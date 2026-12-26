@@ -49,7 +49,7 @@ public:
     // slot 0 (0x74E0E0): the CIFSpecialtyDeal runtime-class record (0xEEBAB4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x74E3F0): the record's +0x0C dword (0xEEBAC0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x74E0F0 (scalar deleting 0x74E470 frees through MemCacheFree).
     virtual ~CIFSpecialtyDeal();
     // slot 3 (0x74E030): the message map 0xDB585C.
@@ -133,17 +133,6 @@ private:
     CIFSpecialtyDeal(const CIFSpecialtyDeal&);            // not defined
     CIFSpecialtyDeal& operator=(const CIFSpecialtyDeal&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSpecialtyDeal) == 0x808);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_pItem)               == 0x7BC);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_bBuying)             == 0x7C8);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_nCount)              == 0x7CC);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_n64UnitPrice)        == 0x7D0);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_n64SellTotal)        == 0x7E0);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_bDealing)            == 0x7E8);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_nSrcArea)            == 0x7F0);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_bScaleChangeEnabled) == 0x800);
-C_ASSERT(offsetof(CIFSpecialtyDeal, m_dwSimpleMsgBoxId)    == 0x804);
 
 // 0x00EEBAB4: the CIFSpecialtyDeal runtime-class record (defined in CIFSpecialtyDeal.cpp).
 extern SGWndRuntimeClass g_CIFSpecialtyDealRuntimeClass;

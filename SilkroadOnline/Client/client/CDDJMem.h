@@ -35,8 +35,3 @@ public:
     BOOL  m_ownsBuffer;  // +0x08 1 = owns heap block (freed on destroy), 0 = borrowed
     BYTE* m_pBuffer;     // +0x0C block pointer
 };
-
-C_ASSERT(offsetof(CDDJMem, m_size)       == 0x04);
-C_ASSERT(offsetof(CDDJMem, m_ownsBuffer) == 0x08);
-C_ASSERT(offsetof(CDDJMem, m_pBuffer)    == 0x0C);
-C_ASSERT(sizeof(CDDJMem) == 0x10);

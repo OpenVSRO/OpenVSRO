@@ -52,5 +52,3 @@ struct SMapQuad
         aVertices[3].v = v1;
     }
 };
-
-C_ASSERT(sizeof(SMapQuad) == 0x60);

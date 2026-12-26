@@ -3,12 +3,6 @@
 #include <ctype.h>
 #include <string.h>
 
-// The SModDataArchive the slots receive is the IModData view of a CJArchiveFm (shared +0x20 cursor /
-// +0x24 end). Reinterpret to the real reader so the per-field moves are its ReadValue/WriteValue, the
-// name moves go through the real Read/Write, and the inlined Flush/Refill paths collapse into those
-// members - exactly as ModDataMtrl does.
-static inline CJArchiveFm* AsArchive(SModDataArchive* ar) { return reinterpret_cast<CJArchiveFm*>(ar); }
-
 // A pooled narrow name is streamed as a DWORD length followed by that many raw bytes. These mirror the
 // original's inlined archive string paths: the save side (length = _mbstrlen of the buffer, then the
 // bytes) and the load side (0xA09210: a DWORD length, resize, then Read the bytes).

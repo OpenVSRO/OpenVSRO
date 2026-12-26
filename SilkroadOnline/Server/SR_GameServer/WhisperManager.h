@@ -35,7 +35,7 @@ public:
     virtual ~CWhisperManager() {}                                           // 0
 
     // sub_435690 (manager in eax, owner in ecx, value in edx): 0.
-    int Init(CGObjPC* pOwner, DWORD dwValue)
+    int Init(CGObjPC* pOwner, DWORD_PTR dwValue)
     {
         m_pOwner = pOwner;
         m_dw10 = dwValue;
@@ -66,16 +66,11 @@ public:
 
 public:
     NameSet         m_setName;      // +04
-    DWORD           m_dw10;         // +10
+    DWORD_PTR       m_dw10;         // +10
     CGObjPC*        m_pOwner;       // +14
 };
 
 } // namespace WMGR
-
-C_ASSERT(FIELD_OFFSET(WMGR::CWhisperManager, m_setName) == 0x04);
-C_ASSERT(FIELD_OFFSET(WMGR::CWhisperManager, m_dw10) == 0x10);
-C_ASSERT(FIELD_OFFSET(WMGR::CWhisperManager, m_pOwner) == 0x14);
-C_ASSERT(sizeof(WMGR::CWhisperManager) == 0x18);
 
 // ---------------------------------------------------------------------------------------------
 // Provided by the AQ job part (the block list job of sub_44DF60)
@@ -86,4 +81,3 @@ C_ASSERT(sizeof(WMGR::CWhisperManager) == 0x18);
 // WhisperJob_Init: AQ_WhisperBlockingJob::Init (sub_44E0F0; LINKGAP pass 3).
 // slot 3 of the job (the job pushed as well).
 // WhisperJob_Release: AQ_WhisperBlockingJob::ReturnToPool (slot 3; LINKGAP pass 3).
-

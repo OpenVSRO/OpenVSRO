@@ -27,7 +27,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifhscroll_option.txt";
+    const char* const s_szCIFHScroll_OptionLayout = "resinfo\\ifhscroll_option.txt";
 
     const short DEFAULT_TRACK     = 186;     // OnCreate: the track length in pixels ...
     const int   DEFAULT_MAX       = 100;     // ... over 0 .. 100, step 1
@@ -78,9 +78,9 @@ void* CIFHScroll_Option::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6ED280): the dword at record+0x0C (0xEEAFE4).
-int CIFHScroll_Option::GetClassMetadataValue()
+INT_PTR CIFHScroll_Option::GetClassMetadataValue()
 {
-    return (int)g_CIFHScroll_OptionRuntimeClass.pParent;
+    return (INT_PTR)g_CIFHScroll_OptionRuntimeClass.pParent;
 }
 
 // slot 3 (0x6ED120)
@@ -93,7 +93,7 @@ void* CIFHScroll_Option::GetSharedDispatchMetadata()
 char CIFHScroll_Option::OnCreate(int nParam)
 {
     CIFScrollBar::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFHScroll_OptionLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pDecrementButton = static_cast<CIFButton*>(m_resource.FindValueByKey(CONTROL_DECREMENT, true));
     m_pDecrementButton->AddButtonFlags(CIFButton::BUTTON_FLAG_REPEAT);

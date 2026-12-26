@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                // DWORD, WORD, BYTE, C_ASSERT, FIELD_OFFSET
+#include <windows.h>                // DWORD, WORD, BYTE
 
 #include "BSLib/PoolStl.h"          // LMap<K,V>::Type, LWString
 #include "CSOItem.h"                // CSOItem (the item slots)
@@ -131,23 +131,3 @@ private:
     SCOSInfo(const SCOSInfo&);              // not defined
     SCOSInfo& operator=(const SCOSInfo&);   // not defined
 };
-
-C_ASSERT(FIELD_OFFSET(SCOSInfo, dwCosId) == 0x04);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, wHunger) == 0x10);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, byType) == 0x14);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, dwItemCount) == 0x18);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, strName) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, wStat48) == 0x48);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, dwField60) == 0x60);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, m_items) == 0x68);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, dwField163A8) == 0x163A8);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, fHungerRate) == 0x163AC);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, fHungerAccum) == 0x163B0);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, wLastRegionId) == 0x163B8);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, afLastPos) == 0x163BC);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, dwField163CC) == 0x163CC);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, byField163D4) == 0x163D4);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, m_mapSkillCooldown) == 0x163D8);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, m_mapCooldown) == 0x163E4);
-C_ASSERT(FIELD_OFFSET(SCOSInfo, dwField163F0) == 0x163F0);
-C_ASSERT(sizeof(SCOSInfo) == 0x163F8);

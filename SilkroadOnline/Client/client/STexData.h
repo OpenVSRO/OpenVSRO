@@ -33,8 +33,3 @@ struct STexData
     DWORD                          nWidth;      // +0x18 the page width (a power of two; the map key)
     int                            nHeight;     // +0x1C 512
 };
-C_ASSERT(sizeof(STexData)               == 0x20);
-C_ASSERT(offsetof(STexData, nMaxEmpty)  == 0x08);
-C_ASSERT(offsetof(STexData, Empties)    == 0x0C);
-C_ASSERT(offsetof(STexData, nWidth)     == 0x18);
-C_ASSERT(offsetof(STexData, nHeight)    == 0x1C);

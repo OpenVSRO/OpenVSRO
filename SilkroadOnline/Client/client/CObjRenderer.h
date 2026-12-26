@@ -152,23 +152,3 @@ public:
     int                             m_nRenderMode;          // +0xE8 1 with the height fog
     DWORD                           m_dwRenderOption;       // +0xEC 0 field / 1 dungeon (SWorld)
 };
-
-C_ASSERT(offsetof(CObjRenderer, m_pObjectVB)           == 0x04);
-C_ASSERT(offsetof(CObjRenderer, m_pIndexBuffer)        == 0x0C);
-C_ASSERT(offsetof(CObjRenderer, m_n10)                 == 0x10);
-C_ASSERT(offsetof(CObjRenderer, m_nQueuedCount)        == 0x18);
-C_ASSERT(offsetof(CObjRenderer, m_queue)               == 0x1C);
-C_ASSERT(offsetof(CObjRenderer, m_aScreenQuad)         == 0x2C);
-C_ASSERT(offsetof(CObjRenderer, m_visibilityQueue)     == 0x7C);
-C_ASSERT(offsetof(CObjRenderer, m_visibleChecker)      == 0x88);
-C_ASSERT(offsetof(CObjRenderer, m_dwVisibilityElapsed) == 0xA4);
-C_ASSERT(offsetof(CObjRenderer, m_apEnvTexture)        == 0xA8);
-C_ASSERT(offsetof(CObjRenderer, m_bEnvTexturesLoaded)  == 0xB0);
-C_ASSERT(offsetof(CObjRenderer, m_pEnvTextureMatrix)   == 0xB4);
-C_ASSERT(offsetof(CObjRenderer, m_pCurrentObject)      == 0xC4);
-C_ASSERT(offsetof(CObjRenderer, m_pBoundIndexBuffer)   == 0xD8);
-C_ASSERT(offsetof(CObjRenderer, m_pObjectWorldMatrix)  == 0xDC);
-C_ASSERT(offsetof(CObjRenderer, m_pMatrixE4)           == 0xE4);
-C_ASSERT(offsetof(CObjRenderer, m_nRenderMode)         == 0xE8);
-C_ASSERT(offsetof(CObjRenderer, m_dwRenderOption)      == 0xEC);
-C_ASSERT(sizeof(CObjRenderer)                          == 0xF0);

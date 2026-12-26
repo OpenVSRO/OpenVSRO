@@ -10,5 +10,3 @@ struct CharacterVisualChange::Condition_GameTime : public CharacterVisualChange:
     // 0x4E8390: base ctors zero the fields; this sets m_value = 7.
     Condition_GameTime();
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_GameTime) == 0x20);

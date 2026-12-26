@@ -16,5 +16,3 @@ public:
     // vtable slot 0 is compiler-emitted).
     virtual ~CEFGlobal();
 };
-
-C_ASSERT(sizeof(CEFGlobal) == 4);

@@ -27,8 +27,8 @@ SGWndRuntimeClass g_CIF_NPCWindowRuntimeClass("CIF_NPCWindow", CIF_NPCWindow::Cr
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\if_npcwindow.txt";
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IF_NPCWindow.cpp";
+    const char* const s_szCIF_NPCWindowLayout     = "resinfo\\if_npcwindow.txt";
+    const char* const s_szCIF_NPCWindowSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IF_NPCWindow.cpp";
     // "NPC Window..." (Korean, cp949): the window was asked for no mode.
     const char* const s_szNoModeAssert =
         "NPC Window\xbf\xa1\xb0\xd4 \xbe\xc6\xb9\xab\xb0\xcd\xb5\xb5 \xbf\xad\xc1\xf6 \xb8\xbb\xb6\xf3\xb4\xc2 "
@@ -100,16 +100,16 @@ void* CIF_NPCWindow::GetClassMetadataAddress()
 }
 
 // slot 1 (0x705BA0): the dword at record+0x0C (0xEEB1C8).
-int CIF_NPCWindow::GetClassMetadataValue()
+INT_PTR CIF_NPCWindow::GetClassMetadataValue()
 {
-    return (int)g_CIF_NPCWindowRuntimeClass.pParent;
+    return (INT_PTR)g_CIF_NPCWindowRuntimeClass.pParent;
 }
 
 // slot 10 (0x704B40)
 char CIF_NPCWindow::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIF_NPCWindowLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pTalk = static_cast<CIF_NPCTalk*>(m_resource.FindValueByKey(CONTROL_TALK, true));
     SetWindowMode(WINDOW_MODE_TALK);
@@ -164,7 +164,7 @@ void CIF_NPCWindow::SetWindowMode(int nMode)
     m_pTalk->SetVisible(0);
     if ( nMode == WINDOW_MODE_NONE )
     {
-        if ( !BSAssertDialog(104, s_szSourceFile, s_szNoModeAssert) )
+        if ( !BSAssertDialog(104, s_szCIF_NPCWindowSourceFile, s_szNoModeAssert) )
             __debugbreak();
     }
     else if ( nMode == WINDOW_MODE_TALK )

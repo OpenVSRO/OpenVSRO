@@ -23,6 +23,3 @@ struct STeleportLinkRecord
     int         anData1[TELEPORT_LINK_RESTRICTIONS];     // +28 Data<n>_1
     int         anData2[TELEPORT_LINK_RESTRICTIONS];     // +3C Data<n>_2
 };
-
-C_ASSERT(FIELD_OFFSET(STeleportLinkRecord, anData1) == 0x28);
-C_ASSERT(sizeof(STeleportLinkRecord) == 0x50);

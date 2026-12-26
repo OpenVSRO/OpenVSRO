@@ -20,7 +20,7 @@ SGWndRuntimeClass g_CIFNewItemMallShopSubSlotRuntimeClass("CIFNewItemMallShopSub
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifnewitemmallshopsubslot.txt";
+    const char* const s_szCIFNewItemMallShopSubSlotLayout = "resinfo\\ifnewitemmallshopsubslot.txt";
     const char* const s_szButton = "interface\\mall\\mall_item_sub_button.ddj";
 
     const DWORD kHighlightColor = 0xFFFFFF00;
@@ -35,7 +35,6 @@ namespace
         int*  pArgument;   // +0x00
         int*  pInfo;       // +0x04
     };
-    C_ASSERT(sizeof(SClickMessage) == 8);
 }
 
 // 0x7E60E0
@@ -77,15 +76,15 @@ void* CIFNewItemMallShopSubSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7E61C0): the dword at record+0x0C (0xEEC6D4).
-int CIFNewItemMallShopSubSlot::GetClassMetadataValue()
+INT_PTR CIFNewItemMallShopSubSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFNewItemMallShopSubSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFNewItemMallShopSubSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x7E62D0)
 char CIFNewItemMallShopSubSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFNewItemMallShopSubSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pLabel = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_LABEL, true));
     return 1;

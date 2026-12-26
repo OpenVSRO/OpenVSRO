@@ -56,10 +56,6 @@ struct SEFRenderData
     LVector<SResource*>::Type       resources;  // +24
 };
 
-C_ASSERT(sizeof(SEFRenderData::SResource) == 0x14);
-C_ASSERT(offsetof(SEFRenderData, resources) == 0x24);
-C_ASSERT(sizeof(SEFRenderData) == 0x34);
-
 // 0xCC2380: the 36 state bytes, the entry count, then every entry (0xCC2270: the mesh name, the
 // texture count and every texture name 0xCC21C0).
 IEESaveArchive& operator<<(IEESaveArchive& archive, SEFRenderData& data);

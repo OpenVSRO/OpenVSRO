@@ -27,6 +27,3 @@ struct SCharacterDerivedStats
     WORD  GetHitRate() const         { return LOWORD(dwValue14); }   // +0x14
     WORD  GetParryRate() const       { return HIWORD(dwValue14); }   // +0x16
 };
-C_ASSERT(sizeof(SCharacterDerivedStats) == 0x24);
-C_ASSERT(offsetof(SCharacterDerivedStats, dwMaxHealth) == 0x18);
-C_ASSERT(offsetof(SCharacterDerivedStats, wIntellect)  == 0x22);

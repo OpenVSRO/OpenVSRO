@@ -82,14 +82,6 @@ public:
     GameTriggerParamMap m_mapParam;         // +6C
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition, m_wSequence) == 0x40);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition, m_strParamGroup) == 0x4C);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition, m_mapParam) == 0x6C);
-
-C_ASSERT(sizeof(CGameTriggerCondition) == 0x78);
-
 // CGameTriggerConditionComposite (vftable 0xB07E94, 0x84 bytes; CGameTrigger +0x5C).
 class CGameTriggerConditionComposite : public CGameTriggerCondition
 {
@@ -121,8 +113,6 @@ public:
 public:
     std::list<CGameTriggerCondition*> m_listCondition;  // +78
 };
-
-C_ASSERT(sizeof(CGameTriggerConditionComposite) == 0x84);
 
 // 2-1-1 / 2-1-2 (vftables 0xB085B0 / 0xB085CC, 0x80 bytes; Create 0x6919E0 / 0x691A30): a
 // player enters (IN, the argument's flag 1) / leaves (OUT, flag 0) the event zone of
@@ -157,9 +147,7 @@ C_ASSERT(sizeof(CGameTriggerConditionComposite) == 0x84);
         const BYTE*     m_pZoneRef;     /* +7C the event zone reference (+0 the zone ID) */ \
                                                                                             \
         static CChunkAllocatorST<Class> s_Pool;                                             \
-    };                                                                                      \
-    C_ASSERT(FIELD_OFFSET(Class, m_pZoneRef) == 0x7C);                                      \
-    C_ASSERT(sizeof(Class) == 0x80);
+    };
 
 GAME_TRIGGER_CONDITION_EVENTZONE(CGameTriggerCondition_POSITION_EVENTZONE_IN)    // 2-1-1
 GAME_TRIGGER_CONDITION_EVENTZONE(CGameTriggerCondition_POSITION_EVENTZONE_OUT)   // 2-1-2
@@ -199,9 +187,6 @@ public:
 
     static CChunkAllocatorST<CGameTriggerCondition_MONSTER_KILL> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_MONSTER_KILL, m_dwRefObjID) == 0x7C);
-C_ASSERT(sizeof(CGameTriggerCondition_MONSTER_KILL) == 0x80);
 
 // 2-2-2 (vftable 0xB08604, 0x8C bytes; Create 0x691AD0): the kills of the monsters of a hive in
 // the trigger's world / layer reach the MaxTotalCount of its nests. The hive and its spawn slot
@@ -244,9 +229,6 @@ public:
     static CChunkAllocatorST<CGameTriggerCondition_MONSTER_HIVE_KILL> s_Pool;
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_MONSTER_HIVE_KILL, m_pHive) == 0x7C);
-C_ASSERT(sizeof(CGameTriggerCondition_MONSTER_HIVE_KILL) == 0x8C);
-
 // 2-2-3 (vftable 0xB08620, 0x7C bytes; Create 0x691B20): a monster of the rarity is killed.
 class CGameTriggerCondition_MONSTER_RARITY_KILL : public CGameTriggerCondition
 {
@@ -279,9 +261,6 @@ public:
 
     static CChunkAllocatorST<CGameTriggerCondition_MONSTER_RARITY_KILL> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_MONSTER_RARITY_KILL, m_byRarity) == 0x79);
-C_ASSERT(sizeof(CGameTriggerCondition_MONSTER_RARITY_KILL) == 0x7C);
 
 // 2-2-4 (vftable 0xB0863C, 0x9C bytes; Create 0x691B70): the level of a killed monster against
 // NUM_INPUT with the sign SIGN_SELECT. Chunk 76.
@@ -318,10 +297,6 @@ public:
     static CChunkAllocatorST<CGameTriggerCondition_MONSTER_LEVEL_KILL> s_Pool;
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_MONSTER_LEVEL_KILL, m_strSign) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_MONSTER_LEVEL_KILL, m_byLevel) == 0x98);
-C_ASSERT(sizeof(CGameTriggerCondition_MONSTER_LEVEL_KILL) == 0x9C);
-
 // 2-3-1 (vftable 0xB08658, 0xA0 bytes; Create 0x691BC0): a trigger variable (VARIABLE_SELECT)
 // against NUM_INPUT with the sign SIGN_SELECT. Chunk 76.
 class CGameTriggerCondition_VARIABLE_SINGLE : public CGameTriggerCondition
@@ -356,11 +331,6 @@ public:
 
     static CChunkAllocatorST<CGameTriggerCondition_VARIABLE_SINGLE> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_VARIABLE_SINGLE, m_pVariable) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_VARIABLE_SINGLE, m_strSign) == 0x80);
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_VARIABLE_SINGLE, m_nValue) == 0x9C);
-C_ASSERT(sizeof(CGameTriggerCondition_VARIABLE_SINGLE) == 0xA0);
 
 // 2-4-1 (vftable 0xB08674, 0x9C bytes; Create 0x691C10): the level of the player of the
 // event's JID against NUM_INPUT with the sign SIGN_SELECT (slots 3 / 5: chunk 111).
@@ -397,7 +367,3 @@ public:
 
     static CChunkAllocatorST<CGameTriggerCondition_USER_LEVEL> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_USER_LEVEL, m_strSign) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CGameTriggerCondition_USER_LEVEL, m_nLevel) == 0x98);
-C_ASSERT(sizeof(CGameTriggerCondition_USER_LEVEL) == 0x9C);

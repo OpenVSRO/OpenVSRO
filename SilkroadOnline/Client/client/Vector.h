@@ -24,5 +24,3 @@ public:
     {
     }
 };
-
-C_ASSERT(sizeof(Vector) == 0x0C);

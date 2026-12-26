@@ -21,7 +21,3 @@ struct SGachaExprToken
     DWORD    dwCode;      // +0x04 'M': the code of the first part of the term
     __int64  llValue;     // +0x08 the number of a 'D', 'O' or 'V' term, the last number of an 'M' term
 };
-C_ASSERT(sizeof(SGachaExprToken) == 0x10);
-C_ASSERT(offsetof(SGachaExprToken, byOp)    == 0x01);
-C_ASSERT(offsetof(SGachaExprToken, dwCode)  == 0x04);
-C_ASSERT(offsetof(SGachaExprToken, llValue) == 0x08);

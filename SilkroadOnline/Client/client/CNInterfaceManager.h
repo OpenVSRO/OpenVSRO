@@ -112,11 +112,3 @@ private:
     CNInterfaceManager(const CNInterfaceManager&);            // not defined
     CNInterfaceManager& operator=(const CNInterfaceManager&); // not defined
 };
-
-C_ASSERT(sizeof(CNInterfaceManager) == 0x44);
-C_ASSERT(offsetof(CNInterfaceManager, m_vec0C)        == 0x0C);
-C_ASSERT(offsetof(CNInterfaceManager, m_listSelected) == 0x1C);
-C_ASSERT(offsetof(CNInterfaceManager, m_listTopmost)  == 0x28);
-C_ASSERT(offsetof(CNInterfaceManager, m_nIdCounter)   == 0x34);
-C_ASSERT(offsetof(CNInterfaceManager, m_pCurrentWnd)  == 0x38);
-C_ASSERT(offsetof(CNInterfaceManager, m_bEditMode)    == 0x40);

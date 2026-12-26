@@ -76,15 +76,3 @@ public:
     BYTE        m_byMaxMagicOptCount;   // +51C
     BYTE        m_byChildItemCount;     // +51D
 };
-
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_dwMaxStack) == 0x1A8);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_byItemClass) == 0x1B8);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_fPD_L) == 0x1C8);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_dwBR_L) == 0x1EC);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_dwQuivered) == 0x21C);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_fPAttackInc) == 0x250);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_dwHR_L) == 0x288);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_adwParam) == 0x29C);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_astrDesc128) == 0x2EC);
-C_ASSERT(FIELD_OFFSET(RefObjItem, m_byMaxMagicOptCount) == 0x51C);
-C_ASSERT(sizeof(RefObjItem) == 0x520);

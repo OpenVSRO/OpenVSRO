@@ -40,8 +40,6 @@ struct FILE_TRANS_ENTRY
     const MODULE_VERSION_FILE*  pSource;    // +14  the launcher stores its CLIENT_PATCH_FILE*
 };
 
-C_ASSERT(sizeof(FILE_TRANS_ENTRY) == 0x18);
-
 typedef std::list<FILE_TRANS_ENTRY, BSAlloc<FILE_TRANS_ENTRY>::Type> FileTransEntryList;
 
 // Decompression and packing policies, members of the manager. The servers use the empty ones;

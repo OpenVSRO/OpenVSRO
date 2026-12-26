@@ -29,7 +29,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifwholechat.txt";
+    const char* const s_szCIFWholeChatLayout = "resinfo\\ifwholechat.txt";
 
     // The title line and the drag area over the frame's head.
     const int   HEADER_LEFT          = 10;
@@ -90,9 +90,9 @@ void* CIFWholeChat::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7EF4B0): the dword at record+0x0C (0xEEC7B4).
-int CIFWholeChat::GetClassMetadataValue()
+INT_PTR CIFWholeChat::GetClassMetadataValue()
 {
-    return (int)g_CIFWholeChatRuntimeClass.pParent;
+    return (INT_PTR)g_CIFWholeChatRuntimeClass.pParent;
 }
 
 // slot 3 (0x7EF2A0)
@@ -105,7 +105,7 @@ void* CIFWholeChat::GetSharedDispatchMetadata()
 char CIFWholeChat::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFWholeChatLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     // The title line and the drag area over the frame's head (x, y, cx, cy).

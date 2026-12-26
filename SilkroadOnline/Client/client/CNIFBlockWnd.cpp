@@ -110,9 +110,9 @@ void* CNIFBlockWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x586690): the dword at record+0x0C (0xEE815C).
-int CNIFBlockWnd::GetClassMetadataValue()
+INT_PTR CNIFBlockWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFBlockWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFBlockWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x5852F0)
@@ -234,7 +234,7 @@ void CNIFBlockWnd::OnDeleteClicked()
 // 0x588AC0: the type is read from the open box, the name from the box that sent the result.
 int CNIFBlockWnd::OnInputBoxResult(CIFMessageBox* pBox, int nResult)
 {
-    const int nKind = m_pInputBox->GetParam("type");
+    const int nKind = (int)m_pInputBox->GetParam("type");
     if ( nKind == BOX_KIND_ADD_PC )
     {
         if ( nResult == 1 )
@@ -270,7 +270,7 @@ int CNIFBlockWnd::OnSimpleMsgBoxResult(DWORD wParam, int nResult)
     if ( !pBox )
         return 1;
 
-    const int nKind = pBox->GetParam("type");
+    const int nKind = (int)pBox->GetParam("type");
     if ( nKind == BOX_KIND_DELETE_PC )
     {
         if ( nResult == 1 )

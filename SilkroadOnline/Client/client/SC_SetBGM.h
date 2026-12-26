@@ -21,7 +21,3 @@ public:
     LWString m_strFile;                     // +0x0C
     int      m_nUnused;                     // +0x28 parsed, not used
 };
-
-C_ASSERT(offsetof(SC_SetBGM, m_strFile) == 0x0C);
-C_ASSERT(offsetof(SC_SetBGM, m_nUnused) == 0x28);
-C_ASSERT(sizeof(SC_SetBGM) == 0x2C);

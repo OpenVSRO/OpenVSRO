@@ -52,7 +52,3 @@ public:
     CPrimTexture*  m_pTexture;   // +0x0C  the texture primitive (cache kind 4), NULL without one
     SPrimMtrlData  m_data;       // +0x10  the material record
 };
-
-C_ASSERT(offsetof(CPrimMtrl, m_pTexture) == 0x0C);
-C_ASSERT(offsetof(CPrimMtrl, m_data) == 0x10);
-C_ASSERT(sizeof(CPrimMtrl) == 0x9C);

@@ -42,8 +42,8 @@ int  CIFGhaCha::s_nEffectTicks = 0;    // 0x00EEB9D0
 
 namespace
 {
-    const char* const s_szLayout          = "resinfo\\ifghacha.txt";
-    const char* const s_szSectionCreate   = "Create";
+    const char* const s_szCIFGhaChaLayout          = "resinfo\\ifghacha.txt";
+    const char* const s_szCIFGhaChaSectionCreate   = "Create";
     const char* const s_szSectionInventory = "Inventory";
     const char* const s_szSectionPicker   = "GhachaSelect";
     const char* const s_szRollPrefix      = "interface\\game\\gacha_roll";
@@ -171,9 +171,9 @@ void* CIFGhaCha::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7464C0): the dword at record+0x0C (0xEEB9BC).
-int CIFGhaCha::GetClassMetadataValue()
+INT_PTR CIFGhaCha::GetClassMetadataValue()
 {
-    return (int)g_CIFGhaChaRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGhaChaRuntimeClass.pParent;
 }
 
 // slot 3 (0x7455E0)
@@ -185,7 +185,7 @@ void* CIFGhaCha::GetSharedDispatchMetadata()
 // slot 4 (0x745950)
 int CIFGhaCha::ReturnMinusOneForArgument(void* pId)
 {
-    const unsigned int nId = (unsigned int)pId;
+    const unsigned int nId = (unsigned int)(UINT_PTR)pId;
     const unsigned int nTabs = (unsigned int)m_vecInventoryTabs.size();
     if ( nId >= CONTROL_INVENTORY_TAB && nId < CONTROL_INVENTORY_TAB + nTabs )
         return CONTROL_INVENTORY_TAB;
@@ -196,8 +196,8 @@ int CIFGhaCha::ReturnMinusOneForArgument(void* pId)
 char CIFGhaCha::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFGhaChaLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFGhaChaSectionCreate), this);
     m_resource.CreateControlsFromLayout(LString(s_szSectionInventory), this);
     ShowCategoryPicker(1);
     return 1;
@@ -725,7 +725,7 @@ void CIFGhaCha::OnTimer(DWORD dwTimerId)
 }
 
 // slot 28 (0x749A30)
-char CIFGhaCha::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
+char CIFGhaCha::DefaultReject(CGWnd* pSource, INT_PTR arg2, int /*nDepth*/)
 {
     if ( s_bDrawing || m_byPlayState != PLAY_NEED_COIN || !CanDrop(pSource, reinterpret_cast<CGWnd*>(arg2)) )
         return 1;

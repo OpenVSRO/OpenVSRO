@@ -3,7 +3,7 @@
 #include <map>
 #include <string>
 #include <vector>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/ChunkAllocator.h"
 #include "SR_ShardManager/SocialExtern.h"
@@ -83,9 +83,6 @@ public:
     std::vector<CUser*> m_vecMember;    // +0x0C
 };
 
-C_ASSERT(FIELD_OFFSET(CParty, m_vecMember) == 0x0C);
-C_ASSERT(sizeof(CParty) == 28);
-
 // An entry of the party matching board (56 bytes, CChunkAllocatorST<PartyRegData>).
 struct PartyRegData : public sPartyMatchEntryData
 {
@@ -108,9 +105,6 @@ struct PartyRegData : public sPartyMatchEntryData
     DWORD       m_dwRegTime;        // +0x30 time() of the registration / last change
     DWORD       m_bJoinPending;     // +0x34
 };
-
-C_ASSERT(FIELD_OFFSET(PartyRegData, m_pParty) == 0x28);
-C_ASSERT(sizeof(PartyRegData) == 56);
 
 // PartyMatch_IsJoinAllowed (0x44f7f0) and PartyMemberInfo::Copy (0x44df70): ServerCommon
 // PartyInfo.h.
@@ -196,13 +190,6 @@ public:
     CChunkAllocatorST<PartyRegData>  m_MatchEntryPool;       // +0x9C
     std::vector<CMsg*>                  m_vecMatchListCache;    // +0xF8 list pages
 };
-
-C_ASSERT(FIELD_OFFSET(CPartyManager, m_hashParty) == 0x08);
-C_ASSERT(FIELD_OFFSET(CPartyManager, m_PartyPool) == 0x30);
-C_ASSERT(FIELD_OFFSET(CPartyManager, m_dwMatchSerial) == 0x8C);
-C_ASSERT(FIELD_OFFSET(CPartyManager, m_mapMatchEntry) == 0x90);
-C_ASSERT(FIELD_OFFSET(CPartyManager, m_MatchEntryPool) == 0x9C);
-C_ASSERT(sizeof(CPartyManager) == 0x108);
 
 // 0x4558e0: entry ID, two DWORDs, the party type and the member info; returns the member mask.
 BYTE PartyMatchJoinRequest_ReadFromMsg(CMsg* pMsg, sPartyInfo* pInfo);

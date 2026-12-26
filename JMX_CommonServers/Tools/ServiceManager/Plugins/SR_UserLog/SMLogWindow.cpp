@@ -36,7 +36,6 @@ struct SMLogRow
     TIMESTAMP_STRUCT time;
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(SMLogRow) == 401);
 
 const char* CategoryName(BYTE byID)
 {

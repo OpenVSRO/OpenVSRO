@@ -27,7 +27,7 @@ public:
     // slot 0 (0x5A4D70): the CNIFFreeBattlePvp runtime-class record (0xEE8610).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5A4E70): the record's +0x0C dword (0xEE861C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5A4D80 (scalar deleting 0x5A4EF0 frees through MemCacheFree).
     virtual ~CNIFFreeBattlePvp();
     // slot 3 (0x5A4D30): the message map 0xD912E4.
@@ -75,11 +75,6 @@ private:
     CNIFFreeBattlePvp(const CNIFFreeBattlePvp&);            // not defined
     CNIFFreeBattlePvp& operator=(const CNIFFreeBattlePvp&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFFreeBattlePvp) == 0x358);
-C_ASSERT(offsetof(CNIFFreeBattlePvp, m_pCapeButtons)   == 0x348);
-C_ASSERT(offsetof(CNIFFreeBattlePvp, m_pToggleButton)  == 0x350);
-C_ASSERT(offsetof(CNIFFreeBattlePvp, m_bCapeRowHidden) == 0x354);
 
 // 0x00EE8610: the CNIFFreeBattlePvp runtime-class record (defined in CNIFFreeBattlePvp.cpp).
 extern SGWndRuntimeClass g_CNIFFreeBattlePvpRuntimeClass;

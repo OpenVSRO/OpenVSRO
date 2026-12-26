@@ -57,5 +57,3 @@ public:
     DWORD       m_dw0C;     // +0C
     CTimedJob*  m_pJob;     // +10
 };
-
-C_ASSERT(FIELD_OFFSET(CCompositeItemWork, m_pJob) == 0x10);

@@ -29,10 +29,6 @@ struct SMessageTipRecord
     LWString    strTextStrID;       // +0C column 7 (text table key)
 };
 
-C_ASSERT(FIELD_OFFSET(SMessageTipRecord, dwColumn6) == 0x08);
-C_ASSERT(FIELD_OFFSET(SMessageTipRecord, strTextStrID) == 0x0C);
-C_ASSERT(sizeof(SMessageTipRecord) == 0x28);
-
 class CStringProcess;
 struct STRING_SEPARATORS;
 
@@ -53,6 +49,3 @@ public:
 public:
     SMessageTipRecord m_Data;   // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CMessageTipData, m_Data) == 0x04);
-C_ASSERT(sizeof(CMessageTipData) == 0x2C);

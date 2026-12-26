@@ -85,9 +85,9 @@ void* CICGuard::GetClassMetadataAddress()
 }
 
 // 0x9C6F90 (slot 1)
-int CICGuard::GetClassMetadataValue()
+INT_PTR CICGuard::GetClassMetadataValue()
 {
-    return (int)g_CICGuardRuntimeClass.pParent;
+    return (INT_PTR)g_CICGuardRuntimeClass.pParent;
 }
 
 // 0x9C6EB0
@@ -111,7 +111,7 @@ void CICGuard::Render()
 }
 
 // 0x9C7260 (slot 15)
-void CICGuard::OnTransformChanged(int nKind, int /*nParam*/)
+void CICGuard::OnTransformChanged(int nKind, INT_PTR /*nParam*/)
 {
     if (nKind != TRANSFORM_STATUS)
         return;

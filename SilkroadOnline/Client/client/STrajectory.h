@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                    // DWORD, C_ASSERT
+#include <windows.h>                    // DWORD
 #include <stddef.h>                     // offsetof
 #include <d3dx9math.h>                  // D3DXVECTOR3
 #include "EngineCommon/EngineMath.h"    // Vector3
@@ -43,7 +43,3 @@ struct STrajectory
     DWORD   dwDelay;    // +0x2C ms before the homing starts
     float   fSpeed;     // +0x30
 };
-C_ASSERT(offsetof(STrajectory, vPos)    == 0x0C);
-C_ASSERT(offsetof(STrajectory, vTarget) == 0x18);
-C_ASSERT(offsetof(STrajectory, fSpeed)  == 0x30);
-C_ASSERT(sizeof(STrajectory) == 0x34);

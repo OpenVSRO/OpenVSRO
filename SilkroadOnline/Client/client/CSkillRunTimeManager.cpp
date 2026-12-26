@@ -7,7 +7,7 @@
 
 namespace
 {
-    const char s_szSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\SkillRunTimeManager.cpp";
+    const char s_szCSkillRunTimeManagerSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\SkillRunTimeManager.cpp";
 
     // The local player's running script-started effects of the skill dwSkillId.
     int CountRunningScriptEffects(DWORD dwSkillId)
@@ -106,7 +106,7 @@ void CSkillRunTimeManager::RegisterSkillEntry(DWORD dwGID, DWORD dwToken, const 
     entry.dwGID = dwGID;
     entry.dwToken = dwToken;
     entry.strName.assign(*pstrName, 0, LString::npos);
-    CIGIDObject* pObject = CIGIDObject::GetGidObjectChecked(dwGID, s_szSourceFile, 170);
+    CIGIDObject* pObject = CIGIDObject::GetGidObjectChecked(dwGID, s_szCSkillRunTimeManagerSourceFile, 170);
     if ( pObject )
     {
         entry.wRegionId = pObject->m_wRegionId;

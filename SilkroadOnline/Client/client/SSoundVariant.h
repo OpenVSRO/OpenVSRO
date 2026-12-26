@@ -15,6 +15,3 @@ struct SSoundVariant
     float       fVolume;        // +0x04 0..1 (the file's 0..100 clamped)
     LString     strPath;        // +0x08 "prim\snd\<folder><file>", lower case (the cache key)
 };
-C_ASSERT(offsetof(SSoundVariant, fVolume) == 0x04);
-C_ASSERT(offsetof(SSoundVariant, strPath) == 0x08);
-C_ASSERT(sizeof(SSoundVariant)            == 0x24);

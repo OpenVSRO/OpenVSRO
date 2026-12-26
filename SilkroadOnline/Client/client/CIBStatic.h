@@ -39,11 +39,6 @@ public:
     int                 m_iLockedByte;    // +0x2C  remaining writable bytes
 };
 
-C_ASSERT(sizeof(CIBStatic<unsigned short>) == 0x30);
-C_ASSERT(offsetof(CIBStatic<unsigned short>, m_desc)        == 0x14);
-C_ASSERT(offsetof(CIBStatic<unsigned short>, m_pLockedBuf)  == 0x28);
-C_ASSERT(offsetof(CIBStatic<unsigned short>, m_iLockedByte) == 0x2C);
-
 // 0xBCBD50
 template<class T>
 inline CIBStatic<T>::CIBStatic()

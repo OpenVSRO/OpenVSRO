@@ -8,7 +8,7 @@
 // its ResetResolvedAttachment/ResolveAttachment/CreateSockets methods are called directly. Branch methods
 // NOT in CRTBranch.h, the branch object pool, and the free socket-dirty helpers are reached through typed
 // externs at their original addresses (VC2005 forbids a free __thiscall function, so the ECX receiver is
-// the first pointer parameter). These are unresolved externs in the FAST client_lib (a .lib, no exe link)
+// the first pointer parameter). These are unresolved externs in client_lib (a .lib, no exe link)
 // and resolve when their owners land.
 // ==================================================================================================
 
@@ -77,7 +77,7 @@ CRTBranch* CRTSkeleton::FindBranchContainingSocket(const LString& name, CRTSocke
 }
 
 // 0xC47AC0
-BOOL CRTSkeleton::SetOwner(DWORD owner)
+BOOL CRTSkeleton::SetOwner(DWORD_PTR owner)
 {
     m_owner = owner;
     return TRUE;

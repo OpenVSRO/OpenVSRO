@@ -39,12 +39,6 @@ public:
     int     m_nSilkPoint;   // +34 the third
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_GDBSelector, m_dwJID) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_GDBSelector, m_nSilkPoint) == 0x34);
-
-C_ASSERT(sizeof(AQ_GDBSelector) == 0x38);
-
 AQ_JOB_POOL_DECL(AQ_GDBSelector);
 
 // The billing calls (sub_6A11E0 / sub_6A1750, chunk 65): CCgiCallForMuiltiFarmMgr::

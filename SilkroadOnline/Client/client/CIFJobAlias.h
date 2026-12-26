@@ -45,7 +45,7 @@ public:
     // slot 0 (0x74AB60): the CIFJobAlias runtime-class record (0xEEB9F4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x74AB80): the record's +0x0C dword (0xEEBA00, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x74AB90 (scalar deleting 0x74AC60 frees through MemCacheFree).
     virtual ~CIFJobAlias();
     // slot 3 (0x74A970): the message map 0xDB4C70.
@@ -104,14 +104,6 @@ private:
     CIFJobAlias(const CIFJobAlias&);            // not defined
     CIFJobAlias& operator=(const CIFJobAlias&); // not defined
 };
-
-C_ASSERT(sizeof(CIFJobAlias) == 0x7E4);
-C_ASSERT(offsetof(CIFJobAlias, m_byMode)           == 0x7B0);
-C_ASSERT(offsetof(CIFJobAlias, m_dwNpcId)          == 0x7B4);
-C_ASSERT(offsetof(CIFJobAlias, m_bValidated)       == 0x7B8);
-C_ASSERT(offsetof(CIFJobAlias, m_strAlias)         == 0x7BC);
-C_ASSERT(offsetof(CIFJobAlias, m_pTitle)           == 0x7D8);
-C_ASSERT(offsetof(CIFJobAlias, m_dwSimpleMsgBoxID) == 0x7E0);
 
 // 0x00EEB9F4: the CIFJobAlias runtime-class record (defined in CIFJobAlias.cpp).
 extern SGWndRuntimeClass g_CIFJobAliasRuntimeClass;

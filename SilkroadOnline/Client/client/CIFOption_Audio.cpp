@@ -28,7 +28,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout   = "resinfo\\ifoption_audio.txt";
+    const char* const s_szCIFOption_AudioLayout   = "resinfo\\ifoption_audio.txt";
     const int   KEY_ESCAPE         = 27;
     const int   kDefaultVolume     = 50;          // ResetDefaults: every channel at the middle
     const LONG  kMutedVolume       = -10000;
@@ -84,9 +84,9 @@ void* CIFOption_Audio::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6EF770): the dword at record+0x0C (0xEEB064).
-int CIFOption_Audio::GetClassMetadataValue()
+INT_PTR CIFOption_Audio::GetClassMetadataValue()
 {
-    return (int)g_CIFOption_AudioRuntimeClass.pParent;
+    return (INT_PTR)g_CIFOption_AudioRuntimeClass.pParent;
 }
 
 // slot 3 (0x6EF1E0)
@@ -99,7 +99,7 @@ void* CIFOption_Audio::GetSharedDispatchMetadata()
 char CIFOption_Audio::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFOption_AudioLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     for ( int i = 0; i < CHANNEL_COUNT; ++i )
         m_apMute[i] = static_cast<CIFCheckBox*>(m_resource.FindValueByKey(CONTROL_MUTE_FIRST + i, true));

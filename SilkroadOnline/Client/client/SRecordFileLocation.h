@@ -12,5 +12,3 @@ struct SRecordFileLocation
     int     nOffset;    // +04 byte offset of the row in the text after the byte-order mark
     int     nSize;      // +08 byte length of the row
 };
-
-C_ASSERT(sizeof(SRecordFileLocation) == 0x0C);

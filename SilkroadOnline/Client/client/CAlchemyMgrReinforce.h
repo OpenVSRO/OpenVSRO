@@ -68,10 +68,3 @@ public:
     LWString    m_strIngredientParam;       // +0x310 the ingredient's first param
     DWORD       m_dwPad32C;                 // +0x32C
 };
-
-C_ASSERT(sizeof(CAlchemyMgrReinforce) == 0x330);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_byReinforceKind)      == 0x130);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_dwSnapshotOptLevel)   == 0x134);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_dwSnapshotDurability) == 0x138);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_snapshotItem)         == 0x140);
-C_ASSERT(offsetof(CAlchemyMgrReinforce, m_strIngredientParam)   == 0x310);

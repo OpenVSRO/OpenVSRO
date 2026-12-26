@@ -72,7 +72,7 @@ CNIFWnd::CNIFWnd()   // : CGWnd() (0xB9E270), CNIFTextBoard() (0x470400), then t
 
     // The default font (checked access: an empty table is a range failure, 0x4942B0).
     SNGFont* pFont = g_NGFontCharManager.m_fonts[0];
-    m_fontContextHandle = (DWORD)pFont;
+    m_fontContextHandle = (DWORD_PTR)pFont;
     m_font.SetFont(pFont);
     CNIFWnd::SetText(s_emptyWide);
     m_currentPrimaryTexture = 0;
@@ -151,9 +151,9 @@ void* CNIFWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x46C220): the dword at record+0x0C (0x115DEAC).
-int CNIFWnd::GetClassMetadataValue()
+INT_PTR CNIFWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x46C3C0)

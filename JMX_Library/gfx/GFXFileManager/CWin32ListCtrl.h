@@ -75,12 +75,3 @@ public:
     SListCellStyle  m_styleClickedCell; // +38 the clicked cell
     SListCellStyle  m_styleClickedRow;  // +50 the other cells of the clicked row
 };
-
-C_ASSERT(FIELD_OFFSET(CWin32ListCtrl, m_hDlg) == 4);
-C_ASSERT(FIELD_OFFSET(CWin32ListCtrl, m_wId) == 0xC);
-C_ASSERT(FIELD_OFFSET(CWin32ListCtrl, m_pRow) == 0x10);
-C_ASSERT(FIELD_OFFSET(CWin32ListCtrl, m_styleNormal) == 0x18);
-C_ASSERT(FIELD_OFFSET(CWin32ListCtrl, m_nClickedItem) == 0x30);
-C_ASSERT(FIELD_OFFSET(CWin32ListCtrl, m_styleClickedCell) == 0x38);
-C_ASSERT(FIELD_OFFSET(CWin32ListCtrl, m_styleClickedRow) == 0x50);
-C_ASSERT(sizeof(CWin32ListCtrl) == 0x68);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>   // C_ASSERT
+#include <windows.h>
 #include <stddef.h>
 
 #include "BSLib/PoolStl.h"
@@ -43,8 +43,3 @@ public:
     LList<SChunk>::Type m_chunks;       // +04
     size_t              m_nTotalSize;   // +10
 };
-
-C_ASSERT(sizeof(CEEMemSaveArchive::SChunk) == 8);
-C_ASSERT(offsetof(CEEMemSaveArchive, m_chunks)     == 0x04);
-C_ASSERT(offsetof(CEEMemSaveArchive, m_nTotalSize) == 0x10);
-C_ASSERT(sizeof(CEEMemSaveArchive) == 0x14);

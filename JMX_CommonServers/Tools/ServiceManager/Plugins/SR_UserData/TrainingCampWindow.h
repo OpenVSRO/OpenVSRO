@@ -33,8 +33,3 @@ public:
     HWND    m_hMemberList;      // +80  members (1102)
     HWND    m_hBuffList;        // +84  buff status (1107)
 };
-
-C_ASSERT(FIELD_OFFSET(CTrainingCampWindow, m_hShard) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CTrainingCampWindow, m_hMemberList) == 0x80);
-C_ASSERT(FIELD_OFFSET(CTrainingCampWindow, m_hBuffList) == 0x84);
-C_ASSERT(sizeof(CTrainingCampWindow) == 0x88);

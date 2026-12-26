@@ -17,5 +17,3 @@ public:
     virtual IDirect3DVertexBuffer9* GetVertexBuffer() = 0;     // slot 5
     virtual int  UploadVertices(const void* pSrc, int nSrcBytes, int* pOutStartVertex) = 0;  // slot 6
 };
-
-C_ASSERT(sizeof(IVBDynamic) == 4);

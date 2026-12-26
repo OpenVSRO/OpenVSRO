@@ -35,7 +35,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szSourceFile  = "IFQuickPartyWnd.cpp";
+    const char* const s_szCIFQuickPartyWndSourceFile  = "IFQuickPartyWnd.cpp";
     const char* const s_szSlotFrame   = "interface\\ifcommon\\window_all.ddj";
     const char* const s_szLockPicture   = "interface\\ifcommon\\quickparty_move_lock.ddj";
     const char* const s_szUnlockPicture = "interface\\ifcommon\\quickparty_move_unlock.ddj";
@@ -61,11 +61,6 @@ namespace
     const float DISTANCE_SQ_LEVEL4  = 810000.0f;    // 900
     const float DISTANCE_SQ_LEVEL5  = 1000000.0f;   // 1000
     const DWORD PARTY_MODE_DISTANCE = 1;            // SPartyInfo::dw00: the overlay is shown
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // The quick party option (SGameOptions::abOption00[8]): the slots show the member's buffs.
     BYTE ShowsPartyBuffs()
@@ -121,9 +116,9 @@ void* CIFQuickPartyWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6D9E30): the dword at record+0x0C (0xEEAE3C).
-int CIFQuickPartyWnd::GetClassMetadataValue()
+INT_PTR CIFQuickPartyWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFQuickPartyWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuickPartyWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x6D95F0)
@@ -177,7 +172,7 @@ void CIFQuickPartyWnd::UpdateChildrenAndOrder()
         CIFQuickPartySlot* pSlot = *it;
         SPartyMember* pInfo = g_charDependentData.FindPartyPlayerByName(*pSlot->GetName());
         if ( !pInfo || g_pLocalPlayer->GetAccountId() == pInfo->dwPlayerId )
-            if ( !BSAssertDialog(95, s_szSourceFile, "pInfo && g_pMyPlayerObj->GetMyJID() != pInfo->m_dwJID") )
+            if ( !BSAssertDialog(95, s_szCIFQuickPartyWndSourceFile, "pInfo && g_pMyPlayerObj->GetMyJID() != pInfo->m_dwJID") )
                 __debugbreak();
 
         WORD wRegionId;
@@ -233,7 +228,7 @@ char CIFQuickPartyWnd::DispatchInputTree(MSG* /*pMsg*/)
 }
 
 // slot 28 (0x6DB5E0)
-char CIFQuickPartyWnd::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
+char CIFQuickPartyWnd::DefaultReject(CGWnd* pSource, INT_PTR arg2, int /*nDepth*/)
 {
     // arg2 is the window pSource was dropped on.
     CGWnd* pTarget = reinterpret_cast<CGWnd*>(arg2);
@@ -266,7 +261,7 @@ void CIFQuickPartyWnd::RefreshQuickPartySlots()
     {
         // 0xDA98CC (CP949): "there are party players but it is not PartyMode. (%d)".
         if ( g_charDependentData.GetParty()->nMemberCount )
-            if ( !BSAssertDialog(254, s_szSourceFile,
+            if ( !BSAssertDialog(254, s_szCIFQuickPartyWndSourceFile,
                                  "\xc6\xc4\xc6\xbc \xc7\xc3\xb7\xb9\xc0\xcc\xbe\xee\xb0\xa1 \xc0\xd6\xb4\xc2\xb5\xa5 PartyMode\xb0\xa1 \xbe\xc6\xb4\xcf\xb4\xd9. (%d)",
                                  g_charDependentData.GetParty()->nMemberCount) )
                 __debugbreak();

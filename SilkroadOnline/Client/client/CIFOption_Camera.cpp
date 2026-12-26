@@ -22,7 +22,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifoption_camera.txt";
+    const char* const s_szCIFOption_CameraLayout = "resinfo\\ifoption_camera.txt";
     const int   KEY_ESCAPE       = 27;
 }
 
@@ -64,9 +64,9 @@ void* CIFOption_Camera::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6EFC00): the dword at record+0x0C (0xEEB084).
-int CIFOption_Camera::GetClassMetadataValue()
+INT_PTR CIFOption_Camera::GetClassMetadataValue()
 {
-    return (int)g_CIFOption_CameraRuntimeClass.pParent;
+    return (INT_PTR)g_CIFOption_CameraRuntimeClass.pParent;
 }
 
 // slot 3 (0x6EF950)
@@ -79,7 +79,7 @@ void* CIFOption_Camera::GetSharedDispatchMetadata()
 char CIFOption_Camera::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFOption_CameraLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     for ( int i = 0; i < MODE_COUNT; ++i )
         m_apMode[i] = static_cast<CIFCheckBox*>(m_resource.FindValueByKey(CONTROL_MODE_FIRST + i, true));

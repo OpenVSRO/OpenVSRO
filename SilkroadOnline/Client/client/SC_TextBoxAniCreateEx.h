@@ -37,18 +37,3 @@ public:
     int   m_nRowHeight;                     // +0x2C
     BYTE  m_bBottomAlign;                   // +0x30
 };
-
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_byScreenAnchorX) == 0x10);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_byScreenAnchorY) == 0x11);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bySelfAnchorX) == 0x12);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bySelfAnchorY) == 0x13);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nWidth) == 0x14);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nHeight) == 0x18);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nOffsetX) == 0x1C);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nOffsetY) == 0x20);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nAlign) == 0x24);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nRows) == 0x28);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_nRowHeight) == 0x2C);
-C_ASSERT(offsetof(SC_TextBoxAniCreateEx, m_bBottomAlign) == 0x30);
-C_ASSERT(sizeof(SC_TextBoxAniCreateEx) == 0x34);

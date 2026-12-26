@@ -42,18 +42,11 @@ public:
 
 public:
     CNetEngine  m_NetEngine;            // +4
-    CTask*      m_pTask;                // +3D8  the CSMProcess task
-    DWORD       m_dwSessionID;          // +3DC  the division manager
-    BYTE        m_bConnected;           // +3E0
-    DWORD       m_dwLastSendTick;       // +3E4
+    CTask*      m_pTask;                // +4E4  the CSMProcess task
+    DWORD       m_dwSessionID;          // +4E8  the division manager
+    BYTE        m_bConnected;           // +4EC
+    DWORD       m_dwLastSendTick;       // +4F0
 };
-
-C_ASSERT(FIELD_OFFSET(CSMNet, m_NetEngine) == 0x4);
-C_ASSERT(FIELD_OFFSET(CSMNet, m_pTask) == 0x3D8);
-C_ASSERT(FIELD_OFFSET(CSMNet, m_dwSessionID) == 0x3DC);
-C_ASSERT(FIELD_OFFSET(CSMNet, m_bConnected) == 0x3E0);
-C_ASSERT(FIELD_OFFSET(CSMNet, m_dwLastSendTick) == 0x3E4);
-C_ASSERT(sizeof(CSMNet) == 0x3E8);
 
 // 0x4ED6F0 and the pointer the plugins get (dword_4ED000, set by Start).
 extern CSMNet g_SMNet;

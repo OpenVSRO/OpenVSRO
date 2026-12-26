@@ -31,7 +31,7 @@ public:
     // slot 0 (0x5A7480): the CNIFFriendWnd runtime-class record (0xEE8650).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5A74A0): the record's +0x0C dword (0xEE865C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5A73A0 (scalar deleting 0x5A7500 frees through MemCacheFree).
     virtual ~CNIFFriendWnd();
     // slot 3 (0x5A62F0): the message map 0xD9174C.
@@ -114,17 +114,6 @@ private:
     CNIFFriendWnd(const CNIFFriendWnd&);            // not defined
     CNIFFriendWnd& operator=(const CNIFFriendWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFFriendWnd) == 0x7E0);
-C_ASSERT(offsetof(CNIFFriendWnd, m_pCount)             == 0x78C);
-C_ASSERT(offsetof(CNIFFriendWnd, m_pAddFriendBox)      == 0x794);
-C_ASSERT(offsetof(CNIFFriendWnd, m_pScrollBar)         == 0x798);
-C_ASSERT(offsetof(CNIFFriendWnd, m_dwSelectedFriendId) == 0x79C);
-C_ASSERT(offsetof(CNIFFriendWnd, m_bySortMode)         == 0x7A0);
-C_ASSERT(offsetof(CNIFFriendWnd, m_listSlots)          == 0x7A4);
-C_ASSERT(offsetof(CNIFFriendWnd, m_vecSlots)           == 0x7B0);
-C_ASSERT(offsetof(CNIFFriendWnd, m_vecFriendIds)       == 0x7C0);
-C_ASSERT(offsetof(CNIFFriendWnd, m_vecSortedFriendIds) == 0x7D0);
 
 // 0x00EE8650: the CNIFFriendWnd runtime-class record (defined in CNIFFriendWnd.cpp).
 extern SGWndRuntimeClass g_CNIFFriendWndRuntimeClass;

@@ -370,7 +370,7 @@ static LString s_astrCommonIconNames[] =
     LString("icon\\etc\\mark_defensive3.ddj")
 };
 static const int kCommonIconCount = sizeof(s_astrCommonIconNames) / sizeof(s_astrCommonIconNames[0]);
-C_ASSERT(sizeof(s_astrCommonIconNames) / sizeof(s_astrCommonIconNames[0]) == 12);
+static_assert(sizeof(s_astrCommonIconNames) / sizeof(s_astrCommonIconNames[0]) == 12, "entries of the original table");
 static const int kHitDigitCount = 10;
 static const char kHitCountPrefix[] = "interface\\hitcount\\hitcount_";
 

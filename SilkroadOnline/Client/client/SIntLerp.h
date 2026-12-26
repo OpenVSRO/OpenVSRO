@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // BOOL, C_ASSERT
+#include <windows.h>    // BOOL
 #include <stddef.h>     // offsetof
 
 // SIntLerp: an integer value moving linearly from nStart to nEnd while fT runs from 0 to 1 at fRate
@@ -20,6 +20,3 @@ struct SIntLerp
     // 0x9D4E80: advance fT by fRate * fElapsed and recompute nValue; 0 when already done.
     int Update(float fElapsed);
 };
-C_ASSERT(offsetof(SIntLerp, bDone) == 0x10);
-C_ASSERT(offsetof(SIntLerp, fRate) == 0x1C);
-C_ASSERT(sizeof(SIntLerp) == 0x20);

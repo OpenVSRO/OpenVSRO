@@ -45,9 +45,9 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifnewitemmallconfirmbuy.txt";
+    const char* const s_szCNewItemMallConfirmBuyLayout      = "resinfo\\ifnewitemmallconfirmbuy.txt";
     const char* const s_szFrame       = "interface\\frame\\mall_ms_wnd_";
-    const char* const s_szSourceFile  = "D:\\vss-od\\Silkroad\\Client\\client\\NewItemMallConfirmBuy.cpp";
+    const char* const s_szCNewItemMallConfirmBuySourceFile  = "D:\\vss-od\\Silkroad\\Client\\client\\NewItemMallConfirmBuy.cpp";
     const int         ASSERT_LINE_DEALING = 449;
     const wchar_t* const s_szQuantityFormat = L"%u";       // off_D9B348
 
@@ -139,9 +139,9 @@ void* CNewItemMallConfirmBuy::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7E9930): the dword at record+0x0C (0xEEC714).
-int CNewItemMallConfirmBuy::GetClassMetadataValue()
+INT_PTR CNewItemMallConfirmBuy::GetClassMetadataValue()
 {
-    return (int)g_CNewItemMallConfirmBuyRuntimeClass.pParent;
+    return (INT_PTR)g_CNewItemMallConfirmBuyRuntimeClass.pParent;
 }
 
 // slot 3 (0x7E6950)
@@ -154,7 +154,7 @@ void* CNewItemMallConfirmBuy::GetSharedDispatchMetadata()
 char CNewItemMallConfirmBuy::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCNewItemMallConfirmBuyLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     SetPrimaryTextureName(LString(s_szFrame), 0, 0);
     NewItemMall()->m_pActiveDialog = this;
@@ -439,7 +439,7 @@ void CNewItemMallConfirmBuy::OnBuy()
         NewItemMall()->TryLockPendingId(wQuantity);
         if ( (int)NewItemMall()->m_dwPendingPurchase <= 0 )
         {
-            if ( !BSAssertDialog(ASSERT_LINE_DEALING, s_szSourceFile, "ItemMallDealing[%d] <= 0",
+            if ( !BSAssertDialog(ASSERT_LINE_DEALING, s_szCNewItemMallConfirmBuySourceFile, "ItemMallDealing[%d] <= 0",
                                  NewItemMall()->m_dwPendingPurchase) )
                 __debugbreak();
             return;

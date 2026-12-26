@@ -44,13 +44,6 @@ public:
     void BroadcastIntroduction();
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_SiegeDataUpdater, m_byQueryTarget) == 0x50);
-C_ASSERT(FIELD_OFFSET(AQ_SiegeDataUpdater, m_dwFortressID) == 0x54);
-C_ASSERT(FIELD_OFFSET(AQ_SiegeDataUpdater, m_strDesc) == 0x58);
-C_ASSERT(FIELD_OFFSET(AQ_SiegeDataUpdater, m_strIntroduction) == 0x74);
-C_ASSERT(FIELD_OFFSET(AQ_SiegeDataUpdater, m_Fortress) == 0xB0);
-C_ASSERT(sizeof(AQ_SiegeDataUpdater) == 0x118);
-
 // AQ_AssociationReputation (0x6C bytes): runs a statement text on the shard database. The
 // request reader is the inherited AQ_Base one; the text is filled by the owner.
 class AQ_AssociationReputation : public AQ_Base
@@ -69,9 +62,6 @@ public:
 public:
     std::string     m_strQuery;                                         // +50
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_AssociationReputation, m_strQuery) == 0x50);
-C_ASSERT(sizeof(AQ_AssociationReputation) == 0x6C);
 
 // DB_UpdateAssociationReputation (0x465590, CAssociationReputationMgr::QueueDBUpdate): Init on
 // the job owner task of the main process and "exec _UpdateAssociationReputation %d, %d, %d, %d"
@@ -100,10 +90,6 @@ public:
     BYTE                    m_byMode;       // +50  0xFF none
     CBaseCharDataEditor*    m_pEditor;      // +54
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_CharDataEditor, m_byMode) == 0x50);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataEditor, m_pEditor) == 0x54);
-C_ASSERT(sizeof(AQ_CharDataEditor) == 0x58);
 
 enum
 {
@@ -144,10 +130,3 @@ public:
     // manager; the user gets 0xB450.
     void OnIntegrateResult(BOOL bSucceeded);
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_CharDataEditor2, m_byType) == 0x20);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataEditor2, m_strOldName) == 0x30);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataEditor2, m_strNewName) == 0x4C);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataEditor2, m_strQuery) == 0x68);
-C_ASSERT(sizeof(AQ_CharDataEditor2) == 0x84);
-

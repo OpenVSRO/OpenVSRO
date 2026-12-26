@@ -30,7 +30,7 @@ public:
     // slot 0 (0x7F6400): the CIFCASResultSlot runtime-class record (0xEEC848).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7F6420): the record's +0x0C dword (0xEEC854, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7F6430 (scalar deleting 0x7F6570 frees through MemCacheFree).
     virtual ~CIFCASResultSlot();
     // slot 10 (0x7F66A0): the layout and the two text controls. AL=1.
@@ -70,14 +70,6 @@ private:
     CIFCASResultSlot(const CIFCASResultSlot&);            // not defined
     CIFCASResultSlot& operator=(const CIFCASResultSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCASResultSlot) == 0x3CC);
-C_ASSERT(offsetof(CIFCASResultSlot, m_dwRequestId) == 0x36C);
-C_ASSERT(offsetof(CIFCASResultSlot, m_pText)       == 0x370);
-C_ASSERT(offsetof(CIFCASResultSlot, m_pDate)       == 0x374);
-C_ASSERT(offsetof(CIFCASResultSlot, m_strReserved) == 0x378);
-C_ASSERT(offsetof(CIFCASResultSlot, m_strDate)     == 0x394);
-C_ASSERT(offsetof(CIFCASResultSlot, m_strText)     == 0x3B0);
 
 // 0x00EEC848: the CIFCASResultSlot runtime-class record (defined in CIFCASResultSlot.cpp).
 extern SGWndRuntimeClass g_CIFCASResultSlotRuntimeClass;

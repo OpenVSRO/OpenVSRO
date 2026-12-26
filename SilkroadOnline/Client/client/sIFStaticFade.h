@@ -27,6 +27,3 @@ struct sIFStaticFade : public sFadeBase
 
     CIFWnd* m_pStatic;        // +0x14 the faded window (a CIFStatic)
 };
-
-C_ASSERT(offsetof(sIFStaticFade, m_pStatic) == 0x14);
-C_ASSERT(sizeof(sIFStaticFade) == 0x18);

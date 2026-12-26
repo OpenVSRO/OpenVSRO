@@ -53,13 +53,13 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifapprenticeship.txt";
+    const char* const s_szCIFApprenticeShipLayout        = "resinfo\\ifapprenticeship.txt";
     const char* const s_szFaceFrame     = "interface\\party\\pt_face.ddj";
     const char* const s_szNoFace        = "interface\\party\\pt_no_face.ddj";
     const char* const s_szHonorIcon     = "interface\\ifcommon\\com_honor_level_%d.ddj";
     const char* const s_szNoticeOff     = "interface\\guild\\gil_windo02_off.ddj";
     const char* const s_szNoticeOn      = "interface\\guild\\gil_windo02_on.ddj";
-    const char* const s_szSourceFile    = "IFApprenticeShip.cpp";
+    const char* const s_szCIFApprenticeShipSourceFile    = "IFApprenticeShip.cpp";
     const char* const s_szHeadBone      = "Bip01 Head";
     const char* const s_szNotifyContents = "NotifyContents";
 
@@ -96,11 +96,6 @@ namespace
 
     // The notice title's client margins (left, top, right, bottom).
     const RECT  s_rcNoticeMargins = { 80, 7, 0, 0 };
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // A float render-state value as the DWORD the device takes.
     DWORD FloatBits(float fValue)
@@ -205,9 +200,9 @@ void* CIFApprenticeShip::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6E8890): the dword at record+0x0C (0xEEAF64).
-int CIFApprenticeShip::GetClassMetadataValue()
+INT_PTR CIFApprenticeShip::GetClassMetadataValue()
 {
-    return (int)g_CIFApprenticeShipRuntimeClass.pParent;
+    return (INT_PTR)g_CIFApprenticeShipRuntimeClass.pParent;
 }
 
 // slot 3 (0x6E8680)
@@ -219,7 +214,7 @@ void* CIFApprenticeShip::GetSharedDispatchMetadata()
 // slot 10 (0x6E9770)
 char CIFApprenticeShip::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFApprenticeShipLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("NotifySubBox"), this);
     m_resource.CreateControlsFromLayout(LString(s_szNotifyContents), this);
@@ -321,7 +316,7 @@ void CIFApprenticeShip::OnClickWriteNotice()
 int CIFApprenticeShip::OnDeviceLost(int /*wParam*/, int /*lParam*/)
 {
     if ( !m_pBufRender->ReleaseResources() )
-        if ( !BSAssertDialog(495, s_szSourceFile, "m_pBufRender->Release()") )
+        if ( !BSAssertDialog(495, s_szCIFApprenticeShipSourceFile, "m_pBufRender->Release()") )
             __debugbreak();
     m_resource.FindValueByKey(CONTROL_FACE, true)->ForgetPrimaryTexture();
     return 1;
@@ -377,7 +372,7 @@ void CIFApprenticeShip::ClearMembers()
 void CIFApprenticeShip::OnMemberUpdate(DWORD dwMemberId, BYTE byUpdateType, CMsgStreamBuffer* pMsg)
 {
     STrainingCampMember* pMember = g_charDependentData.FindTrainingCampMemberByKey(dwMemberId);
-    if ( !pMember && !BSAssertDialog(345, s_szSourceFile, "Illigal ApprenticeShip Member : %d", dwMemberId) )
+    if ( !pMember && !BSAssertDialog(345, s_szCIFApprenticeShipSourceFile, "Illigal ApprenticeShip Member : %d", dwMemberId) )
         __debugbreak();
 
     switch ( byUpdateType )
@@ -557,7 +552,7 @@ void CIFApprenticeShip::RefreshMembers()
         if ( pMember->byValue44 == MEMBER_ASSISTANT )
         {
             if ( nAssistants >= ASSISTANT_SLOT_COUNT
-                 && !BSAssertDialog(294, s_szSourceFile, "SubMentor is Over than 2") )
+                 && !BSAssertDialog(294, s_szCIFApprenticeShipSourceFile, "SubMentor is Over than 2") )
                 __debugbreak();
             m_apSlots[nAssistants]->SetMember(pMember);
             ++nAssistants;
@@ -568,7 +563,7 @@ void CIFApprenticeShip::RefreshMembers()
             // places a sixth student past m_apSlots).
             if ( ASSISTANT_SLOT_COUNT + nStudents >= SLOT_COUNT )
             {
-                if ( !BSAssertDialog(301, s_szSourceFile, "ApprenticeShip is Over than 5") )
+                if ( !BSAssertDialog(301, s_szCIFApprenticeShipSourceFile, "ApprenticeShip is Over than 5") )
                     __debugbreak();
                 continue;
             }

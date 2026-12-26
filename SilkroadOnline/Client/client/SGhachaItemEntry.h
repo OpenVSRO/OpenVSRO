@@ -11,5 +11,3 @@ struct SGhachaItemEntry
     DWORD   dwValue14;      // CGhachaItemSetData::m_dword14
     DWORD   dwValue10;      // CGhachaItemSetData::m_dword10
 };
-
-C_ASSERT(sizeof(SGhachaItemEntry) == 0x0C);

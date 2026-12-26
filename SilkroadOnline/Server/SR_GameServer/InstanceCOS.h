@@ -25,8 +25,6 @@ struct PCDATA_ITEM_ENTRY
     BOOL Apply(CGItem* pItem);  // 0x4A30E0
 };
 
-C_ASSERT(sizeof(PCDATA_ITEM_ENTRY) == 0x1C);
-
 // The character data of a player (RTTI PCData, 0xF0 bytes: AQ_CharDataLoader embeds it at +0x40
 // before its list +0x130).
 struct PCData : public CharData
@@ -77,26 +75,6 @@ public:
     BOOL ApplyItemEntry(CGItem* pItem);                     // 0x4316F0
 };
 
-C_ASSERT(FIELD_OFFSET(PCData, m_listSkill) == 0x6C);
-
-C_ASSERT(FIELD_OFFSET(PCData, m_listStaticAvatar) == 0x90);
-
-C_ASSERT(FIELD_OFFSET(PCData, m_vecCharData) == 0xA8);
-
-C_ASSERT(FIELD_OFFSET(PCData, m_dwGoldLow) == 0xB8);
-
-C_ASSERT(FIELD_OFFSET(PCData, m_listClientConfig) == 0xC4);
-
-C_ASSERT(FIELD_OFFSET(PCData, m_pChestInfo) == 0xD0);
-
-C_ASSERT(FIELD_OFFSET(PCData, m_mapItemEntry) == 0xD4);
-
-C_ASSERT(FIELD_OFFSET(PCData, m_pSafeTrade) == 0xE0);
-
-C_ASSERT(FIELD_OFFSET(PCData, m_listCollectionBook) == 0xE4);
-
-C_ASSERT(sizeof(PCData) == 0xF0);
-
 // sub_431340 (list in eax; AQ_CharDataLoader): the records of a memo list go back to slot 0x15
 // (CInstanceMemo), the list is emptied.
 void MemoList_Release(CDBRecordList* pList);
@@ -111,4 +89,3 @@ void CharDataVector_Release(std::vector<CharData>* pVector);
 
 // ---------------------------------------------------------------------------------------------
 // Provided by the item part (CGItem)
-

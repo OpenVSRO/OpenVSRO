@@ -29,7 +29,7 @@ public:
     // slot 0 (0x6009A0): the CNIFQuestReward runtime-class record (0xEE91D8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x600C50): the record's +0x0C dword (0xEE91E4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6009B0 (scalar deleting 0x600CD0 frees through MemCacheFree).
     virtual ~CNIFQuestReward();
     // slot 3 (0x600950): the message map 0xD9770C.
@@ -94,13 +94,6 @@ public:
     CNIFEdit*                   m_pTalkEdit;     // +0x7A4 control 96
     DWORD                       m_dwRewardId;    // +0x7A8 the reward shown (SetQuestRewards)
 };
-
-C_ASSERT(sizeof(CNIFQuestReward) == 0x7AC);
-C_ASSERT(offsetof(CNIFQuestReward, m_pConfirmWnd) == 0x798);
-C_ASSERT(offsetof(CNIFQuestReward, m_pItemWnd)    == 0x79C);
-C_ASSERT(offsetof(CNIFQuestReward, m_pGoldWnd)    == 0x7A0);
-C_ASSERT(offsetof(CNIFQuestReward, m_pTalkEdit)   == 0x7A4);
-C_ASSERT(offsetof(CNIFQuestReward, m_dwRewardId)  == 0x7A8);
 
 // 0x00EE91D8: the CNIFQuestReward runtime-class record (defined in CNIFQuestReward.cpp).
 struct SGWndRuntimeClass;

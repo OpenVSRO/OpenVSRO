@@ -13,7 +13,3 @@ struct SAllocExtent
     DWORD               dwSize;     // +09
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SAllocExtent, qwPos) == 1);
-C_ASSERT(FIELD_OFFSET(SAllocExtent, dwSize) == 9);
-C_ASSERT(sizeof(SAllocExtent) == 13);

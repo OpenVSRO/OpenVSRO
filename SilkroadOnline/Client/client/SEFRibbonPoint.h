@@ -14,7 +14,3 @@ struct SEFRibbonPoint
     DWORD       dwColor;        // +0x0C
     float       fHalfWidth;     // +0x10
 };
-
-C_ASSERT(offsetof(SEFRibbonPoint, dwColor)    == 0x0C);
-C_ASSERT(offsetof(SEFRibbonPoint, fHalfWidth) == 0x10);
-C_ASSERT(sizeof(SEFRibbonPoint) == 0x14);

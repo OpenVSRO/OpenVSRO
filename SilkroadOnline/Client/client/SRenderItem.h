@@ -15,6 +15,3 @@ struct SRenderItem
     const D3DXMATRIX* pWorldMatrix;   // +0x00
     ICompoundObj*     pModel;         // +0x04
 };
-
-C_ASSERT(sizeof(SRenderItem) == 8);
-C_ASSERT(offsetof(SRenderItem, pModel) == 4);

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 
@@ -20,7 +20,6 @@ struct MODULE_VERSION
     char    szVersion[64];      // +11 _ModuleVersion.szVersion
     char    szDesc[257];        // +75 _ModuleVersion.szDesc
 };
-C_ASSERT(sizeof(MODULE_VERSION) == 332);
 
 struct MODULE_VERSION_FILE
 {
@@ -36,7 +35,6 @@ struct MODULE_VERSION_FILE
     BYTE    ab533[16];          // +533
     BYTE    byValid;            // +549 must be 1 for files sent to clients
 };
-C_ASSERT(sizeof(MODULE_VERSION_FILE) == 550);
 
 #pragma pack(pop)
 

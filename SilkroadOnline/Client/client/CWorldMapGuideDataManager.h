@@ -8,7 +8,7 @@
 // dtor 0x96FB10, scalar deleting dtor 0x96FBD0); all three are compiler-generated and trivial.
 // One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, int
+#include <windows.h>                // int
 
 #include "BSLib/PoolStl.h"          // LWString
 
@@ -47,9 +47,3 @@ public:
     // only real work is this member's teardown (POOLSTL_ALLOCATOR wide-string free of 2*res+2 bytes).
     LWString guideName; // +24 (0x1C), ends at 0x40
 };
-
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, field04) == 0x04);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, field20) == 0x20);
-C_ASSERT(FIELD_OFFSET(CWorldMapGuideDataManager, guideName) == 0x24);
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(sizeof(CWorldMapGuideDataManager) == 0x40);

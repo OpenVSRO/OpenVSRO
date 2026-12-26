@@ -10,9 +10,7 @@ CSimpleThread::CSimpleThread()
     m_dwThreadID = 0;
     m_bSuspended = TRUE;
     // The original starts the thread through a thunk written into the object (heap memory, which
-    // faults under DEP); here StartProc gets the object and the argument instead, the thunk
-    // bytes stay unused.
-    InitThunk((DWORD_PTR)ThunkProc, this);
+    // faults under DEP); here StartProc gets the object and the argument instead.
 }
 
 namespace

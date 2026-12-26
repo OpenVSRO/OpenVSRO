@@ -84,9 +84,9 @@ void* CImitationObj::GetClassMetadataAddress()
 }
 
 // 0x9C3D30 (slot 1)
-int CImitationObj::GetClassMetadataValue()
+INT_PTR CImitationObj::GetClassMetadataValue()
 {
-    return (int)g_CImitationObjRuntimeClass.pParent;
+    return (INT_PTR)g_CImitationObjRuntimeClass.pParent;
 }
 
 // 0x9C3B70 (slot 5)
@@ -115,7 +115,7 @@ BOOL CImitationObj::NeedsSelectionUpdate() const
 }
 
 // 0x9C3BC0 (slot 15)
-void CImitationObj::OnTransformChanged(int nKind, int nParam)
+void CImitationObj::OnTransformChanged(int nKind, INT_PTR nParam)
 {
     if (nKind != MESSAGE_SELECTION)
         return;

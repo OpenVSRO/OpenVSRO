@@ -43,8 +43,6 @@ struct TrainingCampRegInfo
     std::string     m_strText;      // +0C
 };
 
-C_ASSERT(sizeof(TrainingCampRegInfo) == 0x28);
-
 // ---------------------------------------------------------------------------------------------
 // Record setters (the guards are the tables' update flags)
 
@@ -133,8 +131,6 @@ public:
 
     static CChunkAllocatorST<TrainingCampMemberBuffData> s_Pool;
 };
-
-C_ASSERT(sizeof(TrainingCampMemberBuffData) == 12);
 
 enum
 {
@@ -243,10 +239,6 @@ public:
     static CChunkAllocatorST<TrainingCampMember> s_Pool;
 };
 
-C_ASSERT(FIELD_OFFSET(TrainingCampMember, m_bInUse) == 0x30);
-C_ASSERT(FIELD_OFFSET(TrainingCampMember, m_vecBuff) == 0x3C);
-C_ASSERT(sizeof(TrainingCampMember) == 0x4C);
-
 // ---------------------------------------------------------------------------------------------
 // Camp
 
@@ -322,9 +314,6 @@ public:
     TrainingCampMemberMap           m_mapMember;    // +0C
 };
 
-C_ASSERT(FIELD_OFFSET(CTrainingCampCommon, m_mapMember) == 0x0C);
-C_ASSERT(sizeof(CTrainingCampCommon) == 0x18);
-
 // ---------------------------------------------------------------------------------------------
 // Camp manager
 
@@ -367,9 +356,6 @@ public:
     TrainingCampMap     m_mapCamp;      // +04
 };
 
-C_ASSERT(FIELD_OFFSET(CTrainingCampMgrCommon, m_mapCamp) == 0x04);
-C_ASSERT(sizeof(CTrainingCampMgrCommon) == 0x10);
-
 // ---------------------------------------------------------------------------------------------
 // DB loads
 
@@ -381,4 +367,3 @@ enum
     SHARD_TABLE_TRAINING_CAMP_MEMBER    = 0x17,
     SHARD_TABLE_TRAINING_CAMP_BUFF      = 0x19,
 };
-

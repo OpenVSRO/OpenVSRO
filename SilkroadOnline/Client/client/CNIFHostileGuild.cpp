@@ -35,7 +35,7 @@ END_MSGMAP()
 // --- unported callees ---
 class CIFMessageBox;
 
-static const char s_szSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFHostileGuild.cpp";
+static const char s_szCNIFHostileGuildSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFHostileGuild.cpp";
 
 // 0x5BE260
 CNIFHostileGuild::CNIFHostileGuild()   // : CNIFFrame() (0x473600)
@@ -79,9 +79,9 @@ void* CNIFHostileGuild::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5BCF70): the dword at record+0x0C (0xEE87FC).
-int CNIFHostileGuild::GetClassMetadataValue()
+INT_PTR CNIFHostileGuild::GetClassMetadataValue()
 {
-    return (int)g_CNIFHostileGuildRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFHostileGuildRuntimeClass.pParent;
 }
 
 // slot 3 (0x5BBDC0)
@@ -165,10 +165,10 @@ void CNIFHostileGuild::OnButtonClicked()
 int CNIFHostileGuild::OnSimpleMsgBoxResult(DWORD wParam, int nResult)
 {
     CIFMessageBox* pBox = static_cast<CIFMessageBox*>(g_pCGInterface->GetSimpleMsgBox((BYTE)wParam));
-    if ( m_dwSimpleMsgBoxId != wParam && !BSAssertDialog(404, s_szSourceFile, "m_dwSimpleMsgBoxID == wParam") )
+    if ( m_dwSimpleMsgBoxId != wParam && !BSAssertDialog(404, s_szCNIFHostileGuildSourceFile, "m_dwSimpleMsgBoxID == wParam") )
         __debugbreak();
     if ( pBox->GetParam("type") == MSGBOX_KIND_END_WAR && nResult == 1 )
-        g_InterfaceNetSender.SendEndGuildWar(pBox->GetParam("guildwar_id"));
+        g_InterfaceNetSender.SendEndGuildWar((DWORD)pBox->GetParam("guildwar_id"));
     DestroyMsgBox();
     return 1;
 }

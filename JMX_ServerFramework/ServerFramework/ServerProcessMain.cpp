@@ -113,12 +113,10 @@ void CServerProcessMain::InitMsgHandlers()
     RegisterHandler(0x6303, &CServerProcessMain::OnMsg_6303);
     RegisterHandler(MASSIVE_MSG_OPCODE, &CServerProcessMain::OnMsg_600D);
     RegisterHandler(0x2311, &CServerProcessMain::OnMsg_2311);
-#if SERVER_MAIN_PROCESS_631D
     RegisterHandler(0x631D, &CServerProcessMain::OnMsg_631D);
-#endif
 }
 
-void CServerProcessMain::OnMsg_2001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_2001(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strModule;
     BYTE bNotCertified;
@@ -139,10 +137,7 @@ void CServerProcessMain::OnMsg_2001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         return;
     }
 
-    bool bRefused;
-    SERVER_CORD* pCord = ServerCord_OnEstablished(dwSessionID, strModule.c_str(), &bRefused);
-    if (bRefused)
-        return;
+    SERVER_CORD* pCord = ServerCord_OnEstablished(dwSessionID, strModule.c_str());
     if (!g_pBSNet->GetSessionSocketState(dwSessionID))
     {
         // Accepted session: answer the introduction.
@@ -199,42 +194,6 @@ void CServerProcessMain::OnMsg_2001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pQuery->Write(&b, 1);
     b = 0;
     pQuery->Write(&b, 1);
-#ifdef JMX_FRAMEWORK_2007
-    // FarmManager 0x4029c0: every other body whose route is this cord, then the cords of those
-    // bodies.
-    for (ServerBodyList::iterator it = g_pServerBodyList->begin();
-         it != g_pServerBodyList->end(); ++it)
-    {
-        SERVER_BODY* pBody = *it;
-        if (!pCord || pBody == g_pSelfBody || ServerBody_Find(pBody->wID) != pCord)
-            continue;
-        b = 1;
-        pQuery->Write(&b, 1);
-        pQuery->Write(pBody, 2);
-        if (!pBody->wID)
-            BSAssertFail();
-    }
-    b = 2;
-    pQuery->Write(&b, 1);
-    b = 0;
-    pQuery->Write(&b, 1);
-    for (ServerBodyList::iterator it = g_pServerBodyList->begin();
-         it != g_pServerBodyList->end(); ++it)
-    {
-        SERVER_BODY* pBody = *it;
-        if (!pCord || pBody == g_pSelfBody || ServerBody_Find(pBody->wID) != pCord)
-            continue;
-        ServerCordList lstCords;
-        ServerCord_CollectForBody(pBody->wID, &lstCords);
-        for (ServerCordList::iterator itCord = lstCords.begin(); itCord != lstCords.end();
-             ++itCord)
-        {
-            b = 1;
-            pQuery->Write(&b, 1);
-            pQuery->Write(*itCord, 4);
-        }
-    }
-#else
     DWORD dwPeer = 0;
     if (pCord)
     {
@@ -262,18 +221,17 @@ void CServerProcessMain::OnMsg_2001(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             pQuery->Write(pPeerCord, 4);
         }
     }
-#endif
     b = 2;
     pQuery->Write(&b, 1);
     pQuery->SendTo(dwSessionID, FALSE);
 }
 
-void CServerProcessMain::OnMsg_2002(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_2002(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     pMsg->SkipRemaining();
 }
 
-void CServerProcessMain::OnMsg_6003(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_6003(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     CMassiveMsg* pReply = CMassiveMsg::Alloc(MASSIVE_MODE_WRITE);
     pReply->SetOpcode(0xA003);
@@ -281,7 +239,7 @@ void CServerProcessMain::OnMsg_6003(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     pReply->SendTo(pMsg->m_dwSessionID, FALSE);
 }
 
-void CServerProcessMain::OnMsg_A003(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
+void CServerProcessMain::OnMsg_A003(CMsg*, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     BYTE bResult = 0;
     if (pMassive && pMassive->GetUnreadSize() > 0)
@@ -348,7 +306,7 @@ void CServerProcessMain::OnMsg_A003(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
         CServerApp::PostQuit();
 }
 
-void CServerProcessMain::OnMsg_6004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_6004(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwFileID;
     DWORD dwOffset;
@@ -370,7 +328,7 @@ void CServerProcessMain::OnMsg_6004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-void CServerProcessMain::OnMsg_A004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_A004(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE bResult;
     *pMsg >> bResult;
@@ -388,7 +346,7 @@ void CServerProcessMain::OnMsg_A004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         OnFileFailed(pMsg->m_dwSessionID);
 }
 
-void CServerProcessMain::OnMsg_2005(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
+void CServerProcessMain::OnMsg_2005(CMsg*, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     if (!g_pSelfBody)
         return;
@@ -432,7 +390,7 @@ void CServerProcessMain::OnMsg_2005(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
     }
 }
 
-void CServerProcessMain::OnMsg_6005(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
+void CServerProcessMain::OnMsg_6005(CMsg*, DWORD, DWORD_PTR, CMassiveMsg* pMassive)
 {
     CMassiveMsg* pReply = CMassiveMsg::Alloc(MASSIVE_MODE_WRITE);
     pReply->SetOpcode(SERVER_STATUS_OPCODE);
@@ -508,15 +466,15 @@ void CServerProcessMain::OnMsg_6005(CMsg*, DWORD, DWORD, CMassiveMsg* pMassive)
     pReply->SendTo(pMassive->m_dw36, FALSE);
 }
 
-void CServerProcessMain::OnMsg_6006(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_6006(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*)
 {
 }
 
-void CServerProcessMain::OnMsg_A006(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_A006(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*)
 {
 }
 
-void CServerProcessMain::OnSessionCreated(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnSessionCreated(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwSessionID;
     DWORD dwRole;
@@ -543,14 +501,13 @@ void CServerProcessMain::OnSessionCreated(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*
         LogPrintf(0, "session created [%d] and set session encoding context", dwSessionID);
 }
 
-void CServerProcessMain::OnSessionLost(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnSessionLost(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwSessionID;
     DWORD dwReason;
     *pMsg >> dwSessionID >> dwReason;
     if (g_ServerGlobals.bReportConnectionLog)
     {
-#ifdef JMX_FRAMEWORK_2011
         // AgentServer 0x42c690: every line also goes to the fatal log.
         switch ((WORD)dwReason)
         {
@@ -571,27 +528,6 @@ void CServerProcessMain::OnSessionLost(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
             LogPrintf(0x2000001, "Session Lost [%d]: ENGINE_SHUTDOWN", dwSessionID);
             break;
         }
-#else
-        switch ((WORD)dwReason)
-        {
-        case 0:
-            LogPrintf(0x1000000, "Session Lost [%d]: NETENGINE_ERROR-%s", dwSessionID,
-                      NetEngineErrorName(dwReason));
-            break;
-        case 1:
-            LogPrintf(0, "Session Lost [%d]: INTENTIONAL_KILL", dwSessionID);
-            break;
-        case 2:
-            LogPrintf(0x1000000, "Session Lost [%d]: STALE_SESSION", dwSessionID);
-            break;
-        case 3:
-            LogPrintf(0x1000000, "Session Lost [%d]: CLOSED_BY_PEER", dwSessionID);
-            break;
-        case 4:
-            LogPrintf(0x1000000, "Session Lost [%d]: ENGINE_SHUTDOWN", dwSessionID);
-            break;
-        }
-#endif
     }
 
     // Both ordinary sessions and server cords can have an unfinished 0x600D.
@@ -659,7 +595,7 @@ static const char s_szHandshakeLost[] =
     "HandShaking \xc1\xf7\xc8\xc4\xbf\xa1 Session\xc0\xcc \xb2\xf7\xb1\xe4\xb5\xed "
     "\xc7\xcf\xb4\xd9![SessionID: %d]";
 
-void CServerProcessMain::OnSessionHandshaked(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnSessionHandshaked(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwSessionID;
     DWORD dwParam;
@@ -685,7 +621,7 @@ void CServerProcessMain::OnSessionHandshaked(CMsg* pMsg, DWORD, DWORD, CMassiveM
     }
 }
 
-void CServerProcessMain::OnMsg_1004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_1004(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwSessionID;
     DWORD dwBytes;
@@ -693,16 +629,17 @@ void CServerProcessMain::OnMsg_1004(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     OnFileProgress(dwSessionID, dwBytes);
 }
 
-void CServerProcessMain::OnMsg_1005(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_1005(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwSessionID;
-    DWORD dwFile;
-    *pMsg >> dwSessionID >> dwFile;
-    if (g_FileTransMgr.OnFileDone((IFile*)(DWORD_PTR)dwFile, dwSessionID) >= 0)
+    IFile* pFile;           // the message comes from this process (CSession::PostEvent)
+    *pMsg >> dwSessionID;
+    pMsg->ReadPointer(pFile);
+    if (g_FileTransMgr.OnFileDone(pFile, dwSessionID) >= 0)
         OnFileDone(dwSessionID, 0);
 }
 
-void CServerProcessMain::OnMsg_1006(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_1006(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     DWORD dwSessionID;
     DWORD dwParam;
@@ -711,7 +648,7 @@ void CServerProcessMain::OnMsg_1006(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     OnFileFailed(dwSessionID);
 }
 
-void CServerProcessMain::OnMsg_6300(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_6300(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
     pReply->SetOpcode(0xA300);
@@ -720,7 +657,7 @@ void CServerProcessMain::OnMsg_6300(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassive
     SendRelayReply(pMsg->m_dwSessionID, dwRelayID, pReply);
 }
 
-void CServerProcessMain::OnMsg_6303(CMsg* pMsg, DWORD dwRelayID, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_6303(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR, CMassiveMsg*)
 {
     BYTE bResult = 2;
     BYTE byMode;
@@ -756,7 +693,7 @@ static void DispatchReceivedMassive(CServerProcessMain* pProcess, CMassiveMsg* p
     }
 }
 
-void CServerProcessMain::OnMsg_600D(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_600D(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     BYTE bHeader;
     *pMsg >> bHeader;
@@ -788,7 +725,7 @@ void CServerProcessMain::OnMsg_600D(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-void CServerProcessMain::OnMsg_2311(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_2311(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     std::string strName;
     WORD wShardID;
@@ -803,14 +740,9 @@ void CServerProcessMain::OnMsg_2311(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
         char* pszShardName = pShard->szName;
         LogPrintf(0, "shard [%d] name changed : %s -> %s", pShard->wID, pszShardName,
                   strName.c_str());
-#ifdef JMX_FRAMEWORK_2011
         // AgentServer 0x42d630: at most 31 characters.
         if (StringCchCopyA(pszShardName, 32, strName.c_str()))
             BSAssertFail();
-#else
-        if (StringCchCopyA(pszShardName, 256, strName.c_str()))
-            BSAssertFail();
-#endif
         for (ServerBodyList::iterator it = g_pServerBodyList->begin();
              it != g_pServerBodyList->end(); ++it)
         {
@@ -852,12 +784,10 @@ void CServerProcessMain::OnMsg_2311(CMsg* pMsg, DWORD, DWORD, CMassiveMsg*)
     }
 }
 
-#if SERVER_MAIN_PROCESS_631D
-void CServerProcessMain::OnMsg_631D(CMsg*, DWORD, DWORD, CMassiveMsg*)
+void CServerProcessMain::OnMsg_631D(CMsg*, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     g_pServerApp->SetServerState(7);
 }
-#endif
 
 void CServerProcessMain::OnCordEstablished(SERVER_CORD*, SERVER_BODY*)
 {
@@ -907,9 +837,9 @@ void CServerProcessMain::OnFileFailed(DWORD)
 {
 }
 
-int CServerProcessMain::ForwardBodyStateChanged(DWORD dwBody, DWORD dwOldState)
+int CServerProcessMain::ForwardBodyStateChanged(DWORD_PTR dwBody, DWORD_PTR dwOldState)
 {
-    OnServerBodyStateChanged((SERVER_BODY*)(DWORD_PTR)dwBody, (int)dwOldState);
+    OnServerBodyStateChanged((SERVER_BODY*)dwBody, (int)dwOldState);
     return 0;
 }
 

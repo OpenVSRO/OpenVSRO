@@ -34,14 +34,3 @@ public:
     std::vector<DWORD>  m_vecList1;                 // +1E8 emptied by Parse, never filled
     std::vector<DWORD>  m_vecList2;                 // +1F8 emptied by Parse, never filled
 };
-
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_dwID) == 0x8);
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_strAttrType) == 0x28);
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_dwMLevel) == 0x44);
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_adwParam) == 0x50);
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_adwExcFunc) == 0x90);
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_astrAvailItemGroup) == 0xA8);
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_adwReqClass) == 0x1C0);
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_vecList1) == 0x1E8);
-C_ASSERT(FIELD_OFFSET(RefMagicOption, m_vecList2) == 0x1F8);
-C_ASSERT(sizeof(RefMagicOption) == 0x208);

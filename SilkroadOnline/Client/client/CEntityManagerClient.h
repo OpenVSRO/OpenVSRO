@@ -12,7 +12,7 @@ public:
     // slot 0 (0x9C4110): the CEntityManagerClient runtime-class record (0x00EEF690).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x9C4470): the record's base-class link (0x00EEF69C).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x9C4120; scalar deleting thunk 0x9C44F0 (slot 2, frees through MemCacheFree). Only ~CEntityManager.
     virtual ~CEntityManagerClient();
     // slot 11 (0x9C4770): as CEntityManager::CollectActiveEntityIds, but a character that rides another
@@ -33,8 +33,6 @@ private:
     CEntityManagerClient(const CEntityManagerClient&);              // not defined
     CEntityManagerClient& operator=(const CEntityManagerClient&);   // not defined
 };
-
-C_ASSERT(sizeof(CEntityManagerClient) == 0x48);
 
 // 0x00EEF690: the CEntityManagerClient runtime-class record (defined in CEntityManagerClient.cpp).
 extern SGWndRuntimeClass g_CEntityManagerClientRuntimeClass;

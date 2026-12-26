@@ -11,14 +11,6 @@ SGWndRuntimeClass g_CIFItemMallConsumptionRuntimeClass("CIFItemMallConsumption",
                                                 CIFItemMallConsumption::DestroyObject, &g_CIFItemMallShopRuntimeClass,
                                                 sizeof(CIFItemMallConsumption), 0);
 
-namespace
-{
-    const LWString& Text(const wchar_t* pszKey)
-    {
-        return *g_TextStringManager.GetText(pszKey);
-    }
-}
-
 // 0x7C7CE0
 CIFItemMallConsumption::CIFItemMallConsumption()   // : CIFItemMallShop() (0x7CE1E0)
 {
@@ -58,9 +50,9 @@ void* CIFItemMallConsumption::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7C7B60): the dword at record+0x0C (0xEEC3D4).
-int CIFItemMallConsumption::GetClassMetadataValue()
+INT_PTR CIFItemMallConsumption::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallConsumptionRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallConsumptionRuntimeClass.pParent;
 }
 
 // slot 10 (0x7C7DC0)
@@ -79,9 +71,9 @@ char CIFItemMallConsumption::OnCreate(int nParam)
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
         ppSlots[i] = static_cast<CIFItemMallShopSlot*>(m_resource.FindValueByKey(CONTROL_SLOT_FIRST + i, true));
-        ppSlots[i]->SetActionLabels(Text(L"UIIT_STT_SILKMALL_PUT_ON"), Text(L"UIIT_STT_SILKMALL_BUY"),
-                                    Text(L"UIIT_STT_SILKMALL_PRESENT"), Text(L"UIIT_STT_SILKMALL_ZZIM"),   // 0xD9B5D8
-                                    Text(L"UIIT_STT_SILKMALL_BOOK_MARK"));
+        ppSlots[i]->SetActionLabels(TextRef(L"UIIT_STT_SILKMALL_PUT_ON"), TextRef(L"UIIT_STT_SILKMALL_BUY"),
+                                    TextRef(L"UIIT_STT_SILKMALL_PRESENT"), TextRef(L"UIIT_STT_SILKMALL_ZZIM"),   // 0xD9B5D8
+                                    TextRef(L"UIIT_STT_SILKMALL_BOOK_MARK"));
         ppSlots[i]->SetDefaultActionStates(SHOP_TYPE);
     }
     LoadShopItems();
@@ -95,19 +87,19 @@ void CIFItemMallConsumption::SelectTab(BYTE byTab)
     switch ( byTab )
     {
     case 0:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_SPECIAL").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_SPECIAL").c_str());
         break;
     case 1:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_ORDER_SHEET").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_ORDER_SHEET").c_str());
         break;
     case 2:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_POTION").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_POTION").c_str());
         break;
     case 3:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_COMMUNITY").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_COMMUNITY").c_str());
         break;
     case 4:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_TOOL").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_TOOL").c_str());
         break;
     }
 }

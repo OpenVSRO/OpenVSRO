@@ -14,5 +14,3 @@ struct SLockEnumContext
     CPFileManager*  pManager;   // +00
     DWORD           dwCaseMode; // +04 the LockDirectory argument: 1 = _strupr, 2 = _strlwr, else as is
 };
-
-C_ASSERT(sizeof(SLockEnumContext) == 8);

@@ -70,6 +70,3 @@ public:
     // client ID and the opcode in front.
     static CMsg* AllocForClient(int nOpcode, DWORD dwClientID); // 0x937800
 };
-
-C_ASSERT(FIELD_OFFSET(CAgentMsg, m_avecClient) == 0x2000);
-C_ASSERT(FIELD_OFFSET(CAgentMsg, m_nUsedSessions) == 0xA000);

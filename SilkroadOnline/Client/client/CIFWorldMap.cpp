@@ -94,8 +94,8 @@ namespace
     const int kWorldTileStep   = 4;
     const int kWorldTileSize   = 128;   // pixels per world overview tile
 
-    const char s_szSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\IFWorldMap.cpp";
-    const char s_szLayout[] = "resinfo\\ifworldmap.txt";
+    const char s_szCIFWorldMapSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\IFWorldMap.cpp";
+    const char s_szCIFWorldMapLayout[] = "resinfo\\ifworldmap.txt";
 
     const DWORD kMapFVF        = D3DFVF_XYZRHW | D3DFVF_TEX1;   // 0x104
     const int kBorderSize      = 4;     // the window edge corner quads
@@ -168,12 +168,6 @@ namespace
         g_RStateMgr.DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, pQuad->aVertices, sizeof(SIFVertex));
     }
 
-    // The text pszKey of the text table.
-    const LWString& Text(const wchar_t* pszKey)
-    {
-        return *g_TextStringManager.GetText(pszKey);
-    }
-
     // The picture name without its ".ddj" plus pszSuffix and ".ddj".
     LString MakeVariantName(const LString& strPicture, const char* pszSuffix)
     {
@@ -188,7 +182,7 @@ namespace
     {
         LWString strGuild = g_GlobalDataManager.GetFortressGuildName(g_pLocalPlayer->QuerySiegeFortress());
         if ( strGuild.empty() )
-            strGuild.assign(Text(L"UIIT_STT_NONE"));
+            strGuild.assign(TextRef(L"UIIT_STT_NONE"));
         return strGuild;
     }
 }
@@ -286,9 +280,9 @@ void* CIFWorldMap::GetClassMetadataAddress()
 }
 
 // slot 1 (0x690600): the dword at record+0x0C (0xEEA568).
-int CIFWorldMap::GetClassMetadataValue()
+INT_PTR CIFWorldMap::GetClassMetadataValue()
 {
-    return (int)g_CIFWorldMapRuntimeClass.pParent;
+    return (INT_PTR)g_CIFWorldMapRuntimeClass.pParent;
 }
 
 // slot 3 (0x68E0F0)
@@ -345,7 +339,7 @@ void CIFWorldMap::OnTimer(DWORD dwTimerId)
 char CIFWorldMap::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFWorldMapLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pWnd7 = m_resource.FindValueByKey(CONTROL_7, true);
     m_pWorldButton = m_resource.FindValueByKey(CONTROL_WORLD_BUTTON, true);
@@ -686,13 +680,13 @@ void CIFWorldMap::UpdateAutoMoveControls()
     CIFWnd* pButton = m_resource.FindValueByKey(CONTROL_AUTO_MOVE, true);
     if ( m_bAutoMovePending )
     {
-        pButton->SetText(Text(L"UIIT_STT_WORLDMAP_AUTO_MOVE").c_str());
+        pButton->SetText(TextRef(L"UIIT_STT_WORLDMAP_AUTO_MOVE").c_str());
         if ( m_nMapMode == MAP_MODE_LOCAL )
             m_pWorldButton->SetVisible(0);
     }
     else
     {
-        pButton->SetText(Text(L"UIIT_STT_WORLDMAP_MANUAL_MOVE").c_str());
+        pButton->SetText(TextRef(L"UIIT_STT_WORLDMAP_MANUAL_MOVE").c_str());
         if ( m_nMapMode == MAP_MODE_LOCAL )
             m_pWorldButton->SetVisible(1);
     }
@@ -723,7 +717,7 @@ void CIFWorldMap::UpdateMapTitle(int bLocal, DWORD dwMapId)
     if ( bLocal != MAP_MODE_LOCAL )
         return;
     // (The original formats the map id through a disabled debug output.)
-    LWString strTitle(Text(L"UIIT_PAG_LOCALMAP"));
+    LWString strTitle(TextRef(L"UIIT_PAG_LOCALMAP"));
     strTitle.append(L" - ");
     strTitle.append(*g_TextStringManager.GetText(map.strOption2));
     if ( dwMapId <= kLocalMapIdLast )
@@ -734,7 +728,7 @@ void CIFWorldMap::UpdateMapTitle(int bLocal, DWORD dwMapId)
     {
         // A fortress map: its occupying guild.
         strTitle.append(L"    ");
-        strTitle.append(Text(L"UIIT_STT_FORT_OFFICAL_OCCUPYGUILD"));
+        strTitle.append(TextRef(L"UIIT_STT_FORT_OFFICAL_OCCUPYGUILD"));
         strTitle.append(L" - ");
         strTitle.append(GetOccupyingGuildText());
         m_pWorldButton->SetVisible(0);
@@ -753,7 +747,7 @@ void CIFWorldMap::RefreshTitle()
     if ( m_nSizeMode == SIZE_SMALL && m_dwMapId > kLocalMapIdLast )
     {
         // The small view of a fortress map: the occupying guild only.
-        LWString strTitle(Text(L"UIIT_STT_FORT_OFFICAL_OCCUPYGUILD"));
+        LWString strTitle(TextRef(L"UIIT_STT_FORT_OFFICAL_OCCUPYGUILD"));
         strTitle.append(L" - ");
         strTitle.append(GetOccupyingGuildText());
         SetText(strTitle.c_str());
@@ -1513,7 +1507,7 @@ void CIFWorldMap::SetOverlayQuad(SMapOverlay* pOverlay, int nScreenX, int nScree
 void CIFWorldMap::SelectMap(int bLocal, DWORD dwMapId)
 {
     m_pMapInfo = g_GlobalDataManager.FindWorldMapInfo(dwMapId);
-    if ( !m_pMapInfo && !BSAssertDialog(1739, s_szSourceFile, "Illigal Map Index") )
+    if ( !m_pMapInfo && !BSAssertDialog(1739, s_szCIFWorldMapSourceFile, "Illigal Map Index") )
         __debugbreak();
     m_nMapMode = bLocal;
     m_dwMapId = dwMapId;
@@ -1687,7 +1681,7 @@ void CIFWorldMap::ShowFortressTooltip(DWORD dwId, RECT rcTarget, SMapMarker* pMa
         const DWORD dwFortressId = g_GlobalDataManager.FindMapCategoryIdByName(LWString(strText));
         strLine.assign(g_GlobalDataManager.GetSiegeFortressName(dwFortressId), 0, LWString::npos);
         const SSiegeFortressRecord* pFortress = g_GlobalDataManager.FindSiegeFortress(dwFortressId);
-        strText.assign(Text(pFortress->byValue90 ? L"UIIT_STT_FORT_SCALE_SMALL" : L"UIIT_STT_FORT_SCALE_BIG"),
+        strText.assign(TextRef(pFortress->byValue90 ? L"UIIT_STT_FORT_SCALE_SMALL" : L"UIIT_STT_FORT_SCALE_BIG"),
                        0, LWString::npos);
         swprintf_s(szBuffer, 256, L"(%s)", strText.c_str());
         strText.assign(szBuffer, wcslen(szBuffer));
@@ -1696,8 +1690,8 @@ void CIFWorldMap::ShowFortressTooltip(DWORD dwId, RECT rcTarget, SMapMarker* pMa
 
         // Its occupying guild (or "none").
         strText.assign(g_GlobalDataManager.GetFortressGuildName(dwFortressId), 0, LWString::npos);
-        swprintf_s(szBuffer, 256, L"%s : %s", Text(L"UIIT_STT_FORT_OFFICAL_OCCUPYGUILD").c_str(),
-                   strText.empty() ? Text(L"UIIT_STT_NONE").c_str() : strText.c_str());
+        swprintf_s(szBuffer, 256, L"%s : %s", TextRef(L"UIIT_STT_FORT_OFFICAL_OCCUPYGUILD").c_str(),
+                   strText.empty() ? TextRef(L"UIIT_STT_NONE").c_str() : strText.c_str());
         strLine = szBuffer;
         pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
         FinishTooltip(pBubble, &rcTarget);
@@ -1727,15 +1721,15 @@ void CIFWorldMap::ShowFortressTooltip(DWORD dwId, RECT rcTarget, SMapMarker* pMa
             if ( pStruct->strText78 == *pGuildName && pGuildName->size() )
             {
                 pBubble->AddTextLine(strBlank, 0, 0xFFFFFFFF, 0, 1);
-                swprintf_s(szBuffer, 256, L"%s : %s", Text(L"UIIT_STT_FORT_HEADQUARTERS_GUILD").c_str(),
+                swprintf_s(szBuffer, 256, L"%s : %s", TextRef(L"UIIT_STT_FORT_HEADQUARTERS_GUILD").c_str(),
                            pStruct->strText78.c_str());
                 strLine = szBuffer;
                 pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
-                swprintf_s(szBuffer, 256, L"%s : %d", Text(L"UIIT_STT_FORT_BATTLEAIDE_DEFENSE").c_str(),
+                swprintf_s(szBuffer, 256, L"%s : %d", TextRef(L"UIIT_STT_FORT_BATTLEAIDE_DEFENSE").c_str(),
                            pStruct->adwValue00[5]);
                 strLine = szBuffer;
                 pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
-                swprintf_s(szBuffer, 256, L"%s : %d/%d", Text(L"PARAM_DUR").c_str(), nCurrent, nMaximum);
+                swprintf_s(szBuffer, 256, L"%s : %d/%d", TextRef(L"PARAM_DUR").c_str(), nCurrent, nMaximum);
                 strLine = szBuffer;
                 pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
             }
@@ -1750,7 +1744,7 @@ void CIFWorldMap::ShowFortressTooltip(DWORD dwId, RECT rcTarget, SMapMarker* pMa
     strLine.assign(*g_TextStringManager.GetText(pStruct->strNameKey), 0, LWString::npos);
     if ( !g_GlobalDataManager.ResolveStructUpgrade(pStruct->adwValue00[0], -1) )
     {
-        const LWString strMax(Text(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE_MAX"));
+        const LWString strMax(TextRef(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE_MAX"));
         strLine.append(strMax, 0, LWString::npos);
     }
     pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
@@ -1767,27 +1761,27 @@ void CIFWorldMap::ShowFortressTooltip(DWORD dwId, RECT rcTarget, SMapMarker* pMa
         pszStatusKey = nCurrent > 0 ? L"UIIT_STT_FORT_BATTLEAIDE_STRUCTSTATUS_02"
                                     : L"UIIT_STT_FORT_BATTLEAIDE_STRUCTSTATUS_03";
     if ( pszStatusKey )
-        strText.assign(Text(pszStatusKey), 0, LWString::npos);
+        strText.assign(TextRef(pszStatusKey), 0, LWString::npos);
     else
         strText = L"";
-    swprintf_s(szBuffer, 256, L"%s : %s", Text(L"UIIT_MSG_GUILD_CONDITION").c_str(), strText.c_str());
+    swprintf_s(szBuffer, 256, L"%s : %s", TextRef(L"UIIT_MSG_GUILD_CONDITION").c_str(), strText.c_str());
     strLine.assign(szBuffer, wcslen(szBuffer));
     pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
     wchar_t szRank[256];
-    swprintf_s(szRank, 256, Text(L"UIIT_STT_RANK").c_str(), pStruct->byValue18);
-    swprintf_s(szBuffer, 256, L"%s : %s", Text(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE").c_str(), szRank);
+    swprintf_s(szRank, 256, TextRef(L"UIIT_STT_RANK").c_str(), pStruct->byValue18);
+    swprintf_s(szBuffer, 256, L"%s : %s", TextRef(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE").c_str(), szRank);
     strLine.assign(szBuffer, wcslen(szBuffer));
     pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
-    swprintf_s(szBuffer, 256, L"%s : %d/%d", Text(L"PARAM_DUR").c_str(), nCurrent, nMaximum);
+    swprintf_s(szBuffer, 256, L"%s : %d/%d", TextRef(L"PARAM_DUR").c_str(), nCurrent, nMaximum);
     strLine.assign(szBuffer, wcslen(szBuffer));
     pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
-    swprintf_s(szBuffer, 256, L"%s : %d", Text(L"UIIT_STT_FORT_BATTLEAIDE_DEFENSE").c_str(), pStruct->adwValue00[5]);
+    swprintf_s(szBuffer, 256, L"%s : %d", TextRef(L"UIIT_STT_FORT_BATTLEAIDE_DEFENSE").c_str(), pStruct->adwValue00[5]);
     strLine.assign(szBuffer, wcslen(szBuffer));
     pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
     pBubble->AddTextLine(strBlank, 0, 0xFFFFFFFF, 0, 1);
     if ( pStruct->strText40.size() && pStruct->strText5C.size() )
     {
-        strLine.assign(Text(L"UIIT_STT_FORT_BATTLEAIDE_FEATURE"), 0, LWString::npos);
+        strLine.assign(TextRef(L"UIIT_STT_FORT_BATTLEAIDE_FEATURE"), 0, LWString::npos);
         pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
         pBubble->AddTextLine(*g_TextStringManager.GetText(pStruct->strText40), 0, 0xFFFFFFFF, 0, 1);
         pBubble->AddTextLine(strBlank, 0, 0xFFFFFFFF, 0, 1);
@@ -1807,32 +1801,32 @@ void CIFWorldMap::ShowFortressTooltip(DWORD dwId, RECT rcTarget, SMapMarker* pMa
     // The next upgrade: its required level, gold, guild points and time.
     const SCharacterRecord* pCurrent = g_GlobalDataManager.GetCharacterData(pStruct->adwValue00[0]);
     const SCharacterRecord* pNext = g_GlobalDataManager.GetCharacterData(dwNextId);
-    swprintf_s(szBuffer, 256, L"%s", Text(L"PARAM_CONDITION_OF_NEXT_LEVEL").c_str());
+    swprintf_s(szBuffer, 256, L"%s", TextRef(L"PARAM_CONDITION_OF_NEXT_LEVEL").c_str());
     strLine = szBuffer;
     pBubble->AddDiamondTextLine(strLine, 0, 0xFFFFFFFF, 1, 1);
-    swprintf_s(szBuffer, 256, L"%s %d", Text(L"PARAM_REQ_LV").c_str(), pNext->adwReqLevel[0]);
+    swprintf_s(szBuffer, 256, L"%s %d", TextRef(L"PARAM_REQ_LV").c_str(), pNext->adwReqLevel[0]);
     strLine = szBuffer;
     pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
     const DWORD dwUpgradeGold = pCurrent->adwExt264[0];
     if ( dwUpgradeGold )
     {
-        swprintf_s(szBuffer, 256, L"%s %d %s", Text(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE_GOLD").c_str(), dwUpgradeGold,
-                   Text(L"UIIT_STT_GOLD").c_str());
+        swprintf_s(szBuffer, 256, L"%s %d %s", TextRef(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE_GOLD").c_str(), dwUpgradeGold,
+                   TextRef(L"UIIT_STT_GOLD").c_str());
         strLine = szBuffer;
         pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
     }
     const DWORD dwUpgradeGP = pCurrent->adwExt264[1];
     if ( dwUpgradeGP )
     {
-        swprintf_s(szBuffer, 256, L"%s %d %s", Text(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE_GP").c_str(), dwUpgradeGP,
-                   Text(L"UIIT_STT_GUILD_POINT_GP").c_str());
+        swprintf_s(szBuffer, 256, L"%s %d %s", TextRef(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE_GP").c_str(), dwUpgradeGP,
+                   TextRef(L"UIIT_STT_GUILD_POINT_GP").c_str());
         strLine = szBuffer;
         pBubble->AddTextLine(strLine, 0, 0xFFFFFFFF, 0, 1);
     }
     if ( pStruct->dwValue1C )
     {
         // The upgrade time in minutes and seconds.
-        swprintf_s(szBuffer, 256, Text(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE_TIME").c_str(), pStruct->dwValue1C / 60,
+        swprintf_s(szBuffer, 256, TextRef(L"UIIT_STT_FORT_BATTLEAIDE_UPGRADE_TIME").c_str(), pStruct->dwValue1C / 60,
                    pStruct->dwValue1C % 60);
         strLine = szBuffer;
         pBubble->AddTextLine(strBlank, 0, 0xFFFFFFFF, 0, 1);

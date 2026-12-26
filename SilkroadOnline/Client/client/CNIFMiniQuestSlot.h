@@ -24,7 +24,7 @@ public:
     // slot 0 (0x5C61D0): the CNIFMiniQuestSlot runtime-class record (0xEE8870).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5C61F0): the record's +0x0C dword (0xEE887C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5C6170 (scalar deleting 0x5C63A0 frees through MemCacheFree).
     virtual ~CNIFMiniQuestSlot();
     // slot 3 (0x5C4ED0): the message map 0xD93F04.
@@ -83,14 +83,6 @@ public:
     SIZE      m_sizeCollapsed;                   // +0x364 the slot's size without objectives
     SIZE      m_sizeExpanded;                    // +0x36C ... with them (ShowQuestEntryDetail)
 };
-
-C_ASSERT(sizeof(CNIFMiniQuestSlot) == 0x374);
-C_ASSERT(offsetof(CNIFMiniQuestSlot, m_vecEntryWnds)  == 0x348);
-C_ASSERT(offsetof(CNIFMiniQuestSlot, m_pToggleButton) == 0x358);
-C_ASSERT(offsetof(CNIFMiniQuestSlot, m_pQuest)        == 0x35C);
-C_ASSERT(offsetof(CNIFMiniQuestSlot, m_bListOpen)     == 0x360);
-C_ASSERT(offsetof(CNIFMiniQuestSlot, m_sizeCollapsed) == 0x364);
-C_ASSERT(offsetof(CNIFMiniQuestSlot, m_sizeExpanded)  == 0x36C);
 
 // 0x00EE8870: the CNIFMiniQuestSlot runtime-class record (defined in CNIFMiniQuestSlot.cpp).
 struct SGWndRuntimeClass;

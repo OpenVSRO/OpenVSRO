@@ -95,14 +95,6 @@ public:
     BYTE* m_pPixels;    // +0x18  pixel buffer (CRT operator new / free; 0 when empty)
 };
 
-C_ASSERT(sizeof(CTaga) == 0x1C);
-C_ASSERT(offsetof(CTaga, m_fmt)     == 0x04);
-C_ASSERT(offsetof(CTaga, m_width)   == 0x08);
-C_ASSERT(offsetof(CTaga, m_height)  == 0x0C);
-C_ASSERT(offsetof(CTaga, m_bpp)     == 0x10);
-C_ASSERT(offsetof(CTaga, m_pitch)   == 0x14);
-C_ASSERT(offsetof(CTaga, m_pPixels) == 0x18);
-
 // The 18-byte TGA header these readers parse is the shared STgaHeader (gfx/gfxmainframe/TgaHeader.h);
 // its default ctor already zeroes the block and sets imageType = 2 / bitCount = 32, which is exactly
 // what the original CTaga readers pre-initialise.

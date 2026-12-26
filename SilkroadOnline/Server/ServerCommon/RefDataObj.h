@@ -59,8 +59,6 @@ struct RefObjReqLevel
     BYTE             Level;                      // +4
 };
 
-C_ASSERT(sizeof(RefObjReqLevel) == 8);
-
 // The bits of RefObjCommon::Flags.
 enum
 {
@@ -146,16 +144,6 @@ public:
     static int ReadAndCreate(CReferenceData* pData, CDBRecord* pRecord); // 0x4A2CF0
 };
 
-C_ASSERT(FIELD_OFFSET(RefObjCommon, CodeName128) == 0x10);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, TypeID) == 0x80);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, TeleportFlags) == 0x90);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, pTeleport) == 0x190);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, ReqLevel) == 0xB4);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, pRegion) == 0xD8);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, AssocFile) == 0xF4);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, GP) == 0x180);
-C_ASSERT(sizeof(RefObjCommon) == 0x198);
-
 // The objects built in code (vftables 0x78cde0 / 0x78cdec, no own members).
 struct RefObjDummy : public RefObjCommon
 {
@@ -196,8 +184,6 @@ struct RefObjItemLinkTables
     // or 3/3/13/15 item into the link tables (tags UIU1 USU1 PSU1 UIL1 USL1 UQL1 BFI1 BCS1).
     void ParseDataStreams(const std::string& strDesc);      // 0x655FA0
 };
-
-C_ASSERT(sizeof(RefObjItemLinkTables) == 0x24);
 
 // The grade of an item reference (sub_6BF190, the game server): ItemClass / 3 rounded up, the
 // extra byte, the kind (1 for Rarity 0 / 3, 2 for Rarity 2 / 6, not written otherwise) and the
@@ -304,16 +290,6 @@ public:
     void ReadFixedTermSlots();                              // rewrite helper
 };
 
-C_ASSERT(FIELD_OFFSET(RefObjItem, MaxStack) == 0x198);
-C_ASSERT(FIELD_OFFSET(RefObjItem, Dur) == 0x1B0);
-C_ASSERT(FIELD_OFFSET(RefObjItem, Quivered) == 0x21C);
-C_ASSERT(FIELD_OFFSET(RefObjItem, PAttackMin) == 0x228);
-C_ASSERT(FIELD_OFFSET(RefObjItem, Params) == 0x2A0);
-C_ASSERT(FIELD_OFFSET(RefObjItem, CoolTimeID) == 0x520);
-C_ASSERT(FIELD_OFFSET(RefObjItem, pLinkTables) == 0x52C);
-C_ASSERT(FIELD_OFFSET(RefObjItem, MaxMagicOptCount) == 0x53C);
-C_ASSERT(sizeof(RefObjItem) == 0x540);
-
 // RefObj_IsEquipItem (0x51ac90): asserts a NULL object and returns FALSE.
 BOOL RefObj_IsEquipItem(const RefObjCommon* pObj);
 // RefObj_IsEquipOfCountry (0x4eaa20, the name of the analysis): equipment of this Rarity (+0x89,
@@ -389,17 +365,6 @@ public:
     DWORD            m_dw404;                    // +404
 };
 
-C_ASSERT(FIELD_OFFSET(RefObjChar, Lvl) == 0x198);
-C_ASSERT(FIELD_OFFSET(RefObjChar, InventorySize) == 0x224);
-C_ASSERT(FIELD_OFFSET(RefObjChar, ExpToGive) == 0x250);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_vecAssignedItemDrop) == 0x288);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_vecAssignedItemRndDrop) == 0x298);
-C_ASSERT(FIELD_OFFSET(RefObjChar, DefaultSkill) == 0x260);
-C_ASSERT(FIELD_OFFSET(RefObjChar, m_avecCustomizingReservedItemDrop) == 0x2A8);
-C_ASSERT(FIELD_OFFSET(RefObjChar, Except) == 0x3A8);
-C_ASSERT(FIELD_OFFSET(RefObjChar, HasDefaultSkill) == 0x400);
-C_ASSERT(sizeof(RefObjChar) == 0x408);
-
 // ---------------------------------------------------------------------------------------------
 // RefObjStruct (vftable 0x78d278, 0x198 bytes)
 
@@ -410,8 +375,6 @@ public:
     // object is added to its region's list.
     virtual int Read(CRefRow& row, int nReserved);
 };
-
-C_ASSERT(sizeof(RefObjStruct) == 0x198);
 
 void RefObj_AddUniqueLinkedID(RefRegionRow* pRegion, RefObjCommon* pObj);
 

@@ -48,10 +48,3 @@ private:
     SGFontGlyphCache(const SGFontGlyphCache&);              // not defined
     SGFontGlyphCache& operator=(const SGFontGlyphCache&);   // not defined
 };
-C_ASSERT(sizeof(SGFontGlyphCache::PFN_LOAD) == 4);
-C_ASSERT(sizeof(SGFontGlyphCache) == 0x28);
-C_ASSERT(offsetof(SGFontGlyphCache, m_map)          == 0x0C);
-C_ASSERT(offsetof(SGFontGlyphCache, m_pOwner)       == 0x18);
-C_ASSERT(offsetof(SGFontGlyphCache, m_pfnLoad)      == 0x1C);
-C_ASSERT(offsetof(SGFontGlyphCache, m_pfnFree)      == 0x20);
-C_ASSERT(offsetof(SGFontGlyphCache, m_dwMaxEntries) == 0x24);

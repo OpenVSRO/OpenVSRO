@@ -1,4 +1,5 @@
 #include "CNIFOpenMarketBalanceSlot.h"
+#include "CNIFWnd.h"
 #include "CNIFOpenMarketBalanceWnd.h"           // RegisterSlot, GetGoldAmountColor
 #include "CIFSlotWithHelp.h"                    // the hosted item slot
 #include "CIFSlotWithHelpEx.h"                // CIFSlotWithHelpEx host of the item slot
@@ -30,10 +31,6 @@ namespace
 {
     const char* const s_szBar = "interface\\ifcommon\\com_bar01_left.ddj";
 
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
 }
 
 // 0x5F4A90
@@ -76,9 +73,9 @@ void* CNIFOpenMarketBalanceSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5F4910): the dword at record+0x0C (0xEE9184).
-int CNIFOpenMarketBalanceSlot::GetClassMetadataValue()
+INT_PTR CNIFOpenMarketBalanceSlot::GetClassMetadataValue()
 {
-    return (int)g_CNIFOpenMarketBalanceSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFOpenMarketBalanceSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x5F3A50)

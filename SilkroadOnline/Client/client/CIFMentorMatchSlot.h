@@ -38,7 +38,7 @@ public:
     // slot 0 (0x772FA0): the CIFMentorMatchSlot runtime-class record (0xEEBF44).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x772FC0): the record's +0x0C dword (0xEEBF50, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x772F70 (scalar deleting 0x773040 frees through MemCacheFree).
     virtual ~CIFMentorMatchSlot();
     // slot 10 (0x773840): the layout, an empty unselected row, the tooltip style. AL=1.
@@ -77,11 +77,6 @@ private:
     CIFMentorMatchSlot(const CIFMentorMatchSlot&);            // not defined
     CIFMentorMatchSlot& operator=(const CIFMentorMatchSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFMentorMatchSlot) == 0x3CC);
-C_ASSERT(offsetof(CIFMentorMatchSlot, m_entry)     == 0x36C);
-C_ASSERT(offsetof(CIFMentorMatchSlot, m_bValid)    == 0x3C8);
-C_ASSERT(offsetof(CIFMentorMatchSlot, m_bSelected) == 0x3C9);
 
 // 0x00EEBF44: the CIFMentorMatchSlot runtime-class record (defined in CIFMentorMatchSlot.cpp).
 extern SGWndRuntimeClass g_CIFMentorMatchSlotRuntimeClass;

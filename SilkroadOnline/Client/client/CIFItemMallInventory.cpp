@@ -31,7 +31,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout          = "resinfo\\ifitemmallinventory.txt";
+    const char* const s_szCIFItemMallInventoryLayout          = "resinfo\\ifitemmallinventory.txt";
     const char* const s_szBlockedSlot     = "interface\\pet\\pt_block.ddj";
     const char* const s_szExpandIcon      = "interface\\mall\\mall_inven_icon.ddj";
     const char* const s_szExpandIconOff   = "interface\\mall\\mall_inven_icon_disable.ddj";
@@ -97,9 +97,9 @@ void* CIFItemMallInventory::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7D2610): the dword at record+0x0C (0xEEC514).
-int CIFItemMallInventory::GetClassMetadataValue()
+INT_PTR CIFItemMallInventory::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallInventoryRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallInventoryRuntimeClass.pParent;
 }
 
 // slot 3 (0x7D22C0)
@@ -111,7 +111,7 @@ void* CIFItemMallInventory::GetSharedDispatchMetadata()
 // slot 4 (0x7D22D0)
 int CIFItemMallInventory::ReturnMinusOneForArgument(void* pId)
 {
-    const unsigned int nId = (unsigned int)pId;
+    const unsigned int nId = (unsigned int)(UINT_PTR)pId;
     const unsigned int nTabs = (unsigned int)m_vecTabs.size();
     if ( nId < CONTROL_TAB_BASE || nId >= nTabs + CONTROL_TAB_BASE )
         return -1;
@@ -126,7 +126,7 @@ int CIFItemMallInventory::ReturnMinusOneForArgument(void* pId)
 // slot 10 (0x7D27D0): CIFWnd's OnCreate is not called.
 char CIFItemMallInventory::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFItemMallInventoryLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("ExpandInven"), this);
 

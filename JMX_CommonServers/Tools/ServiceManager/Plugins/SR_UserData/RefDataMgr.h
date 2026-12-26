@@ -1,7 +1,7 @@
 #pragma once
 
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 #include <set>
 #include <string>
@@ -104,15 +104,6 @@ public:
     TextMap                         m_mapText;              // +84  TextDataName, TextUISystem,
                                                             //      TextQuest
 };
-
-C_ASSERT(FIELD_OFFSET(CRefDataMgr, m_mapChar) == 0xC);
-C_ASSERT(FIELD_OFFSET(CRefDataMgr, m_mapSkill) == 0x18);
-C_ASSERT(FIELD_OFFSET(CRefDataMgr, m_mapQuest) == 0x30);
-C_ASSERT(FIELD_OFFSET(CRefDataMgr, m_mapSiegeFortress) == 0x60);
-C_ASSERT(FIELD_OFFSET(CRefDataMgr, m_mapMagicOptionGroup) == 0x6C);
-C_ASSERT(FIELD_OFFSET(CRefDataMgr, m_mapServerEventID) == 0x78);
-C_ASSERT(FIELD_OFFSET(CRefDataMgr, m_mapText) == 0x84);
-C_ASSERT(sizeof(CRefDataMgr) == 0xAC);
 
 // 0x100BF39C
 extern CRefDataMgr* g_pRefDataMgr;

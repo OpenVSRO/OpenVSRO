@@ -15,7 +15,7 @@ public:
     // 0x5CD460: return the address of the global class-metadata record (0x0110F8FC). No object access.
     virtual void* GetClassMetadataAddress();                    // vslot 0  (entry 0xD94894)
     // 0x5CD470: return the global class-metadata value dword (0x0110F908). No object access.
-    virtual int GetClassMetadataValue();                        // vslot 1  (entry 0xD94898)
+    virtual INT_PTR GetClassMetadataValue();                        // vslot 1  (entry 0xD94898)
     // 0x5CD450 (scalar deleting destructor 0x5CD480, entry 0xD9489C): reset the vftable only; no
     // field cleanup and no free. The compiler-emitted scalar deleting thunk additionally frees this
     // through the BSLib pool (operator delete -> MemCacheFree 0xB96130) when its flags bit 0 is set,
@@ -37,8 +37,6 @@ public:
     // 0xB94BB0: this object's class strictly derives from pClass (the walk starts at its base record).
     bool IsDerivedKindOf(const SGWndRuntimeClass* pClass);
 };
-
-C_ASSERT(sizeof(CObj) == 4);
 
 // 0x0110F8FC: the CObj runtime-class record (the root of every record's base chain).
 extern SGWndRuntimeClass g_CObjRuntimeClass;

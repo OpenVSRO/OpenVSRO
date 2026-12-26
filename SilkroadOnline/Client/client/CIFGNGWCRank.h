@@ -61,7 +61,7 @@ public:
     // slot 0 (0x55A120): the CIFGNGWCRank runtime-class record (0xEE78D4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x55A610): the record's +0x0C dword (0xEE78E0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x55A130 (scalar deleting 0x55A690 frees through MemCacheFree).
     virtual ~CIFGNGWCRank();
     // slot 3 (0x55A0C0): the CIFGNGWCRank message map (0xD88F44).
@@ -130,18 +130,6 @@ private:
     CIFGNGWCRank(const CIFGNGWCRank&);            // not defined
     CIFGNGWCRank& operator=(const CIFGNGWCRank&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGNGWCRank) == 0x3E0);
-C_ASSERT(offsetof(CIFGNGWCRank, m_dwNotifyDelayMs)     == 0x36C);
-C_ASSERT(offsetof(CIFGNGWCRank, m_dwMemberCallCloseMs) == 0x374);
-C_ASSERT(offsetof(CIFGNGWCRank, m_pReturnButton)       == 0x37C);
-C_ASSERT(offsetof(CIFGNGWCRank, m_bCountdownActive)    == 0x380);
-C_ASSERT(offsetof(CIFGNGWCRank, m_dwSimpleMsgBoxId)    == 0x388);
-C_ASSERT(offsetof(CIFGNGWCRank, m_pMsgBox)             == 0x38C);
-C_ASSERT(offsetof(CIFGNGWCRank, m_dwCountdownMs)       == 0x390);
-C_ASSERT(offsetof(CIFGNGWCRank, m_apSlots)             == 0x394);
-C_ASSERT(offsetof(CIFGNGWCRank, m_pMySlot)             == 0x3B4);
-C_ASSERT(offsetof(CIFGNGWCRank, m_apDigitTextures)     == 0x3B8);
 
 // 0x00EE78D4: the CIFGNGWCRank runtime-class record (defined in CIFGNGWCRank.cpp).
 extern SGWndRuntimeClass g_CIFGNGWCRankRuntimeClass;

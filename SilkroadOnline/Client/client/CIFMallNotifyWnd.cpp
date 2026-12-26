@@ -30,7 +30,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifmallnotifywnd.txt";
+    const char* const s_szCIFMallNotifyWndLayout       = "resinfo\\ifmallnotifywnd.txt";
     const char* const s_szNoticeFile   = "event\\mall_notify.txt";
 
     enum
@@ -83,9 +83,9 @@ void* CIFMallNotifyWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7D1770): the dword at record+0x0C (0xEEC4F4).
-int CIFMallNotifyWnd::GetClassMetadataValue()
+INT_PTR CIFMallNotifyWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFMallNotifyWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFMallNotifyWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x7D1690)
@@ -105,7 +105,7 @@ char CIFMallNotifyWnd::CloseWindow()
 // slot 10 (0x7D20B0): CIFWnd's OnCreate is not called.
 char CIFMallNotifyWnd::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFMallNotifyWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     SetExtentAlias(WINDOW_WIDTH, WINDOW_HEIGHT);
 

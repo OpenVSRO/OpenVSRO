@@ -46,7 +46,7 @@ bool CAutoFileManager::FreeDll()
 }
 
 IFileManager* CAutoFileManager::CreateObject(std::string strName, DWORD dwType, int nMode,
-                                             DWORD dwOption, const char* pszKey)
+                                             DWORD_PTR dwOption, const char* pszKey)
 {
     if (m_hDll == NULL)
         return NULL;

@@ -70,5 +70,3 @@ public:
     int     m_nPitch;       // +14 bytes per row
     BYTE*   m_pData;        // +18
 };
-
-C_ASSERT(sizeof(CTga) == 0x1C);

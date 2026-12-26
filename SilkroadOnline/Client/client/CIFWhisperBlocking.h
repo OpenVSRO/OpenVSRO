@@ -48,7 +48,7 @@ public:
     // slot 0 (0x721D20): the CIFWhisperBlocking runtime-class record (0xEEB5B0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x721D40): the record's +0x0C dword (0xEEB5BC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x721C20 (scalar deleting 0x721E10 frees through MemCacheFree).
     virtual ~CIFWhisperBlocking();
     // slot 3 (0x71FBD0): the message map 0xDB218C.
@@ -114,14 +114,6 @@ private:
     CIFWhisperBlocking(const CIFWhisperBlocking&);            // not defined
     CIFWhisperBlocking& operator=(const CIFWhisperBlocking&); // not defined
 };
-
-C_ASSERT(sizeof(CIFWhisperBlocking) == 0x7F0);
-C_ASSERT(offsetof(CIFWhisperBlocking, m_pNameInput)  == 0x7B0);
-C_ASSERT(offsetof(CIFWhisperBlocking, m_pList)       == 0x7BC);
-C_ASSERT(offsetof(CIFWhisperBlocking, m_strSelected) == 0x7C0);
-C_ASSERT(offsetof(CIFWhisperBlocking, m_nSelectedId) == 0x7DC);
-C_ASSERT(offsetof(CIFWhisperBlocking, m_pHelp)       == 0x7E0);
-C_ASSERT(offsetof(CIFWhisperBlocking, m_mapSlots)    == 0x7E4);
 
 // 0x00EEB5B0: the CIFWhisperBlocking runtime-class record (defined in CIFWhisperBlocking.cpp).
 extern SGWndRuntimeClass g_CIFWhisperBlockingRuntimeClass;

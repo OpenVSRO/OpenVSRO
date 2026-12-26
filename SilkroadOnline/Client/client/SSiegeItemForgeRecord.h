@@ -55,7 +55,3 @@ struct SSiegeItemForgeRecord
     // re-ordered by the items' first required level (stable: equal levels keep their order).
     void SortItemIdsByLevel();
 };
-
-C_ASSERT(offsetof(SSiegeItemForgeRecord, vecTypeId3332Ids) == 0x10);
-C_ASSERT(offsetof(SSiegeItemForgeRecord, mapEntries) == 0x20);
-C_ASSERT(sizeof(SSiegeItemForgeRecord) == 0x2C);

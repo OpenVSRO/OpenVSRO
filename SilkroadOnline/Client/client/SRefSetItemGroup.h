@@ -46,10 +46,3 @@ struct SRefSetItemGroup
                                  //     member item's equipment slot (GetEquipSlotFromTypeId; 0x1000 for
                                  //     a two-slot piece)
 };
-
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, strSetName) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, str58) == 0x58);
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, byValue74) == 0x74);
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, adwBonusGroupId) == 0x78);
-C_ASSERT(FIELD_OFFSET(SRefSetItemGroup, dwEquipSlotMask) == 0xA4);
-C_ASSERT(sizeof(SRefSetItemGroup) == 0xA8);

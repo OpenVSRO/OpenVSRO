@@ -2,9 +2,7 @@
 
 #include <string.h>
 
-LPFN_ACCEPTEX g_pfnAcceptEx = NULL;
-LPFN_GETACCEPTEXSOCKADDRS g_pfnGetAcceptExSockaddrs = NULL;
-LPFN_TRANSMITFILE g_pfnTransmitFile = NULL;
+
 
 BOOL CSockSystem::Startup(BYTE bLow, BYTE bHigh)
 {
@@ -22,88 +20,6 @@ BOOL CSockSystem::Startup(BYTE bLow, BYTE bHigh)
         WSACleanup();
     }
     return FALSE;
-}
-
-BOOL CSockSystem::Initialize(BYTE bLow, BYTE bHigh)
-{
-    if (!Startup(bLow, bHigh))
-        return FALSE;
-    return Winsock_LoadAcceptExFuncs();
-}
-
-BOOL Winsock_LoadAcceptExFuncs()
-{
-    SOCKET s = socket(AF_INET, SOCK_STREAM, 0);
-    if (s == INVALID_SOCKET)
-        return FALSE;
-    DWORD cbBytes = 0;
-    HMODULE hModule = NULL;
-
-    GUID guidAcceptEx = WSAID_ACCEPTEX;
-    if (WSAIoctl(s, SIO_GET_EXTENSION_FUNCTION_POINTER, &guidAcceptEx, sizeof(GUID),
-                 &g_pfnAcceptEx, 4, &cbBytes, NULL, NULL) == SOCKET_ERROR)
-    {
-        hModule = LoadLibraryA("mswsock.dll");
-        if (!hModule)
-            goto failed;
-        g_pfnAcceptEx = (LPFN_ACCEPTEX)GetProcAddress(hModule, "AcceptEx");
-        if (!g_pfnAcceptEx)
-            goto failed;
-    }
-
-    {
-        GUID guidSockaddrs = WSAID_GETACCEPTEXSOCKADDRS;
-        if (WSAIoctl(s, SIO_GET_EXTENSION_FUNCTION_POINTER, &guidSockaddrs, sizeof(GUID),
-                     &g_pfnGetAcceptExSockaddrs, 4, &cbBytes, NULL, NULL) == SOCKET_ERROR)
-        {
-            if (!hModule)
-                hModule = LoadLibraryA("mswsock.dll");
-            if (!hModule)
-                goto failed;
-            g_pfnGetAcceptExSockaddrs = (LPFN_GETACCEPTEXSOCKADDRS)GetProcAddress(
-                hModule, "GetAcceptExSockaddrs");
-            if (!g_pfnGetAcceptExSockaddrs)
-                goto failed;
-        }
-    }
-
-    {
-        GUID guidTransmitFile = WSAID_TRANSMITFILE;
-        if (WSAIoctl(s, SIO_GET_EXTENSION_FUNCTION_POINTER, &guidTransmitFile, sizeof(GUID),
-                     &g_pfnTransmitFile, 4, &cbBytes, NULL, NULL) == SOCKET_ERROR)
-        {
-            if (!hModule)
-                hModule = LoadLibraryA("mswsock.dll");
-            if (!hModule)
-                goto failed;
-            g_pfnTransmitFile = (LPFN_TRANSMITFILE)GetProcAddress(hModule, "TransmitFile");
-            if (!g_pfnTransmitFile)
-                goto failed;
-        }
-    }
-
-    // mswsock.dll (when it was loaded) stays loaded: the function pointers point into it.
-    closesocket(s);
-    return TRUE;
-
-failed:
-    WSAGetLastError();
-    closesocket(s);
-    return FALSE;
-}
-
-int OS_IsNotWinNT()
-{
-    OSVERSIONINFOEXA vi;
-    memset(&vi, 0, sizeof(vi));
-    vi.dwOSVersionInfoSize = sizeof(OSVERSIONINFOEXA);
-    if (!GetVersionExA((LPOSVERSIONINFOA)&vi))
-    {
-        vi.dwOSVersionInfoSize = sizeof(OSVERSIONINFOA);
-        if (!GetVersionExA((LPOSVERSIONINFOA)&vi))
-            return -1;
-    }
-    return vi.dwPlatformId != VER_PLATFORM_WIN32_NT;
 }
 
 ULONG ResolveHostIPv4(const char* pszHost)

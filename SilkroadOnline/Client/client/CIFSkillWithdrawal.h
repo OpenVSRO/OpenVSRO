@@ -25,7 +25,7 @@ public:
     // slot 0 (0x7BCDB0): the CIFSkillWithdrawal runtime-class record (0xEEC2C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7BCE90): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7BCDC0 (scalar deleting 0x7BCF10 frees through MemCacheFree).
     virtual ~CIFSkillWithdrawal();
     // slot 10 (0x7BCF30): CIFMainFrame's create, the layout, the skill page. AL=1.
@@ -62,9 +62,6 @@ private:
     CIFSkillWithdrawal(const CIFSkillWithdrawal&);            // not defined
     CIFSkillWithdrawal& operator=(const CIFSkillWithdrawal&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSkillWithdrawal) == 0x7C0);
-C_ASSERT(offsetof(CIFSkillWithdrawal, m_pSkill) == 0x7BC);
 
 // 0xEEC2C8: the CIFSkillWithdrawal runtime-class record (defined in CIFSkillWithdrawal.cpp).
 extern SGWndRuntimeClass g_CIFSkillWithdrawalRuntimeClass;

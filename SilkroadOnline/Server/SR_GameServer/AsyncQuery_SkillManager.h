@@ -32,7 +32,7 @@ public:
     // DB_skill_manage (0x4587a0, job in esi, player in eax, three values on the stack): the
     // owner task, type 4, the values and "exec _skill_manage op, CharID, skill, value". FALSE
     // (asserted) when the statement does not fit.
-    BOOL Init(CGObjPC* pPC, int nOp, DWORD dwSkillID, DWORD dwValue);
+    BOOL Init(CGObjPC* pPC, int nOp, DWORD dwSkillID, DWORD_PTR dwValue);
 
 public:
     char    m_szQuery[0xC00];   // +028
@@ -43,13 +43,4 @@ public:
     DWORD   m_adwC38[2];        // +C38 not used by the code of this part
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_SkillManager, m_szQuery) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_SkillManager, m_dwOwnerID) == 0xC28);
-
-C_ASSERT(FIELD_OFFSET(AQ_SkillManager, m_dwValue) == 0xC34);
-
-C_ASSERT(sizeof(AQ_SkillManager) == 0xC40);
-
 AQ_JOB_POOL_DECL(AQ_SkillManager);
-

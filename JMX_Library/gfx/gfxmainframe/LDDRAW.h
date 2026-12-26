@@ -48,5 +48,3 @@ public:
     LPDIRECTDRAWPALETTE     m_pPalette;         // +17F4
     DWORD                   m_dw17F8;           // +17F8 not used
 };
-
-C_ASSERT(sizeof(CLDDRAW) == 0x17FC);

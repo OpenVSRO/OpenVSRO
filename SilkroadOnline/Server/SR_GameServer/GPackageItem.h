@@ -31,10 +31,6 @@ struct AI_SPAWN_ENTRY
     BOOL InitSnowman(float fWeight);  // 0x615B20
 };
 
-C_ASSERT(FIELD_OFFSET(AI_SPAWN_ENTRY, wFixedDamage) == 0x1C);
-
-C_ASSERT(FIELD_OFFSET(AI_SPAWN_ENTRY, dw20) == 0x20);
-
 class CManager_D6A9B4
 {
 public:
@@ -78,8 +74,6 @@ public:
 public:
     std::vector<AI_SPAWN_ENTRY*>    m_vecEntry;             // +00
 };
-
-C_ASSERT(sizeof(CManager_D6A9B4) == 0x10);
 
 // Manager_D6A9B0.h: the manager 0xD6A9B0 (g_pManager_D6A9B0, GameExtern.h; the object 0xD155E8):
 // a std::map whose keys go to every player that enters the world. Its name is not known; the
@@ -152,9 +146,6 @@ public:
     std::vector<CGItem*>    m_vecItems;     // +2C
 };
 
-C_ASSERT(FIELD_OFFSET(CGPackageItem, m_vecItems) == 0x2C);
-C_ASSERT(sizeof(CGPackageItem) == 0x3C);
-
 // ---------------------------------------------------------------------------------------------
 // CGShopAppGroup (vftable 0xB02A34, 2 slots, 0x34 bytes; ctor 0x616C40 __stdcall, dtor
 // 0x616CA0, deleting slot 1 0x616CF0 and slot 0 0x616BE0 of chunks 78 / 108): the game
@@ -186,9 +177,6 @@ public:
 public:
     CGObjNPCNPC*    m_pNPC;         // +30 the shop NPC (CGObjNPCNPC::InitShop)
 };
-
-C_ASSERT(FIELD_OFFSET(CGShopAppGroup, m_pNPC) == 0x30);
-C_ASSERT(sizeof(CGShopAppGroup) == 0x34);
 
 // ---------------------------------------------------------------------------------------------
 // CGShop (vftable 0xB02A18, 6 slots, 0x10 bytes; ctor 0x616E80 __stdcall and destructor
@@ -291,5 +279,3 @@ public:
     // the storage or its stack shrinks. Former placeholder SilkmallChild_SellItem.
     WORD SellItem(CGStorage* pStorage, CGObjPC* pPC, STORAGE_UPDATE* pUpdate); // 0x6194E0
 };
-
-C_ASSERT(sizeof(CGShop) == 0x10);

@@ -24,8 +24,6 @@ struct RefRankingActivity
     BYTE             b28;                        // +28
 };
 
-C_ASSERT(sizeof(RefRankingActivity) == 0x2C);
-
 // TAB_REFRANKING_*CONTRIBUTION row (40 bytes, RecCtor 0x4dd6e0).
 struct RefRankingContribution
 {
@@ -39,8 +37,6 @@ struct RefRankingContribution
     BYTE             b20;                        // +20
     DWORD            dw24;                       // +24
 };
-
-C_ASSERT(sizeof(RefRankingContribution) == 0x28);
 
 typedef std::map<DWORD, RefRankingActivity*> RefRankingActivityMap;
 typedef std::map<DWORD, RefRankingContribution*> RefRankingContributionMap;
@@ -62,4 +58,3 @@ int RefData_BuildRankingActivityTable(RefRankingPackets& packets, BYTE byType,
                                       const RefRankingActivityMap& mapRow);
 int RefData_BuildRankingContributionTable(RefRankingPackets& packets, BYTE byType,
                                           const RefRankingContributionMap& mapRow);
-

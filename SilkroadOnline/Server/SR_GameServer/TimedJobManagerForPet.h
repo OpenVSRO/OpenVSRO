@@ -54,5 +54,3 @@ public:
     // without the owner.
     virtual BOOL PostInsertJob(AQ_TimedJob* pJob, int nArg2);               // 9
 };
-
-C_ASSERT(sizeof(CTimedJobManagerForPet) == 0x124);

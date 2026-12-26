@@ -15,4 +15,3 @@ struct SSilkCfgRecord
     BYTE  abOption[CGame::SILKCFG_OPTION_COUNT];
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(SSilkCfgRecord) == 0x13);

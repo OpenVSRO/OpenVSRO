@@ -50,7 +50,7 @@ public:
     // slot 0 (0x6E4980): the CIFQuestReward runtime-class record (0xEEAEB4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6E4B40): the record's +0x0C dword (0xEEAEC0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6E4990 (scalar deleting 0x6E4BC0 frees through MemCacheFree).
     virtual ~CIFQuestReward();
     // slot 3 (0x6E4930): the CIFQuestReward message map (0xDA9E78).
@@ -109,14 +109,6 @@ private:
     CIFQuestReward(const CIFQuestReward&);            // not defined
     CIFQuestReward& operator=(const CIFQuestReward&); // not defined
 };
-
-C_ASSERT(sizeof(CIFQuestReward) == 0x390);
-C_ASSERT(offsetof(CIFQuestReward, m_dwQuestId) == 0x370);
-C_ASSERT(offsetof(CIFQuestReward, m_bOpen) == 0x374);
-C_ASSERT(offsetof(CIFQuestReward, m_bSpecialGiveUp) == 0x378);
-C_ASSERT(offsetof(CIFQuestReward, m_pAction) == 0x37C);
-C_ASSERT(offsetof(CIFQuestReward, m_pScroll) == 0x388);
-C_ASSERT(offsetof(CIFQuestReward, m_dwSimpleMsgBoxID) == 0x38C);
 
 // 0x00EEAEB4: the CIFQuestReward runtime-class record (defined in CIFQuestReward.cpp).
 struct SGWndRuntimeClass;

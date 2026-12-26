@@ -19,8 +19,8 @@ SGWndRuntimeClass g_CIFActionRuntimeClass("CIFAction", CIFAction::CreateObject, 
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifaction.txt";
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFAction.cpp";
+    const char* const s_szCIFActionLayout     = "resinfo\\ifaction.txt";
+    const char* const s_szCIFActionSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFAction.cpp";
 
     // The four slot groups: their size and first control id; the slots' help kind is 100 + group.
     const int   s_anSlotTabSize[CIFAction::SLOT_TAB_COUNT]     = { 18, 8, 8, 18 };
@@ -89,9 +89,9 @@ void* CIFAction::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6A4F80): the dword at record+0x0C (0xEEA728).
-int CIFAction::GetClassMetadataValue()
+INT_PTR CIFAction::GetClassMetadataValue()
 {
-    return (int)g_CIFActionRuntimeClass.pParent;
+    return (INT_PTR)g_CIFActionRuntimeClass.pParent;
 }
 
 // slot 5 (0x6A2BA0)
@@ -109,7 +109,7 @@ void CIFAction::OnTimer(DWORD dwTimerId)
 // slot 10 (0x6A4870)
 char CIFAction::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFActionLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     for ( int nTab = 0; nTab < SLOT_TAB_COUNT; ++nTab )
@@ -137,7 +137,7 @@ char CIFAction::OnCreate(int /*nParam*/)
             continue;
         if ( pRecord->dwSlotTab >= 1 && pRecord->dwSlotTab <= SLOT_TAB_COUNT )
             pSlot = m_appSlotTabs[pRecord->dwSlotTab - 1][pRecord->dwSlotIndex];
-        else if ( !BSAssertDialog(198, s_szSourceFile, "Slot Overflow") )
+        else if ( !BSAssertDialog(198, s_szCIFActionSourceFile, "Slot Overflow") )
             __debugbreak();     // the original goes on with the previous slot
         pSlot->SetPrimaryTextureName(pRecord->strIconPath, 0, 0);
         if ( pRecord->dwID == ACTION_NO_TOOLTIP )
@@ -203,7 +203,7 @@ void CIFAction::SetActionIcon(int nIcon)
         break;
     case ICON_RUN:
         if ( m_mapCommandID_WndPtr.find(ACTION_RUN_WALK) == m_mapCommandID_WndPtr.end()
-          && !BSAssertDialog(351, s_szSourceFile, "itWnd != m_mapCommandID_WndPtr.end()") )
+          && !BSAssertDialog(351, s_szCIFActionSourceFile, "itWnd != m_mapCommandID_WndPtr.end()") )
             __debugbreak();
         ShowActionIcon(ACTION_RUN_WALK, "icon\\action\\icon_cha_run.ddj", L"UIIT_CTL_RUN");
         break;

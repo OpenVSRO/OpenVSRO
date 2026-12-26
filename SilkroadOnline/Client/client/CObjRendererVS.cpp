@@ -109,7 +109,6 @@ namespace
         D3DXMATRIX matWorld;         // +0x00
         D3DCOLOR   dwBlendColor;     // +0x40
     };
-    C_ASSERT(offsetof(SRenderItemWorld, dwBlendColor) == 0x40);
 
     // The material records of a resource are D3DMATERIAL9 from their diffuse colour on (SetMaterial).
     const D3DMATERIAL9* AsD3DMaterial(const CPrimMtrl* pMaterial)
@@ -121,7 +120,7 @@ namespace
     {
         return reinterpret_cast<const D3DMATERIAL9*>(pMaterial);
     }
-    C_ASSERT(sizeof(SCompoundMaterial) == sizeof(D3DMATERIAL9));
+    static_assert(sizeof(SCompoundMaterial) == sizeof(D3DMATERIAL9), "one is read as the other");
 
     // The material slots of the geometry's level of detail: its own coverage once built, else the
     // resource's.

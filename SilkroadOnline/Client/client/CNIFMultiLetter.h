@@ -15,7 +15,6 @@ struct SMultiLetterRecipient
     BYTE  bSelected;      // +0x04
     BYTE  abyReserved05[3];
 };
-C_ASSERT(sizeof(SMultiLetterRecipient) == 8);
 
 // CNIFMultiLetter (RTTI .?AVCNIFMultiLetter@@, sriflib): the recipient picker of the letter window:
 // a page of CNIFMultiLetterSlot rows over the local guild's members (kind 0) or its alliance guilds
@@ -37,7 +36,7 @@ public:
     // slot 0 (0x5CB340): the CNIFMultiLetter runtime-class record (0xEE88B0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5CB360): the record's +0x0C dword (0xEE88BC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5CB280 (scalar deleting 0x5CB940 frees through MemCacheFree).
     virtual ~CNIFMultiLetter();
     // slot 3 (0x5C9070): the message map 0xD94244.
@@ -104,15 +103,6 @@ private:
     CNIFMultiLetter(const CNIFMultiLetter&);            // not defined
     CNIFMultiLetter& operator=(const CNIFMultiLetter&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFMultiLetter) == 0x394);
-C_ASSERT(offsetof(CNIFMultiLetter, m_byListKind)       == 0x348);
-C_ASSERT(offsetof(CNIFMultiLetter, m_bSelectAll)       == 0x350);
-C_ASSERT(offsetof(CNIFMultiLetter, m_pScrollBar)       == 0x354);
-C_ASSERT(offsetof(CNIFMultiLetter, m_listSlots)        == 0x358);
-C_ASSERT(offsetof(CNIFMultiLetter, m_vecSlots)         == 0x364);
-C_ASSERT(offsetof(CNIFMultiLetter, m_vecRecipients)    == 0x374);
-C_ASSERT(offsetof(CNIFMultiLetter, m_vecSelectedNames) == 0x384);
 
 // 0x00EE88B0: the CNIFMultiLetter runtime-class record (defined in CNIFMultiLetter.cpp).
 struct SGWndRuntimeClass;

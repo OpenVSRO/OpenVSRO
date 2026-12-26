@@ -73,15 +73,15 @@ void* CWRainWaveSplash::GetClassMetadataAddress()
 }
 
 // 0xA44D80 (slot 1)
-int CWRainWaveSplash::GetClassMetadataValue()
+INT_PTR CWRainWaveSplash::GetClassMetadataValue()
 {
-    return (int)g_CWRainWaveSplashRuntimeClass.pParent;
+    return (INT_PTR)g_CWRainWaveSplashRuntimeClass.pParent;
 }
 
 // 0xA44820 (slot 7)
 void CWRainWaveSplash::OnCreate(void* pCreateParam)
 {
-    m_dwStartDelay = (DWORD)pCreateParam;   // the delay in ms travels in the pointer-sized creation parameter
+    m_dwStartDelay = (DWORD)(DWORD_PTR)pCreateParam;   // the delay in ms travels in the pointer-sized creation parameter
     m_bStarted     = 0;
 }
 

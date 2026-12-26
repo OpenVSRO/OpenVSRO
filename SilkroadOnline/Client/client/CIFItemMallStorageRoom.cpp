@@ -21,7 +21,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifitemmallstorageroom.txt";
+    const char* const s_szCIFItemMallStorageRoomLayout        = "resinfo\\ifitemmallstorageroom.txt";
     const char* const s_szExpandIcon    = "interface\\mall\\mall_store_icon.ddj";
     const char* const s_szExpandIconOff = "interface\\mall\\mall_store_icon_disable.ddj";
 
@@ -81,9 +81,9 @@ void* CIFItemMallStorageRoom::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7D30F0): the dword at record+0x0C (0xEEC534).
-int CIFItemMallStorageRoom::GetClassMetadataValue()
+INT_PTR CIFItemMallStorageRoom::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallStorageRoomRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallStorageRoomRuntimeClass.pParent;
 }
 
 // slot 3 (0x7D3000)
@@ -95,7 +95,7 @@ void* CIFItemMallStorageRoom::GetSharedDispatchMetadata()
 // slot 10 (0x7D3210): CIFWnd's OnCreate is not called.
 char CIFItemMallStorageRoom::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFItemMallStorageRoomLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("ExpandStorageRoom"), this);
 

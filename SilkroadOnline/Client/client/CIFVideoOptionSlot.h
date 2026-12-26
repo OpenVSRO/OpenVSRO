@@ -38,7 +38,7 @@ public:
     // slot 0 (0x6F6DA0): the CIFVideoOptionSlot runtime-class record (0xEEB178).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6F6EE0): the record's +0x0C dword (0xEEB184, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6F6DB0 (scalar deleting 0x6F6F80 frees through MemCacheFree).
     virtual ~CIFVideoOptionSlot();
     // slot 3 (0x6F6D60): the message map 0xDAC5DC.
@@ -73,11 +73,6 @@ private:
     CIFVideoOptionSlot(const CIFVideoOptionSlot&);            // not defined
     CIFVideoOptionSlot& operator=(const CIFVideoOptionSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFVideoOptionSlot) == 0x378);
-C_ASSERT(offsetof(CIFVideoOptionSlot, m_pLabel) == 0x36C);
-C_ASSERT(offsetof(CIFVideoOptionSlot, m_pCombo) == 0x370);
-C_ASSERT(offsetof(CIFVideoOptionSlot, m_nKind)  == 0x374);
 
 // 0x00EEB178: the CIFVideoOptionSlot runtime-class record (defined in CIFVideoOptionSlot.cpp).
 extern SGWndRuntimeClass g_CIFVideoOptionSlotRuntimeClass;

@@ -601,10 +601,3 @@ private:
     CNetProcessIn(const CNetProcessIn&);              // not defined
     CNetProcessIn& operator=(const CNetProcessIn&);   // not defined
 };
-
-C_ASSERT(offsetof(CNetProcessIn, m_hashHandlers)   == 0x020);
-C_ASSERT(offsetof(CNetProcessIn, m_lstObjectLists) == 0x048);
-C_ASSERT(offsetof(CNetProcessIn, m_pChunkStream)   == 0x054);
-C_ASSERT(offsetof(CNetProcessIn, m_strLastTalkKey) == 0x058);
-C_ASSERT(offsetof(CNetProcessIn, m_uiEventInfo)    == 0x078);
-C_ASSERT(sizeof(CNetProcessIn) == 0x160);

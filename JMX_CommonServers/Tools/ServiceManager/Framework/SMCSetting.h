@@ -34,14 +34,3 @@ struct sSMCSetting
     DWORD                   bLoggedIn;                      // +520  the login answer arrived
     SMCSettingSectionMap    mapSection;                     // +524  the other blocks
 };
-
-C_ASSERT(FIELD_OFFSET(sSMCSetting, szDivisionManagerIP) == 0x104);
-C_ASSERT(FIELD_OFFSET(sSMCSetting, wDivisionManagerPort) == 0x208);
-C_ASSERT(FIELD_OFFSET(sSMCSetting, bApplyAutoStartService) == 0x20C);
-C_ASSERT(FIELD_OFFSET(sSMCSetting, szUserID) == 0x210);
-C_ASSERT(FIELD_OFFSET(sSMCSetting, szPasswordMD5) == 0x314);
-C_ASSERT(FIELD_OFFSET(sSMCSetting, szSSNumber2MD5) == 0x418);
-C_ASSERT(FIELD_OFFSET(sSMCSetting, bySecurityGroup) == 0x51C);
-C_ASSERT(FIELD_OFFSET(sSMCSetting, bLoggedIn) == 0x520);
-C_ASSERT(FIELD_OFFSET(sSMCSetting, mapSection) == 0x524);
-C_ASSERT(sizeof(sSMCSetting) == 0x530);

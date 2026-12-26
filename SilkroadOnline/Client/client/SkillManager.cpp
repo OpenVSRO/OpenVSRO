@@ -18,7 +18,7 @@ SkillInstanceMap g_mapSkillInstances;
 
 namespace
 {
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\SkillManager.cpp";
+    const char* const s_szSkillManagerSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\SkillManager.cpp";
 
     // HandleSkillActionPacket: the type byte.
     enum
@@ -163,7 +163,7 @@ void HandleSkillActionPacket2(CMsgStreamBuffer* pMsg)
 // 0xA569B0
 void RegisterSkillInstance(DWORD dwInstanceId, CIDecoSkill* pDeco)
 {
-    if (IsSkillInstance(dwInstanceId, pDeco) && !BSAssertDialog(192, s_szSourceFile, "IsSkillInstance(dwInst,pObj) == FALSE"))
+    if (IsSkillInstance(dwInstanceId, pDeco) && !BSAssertDialog(192, s_szSkillManagerSourceFile, "IsSkillInstance(dwInst,pObj) == FALSE"))
         __debugbreak();
     g_mapSkillInstances[dwInstanceId] = pDeco;
 }

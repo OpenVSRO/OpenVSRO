@@ -3,7 +3,7 @@
 
 namespace
 {
-    const char kSourceFile[] = "D:\\Project\\SilkroadOnline\\TOOLS & PLUGINS\\SimpleViewer\\objengine\\TextureMgr.cpp";
+    const char kSTexDataSourceFile[] = "D:\\Project\\SilkroadOnline\\TOOLS & PLUGINS\\SimpleViewer\\objengine\\TextureMgr.cpp";
     const int kPageHeight = 512;   // HEIGHT_SIZE
 }
 
@@ -52,7 +52,7 @@ int STexData::AllocRegion(int nRows)
     // Without a run the strip fails with -1 (the original goes on with the end of the list).
     if ( itFind == Empties.end() )
     {
-        if ( !BSAssertDialog(57, kSourceFile, "itFind != Empties.end()") )
+        if ( !BSAssertDialog(57, kSTexDataSourceFile, "itFind != Empties.end()") )
             __debugbreak();
         --nUseCount;
         return -1;

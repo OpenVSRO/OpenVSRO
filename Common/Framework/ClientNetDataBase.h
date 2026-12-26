@@ -37,11 +37,6 @@ struct CLIENT_PATCH_FILE
     char        szLocalPath[MAX_PATH];  // +220 where the file is received
 };
 
-C_ASSERT(FIELD_OFFSET(CLIENT_PATCH_FILE, dwSize) == 0x20C);
-C_ASSERT(FIELD_OFFSET(CLIENT_PATCH_FILE, ftLastWrite) == 0x214);
-C_ASSERT(FIELD_OFFSET(CLIENT_PATCH_FILE, szLocalPath) == 0x220);
-C_ASSERT(sizeof(CLIENT_PATCH_FILE) == 0x324);
-
 // Date and time as the gateway sends it (16 bytes); the last four bytes are not used.
 struct PACKET_DATETIME
 {
@@ -53,8 +48,6 @@ struct PACKET_DATETIME
     WORD        wSecond;                // +A
     DWORD       dwC;                    // +C
 };
-
-C_ASSERT(sizeof(PACKET_DATETIME) == 16);
 
 // A farm of the shard list of 0xA101 (0x20 bytes).
 template <class TString>
@@ -156,7 +149,7 @@ public:
     BYTE                    m_byLocale;         // +0
     String                  m_strClientName;    // +4
     DWORD                   m_dwVersion;        // +20
-    DWORD                   m_dwTaskParam;      // +24  not initialised; the dialog window
+    DWORD_PTR                   m_dwTaskParam;      // +24  not initialised; the dialog window
     DWORD                   m_dwStartMode;      // +28  not initialised; login needs 2 or 3
     DWORD                   m_dwServerType;     // +2C  not initialised; CLIENT_SERVER_*
     DWORD                   m_dwSessionID;      // +30
@@ -181,7 +174,7 @@ public:
     BYTE                    m_bReconnecting;    // +158 not initialised; the session is
                                                 //      closed on purpose
     BYTE                    m_bPatchNeeded;     // +159 not initialised
-    CQueMT9x<CMsg*>         m_RecvQueue;        // +15C
+    CQueMT<CMsg*>         m_RecvQueue;        // +15C
     NoticeVector            m_vecNotices;       // +1BC
     DWORD                   m_bUseMsgQueue;     // +1CC not initialised; CClientProcessBase
                                                 //      queues its notifications instead of

@@ -118,26 +118,6 @@ private:
     CRTDunBlock(const CRTDunBlock&);
     CRTDunBlock& operator=(const CRTDunBlock&);
 };
-C_ASSERT(offsetof(CRTDunBlock, m_pOwner)           == 0x004);
-C_ASSERT(offsetof(CRTDunBlock, m_dwFlags)          == 0x014);
-C_ASSERT(offsetof(CRTDunBlock, m_strFile)          == 0x034);
-C_ASSERT(offsetof(CRTDunBlock, m_afBounds)         == 0x050);
-C_ASSERT(offsetof(CRTDunBlock, m_pFog)             == 0x070);
-C_ASSERT(offsetof(CRTDunBlock, m_Objects)          == 0x074);
-C_ASSERT(offsetof(CRTDunBlock, m_DynamicObjects)   == 0x084);
-C_ASSERT(offsetof(CRTDunBlock, m_nDynamicObjects)  == 0x094);
-C_ASSERT(offsetof(CRTDunBlock, m_Lights)           == 0x098);
-C_ASSERT(offsetof(CRTDunBlock, m_aLayers)          == 0x0A8);
-C_ASSERT(offsetof(CRTDunBlock, m_strRegionName)    == 0x0D8);
-C_ASSERT(offsetof(CRTDunBlock, m_pFogModel)        == 0x0F4);
-C_ASSERT(offsetof(CRTDunBlock, m_vMotionDirection) == 0x0FC);
-C_ASSERT(offsetof(CRTDunBlock, m_byMotionMode)     == 0x10C);
-C_ASSERT(offsetof(CRTDunBlock, m_vMotionStart)     == 0x110);
-C_ASSERT(offsetof(CRTDunBlock, m_dwMotionPeriod)   == 0x11C);
-C_ASSERT(offsetof(CRTDunBlock, m_nNameIndex)       == 0x12C);
-C_ASSERT(offsetof(CRTDunBlock, m_nWaterColor)        == 0x134);
-C_ASSERT(offsetof(CRTDunBlock, m_WaterVertices)   == 0x138);
-C_ASSERT(sizeof(CRTDunBlock) == 0x148);
 
 // 0x11140A0 ("S00007"): the pool CDungeonObj draws its blocks from (New = the factory 0xC20BF0).
 extern CMemPool<0x5330303030370000ui64, CRTDunBlock, 100, 1> g_dunBlockPool;

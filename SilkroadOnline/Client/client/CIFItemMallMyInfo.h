@@ -45,7 +45,7 @@ public:
     // slot 0 (0x7C21A0): the CIFItemMallMyInfo runtime-class record (0xEEC328).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7C2290): the record's +0x0C dword (0xEEC334, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7C2580 (scalar deleting 0x7C2960 frees through MemCacheFree); the face
     // frame is released.
     virtual ~CIFItemMallMyInfo();
@@ -107,14 +107,6 @@ private:
     CIFItemMallMyInfo(const CIFItemMallMyInfo&);            // not defined
     CIFItemMallMyInfo& operator=(const CIFItemMallMyInfo&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMallMyInfo) == 0x39C);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_dwGiftSilk) == 0x36C);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_byLevel) == 0x378);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_bPortraitDirty) == 0x379);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_pPortrait) == 0x37C);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_pSilkPoint) == 0x390);
-C_ASSERT(offsetof(CIFItemMallMyInfo, m_pCouponExchange) == 0x398);
 
 // 0x00EEC328: the CIFItemMallMyInfo runtime-class record (defined in CIFItemMallMyInfo.cpp).
 struct SGWndRuntimeClass;

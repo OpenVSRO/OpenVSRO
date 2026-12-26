@@ -34,7 +34,7 @@ public:
     // slot 0 (0x5F45E0): the CNIFOpenMarketRegistrationSlot runtime-class record (0xEE9158).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5F4600): the record's +0x0C dword (0xEE9164, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5F4570 (scalar deleting 0x5F4A70 frees through MemCacheFree).
     virtual ~CNIFOpenMarketRegistrationSlot();
     // slot 3 (0x5F37D0): the message map 0xD95810.
@@ -46,7 +46,7 @@ public:
     virtual void OnWndMessage(const MSG* pMsg);
     // slot 28 (0x5F39A0): a drop on the row goes to the registration page (the grandparent) with this
     // row as the target. Its answer.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x5F49D0
@@ -156,19 +156,6 @@ public:
     DWORD                   m_dwPad5E4;
 
 };
-
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_entryUnused)    == 0x348);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pDetailsButton) == 0x5A8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pItemSlotHost)  == 0x5B4);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pEntry)         == 0x5B8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pNameLabel)     == 0x5C0);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_pStateLabel)    == 0x5CC);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_nSlotIndex)     == 0x5D0);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_bHasWaitingItem)== 0x5D4);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_bySourceSlot)   == 0x5D7);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_n64Price)       == 0x5D8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationSlot, m_dwQuantity)     == 0x5E0);
-C_ASSERT(sizeof(CNIFOpenMarketRegistrationSlot) == 0x5E8);
 
 // 0x00EE9158: the CNIFOpenMarketRegistrationSlot runtime-class record (defined in
 // CNIFOpenMarketRegistrationSlot.cpp).

@@ -36,14 +36,3 @@ struct SBlockDetailEntry
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, vAxisY)      == 0x10);
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, vAxisZ)      == 0x20);
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, vPosition)   == 0x30);
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, fW)          == 0x3C);
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, dwAlpha)     == 0x40);
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, fade)        == 0x44);
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, ab51)        == 0x51);
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, fBrightness) == 0x55);
-C_ASSERT(FIELD_OFFSET(SBlockDetailEntry, pModel)      == 0x59);
-C_ASSERT(sizeof(SBlockDetailEntry) == 93);

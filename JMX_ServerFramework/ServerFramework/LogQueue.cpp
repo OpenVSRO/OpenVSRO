@@ -8,54 +8,26 @@
 #include "BSLib/BSDebug.h"
 #include "BSLib/thread/ThreadManager.h"
 #include "BSNet/Msg.h"
-#include "ServerFramework/GdiUtil.h"
 #include "Common/Framework/MassiveMsg.h"
 #include "ServerFramework/ServerApp.h"
 #include "ServerFramework/ServerConfig.h"
 #include "ServerFramework/ServerDataExtern.h"
 #include "ServerFramework/ServerFramework.h"
-#include "ServerFramework/ServerFrameWindow.h"
 #include "ServerFramework/ServerUiExtern.h"
 
-#include <commctrl.h>
 #include <strsafe.h>
 
 using namespace ServerFramework;
 
 // Level names by the high byte of the log flags (0x4F81C8).
 static const char* const s_apszLogLevel[4] = { "notify", "warnning", "fatal", "unknown" };
-#ifdef JMX_FRAMEWORK_2007
-// Console colours of the levels, the last for all higher ones (FarmManager 0x4CF7D8).
-static const WORD s_awConsoleColor[4] = { 0x7, 0xE, 0xC, 0xF };
-#else
-// Console colours of the levels, the last for all higher ones (0x4F8134).
-static const WORD s_awConsoleColor[5] = { 0x7, 0xE, 0xC, 0xF, 0x0 };
-#endif
-
 const char* LogLevel_ToString(DWORD dwFlags)
 {
     BYTE byLevel = HIBYTE(HIWORD(dwFlags));
-#ifdef JMX_FRAMEWORK_2007
-    // FarmManager 0x409220: higher levels are "unknown".
-    if (byLevel > 3)
-        byLevel = 3;
-    return s_apszLogLevel[byLevel];
-#elif defined(SR_GAMESERVER)
-    if (byLevel <= 3)
-        return s_apszLogLevel[byLevel];
-    // 0x9375CC reads slot 4 of the table at 0xC63C00 for every higher level.
-    return NULL;
-#else
     return byLevel <= 3 ? s_apszLogLevel[byLevel] : "";
-#endif
 }
 
-#ifdef JMX_FRAMEWORK_2007
-// FarmManager 0x40a630: a 0x2800-byte buffer.
-#define LOG_PRINTF_BUFFER_SIZE 0x2800
-#else
 #define LOG_PRINTF_BUFFER_SIZE 0x2000
-#endif
 
 int LogPrintf(DWORD dwFlags, const char* pszFormat, ...)
 {
@@ -94,6 +66,32 @@ int LogPrintf(DWORD dwFlags, const char* pszFormat, ...)
     return TRUE;
 }
 
+HMODULE LoadServerDll(const char* pszDll)
+{
+    HMODULE hModule = LoadLibraryA(pszDll);
+    if (hModule)
+        return hModule;
+    DWORD dwError = GetLastError();
+    if (dwError == ERROR_BAD_EXE_FORMAT)
+    {
+        LogPrintf(0x2000000,
+                  "%s cannot be loaded: it is not a 64-bit DLL. "
+                  "The server needs a 64-bit version of it.",
+                  pszDll);
+    }
+    else if (dwError == ERROR_MOD_NOT_FOUND)
+    {
+        LogPrintf(0x2000000, "%s cannot be loaded: the file, or a DLL it needs, is missing.",
+                  pszDll);
+    }
+    else
+    {
+        LogPrintf(0x2000000, "%s cannot be loaded: error %u", pszDll, dwError);
+    }
+    SetLastError(dwError);
+    return NULL;
+}
+
 void LogQueue_PostToIOCP(CMsg* pMsg)
 {
     if (!PostQueuedCompletionStatus(g_hServerIOCP, 4, 1, &pMsg->m_Overlapped))
@@ -102,35 +100,8 @@ void LogQueue_PostToIOCP(CMsg* pMsg)
 
 void __cdecl CServerApp::LogMsgPoolEntry(DWORD dwOpcode, DWORD dwCount)
 {
-#ifdef JMX_FRAMEWORK_2011
     // Upper-case hex in the 2011 framework (Agent, Global, SM, GS 0x935720).
     LogPrintf(0x2000001, "[MsgID: 0x%X >> Count: %d]", dwOpcode, dwCount);
-#else
-    LogPrintf(0x2000001, "[MsgID: 0x%x >> Count: %d]", dwOpcode, dwCount);
-#endif
-}
-
-int __cdecl Console_WriteLogLine(DWORD dwFlags, const char* pszText)
-{
-    BYTE byLevel = HIBYTE(HIWORD(dwFlags));
-#ifdef JMX_FRAMEWORK_2007
-    // FarmManager 0x43f360
-    if (byLevel >= 3)
-        byLevel = 3;
-#else
-    if (byLevel >= 4)
-        byLevel = 4;
-#endif
-    SetConsoleTextAttribute(g_hServerConsole, s_awConsoleColor[byLevel]);
-    DWORD dwWritten;
-    WriteConsoleA(g_hServerConsole, "[", 1, &dwWritten, NULL);
-    const char* pszLevel = LogLevel_ToString(dwFlags);
-    if (pszLevel)
-        WriteConsoleA(g_hServerConsole, pszLevel, (DWORD)strlen(pszLevel), &dwWritten, NULL);
-    WriteConsoleA(g_hServerConsole, "] ", 2, &dwWritten, NULL);
-    WriteConsoleA(g_hServerConsole, pszText, (DWORD)strlen(pszText), &dwWritten, NULL);
-    WriteConsoleA(g_hServerConsole, "\n", 1, &dwWritten, NULL);
-    return 0;
 }
 
 void CServerApp::WriteStartupErrorFile(const char* pszModule, const char* pszFormat, ...)
@@ -164,6 +135,25 @@ void CServerApp::WriteStartupErrorFile(const char* pszModule, const char* pszFor
     }
 }
 
+FILE* ReportLog_Create(char* pszFile)
+{
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    if (StringCchPrintfA(pszFile, MAX_PATH, "%s\\ReportLog_[%s][%04d-%02d-%02d %02d-%02d-%02d].txt",
+                         g_ServerGlobals.szModuleDir, g_ServerGlobals.szServiceName, st.wYear,
+                         st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond))
+    {
+        BSAssertFail();
+    }
+    FILE* pFile;
+    if (fopen_s(&pFile, pszFile, "w"))
+    {
+        BSAssertFail();
+        return NULL;
+    }
+    return pFile;
+}
+
 void FatalLog_AppendLine(const char* pszText)
 {
     SYSTEMTIME st;
@@ -177,20 +167,14 @@ void FatalLog_AppendLine(const char* pszText)
     FILE* pFile;
     if (!fopen_s(&pFile, szFile, "a"))
     {
-#ifdef JMX_FRAMEWORK_2011
         // AgentServer 0x430570: the module name in brackets before the text.
         fprintf(pFile, "%04d-%02d-%02d\t%02d:%02d:%02d\t[%s]\t%s\n", st.wYear, st.wMonth,
                 st.wDay, st.wHour, st.wMinute, st.wSecond, g_ServerGlobals.szServiceName,
                 pszText);
-#else
-        fprintf(pFile, "%04d-%02d-%02d\t%02d:%02d:%02d\t%s\n", st.wYear, st.wMonth, st.wDay,
-                st.wHour, st.wMinute, st.wSecond, pszText);
-#endif
         fclose(pFile);
     }
 }
 
-#ifdef JMX_FRAMEWORK_2011
 // AgentServer 0x42b800
 bool LogFile_AppendTimestampedLine(const char* pszPath, const char* pszFormat, ...)
 {
@@ -220,4 +204,3 @@ bool LogFile_AppendTimestampedLine(const char* pszPath, const char* pszFormat, .
     File_AppendString(szFile, szLine);
     return true;
 }
-#endif

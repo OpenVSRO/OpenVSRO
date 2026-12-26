@@ -7,6 +7,11 @@
 #include "ServerFramework/ServerApp.h"
 #include "ServerDataExtern.h"
 
+// The module this file is compiled for (targets.py module_fw).
+#ifndef SERVER_MODULE_NAME
+#define SERVER_MODULE_NAME "GatewayServer"
+#endif
+
 using ServerFramework::CMassiveMsg;
 
 int ServerName_CompareCertification()
@@ -193,8 +198,10 @@ bool CertArch_BuildServerNotifyTargets(CertContentList* pContent, CertDivisionLi
         g_mapCertShard.insert(std::make_pair((*it)->wID, *it));
     }
 
+#ifndef OPENVSRO_NO_UI
     if (IsWindow(g_hServerArchView))
         PostMessageA(g_hServerArchView, WM_SERVER_ARCH_LOADED, 0, 0);
+#endif
 
     ServerCordList lstCords;
     ServerCord_CollectForBody(g_pSelfBody->wID, &lstCords);

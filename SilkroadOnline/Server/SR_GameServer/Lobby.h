@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/BSDebug.h"
 #include "SR_GameServer/CmdSrcNet.h"
@@ -59,17 +59,6 @@ public:
     DWORD           m_dwPrepareTick;            // +150 GetTickCount of the 0x7802
     DWORD           m_dwLastTick;               // +154 GetTickCount of the last step
 };
-
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_dwRelayID) == 0x08);
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_Info) == 0x0C);
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_Info.dwClientID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_pPC) == 0x138);
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_pMsg) == 0x13C);
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_byMode) == 0x140);
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_nState) == 0x144);
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_dwPartyMatchingID) == 0x14C);
-C_ASSERT(FIELD_OFFSET(LobbyEntry, m_dwLastTick) == 0x154);
-C_ASSERT(sizeof(LobbyEntry) == 0x158);
 
 typedef stdext::hash_map<DWORD, LobbyEntry*> LobbyEntryMap;
 
@@ -136,10 +125,6 @@ public:
     DWORD           m_dw04;                     // +04 (the singleton base)
     LobbyEntryMap   m_mapEntry;                 // +08
 };
-
-C_ASSERT(FIELD_OFFSET(CLobby, m_dw04) == 0x04);
-C_ASSERT(FIELD_OFFSET(CLobby, m_mapEntry) == 0x08);
-C_ASSERT(sizeof(CLobby) == 0x30);
 
 // ---------------------------------------------------------------------------------------------
 // Provided by GS34 / GS36 (CGObjPC)

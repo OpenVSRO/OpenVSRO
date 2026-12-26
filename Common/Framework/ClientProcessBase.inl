@@ -55,7 +55,7 @@ BOOL CClientProcessBase<TDerived, TData>::Initialize(void* pOwner, void* pParam)
 }
 
 template <class TDerived, class TData>
-DWORD CClientProcessBase<TDerived, TData>::Run(volatile LONG* pbStop, int)
+DWORD CClientProcessBase<TDerived, TData>::Run(volatile LONG* pbStop, INT_PTR)
 {
     while (!*pbStop)
     {
@@ -85,8 +85,13 @@ void CClientProcessBase<TDerived, TData>::Notify(UINT uMsg, WPARAM wParam, LPARA
         return;
     }
     CMsg* pMsg = g_pClientNet->AllocMsg((WORD)(uMsg - WM_USER), FALSE);
-    pMsg->WriteBytes(&wParam, 4);
-    pMsg->WriteBytes(&lParam, 4);
+    // 4 bytes each for the reader of the queue. sro_client has the queue; the notifications with a
+    // pointer in lParam belong to the launcher's download, which has a window. Only
+    // CLIENT_WM_PEER_CHANGED could carry one here, and sro_client does not read it.
+    DWORD dwWParam = (DWORD)wParam;
+    DWORD dwLParam = (DWORD)lParam;
+    pMsg->WriteBytes(&dwWParam, 4);
+    pMsg->WriteBytes(&dwLParam, 4);
     g_pClientNetData->m_RecvQueue.Push(pMsg);
 }
 
@@ -328,7 +333,8 @@ void CClientProcessBase<TDerived, TData>::OnMsg_1005(CMsg* pMsg, ServerFramework
 {
     DWORD dwSessionID;
     IFile* pFile;
-    *pMsg >> dwSessionID >> pFile;
+    *pMsg >> dwSessionID;
+    pMsg->ReadPointer(pFile);   // from this process (CSession::PostEvent)
     if (!g_ClientNetShared.dwDownloading)
         return;
 

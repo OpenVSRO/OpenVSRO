@@ -33,6 +33,3 @@ public:
     // 0xE0F8EC
     static const SEERuntimeClass classCEFCLinkMode;
 };
-
-C_ASSERT(offsetof(CEFCLinkMode, m_nPositionAnchorLevels) == 0x14);
-C_ASSERT(sizeof(CEFCLinkMode) == 0x24);

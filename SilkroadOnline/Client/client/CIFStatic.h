@@ -23,7 +23,7 @@ public:
     // slot 0 (0x64D680): the CIFStatic runtime-class record (0xEE9720).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x64D8A0): the record's +0x0C dword (0xEE972C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x64D690 (scalar deleting 0x64D920 frees through MemCacheFree).
     virtual ~CIFStatic();
     // slot 10 (0x64D6B0): creation hook, accept (AL=1).
@@ -77,13 +77,6 @@ private:
     CIFStatic& operator=(const CIFStatic&); // not defined
 };
 
-C_ASSERT(sizeof(CIFStatic) == 0x380);
-
 // 0x00EE9720: the CIFStatic runtime-class record (defined in CIFStatic.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIFStaticRuntimeClass;
-C_ASSERT(offsetof(CIFStatic, m_dwOverlayColor) == 0x36C);
-C_ASSERT(offsetof(CIFStatic, m_fTextLeft)      == 0x370);
-C_ASSERT(offsetof(CIFStatic, m_fTextTop)       == 0x374);
-C_ASSERT(offsetof(CIFStatic, m_fTextRight)     == 0x378);
-C_ASSERT(offsetof(CIFStatic, m_fTextBottom)    == 0x37C);

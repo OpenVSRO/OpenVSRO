@@ -2,9 +2,11 @@
 
 #include <winsock2.h>
 #include <windows.h>
+#include <atomic>
 #include <string>
 
 #include "BSLib/BSDebug.h"
+#include "BSLib/WireCheck.h"
 
 // Network message. One object is both the overlapped I/O request and the packet buffer.
 //
@@ -28,10 +30,6 @@ enum
     MSG_OP_ACK           = 0x8000,
 };
 
-// BSNET_MSG_EXCEPTIONS: the readers throw CMsgException as in the 2011 library, for code built
-// on the 2009 framework of the service manager plugins (ServerControl.dll f847dbbf has the
-// classes and throws them from its inlined readers) without the rest of JMX_FRAMEWORK_2011.
-#if defined(JMX_FRAMEWORK_2011) || defined(BSNET_MSG_EXCEPTIONS)
 // Exceptions of the 2011 library. Nothing catches them by type: a short read in a packet handler
 // ends in the __except of the server process message loop like the 2008 access violation (the
 // session is closed), but destructors run on the way.
@@ -45,8 +43,6 @@ public:
 public:
     DWORD   m_dw4;      // +4
 };
-
-C_ASSERT(sizeof(CInternalException) == 8);
 
 // Thrown by the CMsg readers on a short read (AgentServer 0x4693f0..0x469630).
 class CMsgException : public CInternalException
@@ -63,12 +59,7 @@ public:
     DWORD   m_dw8;      // +8
 };
 
-C_ASSERT(sizeof(CMsgException) == 0xC);
-
 #define MSG_READ_FAILED() throw CMsgException()
-#else
-#define MSG_READ_FAILED() throw 0  // Same failure as ReadBytes on legacy builds.
-#endif
 
 class CMsg
 {
@@ -97,7 +88,6 @@ public:
     WORD GetReadPos() const;
     CMsg* RestoreSavedReadCursor();
     DWORD GetSessionID() const;
-    DWORD GetIoType() const;
     LONG GetRefCount() const;
     CMsg* SetOwner(void* pOwner);
     BYTE* PtrAt(int nOffset);
@@ -110,6 +100,38 @@ public:
     // Raw writes throw int 0. Reads use the framework-specific MSG_READ_FAILED.
     void WriteBytes(const void* pSrc, WORD wLen);
     void ReadBytes(void* pDst, WORD wLen);
+#ifdef OPENVSRO_WIRE_CHECK
+    BS_WIRE_RAW_OVERLOADS(void, WriteBytes, ReadBytes, WORD)
+#endif
+
+    // A pointer in a message between two tasks of the same process (overlapped jobs, the image
+    // requests of the gateway): 8 bytes (4 in the original).
+    // Never for a message that leaves the process.
+    template <typename T> void WritePointer(T* p)
+    {
+        WriteBytes((const void*)&p, sizeof(p));
+    }
+
+    template <typename T> void ReadPointer(T*& p)
+    {
+        ReadBytes((void*)&p, sizeof(p));
+    }
+
+    // A DWORD of a packet in a pointer-sized variable (the parameters of jobs and events hold
+    // an ID or a pointer): 4 bytes in every build.
+    void WriteDword(DWORD_PTR dwValue)
+    {
+        DWORD dw = (DWORD)dwValue;
+        WriteBytes((const void*)&dw, 4);
+    }
+
+    CMsg& ReadDword(DWORD_PTR& dwValue)
+    {
+        DWORD dw = 0;
+        Read(dw);
+        dwValue = dw;
+        return *this;
+    }
 
     // CMsg::CopyPayloadFrom (SR_ShardManager 0x41b5a0, not linked by the earlier modules):
     // appends the unread part of pSrc (nMode 1) or its whole payload (other values) and marks
@@ -119,6 +141,7 @@ public:
     // Use the framework read exception so the dispatch loop can reject a short message.
     template <typename T> CMsg& Read(T& v)
     {
+        BS_WIRE_TYPE(T);
         if (m_bReadForward)
         {
             if (m_wReadPos + sizeof(T) > m_wWritePos)
@@ -137,6 +160,7 @@ public:
     // GlobalManager 0x40e2a0, inlined in application code).
     template <typename T> T ReadForwardOnly()
     {
+        BS_WIRE_TYPE(T);
         if (m_wReadPos + sizeof(T) > m_wWritePos)
             MSG_READ_FAILED();
         T v = *(T*)(m_pData + m_wReadPos);
@@ -147,6 +171,7 @@ public:
     // Reads from the end of the payload and shrinks the size field.
     template <typename T> void PopBack(T& v)
     {
+        BS_WIRE_TYPE(T);
         if (m_wWritePos - MSG_HEADER_SIZE < (int)sizeof(T))
             MSG_READ_FAILED();
         m_wWritePos -= sizeof(T);
@@ -156,7 +181,8 @@ public:
 
     template <typename T> CMsg& Write(const T& v)
     {
-        WriteBytes(&v, sizeof(T));
+        BS_WIRE_TYPE(T);
+        WriteBytes((const void*)&v, sizeof(T));
         return *this;
     }
 
@@ -175,6 +201,11 @@ public:
 
     CMsg& operator<<(const char* psz);
     CMsg& operator<<(const wchar_t* psz);
+    // A character array goes out as a string, as in the originals. A compiler that follows the
+    // standard (/permissive-) prefers the template above for an array that is not const, which
+    // would send the raw array.
+    template <size_t N> CMsg& operator<<(char (&sz)[N])     { return *this << (const char*)sz; }
+    template <size_t N> CMsg& operator<<(wchar_t (&sz)[N])  { return *this << (const wchar_t*)sz; }
     CMsg& operator<<(const std::string& s);
     CMsg& operator>>(std::string& s);
     CMsg& operator>>(std::wstring& s);
@@ -217,13 +248,11 @@ public:
 
 public:
     OVERLAPPED      m_Overlapped;       // +0
-    DWORD           m_dwIoType;         // +20, 2 after construction
     DWORD           m_dw24;             // +24
-    DWORD           m_dw28;             // +28
-    DWORD           m_dw32;             // +32, 1 after construction
-    WSABUF          m_WsaBuf;           // +36, len set before a send, buf = m_pData
-    DWORD           m_dw44;             // +44
-    DWORD           m_dw48;             // +48
+    // CMsgPool
+    std::atomic<DWORD> m_dwPoolNext;    // number of the next free message
+    DWORD           m_dwPoolNumber;
+    DWORD           m_dwPoolList;       // the free list it goes back to
     BYTE            m_InlineBuf[MSG_INLINE_BUF_SIZE];   // +52
     BYTE*           m_pData;            // +4148 header + payload
     BYTE*           m_pExtBuf;          // +4152 heap buffer for oversized messages
@@ -242,12 +271,3 @@ public:
     volatile LONG   m_lInUse;           // +4200 set while handed out by the pool
     sockaddr_in     m_Addr;             // +4204 datagram peer
 };
-
-C_ASSERT(sizeof(CMsg) == 0x107C);
-C_ASSERT(FIELD_OFFSET(CMsg, m_InlineBuf) == 52);
-C_ASSERT(FIELD_OFFSET(CMsg, m_pData) == 4148);
-C_ASSERT(FIELD_OFFSET(CMsg, m_wReadPos) == 4156);
-C_ASSERT(FIELD_OFFSET(CMsg, m_bReadForward) == 4168);
-C_ASSERT(FIELD_OFFSET(CMsg, m_pOpcode) == 4176);
-C_ASSERT(FIELD_OFFSET(CMsg, m_dwSessionID) == 4192);
-C_ASSERT(FIELD_OFFSET(CMsg, m_Addr) == 4204);

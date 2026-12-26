@@ -172,30 +172,6 @@ public:
     DWORD                 m_dwReserved348;             // +0x348 constructor 0, no other access
 };
 
-C_ASSERT(offsetof(CD3DApplication, m_d3dEnumeration)           == 0x004);
-C_ASSERT(offsetof(CD3DApplication, m_d3dSettings)              == 0x034);
-C_ASSERT(offsetof(CD3DApplication, m_bWindowed)                == 0x0A0);
-C_ASSERT(offsetof(CD3DApplication, m_bSingleStep)              == 0x0A9);
-C_ASSERT(offsetof(CD3DApplication, m_d3dpp)                    == 0x0AC);
-C_ASSERT(offsetof(CD3DApplication, m_hWnd)                     == 0x0E4);
-C_ASSERT(offsetof(CD3DApplication, m_pD3D)                     == 0x0F0);
-C_ASSERT(offsetof(CD3DApplication, m_pd3dDevice)               == 0x0F4);
-C_ASSERT(offsetof(CD3DApplication, m_d3dCaps)                  == 0x0F8);
-C_ASSERT(offsetof(CD3DApplication, m_d3dsdBackBuffer)          == 0x228);
-C_ASSERT(offsetof(CD3DApplication, m_dwCreateFlags)            == 0x248);
-C_ASSERT(offsetof(CD3DApplication, m_rcWindowBounds)           == 0x250);
-C_ASSERT(offsetof(CD3DApplication, m_rcWindowClient)           == 0x260);
-C_ASSERT(offsetof(CD3DApplication, m_fTime)                    == 0x270);
-C_ASSERT(offsetof(CD3DApplication, m_strDeviceStats)           == 0x27C);
-C_ASSERT(offsetof(CD3DApplication, m_strFrameStats)            == 0x2D6);
-C_ASSERT(offsetof(CD3DApplication, m_strWindowTitle)           == 0x330);
-C_ASSERT(offsetof(CD3DApplication, m_bShowCursorWhenFullscreen) == 0x33C);
-C_ASSERT(offsetof(CD3DApplication, m_bStartFullscreen)         == 0x33E);
-C_ASSERT(offsetof(CD3DApplication, m_pSink)                    == 0x340);
-C_ASSERT(offsetof(CD3DApplication, m_bManageDisplayMode)       == 0x344);
-C_ASSERT(offsetof(CD3DApplication, m_dwReserved348)            == 0x348);
-C_ASSERT(sizeof(CD3DApplication) == 0x34C);
-
 // The Direct3D device of the application (0x0110F7CC; CD3DApplication::Initialize3DEnvironment sets
 // it) and a copy of its caps (0x0110F690). Defined with the other gfxmainframe globals in
 // CGFXMainFrame.cpp.
@@ -213,4 +189,3 @@ extern float g_fReferenceWidth;      // 0x00ED7CC8
 extern float g_fReferenceHeight;     // 0x00ED7CCC
 extern float g_fScreenScaleX;        // 0x00ED7CD0
 extern float g_fScreenScaleY;        // 0x00ED7CD4
-

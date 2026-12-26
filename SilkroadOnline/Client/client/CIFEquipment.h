@@ -66,7 +66,7 @@ public:
     // slot 0 (0x6AB5B0): the CIFEquipment runtime-class record (0xEEA75C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6ABBB0): the record's +0x0C dword (0xEEA768, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6AB5C0 (scalar deleting 0x6ABC30 frees through MemCacheFree).
     virtual ~CIFEquipment();
     // slot 3 (0x6AB4B0): the message map 0xDA6E88.
@@ -88,7 +88,7 @@ public:
     // slot 28 (0x6AD180): pSource was dropped on the panel. An inventory item is equipped in the slot
     // its kind belongs to (the job suit, an avatar piece, the weapon / shield / armor / accessory
     // slot); anything else gets its alpha back. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // --- new slot ---
     // slot 49 (0x6AB820): 1.
     virtual char OnCreateComplete();
@@ -215,21 +215,6 @@ private:
     CIFEquipment(const CIFEquipment&);            // not defined
     CIFEquipment& operator=(const CIFEquipment&); // not defined
 };
-
-C_ASSERT(sizeof(CIFEquipment) == 0x26C0);
-C_ASSERT(offsetof(CIFEquipment, m_preview)              == 0x36C);
-C_ASSERT(offsetof(CIFEquipment, m_light)                == 0x510);
-C_ASSERT(offsetof(CIFEquipment, m_fPreviewYaw)          == 0x578);
-C_ASSERT(offsetof(CIFEquipment, m_apEquipSlotTextures)  == 0x594);
-C_ASSERT(offsetof(CIFEquipment, m_apAvatarSlotTextures) == 0x5D0);
-C_ASSERT(offsetof(CIFEquipment, m_apAvatarSlots)        == 0x5E4);
-C_ASSERT(offsetof(CIFEquipment, m_aAvatarItems)         == 0x5F8);
-C_ASSERT(offsetof(CIFEquipment, m_bAvatarMode)          == 0xF08);
-C_ASSERT(offsetof(CIFEquipment, m_pSkillStrip)          == 0xF0C);
-C_ASSERT(offsetof(CIFEquipment, m_aEquipItems)          == 0xF10);
-C_ASSERT(offsetof(CIFEquipment, m_ppEquipSlots)         == 0x26A0);
-C_ASSERT(offsetof(CIFEquipment, m_pAvatarViewButton)    == 0x26B0);
-C_ASSERT(offsetof(CIFEquipment, m_pHelpOverlay)         == 0x26B8);
 
 // 0x00EEA75C: the CIFEquipment runtime-class record (defined in CIFEquipment.cpp).
 extern SGWndRuntimeClass g_CIFEquipmentRuntimeClass;

@@ -48,13 +48,12 @@ BOOL CBase::IsKindOf(const CRuntimeClass* pClass) const
 }
 
 // ---------------------------------------------------------------------------------------------
-// CBase, CServiceObject, CServiceObjectSock
+// CBase, CServiceObject
 //
 // The abstract classes have no factory, and their records do not link to a base record.
 
 BS_IMPLEMENT_RUNTIME_CLASS(CBase, NULL, NULL, NULL)
 BS_IMPLEMENT_RUNTIME_CLASS(CServiceObject, NULL, NULL, NULL)
-BS_IMPLEMENT_RUNTIME_CLASS(CServiceObjectSock, NULL, NULL, NULL)
 
 CServiceObject::CServiceObject()
 {
@@ -75,17 +74,4 @@ BOOL CServiceObject::Initialize(void* pOwner, void* pParam)
 void* CServiceObject::GetOwner()
 {
     return m_pOwner;
-}
-
-CServiceObjectSock::CServiceObjectSock()
-{
-}
-
-CServiceObjectSock::~CServiceObjectSock()
-{
-}
-
-IQue<CMsg*>* CServiceObjectSock::GetSendQueue()
-{
-    return NULL;
 }

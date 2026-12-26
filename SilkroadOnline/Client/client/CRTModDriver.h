@@ -47,7 +47,7 @@ public:
     BOOL ActivateModSet(const LString& name, DWORD value);
 
     // 0xC47810: ask the FX source to create the program modifier, then ActivateModSet("!prog_modset",0).
-    BOOL ActivateProgramModSet(DWORD id, DWORD param);
+    BOOL ActivateProgramModSet(DWORD id, DWORD_PTR param);
 
     // 0xC465D0: if no palette owns `id` return FALSE; else, when the FX source removed it as a program
     // modifier return TRUE, otherwise unlink its set from m_activeSets and DeactivateModSet("!prog_modset").
@@ -109,14 +109,3 @@ public:
     CFxModManager*             m_pModSource;   // +0x2C  FX source (CCompoundObj+0xFC)
     CAniMixer*                 m_pAniMixer;    // +0x30  animation mixer (*(CCompoundObj+0xF8))
 };
-
-C_ASSERT(sizeof(CRTModDriver) == 0x34);
-C_ASSERT(offsetof(CRTModDriver, m_activeSets)  == 0x04);
-C_ASSERT(offsetof(CRTModDriver, m_aniSets)     == 0x10);
-C_ASSERT(offsetof(CRTModDriver, m_namedValues) == 0x20);
-C_ASSERT(offsetof(CRTModDriver, m_pModSource)  == 0x2C);
-C_ASSERT(offsetof(CRTModDriver, m_pAniMixer)   == 0x30);
-C_ASSERT(sizeof(LList<CRTModSet*>::Type)    == 12);
-C_ASSERT(sizeof(LVector<CRTModSet*>::Type)  == 16);
-C_ASSERT(sizeof(LMap<LString, DWORD>::Type) == 12);
-C_ASSERT(sizeof(LMap<LString, DWORD>::Type::value_type) == 32);   // 28 (LString) + 4 (DWORD)

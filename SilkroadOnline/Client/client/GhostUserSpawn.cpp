@@ -26,7 +26,7 @@
 
 namespace
 {
-    const char kSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NetProcessInObject.cpp";
+    const char kGhostUserSpawnSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NetProcessInObject.cpp";
 
     const WORD  MSG_SINGLE_SPAWN  = 0x3015;     // one spawn record + its spawn type
     const DWORD kFirstGhostGID    = 1000000;    // the ghosts take the first free GIDs from here
@@ -73,7 +73,7 @@ DWORD SelectRandomCharacterReference(BYTE byCountry)
         pIds = &g_GlobalDataManager.m_vecUsableCharacterObjEurope;    // inline accessor 0x8CB880
         break;
     default:
-        if ( !BSAssertDialog(467, kSourceFile, "NULL") )
+        if ( !BSAssertDialog(467, kGhostUserSpawnSourceFile, "NULL") )
             __debugbreak();
         return 0;
     }
@@ -109,7 +109,7 @@ void BuildEquipmentData(SGhostEquipment* pEquip, BYTE byCountry, DWORD dwGender,
         break;
     default:
         // The original goes on with the country prefix uninitialised.
-        if ( !BSAssertDialog(523, kSourceFile, "NULL") )
+        if ( !BSAssertDialog(523, kGhostUserSpawnSourceFile, "NULL") )
             __debugbreak();
         break;
     }
@@ -241,10 +241,10 @@ void SpawnGhostUsers(int nCount, float fRadius)
         const float fHeading = (float)((rand() % 360) * 0.01745329238474369);
 
         SGhostEquipment equipment;
-        if ( !BuildRandomCharacterEquipment(dwRefObjId, &equipment) && !BSAssertDialog(879, kSourceFile, "bOk") )
+        if ( !BuildRandomCharacterEquipment(dwRefObjId, &equipment) && !BSAssertDialog(879, kGhostUserSpawnSourceFile, "bOk") )
             __debugbreak();
         if ( equipment.vecEquipRefs.size() != equipment.vecOpLevels.size()
-             && !BSAssertDialog(482, kSourceFile, "EuqipRefs.size() == OpLevels.size()") )
+             && !BSAssertDialog(482, kGhostUserSpawnSourceFile, "EuqipRefs.size() == OpLevels.size()") )
             __debugbreak();
         const BYTE byEquipCount = (BYTE)equipment.vecEquipRefs.size();
 
@@ -324,11 +324,11 @@ void SpawnGhostUsers(int nCount, float fRadius)
         for ( int nBuff = 0; nBuff < byBuffCount; ++nBuff )
         {
             SSkillRecord* pSkillData = g_GlobalDataManager.FindSkillRecordByCodeName(astrBuffs[nBuff]);
-            if ( !pSkillData && !BSAssertDialog(997, kSourceFile, "pSkillData") )
+            if ( !pSkillData && !BSAssertDialog(997, kGhostUserSpawnSourceFile, "pSkillData") )
                 __debugbreak();
             const DWORD dwSkillId = pSkillData->dwID;
             CSkillData* pSkill = g_GlobalDataManager.FindSkillDataOnDemand(dwSkillId);
-            if ( !pSkill && !BSAssertDialog(1001, kSourceFile, "pSkill") )
+            if ( !pSkill && !BSAssertDialog(1001, kGhostUserSpawnSourceFile, "pSkill") )
                 __debugbreak();
             msg << dwSkillId << s_dwGhostBuffToken;
             ++s_dwGhostBuffToken;

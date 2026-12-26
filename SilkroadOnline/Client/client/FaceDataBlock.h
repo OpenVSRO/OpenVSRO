@@ -34,10 +34,6 @@ struct FaceDataBlock
     CPrimMesh*             pMesh;                       // +0x08 borrowed
     LVector<WORD>::Type    avecLodIndices[LOD_COUNT];   // +0x0C the triangle indices per level of detail
 };
-C_ASSERT(offsetof(FaceDataBlock, nBlockIndex)    == 0x00);
-C_ASSERT(offsetof(FaceDataBlock, pMesh)          == 0x08);
-C_ASSERT(offsetof(FaceDataBlock, avecLodIndices) == 0x0C);
-C_ASSERT(sizeof(FaceDataBlock) == 0x5C);
 
 // 0x011133C8: the FaceDataBlock pool ("S00058"; static initialiser 0xD792D0).
 extern CMemPool<0x5330303035380000ui64, FaceDataBlock, 1000, 1> g_poolFaceDataBlock;

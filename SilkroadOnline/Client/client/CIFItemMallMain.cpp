@@ -15,10 +15,6 @@ namespace
     const int   DESCRIPTION_COLOR_SLOT = 5;
     const DWORD DESCRIPTION_COLOR      = 0xFFF2DDA4;
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x7CB0A0
@@ -58,9 +54,9 @@ void* CIFItemMallMain::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7CB130): the dword at record+0x0C (0xEEC414).
-int CIFItemMallMain::GetClassMetadataValue()
+INT_PTR CIFItemMallMain::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallMainRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallMainRuntimeClass.pParent;
 }
 
 // slot 10 (0x7CB1D0)

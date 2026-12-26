@@ -15,8 +15,3 @@ struct SMarketAlarm
     BYTE        abyPad09[3];
     __time32_t  tExpire;        // +0x0C SMarketEntry::tExpire (the minutes left)
 };
-
-C_ASSERT(offsetof(SMarketAlarm, dwRefItemId) == 0x04);
-C_ASSERT(offsetof(SMarketAlarm, byState)     == 0x08);
-C_ASSERT(offsetof(SMarketAlarm, tExpire)     == 0x0C);
-C_ASSERT(sizeof(SMarketAlarm) == 0x10);

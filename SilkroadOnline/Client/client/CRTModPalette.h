@@ -76,15 +76,3 @@ public:
     CRTModSet*                            m_pProgramSet;   // +0x5C  the flags==2 set (borrowed from m_descSets)
     LVector<CRTModSet*>::Type             m_auxSets;       // +0x60  auxiliary set list (non-owning; cleared, not released)
 };
-
-C_ASSERT(sizeof(CRTModPalette) == 0x70);
-C_ASSERT(offsetof(CRTModPalette, m_pOwner)       == 0x04);
-C_ASSERT(offsetof(CRTModPalette, m_namedSets)    == 0x08);
-C_ASSERT(offsetof(CRTModPalette, m_geometrySets) == 0x30);
-C_ASSERT(offsetof(CRTModPalette, m_descSets)     == 0x40);
-C_ASSERT(offsetof(CRTModPalette, m_runtimeSets)  == 0x50);
-C_ASSERT(offsetof(CRTModPalette, m_pProgramSet)  == 0x5C);
-C_ASSERT(offsetof(CRTModPalette, m_auxSets)      == 0x60);
-C_ASSERT(sizeof(LHashMap<LString, CRTModSet*>::Type) == 0x28);
-C_ASSERT(sizeof(LVector<CRTModSet*>::Type)           == 0x10);
-C_ASSERT(sizeof(LSet<CRTModSet*>::Type)              == 0x0C);

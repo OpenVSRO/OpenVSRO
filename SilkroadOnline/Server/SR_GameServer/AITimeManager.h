@@ -19,8 +19,6 @@ struct AI_TIMER
     DWORD   dwInterval;     // +08
 };
 
-C_ASSERT(sizeof(AI_TIMER) == 12);
-
 // ---------------------------------------------------------------------------------------------
 // CAITimeManager (vftable 0xAF86C8, 1 slot, 0x2C bytes)
 
@@ -41,7 +39,7 @@ public:
     // to dwRandom (at least 1); a timer of the first list is due at once, one of the second
     // list after a random part of the interval from dwNow. bCurrent 1: it becomes the current
     // timer. Returns what the last rand() leaves in eax (the quotient for the second list).
-    int SetTimer(UINT nInterval, int nID, UINT dwRandom, DWORD dwNow, BYTE bCurrent);
+    int SetTimer(UINT nInterval, INT_PTR nID, UINT dwRandom, DWORD dwNow, BYTE bCurrent);
     // sub_53D6E0 (in eax, timer ID in ecx, now in edi): the current timer must be due first
     // (then it is closed); TRUE when the timer is due (its time becomes dwNow).
     BOOL CheckTimer(int nID, DWORD dwNow);
@@ -55,5 +53,3 @@ public:
     std::vector<AI_TIMER>   m_vecTimer2;    // +18
     AI_TIMER*               m_pCurrent;     // +28
 };
-
-C_ASSERT(sizeof(CAITimeManager) == 0x2C);

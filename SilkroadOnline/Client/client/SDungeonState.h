@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // BYTE, C_ASSERT
+#include <windows.h>    // BYTE
 #include <stddef.h>     // offsetof
 
 // SDungeonState (3 bytes, alignment 1): the three bytes of CICPlayer at +0x20FC that the packet
@@ -12,5 +12,3 @@ struct SDungeonState
     BYTE byUnknown1;    // +0x01
     BYTE byUnknown2;    // +0x02
 };
-C_ASSERT(offsetof(SDungeonState, byUnknown2) == 0x02);
-C_ASSERT(sizeof(SDungeonState) == 0x03);

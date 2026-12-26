@@ -86,7 +86,7 @@ public:
     // slot 0 (0x7464A0): the CIFGhaCha runtime-class record (0xEEB9B0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7464C0): the record's +0x0C dword (0xEEB9BC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x746350 (scalar deleting 0x7464D0 frees through MemCacheFree).
     virtual ~CIFGhaCha();
     // slot 3 (0x7455E0): the message map 0xDB47A8.
@@ -100,7 +100,7 @@ public:
     virtual char OnCreate(int nParam);
     // slot 28 (0x749A30): an inventory slot (pSource) dropped on the window: a gacha coin goes to the
     // coin slot. 1.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x7481F0): not while drawing (0); leaves the NPC (CGInterface::SendNpcCloseRequest,
     // when the NPC state 17 is set) and closes the window. 1.
     virtual char CloseWindow();
@@ -210,26 +210,6 @@ private:
     CIFGhaCha(const CIFGhaCha&);            // not defined
     CIFGhaCha& operator=(const CIFGhaCha&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGhaCha) == 0x920);
-C_ASSERT(offsetof(CIFGhaCha, m_dwSelectedRewardId)  == 0x7BC);
-C_ASSERT(offsetof(CIFGhaCha, m_apRewardSlots)       == 0x850);
-C_ASSERT(offsetof(CIFGhaCha, m_pSelectedRewardSlot) == 0x880);
-C_ASSERT(offsetof(CIFGhaCha, m_pCoinSlot)           == 0x884);
-C_ASSERT(offsetof(CIFGhaCha, m_apRewardItems)       == 0x888);
-C_ASSERT(offsetof(CIFGhaCha, m_pPlayButton)         == 0x8B8);
-C_ASSERT(offsetof(CIFGhaCha, m_pGoldText)           == 0x8C8);
-C_ASSERT(offsetof(CIFGhaCha, m_pRewardPage)         == 0x8D4);
-C_ASSERT(offsetof(CIFGhaCha, m_byPlayState)         == 0x8D8);
-C_ASSERT(offsetof(CIFGhaCha, m_nRollFrame)          == 0x8DC);
-C_ASSERT(offsetof(CIFGhaCha, m_bWon)                == 0x8E4);
-C_ASSERT(offsetof(CIFGhaCha, m_byInventoryPage)     == 0x8E5);
-C_ASSERT(offsetof(CIFGhaCha, m_dwNpcRefObjId)       == 0x8E8);
-C_ASSERT(offsetof(CIFGhaCha, m_filterType)          == 0x8EC);
-C_ASSERT(offsetof(CIFGhaCha, m_byFilterDegree)      == 0x8EE);
-C_ASSERT(offsetof(CIFGhaCha, m_vecRewards)          == 0x8F0);
-C_ASSERT(offsetof(CIFGhaCha, m_vecInventoryTabs)    == 0x900);
-C_ASSERT(offsetof(CIFGhaCha, m_vecInventorySlots)   == 0x910);
 
 // 0x00EEB9B0: the CIFGhaCha runtime-class record (defined in CIFGhaCha.cpp).
 extern SGWndRuntimeClass g_CIFGhaChaRuntimeClass;

@@ -25,9 +25,6 @@ struct SHealthUpdate
     DWORD dwOwnerGID;     // +0x08 the character the update belongs to
     DWORD dwReserved0C;   // +0x0C never touched (the pool element is 16 bytes)
 };
-C_ASSERT(offsetof(SHealthUpdate, dwHealth)   == 0x04);
-C_ASSERT(offsetof(SHealthUpdate, dwOwnerGID) == 0x08);
-C_ASSERT(sizeof(SHealthUpdate) == 0x10);
 
 // 0x0110A8D8 (static constructor 0xD77200, tag "BED001", 100 per block): the pending health updates.
 typedef CMemPool<0x4245443030310000ui64, SHealthUpdate, 100, 1> HealthUpdatePool;

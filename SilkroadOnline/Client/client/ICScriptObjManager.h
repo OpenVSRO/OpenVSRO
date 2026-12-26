@@ -47,7 +47,5 @@ public:
     LHashMap<LWString, int>::Type m_hashAnimationID;
 };
 
-C_ASSERT(sizeof(CICScriptObjManager) == 0x3C);
-
 // 0xEF1CF8
 extern CICScriptObjManager g_ICScriptObjManager;

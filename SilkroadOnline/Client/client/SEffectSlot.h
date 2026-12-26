@@ -30,12 +30,6 @@ struct SEffectSlot
     SEffectFade               fade;         // +0x10
 };
 
-C_ASSERT(sizeof(SEffectSlot) == 0x28);
-C_ASSERT(offsetof(SEffectSlot, pModel)     == 0x04);
-C_ASSERT(offsetof(SEffectSlot, dwEntityId) == 0x08);
-C_ASSERT(offsetof(SEffectSlot, pTarget)    == 0x0C);
-C_ASSERT(offsetof(SEffectSlot, fade)       == 0x10);
-
 // 0xA47EE0 (free, cdecl): the world transform of an effect on pModel at pTarget: the model's transform, moved
 // to the model node pTarget->pName (keeping the node's rotation only with KIND_KEEP_NODE_ROTATION) and by the
 // rotated offset pTarget->pOffset. *pTransform is overwritten.

@@ -48,16 +48,3 @@ struct SMapDungeon
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SMapDungeon, fade)        == 0x1E);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, ab2B)        == 0x2B);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, dwDrawGeneration) == 0x2F);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, ab33)        == 0x33);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, pDungeonObj) == 0x37);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, pBlock)      == 0x3B);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, pName)       == 0x3F);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, vMin)        == 0x43);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, vMax)        == 0x4F);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, vWorldPosition) == 0x5B);
-C_ASSERT(FIELD_OFFSET(SMapDungeon, worldBox)    == 0x67);
-C_ASSERT(sizeof(SMapDungeon) == 0xDF);

@@ -22,10 +22,6 @@ struct SCRTBranchRecord58Elem { DWORD field00; DWORD field04; };            // 8
 struct SCRTBranchRecord68Elem { DWORD field00; DWORD field04; DWORD field08; }; // 12-byte record
 struct SCRTBranchRecord78Elem { DWORD field00; };                           // 4-byte value
 struct SCRTBranchRecord88Elem { DWORD field00; };                           // 4-byte value
-C_ASSERT(sizeof(SCRTBranchRecord58Elem) == 8);
-C_ASSERT(sizeof(SCRTBranchRecord68Elem) == 12);
-C_ASSERT(sizeof(SCRTBranchRecord78Elem) == 4);
-C_ASSERT(sizeof(SCRTBranchRecord88Elem) == 4);
 
 class CRTBranch
 {
@@ -92,25 +88,3 @@ public:
     DWORD m_fieldA0;   // +0xA0  ctor sets 0 (semantic purpose not established)
     float m_scale;     // +0xA4  ctor sets 1.0f
 };
-
-C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(sizeof(LString) == 0x1C);
-C_ASSERT(offsetof(CRTBranch, m_owner)            == 0x04);
-C_ASSERT(offsetof(CRTBranch, m_attachmentBranch) == 0x08);
-C_ASSERT(offsetof(CRTBranch, m_attachmentSocket) == 0x0C);
-C_ASSERT(offsetof(CRTBranch, m_childBranches)    == 0x10);
-C_ASSERT(offsetof(CRTBranch, m_primitive)        == 0x1C);
-C_ASSERT(offsetof(CRTBranch, m_sockets)          == 0x20);
-C_ASSERT(offsetof(CRTBranch, m_socketByName)     == 0x30);
-C_ASSERT(offsetof(CRTBranch, m_records58)        == 0x58);
-C_ASSERT(offsetof(CRTBranch, m_records68)        == 0x68);
-C_ASSERT(offsetof(CRTBranch, m_records78)        == 0x78);
-C_ASSERT(offsetof(CRTBranch, m_records88)        == 0x88);
-C_ASSERT(offsetof(CRTBranch, m_enabled)          == 0x98);
-C_ASSERT(offsetof(CRTBranch, m_slotId)           == 0x9C);
-C_ASSERT(offsetof(CRTBranch, m_fieldA0)          == 0xA0);
-C_ASSERT(offsetof(CRTBranch, m_scale)            == 0xA4);
-C_ASSERT(sizeof(CRTBranch)                       == 0xA8);
-C_ASSERT(sizeof(LList<CRTBranch*>::Type)              == 0x0C);
-C_ASSERT(sizeof(LVector<CRTSocket*>::Type)            == 0x10);
-C_ASSERT(sizeof(LHashMap<LString, CRTSocket*>::Type)  == 0x28);

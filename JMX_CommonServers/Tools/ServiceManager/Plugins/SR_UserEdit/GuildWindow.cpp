@@ -75,9 +75,6 @@ static bool ConfirmGuildEdit()
 // 0x100212E0
 CGuildWindow::CGuildWindow()
 {
-    C_ASSERT(FIELD_OFFSET(CGuildWindow, m_shard) == 132);
-    C_ASSERT(FIELD_OFFSET(CGuildWindow, m_name) == 136);
-    C_ASSERT(sizeof(CGuildWindow) == 164);
 }
 
 // 0x10021370

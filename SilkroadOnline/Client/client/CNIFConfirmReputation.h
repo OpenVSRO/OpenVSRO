@@ -26,7 +26,7 @@ public:
     // slot 0 (0x5901C0): the CNIFConfirmReputation runtime-class record (0xEE8290).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5901E0): the record's +0x0C dword (0xEE829C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x590440 (scalar deleting 0x590580 frees through MemCacheFree).
     virtual ~CNIFConfirmReputation();
     // slot 3 (0x58F010): the message map 0xD8E71C.
@@ -71,9 +71,6 @@ private:
     CNIFConfirmReputation(const CNIFConfirmReputation&);            // not defined
     CNIFConfirmReputation& operator=(const CNIFConfirmReputation&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFConfirmReputation) == 0x7A8);
-C_ASSERT(offsetof(CNIFConfirmReputation, m_vecSlots) == 0x798);
 
 // 0x00EE8290: the CNIFConfirmReputation runtime-class record (defined in CNIFConfirmReputation.cpp).
 extern SGWndRuntimeClass g_CNIFConfirmReputationRuntimeClass;

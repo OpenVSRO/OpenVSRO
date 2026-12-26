@@ -3,173 +3,57 @@
 #include <winsock2.h>
 #include <windows.h>
 
-#include "BSLib/thread/EventHandler.h"
+#include <string.h>
+
 #include "BSLib/thread/SynchObject.h"
+#include "BSNet/NetSocket.h"
 
-class CBaseSocket;
+// Size of the receive and the send buffer of a socket.
+enum { SOCK_IO_BUFFER_SIZE = 0x2000 };
 
-// Head shared by every OVERLAPPED the engine issues: CMsg (m_Overlapped, m_dwIoType, m_dw24,
-// m_dw28) and the I/O blocks embedded in the sockets.
-struct BS_OVERLAPPED
+// A receive buffer is filled from nUsed on and consumed from nRead; the send buffer is filled from
+// the front and drained after each completed send.
+struct CSockIoBuffer
 {
-    OVERLAPPED  ov;             // +0
-    DWORD       dwIoType;       // +14  SOCK_IO_*; 3: the IOCP proactor closes the handler
-    DWORD       dw18;           // +18  0, 1 for a file block (second completion callback)
-    DWORD       dwNotPooled;    // +1C  0: a pooled CMsg, handed back to the engine
-};
+    BYTE    aData[SOCK_IO_BUFFER_SIZE];
+    int     nUsed;
+    int     nRead;
 
-C_ASSERT(sizeof(BS_OVERLAPPED) == 0x20);
-
-// I/O types; a socket picks its completion callback with 2 * type + dw18.
-enum
-{
-    SOCK_IO_ACCEPT      = 0,
-    SOCK_IO_RECV        = 1,
-    SOCK_IO_SEND        = 2,
-    SOCK_IO_DISCONNECT  = 3,
-
-    SOCK_IO_BUFFER_SIZE = 0x2000,
-};
-
-// Overlapped block embedded in a socket (CSockStream +0x60/+0xA4/+0xE8, CSockDatagram +0x50)
-// with its 8 KB buffer. Receive blocks fill the buffer from nUsed on and consume from nRead;
-// the send block is filled from the front and drained after each completed send.
-struct SOCK_OVERLAPPED : public BS_OVERLAPPED
-{
-    DWORD           dwBufferCount;  // +20  always 1
-    WSABUF          WsaBuf;         // +24
-    DWORD           dw2C;           // +2C
-    DWORD           dw30;           // +30
-    BYTE*           pBuffer;        // +34  SOCK_IO_BUFFER_SIZE bytes
-    int             nUsed;          // +38
-    int             nRead;          // +3C
-    CBaseSocket*    pOwner;         // +40
-
-    // SockIoBuf_Init: everything zero except the type, the "not pooled" flag and the buffer
-    // count.
-    void Init(DWORD dwType)
+    CSockIoBuffer()
     {
-        pBuffer = NULL;
-        nUsed = 0;
-        nRead = 0;
-        dwNotPooled = 1;
-        pOwner = NULL;
-        dwIoType = dwType;
-        ov.Internal = 0;
-        ov.InternalHigh = 0;
-        ov.Offset = 0;
-        ov.OffsetHigh = 0;
-        ov.hEvent = NULL;
-        dw18 = 0;
-        dwBufferCount = 1;
+        Reset();
     }
 
-    // Closes the event and frees the buffer.
-    void Release()
-    {
-        if (ov.hEvent)
-        {
-            WSACloseEvent(ov.hEvent);
-            ov.hEvent = NULL;
-        }
-        if (pBuffer)
-        {
-            operator delete(pBuffer);
-            pBuffer = NULL;
-        }
-    }
-
-    void AllocBuffer()
-    {
-        if (pBuffer)
-        {
-            operator delete(pBuffer);
-            pBuffer = NULL;
-        }
-        pBuffer = (BYTE*)operator new(SOCK_IO_BUFFER_SIZE);
-    }
-
-    // IOContext_Reset.
     void Reset()
     {
-        dw18 = 0;
-        if (ov.hEvent)
-            WSAResetEvent(ov.hEvent);
         nUsed = 0;
         nRead = 0;
     }
 
-    // IOContext_SetupWSABuf: the single WSABUF for the block's type.
-    void SetupWSABuf()
-    {
-        switch (dwIoType)
-        {
-        case SOCK_IO_ACCEPT:
-            WsaBuf.buf = (char*)pBuffer;
-            WsaBuf.len = SOCK_IO_BUFFER_SIZE - 1;
-            dwBufferCount = 1;
-            break;
-        case SOCK_IO_RECV:
-            WsaBuf.len = SOCK_IO_BUFFER_SIZE - nUsed;
-            WsaBuf.buf = (char*)pBuffer + nUsed;
-            dwBufferCount = 1;
-            break;
-        case SOCK_IO_SEND:
-            WsaBuf.len = nUsed;
-            WsaBuf.buf = (char*)pBuffer;
-            dwBufferCount = 1;
-            break;
-        }
-    }
-
-    // IOBuffer_Consume: a receive block gains nBytes, a send block drops its first nBytes.
-    void Consume(int nBytes);
-    HANDLE GetEventHandle() const;
-
-    // Buffer8K_GetWritePtr / Obj_GetPair52_56 (BaseSocket.cpp; nothing calls them, the NOREF
-    // servers keep them).
-    BYTE* GetWritePtr(int* pnFree);
-    BYTE* GetBuffer(int* pnUsed);
-    // Obj::GetField_0x34 (AgentServer 0x4634f0, BaseSocket.cpp)
-    BYTE* GetBufferPtr();
-
-    // Obj_DiffField38_3C.
     int GetUnread() const
     {
         return nUsed - nRead;
     }
 
-    // sro_client 0x4AF9D0 (this in eax, the socket in ecx): the socket the block belongs to.
-    void SetOwner(CBaseSocket* pSocket)
+    // Moves the unread bytes to the front, to make room for the next receive.
+    void Compact()
     {
-        pOwner = pSocket;
+        const int nRest = GetUnread();
+        if (nRest && nRead)
+            memmove(aData, aData + nRead, nRest);
+        nUsed = nRest;
+        nRead = 0;
+    }
+
+    // Drops the first nBytes, which were sent.
+    void DropFront(int nBytes)
+    {
+        const int nRest = nUsed - nBytes;
+        if (nRest > 0)
+            memmove(aData, aData + nBytes, nRest);
+        nUsed = nRest > 0 ? nRest : 0;
     }
 };
-
-C_ASSERT(FIELD_OFFSET(SOCK_OVERLAPPED, WsaBuf) == 0x24);
-C_ASSERT(FIELD_OFFSET(SOCK_OVERLAPPED, pBuffer) == 0x34);
-C_ASSERT(FIELD_OFFSET(SOCK_OVERLAPPED, pOwner) == 0x40);
-C_ASSERT(sizeof(SOCK_OVERLAPPED) == 0x44);
-
-// An I/O block as a socket member: initialised with its type, released with the socket.
-struct CSockIoBlock : public SOCK_OVERLAPPED
-{
-    explicit CSockIoBlock(DWORD dwType)
-    {
-        Init(dwType);
-    }
-
-    ~CSockIoBlock()
-    {
-        Release();
-    }
-
-private:
-    CSockIoBlock(const CSockIoBlock&);
-    CSockIoBlock& operator=(const CSockIoBlock&);
-};
-
-C_ASSERT(sizeof(CSockIoBlock) == 0x44);
 
 // Kind of a socket object (+0x4C).
 enum
@@ -184,48 +68,41 @@ enum
 enum
 {
     SOCK_ROLE_NONE      = -1,
-    SOCK_ROLE_ACCEPTED  = 0,    // server side, created for AcceptEx / accept
+    SOCK_ROLE_ACCEPTED  = 0,    // server side, from the listener
     SOCK_ROLE_CONNECTED = 1,    // client side, created by connect
 };
 
-// Base of the socket handlers the proactors dispatch to.
-class CBaseSocket : public CEventHandler
+// Base of the pooled sockets. A socket goes back to its pool when no operation of it is pending any
+// more: until then the system may write into its buffers. Not in the original (fix): there a socket
+// could be handed out again while its cancelled receive was still queued, which then closed the new
+// connection.
+class CBaseSocket : public INetIoHandler
 {
 public:
     CBaseSocket();
     virtual ~CBaseSocket();                                         // 0
 
-    virtual void OnIdle();                                          // 3
-    // closesocket and invalidate the handle; returns 0.
-    virtual int Close();                                            // 4
-
-    // SockStream_CreateSocket: sets the role and creates an overlapped TCP socket unless one
-    // exists. FALSE on failure.
-    BOOL CreateSocket(int nRole);
-
-    // getsockname_wrap: the local address of the socket (zeroed first).
-    sockaddr_in* GetLocalAddr(sockaddr_in* pAddr);
+    // Closes the socket; returns 0.
+    virtual int Close() = 0;
 
     // Obj::GetField_0x4C (AgentServer 0x463840; unreferenced, kept by /OPT:NOREF)
     int GetKind();
 
+protected:
+    // One more / one less pending operation. EndIo is the last thing a handler does with the
+    // socket: it may be in the pool afterwards. The owner of the socket counts as one, too:
+    // ReleaseWhenIdle calls FreeToPool now or at the last EndIo.
+    void BeginIo();
+    void EndIo();
+    void ReleaseWhenIdle();
+    virtual void FreeToPool() = 0;
+
 public:
-    SOCKET              m_hSocket;      // +4
-    int                 m_nRole;        // +8   SOCK_ROLE_*
-    BOOL                m_bGraceful;    // +C   stream close: shutdown(SD_SEND) instead of an
-                                        //      abortive linger
-    CCriticalSectionBS  m_cs;           // +10
-    int                 m_nKind;        // +4C  SOCK_KIND_*; listeners ignore closes of kind 2
+    int                 m_nRole;        // SOCK_ROLE_*
+    BOOL                m_bGraceful;    // stream close: no more data goes out, instead of a reset
+    CCriticalSectionBS  m_cs;
+    int                 m_nKind;        // SOCK_KIND_*
+
+private:
+    volatile LONG       m_nPendingIo;
 };
-
-C_ASSERT(FIELD_OFFSET(CBaseSocket, m_hSocket) == 4);
-C_ASSERT(FIELD_OFFSET(CBaseSocket, m_nRole) == 8);
-C_ASSERT(FIELD_OFFSET(CBaseSocket, m_cs) == 0x10);
-C_ASSERT(FIELD_OFFSET(CBaseSocket, m_nKind) == 0x4C);
-C_ASSERT(sizeof(CBaseSocket) == 0x50);
-
-// ReturnConst_1_16: an empty hook of the original (always TRUE). Kept where it is called.
-inline BOOL Sock_Hook()
-{
-    return TRUE;
-}

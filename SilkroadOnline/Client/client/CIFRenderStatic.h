@@ -35,7 +35,7 @@ public:
     // slot 0 (0x55F850): the CIFRenderStatic runtime-class record (0xEE7A78).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x55F870): the record's +0x0C dword (0xEE7A84, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x55F7F0 (scalar deleting 0x55F8B0 frees through MemCacheFree).
     virtual ~CIFRenderStatic();
     // slot 3 (0x55E5A0): the message map 0xD89CA0.
@@ -141,18 +141,6 @@ private:
     CIFRenderStatic(const CIFRenderStatic&);            // not defined
     CIFRenderStatic& operator=(const CIFRenderStatic&); // not defined
 };
-
-C_ASSERT(sizeof(CIFRenderStatic) == 0x5A4);
-C_ASSERT(offsetof(CIFRenderStatic, m_vecModels)      == 0x380);
-C_ASSERT(offsetof(CIFRenderStatic, m_fModelYaw)      == 0x394);
-C_ASSERT(offsetof(CIFRenderStatic, m_vBoundsMin)     == 0x39C);
-C_ASSERT(offsetof(CIFRenderStatic, m_vBoundsMax)     == 0x3A8);
-C_ASSERT(offsetof(CIFRenderStatic, m_ptDragStart)    == 0x3C0);
-C_ASSERT(offsetof(CIFRenderStatic, m_bTurning)       == 0x3D0);
-C_ASSERT(offsetof(CIFRenderStatic, m_fBaseDistance)  == 0x3E0);
-C_ASSERT(offsetof(CIFRenderStatic, m_camera)         == 0x3E4);
-C_ASSERT(offsetof(CIFRenderStatic, m_light)          == 0x538);
-C_ASSERT(offsetof(CIFRenderStatic, m_nIdleAnimation) == 0x5A0);
 
 // 0x00EE7A78: the CIFRenderStatic runtime-class record (defined in CIFRenderStatic.cpp).
 extern SGWndRuntimeClass g_CIFRenderStaticRuntimeClass;

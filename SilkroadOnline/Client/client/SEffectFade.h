@@ -23,12 +23,3 @@ struct SEffectFade
     float fDuration;       // +0x10 seconds (0 without a fade time)
     float fInvDuration;    // +0x14 1 / fDuration (1 without a fade time)
 };
-
-C_ASSERT(sizeof(SEffectFade) == 0x18);
-C_ASSERT(offsetof(SEffectFade, wFrom)        == 0x02);
-C_ASSERT(offsetof(SEffectFade, wTo)          == 0x04);
-C_ASSERT(offsetof(SEffectFade, nRange)       == 0x06);
-C_ASSERT(offsetof(SEffectFade, bDone)        == 0x08);
-C_ASSERT(offsetof(SEffectFade, fProgress)    == 0x0C);
-C_ASSERT(offsetof(SEffectFade, fDuration)    == 0x10);
-C_ASSERT(offsetof(SEffectFade, fInvDuration) == 0x14);

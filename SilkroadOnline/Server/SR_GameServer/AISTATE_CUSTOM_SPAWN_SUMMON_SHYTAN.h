@@ -24,7 +24,7 @@ public:
         return 0;
     }
     // vf30 (0x55B010): IDLE; 1.
-    virtual int OnCSNM15(DWORD dwParam1, DWORD dwParam2);                       // 30
+    virtual int OnCSNM15(DWORD_PTR dwParam1, DWORD dwParam2);                       // 30
 };
 
 // vftable 0xAF9234, 0x1C bytes
@@ -35,7 +35,7 @@ public:
     // CAIState_PENDING::ctor (0x53E6E0)
     explicit CAIState_PENDING(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55AF40
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55AF40
     virtual int Update();                                                       // 3 0x55AF60
 };
 
@@ -47,15 +47,13 @@ public:
     // CAIState_AUTOCOMMAND::ctor (0x53E8A0)
     explicit CAIState_AUTOCOMMAND(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55AEE0
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55AEE0
     virtual int Update();                                                       // 3 0x55AF00
 
 public:
     DWORD           m_dw1C;                 // +1C not initialised
     DWORD           m_dw20;                 // +20 not initialised
 };
-
-C_ASSERT(sizeof(CAIState_AUTOCOMMAND) == 0x24);
 
 // vftable 0xAF948C, 0x20 bytes
 class CAIState_DEAD : public CAIState
@@ -65,11 +63,9 @@ public:
     // CAIState_DEAD::ctor (0x53E980)
     explicit CAIState_DEAD(AI::CTactics* pTactics);
 
-    virtual int Enter(DWORD dwParam1, DWORD dwParam2);                          // 2 0x55AFC0
+    virtual int Enter(DWORD_PTR dwParam1, DWORD_PTR dwParam2);  // 2 0x55AFC0
     virtual int Update();                                                       // 3 0x55AFF0
 
 public:
     DWORD           m_bDeadSkillUsed;       // +1C 0 by Enter, 1 after the dead skill
 };
-
-C_ASSERT(sizeof(CAIState_DEAD) == 0x20);

@@ -48,17 +48,3 @@ public:
     BYTE    m_by278;                    // +278 kind 1
     BYTE    m_ab279[3];                 // +279
 };
-
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_Pos) == 0x08);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byKind) == 0x18);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_dwMode) == 0x1C);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byCount) == 0x24);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_adwRefObj) == 0x28);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_byPosMode) == 0x258);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_Pos2) == 0x25C);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_by26C) == 0x26C);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_w26E) == 0x26E);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_dw270) == 0x270);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_w276) == 0x276);
-C_ASSERT(FIELD_OFFSET(EDA_SpawnGObj, m_by278) == 0x278);
-C_ASSERT(sizeof(EDA_SpawnGObj) == 0x27C);

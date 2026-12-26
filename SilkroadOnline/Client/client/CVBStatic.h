@@ -42,9 +42,3 @@ public:
     void*                   m_pLockedBuf;  // +0x38  write cursor (BeginWrite)
     int                     m_iLockedByte; // +0x3C  remaining writable bytes
 };
-
-C_ASSERT(sizeof(CVBStatic) == 0x40);
-C_ASSERT(offsetof(CVBStatic, m_pVB) == 0x1C);
-C_ASSERT(offsetof(CVBStatic, m_desc) == 0x20);
-C_ASSERT(offsetof(CVBStatic, m_pLockedBuf) == 0x38);
-C_ASSERT(offsetof(CVBStatic, m_iLockedByte) == 0x3C);

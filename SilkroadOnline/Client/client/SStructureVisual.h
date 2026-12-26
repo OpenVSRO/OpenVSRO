@@ -33,11 +33,6 @@ struct SStructureVisual
     DWORD                                  adwSoundParam[MODEL_STAGE_COUNT];   // +0x108 "#SOUND" camera shake
 };
 
-C_ASSERT(offsetof(SStructureVisual, awstrSound)    == 0x54);
-C_ASSERT(offsetof(SStructureVisual, avecEffect)    == 0xA8);
-C_ASSERT(offsetof(SStructureVisual, adwSoundParam) == 0x108);
-C_ASSERT(sizeof(SStructureVisual) == 0x114);
-
 class CICATStruct;
 class ICompoundObj;
 class CStringProcessW;

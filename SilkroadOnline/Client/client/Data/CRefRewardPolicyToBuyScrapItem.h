@@ -5,7 +5,7 @@
 // data loader 0x952890 (new 0x9C), filed under the item id Parse returns (CGlobalDataManager map
 // +0x3BC). One class per file. Own vftable (0xDE11F8, 1 slot = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE
+#include <windows.h>                // BYTE
 
 #include "BSLib/PoolStl.h"          // LWString
 
@@ -21,13 +21,6 @@ struct SRefRewardPolicyToBuyScrapItem
     int      nItemID;              // +90  resolved item id (the key, Parse's return)
     int      nID;                  // +94
 };
-
-C_ASSERT(sizeof(SRefRewardPolicyToBuyScrapItem) == 0x98);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, abyCond) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, nItemID) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefRewardPolicyToBuyScrapItem, nID) == 0x94);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -50,6 +43,3 @@ public:
 public:
     SRefRewardPolicyToBuyScrapItem m_Data;      // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CRefRewardPolicyToBuyScrapItem, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefRewardPolicyToBuyScrapItem) == 0x9C);

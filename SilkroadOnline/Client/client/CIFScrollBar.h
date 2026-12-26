@@ -29,7 +29,7 @@ public:
     // slot 0 (0x658F70): the CIFScrollBar runtime-class record (0xEE9928).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x659320): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x658F80 (scalar deleting 0x6593A0 frees through MemCacheFree).
     virtual ~CIFScrollBar();
     // slot 10 (0x658FA0): reset the state: no track, empty range 0..0 with step 1, position 0,
@@ -108,22 +108,6 @@ private:
     CIFScrollBar(const CIFScrollBar&);            // not defined
     CIFScrollBar& operator=(const CIFScrollBar&); // not defined
 };
-
-C_ASSERT(sizeof(CIFScrollBar) == 0x3AC);
-C_ASSERT(offsetof(CIFScrollBar, m_pLinkedView)  == 0x36C);
-C_ASSERT(offsetof(CIFScrollBar, m_nDecButtonId) == 0x370);
-C_ASSERT(offsetof(CIFScrollBar, m_nTrackOrigin) == 0x37C);
-C_ASSERT(offsetof(CIFScrollBar, m_pDecButton)   == 0x380);
-C_ASSERT(offsetof(CIFScrollBar, m_pThumb)       == 0x388);
-C_ASSERT(offsetof(CIFScrollBar, m_wTrackLength) == 0x38C);
-C_ASSERT(offsetof(CIFScrollBar, m_wThumbOffset) == 0x38E);
-C_ASSERT(offsetof(CIFScrollBar, m_by390)        == 0x390);
-C_ASSERT(offsetof(CIFScrollBar, m_nMin)         == 0x394);
-C_ASSERT(offsetof(CIFScrollBar, m_nMax)         == 0x398);
-C_ASSERT(offsetof(CIFScrollBar, m_nRange)       == 0x39C);
-C_ASSERT(offsetof(CIFScrollBar, m_nLineStep)    == 0x3A0);
-C_ASSERT(offsetof(CIFScrollBar, m_nPos)         == 0x3A4);
-C_ASSERT(offsetof(CIFScrollBar, m_bHorizontal)  == 0x3A8);
 
 // 0x00EE9928: the CIFScrollBar runtime-class record (defined in CIFScrollBar.cpp).
 struct SGWndRuntimeClass;

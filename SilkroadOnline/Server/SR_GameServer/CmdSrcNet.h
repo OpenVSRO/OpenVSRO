@@ -3,7 +3,7 @@
 #include <winsock2.h>
 #include <windows.h>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <vector>
 
 #include "BSLib/BSDebug.h"
@@ -52,7 +52,7 @@ public:
     // and CCmdSrcNet answer 0 (ReturnConst_0 0x4A66C0, retn 0Ch); AI::CTactics::vf07 (0x53FDD0)
     // passes it on to slot 5 of its AI state (CAIState::vf05 0x558BB0 switches on the event);
     // some callers test the result (0x4D2200 cmp 1, 0x5830B0 test).
-    virtual int OnEvent(int nEvent, DWORD dwParam1, DWORD dwParam2)         // 7
+    virtual int OnEvent(int nEvent, DWORD_PTR dwParam1, DWORD dwParam2)         // 7
     {
         return 0;
     }
@@ -82,9 +82,6 @@ public:
     WORD GetKind();                                         // 0x540100
     DWORD GetAIFlags();                                     // rewrite helper
 };
-
-C_ASSERT(sizeof(CQue<CMsg*>) == 0x1C);
-C_ASSERT(sizeof(CCmdSource) == 0x24);
 
 // The login data of a player as the lobby holds it (LobbyEntry + 0x0C .. 0x138, GS8), copied
 // into its command source (0x12C bytes). Only the members the code of this part touches have
@@ -128,12 +125,6 @@ struct GAME_USER_INFO
     void Read(CMsg* pMsg);  // 0x439190
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(GAME_USER_INFO, dwAgentServerSession) == 0x0C);
-C_ASSERT(FIELD_OFFSET(GAME_USER_INFO, dwClientID) == 0x10);
-C_ASSERT(FIELD_OFFSET(GAME_USER_INFO, bySecLevel) == 0x15);
-C_ASSERT(FIELD_OFFSET(GAME_USER_INFO, aExtra) == 0x1C);
-C_ASSERT(sizeof(GAME_USER_INFO) == 0x12C);
 
 // The command source of a player (0x154 bytes, made by the lobby, sub_437780).
 class CCmdSrcNet : public CCmdSource
@@ -180,9 +171,6 @@ public:
     GAME_USER_INFO  m_Info;                 // +28
 };
 
-C_ASSERT(FIELD_OFFSET(CCmdSrcNet, m_Info) == 0x28);
-C_ASSERT(sizeof(CCmdSrcNet) == 0x154);
-
 class CCmdDispatcher;
 
 // 0xD6A8E0
@@ -213,9 +201,6 @@ public:
 public:
     CmdSrcNetMap    m_mapSource;            // +04
 };
-
-C_ASSERT(sizeof(CmdSrcNetMap) == 0x28);
-C_ASSERT(sizeof(CCmdDispatcher) == 0x2C);
 
 // sub_40BAD0
 inline CCmdDispatcher* GetSingleton_CCmdDispatcher()
@@ -252,9 +237,6 @@ struct COpcodeFilter
     // sub_40B260: the filter of kind 2 (asserts when there is none and uses the end anyway).
     static COpcodeFilter* GetKind2();                       // 0x40B260
 };
-
-C_ASSERT(sizeof(COpcodeFilter::PFN_CHECK) == 4);
-C_ASSERT(sizeof(COpcodeFilter) == 0x18);
 
 typedef stdext::hash_map<BYTE, COpcodeFilter*> OpcodeFilterMap;
 

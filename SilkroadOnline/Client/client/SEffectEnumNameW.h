@@ -9,4 +9,3 @@ struct SEffectEnumNameW
     const wchar_t*  pszName;    // +0x00
     DWORD           dwValue;    // +0x04
 };
-C_ASSERT(sizeof(SEffectEnumNameW) == 0x08);

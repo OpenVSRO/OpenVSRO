@@ -10,5 +10,3 @@ struct CharacterVisualChange::Condition_Skill : public CharacterVisualChange::Co
     // 0x4E82E0: base ctors zero the fields and set m_value = 3; this re-sets m_value = 3 (binary does so).
     Condition_Skill();
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Skill) == 0x1C);

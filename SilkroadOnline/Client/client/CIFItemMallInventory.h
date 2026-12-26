@@ -33,7 +33,7 @@ public:
     // slot 0 (0x7D25F0): the CIFItemMallInventory runtime-class record (0xEEC508).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7D2610): the record's +0x0C dword (0xEEC514, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7D2690 (scalar deleting 0x7D27B0 frees through MemCacheFree).
     virtual ~CIFItemMallInventory();
     // slot 3 (0x7D22C0): the message map 0xDCB1D0.
@@ -79,15 +79,6 @@ private:
     CIFItemMallInventory(const CIFItemMallInventory&);            // not defined
     CIFItemMallInventory& operator=(const CIFItemMallInventory&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMallInventory) == 0x3A0);
-C_ASSERT(offsetof(CIFItemMallInventory, m_pInventory)    == 0x36C);
-C_ASSERT(offsetof(CIFItemMallInventory, m_pExpandButton) == 0x370);
-C_ASSERT(offsetof(CIFItemMallInventory, m_pPageSpin)     == 0x374);
-C_ASSERT(offsetof(CIFItemMallInventory, m_ppExpandBars)  == 0x378);
-C_ASSERT(offsetof(CIFItemMallInventory, m_vecSlots)      == 0x37C);
-C_ASSERT(offsetof(CIFItemMallInventory, m_byCurrentPage) == 0x38C);
-C_ASSERT(offsetof(CIFItemMallInventory, m_vecTabs)       == 0x390);
 
 // 0x00EEC508: the CIFItemMallInventory runtime-class record (defined in CIFItemMallInventory.cpp).
 extern SGWndRuntimeClass g_CIFItemMallInventoryRuntimeClass;

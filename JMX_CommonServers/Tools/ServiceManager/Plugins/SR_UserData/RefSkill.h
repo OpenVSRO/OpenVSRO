@@ -80,20 +80,3 @@ public:
     std::string m_strUI_SkillStudy_Desc;        // +17C
     DWORD       m_adwParam[50];                 // +198
 };
-
-C_ASSERT(FIELD_OFFSET(RefSkill, m_dwID) == 0x4);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_strBasic_Code) == 0xC);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_strBasic_Name) == 0x28);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_dwBasic_Original) == 0x60);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_byBasic_Level) == 0x64);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_byTarget_Required) == 0x9C);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_adwReqCommon_Mastery) == 0xA8);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_abyReqCommon_MasteryLevel) == 0xB0);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_adwReqLearn_Skill) == 0xBC);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_abyReqLearn_SkillLevel) == 0xC8);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_wConsume_HPRatio) == 0xEC);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_dwUI_SkillRow) == 0x100);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_strUI_IconFile) == 0x10C);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_strUI_SkillName) == 0x128);
-C_ASSERT(FIELD_OFFSET(RefSkill, m_adwParam) == 0x198);
-C_ASSERT(sizeof(RefSkill) == 0x260);

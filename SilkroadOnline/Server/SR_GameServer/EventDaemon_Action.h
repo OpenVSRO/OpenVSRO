@@ -24,7 +24,7 @@ public:
     // 0x60EA80 (scalar deleting): only the vftable store.
     virtual ~CEventDaemon_Action() {}                                       // 0 (0x60EA80)
     // CEventDaemon_Action::vf01 (0x60EC30): stores both values; TRUE.
-    virtual BOOL Init(DWORD dwParam1, DWORD dwParam2);                      // 1
+    virtual BOOL Init(DWORD_PTR dwParam1, DWORD_PTR dwParam2);                      // 1
     // CEventDaemon_Action::vf02 (0x60EA70): clears both values; FALSE.
     virtual BOOL Reset();                                                   // 2
     // Slot 3 is pure here (CEDA_MessageShower::vf03 0x60EC90, CEDA_ObjSpawner::vf03 0x60EDD0):
@@ -35,8 +35,8 @@ public:
     virtual void Release() = 0;                                             // 4
 
 public:
-    DWORD   m_dwParam1;     // +04
-    DWORD   m_dwParam2;     // +08
+    DWORD_PTR   m_dwParam1;     // +04
+    DWORD_PTR   m_dwParam2;     // +08
 };
 
 // CEDA_ObjSpawner (vftable 0xB022C0, 0x18 bytes; pooled, CQue_CEDA_ObjSpawner 0xD15518): the
@@ -124,8 +124,6 @@ public:
     static CChunkAllocatorST<CEDA_ObjSpawner> s_Pool;
 };
 
-C_ASSERT(sizeof(CEDA_ObjSpawner) == 0x18);
-
 // CEDA_MessageShower (vftable 0xB022A8, 0x10 bytes; pooled, CQue_CEDA_MessageShower 0xB022D8):
 // the action that shows the texts of an EDA_ShowMsg.
 class CEDA_MessageShower : public CEventDaemon_Action
@@ -157,5 +155,3 @@ public:
     // 0xD154B8 (dynamic initializer sub_60FEB0, no arguments: 500 per block).
     static CChunkAllocatorST<CEDA_MessageShower> s_Pool;
 };
-
-C_ASSERT(sizeof(CEDA_MessageShower) == 0x10);

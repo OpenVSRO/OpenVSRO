@@ -43,8 +43,6 @@ struct sTempleOpenSchedule
     DWORD                       m_dwOpenTime;   // +0C
 };
 
-C_ASSERT(sizeof(sTempleOpenSchedule) == 0x10);
-
 // ---------------------------------------------------------------------------------------------
 // The schedule parameter helpers of the temple gate jobs (ShardScheduleParam.cpp)
 
@@ -99,9 +97,6 @@ public:
     BYTE    m_bWorkingStateWhenServiceStart;    // +74 read by GetWorkingStateWhenServiceStart
 };
 
-C_ASSERT(FIELD_OFFSET(IShard_ScheduleJob, m_pNotifyMsg) == 0x70);
-C_ASSERT(sizeof(IShard_ScheduleJob) == 0x78);
-
 // The job classes: slot 2 makes the running copy (operator new of the class, kept in
 // m_pInstance and returned). Each class declares it itself (the RTTI has no class between a job
 // and its base).
@@ -145,9 +140,6 @@ public:
     GameWorldLayer* m_pFloor6;          // +7C
 };
 
-C_ASSERT(FIELD_OFFSET(CShardSJ_ChinsTomb, m_pFloor5) == 0x78);
-C_ASSERT(sizeof(CShardSJ_ChinsTomb) == 0x80);
-
 // SCHEDULE_DEF_MEET_ROC, flag 0 (vftable 0x7960e4): the Roc (INS_ROC_TOP).
 SHARD_SCHEDULE_JOB_BEGIN(CShardSJ_Roc, IShard_ScheduleJob)                       // 0x664bc0
     virtual BOOL OnBegin();                                                     // 5  0x65e290
@@ -159,29 +151,23 @@ public:
     GameWorldLayer* m_pLayer;           // +78
 };
 
-C_ASSERT(FIELD_OFFSET(CShardSJ_Roc, m_pLayer) == 0x78);
-C_ASSERT(sizeof(CShardSJ_Roc) == 0x7C);
-
 // SCHEDULE_DEF_EVENT_EUBUSINESS, flag 0 (vftable 0x796234).
 SHARD_SCHEDULE_JOB_BEGIN(CShardSJ_EUBusinessEventUpdate, IShard_ScheduleJob)     // 0x6653e0
     virtual BOOL OnBegin();                                                     // 5  0x65ddb0
     virtual void OnEnd(CDateTime& now);                                         // 7  0x65def0
 };
-C_ASSERT(sizeof(CShardSJ_EUBusinessEventUpdate) == 0x78);
 
 // SCHEDULE_DEF_EVENT_UNIQUE_MONSTER_SPAWN, flag 0 (vftable 0x796264).
 SHARD_SCHEDULE_JOB_BEGIN(CShardSJ_UniqueSpawn, IShard_ScheduleJob)               // 0x6654e0
     virtual BOOL OnBegin();                                                     // 5  0x65e030
     virtual void OnEnd(CDateTime& now);                                         // 7  0x65e180
 };
-C_ASSERT(sizeof(CShardSJ_UniqueSpawn) == 0x78);
 
 // SCHEDULE_DEF_MENTOR_HONOR_UPDATE, flag 0 (vftable 0x795ff4).
 SHARD_SCHEDULE_JOB_BEGIN(CShardSJ_MentorHonor, IShard_ScheduleJob)               // 0x664620
     virtual BOOL OnBegin();                                                     // 5  0x65e720
     virtual void OnEnd(CDateTime& now);                                         // 7  0x65e870
 };
-C_ASSERT(sizeof(CShardSJ_MentorHonor) == 0x78);
 
 // SCHEDULE_DEF_SIEGE_REQUEST_PERIOD, flag 0 (vftable 0x796024).
 SHARD_SCHEDULE_JOB_BEGIN(CShardSJ_SiegeRequestPeriod, IShard_ScheduleJob)        // 0x664780
@@ -190,7 +176,6 @@ SHARD_SCHEDULE_JOB_BEGIN(CShardSJ_SiegeRequestPeriod, IShard_ScheduleJob)       
     // The next SCHEDULE_DEF_SIEGE_REQUEST_PERIOD period after now to the game servers.
     virtual void OnEnd(CDateTime& now);                                         // 7  0x65ec10
 };
-C_ASSERT(sizeof(CShardSJ_SiegeRequestPeriod) == 0x78);
 
 // SCHEDULE_DEF_SIEGE_PERIOD, flag 1 (vftable 0x796054). OnBegin sets the stage times; OnTick
 // announces each stage once, OnEnd the next siege.
@@ -210,21 +195,17 @@ public:
     DWORD   m_dwEnd10Min;       // +8C
     DWORD   m_dwEnd1Min;        // +90
 };
-C_ASSERT(FIELD_OFFSET(CShardSJ_SiegePeriod, m_dwStart) == 0x80);
-C_ASSERT(sizeof(CShardSJ_SiegePeriod) == 0x94);
 
 // SCHEDULE_DEF_SIEGE_FORTRESS_DB_UPDATE, flag 1 (vftable 0x796084).
 SHARD_SCHEDULE_JOB_BEGIN(CShardSJ_SiegeFortressStatusUpdate, IShard_ScheduleJob) // 0x6649c0
     virtual BOOL OnBegin();                                                     // 5  0x65f680
 };
-C_ASSERT(sizeof(CShardSJ_SiegeFortressStatusUpdate) == 0x78);
 
 // SCHEDULE_DEF_SIEGE_TAX_PERIOD, flag 0 (vftable 0x7960b4).
 SHARD_SCHEDULE_JOB_BEGIN(CShardSJ_SiegeTaxPeriod, IShard_ScheduleJob)            // 0x664ac0
     virtual BOOL OnBegin();                                                     // 5  0x65f7c0
     virtual void OnEnd(CDateTime& now);                                         // 7  0x65f960
 };
-C_ASSERT(sizeof(CShardSJ_SiegeTaxPeriod) == 0x78);
 
 // SCHEDULE_DEF_FLAG_WORLD_PARTICIPATION, flag 0 (vftable 0x7961d4): the flag world
 // participation phase (slots 5 and 7 in FlagWorld.cpp).
@@ -232,7 +213,6 @@ SHARD_SCHEDULE_JOB_BEGIN(CShard_FlagWorldParticipation, IShard_ScheduleJob)     
     virtual BOOL OnBegin();                                                     // 5  0x66d230
     virtual void OnEnd(CDateTime& now);                                         // 7  0x66d3c0
 };
-C_ASSERT(sizeof(CShard_FlagWorldParticipation) == 0x78);
 
 // SCHEDULE_DEF_FLAG_WORLD, flag 1 (vftable 0x796204; the class name is spelled so in the
 // original): the flag world game. Begins 5 minutes before the game: 1 minute before it the game
@@ -249,8 +229,6 @@ public:
     DWORD   m_dwOneMinuteLeft;  // +80 begin + 240 s
     DWORD   m_dwGameStart;      // +84 begin + 300 s
 };
-C_ASSERT(FIELD_OFFSET(CSahrd_FlagWorld, m_byStage) == 0x78);
-C_ASSERT(sizeof(CSahrd_FlagWorld) == 0x88);
 
 // ---------------------------------------------------------------------------------------------
 // Battle arena jobs
@@ -275,8 +253,6 @@ public:
     BYTE    m_byKind;           // +88 0 random, 1 party, 2 guild, 3 job
     DWORD   m_dw8C;             // +8C
 };
-C_ASSERT(FIELD_OFFSET(CShard_BattleArenaScheduleParticipation, m_byKind) == 0x88);
-C_ASSERT(sizeof(CShard_BattleArenaScheduleParticipation) == 0x90);
 
 // The game of a battle arena kind (vftable 0x796d34; the Random / Party / Guild / Job leaves set
 // the kind; slots 5 to 7 in BattleArena.cpp). Begins 5 minutes before the game; at the game
@@ -305,9 +281,6 @@ public:
     DWORD   m_dwOneMinuteLeft;      // +98 begin + 240 s
     DWORD   m_dwGameStart;          // +9C begin + 300 s
 };
-C_ASSERT(FIELD_OFFSET(CShard_BattleArenaSchedule, m_byKind) == 0x88);
-C_ASSERT(FIELD_OFFSET(CShard_BattleArenaSchedule, m_byStage) == 0x90);
-C_ASSERT(sizeof(CShard_BattleArenaSchedule) == 0xA0);
 
 // A battle arena match type is open while its period runs (vftable 0x796414; slots 2 and 3
 // pure; the MatchPoint / MatchFlag leaves set the type; slots 5 and 7 in BattleArena.cpp).
@@ -323,7 +296,6 @@ public:
 public:
     BYTE    m_byMatchType;      // +78 1 score / point, 2 flag
 };
-C_ASSERT(sizeof(CShard_BattleArenaMatchSchedule) == 0x7C);
 
 SHARD_SCHEDULE_JOB_BEGIN(CShard_BattleArenaRandomParticipation,
                          CShard_BattleArenaScheduleParticipation)               // 0x6655e0

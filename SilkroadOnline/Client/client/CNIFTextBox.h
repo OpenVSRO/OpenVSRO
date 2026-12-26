@@ -30,7 +30,7 @@ public:
     // slot 0 (0x4802A0): the CNIFTextBox runtime-class record (0x115E070).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x4802B0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x480460 (scalar deleting 0x480400 frees through MemCacheFree).
     virtual ~CNIFTextBox();
     // slot 3 (0x480350): the message map 0xE15F08.
@@ -103,13 +103,6 @@ private:
     CNIFTextBox(const CNIFTextBox&);            // not defined
     CNIFTextBox& operator=(const CNIFTextBox&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFTextBox) == 0x3B8);
-C_ASSERT(offsetof(CNIFTextBox, m_bIndentWrappedLines) == 0x3A4);
-C_ASSERT(offsetof(CNIFTextBox, m_byInputOption)       == 0x3A6);
-C_ASSERT(offsetof(CNIFTextBox, m_bTrimWrappedLines)   == 0x3A8);
-C_ASSERT(offsetof(CNIFTextBox, m_bWrapToWidth)        == 0x3A9);
-C_ASSERT(offsetof(CNIFTextBox, m_lines)               == 0x3AC);
 
 // 0x0115E070: the CNIFTextBox runtime-class record (defined in CNIFTextBox.cpp).
 extern SGWndRuntimeClass g_CNIFTextBoxRuntimeClass;

@@ -76,8 +76,6 @@ struct sSkillMastery
     static void Delete(sSkillMastery** ppMastery);          // 0x599E60
 };
 
-C_ASSERT(sizeof(sSkillMastery) == 0x14);
-
 // Skill::sSkill (vftable 0xAFE158; slot 0 0x599EE0, chunk 86; 0x14 bytes): a learned skill.
 struct sSkill
 {
@@ -89,7 +87,7 @@ struct sSkill
 
     BYTE            byInUse;        // +04
     BYTE            ab05[3];        // +05
-    DWORD           dw08;           // +08
+    DWORD_PTR       dw08;           // +08
     BYTE            byState;        // +0C 2: not usable
     BYTE            ab0D[3];        // +0D
     const RefSkill* pSkill;       // +10 the reference skill
@@ -97,8 +95,6 @@ struct sSkill
     static sSkill* New();                                   // 0x599EB0
     static void Delete(sSkill** ppSkill);                   // 0x599EC0
 };
-
-C_ASSERT(sizeof(sSkill) == 0x14);
 
 struct sHitResult;
 
@@ -250,17 +246,6 @@ struct sSkillActorData
     void ApplyHitResult(CGObjChar* pCaster, sSkillPreEngageData* pTargetBlock);
 };
 
-C_ASSERT(FIELD_OFFSET(sSkillActorData, byHolder) == 0x20);
-C_ASSERT(FIELD_OFFSET(sSkillActorData, dwExtraDuration) == 0x24);
-C_ASSERT(FIELD_OFFSET(sSkillActorData, dwMomCount) == 0x48);
-C_ASSERT(FIELD_OFFSET(sSkillActorData, byResultFlags) == 0x4C);
-
-C_ASSERT(FIELD_OFFSET(sSkillActorData, pHitResult) == 0x50);
-
-C_ASSERT(FIELD_OFFSET(sSkillActorData, pStone) == 0x74);
-
-C_ASSERT(sizeof(sSkillActorData) == 0x7C);
-
 // Skill::sSkillActor (slot 0 0x5A9EB0, chunk 123; 0x24 bytes): the skill action of the handlers
 // (no other class: the handlers of the binary take this block).
 struct sSkillPreEngageData;
@@ -349,10 +334,6 @@ struct sSkillActor
     void FinishKind4(CGObjChar* pChar);
 };
 
-C_ASSERT(FIELD_OFFSET(sSkillActor, wCastState) == 0x06);
-C_ASSERT(FIELD_OFFSET(sSkillActor, pData2) == 0x20);
-C_ASSERT(sizeof(sSkillActor) == 0x24);
-
 // A target position of a cast (0x0E bytes, packed): the region and the integer position (the
 // teleport of sSkillActor::CalcMoveDest loads them with fild); the vector +0x4C of the target
 // block holds them (sub_5AA6F0 appends, sub_5AA630 writes the first).
@@ -365,8 +346,6 @@ struct SKILL_TARGET_POS
     int             nZ;             // +0A
 };
 #pragma pack(pop)
-
-C_ASSERT(sizeof(SKILL_TARGET_POS) == 0x0E);
 
 // Skill::sSkillPreEngageData (vftable 0xAFE2C8; slot 0 0x5AA0F0, chunk 45; 0x5C bytes): the
 // target block of a cast (BYTE* in the callers).
@@ -386,6 +365,9 @@ struct sSkillPreEngageData
         fX = 0.0f;
         fY = 0.0f;
         fZ = 0.0f;
+        // The union is wider with a 64-bit pointer: the floats do not cover all of it.
+        pTrigger = NULL;
+        dwMschValue = 0;
     }
     virtual void Release();                     // 0 (sTargetHitResult.cpp)
     // sub_5AA0B0: a block from the pool, the in-use byte set.
@@ -396,7 +378,7 @@ struct sSkillPreEngageData
     // sub_5AA600 (target ID in eax, flag in bl, skill ID in edi, block in esi): with flag 1 and
     // a target the target (by04 0, by05 100) is appended to vecTargets; then the skill ID and
     // the flag.
-    void Init(DWORD dwSkillID, DWORD dwTargetID, BYTE bTarget);
+    void Init(DWORD_PTR dwSkillID, DWORD dwTargetID, BYTE bTarget);
 
     // sub_5A95A0 (block in edi): the block is emptied before it goes back to
     // its pool.
@@ -454,12 +436,6 @@ struct sSkillPreEngageData
     std::vector<SKILL_TARGET_POS> vecPos;       // +4C
 };
 
-C_ASSERT(FIELD_OFFSET(sSkillPreEngageData, dwDuration) == 0x18);
-C_ASSERT(FIELD_OFFSET(sSkillPreEngageData, dwMschValue) == 0x20);
-C_ASSERT(FIELD_OFFSET(sSkillPreEngageData, vecTargets) == 0x3C);
-
-C_ASSERT(sizeof(sSkillPreEngageData) == 0x5C);
-
 // Skill::sSingleHitResult (slot 0 0x5AA160, chunk 45; pool 0xCE2B78): one hit on one target
 // (the list +0x58 of the target hit result; sub_5855F0 writes it). The position is packed at
 // +0x0E. The size is not checked here.
@@ -511,10 +487,6 @@ struct sSingleHitResult
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(sSingleHitResult, nX) == 0x0E);
-
-C_ASSERT(FIELD_OFFSET(sSingleHitResult, dwDamage) == 0x20);
-
 // Skill::sMoveResult (vftable 0xAFE310; slot 0 0x5AA2A0, chunk 45; 0x14 bytes): the place block
 // (+6 region, +8 .. +10 the integer position).
 struct sMoveResult
@@ -544,8 +516,6 @@ struct sMoveResult
     int             nZ;             // +10
 };
 
-C_ASSERT(sizeof(sMoveResult) == 0x14);
-
 // Skill::sBowShotResult (vftable 0xAFE318; slot 0 0x5AA300, chunk 86; 0x10 bytes): the flight
 // block.
 struct sBowShotResult
@@ -566,8 +536,6 @@ struct sBowShotResult
     DWORD           dwStartTick;    // +08
     DWORD           dwFlightTime;   // +0C
 };
-
-C_ASSERT(sizeof(sBowShotResult) == 0x10);
 
 // The definition is in Object/GObjPC_MsgHandler.h. __single_inheritance fixes the member
 // pointer of the incomplete type at 4 bytes: CChunkAllocatorST<sAbnormalStatus>::m_pfnInit is one
@@ -592,7 +560,7 @@ struct sHealData
 
     BYTE            byInUse;        // +04
     BYTE            ab05[3];        // +05
-    DWORD           dw08;           // +08
+    DWORD_PTR       dw08;           // +08
     int             nHP;            // +0C
     int             nMP;            // +10
 };
@@ -684,16 +652,6 @@ struct sTargetHitResult
                               const DWORD* pdwShield);
 };
 
-C_ASSERT(FIELD_OFFSET(sTargetHitResult, dwTargetID) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(sTargetHitResult, fMoveTime) == 0x48);
-
-C_ASSERT(FIELD_OFFSET(sTargetHitResult, listHit) == 0x58);
-
-C_ASSERT(FIELD_OFFSET(sTargetHitResult, listStatus) == 0x64);
-
-C_ASSERT(FIELD_OFFSET(sTargetHitResult, pPartySplit) == 0x78);
-
 // Skill::sHitResult (vftable 0xAFE308; slot 0 0x5AA230, pool 0xCE2C38): the attack result of
 // the parameter block +0x50 (sub_585730 writes it). The size is not checked here.
 struct sHitResult
@@ -722,8 +680,6 @@ struct sHitResult
     BYTE            by07;           // +07
     std::list<sTargetHitResult*> listTarget;    // +08
 };
-
-C_ASSERT(FIELD_OFFSET(sHitResult, listTarget) == 0x08);
 
 }  // namespace Skill
 

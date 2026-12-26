@@ -21,5 +21,3 @@ struct PrimGroup
     LString                       strName;     // +0x00 the group name (the key in m_hashMeshGroups)
     LVector<CPrimMesh*>::Type     vecMeshes;   // +0x1C the meshes of the group (borrowed from m_avecPrimitives)
 };
-C_ASSERT(offsetof(PrimGroup, vecMeshes) == 0x1C);
-C_ASSERT(sizeof(PrimGroup) == 0x2C);

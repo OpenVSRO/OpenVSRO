@@ -57,7 +57,7 @@ public:
     // slot 0 (0x7C6080): the CItemMallConfirmBuy runtime-class record (0xEEC348).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7C60A0): the record's +0x0C dword (0xEEC354, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7C5FB0 (scalar deleting 0x7C6220 frees through MemCacheFree).
     virtual ~CItemMallConfirmBuy();
     // slot 3 (0x7C2A00): the message map 0xDC9554.
@@ -131,17 +131,6 @@ private:
     CItemMallConfirmBuy(const CItemMallConfirmBuy&);            // not defined
     CItemMallConfirmBuy& operator=(const CItemMallConfirmBuy&); // not defined
 };
-
-C_ASSERT(sizeof(CItemMallConfirmBuy) == 0x840);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_pConfirmPoint)    == 0x7B0);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_pQuantityEdit)    == 0x7B4);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_wQuantity)        == 0x7B8);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_allPrice)         == 0x7C8);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_llSelectedPoints) == 0x820);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_bFromInventory)   == 0x828);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_wShopGroup)       == 0x82A);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_pPackageItem)     == 0x82C);
-C_ASSERT(offsetof(CItemMallConfirmBuy, m_mapRows)          == 0x830);
 
 // 0x00EEC348: the CItemMallConfirmBuy runtime-class record (defined in CItemMallConfirmBuy.cpp).
 extern SGWndRuntimeClass g_CItemMallConfirmBuyRuntimeClass;

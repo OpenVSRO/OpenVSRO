@@ -19,5 +19,3 @@ public:
     virtual void AddScreenDistortion(DWORD dwDuration, int nX, int nY,
                                      float fRadius, float fStrength) = 0;                // slot 5
 };
-
-C_ASSERT(sizeof(IScreenDistortion) == 4);

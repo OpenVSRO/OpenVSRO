@@ -29,12 +29,12 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifquestreward.txt";
+    const char* const s_szCIFQuestRewardLayout        = "resinfo\\ifquestreward.txt";
     const char* const s_szScrollUp      = "interface\\guide\\gd_scroll_up.ddj";
     const char* const s_szScrollDown    = "interface\\guide\\gd_scroll_down.ddj";
     const char* const s_szScrollButton  = "interface\\guide\\gd_scroll_button.ddj";
     const char* const s_szScrollLine    = "interface\\quest\\qst_scroll_line.ddj";
-    const char* const s_szSourceFile    = "D:\\vss-od\\Silkroad\\Client\\client\\IFQuestReward.cpp";
+    const char* const s_szCIFQuestRewardSourceFile    = "D:\\vss-od\\Silkroad\\Client\\client\\IFQuestReward.cpp";
 
     const short SCROLL_TRACK_LENGTH     = 206;
     const int   ANSWER_YES              = 1;
@@ -84,9 +84,9 @@ void* CIFQuestReward::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6E4B40): the dword at record+0x0C (0xEEAEC0).
-int CIFQuestReward::GetClassMetadataValue()
+INT_PTR CIFQuestReward::GetClassMetadataValue()
 {
-    return (int)g_CIFQuestRewardRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuestRewardRuntimeClass.pParent;
 }
 
 // slot 3 (0x6E4930)
@@ -98,7 +98,7 @@ void* CIFQuestReward::GetSharedDispatchMetadata()
 // slot 10 (0x6E4F20)
 char CIFQuestReward::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFQuestRewardLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pText  = static_cast<CIFPML*>(m_resource.FindValueByKey(CONTROL_TEXT, true));
     m_pTitle = m_resource.FindValueByKey(CONTROL_TITLE, true);
@@ -213,10 +213,10 @@ void CIFQuestReward::OnActionClick()
 // 0x6E4A80
 int CIFQuestReward::OnConfirmationResult(DWORD dwBoxId, int nAnswer)
 {
-    if ( m_dwSimpleMsgBoxID != dwBoxId && !BSAssertDialog(220, s_szSourceFile, "m_dwSimpleMsgBoxID == wParam") )
+    if ( m_dwSimpleMsgBoxID != dwBoxId && !BSAssertDialog(220, s_szCIFQuestRewardSourceFile, "m_dwSimpleMsgBoxID == wParam") )
         __debugbreak();
     CIFMessageBox* pBox = static_cast<CIFMessageBox*>(g_pCGInterface->GetSimpleMsgBox(dwBoxId));
-    const DWORD dwType = pBox->GetParam("type");
+    const DWORD dwType = (DWORD)pBox->GetParam("type");
     if ( (dwType == CONFIRM_GIVE_UP || dwType == CONFIRM_GIVE_UP_SPECIAL) && nAnswer == ANSWER_YES )
     {
         g_InterfaceNetSender.SendRequest70D9(m_dwQuestId);

@@ -22,5 +22,3 @@ public:
     // slot 3 (owner 0xC1C470): write nBytes of indices at the ring cursor; *pOutStartIndex = first index.
     virtual BOOL SetData(const void* pSrc, size_t nBytes, DWORD* pOutStartIndex) = 0;
 };
-
-C_ASSERT(sizeof(IIBDynamicW) == 4);

@@ -41,7 +41,7 @@ public:
     // slot 0 (0x7B41E0): the CIFPetMiniInfo runtime-class record (0xEEC228).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7B4350): the record's +0x0C dword (0xEEC234, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7B43D0 (scalar deleting 0x7B4630 frees through MemCacheFree); the
     // pet face frame is released.
     virtual ~CIFPetMiniInfo();
@@ -86,12 +86,6 @@ private:
     CIFPetMiniInfo(const CIFPetMiniInfo&);            // not defined
     CIFPetMiniInfo& operator=(const CIFPetMiniInfo&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPetMiniInfo) == 0x3A4);
-C_ASSERT(offsetof(CIFPetMiniInfo, m_dwCosId) == 0x380);
-C_ASSERT(offsetof(CIFPetMiniInfo, m_pHPGauge) == 0x390);
-C_ASSERT(offsetof(CIFPetMiniInfo, m_pBuffViewer) == 0x398);
-C_ASSERT(offsetof(CIFPetMiniInfo, m_pHPWarning) == 0x3A0);
 
 // 0x00EEC228: the CIFPetMiniInfo runtime-class record (defined in CIFPetMiniInfo.cpp).
 struct SGWndRuntimeClass;

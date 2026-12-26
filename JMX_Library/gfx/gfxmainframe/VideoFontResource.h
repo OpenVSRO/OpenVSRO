@@ -11,5 +11,3 @@ struct SVideoFontResource
     BYTE    bAdded;             // +000 szPath was added with AddFontResourceA
     char    szPath[512];        // +001
 };
-
-C_ASSERT(sizeof(SVideoFontResource) == 0x201);

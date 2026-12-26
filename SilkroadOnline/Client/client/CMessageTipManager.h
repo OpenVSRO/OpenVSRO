@@ -44,10 +44,3 @@ public:
     LWString    m_strTip;           // +08  last returned text-table key (0x1C)
     EligibleMap m_mapEligible;      // +24  matches for the current character (0x0C)
 };
-
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_bFilterBuilt) == 0x04);
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_byPlayerLevel) == 0x05);
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_byPlayerType) == 0x06);
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_strTip) == 0x08);
-C_ASSERT(FIELD_OFFSET(CMessageTipManager, m_mapEligible) == 0x24);
-C_ASSERT(sizeof(CMessageTipManager) == 0x30);

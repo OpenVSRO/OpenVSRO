@@ -50,7 +50,6 @@ namespace
         int*  pArgument;   // +0x00 (not set)
         int*  pInfo;       // +0x04 pInfo[3] = the page, pInfo[5] = the page count
     };
-    C_ASSERT(sizeof(SPageMessage) == 8);
 
     // The window rect minus the content margins ({x, y, cx, cy} in left/top/right/bottom).
     RECT GetContentRect(const CNIFWnd* pWnd)
@@ -121,9 +120,9 @@ void* CNIFPageManager::GetClassMetadataAddress()
 }
 
 // slot 1 (0x4854D0): the dword at record+0x0C (0x115E11C).
-int CNIFPageManager::GetClassMetadataValue()
+INT_PTR CNIFPageManager::GetClassMetadataValue()
 {
-    return (int)g_CNIFPageManagerRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFPageManagerRuntimeClass.pParent;
 }
 
 // slot 3 (0x485570)

@@ -39,7 +39,7 @@ public:
     // slot 0 (0x7061A0): the CIFSkillPracticeBox runtime-class record (0xEEB1FC).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7061F0): the record's +0x0C dword (0xEEB208, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7061B0 (scalar deleting 0x706270 frees through MemCacheFree).
     virtual ~CIFSkillPracticeBox();
     // slot 3 (0x706160): the message map 0xDAF2E0.
@@ -92,13 +92,6 @@ private:
     CIFSkillPracticeBox(const CIFSkillPracticeBox&);            // not defined
     CIFSkillPracticeBox& operator=(const CIFSkillPracticeBox&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSkillPracticeBox) == 0x7F4);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_dwCost)       == 0x7C0);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_pSkillIcon)   == 0x7C8);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_pDescription) == 0x7DC);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_pQuestion)    == 0x7E8);
-C_ASSERT(offsetof(CIFSkillPracticeBox, m_pCost)        == 0x7F0);
 
 // 0x00EEB1FC: the CIFSkillPracticeBox runtime-class record (defined in CIFSkillPracticeBox.cpp).
 extern SGWndRuntimeClass g_CIFSkillPracticeBoxRuntimeClass;

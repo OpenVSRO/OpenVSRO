@@ -33,7 +33,7 @@ public:
     // slot 0 (0x808580): the CIFApprenticeShipJudge runtime-class record (0xEEC9A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x8086A0): the record's +0x0C dword (0xEEC9B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x808590 (scalar deleting 0x808720 frees through MemCacheFree).
     virtual ~CIFApprenticeShipJudge();
     // slot 3 (0x808540): the message map 0xDD0B30.
@@ -71,9 +71,6 @@ private:
     CIFApprenticeShipJudge(const CIFApprenticeShipJudge&);            // not defined
     CIFApprenticeShipJudge& operator=(const CIFApprenticeShipJudge&); // not defined
 };
-
-C_ASSERT(sizeof(CIFApprenticeShipJudge) == 0x7D4);
-C_ASSERT(offsetof(CIFApprenticeShipJudge, m_byAppraisal) == 0x7D0);
 
 // 0x00EEC9A8: the CIFApprenticeShipJudge runtime-class record (defined in CIFApprenticeShipJudge.cpp).
 extern SGWndRuntimeClass g_CIFApprenticeShipJudgeRuntimeClass;

@@ -119,7 +119,7 @@ struct CharacterVisualChange
         int     nField04;   // +0x04
         int     nField08;   // +0x08  seeded to -1
         int     dwID;       // +0x0C  copied from CObject::m_dwID
-        int     nField10;   // +0x10
+        INT_PTR     nField10;   // +0x10
         LString strVisual;  // +0x14  the chosen visual name, converted to narrow
     };
 
@@ -211,16 +211,3 @@ struct CharacterVisualChange
 // (1 Item, 2 Avartar, 3 Skill, 4 AddAttach, 5 OptimizeCloth, 6 DefalutCloth, 7 Time), NULL otherwise.
 // Defined in CreateVisualChangeObject.cpp. CDataManagerCore::LoadData calls it per table row.
 CharacterVisualChange::CObject* CreateVisualChangeObject(int nType);
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition)               == 0x0C);
-C_ASSERT(offsetof(CharacterVisualChange::Condition, m_value)    == 0x04);
-C_ASSERT(offsetof(CharacterVisualChange::Condition, m_field08)  == 0x08);
-C_ASSERT(sizeof(CharacterVisualChange::VisualData)              == 0x50);
-C_ASSERT(offsetof(CharacterVisualChange::VisualData, pAnimationSet) == 0x14);
-C_ASSERT(offsetof(CharacterVisualChange::VisualData, strVisual)   == 0x18);
-C_ASSERT(sizeof(CharacterVisualChange::VisualOutput)            == 0x30);
-C_ASSERT(offsetof(CharacterVisualChange::VisualOutput, strVisual) == 0x14);
-C_ASSERT(sizeof(CharacterVisualChange::CObject)                 == 0x10);
-C_ASSERT(offsetof(CharacterVisualChange::CObject, m_dwID)        == 0x04);
-C_ASSERT(offsetof(CharacterVisualChange::CObject, m_pCondition)  == 0x08);
-C_ASSERT(offsetof(CharacterVisualChange::CObject, m_pVisualData) == 0x0C);

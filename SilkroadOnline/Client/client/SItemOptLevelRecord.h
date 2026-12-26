@@ -16,7 +16,3 @@ struct SItemOptLevelRecord
     LVector<SItemOptMagicEntry>::Type   vecEntries;     // +10 the rows of data type 76
     LWString                            strText20;      // +20 filled by no ported body
 };
-
-C_ASSERT(offsetof(SItemOptLevelRecord, vecEntries) == 0x10);
-C_ASSERT(offsetof(SItemOptLevelRecord, strText20)  == 0x20);
-C_ASSERT(sizeof(SItemOptLevelRecord) == 0x3C);

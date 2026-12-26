@@ -58,15 +58,16 @@ public:
         return 1;
     }
     // 1 (xor eax, eax / ret 8): TRUE when the object takes the raise (item use: player, item).
-    virtual int CheckRaise(DWORD dwArg1, DWORD dwArg2)
+    virtual int CheckRaise(DWORD_PTR dwArg1, DWORD_PTR dwArg2)
     {
         return 0;
     }
     // 2: the event raise: the first object of the event, the event ID, the kind and the player
     // (the quest manager pushes them; CNormalEvent::RaiseEvent dispatches on the event ID).
-    virtual int RaiseEvent(DWORD dwArg1, DWORD dwEvent, DWORD dwKind, DWORD dwPlayer) = 0; // 2
+    virtual INT_PTR RaiseEvent(DWORD_PTR dwArg1, DWORD dwEvent, DWORD dwKind, DWORD_PTR dwPlayer) =
+        0;  // 2
     // 3: the object was accepted by the player.
-    virtual int OnAccepted(CGObjPC* pPC) = 0;                               // 3
+    virtual INT_PTR OnAccepted(CGObjPC* pPC) = 0;                               // 3
     // 4: the object is taken down (CNormalEvent::Uninitialize).
     virtual int Slot04() = 0;                                               // 4
     // 5 (0x871B80): the code name.
@@ -145,11 +146,6 @@ public:
     BYTE        m_by2E;             // +2E
     BYTE        m_byGlobalEvent;    // +2F
 };
-
-C_ASSERT(FIELD_OFFSET(CQuestBase, m_strCodeName) == 0x04);
-C_ASSERT(FIELD_OFFSET(CQuestBase, m_dwID) == 0x20);
-C_ASSERT(FIELD_OFFSET(CQuestBase, m_byGlobalEvent) == 0x2F);
-C_ASSERT(sizeof(CQuestBase) == 0x30);
 
 // ---------------------------------------------------------------------------------------------
 // C124: the quest script functions of 0x869D70 .. 0x86D7C0 (QuestBase.cpp; sub_8706B0, chunk

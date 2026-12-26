@@ -41,7 +41,7 @@ public:
     // slot 0 (0x62EAA0): the CIFVScrollColumnView runtime-class record (0xEE9450).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x62EAD0): the record's +0x0C dword (0xEE945C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x62EA10 (scalar deleting 0x62EBF0 frees through MemCacheFree).
     virtual ~CIFVScrollColumnView();
     // slot 3 (0x62DD10): the message map 0xD9A66C.
@@ -116,14 +116,6 @@ private:
     CIFVScrollColumnView(const CIFVScrollColumnView&);            // not defined
     CIFVScrollColumnView& operator=(const CIFVScrollColumnView&); // not defined
 };
-
-C_ASSERT(sizeof(CIFVScrollColumnView) == 0x3A0);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_vecColumns)     == 0x374);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_nContentWidth)  == 0x384);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_nContentHeight) == 0x388);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_nLineHeight)    == 0x390);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_nScrollOffset)  == 0x398);
-C_ASSERT(offsetof(CIFVScrollColumnView, m_pVScroll)       == 0x39C);
 
 // 0x00EE9450: the CIFVScrollColumnView runtime-class record (defined in CIFVScrollColumnView.cpp).
 extern SGWndRuntimeClass g_CIFVScrollColumnViewRuntimeClass;

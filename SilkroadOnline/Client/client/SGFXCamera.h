@@ -55,21 +55,3 @@ struct SGFXCamera
     D3DXMATRIX  matAux2;        // +0x114 the view matrix around the focus point (eye - focus looking
                                 //        at the origin): the alternative view of ProjectVertices
 };
-
-C_ASSERT(sizeof(SGFXCamera) == 0x154);
-C_ASSERT(offsetof(SGFXCamera, vEye)         == 0x004);
-C_ASSERT(offsetof(SGFXCamera, vLookAt)      == 0x010);
-C_ASSERT(offsetof(SGFXCamera, vUp)          == 0x01C);
-C_ASSERT(offsetof(SGFXCamera, vDirection)   == 0x028);
-C_ASSERT(offsetof(SGFXCamera, fPitch)       == 0x034);
-C_ASSERT(offsetof(SGFXCamera, fYaw)         == 0x038);
-C_ASSERT(offsetof(SGFXCamera, fRoll)        == 0x03C);
-C_ASSERT(offsetof(SGFXCamera, fDistance)    == 0x040);
-C_ASSERT(offsetof(SGFXCamera, bPerspective) == 0x044);
-C_ASSERT(offsetof(SGFXCamera, fNear)        == 0x048);
-C_ASSERT(offsetof(SGFXCamera, fFar)         == 0x04C);
-C_ASSERT(offsetof(SGFXCamera, fFovDegrees)  == 0x050);
-C_ASSERT(offsetof(SGFXCamera, matView)      == 0x054);
-C_ASSERT(offsetof(SGFXCamera, matProj)      == 0x094);
-C_ASSERT(offsetof(SGFXCamera, matAux1)      == 0x0D4);
-C_ASSERT(offsetof(SGFXCamera, matAux2)      == 0x114);

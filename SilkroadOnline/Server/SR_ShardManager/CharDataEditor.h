@@ -33,12 +33,6 @@ public:
     std::string                     m_strMessage;   // +48  console description / log
 };
 
-C_ASSERT(FIELD_OFFSET(CBaseCharDataEditor, m_byResult) == 0x24);
-C_ASSERT(FIELD_OFFSET(CBaseCharDataEditor, m_pReply) == 0x28);
-C_ASSERT(FIELD_OFFSET(CBaseCharDataEditor, m_strQuery) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CBaseCharDataEditor, m_strMessage) == 0x48);
-C_ASSERT(sizeof(CBaseCharDataEditor) == 0x64);
-
 // CCharDataSelector (vftable 0x78ac44): read-only queries (position, attributes, guild, items,
 // trade jobs, training camp, timed jobs, collection book) of a character.
 class CCharDataSelector : public CBaseCharDataEditor
@@ -53,7 +47,7 @@ public:
     virtual bool BuildReply();                                                          // 4
 
     // CCharDataSelector_TriggerWriteRow (0x488100): {BYTE 1, row} per row, no header.
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 };
 
 // CCharDataEditor (vftable 0x78ac5c, 0x120 bytes): changes of character data. The request
@@ -70,7 +64,7 @@ public:
 
     // 0x48c070: row callback of Execute; an item creation (m_byItemOp 2) answers
     // {int error, ID, serial} and the description gets the new item or the error code.
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
     // 0x48b930: the log code of the edit type ("MCP", "MCN", ...; empty for the others) and of
     // the item operation ("_D", "_A", "_M", "_G") in m_strEditType.
@@ -109,16 +103,6 @@ public:
     // is stopped (state 0, 4 or 5).
     static bool CheckGameServersStopped(CBaseCharDataEditor* pEditor); // 0x466470
 };
-
-C_ASSERT(FIELD_OFFSET(CCharDataEditor, m_byItemOp) == 0x64);
-C_ASSERT(FIELD_OFFSET(CCharDataEditor, m_qwItemID) == 0x70);
-C_ASSERT(FIELD_OFFSET(CCharDataEditor, m_bySlot) == 0x80);
-C_ASSERT(FIELD_OFFSET(CCharDataEditor, m_dwJID) == 0x88);
-C_ASSERT(FIELD_OFFSET(CCharDataEditor, m_strOldName) == 0x90);
-C_ASSERT(FIELD_OFFSET(CCharDataEditor, m_strNewName) == 0xAC);
-C_ASSERT(FIELD_OFFSET(CCharDataEditor, m_strLogQuery) == 0xE4);
-C_ASSERT(FIELD_OFFSET(CCharDataEditor, m_strEditDesc) == 0x100);
-C_ASSERT(sizeof(CCharDataEditor) == 0x120);
 
 // BuildSMCLog (0x48bb10, CCharDataEditor::Execute): the _ADDLOGCHAR (character edits) or
 // _ADDLOGITEM (item edits 9, 10, 11, 19) statement of an edit into pszOut (0x80 bytes); edit

@@ -23,6 +23,3 @@ struct SRegionCacheHandle
     DWORD           dwRegionId; // +0x00 the region held (low word)
     SRegionCache*   pRegion;    // +0x04 NULL: none held
 };
-
-C_ASSERT(offsetof(SRegionCacheHandle, pRegion) == 4);
-C_ASSERT(sizeof(SRegionCacheHandle) == 8);

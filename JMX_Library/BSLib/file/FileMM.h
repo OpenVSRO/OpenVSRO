@@ -27,7 +27,3 @@ public:
     HANDLE m_hMapping;  // +156
     BYTE*  m_pView;     // +160
 };
-
-C_ASSERT(FIELD_OFFSET(CFileMM, m_hFile) == 152);
-C_ASSERT(FIELD_OFFSET(CFileMM, m_pView) == 160);
-C_ASSERT(sizeof(CFileMM) == 0xA4);

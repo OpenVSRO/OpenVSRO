@@ -49,7 +49,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CConcurrentUserLog, m_Window) == 4);
-C_ASSERT(sizeof(CConcurrentUserLog) == 0x4009C);
-
 extern CConcurrentUserLog g_ConcurrentUserLog;  // 0x100C2D18

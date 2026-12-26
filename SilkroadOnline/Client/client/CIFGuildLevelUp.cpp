@@ -25,7 +25,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifguildlevelup.txt";
+    const char* const s_szCIFGuildLevelUpLayout      = "resinfo\\ifguildlevelup.txt";
     const char* const s_szGuildMark   = "interface\\guild\\gil_mark01.ddj";
 
     const wchar_t* const s_szLevelFormat = L"UIIT_STT_LV_LEVEL";     // 0xD8C838
@@ -93,9 +93,9 @@ void* CIFGuildLevelUp::GetClassMetadataAddress()
 }
 
 // slot 1 (0x707D00): the dword at record+0x0C (0xEEB2B4).
-int CIFGuildLevelUp::GetClassMetadataValue()
+INT_PTR CIFGuildLevelUp::GetClassMetadataValue()
 {
-    return (int)g_CIFGuildLevelUpRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGuildLevelUpRuntimeClass.pParent;
 }
 
 // slot 3 (0x707BD0)
@@ -125,7 +125,7 @@ void CIFGuildLevelUp::LayoutControls()
 char CIFGuildLevelUp::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGuildLevelUpLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     RECT rcMargins = { 0, 0, 0, 0 };

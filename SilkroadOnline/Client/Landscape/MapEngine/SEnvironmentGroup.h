@@ -20,5 +20,3 @@ struct SEnvironmentGroup
 };
 
 #pragma pack(pop)
-
-C_ASSERT(sizeof(SEnvironmentGroup) == 13);

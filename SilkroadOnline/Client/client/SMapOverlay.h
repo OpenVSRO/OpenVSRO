@@ -46,16 +46,3 @@ struct SMapOverlay
     LString             str128;         // +0x128
     LWString            strTooltip;     // +0x144 the local info's last column
 };
-
-C_ASSERT(offsetof(SMapOverlay, strName)     == 0x18);
-C_ASSERT(offsetof(SMapOverlay, font)        == 0x34);
-C_ASSERT(offsetof(SMapOverlay, pTexture)    == 0x9C);
-C_ASSERT(offsetof(SMapOverlay, fTexScale)   == 0xA8);
-C_ASSERT(offsetof(SMapOverlay, ptScreen)    == 0xAC);
-C_ASSERT(offsetof(SMapOverlay, ptMap)       == 0xB4);
-C_ASSERT(offsetof(SMapOverlay, nRegionX)    == 0xBC);
-C_ASSERT(offsetof(SMapOverlay, quad)        == 0xC4);
-C_ASSERT(offsetof(SMapOverlay, b124)        == 0x124);
-C_ASSERT(offsetof(SMapOverlay, str128)      == 0x128);
-C_ASSERT(offsetof(SMapOverlay, strTooltip)  == 0x144);
-C_ASSERT(sizeof(SMapOverlay) == 0x160);

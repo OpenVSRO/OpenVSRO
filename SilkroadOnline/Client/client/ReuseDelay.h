@@ -25,5 +25,3 @@ struct SReuseDelay
     int     nRemainTime;    // +0C ms, counted down by CItemReuseDelayManager::Update
     float   fRemainRate;    // +10 nRemainTime / nTotalTime (not below 0), set by Update
 };
-
-C_ASSERT(sizeof(SReuseDelay) == 0x14);

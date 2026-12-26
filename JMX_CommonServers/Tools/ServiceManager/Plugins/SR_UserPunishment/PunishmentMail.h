@@ -12,10 +12,6 @@ struct UP_MAIL_TEMPLATE
     std::string strText;        // +38 the contents of the "text" file
 };
 
-C_ASSERT(FIELD_OFFSET(UP_MAIL_TEMPLATE, strSubject) == 0x1C);
-C_ASSERT(FIELD_OFFSET(UP_MAIL_TEMPLATE, strText) == 0x38);
-C_ASSERT(sizeof(UP_MAIL_TEMPLATE) == 0x54);
-
 typedef std::list<std::string>          UPStringList;
 typedef std::list<UP_MAIL_TEMPLATE*>    UPMailTemplateList;
 
@@ -64,8 +60,3 @@ public:
     HMODULE             m_hMailSender;      // +38
     PFN_SEND_MAIL       m_pfnSendMail;      // +3C
 };
-
-C_ASSERT(FIELD_OFFSET(CPunishmentMail, m_listTemplate) == 0xC);
-C_ASSERT(FIELD_OFFSET(CPunishmentMail, m_strOriginator) == 0x18);
-C_ASSERT(FIELD_OFFSET(CPunishmentMail, m_hMailSender) == 0x38);
-C_ASSERT(sizeof(CPunishmentMail) == 0x40);

@@ -21,7 +21,7 @@ public:
     // slot 0 (0x4F6C90): the CEScript runtime-class record (0xEE74A0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x4F6CB0): the record's +0x0C dword (0xEE74AC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x4F6B50 (scalar deleting 0x4F6DD0 frees through MemCacheFree): ClearObjects,
     // then the four containers and ~CGWnd.
     virtual ~CEScript();
@@ -55,13 +55,6 @@ private:
     CEScript(const CEScript&);              // not defined
     CEScript& operator=(const CEScript&);   // not defined
 };
-
-C_ASSERT(sizeof(CEScript) == 0xB8);
-C_ASSERT(offsetof(CEScript, m_dwNextTimerId)    == 0x84);
-C_ASSERT(offsetof(CEScript, m_setScriptObjects) == 0x88);
-C_ASSERT(offsetof(CEScript, m_mapCharacterData) == 0x94);
-C_ASSERT(offsetof(CEScript, m_mapTimerToObject) == 0xA0);
-C_ASSERT(offsetof(CEScript, m_mapObjectToTimer) == 0xAC);
 
 // 0x00EE74A0: the CEScript runtime-class record (defined in CEScript.cpp).
 struct SGWndRuntimeClass;

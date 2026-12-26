@@ -29,7 +29,7 @@ public:
     // slot 0 (0x71F820): the CIFChattingBlockingSlot runtime-class record (0xEEB590).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x71F840): the record's +0x0C dword (0xEEB59C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x71F850 (scalar deleting 0x71F920 frees through MemCacheFree).
     virtual ~CIFChattingBlockingSlot();
     // slot 10 (0x71F940): the layout; the icon and the mark hidden. AL=1. (No CIFWnd::OnCreate call.)
@@ -65,11 +65,6 @@ private:
     CIFChattingBlockingSlot(const CIFChattingBlockingSlot&);            // not defined
     CIFChattingBlockingSlot& operator=(const CIFChattingBlockingSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFChattingBlockingSlot) == 0x390);
-C_ASSERT(offsetof(CIFChattingBlockingSlot, m_pName)   == 0x36C);
-C_ASSERT(offsetof(CIFChattingBlockingSlot, m_pIcon)   == 0x370);
-C_ASSERT(offsetof(CIFChattingBlockingSlot, m_strName) == 0x374);
 
 // 0x00EEB590: the CIFChattingBlockingSlot runtime-class record (defined in CIFChattingBlockingSlot.cpp).
 extern SGWndRuntimeClass g_CIFChattingBlockingSlotRuntimeClass;

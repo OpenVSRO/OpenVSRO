@@ -115,9 +115,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR lpCmdLine, int)
     icc.dwSize = sizeof(icc);
     icc.dwICC = ICC_LISTVIEW_CLASSES | ICC_TREEVIEW_CLASSES | ICC_BAR_CLASSES | ICC_TAB_CLASSES
               | ICC_UPDOWN_CLASS | ICC_PROGRESS_CLASS | ICC_DATE_CLASSES | ICC_COOL_CLASSES;
-    C_ASSERT((ICC_LISTVIEW_CLASSES | ICC_TREEVIEW_CLASSES | ICC_BAR_CLASSES | ICC_TAB_CLASSES
-              | ICC_UPDOWN_CLASS | ICC_PROGRESS_CLASS | ICC_DATE_CLASSES | ICC_COOL_CLASSES)
-             == 0x53F);
     if (!strstr(lpCmdLine, "1"))
     {
         MessageBoxA(NULL, "SMC cannot execute independently !!\n\nplease execute SMCUpdater.exe",

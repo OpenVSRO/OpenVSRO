@@ -47,11 +47,11 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifapprenticeshipslot.txt";
+    const char* const s_szCIFApprenticeShipSlotLayout     = "resinfo\\ifapprenticeshipslot.txt";
     const char* const s_szFaceFrame  = "interface\\party\\pt_face.ddj";
     const char* const s_szNoFace     = "interface\\party\\pt_no_face.ddj";
     const char* const s_szRankIcon   = "interface\\ifcommon\\com_icon_level_%d.ddj";
-    const char* const s_szSourceFile = "IFApprenticeShipSlot.cpp";
+    const char* const s_szCIFApprenticeShipSlotSourceFile = "IFApprenticeShipSlot.cpp";
     const char* const s_szHeadBone   = "Bip01 Head";
 
     // STrainingCampMember::byValue44: the member's place in the camp.
@@ -90,11 +90,6 @@ namespace
         L"UIIT_STT_TC_GUARDIAN",            // 0xDAAAC4
     };
     const int RANK_COUNT = sizeof(s_aszRankTitles) / sizeof(s_aszRankTitles[0]);
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // A float render-state value as the DWORD the device takes.
     DWORD FloatBits(float fValue)
@@ -175,9 +170,9 @@ void* CIFApprenticeShipSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6EA810): the dword at record+0x0C (0xEEAF84).
-int CIFApprenticeShipSlot::GetClassMetadataValue()
+INT_PTR CIFApprenticeShipSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFApprenticeShipSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFApprenticeShipSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x6EA550)
@@ -189,7 +184,7 @@ void* CIFApprenticeShipSlot::GetSharedDispatchMetadata()
 // slot 10 (0x6EB590)
 char CIFApprenticeShipSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFApprenticeShipSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pBufRender->Create(FACE_TEXTURE_SIZE, FACE_TEXTURE_SIZE);
 
@@ -222,7 +217,7 @@ void CIFApprenticeShipSlot::UpdateChildrenAndOrder()
 int CIFApprenticeShipSlot::OnDeviceLost(int /*wParam*/, int /*lParam*/)
 {
     if ( !m_pBufRender->ReleaseResources() )
-        if ( !BSAssertDialog(406, s_szSourceFile, "m_pBufRender->Release()") )
+        if ( !BSAssertDialog(406, s_szCIFApprenticeShipSlotSourceFile, "m_pBufRender->Release()") )
             __debugbreak();
     m_resource.FindValueByKey(CONTROL_FACE, true)->ForgetPrimaryTexture();
     if ( m_faceModel.m_pAnim )

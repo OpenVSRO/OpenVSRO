@@ -26,7 +26,7 @@ public:
     // slot 0 (0x479E40): the CNIFTabButton runtime-class record (0x115DFC8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x479E50): the record's +0x0C dword (0x115DFD4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x47A020 (scalar deleting 0x47A000 frees through MemCacheFree).
     virtual ~CNIFTabButton();
     // slot 3 (0x479EF0): the message map 0xE15F18.
@@ -76,17 +76,6 @@ private:
     CNIFTabButton(const CNIFTabButton&);            // not defined
     CNIFTabButton& operator=(const CNIFTabButton&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFTabButton) == 0x3D4);
-C_ASSERT(offsetof(CNIFTabButton, m_nGroupId)       == 0x368);
-C_ASSERT(offsetof(CNIFTabButton, m_nPageId)        == 0x36C);
-C_ASSERT(offsetof(CNIFTabButton, m_pTexOn)         == 0x370);
-C_ASSERT(offsetof(CNIFTabButton, m_pTexDisable)    == 0x378);
-C_ASSERT(offsetof(CNIFTabButton, m_strOnName)      == 0x37C);
-C_ASSERT(offsetof(CNIFTabButton, m_strOffName)     == 0x398);
-C_ASSERT(offsetof(CNIFTabButton, m_strDisableName) == 0x3B4);
-C_ASSERT(offsetof(CNIFTabButton, m_bSelected)      == 0x3D0);
-C_ASSERT(offsetof(CNIFTabButton, m_bLocked)        == 0x3D1);
 
 // 0x0115DFC8: the CNIFTabButton runtime-class record (defined in CNIFTabButton.cpp).
 struct SGWndRuntimeClass;

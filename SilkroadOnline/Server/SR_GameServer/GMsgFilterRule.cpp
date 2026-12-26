@@ -245,7 +245,7 @@ const GMSG_FILTER_SIZE_DEF s_aSizes[] =
     { 15, 3, 40, 2 },
 };
 
-C_ASSERT(_countof(s_aRules) == 42);
+static_assert(_countof(s_aRules) == 42, "entries of the original table");
 
 } // namespace
 

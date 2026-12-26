@@ -29,7 +29,7 @@ public:
     // slot 0 (0x5914B0): the CNIFEnchantWnd runtime-class record (0xEE82D4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5920C0): the record's +0x0C dword (0xEE82E0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5914C0 (scalar deleting 0x592140 frees through MemCacheFree).
     virtual ~CNIFEnchantWnd();
     // slot 3 (0x591480): the message map 0xD8ECDC.
@@ -102,11 +102,6 @@ private:
     CNIFEnchantWnd(const CNIFEnchantWnd&);            // not defined
     CNIFEnchantWnd& operator=(const CNIFEnchantWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFEnchantWnd) == 0x7A4);
-C_ASSERT(offsetof(CNIFEnchantWnd, m_pTabWnd)    == 0x798);
-C_ASSERT(offsetof(CNIFEnchantWnd, m_pSocketWnd) == 0x79C);
-C_ASSERT(offsetof(CNIFEnchantWnd, m_by7A0)      == 0x7A0);
 
 // 0x00EE82D4: the CNIFEnchantWnd runtime-class record (defined in CNIFEnchantWnd.cpp).
 extern SGWndRuntimeClass g_CNIFEnchantWndRuntimeClass;

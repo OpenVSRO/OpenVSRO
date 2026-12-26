@@ -48,7 +48,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifnewitemmallshopitemslot.txt";
+    const char* const s_szCIFNewItemMallShopItemSlotLayout        = "resinfo\\ifnewitemmallshopitemslot.txt";
     const char* const s_szTilePicture   = "interface\\mall\\mall_item_wnd.ddj";
     const char* const s_szFocusPicture  = "interface\\mall\\mall_item_wnd_focus.ddj";
     const DWORD       WM_HOVER_ENTER    = 0x4009;
@@ -83,11 +83,6 @@ namespace
     CIFNewItemMall* ItemMall()   // 0x7995E0 (inline)
     {
         return static_cast<CIFNewItemMall*>(g_pCGInterface->GetNewItemMallWnd());
-    }
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
     }
 
     // A dialog of the item mall: created on the item mall window, centred and on top.
@@ -153,9 +148,9 @@ void* CIFNewItemMallShopItemSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7DE030): the dword at record+0x0C (0xEEC674).
-int CIFNewItemMallShopItemSlot::GetClassMetadataValue()
+INT_PTR CIFNewItemMallShopItemSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFNewItemMallShopItemSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFNewItemMallShopItemSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x7DD9D0)
@@ -167,7 +162,7 @@ void* CIFNewItemMallShopItemSlot::GetSharedDispatchMetadata()
 // slot 10 (0x7DE3B0)
 char CIFNewItemMallShopItemSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFNewItemMallShopItemSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("NewShopSlotIconForPackage"), this);
     m_pNameList = static_cast<CIFListCtrl*>(m_resource.FindValueByKey(CONTROL_NAME, true));

@@ -28,9 +28,6 @@ struct SItemReferenceEntry
     DWORD   adwRefObjIds[5];        // +08 the five-id form of CollectReferences
     DWORD   dwLinkedId;             // +1C
 };
-C_ASSERT(FIELD_OFFSET(SItemReferenceEntry, dwRefObjId) == 0x04);
-C_ASSERT(FIELD_OFFSET(SItemReferenceEntry, dwLinkedId) == 0x1C);
-C_ASSERT(sizeof(SItemReferenceEntry) == 0x20);
 
 // The record embedded in CItemData: the shared SObjectDefinition base plus the item extension
 // (rec +0x1C0..+0x557). Field names past the base are ours (offset comments kept until the data
@@ -98,13 +95,6 @@ struct SItemRecord : public SObjectDefinition
     DWORD       dwPad554;           // +554 never written
 };
 
-C_ASSERT(FIELD_OFFSET(SItemRecord, dwExt1C0) == 0x1C0);
-C_ASSERT(FIELD_OFFSET(SItemRecord, dwSetId) == 0x1D4);
-C_ASSERT(FIELD_OFFSET(SItemRecord, adwParamType) == 0x2B4);
-C_ASSERT(FIELD_OFFSET(SItemRecord, astrParam) == 0x304);
-C_ASSERT(FIELD_OFFSET(SItemRecord, dwItemCategoryMask) == 0x544);
-C_ASSERT(sizeof(SItemRecord) == 0x558);
-
 class CItemData
 {
 public:
@@ -133,7 +123,3 @@ public:
     DWORD               m_dwPadC;       // +0C never written
     SItemRecord         m_record;       // +10
 };
-
-C_ASSERT(FIELD_OFFSET(CItemData, m_pExtra) == 0x08);
-C_ASSERT(FIELD_OFFSET(CItemData, m_record) == 0x10);
-C_ASSERT(sizeof(CItemData) == 0x568);

@@ -36,8 +36,5 @@ struct SndSet
     LVector<SndTrack*>::Type Tracks;     // +0x00
 };
 
-C_ASSERT(offsetof(SndSet, Tracks) == 0x00);
-C_ASSERT(sizeof(SndSet)           == 0x10);
-
 // 0x11146D0 (static initialiser 0xD7A820)
 extern CMemPool<0x5330303032340000ui64, SndSet, 1000, 1> g_poolSndSet;

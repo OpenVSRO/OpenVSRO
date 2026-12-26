@@ -284,33 +284,6 @@ public:
     BYTE            byPad1A3;                              // +0x1A3
 };
 
-C_ASSERT(sizeof(CCObjCharacter::SEquipSlot)      == 0x0C);
-C_ASSERT(sizeof(CCObjCharacter::SEquipVisual)    == 0x20);
-C_ASSERT(offsetof(CCObjCharacter::SEquipVisual, dwVisualId) == 0x1C);
-C_ASSERT(sizeof(CCObjCharacter::SDefaultWear)    == 0x08);
-C_ASSERT(sizeof(CCObjCharacter::SEquipSetTrack)  == 0x08);
-C_ASSERT(offsetof(CCObjCharacter, m_byBodyShape)                == 0x030);
-C_ASSERT(offsetof(CCObjCharacter, m_pOwner)                     == 0x034);
-C_ASSERT(offsetof(CCObjCharacter, m_slots)                      == 0x038);
-C_ASSERT(offsetof(CCObjCharacter, m_slotsTransformed)           == 0x0A4);
-C_ASSERT(offsetof(CCObjCharacter, m_mapEquipVisuals)            == 0x110);
-C_ASSERT(offsetof(CCObjCharacter, m_defaultWear)                == 0x11C);
-C_ASSERT(offsetof(CCObjCharacter, m_nSelectedAttachment)        == 0x134);
-C_ASSERT(offsetof(CCObjCharacter, m_nFortressVisualId)          == 0x140);
-C_ASSERT(offsetof(CCObjCharacter, m_mapAttach)                  == 0x144);
-C_ASSERT(offsetof(CCObjCharacter, m_mapAttachTransformed)       == 0x150);
-C_ASSERT(offsetof(CCObjCharacter, m_mapItemVisuals)             == 0x15C);
-C_ASSERT(offsetof(CCObjCharacter, m_mapItemVisualsTransformed)  == 0x168);
-C_ASSERT(offsetof(CCObjCharacter, m_dwVisualMask)               == 0x174);
-C_ASSERT(offsetof(CCObjCharacter, m_byVisualMaskFlag)           == 0x178);
-C_ASSERT(offsetof(CCObjCharacter, m_mapVisualMask)              == 0x17C);
-C_ASSERT(offsetof(CCObjCharacter, m_pVisualAnimationSet)        == 0x188);
-C_ASSERT(offsetof(CCObjCharacter, m_pAnimationSetName)          == 0x18C);
-C_ASSERT(offsetof(CCObjCharacter, m_pAppliedVisualAnimationSet) == 0x190);
-C_ASSERT(offsetof(CCObjCharacter, m_mapEquipSets)               == 0x194);
-C_ASSERT(offsetof(CCObjCharacter, m_bSetComplete)               == 0x1A0);
-C_ASSERT(sizeof(CCObjCharacter)                                 == 0x1A4);
-
 // 0xA5A7D0 (CObjCharacter.cpp): the animation set of a weapon by its type word (TypeID4) and the
 // wearer's race (byCountry: the one-handed sword of race 1); NULL for no weapon kind.
 const LString* GetWeaponAnimationSet(WORD wTypeBits, BYTE byCountry);

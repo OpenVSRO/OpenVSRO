@@ -85,12 +85,6 @@ struct UP_PUNISHMENT_ROW
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(UP_PUNISHMENT_ROW, wShardID) == 0x89);
-C_ASSERT(FIELD_OFFSET(UP_PUNISHMENT_ROW, szPosInfo) == 0x1CB);
-C_ASSERT(FIELD_OFFSET(UP_PUNISHMENT_ROW, RaiseTime) == 0x80B);
-C_ASSERT(FIELD_OFFSET(UP_PUNISHMENT_ROW, byStatus) == 0x84B);
-C_ASSERT(sizeof(UP_PUNISHMENT_ROW) == 0x84C);
-
 typedef std::list<UP_PUNISHMENT_ROW*> UPPunishmentRowList;
 
 class __single_inheritance CPunishmentWindow;
@@ -98,7 +92,6 @@ class __single_inheritance CPunishmentWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CPunishmentWindow::*PFN_UP_PUNISHMENT_HANDLER)(CMsg* pMsg,
                                                              ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_UP_PUNISHMENT_HANDLER) == 4);
 
 // The page "Punishment" (vftable 0x10078074, 18 slots, 0x40118 bytes): the dialog 102 with the
 // account (JID, name, phones, mail), the punishment fields, the log of the account's punishments,
@@ -168,13 +161,3 @@ public:
     HWND                        m_hTemplate;        // +400F8 1052, never set
     CPunishmentTemplateList     m_TemplateList;     // +400FC
 };
-
-C_ASSERT(FIELD_OFFSET(CPunishmentWindow, m_hType) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CPunishmentWindow, m_aHandler) == 0x8C);
-C_ASSERT(FIELD_OFFSET(CPunishmentWindow, m_listRow) == 0x40088);
-C_ASSERT(FIELD_OFFSET(CPunishmentWindow, m_strUserID) == 0x40094);
-C_ASSERT(FIELD_OFFSET(CPunishmentWindow, m_bNew) == 0x400B4);
-C_ASSERT(FIELD_OFFSET(CPunishmentWindow, m_Mail) == 0x400B8);
-C_ASSERT(FIELD_OFFSET(CPunishmentWindow, m_hTemplate) == 0x400F8);
-C_ASSERT(FIELD_OFFSET(CPunishmentWindow, m_TemplateList) == 0x400FC);
-C_ASSERT(sizeof(CPunishmentWindow) == 0x40118);

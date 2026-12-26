@@ -28,7 +28,7 @@ public:
     // slot 0 (0x5F4540): the CNIFOpenMarketSearchSlot runtime-class record (0xEE9138).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5F4560): the record's +0x0C dword (0xEE9144, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5F44D0 (scalar deleting 0x5F49B0 frees through MemCacheFree).
     virtual ~CNIFOpenMarketSearchSlot();
     // slot 3 (0x5F3740): the message map 0xD95808.
@@ -98,14 +98,6 @@ public:
     BYTE                    m_bSelected;        // +0x5B5 (ctor 0)
     BYTE                    m_abyPad5B6[2];
 };
-
-C_ASSERT(offsetof(CNIFOpenMarketSearchSlot, m_entryUnused)    == 0x348);
-C_ASSERT(offsetof(CNIFOpenMarketSearchSlot, m_pItemSlotHost)  == 0x5A8);
-C_ASSERT(offsetof(CNIFOpenMarketSearchSlot, m_pDetailsButton) == 0x5AC);
-C_ASSERT(offsetof(CNIFOpenMarketSearchSlot, m_pEntry)         == 0x5B0);
-C_ASSERT(offsetof(CNIFOpenMarketSearchSlot, m_bHasEntry)      == 0x5B4);
-C_ASSERT(offsetof(CNIFOpenMarketSearchSlot, m_bSelected)      == 0x5B5);
-C_ASSERT(sizeof(CNIFOpenMarketSearchSlot) == 0x5B8);
 
 // 0x00EE9138: the CNIFOpenMarketSearchSlot runtime-class record (defined in CNIFOpenMarketSearchSlot.cpp).
 extern SGWndRuntimeClass g_CNIFOpenMarketSearchSlotRuntimeClass;

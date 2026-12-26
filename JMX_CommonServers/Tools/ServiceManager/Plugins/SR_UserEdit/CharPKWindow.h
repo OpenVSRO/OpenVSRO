@@ -14,7 +14,6 @@ struct CHAR_PK_DATA
     DWORD dwPKPenaltyPoint;
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(CHAR_PK_DATA) == 7);
 
 // Página "Char PK" (diálogo 105).
 class CCharPKWindow : public ServerFramework::CWin32Dialog

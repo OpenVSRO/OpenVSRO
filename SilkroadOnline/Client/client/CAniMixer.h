@@ -54,7 +54,7 @@ public:
     // 0xC53C90 (CCompoundObj's queued command 3): stop (reset, take off, report to the sink) every
     // playing animation of the types in nTypeMask (bit 0 cyclic, bit 1 one-shot) bound to dwBindingKey
     // (0: all), and clear the cycle.
-    void StopAnimations(int nTypeMask, DWORD dwBindingKey);
+    void StopAnimations(int nTypeMask, DWORD_PTR dwBindingKey);
     // 0xC53DC0: whether pAnimation is on the list of nAniType.
     BOOL IsPlaying(int nAniType, CRTAnimation* pAnimation);
     // 0xC53E20: an empty per-animation pass (it calls an empty function for each one).
@@ -107,14 +107,6 @@ public:
     int                    m_nFrameSkip;                   // +0x3C  frames skipped since the last pose
     int                    m_nFrameSkipLimit;              // +0x40  frames to skip between poses
 };
-
-C_ASSERT(sizeof(CAniMixer) == 0x44);
-C_ASSERT(offsetof(CAniMixer, m_pOwner)          == 0x04);
-C_ASSERT(offsetof(CAniMixer, m_pEventSink)      == 0x14);
-C_ASSERT(offsetof(CAniMixer, m_animations)      == 0x18);
-C_ASSERT(offsetof(CAniMixer, m_aniTypeLists)    == 0x24);
-C_ASSERT(offsetof(CAniMixer, m_nFrameSkip)      == 0x3C);
-C_ASSERT(offsetof(CAniMixer, m_nFrameSkipLimit) == 0x40);
 
 // 0x11141B0 ("S00004", static initialiser 0xD79D80): the mixers of the compound objects.
 extern CMemPool<0x5330303030340000ui64, CAniMixer, 1000, 1> g_poolAniMixer;

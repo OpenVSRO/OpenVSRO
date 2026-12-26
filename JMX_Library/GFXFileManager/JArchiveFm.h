@@ -6,6 +6,7 @@
 #include <string>
 #include <string.h>
 #include <stdlib.h>                               // _mbstrlen
+#include "BSLib/WireCheck.h"                      // (the files are read by both builds, too)
 #ifdef SRO_CLIENT
 #include "BSLib/PoolStl.h"                      // LString (the client's pooled string)
 #endif
@@ -42,7 +43,19 @@ public:
     // nSize bytes from pSrc into the buffer; what does not fit is flushed, whole 4 KB pages go
     // straight to the file (abort() when the file manager writes fewer) and the rest into the
     // buffer. eax: memcpy's destination (void here).
-    void Write(const char* pSrc, UINT nSize);
+    void Write(const char* pSrc, UINT_PTR nSize);
+    // Read / Write of anything but characters (not in the original, where the callers cast to
+    // char*): the type stays visible to the file layout check (BSLib\WireCheck.h).
+    template <class T> UINT ReadRaw(T* pDst, UINT nSize)
+    {
+        BS_WIRE_TYPE(T);
+        return Read((char*)pDst, nSize);
+    }
+    template <class T> void WriteRaw(const T* pSrc, UINT_PTR nSize)
+    {
+        BS_WIRE_TYPE(T);
+        Write((const char*)pSrc, nSize);
+    }
     // sub_99ED70 (archive in eax): a DWORD length, then that many bytes skipped: in the buffer
     // when reading and they are all buffered, else Flush and a seek from the current position
     // (slot 38 of the file manager). The new read position or the seek's result.
@@ -53,19 +66,6 @@ public:
     // Read a complete counted string, leaving str unchanged on a short read.
     bool TryReadString(std::string& str);
 #ifdef SRO_CLIENT
-#if _MSC_VER < 1900   // build.cmd DIFF=1: LString is std::string, ReadString(std::string&) serves it
-    // sro_client 0x43C250: ReadString into the client's pooled string (the same steps: a DWORD
-    // length, the string resized with 0 characters, the characters read into it).
-    CJArchiveFm& ReadString(LString& str)
-    {
-        UINT nSize;
-        ReadValue(nSize);
-        str.resize(nSize, '\0');
-        if (nSize)
-            Read(&str[0], nSize);
-        return *this;
-    }
-#endif
     // The inline string save of the objengine savers (SndTrack::Save, ModDataSound::Serialize; no repo
     // name in the binary): a DWORD length (_mbstrlen of the characters), then that many bytes.
     void WriteString(const LString& str)
@@ -85,6 +85,7 @@ public:
     template <class T>
     bool TryReadValue(T& value)
     {
+        BS_WIRE_TYPE(T);
         if (!EnsureBuffered(sizeof(T)))
             return false;
         memcpy(&value, m_pCur, sizeof(T));
@@ -99,6 +100,7 @@ public:
     template <class T>
     CJArchiveFm& ReadValue(T& value)
     {
+        BS_WIRE_TYPE(T);
         if (!TryReadValue(value))
             memset(&value, 0, sizeof(T));
         return *this;
@@ -109,6 +111,7 @@ public:
     template <class T>
     void WriteValue(const T& value)
     {
+        BS_WIRE_TYPE(T);
         if (m_pCur + sizeof(T) > m_pEnd)
             Flush();
         *reinterpret_cast<T*>(m_pCur) = value;
@@ -127,7 +130,7 @@ public:
             return m_pFileManager->Seek(m_hFile, nSize, FILE_CURRENT);
         }
         m_pCur += nSize;
-        return (DWORD)m_pCur;
+        return (DWORD)(DWORD_PTR)m_pCur;
     }
     // sro_client 0x43C440: the buffer flushed, then the file position moved (IFileManager::Seek).
     DWORD Seek(LONG lDistance, DWORD dwMoveMethod)
@@ -153,12 +156,3 @@ public:
     BYTE*               m_pEnd;         // +24
     BYTE                m_abBuffer[0x1000]; // +28
 };
-
-C_ASSERT(FIELD_OFFSET(CJArchiveFm, m_pFileManager) == 0x04);
-C_ASSERT(FIELD_OFFSET(CJArchiveFm, m_hFile) == 0x08);
-C_ASSERT(FIELD_OFFSET(CJArchiveFm, m_bWrite) == 0x14);
-C_ASSERT(FIELD_OFFSET(CJArchiveFm, m_bOwnHandle) == 0x15);
-C_ASSERT(FIELD_OFFSET(CJArchiveFm, m_pCur) == 0x20);
-C_ASSERT(FIELD_OFFSET(CJArchiveFm, m_pEnd) == 0x24);
-C_ASSERT(FIELD_OFFSET(CJArchiveFm, m_abBuffer) == 0x28);
-C_ASSERT(sizeof(CJArchiveFm) == 0x1028);

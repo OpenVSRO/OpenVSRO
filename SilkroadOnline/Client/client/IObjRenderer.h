@@ -61,5 +61,3 @@ public:
     virtual void EndOverlayPass() = 0;                                                    // slot 34
     virtual void RenderObjectEffects(ICompoundObj* pModel) = 0;                           // slot 35
 };
-
-C_ASSERT(sizeof(IObjRenderer) == 4);

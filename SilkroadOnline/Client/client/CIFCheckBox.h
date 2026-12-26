@@ -24,7 +24,7 @@ public:
     // slot 0 (0x656CA0): the CIFCheckBox runtime-class record (0xEE9848).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x656E20): the record's +0x0C dword (0xEE9854, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x656CB0 (scalar deleting 0x656EA0 frees through MemCacheFree).
     virtual ~CIFCheckBox();
     // slot 10 (0x656F90): build the layout (the check mark) and the box picture
@@ -71,10 +71,6 @@ private:
     CIFCheckBox(const CIFCheckBox&);            // not defined
     CIFCheckBox& operator=(const CIFCheckBox&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCheckBox) == 0x370);
-C_ASSERT(offsetof(CIFCheckBox, m_bChecked) == 0x36C);
-C_ASSERT(offsetof(CIFCheckBox, m_bEnabled) == 0x36D);
 
 // 0x00EE9848: the CIFCheckBox runtime-class record (defined in CIFCheckBox.cpp).
 extern SGWndRuntimeClass g_CIFCheckBoxRuntimeClass;

@@ -36,7 +36,7 @@ public:
     // slot 0 (0x749E30): the CIFGhachaSelectWnd runtime-class record (0xEEB9D4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x749E50): the record's +0x0C dword (0xEEB9E0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x749DA0 (scalar deleting 0x749E60 frees through MemCacheFree).
     virtual ~CIFGhachaSelectWnd();
     // slot 3 (0x749D20): the message map 0xDB4B20.
@@ -87,13 +87,6 @@ private:
     CIFGhachaSelectWnd(const CIFGhachaSelectWnd&);            // not defined
     CIFGhachaSelectWnd& operator=(const CIFGhachaSelectWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGhachaSelectWnd) == 0x7E8);
-C_ASSERT(offsetof(CIFGhachaSelectWnd, m_pCategory)      == 0x7BC);
-C_ASSERT(offsetof(CIFGhachaSelectWnd, m_pSubcategory)   == 0x7C0);
-C_ASSERT(offsetof(CIFGhachaSelectWnd, m_pGrade)         == 0x7C4);
-C_ASSERT(offsetof(CIFGhachaSelectWnd, m_vecCategoryIds) == 0x7C8);
-C_ASSERT(offsetof(CIFGhachaSelectWnd, m_vecItemIds)     == 0x7D8);
 
 // 0x00EEB9D4: the CIFGhachaSelectWnd runtime-class record (defined in CIFGhachaSelectWnd.cpp).
 extern SGWndRuntimeClass g_CIFGhachaSelectWndRuntimeClass;

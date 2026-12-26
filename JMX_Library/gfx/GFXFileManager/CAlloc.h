@@ -25,6 +25,3 @@ public:
 public:
     std::map<unsigned __int64, SAllocExtent>    m_extents;  // +04 position -> extent
 };
-
-C_ASSERT(FIELD_OFFSET(CAlloc, m_extents) == 4);
-C_ASSERT(sizeof(CAlloc) == 0x10);

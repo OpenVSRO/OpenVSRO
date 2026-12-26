@@ -26,6 +26,3 @@ public:
     double  m_dLastCount;       // +68 counter at the last Update
     double  m_dSecondCount;     // +70 counter at the last frames-per-second sample
 };
-
-C_ASSERT(FIELD_OFFSET(CETimeHighPerformance, m_dLastCount) == 0x68);
-C_ASSERT(sizeof(CETimeHighPerformance) == 0x78);

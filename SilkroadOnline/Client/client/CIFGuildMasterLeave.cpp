@@ -33,7 +33,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifguildmasterleave.txt";
+    const char* const s_szCIFGuildMasterLeaveLayout = "resinfo\\ifguildmasterleave.txt";
 
     const int   ROW_WIDTH        = 196;
     const int   ROW_HEIGHT       = 24;
@@ -84,9 +84,9 @@ void* CIFGuildMasterLeave::GetClassMetadataAddress()
 }
 
 // slot 1 (0x709EE0): the dword at record+0x0C (0xEEB314).
-int CIFGuildMasterLeave::GetClassMetadataValue()
+INT_PTR CIFGuildMasterLeave::GetClassMetadataValue()
 {
-    return (int)g_CIFGuildMasterLeaveRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGuildMasterLeaveRuntimeClass.pParent;
 }
 
 // slot 3 (0x709A80)
@@ -126,7 +126,7 @@ void CIFGuildMasterLeave::LayoutControls()
 char CIFGuildMasterLeave::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGuildMasterLeaveLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("ListWnd"), this);
 

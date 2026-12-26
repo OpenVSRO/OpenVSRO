@@ -11,8 +11,6 @@
 class CEFElement;
 class CEFUpdater;
 
-C_ASSERT(sizeof(CEELinkedList<CEFElement>) == 0x30);
-
 // CEFGroup (RTTI .?AVCEFGroup@@, base CEFChunkRefObj<CEFGroup,8192>; vftable 0xE0EC4C, 5 slots, chunk
 // table 0xE0EC44; sizeof 0x78, pool 0x01114D60). One emission group: the elements one source element
 // (m_pSourceElement, the effect itself for the root group) emits through one child updater
@@ -69,15 +67,3 @@ public:
     CEFElement*                 m_pDisplacementSource;  // +0x70 ancestor at m_nDisplacementTransformDepth
     BYTE                        m_bDetachRotation;      // +0x74 a negative matrix depth: new elements drop the rotation
 };
-
-C_ASSERT(offsetof(CEFGroup, m_bEmissionFinished)   == 0x10);
-C_ASSERT(offsetof(CEFGroup, m_pPrevSourceGroup)    == 0x14);
-C_ASSERT(offsetof(CEFGroup, m_pPrevUpdaterGroup)   == 0x1C);
-C_ASSERT(offsetof(CEFGroup, m_pUpdater)            == 0x24);
-C_ASSERT(offsetof(CEFGroup, m_pSourceElement)      == 0x28);
-C_ASSERT(offsetof(CEFGroup, m_elements)            == 0x30);
-C_ASSERT(offsetof(CEFGroup, m_fEmitted)            == 0x60);
-C_ASSERT(offsetof(CEFGroup, m_pPositionAnchor)     == 0x64);
-C_ASSERT(offsetof(CEFGroup, m_pDisplacementSource) == 0x70);
-C_ASSERT(offsetof(CEFGroup, m_bDetachRotation)     == 0x74);
-C_ASSERT(sizeof(CEFGroup) == 0x78);

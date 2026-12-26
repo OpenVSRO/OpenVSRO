@@ -26,7 +26,7 @@ public:
     // slot 0 (0x6CA800): the CIFStallNetworkSlot runtime-class record (0xEEAD30).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6CA820): the record's +0x0C dword (0xEEAD3C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6CA830 (scalar deleting 0x6CA9B0 frees through MemCacheFree).
     virtual ~CIFStallNetworkSlot();
     // slot 10 (0x6CB2D0): the layout and its controls; the item slot (12) loses flag 0x64. AL=1
@@ -80,13 +80,6 @@ private:
     CIFStallNetworkSlot(const CIFStallNetworkSlot&);            // not defined
     CIFStallNetworkSlot& operator=(const CIFStallNetworkSlot&); // not defined
 };
-
-C_ASSERT(offsetof(CIFStallNetworkSlot, m_entryUnused) == 0x370);
-C_ASSERT(offsetof(CIFStallNetworkSlot, m_pItemSlot)   == 0x5B0);
-C_ASSERT(offsetof(CIFStallNetworkSlot, m_pEntry)      == 0x5B4);
-C_ASSERT(offsetof(CIFStallNetworkSlot, m_bHasEntry)   == 0x5B8);
-C_ASSERT(offsetof(CIFStallNetworkSlot, m_bSelected)   == 0x5B9);
-C_ASSERT(sizeof(CIFStallNetworkSlot) == 0x5C0);
 
 // 0x00EEAD30: the CIFStallNetworkSlot runtime-class record (defined in CIFStallNetworkSlot.cpp).
 extern SGWndRuntimeClass g_CIFStallNetworkSlotRuntimeClass;

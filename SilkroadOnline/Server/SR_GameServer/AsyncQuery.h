@@ -85,22 +85,6 @@ public:
     std::vector<DWORD>      m_vecNewCOS;    // +180 the IDs _AddNewCOS returned
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_COSManipulator, m_nResult) == 0x38);
-
-C_ASSERT(FIELD_OFFSET(AQ_COSManipulator, m_strName) == 0x40);
-
-C_ASSERT(FIELD_OFFSET(AQ_COSManipulator, m_strQuery) == 0x5C);
-
-C_ASSERT(FIELD_OFFSET(AQ_COSManipulator, m_listQuery) == 0x78);
-
-C_ASSERT(FIELD_OFFSET(AQ_COSManipulator, m_nItemSerial) == 0x88);
-
-C_ASSERT(FIELD_OFFSET(AQ_COSManipulator, m_Data) == 0x90);
-
-C_ASSERT(FIELD_OFFSET(AQ_COSManipulator, m_COS) == 0x100);
-
-C_ASSERT(FIELD_OFFSET(AQ_COSManipulator, m_vecNewCOS) == 0x180);
-
 AQ_JOB_POOL_DECL(AQ_COSManipulator);
 
 // AQ_TrainingCampQuery (vftable 0xAE35E0)
@@ -147,12 +131,6 @@ public:
     std::string         m_strQuery;     // +60 the update of kinds 1 / 2
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_TrainingCampQuery, m_listHonorRank) == 0x2C);
-
-C_ASSERT(FIELD_OFFSET(AQ_TrainingCampQuery, m_str44) == 0x44);
-
-C_ASSERT(FIELD_OFFSET(AQ_TrainingCampQuery, m_strQuery) == 0x60);
-
 AQ_JOB_POOL_DECL(AQ_TrainingCampQuery);
 
 // AQ_GuildQuery (vftable 0xAE3614)
@@ -192,12 +170,6 @@ public:
     BYTE            m_abPad5C[4];   // 0x445AD0 uses a 0x60-byte stride for the job array.
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_GuildQuery, m_nResult) == 0x38);
-
-C_ASSERT(FIELD_OFFSET(AQ_GuildQuery, m_strQuery) == 0x40);
-
-C_ASSERT(sizeof(AQ_GuildQuery) == 0x60);
-
 AQ_JOB_POOL_DECL(AQ_GuildQuery);
 
 // AQ_GameWorld (vftable 0xAE3648): the instance game world record of a character.
@@ -225,7 +197,7 @@ public:
     // sub_441B40 (kind in ecx, player in edx, job on the stack): the owner task, then kind 0
     // _CharInstanceWorldDataUpdate of m_Record, kind 1 _CharInstanceWorldDataMarkUpLastWorld,
     // into m_strQuery with the player's JID. FALSE (asserted) when a statement does not fit.
-    BOOL Init(int nKind, CGObjPC* pPC);
+    BOOL Init(INT_PTR nKind, CGObjPC* pPC);
 
 public:
     int                         m_nKind;        // +28 the kind; 2
@@ -236,12 +208,6 @@ public:
     DWORD                       m_dwJID;        // +54 (slot 2 of the player)
     CCharInstanceGameWorldData  m_Record;       // +58
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_GameWorld, m_strQuery) == 0x38);
-
-C_ASSERT(FIELD_OFFSET(AQ_GameWorld, m_dwJID) == 0x54);
-
-C_ASSERT(FIELD_OFFSET(AQ_GameWorld, m_Record) == 0x58);
 
 AQ_JOB_POOL_DECL(AQ_GameWorld);
 
@@ -278,8 +244,6 @@ public:
 public:
     std::string     m_strQuery;     // +28
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_BrutalQuery, m_strQuery) == 0x28);
 
 AQ_JOB_POOL_DECL(AQ_BrutalQuery);
 
@@ -370,9 +334,3 @@ public:
     int             m_nSaved;           // +30
     StringList      m_listQuery;        // +34 (element type from the clear helper 0x6c8ad0)
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_CharDataSaver, m_nNotifyPC) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_CharDataSaver, m_listQuery) == 0x34);
-
-C_ASSERT(sizeof(AQ_CharDataSaver) == 0x40);

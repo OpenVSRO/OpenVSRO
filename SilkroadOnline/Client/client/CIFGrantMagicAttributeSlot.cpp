@@ -13,7 +13,7 @@ SGWndRuntimeClass g_CIFGrantMagicAttributeSlotRuntimeClass("CIFGrantMagicAttribu
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifgrantmagicattributeslot.txt";
+    const char* const s_szCIFGrantMagicAttributeSlotLayout      = "resinfo\\ifgrantmagicattributeslot.txt";
     const char* const s_szRowSelected = "interface\\guild\\gil_bar02_select.ddj";
     const char* const s_szRowNormal   = "interface\\guild\\gil_bar02_deselect.ddj";
     const int         CMD_CLICK       = 0;
@@ -57,15 +57,15 @@ void* CIFGrantMagicAttributeSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x808970): the dword at record+0x0C (0xEEC9D4).
-int CIFGrantMagicAttributeSlot::GetClassMetadataValue()
+INT_PTR CIFGrantMagicAttributeSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFGrantMagicAttributeSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGrantMagicAttributeSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x808B70)
 char CIFGrantMagicAttributeSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGrantMagicAttributeSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pLabel = m_resource.FindValueByKey(CONTROL_LABEL, true);
     m_strAttribute.clear();

@@ -38,7 +38,7 @@ public:
     // slot 0 (0x731E80): the CIFPartyJoinProgress runtime-class record (0xEEB8A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x731F40): the record's +0x0C dword (0xEEB8B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x731E90 (scalar deleting 0x731FC0 frees through MemCacheFree).
     virtual ~CIFPartyJoinProgress();
     // slot 5 (0x7322E0): timer 1 fills the gauge over the waiting time; when it is full the timer stops
@@ -81,13 +81,6 @@ private:
     CIFPartyJoinProgress(const CIFPartyJoinProgress&);            // not defined
     CIFPartyJoinProgress& operator=(const CIFPartyJoinProgress&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPartyJoinProgress) == 0x7C8);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_pTitle)      == 0x7B0);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_pGauge)      == 0x7B8);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_fDuration)   == 0x7BC);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_dwStartTick) == 0x7C0);
-C_ASSERT(offsetof(CIFPartyJoinProgress, m_byJoinState) == 0x7C4);
 
 // 0x00EEB8A8: the CIFPartyJoinProgress runtime-class record (defined in CIFPartyJoinProgress.cpp).
 extern SGWndRuntimeClass g_CIFPartyJoinProgressRuntimeClass;

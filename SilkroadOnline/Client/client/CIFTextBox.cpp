@@ -82,9 +82,9 @@ void* CIFTextBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x64F180): the dword at record+0x0C (0xEE976C).
-int CIFTextBox::GetClassMetadataValue()
+INT_PTR CIFTextBox::GetClassMetadataValue()
 {
-    return (int)g_CIFTextBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CIFTextBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x64E2E0)
@@ -175,7 +175,7 @@ char CIFTextBox::StoreAndAppendLine(const SIFTextBoxLine& line)
 }
 
 // 0x64F8A0
-char CIFTextBox::AddTextW(const LWString& strText, DWORD dwData, DWORD dwColor, DWORD dwHoverColor,
+char CIFTextBox::AddTextW(const LWString& strText, DWORD_PTR dwData, DWORD dwColor, DWORD dwHoverColor,
                           DWORD dwSelectedColor, DWORD dw30, DWORD dwMaskValue)
 {
     SIFTextBoxLine line;

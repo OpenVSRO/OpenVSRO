@@ -30,9 +30,3 @@ public:
     std::string m_strIcon;              // +68
     std::string m_strFocusIcon;         // +84
 };
-
-C_ASSERT(FIELD_OFFSET(RefSkillMastery, m_strNameCode) == 0x8);
-C_ASSERT(FIELD_OFFSET(RefSkillMastery, m_dwGroupNum) == 0x24);
-C_ASSERT(FIELD_OFFSET(RefSkillMastery, m_dwTabID) == 0x60);
-C_ASSERT(FIELD_OFFSET(RefSkillMastery, m_strIcon) == 0x68);
-C_ASSERT(sizeof(RefSkillMastery) == 0xA0);

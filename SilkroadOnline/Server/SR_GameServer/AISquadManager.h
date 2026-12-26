@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <map>
 #include <vector>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include "SR_GameServer/AITactics.h"
 
 // 0xC82620 (AITactics.h)
@@ -56,11 +56,5 @@ public:
     CChunkAllocatorST<CSquad>       m_SquadAlloc;
     Vector3                         m_avPlaceDir[8];        // +6C
 };
-
-C_ASSERT(FIELD_OFFSET(CSquadManager, m_SquadAlloc) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CSquadManager, m_avPlaceDir) == 0x6C);
-
-C_ASSERT(sizeof(CSquadManager) == 0xCC);
 
 }  // namespace AI

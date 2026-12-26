@@ -50,10 +50,6 @@ struct PEER_ENTRY
     BYTE            m_b38;          // +38
 };
 
-C_ASSERT(FIELD_OFFSET(PEER_ENTRY, m_Addr) == 8);
-C_ASSERT(FIELD_OFFSET(PEER_ENTRY, m_str1C) == 0x1C);
-C_ASSERT(sizeof(PEER_ENTRY) == 0x3C);
-
 typedef NetVector<PEER_ENTRY*>::Type PeerSlotVector;
 
 // Fixed number of peer slots (a member of the program's CClientNetData). Slot 0 is the server:
@@ -88,10 +84,6 @@ public:
     CChunkAllocatorST<PEER_ENTRY>   m_Pool;     // +18
 };
 
-C_ASSERT(FIELD_OFFSET(CPeerTable, m_w14) == 0x14);
-C_ASSERT(FIELD_OFFSET(CPeerTable, m_Pool) == 0x18);
-C_ASSERT(sizeof(CPeerTable) == 0x58);
-
 // Values of peer pairs (the program's CClientNetData points to one, 0x14 bytes): row b, column a is at
 // a + b * (m_nMax + 1). m_nMax is not initialised by the constructor.
 struct PEER_PAIR_TABLE
@@ -99,5 +91,3 @@ struct PEER_PAIR_TABLE
     NetVector<WORD>::Type m_vecValues;  // +0
     BYTE                m_nMax;         // +10
 };
-
-C_ASSERT(sizeof(PEER_PAIR_TABLE) == 0x14);

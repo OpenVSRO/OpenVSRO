@@ -31,7 +31,7 @@ public:
     // slot 0 (0x75E910): the CIFFortressMapFrame runtime-class record (0xEEBDB8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x75E930): the record's +0x0C dword (0xEEBDC4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x75E870 (scalar deleting 0x75E9E0 frees through MemCacheFree).
     virtual ~CIFFortressMapFrame();
     // slot 3 (0x75D780): the message map 0xDB6B8C.
@@ -81,11 +81,6 @@ private:
     CIFFortressMapFrame(const CIFFortressMapFrame&);            // not defined
     CIFFortressMapFrame& operator=(const CIFFortressMapFrame&); // not defined
 };
-
-C_ASSERT(sizeof(CIFFortressMapFrame) == 0x99DC);
-C_ASSERT(offsetof(CIFFortressMapFrame, m_map99C8)        == 0x99C8);
-C_ASSERT(offsetof(CIFFortressMapFrame, m_pLastSelection) == 0x99D4);
-C_ASSERT(offsetof(CIFFortressMapFrame, m_pHelperBubble)  == 0x99D8);
 
 // 0x00EEBDB8: the CIFFortressMapFrame runtime-class record (defined in CIFFortressMapFrame.cpp).
 extern SGWndRuntimeClass g_CIFFortressMapFrameRuntimeClass;

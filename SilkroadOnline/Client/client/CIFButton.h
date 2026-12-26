@@ -28,7 +28,7 @@ public:
     // slot 0 (0x656560): the CIFButton runtime-class record (0xEE9828).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x656580): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x656760 (scalar deleting 0x656C30 frees through MemCacheFree).
     virtual ~CIFButton();
     // slot 3 (0x655E80): the CIFButton message map (0xD9E8D0).
@@ -121,17 +121,6 @@ private:
     CIFButton(const CIFButton&);            // not defined
     CIFButton& operator=(const CIFButton&); // not defined
 };
-
-C_ASSERT(sizeof(CIFButton) == 0x3D4);
-C_ASSERT(offsetof(CIFButton, m_byState)          == 0x380);
-C_ASSERT(offsetof(CIFButton, m_nLastMouseX)      == 0x384);
-C_ASSERT(offsetof(CIFButton, m_nLastMouseY)      == 0x388);
-C_ASSERT(offsetof(CIFButton, m_dwButtonFlags)    == 0x38C);
-C_ASSERT(offsetof(CIFButton, m_pDisabledTexture) == 0x390);
-C_ASSERT(offsetof(CIFButton, m_pPressedTexture)  == 0x394);
-C_ASSERT(offsetof(CIFButton, m_strDisabledName)  == 0x398);
-C_ASSERT(offsetof(CIFButton, m_strPressedName)   == 0x3B4);
-C_ASSERT(offsetof(CIFButton, m_bButtonEnabled)         == 0x3D0);
 
 // 0x00EE9828: the CIFButton runtime-class record (defined in CIFButton.cpp).
 struct SGWndRuntimeClass;

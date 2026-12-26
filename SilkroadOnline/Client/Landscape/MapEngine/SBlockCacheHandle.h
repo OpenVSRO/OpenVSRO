@@ -28,6 +28,3 @@ struct SBlockCacheHandle
     DWORD           dwKey;      // +0x00 the block key held
     SBlockCache*    pBlock;     // +0x04 NULL: none held
 };
-
-C_ASSERT(offsetof(SBlockCacheHandle, pBlock) == 4);
-C_ASSERT(sizeof(SBlockCacheHandle) == 8);

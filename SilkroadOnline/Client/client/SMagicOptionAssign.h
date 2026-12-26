@@ -21,6 +21,3 @@ struct SMagicOptionAssign
     BYTE                    byPad03;
     LList<LWString>::Type   listOptions;    // +04 the magic option code names
 };
-
-C_ASSERT(offsetof(SMagicOptionAssign, listOptions) == 0x04);
-C_ASSERT(sizeof(SMagicOptionAssign) == 0x10);

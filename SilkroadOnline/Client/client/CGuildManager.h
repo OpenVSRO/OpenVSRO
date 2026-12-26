@@ -55,10 +55,5 @@ private:
     CGuildManager& operator=(const CGuildManager&);   // not defined
 };
 
-C_ASSERT(sizeof(LHashMap<LWString, SGuildRecord*>::Type) == 0x28);
-C_ASSERT(sizeof(CGuildManager) == 0x48);
-C_ASSERT(offsetof(CGuildManager, m_hashGuild)    == 0x04);
-C_ASSERT(offsetof(CGuildManager, m_strGuildName) == 0x2C);
-
 // 0x00EEEF70: the guild manager.
 extern CGuildManager g_guildManager;

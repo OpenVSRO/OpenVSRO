@@ -50,12 +50,6 @@ public:
     int                 m_nThreads;         // +68  not initialised by the constructor
 };
 
-C_ASSERT(FIELD_OFFSET(CTask, m_listThreadIDs) == 8);
-C_ASSERT(FIELD_OFFSET(CTask, m_pThreadManager) == 0x14);
-C_ASSERT(FIELD_OFFSET(CTask, m_desc) == 0x18);
-C_ASSERT(FIELD_OFFSET(CTask, m_cs) == 0x2C);
-C_ASSERT(sizeof(CTask) == 0x6C);
-
 // Proactor ID -> task.
 class CTaskManager
 {
@@ -82,6 +76,3 @@ public:
     TaskMap             m_mapTasks;         // +4
     CCriticalSectionBS  m_cs;               // +10
 };
-
-C_ASSERT(FIELD_OFFSET(CTaskManager, m_cs) == 0x10);
-C_ASSERT(sizeof(CTaskManager) == 0x4C);

@@ -18,7 +18,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\iffortressbusinessslot.txt";
+    const char* const s_szCIFFortressBusinessSlotLayout = "resinfo\\iffortressbusinessslot.txt";
 }
 
 // 0x7555E0
@@ -59,9 +59,9 @@ void* CIFFortressBusinessSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x755640): the dword at record+0x0C (0xEEBB4C).
-int CIFFortressBusinessSlot::GetClassMetadataValue()
+INT_PTR CIFFortressBusinessSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFFortressBusinessSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFFortressBusinessSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x7555D0)
@@ -73,7 +73,7 @@ void* CIFFortressBusinessSlot::GetSharedDispatchMetadata()
 // slot 10 (0x7557F0)
 char CIFFortressBusinessSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFFortressBusinessSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

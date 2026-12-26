@@ -3,7 +3,7 @@
 #include <winsock2.h>
 #include <windows.h>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <string>
@@ -43,8 +43,6 @@ struct SRegionArea
     int     anRect[4];      // +08 min x, min z, max x, max z
 };
 
-C_ASSERT(sizeof(SRegionArea) == 0x18);
-
 // The region info of a region (0x30 bytes). The implicit constructor (sub_98BC60), copy
 // constructor (sub_98EED0) and destructor (sub_98BCC0) are the compiler's.
 struct SRegionInfo
@@ -54,10 +52,6 @@ struct SRegionInfo
     std::list<SRegionArea>  listArea;       // +08
     std::string             strName;        // +14
 };
-
-C_ASSERT(FIELD_OFFSET(SRegionInfo, listArea) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRegionInfo, strName) == 0x14);
-C_ASSERT(sizeof(SRegionInfo) == 0x30);
 
 // The object info of an object name (CMemPool<"NVM005", SNavCallBack2, 1000, 1> 0xD67F50, 0x28
 // bytes): the name without its "_r<degrees>" suffix and the rotation. The event entries of the
@@ -70,9 +64,6 @@ struct SNavCallBack2
     std::string m_strName;  // +08
     float       m_fYaw;     // +24 radians
 };
-
-C_ASSERT(FIELD_OFFSET(SNavCallBack2, m_fYaw) == 0x24);
-C_ASSERT(sizeof(SNavCallBack2) == 0x28);
 
 struct SNavEventZoneDef;
 
@@ -101,10 +92,6 @@ struct SNavCallBack
     DWORD                   m_dwGate;   // +2C 1 for a "GATE" zone (Map.cpp)
 };
 
-C_ASSERT(FIELD_OFFSET(SNavCallBack, m_wRegionID) == 0x0C);
-C_ASSERT(FIELD_OFFSET(SNavCallBack, m_dwGate) == 0x2C);
-C_ASSERT(sizeof(SNavCallBack) == 0x30);
-
 // The position of an event zone by its ID (0x32 bytes, packed to 2; CreateZoneObject copies
 // the position of the zone with the code name). Its copy constructor is sub_991F60 (sro_client
 // 0x41AB90).
@@ -120,9 +107,6 @@ struct SNavEventZoneDef
     float       fRadius;    // +2E
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SNavEventZoneDef, wRegionID) == 0x20);
-C_ASSERT(sizeof(SNavEventZoneDef) == 0x32);
 
 // The context of a move (CRegionManagerBody +0x10C, 0x48 bytes), handed to the meshes.
 struct SNavMoveContext
@@ -144,10 +128,6 @@ struct SNavMoveContext
     // ResolveMove records the move only when it is set.
     SNavBuildRecord3C* pHitEdge; // +44
 };
-
-C_ASSERT(FIELD_OFFSET(SNavMoveContext, placeFrom) == 0x14);
-C_ASSERT(FIELD_OFFSET(SNavMoveContext, placeTo) == 0x2C);
-C_ASSERT(sizeof(SNavMoveContext) == 0x48);
 
 // The pools of the objects (static constructors in chunk 106; 0xD67F50 / 0xD67FA0).
 extern CMemPool<0x4E564D3030350000ui64, SNavCallBack2, 1000, 1> g_poolNavCallBack2;
@@ -206,10 +186,6 @@ public:
     size_t                  m_nMaxUnused;   // +24 16
 };
 
-C_ASSERT(FIELD_OFFSET(CRegionMeshCache, m_sRegionList) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CRegionMeshCache, m_pOwner) == 0x18);
-C_ASSERT(sizeof(CRegionMeshCache) == 0x28);
-
 // ---------------------------------------------------------------------------------------------
 // IRegionManager (vftable 0xB42F94)
 
@@ -231,7 +207,7 @@ public:
     virtual BOOL LoadRegion(WORD wRegionID, bool bVisit) = 0;                   // 5
     virtual BOOL ReleaseRegion(WORD wRegionID, bool bVisit) = 0;                // 6
     virtual PFN_ZONE_CALLBACK SetZoneCallback(PFN_ZONE_CALLBACK pfn) = 0;       // 7
-    virtual DWORD SetMemberCC(DWORD dwValue) = 0;                               // 8
+    virtual DWORD_PTR SetMemberCC(DWORD_PTR dwValue) = 0;                               // 8
     virtual SNavCallBack* CreateZoneObject(DWORD dwZoneID, const std::string* pCodeName,
                                            int nFlag) = 0;                      // 9
     virtual BOOL SetObjectValue(DWORD dwKey, DWORD dwValue) = 0;                // 10
@@ -266,8 +242,6 @@ public:
 public:
     CGObj*  m_pCurObj;      // +04 the object of the running ResolveCell / ResolveMove
 };
-
-C_ASSERT(sizeof(IRegionManager) == 0x08);
 
 extern IRegionManager* g_pRegionManager;            // 0xCC387C
 
@@ -312,7 +286,7 @@ public:
     // CRegionManagerBody::vf07 (0x98ADB0): the event zone callback +0xC8; returns pfn.
     virtual PFN_ZONE_CALLBACK SetZoneCallback(PFN_ZONE_CALLBACK pfn);           // 7
     // CRegionManagerBody::vf08 (0x98ADC0): DWORD +0xCC; returns it.
-    virtual DWORD SetMemberCC(DWORD dwValue);                                   // 8
+    virtual DWORD_PTR SetMemberCC(DWORD_PTR dwValue);                                   // 8
     // CRegionManagerBody::vf09 (0x98AFF0): the object of the event zone code name (a new one
     // takes the position of the zone definition with that name); flag (1 while +0xD0 is set)
     // and zone ID are stored every time.
@@ -463,11 +437,11 @@ public:
     PFN_ZONE_CALLBACK           m_pfnZoneCallback;  // +0C8
     // +0CC (SetMemberCC): a callback (zone object, flag) of DispatchZoneEvent for the object
     // -1; stored as the DWORD of the interface slot.
-    DWORD                       m_dwCC;             // +0CC
+    DWORD_PTR                   m_dwCC;             // +0CC
     DWORD                       m_dwD0;             // +0D0 nonzero: CreateZoneObject flag 1
     // +0D4 (ActivateMeshes): a callback (zone object) of RegisterInstanceZone; stored as the
     // DWORD of the interface slot.
-    DWORD                       m_dwD4;             // +0D4
+    DWORD_PTR                   m_dwD4;             // +0D4
     DWORD                       m_dwD8;             // +0D8 1
     ZoneDefMap                  m_mapZoneDef;       // +0DC
     // +104: the terrain mesh of the running ResolveCell / ResolveMove (set by
@@ -484,17 +458,5 @@ public:
     DWORD                       m_dw164;            // +164
     BOOL                        m_bSkipRegionInfo;  // +168 1
 };
-
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_RegionCache) == 0x008);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapObjectInfo) == 0x030);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapZoneObject) == 0x058);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapObjectValue) == 0x080);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_sRegionName) == 0x0A8);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapRegionInfo) == 0x0B8);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_dwC4) == 0x0C4);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_mapZoneDef) == 0x0DC);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_MoveCtx) == 0x10C);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_dwFlags) == 0x154);
-C_ASSERT(FIELD_OFFSET(CRegionManagerBody, m_bSkipRegionInfo) == 0x168);
 
 extern CRegionManagerBody g_RegionManagerBody;      // 0xD67C80

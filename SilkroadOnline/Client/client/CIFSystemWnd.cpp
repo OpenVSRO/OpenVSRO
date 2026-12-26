@@ -29,7 +29,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifsystemwnd.txt";
+    const char* const s_szCIFSystemWndLayout     = "resinfo\\ifsystemwnd.txt";
     const char* const s_szOptionFile = "res_ui\\optionwnd.2dt";
     const int   KEY_ESCAPE     = 27;
     const DWORD NIF_ENCHANT    = 168;
@@ -92,9 +92,9 @@ void* CIFSystemWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6F6A60): the dword at record+0x0C (0xEEB144).
-int CIFSystemWnd::GetClassMetadataValue()
+INT_PTR CIFSystemWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFSystemWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSystemWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x6F50F0)
@@ -107,7 +107,7 @@ void* CIFSystemWnd::GetSharedDispatchMetadata()
 char CIFSystemWnd::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSystemWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pOptionButton  = m_resource.FindValueByKey(CONTROL_OPTION, true);
     m_pHelpButton    = m_resource.FindValueByKey(CONTROL_HELP, true);

@@ -30,18 +30,13 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifsetpartymode.txt";
+    const char* const s_szCIFSetPartyModeLayout     = "resinfo\\ifsetpartymode.txt";
     const char* const s_szFrameTiles = "interface\\messagebox\\msgbox2_window_";
     const int   HEADER_LEFT         = 10;
     const int   HEADER_RIGHT_MARGIN = 21;
     const int   TITLE_TOP           = 11;
     const int   TITLE_HEIGHT        = 12;
     const int   DRAG_AREA_HEIGHT    = 34;
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // A vertical shared / own pair under the title strTitle.
     void CreateModePair(CIFRadioButton* pRadio, const wchar_t* pszTitle, const wchar_t* pszShared,
@@ -97,9 +92,9 @@ void* CIFSetPartyMode::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6DB8C0): the dword at record+0x0C (0xEEAE5C).
-int CIFSetPartyMode::GetClassMetadataValue()
+INT_PTR CIFSetPartyMode::GetClassMetadataValue()
 {
-    return (int)g_CIFSetPartyModeRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSetPartyModeRuntimeClass.pParent;
 }
 
 // slot 3 (0x6DB690)
@@ -112,7 +107,7 @@ void* CIFSetPartyMode::GetSharedDispatchMetadata()
 char CIFSetPartyMode::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSetPartyModeLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     SetPrimaryTextureName(LString(s_szFrameTiles), 0, 0);   // the message-box frame tiles
 

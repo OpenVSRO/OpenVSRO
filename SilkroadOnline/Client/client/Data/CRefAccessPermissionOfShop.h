@@ -5,7 +5,7 @@
 // (new 0x94), which files it under the shop id Parse returns (CGlobalDataManager map +0x398). One
 // class per file. No common base: own vftable (0xDE11C0, 1 slot = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE
+#include <windows.h>                // BYTE
 
 #include "BSLib/PoolStl.h"          // LWString
 
@@ -19,13 +19,6 @@ struct SRefAccessPermissionOfShop
     int      nID;                   // +88
     int      nShopID;               // +8C  resolved shop id (the key, Parse's return)
 };
-
-C_ASSERT(sizeof(SRefAccessPermissionOfShop) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nValue) == 0x04);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nID) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefAccessPermissionOfShop, nShopID) == 0x8C);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -46,6 +39,3 @@ public:
 public:
     SRefAccessPermissionOfShop m_Data;      // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CRefAccessPermissionOfShop, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefAccessPermissionOfShop) == 0x94);

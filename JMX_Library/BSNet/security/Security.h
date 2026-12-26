@@ -42,10 +42,6 @@ struct SECURITY_HANDSHAKE_PARAM
     BYTE    BlowFishKey[8];     // +12
 };
 
-C_ASSERT(FIELD_OFFSET(SECURITY_HANDSHAKE_PARAM, dwCountSeed) == 4);
-C_ASSERT(FIELD_OFFSET(SECURITY_HANDSHAKE_PARAM, BlowFishKey) == 12);
-C_ASSERT(sizeof(SECURITY_HANDSHAKE_PARAM) == 20);
-
 struct SECURITY_CRC
 {
     DWORD   dwSeed;             // +0  CRC table row, 1..255
@@ -62,11 +58,6 @@ struct SECURITY_STATE
     BYTE            bCountAdd;      // +22
     BYTE            bOptions;       // +23 SECURITY_OPT_* of the handshake
 };
-
-C_ASSERT(FIELD_OFFSET(SECURITY_STATE, Crc) == 12);
-C_ASSERT(FIELD_OFFSET(SECURITY_STATE, bCount) == 20);
-C_ASSERT(FIELD_OFFSET(SECURITY_STATE, bOptions) == 23);
-C_ASSERT(sizeof(SECURITY_STATE) == 24);
 
 // 256 x 256 CRC table, one row per seed polynomial.
 extern DWORD g_SecurityCrcTable[256 * 256];

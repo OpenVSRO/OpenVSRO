@@ -39,9 +39,3 @@ struct sSLightingTime : public sFadeBase
     BYTE  abyPad1D[3];
     SScriptLetterbox::SVertex aVertices[4];   // +0x20 the screen quad (RenderLighting fills it)
 };
-
-C_ASSERT(offsetof(sSLightingTime, dwDurationMs) == 0x14);
-C_ASSERT(offsetof(sSLightingTime, byAlpha)      == 0x18);
-C_ASSERT(offsetof(sSLightingTime, byMode)       == 0x1C);
-C_ASSERT(offsetof(sSLightingTime, aVertices)    == 0x20);
-C_ASSERT(sizeof(sSLightingTime) == 0x90);

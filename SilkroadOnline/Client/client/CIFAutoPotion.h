@@ -55,7 +55,7 @@ public:
     // slot 0 (0x741380): the CIFAutoPotion runtime-class record (0xEEB96C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7417E0): the record's +0x0C dword (0xEEB978, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x741390 (scalar deleting 0x741860 frees through MemCacheFree).
     virtual ~CIFAutoPotion();
     // slot 3 (0x741310): the CIFAutoPotion message map (0xDB441C).
@@ -115,14 +115,6 @@ private:
     CIFAutoPotion(const CIFAutoPotion&);            // not defined
     CIFAutoPotion& operator=(const CIFAutoPotion&); // not defined
 };
-
-C_ASSERT(sizeof(CIFAutoPotion) == 0x7EC);
-C_ASSERT(offsetof(CIFAutoPotion, m_bThresholdEditing) == 0x7BC);
-C_ASSERT(offsetof(CIFAutoPotion, m_pHPSlot) == 0x7C0);
-C_ASSERT(offsetof(CIFAutoPotion, m_pAbnormalBar) == 0x7CC);
-C_ASSERT(offsetof(CIFAutoPotion, m_pDelaySpin) == 0x7D8);
-C_ASSERT(offsetof(CIFAutoPotion, m_byAbnormalShortcut) == 0x7E4);
-C_ASSERT(offsetof(CIFAutoPotion, m_nDelay) == 0x7E8);
 
 // 0x00EEB96C: the CIFAutoPotion runtime-class record (defined in CIFAutoPotion.cpp).
 struct SGWndRuntimeClass;

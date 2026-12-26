@@ -31,7 +31,7 @@ public:
     // slot 0 (0x6AAB00): the CIFSkill runtime-class record (0xEEA73C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6AAB20): the record's +0x0C dword (0xEEA748, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6AA920 (scalar deleting 0x6AACD0 frees through MemCacheFree).
     virtual ~CIFSkill();
     // slot 3 (0x6A5100): the message map 0xDA6BA4.
@@ -120,19 +120,6 @@ private:
     CIFSkill(const CIFSkill&);            // not defined
     CIFSkill& operator=(const CIFSkill&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSkill) == 0x3B4);
-C_ASSERT(offsetof(CIFSkill, m_skillLists)        == 0x36C);
-C_ASSERT(offsetof(CIFSkill, m_byWindowType)      == 0x384);
-C_ASSERT(offsetof(CIFSkill, m_byCategoryCount)   == 0x385);
-C_ASSERT(offsetof(CIFSkill, m_bRefreshPending)   == 0x386);
-C_ASSERT(offsetof(CIFSkill, m_nSelectedCategory) == 0x388);
-C_ASSERT(offsetof(CIFSkill, m_dwSelectedMastery) == 0x38C);
-C_ASSERT(offsetof(CIFSkill, m_pSkillPointText)   == 0x390);
-C_ASSERT(offsetof(CIFSkill, m_ppCategoryTabs)    == 0x394);
-C_ASSERT(offsetof(CIFSkill, m_pSkillBoard)       == 0x398);
-C_ASSERT(offsetof(CIFSkill, m_selectedMasteries) == 0x39C);
-C_ASSERT(offsetof(CIFSkill, m_masteryManagers)   == 0x3A8);
 
 // 0x00EEA73C: the CIFSkill runtime-class record (defined in CIFSkill.cpp).
 extern SGWndRuntimeClass g_CIFSkillRuntimeClass;

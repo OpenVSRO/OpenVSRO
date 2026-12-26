@@ -64,10 +64,6 @@ namespace
 
     const char s_szExpandedPicture[] = "interface\\ifcommon\\com_qst_downarrow_button.ddj";
 
-    const LWString& Text(const wchar_t* pszKey)
-    {
-        return *g_TextStringManager.GetText(pszKey);
-    }
 }
 
 // 0x6E78F0
@@ -112,9 +108,9 @@ void* CIFQuestSlotMain::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6E6A30): the dword at record+0x0C (0xEEAF24).
-int CIFQuestSlotMain::GetClassMetadataValue()
+INT_PTR CIFQuestSlotMain::GetClassMetadataValue()
 {
-    return (int)g_CIFQuestSlotMainRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuestSlotMainRuntimeClass.pParent;
 }
 
 // slot 3 (0x6E6060)
@@ -171,9 +167,9 @@ void CIFQuestSlotMain::ShowRemainingTime(DWORD dwPackedTime)
     wchar_t szText[260];
     if ( dwPackedTime & kDaysHoursMask )
         swprintf_s(szText, 260, L"%d%s%d%s", Hours(dwPackedTime) + 24 * Days(dwPackedTime),
-                   Text(L"UIIT_STT_HOUR").c_str(), Minutes(dwPackedTime), Text(L"UIIT_STT_MINUTE").c_str());
+                   TextRef(L"UIIT_STT_HOUR").c_str(), Minutes(dwPackedTime), TextRef(L"UIIT_STT_MINUTE").c_str());
     else
-        swprintf_s(szText, 260, L"%d%s", Minutes(dwPackedTime), Text(L"UIIT_STT_MINUTE").c_str());
+        swprintf_s(szText, 260, L"%d%s", Minutes(dwPackedTime), TextRef(L"UIIT_STT_MINUTE").c_str());
     m_pTimeLabel->SetText(szText);
 }
 
@@ -183,7 +179,7 @@ void CIFQuestSlotMain::UpdateRemainingTime(SQuest* pQuest)
     if ( pQuest->m_param0C == kTimeUnlimited )
     {
         m_pQuest->m_param0C = kTimeUnlimited;
-        m_pTimeLabel->SetText(Text(L"UIIT_STT_QUEST_UNLIMITED").c_str());
+        m_pTimeLabel->SetText(TextRef(L"UIIT_STT_QUEST_UNLIMITED").c_str());
         return;
     }
     if ( HasTimer(TIMER_MINUTE) )
@@ -195,7 +191,7 @@ void CIFQuestSlotMain::UpdateRemainingTime(SQuest* pQuest)
     if ( !pQuest->m_param0C )
     {
         m_pQuest->m_param0C = 0;
-        m_pTimeLabel->SetText(Text(L"UIIT_STT_QUEST_DEFAULTTIME").c_str());
+        m_pTimeLabel->SetText(TextRef(L"UIIT_STT_QUEST_DEFAULTTIME").c_str());
         return;
     }
     ShowRemainingTime(pQuest->m_param0C);
@@ -217,7 +213,7 @@ void CIFQuestSlotMain::ShowQuestTimeoutWarning(DWORD nSeconds)
     if ( nSeconds > kWarningSeconds )
         return;
     wchar_t szText[128];
-    swprintf_s(szText, 128, Text(L"UIIT_MSG_QUEST_INS_TIMEOUT").c_str(), nSeconds);
+    swprintf_s(szText, 128, TextRef(L"UIIT_MSG_QUEST_INS_TIMEOUT").c_str(), nSeconds);
     const LWString strText(szText, wcslen(szText));
     g_pCGInterface->ShowNotificationIfNonEmpty42(&strText);
 }

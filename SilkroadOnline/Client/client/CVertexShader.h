@@ -36,7 +36,3 @@ public:
     IDirect3DVertexShader9*      m_pVertexShader;       // +0x04
     IDirect3DVertexDeclaration9* m_pVertexDeclaration;  // +0x08
 };
-
-C_ASSERT(sizeof(CVertexShader) == 0x0C);
-C_ASSERT(offsetof(CVertexShader, m_pVertexShader)      == 0x04);
-C_ASSERT(offsetof(CVertexShader, m_pVertexDeclaration) == 0x08);

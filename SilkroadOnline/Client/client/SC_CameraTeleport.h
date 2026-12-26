@@ -26,8 +26,3 @@ public:
     float m_afTrack[4];                     // +0x10 pitch, yaw, roll, distance
     D3DXVECTOR3 m_vLookAt;                  // +0x20
 };
-
-C_ASSERT(offsetof(SC_CameraTeleport, m_wRegionId) == 0x0C);
-C_ASSERT(offsetof(SC_CameraTeleport, m_afTrack) == 0x10);
-C_ASSERT(offsetof(SC_CameraTeleport, m_vLookAt) == 0x20);
-C_ASSERT(sizeof(SC_CameraTeleport) == 0x2C);

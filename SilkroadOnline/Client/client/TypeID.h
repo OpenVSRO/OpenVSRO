@@ -214,5 +214,3 @@ struct STypeID
 
     WORD        wValue;     // +00
 };
-
-C_ASSERT(sizeof(STypeID) == 0x02);

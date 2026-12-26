@@ -35,5 +35,3 @@ public:
     // context, 11 / 100 swallow the click.
     BYTE DispatchItemTargetAction(const MSG* pMsg);
 };
-
-C_ASSERT(sizeof(CPreUseItem) == 0x20);

@@ -41,7 +41,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifoption.txt";
+    const char* const s_szCIFOptionLayout = "resinfo\\ifoption.txt";
     const char* const s_szTabOff = "interface\\ifcommon\\com_tab_off.ddj";
     const char* const s_szTabOn  = "interface\\ifcommon\\com_tab_on.ddj";
 
@@ -120,9 +120,9 @@ void* CIFOption::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6EEB80): the dword at record+0x0C (0xEEB044).
-int CIFOption::GetClassMetadataValue()
+INT_PTR CIFOption::GetClassMetadataValue()
 {
-    return (int)g_CIFOptionRuntimeClass.pParent;
+    return (INT_PTR)g_CIFOptionRuntimeClass.pParent;
 }
 
 // slot 3 (0x6EE270)
@@ -134,7 +134,7 @@ void* CIFOption::GetSharedDispatchMetadata()
 // slot 4 (0x6EE280)
 int CIFOption::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int nTab = 0; nTab < TAB_COUNT; ++nTab )
     {
         if ( nId == CONTROL_TAB_FIRST + nTab )
@@ -279,7 +279,7 @@ void CIFOption::SaveOptions()
     memcpy(record.abOption, g_Game.m_abSilkCfgOption, sizeof(record.abOption));
     HKEY hKey;
     DWORD dwDisposition;
-    RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_Game.m_settings.strRegistryKey.c_str(), 0, "", 0, KEY_ALL_ACCESS, NULL,
+    RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_Game.m_settings.strRegistryKey.c_str(), 0, const_cast<char*>(""), 0, KEY_ALL_ACCESS, NULL,
                     &hKey, &dwDisposition);
     RegSetValueExA(hKey, "Option", 0, REG_BINARY, reinterpret_cast<const BYTE*>(&record), sizeof(record));
     RegCloseKey(hKey);
@@ -308,7 +308,7 @@ void CIFOption::OnApply()
 char CIFOption::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFOptionLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.FindValueByKey(CONTROL_PAGE_VIDEO, true)->SetVisible(1);
     for ( int nPage = CONTROL_PAGE_AUDIO; nPage <= CONTROL_PAGE_GAME; ++nPage )

@@ -10,6 +10,9 @@
 
 using namespace ServerFramework;
 
+// The owner of a template that is being read.
+typedef std::unique_ptr<UP_PUNISH_TEMPLATE> UP_TEMPLATE_PTR;
+
 // The buffers of Load.
 enum
 {
@@ -119,7 +122,7 @@ BOOL CPunishmentTemplateList::Load(const char* pszFileName)
         return FALSE;
     while (m_dwPos < dwSize)
     {
-        std::auto_ptr<UP_PUNISH_TEMPLATE> pTemplate(new UP_PUNISH_TEMPLATE);
+        UP_TEMPLATE_PTR pTemplate(new UP_PUNISH_TEMPLATE);
         char szLine[UP_TEMPLATE_LINE_SIZE];
         memset(szLine, 0, sizeof(szLine));
         if (!ReadLine(m_pBuffer, dwSize, szLine))

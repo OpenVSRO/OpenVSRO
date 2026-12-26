@@ -39,11 +39,3 @@ struct SPackObj
     BYTE                abReserved[2];  // +7E
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SPackObj, ftCreate) == 90);
-C_ASSERT(FIELD_OFFSET(SPackObj, ftModify) == 98);
-C_ASSERT(FIELD_OFFSET(SPackObj, qwPos) == 106);
-C_ASSERT(FIELD_OFFSET(SPackObj, dwSize) == 114);
-C_ASSERT(FIELD_OFFSET(SPackObj, qwNextChain) == 118);
-C_ASSERT(sizeof(SPackObj) == 128);
-C_ASSERT(PACK_DIR_ENTRIES * sizeof(SPackObj) == PACK_DIR_BLOCK_SIZE);

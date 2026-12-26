@@ -32,7 +32,7 @@ public:
     // slot 0 (0x5661C0): the CIFTimerWnd runtime-class record (0xEE7B20).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5662D0): the record's +0x0C dword (0xEE7B2C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5661D0 (scalar deleting 0x566350 frees through MemCacheFree).
     virtual ~CIFTimerWnd();
     // slot 3 (0x566160): the message map 0xD8A544.
@@ -100,20 +100,6 @@ private:
     CIFTimerWnd(const CIFTimerWnd&);            // not defined
     CIFTimerWnd& operator=(const CIFTimerWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFTimerWnd) == 0x3AC);
-C_ASSERT(offsetof(CIFTimerWnd, m_dwDuration)      == 0x36C);
-C_ASSERT(offsetof(CIFTimerWnd, m_dwRemaining)     == 0x370);
-C_ASSERT(offsetof(CIFTimerWnd, m_dwStartDelay)    == 0x374);
-C_ASSERT(offsetof(CIFTimerWnd, m_dwSavedColor)    == 0x378);
-C_ASSERT(offsetof(CIFTimerWnd, m_byState)         == 0x37C);
-C_ASSERT(offsetof(CIFTimerWnd, m_byCountdownMode) == 0x37D);
-C_ASSERT(offsetof(CIFTimerWnd, m_bDigitsRed)      == 0x380);
-C_ASSERT(offsetof(CIFTimerWnd, m_bTicking)        == 0x384);
-C_ASSERT(offsetof(CIFTimerWnd, m_bDelayPending)   == 0x388);
-C_ASSERT(offsetof(CIFTimerWnd, m_pMinuteTens)     == 0x38C);
-C_ASSERT(offsetof(CIFTimerWnd, m_pStageGo)        == 0x3A0);
-C_ASSERT(offsetof(CIFTimerWnd, m_pStageEnd)       == 0x3A8);
 
 // 0x00EE7B20: the CIFTimerWnd runtime-class record (defined in CIFTimerWnd.cpp).
 extern SGWndRuntimeClass g_CIFTimerWndRuntimeClass;

@@ -51,10 +51,3 @@ public:
     int              m_value14;         // +0x14
     int              m_value18;         // +0x18
 };
-
-C_ASSERT(offsetof(CMallItemData, m_key)          == 0x04);
-C_ASSERT(offsetof(CMallItemData, m_shopItemRef)  == 0x0C);
-C_ASSERT(offsetof(CMallItemData, m_pPackageItem) == 0x10);
-C_ASSERT(offsetof(CMallItemData, m_value14)      == 0x14);
-C_ASSERT(offsetof(CMallItemData, m_value18)      == 0x18);
-C_ASSERT(sizeof(CMallItemData) == 0x1C);

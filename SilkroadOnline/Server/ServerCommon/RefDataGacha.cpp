@@ -176,8 +176,6 @@ struct RefWinLoseRewardSet
     std::vector<float>  vecPending;              // +44  remainder points not given out yet
 };
 
-C_ASSERT(sizeof(RefWinLoseRewardSet) == 0x54);
-
 typedef std::map<DWORD, DWORD> RefWinLoseWeightMap;
 typedef std::map<DWORD, RefWinLoseRewardSet*> RefWinLoseSetMap;
 

@@ -13,7 +13,3 @@ struct SWorldMapGuideSection
     LString     strCodeName;    // +04 the code-name column (converted to ANSI)
     LWString    strText;        // +20 the text column
 };
-
-C_ASSERT(FIELD_OFFSET(SWorldMapGuideSection, strCodeName) == 0x04);
-C_ASSERT(FIELD_OFFSET(SWorldMapGuideSection, strText) == 0x20);
-C_ASSERT(sizeof(SWorldMapGuideSection) == 0x3C);

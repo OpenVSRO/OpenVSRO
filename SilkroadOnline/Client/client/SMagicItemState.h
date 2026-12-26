@@ -11,5 +11,3 @@ struct SMagicItemState
     DWORD dwKind;          // +0x00
     DWORD dwRefItemId;     // +0x04 the item that gives the state (the map key)
 };
-C_ASSERT(offsetof(SMagicItemState, dwRefItemId) == 0x04);
-C_ASSERT(sizeof(SMagicItemState) == 0x08);

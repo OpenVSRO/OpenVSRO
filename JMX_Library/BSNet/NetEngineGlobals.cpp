@@ -5,7 +5,6 @@
 
 IBSNet* g_pNetEngine = NULL;
 BOOL g_bNetEngineShutdown = FALSE;
-int g_nNetIoModel = -1;
 DWORD g_dwNetDatagramTaskID = NETENGINE_TASK_DATAGRAM;
 NETENGINE_DATAGRAM* g_pNetEngineDatagram = NULL;
 

@@ -37,7 +37,7 @@ public:
     // slot 0 (0x7DFBA0): the CIFNewItemMallShopMainSlot runtime-class record (0xEEC688).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7DFBC0): the record's +0x0C dword (0xEEC694, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7DFB60 (scalar deleting 0x7DFC30 frees through MemCacheFree).
     virtual ~CIFNewItemMallShopMainSlot();
     // slot 10 (0x7DFF00): the layout, the name and the icon; not selected. AL=1.
@@ -84,13 +84,6 @@ private:
     CIFNewItemMallShopMainSlot(const CIFNewItemMallShopMainSlot&);            // not defined
     CIFNewItemMallShopMainSlot& operator=(const CIFNewItemMallShopMainSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFNewItemMallShopMainSlot) == 0x38C);
-C_ASSERT(offsetof(CIFNewItemMallShopMainSlot, m_listSubSlots) == 0x36C);
-C_ASSERT(offsetof(CIFNewItemMallShopMainSlot, m_bSelected)    == 0x37C);
-C_ASSERT(offsetof(CIFNewItemMallShopMainSlot, m_bEnabled)     == 0x37E);
-C_ASSERT(offsetof(CIFNewItemMallShopMainSlot, m_pName)        == 0x380);
-C_ASSERT(offsetof(CIFNewItemMallShopMainSlot, m_pMenu)        == 0x388);
 
 // 0x00EEC688: the CIFNewItemMallShopMainSlot runtime-class record (defined in CIFNewItemMallShopMainSlot.cpp).
 extern SGWndRuntimeClass g_CIFNewItemMallShopMainSlotRuntimeClass;

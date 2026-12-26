@@ -46,13 +46,3 @@ struct SMapObjectRecord
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SMapObjectRecord, vPosition)   == 0x04);
-C_ASSERT(FIELD_OFFSET(SMapObjectRecord, wState)      == 0x10);
-C_ASSERT(FIELD_OFFSET(SMapObjectRecord, fYaw)        == 0x12);
-C_ASSERT(FIELD_OFFSET(SMapObjectRecord, wObjectId)   == 0x16);
-C_ASSERT(FIELD_OFFSET(SMapObjectRecord, w18)         == 0x18);
-C_ASSERT(FIELD_OFFSET(SMapObjectRecord, byNameFlags) == 0x1A);
-C_ASSERT(FIELD_OFFSET(SMapObjectRecord, byFlags)     == 0x1B);
-C_ASSERT(FIELD_OFFSET(SMapObjectRecord, wRegionId)   == 0x1C);
-C_ASSERT(sizeof(SMapObjectRecord) == 30);

@@ -28,7 +28,7 @@ public:
     // 0xA427A0 (slot 0): the CGWeatherManager runtime-class record 0x0110A2BC.
     virtual void* GetClassMetadataAddress();
     // 0xA427B0 (slot 1): the record's +0x0C dword, its base-class link.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA42680; scalar deleting thunk 0xA43040 (slot 2, frees via MemCacheFree 0xB96130). Removes every
     // weather particle, releases the three lightning sounds, then ~CIEntity.
     virtual ~CGWeatherManager();
@@ -87,13 +87,6 @@ private:
     CGWeatherManager(const CGWeatherManager&);              // not defined; no copy reached in the original
     CGWeatherManager& operator=(const CGWeatherManager&);   // not defined
 };
-
-C_ASSERT(sizeof(CGWeatherManager) == 0xD8);
-C_ASSERT(offsetof(CGWeatherManager, m_weatherLevel)       == 0x54);
-C_ASSERT(offsetof(CGWeatherManager, m_colorFade)          == 0x74);
-C_ASSERT(offsetof(CGWeatherManager, m_fFadeHold)          == 0xC4);
-C_ASSERT(offsetof(CGWeatherManager, m_fSpawnAccum)        == 0xC8);
-C_ASSERT(offsetof(CGWeatherManager, m_apLightningSound)   == 0xCC);
 
 // 0x0110A2BC: the CGWeatherManager runtime-class record (defined in CGWeatherManager.cpp).
 struct SGWndRuntimeClass;

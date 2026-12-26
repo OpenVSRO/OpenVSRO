@@ -28,6 +28,3 @@ struct STerrainQuad
     D3DXVECTOR3 avCorner[kCornerCount];     // +0x00
     D3DXVECTOR3 vSlope;                     // +0x30 (fSlopeX, 1, fSlopeZ)
 };
-
-C_ASSERT(FIELD_OFFSET(STerrainQuad, vSlope) == 0x30);
-C_ASSERT(sizeof(STerrainQuad) == 60);

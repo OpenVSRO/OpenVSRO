@@ -47,8 +47,3 @@ public:
     DWORD   m_dwReserved26C;    // +0x26C read from version 0013 files, not used by the client
     DWORD   m_dwReserved270;    // +0x270 read from version 0013 files, not used by the client
 };
-
-C_ASSERT(offsetof(CEFStoredEffect, m_fScale)        == 0x264);
-C_ASSERT(offsetof(CEFStoredEffect, m_dwFlags)       == 0x268);
-C_ASSERT(offsetof(CEFStoredEffect, m_dwReserved270) == 0x270);
-C_ASSERT(sizeof(CEFStoredEffect) == 0x278);

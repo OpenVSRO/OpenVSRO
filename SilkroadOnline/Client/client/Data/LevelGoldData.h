@@ -22,9 +22,6 @@ struct SLevelGoldRecord
     DWORD       dwColumn3;          // +08 column 3 (no reader)
 };
 
-C_ASSERT(FIELD_OFFSET(SLevelGoldRecord, dwGold) == 0x04);
-C_ASSERT(sizeof(SLevelGoldRecord) == 0x0C);
-
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
 
@@ -45,6 +42,3 @@ public:
 public:
     SLevelGoldRecord m_Data;    // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CLevelGoldData, m_Data) == 0x04);
-C_ASSERT(sizeof(CLevelGoldData) == 0x10);

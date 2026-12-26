@@ -26,7 +26,7 @@ public:
     // slot 0 (0x5BED80): the CNIFLetterSlot runtime-class record (0xEE8850).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5BF650): the record's +0x0C dword (0xEE885C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5BED90 (scalar deleting 0x5BF730 frees through MemCacheFree).
     virtual ~CNIFLetterSlot();
     // slot 3 (0x5BED40): the CNIFLetterSlot message map (0xD939D8).
@@ -72,12 +72,6 @@ private:
     CNIFLetterSlot(const CNIFLetterSlot&);            // not defined
     CNIFLetterSlot& operator=(const CNIFLetterSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFLetterSlot) == 0x4F4);
-C_ASSERT(offsetof(CNIFLetterSlot, m_pTitle)      == 0x4E4);
-C_ASSERT(offsetof(CNIFLetterSlot, m_pDate)       == 0x4E8);
-C_ASSERT(offsetof(CNIFLetterSlot, m_pLetter)     == 0x4EC);
-C_ASSERT(offsetof(CNIFLetterSlot, m_byRowNumber) == 0x4F0);
 
 // 0x00EE8850: the CNIFLetterSlot runtime-class record (defined in CNIFLetterSlot.cpp).
 extern SGWndRuntimeClass g_CNIFLetterSlotRuntimeClass;

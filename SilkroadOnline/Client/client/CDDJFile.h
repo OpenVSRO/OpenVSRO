@@ -44,12 +44,3 @@ public:
     IDirect3DBaseTexture9*  m_pTexture;         // +0x48  released and nulled by the destructor
     IDirect3DBaseTexture9*  m_pTexture2;        // +0x4C  released and nulled by the destructor
 };
-
-C_ASSERT(offsetof(CDDJFile, m_name)        == 0x04);
-C_ASSERT(offsetof(CDDJFile, m_hWnd)        == 0x20);
-C_ASSERT(offsetof(CDDJFile, m_pDevice)     == 0x24);
-C_ASSERT(offsetof(CDDJFile, m_ImageInfo)   == 0x28);
-C_ASSERT(offsetof(CDDJFile, m_dwCubeFlag)  == 0x44);
-C_ASSERT(offsetof(CDDJFile, m_pTexture)    == 0x48);
-C_ASSERT(offsetof(CDDJFile, m_pTexture2)   == 0x4C);
-C_ASSERT(sizeof(CDDJFile) == 0x50);

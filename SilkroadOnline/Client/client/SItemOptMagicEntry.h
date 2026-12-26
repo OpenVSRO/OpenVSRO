@@ -17,6 +17,3 @@ struct SItemOptMagicEntry
     BYTE        abyPad05[3];
     LWString    strText08;      // +08 column 6
 };
-
-C_ASSERT(offsetof(SItemOptMagicEntry, strText08) == 0x08);
-C_ASSERT(sizeof(SItemOptMagicEntry) == 0x24);

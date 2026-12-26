@@ -30,7 +30,7 @@ public:
     // slot 0 (0x474750): the CNIFTileWnd runtime-class record (0x115DF48).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x474760): the record's +0x0C dword (0x115DF54, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x4748C0 (scalar deleting 0x4748A0 frees through MemCacheFree).
     virtual ~CNIFTileWnd();
     // slot 10 (0x474960): reset the eight pieces (InitializeTextures), clear the tile flag; AL=1.
@@ -101,17 +101,6 @@ private:
     CNIFTileWnd& operator=(const CNIFTileWnd&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFTileWnd) == 0x78C);
-
 // 0x0115DF48: the CNIFTileWnd runtime-class record (defined in CNIFTileWnd.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CNIFTileWndRuntimeClass;
-C_ASSERT(offsetof(CNIFTileWnd, m_bTileFlag)      == 0x348);
-C_ASSERT(offsetof(CNIFTileWnd, m_apCornerTex)    == 0x34C);
-C_ASSERT(offsetof(CNIFTileWnd, m_apEdgeTex)      == 0x35C);
-C_ASSERT(offsetof(CNIFTileWnd, m_astrCornerName) == 0x36C);
-C_ASSERT(offsetof(CNIFTileWnd, m_astrEdgeName)   == 0x3DC);
-C_ASSERT(offsetof(CNIFTileWnd, m_aCornerQuad)    == 0x44C);
-C_ASSERT(offsetof(CNIFTileWnd, m_aEdgeQuad)      == 0x5CC);
-C_ASSERT(offsetof(CNIFTileWnd, m_aCornerSize)    == 0x74C);
-C_ASSERT(offsetof(CNIFTileWnd, m_aEdgeSize)      == 0x76C);

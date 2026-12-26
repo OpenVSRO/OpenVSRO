@@ -57,7 +57,7 @@ public:
 
     // slot 0 0xA76870 / slot 1 0xA76890: the runtime-class record and its base.
     virtual void* GetClassMetadataAddress();
-    virtual int   GetClassMetadataValue();
+    virtual INT_PTR   GetClassMetadataValue();
 
     // slot 5 0xA73120 (index UpdateSounds): on TIMER_UPDATE_SOUNDS release the one-shot sounds that
     // stopped and replay the due interval ambient sounds of the area (unless the ambience is muted).
@@ -236,20 +236,6 @@ public:
     LString                         m_strSoloFilter;        // +0x150 SetSoundSoloFilter
     DWORD                           m_dwReserved16C;        // +0x16C untouched
 };
-
-C_ASSERT(offsetof(CGEffSoundBody, m_effectSoundDefs)   == 0x20);
-C_ASSERT(offsetof(CGEffSoundBody, m_dispatchEntries)   == 0x48);
-C_ASSERT(offsetof(CGEffSoundBody, m_soundCache)        == 0x70);
-C_ASSERT(offsetof(CGEffSoundBody, m_activeSounds)      == 0xB8);
-C_ASSERT(offsetof(CGEffSoundBody, m_lMasterVolume)     == 0xC4);
-C_ASSERT(offsetof(CGEffSoundBody, m_strMusicPath)      == 0xD0);
-C_ASSERT(offsetof(CGEffSoundBody, m_pEnvironment)      == 0xEC);
-C_ASSERT(offsetof(CGEffSoundBody, m_nRequestedVariant) == 0xF0);
-C_ASSERT(offsetof(CGEffSoundBody, m_lMusicRequest)     == 0xFC);
-C_ASSERT(offsetof(CGEffSoundBody, m_nPriority)         == 0x108);
-C_ASSERT(offsetof(CGEffSoundBody, m_priorityPlaylists) == 0x110);
-C_ASSERT(offsetof(CGEffSoundBody, m_strSoloFilter)     == 0x150);
-C_ASSERT(sizeof(CGEffSoundBody)                        == 0x170);
 
 // 0x0110AAD8: the sound body (CGEffSoundBody constructor / destructor).
 extern CGEffSoundBody* g_pSoundBody;

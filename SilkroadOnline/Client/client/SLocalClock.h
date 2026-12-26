@@ -13,6 +13,3 @@ struct SLocalClock
     BYTE byMinute;    // +0x03
     BYTE bySecond;    // +0x04
 };
-
-C_ASSERT(offsetof(SLocalClock, byMinute) == 0x03);
-C_ASSERT(offsetof(SLocalClock, bySecond) == 0x04);

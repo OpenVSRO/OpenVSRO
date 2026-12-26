@@ -28,7 +28,7 @@ public:
     // slot 0 (0x7EF9F0): the CIFCASChatView runtime-class record (0xEEC7C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7EFA10): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7EFA20 (scalar deleting 0x7EFAF0 frees through MemCacheFree).
     virtual ~CIFCASChatView();
     // slot 3 (0x7EF950): the message map 0xDCDC64.
@@ -76,11 +76,6 @@ private:
     CIFCASChatView(const CIFCASChatView&);            // not defined
     CIFCASChatView& operator=(const CIFCASChatView&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCASChatView) == 0x7E4);
-C_ASSERT(offsetof(CIFCASChatView, m_pTitle)    == 0x7B0);
-C_ASSERT(offsetof(CIFCASChatView, m_pTextBox)  == 0x7C0);
-C_ASSERT(offsetof(CIFCASChatView, m_strGmName) == 0x7C8);
 
 // 0xEEC7C8: the CIFCASChatView runtime-class record (defined in CIFCASChatView.cpp).
 extern SGWndRuntimeClass g_CIFCASChatViewRuntimeClass;

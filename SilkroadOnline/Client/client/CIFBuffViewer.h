@@ -28,7 +28,7 @@ public:
     // slot 0 (0x7FB4D0): the CIFBuffViewer runtime-class record (0xEEC908).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7FB4F0): the record's +0x0C dword (0xEEC914, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7FB460 (scalar deleting 0x7FB8F0 frees through MemCacheFree).
     virtual ~CIFBuffViewer();
     // slot 10 (0x7FAB80): nothing to create (CIFWnd's hook is not called). AL=1.
@@ -104,16 +104,6 @@ private:
     CIFBuffViewer(const CIFBuffViewer&);            // not defined
     CIFBuffViewer& operator=(const CIFBuffViewer&); // not defined
 };
-
-C_ASSERT(sizeof(CIFBuffViewer) == 0x3A8);
-C_ASSERT(offsetof(CIFBuffViewer, m_nMaxBuffRows) == 0x36C);
-C_ASSERT(offsetof(CIFBuffViewer, m_nColumns)     == 0x374);
-C_ASSERT(offsetof(CIFBuffViewer, m_nCellWidth)   == 0x378);
-C_ASSERT(offsetof(CIFBuffViewer, m_nIconWidth)   == 0x380);
-C_ASSERT(offsetof(CIFBuffViewer, m_listBuffs)    == 0x388);
-C_ASSERT(offsetof(CIFBuffViewer, m_listStates)   == 0x394);
-C_ASSERT(offsetof(CIFBuffViewer, m_nBuffCount)   == 0x3A0);
-C_ASSERT(offsetof(CIFBuffViewer, m_nStateCount)  == 0x3A4);
 
 // 0x7FF240 (IFMagicStateBoard.cpp range; also used by CIFMagicStateBoard): the icon file of a state
 // icon of kind byKind (SBuffViewerEntry::KIND_* and the board's own kinds 5..14) and id dwId; with

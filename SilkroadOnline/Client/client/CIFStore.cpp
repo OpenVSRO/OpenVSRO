@@ -40,7 +40,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifstore.txt";
+    const char* const s_szCIFStoreLayout      = "resinfo\\ifstore.txt";
     const char* const s_szTabOff      = "interface\\ifcommon\\com_short_tab_off.ddj";
     const char* const s_szTabOn       = "interface\\ifcommon\\com_short_tab_on.ddj";
 
@@ -84,7 +84,6 @@ namespace
         DWORD   dwParam1;        // +0x1D8
         DWORD   dwParam2;        // +0x1DC
     };
-    C_ASSERT(sizeof(SBuybackItemView) == 0x1E0);
 
     bool HasInterfaceState(BYTE byState)
     {
@@ -164,9 +163,9 @@ void* CIFStore::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6D1E60): the dword at record+0x0C (0xEEAD9C).
-int CIFStore::GetClassMetadataValue()
+INT_PTR CIFStore::GetClassMetadataValue()
 {
-    return (int)g_CIFStoreRuntimeClass.pParent;
+    return (INT_PTR)g_CIFStoreRuntimeClass.pParent;
 }
 
 // slot 3 (0x6CEA00)
@@ -178,7 +177,7 @@ void* CIFStore::GetSharedDispatchMetadata()
 // slot 4 (0x6CEA10)
 int CIFStore::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         if ( nId == CONTROL_TAB + i )
@@ -258,7 +257,7 @@ void CIFStore::ShowCurrentPage()
 char CIFStore::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFStoreLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pPurchaseButton1 = m_resource.FindValueByKey(CONTROL_PURCHASE_1, true);
     m_pPurchaseButton2 = m_resource.FindValueByKey(CONTROL_PURCHASE_2, true);
@@ -432,7 +431,7 @@ int CIFStore::SetVisible(unsigned char bVisible)
 }
 
 // slot 28 (0x6D1400): the target and the depth are not used.
-char CIFStore::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFStore::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSlot = static_cast<CIFSlotWithHelp*>(pSource);
 

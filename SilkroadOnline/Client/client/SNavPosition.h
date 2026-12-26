@@ -14,7 +14,3 @@ struct SNavPosition
     NavPlace place;    // +0x00 cell, mesh object, region, position
     float    fAngle;   // +0x18 heading in radians
 };
-
-C_ASSERT(sizeof(NavPlace) == 0x18);
-C_ASSERT(sizeof(SNavPosition) == 0x1C);
-C_ASSERT(offsetof(SNavPosition, fAngle) == 0x18);

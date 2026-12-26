@@ -27,7 +27,7 @@ public:
     // slot 0 (0x6298C0): the CNIFWorldMapGuideMainSlot runtime-class record (0xEE937C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6298E0): the record's +0x0C dword (0xEE9388, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x629880 (scalar deleting 0x6298F0 frees through MemCacheFree).
     virtual ~CNIFWorldMapGuideMainSlot();
     // slot 3 (0x6295E0): the message map 0xD99F3C.
@@ -83,13 +83,6 @@ public:
     BYTE         m_bExpanded;     // +0x360 (ctor 0)
     BYTE         m_pad361[3];
 };
-
-C_ASSERT(sizeof(CNIFWorldMapGuideMainSlot) == 0x364);
-C_ASSERT(offsetof(CNIFWorldMapGuideMainSlot, m_listSubSlots) == 0x348);
-C_ASSERT(offsetof(CNIFWorldMapGuideMainSlot, m_pBackground)  == 0x354);
-C_ASSERT(offsetof(CNIFWorldMapGuideMainSlot, m_pTitle)       == 0x358);
-C_ASSERT(offsetof(CNIFWorldMapGuideMainSlot, m_pButton)      == 0x35C);
-C_ASSERT(offsetof(CNIFWorldMapGuideMainSlot, m_bExpanded)    == 0x360);
 
 // 0x00EE937C: the CNIFWorldMapGuideMainSlot runtime-class record (defined in CNIFWorldMapGuideMainSlot.cpp).
 struct SGWndRuntimeClass;

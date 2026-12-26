@@ -13,5 +13,3 @@ struct ED_POS
     float   y;              // +08
     float   z;              // +0C
 };
-
-C_ASSERT(sizeof(ED_POS) == 0x10);

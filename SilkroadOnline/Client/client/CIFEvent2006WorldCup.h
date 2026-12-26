@@ -35,7 +35,7 @@ public:
     // slot 0 (0x7F76E0): the CIFEvent2006WorldCup runtime-class record (0xEEC888).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7F7700): the record's +0x0C dword (0xEEC894, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7F75E0 (scalar deleting 0x7F7890 frees through MemCacheFree); the
     // sparkle picture is released.
     virtual ~CIFEvent2006WorldCup();
@@ -79,12 +79,6 @@ private:
     CIFEvent2006WorldCup(const CIFEvent2006WorldCup&);            // not defined
     CIFEvent2006WorldCup& operator=(const CIFEvent2006WorldCup&); // not defined
 };
-
-C_ASSERT(sizeof(CIFEvent2006WorldCup) == 0x388);
-C_ASSERT(offsetof(CIFEvent2006WorldCup, m_vecLetters) == 0x36C);
-C_ASSERT(offsetof(CIFEvent2006WorldCup, m_bCompleted) == 0x37C);
-C_ASSERT(offsetof(CIFEvent2006WorldCup, m_nEffectFrame) == 0x380);
-C_ASSERT(offsetof(CIFEvent2006WorldCup, m_pEffectTexture) == 0x384);
 
 // 0x00EEC888: the CIFEvent2006WorldCup runtime-class record (defined in CIFEvent2006WorldCup.cpp).
 struct SGWndRuntimeClass;

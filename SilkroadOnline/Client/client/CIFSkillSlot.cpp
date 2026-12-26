@@ -31,8 +31,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifskill_slot.txt";
-    const char* const s_szSourceFile    = "D:\\vss-od\\Silkroad\\Client\\client\\IFSkillSlot.cpp";
+    const char* const s_szCIFSkillSlotLayout        = "resinfo\\ifskill_slot.txt";
+    const char* const s_szCIFSkillSlotSourceFile    = "D:\\vss-od\\Silkroad\\Client\\client\\IFSkillSlot.cpp";
     const int         ASSERT_LINE_GETDATA = 156;
     const char* const s_szDigitFormat   = "interface\\skill\\skl_lv_number_%d.ddj";
     const char* const s_szWithdraw      = "interface\\recycle\\rec_set_button.ddj";
@@ -122,9 +122,9 @@ void* CIFSkillSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6A0880): the dword at record+0x0C (0xEEA6A8).
-int CIFSkillSlot::GetClassMetadataValue()
+INT_PTR CIFSkillSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFSkillSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSkillSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x6A06B0)
@@ -136,7 +136,7 @@ void* CIFSkillSlot::GetSharedDispatchMetadata()
 // slot 10 (0x6A0980)
 char CIFSkillSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSkillSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pIcon   = static_cast<CIFSlotWithHelp*>(m_resource.FindValueByKey(CONTROL_ICON, true));
     m_pButton = m_resource.FindValueByKey(CONTROL_BUTTON, true);
@@ -379,7 +379,7 @@ void CIFSkillSlot::SetSkill(BYTE bySlotKind, DWORD dwSkillId)
 
     RECT rcUnused;      // the original reads the window rect and does not use it
     GetRect(&rcUnused);
-    if ( !m_pSkillData->GetRecord() && !BSAssertDialog(ASSERT_LINE_GETDATA, s_szSourceFile, "m_pSkill->GetData()") )
+    if ( !m_pSkillData->GetRecord() && !BSAssertDialog(ASSERT_LINE_GETDATA, s_szCIFSkillSlotSourceFile, "m_pSkill->GetData()") )
         __debugbreak();
     UpdateUpgradeButton();
     UpdateLevelDigits();

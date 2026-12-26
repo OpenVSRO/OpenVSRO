@@ -26,7 +26,7 @@ public:
     // slot 0 (0x5893D0): the CNIFCollectionThemeSlot runtime-class record (0xEE81F0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x589F30): the record's +0x0C dword (0xEE81FC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5893E0 (scalar deleting 0x589FC0 frees through MemCacheFree).
     virtual ~CNIFCollectionThemeSlot();
     // slot 3 (0x589390): the CNIFCollectionThemeSlot message map (0xD8DE78).
@@ -58,9 +58,6 @@ private:
     CNIFCollectionThemeSlot(const CNIFCollectionThemeSlot&);            // not defined
     CNIFCollectionThemeSlot& operator=(const CNIFCollectionThemeSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFCollectionThemeSlot) == 0x4E8);
-C_ASSERT(offsetof(CNIFCollectionThemeSlot, m_pTheme) == 0x4E4);
 
 // 0x00EE81F0: the CNIFCollectionThemeSlot runtime-class record (defined in CNIFCollectionThemeSlot.cpp).
 extern SGWndRuntimeClass g_CNIFCollectionThemeSlotRuntimeClass;

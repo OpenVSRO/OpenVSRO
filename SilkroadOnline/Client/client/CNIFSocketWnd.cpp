@@ -40,7 +40,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char s_szSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFEnchantWnd.cpp";
+    const char s_szCNIFSocketWndSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFEnchantWnd.cpp";
 
     const DWORD kErrorColor        = 0xFFDBC99B;   // the error lines of the system messages
     const int   kSystemMessageType = 33;
@@ -168,9 +168,9 @@ void* CNIFSocketWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x592040): the dword at record+0x0C (0xEE8594).
-int CNIFSocketWnd::GetClassMetadataValue()
+INT_PTR CNIFSocketWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFSocketWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFSocketWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x591820)
@@ -215,7 +215,7 @@ void CNIFSocketWnd::SetSocketSlotState(BYTE bySocket, BYTE byState)
         pSlot->SetFlag64(0);
         break;
     default:
-        if ( !BSAssertDialog(3415, s_szSourceFile, "") )
+        if ( !BSAssertDialog(3415, s_szCNIFSocketWndSourceFile, "") )
             __debugbreak();
         break;
     }
@@ -562,8 +562,8 @@ int CNIFSocketWnd::OnSimpleMsgBoxResult(DWORD wParam, int nResult)
         }
         else
         {
-            m_dwOperationArg = m_pConfirmBox->GetParam("SOCKET_SEL");
-            const DWORD dwStoneSlot = m_pConfirmBox->GetParam("TARGET_SLOT");
+            m_dwOperationArg = (DWORD)m_pConfirmBox->GetParam("SOCKET_SEL");
+            const DWORD dwStoneSlot = (DWORD)m_pConfirmBox->GetParam("TARGET_SLOT");
             g_InterfaceNetSender.SendSocketInsert(m_bySelectedSocket, (BYTE)m_pItemSlot->GetSourceSlot(),
                                                   (BYTE)dwStoneSlot, 0);
             AddTimer(TIMER_PROGRESS, TIMER_TICK_MS);
@@ -685,7 +685,7 @@ void CNIFSocketWnd::OnSocketResult(BYTE byInventorySlot)
     CIFSlotWithHelp* pInventorySlot = MainInventory()->GetSlotWnd(byInventorySlot - kInventoryFirstSlot);
     ResetUi();
     // The item is dropped on the page again: the sockets show its new state.
-    DefaultReject(pInventorySlot, (int)m_pItemSlot, 0);
+    DefaultReject(pInventorySlot, (INT_PTR)m_pItemSlot, 0);
 }
 
 // 0x59F250
@@ -708,7 +708,7 @@ void CNIFSocketWnd::CopySlotItem(CIFSlotWithHelp* pSource, CIFSlotWithHelp* pTar
 }
 
 // slot 28 (0x59F3E0)
-char CNIFSocketWnd::DefaultReject(CGWnd* pSourceWnd, int arg2, int /*nDepth*/)
+char CNIFSocketWnd::DefaultReject(CGWnd* pSourceWnd, INT_PTR arg2, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSource = static_cast<CIFSlotWithHelp*>(pSourceWnd);
     CIFSlotWithHelp* pTarget = reinterpret_cast<CIFSlotWithHelp*>(arg2);
@@ -784,7 +784,7 @@ char CNIFSocketWnd::DefaultReject(CGWnd* pSourceWnd, int arg2, int /*nDepth*/)
         ShowError(MSG_SOCKET_TAKEN);
         return 1;
     }
-    if ( (int)pRecord->adwParamType[kSocketCountParam] > SOCKET_COUNT && !BSAssertDialog(3542, s_szSourceFile, "") )
+    if ( (int)pRecord->adwParamType[kSocketCountParam] > SOCKET_COUNT && !BSAssertDialog(3542, s_szCNIFSocketWndSourceFile, "") )
         __debugbreak();
     for ( int i = 0; i < SOCKET_COUNT; ++i )
     {

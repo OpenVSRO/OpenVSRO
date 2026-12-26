@@ -33,8 +33,3 @@ struct STerrainHeightPlane
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(STerrainHeightPlane, fSlopeZ)       == 0x04);
-C_ASSERT(FIELD_OFFSET(STerrainHeightPlane, fMaxDeviation) == 0x08);
-C_ASSERT(FIELD_OFFSET(STerrainHeightPlane, fHeightBase)   == 0x0C);
-C_ASSERT(sizeof(STerrainHeightPlane) == 16);

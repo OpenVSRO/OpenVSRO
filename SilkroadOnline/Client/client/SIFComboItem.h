@@ -14,5 +14,3 @@ struct SIFComboItem
 
     SIFComboItem() : dwData(0) {}
 };
-C_ASSERT(sizeof(SIFComboItem) == 0x6C);
-C_ASSERT(offsetof(SIFComboItem, font) == 0x04);

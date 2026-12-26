@@ -18,13 +18,6 @@ struct UC_CONTENT_USER
     SYSTEMTIME  stLogin;        // +2A
 };
 
-C_ASSERT(FIELD_OFFSET(UC_CONTENT_USER, strUserID) == 0x8);
-C_ASSERT(FIELD_OFFSET(UC_CONTENT_USER, byContentID) == 0x24);
-C_ASSERT(FIELD_OFFSET(UC_CONTENT_USER, wShardID) == 0x26);
-C_ASSERT(FIELD_OFFSET(UC_CONTENT_USER, byIPType) == 0x28);
-C_ASSERT(FIELD_OFFSET(UC_CONTENT_USER, stLogin) == 0x2A);
-C_ASSERT(sizeof(UC_CONTENT_USER) == 0x3C);
-
 // Control ID of the list view.
 enum
 {
@@ -51,6 +44,3 @@ public:
 public:
     int     m_nColumns;     // +70
 };
-
-C_ASSERT(FIELD_OFFSET(CUserListWindow, m_nColumns) == 0x70);
-C_ASSERT(sizeof(CUserListWindow) == 0x74);

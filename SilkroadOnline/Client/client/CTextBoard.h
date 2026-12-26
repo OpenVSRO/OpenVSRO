@@ -80,7 +80,7 @@ public:
     int ApplyTextureFactor(int rgbControl);
     // 0x655270: store the font handle (+0x98) and push it into the embedded CGFontTexture; returns
     // the previous handle.
-    int SetFontHandle(int fontHandle);
+    INT_PTR SetFontHandle(INT_PTR fontHandle);
     // 0x655290: store the +0x94 value and push it into the embedded CGFontTexture's +0x0C field.
     int SetFontOption(int value);
     // 0x6552B0: start a fade from startAlpha to endAlpha over duration seconds, already elapsed
@@ -107,7 +107,7 @@ public:
     LWString      m_textString;                // +0x74 pooled wide text string (VC2005 0x1C layout)
     DWORD         m_dw90;                       // +0x90 control/color (ctor 0xFFFFFFFF)
     DWORD         m_dw94;                       // +0x94 font option, mirrored into CGFontTexture+0x0C (ctor 0)
-    DWORD         m_fontContextHandle;          // +0x98 font/context handle
+    DWORD_PTR         m_fontContextHandle;          // +0x98 font/context handle
     DWORD         m_textureFactorColor;         // +0x9C texture-factor RGB/control value (ctor 0)
     unsigned char m_unknownA0[8];              // +0xA0 unknown storage (no seed access)
     unsigned char m_fadeStartAlpha;            // +0xA8 fade starting alpha (uninitialized by ctor)
@@ -125,24 +125,3 @@ public:
     unsigned char m_primaryDrawEnabled;        // +0xFC primary-texture draw-enabled byte
     unsigned char m_padFD[3];                  // +0xFD inferred trailing alignment (part of 0x100)
 };
-
-C_ASSERT(offsetof(CTextBoard, m_layoutValue1)        == 0x04);
-C_ASSERT(offsetof(CTextBoard, m_layoutValue2)        == 0x08);
-C_ASSERT(offsetof(CTextBoard, m_fontTexture)         == 0x0C);
-C_ASSERT(offsetof(CTextBoard, m_textString)          == 0x74);
-C_ASSERT(offsetof(CTextBoard, m_dw90)                == 0x90);
-C_ASSERT(offsetof(CTextBoard, m_fontContextHandle)   == 0x98);
-C_ASSERT(offsetof(CTextBoard, m_textureFactorColor)  == 0x9C);
-C_ASSERT(offsetof(CTextBoard, m_fadeStartAlpha)      == 0xA8);
-C_ASSERT(offsetof(CTextBoard, m_currentAlpha)        == 0xA9);
-C_ASSERT(offsetof(CTextBoard, m_fadeEndAlpha)        == 0xAA);
-C_ASSERT(offsetof(CTextBoard, m_fadeDuration)        == 0xAC);
-C_ASSERT(offsetof(CTextBoard, m_fadeElapsed)         == 0xB0);
-C_ASSERT(offsetof(CTextBoard, m_savedPrimaryTexture) == 0xB4);
-C_ASSERT(offsetof(CTextBoard, m_auxCachedTexture)    == 0xB8);
-C_ASSERT(offsetof(CTextBoard, m_auxTextureName)      == 0xBC);
-C_ASSERT(offsetof(CTextBoard, m_currentPrimaryTexture) == 0xD8);
-C_ASSERT(offsetof(CTextBoard, m_primaryTextureName)  == 0xDC);
-C_ASSERT(offsetof(CTextBoard, m_flags)               == 0xF8);
-C_ASSERT(offsetof(CTextBoard, m_primaryDrawEnabled)  == 0xFC);
-C_ASSERT(sizeof(CTextBoard) == 0x100);

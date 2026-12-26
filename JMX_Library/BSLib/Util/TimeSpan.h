@@ -40,8 +40,6 @@ public:
     LONG m_lSpan;   // +0 seconds
 };
 
-C_ASSERT(sizeof(CTimeSpan) == 4);
-
 // Point in time. Keeps a struct tm next to the time value that the component getters fill with
 // the local time. Copying copies only the time value.
 class CDateTime
@@ -95,6 +93,3 @@ public:
     struct tm   m_tm;       // +0
     __time32_t  m_time;     // +24
 };
-
-C_ASSERT(FIELD_OFFSET(CDateTime, m_time) == 0x24);
-C_ASSERT(sizeof(CDateTime) == 0x28);

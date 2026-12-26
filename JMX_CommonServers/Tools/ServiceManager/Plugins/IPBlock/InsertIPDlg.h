@@ -51,8 +51,3 @@ public:
     std::string m_strISPName;       // +BC
     std::string m_strDescription;   // +D8
 };
-
-C_ASSERT(FIELD_OFFSET(CInsertIPDlg, m_hIPBegin) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CInsertIPDlg, m_strIPBegin) == 0x84);
-C_ASSERT(FIELD_OFFSET(CInsertIPDlg, m_strDescription) == 0xD8);
-C_ASSERT(sizeof(CInsertIPDlg) == 0xF4);

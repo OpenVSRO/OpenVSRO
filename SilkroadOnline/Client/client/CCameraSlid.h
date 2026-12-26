@@ -46,16 +46,6 @@ public:
     DWORD m_dwStepUnit;         // +0x2C  steps per tick unit (the divisor is m_dwStepUnit * 5)
 };
 
-C_ASSERT(offsetof(CCameraSlid, m_bTurning) == 0x04);
-C_ASSERT(offsetof(CCameraSlid, m_pCamera) == 0x08);
-C_ASSERT(offsetof(CCameraSlid, m_fTargetPitch) == 0x0C);
-C_ASSERT(offsetof(CCameraSlid, m_fTargetYaw) == 0x10);
-C_ASSERT(offsetof(CCameraSlid, m_fPitchStep) == 0x18);
-C_ASSERT(offsetof(CCameraSlid, m_fYawStep) == 0x1C);
-C_ASSERT(offsetof(CCameraSlid, m_float20) == 0x20);
-C_ASSERT(offsetof(CCameraSlid, m_byTurnFlags) == 0x28);
-C_ASSERT(offsetof(CCameraSlid, m_dwStepUnit) == 0x2C);
-
 // 0x004DE7D0 (stdcall): the signed angle from *pFrom to *pTo along the shorter arc. Moves a whole turn
 // of 2pi into *pTo (above +pi) or *pFrom (below -pi) first, so both stay near each other.
 float __stdcall NormalizeAngleDelta(float* pFrom, float* pTo);

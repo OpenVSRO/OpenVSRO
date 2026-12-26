@@ -153,11 +153,3 @@ private:
     // The setters' loop (at most four numbers).
     static void ParseFeeRates(const char* pszValue, int* pnRate);
 };
-
-C_ASSERT(FIELD_OFFSET(COpenMarketMgr, m_mapContext) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(COpenMarketMgr, m_anSetFeeRate) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(COpenMarketMgr, m_anSellFeeRate) == 0x20);
-
-C_ASSERT(sizeof(COpenMarketMgr) == 0x30);

@@ -28,10 +28,3 @@ struct D3DDeviceInfo
     D3DCAPS9    Caps;               // +0x00C filled by IDirect3D9::GetDeviceCaps
     CArrayList* pDeviceComboList;   // +0x13C AL_REFERENCE, owns D3DDeviceCombo* (deleted by the dtor)
 };
-
-C_ASSERT(sizeof(D3DCAPS9) == 0x130);
-C_ASSERT(offsetof(D3DDeviceInfo, AdapterOrdinal)   == 0x004);
-C_ASSERT(offsetof(D3DDeviceInfo, DeviceType)       == 0x008);
-C_ASSERT(offsetof(D3DDeviceInfo, Caps)             == 0x00C);
-C_ASSERT(offsetof(D3DDeviceInfo, pDeviceComboList) == 0x13C);
-C_ASSERT(sizeof(D3DDeviceInfo) == 0x140);

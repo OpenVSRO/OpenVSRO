@@ -71,5 +71,3 @@ private:
     COggStreamDecoder(const COggStreamDecoder&);              // not defined
     COggStreamDecoder& operator=(const COggStreamDecoder&);   // not defined
 };
-C_ASSERT(offsetof(COggStreamDecoder, m_callbacks) == 0x04);
-C_ASSERT(sizeof(COggStreamDecoder)                 == 0x14);

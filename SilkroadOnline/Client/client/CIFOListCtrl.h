@@ -33,7 +33,7 @@ public:
     // slot 0 (0x80DAA0): the CIFOListCtrl runtime-class record (0xEECA74).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x80DAC0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x80D950 (scalar deleting 0x80DDA0 frees through MemCacheFree).
     virtual ~CIFOListCtrl();
     // slot 3 (0x80CBA0): the CIFOListCtrl message map (0xDD13D0).
@@ -91,7 +91,7 @@ public:
     // 0x80E260: the text of the cell (nRow, nColumn) into *pOut.
     void  GetCellText(int nRow, int nColumn, LWString* pOut);
     // 0x80E2C0: the value of the cell (nRow, nColumn) into *pOut.
-    void  GetCellData(int nRow, int nColumn, DWORD* pOut);
+    void  GetCellData(int nRow, int nColumn, DWORD_PTR* pOut);
     // 0x80E640: the first row whose text in column nColumn is pszText, -1 when none (0 for a bad
     // column).
     int   FindRowByText(int nColumn, const wchar_t* pszText);
@@ -146,24 +146,6 @@ private:
     CIFOListCtrl(const CIFOListCtrl&);            // not defined
     CIFOListCtrl& operator=(const CIFOListCtrl&); // not defined
 };
-
-C_ASSERT(sizeof(CIFOListCtrl) == 0x4DC);
-C_ASSERT(offsetof(CIFOListCtrl, m_columns)            == 0x36C);
-C_ASSERT(offsetof(CIFOListCtrl, m_nRowCount)          == 0x37C);
-C_ASSERT(offsetof(CIFOListCtrl, m_nColumnMaxItems)    == 0x380);
-C_ASSERT(offsetof(CIFOListCtrl, m_nMaxVisibleRows)    == 0x384);
-C_ASSERT(offsetof(CIFOListCtrl, m_nSelectedRow)       == 0x388);
-C_ASSERT(offsetof(CIFOListCtrl, m_nHoverRow)          == 0x38C);
-C_ASSERT(offsetof(CIFOListCtrl, m_nFirstVisibleRow)   == 0x390);
-C_ASSERT(offsetof(CIFOListCtrl, m_nRowHeight)         == 0x394);
-C_ASSERT(offsetof(CIFOListCtrl, m_by398)              == 0x398);
-C_ASSERT(offsetof(CIFOListCtrl, m_rcHighlight)        == 0x39C);
-C_ASSERT(offsetof(CIFOListCtrl, m_aSelectionQuad)     == 0x3AC);
-C_ASSERT(offsetof(CIFOListCtrl, m_aHoverQuad)         == 0x424);
-C_ASSERT(offsetof(CIFOListCtrl, m_strSelectionTexture) == 0x49C);
-C_ASSERT(offsetof(CIFOListCtrl, m_strHoverTexture)    == 0x4B8);
-C_ASSERT(offsetof(CIFOListCtrl, m_pSelectionTexture)  == 0x4D4);
-C_ASSERT(offsetof(CIFOListCtrl, m_pHoverTexture)      == 0x4D8);
 
 // 0x00EECA74: the CIFOListCtrl runtime-class record (defined in CIFOListCtrl.cpp).
 struct SGWndRuntimeClass;

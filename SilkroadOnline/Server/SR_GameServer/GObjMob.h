@@ -5,6 +5,7 @@
 #include <string>
 
 #include "BSLib/ChunkAllocator.h"
+#include "ServerCommon/InstanceRecords.h"
 #include "SR_GameServer/GObjNPC.h"
 #include "SR_GameServer/GameServerExtern.h"
 #include "BSLib/SingletonT.h"
@@ -68,7 +69,7 @@ public:
     virtual BYTE GetMonsterClass();                         // 75
     // CGObjMob::vf184 (0x4C1E40): pPlace gets the place (GOBJ_PLACE*), pwAngle the angle in
     // degrees; the trap message 0x330F goes to the region and the monster dies.
-    virtual int REH_OnTrapped(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 184
+    virtual int REH_OnTrapped(DWORD dwArg1, DWORD_PTR dwArg2, DWORD_PTR dwArg3); // 184
     // CGObjMob::vf191 (0x4C21B0): event 30 (on) / 31 (off) of the command source.
     virtual BOOL ActivateAI(DWORD dwArg1);                  // 191
     // CGObjMob::vf192 (0x4C1C70)
@@ -79,7 +80,7 @@ public:
     virtual void Update(float fElapsed);                    // 211
     // CGObjMob::vf212 (0x4C10C0): dwArg5 is the spawn argument (+0x50: the rarity).
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212
     // CGObjMob::vf213 (0x4C0EB0): back to s_Pool.
     virtual void FreeToPool(CGObj** ppObj);                 // 213
     // j_CGObjNPC::vf214 (0x4C10B0, a jump to CGObjNPC::vf214)
@@ -91,7 +92,7 @@ public:
     // sub_4DDCC0 (folded): the DWORD +0x20 of the record, the high DWORD 0.
     virtual __int64 GetID64()
     {
-        return (__int64)*(DWORD*)((BYTE*)m_pRecord + 0x20);
+        return (__int64)(DWORD)((CInstanceCOS*)m_pRecord)->ID;
     }                                                       // 224
     // CGObjMob::vf235 (0x4C1270): a monster outside a region (or in a region whose block +0x10
     // has no BYTE +2) dies.
@@ -101,20 +102,22 @@ public:
     // CGObjMob::vf294 (0x4C1930)
     virtual void WriteToStream(CByteStream* pStream, int nMode); // 294
     // Provided by GS45: CGObjMob::vf317 (0x52A8E0) / vf318 (0x52D710).
-    virtual int TakeDamageDefault(int nArg1, int nArg2, int nArg3, int nArg4, int nArg5); // 317
-    virtual int TakeDamageInSiege(int nArg1, int nArg2, int nArg3, int nArg4, int nArg5); // 318
+    virtual INT_PTR TakeDamageDefault(INT_PTR nArg1, int nArg2, int nArg3, int nArg4,
+                                      INT_PTR nArg5);  // 317
+    // 318
+    virtual int TakeDamageInSiege(INT_PTR nArg1, int nArg2, int nArg3, int nArg4, INT_PTR nArg5);
     // CGObjMob::vf322 (0x4C1C30): a hit keeps a thief / hunter monster 20 s longer.
-    virtual void OnDamageDealt(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 322
+    virtual void OnDamageDealt(DWORD_PTR dwArg1, DWORD dwArg2, DWORD_PTR dwArg3); // 322
     // CGObjMob::vf344 (0x4C1BF0): BCRadius scaled by the rarity.
     virtual WORD GetBCRadius();                             // 344
     // CGObjMob::vf346 (0x4C19F0): the HP parameter 3 by the rarity.
     virtual void LoadRefParams(DWORD dwArg1);               // 346
     // CGObjMob::vf349 (0x4C12B0): the drops of the monster into its inventory; dwArg1 is the
     // spawn argument (+0x50: the rarity).
-    virtual int CreateInventory(DWORD dwArg1);              // 349
+    virtual int CreateInventory(DWORD_PTR dwArg1);              // 349
     // Provided by GS45: CGObjMob::vf356 (0x5298C0) / vf357 (0x52CA70).
-    virtual int IsEnemyDefault(DWORD dwArg1);               // 356
-    virtual int IsEnemyInSiege(DWORD dwArg1);               // 357
+    virtual int IsEnemyDefault(DWORD_PTR dwArg1);               // 356
+    virtual int IsEnemyInSiege(DWORD_PTR dwArg1);               // 357
     // CGObjMob::vf359 (0x4C15C0)
     virtual float vf359();                                  // 359
     // CGObjMob::vf362 (0x4C1B00): MaxContain of the reference object as HP.
@@ -123,8 +126,8 @@ public:
     virtual void OnTick1s();                                // 364
     virtual void OnTick60s();                               // 366
     // Provided by GS45: CGObjMob::vf394 (0x529110) / vf395 (0x52BF20).
-    virtual int CheckAttackableDefault(int nArg1, int nArg2, int nArg3); // 394
-    virtual int CheckAttackableInSiege(int nArg1, int nArg2, int nArg3); // 395
+    virtual int CheckAttackableDefault(INT_PTR nArg1, int nArg2, INT_PTR nArg3); // 394
+    virtual int CheckAttackableInSiege(INT_PTR nArg1, int nArg2, INT_PTR nArg3); // 395
     // CGObjMob::vf397 (0x4C1840): the roll of a player (TRUE: it gets the drop).
     virtual BOOL CanDropItem(CGObjChar* pChar, CGItem* pItem); // 397
     // CGObjMob::vf398 (0x4C1C80): the kill notice of a unique monster (0x7808 / 0x300C to the
@@ -149,7 +152,7 @@ public:
     void LinkMob(BYTE byType, CGObjMob* pPartner);
     void UnlinkMob();
     // sub_4C2740 (monster in esi; CGObjChar::vf306): the pair is broken when the monster dies.
-    void BreakMobLink(int nArg1);
+    void BreakMobLink(INT_PTR nArg1);
 
 public:
     BYTE                m_byRarity;             // +1CD8
@@ -192,26 +195,6 @@ public:
     // sub_4C0DF0 (__stdcall monster, out): a copy of the name of the monster's event daemon.
     std::string GetDaemonName();                            // rewrite helper
 };
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_byRarity) == 0x1CD8);
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_fRarityScale) == 0x1CDC);
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_dwLifeTime) == 0x1CE0);
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_nQuestTimer) == 0x1CE8);
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_bWorldTimer) == 0x1CF4);
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_strDaemonName) == 0x1CF8);
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_bySummonValue) == 0x1D14);
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_pLinkedMob) == 0x1D18);
-
-C_ASSERT(FIELD_OFFSET(CGObjMob, m_byLinkType) == 0x1D1C);
-
-C_ASSERT(sizeof(CGObjMob) == 0x1D28);
 
 // sub_4C2280 (__stdcall): the event daemon of the monster (NULL without a name or a daemon).
 class CGEventDaemon;

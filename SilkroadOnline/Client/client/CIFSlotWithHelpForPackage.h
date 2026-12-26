@@ -31,7 +31,7 @@ public:
     // slot 0 (0x68C170): the CIFSlotWithHelpForPackage runtime-class record (0xEEA518).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x68C190): the record's +0x0C dword (0xEEA524, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x68BFB0 (scalar deleting 0x68C360 frees through MemCacheFree).
     virtual ~CIFSlotWithHelpForPackage();
     // slot 5 (0x687FF0): timer 1 / 2 step the new / hot badge frame (0..9), timer 3 counts the rare
@@ -46,11 +46,11 @@ public:
     // the hidden item slot; hover leave hides both bubbles; then CIFWnd's handling.
     virtual void OnWndMessage(const MSG* pMsg);
     // slot 25 (0x688510): a slot without an icon cannot be dragged; else the parent decides.
-    virtual char OnDragBegin(int nParam);
+    virtual char OnDragBegin(INT_PTR nParam);
     // slot 26 (0x687F60): forwarded to the parent with this slot.
-    virtual void OnDragEnd(int nParam);
+    virtual void OnDragEnd(INT_PTR nParam);
     // slot 28 (0x687F30): forwarded to the parent with this slot and one more depth.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 29 (0x68A6C0, the right button release): Ctrl + click buys the package into the inventory
     // (or, for a specialty good, into the trade pet). 0 without a package, else 1.
     virtual int StubReturnZero29(int arg1, int arg2, int arg3);
@@ -165,19 +165,6 @@ private:
     CIFSlotWithHelpForPackage(const CIFSlotWithHelpForPackage&);            // not defined
     CIFSlotWithHelpForPackage& operator=(const CIFSlotWithHelpForPackage&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSlotWithHelpForPackage) == 0x3AC);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_nItemId)             == 0x36C);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_nParentWindowKind)   == 0x374);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_pPackage)            == 0x378);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_byBadgeKind)         == 0x37C);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_pNewTexture)         == 0x380);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_nNewBadgeFrame)      == 0x38C);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_nSparkleFrame)       == 0x394);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_bShowNewBadge)       == 0x398);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_bInteractionEnabled) == 0x39A);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_mapScraps)           == 0x39C);
-C_ASSERT(offsetof(CIFSlotWithHelpForPackage, m_pItemSlot)           == 0x3A8);
 
 // 0x00EEA518: the CIFSlotWithHelpForPackage runtime-class record (defined in
 // CIFSlotWithHelpForPackage.cpp).

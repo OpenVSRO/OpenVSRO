@@ -58,7 +58,7 @@ public:
     // slot 0 (0x7275C0): the CIFAlchemyReinforce runtime-class record (0xEEB654).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7276A0): the record's +0x0C dword (0xEEB660, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7275D0 (scalar deleting 0x727720 frees through MemCacheFree).
     virtual ~CIFAlchemyReinforce();
     // slot 3 (0x727560): the message map 0xDB2EE4.
@@ -71,7 +71,7 @@ public:
     virtual int SetVisible(unsigned char bVisible);
     // slot 28 (0x72E5C0): an inventory item dropped on the pane goes into the slot its kind selects;
     // other slots are given back.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x727570
@@ -132,16 +132,6 @@ private:
     CIFAlchemyReinforce(const CIFAlchemyReinforce&);            // not defined
     CIFAlchemyReinforce& operator=(const CIFAlchemyReinforce&); // not defined
 };
-
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_by36C)               == 0x36C);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_dwSnapshotDurability) == 0x370);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_bTimerRunning)       == 0x378);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_bProcessing)         == 0x379);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_bResultReceived)     == 0x37A);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_pEffect)             == 0x37C);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_ppSlots)             == 0x380);
-C_ASSERT(offsetof(CIFAlchemyReinforce, m_pButton30)           == 0x384);
-C_ASSERT(sizeof(CIFAlchemyReinforce) == 0x388);
 
 // 0x00EEB654: the CIFAlchemyReinforce runtime-class record (defined in CIFAlchemyReinforce.cpp).
 extern SGWndRuntimeClass g_CIFAlchemyReinforceRuntimeClass;

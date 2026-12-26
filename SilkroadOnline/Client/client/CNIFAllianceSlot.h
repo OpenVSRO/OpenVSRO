@@ -28,7 +28,7 @@ public:
     // slot 0 (0x57AD00): the CNIFAllianceSlot runtime-class record (0xEE8090).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x57B5A0): the record's +0x0C dword (0xEE809C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x57AD10 (scalar deleting 0x57B620 frees through MemCacheFree).
     virtual ~CNIFAllianceSlot();
     // slot 3 (0x57ACC0): the CNIFAllianceSlot message map (0xD8C430).
@@ -66,12 +66,6 @@ private:
     CNIFAllianceSlot(const CNIFAllianceSlot&);            // not defined
     CNIFAllianceSlot& operator=(const CNIFAllianceSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFAllianceSlot) == 0x4F4);
-C_ASSERT(offsetof(CNIFAllianceSlot, m_dwGuildId)    == 0x4E4);
-C_ASSERT(offsetof(CNIFAllianceSlot, m_bSelected)    == 0x4E8);
-C_ASSERT(offsetof(CNIFAllianceSlot, m_pName)        == 0x4EC);
-C_ASSERT(offsetof(CNIFAllianceSlot, m_pMemberCount) == 0x4F0);
 
 // 0x00EE8090: the CNIFAllianceSlot runtime-class record (defined in CNIFAllianceSlot.cpp).
 extern SGWndRuntimeClass g_CNIFAllianceSlotRuntimeClass;

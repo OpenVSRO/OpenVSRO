@@ -23,7 +23,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifchatoptionboard.txt";
+    const char* const s_szCIFChatOptionBoardLayout      = "resinfo\\ifchatoptionboard.txt";
     const char* const s_szOptionsPath = "%s\\Setting\\chop.dat";
 }
 
@@ -66,9 +66,9 @@ void* CIFChatOptionBoard::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7A9470): the dword at record+0x0C (0xEEC134).
-int CIFChatOptionBoard::GetClassMetadataValue()
+INT_PTR CIFChatOptionBoard::GetClassMetadataValue()
 {
-    return (int)g_CIFChatOptionBoardRuntimeClass.pParent;
+    return (INT_PTR)g_CIFChatOptionBoardRuntimeClass.pParent;
 }
 
 // slot 3 (0x7A93A0)
@@ -92,7 +92,7 @@ BYTE CIFChatOptionBoard::IsFilterChecked(int nFilter) const
 // slot 10 (0x7A95F0)
 char CIFChatOptionBoard::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFChatOptionBoardLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     for ( int i = 0; i < FILTER_COUNT; ++i )
         m_apFilter[i] = static_cast<CIFCheckBox*>(m_resource.FindValueByKey(CONTROL_FIRST_FILTER + i, true));

@@ -11,7 +11,7 @@
 
 namespace
 {
-    const char kSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\IFConsole.cpp";
+    const char kConsoleLocalMessageSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\IFConsole.cpp";
 
     const WORD MSG_OBJECT_LIST     = 0x3019;   // a group-spawn stream
     const BYTE OBJECT_LIST_SPAWN   = 1;
@@ -30,7 +30,7 @@ void DespawnConsoleObject(CMsgStreamBuffer* pList)
     *pList >> dwGID;
     if ( g_pLocalPlayer && g_pLocalPlayer->m_dwGID == dwGID )
         BSDebugOutput(kDespawnOwnPlayer);
-    CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 1718)->Despawn(0);
+    CIGIDObject::GetGidObjectChecked(dwGID, kConsoleLocalMessageSourceFile, 1718)->Despawn(0);
 }
 
 // 0x53BB00
@@ -57,7 +57,7 @@ void ProcessConsoleObjectList(CMsgStreamBuffer* pList)
         break;
     }
     case 0:
-        if ( !BSAssertDialog(1745, kSourceFile, "byListSub") )
+        if ( !BSAssertDialog(1745, kConsoleLocalMessageSourceFile, "byListSub") )
             __debugbreak();
         break;
     }

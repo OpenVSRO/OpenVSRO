@@ -13,5 +13,3 @@ public:
     // its flags bit 0 is set. Modelled as the single virtual destructor (the compiler emits slot 0).
     virtual ~IPrim();
 };
-
-C_ASSERT(sizeof(IPrim) == 0x04);

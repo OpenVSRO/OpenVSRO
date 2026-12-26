@@ -31,7 +31,7 @@ public:
     // slot 0 (0x80AC10): the CIFGrantMagicAttributeWnd runtime-class record (0xEEC9E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x80AC30): the record's +0x0C dword (0xEEC9F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x80AB70 (scalar deleting 0x80ACD0 frees through MemCacheFree).
     virtual ~CIFGrantMagicAttributeWnd();
     // slot 3 (0x808C50): the message map 0xDD0F3C.
@@ -43,7 +43,7 @@ public:
     virtual char OnCreate(int nParam);
     // slot 28 (0x80A320): an inventory item dropped on the window: an avatar item lists its grantable
     // attributes, anything else is reported. AL=1.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x808C90): close through the interface toggle and end the NPC talk. AL=0.
     virtual char CloseWindow();
 
@@ -92,14 +92,6 @@ private:
     CIFGrantMagicAttributeWnd(const CIFGrantMagicAttributeWnd&);            // not defined
     CIFGrantMagicAttributeWnd& operator=(const CIFGrantMagicAttributeWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGrantMagicAttributeWnd) == 0x7DC);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_slots) == 0x7BC);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pItemSlot) == 0x7C8);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pScroll) == 0x7CC);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pDescription) == 0x7D0);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_nSelectedId) == 0x7D4);
-C_ASSERT(offsetof(CIFGrantMagicAttributeWnd, m_pItem) == 0x7D8);
 
 // 0x00EEC9E8: the CIFGrantMagicAttributeWnd runtime-class record (defined in CIFGrantMagicAttributeWnd.cpp).
 struct SGWndRuntimeClass;

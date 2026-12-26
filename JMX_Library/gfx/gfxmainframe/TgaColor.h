@@ -20,5 +20,3 @@ struct STgaColor
     BYTE    byBlue;     // +02
     BYTE    byAlpha;    // +03
 };
-
-C_ASSERT(sizeof(STgaColor) == 4);

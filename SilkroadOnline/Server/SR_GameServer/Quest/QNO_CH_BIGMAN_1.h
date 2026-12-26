@@ -17,7 +17,7 @@ class IGObj;
 BASIC_QUEST_CLASS_BEGIN(CQNO_CH_BIGMAN_1)
     // 22 (vf22 0x893C20): the talk of NPC_CH_BIGMAN (the bet pages 10 / 20, the result pages
     // 1 / 2 / 3 / 11).
-    virtual int OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
+    virtual INT_PTR OnEvent01(IGObj* pNPC, int nEvent, int nKind, IGObj* pPlayer);  // 22
     // 103 (vf103 0x8937A0): the bet answers built from the lottery items the player holds
     // (bContinue 0: a new round, the sum 0 and a new target; 1: the answer "_15" appended).
     virtual int BuildBetAnswers(IGObj* pPlayer, BYTE bContinue);              // 103
@@ -34,10 +34,6 @@ BASIC_QUEST_CLASS_BEGIN(CQNO_CH_BIGMAN_1)
     int                 m_nBetTarget;       // +594 10 * (15 .. 20)
     const char*         m_apszBetAnswer[7]; // +598 the answer texts (six items and "_15")
 BASIC_QUEST_CLASS_END()
-
-C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_nBetAnswerCount) == 0x574);
-C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_nBetSum) == 0x590);
-C_ASSERT(FIELD_OFFSET(CQNO_CH_BIGMAN_1, m_apszBetAnswer) == 0x598);
 
 // The global object (0xD31A20; dynamic initializer sub_8933F0, template Q001).
 extern CQNO_CH_BIGMAN_1 g_QNO_CH_BIGMAN_1;

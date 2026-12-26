@@ -4,7 +4,7 @@
 
 namespace
 {
-    const char kSourceFile[] = "D:\\Project\\SilkroadOnline\\TOOLS & PLUGINS\\SimpleViewer\\objengine\\ObjEngine.cpp";
+    const char kSTexDescEGSourceFile[] = "D:\\Project\\SilkroadOnline\\TOOLS & PLUGINS\\SimpleViewer\\objengine\\ObjEngine.cpp";
 }
 
 // 0xBBDC20
@@ -17,7 +17,7 @@ STexDescEG::STexDescEG()
 // 0xBBDC30
 STexDescEG::~STexDescEG()
 {
-    if ( !bReleased && !BSAssertDialog(269, kSourceFile, "bReleased") )
+    if ( !bReleased && !BSAssertDialog(269, kSTexDescEGSourceFile, "bReleased") )
         __debugbreak();
 }
 

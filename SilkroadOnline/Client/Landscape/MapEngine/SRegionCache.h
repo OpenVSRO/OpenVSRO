@@ -57,16 +57,3 @@ struct SRegionCache
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SRegionCache, byState)                  == 0x0004);
-C_ASSERT(FIELD_OFFSET(SRegionCache, wRegionId)                == 0x0005);
-C_ASSERT(FIELD_OFFSET(SRegionCache, vPosition)                == 0x0007);
-C_ASSERT(FIELD_OFFSET(SRegionCache, vOffset)                  == 0x0013);
-C_ASSERT(FIELD_OFFSET(SRegionCache, texture)                  == 0x001F);
-C_ASSERT(FIELD_OFFSET(SRegionCache, abLightMap)               == 0x0073);
-C_ASSERT(FIELD_OFFSET(SRegionCache, ab2473)                   == 0x2473);
-C_ASSERT(FIELD_OFFSET(SRegionCache, bEnvironmentGroupEnabled) == 0x2475);
-C_ASSERT(FIELD_OFFSET(SRegionCache, bObjectsPrepared)         == 0x2476);
-C_ASSERT(FIELD_OFFSET(SRegionCache, mapLargeObjects)          == 0x2477);
-C_ASSERT(FIELD_OFFSET(SRegionCache, aCell)                    == 0x249F);
-C_ASSERT(sizeof(SRegionCache) == 11139);

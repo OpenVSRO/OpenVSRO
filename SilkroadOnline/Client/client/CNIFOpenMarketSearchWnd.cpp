@@ -1,4 +1,5 @@
 #include "CNIFOpenMarketSearchWnd.h"
+#include "CNIFWnd.h"
 #include "CIFChatViewer.h"
 #include "CNIFOpenMarketSearchSlot.h"
 #include "CNIFOpenMarketSearchPriceMsgBox.h"
@@ -71,11 +72,6 @@ namespace
 
     const int   VK_RETURN_KEY = 13;
 
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
-
     CIFInventory* GetInventory()
     {
         return g_pCGInterface->GetMainPopup()->GetInventory();
@@ -126,9 +122,9 @@ void* CNIFOpenMarketSearchWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5F0EC0): the dword at record+0x0C (0xEE8EA0).
-int CNIFOpenMarketSearchWnd::GetClassMetadataValue()
+INT_PTR CNIFOpenMarketSearchWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFOpenMarketSearchWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFOpenMarketSearchWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x5E7880)
@@ -140,7 +136,7 @@ void* CNIFOpenMarketSearchWnd::GetSharedDispatchMetadata()
 // slot 4 (0x5E7890)
 int CNIFOpenMarketSearchWnd::ReturnMinusOneForArgument(void* pId)
 {
-    unsigned int nId = (unsigned int)pId;
+    unsigned int nId = (unsigned int)(UINT_PTR)pId;
     if ( nId < CONTROL_FIRST_ROW || nId > CONTROL_FIRST_ROW + SLOT_COUNT - 1 )
         return -1;
     return CONTROL_FIRST_ROW;

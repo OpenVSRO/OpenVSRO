@@ -21,7 +21,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifcheckconfirmwnd.txt";
+    const char* const s_szCIFCheckConfirmWndLayout = "resinfo\\ifcheckconfirmwnd.txt";
 
     // A control's rect {x, y, cx, cy} relative to the window, nOffsetY lower.
     RECT RelativeRect(const CGWnd* pWindow, const CGWnd* pControl, int nOffsetY)
@@ -83,9 +83,9 @@ void* CIFCheckConfirmWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x753C40): the dword at record+0x0C (0xEEBAE0).
-int CIFCheckConfirmWnd::GetClassMetadataValue()
+INT_PTR CIFCheckConfirmWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFCheckConfirmWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFCheckConfirmWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x753530)
@@ -97,7 +97,7 @@ void* CIFCheckConfirmWnd::GetSharedDispatchMetadata()
 // slot 4 (0x753720)
 int CIFCheckConfirmWnd::ReturnMinusOneForArgument(void* pId)
 {
-    const unsigned int nId = (unsigned int)pId;
+    const unsigned int nId = (unsigned int)(UINT_PTR)pId;
     if ( nId < CONTROL_CHECK_FIRST || nId >= CONTROL_CHECK_FIRST + m_vecChecks.size() )
         return -1;
     for ( unsigned int i = 0; i < m_vecChecks.size(); ++i )
@@ -112,7 +112,7 @@ int CIFCheckConfirmWnd::ReturnMinusOneForArgument(void* pId)
 char CIFCheckConfirmWnd::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFCheckConfirmWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

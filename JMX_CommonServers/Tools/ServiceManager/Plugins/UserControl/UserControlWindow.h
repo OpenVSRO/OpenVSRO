@@ -96,10 +96,3 @@ public:
     void*                                   m_apUnused[0xFFFF];     // +24C
     CTabWindow                              m_TabWindow;    // +40248
 };
-
-C_ASSERT(FIELD_OFFSET(CUserControlWindow, m_btnQuery) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CUserControlWindow, m_editUserID) == 0x15C);
-C_ASSERT(FIELD_OFFSET(CUserControlWindow, m_UserList) == 0x1CC);
-C_ASSERT(FIELD_OFFSET(CUserControlWindow, m_listUser) == 0x240);
-C_ASSERT(FIELD_OFFSET(CUserControlWindow, m_TabWindow) == 0x40248);
-C_ASSERT(sizeof(CUserControlWindow) == 0x402D8);

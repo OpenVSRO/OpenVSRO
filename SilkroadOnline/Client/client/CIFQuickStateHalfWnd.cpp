@@ -15,7 +15,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifquickstatehalfwnd.txt";
+    const char* const s_szCIFQuickStateHalfWndLayout = "resinfo\\ifquickstatehalfwnd.txt";
 }
 
 // 0x55E060
@@ -55,9 +55,9 @@ void* CIFQuickStateHalfWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x55E0F0): the dword at record+0x0C.
-int CIFQuickStateHalfWnd::GetClassMetadataValue()
+INT_PTR CIFQuickStateHalfWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFQuickStateHalfWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuickStateHalfWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x55E050)
@@ -69,7 +69,7 @@ void* CIFQuickStateHalfWnd::GetSharedDispatchMetadata()
 // slot 10 (0x55E190)
 char CIFQuickStateHalfWnd::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFQuickStateHalfWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pHpGauge = static_cast<CIFGauge*>(m_resource.FindValueByKey(CONTROL_HP_GAUGE, true));
     m_pHpGauge->m_fCurrent = 0.0f;

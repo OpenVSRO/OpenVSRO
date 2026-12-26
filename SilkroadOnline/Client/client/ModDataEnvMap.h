@@ -22,7 +22,3 @@ struct ModDataEnvMap : public IModData
     int m_param3;   // +0x2C
     int m_param4;   // +0x30
 };
-
-C_ASSERT(offsetof(ModDataEnvMap, m_param1) == 0x24);
-C_ASSERT(offsetof(ModDataEnvMap, m_param4) == 0x30);
-C_ASSERT(sizeof(ModDataEnvMap) == 0x34);

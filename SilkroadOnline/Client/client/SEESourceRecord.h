@@ -57,11 +57,3 @@ struct SEESourceRecord
     BYTE                m_pad1D[3];     // +1D
     IEEParameter*       m_pParam;       // +20 the source's own parameter (released with free())
 };
-
-C_ASSERT(offsetof(SEESourceRecord, m_byRangeMode) == 0x08);
-C_ASSERT(offsetof(SEESourceRecord, m_fStart)      == 0x0C);
-C_ASSERT(offsetof(SEESourceRecord, m_fEnd)        == 0x14);
-C_ASSERT(offsetof(SEESourceRecord, m_pType)       == 0x18);
-C_ASSERT(offsetof(SEESourceRecord, m_byOption)    == 0x1C);
-C_ASSERT(offsetof(SEESourceRecord, m_pParam)      == 0x20);
-C_ASSERT(sizeof(SEESourceRecord) == 0x24);

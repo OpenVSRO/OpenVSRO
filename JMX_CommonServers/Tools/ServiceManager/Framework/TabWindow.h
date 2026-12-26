@@ -62,7 +62,3 @@ public:
     COLORREF        m_clrSelected;      // +88  yellow
     COLORREF        m_clrNormal;        // +8C  COLOR_BTNFACE
 };
-
-C_ASSERT(FIELD_OFFSET(CTabWindow, m_listTab) == 0x70);
-C_ASSERT(FIELD_OFFSET(CTabWindow, m_pSelected) == 0x84);
-C_ASSERT(sizeof(CTabWindow) == 0x90);

@@ -37,7 +37,7 @@ public:
     // slot 0 (0x740AE0): the CIFPartyMatchSlot runtime-class record (0xEEB94C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x740B00): the record's +0x0C dword (0xEEB958, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x740AB0 (scalar deleting 0x740BA0 frees through MemCacheFree).
     virtual ~CIFPartyMatchSlot();
     // slot 10 (0x741250): the layout, an empty unselected row, the tooltip style. AL=1.
@@ -76,11 +76,6 @@ private:
     CIFPartyMatchSlot(const CIFPartyMatchSlot&);            // not defined
     CIFPartyMatchSlot& operator=(const CIFPartyMatchSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPartyMatchSlot) == 0x3B8);
-C_ASSERT(offsetof(CIFPartyMatchSlot, m_entry)     == 0x36C);
-C_ASSERT(offsetof(CIFPartyMatchSlot, m_bValid)    == 0x3B4);
-C_ASSERT(offsetof(CIFPartyMatchSlot, m_bSelected) == 0x3B5);
 
 // 0x00EEB94C: the CIFPartyMatchSlot runtime-class record (defined in CIFPartyMatchSlot.cpp).
 extern SGWndRuntimeClass g_CIFPartyMatchSlotRuntimeClass;

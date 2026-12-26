@@ -240,9 +240,9 @@ void* CGScript::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5290C0): the record's +0x0C dword (0xEE7688).
-int CGScript::GetClassMetadataValue()
+INT_PTR CGScript::GetClassMetadataValue()
 {
-    return (int)g_CGScriptRuntimeClass.pParent;
+    return (INT_PTR)g_CGScriptRuntimeClass.pParent;
 }
 
 // slot 3 (0x503CC0)
@@ -1383,7 +1383,7 @@ void CGScript::Parse_S_ObjectAniToNameDel(CScriptCommandBase** ppCommand, CStrin
         strName.assign(strName.substr(nOpen + 1, nClose - nOpen - 1), 0, LWString::npos);
     ExpandText(strName);
     LowerString(strName);
-    pCommand->m_dwAnimation = reinterpret_cast<DWORD>(FindAnimationHandle(strName));
+    pCommand->m_dwAnimation = reinterpret_cast<DWORD_PTR>(FindAnimationHandle(strName));
 }
 
 // 0x5274D0
@@ -2964,7 +2964,7 @@ namespace
         L"CHAR_EU_WOMAN_WITCH",
     };
     const UINT kPlayerCharacterCount = sizeof(kPlayerCharacterCodeNames) / sizeof(kPlayerCharacterCodeNames[0]);
-    C_ASSERT(sizeof(kPlayerCharacterCodeNames) / sizeof(kPlayerCharacterCodeNames[0]) == 52);
+    static_assert(sizeof(kPlayerCharacterCodeNames) / sizeof(kPlayerCharacterCodeNames[0]) == 52, "entries of the original table");
 
     // BuildRandomItemCodes / BuildArmorItemCodes: the item degree of a level (the first degree whose
     // threshold is above the level, at most 14).
@@ -3684,9 +3684,9 @@ int CGScript::Process_S_DecoEftAdd(CScriptCommandBase* pCommandBase)
         const LString strPart = WideToLString(pCommand->m_strPart);
         const LString strEffect = WideToLString(pCommand->m_strEffect);
         // ICompoundObj slot 51 takes the pointers as int arguments
-        pObject->GetCompoundObj()->ConfigurePaletteModifier(1, reinterpret_cast<int>(&strEffect),
-                                                            reinterpret_cast<int>(&strPart),
-                                                            reinterpret_cast<int>(&pCommand->m_vOffset),
+        pObject->GetCompoundObj()->ConfigurePaletteModifier(1, reinterpret_cast<INT_PTR>(&strEffect),
+                                                            reinterpret_cast<INT_PTR>(&strPart),
+                                                            reinterpret_cast<INT_PTR>(&pCommand->m_vOffset),
                                                             pCommand->m_bOption, pCommand->m_fValue,
                                                             (int)pCommand->m_dwDurationMs);
     }
@@ -4522,7 +4522,7 @@ namespace
         L"COS_T_CAMEL2",                L"COS_T_CAMEL3",                L"COS_T_DHORSE1",
     };
     const int kCrowdCodeNameCount = sizeof(kCrowdCodeNames) / sizeof(kCrowdCodeNames[0]);
-    C_ASSERT(sizeof(kCrowdCodeNames) / sizeof(kCrowdCodeNames[0]) == 60);
+    static_assert(sizeof(kCrowdCodeNames) / sizeof(kCrowdCodeNames[0]) == 60, "entries of the original table");
 
     const int   kStartPointTries    = 30;       // SpawnRandomObjects: a start point
     const int   kRiderTries         = 20;       //                     a rider for a mount

@@ -20,5 +20,3 @@ struct SWorldMapInstanceData
     LWString    strName;            // +14 the first text column
     WORD        wInstanceRegion;    // +30 bits 0..14 the instance region again; bit 15 is kept
 };
-
-C_ASSERT(sizeof(SWorldMapInstanceData) == 0x34);

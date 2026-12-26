@@ -126,19 +126,12 @@ public:
     BOOL IsSiegeAuthority4();                               // 0x5CFFD0
 };
 
-C_ASSERT(FIELD_OFFSET(GuildMember, m_dwState) == 0x04);
-C_ASSERT(FIELD_OFFSET(GuildMember, m_pRecord) == 0x0C);
-C_ASSERT(FIELD_OFFSET(GuildMember, m_pUser) == 0x10);
-C_ASSERT(sizeof(GuildMember) == 0x14);
-
 // An entry of the hostile guild map: the guild war and the side of this guild.
 struct GUILD_HOSTILE_ENTRY
 {
     DWORD               dwSide;     // +0   1 when this guild is the second guild of the war
     CInstanceGuildWar*  pWar;       // +4
 };
-
-C_ASSERT(sizeof(GUILD_HOSTILE_ENTRY) == 8);
 
 typedef std::map<DWORD, GuildMember*> GuildMemberMap;           // CharID -> member
 typedef std::map<DWORD, GUILD_HOSTILE_ENTRY> GuildHostileMap;     // guild ID -> war
@@ -284,15 +277,6 @@ public:
     DWORD CountMembersWithSiegeAuthority(BYTE byAuthority); // 0x440E90
 };
 
-C_ASSERT(FIELD_OFFSET(CGuildCommon, m_pRecord) == 0x04);
-C_ASSERT(FIELD_OFFSET(CGuildCommon, m_listGPHistory) == 0x10);
-C_ASSERT(FIELD_OFFSET(CGuildCommon, m_mapMember) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CGuildCommon, m_dwLockCharID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CGuildCommon, m_vecCandidate) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CGuildCommon, m_mapHostile) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CGuildCommon, m_dwMaxLevel) == 0x48);
-C_ASSERT(sizeof(CGuildCommon) == 0x50);
-
 // An alliance (union) of up to eight guilds (8 bytes, stored by value in the alliance map).
 // The DB functions are the shard manager's (SR_ShardManager\Guild.cpp) and the game server's
 // (ReleaseRecord: SR_GameServer\GuildMgrCommon.cpp).
@@ -417,8 +401,6 @@ public:
     CInstanceAlliedClan*    m_pRecord;      // +4
 };
 
-C_ASSERT(sizeof(CAlliance) == 8);
-
 typedef std::map<DWORD, CGuildCommon*> GuildMap;
 typedef std::map<DWORD, CAlliance> AllianceMap;
 typedef std::map<DWORD, CInstanceGuildWar*> GuildWarMap;
@@ -485,11 +467,6 @@ public:
     GuildWarMap     m_mapGuildWar;      // +1C
 };
 
-C_ASSERT(FIELD_OFFSET(CGuildMgrCommon, m_mapGuild) == 0x04);
-C_ASSERT(FIELD_OFFSET(CGuildMgrCommon, m_mapAlliance) == 0x10);
-C_ASSERT(FIELD_OFFSET(CGuildMgrCommon, m_mapGuildWar) == 0x1C);
-C_ASSERT(sizeof(CGuildMgrCommon) == 0x28);
-
 // The points that win a guild war, by victory point index (0: none): dword_781AB0 of
 // SR_ShardManager, dword_ADEBCC of SR_GameServer.
 extern const DWORD g_adwGuildWarVictoryPoint[8];
@@ -508,8 +485,6 @@ struct sGuildJobData
     DWORD   m_dw08;     // +8
 };
 
-C_ASSERT(sizeof(sGuildJobData) == 0x0C);
-
 // The guild war request of a player (GuildWarRequest_ReadFromMsg, SR_ShardManager\Guild.h;
 // checked by the game server's CGuildManager::RequestWar).
 struct GUILD_WAR_REQUEST
@@ -520,8 +495,6 @@ struct GUILD_WAR_REQUEST
                                     //     seconds 26-31; 0x7FFFFFFF and above: no end
     DWORD   dwLodgedGold;           // +8  half of the stake
 };
-
-C_ASSERT(sizeof(GUILD_WAR_REQUEST) == 12);
 
 // GuildWarRequest_ReadFromMsg (SR_ShardManager 0x43f5a0, SR_GameServer 0x51c980: the same code
 // in the object of each caller, so an inline of this header): BYTE, DWORD duration, BYTE

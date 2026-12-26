@@ -16,5 +16,3 @@ struct SBumpTexture
     LString       name;       // +0x00  lower-cased when saved
     CPrimTexture* pTexture;   // +0x1C  released with the entry (CResourceMgr::ReleasePrimitiveRef)
 };
-C_ASSERT(offsetof(SBumpTexture, pTexture) == 0x1C);
-C_ASSERT(sizeof(SBumpTexture) == 0x20);

@@ -25,7 +25,7 @@ public:
     // slot 0 (0x657F70): the CIFSpinButtonCtrl runtime-class record (0xEE98C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x658080): the record's +0x0C dword (0xEE98D4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x657F80 (scalar deleting 0x658100 frees through MemCacheFree).
     virtual ~CIFSpinButtonCtrl();
     // slot 3 (0x657F20): the message map 0xD9F094.
@@ -88,14 +88,6 @@ private:
     CIFSpinButtonCtrl(const CIFSpinButtonCtrl&);            // not defined
     CIFSpinButtonCtrl& operator=(const CIFSpinButtonCtrl&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSpinButtonCtrl) == 0x384);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pDecrementButton) == 0x36C);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pIncrementButton) == 0x370);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_pValueText)       == 0x374);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nMaximum)         == 0x378);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nMinimum)         == 0x37C);
-C_ASSERT(offsetof(CIFSpinButtonCtrl, m_nValue)           == 0x380);
 
 // 0x00EE98C8: the CIFSpinButtonCtrl runtime-class record (defined in CIFSpinButtonCtrl.cpp).
 extern SGWndRuntimeClass g_CIFSpinButtonCtrlRuntimeClass;

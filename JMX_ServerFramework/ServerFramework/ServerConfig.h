@@ -41,23 +41,11 @@ struct SERVER_GLOBALS
     BOOL        bWritePerfLogToText;            // +2B8 0x53B6B8
     // Keys of the module's Server.cfg block that are not options above, with their value.
     std::map<std::string, std::string> mapExtra;    // +2BC 0x53B6BC
+    // Not in the originals: ServerUI "window" / "console" (SERVER_UI_* of ServerConsole.h).
+    int         nServerUI;
 };
 
-C_ASSERT(FIELD_OFFSET(SERVER_GLOBALS, szModuleDir) == 0x14C);
-C_ASSERT(FIELD_OFFSET(SERVER_GLOBALS, dwProcessorCount) == 0x264);
-C_ASSERT(FIELD_OFFSET(SERVER_GLOBALS, szCertificationIP) == 0x268);
-C_ASSERT(FIELD_OFFSET(SERVER_GLOBALS, nCertificationPort) == 0x288);
-C_ASSERT(FIELD_OFFSET(SERVER_GLOBALS, dwDebugOptionDebuggerPresent) == 0x294);
-C_ASSERT(FIELD_OFFSET(SERVER_GLOBALS, bWritePerfLogToText) == 0x2B8);
-C_ASSERT(FIELD_OFFSET(SERVER_GLOBALS, mapExtra) == 0x2BC);
-
 extern SERVER_GLOBALS g_ServerGlobals;
-
-// Name of the module's own block in Server.cfg (besides "common"). Like SERVER_MODULE_NAME
-// (CertArch.h) a compile-time setting of the module the framework is built for.
-#ifndef SERVER_CONFIG_MODULE_NAME
-#define SERVER_CONFIG_MODULE_NAME   "GatewayServer"
-#endif
 
 // Size of the token buffer ServerConfig_Load passes to Cfg_ReadNextToken.
 enum { SERVER_CONFIG_TOKEN_SIZE = 1024 };
@@ -71,18 +59,16 @@ enum { SERVER_CONFIG_TOKEN_SIZE = 1024 };
 //       debug_option_stand_alone { ... }                  (same for netengine_debug_option_*)
 //       DumpMsgPool 1   ReportConnectionLog 1   MaxSendQueDepth 300
 //       PromptAtClose 1   WritePerfLogToText 1   <any key> <value>
+//       ServerUI "window"                        (or "console"; not in the originals)
 //   }
 //
 // Returns false when the file cannot be opened or a copy into a fixed buffer fails, true
 // otherwise (also when parsing stops early).
 bool ServerConfig_Load();
 
-#ifdef JMX_FRAMEWORK_2011
 // ServerConfig_FindExtraValue (AgentServer 0x40d840): value of the key in
 // g_ServerGlobals.mapExtra (the unknown keys of the module's Server.cfg block), NULL without one.
-// The 2008 modules define it themselves; the 2011 framework uses it (MonitorGraph).
 const char* ServerConfig_FindExtraValue(const char* pszKey);
-#endif
 
 // Cfg_ReadNextToken (0x453d40): copies the next token of pszText into pszToken and returns the
 // position after it, NULL at the end of the text. Skips white space (and bytes >= 0x80) and

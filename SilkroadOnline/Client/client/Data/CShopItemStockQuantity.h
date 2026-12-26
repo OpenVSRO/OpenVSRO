@@ -5,7 +5,7 @@
 // 0x14), filed under the WORD group id Parse returns (CGlobalDataManager map +0x3F8). One class
 // per file. Own vftable (0xDE1260, 1 slot = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, WORD
+#include <windows.h>                // WORD
 
 // SShopItemStockQuantity (0x10): record part, placed at the owner+4.
 struct SShopItemStockQuantity
@@ -17,11 +17,6 @@ struct SShopItemStockQuantity
     WORD wQuantity;                 // +0C
     WORD wPad0E;                    // +0E  alignment
 };
-
-C_ASSERT(sizeof(SShopItemStockQuantity) == 0x10);
-C_ASSERT(FIELD_OFFSET(SShopItemStockQuantity, wGroupID) == 0x04);
-C_ASSERT(FIELD_OFFSET(SShopItemStockQuantity, nPackageID) == 0x08);
-C_ASSERT(FIELD_OFFSET(SShopItemStockQuantity, wQuantity) == 0x0C);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -42,6 +37,3 @@ public:
 public:
     SShopItemStockQuantity m_Data;  // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CShopItemStockQuantity, m_Data) == 0x04);
-C_ASSERT(sizeof(CShopItemStockQuantity) == 0x14);

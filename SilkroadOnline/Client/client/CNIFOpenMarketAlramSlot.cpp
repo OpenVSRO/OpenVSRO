@@ -1,4 +1,5 @@
 #include "CNIFOpenMarketAlramSlot.h"
+#include "CNIFWnd.h"
 #include "CNIFOpenMarketAlramWnd.h"             // RegisterSlot, the section state
 #include "SMarketAlarm.h"
 #include "CNIFButton.h"
@@ -42,11 +43,6 @@ namespace
     const DWORD COLOR_EXPIRED = 0xFFFF4A4A;
     const int   SECONDS_PER_DAY  = 86400;
     const int   SECONDS_PER_HOUR = 3600;
-
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
 
     // The three pictures of the header button (normal, focus, pressed).
     void SetToggleTextures(CNIFButton* pButton, const char* pszNormal, const char* pszFocus, const char* pszPress)
@@ -102,9 +98,9 @@ void* CNIFOpenMarketAlramSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5F3C70): the dword at record+0x0C (0xEE91A4).
-int CNIFOpenMarketAlramSlot::GetClassMetadataValue()
+INT_PTR CNIFOpenMarketAlramSlot::GetClassMetadataValue()
 {
-    return (int)g_CNIFOpenMarketAlramSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFOpenMarketAlramSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x5F3AD0)

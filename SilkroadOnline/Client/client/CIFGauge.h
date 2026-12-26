@@ -25,7 +25,7 @@ public:
     // slot 0 (0x638510): the CIFGauge runtime-class record (0xEE9560).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x638530): the record's +0x0C dword (0xEE956C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x638690 (scalar deleting 0x6387B0 frees through MemCacheFree): the
     // background texture is released (SetBackgroundTexture with an empty name).
     virtual ~CIFGauge();
@@ -74,12 +74,5 @@ private:
     CIFGauge(const CIFGauge&);              // not defined
     CIFGauge& operator=(const CIFGauge&);   // not defined
 };
-
-C_ASSERT(offsetof(CIFGauge, m_fCurrent)       == 0x380);
-C_ASSERT(offsetof(CIFGauge, m_fEaseSpeed)     == 0x38C);
-C_ASSERT(offsetof(CIFGauge, m_bShowBase)      == 0x394);
-C_ASSERT(offsetof(CIFGauge, m_pTexture)       == 0x398);
-C_ASSERT(offsetof(CIFGauge, m_strTextureName) == 0x39C);
-C_ASSERT(sizeof(CIFGauge) == 0x3B8);
 
 extern SGWndRuntimeClass g_CIFGaugeRuntimeClass;

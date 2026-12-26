@@ -80,7 +80,7 @@ public:
     // slot 0 (0x86CEF0): return the CPSTitle runtime-class record (0x00EEDBC4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x86CF00): return the record's +0x0C dword (0x00EEDBD0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0x86CD60; scalar deleting thunk 0x86D050 is compiler-emitted and
     // frees through MemCacheFree.
     virtual ~CPSTitle();
@@ -321,34 +321,6 @@ private:
 // 0x00EEDBC4: the CPSTitle runtime-class record (registered at 0xD75880: "CPSTitle", sizeof 0x1C8, base
 // CPSOuterInterface; defined in CPSTitle.cpp).
 extern SGWndRuntimeClass g_CPSTitleRuntimeClass;
-
-C_ASSERT(sizeof(CPSTitle::SPingServer) == 0x28);
-C_ASSERT(offsetof(CPSTitle::SPingServer, strLatency)     == 0x08);
-C_ASSERT(offsetof(CPSTitle::SPingServer, dwRefreshStamp) == 0x24);
-C_ASSERT(sizeof(CPSTitle::SServerEntry) == 0x48);
-C_ASSERT(offsetof(CPSTitle::SServerEntry, bTaggedServer)  == 0x28);
-C_ASSERT(offsetof(CPSTitle::SServerEntry, strDisplayName) == 0x2C);
-C_ASSERT(offsetof(CPSTitle::SControlNotify, nValue) == 0x0C);
-
-C_ASSERT(sizeof(CPSTitle) == 0x1C8);
-C_ASSERT(offsetof(CPSTitle, m_unusedNameMap)        == 0x10C);
-C_ASSERT(offsetof(CPSTitle, m_bChannelListShown)    == 0x118);
-C_ASSERT(offsetof(CPSTitle, m_strSelectedChannel)   == 0x11C);
-C_ASSERT(offsetof(CPSTitle, m_bServerListReceived)  == 0x138);
-C_ASSERT(offsetof(CPSTitle, m_bServerListRequested) == 0x139);
-C_ASSERT(offsetof(CPSTitle, m_bServerListPending)   == 0x13A);
-C_ASSERT(offsetof(CPSTitle, m_fServerListRefresh)   == 0x13C);
-C_ASSERT(offsetof(CPSTitle, m_fPingTimer)           == 0x140);
-C_ASSERT(offsetof(CPSTitle, m_fLoginCooldown)       == 0x144);
-C_ASSERT(offsetof(CPSTitle, m_pingClient)           == 0x148);
-C_ASSERT(offsetof(CPSTitle, reserved_180)         == 0x180);
-C_ASSERT(offsetof(CPSTitle, m_pingServers)          == 0x184);
-C_ASSERT(offsetof(CPSTitle, m_dwPingStamp)          == 0x190);
-C_ASSERT(offsetof(CPSTitle, m_strBlockLink)         == 0x194);
-C_ASSERT(offsetof(CPSTitle, m_servers)              == 0x1B0);
-C_ASSERT(offsetof(CPSTitle, m_pBlockDetailWnd)      == 0x1BC);
-C_ASSERT(offsetof(CPSTitle, m_bBlockLinkOpened)     == 0x1C0);
-C_ASSERT(offsetof(CPSTitle, m_bLoginPending)        == 0x1C1);
 
 // 0x00EED9BC: the shard of the last login request (CPSTitle::RequestLogin, CPSQuickStart).
 extern int g_nSelectedShardId;

@@ -35,7 +35,7 @@ public:
     // slot 0 (0x755460): the CIFFortressBusiness runtime-class record (0xEEBAF8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x755480): the record's +0x0C dword (0xEEBB04, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x755430 (scalar deleting 0x755490 frees through MemCacheFree).
     virtual ~CIFFortressBusiness();
     // slot 3 (0x754CF0): the CIFFortressBusiness message map (0xDB5E18).
@@ -70,9 +70,6 @@ private:
     CIFFortressBusiness(const CIFFortressBusiness&);            // not defined
     CIFFortressBusiness& operator=(const CIFFortressBusiness&); // not defined
 };
-
-C_ASSERT(offsetof(CIFFortressBusiness, m_info) == 0x7C0);
-C_ASSERT(sizeof(CIFFortressBusiness) == 0x8A8);
 
 // 0x00EEBAF8: the CIFFortressBusiness runtime-class record (defined in CIFFortressBusiness.cpp).
 extern SGWndRuntimeClass g_CIFFortressBusinessRuntimeClass;

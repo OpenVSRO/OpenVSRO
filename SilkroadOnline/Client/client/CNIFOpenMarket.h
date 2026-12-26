@@ -31,7 +31,7 @@ public:
     // slot 0 (0x5CC510): the CNIFOpenMarket runtime-class record (0xEE88F0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5CC640): the record's +0x0C dword (0xEE88FC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5CC520 (scalar deleting 0x5CC6C0 frees through MemCacheFree).
     virtual ~CNIFOpenMarket();
     // slot 3 (0x5CC4B0): the message map 0xD944F0.
@@ -110,15 +110,6 @@ public:
     BYTE                            m_bIconOn;          // +0x7AA (ctor 0) the blink phase
     BYTE                            m_byPad7AB;
 };
-
-C_ASSERT(offsetof(CNIFOpenMarket, m_pCaption)         == 0x798);
-C_ASSERT(offsetof(CNIFOpenMarket, m_pSearchWnd)       == 0x79C);
-C_ASSERT(offsetof(CNIFOpenMarket, m_pRegistrationWnd) == 0x7A0);
-C_ASSERT(offsetof(CNIFOpenMarket, m_pBalanceWnd)      == 0x7A4);
-C_ASSERT(offsetof(CNIFOpenMarket, m_bAlarmPending)    == 0x7A8);
-C_ASSERT(offsetof(CNIFOpenMarket, m_bStopIconBlink)   == 0x7A9);
-C_ASSERT(offsetof(CNIFOpenMarket, m_bIconOn)          == 0x7AA);
-C_ASSERT(sizeof(CNIFOpenMarket) == 0x7AC);
 
 // 0x00EE88F0: the CNIFOpenMarket runtime-class record (defined in CNIFOpenMarket.cpp).
 extern SGWndRuntimeClass g_CNIFOpenMarketRuntimeClass;

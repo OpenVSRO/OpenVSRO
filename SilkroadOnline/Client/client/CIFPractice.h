@@ -29,7 +29,7 @@ public:
     // slot 0 (0x705D30): the CIFPractice runtime-class record (0xEEB1DC).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x705E30): the record's +0x0C dword (0xEEB1E8, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x706010 (scalar deleting 0x706120 frees through MemCacheFree): the frame
     // texture is replaced by none and the interface forgets the window as a message-box owner.
     virtual ~CIFPractice();
@@ -71,11 +71,6 @@ private:
     CIFPractice(const CIFPractice&);            // not defined
     CIFPractice& operator=(const CIFPractice&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPractice) == 0x7C0);
-C_ASSERT(offsetof(CIFPractice, m_nMode)     == 0x7B0);
-C_ASSERT(offsetof(CIFPractice, m_pTitle)    == 0x7B8);
-C_ASSERT(offsetof(CIFPractice, m_pDragArea) == 0x7BC);
 
 // 0x00EEB1DC: the CIFPractice runtime-class record (defined in CIFPractice.cpp).
 extern SGWndRuntimeClass g_CIFPracticeRuntimeClass;

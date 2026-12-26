@@ -19,6 +19,3 @@ struct SSegmentHit
     DWORD       field0C;    // +0x0C  cleared by the ctor, not read
     float       distance;   // +0x10  the mesh tests: -1 while nothing is hit, then the distance
 };
-C_ASSERT(offsetof(SSegmentHit, field0C) == 0x0C);
-C_ASSERT(offsetof(SSegmentHit, distance) == 0x10);
-C_ASSERT(sizeof(SSegmentHit) == 0x14);

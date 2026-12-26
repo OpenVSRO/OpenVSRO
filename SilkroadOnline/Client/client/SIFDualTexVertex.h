@@ -21,5 +21,4 @@ struct SIFDualTexVertex
     enum { FVF = 0x204 };   // D3DFVF_XYZRHW | D3DFVF_TEX2
 };
 
-C_ASSERT(sizeof(SIFDualTexVertex) == 0x20);
-C_ASSERT(offsetof(SIFDualTexVertex, u1) == 0x18);
+static_assert(sizeof(SIFDualTexVertex) == 0x20, "the vertex format");

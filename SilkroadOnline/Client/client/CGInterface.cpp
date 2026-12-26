@@ -94,7 +94,6 @@
 #include "CICCos.h"                             // g_CICCosRuntimeClass
 #include "CICUser.h"                            // g_CICUserRuntimeClass
 #include "CICMonsterNPC.h"                      // g_CICMonsterNPCRuntimeClass
-#include "SNIFCommunityWndView.h"
 #include "BSLib/BSDebug.h"                      // BSAssertDialog
 #include "CIFStretchWnd.h"                      // the notice lines' frames (LoadEdgeTextures)
 #include "CIFHelperBubbleWindow.h"
@@ -291,7 +290,7 @@ namespace
     const int  WND177_CHILD_646        = 646;
     const int  WND177_CHILD_700        = 700;
 
-    const char* const s_szSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\GInterface.cpp";
+    const char* const s_szCGInterfaceSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\GInterface.cpp";
 
     const int   SYSTEM_MESSAGE_ALPHA   = 0xFF;
     const int   SYSTEM_MESSAGE_NOTICE  = 6;
@@ -444,7 +443,7 @@ CGInterface::CGInterface()   // : CIFWnd() (0x654520)
     m_pItemReuseDelay = new CItemReuseDelayManager();
     m_pSkillRunTime = new CSkillRunTimeManager();   // operator new(0x24) + 0x9C0320
     m_pTargetingObject = NULL;
-    if ( void* pMemory = MemCacheAlloc(0x20) )
+    if ( void* pMemory = MemCacheAlloc(sizeof(CPreUseItem)) )
         m_pTargetingObject = new (pMemory) CPreUseItem();
     m_f63C = 20.0f;
     m_f638 = 40.0f;
@@ -568,9 +567,9 @@ void* CGInterface::GetClassMetadataAddress()
 }
 
 // slot 1 (0x78C900): the dword at record+0x0C (0xEEC020).
-int CGInterface::GetClassMetadataValue()
+INT_PTR CGInterface::GetClassMetadataValue()
 {
-    return (int)g_CGInterfaceRuntimeClass.pParent;
+    return (INT_PTR)g_CGInterfaceRuntimeClass.pParent;
 }
 
 // slot 3 (0x7778A0)
@@ -801,7 +800,7 @@ void CGInterface::ClearQueuedActions()
 }
 
 // 0x783BC0
-void CGInterface::AddPendingAction(int nAction, int nParam)
+void CGInterface::AddPendingAction(int nAction, INT_PTR nParam)
 {
     SGInterfaceValuePair entry;
     entry.nFirst = nAction;
@@ -1152,11 +1151,11 @@ CNIFFreeBattlePvp* CGInterface::GetFrPvpWnd()
 // 0x7994F0: the tab window of the community window (no NULL test, as the original).
 CGWnd* CGInterface::GetCommunityTabWnd()
 {
-    return reinterpret_cast<SNIFCommunityWndView*>(g_NInterfaceResource.GetInterface(NIF_COMMUNITY))->pTabWnd;
+    return static_cast<CNIFGuildWnd*>(g_NInterfaceResource.GetInterface(NIF_COMMUNITY))->m_pCommunityView;
 }
 
 // 0x798B70
-void CGInterface::CenterWndOnScreen(CGWnd* pWnd, int nUnused)
+void CGInterface::CenterWndOnScreen(CGWnd* pWnd, INT_PTR nUnused)
 {
     const SDisplayConfig* pDisplay = GetCurrentDisplayConfig();
     const int nCenterX = pDisplay->nScreenWidth / 2;
@@ -1519,7 +1518,7 @@ bool CGInterface::LoadCommandDefinitions()
         pLine->ReadToken(&strName, &separators, true, false);
         pLine->SkipTo(L'"', true);
         if (m_hashCommandIds.find(strName) != m_hashCommandIds.end()
-            && !BSAssertDialog(DUPLICATE_COMMAND_LINE, s_szSourceFile, s_szDuplicateCommand, nId, strName.c_str()))
+            && !BSAssertDialog(DUPLICATE_COMMAND_LINE, s_szCGInterfaceSourceFile, s_szDuplicateCommand, nId, strName.c_str()))
         {
             __debugbreak();
         }
@@ -1650,7 +1649,7 @@ char CGInterface::OnCreate(int nParam)
     m_windows.FindValueByKey(CONTROL_CHAT_VIEWER, true);
     m_pMainPopupWnd = m_windows.FindValueByKey(CONTROL_MAIN_POPUP, true);
     m_pWnd30        = m_windows.FindValueByKey(WND_NPC, true);
-    if (!m_pMainPopupWnd && !BSAssertDialog(MAIN_POPUP_ASSERT_LINE, s_szSourceFile, "Main Popup Window is not made"))
+    if (!m_pMainPopupWnd && !BSAssertDialog(MAIN_POPUP_ASSERT_LINE, s_szCGInterfaceSourceFile, "Main Popup Window is not made"))
         __debugbreak();
     m_pMainPopupWnd->SetVisible(0);
     m_pMessageBox = m_windows.FindValueByKey(CONTROL_MESSAGE_BOX, true);
@@ -1781,7 +1780,7 @@ void CGInterface::LoadWindowPositions()
 // --- queued actions ---
 
 // 0x783B70
-void CGInterface::AddQueuedAction(int nAction, int nParam)
+void CGInterface::AddQueuedAction(int nAction, INT_PTR nParam)
 {
     SGInterfaceValuePair entry;
     entry.nFirst = nAction;
@@ -1790,7 +1789,7 @@ void CGInterface::AddQueuedAction(int nAction, int nParam)
 }
 
 // 0x783CB0: every entry of nAction takes nParam.
-void CGInterface::UpdateQueuedAction(int nAction, int nParam)
+void CGInterface::UpdateQueuedAction(int nAction, INT_PTR nParam)
 {
     for ( LList<SGInterfaceValuePair>::Type::iterator it = m_listQueuedActions.begin();
           it != m_listQueuedActions.end(); ++it )
@@ -1947,7 +1946,7 @@ void CGInterface::CloseSimpleMsgBox(DWORD dwBoxId)
     LMap<DWORD, CGWnd*>::Type::iterator it = m_mapSimpleMsgBox.find(dwBoxId);
     if ( it == m_mapSimpleMsgBox.end() )
     {
-        if ( !BSAssertDialog(5826, s_szSourceFile, "it != m_mapSimpleMsgBox.end()") )
+        if ( !BSAssertDialog(5826, s_szCGInterfaceSourceFile, "it != m_mapSimpleMsgBox.end()") )
             __debugbreak();
     }
     CGWnd::ScheduleWindowDelete(it->second);
@@ -4432,7 +4431,7 @@ CIFMessageBox* CGInterface::CreateSimpleMsgBoxUnder(CGWnd* pParent, LWString str
     pBox->m_dwPayloadWndId = m_dwLastSimpleMsgBoxId;
     CenterWndOnScreen(pBox, 0);
     if ( m_mapSimpleMsgBox.find(m_dwLastSimpleMsgBoxId) != m_mapSimpleMsgBox.end()
-         && !BSAssertDialog(nAssertLine, s_szSourceFile,
+         && !BSAssertDialog(nAssertLine, s_szCGInterfaceSourceFile,
                             "m_mapSimpleMsgBox.find(m_dwLastSimpleMsgBoxID) == m_mapSimpleMsgBox.end()") )
         __debugbreak();
     m_mapSimpleMsgBox.insert(std::make_pair(m_dwLastSimpleMsgBoxId, static_cast<CGWnd*>(pBox)));
@@ -4464,9 +4463,6 @@ namespace
     // The payment devices that turn a shop purchase into a mall purchase (operation 43), in the
     // original's test order.
     const int kMallDevices[] = { 6, 7, 8, 10, 9 };
-
-    // The inventory window's package item of a pending purchase (+0x3D4).
-    struct SInventoryWndView { BYTE abyIFWnd[0x3D4]; CSOPackageItem* pPendingPackage; };
 }
 
 // 0x7950B0
@@ -4524,7 +4520,7 @@ void CGInterface::SendItemMovePacket(int nSrcArea, int nSrcSlot, int nDstArea, i
             op.by002 = (BYTE)(nSrcSlot / kShopTabSlots);
             op.bySlotFrom = (BYTE)(nSrcSlot % kShopTabSlots);
             op.wQuantity = (WORD)nQuantity;
-            CSOPackageItem* pPackage = reinterpret_cast<SInventoryWndView*>(pInventory)->pPendingPackage;
+            CSOPackageItem* pPackage = static_cast<CIFInventory*>(pInventory)->m_pPurchasePackage;
             if ( !pPackage )
                 break;
             op.byOperation = 8;
@@ -5585,7 +5581,7 @@ namespace
         {
             char szName[128];
             sprintf_s(szName, sizeof(szName), "%d", i + 1);
-            adwParams[i] = pBox->GetParam(szName);
+            adwParams[i] = (DWORD)pBox->GetParam(szName);
         }
     }
 
@@ -5621,7 +5617,7 @@ bool CGInterface::ExecuteActionAndClose(CIFMessageBox* pBox, int /*nUnused*/, LW
     const int nMsgType = pBox->m_nMsgType;
     if ( nMsgType == CIFMessageBox::MSGBOX_PARTYMATCH_JOIN )
         OnMessageBoxResult(nMsgType, pBox->m_nAnswer, &pBox->m_wstrName, pBox->m_dwTargetId,
-                           reinterpret_cast<DWORD>(pBox));
+                           reinterpret_cast<DWORD_PTR>(pBox));
     else
         OnMessageBoxResult(nMsgType, pBox->m_nAnswer, &pBox->m_wstrName, pBox->m_dwTargetId,
                            pBox->GetParam("default"));
@@ -5845,7 +5841,7 @@ char CGInterface::SendBuyItemMallItem(int nMallKind, DWORD dwShopId, BYTE byTab,
 
 // 0x797D90
 void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName, DWORD /*dwTargetId*/,
-                                     DWORD dwParam)
+                                     DWORD_PTR dwParam)
 {
     switch ( nMsgType )
     {
@@ -5892,7 +5888,7 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
         break;
     case CIFMessageBox::MSGBOX_COS_CLEAN:
         if ( nAnswer == 1 )
-            g_InterfaceNetSender.SendCosClean(dwParam);
+            g_InterfaceNetSender.SendCosClean((DWORD)dwParam);
         break;
     case CIFMessageBox::MSGBOX_PARTYMATCH_JOIN:
     {
@@ -5930,19 +5926,19 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
         if ( g_charDependentData.GetGuild()->dw08 )
             ShowTextMessage(this, 0, L"UIIT_MSG_CREST_REGISTER_OVERLAP");
         else
-            RegisterCrest(this, "guildmark.bmp", dwParam);
+            RegisterCrest(this, "guildmark.bmp", (DWORD)dwParam);
         break;
     case CIFMessageBox::MSGBOX_GUILD_CREST_DELETE:
         if ( nAnswer != 1 )
             break;
         if ( g_charDependentData.GetGuild()->dw08 )
-            g_pCGInterface->SendUseItemPacket(dwParam, -1, -1);
+            g_pCGInterface->SendUseItemPacket((int)dwParam, -1, -1);
         else
             ShowTextMessage(this, 0, L"UIIT_MSG_GUILD_DELETE_ERROR");
         break;
     case CIFMessageBox::MSGBOX_GUILD_NAME_GRANT:
         if ( nAnswer == 1 )
-            g_InterfaceNetSender.SendGuildNicknameGrant(dwParam, pName);
+            g_InterfaceNetSender.SendGuildNicknameGrant((DWORD)dwParam, pName);
         break;
     case CIFMessageBox::MSGBOX_UNION_CREST_REGISTER:
         if ( nAnswer != 1 )
@@ -5950,13 +5946,13 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
         if ( g_charDependentData.m_dwAllianceId )
             ShowTextMessage(this, 0, L"UIIT_MSG_CREST_REGISTER_OVERLAP");
         else
-            RegisterCrest(this, "unionmark.bmp", dwParam);
+            RegisterCrest(this, "unionmark.bmp", (DWORD)dwParam);
         break;
     case CIFMessageBox::MSGBOX_UNION_CREST_DELETE:
         if ( nAnswer != 1 )
             break;
         if ( g_charDependentData.m_dwAllianceId )
-            g_pCGInterface->SendUseItemPacket(dwParam, -1, -1);
+            g_pCGInterface->SendUseItemPacket((int)dwParam, -1, -1);
         else
             ShowTextMessage(this, 0, L"UIIT_MSG_UNION_DELETE_ERROR");
         break;
@@ -5964,7 +5960,7 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
     case CIFMessageBox::MSGBOX_NASRUN_START:
     case CIFMessageBox::MSGBOX_MAGIC_HOLE_GATE:
         if ( nAnswer == 1 )
-            g_pCGInterface->SendUseItemPacket(dwParam, -1, -1);
+            g_pCGInterface->SendUseItemPacket((int)dwParam, -1, -1);
         break;
     case CIFMessageBox::MSGBOX_GUILD_ALLY_JOIN:
         if ( nAnswer == 1 )
@@ -5989,7 +5985,7 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
         if ( nAnswer == 1 )
         {
             DWORD adwParams[3];
-            ReadMessageBoxParams(this, CIFMessageBox::MSGBOX_SILKMALL_ITEM_USE, dwParam, adwParams, 3);
+            ReadMessageBoxParams(this, CIFMessageBox::MSGBOX_SILKMALL_ITEM_USE, (DWORD)dwParam, adwParams, 3);
             g_pCGInterface->SendUseItemPacket(adwParams[0], adwParams[1], adwParams[2]);
         }
         if ( g_pCGInterface->m_nCursorOverride == kCursorItemUse )
@@ -5997,7 +5993,7 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
         break;
     case CIFMessageBox::MSGBOX_SILKMALL_ITEM_CANCEL:
         if ( nAnswer == 1 )
-            g_InterfaceNetSender.SendSilkMallItemCancel(dwParam, 0);
+            g_InterfaceNetSender.SendSilkMallItemCancel((DWORD)dwParam, 0);
         break;
     case CIFMessageBox::MSGBOX_REVERSE_PORTAL:
         // CP949 "reverse return scroll used: to the previous portal location" / "... to the previous
@@ -6007,17 +6003,17 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
         case 1:
             BSDebugOutput("\xbf\xaa\xb1\xcd\xc8\xaf\xbc\xad \xbb\xe7\xbf\xeb : \xc0\xcc\xc0\xfc "
                           "\xc6\xf7\xc5\xbb\xc0\xe5\xbc\xd2\xb7\xce");
-            g_pCGInterface->SendUseItemPacket(dwParam, 2, -1);
+            g_pCGInterface->SendUseItemPacket((int)dwParam, 2, -1);
             break;
         case 2:
             BSDebugOutput("\xbf\xaa\xb1\xcd\xc8\xaf\xbc\xad \xbb\xe7\xbf\xeb : \xc0\xcc\xc0\xfc "
                           "\xc1\xd7\xc0\xba\xc0\xe5\xbc\xd2\xb7\xce");
-            g_pCGInterface->SendUseItemPacket(dwParam, 3, -1);
+            g_pCGInterface->SendUseItemPacket((int)dwParam, 3, -1);
             break;
         case 3:
             BSDebugOutput("\xbf\xaa\xb1\xcd\xc8\xaf\xbc\xad \xbb\xe7\xbf\xeb : \xc1\xf6\xc1\xa4\xb5\xc8 "
                           "\xc1\xc2\xc7\xa5\xb7\xce");
-            g_pCGInterface->SendUseItemPacket(dwParam, 7, -1);
+            g_pCGInterface->SendUseItemPacket((int)dwParam, 7, -1);
             break;
         default:
             break;
@@ -6026,14 +6022,14 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
     case CIFMessageBox::MSGBOX_FRIEND_REQUEST:
     {
         DWORD adwParams[2];
-        ReadMessageBoxParams(this, CIFMessageBox::MSGBOX_FRIEND_REQUEST, dwParam, adwParams, 2);
+        ReadMessageBoxParams(this, CIFMessageBox::MSGBOX_FRIEND_REQUEST, (DWORD)dwParam, adwParams, 2);
         g_InterfaceNetSender.SendFriendRequestReply(adwParams[0], adwParams[1], nAnswer == 1 ? 1 : 0);
         break;
     }
     case CIFMessageBox::MSGBOX_REVERSE_PORTAL2:
     {
         DWORD adwParams[2];
-        ReadMessageBoxParams(this, CIFMessageBox::MSGBOX_REVERSE_PORTAL2, dwParam, adwParams, 2);
+        ReadMessageBoxParams(this, CIFMessageBox::MSGBOX_REVERSE_PORTAL2, (DWORD)dwParam, adwParams, 2);
         if ( nAnswer == 1 )
             g_InterfaceNetSender.SendReverseReturn(adwParams[0], adwParams[1], 2);
         else if ( nAnswer == 2 )
@@ -6046,7 +6042,7 @@ void CGInterface::OnMessageBoxResult(int nMsgType, int nAnswer, LWString* pName,
     case CIFMessageBox::MSGBOX_FORT_SUMMON_SET:
         if ( nAnswer == 1 )
         {
-            g_pCGInterface->SendUseItemPacket(dwParam, -1, -1);
+            g_pCGInterface->SendUseItemPacket((int)dwParam, -1, -1);
             break;
         }
         // cancelled: leave the placement targeting and hide the marker
@@ -7946,9 +7942,9 @@ namespace
 
 // 0x788840 (message map: the answer of a simple message box). dwBox is the id of a simple message
 // box (CreateSimpleMsgBox) or the box window itself; its "simple_msgbox_type" parameter decides.
-int CGInterface::HandleMessageBoxResult(DWORD dwBox, int nAnswer)
+int CGInterface::HandleMessageBoxResult(DWORD_PTR dwBox, int nAnswer)
 {
-    CIFMessageBox* pBox = static_cast<CIFMessageBox*>(GetSimpleMsgBox(dwBox));
+    CIFMessageBox* pBox = static_cast<CIFMessageBox*>(dwBox == (DWORD)dwBox ? GetSimpleMsgBox((DWORD)dwBox) : NULL);
     const bool bNotSimple = pBox == NULL;
     if ( bNotSimple )
         pBox = reinterpret_cast<CIFMessageBox*>(dwBox);
@@ -7958,13 +7954,13 @@ int CGInterface::HandleMessageBoxResult(DWORD dwBox, int nAnswer)
     case SIMPLE_MSGBOX_DROP_ITEM:
         if ( nAnswer == ANSWER_YES )
         {
-            const int nParentKind = pBox->GetParam("invenitem_ParentWndKind");
-            const int nSlot = pBox->GetParam("invenitem_slotIndex");
+            const int nParentKind = (int)pBox->GetParam("invenitem_ParentWndKind");
+            const int nSlot = (int)pBox->GetParam("invenitem_slotIndex");
             if ( nParentKind == SLOT_AREA_INVENTORY )
             {
                 // only while the slot still holds the item the box asked about
                 CSOItem* pItem = GetMainPopup()->GetInventory()->GetItemAt(nSlot);
-                const DWORD dwRefId = pBox->GetParam("invenitem_refID");
+                const DWORD dwRefId = (DWORD)pBox->GetParam("invenitem_refID");
                 if ( pItem->GetRefItemId() == dwRefId )
                     SendItemMovePacket(SLOT_AREA_INVENTORY, nSlot, 0, 0, 1, 0);
             }
@@ -8070,13 +8066,13 @@ int CGInterface::HandleMessageBoxResult(DWORD dwBox, int nAnswer)
                 SendNetMessage(&msg);
             }
             static_cast<CIFMagicStateBoard*>(g_pCGInterface->m_windows.FindValueByKey(WND_MAGIC_STATE_22, true))
-                ->SetPremiumStateFlag(byCategory, pBox->GetParam("id"), 1);
+                ->SetPremiumStateFlag(byCategory, (DWORD)pBox->GetParam("id"), 1);
         }
         break;
 
     case SIMPLE_MSGBOX_USE_SLOT:
         if ( nAnswer )
-            SendUseItemPacket(pBox->GetParam("SLOT"), -1, -1);
+            SendUseItemPacket((int)pBox->GetParam("SLOT"), -1, -1);
         if ( !g_bClickToDrag )
             g_bClickToDrag = 1;
         break;
@@ -8088,7 +8084,7 @@ int CGInterface::HandleMessageBoxResult(DWORD dwBox, int nAnswer)
     if ( bNotSimple )
         CGWnd::ScheduleWindowDelete(pBox);
     else
-        CloseSimpleMsgBox(dwBox);
+        CloseSimpleMsgBox((DWORD)dwBox);
     return 1;
 }
 
@@ -8306,7 +8302,7 @@ void CGInterface::ApplyOptionMask(DWORD dwMask, int /*nUnused*/, const LVector<S
 // 0x78ABE0 (slot 28): an item dragged out of a slot and dropped on the bare interface: an inventory
 // item asks whether to drop it to the ground (the simple box keeps the slot), an equipment item is
 // refused with a message.
-char CGInterface::DefaultReject(CGWnd* pSource, int /*arg2*/, int nDepth)
+char CGInterface::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int nDepth)
 {
     if ( nDepth )
         return 0;
@@ -9045,7 +9041,7 @@ void CGInterface::OnTimer(DWORD dwTimerId)
     {
         // The next queued fortress conquest line.
         if ( m_listConquerStrings.empty()
-             && !BSAssertDialog(CONQUER_LIST_ASSERT_LINE, s_szSourceFile, s_szConquerListEmpty) )
+             && !BSAssertDialog(CONQUER_LIST_ASSERT_LINE, s_szCGInterfaceSourceFile, s_szConquerListEmpty) )
         {
             __debugbreak();
         }

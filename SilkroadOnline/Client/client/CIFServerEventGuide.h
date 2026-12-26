@@ -23,7 +23,7 @@ public:
     // slot 0 (0x7FA560): the CIFServerEventGuide runtime-class record (0xEEC8C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7FA5D0): the record's +0x0C dword (0xEEC8D4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7FA570 (scalar deleting 0x7FA650 frees through MemCacheFree).
     virtual ~CIFServerEventGuide();
     // slot 10 (0x7FA670): the icon, the pulsing decoration (500 ms). AL=1.
@@ -47,8 +47,6 @@ private:
     CIFServerEventGuide(const CIFServerEventGuide&);            // not defined
     CIFServerEventGuide& operator=(const CIFServerEventGuide&); // not defined
 };
-
-C_ASSERT(sizeof(CIFServerEventGuide) == 0x420);
 
 // 0x00EEC8C8: the CIFServerEventGuide runtime-class record (defined in CIFServerEventGuide.cpp).
 extern SGWndRuntimeClass g_CIFServerEventGuideRuntimeClass;

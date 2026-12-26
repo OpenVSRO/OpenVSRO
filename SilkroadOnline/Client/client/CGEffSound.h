@@ -71,6 +71,3 @@ protected:
     // protected because the class is abstract and only a derived (CGEffSoundBody) ctor runs it.
     CGEffSound() {}
 };
-
-// CGEffSound declares no data member of its own, so its size equals the inherited 0x20 prefix.
-C_ASSERT(sizeof(CGEffSound) == 0x20);

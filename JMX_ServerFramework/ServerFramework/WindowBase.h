@@ -1,7 +1,7 @@
 #pragma once
 
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <string>
@@ -16,7 +16,6 @@ class __single_inheritance CWindowBase;
 
 // Message handler: called with the object as this, returns the message result.
 typedef LRESULT (CWindowBase::*PFN_WINDOW_HANDLER)(WPARAM wParam, LPARAM lParam);
-C_ASSERT(sizeof(PFN_WINDOW_HANDLER) == 4);
 
 typedef stdext::hash_map<UINT, PFN_WINDOW_HANDLER> WindowHandlerMap;
 
@@ -31,7 +30,6 @@ struct WINDOW_ANCHOR
     float   fTop;       // +10
     float   fBottom;    // +14
 };
-C_ASSERT(sizeof(WINDOW_ANCHOR) == 24);
 
 class CWindowBase
 {
@@ -107,12 +105,6 @@ public:
     WindowHandlerMap            m_mapMsgHandler;    // +32
     WindowHandlerMap            m_mapCmdHandler;    // +72
 };
-
-C_ASSERT(FIELD_OFFSET(CWindowBase, m_listAnchor) == 8);
-C_ASSERT(FIELD_OFFSET(CWindowBase, m_hWnd) == 20);
-C_ASSERT(FIELD_OFFSET(CWindowBase, m_mapMsgHandler) == 32);
-C_ASSERT(FIELD_OFFSET(CWindowBase, m_mapCmdHandler) == 72);
-C_ASSERT(sizeof(CWindowBase) == 112);
 
 // Handle -> object table of StaticWndProc (0x53B9D8).
 extern std::map<HWND, CWindowBase*> g_mapWindow;

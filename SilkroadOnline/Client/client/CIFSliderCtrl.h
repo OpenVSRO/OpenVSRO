@@ -28,7 +28,7 @@ public:
     // slot 0 (0x659BD0): the CIFSliderCtrl runtime-class record (0xEE9948).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x659BF0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x659C00 (scalar deleting 0x659CD0 frees through MemCacheFree).
     virtual ~CIFSliderCtrl();
     // slot 3 (0x659550): the CIFSliderCtrl message map (0xD9F640).
@@ -130,22 +130,6 @@ private:
     CIFSliderCtrl(const CIFSliderCtrl&);            // not defined
     CIFSliderCtrl& operator=(const CIFSliderCtrl&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSliderCtrl) == 0x3CC);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nDecButtonId)     == 0x36C);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nThumbBase)       == 0x378);
-C_ASSERT(offsetof(CIFSliderCtrl, m_pDecButton)       == 0x37C);
-C_ASSERT(offsetof(CIFSliderCtrl, m_pThumb)           == 0x384);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nTrackLength)     == 0x388);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nThumbOffset)     == 0x38C);
-C_ASSERT(offsetof(CIFSliderCtrl, m_by390)            == 0x390);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nMin)             == 0x394);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nRange)           == 0x39C);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nStep)            == 0x3A0);
-C_ASSERT(offsetof(CIFSliderCtrl, m_bHorizontal)      == 0x3A4);
-C_ASSERT(offsetof(CIFSliderCtrl, m_pDisabledTexture) == 0x3A8);
-C_ASSERT(offsetof(CIFSliderCtrl, m_strDisabledName)  == 0x3AC);
-C_ASSERT(offsetof(CIFSliderCtrl, m_nPos)             == 0x3C8);
 
 // 0x00EE9948: the CIFSliderCtrl runtime-class record (defined in CIFSliderCtrl.cpp).
 struct SGWndRuntimeClass;

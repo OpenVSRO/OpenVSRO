@@ -220,9 +220,11 @@ bool ServerBody_SetStateAndBroadcast2005(int nState, WORD wBodyID, DWORD dwExclu
     BOOL bChanged = nOldState != nState;
     pBody->nState = nState;
     if (g_pServerBodyStateObserver)
-        g_pServerBodyStateObserver->OnTrigger((DWORD)pBody, (DWORD)nOldState);
+        g_pServerBodyStateObserver->OnTrigger((DWORD_PTR)pBody, (DWORD)nOldState);
+#ifndef OPENVSRO_NO_UI
     if (g_hServerArchView)
         PostMessageA(g_hServerArchView, WM_SERVER_BODY_CHANGED, 0, (LPARAM)pBody);
+#endif
 
     if (bChanged || g_pSelfBody->wID == wBodyID)
     {
@@ -251,8 +253,10 @@ bool ServerBody_UpdateStatusAndNotify(DWORD dwCordID, DWORD dwStatus, DWORD dwEx
 
     BOOL bChanged = pCord->dwStatus != dwStatus;
     pCord->dwStatus = dwStatus;
+#ifndef OPENVSRO_NO_UI
     if (g_hServerArchView)
         PostMessageA(g_hServerArchView, WM_SERVER_CORD_CHANGED, 0, (LPARAM)pCord);
+#endif
 
     if (bChanged)
     {
@@ -309,11 +313,8 @@ bool ServerBody_SendMsg(WORD wBodyID, CMsg* pMsg)
     return true;
 }
 
-SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleName,
-                                      bool* pRefused)
+SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleName)
 {
-    if (pRefused)
-        *pRefused = false;
     if (!g_pSelfBody)
         return NULL;
 
@@ -371,19 +372,6 @@ SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleNa
         if (!bAddressMatch)
             continue;
 
-#ifdef JMX_FRAMEWORK_2007
-        // FarmManager 0x4134f0: the new session goes and the cord keeps the old one.
-        if (pCord->dwSessionID && pCord->dwSessionID != dwSessionID)
-        {
-            LogPrintf(0x1000000,
-                      "server cord already established : created session overlapped : %d, %s(%d)",
-                      dwSessionID, strIP.c_str(), (int)wPort);
-            if (pRefused)
-                *pRefused = true;
-            g_pBSNet->DisconnectSession(dwSessionID, 1);
-            return NULL;
-        }
-#else
         if (pCord->dwSessionID && pCord->dwSessionID != dwSessionID)
         {
             LogPrintf(0x1000000, "server cord already established : discarding session: %d",
@@ -395,19 +383,13 @@ SERVER_CORD* ServerCord_OnEstablished(DWORD dwSessionID, const char* pszModuleNa
                 g_mapSessionCord.erase(itSession);
             pCord->dwSessionID = 0;
         }
-#endif
         if (pCord->dwSessionID != dwSessionID)
         {
             pCord->dwSessionID = dwSessionID;
             g_mapSessionCord.insert(std::make_pair(dwSessionID, pCord));
-#ifdef JMX_FRAMEWORK_2011
             // AgentServer 0x4122e0: also to the fatal log.
             LogPrintf(0x2000001, "server cord established : %d (%s:%d)", dwSessionID,
                       strIP.c_str(), (int)wPort);
-#else
-            LogPrintf(0, "server cord established : %d (%s:%d)", dwSessionID, strIP.c_str(),
-                      (int)wPort);
-#endif
             g_pBSNet->ExcludeSessionFromCleanup(dwSessionID);
         }
         return pCord;
@@ -424,26 +406,6 @@ SERVER_CORD* ServerCord_OnClosed(DWORD dwSessionID)
     SERVER_CORD* pCord = it->second;
     pCord->dwSessionID = 0;
     ServerBody_UpdateStatusAndNotify(pCord->dwID, 0, 0);
-#ifdef JMX_FRAMEWORK_2007
-    // FarmManager 0x4138b0: every body routed through the cord is down.
-    for (ServerBodyList::iterator itBody = g_pServerBodyList->begin();
-         itBody != g_pServerBodyList->end(); ++itBody)
-    {
-        SERVER_BODY* pBody = *itBody;
-        if (pBody == g_pSelfBody || ServerBody_Find(pBody->wID) != pCord)
-            continue;
-        ServerBody_SetStateAndBroadcast2005(0, pBody->wID, 0);
-        ServerCordList lstCords;
-        ServerCord_CollectForBody(pBody->wID, &lstCords);
-        for (ServerCordList::iterator itCord = lstCords.begin(); itCord != lstCords.end();
-             ++itCord)
-        {
-            ServerBody_UpdateStatusAndNotify((*itCord)->dwID, 0, 0);
-        }
-    }
-    g_mapSessionCord.erase(it);
-    LogPrintf(0, "server cord closed : %d", dwSessionID);
-#else
     if (g_pSelfBody)
     {
         WORD wPeerID = pCord->wFromID;
@@ -460,14 +422,9 @@ SERVER_CORD* ServerCord_OnClosed(DWORD dwSessionID)
             }
         }
         g_mapSessionCord.erase(it);
-#ifdef JMX_FRAMEWORK_2011
         // AgentServer 0x4126c0: also to the fatal log.
         LogPrintf(0x2000001, "server cord closed : %d", dwSessionID);
-#else
-        LogPrintf(0, "server cord closed : %d", dwSessionID);
-#endif
     }
-#endif
     return pCord;
 }
 

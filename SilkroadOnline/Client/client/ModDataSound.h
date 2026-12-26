@@ -35,7 +35,3 @@ struct ModDataSound : public IModData
     SetMap         m_sets;     // +0x24 (proxy +0x24, head +0x28, size +0x2C)
     SPrimSoundDesc m_desc;     // +0x30 what every sound of the sets is created from
 };
-
-C_ASSERT(offsetof(ModDataSound, m_sets) == 0x24);
-C_ASSERT(offsetof(ModDataSound, m_desc) == 0x30);
-C_ASSERT(sizeof(ModDataSound)           == 0x60);

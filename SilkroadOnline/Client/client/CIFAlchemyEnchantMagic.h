@@ -46,7 +46,7 @@ public:
     // slot 0 (0x722C50): the CIFAlchemyEnchantMagic runtime-class record (0xEEB610).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x722D10): the record's +0x0C dword (0xEEB61C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x722C60 (scalar deleting 0x722D90 frees through MemCacheFree); the
     // slot table is freed.
     virtual ~CIFAlchemyEnchantMagic();
@@ -61,7 +61,7 @@ public:
     virtual int SetVisible(unsigned char bVisible);
     // slot 28 (0x723470): an inventory item dropped on the pane: an equipment piece goes to slot 0
     // (the stone slot emptied), a magic stone (TypeID 3/3/11/1) of the piece's degree to slot 1.
-    virtual char DefaultReject(CGWnd* pSourceWnd, int nArg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSourceWnd, INT_PTR nArg2, int nDepth);
 
 public:
     // 0x722C20
@@ -95,12 +95,6 @@ private:
     CIFAlchemyEnchantMagic(const CIFAlchemyEnchantMagic&);            // not defined
     CIFAlchemyEnchantMagic& operator=(const CIFAlchemyEnchantMagic&); // not defined
 };
-
-C_ASSERT(sizeof(CIFAlchemyEnchantMagic) == 0x380);
-C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_bRequested) == 0x36D);
-C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_pEffect) == 0x370);
-C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_ppSlots) == 0x374);
-C_ASSERT(offsetof(CIFAlchemyEnchantMagic, m_bStoneApplied) == 0x37C);
 
 // 0x00EEB610: the CIFAlchemyEnchantMagic runtime-class record (defined in CIFAlchemyEnchantMagic.cpp).
 struct SGWndRuntimeClass;

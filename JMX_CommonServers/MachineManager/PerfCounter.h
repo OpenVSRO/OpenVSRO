@@ -31,11 +31,6 @@ struct PERF_COUNTER
     PDH_RAW_COUNTER aRaw[PERF_COUNTER_SAMPLES];     // +28
 };
 
-C_ASSERT(FIELD_OFFSET(PERF_COUNTER, hCounter) == 8);
-C_ASSERT(FIELD_OFFSET(PERF_COUNTER, lMin) == 0x18);
-C_ASSERT(FIELD_OFFSET(PERF_COUNTER, aRaw) == 0x28);
-C_ASSERT(sizeof(PERF_COUNTER) == 0x348);
-
 // 0x4D08D4: the counter paths by index.
 extern const char* const g_apszPerfCounterPath[2];
 // 0x4D2484

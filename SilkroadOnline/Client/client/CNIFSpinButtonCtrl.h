@@ -29,7 +29,7 @@ public:
     // slot 0 (0x49D150): the CNIFSpinButtonCtrl runtime-class record (0x115E368).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x49D160): the record's +0x0C dword (0x115E374, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor (inlined; scalar deleting 0x49D290 frees through MemCacheFree).
     virtual ~CNIFSpinButtonCtrl();
     // slot 3 (0x49D240): the message map 0xE15EB8.
@@ -73,14 +73,6 @@ private:
     CNIFSpinButtonCtrl(const CNIFSpinButtonCtrl&);            // not defined
     CNIFSpinButtonCtrl& operator=(const CNIFSpinButtonCtrl&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFSpinButtonCtrl) == 0x360);
-C_ASSERT(offsetof(CNIFSpinButtonCtrl, m_pLeftButton)  == 0x348);
-C_ASSERT(offsetof(CNIFSpinButtonCtrl, m_pRightButton) == 0x34C);
-C_ASSERT(offsetof(CNIFSpinButtonCtrl, m_pLabel)       == 0x350);
-C_ASSERT(offsetof(CNIFSpinButtonCtrl, m_nMax)         == 0x354);
-C_ASSERT(offsetof(CNIFSpinButtonCtrl, m_nMin)         == 0x358);
-C_ASSERT(offsetof(CNIFSpinButtonCtrl, m_nValue)       == 0x35C);
 
 // 0x0115E368: the CNIFSpinButtonCtrl runtime-class record (defined in CNIFSpinButtonCtrl.cpp).
 extern SGWndRuntimeClass g_CNIFSpinButtonCtrlRuntimeClass;

@@ -31,7 +31,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const    s_szLayout          = "resinfo\\ifplayerinfo_trijob2.txt";
+    const char* const    s_szCIFPlayerInfoLayout          = "resinfo\\ifplayerinfo_trijob2.txt";
     const char* const    s_szPlusDisabled    = "interface\\ifcommon\\com_plus_button_disable.ddj";
     const wchar_t* const s_szLevelFormat     = L"UIIT_STT_LV_LEVEL";            // 0xD8C838
     const wchar_t* const s_szNoneKey         = L"UIIT_STT_NONE";                // 0xD96EB0
@@ -83,10 +83,6 @@ namespace
         return pLevel->nJobExp_Hunter;
     }
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x6B8210
@@ -145,9 +141,9 @@ void* CIFPlayerInfo::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6B8440): the dword at record+0x0C (0xEEA7F4).
-int CIFPlayerInfo::GetClassMetadataValue()
+INT_PTR CIFPlayerInfo::GetClassMetadataValue()
 {
-    return (int)g_CIFPlayerInfoRuntimeClass.pParent;
+    return (INT_PTR)g_CIFPlayerInfoRuntimeClass.pParent;
 }
 
 // slot 3 (0x6B8200)
@@ -178,7 +174,7 @@ int CIFPlayerInfo::SetVisible(unsigned char bVisible)
 // slot 10 (0x6B84E0)
 char CIFPlayerInfo::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFPlayerInfoLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pLevelText       = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_LEVEL, true));
     m_pExpText         = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_EXP, true));

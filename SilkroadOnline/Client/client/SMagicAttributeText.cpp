@@ -4,12 +4,6 @@
 
 namespace
 {
-    // The text of a text key (g_TextStringManager 0x8C9BB0) as a C string.
-    const wchar_t* Text(const LWString& strKey)
-    {
-        return g_TextStringManager.GetText(strKey)->c_str();
-    }
-
     // Whether the attribute's value is an absolute amount (strength, intellect, HP, MP) rather than a
     // percent: its name key contains "STR" / "INT" or is the HP / MP key.
     bool IsAbsoluteAttribute(const LWString& strNameKey)

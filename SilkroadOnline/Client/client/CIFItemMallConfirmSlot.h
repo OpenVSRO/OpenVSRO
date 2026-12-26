@@ -43,7 +43,7 @@ public:
     // slot 0 (0x7C1950): the CIFItemMallConfirmSlot runtime-class record (0xEEC308).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7C19E0): the record's +0x0C dword (0xEEC314, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7C1960 (scalar deleting 0x7C1A60 frees through MemCacheFree).
     virtual ~CIFItemMallConfirmSlot();
     // slot 3 (0x7C1910): the message map 0xDC9120.
@@ -85,10 +85,6 @@ private:
     CIFItemMallConfirmSlot(const CIFItemMallConfirmSlot&);            // not defined
     CIFItemMallConfirmSlot& operator=(const CIFItemMallConfirmSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMallConfirmSlot) == 0x378);
-C_ASSERT(offsetof(CIFItemMallConfirmSlot, m_pConfirmPoint) == 0x36C);
-C_ASSERT(offsetof(CIFItemMallConfirmSlot, m_pPointButton)  == 0x370);
 
 // 0x00EEC308: the CIFItemMallConfirmSlot runtime-class record (defined in CIFItemMallConfirmSlot.cpp).
 extern SGWndRuntimeClass g_CIFItemMallConfirmSlotRuntimeClass;

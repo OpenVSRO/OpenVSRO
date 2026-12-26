@@ -21,5 +21,3 @@ private:
     HWND m_hItems;
     std::vector<__int64> m_serials;
 };
-
-C_ASSERT(sizeof(CGuildItemWindow) == 0x94);

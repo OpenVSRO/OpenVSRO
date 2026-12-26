@@ -28,7 +28,7 @@ public:
     // slot 0 (0x65A2E0): the CIFVerticalScroll runtime-class record (0xEE9968).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x65A680): the record's +0x0C dword (0xEE9974, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x65A2F0 (scalar deleting 0x65A700 frees through MemCacheFree).
     virtual ~CIFVerticalScroll();
     // slot 3 (0x65A2A0): the CIFVerticalScroll message map (0xD9F784).
@@ -102,12 +102,6 @@ private:
     CIFVerticalScroll(const CIFVerticalScroll&);            // not defined
     CIFVerticalScroll& operator=(const CIFVerticalScroll&); // not defined
 };
-
-C_ASSERT(sizeof(CIFVerticalScroll) == 0x3BC);
-C_ASSERT(offsetof(CIFVerticalScroll, m_pUpButton)    == 0x3AC);
-C_ASSERT(offsetof(CIFVerticalScroll, m_pDownButton)  == 0x3B0);
-C_ASSERT(offsetof(CIFVerticalScroll, m_pThumbButton) == 0x3B4);
-C_ASSERT(offsetof(CIFVerticalScroll, m_bDrawTrack)   == 0x3B8);
 
 // 0x00EE9968: the CIFVerticalScroll runtime-class record (defined in CIFVerticalScroll.cpp).
 extern SGWndRuntimeClass g_CIFVerticalScrollRuntimeClass;

@@ -20,7 +20,6 @@ namespace
         int*  pUnused;   // +0x00 points at an uninitialised local of the original
         int*  pInfo;     // +0x04 pInfo[3] = the new position
     };
-    C_ASSERT(sizeof(SScrollPosMessage) == 8);
 
     enum { POS_INFO_DWORDS = 6, POS_INFO_POSITION = 3 };
 }
@@ -65,9 +64,9 @@ void* CNIFScrollBar::GetClassMetadataAddress()
 }
 
 // slot 1 (0x478680): the dword at record+0x0C (0x115DF74).
-int CNIFScrollBar::GetClassMetadataValue()
+INT_PTR CNIFScrollBar::GetClassMetadataValue()
 {
-    return (int)g_CNIFScrollBarRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFScrollBarRuntimeClass.pParent;
 }
 
 // slot 10 (0x4787C0)

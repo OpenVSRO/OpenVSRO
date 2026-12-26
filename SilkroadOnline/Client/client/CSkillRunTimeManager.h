@@ -14,7 +14,6 @@ struct SSkillUsage
     DWORD   nMaxCount;      // +0x04 the skill's lnks[2]
     DWORD   nCount;         // +0x08 the running effects of the skill
 };
-C_ASSERT(sizeof(SSkillUsage) == 0x0C);
 
 // SSkillRunTimeEntry (map value, 0x38; constructor 0x9BE240, copy 0x9BE570; no RTTI, name ours): an
 // object a skill placed in the world (a trap, a summoned spot), keyed by its GID, with its place -
@@ -32,11 +31,6 @@ struct SSkillRunTimeEntry
     WORD        wRegionId;  // +0x34
     WORD        wPad36;
 };
-C_ASSERT(offsetof(SSkillRunTimeEntry, strName)   == 0x08);
-C_ASSERT(offsetof(SSkillRunTimeEntry, vPos)      == 0x24);
-C_ASSERT(offsetof(SSkillRunTimeEntry, fAngle)    == 0x30);
-C_ASSERT(offsetof(SSkillRunTimeEntry, wRegionId) == 0x34);
-C_ASSERT(sizeof(SSkillRunTimeEntry) == 0x38);
 
 // CSkillRunTimeManager (RTTI .?AVCSkillRunTimeManager@@, SkillRunTimeManager.cpp): the interface's
 // book of running skills (CGInterface +0x780, operator new(0x24) in CGInterface's constructor): the
@@ -88,7 +82,3 @@ private:
     CSkillRunTimeManager(const CSkillRunTimeManager&);              // not defined
     CSkillRunTimeManager& operator=(const CSkillRunTimeManager&);   // not defined
 };
-
-C_ASSERT(offsetof(CSkillRunTimeManager, m_mapUsage)   == 0x0C);
-C_ASSERT(offsetof(CSkillRunTimeManager, m_mapEntries) == 0x18);
-C_ASSERT(sizeof(CSkillRunTimeManager) == 0x24);

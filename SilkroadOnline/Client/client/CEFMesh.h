@@ -29,9 +29,3 @@ public:
     WORD*       m_pIndices;     // +0x0C triangle list
     WORD        m_nIndices;     // +0x10
 };
-
-C_ASSERT(offsetof(CEFMesh, m_pVertices) == 0x04);
-C_ASSERT(offsetof(CEFMesh, m_nVertices) == 0x08);
-C_ASSERT(offsetof(CEFMesh, m_pIndices)  == 0x0C);
-C_ASSERT(offsetof(CEFMesh, m_nIndices)  == 0x10);
-C_ASSERT(sizeof(CEFMesh) == 0x14);

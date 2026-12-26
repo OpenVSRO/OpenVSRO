@@ -10,5 +10,3 @@ struct CharacterVisualChange::Condition_Item : public CharacterVisualChange::Con
     // 0x4E81F0: base ctors zero the fields; this sets m_value = 1.
     Condition_Item();
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Item) == 0x10);

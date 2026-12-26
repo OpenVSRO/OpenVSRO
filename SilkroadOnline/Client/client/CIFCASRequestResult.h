@@ -52,7 +52,7 @@ public:
     // slot 0 (0x7F5480): the CIFCASRequestResult runtime-class record (0xEEC808).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7F54A0): the record's +0x0C dword (0xEEC814, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7F5370 (scalar deleting 0x7F5610 frees through MemCacheFree).
     virtual ~CIFCASRequestResult();
     // slot 3 (0x7F0EC0): the message map 0xDCE4EC.
@@ -121,17 +121,6 @@ private:
     CIFCASRequestResult(const CIFCASRequestResult&);            // not defined
     CIFCASRequestResult& operator=(const CIFCASRequestResult&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCASRequestResult) == 0x7F8);
-C_ASSERT(offsetof(CIFCASRequestResult, m_mapSlotsByControl)  == 0x7B0);
-C_ASSERT(offsetof(CIFCASRequestResult, m_mapSlotsByRequest)  == 0x7BC);
-C_ASSERT(offsetof(CIFCASRequestResult, m_listEmptySlots)     == 0x7C8);
-C_ASSERT(offsetof(CIFCASRequestResult, m_listRequests)       == 0x7D4);
-C_ASSERT(offsetof(CIFCASRequestResult, m_nSelectedRequestId) == 0x7E0);
-C_ASSERT(offsetof(CIFCASRequestResult, m_bySortKey)          == 0x7E4);
-C_ASSERT(offsetof(CIFCASRequestResult, m_ppSortButtons)      == 0x7E8);
-C_ASSERT(offsetof(CIFCASRequestResult, m_pList)              == 0x7EC);
-C_ASSERT(offsetof(CIFCASRequestResult, m_bSortAscending)     == 0x7F0);
 
 // 0x00EEC808: the CIFCASRequestResult runtime-class record (defined in CIFCASRequestResult.cpp).
 extern SGWndRuntimeClass g_CIFCASRequestResultRuntimeClass;

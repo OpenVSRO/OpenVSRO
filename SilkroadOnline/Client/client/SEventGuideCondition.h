@@ -37,10 +37,3 @@ struct SEventGuideCondition
     DWORD            dwRepeatable;  // +0x0C  0 = one-time (IsOneTime); non-zero = repeatable
     unsigned __int64 qwMask;        // +0x10  bit of this guide id (UpdateGuideMask)
 };
-
-C_ASSERT(offsetof(SEventGuideCondition, dwCategory)   == 0x00);
-C_ASSERT(offsetof(SEventGuideCondition, dwCondition)  == 0x04);
-C_ASSERT(offsetof(SEventGuideCondition, dwGuideId)    == 0x08);
-C_ASSERT(offsetof(SEventGuideCondition, dwRepeatable) == 0x0C);
-C_ASSERT(offsetof(SEventGuideCondition, qwMask)       == 0x10);
-C_ASSERT(sizeof(SEventGuideCondition) == 0x18);

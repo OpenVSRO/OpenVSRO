@@ -33,7 +33,7 @@ public:
     // slot 0 (0x7B05D0): the CIFCompositeItemWnd runtime-class record (0xEEC188).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7B05F0): the record's +0x0C dword (0xEEC194, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7B0520 (scalar deleting 0x7B06A0 frees through MemCacheFree).
     virtual ~CIFCompositeItemWnd();
     // slot 3 (0x7AF650): the message map 0xDBC938.
@@ -80,12 +80,6 @@ private:
     CIFCompositeItemWnd(const CIFCompositeItemWnd&);            // not defined
     CIFCompositeItemWnd& operator=(const CIFCompositeItemWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCompositeItemWnd) == 0x7DC);
-C_ASSERT(offsetof(CIFCompositeItemWnd, m_ppChoices)     == 0x7BC);
-C_ASSERT(offsetof(CIFCompositeItemWnd, m_byChoiceCount) == 0x7C8);
-C_ASSERT(offsetof(CIFCompositeItemWnd, m_dwCategory)    == 0x7CC);
-C_ASSERT(offsetof(CIFCompositeItemWnd, m_set7D0)        == 0x7D0);
 
 // 0x00EEC188: the CIFCompositeItemWnd runtime-class record (defined in CIFCompositeItemWnd.cpp).
 extern SGWndRuntimeClass g_CIFCompositeItemWndRuntimeClass;

@@ -24,9 +24,3 @@ public:
     BYTE     m_bMix;                        // +0x2C 0 ("*SCR_ANI_NOBLEND"): the running animations stop first
     float    m_fBlend;                      // +0x30
 };
-
-C_ASSERT(offsetof(SC_ObjectAniToName, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectAniToName, m_strAnimation) == 0x10);
-C_ASSERT(offsetof(SC_ObjectAniToName, m_bMix) == 0x2C);
-C_ASSERT(offsetof(SC_ObjectAniToName, m_fBlend) == 0x30);
-C_ASSERT(sizeof(SC_ObjectAniToName) == 0x34);

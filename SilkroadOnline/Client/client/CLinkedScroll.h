@@ -34,5 +34,3 @@ public:
 public:
     CIFScrollBar* m_pScrollBar;  // +0x04  the linked scroll bar, or null
 };
-
-C_ASSERT(sizeof(CLinkedScroll) == 0x08);

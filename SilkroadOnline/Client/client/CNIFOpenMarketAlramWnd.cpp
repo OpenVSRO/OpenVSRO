@@ -1,4 +1,5 @@
 #include "CNIFOpenMarketAlramWnd.h"
+#include "CNIFWnd.h"
 #include "CNIFOpenMarketAlramSlot.h"
 #include "CNIFOpenMarket.h"
 #include "CNIFOpenMarketRegistrationWnd.h"
@@ -33,11 +34,6 @@ END_MSGMAP()
 namespace
 {
     const char s_szFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFOpenMarketAlramWnd.cpp";
-
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
 
     // The alarm line of a market entry.
     SMarketAlarm MakeAlarm(const SMarketEntry& entry)
@@ -112,9 +108,9 @@ void* CNIFOpenMarketAlramWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5CF0B0): the dword at record+0x0C (0xEE891C).
-int CNIFOpenMarketAlramWnd::GetClassMetadataValue()
+INT_PTR CNIFOpenMarketAlramWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFOpenMarketAlramWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFOpenMarketAlramWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x5CCCC0)
@@ -126,7 +122,7 @@ void* CNIFOpenMarketAlramWnd::GetSharedDispatchMetadata()
 // slot 4 (0x5CCCD0)
 int CNIFOpenMarketAlramWnd::ReturnMinusOneForArgument(void* pId)
 {
-    unsigned int nId = (unsigned int)pId;
+    unsigned int nId = (unsigned int)(UINT_PTR)pId;
     if ( nId < CONTROL_FIRST_LINE || nId > CONTROL_FIRST_LINE + SLOT_COUNT - 1 )
         return -1;
     return CONTROL_FIRST_LINE;

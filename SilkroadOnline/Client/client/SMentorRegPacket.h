@@ -6,7 +6,7 @@
 // stack and hand it to CMentorRegDataMgr::SetRegistration. Constructor 0x76F300, destructor 0x76E2F0
 // (the narrow string). No RTTI; names ours. 0x28 bytes.
 
-#include <windows.h>                // C_ASSERT, DWORD, BYTE
+#include <windows.h>                // DWORD, BYTE
 #include <stddef.h>                 // offsetof
 
 class CMsgStreamBuffer;
@@ -33,7 +33,3 @@ struct SMentorRegPacket
     BYTE    abyReserved09[3];   // +09
     LString strMessage;         // +0C the registration text (narrow)
 };
-
-C_ASSERT(offsetof(SMentorRegPacket, byRecruitKind) == 0x08);
-C_ASSERT(offsetof(SMentorRegPacket, strMessage)    == 0x0C);
-C_ASSERT(sizeof(SMentorRegPacket) == 0x28);

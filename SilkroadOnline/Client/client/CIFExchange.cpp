@@ -47,7 +47,7 @@ extern DWORD GetGoldAmountColor(__int64 n64Gold);
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifexchange.txt";
+    const char* const s_szCIFExchangeLayout = "resinfo\\ifexchange.txt";
 
     const int   NIF_ENCHANT        = 168;
     const DWORD SLOT_KIND_INVENTORY = 70;
@@ -58,11 +58,6 @@ namespace
     // The client error message (0xB082 {2, wTextId}) posted for an empty exchange.
     const WORD  OP_EXCHANGE_ERROR  = 0xB082;
     const WORD  TEXT_NOTHING_TO_EXCHANGE = 6179;
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     CIFInventory* InventoryWnd()
     {
@@ -127,9 +122,9 @@ void* CIFExchange::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7B2560): the dword at record+0x0C (0xEEC1F4).
-int CIFExchange::GetClassMetadataValue()
+INT_PTR CIFExchange::GetClassMetadataValue()
 {
-    return (int)g_CIFExchangeRuntimeClass.pParent;
+    return (INT_PTR)g_CIFExchangeRuntimeClass.pParent;
 }
 
 // slot 3 (0x7B1FE0)
@@ -231,7 +226,7 @@ void CIFExchange::OnGoldClicked()
 }
 
 // slot 28 (0x7B2600): the target and the depth are not used.
-char CIFExchange::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFExchange::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     if ( !IsPartnerLocked() )
     {
@@ -283,7 +278,7 @@ void CIFExchange::SetPartnerLocked(BYTE bLocked)
 char CIFExchange::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFExchangeLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pSelfName        = m_resource.FindValueByKey(CONTROL_SELF_NAME, true);
     m_pPartnerName     = static_cast<CIFSubFrame*>(m_resource.FindValueByKey(CONTROL_PARTNER_NAME, true));

@@ -28,7 +28,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifcos.txt";
+    const char* const s_szCIFCOSLayout = "resinfo\\ifcos.txt";
     const char* const s_szTabOff = "interface\\ifcommon\\com_long_tab_off.ddj";
     const char* const s_szTabOn  = "interface\\ifcommon\\com_long_tab_on.ddj";
 
@@ -88,9 +88,9 @@ void* CIFCOS::GetClassMetadataAddress()
 }
 
 // slot 1 (0x79F900): the dword at record+0x0C (0xEEC054).
-int CIFCOS::GetClassMetadataValue()
+INT_PTR CIFCOS::GetClassMetadataValue()
 {
-    return (int)g_CIFCOSRuntimeClass.pParent;
+    return (INT_PTR)g_CIFCOSRuntimeClass.pParent;
 }
 
 // slot 3 (0x79F7B0)
@@ -103,7 +103,7 @@ void* CIFCOS::GetSharedDispatchMetadata()
 char CIFCOS::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFCOSLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     for ( int i = 0; i < TAB_COUNT; ++i )

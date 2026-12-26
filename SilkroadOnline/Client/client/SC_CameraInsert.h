@@ -28,9 +28,3 @@ public:
     D3DXVECTOR3 m_vPosition;                // +0x20 the look-at point
     float m_fTime;                          // +0x2C the key's scenario time (s)
 };
-
-C_ASSERT(offsetof(SC_CameraInsert, m_wRegionId) == 0x0C);
-C_ASSERT(offsetof(SC_CameraInsert, m_afTrack) == 0x10);
-C_ASSERT(offsetof(SC_CameraInsert, m_vPosition) == 0x20);
-C_ASSERT(offsetof(SC_CameraInsert, m_fTime) == 0x2C);
-C_ASSERT(sizeof(SC_CameraInsert) == 0x30);

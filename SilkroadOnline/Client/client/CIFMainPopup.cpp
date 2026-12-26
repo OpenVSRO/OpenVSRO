@@ -35,8 +35,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifmainpopup.txt";
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFMainPopup.cpp";
+    const char* const s_szCIFMainPopupLayout     = "resinfo\\ifmainpopup.txt";
+    const char* const s_szCIFMainPopupSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFMainPopup.cpp";
 
     const DWORD STYLE_TOOLTIP_HOVER = 0x80;
     const int   BUTTON_FLAG_TAB     = 0x08;
@@ -45,7 +45,7 @@ namespace
     // main popup is wrong").
     void AssertPanel(const void* pPanel, int nLine, const char* pszText)
     {
-        if ( !pPanel && !BSAssertDialog(nLine, s_szSourceFile, pszText) )
+        if ( !pPanel && !BSAssertDialog(nLine, s_szCIFMainPopupSourceFile, pszText) )
             __debugbreak();
     }
 
@@ -105,9 +105,9 @@ void* CIFMainPopup::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6A1ED0): the dword at record+0x0C (0xEEA6E8).
-int CIFMainPopup::GetClassMetadataValue()
+INT_PTR CIFMainPopup::GetClassMetadataValue()
 {
-    return (int)g_CIFMainPopupRuntimeClass.pParent;
+    return (INT_PTR)g_CIFMainPopupRuntimeClass.pParent;
 }
 
 // slot 3 (0x6A1BB0)
@@ -120,7 +120,7 @@ void* CIFMainPopup::GetSharedDispatchMetadata()
 char CIFMainPopup::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFMainPopupLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     m_pInventory         = static_cast<CIFInventory*>(m_resource.FindValueByKey(PANEL_INVENTORY, true));

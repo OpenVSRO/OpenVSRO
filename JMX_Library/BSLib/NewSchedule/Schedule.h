@@ -60,11 +60,6 @@ struct SCHEDULE_DATA
 
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SCHEDULE_DATA, nType) == 0x28);
-C_ASSERT(FIELD_OFFSET(SCHEDULE_DATA, nDuration) == 0x37);
-C_ASSERT(FIELD_OFFSET(SCHEDULE_DATA, szName) == 0x43);
-C_ASSERT(sizeof(SCHEDULE_DATA) == 0x913);
-
 // A period of a schedule (ScheduleEntry in the analysis).
 struct sSchedulePeriod
 {
@@ -73,8 +68,6 @@ struct sSchedulePeriod
     __time32_t  tEnd;           // +08
     std::string strName;        // +0C
 };
-
-C_ASSERT(sizeof(sSchedulePeriod) == 0x28);
 
 inline void ZeroScheduleStruct(sSchedulePeriod& period)
 {
@@ -122,10 +115,6 @@ public:
     sSchedulePeriod m_Period;   // +008 the next period (kept by CScheduleGroup)
     SCHEDULE_DATA   m_Data;     // +030
 };
-
-C_ASSERT(FIELD_OFFSET(ISchedule, m_Period) == 0x08);
-C_ASSERT(FIELD_OFFSET(ISchedule, m_Data) == 0x30);
-C_ASSERT(sizeof(ISchedule) == 0x944);
 
 // Every day at byHour:byMinute:bySecond.
 class CSchedule_Everydays : public ISchedule

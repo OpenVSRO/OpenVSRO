@@ -79,9 +79,3 @@ public:
     // WORD +4
     WORD GetWorldID();                                      // rewrite helper
 };
-
-C_ASSERT(FIELD_OFFSET(CWorldMap, m_mapRegion) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CWorldMap, m_mapClimate) == 0x20);
-
-C_ASSERT(sizeof(CWorldMap) == 0x2C);

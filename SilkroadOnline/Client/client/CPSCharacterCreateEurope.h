@@ -77,7 +77,7 @@ public:
     // slot 0 (0x852060): return the CPSCharacterCreateEurope runtime-class record (0x00EED8D4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x852070): return the record's +0x0C dword (0x00EED8E0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0x851FA0 (the camera, the choices, the sliders, then the base);
     // scalar deleting thunk 0x852080 frees through MemCacheFree.
     virtual ~CPSCharacterCreateEurope();
@@ -187,21 +187,6 @@ private:
 
 // 0x00EED8D4: the CPSCharacterCreateEurope runtime-class record (defined in CPSCharacterCreateEurope.cpp).
 extern SGWndRuntimeClass g_CPSCharacterCreateEuropeRuntimeClass;
-
-C_ASSERT(sizeof(CPSCharacterCreateEurope::SSliderSlot) == 0x0C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope::SSliderNotify, nPos) == 0x0C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_vecSliders)         == 0x10C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_customInfo)         == 0x11C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_pPreview)           == 0x21C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_fYaw)               == 0x220);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bZoomedIn)          == 0x228);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_nWeaponIndex)       == 0x22C);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_previewCamera)      == 0x230);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_vZoomTarget)        == 0x348);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_nDescriptionMode)   == 0x354);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bCreateConfirmed)   == 0x359);
-C_ASSERT(offsetof(CPSCharacterCreateEurope, m_bKeepWeaponDescription) == 0x35A);
-C_ASSERT(sizeof(CPSCharacterCreateEurope)                         == 0x35C);
 
 // 0x854790 (a free function of the same obj, used by the other screens): the BYTE offset (not the
 // character index) of the first pszFind in psz (stepping with CharNextW), -1 when there is none or

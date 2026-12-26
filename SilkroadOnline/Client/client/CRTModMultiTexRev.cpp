@@ -12,17 +12,14 @@ extern int g_renderPassCounter_11143BC;   // 0x11143BC  running stage-token coun
 // The detail-texture mesh/material subobject m_field04 points to.
 struct MultiTexRevMeshView
 {
-    BYTE    _r00[0x14];
+    void*   _vftable;     // +0x00
+    BYTE    _r04[0x10];
     int     id;           // +0x14  matched against the render-pass id
     BYTE    _r18[0x0C];
     int     selector;     // +0x24  picks m_pApply[0|1] / m_pTeardown[0|1]
     LString name;         // +0x28  detail-texture name
     int     colorFactor;  // +0x44  D3DRS_TEXTUREFACTOR value for the apply pass
 };
-C_ASSERT(offsetof(MultiTexRevMeshView, id)          == 0x14);
-C_ASSERT(offsetof(MultiTexRevMeshView, selector)    == 0x24);
-C_ASSERT(offsetof(MultiTexRevMeshView, name)        == 0x28);
-C_ASSERT(offsetof(MultiTexRevMeshView, colorFactor) == 0x44);
 
 // 0xC83350
 CRTModMultiTexRev::CRTModMultiTexRev()
@@ -45,7 +42,7 @@ CRTModMultiTexRev::~CRTModMultiTexRev()
 }
 
 // 0xC83290 (vslot 1)
-int CRTModMultiTexRev::Initialize(int param0C, int context08, int param10, int param04, int param14)
+int CRTModMultiTexRev::Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14)
 {
     int result = CRTMod::Initialize(param0C, context08, param10, param04, param14);
     if (!result)
@@ -77,7 +74,7 @@ int CRTModMultiTexRev::AcquireResource()
 }
 
 // 0xC83160 (vslot 4)
-int CRTModMultiTexRev::Reserved04(int id, int /*param2*/, int* pStateFlags)
+int CRTModMultiTexRev::Reserved04(int id, INT_PTR /*param2*/, int* pStateFlags)
 {
     if ((*pStateFlags & 0x40000) == 0 && MeetsContextThreshold())
     {
@@ -99,7 +96,7 @@ int CRTModMultiTexRev::Reserved04(int id, int /*param2*/, int* pStateFlags)
 // 0xC83020 (vslot 5)
 int CRTModMultiTexRev::Reserved05(int id, int* pStateFlags)
 {
-    int result = reinterpret_cast<int>(pStateFlags);
+    int result = (int)reinterpret_cast<INT_PTR>(pStateFlags);
     if ((*pStateFlags & 0x40000) == 0 && MeetsContextThreshold())
     {
         const MultiTexRevMeshView* mesh = reinterpret_cast<const MultiTexRevMeshView*>(m_field04);

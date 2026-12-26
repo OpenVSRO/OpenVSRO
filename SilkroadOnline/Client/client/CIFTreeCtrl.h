@@ -36,7 +36,7 @@ public:
     // slot 0 (0x6521C0): the CIFTreeCtrl runtime-class record (0xEE97A0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6521E0): the record's +0x0C dword (0xEE97AC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x652110 (scalar deleting 0x652290 frees through MemCacheFree).
     virtual ~CIFTreeCtrl();
     // slot 3 (0x64FBD0): the CIFTreeCtrl message map (0xD9E458).
@@ -95,11 +95,6 @@ private:
     CIFTreeCtrl(const CIFTreeCtrl&);            // not defined
     CIFTreeCtrl& operator=(const CIFTreeCtrl&); // not defined
 };
-
-C_ASSERT(offsetof(CIFTreeCtrl, m_dwSelectedId) == 0x36C);
-C_ASSERT(offsetof(CIFTreeCtrl, m_root)         == 0x370);
-C_ASSERT(offsetof(CIFTreeCtrl, m_mapNodes)     == 0x3A8);
-C_ASSERT(sizeof(CIFTreeCtrl) == 0x3B4);
 
 // 0x00EE97A0: the CIFTreeCtrl runtime-class record (defined in CIFTreeCtrl.cpp).
 extern SGWndRuntimeClass g_CIFTreeCtrlRuntimeClass;

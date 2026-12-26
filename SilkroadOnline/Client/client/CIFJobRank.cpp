@@ -25,7 +25,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifjobrank.txt";
+    const char* const s_szCIFJobRankLayout = "resinfo\\ifjobrank.txt";
 
     // The window titles of the jobs (SetJobType).
     const wchar_t* const s_szTitleTrader = L"UIIT_STT_JOBGUILD_TRADER_MENU_JOBRANK";
@@ -86,9 +86,9 @@ void* CIFJobRank::GetClassMetadataAddress()
 }
 
 // slot 1 (0x74CBE0): the dword at record+0x0C.
-int CIFJobRank::GetClassMetadataValue()
+INT_PTR CIFJobRank::GetClassMetadataValue()
 {
-    return (int)g_CIFJobRankRuntimeClass.pParent;
+    return (INT_PTR)g_CIFJobRankRuntimeClass.pParent;
 }
 
 // slot 3 (0x74CAC0)
@@ -108,7 +108,7 @@ char CIFJobRank::CloseWindow()
 char CIFJobRank::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFJobRankLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pPageSpin = static_cast<CIFSpinButtonCtrl*>(m_resource.FindValueByKey(CONTROL_PAGE, true));
     for ( int i = 0; i < ROW_COUNT; ++i )

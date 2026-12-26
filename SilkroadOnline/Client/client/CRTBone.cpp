@@ -3,7 +3,7 @@
 #include "client/CGlobalObj.h"   // g_GlobalObj.m_pBlock192 (the shared scratch matrix)
 #include "client/CPrimNode.h"   // the source primitive's real type (its pose triple at +0x20)
 
-// --- shared transform helpers (free functions / foreign-owner methods; unresolved externs in the FAST
+// --- shared transform helpers (free functions / foreign-owner methods; unresolved externs in
 // --- client_lib, they resolve when their own objects are ported) ----------------------------------
 // 0xBF9CC0 is d3dx's D3DXMatrixRotationQuaternion (upper 3x3 from the quaternion, translation 0, w 1).
 // 0xBFC120 QuaternionSlerp / 0xBFC280 STransform7::Interpolate: client/STransform7.h (via CRTSocket.h).

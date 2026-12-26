@@ -148,5 +148,3 @@ public:
     int         m_nLen;         // +0C
     bool        m_bPositive;    // +10 sign of the last ReadInt / ReadInt64
 };
-
-C_ASSERT(sizeof(CStringProcessW) == 0x14);

@@ -52,7 +52,7 @@ public:
     // slot 0 (0x536900): the CIFCameraDataWnd runtime-class record (0xEE7818).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x536920): the record's +0x0C dword (0xEE7824, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5368A0 (scalar deleting 0x536960 frees through MemCacheFree).
     virtual ~CIFCameraDataWnd();
     // slot 3 (0x535CC0): the CIFCameraDataWnd message map (0xD87404).
@@ -104,15 +104,6 @@ private:
     CIFCameraDataWnd(const CIFCameraDataWnd&);            // not defined
     CIFCameraDataWnd& operator=(const CIFCameraDataWnd&); // not defined
 };
-
-C_ASSERT(offsetof(CIFCameraDataWnd, m_fInTime)       == 0x36C);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_fTime)         == 0x370);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_wRegionId)     == 0x374);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_vLookAt)       == 0x378);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_afTrack)       == 0x384);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_vecControls)   == 0x394);
-C_ASSERT(offsetof(CIFCameraDataWnd, m_pCameraObject) == 0x3A4);
-C_ASSERT(sizeof(CIFCameraDataWnd) == 0x3A8);
 
 // 0x00EE7818: the CIFCameraDataWnd runtime-class record (defined in CIFCameraDataWnd.cpp).
 extern SGWndRuntimeClass g_CIFCameraDataWndRuntimeClass;

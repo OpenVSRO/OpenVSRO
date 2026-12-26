@@ -25,20 +25,21 @@ public:
     virtual ~CTableKeeper();                                                // 0
 
     // 0x61b150: require a session and an empty keeper before creating slots.
-    BOOL Init(CDBSessionMgr* pSession, unsigned int nCount);
+    BOOL Init(CDBSessionMgr* pSession, UINT_PTR nCount);
 
     // CTableKeeper::RegisterTable_<T> (one instance per record class, e.g. CRefClimate 0x532c60,
-    // CInstanceUser 0x541fd0): opens the table of T in slot nIndex. The pool of its records is a
+    // CInstanceUser 0x541fd0): opens the table pInfo in slot nIndex. The pool of its records is a
     // CCustomAllocator over CChunkAllocatorMT<T> for bMT == 1, CChunkAllocatorST<T> otherwise;
     // the columns are described on the keeper's session for bDescribe == 1 only. A slot out of
     // range or already taken asserts and fails; a failed open shows "DBTable Registering
-    // Failed: <table>", deletes the table and fails. The original takes a sample T by value as
-    // well: the caller constructs it in the argument slot (the default argument here), the
-    // callee destroys it (ret 0x28 for a 32-byte record). The body is inside a catch(...): an
+    // Failed: <table>", deletes the table and fails. The body is inside a catch(...): an
     // exception shows "DBTable Registering Failed: <table> (exception catched... maybe code's
     // table define differ with DB's one)" and releases the incomplete table.
-    template <class T, unsigned int nIndex>
-    BOOL RegisterTable(BOOL bMT, BOOL bDescribe, T sample = T());
+    // Not a template as in the original: pfnCreateAllocator (TableKeeper_CreateAllocator<T>) is
+    // all that depends on the record class.
+    typedef _record_allocator* (*PFN_CREATE_ALLOCATOR)(CDBTable* pTable, BOOL bMT);
+    BOOL RegisterTable(unsigned int nIndex, CDBTableInfo* pInfo,
+                       PFN_CREATE_ALLOCATOR pfnCreateAllocator, BOOL bMT, BOOL bDescribe);
 
     // 0x61ac50: one RefTableEntry per registered slot of vecEntries (resized to the slot count,
     // empty slots NULL), filled with SelectAll on connection 0. The first table that cannot be
@@ -75,9 +76,6 @@ public:
     std::vector<CDBTable*>  m_vecTables;    // +08
 };
 
-C_ASSERT(FIELD_OFFSET(CTableKeeper, m_vecTables) == 8);
-C_ASSERT(sizeof(CTableKeeper) == 0x18);
-
 // TableKeeper_GetEntryNameCStr (0x4e6c00): the table name of a table's description.
 inline const char* TableKeeper_GetTableName(CDBTable* pTable)
 {
@@ -88,47 +86,11 @@ inline const char* TableKeeper_GetTableName(CDBTable* pTable)
 // vector, empties it and clears the pointer.
 void RefTableVector_DeleteAll(CReferenceData* pData);
 
-template <class T, unsigned int nIndex>
-BOOL CTableKeeper::RegisterTable(BOOL bMT, BOOL bDescribe, T sample)
+// The record pool of a table of T (CTableKeeper::RegisterTable).
+template <class T>
+_record_allocator* TableKeeper_CreateAllocator(CDBTable* pTable, BOOL bMT)
 {
-    CDBTable* pTable = NULL;
-    try
-    {
-        if (m_vecTables.empty() || m_vecTables.size() <= nIndex || m_vecTables[nIndex] != NULL)
-        {
-            BSAssertFail();
-            return FALSE;
-        }
-        if (!m_pSession)
-            return FALSE;
-
-        pTable = new CDBTable;
-        if (!pTable)
-            return FALSE;
-        CDBSessionMgr* pSession = (bDescribe == 1) ? m_pSession : NULL;
-        _record_allocator* pAllocator;
-        if (bMT == 1)
-            pAllocator = new CCustomAllocator<T, CChunkAllocatorMT<T> >(pTable, &T::s_TableInfo);
-        else
-            pAllocator = new CCustomAllocator<T, CChunkAllocatorST<T> >(pTable, &T::s_TableInfo);
-
-        if (!pAllocator || !pTable->Open(&T::s_TableInfo, pSession, pAllocator))
-        {
-            BSMessageBoxPrintf("DBTable Registering Failed: %s",
-                               T::s_TableInfo.m_strTable.c_str());
-            if (pTable)
-                delete pTable;
-            return FALSE;
-        }
-        m_vecTables[nIndex] = pTable;
-        return TRUE;
-    }
-    catch (...)
-    {
-        delete pTable;
-        // The sample's GetTableName (slot 2, called directly).
-        BSMessageBoxPrintf("DBTable Registering Failed: %s (exception catched... maybe code's "
-                           "table define differ with DB's one)", sample.GetTableName());
-    }
-    return FALSE;
+    if (bMT == 1)
+        return new CCustomAllocator<T, CChunkAllocatorMT<T> >(pTable, &T::s_TableInfo);
+    return new CCustomAllocator<T, CChunkAllocatorST<T> >(pTable, &T::s_TableInfo);
 }

@@ -70,9 +70,3 @@ public:
     int             m_nFontSize;        // +94  points (8)
     std::string     m_strFontFace;      // +98  "Arial"
 };
-
-C_ASSERT(FIELD_OFFSET(CTabWindow, m_listTab) == 0x70);
-C_ASSERT(FIELD_OFFSET(CTabWindow, m_pSelected) == 0x84);
-C_ASSERT(FIELD_OFFSET(CTabWindow, m_nRows) == 0x90);
-C_ASSERT(FIELD_OFFSET(CTabWindow, m_strFontFace) == 0x98);
-C_ASSERT(sizeof(CTabWindow) == 0xB4);

@@ -11,14 +11,6 @@ SGWndRuntimeClass g_CIFItemMallPremiumRuntimeClass("CIFItemMallPremium", CIFItem
                                                 CIFItemMallPremium::DestroyObject, &g_CIFItemMallShopRuntimeClass,
                                                 sizeof(CIFItemMallPremium), 0);
 
-namespace
-{
-    const LWString& Text(const wchar_t* pszKey)
-    {
-        return *g_TextStringManager.GetText(pszKey);
-    }
-}
-
 // 0x7CB980
 CIFItemMallPremium::CIFItemMallPremium()   // : CIFItemMallShop() (0x7CE1E0)
 {
@@ -58,9 +50,9 @@ void* CIFItemMallPremium::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7CB8A0): the dword at record+0x0C (0xEEC454).
-int CIFItemMallPremium::GetClassMetadataValue()
+INT_PTR CIFItemMallPremium::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallPremiumRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallPremiumRuntimeClass.pParent;
 }
 
 // slot 10 (0x7CBA60)
@@ -79,9 +71,9 @@ char CIFItemMallPremium::OnCreate(int nParam)
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
         ppSlots[i] = static_cast<CIFItemMallShopSlot*>(m_resource.FindValueByKey(CONTROL_SLOT_FIRST + i, true));
-        ppSlots[i]->SetActionLabels(Text(L"UIIT_STT_SILKMALL_PUT_ON"), Text(L"UIIT_STT_SILKMALL_BUY"),
-                                    Text(L"UIIT_STT_SILKMALL_PRESENT"), Text(L"UIIT_STT_SILKMALL_ZZIM"),   // 0xD9B5D8
-                                    Text(L"UIIT_STT_SILKMALL_BOOK_MARK"));
+        ppSlots[i]->SetActionLabels(TextRef(L"UIIT_STT_SILKMALL_PUT_ON"), TextRef(L"UIIT_STT_SILKMALL_BUY"),
+                                    TextRef(L"UIIT_STT_SILKMALL_PRESENT"), TextRef(L"UIIT_STT_SILKMALL_ZZIM"),   // 0xD9B5D8
+                                    TextRef(L"UIIT_STT_SILKMALL_BOOK_MARK"));
         ppSlots[i]->SetDefaultActionStates(SHOP_TYPE);
     }
     LoadShopItems();
@@ -95,13 +87,13 @@ void CIFItemMallPremium::SelectTab(BYTE byTab)
     switch ( byTab )
     {
     case 0:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_PREMIUM").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_PREMIUM").c_str());
         break;
     case 1:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_PREMIUM_NASRUN_GUIDE").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_PREMIUM_NASRUN_GUIDE").c_str());
         break;
     case 2:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_PREMIUM_NASRUN_ETC_GUIDE").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_PREMIUM_NASRUN_ETC_GUIDE").c_str());
         break;
     }
     RefreshPage();

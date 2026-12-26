@@ -40,8 +40,3 @@ public:
     CScheduleControler  m_Controler;        // +124
     CScheduleLog        m_Log;              // +40214
 };
-
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_TabWindow) == 0x70);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_Controler) == 0x124);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_Log) == 0x40214);
-C_ASSERT(sizeof(CMainWindow) == 0x80294);

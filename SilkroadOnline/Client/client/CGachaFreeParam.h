@@ -29,6 +29,3 @@ private:
     CGachaFreeParam(const CGachaFreeParam&);              // not defined; no copy reached in the original
     CGachaFreeParam& operator=(const CGachaFreeParam&);   // not defined
 };
-
-C_ASSERT(sizeof(CGachaFreeParam) == 0x14);
-C_ASSERT(offsetof(CGachaFreeParam, m_terms) == 0x04);

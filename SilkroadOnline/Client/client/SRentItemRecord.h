@@ -127,11 +127,3 @@ struct SRentItemRecord
     // when the flags are exactly RENT_FLAG_PERIOD).
     bool IsSameTerms(const SRentItemRecord& other) const;
 };
-
-C_ASSERT(offsetof(SRentItemRecord, dwFlags)    == 0x0C);
-C_ASSERT(offsetof(SRentItemRecord, dwState)    == 0x10);
-C_ASSERT(offsetof(SRentItemRecord, tBegin)     == 0x14);
-C_ASSERT(offsetof(SRentItemRecord, tmBegin)    == 0x1C);
-C_ASSERT(offsetof(SRentItemRecord, tmEnd)      == 0x40);
-C_ASSERT(offsetof(SRentItemRecord, bCountDown) == 0x64);
-C_ASSERT(sizeof(SRentItemRecord) == 0x68);

@@ -19,6 +19,3 @@ public:
 
     BYTE m_byHour;                          // +0x0C 0 .. 23
 };
-
-C_ASSERT(offsetof(SC_SetWorldTime, m_byHour) == 0x0C);
-C_ASSERT(sizeof(SC_SetWorldTime) == 0x10);

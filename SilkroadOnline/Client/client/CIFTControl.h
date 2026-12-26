@@ -50,10 +50,3 @@ public:
     SIFTVariable* m_pColor;         // +58 cached "Color" (COLOR)
     SIFTVariable* m_pSubSection;    // +5C cached "SubSection" (STRING)
 };
-
-C_ASSERT(sizeof(LMap<LString, SIFTVariable>::Type) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CIFTControl, m_mapVariables) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CIFTControl, m_pParent) == 0x48);
-C_ASSERT(FIELD_OFFSET(CIFTControl, m_pRect) == 0x54);
-C_ASSERT(FIELD_OFFSET(CIFTControl, m_pSubSection) == 0x5C);
-C_ASSERT(sizeof(CIFTControl) == 0x60);

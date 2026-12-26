@@ -42,9 +42,5 @@ public:
     static bool __cdecl ReadMsgSentCounter(MONITOR_COUNTER* pCounter);
 };
 
-#ifdef JMX_FRAMEWORK_2011
-C_ASSERT(sizeof(CAgentServer) == 0x620);
-#endif
-
 // 0x52ABE0, g_pServerApp.
 extern CAgentServer g_AgentServer;

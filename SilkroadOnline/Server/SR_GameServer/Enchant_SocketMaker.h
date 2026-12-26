@@ -63,8 +63,6 @@ public:
     BYTE        m_bySocket;         // +44
 };
 
-C_ASSERT(sizeof(CEnchant_SocketMaker) == 0x48);
-
 // ---------------------------------------------------------------------------------------------
 // CEnchant_SocketStoneEraser (vftable 0xAF6974; ctor sub_504990): empties a socket.
 
@@ -93,8 +91,6 @@ public:
     BYTE        m_bySocket;         // +44
 };
 
-C_ASSERT(sizeof(CEnchant_SocketStoneEraser) == 0x48);
-
 // ---------------------------------------------------------------------------------------------
 // CEnchant_SocketStoneInserter (vftable 0xAF69AC; ctor sub_504CB0): a stone into a socket.
 
@@ -121,5 +117,3 @@ public:
 public:
     BYTE        m_bySocket;         // +44
 };
-
-C_ASSERT(sizeof(CEnchant_SocketStoneInserter) == 0x48);

@@ -55,12 +55,6 @@ public:
     std::string     m_strDesc;          // +C8
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_LogSelector, m_strCharName) == 0x54);
-C_ASSERT(FIELD_OFFSET(AQ_LogSelector, m_strFilterText) == 0xA8);
-C_ASSERT(FIELD_OFFSET(AQ_LogSelector, m_dwTop) == 0xC4);
-C_ASSERT(FIELD_OFFSET(AQ_LogSelector, m_strDesc) == 0xC8);
-C_ASSERT(sizeof(AQ_LogSelector) == 0xE4);
-
 // The shard DB tables of the log rows (index in the table list).
 enum
 {

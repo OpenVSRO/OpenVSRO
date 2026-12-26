@@ -21,13 +21,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifitemmallconfirmslot.txt";
+    const char* const s_szCIFItemMallConfirmSlotLayout      = "resinfo\\ifitemmallconfirmslot.txt";
     const DWORD       kValueEditStyle = 128;
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // The caption keys of the token rows (ROW_TOKEN_1 .. ROW_TOKEN_4).
     const wchar_t* const s_apszTokenCaptions[4] =
@@ -76,9 +71,9 @@ void* CIFItemMallConfirmSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7C19E0): the dword at record+0x0C (0xEEC314).
-int CIFItemMallConfirmSlot::GetClassMetadataValue()
+INT_PTR CIFItemMallConfirmSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallConfirmSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallConfirmSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x7C1910)
@@ -90,7 +85,7 @@ void* CIFItemMallConfirmSlot::GetSharedDispatchMetadata()
 // slot 10 (0x7C1F30)
 char CIFItemMallConfirmSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFItemMallConfirmSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("PointButton"), this);
     m_resource.FindValueByKey(CONTROL_CAPTION, true)->SetVisible(0);

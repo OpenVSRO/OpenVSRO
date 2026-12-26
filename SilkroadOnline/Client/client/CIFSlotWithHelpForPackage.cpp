@@ -61,16 +61,6 @@ namespace
     const DWORD COLOR_RARE        = 0xFFFFD953;
     const DWORD COLOR_FOREIGN     = 0xFFFF4A4A;
 
-    // The text of a text key, as a C string.
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-    const wchar_t* Text(const LWString& strKey)
-    {
-        return g_TextStringManager.GetText(strKey)->c_str();
-    }
-
     // The scrap's item record.
     SItemRecord* ScrapItem(const SRefScrapOfPackageItemData* pScrap)
     {
@@ -146,9 +136,9 @@ void* CIFSlotWithHelpForPackage::GetClassMetadataAddress()
 }
 
 // slot 1 (0x68C190): the dword at record+0x0C (0xEEA524).
-int CIFSlotWithHelpForPackage::GetClassMetadataValue()
+INT_PTR CIFSlotWithHelpForPackage::GetClassMetadataValue()
 {
-    return (int)g_CIFSlotWithHelpForPackageRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSlotWithHelpForPackageRuntimeClass.pParent;
 }
 
 // slot 5 (0x687FF0)
@@ -238,23 +228,23 @@ void CIFSlotWithHelpForPackage::OnWndMessage(const MSG* pMsg)
 }
 
 // slot 25 (0x688510)
-char CIFSlotWithHelpForPackage::OnDragBegin(int /*nParam*/)
+char CIFSlotWithHelpForPackage::OnDragBegin(INT_PTR /*nParam*/)
 {
     if ( HasNoIcon() )
         return 0;
-    return m_pParent->OnDragBegin((int)this);
+    return m_pParent->OnDragBegin((INT_PTR)this);
 }
 
 // slot 26 (0x687F60)
-void CIFSlotWithHelpForPackage::OnDragEnd(int /*nParam*/)
+void CIFSlotWithHelpForPackage::OnDragEnd(INT_PTR /*nParam*/)
 {
-    m_pParent->OnDragEnd((int)this);
+    m_pParent->OnDragEnd((INT_PTR)this);
 }
 
 // slot 28 (0x687F30)
-char CIFSlotWithHelpForPackage::DefaultReject(CGWnd* pSource, int /*arg2*/, int nDepth)
+char CIFSlotWithHelpForPackage::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int nDepth)
 {
-    return m_pParent->DefaultReject(pSource, (int)this, nDepth + 1);
+    return m_pParent->DefaultReject(pSource, (INT_PTR)this, nDepth + 1);
 }
 
 // slot 29 (0x68A6C0)

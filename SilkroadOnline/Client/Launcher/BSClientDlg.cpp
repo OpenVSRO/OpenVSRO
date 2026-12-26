@@ -721,7 +721,7 @@ BYTE CBSClientDlg::ConnectGateway(DWORD* pdwUnused)
 
     m_byGatewayID = 0xFF;
     BYTE byGatewayID = 0xFF;
-    BYTE byResult = g_pClientNet->Start(1, (DWORD)(DWORD_PTR)m_hWnd, g_byContentID, "SR_Client",
+    BYTE byResult = g_pClientNet->Start(1, (DWORD_PTR)m_hWnd, g_byContentID, "SR_Client",
                                         m_dwVersion, &m_mapGateways, &byGatewayID,
                                         m_wGatewayPort, m_strClientPath,
                                         (DWORD)(DWORD_PTR)pdwUnused, 0);
@@ -789,7 +789,7 @@ void CBSClientDlg::CheckDirectX()
         if ((int)(INT_PTR)hResult < 32)
         {
             char szError[1024];
-            sprintf(szError, "Explorer Execute Error (%d)", hResult);
+            sprintf(szError, "Explorer Execute Error (%d)", (int)(INT_PTR)hResult);
             ::MessageBoxA(NULL, szError, "Silkroad Online", 0);
         }
         return;
@@ -862,7 +862,7 @@ void CBSClientDlg::RunReplacer()
     DWORD dwNewVersion = m_dwNewVersion;
     char szCommandLine[1024];
     sprintf(szCommandLine, "%s %s %d %ld %s", szReplacer, "Silkroad.exe",
-            GetModuleHandleA(NULL), dwNewVersion, pszPath);
+            (int)(INT_PTR)GetModuleHandleA(NULL), dwNewVersion, pszPath);
 
     STARTUPINFOA si;
     memset(&si, 0, sizeof(si));

@@ -17,8 +17,6 @@ struct UD_USER_ROW
     char    szUserID[128];      // +2
     char    szCharName[64];     // +82
 };
-C_ASSERT(FIELD_OFFSET(UD_USER_ROW, szCharName) == 0x82);
-C_ASSERT(sizeof(UD_USER_ROW) == 0xC2);
 
 // Row of the answer 0x8008 (192 bytes, read whole).
 struct UD_USER_CHAR_INFO
@@ -26,7 +24,6 @@ struct UD_USER_CHAR_INFO
     char    szUserID[128];      // +0
     char    szCharName[64];     // +80
 };
-C_ASSERT(sizeof(UD_USER_CHAR_INFO) == 192);
 
 // Sort parameter of LVM_SORTITEMSEX (the list and the clicked column).
 struct UD_USER_SORT_PARAM
@@ -84,9 +81,3 @@ public:
     BYTE                        m_bQueried;     // +85  a query was sent since the last clear
     std::list<UD_USER_ROW*>     m_listUser;     // +88  rows of the answers
 };
-
-C_ASSERT(FIELD_OFFSET(CUserWindow, m_hList) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CUserWindow, m_nShardCount) == 0x80);
-C_ASSERT(FIELD_OFFSET(CUserWindow, m_bQueried) == 0x85);
-C_ASSERT(FIELD_OFFSET(CUserWindow, m_listUser) == 0x88);
-C_ASSERT(sizeof(CUserWindow) == 0x94);

@@ -50,13 +50,13 @@ class CNIFWnd;
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifstall.txt";
+    const char* const s_szCIFStallLayout       = "resinfo\\ifstall.txt";
     const char* const s_szRowPicture   = "interface\\stall\\stl_slot_02.ddj";
     const char* const s_szIconTrading  = "interface\\stall\\stl_condition_icon_01.ddj";
     const char* const s_szIconModify   = "interface\\stall\\stl_condition_icon_02.ddj";
     const char* const s_szTabOff       = "interface\\ifcommon\\com_long_tab_off.ddj";
     const char* const s_szTabOn        = "interface\\ifcommon\\com_long_tab_on.ddj";
-    const char* const s_szSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\IFStall.cpp";
+    const char* const s_szCIFStallSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\IFStall.cpp";
 
     const DWORD SLOT_KIND_INVENTORY    = 70;
     const int   NIF_ENCHANT            = 168;
@@ -75,11 +75,6 @@ namespace
 
     const int   SYSMSG_TITLE_NOT_ALLOWED = 15416;
     const DWORD SYSMSG_COLOR             = 0xFFDBC99B;
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     CIFInventory* InventoryWnd()
     {
@@ -145,9 +140,9 @@ void* CIFStall::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6BA320): the dword at record+0x0C (0xEEA814).
-int CIFStall::GetClassMetadataValue()
+INT_PTR CIFStall::GetClassMetadataValue()
 {
-    return (int)g_CIFStallRuntimeClass.pParent;
+    return (INT_PTR)g_CIFStallRuntimeClass.pParent;
 }
 
 // slot 3 (0x6B9660)
@@ -159,7 +154,7 @@ void* CIFStall::GetSharedDispatchMetadata()
 // slot 4 (0x6B9670)
 int CIFStall::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int i = 0; i < ROW_COUNT; ++i )
     {
         if ( nId == CONTROL_ROW + i )
@@ -343,7 +338,7 @@ void CIFStall::SetRowItem(int nRow, __int64 n64Price, CSOItem* pItem)
 }
 
 // slot 28 (0x6B9EC0)
-char CIFStall::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
+char CIFStall::DefaultReject(CGWnd* pSource, INT_PTR arg2, int /*nDepth*/)
 {
     CIFStallSlot* pRow = reinterpret_cast<CIFStallSlot*>(arg2);
     if ( pRow && pRow->IsKindOf(&g_CIFStallSlotRuntimeClass) )
@@ -362,7 +357,7 @@ void CIFStall::ClearItems()
 // 0x6BA370
 void CIFStall::AddChatUser(DWORD dwGID)
 {
-    CIGIDObject* pObject = CIGIDObject::GetGidObjectChecked(dwGID, s_szSourceFile, 422);
+    CIGIDObject* pObject = CIGIDObject::GetGidObjectChecked(dwGID, s_szCIFStallSourceFile, 422);
     const LWString strName(pObject->m_strName);
     m_pChat->AddUser(&strName);
 }
@@ -646,7 +641,7 @@ int CIFStall::OnInputBoxResult(CIFMessageBox* pBox, int nResult)
 char CIFStall::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFStallLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     m_pChat = static_cast<CIFChatModule*>(m_resource.FindValueByKey(CONTROL_CHAT, true));

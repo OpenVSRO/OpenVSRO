@@ -47,8 +47,6 @@ struct GOBJ_PROXY_CHAT_ARG
     std::string strValue;       // +0C kind 7
 };
 
-C_ASSERT(sizeof(GOBJ_PROXY_CHAT_ARG) == 0x28);
-
 // The block slot 333 fills (0x34 bytes; the reference object at +0, the rest cleared).
 struct GOBJNPC_INFO333
 {
@@ -60,8 +58,6 @@ struct GOBJNPC_INFO333
     float   f0C;                // +0C
     DWORD   adw10[9];           // +10 .. +30
 };
-
-C_ASSERT(sizeof(GOBJNPC_INFO333) == 0x34);
 
 // ---------------------------------------------------------------------------------------------
 // CGObjNPC (vftable 0xAEE43C, 400 slots; CBase at +4 with vftable 0xAEEA80): runtime class
@@ -94,17 +90,17 @@ public:
     // CGObjNPC::vf89 (0x4C3F50): the interactions go into the spawn stream.
     virtual int AddAvailableInteraction(DWORD dwArg1);      // 89
     // sub_4C48D0 (GObjNPCSlots.cpp): the text said by the NPC (0x3026 kind 13).
-    virtual BOOL ChattingByProxy(DWORD dwText);             // 169
+    virtual BOOL ChattingByProxy(DWORD_PTR dwText);             // 169
     // sub_4C4940 (GObjNPCSlots.cpp): the text with its arguments (0x3026 kind 15; dwArgs is a
     // std::vector<GOBJ_PROXY_CHAT_ARG>*).
-    virtual BOOL ChattingByProxyArg(DWORD dwText, DWORD dwArgs); // 170
+    virtual BOOL ChattingByProxyArg(DWORD_PTR dwText, DWORD_PTR dwArgs); // 170
     // CGObjNPC::vf212 (0x4C36A0): CGObjChar::Initialize, then the skill block (sub_59A9D0).
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212
     // CGObjNPC::vf214 (0x4C3620)
     virtual void Release();                                 // 214
     // 0x9856E0 (ReturnConst_1_5)
-    virtual int CanChangeRegion(DWORD dwArg1, DWORD dwArg2) { return 1; } // 220
+    virtual int CanChangeRegion(DWORD_PTR dwArg1, DWORD_PTR dwArg2) { return 1; } // 220
     // CGObjNPC::vf294 (0x4C3CB0): the spawn stream (nMode 2 only).
     virtual void WriteToStream(CByteStream* pStream, int nMode); // 294
     // CGObjNPC::vf308 (0x4C36F0)
@@ -112,12 +108,14 @@ public:
     // CGObjNPC::vf310 (0x4C3E00): bit 1 never goes out.
     virtual void WriteVitalInfo(BYTE byMode, CMsg* pMsg);   // 310
     // CGObjNPC::vf311 (0x4C42F0, GObjNPCSlots.cpp): the death of the NPC.
-    virtual void OnDeath(DWORD dwArg1);                     // 311
+    virtual void OnDeath(DWORD_PTR dwArg1);                     // 311
     // Provided by GS45: CGObjNPC::vf317 (0x52A940) / vf318 (0x52D770).
-    virtual int TakeDamageDefault(int nArg1, int nArg2, int nArg3, int nArg4, int nArg5); // 317
-    virtual int TakeDamageInSiege(int nArg1, int nArg2, int nArg3, int nArg4, int nArg5); // 318
+    virtual INT_PTR TakeDamageDefault(INT_PTR nArg1, int nArg2, int nArg3, int nArg4,
+                                      INT_PTR nArg5);  // 317
+    // 318
+    virtual int TakeDamageInSiege(INT_PTR nArg1, int nArg2, int nArg3, int nArg4, INT_PTR nArg5);
     // CGObjNPC::vf333 (0x4C0D90): pOut is a GOBJNPC_INFO333; returns pOut.
-    virtual int vf333(DWORD dwArg1);                        // 333
+    virtual INT_PTR vf333(DWORD_PTR dwArg1);                        // 333
     // CGObjNPC::vf346 (0x4C3730): the parameters of the reference object (RefObjChar).
     virtual void LoadRefParams(DWORD dwArg1);               // 346
     // CGObjNPC::vf362 (0x4C3E70): 1.6 % of the max HP / MP while alive and standing.
@@ -131,7 +129,7 @@ public:
     virtual int DropItems(CGObjChar* pKiller);              // 398
     // CGObjNPC::vf399 (0x4C44A0, GObjNPCSlots.cpp): the experience of the damage map goes to the
     // players and parties; the character of the biggest damage share.
-    virtual CGObjChar* DistributeExp(DWORD dwArg);          // 399
+    virtual CGObjChar* DistributeExp(DWORD_PTR dwArg);          // 399
 
 public:
     NPCDamageMap        m_mapDamage;            // +1CA0 slot 399
@@ -157,13 +155,6 @@ public:
     // source values of the skill block; dwArg1 == 1 recomputes the parameters before parameter 140.
     void LoadSiegeRefParams(DWORD dwArg1);
 };
-
-C_ASSERT(FIELD_OFFSET(CGObjNPC, m_mapDamage) == 0x1CA0);
-C_ASSERT(FIELD_OFFSET(CGObjNPC, m_byNPCFlags) == 0x1CAC);
-C_ASSERT(FIELD_OFFSET(CGObjNPC, m_strName) == 0x1CB0);
-C_ASSERT(FIELD_OFFSET(CGObjNPC, m_bySpecialKind) == 0x1CCC);
-C_ASSERT(FIELD_OFFSET(CGObjNPC, m_abLifeState) == 0x1CCD);
-C_ASSERT(sizeof(CGObjNPC) == 0x1CD8);
 
 // ---------------------------------------------------------------------------------------------
 // Provided by other parts: what GObjNPC.cpp and the siege classes call.

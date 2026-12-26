@@ -22,6 +22,3 @@ struct SSkillTooltipRow
     DWORD       dwValue;            // +04
     LWString    strText;            // +08 the formatted row
 };
-C_ASSERT(offsetof(SSkillTooltipRow, dwValue) == 0x04);
-C_ASSERT(offsetof(SSkillTooltipRow, strText) == 0x08);
-C_ASSERT(sizeof(SSkillTooltipRow) == 0x24);

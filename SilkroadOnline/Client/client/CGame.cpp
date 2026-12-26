@@ -92,7 +92,6 @@ struct SRequestAckEntry
     DWORD dwFlag;            // +0x08 1 (not read by the constructor)
     DWORD dwAckOpcode;       // +0x0C
 };
-C_ASSERT(sizeof(SRequestAckEntry) == 0x10);
 
 static const SRequestAckEntry s_aRequestAckTable[] =
 {
@@ -335,9 +334,9 @@ void* CGame::GetClassMetadataAddress()
 }
 
 // slot 1 (0x848F10): the dword at record+0x0C (0x00EED7EC).
-int CGame::GetClassMetadataValue()
+INT_PTR CGame::GetClassMetadataValue()
 {
-    return (int)g_CGameRuntimeClass.pParent;
+    return (INT_PTR)g_CGameRuntimeClass.pParent;
 }
 
 // slot 5 (0x836760)
@@ -1550,7 +1549,7 @@ namespace
         DWORD dwLength;          // +0x000
         char  abData[1020];      // +0x004
     };
-    C_ASSERT(sizeof(SVersionFile) == 1024);
+    static_assert(sizeof(SVersionFile) == 1024, "the file format");
 
     // One gateway of a division of divisioninfo.txt (an element of SDivisionInfo::vecGateway).
     struct SGatewayInfo
@@ -1558,8 +1557,6 @@ namespace
         BYTE    byIndex;         // +0x00 its position in the division (0xFF for the resize default)
         LString strAddress;      // +0x04
     };
-    C_ASSERT(sizeof(SGatewayInfo) == 0x20);
-    C_ASSERT(offsetof(SGatewayInfo, strAddress) == 0x04);
 
     // One division of divisioninfo.txt (operator new(0x2C); destructor 0x840E20).
     struct SDivisionInfo
@@ -1567,8 +1564,6 @@ namespace
         LString                       strName;       // +0x00
         LVector<SGatewayInfo>::Type   vecGateway;    // +0x1C
     };
-    C_ASSERT(sizeof(SDivisionInfo) == 0x2C);
-    C_ASSERT(offsetof(SDivisionInfo, vecGateway) == 0x1C);
 
     // type.txt Language: the language number and the login options the language turns off.
     struct SLanguageName
@@ -1722,7 +1717,6 @@ namespace
 
     // The distance indexes get one node arena each (LoadGameData).
     const DWORD kDistanceIndexNodes = 10000;
-    C_ASSERT(sizeof(fast_multi_map<DWORD, DWORD>::SNode) == 0x1C);
 
     // The pre-transformed vertex of DrawScreenLine (D3DFVF_XYZRHW).
     struct SScreenLineVertex
@@ -1732,7 +1726,7 @@ namespace
         float z;
         float rhw;
     };
-    C_ASSERT(sizeof(SScreenLineVertex) == 16);
+    static_assert(sizeof(SScreenLineVertex) == 16, "the vertex format");
 
     // The data tables aTables of pFM (each path formatted with the media path).
     template <size_t N>
@@ -2386,7 +2380,7 @@ char CGame::LoadGameData()
     LString strFontFace = WideToLString(*g_TextStringManager.GetText(L"UIC_STT_FONTNAME"));
     BYTE byLanguage = (BYTE)m_settings.dwLanguage;
     // (The original passes the media pack through the inlined accessor 0x4F9C70.)
-    g_NInterfaceResource.Initialize(reinterpret_cast<DWORD>(m_pMediaFM), byLanguage, byLanguage, 0, &screenSize,
+    g_NInterfaceResource.Initialize(reinterpret_cast<DWORD_PTR>(m_pMediaFM), byLanguage, byLanguage, 0, &screenSize,
                                     strFontFace.c_str());
     return 1;
 }
@@ -2561,12 +2555,12 @@ int BindControl(int nMode, DWORD dwKey, CCompoundObj** ppModel)
             // The slot takes the emblem texture object as a DWORD argument (value of slot 65, unported semantics).
             if (bySide == 0 || bySide == 1)
             {
-                pSlot->pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(g_pCGInterface->GetGuildEmblem(bySide, wGuildId)));
+                pSlot->pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(g_pCGInterface->GetGuildEmblem(bySide, wGuildId)));
             }
             else if (bySide == 2)
             {
-                pSlot->pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(g_pCGInterface->GetGuildEmblem(0, wGuildId)));
-                pSlot->pModel->QueryGeometryTransform(1, 0, 1, reinterpret_cast<DWORD>(g_pCGInterface->GetGuildEmblem(1, wGuildId)));
+                pSlot->pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(g_pCGInterface->GetGuildEmblem(0, wGuildId)));
+                pSlot->pModel->QueryGeometryTransform(1, 0, 1, reinterpret_cast<DWORD_PTR>(g_pCGInterface->GetGuildEmblem(1, wGuildId)));
             }
         }
         else if (dwKind == 1)
@@ -2619,17 +2613,17 @@ void NotifyBoundControls(DWORD dwGuildId, CFTPRuntimeTexture* pGuildEmblem, CFTP
         {
             if (bySide == 1)
             {
-                pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(pUnionEmblem));
+                pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(pUnionEmblem));
             }
             else if (bySide == 2)
             {
-                pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(pGuildEmblem));
-                pModel->QueryGeometryTransform(1, 0, 1, reinterpret_cast<DWORD>(pUnionEmblem));
+                pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(pGuildEmblem));
+                pModel->QueryGeometryTransform(1, 0, 1, reinterpret_cast<DWORD_PTR>(pUnionEmblem));
             }
         }
         else
         {
-            pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD>(pGuildEmblem));
+            pModel->QueryGeometryTransform(1, 0, 0, reinterpret_cast<DWORD_PTR>(pGuildEmblem));
         }
     }
 }

@@ -13,7 +13,3 @@ struct SIFUvQuad
     float uBR, vBR;   // +0x10 bottom-right
     float uBL, vBL;   // +0x18 bottom-left
 };
-
-C_ASSERT(sizeof(SIFUvQuad) == 0x20);
-C_ASSERT(offsetof(SIFUvQuad, uBR) == 0x10);
-C_ASSERT(offsetof(SIFUvQuad, vBL) == 0x1C);

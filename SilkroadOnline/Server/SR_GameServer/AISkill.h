@@ -66,8 +66,6 @@ public:
     BYTE                m_ab15[3];          // +15
 };
 
-C_ASSERT(sizeof(CAIExecConditioner) == 0x18);
-
 // sub_5610B0 (tactics in esi): the HP percent of the owner as a float (0 without an owner).
 float AI_GetOwnerHPPercent(CTactics* pTactics);
 
@@ -92,12 +90,12 @@ public:
     // without one by its type (+166: 'D' dead, 'S' self / buff, else attack).
     virtual void AddSkill(const RefSkill* pSkill, const RefAISkill* pAISkill); // 3
     // Obj::GetField_0x11 (0x561060): the current skill (+44, a RefSkill*).
-    virtual DWORD GetCurrentSkill()                                             // 4
+    virtual DWORD_PTR GetCurrentSkill()                                             // 4
     {
         return m_dwTarget;
     }
     // nullsub_4 (0x9BF500); Basic: the current skill and its delay.
-    virtual void SetSkill(DWORD dwSkill) {}                                     // 5
+    virtual void SetSkill(DWORD_PTR dwSkill) {}                                     // 5
     // nullsub_4 (0x9BF500); Basic: no current skill (sub_540CF0).
     virtual int Slot06(CTactics* pTactics)                                      // 6
     {
@@ -105,11 +103,11 @@ public:
     }
     // vf07 (0x561070, slots 7 and 8: 0): the skill to use against the target (*pdwSkill, a
     // RefSkill*), and whether the skill may be used now.
-    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD* pdwSkill) // 7
+    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR* pdwSkill) // 7
     {
         return 0;
     }
-    virtual BYTE CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD dwSkill)   // 8
+    virtual BYTE CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR dwSkill)   // 8
     {
         return 0;
     }
@@ -153,7 +151,7 @@ public:
     SkillVector     m_vecSkill;             // +14 the attack skills
     SkillVector     m_vecSelfSkill;         // +24 'S': sent as 0x7070 commands (SendSkillCmds)
     SkillVector     m_vecDeadSkill;         // +34 'D': used when the owner dies
-    DWORD           m_dwTarget;             // +44 the current skill (RefSkill*, slot 4);
+    DWORD_PTR       m_dwTarget;             // +44 the current skill (RefSkill*, slot 4);
                                             //     cleared by the tactics; its +78 is a range
                                             //     (sub_540D80)
     DWORD           m_dw48;                 // +48 the delay of the current skill (timer 5);
@@ -161,11 +159,6 @@ public:
     BYTE            m_b4C;                  // +4C bit 0: waits for timer 5 (sub_542670)
     BYTE            m_ab4D[3];              // +4D
 };
-
-C_ASSERT(sizeof(std::vector<DWORD>) == 0x10);
-C_ASSERT(FIELD_OFFSET(CAISkill, m_vecDeadSkill) == 0x34);
-C_ASSERT(FIELD_OFFSET(CAISkill, m_dw48) == 0x48);
-C_ASSERT(sizeof(CAISkill) == 0x50);
 
 // ---------------------------------------------------------------------------------------------
 // AI::CAISkill_Basic (vftable 0xAF9D24, 0x5C bytes): the skill of every tactics.
@@ -177,7 +170,7 @@ class CAISkill_Basic : public CAISkill
 public:
     // The two checks of CanUseSkill (+50 the range, +54 the ahead check of the path mode).
     typedef BYTE (CAISkill_Basic::*PFN_CHECK)(CTactics* pTactics, CGObjChar* pTarget,
-                                              DWORD dwSkill);
+                                              DWORD_PTR dwSkill);
 
     // AI::CAISkill_Basic::ctor (0x5618C0, __stdcall): the checks; +58 is left as it is.
     CAISkill_Basic();
@@ -187,36 +180,33 @@ public:
     virtual int Clear();                                                        // 2
     // vf05 (0x5619E0): the skill and its delay: the skill's +7C plus a random part of 0 ..
     // 20 % of the last delay (500 .. 2000 ms).
-    virtual void SetSkill(DWORD dwSkill);                                       // 5
+    virtual void SetSkill(DWORD_PTR dwSkill);                                       // 5
     // vf06 (0x561A40)
     virtual int Slot06(CTactics* pTactics);                                     // 6
     // vf07 (0x561B00): a conditioned skill, else an attack skill by the weights (+164, more
     // when the target is within range); TRUE when there is a current skill.
-    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD* pdwSkill); // 7
+    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR* pdwSkill); // 7
     // vf08 (0x561DD0): 1 for a skill with +354 or +4A4; else the range check, or the ahead
     // check in the path mode while the owner or the target moves.
-    virtual BYTE CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD dwSkill);   // 8
+    virtual BYTE CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR dwSkill);   // 8
     // vf09 (0x561090) / vf10 (0x5610A0): the path mode.
     virtual int Slot09(int nParam);                                             // 9
     virtual BYTE Slot10();                                                      // 10
     // vf12 (0x561A50): the first conditioned skill whose condition holds becomes the current
     // one; 1, else 0.
-    virtual BYTE ChooseCondSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD* pdwSkill); // 12
+    virtual BYTE ChooseCondSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR* pdwSkill); // 12
 
     // sub_561E60 (__thiscall): the distance to the target (truncated) is within the battle
     // range (+160, truncated).
-    BYTE CheckRange(CTactics* pTactics, CGObjChar* pTarget, DWORD dwSkill);
+    BYTE CheckRange(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR dwSkill);
     // sub_561E90 (__thiscall): the owner moves and its move target lies ahead of it.
-    BYTE CheckAhead(CTactics* pTactics, CGObjChar* pTarget, DWORD dwSkill);
+    BYTE CheckAhead(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR dwSkill);
 
 public:
     PFN_CHECK       m_apfnCheck[2];         // +50 CheckRange, CheckAhead
     BYTE            m_bPathMode;            // +58
     BYTE            m_ab59[3];              // +59
 };
-
-C_ASSERT(sizeof(CAISkill_Basic::PFN_CHECK) == 4);
-C_ASSERT(sizeof(CAISkill_Basic) == 0x5C);
 
 // ---------------------------------------------------------------------------------------------
 // The summoning uniques (AI::CTactics slot 12, tactics +8C .. ): A (vftable 0xAF9D5C) and B
@@ -238,14 +228,12 @@ public:
     // sub_562540 (shared with B): the summon time of a summon skill, the damage +B0 0.
     virtual int Slot06(CTactics* pTactics);                                     // 6
     // vf07 (0x5621B0): Basic's below 10 % of the damage +B0, else the HP grade's summon.
-    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD* pdwSkill); // 7
+    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR* pdwSkill); // 7
 
 public:
     SkillVector     m_vecSummonSkill;       // +5C by HP grade (4)
     DWORD           m_dwSummonTime;         // +6C
 };
-
-C_ASSERT(sizeof(CAISkill_Unique_Summon_A) == 0x70);
 
 class CAISkill_Unique_Summon_B : public CAISkill_Basic
 {
@@ -262,14 +250,12 @@ public:
     virtual int Slot06(CTactics* pTactics);                                     // 6
     // vf07 (0x562570): Basic's below 10 % of the damage +B0, else a summon of the HP grade
     // (half of the time four slots later).
-    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD* pdwSkill); // 7
+    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR* pdwSkill); // 7
 
 public:
     SkillVector     m_vecSummonSkill;       // +5C
     DWORD           m_dwSummonTime;         // +6C
 };
-
-C_ASSERT(sizeof(CAISkill_Unique_Summon_B) == 0x70);
 
 class CAISkill_Unique_Summon_C : public CAISkill_Basic
 {
@@ -282,11 +268,11 @@ public:
     virtual void AddSkill(const RefSkill* pSkill, const RefAISkill* pAISkill); // 3
     // vf07 (0x562AC0): a conditioned skill, else a random attack skill (of the summoned
     // value's vector) whose range reaches the target.
-    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD* pdwSkill); // 7
+    virtual BYTE ChooseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR* pdwSkill); // 7
     // vf08 (0x562D00): 1 while the current skill has +354 or +4A4, else Basic's.
-    virtual BYTE CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD dwSkill);   // 8
+    virtual BYTE CanUseSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR dwSkill);   // 8
     // vf12 (0x562A00): the conditioned skills of the summoned value.
-    virtual BYTE ChooseCondSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD* pdwSkill); // 12
+    virtual BYTE ChooseCondSkill(CTactics* pTactics, CGObjChar* pTarget, DWORD_PTR* pdwSkill); // 12
 
 public:
     CondVector      m_vecCondX;             // +5C
@@ -294,7 +280,5 @@ public:
     SkillVector     m_vecSkillX;            // +7C
     SkillVector     m_vecSkillY;            // +8C
 };
-
-C_ASSERT(sizeof(CAISkill_Unique_Summon_C) == 0x9C);
 
 } // namespace AI

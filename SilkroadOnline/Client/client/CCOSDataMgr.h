@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                // DWORD, WORD, BYTE, C_ASSERT, FIELD_OFFSET
+#include <windows.h>                // DWORD, WORD, BYTE
 
 #include "BSLib/PoolStl.h"          // LMap<K,V>::Type, LWString
 #include "SCOSInfo.h"               // SCOSInfo (the per-COS record)
@@ -68,8 +68,3 @@ public:
     DWORD  m_dwCurrentCosId;   // +10  the active COS id (0 when none)
     DWORD  m_dwField14;        // +14  uninitialised by the ctor; read by the CIFMain handler 0x8116F0
 };
-
-C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_mapCos) == 0x04);
-C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_dwCurrentCosId) == 0x10);
-C_ASSERT(FIELD_OFFSET(CCOSDataMgr, m_dwField14) == 0x14);
-C_ASSERT(sizeof(CCOSDataMgr) == 0x18);

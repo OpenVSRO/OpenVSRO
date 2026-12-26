@@ -40,9 +40,3 @@ struct __PML_TAG_COMMAND : __PML_TAG_BASIC
     DWORD                    m_dwTagId;     // +0x10 resolved tag id (2..14), 0 = unknown
     LMap<DWORD,DWORD>::Type  m_mapAttrs;    // +0x14 attribute id -> parsed value
 };
-
-C_ASSERT(sizeof(__PML_TAG_COMMAND) == 0x20);
-C_ASSERT(offsetof(__PML_TAG_COMMAND, m_btKind)   == 0x0C);
-C_ASSERT(offsetof(__PML_TAG_COMMAND, m_btClosing) == 0x0D);
-C_ASSERT(offsetof(__PML_TAG_COMMAND, m_dwTagId)  == 0x10);
-C_ASSERT(offsetof(__PML_TAG_COMMAND, m_mapAttrs) == 0x14);

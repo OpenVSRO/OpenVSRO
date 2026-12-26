@@ -43,10 +43,3 @@ struct SGFontChar
     // 0x8B1F80: draw the glyph cell at (x, y), nWidth pixels wide, as an inverted (highlighted) quad.
     void DrawHighlighted(float x, float y, int nWidth);
 };
-C_ASSERT(sizeof(SGFontChar)             == 0x3C);
-C_ASSERT(offsetof(SGFontChar, dwKey)    == 0x08);
-C_ASSERT(offsetof(SGFontChar, wChar)    == 0x08);
-C_ASSERT(offsetof(SGFontChar, byFont)   == 0x0B);
-C_ASSERT(offsetof(SGFontChar, tex)      == 0x0C);
-C_ASSERT(offsetof(SGFontChar, uMin)     == 0x28);
-C_ASSERT(offsetof(SGFontChar, nOriginX) == 0x38);

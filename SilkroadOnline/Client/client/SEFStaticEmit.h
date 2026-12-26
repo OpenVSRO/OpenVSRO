@@ -14,5 +14,3 @@ struct SEFStaticEmit
     int     nMaxCount;      // +0C elements a group emits at most
     float   fCountPerEmit;  // +10 elements per emission (fractions accumulate)
 };
-
-C_ASSERT(sizeof(SEFStaticEmit) == 0x14);

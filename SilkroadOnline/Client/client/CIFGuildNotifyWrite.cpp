@@ -26,7 +26,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifguildnotifywrite.txt";
+    const char* const s_szCIFGuildNotifyWriteLayout = "resinfo\\ifguildnotifywrite.txt";
 
     const int   KEY_TAB                 = 9;
     const DWORD TEXT_EDIT_STYLE         = 0x42;     // CIFEdit::AddEditStyle: multi-line with a scroll bar
@@ -86,9 +86,9 @@ void* CIFGuildNotifyWrite::GetClassMetadataAddress()
 }
 
 // slot 1 (0x70B610): the dword at record+0x0C (0xEEB374).
-int CIFGuildNotifyWrite::GetClassMetadataValue()
+INT_PTR CIFGuildNotifyWrite::GetClassMetadataValue()
 {
-    return (int)g_CIFGuildNotifyWriteRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGuildNotifyWriteRuntimeClass.pParent;
 }
 
 // slot 3 (0x70B4A0)
@@ -118,7 +118,7 @@ void CIFGuildNotifyWrite::LayoutControls()
 char CIFGuildNotifyWrite::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGuildNotifyWriteLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     RECT rcMargins = { 0, 0, 0, 0 };

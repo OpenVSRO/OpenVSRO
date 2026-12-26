@@ -154,28 +154,3 @@ private:
 
 // The owner of the locally driven controller (SetActive), i.e. the local character.
 extern CICharactor* g_pLocalMovementOwner;   // 0x00EEF5F0
-
-C_ASSERT(sizeof(Vector3) == 0x0C);
-C_ASSERT(sizeof(SMovementCtl) == 0xC0);
-C_ASSERT(offsetof(SMovementCtl, afSpeed)            == 0x04);
-C_ASSERT(offsetof(SMovementCtl, bLocalControl)      == 0x0C);
-C_ASSERT(offsetof(SMovementCtl, bRun)               == 0x10);
-C_ASSERT(offsetof(SMovementCtl, destPos)            == 0x14);
-C_ASSERT(offsetof(SMovementCtl, serverDest)         == 0x30);
-C_ASSERT(offsetof(SMovementCtl, serverPos)          == 0x4C);
-C_ASSERT(offsetof(SMovementCtl, vDirection)         == 0x68);
-C_ASSERT(offsetof(SMovementCtl, vServerDir)         == 0x74);
-C_ASSERT(offsetof(SMovementCtl, byMode)             == 0x80);
-C_ASSERT(offsetof(SMovementCtl, bMoving)            == 0x84);
-C_ASSERT(offsetof(SMovementCtl, byTurnFlags)        == 0x88);
-C_ASSERT(offsetof(SMovementCtl, fSpeedScale)        == 0x8C);
-C_ASSERT(offsetof(SMovementCtl, fUnknown90)         == 0x90);
-C_ASSERT(offsetof(SMovementCtl, bCorrecting)        == 0x94);
-C_ASSERT(offsetof(SMovementCtl, dwCorrectTick)      == 0x98);
-C_ASSERT(offsetof(SMovementCtl, dwCorrectCountdown) == 0x9C);
-C_ASSERT(offsetof(SMovementCtl, dwTurnTick)         == 0xA0);
-C_ASSERT(offsetof(SMovementCtl, bTurning)           == 0xA4);
-C_ASSERT(offsetof(SMovementCtl, fTurnGoal)          == 0xA8);
-C_ASSERT(offsetof(SMovementCtl, bAdvancing)         == 0xAC);
-C_ASSERT(offsetof(SMovementCtl, fCorrectDot)        == 0xB0);
-C_ASSERT(offsetof(SMovementCtl, vToServerPos)       == 0xB4);

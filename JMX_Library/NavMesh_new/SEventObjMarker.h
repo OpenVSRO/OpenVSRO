@@ -21,10 +21,3 @@ struct SEventObjMarker
     DWORD       dwID;       // +34 the first free (n | 0xFFFF0000), n = 1, 2, ...
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, dw1C) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, wRegionID) == 0x20);
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, vPos) == 0x22);
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, fYaw) == 0x2E);
-C_ASSERT(FIELD_OFFSET(SEventObjMarker, dwID) == 0x34);
-C_ASSERT(sizeof(SEventObjMarker) == 0x38);

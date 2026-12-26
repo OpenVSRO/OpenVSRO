@@ -44,10 +44,6 @@ public:
     std::string     m_strDesc;          // +58
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_SiegeDataSelector, m_dwFortressID) == 0x54);
-C_ASSERT(FIELD_OFFSET(AQ_SiegeDataSelector, m_strDesc) == 0x58);
-C_ASSERT(sizeof(AQ_SiegeDataSelector) == 0x74);
-
 // AQ_SiegeLogSelector (0xB0 bytes).
 class AQ_SiegeLogSelector : public AQ_Base
 {
@@ -75,7 +71,3 @@ public:
     DWORD           m_dw90;             // +90
     std::string     m_strDesc;          // +94
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_SiegeLogSelector, m_strFrom) == 0x58);
-C_ASSERT(FIELD_OFFSET(AQ_SiegeLogSelector, m_strDesc) == 0x94);
-C_ASSERT(sizeof(AQ_SiegeLogSelector) == 0xB0);

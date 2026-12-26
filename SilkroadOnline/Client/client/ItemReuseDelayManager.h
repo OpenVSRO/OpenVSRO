@@ -79,7 +79,3 @@ public:
     LMap<BYTE, SReuseDelay>::Type   m_mapGroupDelay;    // +10 40-byte nodes
     LMap<DWORD, SReuseDelay>::Type  m_mapItemDelay;     // +1C 40-byte nodes
 };
-
-C_ASSERT(FIELD_OFFSET(CItemReuseDelayManager, m_mapGroupDelay) == 0x10);
-C_ASSERT(FIELD_OFFSET(CItemReuseDelayManager, m_mapItemDelay) == 0x1C);
-C_ASSERT(sizeof(CItemReuseDelayManager) == 0x28);

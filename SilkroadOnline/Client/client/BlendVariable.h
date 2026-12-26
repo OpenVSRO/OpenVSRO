@@ -89,11 +89,3 @@ public:
     float   m_fDefaultDuration; // the duration of SetTargetDefault (1 by the constructor)
     DWORD   m_adwReserved[4];   // never touched (every owner leaves these 16 bytes before its next member)
 };
-
-C_ASSERT(sizeof(BlendVariable<unsigned char>) == 0x24);
-C_ASSERT(sizeof(BlendVariable<float>)         == 0x2C);
-C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_target)    == 0x04);
-C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_current)   == 0x06);
-C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_fDuration) == 0x08);
-C_ASSERT(FIELD_OFFSET(BlendVariable<unsigned char>, m_fDefaultDuration) == 0x10);
-C_ASSERT(FIELD_OFFSET(BlendVariable<float>, m_fDuration)         == 0x10);

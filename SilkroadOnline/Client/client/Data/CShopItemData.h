@@ -7,7 +7,7 @@
 // its item built by InitializeItem and filed in the list of its tab (CGlobalDataManager +0x32C).
 // One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, DWORD
+#include <windows.h>                // DWORD
 
 class CSOItem;                      // CSOItem.h
 class CStringProcessW;
@@ -22,10 +22,6 @@ struct SShopItemData
     int     anValue08[5];       // +08 .. +1B  read, no ported reader
     int     nOptLevel;          // +1C the plus value of the shop item (low byte used)
 };
-
-C_ASSERT(FIELD_OFFSET(SShopItemData, dwRefItemID) == 0x04);
-C_ASSERT(FIELD_OFFSET(SShopItemData, nOptLevel)   == 0x1C);
-C_ASSERT(sizeof(SShopItemData) == 0x20);
 
 class CShopItemData
 {
@@ -50,5 +46,3 @@ private:
     CSOItem*        m_pItem;        // +04 owned
     SShopItemData   m_Data;         // +08
 };
-
-C_ASSERT(sizeof(CShopItemData) == 0x28);

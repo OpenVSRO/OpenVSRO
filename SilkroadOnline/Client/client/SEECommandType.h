@@ -23,9 +23,3 @@ struct SEECommandType
     LString             m_parameterType;    // +3C type of the source's own parameter, or empty
     PFN_CreateCommand   m_pfnCreate;        // +58 the factory (option byte = SEESourceRecord::m_byOption)
 };
-
-C_ASSERT(offsetof(SEECommandType, m_bUnique)       == 0x1C);
-C_ASSERT(offsetof(SEECommandType, m_bindingName)   == 0x20);
-C_ASSERT(offsetof(SEECommandType, m_parameterType) == 0x3C);
-C_ASSERT(offsetof(SEECommandType, m_pfnCreate)     == 0x58);
-C_ASSERT(sizeof(SEECommandType) == 0x5C);

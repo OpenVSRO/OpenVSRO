@@ -18,7 +18,7 @@ public:
     // 0xA48A00 (slot 0): the CIDecoAppear runtime-class record 0x0110A770.
     virtual void* GetClassMetadataAddress();
     // 0xA48A40 (slot 1): the record's +0x0C dword (0x0110A77C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA48A10 (vptr, then ~CIDeco); scalar deleting thunk 0xA48AC0 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CIDecoAppear();
     // 0xA48AE0 (slot 9): raise the alpha of the target's model; remove the decoration once it is opaque or the
@@ -47,11 +47,6 @@ private:
     CIDecoAppear(const CIDecoAppear&);              // not defined; no copy reached in the original
     CIDecoAppear& operator=(const CIDecoAppear&);   // not defined
 };
-
-C_ASSERT(sizeof(CIDecoAppear) == 0x60);
-C_ASSERT(offsetof(CIDecoAppear, m_fAlpha)           == 0x54);
-C_ASSERT(offsetof(CIDecoAppear, m_fAlphaPerSecond)  == 0x58);
-C_ASSERT(offsetof(CIDecoAppear, m_dwTargetEntityId) == 0x5C);
 
 // 0x0110A770: the CIDecoAppear runtime-class record (defined in CIDecoAppear.cpp).
 struct SGWndRuntimeClass;

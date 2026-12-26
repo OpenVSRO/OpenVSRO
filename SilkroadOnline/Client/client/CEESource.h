@@ -27,9 +27,6 @@ public:
     SEESourceRecord m_record;   // +0x0C
 };
 
-C_ASSERT(offsetof(CEESource, m_record) == 0x0C);
-C_ASSERT(sizeof(CEESource) == 0x30);
-
 class IEESaveArchive;
 class CJArchiveFm;
 

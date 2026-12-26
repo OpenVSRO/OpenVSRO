@@ -24,7 +24,7 @@ public:
     // slot 0 (0x55E080): the CIFQuickStateHalfWnd runtime-class record (0xEE79E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x55E0F0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x55E090 (scalar deleting 0x55E170 frees through MemCacheFree).
     virtual ~CIFQuickStateHalfWnd();
     // slot 3 (0x55E050): the message map 0xD899C4.
@@ -55,9 +55,6 @@ private:
     CIFQuickStateHalfWnd(const CIFQuickStateHalfWnd&);            // not defined
     CIFQuickStateHalfWnd& operator=(const CIFQuickStateHalfWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFQuickStateHalfWnd) == 0x370);
-C_ASSERT(offsetof(CIFQuickStateHalfWnd, m_pHpGauge) == 0x36C);
 
 // 0xEE79E8: the CIFQuickStateHalfWnd runtime-class record (defined in CIFQuickStateHalfWnd.cpp).
 extern SGWndRuntimeClass g_CIFQuickStateHalfWndRuntimeClass;

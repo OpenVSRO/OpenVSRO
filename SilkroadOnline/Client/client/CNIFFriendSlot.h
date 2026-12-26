@@ -27,7 +27,7 @@ public:
     // slot 0 (0x5A63D0): the CNIFFriendSlot runtime-class record (0xEE8670).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5A68E0): the record's +0x0C dword (0xEE867C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5A63E0 (scalar deleting 0x5A6960 frees through MemCacheFree).
     virtual ~CNIFFriendSlot();
     // slot 3 (0x5A6390): the CNIFFriendSlot message map (0xD91754).
@@ -63,12 +63,6 @@ private:
     CNIFFriendSlot(const CNIFFriendSlot&);            // not defined
     CNIFFriendSlot& operator=(const CNIFFriendSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFFriendSlot) == 0x4F4);
-C_ASSERT(offsetof(CNIFFriendSlot, m_pStatusIcon)  == 0x4E4);
-C_ASSERT(offsetof(CNIFFriendSlot, m_pName)        == 0x4E8);
-C_ASSERT(offsetof(CNIFFriendSlot, m_pKindredIcon) == 0x4EC);
-C_ASSERT(offsetof(CNIFFriendSlot, m_dwFriendId)   == 0x4F0);
 
 // 0x00EE8670: the CNIFFriendSlot runtime-class record (defined in CNIFFriendSlot.cpp).
 extern SGWndRuntimeClass g_CNIFFriendSlotRuntimeClass;

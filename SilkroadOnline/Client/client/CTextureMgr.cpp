@@ -9,7 +9,7 @@ CTextureMgr g_TextureMgr;
 
 namespace
 {
-    const char kSourceFile[] = "D:\\Project\\SilkroadOnline\\TOOLS & PLUGINS\\SimpleViewer\\objengine\\TextureMgr.cpp";
+    const char kCTextureMgrSourceFile[] = "D:\\Project\\SilkroadOnline\\TOOLS & PLUGINS\\SimpleViewer\\objengine\\TextureMgr.cpp";
     const int kPageHeight = 512;   // HEIGHT_SIZE
 
     // 0xBC2290: the smallest power of two (at least 16) not below nValue.
@@ -56,9 +56,9 @@ int CTextureMgr::ResizeRegion(int nWidth, int nHeight, STexDescEG* pDesc)
 // 0xBC47F0
 int CTextureMgr::AllocRegion(int nWidth, int nHeight, STexDescEG* pDesc)
 {
-    if ( !pDesc->bReleased && !BSAssertDialog(272, kSourceFile, "pTexDescEG->bReleased") )
+    if ( !pDesc->bReleased && !BSAssertDialog(272, kCTextureMgrSourceFile, "pTexDescEG->bReleased") )
         __debugbreak();
-    if ( nHeight > kPageHeight && !BSAssertDialog(273, kSourceFile, "Height <= HEIGHT_SIZE") )
+    if ( nHeight > kPageHeight && !BSAssertDialog(273, kCTextureMgrSourceFile, "Height <= HEIGHT_SIZE") )
         __debugbreak();
     pDesc->nWidth = nWidth;
     pDesc->nHeight = nHeight;
@@ -120,7 +120,7 @@ STexData* CTextureMgr::FindOrCreatePage(DWORD dwWidth, int nHeight)
     STexData* pTexData = g_texDataPool.New();
     if ( !pTexData )
     {
-        if ( !BSAssertDialog(371, kSourceFile, "pTexData") )
+        if ( !BSAssertDialog(371, kCTextureMgrSourceFile, "pTexData") )
             __debugbreak();
         return NULL;
     }
@@ -129,7 +129,7 @@ STexData* CTextureMgr::FindOrCreatePage(DWORD dwWidth, int nHeight)
     pTexData->nMaxEmpty = kPageHeight;
     if ( !m_pD3DDevice )
     {
-        if ( !BSAssertDialog(377, kSourceFile, "m_pD3DDevice") )
+        if ( !BSAssertDialog(377, kCTextureMgrSourceFile, "m_pD3DDevice") )
             __debugbreak();
         g_texDataPool.Delete(pTexData);
         return NULL;
@@ -138,7 +138,7 @@ STexData* CTextureMgr::FindOrCreatePage(DWORD dwWidth, int nHeight)
                                                    D3DPOOL_MANAGED, &pTexData->pTexture, NULL);
     if ( FAILED(hr) )
     {
-        if ( !BSAssertDialog(379, kSourceFile, "%d x %d [%d]", pTexData->nWidth, pTexData->nHeight, hr) )
+        if ( !BSAssertDialog(379, kCTextureMgrSourceFile, "%d x %d [%d]", pTexData->nWidth, pTexData->nHeight, hr) )
             __debugbreak();
         g_texDataPool.Delete(pTexData);
         return NULL;

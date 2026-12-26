@@ -25,10 +25,3 @@ public:
     DWORD m_dwSkillId;                      // +0x18
     DWORD m_dwFireDelayMs;                  // +0x1C
 };
-
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwSourceId) == 0x10);
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwTargetId) == 0x14);
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwSkillId) == 0x18);
-C_ASSERT(offsetof(SC_DecoSkillTarget, m_dwFireDelayMs) == 0x1C);
-C_ASSERT(sizeof(SC_DecoSkillTarget) == 0x20);

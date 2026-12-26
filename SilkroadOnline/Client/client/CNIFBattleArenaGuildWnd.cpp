@@ -38,7 +38,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\NIFBattleArenaGuildWnd.cpp";
+    const char* const s_szCNIFBattleArenaGuildWndSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\NIFBattleArenaGuildWnd.cpp";
 
     const char* const kBarSelected   = "interface\\ifcommon\\com_bar01select_";
     const char* const kBarPlain      = "interface\\ifcommon\\com_bar01_";
@@ -98,9 +98,9 @@ void* CNIFBattleArenaGuildWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x581700): the dword at record+0x0C (0xEE80BC).
-int CNIFBattleArenaGuildWnd::GetClassMetadataValue()
+INT_PTR CNIFBattleArenaGuildWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFBattleArenaGuildWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFBattleArenaGuildWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x580780)
@@ -112,7 +112,7 @@ void* CNIFBattleArenaGuildWnd::GetSharedDispatchMetadata()
 // slot 4 (0x580790)
 int CNIFBattleArenaGuildWnd::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     if ( (unsigned int)(nId - CONTROL_GUILD_FIRST) <= SLOT_COUNT - 1 )
         return CONTROL_GUILD_FIRST;
     return (unsigned int)(nId - CONTROL_ARENA_FIRST) > SLOT_COUNT - 1 ? -1 : CONTROL_ARENA_FIRST;
@@ -153,7 +153,7 @@ int CNIFBattleArenaGuildWnd::ScrollMemberListAtPoint(int bGuildList, short nDelt
     const int nAreaId   = bGuildList == 1 ? CONTROL_GUILD_AREA : CONTROL_ARENA_AREA;
     const int nScrollId = bGuildList == 1 ? CONTROL_GUILD_SCROLL : CONTROL_ARENA_SCROLL;
     CGWnd* pArea = static_cast<CGWnd*>(FindChildById(nAreaId));
-    if ( !pArea && !BSAssertDialog(159, s_szSourceFile, "OnMouseWheel - CNIFStretchWnd == NULL %d", nAreaId) )
+    if ( !pArea && !BSAssertDialog(159, s_szCNIFBattleArenaGuildWndSourceFile, "OnMouseWheel - CNIFStretchWnd == NULL %d", nAreaId) )
         __debugbreak();
     RECT rc;
     pArea->GetRect(&rc);   // {x, y, cx, cy} -> a rectangle
@@ -163,7 +163,7 @@ int CNIFBattleArenaGuildWnd::ScrollMemberListAtPoint(int bGuildList, short nDelt
         return 0;
 
     CNIFScrollBar* pScrollBar = static_cast<CNIFScrollBar*>(FindChildById(nScrollId));
-    if ( !pScrollBar && !BSAssertDialog(169, s_szSourceFile, "OnMouseWheel - CNIFVerticalScroll == NULL %d", nScrollId) )
+    if ( !pScrollBar && !BSAssertDialog(169, s_szCNIFBattleArenaGuildWndSourceFile, "OnMouseWheel - CNIFVerticalScroll == NULL %d", nScrollId) )
         __debugbreak();
     if ( nDelta > 0 )
         pScrollBar->ScrollBackward(0);
@@ -181,7 +181,7 @@ void CNIFBattleArenaGuildWnd::SetStaticGuildNum()
     swprintf_s(szGuild, 128, g_TextStringManager.GetText(L"UIIT_STT_ARENA_CONSTITUTION_WINDOW_GUILDSMAN")->c_str(),
                nGuild, nGuild + (int)m_listArenaMembers.size());
     CNIFWnd* pGuildStatic = static_cast<CNIFWnd*>(FindChildById(CONTROL_GUILD_COUNT));
-    if ( !pGuildStatic && !BSAssertDialog(262, s_szSourceFile, "SetStaticGuildNum - pGuildStatic == NULL") )
+    if ( !pGuildStatic && !BSAssertDialog(262, s_szCNIFBattleArenaGuildWndSourceFile, "SetStaticGuildNum - pGuildStatic == NULL") )
         __debugbreak();
     pGuildStatic->SetText(szGuild);
 
@@ -190,7 +190,7 @@ void CNIFBattleArenaGuildWnd::SetStaticGuildNum()
     swprintf_s(szArena, 128, g_TextStringManager.GetText(L"UIIT_STT_ARENA_CONSTITUTION_WINDOW_ARENA_ENTRY")->c_str(),
                (int)m_listArenaMembers.size(), (int)MAX_ARENA_MEMBERS);
     CNIFWnd* pJoinStatic = static_cast<CNIFWnd*>(FindChildById(CONTROL_ARENA_COUNT));
-    if ( !pJoinStatic && !BSAssertDialog(273, s_szSourceFile, "SetStaticGuildNum - pJoinStatic == NULL") )
+    if ( !pJoinStatic && !BSAssertDialog(273, s_szCNIFBattleArenaGuildWndSourceFile, "SetStaticGuildNum - pJoinStatic == NULL") )
         __debugbreak();
     pJoinStatic->SetText(szArena);
 }
@@ -199,13 +199,13 @@ void CNIFBattleArenaGuildWnd::SetStaticGuildNum()
 void CNIFBattleArenaGuildWnd::SetSlotData(int nControlId, SMember* pMember)
 {
     CNIFWnd* pRow = static_cast<CNIFWnd*>(FindChildById(nControlId));
-    if ( !pRow && !BSAssertDialog(541, s_szSourceFile, "SetSlotData - CNIFWnd == NULL") )
+    if ( !pRow && !BSAssertDialog(541, s_szCNIFBattleArenaGuildWndSourceFile, "SetSlotData - CNIFWnd == NULL") )
         __debugbreak();
     CNIFStatic* pLevel = static_cast<CNIFStatic*>(pRow->FindChildById(CONTROL_SLOT_LEVEL));
-    if ( !pLevel && !BSAssertDialog(545, s_szSourceFile, "SetSlotData - pStaLevel == NULL") )
+    if ( !pLevel && !BSAssertDialog(545, s_szCNIFBattleArenaGuildWndSourceFile, "SetSlotData - pStaLevel == NULL") )
         __debugbreak();
     CNIFWnd* pName = static_cast<CNIFWnd*>(pRow->FindChildById(CONTROL_SLOT_NAME));
-    if ( !pName && !BSAssertDialog(549, s_szSourceFile, "SetSlotData - pStaName == NULL") )
+    if ( !pName && !BSAssertDialog(549, s_szCNIFBattleArenaGuildWndSourceFile, "SetSlotData - pStaName == NULL") )
         __debugbreak();
     if ( pMember )
     {
@@ -235,10 +235,10 @@ void CNIFBattleArenaGuildWnd::RefreshVisibleSlots(SSlotView* aSlots, bool bGuild
 void CNIFBattleArenaGuildWnd::SelectBarWnd(int nControlId, bool bSelected)
 {
     CNIFWnd* pRow = static_cast<CNIFWnd*>(FindChildById(nControlId));
-    if ( !pRow && !BSAssertDialog(425, s_szSourceFile, "SelectBarWnd - CNIFWnd == NULL") )
+    if ( !pRow && !BSAssertDialog(425, s_szCNIFBattleArenaGuildWndSourceFile, "SelectBarWnd - CNIFWnd == NULL") )
         __debugbreak();
     CNIFWnd* pBar = static_cast<CNIFWnd*>(pRow->FindChildById(CONTROL_SLOT_BAR));
-    if ( !pBar && !BSAssertDialog(429, s_szSourceFile, "SelectBarWnd - CNIFBarWnd == NULL") )
+    if ( !pBar && !BSAssertDialog(429, s_szCNIFBattleArenaGuildWndSourceFile, "SelectBarWnd - CNIFBarWnd == NULL") )
         __debugbreak();
     pBar->SetPrimaryTextureName(LString(bSelected ? kBarSelected : kBarPlain), 0, 0);
 }
@@ -424,7 +424,7 @@ void CNIFBattleArenaGuildWnd::OnSelectGuildMember()
 {
     const int nControlId = CGWnd::GetMessageSenderControlId();
     const int nRow = nControlId - CONTROL_GUILD_FIRST;
-    if ( nRow < 0 && !BSAssertDialog(382, s_szSourceFile, "OnSelectRuleSlotClk - nIndex == MINUS") )
+    if ( nRow < 0 && !BSAssertDialog(382, s_szCNIFBattleArenaGuildWndSourceFile, "OnSelectRuleSlotClk - nIndex == MINUS") )
         __debugbreak();
     if ( (int)m_listGuildMembers.size() <= nRow )
         return;
@@ -438,7 +438,7 @@ void CNIFBattleArenaGuildWnd::OnSelectArenaMember()
 {
     const int nControlId = CGWnd::GetMessageSenderControlId();
     const int nRow = nControlId - CONTROL_ARENA_FIRST;
-    if ( nRow < 0 && !BSAssertDialog(401, s_szSourceFile, "OnSelectRuleSlotClk - nIndex == MINUS") )
+    if ( nRow < 0 && !BSAssertDialog(401, s_szCNIFBattleArenaGuildWndSourceFile, "OnSelectRuleSlotClk - nIndex == MINUS") )
         __debugbreak();
     if ( (int)m_listArenaMembers.size() <= nRow )
         return;
@@ -451,7 +451,7 @@ void CNIFBattleArenaGuildWnd::OnSelectArenaMember()
 void CNIFBattleArenaGuildWnd::OnGuildMembersScrolled(int /*nUnused1*/, int /*nUnused2*/)
 {
     CNIFScrollBar* pScrollBar = static_cast<CNIFScrollBar*>(FindChildById(CONTROL_GUILD_SCROLL));
-    if ( !pScrollBar && !BSAssertDialog(470, s_szSourceFile, "OnScrolled - CNIFVerticalScroll == NULL") )
+    if ( !pScrollBar && !BSAssertDialog(470, s_szCNIFBattleArenaGuildWndSourceFile, "OnScrolled - CNIFVerticalScroll == NULL") )
         __debugbreak();
     GetVisiblePage(m_aGuildSlots, m_listGuildMembers, pScrollBar->GetPos());
     RefreshVisibleSlots(m_aGuildSlots, true);
@@ -461,7 +461,7 @@ void CNIFBattleArenaGuildWnd::OnGuildMembersScrolled(int /*nUnused1*/, int /*nUn
 void CNIFBattleArenaGuildWnd::OnArenaMembersScrolled(int /*nUnused1*/, int /*nUnused2*/)
 {
     CNIFScrollBar* pScrollBar = static_cast<CNIFScrollBar*>(FindChildById(CONTROL_ARENA_SCROLL));
-    if ( !pScrollBar && !BSAssertDialog(481, s_szSourceFile, "OnScrolled - CNIFVerticalScroll == NULL") )
+    if ( !pScrollBar && !BSAssertDialog(481, s_szCNIFBattleArenaGuildWndSourceFile, "OnScrolled - CNIFVerticalScroll == NULL") )
         __debugbreak();
     GetVisiblePage(m_aArenaSlots, m_listArenaMembers, pScrollBar->GetPos());
     RefreshVisibleSlots(m_aArenaSlots, false);

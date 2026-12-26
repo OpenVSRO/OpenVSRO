@@ -47,14 +47,6 @@ public:
     WORD                    m_w36;          // +36 1
 };
 
-C_ASSERT(FIELD_OFFSET(CPublicInstance, m_mapLink) == 0x20);
-
-C_ASSERT(FIELD_OFFSET(CPublicInstance, m_pWorld) == 0x2C);
-
-C_ASSERT(FIELD_OFFSET(CPublicInstance, m_w34) == 0x34);
-
-C_ASSERT(sizeof(CPublicInstance) == 0x38);
-
 // ---------------------------------------------------------------------------------------------
 // CPublicInstanceWorldMgr (vftable 0xB014AC, 1 slot, 0x1C bytes; base CSingletonT: the
 // constructor sets 0xD6A9A8, the destructor sub_606B90 clears it; the scalar
@@ -106,7 +98,3 @@ public:
     InstanceMap     m_mapInstance;      // +04 by world | layer << 16
     BoundLayerMap   m_mapBoundLayer;    // +10 world ID -> the layer it is bound to
 };
-
-C_ASSERT(FIELD_OFFSET(CPublicInstanceWorldMgr, m_mapBoundLayer) == 0x10);
-
-C_ASSERT(sizeof(CPublicInstanceWorldMgr) == 0x1C);

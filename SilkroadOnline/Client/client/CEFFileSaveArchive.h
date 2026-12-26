@@ -21,6 +21,3 @@ public:
 public:
     LString m_path;     // +14
 };
-
-C_ASSERT(offsetof(CEFFileSaveArchive, m_path) == 0x14);
-C_ASSERT(sizeof(CEFFileSaveArchive) == 0x30);

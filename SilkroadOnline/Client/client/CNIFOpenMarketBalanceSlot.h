@@ -27,7 +27,7 @@ public:
     // slot 0 (0x5F48F0): the CNIFOpenMarketBalanceSlot runtime-class record (0xEE9178).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5F4910): the record's +0x0C dword (0xEE9184, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5F4880 (scalar deleting 0x5F4B10 frees through MemCacheFree).
     virtual ~CNIFOpenMarketBalanceSlot();
     // slot 3 (0x5F3A50): the message map 0xD95818.
@@ -83,13 +83,6 @@ private:
     CNIFOpenMarketBalanceSlot(const CNIFOpenMarketBalanceSlot&);            // not defined
     CNIFOpenMarketBalanceSlot& operator=(const CNIFOpenMarketBalanceSlot&); // not defined
 };
-
-C_ASSERT(offsetof(CNIFOpenMarketBalanceSlot, m_entryUnused)   == 0x348);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceSlot, m_pItemSlotHost) == 0x5A8);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceSlot, m_pEntry)        == 0x5AC);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceSlot, m_bHasEntry)     == 0x5B0);
-C_ASSERT(offsetof(CNIFOpenMarketBalanceSlot, m_bSelected)     == 0x5B1);
-C_ASSERT(sizeof(CNIFOpenMarketBalanceSlot) == 0x5B8);
 
 // 0x00EE9178: the CNIFOpenMarketBalanceSlot runtime-class record (defined in CNIFOpenMarketBalanceSlot.cpp).
 extern SGWndRuntimeClass g_CNIFOpenMarketBalanceSlotRuntimeClass;

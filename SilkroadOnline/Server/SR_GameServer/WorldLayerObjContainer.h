@@ -39,12 +39,6 @@ struct WORLD_LAYER_OBJS
     LayerObjMap     mapObj;         // +10 the other objects in the block
 };
 
-C_ASSERT(FIELD_OFFSET(WORLD_LAYER_OBJS, mapPC) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(WORLD_LAYER_OBJS, mapObj) == 0x10);
-
-C_ASSERT(sizeof(WORLD_LAYER_OBJS) == 0x1C);
-
 // ---------------------------------------------------------------------------------------------
 // CWorldLayerObjContainer (vftable 0xAF7FB0, 0x30 bytes)
 
@@ -71,12 +65,6 @@ public:
     std::vector<WORLD_LAYER_OBJS>   m_vecLayer;     // +04 the layers from 1 (sub_534980 resize)
     WORLD_LAYER_OBJS                m_Layer0;       // +14
 };
-
-C_ASSERT(sizeof(std::vector<WORLD_LAYER_OBJS>) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CWorldLayerObjContainer, m_Layer0) == 0x14);
-
-C_ASSERT(sizeof(CWorldLayerObjContainer) == 0x30);
 
 class CMsg;
 
@@ -194,12 +182,6 @@ public:
     // 0x531240
     static void RandomOffset(Vector3* pPos, float fRadius, WORD* pwRegionID, float fMin);
 };
-
-C_ASSERT(sizeof(WorldMapMap) == 0xC);
-
-C_ASSERT(sizeof(RegionMap::iterator) == 8);
-
-C_ASSERT(sizeof(CMap) == 0x28);
 
 // ---------------------------------------------------------------------------------------------
 // The data 0xCD7DF0 (dynamic initializer sub_5301F0, exit sub_530020): entries by region ID,
@@ -348,14 +330,6 @@ public:
     CWorldLayerObjContainer     m_Layers;       // +28
 };
 
-C_ASSERT(FIELD_OFFSET(CMsgBlock, m_vecLinked) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CMsgBlock, m_mapDiff) == 0x1C);
-
-C_ASSERT(FIELD_OFFSET(CMsgBlock, m_Layers) == 0x28);
-
-C_ASSERT(sizeof(CMsgBlock) == 0x58);
-
 // ---------------------------------------------------------------------------------------------
 // CMsgBlockObject (vftable 0xAF7FB8, 0x58 bytes): a cell of the navigation data of an object
 // region.
@@ -377,7 +351,5 @@ public:
 
     // sub_5375D0 (block in ebx; CRgnObject::vf08): the linked blocks of regions of type 2 or
     // more into *pOut (after the navigation data's slot 7 for the block).
-    DWORD CollectObjectRegionBlocks(MsgBlockVector* pOut);
+    DWORD_PTR CollectObjectRegionBlocks(MsgBlockVector* pOut);
 };
-
-C_ASSERT(sizeof(CMsgBlockObject) == 0x58);

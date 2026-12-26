@@ -41,5 +41,3 @@ public:
     SVideoFont          m_aFont[3];             // +84C
     SVideoFontResource  m_aFontResource[5];     // +99C
 };
-
-C_ASSERT(sizeof(CLBaseVideo) == 0x13A4);

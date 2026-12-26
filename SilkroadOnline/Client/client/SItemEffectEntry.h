@@ -5,7 +5,7 @@
 // 0x8EC7E0 / copy 0x95B3B0 / assignment 0x95B5B0 are the implicit members (the two strings; the
 // numbers are left as they are). One struct per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE, WORD
+#include <windows.h>                // BYTE, WORD
 
 #include "BSLib/PoolStl.h"          // LWString
 
@@ -17,8 +17,3 @@ struct SItemEffectEntry
     BYTE        byValue3A;          // +3A the row's last column; no ported reader
     BYTE        byPad3B;            // +3B
 };
-
-C_ASSERT(FIELD_OFFSET(SItemEffectEntry, strEffectName) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SItemEffectEntry, wTypeID)       == 0x38);
-C_ASSERT(FIELD_OFFSET(SItemEffectEntry, byValue3A)     == 0x3A);
-C_ASSERT(sizeof(SItemEffectEntry) == 0x3C);

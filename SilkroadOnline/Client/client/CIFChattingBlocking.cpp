@@ -30,7 +30,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout   = "resinfo\\ifchattingblocking.txt";
+    const char* const s_szCIFChattingBlockingLayout   = "resinfo\\ifchattingblocking.txt";
     const char* const s_szRowImage = "interface\\guild\\gil_bar02_deselect.ddj";
 
     // The list (CIFScrollManager) of the rows: 312 x 24, 23 pixels apart, 10 visible.
@@ -52,10 +52,6 @@ namespace
 
     const wchar_t WILDCARD          = L'*';
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x71F5E0
@@ -99,9 +95,9 @@ void* CIFChattingBlocking::GetClassMetadataAddress()
 }
 
 // slot 1 (0x71F5D0): the dword at record+0x0C (0xEEB57C).
-int CIFChattingBlocking::GetClassMetadataValue()
+INT_PTR CIFChattingBlocking::GetClassMetadataValue()
 {
-    return (int)g_CIFChattingBlockingRuntimeClass.pParent;
+    return (INT_PTR)g_CIFChattingBlockingRuntimeClass.pParent;
 }
 
 // slot 3 (0x71CE50)
@@ -113,7 +109,7 @@ void* CIFChattingBlocking::GetSharedDispatchMetadata()
 // slot 4 (0x71CE60)
 int CIFChattingBlocking::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int nIndex = 0; nIndex <= m_nMaxSlotIndex; ++nIndex )
     {
         if ( nId == CONTROL_SLOT_BASE + nIndex )
@@ -183,7 +179,7 @@ void CIFChattingBlocking::ShowDeleteConfirmation(LWString strName)
 char CIFChattingBlocking::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFChattingBlockingLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("ChattingBlockingList"), this);
     m_resource.CreateControlsFromLayout(LString("CommandButton"), this);

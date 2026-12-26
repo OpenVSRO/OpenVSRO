@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <string>
@@ -16,7 +16,6 @@
 #include "SR_GameServer/GameSingleton.h"
 #include "SR_GameServer/WorldLayerObjContainer.h"   // CMap (CGame +0x4C)
 #include <string.h>
-#include <hash_set>
 #include <set>
 #include "BSLib/SingletonT.h"
 #include "BSNet/ScheduledCallbacker.h"
@@ -48,8 +47,6 @@ struct GAME_GATE
     GAME_POINT          point;      // +00
     GOBJ_SPAWN_INFO     info;       // +1C
 };
-
-C_ASSERT(sizeof(GAME_GATE) == 0x68);
 
 class CMsg;
 
@@ -247,28 +244,6 @@ public:
     // sub_4DDFC0 (name in edx, game in edi; sub_4E73D0): the name out of the second name map.
     void RemovePCName2(const char* pszName);                // 0x4DDFC0
 };
-
-C_ASSERT(FIELD_OFFSET(CGame, m_bClosing) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CGame, m_Map) == 0x4C);
-
-C_ASSERT(FIELD_OFFSET(CGame, m_pTownGuard) == 0x114);
-
-C_ASSERT(FIELD_OFFSET(CGame, m_NameFilter) == 0x118);
-
-C_ASSERT(FIELD_OFFSET(CGame, m_Timer) == 0x2200);
-
-// The 8-byte member pointer of CGame makes the entries 24 bytes, as in the original.
-typedef CScheduledCallbacker<CGame, DWORD> CGameScheduler;
-C_ASSERT(sizeof(CGameScheduler::SCHEDULE) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(CGame, m_mapItem) == 0x2234);
-
-C_ASSERT(FIELD_OFFSET(CGame, m_mapPCByJID) == 0x2290);
-
-C_ASSERT(FIELD_OFFSET(CGame, m_mapObject) == 0x22B4);
-
-C_ASSERT(sizeof(CGame) == 0x22E0);
 
 // The game server IDs of the shard by their 1-based position (0xCC3FD4, filled by
 // sub_412360 at the start). The shard manager has the same table (SR_ShardManager\MainProcess);

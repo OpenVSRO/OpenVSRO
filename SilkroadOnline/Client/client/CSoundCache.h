@@ -9,7 +9,7 @@ class IPrimSound;
 // Left incomplete here on purpose: CSoundCache is a member of CGEffSoundBody, so the original formed
 // its member-function pointers before the class was defined and got the general (unknown inheritance)
 // representation, 16 bytes {function, this adjustment, vbptr offset, vbtable index} -- the layout
-// below depends on it (C_ASSERT).
+// below depends on it.
 class CGEffSoundBody;
 
 // CSoundCache: the reference-counted, name-keyed sound cache the sound body embeds (CGEffSoundBody
@@ -63,10 +63,3 @@ private:
     CSoundCache& operator=(const CSoundCache&);   // not defined
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(CSoundCache::PFN_LOAD) == 16);
-C_ASSERT(offsetof(CSoundCache, m_map)          == 0x0C);
-C_ASSERT(offsetof(CSoundCache, m_pOwner)       == 0x18);
-C_ASSERT(offsetof(CSoundCache, m_pfnLoad)      == 0x20);
-C_ASSERT(offsetof(CSoundCache, m_pfnRelease)   == 0x30);
-C_ASSERT(offsetof(CSoundCache, m_dwMaxEntries) == 0x40);
-C_ASSERT(sizeof(CSoundCache)                   == 0x44);

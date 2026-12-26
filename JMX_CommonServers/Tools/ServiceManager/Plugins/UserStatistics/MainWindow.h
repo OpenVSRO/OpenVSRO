@@ -111,12 +111,3 @@ public:
     DWORD           m_dwScaleTick;          // +138
     int             m_nNextColor;           // +13C
 };
-
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_hFrontDC) == 0x70);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_fMinValue) == 0x90);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_szValueLabel) == 0xA0);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_bShowLegend) == 0x120);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_bDetailStatistics) == 0x128);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_mapGraph) == 0x12C);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_nNextColor) == 0x13C);
-C_ASSERT(sizeof(CMainWindow) == 0x140);

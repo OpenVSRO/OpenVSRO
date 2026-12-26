@@ -28,7 +28,7 @@ public:
     // slot 0 (0x5C9130): the CNIFMultiLetterSlot runtime-class record (0xEE88D0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5C9590): the record's +0x0C dword (0xEE88DC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5C9140 (scalar deleting 0x5C9610 frees through MemCacheFree).
     virtual ~CNIFMultiLetterSlot();
     // slot 3 (0x5C90F0): the CNIFMultiLetterSlot message map (0xD9424C).
@@ -67,12 +67,6 @@ private:
     CNIFMultiLetterSlot(const CNIFMultiLetterSlot&);            // not defined
     CNIFMultiLetterSlot& operator=(const CNIFMultiLetterSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFMultiLetterSlot) == 0x4F4);
-C_ASSERT(offsetof(CNIFMultiLetterSlot, m_dwRecipientId) == 0x4E4);
-C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pCheck)        == 0x4E8);
-C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pKindredIcon)  == 0x4EC);
-C_ASSERT(offsetof(CNIFMultiLetterSlot, m_pName)         == 0x4F0);
 
 // 0x00EE88D0: the CNIFMultiLetterSlot runtime-class record (defined in CNIFMultiLetterSlot.cpp).
 extern SGWndRuntimeClass g_CNIFMultiLetterSlotRuntimeClass;

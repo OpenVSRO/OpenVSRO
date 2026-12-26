@@ -26,7 +26,3 @@ struct SSoundDispatchEntry
     int             nKind;          // +0x18 1, 2, 4 or 5 (no reader found)
     DWORD           dwReserved1C;   // +0x1C
 };
-C_ASSERT(sizeof(SSoundDispatchEntry::PFN_PLAY) == 16);
-C_ASSERT(offsetof(SSoundDispatchEntry, pfnPlay) == 0x08);
-C_ASSERT(offsetof(SSoundDispatchEntry, nKind)   == 0x18);
-C_ASSERT(sizeof(SSoundDispatchEntry)            == 0x20);

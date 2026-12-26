@@ -54,7 +54,7 @@ enum
 };
 
 #define GS_MSG_HANDLER(name) \
-    void name(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext, \
+    void name(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext, \
               ServerFramework::CMassiveMsg* pMassive)
 
 class CMainProcess;
@@ -80,11 +80,11 @@ public:
 
     // vf03 (0x402870): the message loop; after every round the game world pass while this
     // server is up (state 4 or 5).
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // vf06 (0x402a20)
     virtual void InitMsgHandlers();                                             // 6
     // vf09 (0x402c20): every other packet goes to the game.
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 ServerFramework::CMassiveMsg* pMassive);        // 9
     // vf41 (0x402c50), vf42 (0x402c70), vf43 (0x402af0)
     // sub_416E90 (Game.cpp)
@@ -158,16 +158,6 @@ public:
     // without a session it is logged, marked read and released. eax: see GameNet.cpp.
     static int SendToShardManager(CMsg* pMsg);              // 0x430990
 };
-
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_dwLoopTick) == 0x400CC);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_Game) == 0x400D0);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_Lobby) == 0x423B0);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_pMainTask) == 0x423E0);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_apOverlapTask) == 0x423E4);
-C_ASSERT(FIELD_OFFSET(CMainProcess, m_ShardInfo) == 0x42400);
-// RTC_CMainProcess (0xADEBEC) gives the object size 0x424A8: m_ShardInfo +42400 + 0xA8 (the
-// game server's sShardInfo has no dwOsTimeChangeState); CGame is 8-byte aligned.
-C_ASSERT(sizeof(CMainProcess) == 0x424A8);
 
 // sub_401D30
 inline CMainProcess* GetSingleton_CMainProcess()

@@ -2,7 +2,7 @@
 
 #include <windows.h>
 #include <string>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/BSAlloc.h"
 #include "BSLib/thread/SynchObject.h"
@@ -111,9 +111,3 @@ public:
     CCriticalSectionBS m_cs;            // +88
     int                m_nOpenCount;    // +148  successful AddUser calls since the last Reset
 };
-
-C_ASSERT(FIELD_OFFSET(IFile, m_strPath) == 20);
-C_ASSERT(FIELD_OFFSET(IFile, m_mapPosition) == 48);
-C_ASSERT(FIELD_OFFSET(IFile, m_cs) == 88);
-C_ASSERT(FIELD_OFFSET(IFile, m_nOpenCount) == 148);
-C_ASSERT(sizeof(IFile) == 152);

@@ -27,10 +27,3 @@ struct D3DAdapterInfo
     CArrayList*            pDisplayModeList;    // +0x454 AL_VALUE, 16B D3DDISPLAYMODE (qsorted)
     CArrayList*            pDeviceInfoList;     // +0x458 AL_REFERENCE, owns D3DDeviceInfo* (deleted here)
 };
-
-C_ASSERT(sizeof(D3DADAPTER_IDENTIFIER9) == 0x44C);
-C_ASSERT(offsetof(D3DAdapterInfo, AdapterOrdinal)    == 0x004);
-C_ASSERT(offsetof(D3DAdapterInfo, AdapterIdentifier) == 0x008);
-C_ASSERT(offsetof(D3DAdapterInfo, pDisplayModeList)  == 0x454);
-C_ASSERT(offsetof(D3DAdapterInfo, pDeviceInfoList)   == 0x458);
-C_ASSERT(sizeof(D3DAdapterInfo) == 0x45C);

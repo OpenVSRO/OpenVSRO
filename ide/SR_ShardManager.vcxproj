@@ -1,57 +1,42 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- SR_ShardManager (40-ContentsServers): "build.cmd shard" of the repository (targets.py), driven from the IDE.
      ConfigurationType "Makefile" means the IDE never compiles anything itself - it runs
-     build.cmd, which puts the portable VC++ 2005 SP1 toolchain on PATH first.
+     build.cmd, which puts the Visual Studio 2026 (v145) toolchain on PATH first.
      Written by tools\gen_ide_projects.py; run it again after adding or removing files. -->
-<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-    <ProjectConfiguration Include="Release|Win32">
+    <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Debug|Win32">
-      <Configuration>Debug</Configuration>
-      <Platform>Win32</Platform>
+      <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
     <ProjectGuid>{78F81D8A-B9EF-5237-AB97-D5D2C8644F3B}</ProjectGuid>
     <ProjectName>SR_ShardManager</ProjectName>
     <Keyword>MakeFileProj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="PropertySheets">
     <Import Project="OpenVSRO.props" />
   </ImportGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
     <NMakeBuildCommandLine>$(OpenVsroBuild) shard</NMakeBuildCommandLine>
     <NMakeReBuildCommandLine>$(OpenVsroBuild) clean shard</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\SR_ShardManager.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl;$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\bin\SR_ShardManager.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>
-    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
-    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>$(OpenVsroBuild) FAST=1 shard</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>$(OpenVsroBuild) FAST=1 clean shard</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>$(OpenVsroBuild) FAST=1 clean</NMakeCleanCommandLine>
-    <NMakeOutput>$(RepoRoot)build\fast\bin\SR_ShardManager.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);JMX_FRAMEWORK_2011;JMX_FRAMEWORK_2011_01;JMX_FRAMEWORK_2011_08;SERVER_MODULE_NAME=&quot;SR_ShardManager&quot;;SERVER_CONFIG_MODULE_NAME=&quot;SR_ShardManager&quot;;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
-    <LocalDebuggerCommand>$(RepoRoot)build\fast\bin\SR_ShardManager.exe</LocalDebuggerCommand>
-    <LocalDebuggerWorkingDirectory>$(RepoRoot)build\fast\bin</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
   <ItemGroup>
@@ -93,6 +78,7 @@
     <ClCompile Include="..\SilkroadOnline\Server\SR_ShardManager\OverlappedJobMgr.cpp" />
     <ClCompile Include="..\SilkroadOnline\Server\SR_ShardManager\PackedDateTime.cpp" />
     <ClCompile Include="..\SilkroadOnline\Server\SR_ShardManager\PartyManager.cpp" />
+    <ClCompile Include="..\SilkroadOnline\Server\SR_ShardManager\Pch.cpp" />
     <ClCompile Include="..\SilkroadOnline\Server\SR_ShardManager\ServerEvent.cpp" />
     <ClCompile Include="..\SilkroadOnline\Server\SR_ShardManager\ServerEventMgr.cpp" />
     <ClCompile Include="..\SilkroadOnline\Server\SR_ShardManager\ServerEventProcessing.cpp" />
@@ -147,6 +133,7 @@
     <ClInclude Include="..\SilkroadOnline\Server\SR_ShardManager\OverlappedJobMgr.h" />
     <ClInclude Include="..\SilkroadOnline\Server\SR_ShardManager\PackedDateTime.h" />
     <ClInclude Include="..\SilkroadOnline\Server\SR_ShardManager\PartyManager.h" />
+    <ClInclude Include="..\SilkroadOnline\Server\SR_ShardManager\Pch.h" />
     <ClInclude Include="..\SilkroadOnline\Server\SR_ShardManager\ServerEvent.h" />
     <ClInclude Include="..\SilkroadOnline\Server\SR_ShardManager\ServerEventMgr.h" />
     <ClInclude Include="..\SilkroadOnline\Server\SR_ShardManager\ShardData.h" />

@@ -26,7 +26,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifextquickslotoption.txt";
+    const char* const s_szCIFExtQuickSlotOptionLayout = "resinfo\\ifextquickslotoption.txt";
 
     const int CONTROL_TRANSPARENT   = 25;   // check boxes
     const int CONTROL_SLOTS_LOCKED  = 26;
@@ -72,9 +72,9 @@ void* CIFExtQuickSlotOption::GetClassMetadataAddress()
 }
 
 // slot 1 (0x65F910): the dword at record+0x0C (0xEE9A54).
-int CIFExtQuickSlotOption::GetClassMetadataValue()
+INT_PTR CIFExtQuickSlotOption::GetClassMetadataValue()
 {
-    return (int)g_CIFExtQuickSlotOptionRuntimeClass.pParent;
+    return (INT_PTR)g_CIFExtQuickSlotOptionRuntimeClass.pParent;
 }
 
 // slot 3 (0x65F780)
@@ -87,7 +87,7 @@ void* CIFExtQuickSlotOption::GetSharedDispatchMetadata()
 char CIFExtQuickSlotOption::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFExtQuickSlotOptionLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

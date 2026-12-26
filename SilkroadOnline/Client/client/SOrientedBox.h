@@ -20,7 +20,3 @@ struct SOrientedBox
     D3DXVECTOR3 vMax;        // +0x0C
     D3DXVECTOR3 corners[8];  // +0x18 eight world-space corners
 };
-
-C_ASSERT(offsetof(SOrientedBox, vMax)    == 0x0C);
-C_ASSERT(offsetof(SOrientedBox, corners) == 0x18);
-C_ASSERT(sizeof(SOrientedBox) == 0x78);

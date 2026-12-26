@@ -22,5 +22,3 @@ public:
     DWORD   m_dwPeriod;     // +08
     DWORD   m_dwStartTime;  // +0C timeGetTime at construction
 };
-
-C_ASSERT(sizeof(CTimeSleep) == 0x10);

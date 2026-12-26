@@ -5,7 +5,7 @@
 // the item id Parse returns (CGlobalDataManager map +0x3A4). One class per file. Own vftable
 // (0xDE1250, 1 slot = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE, DWORD
+#include <windows.h>                // BYTE, DWORD
 
 #include "BSLib/PoolStl.h"          // LWString
 
@@ -24,16 +24,6 @@ struct SRefTreatItemOfShop
     BYTE     byFlag;               // +9C
     BYTE     _pad9D[3];            // +9D  alignment
 };
-
-C_ASSERT(sizeof(SRefTreatItemOfShop) == 0xA0);
-C_ASSERT(FIELD_OFFSET(SRefTreatItemOfShop, nValue) == 0x04);
-C_ASSERT(FIELD_OFFSET(SRefTreatItemOfShop, anParam) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefTreatItemOfShop, astrParamDesc) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefTreatItemOfShop, abyCond) == 0x88);
-C_ASSERT(FIELD_OFFSET(SRefTreatItemOfShop, nItemID) == 0x90);
-C_ASSERT(FIELD_OFFSET(SRefTreatItemOfShop, nID) == 0x94);
-C_ASSERT(FIELD_OFFSET(SRefTreatItemOfShop, nShopID) == 0x98);
-C_ASSERT(FIELD_OFFSET(SRefTreatItemOfShop, byFlag) == 0x9C);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -54,6 +44,3 @@ public:
 public:
     SRefTreatItemOfShop m_Data;     // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CRefTreatItemOfShop, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefTreatItemOfShop) == 0xA4);

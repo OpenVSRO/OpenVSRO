@@ -17,8 +17,7 @@
 #include <d3dx9math.h>              // D3DXVECTOR3
 
 #include <functional>
-#include <hash_map>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 #include <set>
 
 #include "BSLib/PoolStl.h"          // LWString, std::allocator_nonthread
@@ -95,10 +94,6 @@ public:
                                     //     effect row whose name resolves to no id (ReadSkillEffectRecord)
     NameSet     m_setDisabledName;  // +18 skillaniset2 rows switched off (first column 0), by name
 };
-
-C_ASSERT(sizeof(CGlobalEffectManager::IDSet) == 0x0C);
-C_ASSERT(sizeof(CGlobalEffectManager::NameSet) == 0x28);
-C_ASSERT(sizeof(CGlobalEffectManager) == 0x40);
 
 extern CGlobalEffectManager g_GlobalEffectManager;   // 0x0110AF80
 

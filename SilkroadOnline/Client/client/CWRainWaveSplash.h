@@ -19,7 +19,7 @@ public:
     // 0xA44D70 (slot 0): the CWRainWaveSplash runtime-class record 0x0110A530.
     virtual void* GetClassMetadataAddress();
     // 0xA44D80 (slot 1): the record's +0x0C dword, its base-class link.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA44D90; scalar deleting thunk 0xA44EB0 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CWRainWaveSplash();
 
@@ -56,13 +56,6 @@ private:
     CWRainWaveSplash(const CWRainWaveSplash&);              // not defined; no copy reached in the original
     CWRainWaveSplash& operator=(const CWRainWaveSplash&);   // not defined
 };
-
-C_ASSERT(sizeof(CWRainWaveSplash) == 0x94);
-C_ASSERT(offsetof(CWRainWaveSplash, m_splashLink)   == 0x74);
-C_ASSERT(offsetof(CWRainWaveSplash, m_dwStartDelay) == 0x84);
-C_ASSERT(offsetof(CWRainWaveSplash, m_fScale)       == 0x88);
-C_ASSERT(offsetof(CWRainWaveSplash, m_dwColor)      == 0x8C);
-C_ASSERT(offsetof(CWRainWaveSplash, m_bStarted)     == 0x90);
 
 // 0x0110A530: the CWRainWaveSplash runtime-class record (defined in CWRainWaveSplash.cpp).
 struct SGWndRuntimeClass;

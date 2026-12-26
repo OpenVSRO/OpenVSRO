@@ -7,7 +7,7 @@ static const int SECONDS_PER_DAY = 86400;
 static const int SECONDS_PER_WEEK = 604800;
 
 // The rules build all dates with the component constructor of CDateTime and let it normalise
-// overflowing days, months and minutes (JMX_FRAMEWORK_2011_08 build of TimeSpan.cpp).
+// overflowing days, months and minutes (TimeSpan.cpp).
 
 static CDateTime NextDay(CDateTime& d)
 {

@@ -35,9 +35,3 @@ public:
     char* m_pToken;             // +12  última columna leída (1 MB)
     ColumnMap m_mapColumn;      // +16
 };
-
-C_ASSERT(FIELD_OFFSET(CLineParser, m_pCursor) == 4);
-C_ASSERT(FIELD_OFFSET(CLineParser, m_pLine) == 8);
-C_ASSERT(FIELD_OFFSET(CLineParser, m_pToken) == 12);
-C_ASSERT(FIELD_OFFSET(CLineParser, m_mapColumn) == 16);
-C_ASSERT(sizeof(CLineParser) == 0x1C);

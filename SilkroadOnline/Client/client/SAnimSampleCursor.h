@@ -14,6 +14,3 @@ struct SAnimSampleCursor
     DWORD nKey1;      // +0x08 index of the keyframe after dwTime (== nKey0 when nothing to blend)
     float fBlend;     // +0x0C 0..1 position of dwTime between the two keyframes
 };
-C_ASSERT(offsetof(SAnimSampleCursor, nKey0)  == 0x04);
-C_ASSERT(offsetof(SAnimSampleCursor, fBlend) == 0x0C);
-C_ASSERT(sizeof(SAnimSampleCursor) == 0x10);

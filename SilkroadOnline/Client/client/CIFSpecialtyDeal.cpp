@@ -51,8 +51,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifspecialtydeal.txt";
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFSpecialtyDeal.cpp";
+    const char* const s_szCIFSpecialtyDealLayout     = "resinfo\\ifspecialtydeal.txt";
+    const char* const s_szCIFSpecialtyDealSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFSpecialtyDeal.cpp";
     const char* const s_szMsgType    = "msg_type";
     // byte_DB59C0 (CP949: "waited too long..").
     const char s_szTimeoutLog[]      = "\xb3\xca\xb9\xab \xbf\xc0\xb7\xa1 \xb1\xe2\xb4\xd9\xb7\xc8\xc0\xdd\xbe\xee..";
@@ -179,9 +179,9 @@ void* CIFSpecialtyDeal::GetClassMetadataAddress()
 }
 
 // slot 1 (0x74E3F0): the dword at record+0x0C (0xEEBAC0).
-int CIFSpecialtyDeal::GetClassMetadataValue()
+INT_PTR CIFSpecialtyDeal::GetClassMetadataValue()
 {
-    return (int)g_CIFSpecialtyDealRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSpecialtyDealRuntimeClass.pParent;
 }
 
 // slot 3 (0x74E030)
@@ -203,7 +203,7 @@ void CIFSpecialtyDeal::OnTimer(DWORD dwTimerId)
 char CIFSpecialtyDeal::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSpecialtyDealLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }
@@ -286,7 +286,7 @@ int CIFSpecialtyDeal::CalculateTradeScale(unsigned __int64 n64Total)
 int CIFSpecialtyDeal::OnMessageBoxResult(DWORD dwBoxId, int nResult)
 {
     if ( m_dwSimpleMsgBoxId != dwBoxId
-         && !BSAssertDialog(919, s_szSourceFile, "m_dwSimpleMsgBoxID == wParam") )
+         && !BSAssertDialog(919, s_szCIFSpecialtyDealSourceFile, "m_dwSimpleMsgBoxID == wParam") )
         __debugbreak();
     CIFMessageBox* pBox = static_cast<CIFMessageBox*>(g_pCGInterface->GetSimpleMsgBox(dwBoxId));
     if ( pBox->GetParam(s_szMsgType) != MSG_TYPE_PROGRESS || nResult )
@@ -607,10 +607,10 @@ void CIFSpecialtyDeal::AddDealCount(int nAdded)
 {
     CIFStoreForPackage* pStore = static_cast<CIFStoreForPackage*>(InterfaceWindow(WND_SPECIALTY_STORE));
     if ( (!IsVisible() || m_bDealing != 1)
-         && !BSAssertDialog(397, s_szSourceFile, "IsShowGWnd() && m_bDealing == true") )
+         && !BSAssertDialog(397, s_szCIFSpecialtyDealSourceFile, "IsShowGWnd() && m_bDealing == true") )
         __debugbreak();
     if ( m_nCount < m_nDealt + nAdded
-         && !BSAssertDialog(399, s_szSourceFile, "( %d >= 0 ) && ( %d >= %d+%d )", nAdded) )
+         && !BSAssertDialog(399, s_szCIFSpecialtyDealSourceFile, "( %d >= 0 ) && ( %d >= %d+%d )", nAdded) )
         __debugbreak();
     m_nDealt += nAdded;
     if ( m_nCount == m_nDealt )

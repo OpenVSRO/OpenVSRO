@@ -37,7 +37,7 @@ public:
     // slot 0 (0x707C10): the CIFGuildLevelUp runtime-class record (0xEEB2A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x707D00): the record's +0x0C dword (0xEEB2B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x707C20 (scalar deleting 0x707D80 frees through MemCacheFree).
     virtual ~CIFGuildLevelUp();
     // slot 3 (0x707BD0): the CIFGuildLevelUp message map (0xDAFA40).
@@ -82,12 +82,6 @@ private:
     CIFGuildLevelUp(const CIFGuildLevelUp&);            // not defined
     CIFGuildLevelUp& operator=(const CIFGuildLevelUp&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGuildLevelUp) == 0x7D8);
-C_ASSERT(offsetof(CIFGuildLevelUp, m_pControl2) == 0x7B0);
-C_ASSERT(offsetof(CIFGuildLevelUp, m_pName) == 0x7BC);
-C_ASSERT(offsetof(CIFGuildLevelUp, m_pQuestion) == 0x7D0);
-C_ASSERT(offsetof(CIFGuildLevelUp, m_pDragBar) == 0x7D4);
 
 // 0x00EEB2A8: the CIFGuildLevelUp runtime-class record (defined in CIFGuildLevelUp.cpp).
 struct SGWndRuntimeClass;

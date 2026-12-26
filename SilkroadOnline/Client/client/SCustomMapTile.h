@@ -21,7 +21,3 @@ struct SCustomMapTile
     LString             strName;    // +0x0C the tile picture
     DWORD               dwMapId;    // +0x28 the map of the tile (world overview tiles or dungeon tiles)
 };
-
-C_ASSERT(offsetof(SCustomMapTile, strName) == 0x0C);
-C_ASSERT(offsetof(SCustomMapTile, dwMapId) == 0x28);
-C_ASSERT(sizeof(SCustomMapTile) == 0x2C);

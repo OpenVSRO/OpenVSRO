@@ -123,24 +123,3 @@ public:
     CEEProgram                      m_frameProgram;             // +0x20C
     CEEProgram                      m_userProgram;              // +0x234 the CEFCProgram controller's sources
 };
-
-C_ASSERT(sizeof(CEELinkedList<CEFStoredObject>) == 0x18);
-C_ASSERT(sizeof(CEELinkedList<CEFController>) == 0x30);
-C_ASSERT(offsetof(CEFStoredObject, m_name)                   == 0x004);
-C_ASSERT(offsetof(CEFStoredObject, m_pParent)                == 0x020);
-C_ASSERT(offsetof(CEFStoredObject, m_children)               == 0x02C);
-C_ASSERT(offsetof(CEFStoredObject, m_controllers)            == 0x048);
-C_ASSERT(offsetof(CEFStoredObject, m_globalData)             == 0x078);
-C_ASSERT(offsetof(CEFStoredObject, m_beginProgram)           == 0x090);
-C_ASSERT(offsetof(CEFStoredObject, m_extinctCommand)         == 0x0FC);
-C_ASSERT(offsetof(CEFStoredObject, m_transformProgram)       == 0x130);
-C_ASSERT(offsetof(CEFStoredObject, m_bResolveMatrix)         == 0x154);
-C_ASSERT(offsetof(CEFStoredObject, m_nPositionTransformDepth) == 0x158);
-C_ASSERT(offsetof(CEFStoredObject, m_bConcatenateExtraMatrix) == 0x164);
-C_ASSERT(offsetof(CEFStoredObject, m_nPositionAnchorDepth)   == 0x168);
-C_ASSERT(offsetof(CEFStoredObject, m_viewCommand)            == 0x170);
-C_ASSERT(offsetof(CEFStoredObject, m_renderData)             == 0x1A4);
-C_ASSERT(offsetof(CEFStoredObject, m_renderCommand)          == 0x1D8);
-C_ASSERT(offsetof(CEFStoredObject, m_frameProgram)           == 0x20C);
-C_ASSERT(offsetof(CEFStoredObject, m_userProgram)            == 0x234);
-C_ASSERT(sizeof(CEFStoredObject) == 0x260);

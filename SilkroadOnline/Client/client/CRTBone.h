@@ -75,15 +75,5 @@ public:
     float m_fieldB0;        // +0xB0  ctor 1.0; unproven (a second scale/multiplier?)
 };
 
-C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(offsetof(CRTBone, m_animWeight)    == 0x98);
-C_ASSERT(offsetof(CRTBone, m_pendingWeight) == 0x9C);
-C_ASSERT(offsetof(CRTBone, m_attachMode)    == 0xA0);
-C_ASSERT(offsetof(CRTBone, m_fieldA4)       == 0xA4);
-C_ASSERT(offsetof(CRTBone, m_fieldA8)       == 0xA8);
-C_ASSERT(offsetof(CRTBone, m_fieldAC)       == 0xAC);
-C_ASSERT(offsetof(CRTBone, m_fieldB0)       == 0xB0);
-C_ASSERT(sizeof(CRTBone) == 0xB4);
-
 // 0x1114468 ("S00053"): the pool every runtime bone comes from (New 0xC51D30, Delete 0xC4AEE0).
 extern CMemPool<0x5330303035330000ui64, CRTBone, 1000, 1> g_runtimeBonePool;

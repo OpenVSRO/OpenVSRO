@@ -16,7 +16,7 @@
 #include "Common/Framework/ClientProcessBase.h"
 
 template <class TData, class TShared>
-BYTE CClientNetBase<TData, TShared>::Start(DWORD dwStartMode, DWORD dwTaskParam, BYTE byLocale,
+BYTE CClientNetBase<TData, TShared>::Start(DWORD dwStartMode, DWORD_PTR dwTaskParam, BYTE byLocale,
                                            const char* pszClientName, DWORD dwVersion,
                                            const GatewayAddrMap* pGateways, BYTE* pbyGatewayID,
                                            WORD wPort, const char* pszClientPath, DWORD,
@@ -52,7 +52,7 @@ BYTE CClientNetBase<TData, TShared>::Start(DWORD dwStartMode, DWORD dwTaskParam,
         }
         if (!g_pBSNet->RegisterProactor(g_dwClientTaskID, NULL,
                                         &CClientProcess::classCClientProcess,
-                                        (void*)(DWORD_PTR)dwTaskParam))
+                                        (void*)dwTaskParam))
         {
             Shutdown();
             g_pClientNetData->m_bConnecting = 0;
@@ -253,7 +253,7 @@ int CClientNetBase<TData, TShared>::SendMsg(CMsg* pMsg)
 }
 
 template <class TData, class TShared>
-CQueMT9x<CMsg*>* CClientNetBase<TData, TShared>::GetRecvQueue()
+CQueMT<CMsg*>* CClientNetBase<TData, TShared>::GetRecvQueue()
 {
     return &g_pClientNetData->m_RecvQueue;
 }

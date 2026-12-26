@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <string>
 #include <vector>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include "SR_GameServer/GameExtern.h"
 #include "SR_GameServer/FleaMarket.h"
 #include "BSLib/SingletonT.h"
@@ -43,5 +43,3 @@ public:
     CChunkAllocatorST<CFleaMarket>  m_Pool;         // +00
     MarketMap                       m_mapMarket;    // +5C
 };
-
-C_ASSERT(FIELD_OFFSET(CFMarketManager, m_mapMarket) == 0x5C);

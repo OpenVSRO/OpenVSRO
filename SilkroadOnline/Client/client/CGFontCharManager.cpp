@@ -15,7 +15,7 @@ SNGFontVertex g_aGFontQuad_EEDDA8[4];   // 0x00EEDDA8
 
 namespace
 {
-    const char kSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\GFontChar.cpp";
+    const char kCGFontCharManagerSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\GFontChar.cpp";
 
     // The pitch of the 16-bit alpha scratch rows, in WORDs.
     const int kScratchPitch = 128;
@@ -213,14 +213,14 @@ bool CGFontCharManager::RenderGlyphToTexture(const DWORD* pKey, SGFontChar** ppG
     rcSlot.right = pGlyph->tex.GetSlotWidth();   // as in the original (a width, not a right)
     rcSlot.bottom = pGlyph->tex.GetSlotY() + pGlyph->tex.GetSlotHeight();
     if ( !pGlyph->tex.GetTexture()
-         && !BSAssertDialog(235, kSourceFile, "CGFontCharManager Error - GetTexture() == NULL : %d", wChar) )
+         && !BSAssertDialog(235, kCGFontCharManagerSourceFile, "CGFontCharManager Error - GetTexture() == NULL : %d", wChar) )
         __debugbreak();
 
     IDirect3DTexture9* pTexture = static_cast<IDirect3DTexture9*>(pGlyph->tex.GetTexture());
     D3DLOCKED_RECT locked;
     if ( pTexture->LockRect(0, &locked, &rcSlot, 0) )
     {
-        if ( !BSAssertDialog(241, kSourceFile, "CGFontCharManager Error - LockRect : %d, (%d,%d)-(%d,%d)", wChar,
+        if ( !BSAssertDialog(241, kCGFontCharManagerSourceFile, "CGFontCharManager Error - LockRect : %d, (%d,%d)-(%d,%d)", wChar,
                              rcSlot.left, rcSlot.top, rcSlot.right, rcSlot.bottom) )
             __debugbreak();
         ReleaseTexDescRegion(&pGlyph->tex);

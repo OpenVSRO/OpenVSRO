@@ -15,7 +15,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifquickstatewnd.txt";
+    const char* const s_szCIFQuickStateWndLayout = "resinfo\\ifquickstatewnd.txt";
 }
 
 // 0x55E280
@@ -55,9 +55,9 @@ void* CIFQuickStateWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x55E340): the dword at record+0x0C.
-int CIFQuickStateWnd::GetClassMetadataValue()
+INT_PTR CIFQuickStateWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFQuickStateWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuickStateWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x55E270)
@@ -69,7 +69,7 @@ void* CIFQuickStateWnd::GetSharedDispatchMetadata()
 // slot 10 (0x55E3E0)
 char CIFQuickStateWnd::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFQuickStateWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pHpGauge = static_cast<CIFGauge*>(m_resource.FindValueByKey(CONTROL_HP_GAUGE, true));
     m_pMpGauge = static_cast<CIFGauge*>(m_resource.FindValueByKey(CONTROL_MP_GAUGE, true));

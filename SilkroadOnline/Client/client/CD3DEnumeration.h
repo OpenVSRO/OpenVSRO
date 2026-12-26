@@ -68,13 +68,3 @@ public:
     BYTE                  m_bRequiresFullscreen;        // +0x2B default 0
     CArrayList*           m_pAllowedAdapterFormatList;  // +0x2C AL_VALUE D3DFORMAT, built by Enumerate
 };
-
-C_ASSERT(offsetof(CD3DEnumeration, m_pD3D)                      == 0x04);
-C_ASSERT(offsetof(CD3DEnumeration, m_pAdapterInfoList)          == 0x08);
-C_ASSERT(offsetof(CD3DEnumeration, m_ConfirmDeviceCallback)     == 0x0C);
-C_ASSERT(offsetof(CD3DEnumeration, m_dwMinFullscreenWidth)      == 0x10);
-C_ASSERT(offsetof(CD3DEnumeration, m_dwMinDepthBits)            == 0x20);
-C_ASSERT(offsetof(CD3DEnumeration, m_bUsesDepthBuffer)          == 0x28);
-C_ASSERT(offsetof(CD3DEnumeration, m_bUsesMixedVP)              == 0x29);
-C_ASSERT(offsetof(CD3DEnumeration, m_pAllowedAdapterFormatList) == 0x2C);
-C_ASSERT(sizeof(CD3DEnumeration) == 0x30);

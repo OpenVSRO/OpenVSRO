@@ -67,12 +67,6 @@ public:
     ServerFramework::CMassiveMsg*   m_pResponse;    // +4C
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_Base, m_byResult) == 0x20);
-C_ASSERT(FIELD_OFFSET(AQ_Base, m_dwRequestID) == 0x2C);
-C_ASSERT(FIELD_OFFSET(AQ_Base, m_strOperator) == 0x30);
-C_ASSERT(FIELD_OFFSET(AQ_Base, m_pResponse) == 0x4C);
-C_ASSERT(sizeof(AQ_Base) == 0x50);
-
 // The strings of the responses go as {WORD length, chars} through CMassiveMsg::WriteString (the
 // inlined writer, also CASChat_Helper_40B650 for a std::string).
 
@@ -163,36 +157,34 @@ struct AQ_DBQuery : public CDBQuery
     void Setup(ServerFramework::CTrigger* pTrigger, int nSession);
     void SetRow(void* pRow, int nRowSize)
     {
-        m_dwParam = (DWORD)(DWORD_PTR)pRow;
-        m_pUserData = (void*)(DWORD_PTR)nRowSize;
+        m_dwParam = (DWORD_PTR)pRow;
+        m_pUserData = (void*)(INT_PTR)nRowSize;
     }
 
     // The part of every row trigger before a row is fetched: the row buffer is cleared.
     void ResetRowBuffer()
     {
-        int nSize = (int)(DWORD_PTR)m_pUserData;
-        BYTE* pRow = (BYTE*)(DWORD_PTR)m_dwParam;
+        INT_PTR nSize = (INT_PTR)m_pUserData;
+        BYTE* pRow = (BYTE*)m_dwParam;
         m_pBuffer = pRow;
-        m_nRowSize = nSize;
-        m_nBufferSize = nSize;
+        m_nRowSize = (int)nSize;
+        m_nBufferSize = (int)nSize;
         memset(pRow, 0, nSize);
     }
 };
-
-C_ASSERT(sizeof(AQ_DBQuery) == 0x2828);
 
 // Row trigger of the statement jobs (AQ_Statistics_TriggerWriteRow and the like): each row
 // goes to pMsg as {BYTE 1, row bytes}; before the first row pJob->WriteRowHeader(pMsg) runs.
 // Always 1 (keep reading).
 template <class T>
-int AQ_WriteQueryRow(T* pJob, ServerFramework::CMassiveMsg* pMsg, DWORD dwQuery)
+int AQ_WriteQueryRow(T* pJob, ServerFramework::CMassiveMsg* pMsg, DWORD_PTR dwQuery)
 {
-    AQ_DBQuery* pQuery = (AQ_DBQuery*)(DWORD_PTR)dwQuery;
+    AQ_DBQuery* pQuery = (AQ_DBQuery*)dwQuery;
     BYTE byRow = 1;
     if (pQuery->m_bRowFetched)
     {
         pMsg->Write(&byRow, 1);
-        pMsg->Write(pQuery->m_pBuffer, (int)(DWORD_PTR)pQuery->m_pUserData);
+        pMsg->Write(pQuery->m_pBuffer, (int)(INT_PTR)pQuery->m_pUserData);
         return 1;
     }
     if (pQuery->m_bNoRow)

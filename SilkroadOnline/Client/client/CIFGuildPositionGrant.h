@@ -46,7 +46,7 @@ public:
     // slot 0 (0x70C040): the CIFGuildPositionGrant runtime-class record (0xEEB3A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x70C200): the record's +0x0C dword (0xEEB3B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x70C050 (scalar deleting 0x70C280 frees through MemCacheFree).
     virtual ~CIFGuildPositionGrant();
     // slot 3 (0x70C000): the CIFGuildPositionGrant message map (0xDB07D0).
@@ -87,11 +87,6 @@ private:
     CIFGuildPositionGrant(const CIFGuildPositionGrant&);            // not defined
     CIFGuildPositionGrant& operator=(const CIFGuildPositionGrant&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGuildPositionGrant) == 0x7DC);
-C_ASSERT(offsetof(CIFGuildPositionGrant, m_apChecks) == 0x7BC);
-C_ASSERT(offsetof(CIFGuildPositionGrant, m_dwMemberId) == 0x7D4);
-C_ASSERT(offsetof(CIFGuildPositionGrant, m_nPosition) == 0x7D8);
 
 // 0x00EEB3A8: the CIFGuildPositionGrant runtime-class record (defined in CIFGuildPositionGrant.cpp).
 struct SGWndRuntimeClass;

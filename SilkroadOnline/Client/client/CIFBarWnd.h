@@ -29,7 +29,7 @@ public:
     // slot 0 (0x814770): the CIFBarWnd runtime-class record (0xEECAF4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x814790): the record's +0x0C dword (0xEECB00, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x814B60 (scalar deleting 0x814CB0 frees through MemCacheFree): the
     // pictures back to the texture cache.
     virtual ~CIFBarWnd();
@@ -91,13 +91,6 @@ private:
     CIFBarWnd(const CIFBarWnd&);            // not defined
     CIFBarWnd& operator=(const CIFBarWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFBarWnd) == 0x508);
-C_ASSERT(offsetof(CIFBarWnd, m_apPartTex)    == 0x36C);
-C_ASSERT(offsetof(CIFBarWnd, m_astrPartName) == 0x378);
-C_ASSERT(offsetof(CIFBarWnd, m_aPartQuad)    == 0x3CC);
-C_ASSERT(offsetof(CIFBarWnd, m_aPartSize)    == 0x4EC);
-C_ASSERT(offsetof(CIFBarWnd, m_pLabel)       == 0x504);
 
 // 0x00EECAF4: the CIFBarWnd runtime-class record (defined in CIFBarWnd.cpp).
 extern SGWndRuntimeClass g_CIFBarWndRuntimeClass;

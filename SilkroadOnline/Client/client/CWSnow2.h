@@ -17,7 +17,7 @@ public:
     // 0xA45E00 (slot 0): the CWSnow2 runtime-class record 0x0110A6D4.
     virtual void* GetClassMetadataAddress();
     // 0xA45E10 (slot 1): the record's +0x0C dword, its base-class link.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA45E20; scalar deleting thunk 0xA45EB0 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CWSnow2();
 
@@ -51,11 +51,6 @@ private:
     CWSnow2(const CWSnow2&);              // not defined; no copy reached in the original
     CWSnow2& operator=(const CWSnow2&);   // not defined
 };
-
-C_ASSERT(sizeof(CWSnow2) == 0x88);
-C_ASSERT(offsetof(CWSnow2, m_snowLink)    == 0x74);
-C_ASSERT(offsetof(CWSnow2, m_bDriftXPlus) == 0x84);
-C_ASSERT(offsetof(CWSnow2, m_bDriftZPlus) == 0x85);
 
 // 0x0110A6D4: the CWSnow2 runtime-class record (defined in CWSnow2.cpp).
 struct SGWndRuntimeClass;

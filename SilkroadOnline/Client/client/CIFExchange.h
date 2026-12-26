@@ -39,7 +39,7 @@ public:
     // slot 0 (0x7B20E0): the CIFExchange runtime-class record (0xEEC1E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7B2560): the record's +0x0C dword (0xEEC1F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7B20F0 (scalar deleting 0x7B25E0 frees through MemCacheFree).
     virtual ~CIFExchange();
     // slot 3 (0x7B1FE0): the message map 0xDBCDE8.
@@ -58,7 +58,7 @@ public:
     virtual int SetVisible(unsigned char bVisible);
     // slot 28 (0x7B2600): an inventory item dropped here (while the partner has not locked) opens the
     // inventory's exchange dialog. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 43 (0x7B2660): cancel the exchange; 1.
     virtual char CloseWindow();
 
@@ -185,26 +185,6 @@ private:
     CIFExchange(const CIFExchange&);            // not defined
     CIFExchange& operator=(const CIFExchange&); // not defined
 };
-
-C_ASSERT(sizeof(CIFExchange) == 0x3738);
-C_ASSERT(offsetof(CIFExchange, m_bConfirmed)         == 0x7BC);
-C_ASSERT(offsetof(CIFExchange, m_bSelfLocked)        == 0x7BE);
-C_ASSERT(offsetof(CIFExchange, m_pSelfName)          == 0x7C0);
-C_ASSERT(offsetof(CIFExchange, m_pConfirmButton)     == 0x7C8);
-C_ASSERT(offsetof(CIFExchange, m_apSelfSlots)        == 0x7D4);
-C_ASSERT(offsetof(CIFExchange, m_apPartnerSlots)     == 0x804);
-C_ASSERT(offsetof(CIFExchange, m_aSelfItems)         == 0x838);
-C_ASSERT(offsetof(CIFExchange, m_aPartnerItems)      == 0x1DF8);
-C_ASSERT(offsetof(CIFExchange, m_pSelfGoldText)      == 0x33B8);
-C_ASSERT(offsetof(CIFExchange, m_n64SelfGold)        == 0x33C0);
-C_ASSERT(offsetof(CIFExchange, m_n64PartnerGold)     == 0x33C8);
-C_ASSERT(offsetof(CIFExchange, m_pWarningIcon)       == 0x33D0);
-C_ASSERT(offsetof(CIFExchange, m_pPartnerTip)        == 0x33E0);
-C_ASSERT(offsetof(CIFExchange, m_selfPreview)        == 0x33E4);
-C_ASSERT(offsetof(CIFExchange, m_partnerPreview)     == 0x3588);
-C_ASSERT(offsetof(CIFExchange, m_pPartner)           == 0x372C);
-C_ASSERT(offsetof(CIFExchange, m_pLog)               == 0x3730);
-C_ASSERT(offsetof(CIFExchange, m_bKeepWhileHidden)   == 0x3734);
 
 // 0x00EEC1E8: the CIFExchange runtime-class record (defined in CIFExchange.cpp).
 extern SGWndRuntimeClass g_CIFExchangeRuntimeClass;

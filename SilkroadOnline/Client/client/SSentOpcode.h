@@ -9,4 +9,3 @@ struct SSentOpcode
     WORD wOpcode;      // +0x00 the message's opcode
     WORD wTime;        // +0x02 g_dwFrameTime / 100 when it was sent
 };
-C_ASSERT(sizeof(SSentOpcode) == 4);

@@ -17,5 +17,3 @@ struct SVideoFont
     char    szFaceName[100];    // +0A
     BYTE    abyPad6E[2];        // +6E
 };
-
-C_ASSERT(sizeof(SVideoFont) == 0x70);

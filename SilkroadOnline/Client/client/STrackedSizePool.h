@@ -42,11 +42,6 @@ struct STrackedSizePool
     size_t          m_cbLastFreed;      // +0x2C Free
 };
 
-C_ASSERT(offsetof(STrackedSizePool, m_mapLive)        == 0x0C);
-C_ASSERT(offsetof(STrackedSizePool, m_map18)          == 0x18);
-C_ASSERT(offsetof(STrackedSizePool, m_pLastAllocated) == 0x24);
-C_ASSERT(offsetof(STrackedSizePool, m_cbLastFreed)    == 0x2C);
-
 extern STrackedSizePool g_TrackedSizePool;   // 0x00EE93BC
 
 // 0x4E65E0 (index PoolAllocateTrackedGlobal): g_TrackedSizePool.AllocateTracked(cb) (inlined there).

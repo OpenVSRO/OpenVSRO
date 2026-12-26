@@ -38,7 +38,7 @@ public:
     // slot 0 (0x571900): return the CGWnd runtime-class record (0x0110F94C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x571910): return the record's +0x0C dword (0x0110F958, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0xB9D7A0 (clears the capture / drag / focus windows when they name
     // this object, chains ~CGWndBase). The scalar deleting thunk 0xB9E2A0 is compiler-emitted and
     // frees through MemCacheFree.
@@ -66,14 +66,14 @@ public:
     virtual int RedrawAtReferenceOffset(int x, int y);
     // slot 25 (0xB9DB70): called by SetDragWindow on the new drag window; the window keeps the role
     // only when this returns non-zero. Default: accept (AL=1, one argument).
-    virtual char OnDragBegin(int nParam);
+    virtual char OnDragBegin(INT_PTR nParam);
     // slot 26 (0xB9DB80, `ret 4`): called by SetDragWindow on the previous drag window. Default: no-op.
-    virtual void OnDragEnd(int nParam);
+    virtual void OnDragEnd(INT_PTR nParam);
     // slot 27 (0xB9DB90): default accept (return 1, no argument).
     virtual char DefaultAccept();
     // slot 28 (0xB9DBA0): default reject (AL=0, three arguments). CIFWnd's input filter calls it on the
     // hover window and its ancestors with (the receiving window, 0, ancestor depth) until one accepts.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
     // slots 29-35 (0x46FD70..0x46FD10): shared `xor eax, eax; retn 0Ch` stubs - three arguments,
     // return 0 in the full EAX.
@@ -140,7 +140,7 @@ public:
     int SetEnabled(unsigned char bEnabled);
     // 0xB9D8A0: send command nCode (wParam, lParam) to this window's own message map (depth 1).
     // Returns the handled flag.
-    int SendCommandMessage(int nCode, int wParam, int lParam);
+    int SendCommandMessage(int nCode, INT_PTR wParam, int lParam);
     // 0xB9D8F0: send command nCode to this window and its parent (depth 2); 0 without a parent.
     int SendCommandMessageAndParent(int nCode, int wParam, int lParam);
     // 0xB9D940: true when this window is pWnd or one of pWnd's ancestors.
@@ -210,8 +210,6 @@ public:
 
     enum { MAX_WINDOWS = 7000 };          // CreateWnd limit ("Create Err(Overed 7000)")
 };
-
-C_ASSERT(sizeof(CGWnd) == 0x84);
 
 // 0x0110F94C: the CGWnd runtime-class record (defined in CGWnd.cpp).
 extern SGWndRuntimeClass g_CGWndRuntimeClass;

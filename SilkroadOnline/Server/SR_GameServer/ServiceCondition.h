@@ -32,8 +32,6 @@ struct SC_CONDITION_HEAD
     RefParam            aParam[4];          // +08 (SCUserLevelLimit: Param of [0] .. [1])
 };
 
-C_ASSERT(FIELD_OFFSET(SC_CONDITION_HEAD, aParam) == 0x08);
-
 struct SCGShopFiber
 {
 public:

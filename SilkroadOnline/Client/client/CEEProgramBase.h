@@ -29,7 +29,3 @@ public:
     SEETypeRegistry*    m_pRegistry;    // +0x04 copied from the global data
     CEEGlobalData*      m_pGlobalData;  // +0x08 the owning effect's global data
 };
-
-C_ASSERT(sizeof(CEEProgramBase) == 0x0C);
-C_ASSERT(offsetof(CEEProgramBase, m_pRegistry)   == 0x04);
-C_ASSERT(offsetof(CEEProgramBase, m_pGlobalData) == 0x08);

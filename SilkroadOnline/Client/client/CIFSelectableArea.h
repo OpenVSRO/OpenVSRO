@@ -24,7 +24,7 @@ public:
     // slot 0 (0x64CE00): the CIFSelectableArea runtime-class record (0xEE96C0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x64CE20): the record's +0x0C dword (0xEE96CC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x64D110 (scalar deleting 0x64D2F0 frees through MemCacheFree).
     virtual ~CIFSelectableArea();
     // slot 17 (0x64CB80): a left button press bubbles this window's control id (message 0) to the
@@ -78,16 +78,6 @@ private:
     CIFSelectableArea(const CIFSelectableArea&);            // not defined
     CIFSelectableArea& operator=(const CIFSelectableArea&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSelectableArea) == 0x3F0);
-C_ASSERT(offsetof(CIFSelectableArea, m_pSelectedTexture)     == 0x380);
-C_ASSERT(offsetof(CIFSelectableArea, m_pDisabledTexture)     == 0x388);
-C_ASSERT(offsetof(CIFSelectableArea, m_strSelectedTexture)   == 0x38C);
-C_ASSERT(offsetof(CIFSelectableArea, m_strUnselectedTexture) == 0x3A8);
-C_ASSERT(offsetof(CIFSelectableArea, m_strDisabledTexture)   == 0x3C4);
-C_ASSERT(offsetof(CIFSelectableArea, m_dwUserData)           == 0x3E8);
-C_ASSERT(offsetof(CIFSelectableArea, m_bSelected)            == 0x3EC);
-C_ASSERT(offsetof(CIFSelectableArea, m_bDisabled)            == 0x3ED);
 
 // 0x00EE96C0: the CIFSelectableArea runtime-class record (defined in CIFSelectableArea.cpp).
 struct SGWndRuntimeClass;

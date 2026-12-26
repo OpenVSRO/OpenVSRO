@@ -378,7 +378,7 @@ namespace
         { 0x3531, &CNetProcessThird::OnOpenMarketTicketTime },  // 0x89AFA0
         { 0x3532, &CNetProcessThird::OnOpenMarketTicketEnd },  // 0x89B000
     };
-    C_ASSERT(sizeof(kPacketHandlers) / sizeof(kPacketHandlers[0]) == 62);
+    static_assert(sizeof(kPacketHandlers) / sizeof(kPacketHandlers[0]) == 62, "entries of the original table");
 }
 
 // 0x8A4820
@@ -2818,4 +2818,3 @@ void CNetProcessThird::OnServerEventMission(CMsgStreamBuffer* pMsg)
         break;
     }
 }
-

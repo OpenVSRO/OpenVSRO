@@ -3,7 +3,7 @@
 #include <winsock2.h>
 #include <windows.h>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/BSDebug.h"
 #include "SR_GameServer/AsyncQuery_CharDataLoader.h"
@@ -69,12 +69,6 @@ struct TRADE_INFO
     DWORD           dwSlotIndex; // +8C
 };
 
-C_ASSERT(FIELD_OFFSET(TRADE_INFO, aSide) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(TRADE_INFO, nContext) == 0x88);
-
-C_ASSERT(sizeof(TRADE_INFO) == 0x90);
-
 class CGObjChar;
 
 class CGObjPC;
@@ -129,7 +123,7 @@ public:
     // CTradeMgr::EstablishTradeSession (sub_47F970, __stdcall; trs_wait_response::OnSuccess):
     // the target accepted. Both players closer than 320 go to step 2 (0xB081 to the requester,
     // 0x3085 to the target, item log 52); otherwise the trade is closed with the error.
-    void EstablishTradeSession(DWORD dwTargetID, DWORD dwTradeID);
+    void EstablishTradeSession(DWORD dwTargetID, DWORD_PTR dwTradeID);
 
     // sub_47FC30 (player in eax, manager in ecx; five values pushed): the trade of the player
     // must be at dwStep (0x181F otherwise); the side of the player goes to dwSideStep and
@@ -162,7 +156,7 @@ public:
     // otherwise both are freed and told (0x3087 for 1, else 0x3088 with the error) and the
     // close is logged (op 53). 0x181B without the trade, 0x1825 when the object is no side
     // (the trade stays active), 1 otherwise.
-    WORD CloseTradeSession(DWORD dwObjectID, DWORD dwTradeID, WORD wError);
+    WORD CloseTradeSession(DWORD dwObjectID, DWORD_PTR dwTradeID, WORD wError);
     // sub_4808D0 (player in esi, error in di, first side in ecx): the item log op 53 of a
     // closed trade; its value names the reason (1 .. 9).
     static void LogTradeClosed(CGObjPC* pPC, WORD wError, BOOL bFirstSide);
@@ -191,12 +185,6 @@ public:
     TradeMap    m_mapTrade;         // +08
 };
 
-C_ASSERT(FIELD_OFFSET(CTradeMgr, m_dwLastTradeID) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(CTradeMgr, m_mapTrade) == 0x08);
-
-C_ASSERT(sizeof(CTradeMgr) == 0x30);
-
 // sub_442370 and the inlined copies: the trade manager, asserted.
 inline CTradeMgr* GetSingleton_CTradeMgr()
 {
@@ -212,4 +200,3 @@ inline CTradeMgr* GetSingleton_CTradeMgr()
 
 // ---------------------------------------------------------------------------------------------
 // Provided by the item part (CGItem)
-

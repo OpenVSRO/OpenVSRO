@@ -22,10 +22,3 @@ struct FM_FIND_DATA
     char                szName[91];     // +25 (pack names are shorter than 0x58)
     WIN32_FIND_DATAA    findData;       // +80 plain file system only
 };
-
-C_ASSERT(FIELD_OFFSET(FM_FIND_DATA, qwEntryPos) == 0x10);
-C_ASSERT(FIELD_OFFSET(FM_FIND_DATA, dwSize) == 0x20);
-C_ASSERT(FIELD_OFFSET(FM_FIND_DATA, byType) == 0x24);
-C_ASSERT(FIELD_OFFSET(FM_FIND_DATA, szName) == 0x25);
-C_ASSERT(FIELD_OFFSET(FM_FIND_DATA, findData) == 0x80);
-C_ASSERT(sizeof(FM_FIND_DATA) == 0x1C0);

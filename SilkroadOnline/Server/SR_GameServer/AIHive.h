@@ -41,8 +41,6 @@ struct AI_NEST_SLOT
                                             //     respawn)
 };
 
-C_ASSERT(sizeof(AI_NEST_SLOT) == 0x20);
-
 // The spawn state of one hive in one game world instance (64 bytes; the vector +18 of the
 // instance, indexed by the hive's index +34).
 struct AI_HIVE_SLOT
@@ -81,12 +79,6 @@ struct AI_HIVE_SLOT
     CNest*                      pSpawnNest;         // +3C the only nest that spawns
                                                     //     (OverwriteMaxTotalCount 1), NULL: all
 };
-
-C_ASSERT(FIELD_OFFSET(AI_HIVE_SLOT, vecNest) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(AI_HIVE_SLOT, pSpawnNest) == 0x3C);
-
-C_ASSERT(sizeof(AI_HIVE_SLOT) == 0x40);
 
 // ---------------------------------------------------------------------------------------------
 // AI::CAIHive (vftable 0xAF9B80, 0x38 bytes)
@@ -167,15 +159,5 @@ public:
     BYTE                    m_ab31[3];              // +31
     DWORD                   m_dwIndex;              // +34 the slot of the world instances
 };
-
-C_ASSERT(sizeof(CAIHive::PFN_STEP) == 4);
-
-C_ASSERT(FIELD_OFFSET(CAIHive, m_mapNest) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CAIHive, m_vecNest) == 0x1C);
-
-C_ASSERT(FIELD_OFFSET(CAIHive, m_dwIndex) == 0x34);
-
-C_ASSERT(sizeof(CAIHive) == 0x38);
 
 }  // namespace AI

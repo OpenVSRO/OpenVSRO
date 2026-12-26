@@ -37,7 +37,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char s_szSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFAllianceGuild.cpp";
+    const char s_szCNIFAllianceGuildSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFAllianceGuild.cpp";
 
     const wchar_t* const kCountFormat = L"%d/%d";   // 0xD8C6F0
 
@@ -104,9 +104,9 @@ void* CNIFAllianceGuild::GetClassMetadataAddress()
 }
 
 // slot 1 (0x57C440): the dword at record+0x0C (0xEE807C).
-int CNIFAllianceGuild::GetClassMetadataValue()
+INT_PTR CNIFAllianceGuild::GetClassMetadataValue()
 {
-    return (int)g_CNIFAllianceGuildRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFAllianceGuildRuntimeClass.pParent;
 }
 
 // slot 3 (0x57ABA0)
@@ -198,10 +198,10 @@ void CNIFAllianceGuild::OnButtonClicked()
 // 0x57AC10
 int CNIFAllianceGuild::OnSimpleMsgBoxResult(DWORD wParam, int nResult)
 {
-    if ( m_dwSimpleMsgBoxId != wParam && !BSAssertDialog(560, s_szSourceFile, "m_dwSimpleMsgBoxID == wParam") )
+    if ( m_dwSimpleMsgBoxId != wParam && !BSAssertDialog(560, s_szCNIFAllianceGuildSourceFile, "m_dwSimpleMsgBoxID == wParam") )
         __debugbreak();
     CIFMessageBox* pBox = static_cast<CIFMessageBox*>(g_pCGInterface->GetSimpleMsgBox((BYTE)wParam));
-    const int nKind = pBox->GetParam("type");
+    const int nKind = (int)pBox->GetParam("type");
     if ( nKind == MSGBOX_LEAVE )
     {
         if ( nResult == 1 )
@@ -209,7 +209,7 @@ int CNIFAllianceGuild::OnSimpleMsgBoxResult(DWORD wParam, int nResult)
     }
     else if ( nKind == MSGBOX_EXPEL && nResult == 1 )
     {
-        g_InterfaceNetSender.SendAllianceExpel(pBox->GetParam("ban_guild_id"));
+        g_InterfaceNetSender.SendAllianceExpel((DWORD)pBox->GetParam("ban_guild_id"));
     }
     g_pCGInterface->CloseSimpleMsgBox((BYTE)wParam);
     m_dwSimpleMsgBoxId = 0;

@@ -53,9 +53,9 @@ void* CIFSlotWithHelpEx::GetClassMetadataAddress()
 }
 
 // 0x687DD0: the dword at record+0x0C.
-int CIFSlotWithHelpEx::GetClassMetadataValue()
+INT_PTR CIFSlotWithHelpEx::GetClassMetadataValue()
 {
-    return (int)g_CIFSlotWithHelpExRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSlotWithHelpExRuntimeClass.pParent;
 }
 
 // 0x687CD0
@@ -77,13 +77,13 @@ char CIFSlotWithHelpEx::OnCreate(int /*nParam*/)
 }
 
 // 0x687DB0
-void CIFSlotWithHelpEx::OnDragEnd(int nParam)
+void CIFSlotWithHelpEx::OnDragEnd(INT_PTR nParam)
 {
     GetParent()->OnDragEnd(nParam);
 }
 
 // 0x687D80
-char CIFSlotWithHelpEx::DefaultReject(CGWnd* pSource, int /*arg2*/, int nDepth)
+char CIFSlotWithHelpEx::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int nDepth)
 {
-    return GetParent()->DefaultReject(pSource, (int)m_pSlot, nDepth + 1);
+    return GetParent()->DefaultReject(pSource, (INT_PTR)m_pSlot, nDepth + 1);
 }

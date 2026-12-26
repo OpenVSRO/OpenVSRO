@@ -111,9 +111,9 @@ void* CIDPHawk::GetClassMetadataAddress()
 }
 
 // 0xA56FF0 (slot 1)
-int CIDPHawk::GetClassMetadataValue()
+INT_PTR CIDPHawk::GetClassMetadataValue()
 {
-    return (int)g_CIDPHawkRuntimeClass.pParent;
+    return (INT_PTR)g_CIDPHawkRuntimeClass.pParent;
 }
 
 // 0xA56B00 (slot 7)
@@ -199,7 +199,7 @@ void CIDPHawk::SetAttackTarget(DWORD dwTargetGID, WORD wDamage)
 }
 
 // 0xA57090 (CAnimationCallback slot 0)
-int CIDPHawk::OnAnimationEvent(int nEvent, int nParam2, int /*nParam3*/)
+int CIDPHawk::OnAnimationEvent(int nEvent, INT_PTR nParam2, int /*nParam3*/)
 {
     if (nEvent == ANIMATION_EVENT_HIT)
     {

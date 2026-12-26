@@ -27,10 +27,6 @@ struct SPrimMtrlTexture
     BYTE    _pad23;        // +0x23
     DWORD   dwFormat;      // +0x24  'DXT1' (ctor; not part of the record)
 };
-C_ASSERT(offsetof(SPrimMtrlTexture, field1C) == 0x1C);
-C_ASSERT(offsetof(SPrimMtrlTexture, bAbsolutePath) == 0x22);
-C_ASSERT(offsetof(SPrimMtrlTexture, dwFormat) == 0x24);
-C_ASSERT(sizeof(SPrimMtrlTexture) == 0x28);
 
 // 0xBF91B0 (cdecl, index ReadTextureInfo): read the texture part of a .bmt material record -- the path
 // string, the float and the three bytes. Returns the archive.

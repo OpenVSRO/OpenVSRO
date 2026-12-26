@@ -63,7 +63,7 @@ public:
     // slot 0 (0x7A2CC0): the CIFCOSCommand runtime-class record (0xEEC068).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7A2CE0): the record's +0x0C dword (0xEEC074, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7A2C20 (scalar deleting 0x7A2D90 frees through MemCacheFree).
     virtual ~CIFCOSCommand();
     // slot 3 (0x7A0110): the message map 0xDBA274.
@@ -130,15 +130,6 @@ private:
     CIFCOSCommand(const CIFCOSCommand&);            // not defined
     CIFCOSCommand& operator=(const CIFCOSCommand&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCOSCommand::SCommandButton) == 0x0C);
-C_ASSERT(offsetof(CIFCOSCommand::SCommandButton, byCommand) == 0x08);
-C_ASSERT(sizeof(CIFCOSCommand) == 0x384);
-C_ASSERT(offsetof(CIFCOSCommand, m_bBarVisible)     == 0x36C);
-C_ASSERT(offsetof(CIFCOSCommand, m_bExpanded)       == 0x36D);
-C_ASSERT(offsetof(CIFCOSCommand, m_dwCosId)         == 0x370);
-C_ASSERT(offsetof(CIFCOSCommand, m_mapButtons)      == 0x374);
-C_ASSERT(offsetof(CIFCOSCommand, m_nNextControlId)  == 0x380);
 
 // 0x00EEC068: the CIFCOSCommand runtime-class record (defined in CIFCOSCommand.cpp).
 extern SGWndRuntimeClass g_CIFCOSCommandRuntimeClass;

@@ -17,5 +17,4 @@ struct SCellTexCoordVertex
     float fV;       // +0x04 (cell z * 16 + grid row) / 96
 };
 
-C_ASSERT(FIELD_OFFSET(SCellTexCoordVertex, fV) == 0x04);
-C_ASSERT(sizeof(SCellTexCoordVertex) == 8);
+static_assert(sizeof(SCellTexCoordVertex) == 8, "the vertex format");

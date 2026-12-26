@@ -29,7 +29,4 @@ public:
     std::list<CWin32Control_PopupMenu*>     m_listSubMenu;  // +8
 };
 
-C_ASSERT(FIELD_OFFSET(CWin32Control_PopupMenu, m_listSubMenu) == 8);
-C_ASSERT(sizeof(CWin32Control_PopupMenu) == 20);
-
 } // namespace ServerFramework

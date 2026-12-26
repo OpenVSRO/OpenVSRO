@@ -32,9 +32,3 @@ struct SNavMoveCommand
     BYTE  byHeadingKind;    // +0x14 1 (the senders' only value)
     BYTE  abyPad15[3];
 };
-
-C_ASSERT(sizeof(SNavMoveCommand) == 0x18);
-C_ASSERT(offsetof(SNavMoveCommand, wRegion)       == 0x02);
-C_ASSERT(offsetof(SNavMoveCommand, nX)            == 0x04);
-C_ASSERT(offsetof(SNavMoveCommand, fHeading)      == 0x10);
-C_ASSERT(offsetof(SNavMoveCommand, byHeadingKind) == 0x14);

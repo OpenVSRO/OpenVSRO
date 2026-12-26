@@ -15,9 +15,8 @@ struct IBSNet;
 typedef CChunkAllocatorMT<CSockStream> CSockStreamPool;
 typedef CChunkAllocatorMT<CSockDatagram> CSockDatagramPool;
 
-// The pool releases of the sockets are members (bodies in SockPool.cpp):
-// CSockStream::ReleaseToConnectPool / ReleaseToAcceptPool / CloseAndRelease,
-// CSockDatagram::ReleaseToPool and NETENGINE_DATAGRAM::ReleaseSocket (NetEngine.cpp).
+// The pool releases of the sockets are members (bodies in SockPool.cpp): CloseAndRelease and
+// NETENGINE_DATAGRAM::ReleaseSocket (NetEngine.cpp).
 
 // NetStat_GetPoolCounters_B: capacity, objects in use and free objects under the pool lock.
 template <class T>

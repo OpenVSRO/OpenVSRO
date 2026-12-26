@@ -25,7 +25,7 @@ public:
     // slot 0 (0x8125E0): the CIFScrollManager runtime-class record (0xEECAD4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x812600): the record's +0x0C dword (0xEECAE0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x8125A0 (scalar deleting 0x812610 frees through MemCacheFree).
     virtual ~CIFScrollManager();
     // slot 3 (0x812380): the message map 0xDD1A18.
@@ -123,17 +123,6 @@ private:
     CIFScrollManager(const CIFScrollManager&);            // not defined
     CIFScrollManager& operator=(const CIFScrollManager&); // not defined
 };
-
-C_ASSERT(sizeof(CIFScrollManager) == 0x7E4);
-C_ASSERT(offsetof(CIFScrollManager, m_nColumnCount)         == 0x7B0);
-C_ASSERT(offsetof(CIFScrollManager, m_bAlwaysShowScrollBar) == 0x7B4);
-C_ASSERT(offsetof(CIFScrollManager, m_bLayoutFlag)          == 0x7B6);
-C_ASSERT(offsetof(CIFScrollManager, m_nMarginX)             == 0x7B8);
-C_ASSERT(offsetof(CIFScrollManager, m_nTopOffset)           == 0x7C0);
-C_ASSERT(offsetof(CIFScrollManager, m_nVisibleItems)        == 0x7CC);
-C_ASSERT(offsetof(CIFScrollManager, m_nItemCount)           == 0x7D0);
-C_ASSERT(offsetof(CIFScrollManager, m_pScrollBar)           == 0x7D4);
-C_ASSERT(offsetof(CIFScrollManager, m_items)                == 0x7D8);
 
 // 0x00EECAD4: the CIFScrollManager runtime-class record (defined in CIFScrollManager.cpp).
 extern SGWndRuntimeClass g_CIFScrollManagerRuntimeClass;

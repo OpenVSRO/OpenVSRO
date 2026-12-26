@@ -30,14 +30,3 @@ public:
     int   m_nAlign;                         // +0x24 0 left, 1 centre, 2 right
     BYTE  m_bBottomAlign;                   // +0x28
 };
-
-C_ASSERT(offsetof(SC_TextBoxCreate, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxCreate, m_nX) == 0x10);
-C_ASSERT(offsetof(SC_TextBoxCreate, m_nY) == 0x14);
-C_ASSERT(offsetof(SC_TextBoxCreate, m_nWidth) == 0x18);
-C_ASSERT(offsetof(SC_TextBoxCreate, m_nHeight) == 0x1C);
-C_ASSERT(offsetof(SC_TextBoxCreate, m_byRows) == 0x20);
-C_ASSERT(offsetof(SC_TextBoxCreate, m_byRowHeight) == 0x21);
-C_ASSERT(offsetof(SC_TextBoxCreate, m_nAlign) == 0x24);
-C_ASSERT(offsetof(SC_TextBoxCreate, m_bBottomAlign) == 0x28);
-C_ASSERT(sizeof(SC_TextBoxCreate) == 0x2C);

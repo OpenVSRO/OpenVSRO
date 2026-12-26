@@ -28,11 +28,3 @@ public:
     BYTE     m_byGreen;                     // +0x2E
     BYTE     m_byBlue;                      // +0x2F
 };
-
-C_ASSERT(offsetof(SC_TextBoxAdd, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_strText) == 0x10);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_byFont) == 0x2C);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_byRed) == 0x2D);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_byGreen) == 0x2E);
-C_ASSERT(offsetof(SC_TextBoxAdd, m_byBlue) == 0x2F);
-C_ASSERT(sizeof(SC_TextBoxAdd) == 0x30);

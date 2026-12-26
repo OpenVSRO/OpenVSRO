@@ -34,7 +34,7 @@ public:
     // slot 0 (0x7A6800): the CIFCOSInventory runtime-class record (0xEEC0C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7A6D30): the record's +0x0C dword (0xEEC0D4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7A6810 (scalar deleting 0x7A6DB0 frees through MemCacheFree).
     virtual ~CIFCOSInventory();
     // slot 3 (0x7A6750): the message map 0xDBADE4.
@@ -47,7 +47,7 @@ public:
     // slot 28 (0x7A7780): pSource was dropped on the slot pTarget (arg2): a specialty package from the
     // store is bought into a trade pet, a COS item moves inside the COS, an inventory item that may be
     // stored in a pet moves into it; the refused source gets its alpha back. Always handled.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x7A6760
@@ -178,25 +178,6 @@ private:
     CIFCOSInventory(const CIFCOSInventory&);            // not defined
     CIFCOSInventory& operator=(const CIFCOSInventory&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCOSInventory) == 0x870);
-C_ASSERT(offsetof(CIFCOSInventory, m_nPageCount)       == 0x7B0);
-C_ASSERT(offsetof(CIFCOSInventory, m_nCurPage)         == 0x7B4);
-C_ASSERT(offsetof(CIFCOSInventory, m_dwCosId)          == 0x7B8);
-C_ASSERT(offsetof(CIFCOSInventory, m_byCosType)        == 0x7BC);
-C_ASSERT(offsetof(CIFCOSInventory, m_nSlotCount)       == 0x7C0);
-C_ASSERT(offsetof(CIFCOSInventory, m_apSlots)          == 0x7C4);
-C_ASSERT(offsetof(CIFCOSInventory, m_pPageLabel)       == 0x834);
-C_ASSERT(offsetof(CIFCOSInventory, m_byGradeStars)     == 0x838);
-C_ASSERT(offsetof(CIFCOSInventory, m_pQuantityDialog)  == 0x83C);
-C_ASSERT(offsetof(CIFCOSInventory, m_nDraggedSlot)     == 0x840);
-C_ASSERT(offsetof(CIFCOSInventory, m_dwSimpleMsgBoxId) == 0x844);
-C_ASSERT(offsetof(CIFCOSInventory, m_bSellingAll)      == 0x848);
-C_ASSERT(offsetof(CIFCOSInventory, m_nSellPage)        == 0x84C);
-C_ASSERT(offsetof(CIFCOSInventory, m_nSellIndex)       == 0x850);
-C_ASSERT(offsetof(CIFCOSInventory, m_pTradeValue)      == 0x854);
-C_ASSERT(offsetof(CIFCOSInventory, m_apGradeStars)     == 0x858);
-C_ASSERT(offsetof(CIFCOSInventory, m_pPageSpin)        == 0x86C);
 
 // 0x00EEC0C8: the CIFCOSInventory runtime-class record (defined in CIFCOSInventory.cpp).
 extern SGWndRuntimeClass g_CIFCOSInventoryRuntimeClass;

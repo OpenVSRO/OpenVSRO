@@ -1,4 +1,5 @@
 #include "CNIFStallNetwork.h"
+#include "CNIFWnd.h"
 #include "Data/CItemData.h"                     // SItemRecord
 #include "CIFChatViewer.h"
 #include "CNIFStallNetworkSlot.h"
@@ -69,11 +70,6 @@ namespace
     // The sort button ids in key order (1 .. 5).
     const int   s_anSortButtonIds[CNIFStallNetwork::SORT_KEY_COUNT] = { 1397, 1393, 1394, 1398, 1395 };
 
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
-
     CNIFButton* ChildButton(CNIFWnd* pParent, int nControlId)
     {
         return static_cast<CNIFButton*>(pParent->FindChildById(nControlId));
@@ -126,9 +122,9 @@ void* CNIFStallNetwork::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6C7430): the dword at record+0x0C (0xEEA838).
-int CNIFStallNetwork::GetClassMetadataValue()
+INT_PTR CNIFStallNetwork::GetClassMetadataValue()
 {
-    return (int)g_CNIFStallNetworkRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFStallNetworkRuntimeClass.pParent;
 }
 
 // slot 3 (0x6BC590)
@@ -140,7 +136,7 @@ void* CNIFStallNetwork::GetSharedDispatchMetadata()
 // slot 4 (0x6BC5A0)
 int CNIFStallNetwork::ReturnMinusOneForArgument(void* pId)
 {
-    switch ( (int)pId )
+    switch ( (int)(INT_PTR)pId )
     {
     case 120: case 129: case 137: case 145: case 154:
     case 162: case 170: case 178: case 186: case 194:

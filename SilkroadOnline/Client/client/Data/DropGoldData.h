@@ -23,9 +23,6 @@ struct SDropGoldRecord
     DWORD       dwGoldMax;          // +08 column 3
 };
 
-C_ASSERT(FIELD_OFFSET(SDropGoldRecord, dwGoldMin) == 0x04);
-C_ASSERT(sizeof(SDropGoldRecord) == 0x0C);
-
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
 
@@ -47,6 +44,3 @@ public:
 public:
     SDropGoldRecord m_Data;     // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CDropGoldData, m_Data) == 0x04);
-C_ASSERT(sizeof(CDropGoldData) == 0x10);

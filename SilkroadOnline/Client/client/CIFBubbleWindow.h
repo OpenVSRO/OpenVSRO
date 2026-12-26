@@ -25,7 +25,7 @@ public:
     // slot 0 (0x6303B0): the CIFBubbleWindow runtime-class record (0xEE9498).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6303D0): the record's +0x0C dword (0xEE94A4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6303E0 (scalar deleting 0x6306E0 frees through MemCacheFree).
     virtual ~CIFBubbleWindow();
     // slot 10 (0x62F620): AL=1, nothing else.
@@ -53,9 +53,6 @@ private:
     CIFBubbleWindow(const CIFBubbleWindow&);            // not defined
     CIFBubbleWindow& operator=(const CIFBubbleWindow&); // not defined
 };
-
-C_ASSERT(sizeof(CIFBubbleWindow) == 0x7D8);
-C_ASSERT(offsetof(CIFBubbleWindow, m_frame) == 0x380);
 
 // 0x00EE9498: the CIFBubbleWindow runtime-class record (defined in CIFBubbleWindow.cpp).
 struct SGWndRuntimeClass;

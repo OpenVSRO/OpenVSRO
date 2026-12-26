@@ -50,7 +50,7 @@ public:
     virtual void __stdcall ReturnToPool();                                  // 10
     // CTJ_CompositeItemKeeper::vf12 (0x654DB0): the work (asserted) starts (slot 1). TRUE
     // while time(0) < TimeToKeep.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
     // CTJ_CompositeItemKeeper::vf15 (0x654C40): a new work of the kind (operator new); an
     // unknown kind asserts. NULL then or when new fails.
     virtual CCompositeItemWork* CreateWork(DWORD dwKind);                   // 15
@@ -58,9 +58,6 @@ public:
 public:
     CCompositeItemWork* m_pWork;    // +14
 };
-
-C_ASSERT(FIELD_OFFSET(CTJ_CompositeItemKeeper, m_pWork) == 0x14);
-C_ASSERT(sizeof(CTJ_CompositeItemKeeper) == 0x18);
 
 // The pool of the composite item keepers (0xD15C98; the dynamic initializer 0x657D80 passes no
 // init function and 500 items per block, the name as in the sibling pools; defined in

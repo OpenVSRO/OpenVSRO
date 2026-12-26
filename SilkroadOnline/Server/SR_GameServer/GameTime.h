@@ -22,7 +22,7 @@ public:
     // sub_427630
     CGameTime();
     // GetTickCount_wrap_3 (0x427660, object in esi): starts at day 0, 00:00. Returns 1.
-    BOOL Start();
+    INT_PTR Start();
     // sub_427690 (day in edi, object in esi): starts at the day / hour / minute. Returns 1.
     BOOL SetTime(WORD wDay, BYTE byHour, BYTE byMinute);
     // GetTickCount_wrap_4 (0x4276E0, object in esi): the last tick and the wrap count.
@@ -53,14 +53,6 @@ public:
     DWORD               m_dwUpdateTick;     // +14
     unsigned __int64    m_qwBaseSeconds;    // +18
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTime, m_wDay) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CGameTime, m_dwUpdateTick) == 0x14);
-
-C_ASSERT(FIELD_OFFSET(CGameTime, m_qwBaseSeconds) == 0x18);
-
-C_ASSERT(sizeof(CGameTime) == 0x20);
 
 // sub_47ECA0 (first stamp in eax, unit in ebx, second stamp in edi; sub_4F9820): the time from
 // the first to the second stamp (local times) in days (unit 0), total hours (1), total minutes
@@ -158,23 +150,3 @@ public:
     // (bAvatar 0) or pData->m_vecAvatarSlot (bAvatar 1); any other value asserts.
     void SetItemSlots(int bAvatar, CDBRecordList* pSlots);  // 0x44A9A0
 };
-
-C_ASSERT(FIELD_OFFSET(CharData, m_pRecord) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(CharData, m_vecInventorySlot) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CharData, m_listItem) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(CharData, m_vecAvatarSlot) == 0x24);
-
-C_ASSERT(FIELD_OFFSET(CharData, m_listAvatarItem) == 0x34);
-
-C_ASSERT(FIELD_OFFSET(CharData, m_listTimedJob) == 0x40);
-
-C_ASSERT(FIELD_OFFSET(CharData, m_dw4C) == 0x4C);
-
-C_ASSERT(FIELD_OFFSET(CharData, m_listBindingOption) == 0x54);
-
-C_ASSERT(FIELD_OFFSET(CharData, m_listRentItemInfo) == 0x60);
-
-C_ASSERT(sizeof(CharData) == 0x6C);

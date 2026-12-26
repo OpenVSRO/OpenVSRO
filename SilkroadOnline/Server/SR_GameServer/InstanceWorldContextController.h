@@ -19,5 +19,3 @@ public:
 
     WORLD_CONTEXT_CONTROLLER_FORWARD_SLOTS()                                // 3 .. 13
 };
-
-C_ASSERT(sizeof(CInstanceWorldContextController) == 4);

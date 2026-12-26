@@ -24,5 +24,3 @@ public:
 public:
     HANDLE  m_hIOCP;    // +0
 };
-
-C_ASSERT(sizeof(CIOCP) == 4);

@@ -66,12 +66,6 @@ struct SiegeFortressStruct
     static void Free(SiegeFortressStruct*& pStruct);        // 0x4CED80
 };
 
-C_ASSERT(FIELD_OFFSET(SiegeFortressStruct, m_bInUse) == 0x04);
-C_ASSERT(FIELD_OFFSET(SiegeFortressStruct, dwRefEventStructID) == 0x10);
-C_ASSERT(FIELD_OFFSET(SiegeFortressStruct, MakeDate) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SiegeFortressStruct, wState) == 0x2C);
-C_ASSERT(sizeof(SiegeFortressStruct) == 0x30);
-
 // ---------------------------------------------------------------------------------------------
 // CGObjSiegeStruct (vftable 0xAF04FC, 411 slots; CBase at +4 with vftable 0xAF0B6C): runtime
 // class 0xADEB2C ("CGObjSiegeStruct", 0x1CE8 bytes, no factory, base CGObjNPC). The record
@@ -95,7 +89,7 @@ public:
     virtual int CanRevive();                                                // 55
     // CGObjSiegeStruct::vf212 (0x4CEF60)
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);                    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);                    // 212
     // CGObjSiegeStruct::vf213 (0x4CEE20): back to s_Pool.
     virtual void FreeToPool(CGObj** ppObj);                                 // 213
     virtual void SetID64(__int64 nID64) {}                                  // 223 0x9371F0
@@ -108,20 +102,21 @@ public:
     // CGObjSiegeStruct::vf313 (0x4CFB60): a HP change of 500 or more is saved.
     virtual BYTE SendVitalChange();                                         // 313
     // 317 GS45 (0x52AA80)
-    virtual int TakeDamageDefault(int nArg1, int nArg2, int nArg3, int nArg4, int nArg5);
+    virtual INT_PTR TakeDamageDefault(INT_PTR nArg1, int nArg2, int nArg3, int nArg4,
+                                      INT_PTR nArg5);
     // 318 GS45 (0x52D920)
-    virtual int TakeDamageInSiege(int nArg1, int nArg2, int nArg3, int nArg4, int nArg5);
+    virtual int TakeDamageInSiege(INT_PTR nArg1, int nArg2, int nArg3, int nArg4, INT_PTR nArg5);
     // sub_4CEFE0 (CGObjNPC::LoadSiegeRefParams)
     virtual void LoadRefParams(DWORD dwArg1);                               // 346
-    virtual int IsEnemyDefault(DWORD dwArg1) { return 1; }                  // 356 (0x677A00)
-    virtual int IsEnemyInSiege(DWORD dwArg1);                           // 357 GS45 (0x52CD50)
+    virtual int IsEnemyDefault(DWORD_PTR dwArg1) { return 1; }                  // 356 (0x677A00)
+    virtual int IsEnemyInSiege(DWORD_PTR dwArg1);                           // 357 GS45 (0x52CD50)
     virtual void RegenerateHPMP() {}                                    // 362 (nullsub 0x66B100)
     // CGObjSiegeStruct::vf370 (0x4CFFD0): the relations are reset (not released).
     virtual void ReleaseRelations();                                        // 370
     // 394 (0x529760, mov eax, 1)
-    virtual int CheckAttackableDefault(int nArg1, int nArg2, int nArg3) { return 1; }
+    virtual int CheckAttackableDefault(INT_PTR nArg1, int nArg2, INT_PTR nArg3) { return 1; }
     // 395 GS45 (0x52C500)
-    virtual int CheckAttackableInSiege(int nArg1, int nArg2, int nArg3);
+    virtual int CheckAttackableInSiege(INT_PTR nArg1, int nArg2, INT_PTR nArg3);
 
     // CGObjSiegeStruct::vf400 .. vf403, vf405, vf406 (0x4CED10 .. 0x4CED60): the columns of the
     // record (not tested for NULL).
@@ -171,8 +166,3 @@ public:
     // at most 100000000 in all); 0 with *pwError 0x2830 (no gold / not enough) or 0x2831 (full HP).
     DWORD CalcRepair(__int64 nGold, int* pnHP, WORD* pwError); // 0x4CFD50
 };
-
-C_ASSERT(FIELD_OFFSET(CGObjSiegeStruct, m_nSavedHP) == 0x1CD8);
-C_ASSERT(FIELD_OFFSET(CGObjSiegeStruct, m_nPendingGold) == 0x1CE0);
-C_ASSERT(sizeof(CGObjSiegeStruct) == 0x1CE8);
-

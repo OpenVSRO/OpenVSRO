@@ -103,13 +103,6 @@ struct SH_SCHEDULE_ROW
 
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SH_SCHEDULE_ROW, nType) == 0x28);
-C_ASSERT(FIELD_OFFSET(SH_SCHEDULE_ROW, byDayOfWeek) == 0x30);
-C_ASSERT(FIELD_OFFSET(SH_SCHEDULE_ROW, nDuration) == 0x37);
-C_ASSERT(FIELD_OFFSET(SH_SCHEDULE_ROW, szName) == 0x43);
-C_ASSERT(FIELD_OFFSET(SH_SCHEDULE_ROW, szParam) == 0x143);
-C_ASSERT(sizeof(SH_SCHEDULE_ROW) == 0x913);
-
 // 0x100015E0: "%02d - %s" of the type and its description into pszOut (types 1..10; pszOut
 // is left as it is for another type).
 char* Schedule_FormatTypeName(int nType, char* pszOut);

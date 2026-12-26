@@ -62,9 +62,9 @@ void* CIFButtonPopup::GetClassMetadataAddress()
 }
 
 // slot 1 (0x631FE0): the dword at record+0x0C (0xEE94C4).
-int CIFButtonPopup::GetClassMetadataValue()
+INT_PTR CIFButtonPopup::GetClassMetadataValue()
 {
-    return (int)g_CIFButtonPopupRuntimeClass.pParent;
+    return (INT_PTR)g_CIFButtonPopupRuntimeClass.pParent;
 }
 
 // slot 3 (0x630D70)
@@ -76,7 +76,7 @@ void* CIFButtonPopup::GetSharedDispatchMetadata()
 // slot 4 (0x630F30)
 int CIFButtonPopup::ReturnMinusOneForArgument(void* pId)
 {
-    const unsigned int nId = (unsigned int)pId;
+    const unsigned int nId = (unsigned int)(UINT_PTR)pId;
     if ( nId < BUTTON_ID_FIRST )
         return 0;
     if ( nId > m_vecButtons.size() + BUTTON_ID_FIRST - 1 )

@@ -158,7 +158,7 @@ BOOL CBSClientApp::LoadMediaPk2()
     }
 
     m_pMediaPk2 = m_FileManager.CreateObject(LString(szMediaPk2, strlen(szMediaPk2)), 1, 0,
-                                             (DWORD)(DWORD_PTR)&PackCallback,
+                                             (DWORD_PTR)&PackCallback,
                                              LAUNCHER_PACK_KEY);
     if (m_pMediaPk2 == NULL)
     {

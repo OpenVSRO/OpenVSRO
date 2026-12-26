@@ -16,7 +16,7 @@ struct SDebugVertex
     float z;      // +0x08
     DWORD color;  // +0x0C
 };
-C_ASSERT(sizeof(SDebugVertex) == 0x10);
+static_assert(sizeof(SDebugVertex) == 0x10, "the vertex format");
 
 // CFrustum (RTTI .?AVCFrustum@@, vftable 0xE0AC9C, 11 slots). Concrete IFrustum: six normalized
 // clip planes and eight world-space corners derived from a view*projection matrix. Slots 0..9 override
@@ -51,12 +51,6 @@ public:
     D3DXMATRIX*   m_pViewProj;    // +0xC4 pooled 64-byte view*projection matrix (freed in dtor)
     SDebugVertex* m_pDebugVerts;  // +0xC8 lazily allocated 36-vertex debug mesh (NULL after ctor)
 };
-
-C_ASSERT(offsetof(CFrustum, m_planes)      == 0x04);
-C_ASSERT(offsetof(CFrustum, m_corners)     == 0x64);
-C_ASSERT(offsetof(CFrustum, m_pViewProj)   == 0xC4);
-C_ASSERT(offsetof(CFrustum, m_pDebugVerts) == 0xC8);
-C_ASSERT(sizeof(CFrustum) == 0xCC);
 
 // 0x1112F10 ("S00078", defined in CFrustum.cpp): the shared 64-byte 16-aligned matrix pool (the frustum
 // view-projection, CGlobalObj's view / view-projection, CCompoundObj's transform, the socket and

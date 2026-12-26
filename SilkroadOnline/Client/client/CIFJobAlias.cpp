@@ -35,8 +35,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifjobalias.txt";
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFJobAlias.cpp";
+    const char* const s_szCIFJobAliasLayout     = "resinfo\\ifjobalias.txt";
+    const char* const s_szCIFJobAliasSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFJobAlias.cpp";
 
     // The title line and the drag area over the frame's head.
     const int   HEADER_LEFT          = 10;
@@ -128,9 +128,9 @@ void* CIFJobAlias::GetClassMetadataAddress()
 }
 
 // slot 1 (0x74AB80): the dword at record+0x0C (0xEEBA00).
-int CIFJobAlias::GetClassMetadataValue()
+INT_PTR CIFJobAlias::GetClassMetadataValue()
 {
-    return (int)g_CIFJobAliasRuntimeClass.pParent;
+    return (INT_PTR)g_CIFJobAliasRuntimeClass.pParent;
 }
 
 // slot 3 (0x74A970)
@@ -143,7 +143,7 @@ void* CIFJobAlias::GetSharedDispatchMetadata()
 char CIFJobAlias::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFJobAliasLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     // The title line and the drag area over the frame's head (x, y, cx, cy).
@@ -330,13 +330,13 @@ char CIFJobAlias::OnConfirmAlias()
 // 0x74AC80
 int CIFJobAlias::OnConfirmationResult(DWORD dwBoxId, int nAnswer)
 {
-    if ( m_dwSimpleMsgBoxID != dwBoxId && !BSAssertDialog(265, s_szSourceFile, "m_dwSimpleMsgBoxID == wParam") )
+    if ( m_dwSimpleMsgBoxID != dwBoxId && !BSAssertDialog(265, s_szCIFJobAliasSourceFile, "m_dwSimpleMsgBoxID == wParam") )
         __debugbreak();
     CIFMessageBox* pBox = static_cast<CIFMessageBox*>(g_pCGInterface->GetSimpleMsgBox(dwBoxId));
     if ( pBox->m_byLayout == CONFIRM_BOX_LAYOUT && nAnswer == MSGBOX_ANSWER_YES && m_byMode <= MODE_MODIFY
       && m_bValidated )
     {
-        if ( m_strAlias.empty() && !BSAssertDialog(278, s_szSourceFile, "!m_strAlias.empty()") )
+        if ( m_strAlias.empty() && !BSAssertDialog(278, s_szCIFJobAliasSourceFile, "!m_strAlias.empty()") )
             __debugbreak();
         g_InterfaceNetSender.SendJobAlias(m_dwNpcId, ALIAS_REQUEST_SET, m_strAlias);
         CloseWindow();

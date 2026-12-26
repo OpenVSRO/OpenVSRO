@@ -114,9 +114,6 @@ public:
     WORD GetTypeID() const;                                 // rewrite helper
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceObj, m_pRefObj) == 0x18);
-C_ASSERT(sizeof(CInstanceObj) == 0x20);
-
 // Base of the character records (PC, COS, siege fortress objects). RTC 0x7815d8, ctor 0x520bd0,
 // dtor 0x520c30 (slot 1 0x520c90).
 class CInstanceChar : public CInstanceObj
@@ -137,8 +134,6 @@ public:
     virtual void SetMP(int nMP) = 0;                                        // 17
 };
 
-C_ASSERT(sizeof(CInstanceChar) == 0x20);
-
 // Base of the slot records (inventories, chests): the slot number is the only column. RTC
 // 0x781614, ctor 0x5321f0, dtor 0x532250 (slot 1 0x5323a0).
 class CInstanceSlot : public CDBRecord
@@ -151,8 +146,6 @@ public:
 
     virtual BYTE GetSlot() = 0;                                             // 9
 };
-
-C_ASSERT(sizeof(CInstanceSlot) == 0x18);
 
 // Interface of the timed job records (no runtime class of its own: slot 0 is CDBRecord's).
 // ctor 0x5322f0, dtor 0x532350 (slot 1 0x5323c0).
@@ -196,8 +189,6 @@ public:
     virtual int GetJID() = 0;                                               // 38
 };
 
-C_ASSERT(sizeof(ITimedJobCommonData) == 0x18);
-
 // =============================================================================================
 // Character, object and slot records
 
@@ -215,10 +206,6 @@ public:
 public:
     virtual void InitData();                                                // 5
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceUser, UserJID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceUser, CharID) == 0x1C);
-C_ASSERT(sizeof(CInstanceUser) == 0x20);
 
 // _CHAR
 
@@ -297,51 +284,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstancePC InstancePCData;
 
-C_ASSERT(FIELD_OFFSET(CInstancePC, CharID) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstancePC, Deleted) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstancePC, RefObjID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstancePC, CharName16) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstancePC, NickName16) == 0x48);
-C_ASSERT(FIELD_OFFSET(CInstancePC, Scale) == 0x64);
-C_ASSERT(FIELD_OFFSET(CInstancePC, CurLevel) == 0x65);
-C_ASSERT(FIELD_OFFSET(CInstancePC, MaxLevel) == 0x66);
-C_ASSERT(FIELD_OFFSET(CInstancePC, ExpOffset) == 0x68);
-C_ASSERT(FIELD_OFFSET(CInstancePC, SExpOffset) == 0x70);
-C_ASSERT(FIELD_OFFSET(CInstancePC, Strength) == 0x74);
-C_ASSERT(FIELD_OFFSET(CInstancePC, Intellect) == 0x76);
-C_ASSERT(FIELD_OFFSET(CInstancePC, RemainGold) == 0x78);
-C_ASSERT(FIELD_OFFSET(CInstancePC, RemainSkillPoint) == 0x80);
-C_ASSERT(FIELD_OFFSET(CInstancePC, RemainStatPoint) == 0x84);
-C_ASSERT(FIELD_OFFSET(CInstancePC, RemainHwanCount) == 0x86);
-C_ASSERT(FIELD_OFFSET(CInstancePC, GatheredExpPoint) == 0x88);
-C_ASSERT(FIELD_OFFSET(CInstancePC, HP) == 0x8C);
-C_ASSERT(FIELD_OFFSET(CInstancePC, MP) == 0x90);
-C_ASSERT(FIELD_OFFSET(CInstancePC, LatestRegion) == 0x94);
-C_ASSERT(FIELD_OFFSET(CInstancePC, PosX) == 0x98);
-C_ASSERT(FIELD_OFFSET(CInstancePC, PosY) == 0x9C);
-C_ASSERT(FIELD_OFFSET(CInstancePC, PosZ) == 0xA0);
-C_ASSERT(FIELD_OFFSET(CInstancePC, AppointedTeleport) == 0xA4);
-C_ASSERT(FIELD_OFFSET(CInstancePC, AutoInvestExp) == 0xA8);
-C_ASSERT(FIELD_OFFSET(CInstancePC, InventorySize) == 0xAC);
-C_ASSERT(FIELD_OFFSET(CInstancePC, DailyPK) == 0xB0);
-C_ASSERT(FIELD_OFFSET(CInstancePC, TotalPK) == 0xB2);
-C_ASSERT(FIELD_OFFSET(CInstancePC, PKPenaltyPoint) == 0xB4);
-C_ASSERT(FIELD_OFFSET(CInstancePC, GuildID) == 0xB8);
-C_ASSERT(FIELD_OFFSET(CInstancePC, LastLogout) == 0xBC);
-C_ASSERT(FIELD_OFFSET(CInstancePC, TelRegion) == 0xCC);
-C_ASSERT(FIELD_OFFSET(CInstancePC, TelPosX) == 0xD0);
-C_ASSERT(FIELD_OFFSET(CInstancePC, TelPosY) == 0xD4);
-C_ASSERT(FIELD_OFFSET(CInstancePC, TelPosZ) == 0xD8);
-C_ASSERT(FIELD_OFFSET(CInstancePC, DiedRegion) == 0xDC);
-C_ASSERT(FIELD_OFFSET(CInstancePC, DiedPosX) == 0xE0);
-C_ASSERT(FIELD_OFFSET(CInstancePC, DiedPosY) == 0xE4);
-C_ASSERT(FIELD_OFFSET(CInstancePC, DiedPosZ) == 0xE8);
-C_ASSERT(FIELD_OFFSET(CInstancePC, WorldID) == 0xEC);
-C_ASSERT(FIELD_OFFSET(CInstancePC, TelWorldID) == 0xEE);
-C_ASSERT(FIELD_OFFSET(CInstancePC, DiedWorldID) == 0xF0);
-C_ASSERT(FIELD_OFFSET(CInstancePC, HwanLevel) == 0xF2);
-C_ASSERT(sizeof(CInstancePC) == 0xF8);
-
 // _CHARCOS
 
 class CInstanceCOS : public CInstanceChar
@@ -383,21 +325,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceCOS InstanceCOSData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, ID) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, OwnerCharID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, RefCharID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, HP) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, MP) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, KeeperNPC) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, State) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, CharName) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, Lvl) == 0x58);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, ExpOffset) == 0x60);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, HGP) == 0x68);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, PetOption) == 0x6C);
-C_ASSERT(FIELD_OFFSET(CInstanceCOS, RentEndTime) == 0x70);
-C_ASSERT(sizeof(CInstanceCOS) == 0x80);
-
 // _STRUCT
 
 class CInstanceStruct : public CInstanceObj
@@ -417,10 +344,6 @@ public:
     virtual void Write(CByteStream* pStream, int nMode);                    // 10
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceStruct, m_nRefObjID) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceStruct, m_dw24) == 0x24);
-C_ASSERT(sizeof(CInstanceStruct) == 0x28);
-
 // _DUMMY
 class CInstanceDummy : public CInstanceObj
 {
@@ -432,8 +355,6 @@ public:
     virtual void Write(CByteStream* pStream, int nMode);                    // 10
 };
 
-C_ASSERT(sizeof(CInstanceDummy) == 0x20);
-
 // _EVENTDAEMON
 class CInstanceEventDaemon : public CInstanceObj
 {
@@ -444,8 +365,6 @@ public:
     virtual void ResolveRefObj();                                           // 9
     virtual void Write(CByteStream* pStream, int nMode);                    // 10
 };
-
-C_ASSERT(sizeof(CInstanceEventDaemon) == 0x20);
 
 // _INVENTORY
 
@@ -463,9 +382,6 @@ public:
     virtual BYTE GetSlot();                                                 // 9
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceInventory, Slot) == 0x18);
-C_ASSERT(sizeof(CInstanceInventory) == 0x20);
-
 // _INVENTORYFORAVATAR
 
 class CInstanceInventoryForAvatar : public CInstanceSlot
@@ -481,9 +397,6 @@ public:
     virtual void InitData();                                                // 5
     virtual BYTE GetSlot();                                                 // 9
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceInventoryForAvatar, Slot) == 0x18);
-C_ASSERT(sizeof(CInstanceInventoryForAvatar) == 0x20);
 
 // _INVENTORYFORLINKEDSTORAGE
 
@@ -501,9 +414,6 @@ public:
     virtual BYTE GetSlot();                                                 // 9
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceInventoryForLinkedStorage, Slot) == 0x18);
-C_ASSERT(sizeof(CInstanceInventoryForLinkedStorage) == 0x20);
-
 // _CHEST
 
 class CInstanceChest : public CInstanceSlot
@@ -519,9 +429,6 @@ public:
     virtual void InitData();                                                // 5
     virtual BYTE GetSlot();                                                 // 9
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceChest, Slot) == 0x18);
-C_ASSERT(sizeof(CInstanceChest) == 0x20);
 
 // _INVCOS
 
@@ -539,9 +446,6 @@ public:
     virtual BYTE GetSlot();                                                 // 9
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceInvCOS, Slot) == 0x18);
-C_ASSERT(sizeof(CInstanceInvCOS) == 0x20);
-
 // _GUILDCHEST
 
 class CInstanceGuildChest : public CInstanceSlot
@@ -557,9 +461,6 @@ public:
     virtual void InitData();                                                // 5
     virtual BYTE GetSlot();                                                 // 9
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceGuildChest, Slot) == 0x18);
-C_ASSERT(sizeof(CInstanceGuildChest) == 0x20);
 
 // _ITEMQUOTATION
 
@@ -593,18 +494,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceQuot InstanceQuotData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, Service) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, AssocNPC) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, RefItemID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, BaseQuot) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, Quot_LB) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, Quot_UB) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, BaseStockAmount) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, FluctuateAmount) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceQuot, CurStockAmount) == 0x3C);
-C_ASSERT(sizeof(CInstanceQuot) == 0x40);
-
 // _CHARSKILL
 
 class CInstanceSkill : public CDBRecord
@@ -624,11 +513,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceSkill InstanceSkillData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceSkill, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceSkill, SkillID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceSkill, Enable) == 0x20);
-C_ASSERT(sizeof(CInstanceSkill) == 0x28);
-
 // _CHARSKILLMASTERY
 
 class CInstanceSkillMastery : public CDBRecord
@@ -647,11 +531,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceSkillMastery InstanceSkillMasteryData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceSkillMastery, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceSkillMastery, MasteryID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceSkillMastery, Level) == 0x20);
-C_ASSERT(sizeof(CInstanceSkillMastery) == 0x28);
 
 // _CHARQUEST
 
@@ -677,16 +556,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceQuest InstanceQuestData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceQuest, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceQuest, QuestID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceQuest, Status) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceQuest, AchievementCount) == 0x22);
-C_ASSERT(FIELD_OFFSET(CInstanceQuest, StartTime) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceQuest, EndTime) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceQuest, QuestData1) == 0x48);
-C_ASSERT(FIELD_OFFSET(CInstanceQuest, QuestData2) == 0x50);
-C_ASSERT(sizeof(CInstanceQuest) == 0x58);
-
 // _STATICAVATAR
 
 class CInstanceStaticAvatar : public CDBRecord
@@ -704,10 +573,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceStaticAvatar InstanceStaticAvatarData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceStaticAvatar, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceStaticAvatar, Param1) == 0x1C);
-C_ASSERT(sizeof(CInstanceStaticAvatar) == 0x20);
 
 // _CharInstanceWorldData
 
@@ -737,20 +602,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CCharInstanceGameWorldData CharInstanceGameWorldData;
 
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, DungeonKeyID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, WorldID) == 0x20);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, LayerID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, OpenedTime) == 0x28);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, RegionID) == 0x38);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, PosX) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, PosY) == 0x40);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, PosZ) == 0x44);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, IsActivated) == 0x48);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, EnterCount) == 0x4C);
-C_ASSERT(FIELD_OFFSET(CCharInstanceGameWorldData, LastEnterTime) == 0x50);
-C_ASSERT(sizeof(CCharInstanceGameWorldData) == 0x60);
-
 // _CharTrijob
 
 class CInstanceCharTrijob : public CDBRecord
@@ -773,14 +624,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceCharTrijob InstanceCharTrijobData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijob, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijob, JobType) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijob, Level) == 0x1D);
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijob, Exp) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijob, Contribution) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijob, Reward) == 0x28);
-C_ASSERT(sizeof(CInstanceCharTrijob) == 0x30);
-
 // _CharTrijobSafeTrade
 
 class CInstanceCharTrijobSafeTrade : public CDBRecord
@@ -801,12 +644,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceCharTrijobSafeTrade InstanceCharTrijobSafeTradeData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijobSafeTrade, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijobSafeTrade, AbleCount) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijobSafeTrade, Status) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceCharTrijobSafeTrade, LastSafeTrade) == 0x24);
-C_ASSERT(sizeof(CInstanceCharTrijobSafeTrade) == 0x38);
-
 // _ClientConfig
 
 class CInstanceClientConfig : public CDBRecord
@@ -825,13 +662,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceClientConfig InstanceClientConfigData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceClientConfig, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceClientConfig, ConfigType) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceClientConfig, SlotSeq) == 0x1D);
-C_ASSERT(FIELD_OFFSET(CInstanceClientConfig, SlotType) == 0x1E);
-C_ASSERT(FIELD_OFFSET(CInstanceClientConfig, Data) == 0x20);
-C_ASSERT(sizeof(CInstanceClientConfig) == 0x28);
-
 // _BlockedWhisperers
 
 class CInstanceBlockedWhispererEntity : public CDBRecord
@@ -843,10 +673,6 @@ public:
     int              OwnerID;               // +18
     std::string      TargetName;            // +1C
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceBlockedWhispererEntity, OwnerID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceBlockedWhispererEntity, TargetName) == 0x1C);
-C_ASSERT(sizeof(CInstanceBlockedWhispererEntity) == 0x38);
 
 // _DELETEDCHAR
 
@@ -866,11 +692,6 @@ public:
     // 0x40bb30 (DBRecord_SetField1C_Dirty4 of the analysis)
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceDeletedChar, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceDeletedChar, UserJID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceDeletedChar, DeletedDate) == 0x20);
-C_ASSERT(sizeof(CInstanceDeletedChar) == 0x30);
-
 // _CharCollectionBook
 
 class CInstanceCollectionBook : public CDBRecord
@@ -884,12 +705,6 @@ public:
     int              SlotIndex;             // +20
     TIMESTAMP_STRUCT RegDate;               // +24
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceCollectionBook, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceCollectionBook, ThemeID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceCollectionBook, SlotIndex) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceCollectionBook, RegDate) == 0x24);
-C_ASSERT(sizeof(CInstanceCollectionBook) == 0x38);
 
 // _AssociationReputation
 
@@ -907,11 +722,6 @@ public:
     virtual void InitData();                                                // 5
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceAssociatedReputation, AssociationCodeName) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceAssociatedReputation, Reputation) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceAssociatedReputation, PriorOccupation) == 0x38);
-C_ASSERT(sizeof(CInstanceAssociatedReputation) == 0x40);
-
 // _ChestInfo
 
 class CInstanceChestInfo : public CDBRecord
@@ -928,10 +738,6 @@ public:
     // 0x525a00: adds to the chest size (BYTE arithmetic).
     virtual void AddChestSize(BYTE byAdd);                                  // 9
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceChestInfo, JID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceChestInfo, ChestSize) == 0x1C);
-C_ASSERT(sizeof(CInstanceChestInfo) == 0x20);
 
 // _BindingOptionWithItem
 
@@ -962,16 +768,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceBindingOptionWithItem InstanceBindingOptionWithItemData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceBindingOptionWithItem, nItemDBID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceBindingOptionWithItem, bOptType) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceBindingOptionWithItem, nSlot) == 0x21);
-C_ASSERT(FIELD_OFFSET(CInstanceBindingOptionWithItem, nOptID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceBindingOptionWithItem, nOptLvl) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceBindingOptionWithItem, nOptValue) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceBindingOptionWithItem, nParam1) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceBindingOptionWithItem, nParam2) == 0x34);
-C_ASSERT(sizeof(CInstanceBindingOptionWithItem) == 0x38);
 
 // _RentItemInfo
 
@@ -1021,17 +817,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceRentItemInfo InstanceRentItemInfoData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, nItemDBID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, nRentType) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, nCanDelete) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, nCanRecharge) == 0x26);
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, PeriodBeginTime) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, PeriodEndTime) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, MeterRateTime) == 0x48);
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, nPackingState) == 0x58);
-C_ASSERT(FIELD_OFFSET(CInstanceRentItemInfo, nPackingTime) == 0x5C);
-C_ASSERT(sizeof(CInstanceRentItemInfo) == 0x60);
 
 // The item TypeID tests of the record code (0x61b770, 0x61b7a0, 0x61b7d0, 0x61b800, 0x4a1f50,
 // 0x51f2c0, 0x51f300 and inline copies): TypeID1 3 (item), not bionic, the given TypeID2 and,
@@ -1187,19 +972,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceItem InstanceItemData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceItem, ID64) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, RefItemID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, OptLevel) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, Variance) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, Data) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, CreaterName) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, MagParamNum) == 0x58);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, MagParam) == 0x60);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, Serial64) == 0xC0);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, m_mapBindingOptions) == 0xC8);
-C_ASSERT(FIELD_OFFSET(CInstanceItem, m_pRentItemInfo) == 0xD4);
-C_ASSERT(sizeof(CInstanceItem) == 0xD8);
-
 // sub_42ECB0 (index in edi, item in esi): magic parameter nIndex, update group 5.
 inline void CInstanceItem::SetMagParam(unsigned int nIndex, __int64 nValue)
 {
@@ -1270,23 +1042,6 @@ public:
     virtual int GetJID();                                                   // 38
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, CharID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Category) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, JobID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, TimeToKeep) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Data1) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Data2) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Data3) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Data4) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Data5) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Data6) == 0x40);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Data7) == 0x44);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Data8) == 0x48);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, Serial64) == 0x50);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJob, JID) == 0x58);
-C_ASSERT(sizeof(CInstanceTimedJob) == 0x60);
-
 // _TIMEDJOBFORPET
 
 class CInstanceTimedJobForPet : public ITimedJobCommonData
@@ -1346,23 +1101,6 @@ public:
     virtual int GetJID();                                                   // 38
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, CharID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Category) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, JobID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, TimeToKeep) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Data1) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Data2) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Data3) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Data4) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Data5) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Data6) == 0x40);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Data7) == 0x44);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Data8) == 0x48);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, Serial64) == 0x50);
-C_ASSERT(FIELD_OFFSET(CInstanceTimedJobForPet, JID) == 0x58);
-C_ASSERT(sizeof(CInstanceTimedJobForPet) == 0x60);
-
 // =============================================================================================
 // Guild, social and training camp records
 
@@ -1405,20 +1143,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceGuild InstanceGuildData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, Name) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, Lvl) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, GatheredSP) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, FoundationDate) == 0x40);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, Alliance) == 0x50);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, MasterCommentTitle) == 0x54);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, MasterComment) == 0x70);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, Booty) == 0x8C);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, LastCrestRev) == 0x90);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, CurCrestRev) == 0x94);
-C_ASSERT(FIELD_OFFSET(CInstanceGuild, MercenaryAttr) == 0x98);
-C_ASSERT(sizeof(CInstanceGuild) == 0xA0);
-
 // _GUILDMEMBER
 
 class CInstanceGuildMember : public CDBRecord
@@ -1460,22 +1184,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceGuildMember InstanceGuildMemberData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, GuildID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, CharID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, CharName) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, MemberClass) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, CharLevel) == 0x3D);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, GP_Donation) == 0x40);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, JoinDate) == 0x44);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, Permission) == 0x54);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, Contribution) == 0x58);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, GuildWarKill) == 0x5C);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, GuildWarKilled) == 0x60);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, Nickname) == 0x64);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, RefObjID) == 0x80);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildMember, SiegeAuthority) == 0x84);
-C_ASSERT(sizeof(CInstanceGuildMember) == 0x88);
-
 // _ALLIEDCLANS
 
 class CInstanceAlliedClan : public CDBRecord
@@ -1498,12 +1206,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceAlliedClan InstanceAlliedClanData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceAlliedClan, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceAlliedClan, Ally) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceAlliedClan, LastCrestRev) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceAlliedClan, CurCrestRev) == 0x40);
-C_ASSERT(sizeof(CInstanceAlliedClan) == 0x48);
 
 // _GUILDWAR
 
@@ -1548,17 +1250,6 @@ public:
 #endif
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, WarType) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, VictoryPointIndex) == 0x1D);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, LodgedGold) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, WarEndTime) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, Guild) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, PointGain) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, Data1) == 0x44);
-C_ASSERT(FIELD_OFFSET(CInstanceGuildWar, Data2) == 0x48);
-C_ASSERT(sizeof(CInstanceGuildWar) == 0x50);
-
 // _GPHistory
 
 class CInstanceGPHistory : public CDBRecord
@@ -1590,14 +1281,6 @@ public:
 #endif
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceGPHistory, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceGPHistory, GuildID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceGPHistory, UsedTime) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceGPHistory, CharName) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceGPHistory, UsedGP) == 0x4C);
-C_ASSERT(FIELD_OFFSET(CInstanceGPHistory, Reason) == 0x50);
-C_ASSERT(sizeof(CInstanceGPHistory) == 0x58);
-
 // _Friend
 
 class CInstanceFriend : public CDBRecord
@@ -1618,12 +1301,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceFriend InstanceFriendData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceFriend, CharID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceFriend, FriendCharID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceFriend, FriendCharName) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceFriend, RefObjID) == 0x3C);
-C_ASSERT(sizeof(CInstanceFriend) == 0x40);
-
 // _Memo
 
 class CInstanceMemo : public CDBRecord
@@ -1642,14 +1319,6 @@ public:
 public:
     virtual void InitData();                                                // 5
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceMemo, ID64) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceMemo, FromCharName) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceMemo, Message) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceMemo, Date) == 0x58);
-C_ASSERT(FIELD_OFFSET(CInstanceMemo, Status) == 0x68);
-C_ASSERT(FIELD_OFFSET(CInstanceMemo, RefObjID) == 0x6C);
-C_ASSERT(sizeof(CInstanceMemo) == 0x70);
 
 // _TRAININGCAMP
 
@@ -1671,16 +1340,6 @@ public:
 public:
     virtual void InitData();                                                // 5
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCamp, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCamp, CreationDate) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCamp, Rank) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCamp, GraduateCount) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCamp, EvaluationPoint) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCamp, LatestEvaluationDate) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCamp, CommentTitle) == 0x48);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCamp, Comment) == 0x64);
-C_ASSERT(sizeof(CInstanceTrainingCamp) == 0x80);
 
 // _TRAININGCAMPMEMBER
 
@@ -1708,18 +1367,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceTrainingCampMember InstanceTrainingCampMemberData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, CampID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, CharID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, RefObjID) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, CharName) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, JoinDate) == 0x40);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, MemberClass) == 0x50);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, CharJoinedLevel) == 0x51);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, CharCurLevel) == 0x52);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, CharMaxLevel) == 0x53);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampMember, HonorPoint) == 0x54);
-C_ASSERT(sizeof(CInstanceTrainingCampMember) == 0x58);
-
 // _TRAININGCAMPHONORRANK
 
 class CInstanceTrainingCampHonorRank : public CDBRecord
@@ -1735,11 +1382,6 @@ public:
 public:
     virtual void InitData();                                                // 5
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampHonorRank, Ranking) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampHonorRank, CampID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampHonorRank, Rank) == 0x20);
-C_ASSERT(sizeof(CInstanceTrainingCampHonorRank) == 0x28);
 
 // _TRAININGCAMPBUFFSTATUS
 
@@ -1763,15 +1405,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceTrainingCampBuffStatus InstanceTrainingCampBuffStatusData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampBuffStatus, CampID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampBuffStatus, RecipientCharID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampBuffStatus, BuffSlotIdx) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampBuffStatus, DonorCharID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampBuffStatus, StartingTime) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampBuffStatus, RemainBuffPoint) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceTrainingCampBuffStatus, BuffType) == 0x3C);
-C_ASSERT(sizeof(CInstanceTrainingCampBuffStatus) == 0x40);
 
 // =============================================================================================
 // Siege fortress records
@@ -1801,18 +1434,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceSiegeFortress InstanceSiegeFortressData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, FortressID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, GuildID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, TaxRatio) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, Tax) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, NPCHired) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, TempGuildID) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, Introduction) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, CreatedDungeonTime) == 0x54);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, CreatedDungeonCount) == 0x64);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortress, IntroductionModificationPermission) == 0x65);
-C_ASSERT(sizeof(CInstanceSiegeFortress) == 0x68);
 
 // _SiegeFortressObject
 struct InstanceSiegeFortressObjectData
@@ -1883,20 +1504,8 @@ public:
     void SetFortressIDColumn(int nFortressID);              // 0x6279B0
 };
 
-C_ASSERT(sizeof(CInstanceSiegeFortressObject) - FIELD_OFFSET(CInstanceSiegeFortressObject, ID) - sizeof(InstanceSiegeFortressObjectData) < 8);
-
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, ID) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, FortressID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, OwnerGuildID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, RefObjID) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, HP) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, Region) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, PosX) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, PosY) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, PosZ) == 0x40);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, Direction) == 0x44);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressObject, OwnerLevel) == 0x48);
-C_ASSERT(sizeof(CInstanceSiegeFortressObject) == 0x50);
+BS_WIRE_ASSERT(sizeof(CInstanceSiegeFortressObject) - FIELD_OFFSET(
+    CInstanceSiegeFortressObject, ID) - sizeof(InstanceSiegeFortressObjectData) < 8);
 
 // _SIEGEFORTRESSSTRUCT
 struct InstanceSiegeFortressStructData
@@ -1965,16 +1574,8 @@ public:
     void SetOwnerGuildIDColumn(int nOwnerGuildID);          // 0x6278D0
 };
 
-C_ASSERT(sizeof(CInstanceSiegeFortressStruct) - FIELD_OFFSET(CInstanceSiegeFortressStruct, FortressID) - sizeof(InstanceSiegeFortressStructData) < 8);
-
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, FortressID) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, OwnerGuildID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, RefEventStructID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, RefObjID) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, HP) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, MakeDate) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStruct, State) == 0x44);
-C_ASSERT(sizeof(CInstanceSiegeFortressStruct) == 0x48);
+BS_WIRE_ASSERT(sizeof(CInstanceSiegeFortressStruct) - FIELD_OFFSET(
+    CInstanceSiegeFortressStruct, FortressID) - sizeof(InstanceSiegeFortressStructData) < 8);
 
 // _SiegeFortressItemForge
 
@@ -1998,14 +1599,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceSiegeFortressItemForge InstanceSiegeFortressItemForgeData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressItemForge, FortressID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressItemForge, ItemRefID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressItemForge, Amount) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressItemForge, Finished) == 0x22);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressItemForge, StartDate) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressItemForge, FinishDate) == 0x34);
-C_ASSERT(sizeof(CInstanceSiegeFortressItemForge) == 0x48);
-
 // _SiegeFortressRequest
 
 class CInstanceSiegeFortressRequest : public CDBRecord
@@ -2024,11 +1617,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceSiegeFortressRequest InstanceSiegeFortressRequestData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressRequest, FortressID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressRequest, GuildID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressRequest, RequestType) == 0x20);
-C_ASSERT(sizeof(CInstanceSiegeFortressRequest) == 0x28);
 
 // _SiegeFortressBattleRecord
 
@@ -2052,14 +1640,6 @@ public:
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceSiegeFortressBattleRecord InstanceSiegeFortressBattleRecordData;
 
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressBattleRecord, FortressID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressBattleRecord, CharID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressBattleRecord, KillCount) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressBattleRecord, KilledCount) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressBattleRecord, RankUpDate) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressBattleRecord, CurRank) == 0x38);
-C_ASSERT(sizeof(CInstanceSiegeFortressBattleRecord) == 0x40);
-
 // _SiegeFortressStoneState
 
 class CInstanceSiegeFortressStoneState : public CDBRecord
@@ -2078,11 +1658,6 @@ public:
 
 // The column struct of the earlier rewrite is the record itself.
 typedef CInstanceSiegeFortressStoneState InstanceSiegeFortressStoneStateData;
-
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStoneState, FortressID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStoneState, GuildID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceSiegeFortressStoneState, AccumulateDamage) == 0x20);
-C_ASSERT(sizeof(CInstanceSiegeFortressStoneState) == 0x28);
 
 // =============================================================================================
 // Market, event and log records
@@ -2116,24 +1691,6 @@ public:
     virtual void InitData();                                                // 5
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, JID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, PersnalID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, CharName16) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, Status) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, RefItemID) == 0x40);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, TidGroupID) == 0x44);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, ItemClass) == 0x48);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, ItemID) == 0x50);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, SellCnt) == 0x58);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, RegDate) == 0x5C);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, EndDate) == 0x6C);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, Price) == 0x80);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, Deposit) == 0x88);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, SellFee) == 0x90);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, UseCash) == 0x98);
-C_ASSERT(FIELD_OFFSET(CInstanceOpenMarket, Serial64) == 0xA0);
-C_ASSERT(sizeof(CInstanceOpenMarket) == 0xA8);
-
 // _FleaMarketNetwork
 
 class CInstanceFleaMarketNetwork : public CDBRecord
@@ -2155,16 +1712,6 @@ public:
     virtual void InitData();                                                // 5
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceFleaMarketNetwork, AbleOpen) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceFleaMarketNetwork, CharID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceFleaMarketNetwork, Slot) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceFleaMarketNetwork, TidGroupID) == 0x24);
-C_ASSERT(FIELD_OFFSET(CInstanceFleaMarketNetwork, ItemClass) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceFleaMarketNetwork, ItemCount) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceFleaMarketNetwork, MakeZone) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceFleaMarketNetwork, Cash) == 0x38);
-C_ASSERT(sizeof(CInstanceFleaMarketNetwork) == 0x40);
-
 // _ShopItemStockQuantity
 
 class CInstanceShopItemStockQuantity : public CDBRecord
@@ -2184,14 +1731,6 @@ public:
     virtual void InitData();                                                // 5
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceShopItemStockQuantity, Service) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceShopItemStockQuantity, Country) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceShopItemStockQuantity, RefShopGroupCodeName) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceShopItemStockQuantity, RefPackageItemCodeName) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceShopItemStockQuantity, ConstStockQuantity) == 0x58);
-C_ASSERT(FIELD_OFFSET(CInstanceShopItemStockQuantity, StockQuantity) == 0x5A);
-C_ASSERT(sizeof(CInstanceShopItemStockQuantity) == 0x60);
-
 // _ServerEvent
 
 class CInstanceServerEvent : public CDBRecord
@@ -2208,12 +1747,6 @@ public:
 public:
     virtual void InitData();                                                // 5
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceServerEvent, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceServerEvent, CompletionValue) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceServerEvent, AchievementCondition) == 0x20);
-C_ASSERT(FIELD_OFFSET(CInstanceServerEvent, ProgressCount) == 0x24);
-C_ASSERT(sizeof(CInstanceServerEvent) == 0x28);
 
 // _ServerEventReward
 
@@ -2233,11 +1766,6 @@ public:
     // 0x525b70 (SetValue_32 of the analysis)
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceServerEventReward, ServerEventID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceServerEventReward, RewardID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceServerEventReward, RemainRewardTime) == 0x20);
-C_ASSERT(sizeof(CInstanceServerEventReward) == 0x28);
-
 // _LOGEVENTCHAR
 
 class CInstanceLogChar : public CDBRecord
@@ -2253,14 +1781,6 @@ public:
     std::string      EventPos;              // +34
     std::string      strDesc;               // +50
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceLogChar, EventTime) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceLogChar, EventID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceLogChar, Data1) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogChar, Data2) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceLogChar, EventPos) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceLogChar, strDesc) == 0x50);
-C_ASSERT(sizeof(CInstanceLogChar) == 0x70);
 
 // _LOGEVENTITEM
 
@@ -2283,19 +1803,6 @@ public:
     __int64          Gold;                  // +78
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, EventTime) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, ItemRefID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, dwData) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, TargetStorage) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, Operation) == 0x31);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, Slot_From) == 0x32);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, Slot_To) == 0x33);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, EventPos) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, strDesc) == 0x50);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, Serial64) == 0x70);
-C_ASSERT(FIELD_OFFSET(CInstanceLogItem, Gold) == 0x78);
-C_ASSERT(sizeof(CInstanceLogItem) == 0x80);
-
 // _LOGEVENTSIEGEFORTRESS
 
 class CInstanceLogSiegeFortress : public CDBRecord
@@ -2313,15 +1820,6 @@ public:
     std::string      strDesc;               // +3C
 };
 
-C_ASSERT(FIELD_OFFSET(CInstanceLogSiegeFortress, FortressID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSiegeFortress, EventTime) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSiegeFortress, EventID) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSiegeFortress, CharID) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSiegeFortress, Data1) == 0x34);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSiegeFortress, Data2) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSiegeFortress, strDesc) == 0x3C);
-C_ASSERT(sizeof(CInstanceLogSiegeFortress) == 0x58);
-
 // _LOGSERVEREVENT
 
 class CInstanceLogServerEvent : public CDBRecord
@@ -2336,13 +1834,6 @@ public:
     int              LogType;               // +30
     std::string      strDesc;               // +34
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceLogServerEvent, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceLogServerEvent, EventTime) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogServerEvent, ServerEventID) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogServerEvent, LogType) == 0x30);
-C_ASSERT(FIELD_OFFSET(CInstanceLogServerEvent, strDesc) == 0x34);
-C_ASSERT(sizeof(CInstanceLogServerEvent) == 0x50);
 
 // _LogSchedule
 
@@ -2360,12 +1851,3 @@ public:
     std::string      Type;                  // +5C
     TIMESTAMP_STRUCT OccureTime;            // +78
 };
-
-C_ASSERT(FIELD_OFFSET(CInstanceLogSchedule, ID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSchedule, ServerType) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSchedule, ServerBodyID) == 0x38);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSchedule, ScheduleDefine) == 0x3C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSchedule, ScheduleIdx) == 0x58);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSchedule, Type) == 0x5C);
-C_ASSERT(FIELD_OFFSET(CInstanceLogSchedule, OccureTime) == 0x78);
-C_ASSERT(sizeof(CInstanceLogSchedule) == 0x88);

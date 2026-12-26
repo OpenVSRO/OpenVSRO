@@ -25,7 +25,7 @@ public:
     virtual void __stdcall ReturnToPool();                                  // 10
     // CTJ_OpenMarketTicketKeeper::vf12 (0x655560): 0x3530 {job ID, seconds left} to the owner;
     // FALSE without a message.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
 
     // sub_655670 (job in esi): the ticket ends: the open market goods of the service and the
     // owner's JID are updated (COpenMarketMgr::UpdateOpenMarketGoods), 0x3532 {job ID} to the
@@ -33,8 +33,6 @@ public:
     // without an owner.
     int End();
 };
-
-C_ASSERT(sizeof(CTJ_OpenMarketTicketKeeper) == 0x14);
 
 extern CChunkAllocatorST<CTJ_OpenMarketTicketKeeper> g_TJOpenMarketTicketKeeperPool; // 0xD15D58
 

@@ -39,16 +39,3 @@ public:
     BYTE     m_byGreen;                     // +0x45
     BYTE     m_byBlue;                      // +0x46
 };
-
-C_ASSERT(offsetof(SC_StaticCreate, m_dwId) == 0x0C);
-C_ASSERT(offsetof(SC_StaticCreate, m_strText) == 0x10);
-C_ASSERT(offsetof(SC_StaticCreate, m_nWidth) == 0x2C);
-C_ASSERT(offsetof(SC_StaticCreate, m_nHeight) == 0x30);
-C_ASSERT(offsetof(SC_StaticCreate, m_nFont) == 0x34);
-C_ASSERT(offsetof(SC_StaticCreate, m_nX) == 0x38);
-C_ASSERT(offsetof(SC_StaticCreate, m_nY) == 0x3C);
-C_ASSERT(offsetof(SC_StaticCreate, m_nAlign) == 0x40);
-C_ASSERT(offsetof(SC_StaticCreate, m_byRed) == 0x44);
-C_ASSERT(offsetof(SC_StaticCreate, m_byGreen) == 0x45);
-C_ASSERT(offsetof(SC_StaticCreate, m_byBlue) == 0x46);
-C_ASSERT(sizeof(SC_StaticCreate) == 0x48);

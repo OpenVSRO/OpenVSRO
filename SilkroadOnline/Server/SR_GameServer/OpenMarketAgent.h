@@ -108,32 +108,6 @@ public:
     static void Delete(openmarket_goods** ppGoods);         // 0x4775F0
 };
 
-C_ASSERT(FIELD_OFFSET(openmarket_goods, m_dwSellerCharID) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, CharName16) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, Status) == 0x34);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, ItemID) == 0x48);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, Price) == 0x58);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, RegDate) == 0x70);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, EndDate) == 0x80);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, UseCash) == 0x90);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, Serial64) == 0x98);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, m_listItem) == 0xA0);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, m_listCOS) == 0xB8);
-
-C_ASSERT(FIELD_OFFSET(openmarket_goods, m_strItemText) == 0xC4);
-
-C_ASSERT(sizeof(openmarket_goods) == 0xE0);
-
 // 0xCCED50: the pool of the goods (static initializer sub_47C6E0, atexit sub_47C7A0).
 extern CChunkAllocatorST<openmarket_goods> g_OpenMarketGoodsPool;
 
@@ -187,12 +161,6 @@ public:
     // the pointer becomes NULL.
     static void ReleaseContext(OpenMarketContext** ppContext); // 0x477650
 };
-
-C_ASSERT(FIELD_OFFSET(OpenMarketContext, m_byInUse) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(OpenMarketContext, m_vecGoods) == 0x08);
-
-C_ASSERT(sizeof(OpenMarketContext) == 0x18);
 
 // 0xCCEDB0: the pool of the contexts (static initializer sub_47C960, atexit sub_47CA20).
 extern CChunkAllocatorST<OpenMarketContext> g_OpenMarketContextPool;
@@ -266,10 +234,6 @@ public:
 public:
     GoodsList       m_listGoods;    // +04
 };
-
-C_ASSERT(FIELD_OFFSET(COpenMarketAgent, m_listGoods) == 0x04);
-
-C_ASSERT(sizeof(COpenMarketAgent) == 0x10);
 
 // ---------------------------------------------------------------------------------------------
 // Provided by GS34 / GS36 (the services of the player)

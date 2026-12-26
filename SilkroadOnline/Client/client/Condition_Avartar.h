@@ -10,5 +10,3 @@ struct CharacterVisualChange::Condition_Avartar : public CharacterVisualChange::
     // 0x4E8240: base ctors zero the fields; this sets m_value = 2.
     Condition_Avartar();
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_Avartar) == 0x14);

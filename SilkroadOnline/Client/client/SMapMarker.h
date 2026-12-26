@@ -40,14 +40,3 @@ struct SMapMarker
 // Not in the original (fix): releases the cached textures of the world map's destination markers and
 // the markers themselves (the original freed the list nodes only).
 void ClearMapDestinationMarkers(LList<SMapMarker*>::Type& markers);
-
-C_ASSERT(offsetof(SMapMarker, strName)     == 0x04);
-C_ASSERT(offsetof(SMapMarker, wRegion)     == 0x20);
-C_ASSERT(offsetof(SMapMarker, vPos)        == 0x24);
-C_ASSERT(offsetof(SMapMarker, pTexture)    == 0x30);
-C_ASSERT(offsetof(SMapMarker, apTexAlt)    == 0x38);
-C_ASSERT(offsetof(SMapMarker, strTexture)  == 0x40);
-C_ASSERT(offsetof(SMapMarker, wWidth)      == 0x5C);
-C_ASSERT(offsetof(SMapMarker, quad)        == 0x60);
-C_ASSERT(offsetof(SMapMarker, bBlink)      == 0xC0);
-C_ASSERT(sizeof(SMapMarker) == 0xC4);

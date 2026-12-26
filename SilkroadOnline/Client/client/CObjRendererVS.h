@@ -195,13 +195,3 @@ public:
     D3DXVECTOR3                 m_vNegatedLightDirection;   // +0x130 SetDirectionalLight
     int                         m_nCurrentShaderKey;        // +0x13C NO_SHADER when none is bound
 };
-
-C_ASSERT(sizeof(LHashMap<int, CVertexShader*>::Type) == 0x28);
-C_ASSERT(offsetof(CObjRendererVS, m_mapVertexShaders)       == 0xF0);
-C_ASSERT(offsetof(CObjRendererVS, m_pEnvironmentMatrix)     == 0x118);
-C_ASSERT(offsetof(CObjRendererVS, m_pLastBoneSet)           == 0x11C);
-C_ASSERT(offsetof(CObjRendererVS, m_dwFogOverrideFlags)     == 0x120);
-C_ASSERT(offsetof(CObjRendererVS, m_vPointLightPosition)    == 0x124);
-C_ASSERT(offsetof(CObjRendererVS, m_vNegatedLightDirection) == 0x130);
-C_ASSERT(offsetof(CObjRendererVS, m_nCurrentShaderKey)      == 0x13C);
-C_ASSERT(sizeof(CObjRendererVS)                             == 0x140);

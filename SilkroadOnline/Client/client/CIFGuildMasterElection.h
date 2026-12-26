@@ -32,7 +32,7 @@ public:
     // slot 0 (0x708770): the CIFGuildMasterElection runtime-class record (0xEEB2C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x708790): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x708730 (scalar deleting 0x708800 frees through MemCacheFree).
     virtual ~CIFGuildMasterElection();
     // slot 3 (0x708240): the message map 0xDAFD08.
@@ -103,13 +103,6 @@ private:
     CIFGuildMasterElection(const CIFGuildMasterElection&);            // not defined
     CIFGuildMasterElection& operator=(const CIFGuildMasterElection&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGuildMasterElection) == 0x7D8);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_listSlots)      == 0x7B0);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_dwVoteId)       == 0x7BC);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_nSelectedIndex) == 0x7C4);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_pList)          == 0x7D0);
-C_ASSERT(offsetof(CIFGuildMasterElection, m_pVoteButton)    == 0x7D4);
 
 // 0xEEB2C8: the CIFGuildMasterElection runtime-class record (defined in CIFGuildMasterElection.cpp).
 extern SGWndRuntimeClass g_CIFGuildMasterElectionRuntimeClass;

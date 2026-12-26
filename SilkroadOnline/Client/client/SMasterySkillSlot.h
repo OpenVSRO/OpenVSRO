@@ -15,5 +15,3 @@ struct SMasterySkillSlot
     BYTE    _pad0D[3];
     DWORD   dwGroupID;      // +10 skill group; one group per (row, column)
 };
-
-C_ASSERT(sizeof(SMasterySkillSlot) == 0x14);

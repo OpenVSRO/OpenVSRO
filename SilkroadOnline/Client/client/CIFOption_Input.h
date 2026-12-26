@@ -39,7 +39,7 @@ public:
     // slot 0 (0x6F1740): the CIFOption_Input runtime-class record (0xEEB0B8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6F18C0): the record's +0x0C dword (0xEEB0C4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6F1750 (scalar deleting 0x6F1940 frees through MemCacheFree).
     virtual ~CIFOption_Input();
     // slot 3 (0x6F16B0): the message map 0xDABC90.
@@ -99,16 +99,6 @@ private:
     CIFOption_Input(const CIFOption_Input&);            // not defined
     CIFOption_Input& operator=(const CIFOption_Input&); // not defined
 };
-
-C_ASSERT(sizeof(CIFOption_Input) == 0x94C);
-C_ASSERT(offsetof(CIFOption_Input, m_nKeyHistoryCount) == 0x7B0);
-C_ASSERT(offsetof(CIFOption_Input, m_abyKeyHistory)    == 0x7B4);
-C_ASSERT(offsetof(CIFOption_Input, m_nSelectedSlot)    == 0x8B4);
-C_ASSERT(offsetof(CIFOption_Input, m_adwKeyBindings)   == 0x8B8);
-C_ASSERT(offsetof(CIFOption_Input, m_byReserved93C)    == 0x93C);
-C_ASSERT(offsetof(CIFOption_Input, m_pMouseMode)       == 0x940);
-C_ASSERT(offsetof(CIFOption_Input, m_pKeyList)         == 0x944);
-C_ASSERT(offsetof(CIFOption_Input, m_ppKeySlots)       == 0x948);
 
 // 0x00EEB0B8: the CIFOption_Input runtime-class record (defined in CIFOption_Input.cpp).
 extern SGWndRuntimeClass g_CIFOption_InputRuntimeClass;

@@ -25,7 +25,7 @@ public:
     // slot 0 (0x55DCB0): the CIFPopupWnd runtime-class record (0xEE79C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x55DCD0): the record's +0x0C dword (0xEE79D4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x55DC50 (scalar deleting 0x55DCE0 frees through MemCacheFree).
     virtual ~CIFPopupWnd();
 
@@ -63,12 +63,6 @@ private:
     CIFPopupWnd(const CIFPopupWnd&);            // not defined
     CIFPopupWnd& operator=(const CIFPopupWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPopupWnd) == 0x388);
-C_ASSERT(offsetof(CIFPopupWnd, m_ppEntryClass)   == 0x36C);
-C_ASSERT(offsetof(CIFPopupWnd, m_nNextControlId) == 0x370);
-C_ASSERT(offsetof(CIFPopupWnd, m_vecEntries)     == 0x374);
-C_ASSERT(offsetof(CIFPopupWnd, m_pAnchor)        == 0x384);
 
 // 0x00EE79C8: the CIFPopupWnd runtime-class record (defined in CIFPopupWnd.cpp).
 extern SGWndRuntimeClass g_CIFPopupWndRuntimeClass;

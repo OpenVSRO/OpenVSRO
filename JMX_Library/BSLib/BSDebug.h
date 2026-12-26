@@ -37,6 +37,16 @@ void BSDebugOutput(const char* pszFormat, ...);
 // of 1024 characters or more show nothing (the result is then lstrlenA of the format).
 int BSMessageBoxPrintf(const char* pszFormat, ...);
 
+// Not in the originals: a server without a window (Server.cfg ServerUI "console", -console, a
+// NO_UI build) has nobody who could answer a message box. Every box of the servers and of the
+// libraries they use goes through BSMessageBox. Headless it shows nothing: the text goes to the
+// receiver (stderr without one) and the answer is OK (Yes for a Yes / No box), so the caller goes
+// on. An assert dialog (BSAssertDialog) continues, or exits where its only button exits.
+typedef void (*PFN_BSHEADLESS_OUTPUT)(const char* pszCaption, const char* pszText);
+void BSDebugSetHeadless(PFN_BSHEADLESS_OUTPUT pfnOutput);
+bool BSDebugIsHeadless();
+int BSMessageBox(HWND hWnd, const char* pszText, const char* pszCaption, UINT uType);
+
 // BS_NO_ASSERT_FAIL: the 2007 client build (silkroad.exe launcher) has no BSAssertFail. Every
 // BS_ASSERT and every direct BSAssertFail call of the framework leaves no code there (FarmManager,
 // built on the same 2007 framework, calls BSAssertFail 0x458bc0 at the same places, e.g. the
@@ -69,6 +79,8 @@ void BSInstallSETranslator();
 // debugger.
 bool BSAssertDialog(int nLine, const char* pszFile, const char* pszFormat, ...);
 
+// LoadLibrary of dbghelp.dll; that of Windows when the one next to the exe is 32-bit.
+HMODULE BSLoadDbgHelp();
 bool BSDebugLoadDbgHelp();
 LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo);
 
@@ -83,19 +95,6 @@ typedef BOOL (WINAPI* PFN_MINIDUMPWRITEDUMP)(HANDLE, DWORD, HANDLE, MINIDUMP_TYP
 extern PFN_MINIDUMPWRITEDUMP g_pfnMiniDumpWriteDump;
 #endif
 
-// The January 2011 framework (GlobalManager) is the July 2011 one plus a few blocks.
-#if defined(JMX_FRAMEWORK_2011_01) && !defined(JMX_FRAMEWORK_2011)
-#error JMX_FRAMEWORK_2011_01 needs JMX_FRAMEWORK_2011 (see GLOBAL_DEFS in the Makefile)
-#endif
-
-// The August 2011 framework (SR_ShardManager) is the July 2011 one with the January 2011 DB layer
-// plus a few blocks.
-#if defined(JMX_FRAMEWORK_2011_08) \
-    && (!defined(JMX_FRAMEWORK_2011) || !defined(JMX_FRAMEWORK_2011_01))
-#error JMX_FRAMEWORK_2011_08 needs JMX_FRAMEWORK_2011 and JMX_FRAMEWORK_2011_01 (see SHARD_DEFS)
-#endif
-
-#ifdef JMX_FRAMEWORK_2011
 // Wide character assert dialog (AgentServer 0x462960): the file name and the formatted text
 // (0x400 characters) are converted to the ANSI code page; with BSDBG_CALLSTACK no minidump is
 // written. Returns FALSE when the caller should break into the debugger.
@@ -103,7 +102,6 @@ bool BSAssertDialogW(int nLine, const wchar_t* pszFile, const wchar_t* pszFormat
 
 // File_AppendString (AgentServer 0x4619f0): appends the text to the file (fopen_s "a").
 void File_AppendString(const char* pszPath, const char* pszText);
-#endif
 
 #ifdef BS_NO_ASSERT_FAIL
 #define BS_ASSERT(expr) ((void)0)

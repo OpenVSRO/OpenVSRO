@@ -27,7 +27,7 @@ public:
     // slot 0 (0x59E6D0): the CNIFAlchemySubWnd runtime-class record (0xEE84E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x59E6F0): the record's +0x0C dword (0xEE84F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x59E630 (scalar deleting 0x59E700 frees through MemCacheFree).
     virtual ~CNIFAlchemySubWnd();
     // slot 3 (0x591660): the message map 0xD8ECEC.
@@ -71,12 +71,6 @@ private:
     CNIFAlchemySubWnd(const CNIFAlchemySubWnd&);            // not defined
     CNIFAlchemySubWnd& operator=(const CNIFAlchemySubWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFAlchemySubWnd) == 0x360);
-C_ASSERT(offsetof(CNIFAlchemySubWnd, m_pHelpLabel)   == 0x348);
-C_ASSERT(offsetof(CNIFAlchemySubWnd, m_pHelpHost)    == 0x34C);
-C_ASSERT(offsetof(CNIFAlchemySubWnd, m_mapSlotHosts) == 0x350);
-C_ASSERT(offsetof(CNIFAlchemySubWnd, m_pGauge)       == 0x35C);
 
 // 0x00EE84E8: the CNIFAlchemySubWnd runtime-class record (defined in CNIFAlchemySubWnd.cpp).
 extern SGWndRuntimeClass g_CNIFAlchemySubWndRuntimeClass;

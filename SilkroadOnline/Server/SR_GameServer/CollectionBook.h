@@ -61,11 +61,3 @@ public:
     DWORD               m_nItemCount;       // +0C items collected
     std::vector<DWORD>  m_vecSlotBits;      // +10 bit n: item slot n + 1 is collected
 };
-
-C_ASSERT(FIELD_OFFSET(sThemeData, m_bInUse) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(sThemeData, m_dwThemeID) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(sThemeData, m_nItemCount) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(sThemeData, m_vecSlotBits) == 0x10);

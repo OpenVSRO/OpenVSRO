@@ -36,7 +36,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifalchemyprocess.txt";
+    const char* const s_szCIFAlchemyProcessLayout        = "resinfo\\ifalchemyprocess.txt";
     const char* const s_szSlotClosed    = "interface\\alchemy\\alcm_slot_closed.ddj";
     const char* const s_szEffectPrepare = "interface\\alchemy\\alcm_effect_prepare.ddj";
     const char* const s_szEffectSuccess = "interface\\alchemy\\alcm_effect_success.ddj";
@@ -135,9 +135,9 @@ void* CIFAlchemyProcess::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7267E0): the dword at record+0x0C (0xEEB63C).
-int CIFAlchemyProcess::GetClassMetadataValue()
+INT_PTR CIFAlchemyProcess::GetClassMetadataValue()
 {
-    return (int)g_CIFAlchemyProcessRuntimeClass.pParent;
+    return (INT_PTR)g_CIFAlchemyProcessRuntimeClass.pParent;
 }
 
 // slot 3 (0x723870)
@@ -421,7 +421,7 @@ void CIFAlchemyProcess::OnProcessAllClicked()
 // slot 10 (0x724AC0)
 char CIFAlchemyProcess::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFAlchemyProcessLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_ppSlots = static_cast<CIFSlotWithHelp**>(::operator new(SLOT_COUNT * sizeof(CIFSlotWithHelp*)));
     for ( int i = 0; i < SLOT_COUNT; ++i )
@@ -672,7 +672,7 @@ void CIFAlchemyProcess::MoveIntoSlot(CIFSlotWithHelp* pTarget, CIFSlotWithHelp* 
 }
 
 // slot 28 (0x726930)
-char CIFAlchemyProcess::DefaultReject(CGWnd* pSourceWnd, int /*arg2*/, int /*nDepth*/)
+char CIFAlchemyProcess::DefaultReject(CGWnd* pSourceWnd, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     if ( m_bProcessing )
         return 1;

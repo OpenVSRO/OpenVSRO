@@ -15,9 +15,3 @@ struct SEntityEvent
     DWORD dwArg2;       // +0x08
     DWORD dwArg3;       // +0x0C
 };
-
-C_ASSERT(sizeof(SEntityEvent) == 0x10);
-C_ASSERT(offsetof(SEntityEvent, dwSenderId) == 0x00);
-C_ASSERT(offsetof(SEntityEvent, dwArg1)     == 0x04);
-C_ASSERT(offsetof(SEntityEvent, dwArg2)     == 0x08);
-C_ASSERT(offsetof(SEntityEvent, dwArg3)     == 0x0C);

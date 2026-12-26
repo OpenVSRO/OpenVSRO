@@ -15,7 +15,7 @@ SGWndRuntimeClass g_CIFTradeInfoWndQuotationSlotRuntimeClass("CIFTradeInfoWndQuo
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\iftradeinfoquotationslot.txt";
+    const char* const s_szCIFTradeInfoWndQuotationSlotLayout = "resinfo\\iftradeinfoquotationslot.txt";
 }
 
 // 0x567180
@@ -56,15 +56,15 @@ void* CIFTradeInfoWndQuotationSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x567640): the dword at record+0x0C (0xEE7BB4).
-int CIFTradeInfoWndQuotationSlot::GetClassMetadataValue()
+INT_PTR CIFTradeInfoWndQuotationSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFTradeInfoWndQuotationSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFTradeInfoWndQuotationSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x568BE0)
 char CIFTradeInfoWndQuotationSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFTradeInfoWndQuotationSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

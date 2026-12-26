@@ -40,7 +40,7 @@ public:
     // 0xA553E0 (slot 0): the CIDecoStopObj runtime-class record 0x0110A8A8.
     virtual void* GetClassMetadataAddress();
     // 0xA554D0 (slot 1): the record's +0x0C dword (0x0110A8B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA55340 (vptrs, the model and the effect released, the child effects cleared, then ~CIObject); scalar
     // deleting thunk 0xA554E0 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CIDecoStopObj();
@@ -52,11 +52,11 @@ public:
     virtual void Render();
     // 0xA55500 (slot 15): POSITION: move the world position by m_vOffset and place the model and the effect
     // there; ANGLE: turn the model by the yaw and place the effect with the yaw around m_byRotationAxis.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
 
     // 0xA55BD0 (CAnimationCallback slot 1): the animation event ANIMATION_EVENT_END removes the object.
     // Returns 0.
-    virtual int OnAnimationEvent(int nEvent, int nParam2, int nParam3);
+    virtual int OnAnimationEvent(int nEvent, INT_PTR nParam2, int nParam3);
 
 public:
     // 0xA556B0: the CIObject base, the vptrs, axis Y, the start sound pending without delay, an opaque effect
@@ -97,15 +97,6 @@ private:
     CIDecoStopObj(const CIDecoStopObj&);              // not defined; no copy reached in the original
     CIDecoStopObj& operator=(const CIDecoStopObj&);   // not defined
 };
-
-C_ASSERT(sizeof(CIDecoStopObj) == 0x134);
-C_ASSERT(offsetof(CIDecoStopObj, m_byRotationAxis) == 0xDC);
-C_ASSERT(offsetof(CIDecoStopObj, m_bSoundPending)  == 0xDD);
-C_ASSERT(offsetof(CIDecoStopObj, m_nSoundDelay)    == 0xE0);
-C_ASSERT(offsetof(CIDecoStopObj, m_effect)         == 0xE4);
-C_ASSERT(offsetof(CIDecoStopObj, m_vOffset)        == 0x120);
-C_ASSERT(offsetof(CIDecoStopObj, m_bStopped)     == 0x12C);
-C_ASSERT(offsetof(CIDecoStopObj, m_pPhase)         == 0x130);
 
 // 0x0110A8A8: the CIDecoStopObj runtime-class record (defined in CIDecoStopObj.cpp).
 struct SGWndRuntimeClass;

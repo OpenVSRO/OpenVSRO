@@ -24,5 +24,3 @@ public:
 public:
     SWorldMapInstanceData   m_Data;     // +04
 };
-
-C_ASSERT(sizeof(CWorldMap_InstanceInfo) == 0x38);

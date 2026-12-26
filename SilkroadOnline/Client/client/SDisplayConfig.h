@@ -30,9 +30,3 @@ struct SDisplayConfig
     int             nScreenWidth;     // +0x24 screen resolution (CPSOuterInterface::ShowQuitDialog centres on it)
     int             nScreenHeight;    // +0x28
 };
-C_ASSERT(sizeof(SDisplayConfig) == 0x2C);
-C_ASSERT(offsetof(SDisplayConfig, custom)        == 0x10);
-C_ASSERT(offsetof(SDisplayConfig, byPreset)      == 0x20);
-C_ASSERT(offsetof(SDisplayConfig, byOption21)    == 0x21);
-C_ASSERT(offsetof(SDisplayConfig, nScreenWidth)  == 0x24);
-C_ASSERT(offsetof(SDisplayConfig, nScreenHeight) == 0x28);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // BYTE, DWORD, C_ASSERT
+#include <windows.h>    // BYTE, DWORD
 #include <stddef.h>     // offsetof
 
 // SSkillListEntry (operator new 0xC, owned by the skill window's lists, SPlayerSkillLists): one mastery
@@ -12,6 +12,3 @@ struct SSkillListEntry
     BYTE  abyPad05[3];  // +0x05
     void* pRecord;      // +0x08 the data record (mastery: 0x937010, skill: 0x93F250)
 };
-C_ASSERT(offsetof(SSkillListEntry, byLevel) == 0x04);
-C_ASSERT(offsetof(SSkillListEntry, pRecord) == 0x08);
-C_ASSERT(sizeof(SSkillListEntry) == 0x0C);

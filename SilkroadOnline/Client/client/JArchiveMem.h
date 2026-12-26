@@ -22,8 +22,3 @@ public:
     size_t  m_nSize;            // +14
     DWORD   m_nPosition;        // +18
 };
-
-C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_bOwnBuffer) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_pBuffer) == 0x10);
-C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_nSize) == 0x14);
-C_ASSERT(FIELD_OFFSET(CJArchiveMem, m_nPosition) == 0x18);

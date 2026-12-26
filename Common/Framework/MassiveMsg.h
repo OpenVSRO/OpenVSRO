@@ -6,6 +6,7 @@
 
 #include "BSLib/BSAlloc.h"
 #include "BSLib/ChunkAllocator.h"
+#include "BSLib/WireCheck.h"
 #include "BSNet/IBSNet.h"
 #include "BSNet/Msg.h"
 
@@ -42,6 +43,9 @@ public:
     void WriteString(const char* psz);
     CMassiveMsg* WriteString(const std::string& str);
     void Read(void* pDst, int nLen);
+#ifdef OPENVSRO_WIRE_CHECK
+    BS_WIRE_RAW_OVERLOADS(void, Write, Read, int)
+#endif
 
     template <typename T> CMassiveMsg& operator<<(const T& v) { Write(&v, sizeof(T)); return *this; }
     template <typename T> CMassiveMsg& operator>>(T& v)       { Read(&v, sizeof(T)); return *this; }
@@ -75,19 +79,10 @@ public:
     CMsg*              m_pCurMsg;          // +40
 };
 
-C_ASSERT(sizeof(CMassiveMsg) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CMassiveMsg, m_nCurrentReadMsg) == 20);
-C_ASSERT(FIELD_OFFSET(CMassiveMsg, m_wOpcode) == 30);
-C_ASSERT(FIELD_OFFSET(CMassiveMsg, m_pCurMsg) == 40);
-
 extern CChunkAllocatorMT<CMassiveMsg> g_MassiveMsgPool;
 // Constructor arguments of g_MassiveMsgPool (a macro so that MassiveMsg.cpp keeps its lines).
-#ifdef JMX_FRAMEWORK_2011
 // AgentServer 0x438e10: the pool is named.
 #define MASSIVE_MSG_POOL_ARGS (NULL, 0, 500, "CMassiveMsg")
-#else
-#define MASSIVE_MSG_POOL_ARGS
-#endif
 
 // Inner opcode of a 0x600D packet: from the header packet itself, or from pMassive for a part.
 WORD GetMassiveOpcode(CMsg* pMsg, CMassiveMsg* pMassive);

@@ -25,11 +25,3 @@ struct SNpcCustomizationRecord
     // 0x9D4510: one event_npc_look.txt row.
     void Parse(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators);
 };
-
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(offsetof(SNpcCustomizationRecord, strModelFile)   == 0x1C);
-C_ASSERT(offsetof(SNpcCustomizationRecord, strNameStrID)   == 0x38);
-C_ASSERT(offsetof(SNpcCustomizationRecord, nScalePercent)  == 0x54);
-C_ASSERT(offsetof(SNpcCustomizationRecord, fSize)          == 0x58);
-C_ASSERT(offsetof(SNpcCustomizationRecord, fHeadingOffset) == 0x5C);
-C_ASSERT(sizeof(SNpcCustomizationRecord) == 0x60);

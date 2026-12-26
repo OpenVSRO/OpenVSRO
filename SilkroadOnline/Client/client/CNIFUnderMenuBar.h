@@ -35,7 +35,7 @@ public:
     // slot 0 (0x60A5E0): the CNIFUnderMenuBar runtime-class record (0xEE92D8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x60AEC0): the record's +0x0C dword (0xEE92E4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x60A5F0 (scalar deleting 0x60AFC0 frees through MemCacheFree).
     virtual ~CNIFUnderMenuBar();
     // slot 3 (0x60A590): the message map 0xD98378.
@@ -46,10 +46,10 @@ public:
     virtual void UpdateChildrenAndOrder();
     // slot 26 (0x60C1B0): a quick-bar slot dragged off the bar (nParam: the slot) is cleared and saved,
     // unless a drop on the bar (DefaultReject) cleared the flag first.
-    virtual void OnDragEnd(int nParam);
+    virtual void OnDragEnd(INT_PTR nParam);
     // slot 28 (0x60E950): pSource (a slot) dropped on the quick-bar slot nTarget (a CIFSlotWithHelp):
     // a quick-bar slot swaps places, a skill / item / command / action is copied. 1.
-    virtual char DefaultReject(CGWnd* pSource, int nTarget, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR nTarget, int nDepth);
 
 public:
     // 0x60A5A0
@@ -198,18 +198,6 @@ private:
     CNIFUnderMenuBar(const CNIFUnderMenuBar&);            // not defined
     CNIFUnderMenuBar& operator=(const CNIFUnderMenuBar&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFUnderMenuBar) == 0x4A8);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_nPage)             == 0x348);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_bClearOnDragEnd)   == 0x34C);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pSkillExpGauge)    == 0x350);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pLevelText)        == 0x368);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_apExpGauge)        == 0x36C);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_apMenuButton)      == 0x394);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pMenu)             == 0x3CC);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_apSlotHost)        == 0x3D4);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pScratchSlot)      == 0x4A0);
-C_ASSERT(offsetof(CNIFUnderMenuBar, m_pActivationEffect) == 0x4A4);
 
 // 0x00EE92D8: the CNIFUnderMenuBar runtime-class record (defined in CNIFUnderMenuBar.cpp).
 extern SGWndRuntimeClass g_CNIFUnderMenuBarRuntimeClass;

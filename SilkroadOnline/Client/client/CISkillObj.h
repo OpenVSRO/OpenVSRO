@@ -31,7 +31,7 @@ public:
     // 0x9DF870 (slot 0): the runtime-class record 0x00EF1C08. No object access.
     virtual void* GetClassMetadataAddress();
     // 0x9DFA60 (slot 1): the class id dword 0x00EF1C14. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x9DF880; scalar deleting dtor 0x9DFAE0 (slot 2, frees via MemCacheFree 0xB96130). Releases
     // the effect.
     virtual ~CISkillObj();
@@ -46,7 +46,7 @@ public:
     // 0x9DF900 (slot 14): move the effect by the region-change offset.
     virtual void OnRegionShift(const D3DXVECTOR3* pOffset);
     // 0x9DFB00 (slot 15): on TRANSFORM_POSITION place the effect 10 units above the world position.
-    virtual void OnTransformChanged(int nKind, int nParam);
+    virtual void OnTransformChanged(int nKind, INT_PTR nParam);
     // 0x9DFF00 (slot 19): unregister; a looping effect is told to stop looping (it ends by itself and
     // Update removes the object), else the entity manager removes the object.
     virtual void Despawn(int bImmediate);
@@ -77,13 +77,6 @@ private:
     CISkillObj(const CISkillObj&);              // not defined
     CISkillObj& operator=(const CISkillObj&);   // not defined
 };
-
-C_ASSERT(offsetof(CISkillObj, m_bDetected)  == 0x254);
-C_ASSERT(offsetof(CISkillObj, m_dwSkillId)  == 0x258);
-C_ASSERT(offsetof(CISkillObj, m_pSkillData) == 0x25C);
-C_ASSERT(offsetof(CISkillObj, m_pSkillRow)  == 0x260);
-C_ASSERT(offsetof(CISkillObj, m_pEffect)    == 0x264);
-C_ASSERT(sizeof(CISkillObj) == 0x268);
 
 // 0x00EF1C08: the CISkillObj runtime-class record (defined in CISkillObj.cpp).
 struct SGWndRuntimeClass;

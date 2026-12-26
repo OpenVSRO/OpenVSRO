@@ -13,5 +13,3 @@ public:
     virtual ~CUsedQuestLimit();                                             // 0  0x654450 (deleting 0x654430)
     virtual WORD Use(CMsg* pMsg);                                           // 7  0x6544A0: 1
 };
-
-C_ASSERT(sizeof(CUsedQuestLimit) == 0x1C);

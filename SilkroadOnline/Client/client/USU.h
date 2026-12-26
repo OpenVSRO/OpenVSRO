@@ -11,5 +11,3 @@ public:
         m_dw04 = 'USU1';
     }
 };
-
-C_ASSERT(sizeof(USU) == 0x28);

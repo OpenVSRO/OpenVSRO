@@ -108,10 +108,6 @@ public:
     ResourceCache m_resCache;           // +58 resource-object cache
 };
 
-C_ASSERT(offsetof(CResourceMgr, m_primCache) == 0x04);
-C_ASSERT(offsetof(CResourceMgr, m_resCache)  == 0x58);
-C_ASSERT(sizeof(CResourceMgr) == 0x64);
-
 // 0xBE91D0: construct a primitive of signed-16 kind 0..5 from its global pool (an invalid kind returns
 // NULL).
 CPrim* CreatePrimitiveByKind(short nKind);

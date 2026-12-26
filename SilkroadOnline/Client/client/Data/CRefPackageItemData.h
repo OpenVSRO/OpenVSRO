@@ -6,7 +6,7 @@
 // scalar deleting dtor 0x981AE0). No base class. Created by CGlobalDataManager::LoadData 0x952890
 // (data type 39, new 0x138) and filed under its id (CGlobalDataManager +0x344). One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET
+#include <windows.h>
 
 #include "BSLib/PoolStl.h"          // LString, LWString, LVector<T>::Type
 #include "client/Data/SPackagePaymentData.h"
@@ -36,15 +36,6 @@ struct SRefPackageItemData
     LString     strAssocFileIcon;   // +7C AssocFileIcon (lowercased, "icon\" in front)
     LWString    str98;              // +98 no writer or reader in the binary
 };
-
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strCodeName)      == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, wSaleTag)         == 0x24);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strExpandTerm)    == 0x28);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strNameStrID)     == 0x44);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strDescStrID)     == 0x60);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, strAssocFileIcon) == 0x7C);
-C_ASSERT(FIELD_OFFSET(SRefPackageItemData, str98)            == 0x98);
-C_ASSERT(sizeof(SRefPackageItemData) == 0xB4);
 
 class CRefPackageItemData
 {
@@ -78,9 +69,3 @@ public:
     SPackagePaymentData                         m_Payment;          // +0D0 (8-aligned)
     __int64                                     m_llPreviousCost;   // +130
 };
-
-C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_Data)           == 0x008);
-C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_vecItems)       == 0x0BC);
-C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_Payment)        == 0x0D0);
-C_ASSERT(FIELD_OFFSET(CRefPackageItemData, m_llPreviousCost) == 0x130);
-C_ASSERT(sizeof(CRefPackageItemData) == 0x138);

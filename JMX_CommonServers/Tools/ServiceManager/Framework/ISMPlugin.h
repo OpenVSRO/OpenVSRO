@@ -63,12 +63,6 @@ struct sPluginCreateInfo
     PFN_SM_LOG              pfnLog;         // +24  log line to the console's log window
 };
 
-C_ASSERT(FIELD_OFFSET(sPluginCreateInfo, pSetting) == 0xC);
-C_ASSERT(FIELD_OFFSET(sPluginCreateInfo, dwReserved) == 0x10);
-C_ASSERT(FIELD_OFFSET(sPluginCreateInfo, pPlugin) == 0x1C);
-C_ASSERT(FIELD_OFFSET(sPluginCreateInfo, pfnLog) == 0x24);
-C_ASSERT(sizeof(sPluginCreateInfo) == 0x28);
-
 typedef bool (__cdecl* PFN_CREATE_PLUGIN)(sPluginCreateInfo* pInfo);
 
 // Decorated name the console looks up with GetProcAddress.

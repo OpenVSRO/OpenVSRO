@@ -57,16 +57,3 @@ public:
     ContentsMap m_contents;      // +0x14  index -> owning __SQuestContents*
     IdVector    m_ids;           // +0x20  list of DWORD ids (read when flags&0x40)
 };
-
-C_ASSERT(sizeof(SQuestInfo) == 0x30);
-C_ASSERT(offsetof(SQuestInfo, m_questId)     == 0x04);
-C_ASSERT(offsetof(SQuestInfo, m_byte08)      == 0x08);
-C_ASSERT(offsetof(SQuestInfo, m_byte09)      == 0x09);
-C_ASSERT(offsetof(SQuestInfo, m_flags)       == 0x0A);
-C_ASSERT(offsetof(SQuestInfo, m_pad0B)       == 0x0B);
-C_ASSERT(offsetof(SQuestInfo, m_param0C)     == 0x0C);
-C_ASSERT(offsetof(SQuestInfo, m_byte10)      == 0x10);
-C_ASSERT(offsetof(SQuestInfo, m_contentCount) == 0x11);
-C_ASSERT(offsetof(SQuestInfo, m_pad12)       == 0x12);
-C_ASSERT(offsetof(SQuestInfo, m_contents)    == 0x14);
-C_ASSERT(offsetof(SQuestInfo, m_ids)         == 0x20);

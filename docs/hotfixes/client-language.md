@@ -91,9 +91,9 @@ spaces again.
   nothing.
 
 ```bat
-build.cmd FAST=1 client                          :: English for unknown names (default)
-build.cmd FAST=1 CLIENT_DEFAULT_LANGUAGE=7 client :: Turkish flags instead
-build.cmd FAST=1 CLIENT_DEFAULT_LANGUAGE= client  :: as the original
+build.cmd client                          :: English for unknown names (default)
+build.cmd CLIENT_DEFAULT_LANGUAGE=7 client :: Turkish flags instead
+build.cmd CLIENT_DEFAULT_LANGUAGE= client  :: as the original
 ```
 
 The alternative is data, not code: changing `Language = "Vietnam"` to `"English"` in the

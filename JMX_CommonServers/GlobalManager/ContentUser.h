@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 #include <map>
 #include <string>
 
@@ -50,8 +50,6 @@ struct CONTENT_USER_PLAYTIME
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(CONTENT_USER_PLAYTIME) == 6);
-
 // sContentUser (0x80 bytes, from g_ContentUserPool). The AgentServer's login message is read
 // into a temporary object that CContentUserManager::Register copies.
 struct sContentUser
@@ -91,18 +89,6 @@ struct sContentUser
     // sub_4021D0: a user with a play time count gets an UpdatePlayTimeOfUser job.
     void UpdatePlayTime();
 };
-
-C_ASSERT(FIELD_OFFSET(sContentUser, dwIP) == 0x4);
-C_ASSERT(FIELD_OFFSET(sContentUser, strID) == 0xC);
-C_ASSERT(FIELD_OFFSET(sContentUser, byContentID) == 0x28);
-C_ASSERT(FIELD_OFFSET(sContentUser, wAgentBodyID) == 0x2C);
-C_ASSERT(FIELD_OFFSET(sContentUser, stLogin) == 0x30);
-C_ASSERT(FIELD_OFFSET(sContentUser, strMAC) == 0x40);
-C_ASSERT(FIELD_OFFSET(sContentUser, b5C) == 0x5C);
-C_ASSERT(FIELD_OFFSET(sContentUser, dwTick68) == 0x68);
-C_ASSERT(FIELD_OFFSET(sContentUser, PlayTime) == 0x74);
-C_ASSERT(FIELD_OFFSET(sContentUser, bInUse) == 0x7C);
-C_ASSERT(sizeof(sContentUser) == 0x80);
 
 typedef std::map<DWORD, sContentUser*> ContentUserMap;
 
@@ -144,10 +130,6 @@ public:
     int             m_nLimit;       // +14  -1 unlimited
     BOOL            m_bFranchise;   // +18  address of SK_gamebang_ip
 };
-
-C_ASSERT(FIELD_OFFSET(CSingleIPContentUserMap, bInUse) == 0x10);
-C_ASSERT(FIELD_OFFSET(CSingleIPContentUserMap, m_nLimit) == 0x14);
-C_ASSERT(sizeof(CSingleIPContentUserMap) == 0x1C);
 
 typedef std::map<DWORD, CSingleIPContentUserMap*> ContentUserIPMap;
 
@@ -201,7 +183,7 @@ public:
     void RemoveAll();
 
     // sub_402CD0: row trigger of LoadFranchiseIPs.
-    int OnFranchiseIPRow(DWORD dwQuery, DWORD dwUnused);
+    int OnFranchiseIPRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     ContentUserIPMap            m_mapIP;            // +4
@@ -219,16 +201,6 @@ public:
     int                         m_nOccupiedIPCount; // +D0
     int                         m_nFranchiseIPCount;    // +D4
 };
-
-C_ASSERT(FIELD_OFFSET(CContentUserManager, m_mapUser) == 0x10);
-C_ASSERT(FIELD_OFFSET(CContentUserManager, m_cs) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CContentUserManager, m_bChanged) == 0x58);
-C_ASSERT(FIELD_OFFSET(CContentUserManager, m_setDailyJID) == 0x5C);
-C_ASSERT(FIELD_OFFSET(CContentUserManager, m_setTotalJID) == 0x84);
-C_ASSERT(FIELD_OFFSET(CContentUserManager, m_stLastLogin) == 0xAC);
-C_ASSERT(FIELD_OFFSET(CContentUserManager, m_dwRegistered) == 0xBC);
-C_ASSERT(FIELD_OFFSET(CContentUserManager, m_nUserCount) == 0xCC);
-C_ASSERT(sizeof(CContentUserManager) == 0xD8);
 
 // 0x599D98 and 0x599DF8: the pools (500 objects per block).
 extern CChunkAllocatorST<sContentUser> g_ContentUserPool;

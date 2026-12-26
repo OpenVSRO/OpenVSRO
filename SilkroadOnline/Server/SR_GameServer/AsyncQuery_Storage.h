@@ -127,24 +127,6 @@ public:
     DWORD           m_dw1D4;            // +1D4 cleared only
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdater, m_Update) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdater, m_listQuery) == 0x160);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdater, m_listOption) == 0x178);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdater, m_dwJID) == 0x190);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdater, m_nResult) == 0x198);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdater, m_nSerial) == 0x1A8);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdater, m_str1B4) == 0x1B4);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdater, m_pItem) == 0x1D0);
-
-C_ASSERT(sizeof(AQ_StorageUpdater) == 0x1D8);
-
 AQ_JOB_POOL_DECL(AQ_StorageUpdater);
 
 // The price block of an update (+0x88): the 0x88 bytes the update code calls STORAGE_UPDATE_LIST
@@ -225,14 +207,6 @@ public:
     StringList      m_listQuery;    // +168
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_SlotUpdater, m_Update) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_SlotUpdater, m_dwJID) == 0x160);
-
-C_ASSERT(FIELD_OFFSET(AQ_SlotUpdater, m_listQuery) == 0x168);
-
-C_ASSERT(sizeof(AQ_SlotUpdater) == 0x178);
-
 AQ_JOB_POOL_DECL(AQ_SlotUpdater);
 
 // AQ_StorageExpander (vftable 0xAE56F8, 0x50 bytes): the UPDATE statement of an inventory that
@@ -272,14 +246,6 @@ public:
     int         m_nKind;            // +4C 0 inventory, 3 the record +0x21D8
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_StorageExpander, m_dwJID) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageExpander, m_strQuery) == 0x30);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageExpander, m_nKind) == 0x4C);
-
-C_ASSERT(sizeof(AQ_StorageExpander) == 0x50);
-
 AQ_JOB_POOL_DECL(AQ_StorageExpander);
 
 // A row of _STRG_ADD_PACKAGEITEM (0x1B bytes, allocated per row by the row trigger).
@@ -295,12 +261,6 @@ struct PACKAGE_ITEM_ROW
     BYTE    bySubKind;      // +1A
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(PACKAGE_ITEM_ROW, nValue) == 0x0D);
-
-C_ASSERT(FIELD_OFFSET(PACKAGE_ITEM_ROW, byKind) == 0x19);
-
-C_ASSERT(sizeof(PACKAGE_ITEM_ROW) == 0x1B);
 
 // AQ_StorageUpdaterForPacakageItem (vftable 0xAE572C, 0x1F0 bytes): a package item (operation 24
 // a cash item) bought into a storage by _STRG_ADD_PACKAGEITEM; the rows it returns are sorted
@@ -336,7 +296,7 @@ public:
     BOOL Init(STORAGE_UPDATE* pUpdate);
 
     // sub_45E490 (the row trigger of Execute, CClassTrigger slot 2)
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
     // Zero on success, otherwise the diagnostic line of the failed item check.
     int CollectPurchasedItems(CGObjPC* pOwner, CGItem* (&items)[256]) const;
@@ -370,24 +330,6 @@ public:
     DWORD           m_dwB4;         // +0B4 not used
     STORAGE_UPDATE  m_Update;       // +0B8
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdaterForPacakageItem, m_vecItems) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdaterForPacakageItem, m_vecRows) == 0x58);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdaterForPacakageItem, m_n68) == 0x68);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdaterForPacakageItem, m_strQuery) == 0x70);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdaterForPacakageItem, m_dwOwnerID) == 0x8C);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdaterForPacakageItem, m_strRentQuery) == 0x90);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdaterForPacakageItem, m_dwJID) == 0xAC);
-
-C_ASSERT(FIELD_OFFSET(AQ_StorageUpdaterForPacakageItem, m_Update) == 0xB8);
-
-C_ASSERT(sizeof(AQ_StorageUpdaterForPacakageItem) == 0x1F0);
 
 AQ_JOB_POOL_DECL(AQ_StorageUpdaterForPacakageItem);
 

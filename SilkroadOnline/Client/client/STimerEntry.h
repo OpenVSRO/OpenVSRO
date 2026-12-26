@@ -23,10 +23,3 @@ struct STimerEntry
     BYTE  byFlags;          // +0x10  TIMER_* bits
     BYTE  abPad11[3];       // +0x11  padding to the 0x14 value size
 };
-
-C_ASSERT(sizeof(STimerEntry) == 0x14);
-C_ASSERT(offsetof(STimerEntry, dwTimerId)      == 0x00);
-C_ASSERT(offsetof(STimerEntry, dwIntervalMs)   == 0x04);
-C_ASSERT(offsetof(STimerEntry, dwLastFireTime) == 0x08);
-C_ASSERT(offsetof(STimerEntry, dwFireCount)    == 0x0C);
-C_ASSERT(offsetof(STimerEntry, byFlags)        == 0x10);

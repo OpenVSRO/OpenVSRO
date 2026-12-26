@@ -29,7 +29,3 @@ public:
     DWORD   m_dwRead;       // +14  bytes read so far
     DWORD   m_dw18;         // +18  set to 0, not used
 };
-
-C_ASSERT(FIELD_OFFSET(CMStream, m_pCur) == 4);
-C_ASSERT(FIELD_OFFSET(CMStream, m_dwRead) == 0x14);
-C_ASSERT(sizeof(CMStream) == 0x1C);

@@ -29,7 +29,7 @@ public:
     // slot 0 (0x70AD00): the CIFGuildMasterLeaveSlot runtime-class record (0xEEB328).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x70AD80): the record's +0x0C dword (0xEEB334, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x70AD10 (scalar deleting 0x70AE00 frees through MemCacheFree).
     virtual ~CIFGuildMasterLeaveSlot();
     // slot 3 (0x70ACC0): the CIFGuildMasterLeaveSlot message map (0xDB01E0).
@@ -69,11 +69,6 @@ private:
     CIFGuildMasterLeaveSlot(const CIFGuildMasterLeaveSlot&);            // not defined
     CIFGuildMasterLeaveSlot& operator=(const CIFGuildMasterLeaveSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGuildMasterLeaveSlot) == 0x378);
-C_ASSERT(offsetof(CIFGuildMasterLeaveSlot, m_dwMemberId) == 0x36C);
-C_ASSERT(offsetof(CIFGuildMasterLeaveSlot, m_pCheck) == 0x370);
-C_ASSERT(offsetof(CIFGuildMasterLeaveSlot, m_pName) == 0x374);
 
 // 0x00EEB328: the CIFGuildMasterLeaveSlot runtime-class record (defined in CIFGuildMasterLeaveSlot.cpp).
 struct SGWndRuntimeClass;

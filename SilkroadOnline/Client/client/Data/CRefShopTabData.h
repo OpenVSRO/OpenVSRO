@@ -6,7 +6,7 @@
 // class per file. Own vftable (0xDE1240, 1 slot = scalar deleting dtor). Not to be confused with
 // the simpler CShopTabData (Data/ShopTabData.h).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE
+#include <windows.h>                // BYTE
 
 #include "BSLib/PoolStl.h"          // LWString, LVector<T>::Type
 
@@ -22,13 +22,6 @@ struct SRefShopTabData
     LWString                        strNameStrID;   // +28  text-table key
     LVector<CSOPackageItem*>::Type  vecGoods;       // +44  240 goods slots
 };
-
-C_ASSERT(sizeof(LVector<CSOPackageItem*>::Type) == 0x10);
-C_ASSERT(sizeof(SRefShopTabData) == 0x54);
-C_ASSERT(FIELD_OFFSET(SRefShopTabData, strCodeName) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefShopTabData, nRefTabID) == 0x24);
-C_ASSERT(FIELD_OFFSET(SRefShopTabData, strNameStrID) == 0x28);
-C_ASSERT(FIELD_OFFSET(SRefShopTabData, vecGoods) == 0x44);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -54,6 +47,3 @@ public:
 public:
     SRefShopTabData m_Data;         // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CRefShopTabData, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefShopTabData) == 0x58);

@@ -50,7 +50,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifequipment.txt";
+    const char* const s_szCIFEquipmentLayout = "resinfo\\ifequipment.txt";
 
     // The slot backgrounds (OnCreate acquires them, OnDestroy releases them).
     const char* const s_aszEquipSlotTextures[CIFEquipment::EQUIP_SLOT_COUNT] =
@@ -196,9 +196,9 @@ void* CIFEquipment::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6ABBB0): the dword at record+0x0C (0xEEA768).
-int CIFEquipment::GetClassMetadataValue()
+INT_PTR CIFEquipment::GetClassMetadataValue()
 {
-    return (int)g_CIFEquipmentRuntimeClass.pParent;
+    return (INT_PTR)g_CIFEquipmentRuntimeClass.pParent;
 }
 
 // slot 3 (0x6AB4B0)
@@ -216,7 +216,7 @@ char CIFEquipment::OnCreateComplete()
 // slot 10 (0x6AC1C0)
 char CIFEquipment::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFEquipmentLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     // Controls 4 and 5 are drawn by DispatchEnabledPhases over the preview.
@@ -439,7 +439,7 @@ int CIFEquipment::SetVisible(unsigned char bVisible)
 }
 
 // slot 28 (0x6AD180)
-char CIFEquipment::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFEquipment::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSourceSlot = static_cast<CIFSlotWithHelp*>(pSource);
     if ( pSourceSlot->GetSlotKind() != SLOT_KIND_INVENTORY )

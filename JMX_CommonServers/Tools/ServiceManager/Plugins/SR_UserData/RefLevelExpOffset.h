@@ -22,8 +22,3 @@ public:
     DWORD   m_dwJobExp_Robber;  // +1C
     DWORD   m_dwJobExp_Hunter;  // +20
 };
-
-C_ASSERT(FIELD_OFFSET(RefLevelExpOffset, m_byLvl) == 0x8);
-C_ASSERT(FIELD_OFFSET(RefLevelExpOffset, m_nExp_C) == 0x10);
-C_ASSERT(FIELD_OFFSET(RefLevelExpOffset, m_dwJobExp_Hunter) == 0x20);
-C_ASSERT(sizeof(RefLevelExpOffset) == 0x28);

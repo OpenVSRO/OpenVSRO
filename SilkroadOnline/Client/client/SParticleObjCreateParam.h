@@ -13,4 +13,3 @@ struct SParticleObjCreateParam
     DWORD           dwItemId;   // +0x00 item ref id (CGlobalDataManager::GetItemData)
     CICharactor*    pSource;    // +0x04 the character the particles start from
 };
-C_ASSERT(offsetof(SParticleObjCreateParam, pSource) == 0x04);

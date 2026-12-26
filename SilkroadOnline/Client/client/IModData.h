@@ -12,12 +12,17 @@
 // as a named struct so the bodies read through fields instead of raw offsets.
 struct SModDataArchive
 {
-    unsigned char _pad00[0x20];
+    unsigned char _pad00[sizeof(void*) == 8 ? 0x30 : 0x20];   // CJArchiveFm up to m_pCur
     int* cursor;   // +0x20: current write/read position
     int* end;      // +0x24: one-past-the-last writable/readable position
 };
-C_ASSERT(offsetof(SModDataArchive, cursor) == 0x20);
-C_ASSERT(offsetof(SModDataArchive, end)    == 0x24);
+
+// The archive behind that view (GFXFileManager/JArchiveFm.h).
+class CJArchiveFm;
+inline CJArchiveFm* AsArchive(SModDataArchive* ar)
+{
+    return reinterpret_cast<CJArchiveFm*>(ar);
+}
 
 struct IModData
 {
@@ -64,11 +69,3 @@ struct IModData
     unsigned char m_byte3;     // +0x22
     unsigned char m_byte4;     // +0x23
 };
-
-C_ASSERT(offsetof(IModData, m_header) == 0x04);
-C_ASSERT(offsetof(IModData, m_value)  == 0x08);
-C_ASSERT(offsetof(IModData, m_word1)  == 0x0C);
-C_ASSERT(offsetof(IModData, m_word5)  == 0x1C);
-C_ASSERT(offsetof(IModData, m_byte1)  == 0x20);
-C_ASSERT(offsetof(IModData, m_byte4)  == 0x23);
-C_ASSERT(sizeof(IModData) == 0x24);

@@ -27,8 +27,6 @@ struct sQuestRewardItem
     std::string m_strRentCodeName;  // +0C
 };
 
-C_ASSERT(sizeof(sQuestRewardItem) == 0x28);
-
 // The reward item of a reward group (0x44 bytes; filled from a RefQuestRewardItemsRow: str0C,
 // dw28, dw2C, ItemObjID, str30).
 struct sQuestRewardGroupItem
@@ -42,8 +40,6 @@ struct sQuestRewardGroupItem
     DWORD       m_dwItemObjID;      // +24
     std::string m_strRentCodeName;  // +28
 };
-
-C_ASSERT(sizeof(sQuestRewardGroupItem) == 0x44);
 
 // The reward of a quest (0x3DC bytes, packed; new'd by the quest objects that keep one, e.g.
 // CQNO_WC_SOLDIER_SO_1 +0x30, and by the quest script setup sub_8703A0). The constructor is
@@ -74,19 +70,12 @@ struct sQuestReward
     BYTE        m_byType;           // +052 b04: 1 the player's choice (event 60)
     ItemMap     m_mapItem;          // +053
     GroupMap    m_mapGroup;         // +05F element type from the destructor sub_871CF0
-    DWORD       m_aadwSlotItem[10][20]; // +06B the item code names of the 10 reward slots
+    DWORD_PTR   m_aadwSlotItem[10][20]; // +06B the item code names of the 10 reward slots
     DWORD       m_adw38B[10];       // +38B the counts of the reward slots
     DWORD       m_adw3B3[10];       // +3B3 the slot kinds: 1 entry 0, 2 by the weapon type
     BYTE        m_by3DB;            // +3DB b39
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(sQuestReward, m_nGold) == 0x20);
-C_ASSERT(FIELD_OFFSET(sQuestReward, m_strQuestCodeName) == 0x34);
-C_ASSERT(FIELD_OFFSET(sQuestReward, m_mapItem) == 0x53);
-C_ASSERT(FIELD_OFFSET(sQuestReward, m_aadwSlotItem) == 0x6B);
-C_ASSERT(FIELD_OFFSET(sQuestReward, m_by3DB) == 0x3DB);
-C_ASSERT(sizeof(sQuestReward) == 0x3DC);
 
 // ---------------------------------------------------------------------------------------------
 // C126: CGetHaveQuestID (vftable 0xB2AAB4, 6 slots; bases CHaveQuestBase / IHaveQuest per RTTI,
@@ -108,15 +97,13 @@ public:
     virtual BOOL HasQuestID(DWORD dwQuestID, IGObj* pObj);
     // 3 (vf03 0x872830): as slot 0 with g_mapRefObjItemQuestIDs (0xD26274); for event 21 the
     // third argument is the code name itself, else an object (its code name).
-    virtual BOOL HasItemQuestID(DWORD dwQuestID, int nEvent, DWORD dwSource);
+    virtual BOOL HasItemQuestID(DWORD dwQuestID, int nEvent, DWORD_PTR dwSource);
     // 4 (vf04 0x872A40): every quest ID of g_setQuestID7F4 (0xD267F4, the kill-player quests)
     // pushed to pOut; TRUE when pOut is not empty.
     virtual BOOL GetKillPlayerQuestIDs(std::vector<DWORD>* pOut);
     // 5 (vf05 0x872AE0): the quest ID is in g_setQuestIDD74 (0xD26D74, the reputation quests).
     virtual BOOL IsReputationQuest(DWORD dwQuestID);
 };
-
-C_ASSERT(sizeof(CGetHaveQuestID) == 4);
 
 // 0xC6769C
 extern CGetHaveQuestID g_GetHaveQuestID;

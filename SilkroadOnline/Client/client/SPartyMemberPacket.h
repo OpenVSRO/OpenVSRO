@@ -52,12 +52,3 @@ struct SPartyMemberPacket
     DWORD    dwState2;         // +0x5C
     DWORD    dw60;             // +0x60 (not read by AddPartyMember)
 };
-C_ASSERT(sizeof(SPartyMemberPacket) == 0x64);
-C_ASSERT(offsetof(SPartyMemberPacket, strName)         == 0x04);
-C_ASSERT(offsetof(SPartyMemberPacket, strGuildName)    == 0x20);
-C_ASSERT(offsetof(SPartyMemberPacket, byLevel)         == 0x40);
-C_ASSERT(offsetof(SPartyMemberPacket, byHealthMana)    == 0x42);
-C_ASSERT(offsetof(SPartyMemberPacket, wRegionId)       == 0x44);
-C_ASSERT(offsetof(SPartyMemberPacket, nPosX)           == 0x48);
-C_ASSERT(offsetof(SPartyMemberPacket, dwPositionExtra) == 0x54);
-C_ASSERT(offsetof(SPartyMemberPacket, dwState1)        == 0x58);

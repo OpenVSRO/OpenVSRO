@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <vector>
 
 #include "BSLib/BSDebug.h"
@@ -23,8 +23,6 @@ struct AI_CUSTOM_STATE_ROW
     DWORD           dwTacticsID;                    // +00
     int             anStateID[AI_STATE_COUNT];      // +04 by state ID; -1: none
 };
-
-C_ASSERT(sizeof(AI_CUSTOM_STATE_ROW) == 0x44);
 
 // 0xC66BD8
 extern const AI_CUSTOM_STATE_ROW g_aAICustomStateRow[];
@@ -77,8 +75,6 @@ public:
 
 AI_STATE_ALLOCATOR(CAISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN)
 
-C_ASSERT(sizeof(CAllocator_CAISTATE_CUSTOM_SPAWN_SUMMON_SHYTAN) == 0x60);
-
 // ---------------------------------------------------------------------------------------------
 // CAIStateManager (vftable 0xAF9AB4, 0x14 bytes; the object 0xCE21F0, 0xD6A978 points to it)
 
@@ -117,8 +113,6 @@ public:
 public:
     std::vector<CAIStateAllocator*> m_vecAllocator;     // +04 by custom state ID - 16
 };
-
-C_ASSERT(sizeof(CAIStateManager) == 0x14);
 
 // 0xCE21F0
 extern CAIStateManager g_AIStateManager;

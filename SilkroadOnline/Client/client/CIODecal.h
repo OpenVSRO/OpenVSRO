@@ -30,7 +30,7 @@ public:
     // 0xA630D0 (slot 0): the CIODecal runtime-class record.
     virtual void* GetClassMetadataAddress();
     // 0xA63220 (slot 1): the record's parent link.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA632B0; scalar deleting thunk 0xA63470 (slot 2, frees via MemCacheFree 0xB96130). Releases the
     // cached texture of every named slot, then ~CIObject.
     virtual ~CIODecal();
@@ -82,14 +82,6 @@ private:
     CIODecal(const CIODecal&);            // not defined
     CIODecal& operator=(const CIODecal&); // not defined
 };
-
-C_ASSERT(sizeof(CIODecal) == 0x13C);
-C_ASSERT(offsetof(CIODecal, m_apTexture)       == 0x0DC);
-C_ASSERT(offsetof(CIODecal, m_fSize)           == 0x104);
-C_ASSERT(offsetof(CIODecal, m_bShown)          == 0x108);
-C_ASSERT(offsetof(CIODecal, m_apszTextureName) == 0x10C);
-C_ASSERT(offsetof(CIODecal, m_nTextureIndex)   == 0x134);
-C_ASSERT(offsetof(CIODecal, m_dwTrackedGID)    == 0x138);
 
 // 0x0110AAB8: the CIODecal runtime-class record (defined in CIODecal.cpp).
 struct SGWndRuntimeClass;

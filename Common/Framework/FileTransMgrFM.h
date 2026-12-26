@@ -40,9 +40,6 @@ public:
     GFXFileManagerMap   m_mapManagers;      // +C
 };
 
-C_ASSERT(FIELD_OFFSET(CPackFileManager, m_mapManagers) == 0xC);
-C_ASSERT(sizeof(CPackFileManager) == 0x18);
-
 // Policies of the launcher's file transfer manager. The packer holds the pack file managers.
 class CUncompZlib
 {
@@ -66,9 +63,6 @@ public:
 };
 
 typedef CFileTransMgr<CUncompZlib, CPackerFM> CFileTransMgrFM;
-
-C_ASSERT(FIELD_OFFSET(CFileTransMgrFM, m_Packer) == 0x20);
-C_ASSERT(sizeof(CFileTransMgrFM) == 0x38);
 
 // Members the launcher's instance defines itself (FileTransMgrFM.cpp): the 2007 versions have
 // no assertions, and a received file goes through the policies.

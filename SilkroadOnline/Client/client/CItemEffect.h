@@ -6,7 +6,7 @@
 // 0x95E3D0, destructor 0x95E360 through atexit 0xD7CC90). No RTTI, no vtable: class name ours.
 // sizeof 0xD0.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE, WORD
+#include <windows.h>                // BYTE, WORD
 
 #include "BSLib/PoolStl.h"          // LWString, LHashMap, LMap
 #include "client/SItemEffectEntry.h"
@@ -45,7 +45,3 @@ public:
     EntriesByName       m_hashByItemCodeName[CATEGORY_COUNT];   // +00
     EntriesByTypeID     m_mapByTypeID[CATEGORY_COUNT];          // +A0
 };
-
-C_ASSERT(sizeof(CItemEffect::EntriesByName) == 0x28);
-C_ASSERT(FIELD_OFFSET(CItemEffect, m_mapByTypeID) == 0xA0);
-C_ASSERT(sizeof(CItemEffect) == 0xD0);

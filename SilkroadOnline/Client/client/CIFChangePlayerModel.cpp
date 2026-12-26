@@ -49,8 +49,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifchangeplayermodel.txt";
-    const char* const s_szSourceFile  = "D:\\vss-od\\Silkroad\\Client\\client\\IFChangePlayerModel.cpp";
+    const char* const s_szCIFChangePlayerModelLayout      = "resinfo\\ifchangeplayermodel.txt";
+    const char* const s_szCIFChangePlayerModelSourceFile  = "D:\\vss-od\\Silkroad\\Client\\client\\IFChangePlayerModel.cpp";
     const char* const s_szSliderThumb = "interface\\ifcommon\\com_scroll_button.ddj";
     const char* const s_szSliderInc   = "interface\\ifcommon\\com_right_bigarrow.ddj";
     const char* const s_szSliderDec   = "interface\\ifcommon\\com_left_bigarrow.ddj";
@@ -137,9 +137,9 @@ void* CIFChangePlayerModel::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7EE380): the dword at record+0x0C (0xEEC794).
-int CIFChangePlayerModel::GetClassMetadataValue()
+INT_PTR CIFChangePlayerModel::GetClassMetadataValue()
 {
-    return (int)g_CIFChangePlayerModelRuntimeClass.pParent;
+    return (INT_PTR)g_CIFChangePlayerModelRuntimeClass.pParent;
 }
 
 // slot 3 (0x7EDBA0)
@@ -152,7 +152,7 @@ void* CIFChangePlayerModel::GetSharedDispatchMetadata()
 char CIFChangePlayerModel::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFChangePlayerModelLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     // The title line and the drag area over the frame's head (x, y, cx, cy).
@@ -437,7 +437,7 @@ void CIFChangePlayerModel::LoadPlayerModels()
     else
     {
         // "My character is neither European nor Chinese.. -.- (m_byCountry : %d)"
-        if ( !BSAssertDialog(317, s_szSourceFile,
+        if ( !BSAssertDialog(317, s_szCIFChangePlayerModelSourceFile,
                              "\xb3\xbb \xc4\xb3\xb8\xaf\xc5\xcd\xb0\xa1 \xc0\xaf\xb7\xb4\xb5\xb5 \xc1\xdf\xb1\xb9\xb5\xb5 "
                              "\xbe\xc6\xb4\xcf\xb4\xd9..\xa4\xd1.\xa4\xd1 (m_byCountry : %d)",
                              g_pLocalPlayer->GetEffectiveReferenceData()->byCountry) )

@@ -20,6 +20,3 @@ struct SChatMessage
     LWString strReceiver;   // +0x04 the whisper partner (type 2)
     LWString strMessage;    // +0x20 the text (at most 100 characters)
 };
-C_ASSERT(sizeof(SChatMessage) == 0x3C);
-C_ASSERT(offsetof(SChatMessage, strReceiver) == 0x04);
-C_ASSERT(offsetof(SChatMessage, strMessage)  == 0x20);

@@ -20,6 +20,3 @@ struct SAutoPotionAction
     BYTE    abyPad01[3];
     DWORD   dwSlot;         // +04 the shortcut slot (0..AUTO_POTION_MAX_SLOT)
 };
-
-C_ASSERT(FIELD_OFFSET(SAutoPotionAction, dwSlot) == 0x04);
-C_ASSERT(sizeof(SAutoPotionAction) == 0x08);

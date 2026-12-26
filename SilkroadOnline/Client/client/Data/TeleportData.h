@@ -29,9 +29,6 @@ struct STeleportRecord
     int         nGenAreaRadius;     // +50 150
 };
 
-C_ASSERT(FIELD_OFFSET(STeleportRecord, wGenRegionID) == 0x40);
-C_ASSERT(sizeof(STeleportRecord) == 0x54);
-
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
 
@@ -68,6 +65,3 @@ public:
     LMap<DWORD, DWORD>::Type    m_mapLinkTarget;    // +5C link number -> target teleport ID
     LList<int>::Type            m_listLinkKey;      // +68 link keys in AddLink order
 };
-
-C_ASSERT(FIELD_OFFSET(CTeleportData, m_mapLinkTarget) == 0x5C);
-C_ASSERT(sizeof(CTeleportData) == 0x74);

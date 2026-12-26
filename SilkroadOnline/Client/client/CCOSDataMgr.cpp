@@ -29,7 +29,7 @@ namespace
 
 // ===================================================================================================
 // Foreign dependencies (owners not yet ported; typed views / externs, address in a comment). Each is
-// unresolved in the FAST client_lib until its owner lands, matching the rest of the client port.
+// unresolved in client_lib until its owner lands, matching the rest of the client port.
 // ===================================================================================================
 
 // The global COS001 object pool. ReadCosInfo takes records from it with New(); the destructor,

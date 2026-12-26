@@ -89,8 +89,8 @@ class CStringCheck;
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\if_npctalk.txt";
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IF_NPCTalk.cpp";
+    const char* const s_szCIF_NPCTalkLayout     = "resinfo\\if_npctalk.txt";
+    const char* const s_szCIF_NPCTalkSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IF_NPCTalk.cpp";
 
     // The line colours.
     const DWORD COLOR_WHITE      = 0xFFFFFFFF;
@@ -162,11 +162,6 @@ namespace
     const int  NIF_ARENA_GUILD_USER    = 160;
     const int  WND_STORAGE             = 19;      // CIFStorageRoom
     const DWORD AREA_DEFAULT           = 0x10001;   // CICPlayer::m_dwAreaId outside every special area
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     CIFWnd* InterfaceWindow(int nId)
     {
@@ -244,9 +239,9 @@ void* CIF_NPCTalk::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7020B0): the dword at record+0x0C (0xEEB1A8).
-int CIF_NPCTalk::GetClassMetadataValue()
+INT_PTR CIF_NPCTalk::GetClassMetadataValue()
 {
-    return (int)g_CIF_NPCTalkRuntimeClass.pParent;
+    return (INT_PTR)g_CIF_NPCTalkRuntimeClass.pParent;
 }
 
 // slot 3 (0x6F7330)
@@ -259,7 +254,7 @@ void* CIF_NPCTalk::GetSharedDispatchMetadata()
 char CIF_NPCTalk::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIF_NPCTalkLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.FindValueByKey(CONTROL_11, true)->SetVisible(0);
     m_resource.FindValueByKey(CONTROL_12, true)->SetVisible(0);
@@ -331,7 +326,7 @@ void CIF_NPCTalk::CloseSimpleMsgBox()
     if ( m_dwSimpleMsgBoxId )
     {
         if ( g_pCGInterface->GetSimpleMsgBox(m_dwSimpleMsgBoxId) != m_pSimpleMsgBox
-             && !BSAssertDialog(2946, s_szSourceFile, "pSimpleMsgBox == m_pMsgBox") )
+             && !BSAssertDialog(2946, s_szCIF_NPCTalkSourceFile, "pSimpleMsgBox == m_pMsgBox") )
             __debugbreak();
         g_pCGInterface->CloseSimpleMsgBox(m_dwSimpleMsgBoxId);
         m_dwSimpleMsgBoxId = 0;
@@ -436,20 +431,20 @@ CIFMessageBox* CIF_NPCTalk::CreateSimpleMsgBoxByType(BYTE byType)
 int CIF_NPCTalk::OnSimpleMsgBoxResult(DWORD dwBoxId, int nResult)
 {
     if ( dwBoxId != m_dwSimpleMsgBoxId
-         && !BSAssertDialog(3055, s_szSourceFile, "wParam == m_dwSimpleMsgBoxID") )
+         && !BSAssertDialog(3055, s_szCIF_NPCTalkSourceFile, "wParam == m_dwSimpleMsgBoxID") )
         __debugbreak();
     if ( g_pCGInterface->GetSimpleMsgBox(dwBoxId) != m_pSimpleMsgBox
-         && !BSAssertDialog(3057, s_szSourceFile, "pMsgBox == m_pMsgBox") )
+         && !BSAssertDialog(3057, s_szCIF_NPCTalkSourceFile, "pMsgBox == m_pMsgBox") )
         __debugbreak();
 
     if ( nResult == 1 )
     {
-        const DWORD dwType  = m_pSimpleMsgBox->GetParam("simple_msgbox_type");
+        const DWORD dwType  = (DWORD)m_pSimpleMsgBox->GetParam("simple_msgbox_type");
         const DWORD dwNpcId = GetNpcWindow()->GetNpcUniqueId();
         switch ( dwType )
         {
         case BOX_MASTER_LEAVE:
-            g_InterfaceNetSender.SendGuildMasterRelease(dwNpcId, m_pSimpleMsgBox->GetParam("guild_master_id"));
+            g_InterfaceNetSender.SendGuildMasterRelease(dwNpcId, (DWORD)m_pSimpleMsgBox->GetParam("guild_master_id"));
             break;
         case BOX_MASTER_RELEASE:
             g_InterfaceNetSender.SendGuildMasterLeave(dwNpcId);
@@ -558,7 +553,7 @@ void CIF_NPCTalk::ClearRowOption(SNPCTalkOption* pOption)
     LList<SIFListItem>::Type* pItems = m_pTalkList->GetItems();
     for ( LList<SIFListItem>::Type::iterator it = pItems->begin(); it != pItems->end(); ++it )
     {
-        if ( it->dwData == (DWORD)pOption )
+        if ( it->dwData == (DWORD_PTR)pOption )
             it->dwData = 0;
     }
 }
@@ -599,7 +594,7 @@ void CIF_NPCTalk::AddScriptAnswer(int* pIndex, BYTE byValue, LWString strText, D
     pOption->dwKind  = 0;
     pOption->dwType  = OPTION_SCRIPT_ANSWER;
     ++*pIndex;
-    m_pTalkList->AddTextW(strText, (DWORD)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
+    m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
 }
 
 // 0x6F8080
@@ -608,7 +603,7 @@ void CIF_NPCTalk::AddScriptEnd(int* pIndex, LWString strText, DWORD dwColor)
     SNPCTalkOption* pOption = new SNPCTalkOption;
     pOption->dwType = OPTION_END_TALK;
     ++*pIndex;
-    m_pTalkList->AddTextW(strText, (DWORD)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
+    m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
 }
 
 // 0x6F84D0
@@ -746,7 +741,7 @@ int CIF_NPCTalk::AddMenuOption(int nIndex, DWORD dwOption, BYTE bySub)
         strLine.append(Text(L"UIIT_CTL_GUILD_WAREHOUSE"));
         if ( g_charDependentData.GetGuild()->byLevel < 2 && !strLine.empty() )
         {
-            m_pTalkList->AddTextW(strLine, (DWORD)pOption, COLOR_DISABLED, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strLine, (DWORD_PTR)pOption, COLOR_DISABLED, COLOR_HOVER, COLOR_HOVER, 0, 1);
             return nIndex + 1;
         }
         break;
@@ -799,7 +794,7 @@ int CIF_NPCTalk::AddMenuOption(int nIndex, DWORD dwOption, BYTE bySub)
         }
         if ( !strLine.empty() )
         {
-            m_pTalkList->AddTextW(strLine, (DWORD)pOption, COLOR_DISABLED, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strLine, (DWORD_PTR)pOption, COLOR_DISABLED, COLOR_HOVER, COLOR_HOVER, 0, 1);
             return nIndex + 1;
         }
         return nIndex + 1;
@@ -821,7 +816,7 @@ int CIF_NPCTalk::AddMenuOption(int nIndex, DWORD dwOption, BYTE bySub)
 
     // A line that is only its number ("1. ") is not added (the option is not freed).
     if ( strLine.size() > 3 )
-        m_pTalkList->AddTextW(strLine, (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(strLine, (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
     if ( dwOption == OPTION_RUNTIME_TELEPORT )
         return nIndex;
     return nIndex + 1;
@@ -872,7 +867,7 @@ void CIF_NPCTalk::AddShopEntries(int* pIndex)
                      && !g_charDependentData.IsGuildMemberWithRole4(g_pLocalPlayer->GetCharName()) )
                     dwColor = COLOR_DISABLED;
             }
-            m_pTalkList->AddTextW(strLine, (DWORD)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strLine, (DWORD_PTR)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
         }
     }
 }
@@ -929,9 +924,9 @@ void CIF_NPCTalk::ShowTeleportList(int* pIndex)
                 pOption->bEnabled = 0;
         }
         if ( pOption->bEnabled )
-            m_pTalkList->AddTextW(strLine, (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strLine, (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         else
-            m_pTalkList->AddTextW(strLine, (DWORD)pOption, COLOR_GREY, COLOR_GREY, COLOR_GREY, 0, 1);
+            m_pTalkList->AddTextW(strLine, (DWORD_PTR)pOption, COLOR_GREY, COLOR_GREY, COLOR_GREY, 0, 1);
         ++*pIndex;
     }
     AddMenuOption(*pIndex, OPTION_END_TALK, 0);
@@ -974,7 +969,7 @@ int CIF_NPCTalk::AddJobMenuOptions(int nIndex, BYTE byJobType)
 
     // The job area NPCs of the Silk Road also offer the shrine reputation.
     CICharactor* pNpc = static_cast<CICharactor*>(
-        CIGIDObject::GetGidObjectChecked(GetNpcWindow()->GetNpcUniqueId(), s_szSourceFile, 3354));
+        CIGIDObject::GetGidObjectChecked(GetNpcWindow()->GetNpcUniqueId(), s_szCIF_NPCTalkSourceFile, 3354));
     const LWString& strCode = pNpc->GetEffectiveReferenceData()->strCodeName;
     if ( strCode == L"NPC_SD_M_AREA_MERCHANT" || strCode == L"NPC_SD_M_AREA_HUNTER" || strCode == L"NPC_SD_T_AREA_THIEF" )
         return AddMenuOption(nIndex, OPTION_SHRINE_REPUTATION, byJobType);
@@ -994,7 +989,7 @@ int CIF_NPCTalk::AddFlagWarOption(int nIndex, int /*nUnused*/, BYTE byKind)
         strName.assign(*g_TextStringManager.GetText(L"UIIT_MSG_FLAGWAR_GAME_JOIN_REQ"), 0, LWString::npos);
         pOption->bySub = 1;
         swprintf_s(szLine, 256, L"%d. %s", nIndex, strName.c_str());
-        m_pTalkList->AddTextW(LWString(szLine), (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(LWString(szLine), (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         g_dwFlagWarJoinOffered = 1;
         return nIndex + 1;
     }
@@ -1003,7 +998,7 @@ int CIF_NPCTalk::AddFlagWarOption(int nIndex, int /*nUnused*/, BYTE byKind)
         strName.assign(*g_TextStringManager.GetText(L"UIIT_MSG_FLAGWAR_GAME_JOIN_REQ_CANCEL"), 0, LWString::npos);
         pOption->bySub = 2;
         swprintf_s(szLine, 256, L"%d. %s", nIndex, strName.c_str());
-        m_pTalkList->AddTextW(LWString(szLine), (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(LWString(szLine), (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         g_dwFlagWarJoinOffered = 0;
         return nIndex + 1;
     }
@@ -1024,7 +1019,7 @@ int CIF_NPCTalk::AddArenaOption(int nIndex, DWORD dwOption, short wArena)
         pOption->bySub  = 0;
         wchar_t szLine[256];
         swprintf_s(szLine, 256, L"%d. %s", nIndex, Text(L"UIIT_STT_ARENA_NPC_CANCEL"));
-        m_pTalkList->AddTextW(LWString(szLine), (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(LWString(szLine), (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         return nIndex + 1;
     }
     switch ( wArena & 0xF )
@@ -1043,7 +1038,7 @@ int CIF_NPCTalk::AddArenaOption(int nIndex, DWORD dwOption, short wArena)
     pOption->dwParam = wArena & 0xF0;   // the rule mask
     wchar_t szLine[256];
     swprintf_s(szLine, 256, L"%d. %s", nIndex, Text(pszKey));
-    m_pTalkList->AddTextW(LWString(szLine), (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+    m_pTalkList->AddTextW(LWString(szLine), (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
     return nIndex + 1;
 }
 
@@ -1056,14 +1051,14 @@ void CIF_NPCTalk::AddReversePortalOptions(int* pIndex)
     pReturn->dwValue = 1;
     pReturn->dwType  = OPTION_REVERSE_PORTAL;
     swprintf_s(szLine, 511, L"%d. %s", *pIndex, Text(L"UIIT_MSG_ITEM_USE_REVERSE_PORTAL_RETRUN_TO_LAST_RETURN"));
-    m_pTalkList->AddTextW(LWString(szLine), (DWORD)pReturn, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+    m_pTalkList->AddTextW(LWString(szLine), (DWORD_PTR)pReturn, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
     ++*pIndex;
 
     SNPCTalkOption* pDeath = new SNPCTalkOption;
     pDeath->dwValue = 2;
     pDeath->dwType  = OPTION_REVERSE_PORTAL;
     swprintf_s(szLine, 511, L"%d. %s", *pIndex, Text(L"UIIT_MSG_ITEM_USE_REVERSE_PORTAL_RETRUN_TO_LAST_DEATH"));
-    m_pTalkList->AddTextW(LWString(szLine), (DWORD)pDeath, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+    m_pTalkList->AddTextW(LWString(szLine), (DWORD_PTR)pDeath, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
     ++*pIndex;
 }
 
@@ -1102,7 +1097,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
             strText.assign(Text(L"SN_FORTRESS_BATTLEAIDE_STRUCTURE"));
             swprintf_s(szLine, 511, L"%d. %s", *pIndex, strText.c_str());
             strText.assign(szLine);
-            m_pTalkList->AddTextW(strText, (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
             ++*pIndex;
         }
         break;
@@ -1139,7 +1134,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
                 strText.assign(szLine);
                 // Only the owner guild employs the NPCs; the alliance sees the line in red.
                 const DWORD dwColor = s_aLines[i].dwValue == 3 && !bOwnGuild ? COLOR_DISABLED : COLOR_OPTION;
-                m_pTalkList->AddTextW(strText, (DWORD)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
+                m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
                 ++*pIndex;
             }
             break;
@@ -1179,7 +1174,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
                 strText.assign(szLine);
                 const bool bDisabled = (dwEmployed & s_aEmploy[i].dwBit) != 0
                                     || !g_charDependentData.IsGuildMemberWithRole1(g_pLocalPlayer->m_strName);
-                m_pTalkList->AddTextW(strText, (DWORD)pOption, bDisabled ? COLOR_DISABLED : COLOR_OPTION,
+                m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, bDisabled ? COLOR_DISABLED : COLOR_OPTION,
                                       COLOR_HOVER, COLOR_HOVER, 0, 1);
                 ++*pIndex;
             }
@@ -1202,7 +1197,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
                     pOption->dwType  = OPTION_FORTRESS_MANAGER;
                     pOption->bySub   = bySub;
                     SSkillRecord* pSkillData = g_GlobalDataManager.GetSkillData((*it)->dwValue08);
-                    if ( !pSkillData && !BSAssertDialog(3854, s_szSourceFile, "pSkillData") )
+                    if ( !pSkillData && !BSAssertDialog(3854, s_szCIF_NPCTalkSourceFile, "pSkillData") )
                         __debugbreak();
                     const wchar_t* pszSkill = Text(pSkillData->strUISkillName.c_str());
                     LWString strName;
@@ -1211,7 +1206,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
                     strText.assign(strName, 0, LWString::npos);
                     swprintf_s(szLine, 512, L"%d. %s", *pIndex, strText.c_str());
                     strText.assign(szLine);
-                    m_pTalkList->AddTextW(strText, (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+                    m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
                     ++*pIndex;
                 }
             }
@@ -1234,7 +1229,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
             // nX of the reward place is the creation limit.
             const int nRemaining = pReward->nX - m_request.abyFieldC4[0];
             SGameWorldData* pGameWorldData = g_GlobalDataManager.FindGameWorldData(pReward->wRegionID);
-            if ( !pGameWorldData && !BSAssertDialog(3894, s_szSourceFile, "pGameWorldData") )
+            if ( !pGameWorldData && !BSAssertDialog(3894, s_szCIF_NPCTalkSourceFile, "pGameWorldData") )
                 __debugbreak();
             const int nMaxUsers = pGameWorldData->wWorldMaxUserCount;
             DWORD dwCreateColor = 0;
@@ -1276,7 +1271,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
             }
             swprintf_s(szLine, 512, L"%d. %s", *pIndex, strText.c_str());
             strText.assign(szLine);
-            m_pTalkList->AddTextW(strText, (DWORD)pCreate, nRemaining ? dwCreateColor : COLOR_DISABLED,
+            m_pTalkList->AddTextW(strText, (DWORD_PTR)pCreate, nRemaining ? dwCreateColor : COLOR_DISABLED,
                                   COLOR_HOVER, COLOR_HOVER, 0, 1);
             ++*pIndex;
 
@@ -1292,7 +1287,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
             }
             swprintf_s(szLine, 512, L"%d. %s", *pIndex, strText.c_str());
             strText.assign(szLine);
-            m_pTalkList->AddTextW(strText, (DWORD)pEnter, dwEnterColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strText, (DWORD_PTR)pEnter, dwEnterColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
             AddMenuOption(++*pIndex, OPTION_END_TALK, 0);
             break;
         }
@@ -1309,7 +1304,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
         strText.assign(Text(L"SN_FORTRESS_OFFICIAL_WARAPPLY"));
         swprintf_s(szLine, 511, L"%d. %s", *pIndex, strText.c_str());
         strText.assign(szLine);
-        m_pTalkList->AddTextW(strText, (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         ++*pIndex;
         break;
     }
@@ -1346,7 +1341,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
         strText.assign(Text(pszKey));
         swprintf_s(szLine, 511, L"%d. %s", *pIndex, strText.c_str());
         strText.assign(szLine);
-        m_pTalkList->AddTextW(strText, (DWORD)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, dwColor, COLOR_HOVER, COLOR_HOVER, 0, 1);
         ++*pIndex;
         break;
     }
@@ -1361,7 +1356,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
         strText.assign(Text(L"SN_FORTRESS_SMITH_PRODUCT"));
         swprintf_s(szLine, 511, L"%d. %s", *pIndex, strText.c_str());
         strText.assign(szLine);
-        m_pTalkList->AddTextW(strText, (DWORD)pProduct, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(strText, (DWORD_PTR)pProduct, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         ++*pIndex;
 
         SNPCTalkOption* pRepair = new SNPCTalkOption;
@@ -1370,7 +1365,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
         strText.assign(Text(L"SN_FORTRESS_SMITH_REPAIR"));
         swprintf_s(szLine, 511, L"%d. %s", *pIndex, strText.c_str());
         strText.assign(szLine);
-        m_pTalkList->AddTextW(strText, (DWORD)pRepair, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(strText, (DWORD_PTR)pRepair, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         ++*pIndex;
         break;
     }
@@ -1390,7 +1385,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
                                                                 : L"UIIT_STT_FORTRESS_DUNGEON_EXIT"));
         swprintf_s(szLine, 511, L"%d. %s", *pIndex, strText.c_str());
         strText.assign(szLine);
-        m_pTalkList->AddTextW(strText, (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(strText, (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         ++*pIndex;
         break;
     }
@@ -1413,7 +1408,7 @@ BOOL CIF_NPCTalk::HandleFortressOption(const SNPCTalkOption* pOption)
     if ( pOption->dwType == OPTION_FORTRESS_OFFICIAL )
     {
         // The war application: the fortress of the official NPC (its code name names it).
-        CIGIDObject* pObject = CIGIDObject::GetGidObjectChecked(dwNpcId, s_szSourceFile, 4140);
+        CIGIDObject* pObject = CIGIDObject::GetGidObjectChecked(dwNpcId, s_szCIF_NPCTalkSourceFile, 4140);
         if ( pObject )
         {
             if ( SObjectDefinition* pRecord = static_cast<CICharactor*>(pObject)->GetEffectiveReferenceData() )
@@ -1524,7 +1519,7 @@ BOOL CIF_NPCTalk::HandleFortressOption(const SNPCTalkOption* pOption)
                 return TRUE;
             SSiegeBlessBuff* pBuff = g_GlobalDataManager.FindSiegeBlessBuffs(dwFortressId)->at(pOption->dwValue - 1);
             SSkillRecord* pSkillData = g_GlobalDataManager.GetSkillData(pBuff->dwValue08);
-            if ( !pSkillData && !BSAssertDialog(4312, s_szSourceFile, "pSkillData") )
+            if ( !pSkillData && !BSAssertDialog(4312, s_szCIF_NPCTalkSourceFile, "pSkillData") )
                 __debugbreak();
             LWString strText;
             FormatWString(&strText, Text(L"UIIT_STT_FORTRESS_BUFF_NAME"), Text(pSkillData->strUISkillName.c_str()),
@@ -1914,7 +1909,7 @@ void CIF_NPCTalk::ShowGuildSoldierAbilityMenu(int* pIndex)
         const LWString strName(Text(s_aLines[i].pszKey));
         wchar_t szLine[511];
         swprintf_s(szLine, 511, L"%d. %s", *pIndex, strName.c_str());
-        m_pTalkList->AddTextW(LWString(szLine), (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(LWString(szLine), (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         if ( i + 1 < (int)(sizeof(s_aLines) / sizeof(s_aLines[0])) )
             ++*pIndex;
     }
@@ -2063,7 +2058,7 @@ int CIF_NPCTalk::AppendTeleportOptions(CMsgStreamBuffer* pMsg, int nIndex)
         pOption->dwType = OPTION_RUNTIME_TELEPORT;
         pOption->bySub  = 0;
         pOption->dwKind = 0;
-        m_pTalkList->AddTextW(strLine, (DWORD)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(strLine, (DWORD_PTR)pOption, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         ++nIndex;
     }
     return nIndex;
@@ -2205,14 +2200,14 @@ char CIF_NPCTalk::OnSelectOption()
             pWeapon->dwType  = OPTION_SKILL_RECOVER;
             pWeapon->dwKind  = 1;
             pWeapon->dwValue = 0;
-            m_pTalkList->AddTextW(strLine, (DWORD)pWeapon, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strLine, (DWORD_PTR)pWeapon, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
             strLine.assign(L"2. ");
             strLine.append(*g_TextStringManager.GetText(L"UIIT_PAG_FORCE_SKILL_RECOVER"));
             SNPCTalkOption* pForce = new SNPCTalkOption;
             pForce->dwType  = OPTION_SKILL_RECOVER;
             pForce->dwKind  = 1;
             pForce->dwValue = 1;
-            m_pTalkList->AddTextW(strLine, (DWORD)pForce, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strLine, (DWORD_PTR)pForce, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
             m_pScroll->SetPos(0);
         }
         break;
@@ -2384,7 +2379,7 @@ char CIF_NPCTalk::OnSelectOption()
             pConfirm->dwType  = OPTION_END_TALK;
             pConfirm->dwKind  = 0;
             pConfirm->dwValue = 0;
-            m_pTalkList->AddTextW(strLine, (DWORD)pConfirm, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+            m_pTalkList->AddTextW(strLine, (DWORD_PTR)pConfirm, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         }
         break;
 
@@ -2544,7 +2539,7 @@ char CIF_NPCTalk::OnSelectOption()
         SetDialogText(strText);
         wchar_t szLine[256];
         swprintf_s(szLine, 256, L"%d. %s", 1, Text(L"UIIT_STT_ARENA_NPC_JOIN"));
-        m_pTalkList->AddTextW(LWString(szLine), (DWORD)pJoin, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
+        m_pTalkList->AddTextW(LWString(szLine), (DWORD_PTR)pJoin, COLOR_OPTION, COLOR_HOVER, COLOR_HOVER, 0, 1);
         FinishMenu(2);
         break;
     }

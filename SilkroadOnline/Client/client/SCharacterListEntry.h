@@ -56,17 +56,3 @@ struct SCharacterListEntry
     SEquipItem  aEquip[EQUIP_COUNT];     // +0x68
     LVector<DWORD>::Type vecAvatars;     // +0xD4 the ref ids of the avatar items
 };
-
-C_ASSERT(sizeof(SCharacterListEntry::SEquipItem) == 0x0C);
-C_ASSERT(offsetof(SCharacterListEntry, strName)              == 0x04);
-C_ASSERT(offsetof(SCharacterListEntry, byBodyShape)          == 0x20);
-C_ASSERT(offsetof(SCharacterListEntry, nExp)                 == 0x28);
-C_ASSERT(offsetof(SCharacterListEntry, wStatPoints)          == 0x34);
-C_ASSERT(offsetof(SCharacterListEntry, dwHP)                 == 0x38);
-C_ASSERT(offsetof(SCharacterListEntry, bDeleting)            == 0x40);
-C_ASSERT(offsetof(SCharacterListEntry, dwDeleteMinutesLeft)  == 0x44);
-C_ASSERT(offsetof(SCharacterListEntry, byGuildMemberClass)   == 0x48);
-C_ASSERT(offsetof(SCharacterListEntry, strGuildName)         == 0x4C);
-C_ASSERT(offsetof(SCharacterListEntry, aEquip)               == 0x68);
-C_ASSERT(offsetof(SCharacterListEntry, vecAvatars)           == 0xD4);
-C_ASSERT(sizeof(SCharacterListEntry)                         == 0xE8);

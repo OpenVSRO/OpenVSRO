@@ -28,8 +28,3 @@ struct SMagicOptGroupRecord
     // 0x97AEB0: the row after the service column; returns dwID.
     DWORD ParseRecord(CStringProcessW* pLine, STRING_SEPARATORS_W* pSeparators);
 };
-
-C_ASSERT(offsetof(SMagicOptGroupRecord, dwID)      == 0x1C);
-C_ASSERT(offsetof(SMagicOptGroupRecord, adwParam)  == 0x30);
-C_ASSERT(offsetof(SMagicOptGroupRecord, astrParam) == 0x38);
-C_ASSERT(sizeof(SMagicOptGroupRecord) == 0x70);

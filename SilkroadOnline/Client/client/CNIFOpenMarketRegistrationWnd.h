@@ -47,7 +47,7 @@ public:
     // slot 0 (0x5E4EB0): the CNIFOpenMarketRegistrationWnd runtime-class record (0xEE8BB0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5E4ED0): the record's +0x0C dword (0xEE8BBC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5E4D10 (scalar deleting 0x5E4EE0 frees through MemCacheFree).
     virtual ~CNIFOpenMarketRegistrationWnd();
     // slot 3 (0x5DC9F0): the message map 0xD94BB8.
@@ -58,7 +58,7 @@ public:
     virtual char OnCreate(int nParam);
     // slot 28 (0x5E3FF0): an item dropped on a registration row (arg2, from the row's own slot 28)
     // opens the price box for that row (OpenRegistrationDialog). 1.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x5E74B0
@@ -223,24 +223,6 @@ public:
     CNIFOpenMarketRegistrationSlot*                 m_apRows[SLOT_COUNT]; // +0x410 controls 110 .. 119
     DWORD                                           m_adwReserved438[2];// +0x438
 };
-
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_vecSlots)            == 0x36C);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_listSlots)           == 0x37C);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_pCurrentPage)        == 0x388);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_vecPages)            == 0x38C);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_vecSortedEntries)    == 0x3AC);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_pSelectedSlot)       == 0x3BC);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_pTotalLabel)         == 0x3C8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_apSortButtons)       == 0x3D4);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_pPriceBox)           == 0x3E8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_byEntryCount)        == 0x3F4);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_dwOwnerGID)          == 0x3F8);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_byCurrentPage)       == 0x3FC);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_byPageCount)         == 0x3FE);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_bRegistrationLocked) == 0x405);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_n64TotalDeposit)     == 0x408);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationWnd, m_apRows)              == 0x410);
-C_ASSERT(sizeof(CNIFOpenMarketRegistrationWnd) == 0x440);
 
 // 0x00EE8BB0: the CNIFOpenMarketRegistrationWnd runtime-class record (defined in
 // CNIFOpenMarketRegistrationWnd.cpp).

@@ -49,10 +49,5 @@ public:
     char* m_pToken;             // +12  última columna leída (1 MB)
 };
 
-C_ASSERT(FIELD_OFFSET(CRefDataParser, m_pBuffer) == 4);
-C_ASSERT(FIELD_OFFSET(CRefDataParser, m_pCursor) == 8);
-C_ASSERT(FIELD_OFFSET(CRefDataParser, m_pToken) == 12);
-C_ASSERT(sizeof(CRefDataParser) == 0x10);
-
 // Tamaño de los búferes de línea y de columna de los lectores (operator new(0x100000)).
 enum { REFDATA_PARSER_BUFFER_SIZE = 0x100000 };

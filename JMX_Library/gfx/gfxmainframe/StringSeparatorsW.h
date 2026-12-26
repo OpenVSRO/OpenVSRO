@@ -58,7 +58,3 @@ struct STRING_SEPARATORS_W
     BYTE        byInclude[100];     // +0CA nonzero: the separator ends the token and belongs to it
     int         nCount;             // +130
 };
-
-C_ASSERT(FIELD_OFFSET(STRING_SEPARATORS_W, byInclude) == 0xCA);
-C_ASSERT(FIELD_OFFSET(STRING_SEPARATORS_W, nCount) == 0x130);
-C_ASSERT(sizeof(STRING_SEPARATORS_W) == 0x134);

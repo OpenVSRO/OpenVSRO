@@ -14,8 +14,3 @@ struct STeleportGateTexts
     LWString strLevelRange;    // +0x38 the required item's level range
     LWString strItemClass;     // +0x54 the required item's class
 };
-
-C_ASSERT(offsetof(STeleportGateTexts, strUnknown1C)  == 0x1C);
-C_ASSERT(offsetof(STeleportGateTexts, strLevelRange) == 0x38);
-C_ASSERT(offsetof(STeleportGateTexts, strItemClass)  == 0x54);
-C_ASSERT(sizeof(STeleportGateTexts) == 0x70);

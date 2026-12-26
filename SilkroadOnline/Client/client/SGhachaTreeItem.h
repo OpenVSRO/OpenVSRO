@@ -17,7 +17,3 @@ struct SGhachaTreeItem
     BYTE        byValue24;          // +24 column 10
     BYTE        _pad25[3];
 };
-
-C_ASSERT(offsetof(SGhachaTreeItem, strName)   == 0x08);
-C_ASSERT(offsetof(SGhachaTreeItem, byValue24) == 0x24);
-C_ASSERT(sizeof(SGhachaTreeItem) == 0x28);

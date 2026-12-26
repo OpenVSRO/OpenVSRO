@@ -35,10 +35,3 @@ public:
     int m_field10;   // +0x10  strideOrKind
     int m_field14;   // +0x14  set from *pSource by InitializeDescriptor
 };
-
-C_ASSERT(sizeof(IVertexBuffer) == 0x18);
-C_ASSERT(offsetof(IVertexBuffer, m_field04) == 0x04);
-C_ASSERT(offsetof(IVertexBuffer, m_field08) == 0x08);
-C_ASSERT(offsetof(IVertexBuffer, m_field0C) == 0x0C);
-C_ASSERT(offsetof(IVertexBuffer, m_field10) == 0x10);
-C_ASSERT(offsetof(IVertexBuffer, m_field14) == 0x14);

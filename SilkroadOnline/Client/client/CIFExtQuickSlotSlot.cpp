@@ -58,9 +58,9 @@ void* CIFExtQuickSlotSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x65FCD0): the dword at record+0x0C (0xEE9A74).
-int CIFExtQuickSlotSlot::GetClassMetadataValue()
+INT_PTR CIFExtQuickSlotSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFExtQuickSlotSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFExtQuickSlotSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x65FAF0)
@@ -81,7 +81,7 @@ int CIFExtQuickSlotSlot::DispatchEnabledPhases()
 }
 
 // slot 28 (0x65FB50)
-char CIFExtQuickSlotSlot::DefaultReject(CGWnd* pSource, int arg2, int nDepth)
+char CIFExtQuickSlotSlot::DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth)
 {
     CGWnd* pLinked = CGWnd::GetWindowById(m_dwLinkedSlotId);
     if ( pLinked )
@@ -103,7 +103,7 @@ void CIFExtQuickSlotSlot::OnWndMessage(const MSG* pMsg)
 }
 
 // slot 25 (0x65FBF0)
-char CIFExtQuickSlotSlot::OnDragBegin(int /*nParam*/)
+char CIFExtQuickSlotSlot::OnDragBegin(INT_PTR /*nParam*/)
 {
     CGWnd::SetDragWindow(CGWnd::GetWindowById(m_dwLinkedSlotId));
     return 1;

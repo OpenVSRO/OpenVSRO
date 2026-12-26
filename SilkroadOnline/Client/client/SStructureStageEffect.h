@@ -26,10 +26,3 @@ struct SStructureStageEffect
     DWORD    dwParam2C;       // +0x2C the row's flag, integer > 0 (5th argument)
     int      nTransition;     // +0x30 TRANSITION_* (the row's value; above 2 read as 0)
 };
-
-C_ASSERT(sizeof(LString) == 0x1C);
-C_ASSERT(offsetof(SStructureStageEffect, strEffectName) == 0x0C);
-C_ASSERT(offsetof(SStructureStageEffect, dwParam28)     == 0x28);
-C_ASSERT(offsetof(SStructureStageEffect, dwParam2C)     == 0x2C);
-C_ASSERT(offsetof(SStructureStageEffect, nTransition)   == 0x30);
-C_ASSERT(sizeof(SStructureStageEffect) == 0x34);

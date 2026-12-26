@@ -39,7 +39,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifggmenu.txt";
+    const char* const s_szCIFGGMenuLayout       = "resinfo\\ifggmenu.txt";
     const char* const s_szTabOn        = "interface\\ifcommon\\com_tab_on.ddj";
     const char* const s_szTabOff       = "interface\\ifcommon\\com_tab_off.ddj";
     const wchar_t* const s_apszTabTitles[CIFGGMenu::TAB_COUNT] =
@@ -167,9 +167,9 @@ void* CIFGGMenu::GetClassMetadataAddress()
 }
 
 // slot 1 (0x768B20): the dword at record+0x0C (0xEEBEEC).
-int CIFGGMenu::GetClassMetadataValue()
+INT_PTR CIFGGMenu::GetClassMetadataValue()
 {
-    return (int)g_CIFGGMenuRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGGMenuRuntimeClass.pParent;
 }
 
 // slot 3 (0x7660F0)
@@ -181,7 +181,7 @@ void* CIFGGMenu::GetSharedDispatchMetadata()
 // slot 4 (0x766100)
 int CIFGGMenu::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     if ( nId == SCROLL_ID )
         return -1;
     return (unsigned int)(nId - CONTROL_TAB_FIRST) > TAB_COUNT - 1 ? CONTROL_ROW : CONTROL_TAB_FIRST;
@@ -191,7 +191,7 @@ int CIFGGMenu::ReturnMinusOneForArgument(void* pId)
 char CIFGGMenu::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGGMenuLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pScroll = static_cast<CIFScrollManager*>(m_resource.FindValueByKey(CONTROL_SCROLL, true));
     m_pScroll->SetKeepItemVisibility(0);

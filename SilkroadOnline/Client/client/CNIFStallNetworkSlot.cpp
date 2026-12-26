@@ -1,4 +1,5 @@
 #include "CNIFStallNetworkSlot.h"
+#include "CNIFWnd.h"
 #include "CNIFStallNetwork.h"                   // RegisterSlot
 #include "CIFSlotWithHelp.h"                    // the hosted item slot
 #include "CIFSlotWithHelpEx.h"                // CIFSlotWithHelpEx host of the item slot
@@ -34,10 +35,6 @@ namespace
     const DWORD COLOR_NAME              = 0xFFFFFFFF;
     const DWORD COLOR_NAME_UNREPAIRABLE = 0xFFFF4A4A;
 
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
 }
 
 // 0x6CA910
@@ -80,9 +77,9 @@ void* CNIFStallNetworkSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6CA770): the dword at record+0x0C (0xEEAD1C).
-int CNIFStallNetworkSlot::GetClassMetadataValue()
+INT_PTR CNIFStallNetworkSlot::GetClassMetadataValue()
 {
-    return (int)g_CNIFStallNetworkSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFStallNetworkSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x6CA5A0)

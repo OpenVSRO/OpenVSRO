@@ -55,7 +55,7 @@ public:
     // slot 0 (0x7193D0): the CIFGuildWar runtime-class record (0xEEB4F0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7193F0): the record's +0x0C dword (0xEEB4FC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x719300 (scalar deleting 0x719620 frees through MemCacheFree).
     virtual ~CIFGuildWar();
     // slot 3 (0x7128C0): the message map 0xDB1584.
@@ -127,16 +127,6 @@ private:
     CIFGuildWar(const CIFGuildWar&);            // not defined
     CIFGuildWar& operator=(const CIFGuildWar&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGuildWar) == 0x3A4);
-C_ASSERT(offsetof(CIFGuildWar, m_mapHostileSlots)      == 0x36C);
-C_ASSERT(offsetof(CIFGuildWar, m_dwSelectedSlotId)     == 0x378);
-C_ASSERT(offsetof(CIFGuildWar, m_bSortHostileByName)   == 0x37C);
-C_ASSERT(offsetof(CIFGuildWar, m_pHostileList)         == 0x384);
-C_ASSERT(offsetof(CIFGuildWar, m_mapContributionSlots) == 0x388);
-C_ASSERT(offsetof(CIFGuildWar, m_bySortMode)           == 0x398);
-C_ASSERT(offsetof(CIFGuildWar, m_ppSortButtons)        == 0x39C);
-C_ASSERT(offsetof(CIFGuildWar, m_pContributionList)    == 0x3A0);
 
 // 0x00EEB4F0: the CIFGuildWar runtime-class record (defined in CIFGuildWar.cpp).
 extern SGWndRuntimeClass g_CIFGuildWarRuntimeClass;

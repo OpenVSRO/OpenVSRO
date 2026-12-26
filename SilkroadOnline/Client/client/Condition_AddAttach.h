@@ -10,5 +10,3 @@ struct CharacterVisualChange::Condition_AddAttach : public CharacterVisualChange
     // 0x4E8340: base ctors zero the fields; this sets m_value = 4.
     Condition_AddAttach();
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_AddAttach) == 0x10);

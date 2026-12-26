@@ -43,7 +43,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifitemmallshopslot.txt";
+    const char* const s_szCIFItemMallShopSlotLayout      = "resinfo\\ifitemmallshopslot.txt";
     const char* const s_szNoPicture   = "";      // 0xE16204
     // 0xDCAC88 (CP949): "item mall normal purchase : item(RefID:%d) %d set".
     const char s_szBuyLog[] =
@@ -105,9 +105,9 @@ void* CIFItemMallShopSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7CE780): the dword at record+0x0C (0xEEC494).
-int CIFItemMallShopSlot::GetClassMetadataValue()
+INT_PTR CIFItemMallShopSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallShopSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallShopSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x7CE420)
@@ -119,7 +119,7 @@ void* CIFItemMallShopSlot::GetSharedDispatchMetadata()
 // slot 4 (0x7CE430)
 int CIFItemMallShopSlot::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int i = 0; i < ACTION_COUNT; ++i )
     {
         if ( nId == CONTROL_ACTION_FIRST + i )
@@ -131,7 +131,7 @@ int CIFItemMallShopSlot::ReturnMinusOneForArgument(void* pId)
 // slot 10 (0x7CEEA0)
 char CIFItemMallShopSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFItemMallShopSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("ShopSlotIconForPackage"), this);
     m_pIcon  = static_cast<CIFSlotWithHelpForPackage*>(m_resource.FindValueByKey(CONTROL_ICON, true));
@@ -453,7 +453,7 @@ int CIFItemMallShopSlot::OnMessageBoxResult(int /*nParam*/, int nAnswer)
         }
         else if ( pBox->m_nTotalMode == kQuestionWishAdd )
         {
-            g_pCGInterface->AddQueuedAction(m_pPackageItem->GetPackage()->GetData()->nID, (int)m_pItem);
+            g_pCGInterface->AddQueuedAction(m_pPackageItem->GetPackage()->GetData()->nID, (INT_PTR)m_pItem);
             pMall->CreateConfirmationWindow();
             return 1;
         }

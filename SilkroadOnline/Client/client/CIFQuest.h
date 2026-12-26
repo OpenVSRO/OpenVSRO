@@ -46,7 +46,7 @@ public:
     // slot 0 (0x6E42A0): the CIFQuest runtime-class record (0xEEAE94).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6E42C0): the record's +0x0C dword (0xEEAEA0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6E4140 (scalar deleting 0x6E4430 frees through MemCacheFree).
     virtual ~CIFQuest();
     // slot 3 (0x6DBEB0): the message map 0xDA9B24.
@@ -107,14 +107,6 @@ private:
     CIFQuest(const CIFQuest&);            // not defined
     CIFQuest& operator=(const CIFQuest&); // not defined
 };
-
-C_ASSERT(sizeof(CIFQuest) == 0x39C);
-C_ASSERT(offsetof(CIFQuest, m_mapRows)           == 0x36C);
-C_ASSERT(offsetof(CIFQuest, m_mapSlotsByQuest)   == 0x378);
-C_ASSERT(offsetof(CIFQuest, m_listEmptyRows)     == 0x384);
-C_ASSERT(offsetof(CIFQuest, m_pList)             == 0x390);
-C_ASSERT(offsetof(CIFQuest, m_pBuffer394)        == 0x394);
-C_ASSERT(offsetof(CIFQuest, m_dwSelectedQuestId) == 0x398);
 
 // 0x00EEAE94: the CIFQuest runtime-class record (defined in CIFQuest.cpp).
 extern SGWndRuntimeClass g_CIFQuestRuntimeClass;

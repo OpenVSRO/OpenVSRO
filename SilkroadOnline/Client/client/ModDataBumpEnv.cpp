@@ -9,8 +9,6 @@
 #include <ctype.h>                       // tolower
 #include <mbstring.h>                    // _mbstrlen
 
-static inline CJArchiveFm* AsArchive(SModDataArchive* ar) { return reinterpret_cast<CJArchiveFm*>(ar); }
-
 // The bump-texture entries (static initialiser 0xD7A7A0, destroyed at exit by 0xD7EAA0).
 CMemPool<0x5330303032320000ui64, SBumpTexture, 1000, 1> g_bumpTexturePool;   // 0x1114620 "S00022"
 
@@ -117,9 +115,9 @@ int ModDataBumpEnv::Serialize(SModDataArchive* ar)
             *it = static_cast<char>(tolower(static_cast<unsigned char>(*it)));
         fm->WriteValue(static_cast<BYTE>(1));
         const char* pszName = pEntry->name.c_str();
-        size_t length = _mbstrlen(pszName);
-        fm->Write(reinterpret_cast<const char*>(&length), 4);
-        fm->Write(pszName, static_cast<UINT>(length));   // 0x40EE60
+        UINT length = static_cast<UINT>(_mbstrlen(pszName));   // 4 bytes in the file
+        fm->WriteRaw(&length, 4);
+        fm->Write(pszName, length);   // 0x40EE60
     }
     return 1;
 }

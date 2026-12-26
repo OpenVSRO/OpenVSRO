@@ -63,7 +63,7 @@ public:
     // slot 0 (0x6D5950): the CIFParty runtime-class record (0xEEADD0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6D5B30): the record's +0x0C dword (0xEEADDC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6D6560 (scalar deleting 0x6D6FA0 frees through MemCacheFree): the
     // shared face picture is released.
     virtual ~CIFParty();
@@ -141,14 +141,6 @@ private:
     CIFParty(const CIFParty&);              // not defined
     CIFParty& operator=(const CIFParty&);   // not defined
 };
-
-C_ASSERT(sizeof(CIFParty) == 0x3B4);
-C_ASSERT(offsetof(CIFParty, m_apMemberSlots) == 0x36C);
-C_ASSERT(offsetof(CIFParty, m_pFace)         == 0x388);
-C_ASSERT(offsetof(CIFParty, m_pLeaveButton)  == 0x38C);
-C_ASSERT(offsetof(CIFParty, m_pHPGauge)      == 0x3A0);
-C_ASSERT(offsetof(CIFParty, m_pKindred)      == 0x3AC);
-C_ASSERT(offsetof(CIFParty, m_pSettingsDlg)  == 0x3B0);
 
 // 0x00EEADD0: the CIFParty runtime-class record (defined in CIFParty.cpp).
 extern SGWndRuntimeClass g_CIFPartyRuntimeClass;

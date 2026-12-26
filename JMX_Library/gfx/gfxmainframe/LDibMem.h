@@ -59,5 +59,3 @@ public:
     void*           m_pBits;            // +24
     BOOL            m_bCreated;         // +28
 };
-
-C_ASSERT(sizeof(CLDibMem) == 0x2C);

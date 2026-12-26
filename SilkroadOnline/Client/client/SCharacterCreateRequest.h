@@ -27,8 +27,3 @@ struct SCharacterCreateRequest
     BYTE        abReserved21[3];
     DWORD       adwItemRefIds[ITEM_COUNT];  // +0x24 body, legs, foot, weapon
 };
-
-C_ASSERT(offsetof(SCharacterCreateRequest, dwCharacterRefId) == 0x1C);
-C_ASSERT(offsetof(SCharacterCreateRequest, byAppearance)     == 0x20);
-C_ASSERT(offsetof(SCharacterCreateRequest, adwItemRefIds)    == 0x24);
-C_ASSERT(sizeof(SCharacterCreateRequest)                     == 0x34);

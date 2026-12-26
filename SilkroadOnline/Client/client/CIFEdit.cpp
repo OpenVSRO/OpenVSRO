@@ -224,9 +224,9 @@ void* CIFEdit::GetClassMetadataAddress()
 }
 
 // slot 1 (0x635CB0): the dword at record+0x0C (0xEE954C).
-int CIFEdit::GetClassMetadataValue()
+INT_PTR CIFEdit::GetClassMetadataValue()
 {
-    return (int)g_CIFEditRuntimeClass.pParent;
+    return (INT_PTR)g_CIFEditRuntimeClass.pParent;
 }
 
 // slot 3 (0x634BA0)
@@ -240,9 +240,9 @@ char CIFEdit::OnCreate(int nParam)
 {
     m_hEdit = CreateWindowExA(0, "EDIT", "", WS_CHILD | WS_VISIBLE, -100, -100, 200, 14,
                               g_pMainFrame->GetHWnd(), NULL, NULL, NULL);
-    SetWindowLongA(m_hEdit, GWL_USERDATA, (LONG)this);
-    m_pfnEditWndProc = (WNDPROC)GetWindowLongA(m_hEdit, GWL_WNDPROC);
-    SetWindowLongA(m_hEdit, GWL_WNDPROC, (LONG)StaticWndProc);
+    SetWindowLongPtrA(m_hEdit, GWLP_USERDATA, (LONG_PTR)this);
+    m_pfnEditWndProc = (WNDPROC)GetWindowLongPtrA(m_hEdit, GWLP_WNDPROC);
+    SetWindowLongPtrA(m_hEdit, GWLP_WNDPROC, (LONG_PTR)StaticWndProc);
     m_dwImeSentence = 0;
     m_dwImeConversion = 0;
     HIMC hImc = ImmGetContext(m_hEdit);
@@ -352,7 +352,7 @@ void CIFEdit::OnScrollBarCommand(int /*wParam*/, int /*lParam*/)
 }
 
 // 0x635070
-HIMC CIFEdit::SetEditStyle(DWORD dwStyle)
+HIMC CIFEdit::SetEditStyle(DWORD_PTR dwStyle)
 {
     HIMC hResult = (HIMC)dwStyle;
     m_dwEditStyle = dwStyle;
@@ -897,7 +897,7 @@ __int64 CIFEdit::GetNumericValue()
 // 0x637A30
 LRESULT CALLBACK CIFEdit::StaticWndProc(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
 {
-    CIFEdit* pEdit = reinterpret_cast<CIFEdit*>(GetWindowLongA(hWnd, GWL_USERDATA));
+    CIFEdit* pEdit = reinterpret_cast<CIFEdit*>(GetWindowLongPtrA(hWnd, GWLP_USERDATA));
     return pEdit->EditWndProc(hWnd, nMsg, wParam, lParam);
 }
 

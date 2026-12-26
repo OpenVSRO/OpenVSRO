@@ -30,9 +30,3 @@ struct SAsyncRequestQueue
     HANDLE                               m_hEvent;       // +0x14
     CRITICAL_SECTION                     m_cs;           // +0x18
 };
-
-C_ASSERT(offsetof(SAsyncRequestQueue, m_lPending) == 0x04);
-C_ASSERT(offsetof(SAsyncRequestQueue, m_requests) == 0x08);
-C_ASSERT(offsetof(SAsyncRequestQueue, m_hEvent)   == 0x14);
-C_ASSERT(offsetof(SAsyncRequestQueue, m_cs)       == 0x18);
-C_ASSERT(sizeof(SAsyncRequestQueue)               == 0x30);

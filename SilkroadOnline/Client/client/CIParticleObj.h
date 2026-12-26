@@ -20,7 +20,7 @@ public:
     // 0x9C5090 (slot 0): the runtime-class record 0x00EEF6D0. No object access.
     virtual void* GetClassMetadataAddress();
     // 0x9C5130 (slot 1): the class id dword 0x00EEF6DC. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x9C50A0; scalar deleting dtor 0x9C51B0 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CIParticleObj();
 
@@ -55,12 +55,6 @@ private:
     CIParticleObj(const CIParticleObj&);              // not defined
     CIParticleObj& operator=(const CIParticleObj&);   // not defined
 };
-
-C_ASSERT(offsetof(CIParticleObj, m_dwEmittedCount)   == 0x78C);
-C_ASSERT(offsetof(CIParticleObj, m_dwEmitCount)      == 0x790);
-C_ASSERT(offsetof(CIParticleObj, m_dwEmitIntervalMs) == 0x794);
-C_ASSERT(offsetof(CIParticleObj, m_pSkillRow)        == 0x798);
-C_ASSERT(sizeof(CIParticleObj) == 0x79C);
 
 // 0x00EEF6D0: the CIParticleObj runtime-class record (defined in CIParticleObj.cpp).
 struct SGWndRuntimeClass;

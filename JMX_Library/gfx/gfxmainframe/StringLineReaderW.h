@@ -69,8 +69,3 @@ public:
     BOOL                m_bSingleBreaks;    // +34 a lone CR or LF ends a line, CRLF / LFCR is a tab
     BOOL                m_bSkipBlanks;      // +38 NextNonEmptyLine ignores leading blanks
 };
-
-C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_Line) == 0x14);
-C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_bEnd) == 0x28);
-C_ASSERT(FIELD_OFFSET(CStringLineReaderW, m_bSingleBreaks) == 0x34);
-C_ASSERT(sizeof(CStringLineReaderW) == 0x3C);

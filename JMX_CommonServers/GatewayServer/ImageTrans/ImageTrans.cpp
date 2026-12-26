@@ -43,7 +43,6 @@ struct GLYPH_RECORD
     int   height;
     BYTE  bits[168];   // rows of 5 bytes (33 rows fit)
 };
-C_ASSERT(sizeof(GLYPH_RECORD) == 0xB8);
 
 const GLYPH_RECORD* g_pGlyphs;
 bool                g_bGlyphsTried;

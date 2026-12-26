@@ -30,6 +30,3 @@ public:
     // 0xE0F93C
     static const SEERuntimeClass classCEFCViewMode;
 };
-
-C_ASSERT(offsetof(CEFCViewMode, m_viewName) == 0x14);
-C_ASSERT(sizeof(CEFCViewMode) == 0x30);

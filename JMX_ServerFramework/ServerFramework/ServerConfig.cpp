@@ -5,6 +5,13 @@
 
 #include "BSLib/BSDebug.h"
 #include "BSNet/IBSNet.h"
+#include "ServerFramework/ServerConsole.h"
+
+// Name of the module's own block in Server.cfg (besides "common"): the module this file is
+// compiled for (targets.py module_fw).
+#ifndef SERVER_CONFIG_MODULE_NAME
+#define SERVER_CONFIG_MODULE_NAME   "GatewayServer"
+#endif
 
 // StrCmpI_Locale (0x41f430, server application layer): 0 when the strings are equal.
 int StrCmpI_Locale(const char* psz1, const char* psz2);
@@ -92,12 +99,8 @@ CFG_RESULT ReadOption(char*& p, char* pszToken)
         p = Cfg_ReadNextToken(p, pszToken);
         if (!p)
             return CFG_LEAVE_BLOCK;
-#ifdef JMX_FRAMEWORK_2011
         // AgentServer 0x434570: the field size; a longer token fails the load.
         if (StringCchCopyA(g.szCertificationIP, 16, pszToken) != S_OK)
-#else
-        if (StringCchCopyA(g.szCertificationIP, sizeof(g.szCertificationIP), pszToken) != S_OK)
-#endif
         {
             BSAssertFail();
             return CFG_FAIL;
@@ -117,13 +120,8 @@ CFG_RESULT ReadOption(char*& p, char* pszToken)
         p = Cfg_ReadNextToken(p, pszToken);
         if (!p)
             return CFG_LEAVE_BLOCK;
-#ifdef JMX_FRAMEWORK_2011
         // AgentServer 0x434570: the field size; a longer token fails the load.
         if (StringCchCopyA(g.szCertificationBindIP, 16, pszToken) != S_OK)
-#else
-        if (StringCchCopyA(g.szCertificationBindIP, sizeof(g.szCertificationBindIP), pszToken)
-            != S_OK)
-#endif
         {
             BSAssertFail();
             return CFG_FAIL;
@@ -158,11 +156,20 @@ CFG_RESULT ReadOption(char*& p, char* pszToken)
     }
     if (StrCmpI_Locale(pszToken, "PromptAtClose") == 0)
         return ReadBoolOption(p, pszToken, g.bPromptAtClose);
-#ifndef JMX_FRAMEWORK_2007
     // FarmManager 0x40a7b0 has no such key (it ends in mapExtra).
     if (StrCmpI_Locale(pszToken, "WritePerfLogToText") == 0)
         return ReadBoolOption(p, pszToken, g.bWritePerfLogToText);
-#endif
+
+    // Not in the originals. Unlike the keys below a later line replaces an earlier one: the
+    // module's block can say something else than "common" above it.
+    if (StrCmpI_Locale(pszToken, "ServerUI") == 0)
+    {
+        p = Cfg_ReadNextToken(p, pszToken);
+        if (!p)
+            return CFG_LEAVE_BLOCK;
+        g.nServerUI = ServerUI_FromName(pszToken);
+        return g.nServerUI == SERVER_UI_DEFAULT ? CFG_FAIL : CFG_NEXT;
+    }
 
     std::string strKey(pszToken);
     p = Cfg_ReadNextToken(p, pszToken);
@@ -175,7 +182,6 @@ CFG_RESULT ReadOption(char*& p, char* pszToken)
 
 } // namespace
 
-#ifdef JMX_FRAMEWORK_2011
 const char* ServerConfig_FindExtraValue(const char* pszKey)
 {
     std::string strKey(pszKey);
@@ -184,7 +190,6 @@ const char* ServerConfig_FindExtraValue(const char* pszKey)
         return NULL;
     return it->second.c_str();
 }
-#endif
 
 static bool ServerConfig_Parse(char* pText, char* szToken);
 
@@ -385,7 +390,7 @@ void Cfg_InitDefaultsFromFlags(BSNET_INIT_PARAM* pParam, DWORD dwFlags)
     {
         MEMORYSTATUS ms;
         GlobalMemoryStatus(&ms);
-        pParam->dwFileCacheLimit = ms.dwTotalPhys >> 2;
+        pParam->dwFileCacheLimit = (DWORD)(ms.dwTotalPhys >> 2);
         pParam->nSendFileType = 2;
         pParam->nRecvFileType = 1;
     }

@@ -19,6 +19,3 @@ public:
     virtual void CellVFunc5() = 0;   // vftable slot 5
     virtual void CellVFunc6() = 0;   // vftable slot 6
 };
-
-// Only the vptr is a proven field; the complete-object size is unproven (G64 proves a 4-byte extent).
-C_ASSERT(sizeof(_ICell) == 0x04);

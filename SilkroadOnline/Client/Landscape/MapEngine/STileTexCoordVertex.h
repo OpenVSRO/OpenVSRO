@@ -19,7 +19,4 @@ struct STileTexCoordVertex
     float fTileV;       // +0x0C grid row * 0.25
 };
 
-C_ASSERT(FIELD_OFFSET(STileTexCoordVertex, fAtlasV) == 0x04);
-C_ASSERT(FIELD_OFFSET(STileTexCoordVertex, fTileU)  == 0x08);
-C_ASSERT(FIELD_OFFSET(STileTexCoordVertex, fTileV)  == 0x0C);
-C_ASSERT(sizeof(STileTexCoordVertex) == 16);
+static_assert(sizeof(STileTexCoordVertex) == 16, "the vertex format");

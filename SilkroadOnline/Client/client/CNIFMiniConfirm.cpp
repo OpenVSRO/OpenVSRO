@@ -27,11 +27,6 @@ END_MSGMAP()
 
 namespace
 {
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
     const DWORD kNoticeColor = 0xFF000000;
 }
 
@@ -74,9 +69,9 @@ void* CNIFMiniConfirm::GetClassMetadataAddress()
 }
 
 // slot 1 (0x591FC0): the dword at record+0x0C (0xEE8554).
-int CNIFMiniConfirm::GetClassMetadataValue()
+INT_PTR CNIFMiniConfirm::GetClassMetadataValue()
 {
-    return (int)g_CNIFMiniConfirmRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFMiniConfirmRuntimeClass.pParent;
 }
 
 // slot 3 (0x5916D0)
@@ -88,20 +83,20 @@ void* CNIFMiniConfirm::GetSharedDispatchMetadata()
 // slot 43 (0x591740): the result goes to the owner pane (0x591743: mov ecx, [this+0x7A8]).
 char CNIFMiniConfirm::CloseWindow()
 {
-    m_pOwner->SendCommandMessage(CMD_MSGBOX_RESULT, (int)this, 0);
+    m_pOwner->SendCommandMessage(CMD_MSGBOX_RESULT, (INT_PTR)this, 0);
     return 1;
 }
 
 // 0x591760
 void CNIFMiniConfirm::OnOkClicked()
 {
-    m_pOwner->SendCommandMessage(CMD_MSGBOX_RESULT, (int)this, 1);
+    m_pOwner->SendCommandMessage(CMD_MSGBOX_RESULT, (INT_PTR)this, 1);
 }
 
 // 0x591780
 void CNIFMiniConfirm::OnCancelClicked()
 {
-    m_pOwner->SendCommandMessage(CMD_MSGBOX_RESULT, (int)this, 0);
+    m_pOwner->SendCommandMessage(CMD_MSGBOX_RESULT, (INT_PTR)this, 0);
 }
 
 // 0x592840

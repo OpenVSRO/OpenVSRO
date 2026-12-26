@@ -13,7 +13,7 @@ struct SScreenVertex
     float z;        // +08 1.0
     float rhw;      // +0C 0.1
 };
-C_ASSERT(sizeof(SScreenVertex) == 0x10);
+static_assert(sizeof(SScreenVertex) == 0x10, "the vertex format");
 
 // 0x842090
 void DrawSegmentedHorizontalLine(int x1, int y, int x2, int nSegment, DWORD dwColor)

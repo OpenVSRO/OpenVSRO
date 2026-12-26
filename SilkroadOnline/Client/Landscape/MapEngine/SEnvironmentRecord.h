@@ -60,25 +60,3 @@ struct SEnvironmentRecord
     SCameraScalarTrack  trackCloudAlpha;        // +0x340 m_fCloudAlpha ((v + 1) / 2); 1 at 0 and 1 before VERSION_1001
     SCameraScalarTrack  trackStarIntensity;     // +0x36C m_fStarIntensity; 1 at 0 and 1 before VERSION_1002
 };
-
-C_ASSERT(offsetof(SEnvironmentRecord, strName)   == 0x000);
-C_ASSERT(offsetof(SEnvironmentRecord, achText1C) == 0x01C);
-C_ASSERT(offsetof(SEnvironmentRecord, achText44) == 0x044);
-C_ASSERT(offsetof(SEnvironmentRecord, strGroup)  == 0x06C);
-C_ASSERT(offsetof(SEnvironmentRecord, trackSunColor) == 0x088);
-C_ASSERT(offsetof(SEnvironmentRecord, trackSkyTopColor) == 0x0BC);
-C_ASSERT(offsetof(SEnvironmentRecord, trackLightDiffuse) == 0x0F0);
-C_ASSERT(offsetof(SEnvironmentRecord, trackLightAmbient) == 0x124);
-C_ASSERT(offsetof(SEnvironmentRecord, trackSunGlowColor) == 0x158);
-C_ASSERT(offsetof(SEnvironmentRecord, trackTerrainColor) == 0x18C);
-C_ASSERT(offsetof(SEnvironmentRecord, trackTerrainColor2) == 0x1C0);
-C_ASSERT(offsetof(SEnvironmentRecord, trackSkyHorizonColor) == 0x1F4);
-C_ASSERT(offsetof(SEnvironmentRecord, trackObjectColor) == 0x228);
-C_ASSERT(offsetof(SEnvironmentRecord, trackSunGlowSize) == 0x25C);
-C_ASSERT(offsetof(SEnvironmentRecord, trackSkyGradient) == 0x288);
-C_ASSERT(offsetof(SEnvironmentRecord, trackFogColor) == 0x2B4);
-C_ASSERT(offsetof(SEnvironmentRecord, trackFogStart) == 0x2E8);
-C_ASSERT(offsetof(SEnvironmentRecord, trackFogEnd) == 0x314);
-C_ASSERT(offsetof(SEnvironmentRecord, trackCloudAlpha) == 0x340);
-C_ASSERT(offsetof(SEnvironmentRecord, trackStarIntensity) == 0x36C);
-C_ASSERT(sizeof(SEnvironmentRecord) == 0x398);

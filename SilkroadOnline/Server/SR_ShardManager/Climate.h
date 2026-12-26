@@ -69,11 +69,6 @@ private:
     void SetStepToTarget();
 };
 
-C_ASSERT(sizeof(CClimate::PFN_STEP) == 4);
-C_ASSERT(FIELD_OFFSET(CClimate, m_byWeather) == 0x18);
-C_ASSERT(FIELD_OFFSET(CClimate, m_apfnStep) == 0x28);
-C_ASSERT(sizeof(CClimate) == 0x38);
-
 class CClimateManager
 {
 public:

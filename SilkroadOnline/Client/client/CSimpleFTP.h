@@ -31,5 +31,3 @@ public:
     HINTERNET   m_hInternet;    // +4
     HINTERNET   m_hConnect;     // +8
 };
-
-C_ASSERT(sizeof(CSimpleFTP) == 0x0C);

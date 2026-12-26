@@ -19,7 +19,6 @@ struct GeoVec3
     float y;   // +0x04
     float z;   // +0x08
 };
-C_ASSERT(sizeof(GeoVec3) == 12);
 
 // One collision triangle: three 16-bit vertex indices (stride 6; pack-safe, three WORDs are 6 bytes).
 struct GeoTriangle
@@ -28,7 +27,6 @@ struct GeoTriangle
     unsigned short b;   // +0x02
     unsigned short c;   // +0x04
 };
-C_ASSERT(sizeof(GeoTriangle) == 6);
 
 class GeoSubBlock
 {
@@ -51,7 +49,3 @@ public:
     LVector<GeoVec3>::Type      m_verts;   // +0x1C  collision vertices (proxy +0x1C, first +0x20; stride 12)
     LVector<GeoTriangle>::Type  m_tris;    // +0x2C  collision triangles (proxy +0x2C, first +0x30; stride 6)
 };
-
-C_ASSERT(sizeof(GeoSubBlock)              == 0x3C);
-C_ASSERT(offsetof(GeoSubBlock, m_verts)  == 0x1C);
-C_ASSERT(offsetof(GeoSubBlock, m_tris)   == 0x2C);

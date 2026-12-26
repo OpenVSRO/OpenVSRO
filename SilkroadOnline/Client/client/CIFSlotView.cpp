@@ -60,9 +60,9 @@ void* CIFSlotView::GetClassMetadataAddress()
 }
 
 // slot 1 (0x62CF70): the dword at record+0x0C (0xEE9438).
-int CIFSlotView::GetClassMetadataValue()
+INT_PTR CIFSlotView::GetClassMetadataValue()
 {
-    return (int)g_CIFSlotViewRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSlotViewRuntimeClass.pParent;
 }
 
 // slot 10 (0x62CEF0)
@@ -185,7 +185,7 @@ BOOL CIFSlotView::InsertStackedWindow(CIFWnd* pWnd, CIFWnd* pAfter, BOOL bRightA
 }
 
 // 0x62D800
-BOOL CIFSlotView::AddSlot(CIFWnd* pWnd, int /*nUnused*/)
+BOOL CIFSlotView::AddSlot(CIFWnd* pWnd, INT_PTR /*nUnused*/)
 {
     if ( !pWnd )
         return FALSE;

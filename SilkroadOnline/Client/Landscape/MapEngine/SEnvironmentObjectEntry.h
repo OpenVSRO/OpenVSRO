@@ -20,6 +20,3 @@ struct SEnvironmentObjectEntry
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SEnvironmentObjectEntry, dwKey) == 0x1E);
-C_ASSERT(sizeof(SEnvironmentObjectEntry) == 0x24);

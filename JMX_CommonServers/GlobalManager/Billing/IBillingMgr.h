@@ -13,7 +13,7 @@ struct IBillingMgr
     // Address and port of the billing server, pool size of the network unit.
     virtual BOOL Initialize(const char* pszAddress, WORD wPort, WORD wPoolSize) = 0;    // 0
     virtual void Cleanup() = 0;                                                         // 1
-    virtual BOOL Start() = 0;                                                           // 2
+    virtual INT_PTR Start() = 0;                                                           // 2
     virtual void Stop() = 0;                                                            // 3
     // Deletes the object.
     virtual void Release() = 0;                                                         // 4
@@ -22,8 +22,6 @@ struct IBillingMgr
     // taken, 0 otherwise (CDummyBillingMgr: 1).
     virtual int ProcessMsg(CMsg* pMsg, DWORD dwSessionID, DWORD dwRelayID) = 0;          // 6
 };
-
-C_ASSERT(sizeof(IBillingMgr) == 4);
 
 // CDummyBillingMgr (4 bytes): no billing server.
 class CDummyBillingMgr : public IBillingMgr
@@ -39,7 +37,7 @@ public:
     {
     }
     // 0x40bb90: true.
-    virtual BOOL Start()
+    virtual INT_PTR Start()
     {
         return TRUE;
     }

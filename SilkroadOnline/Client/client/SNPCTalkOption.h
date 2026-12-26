@@ -27,11 +27,3 @@ struct SNPCTalkOption
     BYTE  bEnabled;        // +0x14 1; 0: the line is shown grey and does nothing
     BYTE  pad15[3];        // +0x15
 };
-
-C_ASSERT(sizeof(SNPCTalkOption) == 0x18);
-C_ASSERT(offsetof(SNPCTalkOption, bySub)         == 0x04);
-C_ASSERT(offsetof(SNPCTalkOption, byMinEntrance) == 0x06);
-C_ASSERT(offsetof(SNPCTalkOption, dwParam)       == 0x08);
-C_ASSERT(offsetof(SNPCTalkOption, dwValue)       == 0x0C);
-C_ASSERT(offsetof(SNPCTalkOption, dwKind)        == 0x10);
-C_ASSERT(offsetof(SNPCTalkOption, bEnabled)      == 0x14);

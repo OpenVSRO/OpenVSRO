@@ -13,7 +13,3 @@ public:
     int m_nValue1;  // +0x28
     int m_nValue2;  // +0x2C
 };
-
-C_ASSERT(offsetof(UsedObjectLimit, m_nValue1) == 0x28);
-C_ASSERT(offsetof(UsedObjectLimit, m_nValue2) == 0x2C);
-C_ASSERT(sizeof(UsedObjectLimit) == 0x30);

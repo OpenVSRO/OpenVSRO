@@ -24,15 +24,10 @@ END_MSGMAP()
 
 namespace
 {
-    const LWString& Text(const wchar_t* pszKey)
-    {
-        return *g_TextStringManager.GetText(pszKey);
-    }
-
     // "[ <text of pszKey> ]"
     LWString BracketTitle(const wchar_t* pszKey)
     {
-        return LWString(L"[ ") + Text(pszKey) + L" ]";
+        return LWString(L"[ ") + TextRef(pszKey) + L" ]";
     }
 
     // "<n>pt"
@@ -87,9 +82,9 @@ void* CNIFConfirmReputationSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x590910): the dword at record+0x0C (0xEE82BC).
-int CNIFConfirmReputationSlot::GetClassMetadataValue()
+INT_PTR CNIFConfirmReputationSlot::GetClassMetadataValue()
 {
-    return (int)g_CNIFConfirmReputationSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFConfirmReputationSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x590860)
@@ -119,16 +114,16 @@ LWString CNIFConfirmReputationSlot::BuildUnionText(BYTE byUnionKind)
     switch ( byUnionKind )
     {
     case UNION_NONE:
-        strText = Text(L"UIIT_STT_EGYPT_SHRINE_ENTRANCE_UNION_EMPTY");
+        strText = TextRef(L"UIIT_STT_EGYPT_SHRINE_ENTRANCE_UNION_EMPTY");
         break;
     case UNION_MERCHANT_HUNTER:
-        strText = Text(L"UIIT_PAG_COMPANY_MERCHANT") + L" / " + Text(L"UIIT_PAG_COMPANY_HENTER");
+        strText = TextRef(L"UIIT_PAG_COMPANY_MERCHANT") + L" / " + TextRef(L"UIIT_PAG_COMPANY_HENTER");
         break;
     case UNION_THIEF:
-        strText = Text(L"UIIT_PAG_COMPANY_THIEF");
+        strText = TextRef(L"UIIT_PAG_COMPANY_THIEF");
         break;
     case UNION_ALL:
-        strText = Text(L"UIIT_STT_EGYPT_SHRINE_ENTRANCE_UNION_ALL");
+        strText = TextRef(L"UIIT_STT_EGYPT_SHRINE_ENTRANCE_UNION_ALL");
         break;
     }
     return strText;
@@ -166,14 +161,14 @@ void CNIFConfirmReputationSlot::SetShrineSchedule(BYTE byUnionKind, const BYTE* 
 {
     m_pUnion->SetText(BuildUnionText(byUnionKind).c_str());
 
-    const wchar_t* pszFormat = Text(L"UIIT_STT_SCHEDULE").c_str();
+    const wchar_t* pszFormat = TextRef(L"UIIT_STT_SCHEDULE").c_str();
     wchar_t szEntrance[128];
     swprintf_s(szEntrance, 128, pszFormat, pbyEntranceTime[0], pbyEntranceTime[1], pbyEntranceTime[2],
                pbyEntranceTime[3]);
     m_pTime->SetText(szEntrance);
 
     wchar_t szPeriodStart[128];
-    swprintf_s(szPeriodStart, 128, Text(L"UIIT_STT_SCHEDULE").c_str(), pbyPeriodStart[0], pbyPeriodStart[1],
+    swprintf_s(szPeriodStart, 128, TextRef(L"UIIT_STT_SCHEDULE").c_str(), pbyPeriodStart[0], pbyPeriodStart[1],
                pbyPeriodStart[2], pbyPeriodStart[3]);
     LWString strPeriod(szPeriodStart);
     strPeriod.append(L" ~ ", 3);

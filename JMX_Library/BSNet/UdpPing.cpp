@@ -41,12 +41,12 @@ int UdpPing_Send(SOCKET s, const sockaddr* pTo, char c0, char c1, char c2, DWORD
 }
 
 // CUdpPingServer_BindPort15851
-int UdpPing_BindServerPort(SOCKET s, ULONG ulAddr)
+int UdpPing_BindServerPort(SOCKET s, ULONG ulAddr, u_short wPort)
 {
     sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
-    addr.sin_port = htons(UDPPING_SERVER_PORT);
+    addr.sin_port = htons(wPort);
     addr.sin_addr.s_addr = ulAddr;
     return bind(s, (const sockaddr*)&addr, sizeof(addr));
 }
@@ -90,14 +90,14 @@ CUdpPingServer::~CUdpPingServer()
     WSACleanup();
 }
 
-HANDLE CUdpPingServer::Open(const std::string& strHost)
+HANDLE CUdpPingServer::Open(const std::string& strHost, u_short wPort)
 {
     if (m_hThread)
         return m_hThread;
     m_hSocket = socket(AF_INET, SOCK_DGRAM, 0);
     if (m_hSocket == INVALID_SOCKET)
         return NULL;
-    if (UdpPing_BindServerPort(m_hSocket, UdpPing_ResolveHost(strHost)) != SOCKET_ERROR)
+    if (UdpPing_BindServerPort(m_hSocket, UdpPing_ResolveHost(strHost), wPort) != SOCKET_ERROR)
     {
         m_bSuspended = 1;
         unsigned uThreadID;
@@ -199,6 +199,9 @@ int CUdpPingServer::OnRecv()
 
 // ---------------------------------------------------------------------------------------------
 // CUdpPingClient
+
+// The client sends its results to a window; no server uses it.
+#ifndef OPENVSRO_NO_UI
 
 CUdpPingClient::CUdpPingClient()
     : CUdpPingBase(1)
@@ -364,3 +367,5 @@ int CUdpPingClient::OnRecv()
         }
     }
 }
+
+#endif // OPENVSRO_NO_UI

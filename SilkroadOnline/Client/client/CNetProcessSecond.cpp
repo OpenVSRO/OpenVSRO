@@ -138,12 +138,6 @@ namespace
     const int   SYSMSG_MENTOR_MATCH     = 29;       // CGInterface::ShowSystemMessage type of the mentor match
     const int   CONTROL_MENTOR_MATCH    = 153;      // CGInterface panel (0x7996C0)
 
-    // The text of the UIIT_ key pszKey.
-    const LWString* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey);
-    }
-
     CIFWnd* InterfaceWindow(int nId)
     {
         return g_pCGInterface->m_windows.FindValueByKey(nId, true);
@@ -191,7 +185,7 @@ namespace
         default: break;
         }
         if ( pszTitleKey )
-            pMember->strSiegeAuthority = WStringFromQuotedLine(Text(pszTitleKey)->c_str());
+            pMember->strSiegeAuthority = WStringFromQuotedLine(TextPtr(pszTitleKey)->c_str());
     }
 
     // The user object named strName (NULL when it is none or not a user).
@@ -252,7 +246,7 @@ namespace
         { 0x34D5, &CNetProcessSecond::OnSafeTradeState },
         { 0xB516, &CNetProcessSecond::OnFreePvpCapeAnswer },
     };
-    C_ASSERT(sizeof(kPacketHandlers) / sizeof(kPacketHandlers[0]) == 39);
+    static_assert(sizeof(kPacketHandlers) / sizeof(kPacketHandlers[0]) == 39, "entries of the original table");
 }
 
 // 0x898600
@@ -385,14 +379,14 @@ void CNetProcessSecond::OnDelayGaugeResult(CMsgStreamBuffer* pMsg)
         if ( static_cast<CIFDelayGaugeBoard*>(InterfaceWindow(CONTROL_DELAY_GAUGE_BOARD))->GetOperationIdByType(DELAY_GAUGE_OPERATION)
              == dwOperationId )
         {
-            g_pCGInterface->ShowNotificationIfNonEmpty(Text(L"UIIT_MSG_QUEST_GET_ITEM_FAILURE"));
+            g_pCGInterface->ShowNotificationIfNonEmpty(TextPtr(L"UIIT_MSG_QUEST_GET_ITEM_FAILURE"));
             static_cast<CIFDelayGaugeBoard*>(InterfaceWindow(CONTROL_DELAY_GAUGE_BOARD))->RemoveDelay(DELAY_GAUGE_OPERATION);
         }
         return;
     }
     WORD wError = 0;
     *pMsg >> wError;
-    g_pCGInterface->ShowSystemMessageByType(0, Text(L"UIIT_STT_ERR_COMMON_NOT_ACCEPT")->c_str());
+    g_pCGInterface->ShowSystemMessageByType(0, TextPtr(L"UIIT_STT_ERR_COMMON_NOT_ACCEPT")->c_str());
 }
 
 // 0x88D690 [0xB118]
@@ -433,7 +427,7 @@ void CNetProcessSecond::OnGuildPointsDonated(CMsgStreamBuffer* pMsg)
         DWORD dwPoints = 0;
         *pMsg >> dwPoints;
         wchar_t szText[256];
-        swprintf_s(szText, 256, Text(L"UIIT_MSG_GUILD_GP_SUBSCRIPION_RESULT")->c_str(), dwPoints);
+        swprintf_s(szText, 256, TextPtr(L"UIIT_MSG_GUILD_GP_SUBSCRIPION_RESULT")->c_str(), dwPoints);
         g_pCGInterface->ShowSystemMessageByType(0, szText);
     }
     else if ( byResult == RESULT_ERROR )
@@ -699,7 +693,7 @@ void CNetProcessSecond::OnMentorMatchDeleted(CMsgStreamBuffer* pMsg)
         // A delete made because the camp is full (CIFMentorMatch::DeleteRegistrationIfCampFull) reports
         // its own text.
         const BYTE byPullKind = CIFMentorMatch::s_byPullDeleteKind;
-        g_pCGInterface->ShowNotificationIfNonEmpty(Text(byPullKind == 1 || byPullKind == 2
+        g_pCGInterface->ShowNotificationIfNonEmpty(TextPtr(byPullKind == 1 || byPullKind == 2
                                                             ? L"UIIT_STT_TC_MACHING_PULL_DELETE"
                                                             : L"UIIT_STT_TC_MACHING_DELETE"));
         CIFMentorMatch::s_byPullDeleteKind = 0;
@@ -818,7 +812,7 @@ void CNetProcessSecond::OnGuildStorageOpened(CMsgStreamBuffer* pMsg)
         *pMsg >> strUser;
         MultiToWide(strUser.c_str(), &strWideUser);
         wchar_t szText[256];
-        swprintf_s(szText, 256, Text(L"UIIT_MSG_GUILD_WAREHOUSE_USE")->c_str(), strWideUser.c_str());
+        swprintf_s(szText, 256, TextPtr(L"UIIT_MSG_GUILD_WAREHOUSE_USE")->c_str(), strWideUser.c_str());
         g_pCGInterface->ShowSystemMessageByType(0, szText);
     }
     else
@@ -837,7 +831,7 @@ void CNetProcessSecond::OnGachaAnnounce(CMsgStreamBuffer* pMsg)
     *pMsg >> wCount;
     SItemRecord* pItem = g_GlobalDataManager.FindItemDataOnDemand(dwItemId)->GetRecord();
     wchar_t szText[256];
-    swprintf_s(szText, 256, Text(L"UIIT_MSG_GACHA_ANNOUNCE")->c_str(),
+    swprintf_s(szText, 256, TextPtr(L"UIIT_MSG_GACHA_ANNOUNCE")->c_str(),
                g_TextStringManager.GetText(pItem->strNameStrID)->c_str(), wCount);
     LWString strText(szText);
     g_pCGInterface->ShowNotificationIfNonEmpty(&strText);
@@ -860,7 +854,7 @@ void CNetProcessSecond::OnGuildNickNameGranted(CMsgStreamBuffer* pMsg)
         SGuildMember* pMember = g_charDependentData.FindGuildMember(dwMemberId);
         pMember->strNickName = strNickName;
         wchar_t szText[260];
-        swprintf_s(szText, 260, Text(L"UIIT_MSG_GUILD_NAME_GRANT_RESULT")->c_str(), pMember->strName.c_str(),
+        swprintf_s(szText, 260, TextPtr(L"UIIT_MSG_GUILD_NAME_GRANT_RESULT")->c_str(), pMember->strName.c_str(),
                    strNickName.c_str());
         g_pCGInterface->CreateSimpleMsgBox(g_pCGInterface, LWString(szText), LWString(L"UIIT_STT_CONFIRM_BOX"), 0, NULL);
         if ( pMember->strName == g_pLocalPlayer->GetCharName() )
@@ -899,10 +893,10 @@ void CNetProcessSecond::OnFortressPositionGranted(CMsgStreamBuffer* pMsg)
     SetSiegeAuthorityTitle(pMember, byAuthority);
     wchar_t szText[260];
     if ( !pMember->strSiegeAuthority.empty() )
-        swprintf_s(szText, 260, Text(L"UIIT_MSG_FORT_POSITION_GRANT_COMPLETE")->c_str(), pMember->strName.c_str(),
+        swprintf_s(szText, 260, TextPtr(L"UIIT_MSG_FORT_POSITION_GRANT_COMPLETE")->c_str(), pMember->strName.c_str(),
                    pMember->strSiegeAuthority.c_str());
     else
-        swprintf_s(szText, 260, Text(L"UIIT_MSG_FORT_POSITION_REMOVE_COMPLETE")->c_str(), pMember->strName.c_str());
+        swprintf_s(szText, 260, TextPtr(L"UIIT_MSG_FORT_POSITION_REMOVE_COMPLETE")->c_str(), pMember->strName.c_str());
     g_pCGInterface->CreateSimpleMsgBox(g_pCGInterface, LWString(szText), LWString(L"UIIT_STT_CONFIRM_BOX"), 0, NULL);
     if ( pMember->strName == g_pLocalPlayer->GetCharName() )
     {
@@ -968,7 +962,7 @@ void CNetProcessSecond::OnMentorMatchRegistered(CMsgStreamBuffer* pMsg)
             pMentorMatch->RefreshMemberRows();
             pMentorMatch->RefreshButtonStates();
         }
-        g_pCGInterface->ShowNotificationIfNonEmpty(Text(L"UIIT_STT_TC_MACHING_ENTRY"));
+        g_pCGInterface->ShowNotificationIfNonEmpty(TextPtr(L"UIIT_STT_TC_MACHING_ENTRY"));
     }
     else if ( byResult == RESULT_ERROR )
     {
@@ -991,7 +985,7 @@ void CNetProcessSecond::OnMentorMatchModified(CMsgStreamBuffer* pMsg)
             pMentorMatch->RefreshMemberRows();
             pMentorMatch->RefreshButtonStates();
         }
-        g_pCGInterface->ShowNotificationIfNonEmpty(Text(L"UIIT_STT_TC_MACHING_CORRECT"));
+        g_pCGInterface->ShowNotificationIfNonEmpty(TextPtr(L"UIIT_STT_TC_MACHING_CORRECT"));
     }
     else if ( byResult == RESULT_ERROR )
     {
@@ -1073,7 +1067,7 @@ void CNetProcessSecond::OnMentorMatchJoinRequest(CMsgStreamBuffer* pMsg)
     // The box reads the request at once (CIFMessageBox::SetupMessageBox); the address does not outlive
     // the call.
     g_pCGInterface->GetMessageBoxManager()->CreateMessageBox(g_pCGInterface, CIFMessageBox::MSGBOX_PARTYMATCH_JOIN,
-                                                             (DWORD)&request, 0,
+                                                             (DWORD_PTR)&request, 0,
                                                              MultiToLWString(request.strName));   // 0x77F0A0
 }
 
@@ -1095,7 +1089,7 @@ void CNetProcessSecond::OnSafeTradeState(CMsgStreamBuffer* pMsg)
         if ( byKind == SAFE_TRADE_PROGRESS && (!g_pLocalPlayer || !g_pLocalPlayer->m_dungeonState.byUnknown0) )
         {
             wchar_t szText[255];
-            swprintf_s(szText, 255, Text(L"UIIT_MSG_SAFETRADE_PROGRESS")->c_str(), byValue1, byValue2);
+            swprintf_s(szText, 255, TextPtr(L"UIIT_MSG_SAFETRADE_PROGRESS")->c_str(), byValue1, byValue2);
             LWString strText(szText);
             g_pCGInterface->ShowNotificationIfNonEmpty(&strText);
         }
@@ -1106,7 +1100,7 @@ void CNetProcessSecond::OnSafeTradeState(CMsgStreamBuffer* pMsg)
         *pMsg >> byError;
         g_pCGInterface->SendMessageByType(INTERFACE_MESSAGE_SAFE_TRADE, 0, 0, 0, 0, 1, 0);
         if ( byError == SAFE_TRADE_ERROR_COUNT_LIMIT )
-            g_pCGInterface->ShowSystemMessageByType(0, Text(L"UIIT_MSG_SAFETRADE_NUMBER_ERR_LIMIT")->c_str());
+            g_pCGInterface->ShowSystemMessageByType(0, TextPtr(L"UIIT_MSG_SAFETRADE_NUMBER_ERR_LIMIT")->c_str());
     }
 }
 
@@ -1284,11 +1278,11 @@ void CNetProcessSecond::OnMentorMatchJoinAnswer(CMsgStreamBuffer* pMsg)
         BYTE byAnswer = 0;
         *pMsg >> byAnswer;
         if ( byAnswer == 1 )
-            g_pCGInterface->ShowNotificationIfNonEmpty(Text(L"UIIT_STT_TC_MACHING_COMPLETE"));
+            g_pCGInterface->ShowNotificationIfNonEmpty(TextPtr(L"UIIT_STT_TC_MACHING_COMPLETE"));
         else if ( byAnswer == 0 )
-            g_pCGInterface->ShowSystemMessageByType(MESSAGE_TYPE_NOTICE, Text(L"UIIT_MSG_TC_JOIN_CANCEL")->c_str());
+            g_pCGInterface->ShowSystemMessageByType(MESSAGE_TYPE_NOTICE, TextPtr(L"UIIT_MSG_TC_JOIN_CANCEL")->c_str());
         else if ( byAnswer == 2 )
-            g_pCGInterface->ShowSystemMessageByType(MESSAGE_TYPE_NOTICE, Text(L"UIIT_MSG_TC_JOIN_NOREPLY")->c_str());
+            g_pCGInterface->ShowSystemMessageByType(MESSAGE_TYPE_NOTICE, TextPtr(L"UIIT_MSG_TC_JOIN_NOREPLY")->c_str());
     }
     else if ( byResult == RESULT_ERROR )
     {
@@ -1322,7 +1316,7 @@ void CNetProcessSecond::OnGuildLetterSent(CMsgStreamBuffer* pMsg)
         }
         if ( byCount )
             return;
-        g_pCGInterface->ShowNotificationIfNonEmpty(Text(L"UIIT_MSG_LETTER_SENDOK"));
+        g_pCGInterface->ShowNotificationIfNonEmpty(TextPtr(L"UIIT_MSG_LETTER_SENDOK"));
     }
     else if ( byResult == RESULT_ERROR )
     {

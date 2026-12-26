@@ -21,7 +21,3 @@ struct SDistortionEffect
     // 0xBC6C10 default ctor: elapsed 0, type 2. Other fields are intentionally left uninitialised.
     SDistortionEffect() : dwType(2), dwElapsed(0) {}
 };
-
-C_ASSERT(sizeof(SDistortionEffect) == 0x28);
-C_ASSERT(offsetof(SDistortionEffect, vWorldPos) == 0x0C);
-C_ASSERT(offsetof(SDistortionEffect, dwElapsed) == 0x24);

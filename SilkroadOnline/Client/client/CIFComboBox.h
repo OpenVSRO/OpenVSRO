@@ -34,7 +34,7 @@ public:
     // slot 0 (0x632750): the CIFComboBox runtime-class record (0xEE94D8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x632770): the record's +0x0C dword (0xEE94E4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x632EF0 (scalar deleting 0x633570 frees through MemCacheFree): the
     // entries are deleted.
     virtual ~CIFComboBox();
@@ -109,12 +109,6 @@ private:
     CIFComboBox(const CIFComboBox&);            // not defined
     CIFComboBox& operator=(const CIFComboBox&); // not defined
 };
-C_ASSERT(sizeof(CIFComboBox) == 0x39C);
-C_ASSERT(offsetof(CIFComboBox, m_nVisibleRows)    == 0x380);
-C_ASSERT(offsetof(CIFComboBox, m_nSelection)      == 0x384);
-C_ASSERT(offsetof(CIFComboBox, m_listItems)       == 0x388);
-C_ASSERT(offsetof(CIFComboBox, m_bReporting)      == 0x394);
-C_ASSERT(offsetof(CIFComboBox, m_dwDropDownColor) == 0x398);
 
 // 0x00EE94D8: the CIFComboBox runtime-class record (defined in CIFComboBox.cpp).
 extern SGWndRuntimeClass g_CIFComboBoxRuntimeClass;

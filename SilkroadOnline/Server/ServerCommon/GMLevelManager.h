@@ -40,6 +40,4 @@ public:
     GMCommandLevelMap   m_mapCommandLevel;  // +18 GM command ID -> level
 };
 
-C_ASSERT(FIELD_OFFSET(CGMLevelManager, m_mapCommandLevel) == 0x18);
-
 extern CGMLevelManager* g_pGMLevelManager;

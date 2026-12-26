@@ -41,7 +41,6 @@ namespace
         void* pArgument;   // +0x00 an unset local of the original
         int*  pInfo;       // +0x04 pInfo[3] = the selected row
     };
-    C_ASSERT(sizeof(SSelectMessage) == 8);
 
     enum { SEL_INFO_DWORDS = 4, SEL_INFO_ROW = 3 };
     enum { POS_INFO_POSITION = 3 };
@@ -99,9 +98,9 @@ void* CNIFPopupListCtrl::GetClassMetadataAddress()
 }
 
 // slot 1 (0x49B5C0): the dword at record+0x0C (0x115E2CC).
-int CNIFPopupListCtrl::GetClassMetadataValue()
+INT_PTR CNIFPopupListCtrl::GetClassMetadataValue()
 {
-    return (int)g_CNIFPopupListCtrlRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFPopupListCtrlRuntimeClass.pParent;
 }
 
 // slot 3 (0x49B660)

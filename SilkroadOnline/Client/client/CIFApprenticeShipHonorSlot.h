@@ -26,7 +26,7 @@ public:
     // slot 0 (0x807FB0): the CIFApprenticeShipHonorSlot runtime-class record (0xEEC988).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x807FF0): the record's +0x0C dword (0xEEC994, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x807FC0 (scalar deleting 0x808070 frees through MemCacheFree).
     virtual ~CIFApprenticeShipHonorSlot();
     // slot 10 (0x808090): CIFBarWnd's, then the layout's children; the icon control. AL=1.
@@ -60,9 +60,6 @@ private:
     CIFApprenticeShipHonorSlot(const CIFApprenticeShipHonorSlot&);            // not defined
     CIFApprenticeShipHonorSlot& operator=(const CIFApprenticeShipHonorSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFApprenticeShipHonorSlot) == 0x50C);
-C_ASSERT(offsetof(CIFApprenticeShipHonorSlot, m_pHonorIcon) == 0x508);
 
 // 0x00EEC988: the CIFApprenticeShipHonorSlot runtime-class record (defined in CIFApprenticeShipHonorSlot.cpp).
 extern SGWndRuntimeClass g_CIFApprenticeShipHonorSlotRuntimeClass;

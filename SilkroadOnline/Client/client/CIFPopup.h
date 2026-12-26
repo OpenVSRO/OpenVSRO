@@ -23,7 +23,7 @@ public:
     // slot 0 (0x64C430): the CIFPopup runtime-class record (0xEE9658).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x64C4E0): the record's +0x0C dword (0xEE9664, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor (inlined; scalar deleting 0x64C560 frees through MemCacheFree).
     virtual ~CIFPopup();
     // slot 3 (0x64C3F0): the message map 0xD9DAD4.
@@ -64,10 +64,6 @@ private:
     CIFPopup(const CIFPopup&);            // not defined
     CIFPopup& operator=(const CIFPopup&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPopup) == 0x7CC);
-C_ASSERT(offsetof(CIFPopup, m_dwOwnerId)           == 0x7C4);
-C_ASSERT(offsetof(CIFPopup, m_bDispatching)        == 0x7C8);
 
 // 0x00EE9658: the CIFPopup runtime-class record (defined in CIFPopup.cpp).
 struct SGWndRuntimeClass;

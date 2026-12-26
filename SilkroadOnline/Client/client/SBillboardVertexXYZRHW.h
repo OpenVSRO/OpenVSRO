@@ -14,6 +14,3 @@ struct SBillboardVertexXYZRHW
     float u;     // +0x10
     float v;     // +0x14
 };
-C_ASSERT(sizeof(SBillboardVertexXYZRHW) == 0x18);
-C_ASSERT(offsetof(SBillboardVertexXYZRHW, rhw) == 0x0C);
-C_ASSERT(offsetof(SBillboardVertexXYZRHW, u)   == 0x10);

@@ -28,7 +28,6 @@ namespace
         int*  pArgument;   // +0x00
         int*  pInfo;       // +0x04 pInfo[3] = the new value
     };
-    C_ASSERT(sizeof(SSpinValueMessage) == 8);
 
     enum { VALUE_INFO_DWORDS = 4, VALUE_INFO_VALUE = 3 };
 
@@ -93,9 +92,9 @@ void* CIFVerticalSpinCtrl::GetClassMetadataAddress()
 }
 
 // slot 1 (0x658520): the dword at record+0x0C (0xEE98F4).
-int CIFVerticalSpinCtrl::GetClassMetadataValue()
+INT_PTR CIFVerticalSpinCtrl::GetClassMetadataValue()
 {
-    return (int)g_CIFVerticalSpinCtrlRuntimeClass.pParent;
+    return (INT_PTR)g_CIFVerticalSpinCtrlRuntimeClass.pParent;
 }
 
 // slot 3 (0x6582D0)

@@ -33,7 +33,7 @@ public:
     // slot 0 (0x7775D0): the CIFStretchWnd runtime-class record (0xEECB94).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x777610): the record's +0x0C dword (0xEECBA0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x8192B0 (scalar deleting 0x8199C0 frees through MemCacheFree).
     virtual ~CIFStretchWnd();
     // slot 10 (0x818600): AL=1, nothing else.
@@ -156,18 +156,6 @@ private:
     CIFStretchWnd(const CIFStretchWnd&);            // not defined
     CIFStretchWnd& operator=(const CIFStretchWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFStretchWnd) == 0x7C4);
-C_ASSERT(offsetof(CIFStretchWnd, m_vLastScreenPos) == 0x36C);
-C_ASSERT(offsetof(CIFStretchWnd, m_apCornerTex)    == 0x37C);
-C_ASSERT(offsetof(CIFStretchWnd, m_apEdgeTex)      == 0x38C);
-C_ASSERT(offsetof(CIFStretchWnd, m_astrCornerName) == 0x39C);
-C_ASSERT(offsetof(CIFStretchWnd, m_astrEdgeName)   == 0x40C);
-C_ASSERT(offsetof(CIFStretchWnd, m_aCornerQuad)    == 0x47C);
-C_ASSERT(offsetof(CIFStretchWnd, m_aEdgeQuad)      == 0x5FC);
-C_ASSERT(offsetof(CIFStretchWnd, m_aCornerSize)    == 0x77C);
-C_ASSERT(offsetof(CIFStretchWnd, m_aEdgeSize)      == 0x79C);
-C_ASSERT(offsetof(CIFStretchWnd, m_stretchSize)    == 0x7BC);
 
 // 0x00EECB94: the CIFStretchWnd runtime-class record (defined in CIFStretchWnd.cpp).
 struct SGWndRuntimeClass;

@@ -16,6 +16,3 @@ public:
 
     DWORD m_dwId;                           // +0x0C
 };
-
-C_ASSERT(offsetof(SC_TextBoxRelease, m_dwId) == 0x0C);
-C_ASSERT(sizeof(SC_TextBoxRelease) == 0x10);

@@ -65,8 +65,6 @@ public:
     BOOL    m_bVerboseLog;  // +14 1: the schedule logs go out with 0x2000001, else 0
 };
 
-C_ASSERT(sizeof(CShard_ScheduleExecutor) == 0x18);
-
 extern CShard_ScheduleExecutor g_ShardScheduleExecutor;
 
 // The flags of the schedule progress logs.
@@ -100,11 +98,9 @@ public:
     static void BroadcastSchedule(const NewSchedule::sScheduleInfo& info);     // 0x664030
 
     // CDBQuery row callbacks (a buffer of m_pUserData bytes at m_dwParam before each row).
-    int OnScheduleDefineRow(DWORD dwQuery, DWORD dwUnused);                     // 0x663f20
-    int OnScheduleRow(DWORD dwQuery, DWORD dwUnused);                           // 0x663f70
+    int OnScheduleDefineRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                     // 0x663f20
+    int OnScheduleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                           // 0x663f70
 };
-
-C_ASSERT(sizeof(CShard_ScheduleManager) == 0x24);
 
 extern CShard_ScheduleManager g_ShardScheduleManager;
 

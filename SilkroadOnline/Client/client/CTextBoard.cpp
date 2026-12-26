@@ -9,7 +9,7 @@
 // CTextBoard is now complete: the leaf hooks/flags/alpha (above) plus the constructor, destructor, the
 // x87 fade chain, Render, the layout-value setters and every texture setter below. Foreign callees
 // (the embedded CGFontTexture, the texture-cache manager, the render device) are modelled as exact
-// typed externs; unresolved in the FAST client_lib, resolved by their owners. The pooled narrow/wide
+// typed externs; unresolved in client_lib, resolved by their owners. The pooled narrow/wide
 // names are the real LString / LWString, so their ctor/dtor/assign/clear are the inlined pool ops.
 
 // COM-style Release through the texture resource's vtable slot +0x08 (stdcall, pointer on the stack).
@@ -33,7 +33,7 @@ CTextBoard::CTextBoard()
     m_fadeDuration = 0.0f;
     m_textureFactorColor = 0;
 
-    int fontHandle = g_pMainFrame->GetFontHandle(0);
+    INT_PTR fontHandle = g_pMainFrame->GetFontHandle(0);
     m_fontContextHandle = fontHandle;
     m_fontTexture.SetFontHandle(fontHandle);
 
@@ -280,9 +280,9 @@ int CTextBoard::ApplyTextureFactor(int rgbControl)
 }
 
 // 0x655270 — swap the font handle and push the new one into the embedded CGFontTexture.
-int CTextBoard::SetFontHandle(int fontHandle)
+INT_PTR CTextBoard::SetFontHandle(INT_PTR fontHandle)
 {
-    int previous = m_fontContextHandle;
+    INT_PTR previous = m_fontContextHandle;
     m_fontContextHandle = fontHandle;
     m_fontTexture.SetFontHandle(fontHandle);
     return previous;

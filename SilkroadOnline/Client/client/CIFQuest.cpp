@@ -72,9 +72,9 @@ void* CIFQuest::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6E42C0): the dword at record+0x0C (0xEEAEA0).
-int CIFQuest::GetClassMetadataValue()
+INT_PTR CIFQuest::GetClassMetadataValue()
 {
-    return (int)g_CIFQuestRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuestRuntimeClass.pParent;
 }
 
 // slot 3 (0x6DBEB0)
@@ -86,7 +86,7 @@ void* CIFQuest::GetSharedDispatchMetadata()
 // slot 4 (0x6DBEC0)
 int CIFQuest::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     if ( nId < ROW_ID_BASE || nId >= ROW_ID_END )
         return -1;
     return ROW_ID_BASE;

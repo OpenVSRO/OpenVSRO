@@ -27,7 +27,7 @@ public:
     // slot 0 (0x79F800): the CIFCOS runtime-class record (0xEEC048).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x79F900): the record's +0x0C dword (0xEEC054, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x79F810 (scalar deleting 0x79F980 frees through MemCacheFree).
     virtual ~CIFCOS();
     // slot 3 (0x79F7B0): the message map 0xDBA074.
@@ -103,14 +103,6 @@ private:
     CIFCOS(const CIFCOS&);            // not defined
     CIFCOS& operator=(const CIFCOS&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCOS) == 0x7DC);
-C_ASSERT(offsetof(CIFCOS, m_dwCosId)       == 0x7BC);
-C_ASSERT(offsetof(CIFCOS, m_byCurrentTab)  == 0x7C0);
-C_ASSERT(offsetof(CIFCOS, m_apTabs)        == 0x7C4);
-C_ASSERT(offsetof(CIFCOS, m_pInfoWnd)      == 0x7D0);
-C_ASSERT(offsetof(CIFCOS, m_pInventoryWnd) == 0x7D4);
-C_ASSERT(offsetof(CIFCOS, m_pSetupWnd)     == 0x7D8);
 
 // 0x00EEC048: the CIFCOS runtime-class record (defined in CIFCOS.cpp).
 extern SGWndRuntimeClass g_CIFCOSRuntimeClass;

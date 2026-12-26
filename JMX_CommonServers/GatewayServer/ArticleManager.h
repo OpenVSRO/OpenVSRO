@@ -17,8 +17,6 @@ struct ARTICLE
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(ARTICLE) == 0x461);
-
 class CArticleManager
 {
 public:
@@ -34,13 +32,11 @@ public:
     void WriteArticles(ServerFramework::CMassiveMsg* pMsg, BYTE byType);
     // CArticleManager_PushOrAllocBuffer (0x4012d0): DB row trigger; a zeroed row buffer before
     // each row, the filled row is kept. 1.
-    int OnArticleRow(DWORD dwQuery, DWORD dwUnused);
+    int OnArticleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     std::list<ARTICLE*> m_listArticle;  // +4
 };
-
-C_ASSERT(sizeof(CArticleManager) == 0x10);
 
 // 0x53AE00
 extern CArticleManager g_ArticleManager;

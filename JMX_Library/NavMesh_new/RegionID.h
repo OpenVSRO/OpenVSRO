@@ -51,8 +51,6 @@ struct RegionID
     static void Normalize(Vector3* pPos, WORD* pRegion);    // 0x430E10
 };
 
-C_ASSERT(sizeof(RegionID) == 0x02);
-
 // A position in a region (0x10): the town points (0xADEC00), teleport and spot points.
 struct RegionPos
 {
@@ -60,8 +58,6 @@ struct RegionPos
     WORD        w02;        // +2
     Vector3     pos;        // +4
 };
-
-C_ASSERT(sizeof(RegionPos) == 0x10);
 
 // The place of an object on the navigation mesh (0x18): the cell, the mesh object and the
 // position in its region. CRegionManagerBody / CRTNavMesh resolve and move it; SR_GameServer
@@ -71,8 +67,8 @@ C_ASSERT(sizeof(RegionPos) == 0x10);
 // the three floats directly, the newer code takes the typed members.
 struct NavPlace
 {
-    DWORD   dw00;           // +00 the navigation cell (0 when none)
-    DWORD   dw04;           // +04 the mesh object of a field place (its +0xB0 the mesh)
+    DWORD_PTR   dw00;           // +00 the navigation cell (0 when none)
+    DWORD_PTR   dw04;           // +04 the mesh object of a field place (its +0xB0 the mesh)
     union
     {
         RegionID    region; // +08
@@ -95,5 +91,3 @@ struct NavPlace
     // + 1920; 1920 or more: index + 1 and - 1920; each axis once); TRUE when it stepped.
     BOOL StepRegion();
 };
-
-C_ASSERT(sizeof(NavPlace) == 0x18);

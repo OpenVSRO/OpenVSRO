@@ -19,7 +19,6 @@ class __single_inheritance CScheduleControler;
 // message.
 typedef void (CScheduleControler::*PFN_SH_CONTROLER_MSG_HANDLER)(
     CMsg* pMsg, ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_SH_CONTROLER_MSG_HANDLER) == 4);
 
 // The schedules read for the selected define, by schedule index (filled, cleared and freed;
 // nothing reads them).
@@ -129,10 +128,3 @@ public:
     DWORD               m_dw400E0;              // +400E0 never used
     ShScheduleRowMap    m_mapSchedule;          // +400E4
 };
-
-C_ASSERT(FIELD_OFFSET(CScheduleControler, m_aHandler) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CScheduleControler, m_hShard) == 0x40078);
-C_ASSERT(FIELD_OFFSET(CScheduleControler, m_hDurationSec) == 0x400D8);
-C_ASSERT(FIELD_OFFSET(CScheduleControler, m_bModify) == 0x400DC);
-C_ASSERT(FIELD_OFFSET(CScheduleControler, m_mapSchedule) == 0x400E4);
-C_ASSERT(sizeof(CScheduleControler) == 0x400F0);

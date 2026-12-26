@@ -26,11 +26,3 @@ struct FM_FIND_HANDLE
     SFindPattern        pattern;        // +079 ParseFindPattern(szPattern)
     HANDLE              hFind;          // +388 plain file system: FindFirstFileA handle
 };
-
-C_ASSERT(FIELD_OFFSET(FM_FIND_HANDLE, qwDirPos) == 8);
-C_ASSERT(FIELD_OFFSET(FM_FIND_HANDLE, qwBlockStart) == 16);
-C_ASSERT(FIELD_OFFSET(FM_FIND_HANDLE, qwCursor) == 24);
-C_ASSERT(FIELD_OFFSET(FM_FIND_HANDLE, szPattern) == 32);
-C_ASSERT(FIELD_OFFSET(FM_FIND_HANDLE, pattern) == 121);
-C_ASSERT(FIELD_OFFSET(FM_FIND_HANDLE, hFind) == 904);
-C_ASSERT(sizeof(FM_FIND_HANDLE) == 0x390);

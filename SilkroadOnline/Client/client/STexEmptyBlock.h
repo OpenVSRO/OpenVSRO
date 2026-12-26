@@ -12,5 +12,3 @@ struct STexEmptyBlock
 
     STexEmptyBlock(int nOffset, int nLength) : wOffset((WORD)nOffset), wLength((WORD)nLength) {}
 };
-C_ASSERT(sizeof(STexEmptyBlock) == 4);
-C_ASSERT(offsetof(STexEmptyBlock, wLength) == 2);

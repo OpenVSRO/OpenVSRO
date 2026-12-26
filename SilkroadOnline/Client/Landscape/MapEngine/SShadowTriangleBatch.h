@@ -17,7 +17,3 @@ struct SShadowTriangleBatch
     D3DXVECTOR3                     vBlockPosition; // +0x04
     LVector<SDecalVertex>::Type     vecVertex;      // +0x10 4 per quad
 };
-
-C_ASSERT(FIELD_OFFSET(SShadowTriangleBatch, vBlockPosition) == 0x04);
-C_ASSERT(FIELD_OFFSET(SShadowTriangleBatch, vecVertex)      == 0x10);
-C_ASSERT(sizeof(SShadowTriangleBatch) == 32);

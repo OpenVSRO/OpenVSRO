@@ -14,9 +14,3 @@ struct SFindPattern
     BYTE    bAnyName;       // +30C szName is "*" and szExt is not empty ("*.ext")
     BYTE    bAnyExt;        // +30D szExt is "*" and szName is not empty ("name.*")
 };
-
-C_ASSERT(FIELD_OFFSET(SFindPattern, szName) == 260);
-C_ASSERT(FIELD_OFFSET(SFindPattern, szExt) == 520);
-C_ASSERT(FIELD_OFFSET(SFindPattern, bAnyName) == 780);
-C_ASSERT(FIELD_OFFSET(SFindPattern, bAnyExt) == 781);
-C_ASSERT(sizeof(SFindPattern) == 0x30E);

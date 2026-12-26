@@ -1,13 +1,6 @@
 #include "ModDataMtrl.h"
 #include "GFXFileManager/JArchiveFm.h"   // CJArchiveFm (the archive the SModDataArchive view aliases)
 
-// The SModDataArchive the slots receive is the IModData view of a CJArchiveFm (shared +0x20 cursor /
-// +0x24 end). Reinterpret to the real reader so the per-field moves are its ReadValue/WriteValue and
-// the block moves go through the real Read/Write, exactly as the engine does. The inlined per-field
-// Flush/Refill paths (both the sub_40EEC0/sub_40EBA0 COMDAT copies and the fully-inlined buffer-grow
-// branch the decompiler shows) are CJArchiveFm::WriteValue/ReadValue, so they collapse into those.
-static inline CJArchiveFm* AsArchive(SModDataArchive* ar) { return reinterpret_cast<CJArchiveFm*>(ar); }
-
 // 0xC09A40: seed the inherited header/payload and all material fields. The two LVector members are
 // default-constructed empty (the original zeroes their first/last/end here); the ctor assigns every
 // scalar directly, matching the original constructor.
@@ -135,7 +128,7 @@ int ModDataMtrl::Serialize(SModDataArchive* ar)
     for ( int i = 0; i < layerCount; ++i )
     {
         fm->WriteValue(m_layers[i].m_slot);                                     // +0x00
-        fm->Write((const char*)m_layers[i].m_data, sizeof(m_layers[i].m_data)); // +0x04, 16 bytes
+        fm->WriteRaw(m_layers[i].m_data, sizeof(m_layers[i].m_data)); // +0x04, 16 bytes
     }
 
     if ( (m_flags & 4) != 0 )
@@ -153,7 +146,7 @@ int ModDataMtrl::Serialize(SModDataArchive* ar)
     fm->WriteValue(m_dw54);    // +0x54
     fm->WriteValue(m_dw58);    // +0x58
     fm->WriteValue(m_dw5C);    // +0x5C
-    fm->Write((const char*)&m_renderState, sizeof(m_renderState));   // +0x60, 16 bytes
+    fm->WriteRaw(&m_renderState, sizeof(m_renderState));   // +0x60, 16 bytes
     fm->WriteValue(m_dw70);    // +0x70
     return 1;
 }
@@ -180,7 +173,7 @@ int ModDataMtrl::DeserializePayload(SModDataArchive* ar)
     for ( int i = 0; i < layerCount; ++i )
     {
         fm->ReadValue(m_layers[i].m_slot);                                // +0x00
-        fm->Read((char*)m_layers[i].m_data, sizeof(m_layers[i].m_data));  // +0x04, 16 bytes
+        fm->ReadRaw(m_layers[i].m_data, sizeof(m_layers[i].m_data));  // +0x04, 16 bytes
     }
 
     if ( (m_flags & 4) != 0 )
@@ -199,7 +192,7 @@ int ModDataMtrl::DeserializePayload(SModDataArchive* ar)
     fm->ReadValue(m_dw54);     // +0x54
     fm->ReadValue(m_dw58);     // +0x58
     fm->ReadValue(m_dw5C);     // +0x5C
-    fm->Read((char*)&m_renderState, sizeof(m_renderState));   // +0x60, 16 bytes
+    fm->ReadRaw(&m_renderState, sizeof(m_renderState));   // +0x60, 16 bytes
     fm->ReadValue(m_dw70);     // +0x70
     return 1;
 }

@@ -80,7 +80,7 @@ public:
     // slot 0 (0x84E5D0): return the CPSCharacterCreateChina runtime-class record (0x00EED8B4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x84E5E0): return the record's +0x0C dword (0x00EED8C0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0x84E510 (the camera, the choices, the sliders, then the base);
     // scalar deleting thunk 0x84E5F0 frees through MemCacheFree.
     virtual ~CPSCharacterCreateChina();
@@ -187,16 +187,3 @@ private:
 
 // 0x00EED8B4: the CPSCharacterCreateChina runtime-class record (defined in CPSCharacterCreateChina.cpp).
 extern SGWndRuntimeClass g_CPSCharacterCreateChinaRuntimeClass;
-
-C_ASSERT(sizeof(CPSCharacterCreateChina::SSliderSlot) == 0x0C);
-C_ASSERT(offsetof(CPSCharacterCreateChina::SSliderNotify, nPos) == 0x0C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_vecSliders)         == 0x10C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_customInfo)         == 0x11C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_pPreview)           == 0x21C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_fYaw)               == 0x220);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_bZoomedIn)          == 0x228);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_previewCamera)      == 0x22C);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_vZoomTarget)        == 0x344);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_nDescriptionMode)   == 0x350);
-C_ASSERT(offsetof(CPSCharacterCreateChina, m_bCreateConfirmed)   == 0x355);
-C_ASSERT(sizeof(CPSCharacterCreateChina)                         == 0x358);

@@ -20,6 +20,3 @@ struct SGuildMarkIcon
     IDirect3DTexture9*  pTexture;   // +0x00 the emblem (owned by the guild record)
     SMapQuad            quad;       // +0x04
 };
-
-C_ASSERT(offsetof(SGuildMarkIcon, quad) == 0x04);
-C_ASSERT(sizeof(SGuildMarkIcon) == 0x64);

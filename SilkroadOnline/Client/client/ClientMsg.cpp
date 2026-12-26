@@ -61,7 +61,7 @@ char CClientMsg::PollNetworkStreams()
     if (!g_pClientNet)
         return 1;
 
-    CQueMT9x<CMsg*>* pQueue = g_pClientNet->GetRecvQueue();
+    CQueMT<CMsg*>* pQueue = g_pClientNet->GetRecvQueue();
     CMsg* pMsg = NULL;
     while (pQueue->Pop(&pMsg, 0, FALSE) && pMsg)
     {

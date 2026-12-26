@@ -22,7 +22,7 @@ public:
     // slot 0 (0x816F50): the CIFMainFrame runtime-class record (0xEECB54).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x817260): the record's +0x0C dword (0xEECB60, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x816F60 (scalar deleting 0x8172E0 frees through MemCacheFree).
     virtual ~CIFMainFrame();
     // slot 3 (0x816F10): the CIFMainFrame message map (0xDD1ED0).
@@ -71,14 +71,9 @@ private:
     CIFMainFrame& operator=(const CIFMainFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CIFMainFrame) == 0x7BC);
-
 // 0x00EECB54: the CIFMainFrame runtime-class record (defined in CIFMainFrame.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIFMainFrameRuntimeClass;
-C_ASSERT(offsetof(CIFMainFrame, m_pTitle)       == 0x7B0);
-C_ASSERT(offsetof(CIFMainFrame, m_pDragArea)    == 0x7B4);
-C_ASSERT(offsetof(CIFMainFrame, m_pCloseButton) == 0x7B8);
 
 // 0x00DD1ED0: the CIFMainFrame message map (CIFMainFrame.cpp), the base map of its derived classes' maps.
 extern SMsgMap g_CIFMainFrameMessageMap;

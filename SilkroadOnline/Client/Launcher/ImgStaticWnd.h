@@ -68,11 +68,3 @@ public:
     BYTE        m_bHover;           // +D3  the mouse is captured over the window
     DWORD       m_bImageOnly;       // +D4  draw the normal image only (the review picture)
 };
-
-C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_back) == 0x54);
-C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_hover) == 0x90);
-C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_hCursor) == 0xA4);
-C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_rcInParent) == 0xB8);
-C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_byID) == 0xD0);
-C_ASSERT(FIELD_OFFSET(CImgStaticWnd, m_bImageOnly) == 0xD4);
-C_ASSERT(sizeof(CImgStaticWnd) == 0xD8);

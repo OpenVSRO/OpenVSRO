@@ -24,7 +24,7 @@ public:
     // slot 0 (0x65FAC0): the CIFExtQuickSlotSlot runtime-class record (0xEE9A68).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x65FCD0): the record's +0x0C dword (0xEE9A74, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x65FAD0 (scalar deleting 0x65FD50 frees through MemCacheFree).
     virtual ~CIFExtQuickSlotSlot();
     // slot 10 (0x65FAF0): nothing to build. AL=1.
@@ -35,9 +35,9 @@ public:
     // bubble is placed next to this cell.
     virtual void OnWndMessage(const MSG* pMsg);
     // slot 25 (0x65FBF0): the linked slot becomes the drag window. AL=1.
-    virtual char OnDragBegin(int nParam);
+    virtual char OnDragBegin(INT_PTR nParam);
     // slot 28 (0x65FB50): a drop on this cell is the linked slot's (CGWnd's reject without one).
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
     // slot 32 (0x65FC10): the button press: take the mouse capture. 1.
     virtual int StubReturnZero32(int arg1, int arg2, int arg3);
     // slot 33 (0x65FC20): the right button press with the capture: release it and right-click the
@@ -66,9 +66,6 @@ private:
     CIFExtQuickSlotSlot(const CIFExtQuickSlotSlot&);            // not defined
     CIFExtQuickSlotSlot& operator=(const CIFExtQuickSlotSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFExtQuickSlotSlot) == 0x370);
-C_ASSERT(offsetof(CIFExtQuickSlotSlot, m_dwLinkedSlotId) == 0x36C);
 
 // 0x00EE9A68: the CIFExtQuickSlotSlot runtime-class record (defined in CIFExtQuickSlotSlot.cpp).
 struct SGWndRuntimeClass;

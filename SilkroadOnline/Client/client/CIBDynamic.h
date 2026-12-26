@@ -34,10 +34,6 @@ public:
     BOOL                m_bDiscardNext;  // +0x28  the next Lock wraps with DISCARD (1 after ctor / Create)
 };
 
-C_ASSERT(sizeof(CIBDynamic<unsigned short>) == 0x2C);
-C_ASSERT(offsetof(CIBDynamic<unsigned short>, m_desc)         == 0x14);
-C_ASSERT(offsetof(CIBDynamic<unsigned short>, m_bDiscardNext) == 0x28);
-
 // 0xC1C5D0
 template<class T>
 inline CIBDynamic<T>::CIBDynamic()

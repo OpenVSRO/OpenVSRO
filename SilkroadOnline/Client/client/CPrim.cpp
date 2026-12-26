@@ -18,20 +18,6 @@ extern "C" size_t __cdecl _mbstrlen(const char* s);   // 0xCC8378
 
 namespace {
 
-// Loader/stream view used by CheckFileSignature.
-struct PrimLoader
-{
-    DWORD  _reserved00;
-    void** reader;              // +0x04  reader object ([0] is its vtable)
-    void*  context;             // +0x08  reader context handle
-    BYTE   _reserved0C[0x14];   // +0x0C..+0x1F
-    int*   cursor;              // +0x20  stream read cursor
-    DWORD  streamEnd;           // +0x24  stream end address
-};
-C_ASSERT(offsetof(PrimLoader, reader)    == 0x04);
-C_ASSERT(offsetof(PrimLoader, cursor)    == 0x20);
-C_ASSERT(offsetof(PrimLoader, streamEnd) == 0x24);
-
 // Reproduce the original's in-word signature byte-swap exactly (bit-for-bit).
 inline DWORD SwapSignature(DWORD x)
 {
@@ -50,21 +36,8 @@ int* ReleaseNodeToPool(void* pPool, void*** pNode)
     typedef void (__thiscall* FnNodeDtor)(void*, int);
     ((FnNodeDtor)(**pNode))(pNode, 0);                  // node's non-deleting destructor (flags 0)
 
-    *pNode = (void**)0xFEEDFEEE;                        // free-list poison marker (-17891602)
-
-    int* header = (int*)pNode - 2;                      // 2-dword allocation header precedes the node
-    header[1] = 0;
-    ++pool->m_nFree;
-    header[0] = 0;
-    if (pool->m_pFreeHead)
-        *(int**)pool->m_pFreeTail = header;             // link onto the current tail
-    else
-        pool->m_pFreeHead = (DWORD*)header;
-    pool->m_pFreeTail = (DWORD*)header;
-
-    if (pool->m_nAlloc-- == 1)                          // last live node: release the whole pool
-        pool->FreeAll(FALSE);                           // (original returned FreeAll's residual eax; callers ignore it)
-    return header;
+    pool->PushFree(pNode);
+    return NULL;                                        // (the original left the item or FreeAll's eax; callers ignore it)
 }
 
 } // namespace
@@ -98,7 +71,7 @@ CPrim::~CPrim()
 // ------------------------------------------------------------------------------------------------
 
 // 0xBC65A0 (vtable slot 1)
-int CPrim::OnQueryName(void* pNarrowString, int /*a2*/)
+int CPrim::OnQueryName(void* pNarrowString, INT_PTR /*a2*/)
 {
     // The asm is `m_name.assign(*pName, 0, npos)` (0x425BF0): ECX = this+0xC (&m_name) is the
     // destination and the argument is the source name.
@@ -109,7 +82,7 @@ int CPrim::OnQueryName(void* pNarrowString, int /*a2*/)
 // 0xBC6320 (vtable slot 2)
 void CPrim::ClearElements()
 {
-    for (LVector<int>::Type::iterator it = m_elements.begin(); it != m_elements.end(); ++it)
+    for (LVector<INT_PTR>::Type::iterator it = m_elements.begin(); it != m_elements.end(); ++it)
         ReleaseElement(*it);
     // The original then runs an erase of [first,last) whose move count is 0; it only collapses the live
     // range to the front (capacity kept) - i.e. clear().
@@ -123,10 +96,10 @@ int CPrim::WriteToArchive(CJArchiveFm* pAr, int /*nFlags*/)
     // throwaway std::string copy of the name via GetName()+assign; that copy is behaviourally inert, so
     // it is dropped and the name is read in place.
     const char* name = m_name.c_str();
-    size_t length = _mbstrlen(name);
+    UINT length = static_cast<UINT>(_mbstrlen(name));   // 4 bytes in the file
     CJArchiveFm* ar = pAr;
-    ar->Write((const char*)&length, 4);
-    ar->Write(name, (UINT)length);
+    ar->WriteRaw(&length, 4);
+    ar->Write(name, length);
     return 1;
 }
 
@@ -143,24 +116,24 @@ int CPrim::ReadFromArchive(CJArchiveFm* /*pAr*/, BOOL /*bKeepData*/)
 // 0xBC5690
 bool CPrim::CheckFileSignature(void* pLoader)
 {
-    PrimLoader* ldr = (PrimLoader*)pLoader;
+    CJArchiveFm* ldr = static_cast<CJArchiveFm*>(pLoader);
 
     char path[1024];
-    void** readerObj  = ldr->reader;
+    void** readerObj  = reinterpret_cast<void**>(ldr->m_pFileManager);
     void** readerVtbl = (void**)readerObj[0];
     typedef void (__thiscall* FnGetPath)(void*, void*, char*, int);
     typedef int  (__thiscall* FnRemaining)(void*, void*, int);
-    ((FnGetPath)readerVtbl[34])(readerObj, ldr->context, path, 1024);          // reader vtable +0x88
-    if ((unsigned int)((FnRemaining)readerVtbl[35])(readerObj, ldr->context, 0) < 0xC)
+    ((FnGetPath)readerVtbl[34])(readerObj, ldr->m_hFile, path, 1024);          // reader vtable +0x88
+    if ((unsigned int)((FnRemaining)readerVtbl[35])(readerObj, ldr->m_hFile, 0) < 0xC)
         return false;                                                          // fewer than 12 header bytes
 
-    if (!((CJArchiveFm*)pLoader)->EnsureBuffered(12))
+    if (!((CJArchiveFm*)ldr)->EnsureBuffered(12))
         return false;
 
-    int* src = ldr->cursor;
+    const int* src = reinterpret_cast<const int*>(ldr->m_pCur);
     DWORD signature = (DWORD)src[1];
     DWORD version   = (DWORD)src[2];
-    ldr->cursor = src + 3;
+    ldr->m_pCur += 12;
 
     DWORD wantSignature, wantVersion;
     switch (m_formatType & 0xFFFF)
@@ -186,16 +159,16 @@ bool CPrim::CheckFileSignature(void* pLoader)
 // ------------------------------------------------------------------------------------------------
 
 // 0xBC60E0
-int CPrim::ReleaseElement(int hElement)
+int CPrim::ReleaseElement(INT_PTR hElement)
 {
     void* node = (void*)hElement;
     // 0xBC4990: the node's format word (the low word of CSubPrim::m_field04).
     int format = static_cast<short>(reinterpret_cast<CSubPrim*>(node)->m_field04);
     switch (format)
     {
-    case 0: return (int)ReturnToNodePool0(&g_PrimNodePool0, (void***)node);
-    case 1: return (int)ReturnToNodePool1(&g_PrimNodePool1, (void***)node);
-    case 2: return (int)ReturnToNodePool2(&g_PrimNodePool2, (void***)node);
+    case 0: return (int)(INT_PTR)ReturnToNodePool0(&g_PrimNodePool0, (void***)node);
+    case 1: return (int)(INT_PTR)ReturnToNodePool1(&g_PrimNodePool1, (void***)node);
+    case 2: return (int)(INT_PTR)ReturnToNodePool2(&g_PrimNodePool2, (void***)node);
     default:
         if (node)
         {
@@ -207,15 +180,15 @@ int CPrim::ReleaseElement(int hElement)
 }
 
 // 0xBC5650
-int CPrim::CreatePrimByFormat(int format, int /*nOwner*/)
+INT_PTR CPrim::CreatePrimByFormat(int format, int /*nOwner*/)
 {
     switch ((short)format)
     {
     // 0xBC52B0 / 0xBC5320 / 0xBC5390: a constructed node from the format's pool (NULL when the pool
     // has none); nOwner is not read.
-    case 0: return reinterpret_cast<int>(g_PrimNodePool0.New());
-    case 1: return reinterpret_cast<int>(g_PrimNodePool1.New());
-    case 2: return reinterpret_cast<int>(g_PrimNodePool2.New());
+    case 0: return reinterpret_cast<INT_PTR>(g_PrimNodePool0.New());
+    case 1: return reinterpret_cast<INT_PTR>(g_PrimNodePool1.New());
+    case 2: return reinterpret_cast<INT_PTR>(g_PrimNodePool2.New());
     default: return 0;
     }
 }
@@ -226,7 +199,7 @@ int* CPrim::ReturnToNodePool1(void* pPool, void*** pNode) { return ReleaseNodeTo
 int* CPrim::ReturnToNodePool2(void* pPool, void*** pNode) { return ReleaseNodeToPool(pPool, pNode); }
 
 // 0x446D50
-int CPrim::ReadBigEndianField(int pHeader)
+int CPrim::ReadBigEndianField(INT_PTR pHeader)
 {
     // Byte-level big-endian decode of the 32-bit field at +0x08 (byte arithmetic is inherent here).
     unsigned int  w   = *(const unsigned int*)(pHeader + 8);

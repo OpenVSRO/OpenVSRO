@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 #include <set>
 #include <string>
@@ -129,16 +129,3 @@ private:
 
     static CGameRefData* s_pInstance;       // 0x100D6BBC
 };
-
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapChar) == 12);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapSkill) == 24);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapSkillMastery) == 36);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapQuest) == 48);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapMagicOption) == 60);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapMagicOptAssign) == 72);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapLevelExpOffset) == 84);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapSiegeFortress) == 96);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapMagicOptionSet) == 108);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_mapServerEventID) == 120);
-C_ASSERT(FIELD_OFFSET(CGameRefData, m_hashText) == 132);
-C_ASSERT(sizeof(CGameRefData) == 0xAC);

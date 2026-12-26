@@ -60,7 +60,7 @@ namespace
     const wchar_t* const s_szTextSearchTip  = L"UIIT_MSG_WARENETWORK_SCAN_TOOLTIP";
     const wchar_t* const s_szTextBuyConfirm = L"UIIT_MSG_WARENETWORK_BUY_CONFIRM";
     const wchar_t* const s_szTextConfirmBox = L"UIIT_STT_CONFIRM_BOX";                // 0xD89140
-    const char*    const s_szLayout         = "resinfo\\ifstallnetwork.txt";
+    const char*    const s_szCIFStallNetworkLayout         = "resinfo\\ifstallnetwork.txt";
     const char*    const s_szSimpleBoxType  = "simplemsg_type";
 
     const int   COMBO_VISIBLE_ROWS = 12;
@@ -110,9 +110,9 @@ void* CIFStallNetwork::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6C7590): the dword at record+0x0C (0xEEAABC).
-int CIFStallNetwork::GetClassMetadataValue()
+INT_PTR CIFStallNetwork::GetClassMetadataValue()
 {
-    return (int)g_CIFStallNetworkRuntimeClass.pParent;
+    return (INT_PTR)g_CIFStallNetworkRuntimeClass.pParent;
 }
 
 // slot 3 (0x6BC810)
@@ -124,7 +124,7 @@ void* CIFStallNetwork::GetSharedDispatchMetadata()
 // slot 4 (0x6BC820)
 int CIFStallNetwork::ReturnMinusOneForArgument(void* pId)
 {
-    int nId = (int)pId;
+    int nId = (int)(INT_PTR)pId;
     if ( nId >= CONTROL_ROW_FIRST && nId < CONTROL_ROW_FIRST + SLOT_COUNT )
         return CONTROL_ROW_FIRST;
     return -1;
@@ -144,7 +144,7 @@ void CIFStallNetwork::OnTimer(DWORD dwTimerId)
 char CIFStallNetwork::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFStallNetworkLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("StallSearch"), this);
     m_resource.CreateControlsFromLayout(LString("StallSearchResult"), this);

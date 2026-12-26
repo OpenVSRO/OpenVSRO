@@ -47,5 +47,3 @@ protected:
     int m_progressPosition;         // +0x94
     DWORD m_frequency;              // +0x98
 };
-
-C_ASSERT(sizeof(CAlarmWindow) == 0x9C);

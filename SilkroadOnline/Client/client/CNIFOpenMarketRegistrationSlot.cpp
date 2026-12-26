@@ -1,4 +1,5 @@
 #include "CNIFOpenMarketRegistrationSlot.h"
+#include "CNIFWnd.h"
 #include "CNIFOpenMarketRegistrationWnd.h"      // RegisterSlot
 #include "CNIFOpenMarketBalanceWnd.h"           // GetGoldAmountColor
 #include "CNIFStatic.h"
@@ -53,10 +54,6 @@ namespace
         STATE_EXPIRED   = 2,
     };
 
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
 }
 
 // 0x5F49D0
@@ -103,9 +100,9 @@ void* CNIFOpenMarketRegistrationSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5F4600): the dword at record+0x0C (0xEE9164).
-int CNIFOpenMarketRegistrationSlot::GetClassMetadataValue()
+INT_PTR CNIFOpenMarketRegistrationSlot::GetClassMetadataValue()
 {
-    return (int)g_CNIFOpenMarketRegistrationSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFOpenMarketRegistrationSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x5F37D0)
@@ -128,10 +125,10 @@ void CNIFOpenMarketRegistrationSlot::OnWndMessage(const MSG* /*pMsg*/)
 }
 
 // slot 28 (0x5F39A0)
-char CNIFOpenMarketRegistrationSlot::DefaultReject(CGWnd* pSource, int /*arg2*/, int nDepth)
+char CNIFOpenMarketRegistrationSlot::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int nDepth)
 {
     CGWnd* pRegistrationWnd = GetParent()->GetParent();
-    return pRegistrationWnd->DefaultReject(pSource, (int)this, nDepth + 1);
+    return pRegistrationWnd->DefaultReject(pSource, (INT_PTR)this, nDepth + 1);
 }
 
 // 0x5F37F0

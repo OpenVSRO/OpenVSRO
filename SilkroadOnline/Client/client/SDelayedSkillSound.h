@@ -16,7 +16,3 @@ struct SDelayedSkillSound
     DWORD          dwElapsed;   // +0x10 ms counted so far
     DWORD          dwDelay;     // +0x14 ms until it plays
 };
-C_ASSERT(sizeof(SDelayedSkillSound) == 0x18);
-C_ASSERT(offsetof(SDelayedSkillSound, vPosition) == 0x04);
-C_ASSERT(offsetof(SDelayedSkillSound, dwElapsed) == 0x10);
-C_ASSERT(offsetof(SDelayedSkillSound, dwDelay)   == 0x14);

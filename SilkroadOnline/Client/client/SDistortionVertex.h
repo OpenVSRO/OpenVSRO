@@ -12,4 +12,4 @@ struct SDistortionVertex
     float v;    // +0x14  texture coordinate v (0..1)
 };
 
-C_ASSERT(sizeof(SDistortionVertex) == 0x18);
+static_assert(sizeof(SDistortionVertex) == 0x18, "the vertex format");

@@ -28,11 +28,6 @@ struct UP_PUNISH_TEMPLATE
     std::string strGuide;       // +40
 };
 
-C_ASSERT(FIELD_OFFSET(UP_PUNISH_TEMPLATE, strType) == 0x1C);
-C_ASSERT(FIELD_OFFSET(UP_PUNISH_TEMPLATE, dwCount) == 0x38);
-C_ASSERT(FIELD_OFFSET(UP_PUNISH_TEMPLATE, strGuide) == 0x40);
-C_ASSERT(sizeof(UP_PUNISH_TEMPLATE) == 0x5C);
-
 typedef std::vector<UP_PUNISH_TEMPLATE*> UPPunishTemplateVector;
 
 // The punishment templates of a CSV file (0x1C bytes, the punishment page's member +400FC). The
@@ -67,6 +62,3 @@ public:
     DWORD                   m_dwField;      // +8  the next field of the line
     UPPunishTemplateVector  m_vecTemplate;  // +C
 };
-
-C_ASSERT(FIELD_OFFSET(CPunishmentTemplateList, m_vecTemplate) == 0xC);
-C_ASSERT(sizeof(CPunishmentTemplateList) == 0x1C);

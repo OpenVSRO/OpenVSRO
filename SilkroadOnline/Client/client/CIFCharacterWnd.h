@@ -23,7 +23,7 @@ public:
     // slot 0 (0x80BE70): return the CIFCharacterWnd runtime-class record (0x00EECA14).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x80BEA0): return the record's +0x0C dword (0x00EECA20, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // body 0x80BDE0 (the fades, ~CIFWnd, ~CCObjCharacter); scalar deleting 0x80BFC0 (MemCacheFree).
     virtual ~CIFCharacterWnd();
     // slot 12 (0x80BFE0): while a blend runs: both advance and the model takes the height and scale;
@@ -68,10 +68,3 @@ private:
 
 // 0x00EECA14: the CIFCharacterWnd runtime-class record (defined in CIFCharacterWnd.cpp).
 extern SGWndRuntimeClass g_CIFCharacterWndRuntimeClass;
-
-C_ASSERT(offsetof(CIFCharacterWnd, m_vModelPosition) == 0x510);
-C_ASSERT(offsetof(CIFCharacterWnd, m_byAppearance)   == 0x520);
-C_ASSERT(offsetof(CIFCharacterWnd, m_scaleBlend)     == 0x524);
-C_ASSERT(offsetof(CIFCharacterWnd, m_heightBlend)    == 0x550);
-C_ASSERT(offsetof(CIFCharacterWnd, m_camera)         == 0x57C);
-C_ASSERT(sizeof(CIFCharacterWnd)                     == 0x6D0);

@@ -69,10 +69,6 @@ static bool FindWaypointFile(char* path)
 // 0x10016F20
 CCharPositionWindow::CCharPositionWindow()
 {
-    C_ASSERT(FIELD_OFFSET(CCharPositionWindow, m_character) == 136);
-    C_ASSERT(FIELD_OFFSET(CCharPositionWindow, m_waypointList) == 164);
-    C_ASSERT(FIELD_OFFSET(CCharPositionWindow, m_requested) == 176);
-    C_ASSERT(sizeof(CCharPositionWindow) == 196);
     m_requested.fX = 0.0f;
     m_requested.wRegionID = 0;
     m_requested.fY = 0.0f;

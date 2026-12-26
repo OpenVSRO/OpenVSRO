@@ -34,7 +34,7 @@ public:
     virtual void Clear();                                                   // 1
     // Slot 3: the action runs for the event of the type (every leaf takes the two arguments;
     // CREATEOBJECT_TELEPORT 0x6838A0 reads the world / layer from the argument).
-    virtual int Execute(const DWORD* pdwType, CGameEventArg* pArg) = 0;     // 3
+    virtual INT_PTR Execute(const DWORD* pdwType, CGameEventArg* pArg) = 0;     // 3
     // Slot 4: the release to the pool of the leaf class.
     virtual void Release() = 0;                                             // 4
     // CGameTriggerAction::vf05 (0x685A60): the common row (SetFromRef), the delay, the group
@@ -59,12 +59,6 @@ public:
     GameTriggerParamMap m_mapParam;         // +64
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction, m_strParamGroup) == 0x44);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction, m_mapParam) == 0x64);
-
-C_ASSERT(sizeof(CGameTriggerAction) == 0x70);
-
 // CGameTriggerActionComposite (vftable 0xB07ECC, 0x80 bytes; CGameTrigger +0xE0).
 class CGameTriggerActionComposite : public CGameTriggerAction
 {
@@ -77,7 +71,7 @@ public:
     // CGameTriggerActionComposite::vf03 (0x6859C0): every action runs (slot 3) with the
     // argument rewound (its read position 0). eax: the count of the actions (the loop's last
     // size test; 0 for an empty vector here, the binary leaves eax as it is).
-    virtual int Execute(const DWORD* pdwType, CGameEventArg* pArg);         // 3
+    virtual INT_PTR Execute(const DWORD* pdwType, CGameEventArg* pArg);         // 3
     // CGameTriggerActionComposite::vf04 (0x685A20): ReleaseActions (the composite itself is
     // not pooled).
     virtual void Release();                                                 // 4
@@ -96,14 +90,12 @@ public:
     std::vector<CGameTriggerAction*> m_vecAction;   // +70
 };
 
-C_ASSERT(sizeof(CGameTriggerActionComposite) == 0x80);
-
 // One pooled leaf action: Create (pool object, in-use byte 1), Release (slot 4, the function
 // right after Create: CGameTriggerAction_*::vf04, the pool release with the class name).
 #define GAME_TRIGGER_ACTION_LEAF_BODY(Class)                                                \
     public:                                                                                 \
         static Class* Create();                                                             \
-        virtual int Execute(const DWORD* pdwType, CGameEventArg* pArg);                     \
+        virtual INT_PTR Execute(const DWORD* pdwType, CGameEventArg* pArg);                     \
         virtual void Release();                                                             \
         void ResetForPool() { Clear(); }                                                    \
                                                                                             \
@@ -115,8 +107,7 @@ C_ASSERT(sizeof(CGameTriggerActionComposite) == 0x80);
     class Class : public CGameTriggerAction                                                 \
     {                                                                                       \
         GAME_TRIGGER_ACTION_LEAF_BODY(Class)                                                \
-    };                                                                                      \
-    C_ASSERT(FIELD_OFFSET(Class, m_bInUse) == 0x70);
+    };
 
 // 3-1-1 (Create 0x685410, vftable 0xB08208): spawns monsters around the players of the trigger's
 // world / layer (CGameWorldMgr::SpawnMonstersAroundUsers).
@@ -154,14 +145,6 @@ public:
     int             m_nCount;           // +B0 NUM_INPUT_2 (the monster count)
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_MONSTER_LOAD_MONSTER, m_byFlags) == 0x71);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_MONSTER_LOAD_MONSTER, m_strMonster) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_MONSTER_LOAD_MONSTER, m_strTarget) == 0x94);
-
-C_ASSERT(sizeof(CGameTriggerAction_MONSTER_LOAD_MONSTER) == 0xB4);
-
 // 3-1-2 (Create 0x685460, vftable 0xB08224, 0x78 bytes): a nest of the trigger's world / layer
 // becomes active: its spawn state in the layer's hive slot gets bNoRespawnType 1.
 class CGameTriggerAction_MONSTER_ACTIVE_NEST : public CGameTriggerAction
@@ -190,10 +173,6 @@ public:
     DWORD           m_dwNestID;         // +74 (set by slot 5)
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_MONSTER_ACTIVE_NEST, m_dwNestID) == 0x74);
-
-C_ASSERT(sizeof(CGameTriggerAction_MONSTER_ACTIVE_NEST) == 0x78);
-
 // The actions whose destructors are in chunk 4: the vftable, CGameTriggerAction::Clear (not
 // the class's own slot 1), then the base destructor.
 class CGameTriggerAction_CREATEOBJECT_STRUCT : public CGameTriggerAction   // 3-2-1 0x6854B0
@@ -209,8 +188,6 @@ public:
 
     GAME_TRIGGER_ACTION_LEAF_BODY(CGameTriggerAction_CREATEOBJECT_STRUCT)
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_CREATEOBJECT_STRUCT, m_bInUse) == 0x70);
 
 // 3-2-2 (Create 0x685500, vftable 0xB0825C, 0xB0 bytes): a teleport object of the code name at
 // the place +0x90, leading to the place +0xA0 of the world / layer the event argument carries.
@@ -246,13 +223,6 @@ public:
     float           m_fDestZ;           // +AC
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_CREATEOBJECT_TELEPORT, m_strCodeName) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_CREATEOBJECT_TELEPORT, m_wRegionID) == 0x90);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_CREATEOBJECT_TELEPORT, m_wDestRegionID) == 0xA0);
-
-C_ASSERT(sizeof(CGameTriggerAction_CREATEOBJECT_TELEPORT) == 0xB0);
 // 3-3-1 (Create 0x685550, 0x94 bytes): switches the event zone of the parameter
 // EVENT_ZONE_SELECT in the event's world / layer on or off (ON_OFF_SWITCH "ON" / "OFF").
 class CGameTriggerAction_SWITCH_EVENTZONE : public CGameTriggerAction
@@ -281,10 +251,6 @@ public:
     const BYTE*     m_pZoneRef;         // +74 the event zone reference (+0 the zone ID)
     std::string     m_strSwitch;        // +78 "ON" / "OFF"
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_SWITCH_EVENTZONE, m_pZoneRef) == 0x74);
-
-C_ASSERT(sizeof(CGameTriggerAction_SWITCH_EVENTZONE) == 0x94);
 
 // 3-3-2 (Create 0x6855A0, 0x94 bytes): switches a trigger of the event's world / layer on or
 // off (m_dwIsActive of the trigger m_dwTriggerID; "ON" / "OFF").
@@ -317,12 +283,6 @@ public:
     std::string     m_strSwitch;        // +78 "ON" / "OFF"
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_SWITCH_TRIGGER, m_dwTriggerID) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_SWITCH_TRIGGER, m_strSwitch) == 0x78);
-
-C_ASSERT(sizeof(CGameTriggerAction_SWITCH_TRIGGER) == 0x94);
-
 class CGameTriggerAction_SWITCH_TELEPORT : public CGameTriggerAction       // 3-3-3 0x6855F0
 {
 public:
@@ -337,8 +297,6 @@ public:
 
     GAME_TRIGGER_ACTION_LEAF_BODY(CGameTriggerAction_SWITCH_TELEPORT)
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_SWITCH_TELEPORT, m_bInUse) == 0x70);
 
 // 3-4-1 / 3-4-2 (Create 0x685640 / 0x685690; vftables 0xB082CC / 0xB082E8, 0xAC bytes): the text
 // STRING_INPUT goes to the players of the event's world / layer picked by
@@ -370,11 +328,7 @@ C_ASSERT(FIELD_OFFSET(CGameTriggerAction_SWITCH_TELEPORT, m_bInUse) == 0x70);
     public:                                                                                 \
         std::string     m_strText;          /* +74 STRING_INPUT */                          \
         std::string     m_strTarget;        /* +90 TARGET_PLAYER_INS_SELECT */              \
-    };                                                                                      \
-    C_ASSERT(FIELD_OFFSET(Class, m_bInUse) == 0x70);                                        \
-    C_ASSERT(FIELD_OFFSET(Class, m_strText) == 0x74);                                       \
-    C_ASSERT(FIELD_OFFSET(Class, m_strTarget) == 0x90);                                     \
-    C_ASSERT(sizeof(Class) == 0xAC);
+    };
 
 GAME_TRIGGER_ACTION_MESSAGE_WINDOW(CGameTriggerAction_MESSAGE_NOTIFY_WINDOW)
 GAME_TRIGGER_ACTION_MESSAGE_WINDOW(CGameTriggerAction_MESSAGE_SYSTEM_WINDOW)
@@ -407,12 +361,6 @@ public:
     int             m_nValue;           // +90
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_VARIABLE_VALUE, m_strVariable) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_VARIABLE_VALUE, m_nValue) == 0x90);
-
-C_ASSERT(sizeof(CGameTriggerAction_VARIABLE_VALUE) == 0x94);
-
 // CGameTriggerAction_VARIABLE_ADDITION (3-5-2, Create 0x685730; vftable 0xB08320, 0x94 bytes):
 // the trigger variable of VARIABLE_SELECT gains NUM_INPUT. Chunk 76 (was a leaf macro).
 class CGameTriggerAction_VARIABLE_ADDITION : public CGameTriggerAction
@@ -439,14 +387,6 @@ public:
     int             m_nValue;           // +90
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_VARIABLE_ADDITION, m_bInUse) == 0x70);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_VARIABLE_ADDITION, m_strVariable) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_VARIABLE_ADDITION, m_nValue) == 0x90);
-
-C_ASSERT(sizeof(CGameTriggerAction_VARIABLE_ADDITION) == 0x94);
-
 // CGameTriggerAction_VARIABLE_SUBTRACTION (3-5-3, Create 0x685780; vftable 0xB0833C, 0x94
 // bytes): the trigger variable of VARIABLE_SELECT loses NUM_INPUT.
 class CGameTriggerAction_VARIABLE_SUBTRACTION : public CGameTriggerAction
@@ -472,14 +412,6 @@ public:
     std::string     m_strVariable;      // +74 the variable's code name
     int             m_nValue;           // +90
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_VARIABLE_SUBTRACTION, m_bInUse) == 0x70);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_VARIABLE_SUBTRACTION, m_strVariable) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerAction_VARIABLE_SUBTRACTION, m_nValue) == 0x90);
-
-C_ASSERT(sizeof(CGameTriggerAction_VARIABLE_SUBTRACTION) == 0x94);
 
 // ---------------------------------------------------------------------------------------------
 // CGameTriggerVariable (vftable 0xB07E40, 2 slots, 0x64 bytes; pooled: sub_67DE30 is the pool
@@ -541,12 +473,6 @@ public:
     static CChunkAllocatorST<CGameTriggerVariable> s_Pool;
 };
 
-C_ASSERT(FIELD_OFFSET(CGameTriggerVariable, m_strCodeName) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CGameTriggerVariable, m_nValue) == 0x44);
-
-C_ASSERT(sizeof(CGameTriggerVariable) == 0x64);
-
 // ---------------------------------------------------------------------------------------------
 // CGameTrigger (vftable 0xB07E1C, 1 slot; 0x198 bytes, operator new in sub_67EBD0; ctor
 // sub_67DC60 with the _RefTrigger row and the world ID): one trigger of a game world layer with
@@ -591,7 +517,7 @@ public:
 
     // sub_67EAA0 (row in eax, trigger in ecx; the ctor): ID, IsActive, IsRepeat, the world /
     // layer DWORD and CodeName128 of the row. 1; 0 (asserted) without a row.
-    int Init(const RefTrigger* pRef, DWORD dwWorldLayer);                   // 0x67EAA0
+    int Init(const RefTrigger* pRef, DWORD_PTR dwWorldLayer);                   // 0x67EAA0
     // sub_67E6D0 (trigger in eax, event map pushed; sub_67EBD0): LoadEvents, LoadConditions,
     // LoadActions and the variables of scope "Trigger", then register the events in the layer.
     // Return 1 on success or assert and return 0 on failure, including a missing trigger ID.
@@ -620,7 +546,7 @@ public:
     BOOL TestConditions(CGameEventArg* pArg, const DWORD* pdwType);         // 0x67EA60
     // sub_67EA80 (__fastcall trigger, argument; type pushed): the action composite (slot 3);
     // its result.
-    int RunActions(CGameEventArg* pArg, const DWORD* pdwType);              // 0x67EA80
+    INT_PTR RunActions(CGameEventArg* pArg, const DWORD* pdwType);              // 0x67EA80
     // sub_67EAF0 (trigger in eax, name in edi; CGameWorldLayer::FindTriggerVariable): the
     // variable of scope "Trigger" of the name, NULL without one.
     CGameTriggerVariable* FindVariable(const std::string& strName);         // 0x67EAF0
@@ -642,17 +568,5 @@ public:
     DWORD                           m_dwIsRepeat;       // +178
     std::string                     m_strCodeName;      // +17C
 };
-
-C_ASSERT(FIELD_OFFSET(CGameTrigger, m_Events) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CGameTrigger, m_Conditions) == 0x5C);
-
-C_ASSERT(FIELD_OFFSET(CGameTrigger, m_Actions) == 0xE0);
-
-C_ASSERT(FIELD_OFFSET(CGameTrigger, m_mapVariable) == 0x160);
-
-C_ASSERT(FIELD_OFFSET(CGameTrigger, m_nRefTriggerID) == 0x170);
-
-C_ASSERT(sizeof(CGameTrigger) == 0x198);
 
 // CGameTriggerParam: GameTriggerCommon.h.

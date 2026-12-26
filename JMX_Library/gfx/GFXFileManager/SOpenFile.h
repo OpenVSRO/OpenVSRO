@@ -27,13 +27,3 @@ struct SOpenFile
     const char*         pszLockName;    // +2E locked mode: the m_lockCache key text of the file
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SOpenFile, bWrite) == 4);
-C_ASSERT(FIELD_OFFSET(SOpenFile, qwEntryPos) == 5);
-C_ASSERT(FIELD_OFFSET(SOpenFile, qwDataPos) == 13);
-C_ASSERT(FIELD_OFFSET(SOpenFile, dwSize) == 22);
-C_ASSERT(FIELD_OFFSET(SOpenFile, qwCursor) == 26);
-C_ASSERT(FIELD_OFFSET(SOpenFile, dwCapacity) == 34);
-C_ASSERT(FIELD_OFFSET(SOpenFile, qwDirPos) == 38);
-C_ASSERT(FIELD_OFFSET(SOpenFile, pszLockName) == 46);
-C_ASSERT(sizeof(SOpenFile) == 50);

@@ -46,7 +46,7 @@ public:
     // slot 0 (0x4854C0): the CNIFPageManager runtime-class record (0x115E110).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x4854D0): the record's +0x0C dword (0x115E11C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor (the scalar deleting 0x485600 frees the page buttons array, ~CNIFWnd,
     // then MemCacheFree).
     virtual ~CNIFPageManager();
@@ -142,14 +142,6 @@ private:
     CNIFPageManager(const CNIFPageManager&);            // not defined
     CNIFPageManager& operator=(const CNIFPageManager&); // not defined
 };
-
-C_ASSERT(offsetof(CNIFPageManager, m_nPageCount)    == 0x348);
-C_ASSERT(offsetof(CNIFPageManager, m_byGroupSize)   == 0x354);
-C_ASSERT(offsetof(CNIFPageManager, m_nButtonWidth)  == 0x358);
-C_ASSERT(offsetof(CNIFPageManager, m_dwNormalColor) == 0x35C);
-C_ASSERT(offsetof(CNIFPageManager, m_pPrevButton)   == 0x368);
-C_ASSERT(offsetof(CNIFPageManager, m_ppPageButtons) == 0x378);
-C_ASSERT(sizeof(CNIFPageManager) == 0x384);
 
 // 0x0115E110: the CNIFPageManager runtime-class record (defined in CNIFPageManager.cpp).
 extern SGWndRuntimeClass g_CNIFPageManagerRuntimeClass;

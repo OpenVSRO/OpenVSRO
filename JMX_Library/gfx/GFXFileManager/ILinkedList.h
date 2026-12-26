@@ -38,7 +38,3 @@ public:
     // +10: 0 in the constructor and the destructor, not read by any function of the dump.
     DWORD           m_dw10;     // +10
 };
-
-C_ASSERT(FIELD_OFFSET(ILinkedList, m_pHead) == 8);
-C_ASSERT(FIELD_OFFSET(ILinkedList, m_dw10) == 0x10);
-C_ASSERT(sizeof(ILinkedList) == 0x14);

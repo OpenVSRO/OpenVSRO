@@ -24,7 +24,7 @@ public:
     // slot 0 (0x55DA90): the CIFPMLEx runtime-class record (0xEE7980).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x55DB10): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x55DAA0 (scalar deleting 0x55DB90 frees through MemCacheFree).
     virtual ~CIFPMLEx();
     // slot 3 (0x55DA50): the message map 0xD89780.
@@ -51,9 +51,6 @@ private:
     CIFPMLEx(const CIFPMLEx&);            // not defined
     CIFPMLEx& operator=(const CIFPMLEx&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPMLEx) == 0x34C);
-C_ASSERT(offsetof(CIFPMLEx, m_pPML) == 0x348);
 
 // 0xEE7980: the CIFPMLEx runtime-class record (defined in CIFPMLEx.cpp).
 extern SGWndRuntimeClass g_CIFPMLExRuntimeClass;

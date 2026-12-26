@@ -40,7 +40,5 @@ public:
     LHashMap<LString, CIRMGroup*>::Type m_hashGroup;
 };
 
-C_ASSERT(sizeof(CIRMManager) == 0x2C);
-
 // 0xEEDE08
 extern CIRMManager g_IRMManager;

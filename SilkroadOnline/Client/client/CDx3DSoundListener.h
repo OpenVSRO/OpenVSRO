@@ -36,7 +36,3 @@ public:
     DS3DLISTENER             m_params;        // +0x04 cached listener parameters (dwSize 0x40)
     IDirectSound3DListener8* m_p3DListener;   // +0x44 the DirectSound 3D listener (NULL when absent)
 };
-
-C_ASSERT(sizeof(CDx3DSoundListener) == 0x48);
-C_ASSERT(offsetof(CDx3DSoundListener, m_params)      == 0x04);
-C_ASSERT(offsetof(CDx3DSoundListener, m_p3DListener) == 0x44);

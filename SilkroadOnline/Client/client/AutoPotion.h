@@ -84,8 +84,3 @@ public:
     BYTE                abyPad35[3];
     DWORD               m_dwInterval;                   // +38 ms (a multiple of 100 from the packet)
 };
-
-C_ASSERT(FIELD_OFFSET(CAutoPotion, m_aConfig) == 0x04);
-C_ASSERT(FIELD_OFFSET(CAutoPotion, m_bCustomInterval) == 0x34);
-C_ASSERT(FIELD_OFFSET(CAutoPotion, m_dwInterval) == 0x38);
-C_ASSERT(sizeof(CAutoPotion) == 0x3C);

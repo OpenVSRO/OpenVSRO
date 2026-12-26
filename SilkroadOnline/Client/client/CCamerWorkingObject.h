@@ -36,7 +36,7 @@ public:
     // 0x4DF140 (slot 0): the CCamerWorkingObject runtime-class record.
     virtual void* GetClassMetadataAddress();
     // 0x4DFF50 (slot 1): the record's parent link.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x4DF0F0; scalar deleting thunk 0x4E01C0 (slot 2, frees via MemCacheFree 0xB96130). Nothing of its own
     // (OnDestroy releases the buffers and the scenario), then ~CIObject.
     virtual ~CCamerWorkingObject();
@@ -83,15 +83,6 @@ private:
     CCamerWorkingObject(const CCamerWorkingObject&);            // not defined
     CCamerWorkingObject& operator=(const CCamerWorkingObject&); // not defined
 };
-
-C_ASSERT(sizeof(CCamerWorkingObject) == 0x18C);
-C_ASSERT(offsetof(CCamerWorkingObject, m_pVertexBuffer) == 0x0DC);
-C_ASSERT(offsetof(CCamerWorkingObject, m_aVertices)     == 0x0E4);
-C_ASSERT(offsetof(CCamerWorkingObject, m_bDrawPath)     == 0x164);
-C_ASSERT(offsetof(CCamerWorkingObject, m_pScenario)     == 0x168);
-C_ASSERT(offsetof(CCamerWorkingObject, m_wRegionId)     == 0x16C);
-C_ASSERT(offsetof(CCamerWorkingObject, m_vLookAt)       == 0x170);
-C_ASSERT(offsetof(CCamerWorkingObject, m_afTrack)       == 0x17C);
 
 // 0x00EE73A0: the CCamerWorkingObject runtime-class record (defined in CCamerWorkingObject.cpp).
 struct SGWndRuntimeClass;

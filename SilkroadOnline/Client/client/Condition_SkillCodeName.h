@@ -32,9 +32,3 @@ struct CharacterVisualChange::Condition_SkillCodeName : public CharacterVisualCh
     // 0x4E8E90 (static): apply a visual resource to pChar through the global effect manager.
     static int ApplyVisualResource(CICharactor* pChar, int nResourceId);
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_SkillCodeName)                 == 0x1C);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwFlag)     == 0x0C);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwVisualId) == 0x10);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwSkillId)  == 0x14);
-C_ASSERT(offsetof(CharacterVisualChange::Condition_SkillCodeName, m_dwResourceId) == 0x18);

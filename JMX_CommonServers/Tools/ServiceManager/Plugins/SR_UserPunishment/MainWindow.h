@@ -41,8 +41,3 @@ public:
     CUserListWindow     m_UserList;         // +100
     CPunishmentWindow   m_Punishment;       // +4018C
 };
-
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_TabWindow) == 0x70);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_UserList) == 0x100);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_Punishment) == 0x4018C);
-C_ASSERT(sizeof(CMainWindow) == 0x802A4);

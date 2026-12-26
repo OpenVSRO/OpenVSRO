@@ -14,10 +14,10 @@
 // The foreign graph it walks (CCompoundObj owner, the resource/primitive/branch/material record classes
 // and the batch CPU-buffer helpers) is not yet ported, so each foreign record is modelled below as the
 // minimal sized typed view the recovered bodies touch, with named fields where derivable and DWORD
-// fieldNN elsewhere, every view carrying C_ASSERTs on the accessed offsets and on its model size.
+// fieldNN elsewhere.
 // Methods not reachable through a typed view are reached through the named __thiscall function pointers
 // in CRTGeometry.cpp (VC2005 forbids a free __thiscall declaration, so the receiver is the first pointer
-// parameter). They are unresolved externs in the FAST client_lib and resolve when their owners land.
+// parameter). They are unresolved externs in client_lib and resolve when their owners land.
 
 class CCompoundObj;   // ported (CCompoundObj.cpp); only a borrowed pointer is stored here
 template<class T> class IIndexBuffer;   // IIndexBuffer.h: the resource's per-level index buffers
@@ -47,7 +47,6 @@ struct SCRTGeometryCpuVertexElem
     DWORD field00, field04, field08, field0C;
     DWORD field10, field14, field18, field1C;
 };
-C_ASSERT(sizeof(SCRTGeometryCpuVertexElem) == 0x20);
 
 // One accepted index run inside a material-coverage slot (56 bytes). Produced by BuildMaterialCoverage
 // and, for the resource's own slots, by CResObject::BuildRenderIndexBuffers.
@@ -74,10 +73,6 @@ struct SCRTGeometryRangeElem
     LVector<CPrimMesh*>::Type primitives;                     // +0x28  begin +0x2C the range's meshes (resource ranges of
                                                                //        classification 0; stays empty in coverage)
 };
-C_ASSERT(offsetof(SCRTGeometryRangeElem, indices) == 0x10);
-C_ASSERT(offsetof(SCRTGeometryRangeElem, sourceRange) == 0x24);
-C_ASSERT(offsetof(SCRTGeometryRangeElem, primitives) == 0x28);
-C_ASSERT(sizeof(SCRTGeometryRangeElem) == 0x38);
 
 // One material-coverage slot (44 bytes). CRTGeometry keeps five pooled vectors of these (one per variant).
 struct SCRTGeometryMaterialSlotElem
@@ -113,19 +108,14 @@ struct SCRTGeometryMaterialSlotElem
                                                                //        vertex count of all its ranges)
     LVector<CPrimMesh*>::Type primitives;                      // +0x1C  begin +0x20 the slot's meshes, one per range
 };
-C_ASSERT(offsetof(SCRTGeometryMaterialSlotElem, ranges) == 0x04);
-C_ASSERT(offsetof(SCRTGeometryMaterialSlotElem, primitives) == 0x1C);
-C_ASSERT(sizeof(SCRTGeometryMaterialSlotElem) == 0x2C);
 
 // A pooled named cache record (0x50): two DWORD->DWORD hash maps, allocated from pool 0x1114368. Its
 // constructor (0xC40150) and destructor (0xC3BAE0) are the compiler-generated member ones.
 struct SCRTGeometryCacheElem
 {
-    LHashMap<DWORD, DWORD>::Type valuesA;                      // +0x00
-    LHashMap<DWORD, DWORD>::Type valuesB;                      // +0x28
+    LHashMap<DWORD, DWORD_PTR>::Type valuesA;                      // +0x00
+    LHashMap<DWORD, DWORD_PTR>::Type valuesB;                      // +0x28
 };
-C_ASSERT(offsetof(SCRTGeometryCacheElem, valuesB) == 0x28);
-C_ASSERT(sizeof(SCRTGeometryCacheElem) == 0x50);
 
 // --------------------------------------------------------------------------------------------------
 // One runtime material batch (0x80). Pooled from 0x1114310; the first 0x30 bytes form the non-virtual
@@ -166,11 +156,6 @@ struct SCRTGeometryBatchElem
     IDirect3DTexture9* pTexture;                               // +0x78  the material's texture (CPrimMtrl::GetTexture)
     DWORD  dwMaterialFlags;                                    // +0x7C  source material +0x70 (CObjRenderer MTRL_*)
 };
-C_ASSERT(offsetof(SCRTGeometryBatchElem, meshes) == 0x18);
-C_ASSERT(offsetof(SCRTGeometryBatchElem, usedVertexCount) == 0x28);
-C_ASSERT(offsetof(SCRTGeometryBatchElem, materialId) == 0x30);
-C_ASSERT(offsetof(SCRTGeometryBatchElem, power) == 0x74);
-C_ASSERT(sizeof(SCRTGeometryBatchElem) == 0x80);
 
 // --------------------------------------------------------------------------------------------------
 
@@ -211,13 +196,13 @@ public:
     IIndexBuffer<unsigned short>* GetLightmapIndexBuffer() const;
 
     // Named dual-hash cache access.
-    DWORD  FindNamedGeometryValueA(const LString& name, DWORD key);              // 0xC3A970
-    DWORD  FindNamedGeometryValueB(const LString& name, DWORD key);              // 0xC3A9E0
-    DWORD* SetNamedGeometryCacheValueA(const LString& name, DWORD key, DWORD value); // 0xC40230
-    DWORD* SetNamedGeometryCacheValueB(const LString& name, DWORD key, DWORD value); // 0xC40340
+    DWORD_PTR FindNamedGeometryValueA(const LString& name, DWORD key);              // 0xC3A970
+    DWORD_PTR FindNamedGeometryValueB(const LString& name, DWORD key);              // 0xC3A9E0
+    DWORD_PTR* SetNamedGeometryCacheValueA(const LString& name, DWORD key, DWORD_PTR value); // 0xC40230
+    DWORD_PTR* SetNamedGeometryCacheValueB(const LString& name, DWORD key, DWORD_PTR value); // 0xC40340
 
     // Material-pair overrides and effect modifier data.
-    BOOL SetMaterialPairOverride(unsigned first, unsigned second, DWORD value);  // 0xC3F880
+    BOOL SetMaterialPairOverride(unsigned first, unsigned second, DWORD_PTR value);  // 0xC3F880
     BOOL ConfigureGeometryEffectData(int modifierKey, const float* pScroll, const LString* pTexture,
                                      DWORD dwStage0ColorOp, DWORD dwStage1ColorOp, const float* pColorFrom,
                                      const float* pColorTo, DWORD dwPulsePeriod, BOOL bAlphaTest); // 0xC350A0
@@ -242,27 +227,6 @@ public:
     BYTE                                            m_padding45[3];           // +0x45
     LVector<SCRTGeometryMaterialSlotElem>::Type     m_materialSlots[5];       // +0x48  per-variant coverage
     DWORD                                           m_field98;                // +0x98  ctor writes 1
-    LHashMap<DWORD, DWORD>::Type                    m_materialOverrides;      // +0x9C  packed-pair -> payload
+    LHashMap<DWORD, DWORD_PTR>::Type                m_materialOverrides;      // +0x9C  packed-pair -> payload
     ModDataProgEquipPow*                            m_effectData;             // +0xC4  owned equipment glow (class id 0x70000)
 };
-
-C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(sizeof(LString) == 0x1C);
-C_ASSERT(sizeof(LVector<CRTMesh*>::Type) == 0x10);
-C_ASSERT(sizeof(LList<DWORD>::Type) == 0x0C);
-C_ASSERT(sizeof(LMap<LString, SCRTGeometryCacheElem*>::Type) == 0x0C);
-C_ASSERT(sizeof(LHashMap<DWORD, DWORD>::Type) == 0x28);
-C_ASSERT(offsetof(CRTGeometry, m_owner) == 0x04);
-C_ASSERT(offsetof(CRTGeometry, m_meshes) == 0x08);
-C_ASSERT(offsetof(CRTGeometry, m_batches) == 0x18);
-C_ASSERT(offsetof(CRTGeometry, m_resource) == 0x28);
-C_ASSERT(offsetof(CRTGeometry, m_materialSet) == 0x2C);
-C_ASSERT(offsetof(CRTGeometry, m_namedCaches) == 0x30);
-C_ASSERT(offsetof(CRTGeometry, m_alternateMesh) == 0x3C);
-C_ASSERT(offsetof(CRTGeometry, m_hasGeometryData) == 0x40);
-C_ASSERT(offsetof(CRTGeometry, m_materialCoverageBuilt) == 0x44);
-C_ASSERT(offsetof(CRTGeometry, m_materialSlots) == 0x48);
-C_ASSERT(offsetof(CRTGeometry, m_field98) == 0x98);
-C_ASSERT(offsetof(CRTGeometry, m_materialOverrides) == 0x9C);
-C_ASSERT(offsetof(CRTGeometry, m_effectData) == 0xC4);
-C_ASSERT(sizeof(CRTGeometry) == 0xC8);

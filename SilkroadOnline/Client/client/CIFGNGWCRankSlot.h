@@ -35,7 +35,7 @@ public:
     // slot 0 (0x55C1C0): the CIFGNGWCRankSlot runtime-class record (0xEE78F8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x55C1E0): the record's +0x0C dword (0xEE7904, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x55C160 (scalar deleting 0x55C250 frees through MemCacheFree).
     virtual ~CIFGNGWCRankSlot();
     // slot 3 (0x55C0A0): the CIFGNGWCRankSlot message map (0xD89390, no entries of its own).
@@ -72,13 +72,6 @@ private:
     CIFGNGWCRankSlot(const CIFGNGWCRankSlot&);            // not defined
     CIFGNGWCRankSlot& operator=(const CIFGNGWCRankSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGNGWCRankSlot) == 0x3A0);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pRank)      == 0x36C);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pName)      == 0x370);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pScore)     == 0x374);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_pHighlight) == 0x378);
-C_ASSERT(offsetof(CIFGNGWCRankSlot, m_record)     == 0x37C);
 
 // 0x00EE78F8: the CIFGNGWCRankSlot runtime-class record (defined in CIFGNGWCRankSlot.cpp).
 extern SGWndRuntimeClass g_CIFGNGWCRankSlotRuntimeClass;

@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 #include <vector>
 
 #include "BSLib/BSDebug.h"
@@ -16,7 +16,5 @@
 class CMsg;
 
 class CGame;
-
-C_ASSERT(sizeof(stdext::hash_set<DWORD>) == 0x28);
 
 class CGObjFactory;

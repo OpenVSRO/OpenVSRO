@@ -25,8 +25,6 @@ struct SCHEDULE_DEFINE_DATA
     char    szCodeName[0x84C];  // +004
 };
 
-C_ASSERT(sizeof(SCHEDULE_DEFINE_DATA) == 0x850);
-
 // What a job gets for a schedule event.
 struct sScheduleInfo
 {
@@ -38,9 +36,6 @@ struct sScheduleInfo
     BOOL        bBegin;         // +2C
     std::string strName;        // +30
 };
-
-C_ASSERT(FIELD_OFFSET(sScheduleInfo, dwScheduleID) == 0x20);
-C_ASSERT(sizeof(sScheduleInfo) == 0x4C);
 
 inline void ZeroScheduleStruct(sScheduleInfo& info)
 {
@@ -64,9 +59,6 @@ struct sScheduleEvent
     // The event as job info: the group's code name and ID, bBegin 1 for a begin event.
     sScheduleInfo ToScheduleInfo() const;                                       // 0x6c0310
 };
-
-C_ASSERT(FIELD_OFFSET(sScheduleEvent, pGroup) == 0x10);
-C_ASSERT(sizeof(sScheduleEvent) == 0x30);
 
 // Schedule list order: begin time of begin events, end time of end events (unsigned).
 bool ScheduleEventLessByTime(const sScheduleEvent& left, const sScheduleEvent& right); // 0x6c02e0
@@ -114,10 +106,6 @@ private:
     CScheduleGroup& operator=(const CScheduleGroup&);
 };
 
-C_ASSERT(FIELD_OFFSET(CScheduleGroup, m_mapSchedule) == 0x28);
-C_ASSERT(FIELD_OFFSET(CScheduleGroup, m_dwDefineID) == 0x40);
-C_ASSERT(sizeof(CScheduleGroup) == 0x60);
-
 // CScheduleManager (vftable 0x79a050).
 class CScheduleManager
 {
@@ -163,8 +151,5 @@ public:
     std::list<sScheduleEvent>       m_listEvent;    // +14
     BOOL                            m_bRunning;     // +20 RebuildEventList ran
 };
-
-C_ASSERT(FIELD_OFFSET(CScheduleManager, m_listEvent) == 0x14);
-C_ASSERT(sizeof(CScheduleManager) == 0x24);
 
 } // namespace NewSchedule

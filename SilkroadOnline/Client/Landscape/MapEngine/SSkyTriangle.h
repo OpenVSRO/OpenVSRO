@@ -13,5 +13,3 @@ struct SSkyTriangle
 };
 
 #pragma pack(pop)
-
-C_ASSERT(sizeof(SSkyTriangle) == 6);

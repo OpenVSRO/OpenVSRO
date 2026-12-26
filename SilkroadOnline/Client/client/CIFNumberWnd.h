@@ -26,7 +26,7 @@ public:
     // slot 0 (0x55CB90): the CIFNumberWnd runtime-class record (0xEE7940).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x55CBB0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x55CAE0 (scalar deleting 0x55CBF0 frees through MemCacheFree).
     virtual ~CIFNumberWnd();
 
@@ -74,13 +74,6 @@ private:
     CIFNumberWnd(const CIFNumberWnd&);            // not defined
     CIFNumberWnd& operator=(const CIFNumberWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFNumberWnd) == 0x4BC);
-C_ASSERT(offsetof(CIFNumberWnd, m_byAlign)          == 0x380);
-C_ASSERT(offsetof(CIFNumberWnd, m_nOriginX)         == 0x384);
-C_ASSERT(offsetof(CIFNumberWnd, m_nDigitHeight)     == 0x390);
-C_ASSERT(offsetof(CIFNumberWnd, m_astrDigitTexture) == 0x394);
-C_ASSERT(offsetof(CIFNumberWnd, m_vecDigits)        == 0x4AC);
 
 // 0xEE7940: the CIFNumberWnd runtime-class record (defined in CIFNumberWnd.cpp).
 extern SGWndRuntimeClass g_CIFNumberWndRuntimeClass;

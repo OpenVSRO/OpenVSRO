@@ -86,7 +86,7 @@ public:
     // slot 0 (0x620F40): the CNIFWorldMap runtime-class record (0xEE933C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x620F60): the record's +0x0C dword (0xEE9348, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x621ED0 (scalar deleting 0x622B40 frees through MemCacheFree).
     virtual ~CNIFWorldMap();
     // slot 3 (0x60F330): the message map 0xD99074.
@@ -461,59 +461,6 @@ private:
     CNIFWorldMap(const CNIFWorldMap&);            // not defined
     CNIFWorldMap& operator=(const CNIFWorldMap&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFWorldMap) == 0x229EC);
-C_ASSERT(offsetof(CNIFWorldMap, m_bMapInitialized)      == 0x798);
-C_ASSERT(offsetof(CNIFWorldMap, m_ptPrevCursor)         == 0x79C);
-C_ASSERT(offsetof(CNIFWorldMap, m_ptCursor)             == 0x7A4);
-C_ASSERT(offsetof(CNIFWorldMap, m_dwMapId)              == 0x7AC);
-C_ASSERT(offsetof(CNIFWorldMap, m_bAutoMovePending)     == 0x7B1);
-C_ASSERT(offsetof(CNIFWorldMap, m_bUnionHoldsFortress)  == 0x7B6);
-C_ASSERT(offsetof(CNIFWorldMap, m_strMapTexture)        == 0x7B8);
-C_ASSERT(offsetof(CNIFWorldMap, m_pMapTexture)          == 0x7D4);
-C_ASSERT(offsetof(CNIFWorldMap, m_apEdgeTex)            == 0x7D8);
-C_ASSERT(offsetof(CNIFWorldMap, m_pCharacterSignTex)    == 0x7E8);
-C_ASSERT(offsetof(CNIFWorldMap, m_pStrutEffectTex)      == 0x7FC);
-C_ASSERT(offsetof(CNIFWorldMap, m_aapWorldTileTex)      == 0x800);
-C_ASSERT(offsetof(CNIFWorldMap, m_aaWorldTileQuads)     == 0xDAC);
-C_ASSERT(offsetof(CNIFWorldMap, m_fullMapQuad)          == 0x95CC);
-C_ASSERT(offsetof(CNIFWorldMap, m_aBorderQuads)         == 0x962C);
-C_ASSERT(offsetof(CNIFWorldMap, m_fPlayerX)             == 0x97AC);
-C_ASSERT(offsetof(CNIFWorldMap, m_vPlayerPos)           == 0x97BC);
-C_ASSERT(offsetof(CNIFWorldMap, m_fPlayerAngle)         == 0x97C8);
-C_ASSERT(offsetof(CNIFWorldMap, m_nSizeMode)            == 0x97CC);
-C_ASSERT(offsetof(CNIFWorldMap, m_rcViewport)           == 0x97D8);
-C_ASSERT(offsetof(CNIFWorldMap, m_nMapLeft)             == 0x97E8);
-C_ASSERT(offsetof(CNIFWorldMap, m_fScaleY)              == 0x97FC);
-C_ASSERT(offsetof(CNIFWorldMap, m_dwPressedLink)        == 0x9800);
-C_ASSERT(offsetof(CNIFWorldMap, m_pSelectedMarker)      == 0x9808);
-C_ASSERT(offsetof(CNIFWorldMap, m_pWnd9814)             == 0x9814);
-C_ASSERT(offsetof(CNIFWorldMap, m_pMapInfo)             == 0x9820);
-C_ASSERT(offsetof(CNIFWorldMap, m_byMarkerFrame)        == 0x9824);
-C_ASSERT(offsetof(CNIFWorldMap, m_listOverlays)         == 0x9828);
-C_ASSERT(offsetof(CNIFWorldMap, m_listStructureMarkers) == 0x9834);
-C_ASSERT(offsetof(CNIFWorldMap, m_listMarkers9840)      == 0x9840);
-C_ASSERT(offsetof(CNIFWorldMap, m_listAnimatedMarkers)  == 0x984C);
-C_ASSERT(offsetof(CNIFWorldMap, m_listDestinationMarkers) == 0x9858);
-C_ASSERT(offsetof(CNIFWorldMap, m_destinationQuad)      == 0x9864);
-C_ASSERT(offsetof(CNIFWorldMap, m_aDestinationFrames)   == 0x98C4);
-C_ASSERT(offsetof(CNIFWorldMap, m_pDestinationPopup)    == 0x9984);
-C_ASSERT(offsetof(CNIFWorldMap, m_dwDestinationSelection) == 0x998C);
-C_ASSERT(offsetof(CNIFWorldMap, m_bDestinationMode)     == 0x9990);
-C_ASSERT(offsetof(CNIFWorldMap, m_nDestinationBoxType)  == 0x9994);
-C_ASSERT(offsetof(CNIFWorldMap, m_byEffectFrameU)       == 0x9998);
-C_ASSERT(offsetof(CNIFWorldMap, m_pFloorSelector)       == 0x999C);
-C_ASSERT(offsetof(CNIFWorldMap, m_pDungeonInfo)         == 0x99A0);
-C_ASSERT(offsetof(CNIFWorldMap, m_aapDungeonTileTex)    == 0x99A4);
-C_ASSERT(offsetof(CNIFWorldMap, m_aaDungeonTileQuads)   == 0xA9A4);
-C_ASSERT(offsetof(CNIFWorldMap, m_pGuide)               == 0x229A4);
-C_ASSERT(offsetof(CNIFWorldMap, m_pMonsterAreaCheck)    == 0x229A8);
-C_ASSERT(offsetof(CNIFWorldMap, m_bAutoMoveSuspended)   == 0x229AC);
-C_ASSERT(offsetof(CNIFWorldMap, m_setCustom)            == 0x229B0);
-C_ASSERT(offsetof(CNIFWorldMap, m_vecCustomTiles)       == 0x229BC);
-C_ASSERT(offsetof(CNIFWorldMap, m_listCustomOverlays)   == 0x229CC);
-C_ASSERT(offsetof(CNIFWorldMap, m_nLocalMapCount)       == 0x229D8);
-C_ASSERT(offsetof(CNIFWorldMap, m_vecGuildMarks)        == 0x229DC);
 
 // 0x00EE933C: the CNIFWorldMap runtime-class record (defined in CNIFWorldMap.cpp).
 extern SGWndRuntimeClass g_CNIFWorldMapRuntimeClass;

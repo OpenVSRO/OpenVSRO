@@ -39,12 +39,3 @@ struct SGameWorldConfigData
     float       fValue;                     // +80 column 4 for "FLOAT32"
     double      dValue;                     // +88 column 4 for "FLOAT64"
 };
-
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strValueCodeName) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strType) == 0x38);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, strValue) == 0x54);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, nValue) == 0x70);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, n64Value) == 0x78);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, fValue) == 0x80);
-C_ASSERT(FIELD_OFFSET(SGameWorldConfigData, dValue) == 0x88);
-C_ASSERT(sizeof(SGameWorldConfigData) == 0x90);

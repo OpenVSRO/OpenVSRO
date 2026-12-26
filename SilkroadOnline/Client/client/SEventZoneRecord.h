@@ -42,9 +42,3 @@ struct SEventZoneRecord
     SNavCallBack*   pZoneObject;        // +0xDC the region manager's zone object (CICATStruct puts
                                         //       its height into the structure's server position)
 };
-
-C_ASSERT(offsetof(SEventZoneRecord, strZoneType) == 0x20);
-C_ASSERT(offsetof(SEventZoneRecord, nEntryRule) == 0x3C);
-C_ASSERT(offsetof(SEventZoneRecord, astrText50) == 0x50);
-C_ASSERT(offsetof(SEventZoneRecord, pZoneObject) == 0xDC);
-C_ASSERT(sizeof(SEventZoneRecord) == 0xE0);

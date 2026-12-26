@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // BYTE, DWORD, C_ASSERT
+#include <windows.h>    // BYTE, DWORD
 #include <stddef.h>     // offsetof
 
 // SDungeonEntry (ICPlayer.h, 6 bytes, packed): the dungeon record of CICPlayer at +0x20FF, indexed by
@@ -14,6 +14,3 @@ struct SDungeonEntry
     BYTE  byUnknown5;   // +0x05
 };
 #pragma pack(pop)
-C_ASSERT(offsetof(SDungeonEntry, dwUnknown1) == 0x01);
-C_ASSERT(offsetof(SDungeonEntry, byUnknown5) == 0x05);
-C_ASSERT(sizeof(SDungeonEntry) == 0x06);

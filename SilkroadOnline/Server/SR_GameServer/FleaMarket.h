@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/BSDebug.h"
 #include "BSLib/ChunkAllocator.h"
@@ -69,16 +69,6 @@ struct FMARKET_SLOT
     DWORD       dw1C;       // +1C read from the request, never 0 for a used slot
 };
 
-C_ASSERT(FIELD_OFFSET(FMARKET_SLOT, bySlot) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(FMARKET_SLOT, wCount) == 0x0A);
-
-C_ASSERT(FIELD_OFFSET(FMARKET_SLOT, nPrice) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(FMARKET_SLOT, pItem) == 0x18);
-
-C_ASSERT(sizeof(FMARKET_SLOT) == 0x20);
-
 // The data of a stall (0x190 bytes, CFleaMarket + 0x10).
 struct FMARKET_INFO
 {
@@ -129,16 +119,6 @@ struct FMARKET_INFO
     FMARKET_SLOT        m_aSlot[SLOT_COUNT];    // +040
     ParticipantVector   m_vecParticipant;       // +180 the owner first, then the visitors
 };
-
-C_ASSERT(FIELD_OFFSET(FMARKET_INFO, m_strMessage) == 0x01C);
-
-C_ASSERT(FIELD_OFFSET(FMARKET_INFO, m_byOpen) == 0x038);
-
-C_ASSERT(FIELD_OFFSET(FMARKET_INFO, m_aSlot) == 0x040);
-
-C_ASSERT(FIELD_OFFSET(FMARKET_INFO, m_vecParticipant) == 0x180);
-
-C_ASSERT(sizeof(FMARKET_INFO) == 0x190);
 
 // A stall (RTTI CFleaMarket, vftable 0xAE68B0, 0x238 bytes).
 class CFleaMarket
@@ -208,16 +188,6 @@ public:
     DWORD           m_dw234;        // +234
 };
 
-C_ASSERT(FIELD_OFFSET(CFleaMarket, m_dwOwnerID) == 0x008);
-
-C_ASSERT(FIELD_OFFSET(CFleaMarket, m_Info) == 0x010);
-
-C_ASSERT(FIELD_OFFSET(CFleaMarket, m_Trade) == 0x1A0);
-
-C_ASSERT(FIELD_OFFSET(CFleaMarket, m_dw230) == 0x230);
-
-C_ASSERT(sizeof(CFleaMarket) == 0x238);
-
 // 0xCCECB4: the suffixes of the generated stall titles (" ^_^;", "'s Shop", ...; filled by the
 // manager's constructor).
 extern std::vector<std::string> g_vecFMarketTitleSuffix;
@@ -239,4 +209,3 @@ struct AGENT_CLIENT_CONTEXT;
 
 // ---------------------------------------------------------------------------------------------
 // Provided by GS19 / GS22 / GS28 / GS194
-

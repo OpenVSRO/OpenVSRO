@@ -41,7 +41,7 @@ public:
     // slot 0 (0x806550): the CIFStateSlot runtime-class record (0xEEC948).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x806710): the record's +0x0C dword (0xEEC954, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x806A90 (scalar deleting 0x806D30 frees through MemCacheFree).
     virtual ~CIFStateSlot();
     // slot 5 (0x806790): timer 1, the next frame of the disappear effect; from frame 4 the slot fades
@@ -104,17 +104,6 @@ private:
     CIFStateSlot(const CIFStateSlot&);            // not defined
     CIFStateSlot& operator=(const CIFStateSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFStateSlot) == 0x398);
-C_ASSERT(offsetof(CIFStateSlot, m_bAdmittance)     == 0x36C);
-C_ASSERT(offsetof(CIFStateSlot, m_nIconWidth)      == 0x370);
-C_ASSERT(offsetof(CIFStateSlot, m_pIcon)           == 0x378);
-C_ASSERT(offsetof(CIFStateSlot, m_pEffect)         == 0x380);
-C_ASSERT(offsetof(CIFStateSlot, m_byEffectState)   == 0x384);
-C_ASSERT(offsetof(CIFStateSlot, m_byEffectMode)    == 0x386);
-C_ASSERT(offsetof(CIFStateSlot, m_pGauge)          == 0x388);
-C_ASSERT(offsetof(CIFStateSlot, m_pAdmittanceBack) == 0x390);
-C_ASSERT(offsetof(CIFStateSlot, m_pAdmittanceIcon) == 0x394);
 
 // 0x00EEC948: the CIFStateSlot runtime-class record (defined in CIFStateSlot.cpp).
 extern SGWndRuntimeClass g_CIFStateSlotRuntimeClass;

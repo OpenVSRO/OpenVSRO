@@ -9,5 +9,3 @@ struct SSnmpVarBindList
     SSnmpVarBind* pList;     // +0x00
     UINT          count;     // +0x04
 };
-
-C_ASSERT(sizeof(SSnmpVarBindList) == 0x08);

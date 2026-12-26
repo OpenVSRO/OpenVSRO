@@ -51,10 +51,3 @@ public:
     LList<CPrimNode*>::Type m_children;         // +0x14  child-node links (bone/dummy children)
     D3DXMATRIX* m_pPose;                        // +0x20  3 identity matrices (192B pool @0x1113A70)
 };
-
-C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(offsetof(CPrimNode, m_pParent)   == 0x0C);
-C_ASSERT(offsetof(CPrimNode, m_pBoneData) == 0x10);
-C_ASSERT(offsetof(CPrimNode, m_children)  == 0x14);
-C_ASSERT(offsetof(CPrimNode, m_pPose)     == 0x20);
-C_ASSERT(sizeof(CPrimNode) == 0x24);

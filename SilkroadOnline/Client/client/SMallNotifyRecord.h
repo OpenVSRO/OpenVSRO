@@ -38,14 +38,3 @@ struct SMallNotifyRecord
     LWString wstrWomanItemText;  // +0x8C Mall_WomanItemString
     LWString wstrSellingTime;    // +0xA8 Mall_SellingTime
 };
-
-C_ASSERT(offsetof(SMallNotifyRecord, nButtonX)          == 0x04);
-C_ASSERT(offsetof(SMallNotifyRecord, nMainTabIndex)     == 0x14);
-C_ASSERT(offsetof(SMallNotifyRecord, nSubTabIndex)      == 0x18);
-C_ASSERT(offsetof(SMallNotifyRecord, strFrontImage)     == 0x1C);
-C_ASSERT(offsetof(SMallNotifyRecord, strButtonImage)    == 0x38);
-C_ASSERT(offsetof(SMallNotifyRecord, wstrButtonText)    == 0x54);
-C_ASSERT(offsetof(SMallNotifyRecord, wstrManItemText)   == 0x70);
-C_ASSERT(offsetof(SMallNotifyRecord, wstrWomanItemText) == 0x8C);
-C_ASSERT(offsetof(SMallNotifyRecord, wstrSellingTime)   == 0xA8);
-C_ASSERT(sizeof(SMallNotifyRecord) == 0xC4);

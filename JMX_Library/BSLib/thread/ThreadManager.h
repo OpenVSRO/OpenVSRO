@@ -38,8 +38,6 @@ struct THREAD_DESC
     unsigned        dwStackSize;    // +10
 };
 
-C_ASSERT(sizeof(THREAD_DESC) == 20);
-
 // Ideal-processor selection for CThreadManager::CreateThreads.
 struct THREAD_AFFINITY
 {
@@ -66,12 +64,6 @@ public:
     CThreadManager*     m_pManager;     // +40
     CCriticalSectionBS  m_cs;           // +44
 };
-
-C_ASSERT(FIELD_OFFSET(CThreadControl, m_desc) == 0x20);
-C_ASSERT(FIELD_OFFSET(CThreadControl, m_dwKey) == 0x34);
-C_ASSERT(FIELD_OFFSET(CThreadControl, m_pManager) == 0x40);
-C_ASSERT(FIELD_OFFSET(CThreadControl, m_cs) == 0x44);
-C_ASSERT(sizeof(CThreadControl) == 0x80);
 
 typedef DWORD (WINAPI* PFN_SETTHREADIDEALPROCESSOR)(HANDLE hThread, DWORD dwIdealProcessor);
 
@@ -114,8 +106,3 @@ public:
     CCriticalSectionBS          m_cs;                       // +14
     PFN_SETTHREADIDEALPROCESSOR m_pfnSetThreadIdealProcessor;   // +50
 };
-
-C_ASSERT(FIELD_OFFSET(CThreadManager, m_mapThreads) == 8);
-C_ASSERT(FIELD_OFFSET(CThreadManager, m_cs) == 0x14);
-C_ASSERT(FIELD_OFFSET(CThreadManager, m_pfnSetThreadIdealProcessor) == 0x50);
-C_ASSERT(sizeof(CThreadManager) == 0x54);

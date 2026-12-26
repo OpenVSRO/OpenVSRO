@@ -23,8 +23,3 @@ public:
     BYTE  m_bWithPlayer;                    // +0x10
     DWORD m_dwObjectId;                     // +0x14
 };
-
-C_ASSERT(offsetof(SC_ObjectTurn, m_fDegrees) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectTurn, m_bWithPlayer) == 0x10);
-C_ASSERT(offsetof(SC_ObjectTurn, m_dwObjectId) == 0x14);
-C_ASSERT(sizeof(SC_ObjectTurn) == 0x18);

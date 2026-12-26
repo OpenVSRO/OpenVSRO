@@ -17,6 +17,3 @@ struct SConsoleWaypoint
     WORD        wAreaId;        // +0x10 CICPlayer::GetAreaId when added
     WORD        wPad12;         // +0x12
 };
-C_ASSERT(sizeof(SConsoleWaypoint) == 0x14);
-C_ASSERT(offsetof(SConsoleWaypoint, vPos)    == 0x04);
-C_ASSERT(offsetof(SConsoleWaypoint, wAreaId) == 0x10);

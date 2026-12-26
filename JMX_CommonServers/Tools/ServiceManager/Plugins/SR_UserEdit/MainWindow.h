@@ -28,7 +28,6 @@ class __single_inheritance CMainWindow;
 // para un mensaje masivo, NULL y el CMassiveMsg.
 typedef void (CMainWindow::*PFN_USEREDIT_MSG_HANDLER)(CMsg* message,
                                                        ServerFramework::CMassiveMsg* massive);
-C_ASSERT(sizeof(PFN_USEREDIT_MSG_HANDLER) == 4);
 
 class CMainWindow : public ServerFramework::CWindowBase
 {

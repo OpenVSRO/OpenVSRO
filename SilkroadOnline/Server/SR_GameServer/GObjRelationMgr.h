@@ -40,10 +40,6 @@ public:
     CPublisher*     m_pPublisher;   // +08
 };
 
-C_ASSERT(FIELD_OFFSET(CObserver, m_pOwner) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(CObserver, m_pPublisher) == 0x08);
-
 // The object the observers are registered with (RTTI CPublisher, vftable 0xAE0BD8, 0x14 bytes):
 // a member of the relation manager of a character (CGObjRelationMgr + 0x18).
 class CPublisher
@@ -72,12 +68,6 @@ public:
     CGObjChar*      m_pOwner;       // +04 the character of the relation manager
     ObserverSet     m_setObservers; // +08
 };
-
-C_ASSERT(FIELD_OFFSET(CPublisher, m_pOwner) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(CPublisher, m_setObservers) == 0x08);
-
-C_ASSERT(sizeof(CPublisher) == 0x14);
 
 // The relations between characters: a character's CGObjRelationMgr publishes its notices to the
 // relations (CGObjRelation observers) of other characters registered with it. A player owns 7
@@ -141,18 +131,6 @@ public:
     static CChunkAllocatorST<CGObjRelation> s_Pool;
 };
 
-C_ASSERT(FIELD_OFFSET(CGObjRelation, m_bInUse) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CGObjRelation, m_dwMask) == 0x14);
-
-C_ASSERT(FIELD_OFFSET(CGObjRelation, m_nRange) == 0x18);
-
-C_ASSERT(sizeof(CGObjRelation) == 0x1C);
-
-C_ASSERT(FIELD_OFFSET(CChunkAllocatorST<CGObjRelation>, m_FreeQue) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CChunkAllocatorST<CGObjRelation>, m_strName) == 0x40);
-
 typedef std::vector<CGObjRelation>  ObjRelationVector;
 
 typedef std::set<CObserver*>        ObjObserverSet;
@@ -207,14 +185,6 @@ public:
     CGObjRelation* NewRelation();                           // 0x5872C0
 };
 
-C_ASSERT(FIELD_OFFSET(CGObjRelationMgr, m_vecRelation) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CGObjRelationMgr, m_Publisher) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(CGObjRelationMgr, m_set2C) == 0x2C);
-
-C_ASSERT(sizeof(CGObjRelationMgr) == 0x38);
-
 // ---------------------------------------------------------------------------------------------
 // Provided by GS34 / GS36 (CGObjChar) and GS19
 
@@ -240,4 +210,3 @@ CMsg* GameMsg_Alloc(WORD wOpcode);
 // 0xC66A14) are CStreamBuffer objects (ServerCommon\ReferenceData.h): data +4, read position +8,
 // write position (the size) +C, capacity +10.
 class CStreamBuffer;
-

@@ -28,7 +28,7 @@ namespace
         pChild->SetContentMargins(pNoMargins);
         // The default font (checked access: an empty table is a range failure, 0x4942B0).
         SNGFont* pFont = g_NGFontCharManager.m_fonts[0];
-        pChild->m_fontContextHandle = (DWORD)pFont;
+        pChild->m_fontContextHandle = (DWORD_PTR)pFont;
         pChild->m_font.SetFont(pFont);
         pChild->SetLayoutValue1(1);
         pChild->SetLayoutValue2(0);
@@ -77,9 +77,9 @@ void* CNIFMainFrame::GetClassMetadataAddress()
 }
 
 // slot 1 (0x4798F0): the dword at record+0x0C (0x115DFB4).
-int CNIFMainFrame::GetClassMetadataValue()
+INT_PTR CNIFMainFrame::GetClassMetadataValue()
 {
-    return (int)g_CNIFMainFrameRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFMainFrameRuntimeClass.pParent;
 }
 
 // slot 3 (0x4799B0)

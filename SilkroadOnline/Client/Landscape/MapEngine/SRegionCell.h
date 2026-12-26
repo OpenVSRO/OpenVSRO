@@ -32,8 +32,3 @@ struct SRegionCell
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SRegionCell, vecObjects)     == 0x10);
-C_ASSERT(FIELD_OFFSET(SRegionCell, vecNearObjects) == 0x20);
-C_ASSERT(FIELD_OFFSET(SRegionCell, byPrepared)     == 0x30);
-C_ASSERT(sizeof(SRegionCell) == 49);

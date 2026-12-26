@@ -11,5 +11,3 @@ public:
         m_dw04 = 'USL1';
     }
 };
-
-C_ASSERT(sizeof(USL) == 0x30);

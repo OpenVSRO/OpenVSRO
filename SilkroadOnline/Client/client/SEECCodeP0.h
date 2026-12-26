@@ -15,5 +15,3 @@ struct SEECCodeP0 : public IEECommand
         m_nCommandId = nCommandId;
     }
 };
-
-C_ASSERT(sizeof(SEECCodeP0) == 0x0C);

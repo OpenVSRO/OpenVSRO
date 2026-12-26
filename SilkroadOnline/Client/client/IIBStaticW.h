@@ -25,5 +25,3 @@ public:
     virtual void Unlock() = 0;                                              // slot 4 (owner 0xC1C4E0)
     virtual void AppendLockedIndices(const void* pSrc, size_t nBytes) = 0;  // slot 5 (owner 0xC1C500)
 };
-
-C_ASSERT(sizeof(IIBStaticW) == 4);

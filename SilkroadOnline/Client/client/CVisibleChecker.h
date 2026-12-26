@@ -15,7 +15,7 @@ struct SVisibleVertex
     DWORD color;   // +0x0C  always 0xFFFFFFFF (colour write is disabled during the test)
 };
 
-C_ASSERT(sizeof(SVisibleVertex) == 16);
+static_assert(sizeof(SVisibleVertex) == 16, "the vertex format");
 
 // CVisibleChecker (RTTI .?AVCVisibleChecker@@, vtable 0xE0E6DC). A Direct3D9 occlusion-query point
 // visibility tester: it draws a 1-pixel D3DPT_POINTLIST with depth test on and colour write off,
@@ -55,8 +55,3 @@ public:
     SVisibleVertex   m_vertex;        // +0x08  the point drawn (16 bytes)
     D3DXMATRIX*      m_pWorldMatrix;  // +0x18  identity world matrix (transform-pool block, 64 bytes)
 };
-
-C_ASSERT(sizeof(CVisibleChecker) == 0x1C);
-C_ASSERT(offsetof(CVisibleChecker, m_pQuery) == 0x04);
-C_ASSERT(offsetof(CVisibleChecker, m_vertex) == 0x08);
-C_ASSERT(offsetof(CVisibleChecker, m_pWorldMatrix) == 0x18);

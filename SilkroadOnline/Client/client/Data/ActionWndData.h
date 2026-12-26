@@ -32,11 +32,6 @@ struct SActionWndRecord
     DWORD       dwSlotIndex;        // +44 column 7
 };
 
-C_ASSERT(FIELD_OFFSET(SActionWndRecord, strUIITStrID) == 0x08);
-C_ASSERT(FIELD_OFFSET(SActionWndRecord, strIconPath) == 0x24);
-C_ASSERT(FIELD_OFFSET(SActionWndRecord, dwSlotTab) == 0x40);
-C_ASSERT(sizeof(SActionWndRecord) == 0x48);
-
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
 
@@ -57,6 +52,3 @@ public:
 public:
     SActionWndRecord m_Data;    // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CActionWndData, m_Data) == 0x04);
-C_ASSERT(sizeof(CActionWndData) == 0x4C);

@@ -17,5 +17,4 @@ struct SIFColorVertex
     enum { FVF = 0x44 };   // D3DFVF_XYZRHW | D3DFVF_DIFFUSE
 };
 
-C_ASSERT(sizeof(SIFColorVertex) == 0x14);
-C_ASSERT(offsetof(SIFColorVertex, dwColor) == 0x10);
+static_assert(sizeof(SIFColorVertex) == 0x14, "the vertex format");

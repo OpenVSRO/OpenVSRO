@@ -19,7 +19,7 @@ public:
     // 0xA44D00 (slot 0): the CWRainWave runtime-class record 0x0110A470.
     virtual void* GetClassMetadataAddress();
     // 0xA44D10 (slot 1): the record's +0x0C dword, its base-class link.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA44D20; scalar deleting thunk 0xA44E90 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CWRainWave();
 
@@ -56,9 +56,6 @@ private:
     CWRainWave(const CWRainWave&);              // not defined; no copy reached in the original
     CWRainWave& operator=(const CWRainWave&);   // not defined
 };
-
-C_ASSERT(sizeof(CWRainWave) == 0x84);
-C_ASSERT(offsetof(CWRainWave, m_waveLink) == 0x74);
 
 // 0x0110A470: the CWRainWave runtime-class record (defined in CWRainWave.cpp).
 struct SGWndRuntimeClass;

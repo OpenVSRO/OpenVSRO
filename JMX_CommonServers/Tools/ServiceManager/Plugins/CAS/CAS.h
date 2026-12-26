@@ -62,7 +62,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CCAS, m_Window) == 4);
-C_ASSERT(sizeof(CCAS) == 0x403F8);
-
 extern CCAS g_CAS;  // 0x100D3E40

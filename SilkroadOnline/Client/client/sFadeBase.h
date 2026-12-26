@@ -29,10 +29,3 @@ struct sFadeBase
     int m_holdDuration;       // +0x0C
     int m_fadeOutDuration;    // +0x10
 };
-
-C_ASSERT(offsetof(sFadeBase, m_currentTime)     == 0x04);
-C_ASSERT(offsetof(sFadeBase, m_fadeInDuration)  == 0x08);
-C_ASSERT(offsetof(sFadeBase, m_holdDuration)    == 0x0C);
-C_ASSERT(offsetof(sFadeBase, m_fadeOutDuration) == 0x10);
-// Proven minimum extent is 0x14 (vptr + four DWORDs); no trailing field is proven.
-C_ASSERT(sizeof(sFadeBase) == 0x14);

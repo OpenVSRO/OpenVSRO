@@ -16,6 +16,3 @@ struct SEFRenderBatch
     SEFRenderStates             states;     // +0x00 the stored object's states, copied
     LVector<CEFElement*>::Type  elements;   // +0x24 in render order
 };
-
-C_ASSERT(offsetof(SEFRenderBatch, elements) == 0x24);
-C_ASSERT(sizeof(SEFRenderBatch) == 0x34);

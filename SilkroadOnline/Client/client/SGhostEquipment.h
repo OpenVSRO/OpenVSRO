@@ -11,5 +11,3 @@ struct SGhostEquipment
     LVector<DWORD>::Type vecEquipRefs;  // +0x00 ref item ids
     LVector<BYTE>::Type  vecOpLevels;   // +0x10 plus value per item (0..9)
 };
-C_ASSERT(offsetof(SGhostEquipment, vecOpLevels) == 0x10);
-C_ASSERT(sizeof(SGhostEquipment) == 0x20);

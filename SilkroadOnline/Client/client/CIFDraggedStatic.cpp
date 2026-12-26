@@ -48,9 +48,9 @@ void* CIFDraggedStatic::GetClassMetadataAddress()
 }
 
 // slot 1 (0x634A90): the dword at record+0x0C (0xEE9524).
-int CIFDraggedStatic::GetClassMetadataValue()
+INT_PTR CIFDraggedStatic::GetClassMetadataValue()
 {
-    return (int)g_CIFDraggedStaticRuntimeClass.pParent;
+    return (INT_PTR)g_CIFDraggedStaticRuntimeClass.pParent;
 }
 
 // slot 17 (0x634A20)
@@ -66,7 +66,7 @@ int CIFDraggedStatic::SetVisible(unsigned char bVisible)
     if ( !bVisible )
         return nResult;
     RequestTailReorder();
-    return (int)SetCapture();
+    return SetCapture() != NULL;
 }
 
 // slot 52 (0x634A00)

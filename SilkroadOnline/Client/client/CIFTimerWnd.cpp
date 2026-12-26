@@ -22,7 +22,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\iftimerwnd.txt";
+    const char* const s_szCIFTimerWndLayout        = "resinfo\\iftimerwnd.txt";
     const char* const s_szDigitFormat   = "interface\\timer\\timer_%d.ddj";
     const char* const s_szGoFormat      = "interface\\gngwc\\go_0%d.ddj";
     const char* const s_szTickSound     = "prim\\snd\\ui\\countdown.wav";
@@ -103,9 +103,9 @@ void* CIFTimerWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5662D0): the dword at record+0x0C (0xEE7B2C).
-int CIFTimerWnd::GetClassMetadataValue()
+INT_PTR CIFTimerWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFTimerWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFTimerWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x566160)
@@ -142,7 +142,7 @@ void CIFTimerWnd::OnTimer(DWORD dwTimerId)
 // slot 10 (0x5664C0): CIFWnd's OnCreate is not called.
 char CIFTimerWnd::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFTimerWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     m_pMinuteTens = m_resource.FindValueByKey(CONTROL_MINUTE_TENS, true);

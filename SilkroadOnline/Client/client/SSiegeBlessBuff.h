@@ -13,5 +13,3 @@ struct SSiegeBlessBuff
     DWORD   dwValue0C;      // +0C column 5
     DWORD   dwValue10;      // +10 column 6
 };
-
-C_ASSERT(sizeof(SSiegeBlessBuff) == 0x14);

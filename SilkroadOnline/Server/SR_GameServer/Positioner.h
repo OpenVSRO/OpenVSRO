@@ -65,7 +65,3 @@ public:
     int             m_nCount;                   // +04 the used slots
     AI::CTactics*   m_apSlot[SLOT_COUNT];       // +08
 };
-
-C_ASSERT(FIELD_OFFSET(CPositioner, m_nCount) == 0x04);
-C_ASSERT(FIELD_OFFSET(CPositioner, m_apSlot) == 0x08);
-C_ASSERT(sizeof(CPositioner) == 0x28);

@@ -29,7 +29,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifextquickslot.txt";
+    const char* const s_szCIFExtQuickSlotLayout        = "resinfo\\ifextquickslot.txt";
     const char* const s_szOptionsPath   = "%s\\Setting\\SRExtQSOption.dat";
     const char* const s_szOptionSection = "Option";
     const char* const s_aszLayoutSection[] = { "Type1", "Type2", "Type3", "Type4" };
@@ -104,9 +104,9 @@ void* CIFExtQuickSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x65E930): the dword at record+0x0C (0xEE9A34).
-int CIFExtQuickSlot::GetClassMetadataValue()
+INT_PTR CIFExtQuickSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFExtQuickSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFExtQuickSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x65E860)
@@ -405,7 +405,7 @@ void CIFExtQuickSlot::SelectVerticalLayout()
 // slot 10 (0x65F720)
 char CIFExtQuickSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFExtQuickSlotLayout);
     m_pUnderMenuBar = g_pCGInterface->GetUnderMenuBar();
     LoadOptions();
     return 1;

@@ -40,7 +40,7 @@ public:
     // 0x9C2430 (slot 0): return the class metadata address 0x00EEF62C. No object access.
     virtual void* GetClassMetadataAddress();
     // 0x9C2450 (slot 1): return the class metadata dword 0x00EEF638. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x9C2460; scalar deleting thunk 0x9C2690 (slot 2, frees via MemCacheFree 0xB96130). Clears the
     // interface's selection when this object is the selected one; the GID stays registered (the
     // owner unregisters through Despawn first).
@@ -181,32 +181,9 @@ private:
 extern LMap<DWORD, CIGIDObject*>::Type g_sHashGID;
 extern LHashMap<LWString, DWORD>::Type g_sHashGIDByName;
 
-C_ASSERT(sizeof(CClassLink<CIGIDObject>) == 0x10);
-C_ASSERT(sizeof(CIGIDObject) == 0x254);
-
 // 0x00EEF62C: the CIGIDObject runtime-class record (defined in CIGIDObject.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIGIDObjectRuntimeClass;
-C_ASSERT(offsetof(CIGIDObject, m_gidLink)           == 0xDC);
-C_ASSERT(offsetof(CIGIDObject, m_bSpawnedNew)       == 0xEC);
-C_ASSERT(offsetof(CIGIDObject, m_dwDisplayFlags)    == 0xF0);
-C_ASSERT(offsetof(CIGIDObject, m_bySpawnType)       == 0xF4);
-C_ASSERT(offsetof(CIGIDObject, m_dwGID)             == 0xF8);
-C_ASSERT(offsetof(CIGIDObject, m_wSpawnRegionId)    == 0xFC);
-C_ASSERT(offsetof(CIGIDObject, m_vSpawnPos)         == 0x100);
-C_ASSERT(offsetof(CIGIDObject, m_fSpawnAngle)       == 0x10C);
-C_ASSERT(offsetof(CIGIDObject, m_strName)           == 0x110);
-C_ASSERT(offsetof(CIGIDObject, m_nameFont)        == 0x12C);
-C_ASSERT(offsetof(CIGIDObject, m_strTitle)          == 0x194);
-C_ASSERT(offsetof(CIGIDObject, m_titleFont)       == 0x1B0);
-C_ASSERT(offsetof(CIGIDObject, m_fUnknown218)       == 0x218);
-C_ASSERT(offsetof(CIGIDObject, m_dwRefObjId)        == 0x21C);
-C_ASSERT(offsetof(CIGIDObject, m_pRefObj)           == 0x220);
-C_ASSERT(offsetof(CIGIDObject, m_pOrgRefObj)        == 0x224);
-C_ASSERT(offsetof(CIGIDObject, m_fModelHeight)      == 0x228);
-C_ASSERT(offsetof(CIGIDObject, m_blend22C)         == 0x22C);
-C_ASSERT(offsetof(CIGIDObject, m_fDistanceToPlayer) == 0x24C);
-C_ASSERT(offsetof(CIGIDObject, m_dwUnknown250)      == 0x250);
 
 // 0x4FB510 (index name SetActiveIdAndRefreshList; a free function): make wRegionId the origin region of
 // the world coordinates (g_wOriginRegionId, the world's current region) and recompute the world

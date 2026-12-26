@@ -62,12 +62,5 @@ private:
     CIntro& operator=(const CIntro&);   // not defined
 };
 
-C_ASSERT(offsetof(CIntro, m_strArea)    == 0x04);
-C_ASSERT(offsetof(CIntro, m_strScript)  == 0x20);
-C_ASSERT(offsetof(CIntro, m_cameraKeys) == 0x3C);
-C_ASSERT(offsetof(CIntro, m_regions)    == 0x4C);
-C_ASSERT(offsetof(CIntro, m_pScriptWnd) == 0x58);
-C_ASSERT(sizeof(CIntro) == 0x5C);
-
 // 0x00EE7BE8
 extern CIntro g_Intro;

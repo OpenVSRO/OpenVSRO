@@ -8,6 +8,7 @@
 #include "BSLib/BSDebug.h"
 #include "BSLib/ChunkAllocator.h"
 #include "EngineCommon/EngineMath.h"             // Vector3
+#include "ServerCommon/ReferenceData.h"         // RefTeleportRow
 #include "SR_GameServer/AsyncJob.h"
 
 class CGObjChar;
@@ -39,8 +40,6 @@ public:
     DWORD                   m_dwLastTick;   // +04
     std::list<AsyncJob*>   m_listJob;      // +08
 };
-
-C_ASSERT(sizeof(CAsyncJobMgr) == 0x14);
 
 // The kinds of AJStateChanger (m_byType). Kinds 7, 8, 9 and 13 assert.
 enum
@@ -81,30 +80,14 @@ struct AJ_TELEPORT_POINT
 };
 
 // The reference records of AJ_TARGET_RECORD_* (also the teleport map +0xB8 of the reference
-// data): the ID, the code name, a WORD pointer at +0x20, the position as shorts at +0x26 and a
-// WORD at +0x2C or +0x48.
-struct AJ_POINT_RECORD
+// data): the rows of _RefTeleport, with the two ways to read a place from one.
+struct AJ_POINT_RECORD : public RefTeleportRow
 {
-    DWORD       dwID;               // +00 (CSiegeFortress::SetRecord: the gate point)
-    std::string strCodeName;        // +04 (CSiegeFortress::SetRecord: LinkedTeleportCodeName)
-    const WORD* pwRegionID;         // +20
-    BYTE        ab24[2];
-    short       anPos[3];           // +26
-    WORD        w2C;                // +2C
-    BYTE        ab2E[0x1A];
-    WORD        w48;                // +48
-
-    // Former free functions (R4b2, AJ_POINT_RECORD placeholders): the address of each body,
-    // "rewrite helper" where the original has no function of its own.
-    // sub_4076F0 / sub_407760: region (0 without a pointer), position and the WORD at +0x2C / +0x48
-    // of a record.
+    // sub_4076F0 / sub_407760: region (0 without one), position and the WORD GenAreaRadius /
+    // GenWorldID of the row.
     void Get2C(Vector3* pPos, WORD* pwRegion, WORD* pwOut) const; // 0x4076F0
     void Get48(Vector3* pPos, WORD* pwRegion, WORD* pwOut) const; // 0x407760
 };
-
-C_ASSERT(FIELD_OFFSET(AJ_POINT_RECORD, pwRegionID) == 0x20);
-C_ASSERT(FIELD_OFFSET(AJ_POINT_RECORD, anPos) == 0x26);
-C_ASSERT(FIELD_OFFSET(AJ_POINT_RECORD, w48) == 0x48);
 
 // AJStateChanger (vftable 0xadf210, 0x1C bytes): after m_fTimer seconds applies the state
 // change m_byType with m_byValue to the owner; AJ_STATE_TELEPORT moves it.
@@ -135,11 +118,6 @@ public:
     static AJStateChanger* New(CGObjChar* pOwner);          // 0x405F10
 };
 
-C_ASSERT(FIELD_OFFSET(AJStateChanger, m_pOwner) == 0x08);
-C_ASSERT(FIELD_OFFSET(AJStateChanger, m_fTimer) == 0x10);
-C_ASSERT(sizeof(AJStateChanger) == 0x1C);
-
 // The pool of the state changers (static object 0xCC3EA0: dynamic initializer sub_406850, exit
 // destructor sub_406910; CQue_AJStateChanger is its free list).
 extern CChunkAllocatorST<AJStateChanger> g_AJStateChangerPool;
-

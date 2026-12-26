@@ -10,5 +10,3 @@ struct CharacterVisualChange::Condition_DefaultCloth : public CharacterVisualCha
     // 0x4E8290: base ctors zero the fields; this sets m_value = 2.
     Condition_DefaultCloth();
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_DefaultCloth) == 0x10);

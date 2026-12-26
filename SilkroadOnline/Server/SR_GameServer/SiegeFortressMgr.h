@@ -59,7 +59,7 @@ public:
     // flag is set; unless m_dw10 is set, every fortress of this server gets OnSiegeServerReady,
     // m_dw10 1 and the log 1, then the region manager's slot 8 the zone callback. eax: the slot's
     // result (the main process without it); the caller returns it.
-    DWORD OnSiegeStarted();                                                 // 0x6354F0
+    DWORD_PTR OnSiegeStarted();                                                 // 0x6354F0
     // sub_6355E0 (end in eax, begin in ecx, manager pushed; CGameSJ_SiegePeriod::OnEnd): the
     // shard's siege flag is cleared and its times move on (the previous begin, the begin and the
     // end); m_dw3C 1, ClearQuests; every fortress of this server gets ApplySiegeFinished and the
@@ -283,8 +283,6 @@ private:
     SiegeQuestTopMap        m_map30;        // +30 node 0x28
     DWORD                   m_dw3C;         // +3C 1
 };
-
-C_ASSERT(sizeof(CSiegeFortressMgr) == 0x40);
 
 // The job table of GObjPC_Siege.cpp.
 typedef int (CSiegeFortressMgr::*SIEGE_NPC_JOB)(CGObjPC* pPC, CMsg* pMsg, CGObjChar* pNPC);

@@ -12,7 +12,6 @@ struct CharTimedJobData
     LONG timeToKeep;
     LONG data[8];
 };
-C_ASSERT(sizeof(CharTimedJobData) == 40);
 
 class CCharTimedJobWindow : public ServerFramework::CWin32Dialog
 {

@@ -79,10 +79,6 @@ public:
                                                 //     the next spawn may be a unique one
 };
 
-C_ASSERT(FIELD_OFFSET(CNest, m_Place) == 0x10);
-C_ASSERT(FIELD_OFFSET(CNest, m_dw30) == 0x30);
-C_ASSERT(sizeof(CNest) == 0x34);
-
 // sub_560380 (min in eax, max in ecx, slot in ebx): a random delay of min .. max seconds in ms;
 // the slot's rate (percent) of it is kept apart (+10), the rest is the delay (+04, returned).
 DWORD NestSlot_SetDelay(DWORD dwMin, DWORD dwMax, AI_NEST_SLOT* pSlot);

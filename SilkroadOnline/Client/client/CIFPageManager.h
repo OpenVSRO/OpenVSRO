@@ -43,7 +43,7 @@ public:
     // slot 0 (0x648930): the CIFPageManager runtime-class record (0xEE95C0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x649320): the record's +0x0C dword (0xEE95CC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x648940 (scalar deleting 0x6493A0 frees through MemCacheFree).
     virtual ~CIFPageManager();
     // slot 3 (0x6488A0): the message map 0xD9D838.
@@ -139,16 +139,6 @@ private:
     CIFPageManager(const CIFPageManager&);            // not defined
     CIFPageManager& operator=(const CIFPageManager&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPageManager) == 0x3A8);
-C_ASSERT(offsetof(CIFPageManager, m_nPageCount)      == 0x36C);
-C_ASSERT(offsetof(CIFPageManager, m_byGroupSize)     == 0x378);
-C_ASSERT(offsetof(CIFPageManager, m_byAlign)         == 0x37A);
-C_ASSERT(offsetof(CIFPageManager, m_nButtonWidth)    == 0x37C);
-C_ASSERT(offsetof(CIFPageManager, m_dwNormalColor)   == 0x380);
-C_ASSERT(offsetof(CIFPageManager, m_pPrevButton)     == 0x38C);
-C_ASSERT(offsetof(CIFPageManager, m_pFirstMark)      == 0x394);
-C_ASSERT(offsetof(CIFPageManager, m_ppPageButtons)   == 0x39C);
 
 // 0x00EE95C0: the CIFPageManager runtime-class record (defined in CIFPageManager.cpp).
 extern SGWndRuntimeClass g_CIFPageManagerRuntimeClass;

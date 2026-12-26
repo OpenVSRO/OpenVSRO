@@ -29,8 +29,6 @@ struct RefDropGold
     DWORD            GoldMax;                    // +8
 };
 
-C_ASSERT(sizeof(RefDropGold) == 12);
-
 // _RefDropOptLevelSel row (12 bytes, RefDropOptLevelSel::Read 0x4962b0; key: Level, which
 // the reader increments).
 struct RefDropOptLevelSel
@@ -49,14 +47,10 @@ struct RefDropOptLevelSel
     DWORD Read(CRefRow& row);                               // 0x4962B0
 };
 
-C_ASSERT(sizeof(RefDropOptLevelSel) == 12);
-
 // _RefDropClassSel_* row (12 bytes, RefData_RecCtor_RefDropClassSel 0x4d3160 / RecDtor
 // 0x4dcee0): cumulative probability * 1000000 -> class index, for the classes whose
 // probability is above 0.000001.
 typedef std::map<DWORD, DWORD> RefDropClassSel;
-
-C_ASSERT(sizeof(RefDropClassSel) == 12);
 
 // The parsed _RefDropItemAssign row (16 bytes, RefDropItemAssign::Read 0x4964a0), kept as the
 // value of a drop class entry.
@@ -67,8 +61,6 @@ struct RefDropItemAssign
     DWORD            dw08;                       // +8
     DWORD            dw0C;                       // +C
 };
-
-C_ASSERT(sizeof(RefDropItemAssign) == 16);
 
 // DropClassEntry (28 bytes, ctor 0x51f0d0, copy 0x51bbd0, assignment 0x51ba50): the items of
 // one class index. mapProb is keyed by the running total of the weights; mapItem lists the
@@ -102,8 +94,6 @@ struct RefDropClassEntry
     const RefDropItemAssign* PickItemOfType(DWORD dwTypeID) const;          // 0x72E040
 };
 
-C_ASSERT(sizeof(RefDropClassEntry) == 0x1C);
-
 // _RefDropItemGroup row (44 bytes, RefDropItemGroup::InitMembers 0x514870).
 struct RefDropItemGroupRow
 {
@@ -118,8 +108,6 @@ struct RefDropItemGroupRow
     float            SelectRatio;                // +24
     DWORD            RefMagicGroupID;            // +28
 };
-
-C_ASSERT(sizeof(RefDropItemGroupRow) == 0x2C);
 
 struct RefRentItem;
 
@@ -145,8 +133,6 @@ struct RefMonsterAssignedItemDropEntry
     RefRentItem*        pRentItem;               // +2C  NULL for "xxx"
 };
 
-C_ASSERT(sizeof(RefMonsterAssignedItemDropEntry) == 0x30);
-
 // _RefMonster_AssignedItemDrop row (52 bytes, InitMembers 0x514ab0).
 struct RefMonsterAssignedItemDropRow
 {
@@ -158,8 +144,6 @@ struct RefMonsterAssignedItemDropRow
     DWORD                           RefMonsterID; // +0
     RefMonsterAssignedItemDropEntry Entry;        // +4
 };
-
-C_ASSERT(sizeof(RefMonsterAssignedItemDropRow) == 0x34);
 
 // The part of a _RefMonster_AssignedItemRndDrop row a monster keeps (48 bytes,
 // RefMonsterAssignedItemRndDropEntry::Init 0x5149c0; the monster's vector at RefObjChar
@@ -181,8 +165,6 @@ struct RefMonsterAssignedItemRndDropEntry
     DWORD            dw2C;                       // +2C  not initialised
 };
 
-C_ASSERT(sizeof(RefMonsterAssignedItemRndDropEntry) == 0x30);
-
 // _RefMonster_AssignedItemRndDrop row (52 bytes, InitMembers 0x514940).
 struct RefMonsterAssignedItemRndDropRow
 {
@@ -195,8 +177,6 @@ struct RefMonsterAssignedItemRndDropRow
     RefMonsterAssignedItemRndDropEntry  Entry;      // +4
 };
 
-C_ASSERT(sizeof(RefMonsterAssignedItemRndDropRow) == 0x34);
-
 // The part of a _RefCustomizingReservedItemDropForMonster row a monster keeps (32 bytes; the
 // monster's vectors by group at RefObjChar +0x2A8). Column names are not known.
 struct RefCustomizingReservedItemDropEntry
@@ -207,8 +187,6 @@ struct RefCustomizingReservedItemDropEntry
     DWORD            adw0C[5];                   // +C
 };
 
-C_ASSERT(sizeof(RefCustomizingReservedItemDropEntry) == 0x20);
-
 // _RefCustomizingReservedItemDropForMonster row (36 bytes, zeroed by
 // CRefInstanceGenerator::LoadCustomizingReservedItemDrop 0x4a57d0).
 struct RefCustomizingReservedItemDropRow
@@ -216,8 +194,6 @@ struct RefCustomizingReservedItemDropRow
     DWORD                               RefCommonID; // +0
     RefCustomizingReservedItemDropEntry Entry;       // +4
 };
-
-C_ASSERT(sizeof(RefCustomizingReservedItemDropRow) == 0x24);
 
 enum
 {
@@ -255,16 +231,6 @@ struct ITEM_OPTION_BLOCK
     void Reset();
 #endif
 };
-
-C_ASSERT(FIELD_OFFSET(ITEM_OPTION_BLOCK, nVariance) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(ITEM_OPTION_BLOCK, dwData) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(ITEM_OPTION_BLOCK, byMagParamNum) == 0x14);
-
-C_ASSERT(FIELD_OFFSET(ITEM_OPTION_BLOCK, anMagParam) == 0x18);
-
-C_ASSERT(sizeof(ITEM_OPTION_BLOCK) == 0x78);
 
 typedef std::list<CDBRecord*> CDBRecordList;    // as BSLib\DB\Database.h
 

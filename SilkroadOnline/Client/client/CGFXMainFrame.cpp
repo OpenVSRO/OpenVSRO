@@ -39,7 +39,7 @@ DWORD CGFXMainFrame::s_dwSavedFocusWindowId = 0;    // 0x0110F99C
 
 namespace
 {
-    const char kSourceFile[] = ".\\gfxmainframe.cpp";
+    const char kCGFXMainFrameSourceFile[] = ".\\gfxmainframe.cpp";
 }
 
 // 0xBA5A50
@@ -149,9 +149,9 @@ void* CGFXMainFrame::GetClassMetadataAddress()
 }
 
 // slot 1 (0xBA5BD0): the dword at record+0x0C (0x0110F9AC).
-int CGFXMainFrame::GetClassMetadataValue()
+INT_PTR CGFXMainFrame::GetClassMetadataValue()
 {
-    return (int)g_CGFXMainFrameRuntimeClass.pParent;
+    return (INT_PTR)g_CGFXMainFrameRuntimeClass.pParent;
 }
 
 // slot 7 (0xBA4F00)
@@ -374,7 +374,7 @@ char CGFXMainFrame::ProcessInputEvents()
 // slot 14 (0xBA3C10)
 void CGFXMainFrame::AssertNotDrawing()
 {
-    if ( m_blDrawing && !BSAssertDialog(203, kSourceFile, "!m_blDrawing") )
+    if ( m_blDrawing && !BSAssertDialog(203, kCGFXMainFrameSourceFile, "!m_blDrawing") )
         __debugbreak();
 }
 
@@ -545,7 +545,7 @@ char CGFXMainFrame::CreateFontFace(int nHeight, short nPointSize, const char* ps
         m_fonts.push_back(pFont);
         return 1;
     }
-    if ( !BSAssertDialog(519, kSourceFile, "CreateFont(%s)", pszName) )
+    if ( !BSAssertDialog(519, kCGFXMainFrameSourceFile, "CreateFont(%s)", pszName) )
         __debugbreak();
     return 0;
 }
@@ -561,16 +561,16 @@ char CGFXMainFrame::AddTrackedFontResource(const char* pszPath)
         m_fontResources.push_back(resource);
         return 1;
     }
-    if ( !BSAssertDialog(507, kSourceFile, "AddFontResource(%s)", pszPath) )
+    if ( !BSAssertDialog(507, kCGFXMainFrameSourceFile, "AddFontResource(%s)", pszPath) )
         __debugbreak();
     return 0;
 }
 
 // 0xBA5460
-int CGFXMainFrame::GetFontHandle(UINT nIndex)
+INT_PTR CGFXMainFrame::GetFontHandle(UINT nIndex)
 {
     // The client passes the face record around as an int "font handle" (CTextBoard, CIFWnd, ...).
-    return reinterpret_cast<int>(m_fonts[nIndex]);
+    return reinterpret_cast<INT_PTR>(m_fonts[nIndex]);
 }
 
 // 0x835620

@@ -18,8 +18,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifgameoptionslot.txt";
-    const char* const s_szSectionCreate = "Create";
+    const char* const s_szCIFGameOptionSlotLayout        = "resinfo\\ifgameoptionslot.txt";
+    const char* const s_szCIFGameOptionSlotSectionCreate = "Create";
     const int         FONT_STATE_NORMAL   = 0;
     const int         FONT_STATE_DISABLED = 3;
 }
@@ -65,9 +65,9 @@ void* CIFGameOptionSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6ECE40): the dword at record+0x0C (0xEEAFC4).
-int CIFGameOptionSlot::GetClassMetadataValue()
+INT_PTR CIFGameOptionSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFGameOptionSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGameOptionSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x6ECBB0)
@@ -79,8 +79,8 @@ void* CIFGameOptionSlot::GetSharedDispatchMetadata()
 // slot 10 (0x6ED040)
 char CIFGameOptionSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFGameOptionSlotLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFGameOptionSlotSectionCreate), this);
     m_pLabel = m_resource.FindValueByKey(CONTROL_LABEL, true);
     m_pText  = m_resource.FindValueByKey(CONTROL_TEXT, true);
     m_pCheck = static_cast<CIFCheckBox*>(m_resource.FindValueByKey(CONTROL_CHECK, true));

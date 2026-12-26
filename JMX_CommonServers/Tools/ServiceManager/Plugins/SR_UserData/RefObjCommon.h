@@ -16,7 +16,6 @@ struct REF_TYPEID
     WORD    TID3        : 4;    // bits 7-10
     WORD    TID4        : 5;    // bits 11-15
 };
-C_ASSERT(sizeof(REF_TYPEID) == 2);
 
 // A _RefObjCommon row of ItemData / CharacterData (RTTI RefObjCommon, vftable 0x100A78C4, 1 slot:
 // Parse; 0x1A8 bytes, no virtual destructor). The fields are the columns of the text file in
@@ -92,18 +91,3 @@ public:
     std::string m_strAssocFile1_128;    // +170
     std::string m_strAssocFile2_128;    // +18C
 };
-
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_byService) == 0x4);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_wTypeID) == 0x6);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_dwID) == 0x8);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_strCodeName128) == 0xC);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_strObjName128) == 0x28);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_pOrgObj) == 0x60);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_strNameStrID128) == 0x64);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_dwDecayTime) == 0x9C);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_dwRarity) == 0xA4);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_dwPrice) == 0xB4);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_dwEventID) == 0x118);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_strAssocFileObj128) == 0x11C);
-C_ASSERT(FIELD_OFFSET(RefObjCommon, m_strAssocFile2_128) == 0x18C);
-C_ASSERT(sizeof(RefObjCommon) == 0x1A8);

@@ -39,7 +39,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\iftargetwindow.txt";
+    const char* const s_szCIFTargetWindowLayout = "resinfo\\iftargetwindow.txt";
 
     const char* const s_szIconAnimal = "interface\\targetwindow\\tw_gem_animal.ddj";
     const char* const s_szIconPlayer = "interface\\targetwindow\\tw_gem_player.ddj";
@@ -148,9 +148,9 @@ void* CIFTargetWindow::GetClassMetadataAddress()
 }
 
 // slot 1 (0x698C60): the dword at record+0x0C (0xEEA588).
-int CIFTargetWindow::GetClassMetadataValue()
+INT_PTR CIFTargetWindow::GetClassMetadataValue()
 {
-    return (int)g_CIFTargetWindowRuntimeClass.pParent;
+    return (INT_PTR)g_CIFTargetWindowRuntimeClass.pParent;
 }
 
 // slot 3 (0x698A50)
@@ -162,7 +162,7 @@ void* CIFTargetWindow::GetSharedDispatchMetadata()
 // slot 10 (0x699080)
 char CIFTargetWindow::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFTargetWindowLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pPlayerPage      = static_cast<CIFTargetWindowPlayer*>(m_resource.FindValueByKey(CONTROL_PLAYER, true));
     m_pJobPlayerPage   = static_cast<CIFTargetWindowJobPlayer*>(m_resource.FindValueByKey(CONTROL_JOB_PLAYER, true));

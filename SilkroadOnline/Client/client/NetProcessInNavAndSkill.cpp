@@ -44,7 +44,7 @@ BYTE g_bSkillActionReceived = 0;
 
 namespace
 {
-    const char  kSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NetProcessInNavAndSkill.cpp";
+    const char  kNetProcessInNavAndSkillSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NetProcessInNavAndSkill.cpp";
 
     const double kAngleUnits       = 65535.0;               // the 16-bit heading of the messages
     const double kDegreesPerCircle = 360.0;
@@ -186,7 +186,7 @@ void CNetProcessIn::OnObjectTurn(CMsgStreamBuffer* pMsg)
     if ( dwGID == g_pLocalMovementOwner->m_dwGID )
         return;
     const float fHeading = HeadingFromMessage(wAngle);
-    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 836));
+    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInNavAndSkillSourceFile, 836));
     CICharactor* pDisplay = pCharactor->GetDisplayCharacter();
     if ( !pDisplay->m_movement.bCorrecting )
         pDisplay->m_movement.TurnTowards(fHeading, 0);
@@ -202,7 +202,7 @@ void CNetProcessIn::OnObjectStop(CMsgStreamBuffer* pMsg)
     *pMsg >> dwGID;
     *pMsg >> wRegionId;
     pMsg->ReadBytes(&position, SSpawnPositionBlock::PACKET_SIZE);
-    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 855));
+    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInNavAndSkillSourceFile, 855));
     if ( pCharactor->m_bMovementFrozen )
         return;
     CICharactor* pDisplay = pCharactor->GetDisplayCharacter();
@@ -234,7 +234,7 @@ void CNetProcessIn::OnObjectMove(CMsgStreamBuffer* pMsg)
     *pMsg >> dwGID;
     dest.Read(pMsg, FALSE);
     *pMsg >> bHasSource;
-    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_MOVE));
+    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInNavAndSkillSourceFile, ASSERT_LINE_MOVE));
     if ( pCharactor->m_bMovementFrozen )
     {
         pMsg->m_nRead = pMsg->m_nWritten;       // the rest is skipped
@@ -316,7 +316,7 @@ void CNetProcessIn::OnUserNameFlags(CMsgStreamBuffer* pMsg)
     BYTE  byFlags = 0;
     *pMsg >> dwGID;
     *pMsg >> byFlags;
-    CICUser* pUser = static_cast<CICUser*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 957));
+    CICUser* pUser = static_cast<CICUser*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInNavAndSkillSourceFile, 957));
     pUser->ApplyHostileAndNameFlags(byFlags);
 }
 
@@ -329,7 +329,7 @@ void CNetProcessIn::OnObjectSpeed(CMsgStreamBuffer* pMsg)
     *pMsg >> dwGID;
     *pMsg >> fWalkSpeed;
     *pMsg >> fRunSpeed;
-    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 969));
+    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInNavAndSkillSourceFile, 969));
     SMovementCtl& movement = pCharactor->GetDisplayCharacter()->m_movement;
     movement.SetSpeed(0, fWalkSpeed, 0.0f, 0.0f);
     movement.SetSpeed(1, fRunSpeed, 0.0f, 0.0f);
@@ -342,7 +342,7 @@ void CNetProcessIn::OnObjectHwanSpeed(CMsgStreamBuffer* pMsg)
     float fHwanSpeed = 0.0f;
     *pMsg >> dwGID;
     *pMsg >> fHwanSpeed;
-    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 983));
+    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInNavAndSkillSourceFile, 983));
     const float fRatio = 100.0f / fHwanSpeed;
     pCharactor->GetDisplayCharacter()->m_fHwanSpeedRatio = fRatio;
 }
@@ -399,7 +399,7 @@ void CNetProcessIn::OnSkillEvent(CMsgStreamBuffer* pMsg)
         *pMsg >> dwGID;
         *pMsg >> byCount;
         CICharactor* pCharactor = static_cast<CICharactor*>(
-            CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_SKILL_HEALTH));
+            CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInNavAndSkillSourceFile, ASSERT_LINE_SKILL_HEALTH));
         for ( int nLeft = byCount; nLeft > 0; --nLeft )
         {
             DWORD dwDelta = 0;
@@ -466,7 +466,7 @@ void CNetProcessIn::OnSkillEvent(CMsgStreamBuffer* pMsg)
         *pMsg >> dwGID;
         *pMsg >> wDelta;
         CICharactor* pCharactor = static_cast<CICharactor*>(
-            CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_BLOOD_EXPLOSION));
+            CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInNavAndSkillSourceFile, ASSERT_LINE_BLOOD_EXPLOSION));
         AttachHandleToActorActions(pCharactor, pCharactor->m_dwUnknown450, wDelta);
         CIDecoSkill* pDeco = CIDecoSkill::CreateObject();
         DWORD dwEffectId = ResolveNameToId(L"SKILL_EU_WARLOCK_BLOODA_EXPLOSION_A", NULL);
@@ -649,8 +649,8 @@ void CNetProcessIn::OnSkillCast(CMsgStreamBuffer* pMsg)
                 g_pCGInterface->OnTargetChanged(0);
             g_pCGInterface->TurnCameraToTarget(dwTargetGID);
             CICharactor* pTarget = static_cast<CICharactor*>(
-                CIGIDObject::GetGidObjectChecked(dwTargetGID, kSourceFile, ASSERT_LINE_CAST_TARGET));
-            if ( !pTarget && !BSAssertDialog(ASSERT_LINE_CAST_TARGET + 1, kSourceFile, "pSendChar") )
+                CIGIDObject::GetGidObjectChecked(dwTargetGID, kNetProcessInNavAndSkillSourceFile, ASSERT_LINE_CAST_TARGET));
+            if ( !pTarget && !BSAssertDialog(ASSERT_LINE_CAST_TARGET + 1, kNetProcessInNavAndSkillSourceFile, "pSendChar") )
                 __debugbreak();
             CIDecoSkill* pDeco = CIDecoSkill::CreateObject();
             pDeco->StartSkillActionById(0, pTarget, EFFECT_SKILL_EXECUTE, 0, 0, 0);
@@ -675,8 +675,8 @@ void CNetProcessIn::OnSkillCast(CMsgStreamBuffer* pMsg)
 
     // The cast of the caster.
     CICharactor* pCaster = static_cast<CICharactor*>(
-        CIGIDObject::GetGidObjectChecked(dwCasterGID, kSourceFile, ASSERT_LINE_CAST_CASTER));
-    if ( !pCaster && !BSAssertDialog(ASSERT_LINE_CAST_CASTER + 1, kSourceFile, "pChar") )
+        CIGIDObject::GetGidObjectChecked(dwCasterGID, kNetProcessInNavAndSkillSourceFile, ASSERT_LINE_CAST_CASTER));
+    if ( !pCaster && !BSAssertDialog(ASSERT_LINE_CAST_CASTER + 1, kNetProcessInNavAndSkillSourceFile, "pChar") )
         __debugbreak();
     CIDecoSkill* pDeco = CIDecoSkill::CreateObject();
     pDeco->StartSkillActionById(dwToken, pCaster, dwSkillId, 0, dwToken == 0, bCastKindOne);
@@ -745,8 +745,8 @@ void CNetProcessIn::OnSkillActionResult(CMsgStreamBuffer* pMsg)
     *pMsg >> dwCasterGID;
     *pMsg >> dwToken;
     CICharactor* pCaster = static_cast<CICharactor*>(
-        CIGIDObject::GetGidObjectChecked(dwCasterGID, kSourceFile, ASSERT_LINE_RESULT_CASTER));
-    if ( !pCaster && !BSAssertDialog(ASSERT_LINE_RESULT_CASTER + 1, kSourceFile, "pChar") )
+        CIGIDObject::GetGidObjectChecked(dwCasterGID, kNetProcessInNavAndSkillSourceFile, ASSERT_LINE_RESULT_CASTER));
+    if ( !pCaster && !BSAssertDialog(ASSERT_LINE_RESULT_CASTER + 1, kNetProcessInNavAndSkillSourceFile, "pChar") )
         __debugbreak();
 
     if ( wActionResult == ACTION_RESULT_BEGIN || wActionResult == ACTION_RESULT_CHAIN )
@@ -798,10 +798,10 @@ void CNetProcessIn::OnSkillActionResult(CMsgStreamBuffer* pMsg)
             }
         }
     }
-    else if ( !BSAssertDialog(ASSERT_LINE_RESULT_KIND, kSourceFile, "wResult(%d,%d)", wActionResult, dwSkillId) )
+    else if ( !BSAssertDialog(ASSERT_LINE_RESULT_KIND, kNetProcessInNavAndSkillSourceFile, "wResult(%d,%d)", wActionResult, dwSkillId) )
     {
         __debugbreak();
     }
-    if ( pMsg->m_nWritten != pMsg->m_nRead && !BSAssertDialog(ASSERT_LINE_RESULT_LEFT, kSourceFile, "0") )
+    if ( pMsg->m_nWritten != pMsg->m_nRead && !BSAssertDialog(ASSERT_LINE_RESULT_LEFT, kNetProcessInNavAndSkillSourceFile, "0") )
         __debugbreak();
 }

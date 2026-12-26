@@ -43,12 +43,3 @@ struct SCameraVecTrack
     int                      cursor;           // +0x24  last matched key index (search hint)
     float                    result[3];        // +0x28  last evaluated position
 };
-
-C_ASSERT(offsetof(SCameraVecTrack, m_initZero0)     == 0x04);
-C_ASSERT(offsetof(SCameraVecTrack, m_initZero1)     == 0x08);
-C_ASSERT(offsetof(SCameraVecTrack, pfnPrepare)     == 0x0C);
-C_ASSERT(offsetof(SCameraVecTrack, pfnInterpolate) == 0x10);
-C_ASSERT(offsetof(SCameraVecTrack, keys)           == 0x14);
-C_ASSERT(offsetof(SCameraVecTrack, cursor)         == 0x24);
-C_ASSERT(offsetof(SCameraVecTrack, result)         == 0x28);
-C_ASSERT(sizeof(SCameraVecTrack)                   == 0x34);

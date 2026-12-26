@@ -17,7 +17,7 @@
     <ClCompile Include="..\JMX_Library\BSNet\NetEngine.cpp" />
     <ClCompile Include="..\JMX_Library\BSNet\NetEngineGlobals.cpp" />
     <ClCompile Include="..\JMX_Library\BSNet\NetEngineLog.cpp" />
-    <ClCompile Include="..\JMX_Library\BSNet\PeerProcess.cpp" />
+    <ClCompile Include="..\JMX_Library\BSNet\NetSocket.cpp" />
     <ClCompile Include="..\JMX_Library\BSNet\Proactor.cpp" />
     <ClCompile Include="..\JMX_Library\BSNet\Session.cpp" />
     <ClCompile Include="..\JMX_Library\BSNet\SessionTable.cpp" />
@@ -44,7 +44,7 @@
     <ClInclude Include="..\JMX_Library\BSNet\MsgPool.h" />
     <ClInclude Include="..\JMX_Library\BSNet\NetEngine.h" />
     <ClInclude Include="..\JMX_Library\BSNet\NetEngineLog.h" />
-    <ClInclude Include="..\JMX_Library\BSNet\PeerProcess.h" />
+    <ClInclude Include="..\JMX_Library\BSNet\NetSocket.h" />
     <ClInclude Include="..\JMX_Library\BSNet\Proactor.h" />
     <ClInclude Include="..\JMX_Library\BSNet\QueMT.h" />
     <ClInclude Include="..\JMX_Library\BSNet\ScheduledCallbacker.h" />

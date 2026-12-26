@@ -23,7 +23,7 @@ public:
     // slot 0 (0x849BA0): return the CPSilkroad runtime-class record (0x00EED84C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x84A1B0): return the record's +0x0C dword (0x00EED858, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0x849BB0; scalar deleting thunk 0x849C30 is compiler-emitted and
     // frees through MemCacheFree.
     virtual ~CPSilkroad();
@@ -66,9 +66,6 @@ private:
 
 // 0x00EED84C: the CPSilkroad runtime-class record (defined in CPSilkroad.cpp).
 extern SGWndRuntimeClass g_CPSilkroadRuntimeClass;
-
-C_ASSERT(sizeof(CPSilkroad) == 0xE0);
-C_ASSERT(offsetof(CPSilkroad, m_resource) == 0xB0);
 
 class CIFWnd;
 

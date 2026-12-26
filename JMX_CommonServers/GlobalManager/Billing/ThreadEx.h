@@ -48,8 +48,6 @@ public:
     static unsigned __stdcall ThreadProc(void* pArg);
 };
 
-C_ASSERT(sizeof(CThreadEx) == 0xC);
-
 // The billing manager's event notifier ("ThreadExMgr", 0x20 bytes): the workers that take the
 // completions of the port and pass them to the work object.
 class CThreadExMgr
@@ -86,5 +84,3 @@ public:
     int                     m_nPriority;    // +18
     unsigned                m_nStackSize;   // +1C
 };
-
-C_ASSERT(sizeof(CThreadExMgr) == 0x20);

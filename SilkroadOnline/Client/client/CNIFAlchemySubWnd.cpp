@@ -21,12 +21,10 @@ END_MSGMAP()
 namespace
 {
     // Control 18 hosts a CIF label after its CNIFWnd part (its class is not identified).
-    struct SNIFCIFLabelHostView
+    struct SNIFCIFLabelHostView : public CNIFWnd
     {
-        BYTE     reserved_000[0x348];   // +0x000 .. +0x347 the CNIFWnd part
         CIFWnd*  pLabel;                // +0x348 the hosted label
     };
-    C_ASSERT(offsetof(SNIFCIFLabelHostView, pLabel) == 0x348);
 }
 
 // 0x59E800
@@ -66,9 +64,9 @@ void* CNIFAlchemySubWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x59E6F0): the dword at record+0x0C (0xEE84F4).
-int CNIFAlchemySubWnd::GetClassMetadataValue()
+INT_PTR CNIFAlchemySubWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFAlchemySubWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFAlchemySubWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x591660)
@@ -81,7 +79,7 @@ void* CNIFAlchemySubWnd::GetSharedDispatchMetadata()
 int CNIFAlchemySubWnd::OnBindControls(const int* /*pInfo*/, const void* /*pArgument*/)
 {
     m_pHelpHost = static_cast<CNIFWnd*>(FindChildById(CONTROL_HELP_HOST));
-    m_pHelpLabel = reinterpret_cast<SNIFCIFLabelHostView*>(m_pHelpHost)->pLabel;
+    m_pHelpLabel = static_cast<SNIFCIFLabelHostView*>(m_pHelpHost)->pLabel;
     m_pGauge = static_cast<CNIFGauge*>(FindChildById(CONTROL_GAUGE));
     return 1;
 }

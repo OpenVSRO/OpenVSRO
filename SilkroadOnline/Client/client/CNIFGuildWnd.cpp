@@ -79,12 +79,7 @@ extern SGWndRuntimeClass g_CIFGuildPointUpRuntimeClass;        // 0x00EEB388 CIF
 
 namespace
 {
-    const char s_szSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFGuildWnd.cpp";
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
+    const char s_szCNIFGuildWndSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFGuildWnd.cpp";
 
     // 0xD92388: the member cap of each guild level (1..5); index 0 is never used (the original's
     // table starts one dword earlier, on 0xCECECECE padding).
@@ -226,9 +221,9 @@ void* CNIFGuildWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5B57B0): the dword at record+0x0C (0xEE875C).
-int CNIFGuildWnd::GetClassMetadataValue()
+INT_PTR CNIFGuildWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFGuildWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFGuildWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x5B3B50)
@@ -753,7 +748,7 @@ void CNIFGuildWnd::OnGuildUpdate(CMsgStreamBuffer* pMsg)
     if ( !pGuild->by04 )
     {
         // "updating the guild data without being in a guild"
-        if ( !BSAssertDialog(426, s_szSourceFile, "\xB1\xE6\xB5\xE5\xB5\xB5 \xB0\xA1\xC0\xD4 \xBE\xC8\xC7\xCF\xB0\xED "
+        if ( !BSAssertDialog(426, s_szCNIFGuildWndSourceFile, "\xB1\xE6\xB5\xE5\xB5\xB5 \xB0\xA1\xC0\xD4 \xBE\xC8\xC7\xCF\xB0\xED "
                              "\xB1\xE6\xB5\xE5\xB5\xA5\xC0\xCC\xC5\xCD\xB8\xA6 \xBE\xF7\xB5\xA5\xC0\xCC\xC6\xAE "
                              "\xC7\xD1\xB4\xD9.") )
             __debugbreak();
@@ -1110,7 +1105,7 @@ void CNIFGuildWnd::RefreshGuildPanels()
 void CNIFGuildWnd::OnMemberUpdate(DWORD dwMemberId, BYTE byFlags, CMsgStreamBuffer* pMsg)
 {
     SGuildMember* pMember = g_charDependentData.FindGuildMember(dwMemberId);
-    if ( !pMember && !BSAssertDialog(742, s_szSourceFile, "Illigal Guild Member : %d", dwMemberId) )
+    if ( !pMember && !BSAssertDialog(742, s_szCNIFGuildWndSourceFile, "Illigal Guild Member : %d", dwMemberId) )
         __debugbreak();
 
     bool bRebuild = false;   // the member list is read again

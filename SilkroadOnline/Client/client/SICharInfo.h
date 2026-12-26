@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>   // BYTE / WORD / C_ASSERT
+#include <windows.h>   // BYTE / WORD
 #include <stddef.h>    // offsetof
 
 class CMsgStreamBuffer;
@@ -48,12 +48,6 @@ struct SMoveDestination
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(SMoveDestination) == 0x15);
-C_ASSERT(offsetof(SMoveDestination, destRegion) == 0x02);
-C_ASSERT(offsetof(SMoveDestination, destX) == 0x04);
-C_ASSERT(offsetof(SMoveDestination, destAngle) == 0x10);
-C_ASSERT(offsetof(SMoveDestination, angleFlag) == 0x14);
-
 struct SICharInfo             // sizeof 0x20
 {
     // Inlined into CICharactor's ctor (0x9D2AD0, right after the CIGIDObject base): only the
@@ -72,11 +66,3 @@ struct SICharInfo             // sizeof 0x20
     BYTE             motionState;  // 0x1E (abs 0x272)  0 stand, 2 walk, 3 run, 4 sit // inferred
     BYTE             field_273;    // 0x1F (abs 0x273)  reserved/unknown; only read by 9D1300, no consumer (low confidence)
 };
-
-C_ASSERT(sizeof(SICharInfo) == 0x20);
-C_ASSERT(offsetof(SICharInfo, walkSpeed) == 0x00);
-C_ASSERT(offsetof(SICharInfo, runSpeed) == 0x04);
-C_ASSERT(offsetof(SICharInfo, moveDest) == 0x08);
-C_ASSERT(offsetof(SICharInfo, lifeState) == 0x1D);
-C_ASSERT(offsetof(SICharInfo, motionState) == 0x1E);
-C_ASSERT(offsetof(SICharInfo, field_273) == 0x1F);

@@ -1,0 +1,116 @@
+# The build configurations of docs/MODERNIZE.md, with the tests that need no database: on every
+# push to the branch modernize and on demand. Nothing is published (build.yml does that, for
+# master).
+#
+#   build          every program, with the tests and the game math
+#   noui           the servers without any window code
+#   includes       every source on its own, without precompiled headers: shows a missing #include
+#   packets        the packet types and structures are the committed ones (tests/expected)
+#
+# Starting the servers needs databases and the game data, which are not in the repository:
+# tests/run_servers.py does that on a machine that has them (docs/MODERNIZE.md).
+name: Modernize
+
+on:
+  push:
+    branches: [modernize]
+  workflow_dispatch:
+
+concurrency:
+  group: modernize-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  toolchain:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - id: ninja
+        uses: actions/cache@v4
+        with:
+          path: toolchain/ninja
+          key: ninja-${{ hashFiles('toolchain/fetch_ninja.ps1') }}
+      - name: Fetch Ninja (pinned)
+        if: steps.ninja.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File toolchain/fetch_ninja.ps1
+
+  build:
+    needs: toolchain
+    runs-on: windows-2025
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - config: build
+            out: build
+            targets: servers gameserver gfxfilemanager client launcher replacer smc_all
+            tests: tests gamemath
+          - config: noui
+            options: NO_UI=1
+            out: build/noui
+            targets: servers gameserver gfxfilemanager
+          - config: includes
+            options: PCH=0 UNITY=0
+            out: build
+            targets: servers gameserver gfxfilemanager client launcher replacer smc_all
+    name: ${{ matrix.config }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: toolchain/ninja
+          key: ninja-${{ hashFiles('toolchain/fetch_ninja.ps1') }}
+          fail-on-cache-miss: true
+      - name: Fetch D3DX for the client (pinned)
+        if: matrix.config != 'noui'
+        run: python -I toolchain\fetch_d3dx.py
+      - name: Build
+        shell: cmd
+        run: build.cmd ${{ matrix.options }} ${{ matrix.targets }}
+      - name: Tests
+        if: matrix.tests
+        shell: cmd
+        run: build.cmd ${{ matrix.options }} ${{ matrix.tests }}
+      - name: No window code
+        if: matrix.config == 'noui'
+        shell: cmd
+        run: python -I tools\check_imports.py ${{ matrix.out }}/bin
+      # (to compare with a local build: tools/compare_math.py)
+      - if: matrix.tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: math
+          path: ${{ matrix.out }}/tests/GameMath.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.config }}
+          path: |
+            ${{ matrix.out }}/bin/*.exe
+            ${{ matrix.out }}/bin/*.dll
+          if-no-files-found: error
+
+  packets:
+    needs: toolchain
+    runs-on: windows-2025
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: toolchain/ninja
+          key: ninja-${{ hashFiles('toolchain/fetch_ninja.ps1') }}
+          fail-on-cache-miss: true
+      - name: Fetch D3DX for the client (pinned)
+        run: python -I toolchain\fetch_d3dx.py
+      - name: Packet types and structures
+        shell: cmd
+        run: |
+          call build.cmd WIRE_CHECK=1 servers gameserver smc_all launcher replacer gfxfilemanager client || exit /b 1
+          python -I tools\check_packets.py || exit /b 1
+          python -I tools\check_layouts.py

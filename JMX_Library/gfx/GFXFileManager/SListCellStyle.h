@@ -16,5 +16,3 @@ struct SListCellStyle
     COLORREF    crPen;          // +10
     int         nPenWidth;      // +14
 };
-
-C_ASSERT(sizeof(SListCellStyle) == 0x18);

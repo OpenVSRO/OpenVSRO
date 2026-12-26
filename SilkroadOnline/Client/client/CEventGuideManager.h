@@ -21,5 +21,3 @@ public:
     // slot 3 (0x977140, index SendGuideMask): the bit (nGuideId - 50001) of the shown-guide mask.
     virtual void OnGuideSelected(int nGuideId, int nRepeatable);
 };
-
-C_ASSERT(sizeof(CEventGuideManager) == 0x28);

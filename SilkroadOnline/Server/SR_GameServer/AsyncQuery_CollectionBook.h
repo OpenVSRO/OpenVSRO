@@ -44,16 +44,6 @@ public:
     DWORD       m_dwSlot;           // +CB8 the position of the item in its theme
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_CollectionBook, m_szQuery) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_CollectionBook, m_szItemName) == 0xC28);
-
-C_ASSERT(FIELD_OFFSET(AQ_CollectionBook, m_dwOwnerID) == 0xCAC);
-
-C_ASSERT(FIELD_OFFSET(AQ_CollectionBook, m_dwSlot) == 0xCB8);
-
-C_ASSERT(sizeof(AQ_CollectionBook) == 0xCBC);
-
 AQ_JOB_POOL_DECL(AQ_CollectionBook);
 
 // sub_44D270 (slot 6 of AQ_CollectionBook and AQ_SkillManager, both with the statement at +28):

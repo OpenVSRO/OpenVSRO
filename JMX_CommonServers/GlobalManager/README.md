@@ -48,11 +48,8 @@ time reset. A failing step ends the start-up with false.
 ## January 2011 framework
 
 `GlobalManager.exe` was built on 2011-01-24, on the 2011 JMX_Library / JMX_ServerFramework of
-AgentServer with a few older blocks in the BSLib database layer. The differences are in the
-shared sources under `#ifdef JMX_FRAMEWORK_2011` and `JMX_FRAMEWORK_2011_01` (see
-`JMX_ServerFramework\FRAMEWORK_2011.md`, "January 2011 (GlobalManager)"); the libraries are built a
-third time with `GLOBAL_DEFS` into `build\lib\global` (`GLOBAL_LIBS`), and everything of this
-folder is compiled with the same defines. `build.cmd global` builds
+AgentServer with a few older blocks in the BSLib database layer. Every server here now uses one
+framework, see `JMX_ServerFramework\FRAMEWORK.md`. `build.cmd global` builds
 `build\bin\GlobalManager.exe` (GUI subsystem; ADVAPI32, GDI32, KERNEL32, ODBC32, USER32, WS2_32,
 iphlpapi and ole32 like the original).
 

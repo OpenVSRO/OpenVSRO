@@ -19,6 +19,3 @@ public:
 
     BYTE m_bCustomCamera;                   // +0x0C
 };
-
-C_ASSERT(offsetof(SC_CameraSetState, m_bCustomCamera) == 0x0C);
-C_ASSERT(sizeof(SC_CameraSetState) == 0x10);

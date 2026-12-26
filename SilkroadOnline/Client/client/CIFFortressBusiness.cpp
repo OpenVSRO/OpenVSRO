@@ -21,7 +21,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout          = "resinfo\\iffortressbusiness.txt";
+    const char* const s_szCIFFortressBusinessLayout          = "resinfo\\iffortressbusiness.txt";
     const char* const s_szAppliedPicture  = "interface\\guild\\gil_application_on.ddj";
     const char* const s_szNoApplyPicture  = "interface\\guild\\gil_application_off.ddj";
     // The weekday names by SYSTEMTIME::wDayOfWeek (0 = Sunday).
@@ -72,9 +72,9 @@ void* CIFFortressBusiness::GetClassMetadataAddress()
 }
 
 // slot 1 (0x755480): the dword at record+0x0C (0xEEBB04).
-int CIFFortressBusiness::GetClassMetadataValue()
+INT_PTR CIFFortressBusiness::GetClassMetadataValue()
 {
-    return (int)g_CIFFortressBusinessRuntimeClass.pParent;
+    return (INT_PTR)g_CIFFortressBusinessRuntimeClass.pParent;
 }
 
 // slot 3 (0x754CF0)
@@ -87,7 +87,7 @@ void* CIFFortressBusiness::GetSharedDispatchMetadata()
 char CIFFortressBusiness::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFFortressBusinessLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

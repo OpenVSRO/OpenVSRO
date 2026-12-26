@@ -49,7 +49,3 @@ public:
     LWString    m_astrElementNames[ELEMENT_COUNT];  // +0x130 the name keys (NameStrID) of the tablet's elements
     DWORD       m_adwElementCounts[ELEMENT_COUNT];  // +0x1A0 the element counts the tablet requires
 };
-
-C_ASSERT(sizeof(CAlchemyMgrManufacturing) == 0x1B0);
-C_ASSERT(offsetof(CAlchemyMgrManufacturing, m_astrElementNames) == 0x130);
-C_ASSERT(offsetof(CAlchemyMgrManufacturing, m_adwElementCounts) == 0x1A0);

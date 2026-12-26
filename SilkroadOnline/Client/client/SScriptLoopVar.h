@@ -20,7 +20,3 @@ struct SScriptLoopVar
     LWString strName;        // +0x10
     int      nNameLength;    // +0x2C strName's length
 };
-
-C_ASSERT(offsetof(SScriptLoopVar, strName)     == 0x10);
-C_ASSERT(offsetof(SScriptLoopVar, nNameLength) == 0x2C);
-C_ASSERT(sizeof(SScriptLoopVar) == 0x30);

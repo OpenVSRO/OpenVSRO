@@ -36,8 +36,8 @@ public:
     // vf08 (0x412f10): the reply is freed. True.
     virtual bool OnFail();                                      // 8
 
-    int OnModuleRow(DWORD dwQuery, DWORD dwUnused);             // sub_412F20
-    int OnFileRow(DWORD dwQuery, DWORD dwUnused);               // sub_412F90
+    int OnModuleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);             // sub_412F20
+    int OnFileRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);               // sub_412F90
 
 public:
     DWORD               m_dwSessionID;  // +20
@@ -49,10 +49,6 @@ public:
     static COverlapJob_ModuleVersionData* Alloc();
     void Setup(CTask* pTask, DWORD dwSessionID);
 };
-
-C_ASSERT(FIELD_OFFSET(COverlapJob_ModuleVersionData, m_Module) == 0x28);
-C_ASSERT(FIELD_OFFSET(COverlapJob_ModuleVersionData, m_File) == 0x174);
-C_ASSERT(sizeof(COverlapJob_ModuleVersionData) == 0x39C);
 
 // COverlapJob_SM_ModuleVersion (0x174 bytes): 0x7003, the valid module versions (0xB003).
 class COverlapJob_SM_ModuleVersion : public ServerFramework::COverlapJob_Local
@@ -66,7 +62,7 @@ public:
     // vf08 (0x424f60): a new reply {2}.
     virtual bool OnFail();                                      // 8
 
-    int OnModuleRow(DWORD dwQuery, DWORD dwUnused);             // sub_424FB0
+    int OnModuleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);             // sub_424FB0
 
 public:
     CMassiveMsg*        m_pReply;       // +20
@@ -77,8 +73,6 @@ public:
     static COverlapJob_SM_ModuleVersion* Alloc();
     void Setup(CTask* pTask, DWORD dwSessionID);
 };
-
-C_ASSERT(sizeof(COverlapJob_SM_ModuleVersion) == 0x174);
 
 // COverlapJob_SM_ModuleVersionFile (0x250 bytes): 0x7004, the valid files of a module
 // (0xB004).
@@ -91,7 +85,7 @@ public:
     virtual bool OnComplete();                                  // 7  (0x4251b0)
     virtual bool OnFail();                                      // 8  (0x4251d0) {2}
 
-    int OnFileRow(DWORD dwQuery, DWORD dwUnused);               // sub_425220
+    int OnFileRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);               // sub_425220
 
 public:
     CMassiveMsg*        m_pReply;       // +20
@@ -104,9 +98,6 @@ public:
     static COverlapJob_SM_ModuleVersionFile* Alloc();
     void Setup(CTask* pTask, DWORD dwSessionID, BYTE byModuleID, BYTE byParam);
 };
-
-C_ASSERT(FIELD_OFFSET(COverlapJob_SM_ModuleVersionFile, m_byModuleID) == 0x24E);
-C_ASSERT(sizeof(COverlapJob_SM_ModuleVersionFile) == 0x250);
 
 // COverlapJob_RecordPatchData (0x2C bytes): an uploaded patch to _ModuleVersionFile and
 // _ModuleVersion (old rows invalidated); progress 0x3101 {2, 2, percent} and the result 0x3102
@@ -136,8 +127,6 @@ public:
                DWORD dwSessionID);
 };
 
-C_ASSERT(sizeof(COverlapJob_RecordPatchData) == 0x2C);
-
 // COverlapJob_RefreshSecurityData_n_SendToSM (0x24 bytes): reloads the security descriptions
 // and the privileged addresses, then sends them (0x3306) to the SMC.
 class COverlapJob_RefreshSecurityData_n_SendToSM : public ServerFramework::COverlapJob_Local
@@ -151,7 +140,7 @@ public:
 
     // sub_425C70: the record type is the query's m_dwParam (0 setting, 1 group, 2 group
     // address), the list its m_pUserData.
-    int OnSecurityRow(DWORD dwQuery, DWORD dwUnused);
+    int OnSecurityRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     DWORD   m_dwSessionID;      // +20
@@ -160,8 +149,6 @@ public:
     static COverlapJob_RefreshSecurityData_n_SendToSM* Alloc();
     void Setup(CTask* pTask, DWORD dwSessionID);
 };
-
-C_ASSERT(sizeof(COverlapJob_RefreshSecurityData_n_SendToSM) == 0x24);
 
 // COverlapJob_QueryUser (0x44 bytes): 0x7400, an SMC account (0xB400, SM_USER_RECORD rows).
 class COverlapJob_QueryUser : public ServerFramework::COverlapJob_Local
@@ -174,7 +161,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x426010) {2, 1}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_426070
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_426070
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strUserID;    // +24
@@ -184,8 +171,6 @@ public:
     static COverlapJob_QueryUser* Alloc();
     void Setup(CTask* pTask, const char* pszUserID, DWORD dwSessionID);
 };
-
-C_ASSERT(sizeof(COverlapJob_QueryUser) == 0x44);
 
 // COverlapJob_SMLog (0x5C bytes): one line of the SMC log (_SMCLog).
 class COverlapJob_SMLog : public ServerFramework::COverlapJob_Local
@@ -208,9 +193,6 @@ public:
     void Setup(CTask* pTask, std::string* pstrUserID, BYTE byType, const char* pszText);
 };
 
-C_ASSERT(FIELD_OFFSET(COverlapJob_SMLog, m_byType) == 0x3C);
-C_ASSERT(sizeof(COverlapJob_SMLog) == 0x5C);
-
 // COverlapJob_QuerySMLog (0x80 bytes): 0x7404, lines of the SMC log (0xB404).
 class COverlapJob_QuerySMLog : public ServerFramework::COverlapJob_Local
 {
@@ -222,7 +204,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x426510) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_426550
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_426550
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strUserID;    // +24
@@ -237,9 +219,6 @@ public:
                std::string* pstrUserID, BYTE byType);
 };
 
-C_ASSERT(FIELD_OFFSET(COverlapJob_QuerySMLog, m_strBegin) == 0x44);
-C_ASSERT(sizeof(COverlapJob_QuerySMLog) == 0x80);
-
 // COverlapJob_QueryContentUserAccount (0x48 bytes): 0x7405, game accounts (0xB406).
 class COverlapJob_QueryContentUserAccount : public ServerFramework::COverlapJob_Local
 {
@@ -251,7 +230,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x426810) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_426850
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_426850
 public:
     DWORD           m_dwSessionID;  // +20
     BYTE            m_byType;       // +24
@@ -262,9 +241,6 @@ public:
     static COverlapJob_QueryContentUserAccount* Alloc();
     void Setup(CTask* pTask, const char* pszQuery, DWORD dwSessionID, BYTE byType);
 };
-
-C_ASSERT(FIELD_OFFSET(COverlapJob_QueryContentUserAccount, m_strQuery) == 0x28);
-C_ASSERT(sizeof(COverlapJob_QueryContentUserAccount) == 0x48);
 
 // COverlapJob_QueryPunishment (0x48 bytes): 0x7407, an account and its punishments (0xB407).
 class COverlapJob_QueryPunishment : public ServerFramework::COverlapJob_Local
@@ -277,7 +253,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x426c40) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_426C80
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_426C80
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strUserID;    // +24
@@ -288,9 +264,6 @@ public:
     static COverlapJob_QueryPunishment* Alloc();
     void Setup(CTask* pTask, const char* pszUserID, DWORD dwSessionID);
 };
-
-C_ASSERT(FIELD_OFFSET(COverlapJob_QueryPunishment, m_pReply) == 0x44);
-C_ASSERT(sizeof(COverlapJob_QueryPunishment) == 0x48);
 
 // COverlapJob_PunishmentJob (0x124 bytes): 0x7408, registers (job 0) or updates (job 1) a
 // punishment; 0xB408 {1, job} or {2, job, error}. Error: 1 query failed or the procedure
@@ -334,13 +307,6 @@ public:
                SYSTEMTIME t3, SYSTEMTIME t4);
 };
 
-C_ASSERT(FIELD_OFFSET(COverlapJob_PunishmentJob, m_str1) == 0x34);
-C_ASSERT(FIELD_OFFSET(COverlapJob_PunishmentJob, m_wShardID) == 0x50);
-C_ASSERT(FIELD_OFFSET(COverlapJob_PunishmentJob, m_str6) == 0xC4);
-C_ASSERT(FIELD_OFFSET(COverlapJob_PunishmentJob, m_t1) == 0xE0);
-C_ASSERT(FIELD_OFFSET(COverlapJob_PunishmentJob, m_byError) == 0x120);
-C_ASSERT(sizeof(COverlapJob_PunishmentJob) == 0x124);
-
 // COverlapJob_AutomatedPunishmentJob (0x98 bytes): a punishment registered by the user
 // validation (no answer).
 class COverlapJob_AutomatedPunishmentJob : public ServerFramework::COverlapJob_Local
@@ -359,16 +325,13 @@ public:
     std::string     m_str2;         // +40
     std::string     m_str3;         // +5C
     std::string     m_str4;         // +78
-    DWORD           m_dwParam;      // +94
+    DWORD_PTR       m_dwParam;      // +94
 public:
     // Alloc / Setup: UserCertifier_AllocJob_427620 / sub_427690.
     static COverlapJob_AutomatedPunishmentJob* Alloc();
     void Setup(CTask* pTask, std::string* pstrUserID, std::string* pstr2, std::string* pstr3,
-               std::string* pstr4, DWORD dwParam);
+               std::string* pstr4, DWORD_PTR dwParam);
 };
-
-C_ASSERT(FIELD_OFFSET(COverlapJob_AutomatedPunishmentJob, m_str4) == 0x78);
-C_ASSERT(sizeof(COverlapJob_AutomatedPunishmentJob) == 0x98);
 
 // COverlapJob_QueryCharOwnedUser (0x44 bytes): 0x7409, the account of a character (0xB409).
 // COverlapJob_QueryUserByUserID (0x44 bytes): 0x7410, an account by name (0xB410).
@@ -382,7 +345,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x427b60) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_427AC0
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_427AC0
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strName;      // +24
@@ -392,8 +355,6 @@ public:
     static COverlapJob_QueryCharOwnedUser* Alloc();
     void Setup(CTask* pTask, const char* pszUserID, DWORD dwSessionID);
 };
-
-C_ASSERT(sizeof(COverlapJob_QueryCharOwnedUser) == 0x44);
 
 class COverlapJob_QueryUserByUserID : public ServerFramework::COverlapJob_Local
 {
@@ -405,7 +366,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x427e00) {2}
 
 
-    int OnRow(DWORD dwQuery, DWORD dwUnused);                   // sub_427E40
+    int OnRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                   // sub_427E40
 public:
     DWORD           m_dwSessionID;  // +20
     std::string     m_strUserID;    // +24
@@ -415,8 +376,6 @@ public:
     static COverlapJob_QueryUserByUserID* Alloc();
     void Setup(CTask* pTask, const char* pszUserID, DWORD dwSessionID);
 };
-
-C_ASSERT(sizeof(COverlapJob_QueryUserByUserID) == 0x44);
 
 // COverlapJob_PreparePatch (0x30 bytes): 0x7104, the latest version and files of a module
 // (0xB104 {1, version rows, 0, file rows, 0}; {2, 3} on failure).
@@ -431,7 +390,7 @@ public:
     virtual bool OnFail();                                      // 8  (0x428210)
 
     // sub_428270: m_pUserData 0 module version, 1 file; m_dwParam is the row buffer.
-    int OnPatchRow(DWORD dwQuery, DWORD dwUnused);
+    int OnPatchRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     DWORD           m_dwSessionID;  // +20
@@ -445,8 +404,6 @@ public:
     void Setup(CTask* pTask, DWORD dwSessionID, BYTE byModuleID, BYTE byParam);
 };
 
-C_ASSERT(sizeof(COverlapJob_PreparePatch) == 0x30);
-
 // COverlapJob_ArticleJob (0x68 bytes): the articles (_Notice) of a content: type 0 query
 // (massive 0xB206), 1 add (0xB207), 2 delete (0xB208), 3 edit (0xB209).
 class COverlapJob_ArticleJob : public ServerFramework::COverlapJob_Local
@@ -458,7 +415,7 @@ public:
     virtual bool OnComplete();                                  // 7  (0x428640)
     virtual bool OnFail();                                      // 8  (0x428700)
 
-    int OnArticleRow(DWORD dwQuery, DWORD dwUnused);            // sub_4287E0
+    int OnArticleRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);            // sub_4287E0
 
     // The answer of types 1..3 (shared code of vf07 / vf08).
     void Answer(BYTE byResult);
@@ -479,10 +436,6 @@ public:
                DWORD dwArticleID, const char* pszText);
 };
 
-C_ASSERT(FIELD_OFFSET(COverlapJob_ArticleJob, m_strTitle) == 0x2C);
-C_ASSERT(FIELD_OFFSET(COverlapJob_ArticleJob, m_pReply) == 0x64);
-C_ASSERT(sizeof(COverlapJob_ArticleJob) == 0x68);
-
 // COverlapJob_ConcurrentUserLogJob (0x64 bytes): 0x7412, the concurrent user log of a shard
 // (0xB412 {WORD shard, rows of 38 bytes, 0}).
 class COverlapJob_ConcurrentUserLogJob : public ServerFramework::COverlapJob_Local
@@ -495,7 +448,7 @@ public:
     // vf08 (0x428b40): BYTE 0 and the reply as it is.
     virtual bool OnFail();                                      // 8
 
-    int OnLogRow(DWORD dwQuery, DWORD dwUnused);                // sub_428B70
+    int OnLogRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);                // sub_428B70
 
 public:
     DWORD           m_dwSessionID;  // +20
@@ -510,9 +463,6 @@ public:
     void Setup(CTask* pTask, DWORD dwSessionID, WORD wShardID, BYTE byType, std::string* pstrBegin,
                std::string* pstrEnd);
 };
-
-C_ASSERT(FIELD_OFFSET(COverlapJob_ConcurrentUserLogJob, m_strBegin) == 0x2C);
-C_ASSERT(sizeof(COverlapJob_ConcurrentUserLogJob) == 0x64);
 
 // ---------------------------------------------------------------------------------------------
 // Pools (0x59A5B0, 0x59A910 .. 0x59AF10)

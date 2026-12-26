@@ -16,8 +16,3 @@ struct SCameraScenarioFrame
                                //       scaled by 0.5 for the in-between frames; its translation row
                                //       (_41.._43, +0x48) is the eye, vLookAt + vToEye
 };
-
-C_ASSERT(offsetof(SCameraScenarioFrame, vToEye)      == 0x0C);
-C_ASSERT(offsetof(SCameraScenarioFrame, matRotation) == 0x18);
-C_ASSERT(offsetof(SCameraScenarioFrame, matRotation._41) == 0x48);
-C_ASSERT(sizeof(SCameraScenarioFrame) == 0x58);

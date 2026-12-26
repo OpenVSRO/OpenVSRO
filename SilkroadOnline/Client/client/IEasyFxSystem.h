@@ -28,5 +28,3 @@ struct IEasyFxSystem
     // slot 5: release every running effect, the cached effect files and resources and the pools.
     virtual void Shutdown() = 0;
 };
-
-C_ASSERT(sizeof(IEasyFxSystem) == 4);

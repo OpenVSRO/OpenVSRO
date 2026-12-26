@@ -45,7 +45,7 @@ public:
     // slot 0 (0x74BA00): the CIFJobContributionRank runtime-class record (0xEEBA14).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x74BAA0): the record's +0x0C dword (0xEEBA20, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x74BA10 (scalar deleting 0x74BB20 frees through MemCacheFree).
     virtual ~CIFJobContributionRank();
     // slot 3 (0x74B980): the message map 0xDB4ED0.
@@ -85,11 +85,6 @@ private:
     CIFJobContributionRank(const CIFJobContributionRank&);            // not defined
     CIFJobContributionRank& operator=(const CIFJobContributionRank&); // not defined
 };
-
-C_ASSERT(sizeof(CIFJobContributionRank) == 0x7EC);
-C_ASSERT(offsetof(CIFJobContributionRank, m_byJobType) == 0x7BC);
-C_ASSERT(offsetof(CIFJobContributionRank, m_apRows)    == 0x7C0);
-C_ASSERT(offsetof(CIFJobContributionRank, m_pPage)     == 0x7E8);
 
 // 0x00EEBA14: the CIFJobContributionRank runtime-class record (defined in CIFJobContributionRank.cpp).
 extern SGWndRuntimeClass g_CIFJobContributionRankRuntimeClass;

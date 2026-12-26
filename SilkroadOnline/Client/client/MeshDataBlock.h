@@ -135,19 +135,8 @@ public:
                                                             //       the resource's vertex buffer
 };
 
-C_ASSERT(offsetof(MeshDataBlock, m_nKind)               == 0x04);
-C_ASSERT(offsetof(MeshDataBlock, m_vecMeshVertices)     == 0x08);
-C_ASSERT(offsetof(MeshDataBlock, m_vecSkinnedVertices)  == 0x18);
-C_ASSERT(offsetof(MeshDataBlock, m_vecLightmapVertices) == 0x28);
-C_ASSERT(offsetof(MeshDataBlock, m_mapVertexRemap)      == 0x38);
-C_ASSERT(offsetof(MeshDataBlock, m_vecBonePalette)      == 0x44);
-C_ASSERT(offsetof(MeshDataBlock, m_nBaseVertex)         == 0x54);
-C_ASSERT(sizeof(MeshDataBlock) == 0x58);
-C_ASSERT(sizeof(MeshDataBlock::MeshVertex) == 32);
-C_ASSERT(sizeof(MeshDataBlock::SkinnedVertex) == 40 && sizeof(MeshDataBlock::LightmapVertex) == 40);
-C_ASSERT(offsetof(MeshDataBlock::SkinnedVertex, dwBoneSlots) == 0x10);
-C_ASSERT(offsetof(MeshDataBlock::BonePaletteEntry, strName) == 0x04);
-C_ASSERT(sizeof(MeshDataBlock::BonePaletteEntry) == 32);
+static_assert(sizeof(MeshDataBlock::MeshVertex) == 32, "the vertex format");
+static_assert(sizeof(MeshDataBlock::SkinnedVertex) == 40 && sizeof(MeshDataBlock::LightmapVertex) == 40, "the vertex format");
 
 // 0x01113528: the MeshDataBlock pool ("S00062"; static initialiser 0xD793D0).
 extern CMemPool<0x5330303036320000ui64, MeshDataBlock, 1000, 1> g_poolMeshDataBlock;

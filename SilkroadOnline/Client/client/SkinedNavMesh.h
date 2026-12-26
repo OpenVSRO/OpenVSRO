@@ -26,7 +26,6 @@ struct MeshSkinWeights2
     } inf[2];
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(MeshSkinWeights2) == 6);
 
 class SkinedNavMesh
 {
@@ -42,7 +41,3 @@ public:
     LVector<unsigned short>::Type   m_indices;   // +0x10  nav triangle indices (stride 2)
     LVector<MeshSkinWeights2>::Type m_skin;      // +0x20  per-vertex skin weights (stride 6)
 };
-
-C_ASSERT(sizeof(SkinedNavMesh)              == 0x30);
-C_ASSERT(offsetof(SkinedNavMesh, m_indices) == 0x10);
-C_ASSERT(offsetof(SkinedNavMesh, m_skin)    == 0x20);

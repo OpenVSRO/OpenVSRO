@@ -15,7 +15,7 @@ SGWndRuntimeClass g_CIFPartyMatchSlotRuntimeClass("CIFPartyMatchSlot", CIFPartyM
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifpartymatchslot.txt";
+    const char* const s_szCIFPartyMatchSlotLayout        = "resinfo\\ifpartymatchslot.txt";
     const char* const s_szBarSelected   = "interface\\ifcommon\\com_bar01select_";
     const char* const s_szBar           = "interface\\ifcommon\\com_bar01_";
     const char* const s_szAssociation   = "interface\\party\\pt_association.ddj";
@@ -30,10 +30,6 @@ namespace
     const int   MAX_MEMBERS_SHARED      = 8;
     const int   MAX_MEMBERS_EACH        = 4;
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x740B10
@@ -77,15 +73,15 @@ void* CIFPartyMatchSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x740B00): the dword at record+0x0C (0xEEB958).
-int CIFPartyMatchSlot::GetClassMetadataValue()
+INT_PTR CIFPartyMatchSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFPartyMatchSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFPartyMatchSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x741250)
 char CIFPartyMatchSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFPartyMatchSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     SetSelected(0);
     SetEntry(NULL, 0);

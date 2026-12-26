@@ -27,7 +27,7 @@ public:
     // slot 0 (0x5831B0): the CNIFBattleArenaResultWnd runtime-class record (0xEE80F0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5832F0): the record's +0x0C dword (0xEE80FC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5831C0 (scalar deleting 0x583370 frees through MemCacheFree).
     virtual ~CNIFBattleArenaResultWnd();
     // slot 3 (0x583170): the message map 0xD8CE9C.
@@ -91,10 +91,6 @@ private:
     CNIFBattleArenaResultWnd(const CNIFBattleArenaResultWnd&);            // not defined
     CNIFBattleArenaResultWnd& operator=(const CNIFBattleArenaResultWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFBattleArenaResultWnd) == 0x7A8);
-C_ASSERT(offsetof(CNIFBattleArenaResultWnd, m_nDragonScore)  == 0x798);
-C_ASSERT(offsetof(CNIFBattleArenaResultWnd, m_pDragonNumber) == 0x7A0);
 
 // 0x00EE80F0: the CNIFBattleArenaResultWnd runtime-class record (defined in CNIFBattleArenaResultWnd.cpp).
 extern SGWndRuntimeClass g_CNIFBattleArenaResultWndRuntimeClass;

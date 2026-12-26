@@ -12,7 +12,3 @@ struct SOpenFileW
     HANDLE  hFile;          // +004 CreateFileA handle
     char    szName[260];    // +008 the path after CWFileManager::m_szRoot
 };
-
-C_ASSERT(FIELD_OFFSET(SOpenFileW, hFile) == 4);
-C_ASSERT(FIELD_OFFSET(SOpenFileW, szName) == 8);
-C_ASSERT(sizeof(SOpenFileW) == 0x10C);

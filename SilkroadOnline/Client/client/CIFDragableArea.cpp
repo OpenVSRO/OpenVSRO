@@ -15,7 +15,7 @@ SGWndRuntimeClass g_CIFDragableAreaRuntimeClass("CIFDragableArea",
 
 namespace
 {
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFDragableArea.cpp";
+    const char* const s_szCIFDragableAreaSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFDragableArea.cpp";
 }
 
 // 0x6A18A0
@@ -57,9 +57,9 @@ void* CIFDragableArea::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6A1AF0): the dword at record+0x0C (0xEEA6C8).
-int CIFDragableArea::GetClassMetadataValue()
+INT_PTR CIFDragableArea::GetClassMetadataValue()
 {
-    return (int)g_CIFDragableAreaRuntimeClass.pParent;
+    return (INT_PTR)g_CIFDragableAreaRuntimeClass.pParent;
 }
 
 // slot 10 (0x6A1940)
@@ -105,7 +105,7 @@ int CIFDragableArea::StubReturnZero29(int /*nFlags*/, int /*x*/, int /*y*/)
 char CIFDragableArea::DispatchInputTree(MSG* pMsg)
 {
     CIFWnd* pParent = static_cast<CIFWnd*>(GetParent());
-    if ( !pParent && !BSAssertDialog(76, s_szSourceFile, "") )
+    if ( !pParent && !BSAssertDialog(76, s_szCIFDragableAreaSourceFile, "") )
         __debugbreak();
 
     switch ( pMsg->message )

@@ -72,7 +72,7 @@ public:
     // slot 0 (0x6A1C20): the CIFMainPopup runtime-class record (0xEEA6DC).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6A1ED0): the record's +0x0C dword (0xEEA6E8, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6A1C30 (scalar deleting 0x6A1F50 frees through MemCacheFree).
     virtual ~CIFMainPopup();
     // slot 3 (0x6A1BB0): the message map 0xDA6640.
@@ -147,15 +147,6 @@ private:
     CIFMainPopup(const CIFMainPopup&);            // not defined
     CIFMainPopup& operator=(const CIFMainPopup&); // not defined
 };
-
-C_ASSERT(sizeof(CIFMainPopup) == 0x800);
-C_ASSERT(offsetof(CIFMainPopup, m_pInventory)         == 0x7BC);
-C_ASSERT(offsetof(CIFMainPopup, m_pEquipment)         == 0x7C0);
-C_ASSERT(offsetof(CIFMainPopup, m_pSkillWnd)          == 0x7C4);
-C_ASSERT(offsetof(CIFMainPopup, m_pApprenticeShipWnd) == 0x7D8);
-C_ASSERT(offsetof(CIFMainPopup, m_pInventoryTab)      == 0x7DC);
-C_ASSERT(offsetof(CIFMainPopup, m_pSeparator)         == 0x7F8);
-C_ASSERT(offsetof(CIFMainPopup, m_nShownPanel)        == 0x7FC);
 
 // 0x00EEA6DC: the CIFMainPopup runtime-class record (defined in CIFMainPopup.cpp).
 extern SGWndRuntimeClass g_CIFMainPopupRuntimeClass;

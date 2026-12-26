@@ -404,7 +404,7 @@ BOOL SaveUpdatedVersion(const char* pszDir, WORD wVersion)
     }
 
     IFileManager* pFM = autoFM.CreateObject(szMediaPath, 1, 1,
-                                            (DWORD)FMErrorCallback, "169841");
+                                            (DWORD_PTR)FMErrorCallback, "169841");
     if (pFM == NULL)
     {
         ::MessageBoxA(NULL, "Media.pk2 file is damaged. Can't save version.",

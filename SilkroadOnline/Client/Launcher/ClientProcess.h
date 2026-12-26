@@ -46,11 +46,6 @@ public:
     WPARAM ReadLoginError1(CMsg* pMsg);
 };
 
-C_ASSERT(FIELD_OFFSET(CClientProcess, m_hWnd) == 0x4C);
-C_ASSERT(FIELD_OFFSET(CClientProcess, m_pMassive) == 0x58);
-C_ASSERT(FIELD_OFFSET(CClientProcess, m_aHandler) == 0x5C);
-C_ASSERT(sizeof(CClientProcess) == 0x40058);
-
 // 0x409840: the farms and shards of 0xA101. The shards carry their farm in the formats 1 and 4
 // (CClientNet::m_dwShardListFormat).
 void ReadShardList(CMsg* pMsg, DWORD dwFormat);

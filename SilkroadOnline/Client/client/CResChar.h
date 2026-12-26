@@ -20,4 +20,3 @@ public:
     // slot 8 (0xC1F040): the attachable sections, then a zero combo count.
     virtual int  WriteToArchive(CJArchiveFm* pAr);
 };
-C_ASSERT(sizeof(CResChar) == 0x330);

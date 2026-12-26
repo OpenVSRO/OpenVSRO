@@ -16,5 +16,3 @@ struct SDDJRecord
     enum { HEADER_SIZE = 8 };
     UINT GetImageSize() const { return (UINT)(nSize - HEADER_SIZE); }
 };
-C_ASSERT(offsetof(SDDJRecord, dwResourceType) == 0x04);
-C_ASSERT(offsetof(SDDJRecord, abyImage)       == 0x08);

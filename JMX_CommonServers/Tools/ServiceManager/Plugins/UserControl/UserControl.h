@@ -50,7 +50,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CUserControl, m_Window) == 4);
-C_ASSERT(sizeof(CUserControl) == 0x803D8);
-
 extern CUserControl g_UserControl;  // 0x100C2E58

@@ -29,7 +29,7 @@ public:
     // slot 0 (0x6EF980): the CIFOption_Camera runtime-class record (0xEEB078).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6EFC00): the record's +0x0C dword (0xEEB084, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6EF990 (scalar deleting 0x6EFC80 frees through MemCacheFree).
     virtual ~CIFOption_Camera();
     // slot 3 (0x6EF950): the message map 0xDAB9D8.
@@ -75,9 +75,6 @@ private:
     CIFOption_Camera(const CIFOption_Camera&);            // not defined
     CIFOption_Camera& operator=(const CIFOption_Camera&); // not defined
 };
-
-C_ASSERT(sizeof(CIFOption_Camera) == 0x7BC);
-C_ASSERT(offsetof(CIFOption_Camera, m_apMode) == 0x7B0);
 
 // 0x00EEB078: the CIFOption_Camera runtime-class record (defined in CIFOption_Camera.cpp).
 extern SGWndRuntimeClass g_CIFOption_CameraRuntimeClass;

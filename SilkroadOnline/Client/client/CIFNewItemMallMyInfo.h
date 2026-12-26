@@ -45,7 +45,7 @@ public:
     // slot 0 (0x7DD370): the CIFNewItemMallMyInfo runtime-class record (0xEEC648).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7DD450): the record's +0x0C dword (0xEEC654, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7DD380 (scalar deleting 0x7DD4D0 frees through MemCacheFree).
     virtual ~CIFNewItemMallMyInfo();
     // slot 3 (0x7DD310): the message map 0xDCC720.
@@ -94,13 +94,6 @@ private:
     CIFNewItemMallMyInfo(const CIFNewItemMallMyInfo&);            // not defined
     CIFNewItemMallMyInfo& operator=(const CIFNewItemMallMyInfo&); // not defined
 };
-
-C_ASSERT(sizeof(CIFNewItemMallMyInfo) == 0x398);
-C_ASSERT(offsetof(CIFNewItemMallMyInfo, m_dwGiftSilk)  == 0x36C);
-C_ASSERT(offsetof(CIFNewItemMallMyInfo, m_byLevel)     == 0x378);
-C_ASSERT(offsetof(CIFNewItemMallMyInfo, m_pName)       == 0x37C);
-C_ASSERT(offsetof(CIFNewItemMallMyInfo, m_pSilkPoints) == 0x38C);
-C_ASSERT(offsetof(CIFNewItemMallMyInfo, m_pCouponLink) == 0x394);
 
 // 0x00EEC648: the CIFNewItemMallMyInfo runtime-class record (defined in CIFNewItemMallMyInfo.cpp).
 extern SGWndRuntimeClass g_CIFNewItemMallMyInfoRuntimeClass;

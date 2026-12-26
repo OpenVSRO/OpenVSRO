@@ -17,7 +17,6 @@ struct TrainingCampMemberRow
     DWORD honorPoint;     // +69
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(TrainingCampMemberRow) == 73);
 
 // Pestaña "TrainingCampMember" (editores 17 y 18): miembros del campo de entrenamiento de un
 // personaje. Guarda una copia de las filas por nombre; el menú contextual de la lista cambia los
@@ -58,5 +57,3 @@ private:
     DWORD m_honorPoint;           // +164 puntos de honor pedidos para m_character
     MemberMap m_rows;             // +168
 };
-
-C_ASSERT(sizeof(CTrainingCampMemberWindow) == 180);

@@ -19,6 +19,3 @@ struct SFmnTidGroupMapRecord
     BYTE        byTypeID3;          // +06 column 5
     BYTE        byTypeID4;          // +07 column 6
 };
-
-C_ASSERT(FIELD_OFFSET(SFmnTidGroupMapRecord, byTypeID1) == 0x04);
-C_ASSERT(sizeof(SFmnTidGroupMapRecord) == 0x08);

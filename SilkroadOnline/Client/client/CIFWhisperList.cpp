@@ -22,7 +22,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifwhisperlist.txt";
+    const char* const s_szCIFWhisperListLayout       = "resinfo\\ifwhisperlist.txt";
     const int         ROW_MARGIN_X     = 6;
     const int         ROW_MARGIN_Y     = 3;
     const int         ROW_HEIGHT       = 18;
@@ -68,9 +68,9 @@ void* CIFWhisperList::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7BC870): the dword at record+0x0C (0xEEC2B4).
-int CIFWhisperList::GetClassMetadataValue()
+INT_PTR CIFWhisperList::GetClassMetadataValue()
 {
-    return (int)g_CIFWhisperListRuntimeClass.pParent;
+    return (INT_PTR)g_CIFWhisperListRuntimeClass.pParent;
 }
 
 // slot 3 (0x7BC780)
@@ -82,7 +82,7 @@ void* CIFWhisperList::GetSharedDispatchMetadata()
 // slot 10 (0x7BCC30)
 char CIFWhisperList::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFWhisperListLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     m_pScrollBar = static_cast<CIFVerticalScroll*>(m_resource.FindValueByKey(CONTROL_SCROLL_BAR, true));

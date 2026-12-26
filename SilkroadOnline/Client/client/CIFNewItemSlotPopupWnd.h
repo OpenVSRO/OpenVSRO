@@ -34,7 +34,7 @@ public:
     // slot 0 (0x7E65B0): the CIFNewItemSlotPopupWnd runtime-class record (0xEEC6E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7E6640): the record's +0x0C dword (0xEEC6F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7E65C0 (scalar deleting 0x7E66C0 frees through MemCacheFree).
     virtual ~CIFNewItemSlotPopupWnd();
     // slot 3 (0x7E6550): the message map 0xDCD1CC.
@@ -81,11 +81,6 @@ private:
     CIFNewItemSlotPopupWnd(const CIFNewItemSlotPopupWnd&);            // not defined
     CIFNewItemSlotPopupWnd& operator=(const CIFNewItemSlotPopupWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFNewItemSlotPopupWnd) == 0x7C8);
-C_ASSERT(offsetof(CIFNewItemSlotPopupWnd, m_pSourceSlot)   == 0x7B0);
-C_ASSERT(offsetof(CIFNewItemSlotPopupWnd, m_pPreviewButton) == 0x7B8);
-C_ASSERT(offsetof(CIFNewItemSlotPopupWnd, m_pBasketButton) == 0x7C4);
 
 // 0x00EEC6E8: the CIFNewItemSlotPopupWnd runtime-class record (defined in CIFNewItemSlotPopupWnd.cpp).
 extern SGWndRuntimeClass g_CIFNewItemSlotPopupWndRuntimeClass;

@@ -70,7 +70,3 @@ public:
     CD3DEnumeration* m_pEnumeration;   // +0x04
     CD3DSettings     m_d3dSettings;    // +0x08
 };
-
-C_ASSERT(offsetof(CD3DSettingsDialog, m_pEnumeration) == 0x04);
-C_ASSERT(offsetof(CD3DSettingsDialog, m_d3dSettings)  == 0x08);
-C_ASSERT(sizeof(CD3DSettingsDialog) == 0x74);

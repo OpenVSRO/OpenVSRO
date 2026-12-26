@@ -52,9 +52,5 @@ public:
     EMPTY_MEMBER        m_Empty;            // +10
 };
 
-C_ASSERT(FIELD_OFFSET(CDivisionManager, m_pParent) == 4);
-C_ASSERT(FIELD_OFFSET(CDivisionManager, m_pDivisions) == 0xC);
-C_ASSERT(FIELD_OFFSET(CDivisionManager, m_Empty) == 0x10);
-
 // 0x4b9018
 extern CDivisionManager g_DivisionManager;

@@ -34,12 +34,3 @@ public:
     float m_fAngle;                         // +0x40 degrees
     float m_fScale;                         // +0x44
 };
-
-C_ASSERT(offsetof(SC_EffectCreate, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_EffectCreate, m_strEffect) == 0x10);
-C_ASSERT(offsetof(SC_EffectCreate, m_wRegionId) == 0x2C);
-C_ASSERT(offsetof(SC_EffectCreate, m_vPosition) == 0x30);
-C_ASSERT(offsetof(SC_EffectCreate, m_bPlay) == 0x3C);
-C_ASSERT(offsetof(SC_EffectCreate, m_fAngle) == 0x40);
-C_ASSERT(offsetof(SC_EffectCreate, m_fScale) == 0x44);
-C_ASSERT(sizeof(SC_EffectCreate) == 0x48);

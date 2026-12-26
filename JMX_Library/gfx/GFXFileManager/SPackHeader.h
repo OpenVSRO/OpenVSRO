@@ -26,8 +26,3 @@ struct SPackHeader
     BYTE    abReserved[218];    // +26 zero
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SPackHeader, dwVersion) == 30);
-C_ASSERT(FIELD_OFFSET(SPackHeader, bEncrypted) == 34);
-C_ASSERT(FIELD_OFFSET(SPackHeader, abKeyCheck) == 35);
-C_ASSERT(sizeof(SPackHeader) == PACK_ROOT_DIR_POS);

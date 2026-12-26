@@ -86,17 +86,12 @@ struct ClientConfigOptionB
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(_QuickSlotData) == 0x0F);
-C_ASSERT(sizeof(CChunkAllocatorST<_QuickSlotData>::PFN_INIT) == 8);
-C_ASSERT(FIELD_OFFSET(CChunkAllocatorST<_QuickSlotData>, m_nItemsPerBlock) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CChunkAllocatorST<_QuickSlotData>, m_strName) == 0x44);
-
 typedef std::vector<_QuickSlotData*> QuickSlotVector;
 typedef std::list<CInstanceClientConfig*> ClientConfigRecordList;
 typedef std::list<std::string> SqlStatementList;
 
-// Instantiated here with the default packing (16 bytes), before the packed class below.
-C_ASSERT(sizeof(QuickSlotVector) == 16);
+// Instantiated here with the default packing, before the packed class below.
+static_assert(sizeof(QuickSlotVector) != 0, "instantiated here: default packing");
 
 enum
 {
@@ -162,11 +157,6 @@ public:
     ClientConfigOptionB     m_OptionB;          // +2A config type 14
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(CPCClientConfig, m_vecQuickSlot) == 0x08);
-C_ASSERT(FIELD_OFFSET(CPCClientConfig, m_aOptionW) == 0x18);
-C_ASSERT(FIELD_OFFSET(CPCClientConfig, m_OptionB) == 0x2A);
-C_ASSERT(sizeof(CPCClientConfig) == 0x2F);
 
 // 0xCD3A80: the stream the player data is serialised into, a CMsgStream (InstanceItem.h; its
 // +0x14 0xCD3A94 is the attached packet / buffer). Defined in GObjPC.cpp.

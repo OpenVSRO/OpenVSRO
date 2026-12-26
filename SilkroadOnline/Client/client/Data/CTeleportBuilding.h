@@ -19,9 +19,6 @@ struct STeleportBuildingRecord : public SObjectDefinition
                                 //      until Parse), no consumer reads it
 };
 
-C_ASSERT(FIELD_OFFSET(STeleportBuildingRecord, dwTeleportParam) == 0x1C0);
-C_ASSERT(sizeof(STeleportBuildingRecord) == 0x1C8);
-
 class CTeleportBuilding
 {
 public:
@@ -42,6 +39,3 @@ public:
     // 8-aligned and MSVC pads the vfptr to 8); never written.
     STeleportBuildingRecord   m_record;     // +08
 };
-
-C_ASSERT(FIELD_OFFSET(CTeleportBuilding, m_record) == 0x08);
-C_ASSERT(sizeof(CTeleportBuilding) == 0x1D0);

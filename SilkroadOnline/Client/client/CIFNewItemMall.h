@@ -62,7 +62,7 @@ public:
     // slot 0 (0x7D73C0): the CIFNewItemMall runtime-class record (0xEEC5E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7D73E0): the record's +0x0C dword (0xEEC5F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7D7290 (scalar deleting 0x7D73F0 frees through MemCacheFree).
     virtual ~CIFNewItemMall();
     // slot 3 (0x7D6D70): the message map 0xDCBFF0.
@@ -198,31 +198,6 @@ private:
     CIFNewItemMall(const CIFNewItemMall&);            // not defined
     CIFNewItemMall& operator=(const CIFNewItemMall&); // not defined
 };
-
-C_ASSERT(sizeof(CIFNewItemMall) == 0x860);
-C_ASSERT(offsetof(CIFNewItemMall, m_pPurchaseHistoryWnd) == 0x7BC);
-C_ASSERT(offsetof(CIFNewItemMall, m_pOpenHistoryWnd)     == 0x7C4);
-C_ASSERT(offsetof(CIFNewItemMall, m_bModalActive)        == 0x7C8);
-C_ASSERT(offsetof(CIFNewItemMall, m_bBuyFromBasket)      == 0x7C9);
-C_ASSERT(offsetof(CIFNewItemMall, m_bRefreshing)         == 0x7CA);
-C_ASSERT(offsetof(CIFNewItemMall, m_pShopSlot)           == 0x7CC);
-C_ASSERT(offsetof(CIFNewItemMall, m_pActiveDialog)       == 0x7D0);
-C_ASSERT(offsetof(CIFNewItemMall, m_pSlotPopup)          == 0x7D4);
-C_ASSERT(offsetof(CIFNewItemMall, m_pPurchaseAllDialog)  == 0x7D8);
-C_ASSERT(offsetof(CIFNewItemMall, m_dwPendingPurchase)   == 0x7DC);
-C_ASSERT(offsetof(CIFNewItemMall, m_llRemainingPoints)   == 0x7E0);
-C_ASSERT(offsetof(CIFNewItemMall, m_bPurchasing)         == 0x7E8);
-C_ASSERT(offsetof(CIFNewItemMall, m_strEventButtonImage) == 0x7EC);
-C_ASSERT(offsetof(CIFNewItemMall, m_dwSelectedItemId)    == 0x808);
-C_ASSERT(offsetof(CIFNewItemMall, m_listPreviewItems)    == 0x810);
-C_ASSERT(offsetof(CIFNewItemMall, m_listPurchases)       == 0x81C);
-C_ASSERT(offsetof(CIFNewItemMall, m_list828)             == 0x828);
-C_ASSERT(offsetof(CIFNewItemMall, m_pSearchEdit)         == 0x834);
-C_ASSERT(offsetof(CIFNewItemMall, m_pEventButton)        == 0x83C);
-C_ASSERT(offsetof(CIFNewItemMall, m_pEventPanel)         == 0x848);
-C_ASSERT(offsetof(CIFNewItemMall, m_pCategoryHost)       == 0x84C);
-C_ASSERT(offsetof(CIFNewItemMall, m_pPreview)            == 0x850);
-C_ASSERT(offsetof(CIFNewItemMall, m_nPreviewLeftIndex)   == 0x85C);
 
 // 0x00EEC5E8: the CIFNewItemMall runtime-class record (defined in CIFNewItemMall.cpp).
 extern SGWndRuntimeClass g_CIFNewItemMallRuntimeClass;

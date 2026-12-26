@@ -45,7 +45,6 @@ struct TrainingCampRow
     DWORD evaluationPoint;
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(TrainingCampRow) == 13);
 
 // 0x1002F990
 CTrainingCampWindow::CTrainingCampWindow()

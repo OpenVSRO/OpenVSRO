@@ -29,12 +29,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifcossetup.txt";
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
+    const char* const s_szCIFCOSSetupLayout = "resinfo\\ifcossetup.txt";
 
     // The layout of one two-button radio group (CreateButtons, horizontal).
     void SetupRadio(CIFRadioButton* pRadio, int nUnitSpacing, int nLabelWidth)
@@ -93,9 +88,9 @@ void* CIFCOSSetup::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7A8620): the dword at record+0x0C.
-int CIFCOSSetup::GetClassMetadataValue()
+INT_PTR CIFCOSSetup::GetClassMetadataValue()
 {
-    return (int)g_CIFCOSSetupRuntimeClass.pParent;
+    return (INT_PTR)g_CIFCOSSetupRuntimeClass.pParent;
 }
 
 // slot 3 (0x7A8220)
@@ -107,7 +102,7 @@ void* CIFCOSSetup::GetSharedDispatchMetadata()
 // slot 10 (0x7A86C0)
 char CIFCOSSetup::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFCOSSetupLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     CIFRadioButton* pSwitch = static_cast<CIFRadioButton*>(m_resource.FindValueByKey(CONTROL_PICKUP_SWITCH, true));
     CIFRadioButton* pOwner  = static_cast<CIFRadioButton*>(m_resource.FindValueByKey(CONTROL_PICKUP_OWNER, true));

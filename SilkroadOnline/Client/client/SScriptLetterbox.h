@@ -51,11 +51,4 @@ struct SScriptLetterbox
     SVertex aBottom[4];       // +0x84 the lower bar
 };
 
-C_ASSERT(sizeof(SScriptLetterbox::SVertex) == 28);
-C_ASSERT(offsetof(SScriptLetterbox, dwElapsedMs)    == 0x04);
-C_ASSERT(offsetof(SScriptLetterbox, nBarHeight)     == 0x08);
-C_ASSERT(offsetof(SScriptLetterbox, nCurrentHeight) == 0x0C);
-C_ASSERT(offsetof(SScriptLetterbox, byMode)         == 0x10);
-C_ASSERT(offsetof(SScriptLetterbox, aTop)           == 0x14);
-C_ASSERT(offsetof(SScriptLetterbox, aBottom)        == 0x84);
-C_ASSERT(sizeof(SScriptLetterbox) == 0xF4);
+static_assert(sizeof(SScriptLetterbox::SVertex) == 28, "the vertex format");

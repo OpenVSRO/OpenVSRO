@@ -4,21 +4,14 @@
 
 // The 2011 servers break through the DebugBreak import (CMassiveMsg::Read of AgentServer,
 // GlobalManager, SR_ShardManager 0x6846a0).
-#ifdef JMX_FRAMEWORK_2011
 #define MASSIVE_ASSERT_BREAK() DebugBreak()
-#else
-#define MASSIVE_ASSERT_BREAK() __debugbreak()
-#endif
 
-// The file name of the asserts: the 2011 servers have the Source\Common path, the older ones
-// (GatewayServer 0x41f6f9 / 0x41f77d, DownloadServer, MachineManager) the framework's own, the
-// game client (sro_client 0x4D60F0) the relative name.
+// The file name of the asserts: the servers have the Source\Common path, the game client
+// (sro_client 0x4D60F0) the relative name.
 #if defined(SRO_CLIENT)
 #define MASSIVE_ASSERT_FILE ".\\massivemsg.cpp"
-#elif defined(JMX_FRAMEWORK_2011)
-#define MASSIVE_ASSERT_FILE "D:\\WORK2005\\Source\\Common\\Framework\\MassiveMsg.cpp"
 #else
-#define MASSIVE_ASSERT_FILE "D:\\WORK2005\\JMX_ServerFramework\\ServerFramework\\MassiveMsg.cpp"
+#define MASSIVE_ASSERT_FILE "D:\\WORK2005\\Source\\Common\\Framework\\MassiveMsg.cpp"
 #endif
 
 IBSNet* g_pBSNet = NULL;

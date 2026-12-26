@@ -12,7 +12,7 @@
 #include <d3d9.h>                      // IDirect3DTexture9 / D3DSURFACE_DESC
 
 // SIRMResource::m_pAnimation and the window's animation settings are the same 0x1C-byte record.
-C_ASSERT(sizeof(SIRMAnimation) == sizeof(SIFAnimSettings));
+static_assert(sizeof(SIRMAnimation) == sizeof(SIFAnimSettings), "one is read as the other");
 
 namespace
 {

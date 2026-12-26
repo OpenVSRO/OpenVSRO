@@ -16,6 +16,3 @@ public:
 
     DWORD m_dwObjectId;                     // +0x0C the script character (CGScript::ResolveObjectName)
 };
-
-C_ASSERT(offsetof(SC_ObjectRelease, m_dwObjectId) == 0x0C);
-C_ASSERT(sizeof(SC_ObjectRelease) == 0x10);

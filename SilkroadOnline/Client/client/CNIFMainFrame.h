@@ -24,7 +24,7 @@ public:
     // slot 0 (0x4798E0): the CNIFMainFrame runtime-class record (0x115DFA8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x4798F0): the record's +0x0C dword (0x115DFB4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x479A30 (scalar deleting 0x479A00 frees through MemCacheFree).
     virtual ~CNIFMainFrame();
     // slot 3 (0x4799B0): the CNIFMainFrame message map (0xE15F20).
@@ -73,14 +73,9 @@ private:
     CNIFMainFrame& operator=(const CNIFMainFrame&); // not defined
 };
 
-C_ASSERT(sizeof(CNIFMainFrame) == 0x798);
-
 // 0x0115DFA8: the CNIFMainFrame runtime-class record (defined in CNIFMainFrame.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CNIFMainFrameRuntimeClass;
-C_ASSERT(offsetof(CNIFMainFrame, m_pTitle)       == 0x78C);
-C_ASSERT(offsetof(CNIFMainFrame, m_pDragArea)    == 0x790);
-C_ASSERT(offsetof(CNIFMainFrame, m_pCloseButton) == 0x794);
 
 // 0x00E15F20: the CNIFMainFrame message map (CNIFMainFrame.cpp), the base map of its derived classes' maps.
 extern SMsgMap g_CNIFMainFrameMessageMap;

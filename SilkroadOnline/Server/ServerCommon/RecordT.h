@@ -49,48 +49,19 @@ struct DBRecordColumnDef
 // The table description initializer: table name, flags, the empty field groups 0 and 1, one
 // DBColumnInfo per declared column in its group, the record class, m_nDataOffset and the column
 // offsets made relative to it. A sample record is constructed (and destroyed) first.
+// The filling is one function for every record class (TableKeeper.cpp), the original has a copy in
+// each initializer.
+void DBRecord_FillTableInfo(CDBTableInfo& info, const char* pszTable, DWORD dwFlags,
+                            const DBRecordColumnDef* pColumns, int nColumns,
+                            CRuntimeClass* pRecordClass, int nDataOffset);
+
 template <class T>
 int DBRecord_InitTableInfo(CDBTableInfo& info, const char* pszTable, DWORD dwFlags,
                            const DBRecordColumnDef* pColumns, int nColumns,
                            CRuntimeClass* pRecordClass, int nDataOffset)
 {
     T record;
-    info.m_strTable.assign(pszTable, strlen(pszTable));
-    info.m_dwFlags = dwFlags;
-    for (int nGroup = DBGROUP_KEY; nGroup <= DBGROUP_ALL; ++nGroup)
-    {
-        DB_FIELD_GROUP group;
-        info.m_mapGroups.insert(DBFieldGroupMap::value_type(nGroup, group));
-    }
-    DBColumnInfo column;
-    for (int i = 0; i < nColumns; ++i)
-    {
-        const DBRecordColumnDef& def = pColumns[i];
-        if (def.nIndex > 0)
-        {
-            char szIndex[0x200];
-            _itoa_s(def.nIndex, szIndex, sizeof(szIndex), 10);
-            column.strName.assign(def.pszName, strlen(def.pszName));
-            column.strName.append(szIndex, strlen(szIndex));
-        }
-        else
-        {
-            column.strName.assign(def.pszName, strlen(def.pszName));
-        }
-        column.nOffset = def.nOffset;
-        if (def.nSize != 0)
-            column.nSize = def.nSize;
-        info.m_mapGroups[def.nGroup].vecColumns.push_back(column);
-    }
-    info.m_pRecordClass = pRecordClass;
-    info.m_nDataOffset = nDataOffset;
-    for (DBFieldGroupMap::iterator it = info.m_mapGroups.begin(); it != info.m_mapGroups.end();
-         ++it)
-    {
-        DBColumnVector& columns = it->second.vecColumns;
-        for (DBColumnVector::iterator col = columns.begin(); col != columns.end(); ++col)
-            col->nOffset -= info.m_nDataOffset;
-    }
+    DBRecord_FillTableInfo(info, pszTable, dwFlags, pColumns, nColumns, pRecordClass, nDataOffset);
     return 0;
 }
 

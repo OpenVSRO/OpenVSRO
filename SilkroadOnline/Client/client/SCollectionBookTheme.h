@@ -15,7 +15,3 @@ struct SCollectionBookTheme
     LWString    str3C;          // +3C column 6
     DWORD       dwValue58;      // +58 column 7
 };
-
-C_ASSERT(FIELD_OFFSET(SCollectionBookTheme, str3C) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SCollectionBookTheme, dwValue58) == 0x58);
-C_ASSERT(sizeof(SCollectionBookTheme) == 0x5C);

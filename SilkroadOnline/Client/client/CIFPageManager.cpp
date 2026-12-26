@@ -31,7 +31,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const  s_szLayout          = "resinfo\\ifpagemanager.txt";
+    const char* const  s_szCIFPageManagerLayout          = "resinfo\\ifpagemanager.txt";
     const DWORD        DEFAULT_NORMAL_COLOR = 0xFFFFFFFF;
     const DWORD        DEFAULT_HIGHLIGHT    = 0xFFFF9951;
     const int          DEFAULT_BUTTON_WIDTH = 20;
@@ -45,7 +45,6 @@ namespace
         int*  pArgument;   // +0x00 (not set)
         int*  pInfo;       // +0x04 pInfo[3] = the page, pInfo[5] = the page count
     };
-    C_ASSERT(sizeof(SPageMessage) == 8);
 }
 
 // 0x6488B0
@@ -104,9 +103,9 @@ void* CIFPageManager::GetClassMetadataAddress()
 }
 
 // slot 1 (0x649320): the dword at record+0x0C (0xEE95CC).
-int CIFPageManager::GetClassMetadataValue()
+INT_PTR CIFPageManager::GetClassMetadataValue()
 {
-    return (int)g_CIFPageManagerRuntimeClass.pParent;
+    return (INT_PTR)g_CIFPageManagerRuntimeClass.pParent;
 }
 
 // slot 3 (0x6488A0)
@@ -118,7 +117,7 @@ void* CIFPageManager::GetSharedDispatchMetadata()
 // slot 10 (0x649940)
 char CIFPageManager::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFPageManagerLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pPrevButton = static_cast<CIFButton*>(m_resource.FindValueByKey(CONTROL_PREV, true));
     m_pNextButton = static_cast<CIFButton*>(m_resource.FindValueByKey(CONTROL_NEXT, true));

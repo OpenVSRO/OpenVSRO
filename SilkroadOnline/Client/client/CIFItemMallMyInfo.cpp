@@ -31,7 +31,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifitemmallmyinfo.txt";
+    const char* const s_szCIFItemMallMyInfoLayout      = "resinfo\\ifitemmallmyinfo.txt";
     const char* const s_szFacePicture = "interface\\playerminiinfo\\pmi_face.ddj";
 
     const int   WND_PLAYER_MINI_INFO  = 11;     // CGInterface child: CIFPlayerMiniInfo
@@ -108,9 +108,9 @@ void* CIFItemMallMyInfo::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7C2290): the dword at record+0x0C (0xEEC334).
-int CIFItemMallMyInfo::GetClassMetadataValue()
+INT_PTR CIFItemMallMyInfo::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallMyInfoRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallMyInfoRuntimeClass.pParent;
 }
 
 // slot 3 (0x7C2130)
@@ -122,7 +122,7 @@ void* CIFItemMallMyInfo::GetSharedDispatchMetadata()
 // slot 10 (0x7C2640)
 char CIFItemMallMyInfo::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFItemMallMyInfoLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     CGWnd* pMiniInfo = g_pCGInterface->GetChildById(WND_PLAYER_MINI_INFO);

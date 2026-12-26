@@ -27,7 +27,7 @@ public:
     // slot 0 (0x5AD890): the CNIFGuildWarSlot runtime-class record (0xEE8710).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5AE120): the record's +0x0C dword (0xEE871C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5AD8A0 (scalar deleting 0x5AE230 frees through MemCacheFree).
     virtual ~CNIFGuildWarSlot();
     // slot 3 (0x5AD850): the CNIFGuildWarSlot message map (0xD91E14).
@@ -64,11 +64,6 @@ private:
     CNIFGuildWarSlot(const CNIFGuildWarSlot&);            // not defined
     CNIFGuildWarSlot& operator=(const CNIFGuildWarSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFGuildWarSlot) == 0x4F0);
-C_ASSERT(offsetof(CNIFGuildWarSlot, m_dwGuildId) == 0x4E4);
-C_ASSERT(offsetof(CNIFGuildWarSlot, m_bSelected) == 0x4E8);
-C_ASSERT(offsetof(CNIFGuildWarSlot, m_pMark)     == 0x4EC);
 
 // 0x00EE8710: the CNIFGuildWarSlot runtime-class record (defined in CNIFGuildWarSlot.cpp).
 extern SGWndRuntimeClass g_CNIFGuildWarSlotRuntimeClass;

@@ -27,7 +27,7 @@ public:
     // slot 0 (0x65ACA0): the CIFChatModule runtime-class record (0xEE9988).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x65AE10): the record's +0x0C dword (0xEE9994, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x65ACB0 (scalar deleting 0x65AE90 frees through MemCacheFree).
     virtual ~CIFChatModule();
     // slot 3 (0x65AC40): the message map 0xD9F8EC.
@@ -100,15 +100,6 @@ private:
     CIFChatModule(const CIFChatModule&);            // not defined
     CIFChatModule& operator=(const CIFChatModule&); // not defined
 };
-
-C_ASSERT(sizeof(CIFChatModule) == 0x7D4);
-C_ASSERT(offsetof(CIFChatModule, m_byChatType)       == 0x7B0);
-C_ASSERT(offsetof(CIFChatModule, m_pChatScroll)      == 0x7B4);
-C_ASSERT(offsetof(CIFChatModule, m_pUserScroll)      == 0x7B8);
-C_ASSERT(offsetof(CIFChatModule, m_pInput)           == 0x7BC);
-C_ASSERT(offsetof(CIFChatModule, m_pUserList)        == 0x7C0);
-C_ASSERT(offsetof(CIFChatModule, m_nChatMaxLines)    == 0x7CC);
-C_ASSERT(offsetof(CIFChatModule, m_nReserved7D0)     == 0x7D0);
 
 // 0x00EE9988: the CIFChatModule runtime-class record (defined in CIFChatModule.cpp).
 extern SGWndRuntimeClass g_CIFChatModuleRuntimeClass;

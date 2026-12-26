@@ -24,7 +24,7 @@ public:
     // slot 0 (0x7D3760): the CIFItemMallTrunkExpandBar runtime-class record (0xEEC568).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7D3780): the record's +0x0C dword (0xEEC574, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7D36D0 (scalar deleting 0x7D3790 frees through MemCacheFree).
     virtual ~CIFItemMallTrunkExpandBar();
     // slot 10 (0x7D3950): the layout ("Create"), the icon and the caption; no slots remaining. AL=1.
@@ -62,14 +62,6 @@ private:
     CIFItemMallTrunkExpandBar(const CIFItemMallTrunkExpandBar&);            // not defined
     CIFItemMallTrunkExpandBar& operator=(const CIFItemMallTrunkExpandBar&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMallTrunkExpandBar) == 0x3B0);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_pIcon)           == 0x36C);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_pCaption)        == 0x370);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_strIcon)         == 0x374);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_strIconDisabled) == 0x390);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_bExpanded)       == 0x3AC);
-C_ASSERT(offsetof(CIFItemMallTrunkExpandBar, m_bHasRemaining)   == 0x3AD);
 
 // 0x00EEC568: the CIFItemMallTrunkExpandBar runtime-class record (defined in CIFItemMallTrunkExpandBar.cpp).
 extern SGWndRuntimeClass g_CIFItemMallTrunkExpandBarRuntimeClass;

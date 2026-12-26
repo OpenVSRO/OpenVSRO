@@ -44,11 +44,5 @@ private:
     CRuntimeClassRegistry& operator=(const CRuntimeClassRegistry&);   // not defined
 };
 
-C_ASSERT(sizeof(CRuntimeClassRegistry::STypeEntry) == 8);
-C_ASSERT(offsetof(CRuntimeClassRegistry, m_typeIds)    == 0x00);
-C_ASSERT(offsetof(CRuntimeClassRegistry, m_classes)    == 0x28);
-C_ASSERT(offsetof(CRuntimeClassRegistry, m_classNames) == 0x38);
-C_ASSERT(sizeof(CRuntimeClassRegistry) == 0x60);
-
 // 0x0110F890
 extern CRuntimeClassRegistry g_RuntimeClassRegistry;

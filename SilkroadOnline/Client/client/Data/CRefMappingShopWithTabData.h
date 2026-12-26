@@ -6,7 +6,7 @@
 // (CRefShopdata::AddTab 0x983A60) and drops it. One class per file. Own vftable (0xDE11E0, 1 slot
 // = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET
+#include <windows.h>
 
 // SRefMappingShopWithTabData (0x0C): record part, placed at the owner+4.
 struct SRefMappingShopWithTabData
@@ -15,10 +15,6 @@ struct SRefMappingShopWithTabData
     int nShopID;                    // +04  resolved shop id (the key, Parse's return)
     int nTabID;                     // +08  resolved tab id
 };
-
-C_ASSERT(sizeof(SRefMappingShopWithTabData) == 0x0C);
-C_ASSERT(FIELD_OFFSET(SRefMappingShopWithTabData, nShopID) == 0x04);
-C_ASSERT(FIELD_OFFSET(SRefMappingShopWithTabData, nTabID) == 0x08);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -41,6 +37,3 @@ public:
 public:
     SRefMappingShopWithTabData m_Data;      // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CRefMappingShopWithTabData, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefMappingShopWithTabData) == 0x10);

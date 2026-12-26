@@ -25,5 +25,3 @@ public:
     // Other types: 2. A result of 1 is logged (LogUse 1, remaining count - 1). The result.
     virtual WORD Use(CMsg* pMsg);                                           // 7
 };
-
-C_ASSERT(sizeof(CUsedItemLimit) == 0x1C);

@@ -2,7 +2,7 @@
 
 #include <windows.h>
 #include <stddef.h>   // offsetof
-#include "CPrim.h"    // base: CPrim : public IPrim (sizeof 0x38, LString m_name, LVector<int> m_elements)
+#include "CPrim.h"    // base: CPrim : public IPrim (sizeof 0x38, LString m_name, LVector<INT_PTR> m_elements)
 #include "Animation.h" // m_animation (+0x38)
 #include "SAnimSampleCursor.h"
 #include "STransform7.h"
@@ -25,7 +25,7 @@ public:
 
     // vtable slot 1 (0xBFF080) — overrides CPrim::OnQueryName: store the source path (base m_name and the
     // local name string), clear the loaded flag, return 1. The actual file read is done by Load().
-    virtual int OnQueryName(void* pNamePath, int nContext);
+    virtual int OnQueryName(void* pNamePath, INT_PTR nContext);
 
     // 0xC01E20: open the .ban archive named by pPath through pFileManager, validate the header, read the
     // animation data into the Animation sub-object and map each keyframe time to its index. Idempotent
@@ -61,9 +61,3 @@ public:
     BYTE                 m_loaded;     // +0xA0  non-zero once Load() has populated the set
     KeyTimeIndexMap      m_keyTimeIndex; // +0xA4 each Animation::m_vecKeyTimes entry -> its index
 };
-
-C_ASSERT(sizeof(CPrimAnimation)               == 0xB0);
-C_ASSERT(offsetof(CPrimAnimation, m_animation) == 0x38);
-C_ASSERT(offsetof(CPrimAnimation, m_name2)     == 0x84);
-C_ASSERT(offsetof(CPrimAnimation, m_loaded)    == 0xA0);
-C_ASSERT(offsetof(CPrimAnimation, m_keyTimeIndex) == 0xA4);

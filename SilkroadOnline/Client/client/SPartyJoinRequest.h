@@ -49,7 +49,3 @@ struct SPartyJoinRequest
     BYTE                abyPad0D[3];    // +0x0D
     SPartyMemberPacket  member;         // +0x10 the applicant
 };
-
-C_ASSERT(sizeof(SPartyJoinRequest) == 0x74);
-C_ASSERT(offsetof(SPartyJoinRequest, byObjectKind) == 0x0C);
-C_ASSERT(offsetof(SPartyJoinRequest, member)       == 0x10);

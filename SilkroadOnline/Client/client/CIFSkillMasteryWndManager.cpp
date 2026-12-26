@@ -21,7 +21,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFSkillMasteryWndManager.cpp";
+    const char* const s_szCIFSkillMasteryWndManagerSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFSkillMasteryWndManager.cpp";
     const int         ASSERT_LINE_NO_ACTIVE = 125;
     const int         CONTROL_TAB_BASE = 100;
     const int         TAB_WIDTH        = 68;
@@ -74,9 +74,9 @@ void* CIFSkillMasteryWndManager::GetClassMetadataAddress()
 }
 
 // slot 1 (0x69FDA0): the dword at record+0x0C (0xEEA688).
-int CIFSkillMasteryWndManager::GetClassMetadataValue()
+INT_PTR CIFSkillMasteryWndManager::GetClassMetadataValue()
 {
-    return (int)g_CIFSkillMasteryWndManagerRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSkillMasteryWndManagerRuntimeClass.pParent;
 }
 
 // slot 3 (0x69F9E0)
@@ -88,7 +88,7 @@ void* CIFSkillMasteryWndManager::GetSharedDispatchMetadata()
 // slot 4 (0x6A0320)
 int CIFSkillMasteryWndManager::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( TabList::iterator it = m_listTabs.begin(); it != m_listTabs.end(); ++it )
     {
         if ( (*it)->GetControlId() == nId )
@@ -145,7 +145,7 @@ void CIFSkillMasteryWndManager::SelectMastery(DWORD dwMasteryId)
     if ( !dwMasteryId )
     {
         dwMasteryId = m_dwCurActiveMasteryId;
-        if ( !dwMasteryId && !BSAssertDialog(ASSERT_LINE_NO_ACTIVE, s_szSourceFile, "m_dwCurActiveMasteryID") )
+        if ( !dwMasteryId && !BSAssertDialog(ASSERT_LINE_NO_ACTIVE, s_szCIFSkillMasteryWndManagerSourceFile, "m_dwCurActiveMasteryID") )
             __debugbreak();
     }
     int nIndex = 0;

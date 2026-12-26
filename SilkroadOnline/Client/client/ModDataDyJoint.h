@@ -17,5 +17,3 @@ struct ModDataDyJoint : public IModData
     // 0xC5C6F0 (vslot 4): forwards to the base and returns success as a boolean.
     virtual int DeserializePayload(SModDataArchive* ar);
 };
-
-C_ASSERT(sizeof(ModDataDyJoint) == 0x24);

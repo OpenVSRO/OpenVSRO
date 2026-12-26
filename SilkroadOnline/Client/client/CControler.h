@@ -30,7 +30,7 @@ public:
     // slot 0 (0xBA68D0): the CControler runtime-class record (0x0110FA50).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0xBA68E0): the record's +0x0C dword (0x0110FA5C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0xBA6880; scalar deleting thunk 0xBA6910 frees through MemCacheFree.
     virtual ~CControler();
 
@@ -86,18 +86,6 @@ private:
     CControler(const CControler&);              // not defined
     CControler& operator=(const CControler&);   // not defined
 };
-
-C_ASSERT(sizeof(CLockedQueue<MSG>) == 0x24);
-C_ASSERT(offsetof(CControler, m_bShowCursor)       == 0x020);
-C_ASSERT(offsetof(CControler, m_nCursorResourceId) == 0x024);
-C_ASSERT(offsetof(CControler, m_hCursor)           == 0x028);
-C_ASSERT(offsetof(CControler, m_eventQueue)        == 0x02C);
-C_ASSERT(offsetof(CControler, m_nMouseX)           == 0x050);
-C_ASSERT(offsetof(CControler, m_nMouseY)           == 0x054);
-C_ASSERT(offsetof(CControler, m_keyDown)           == 0x058);
-C_ASSERT(offsetof(CControler, m_keyState2)         == 0x158);
-C_ASSERT(offsetof(CControler, m_mouseButtonDown)   == 0x258);
-C_ASSERT(sizeof(CControler) == 0x25C);
 
 // 0x0110FA50: the CControler runtime-class record (defined in CControler.cpp).
 extern SGWndRuntimeClass g_CControlerRuntimeClass;

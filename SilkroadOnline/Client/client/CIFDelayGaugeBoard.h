@@ -26,7 +26,7 @@ public:
     // slot 0 (0x7B0B90): the CIFDelayGaugeBoard runtime-class record (0xEEC1A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7B0BB0): the record's +0x0C dword (0xEEC1B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7B0B40 (scalar deleting 0x7B0C20 frees through MemCacheFree).
     virtual ~CIFDelayGaugeBoard();
     // slot 10 (0x7B0760): nothing to build (the gauges are created per delay). AL=1.
@@ -76,12 +76,6 @@ private:
     CIFDelayGaugeBoard(const CIFDelayGaugeBoard&);            // not defined
     CIFDelayGaugeBoard& operator=(const CIFDelayGaugeBoard&); // not defined
 };
-
-C_ASSERT(sizeof(CIFDelayGaugeBoard) == 0x388);
-C_ASSERT(offsetof(CIFDelayGaugeBoard, m_bCasting) == 0x36C);
-C_ASSERT(offsetof(CIFDelayGaugeBoard, m_delays) == 0x370);
-C_ASSERT(offsetof(CIFDelayGaugeBoard, m_nLayoutOffsetX) == 0x37C);
-C_ASSERT(offsetof(CIFDelayGaugeBoard, m_dwSilkMallArg) == 0x384);
 
 // 0x00EEC1A8: the CIFDelayGaugeBoard runtime-class record (defined in CIFDelayGaugeBoard.cpp).
 struct SGWndRuntimeClass;

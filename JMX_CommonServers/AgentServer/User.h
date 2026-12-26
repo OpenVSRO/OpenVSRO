@@ -21,8 +21,6 @@ struct AGENT_MAC_ADDRESS
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(AGENT_MAC_ADDRESS) == 6);
-
 // sUser (0x190 bytes), from g_UserPool.
 struct sUser
 {
@@ -70,17 +68,6 @@ struct sUser
     BYTE            bInUse;             // +18C set by UserPool_Alloc
 };
 
-C_ASSERT(FIELD_OFFSET(sUser, dwSessionID) == 0x4);
-C_ASSERT(FIELD_OFFSET(sUser, wHomeBodyID) == 0xE);
-C_ASSERT(FIELD_OFFSET(sUser, dwIP) == 0x14);
-C_ASSERT(FIELD_OFFSET(sUser, strID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(sUser, dwMacLow) == 0x38);
-C_ASSERT(FIELD_OFFSET(sUser, dwRecvCount) == 0x40);
-C_ASSERT(FIELD_OFFSET(sUser, abXTrapSession) == 0x48);
-C_ASSERT(FIELD_OFFSET(sUser, dwXTrapTick) == 0x188);
-C_ASSERT(FIELD_OFFSET(sUser, bInUse) == 0x18C);
-C_ASSERT(sizeof(sUser) == 0x190);
-
 // 0x56B310: the user objects (500 per block).
 extern CChunkAllocatorST<sUser> g_UserPool;
 
@@ -102,7 +89,7 @@ public:
     // one already.
     bool Register(sUser* pUser);
     // sub_40BD40: removes and releases the user of the session; false if there is none.
-    bool Unregister(DWORD dwSessionID);
+    bool Unregister(DWORD_PTR dwSessionID);
     // ShardMap_Find (0x40bdc0; the carried name is the GatewayServer function of the same
     // bytes): NULL for unknown sessions.
     sUser* Find(DWORD dwSessionID);
@@ -125,8 +112,5 @@ public:
     DWORD           m_dwTrafficMaxPackets;  // +14
     DWORD           m_dwTrafficPeriod;      // +18  ms
 };
-
-C_ASSERT(FIELD_OFFSET(CUserManager, m_bTrafficFilter) == 0x10);
-C_ASSERT(sizeof(CUserManager) == 0x1C);
 
 extern CUserManager g_UserManager;

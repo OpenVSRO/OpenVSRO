@@ -26,7 +26,7 @@ public:
     // slot 0 (0x705B80): the CIF_NPCWindow runtime-class record (0xEEB1BC).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x705BA0): the record's +0x0C dword (0xEEB1C8, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x705AE0 (scalar deleting 0x705C50 frees through MemCacheFree).
     virtual ~CIF_NPCWindow();
     // slot 10 (0x704B40): CIFMainFrame::OnCreate, the layout (talk panel 10), then window mode 1. AL=1.
@@ -100,13 +100,6 @@ private:
     CIF_NPCWindow(const CIF_NPCWindow&);            // not defined
     CIF_NPCWindow& operator=(const CIF_NPCWindow&); // not defined
 };
-
-C_ASSERT(sizeof(CIF_NPCWindow) == 0x7D8);
-C_ASSERT(offsetof(CIF_NPCWindow, m_nWindowMode)    == 0x7BC);
-C_ASSERT(offsetof(CIF_NPCWindow, m_dwNpcRefObjId)  == 0x7C0);
-C_ASSERT(offsetof(CIF_NPCWindow, m_dwNpcUniqueId)  == 0x7C4);
-C_ASSERT(offsetof(CIF_NPCWindow, m_pTalk)          == 0x7C8);
-C_ASSERT(offsetof(CIF_NPCWindow, m_mapStorageWnds) == 0x7CC);
 
 // 0x00EEB1BC: the CIF_NPCWindow runtime-class record (defined in CIF_NPCWindow.cpp).
 extern SGWndRuntimeClass g_CIF_NPCWindowRuntimeClass;

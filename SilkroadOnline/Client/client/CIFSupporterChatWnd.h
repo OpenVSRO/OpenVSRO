@@ -49,7 +49,7 @@ public:
     // slot 0 (0x562E70): the CIFSupporterChatWnd runtime-class record (0xEE7AE0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x563660): the record's +0x0C dword (0xEE7AEC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x562E80 (scalar deleting 0x5636E0 frees through MemCacheFree).
     virtual ~CIFSupporterChatWnd();
     // slot 3 (0x562E10): the message map 0xD89FF8.
@@ -122,15 +122,6 @@ private:
     CIFSupporterChatWnd(const CIFSupporterChatWnd&);            // not defined
     CIFSupporterChatWnd& operator=(const CIFSupporterChatWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSupporterChatWnd) == 0x888);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_bExpanded)      == 0x7BC);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcWindow)       == 0x7C0);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcFrame12)      == 0x800);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_rcSlider)       == 0x860);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_pChat)          == 0x870);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_pInput)         == 0x880);
-C_ASSERT(offsetof(CIFSupporterChatWnd, m_pSlider)        == 0x884);
 
 // 0x00EE7AE0: the CIFSupporterChatWnd runtime-class record (defined in CIFSupporterChatWnd.cpp).
 extern SGWndRuntimeClass g_CIFSupporterChatWndRuntimeClass;

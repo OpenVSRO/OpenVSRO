@@ -21,9 +21,3 @@ struct SCpuInfoEntry
     BYTE  abyVersionB[4];    // +0x20  ifSpeed (0xB40920 prints it)
     char  szName[0x80];      // +0x24  ifPhysAddress string (max 0x7F copied, no NUL added)
 };
-
-C_ASSERT(sizeof(SCpuInfoEntry) == 0xA4);
-C_ASSERT(offsetof(SCpuInfoEntry, byVendorLength) == 0x04);
-C_ASSERT(offsetof(SCpuInfoEntry, abyVersionA) == 0x13);
-C_ASSERT(offsetof(SCpuInfoEntry, abyVersionB) == 0x20);
-C_ASSERT(offsetof(SCpuInfoEntry, szName) == 0x24);

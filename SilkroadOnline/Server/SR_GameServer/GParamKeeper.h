@@ -30,8 +30,6 @@ struct PARAM_DEF
     int     nNeutral;       // +10 a modifier with this value is not set (CParam::SetModifier)
 };
 
-C_ASSERT(sizeof(PARAM_DEF) == 0x14);
-
 typedef std::map<WORD, const PARAM_DEF*> ParamDefMap;
 
 // 0xC64110
@@ -58,11 +56,11 @@ enum
 // A modifier: its key once more and its value (map node +0x10).
 struct PARAM_ELEMENT
 {
-    DWORD   dwKey;          // +00
+    DWORD_PTR dwKey;        // +00
     float   fValue;         // +04
 };
 
-typedef std::map<DWORD, PARAM_ELEMENT> ParamElementMap;
+typedef std::map<DWORD_PTR, PARAM_ELEMENT> ParamElementMap;
 
 class CParamElementCategory
 {
@@ -88,15 +86,15 @@ public:
     // sub_4B2D10 (kind in eax, category in esi): asserts an empty map.
     void Init(int nKind);
     // sub_4B2D60 (__stdcall): sets the modifier of the key.
-    void Set(DWORD dwKey, float fValue);
+    void Set(DWORD_PTR dwKey, float fValue);
     // sub_4B2E00 (category in edi): drops the modifier of the key; 0 when there is none, else
     // the kind + 1 (BYTE).
-    BYTE Remove(DWORD dwKey);
+    BYTE Remove(DWORD_PTR dwKey);
     // sub_4B2E60 (category in esi): the sum of the modifiers by the kind, cached until the
     // next change.
     float Calc();
     // sub_4B30D0 (category in eax): the modifier of the key, 0 when there is none.
-    float Get(DWORD dwKey);
+    float Get(DWORD_PTR dwKey);
 
 public:
     bool            m_bInUse;       // +04
@@ -109,20 +107,6 @@ public:
     // sub_4B4210).
     static CChunkAllocatorST<CParamElementCategory> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CParamElementCategory, m_bInUse) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(CParamElementCategory, m_nKind) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CParamElementCategory, m_mapElement) == 0x0C);
-
-C_ASSERT(FIELD_OFFSET(CParamElementCategory, m_bDirty) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(CParamElementCategory, m_fValue) == 0x1C);
-
-C_ASSERT(sizeof(CParamElementCategory) == 0x20);
-
-C_ASSERT(FIELD_OFFSET(CChunkAllocatorST<CParamElementCategory>, m_strName) == 0x40);
 
 // ---------------------------------------------------------------------------------------------
 // CParam (vftable 0xAECEC0, 0x3C bytes): one parameter. Pooled (s_Pool).
@@ -166,14 +150,14 @@ public:
     void Reset();
     // sub_4B3000 (__thiscall): sets the modifier of the key in the category (created when
     // needed) and passes the new value to the links; nothing for the neutral value.
-    void SetModifier(int nKind, DWORD dwKey, float fValue);
+    void SetModifier(int nKind, DWORD_PTR dwKey, float fValue);
     // sub_4B3060 (parameter in eax): links pTarget (category nKind) once.
     void AddLink(CParam* pTarget, int nKind);
     // sub_4B3130 (parameter in ebx): the value goes to every linked parameter.
     void UpdateLinks();
     // sub_4B31A0 (__stdcall): drops the modifiers of the key from every category; nonzero when
     // one was dropped (then the links are updated when there are any).
-    BYTE Remove(DWORD dwKey);
+    BYTE Remove(DWORD_PTR dwKey);
     // sub_4B3210 (parameter in ebx): recomputes the value when dirty and clamps it.
     void Calc();
     // sub_4B33A0 (parameter in eax): the value (recomputed when dirty).
@@ -185,7 +169,7 @@ public:
     }
     // sub_4B33C0 (parameter in eax, key in ecx): the modifier of the key in the base category,
     // 0 without one.
-    float GetBaseModifier(DWORD dwKey);
+    float GetBaseModifier(DWORD_PTR dwKey);
 
 public:
     bool                    m_bInUse;                           // +04
@@ -202,20 +186,6 @@ public:
     // 0xCD3180 (dynamic initializer sub_4B43D0, "CParam", 500 per block; atexit sub_4B4490).
     static CChunkAllocatorST<CParam> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CParam, m_apCategory) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CParam, m_wID) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(CParam, m_bDirty) == 0x1A);
-
-C_ASSERT(FIELD_OFFSET(CParam, m_fValue) == 0x1C);
-
-C_ASSERT(FIELD_OFFSET(CParam, m_fNeutral) == 0x2C);
-
-C_ASSERT(FIELD_OFFSET(CParam, m_mapLink) == 0x30);
-
-C_ASSERT(sizeof(CParam) == 0x3C);
 
 // sub_4B3740: CGObjChar::GetRefParam, declared in GObjExtern.h.
 

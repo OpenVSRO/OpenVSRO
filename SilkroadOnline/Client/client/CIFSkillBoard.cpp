@@ -36,8 +36,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifskillboard.txt";
-    const char* const s_szSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\IFSKillBoard.cpp";
+    const char* const s_szCIFSkillBoardLayout       = "resinfo\\ifskillboard.txt";
+    const char* const s_szCIFSkillBoardSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\IFSKillBoard.cpp";
     const int         ASSERT_LINE_MASTERY_ID = 83;
     const int         ASSERT_LINE_REQ_SP     = 205;
     const char* const s_szGroupBar     = "interface\\skill\\skl_mastery_bar.ddj";
@@ -65,16 +65,6 @@ namespace
         SLOT_WITHDRAW_LINE    = 7,
         SLOT_LEARN_LINE       = 8,
     };
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
-    const wchar_t* Text(const LWString& strKey)
-    {
-        return g_TextStringManager.GetText(strKey)->c_str();
-    }
 
     // The learned masteries and skills (read through the main popup's skill window).
     SPlayerSkillLists& PlayerSkillLists()
@@ -130,9 +120,9 @@ void* CIFSkillBoard::GetClassMetadataAddress()
 }
 
 // slot 1 (0x69BF70): the dword at record+0x0C (0xEEA628).
-int CIFSkillBoard::GetClassMetadataValue()
+INT_PTR CIFSkillBoard::GetClassMetadataValue()
 {
-    return (int)g_CIFSkillBoardRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSkillBoardRuntimeClass.pParent;
 }
 
 // slot 3 (0x69BAF0)
@@ -145,7 +135,7 @@ void* CIFSkillBoard::GetSharedDispatchMetadata()
 char CIFSkillBoard::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSkillBoardLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pGroupList = static_cast<CIFScrollManager*>(m_resource.FindValueByKey(CONTROL_GROUP_LIST, true));
     m_pGroupList->SetKeepItemVisibility(1);
@@ -267,7 +257,7 @@ void CIFSkillBoard::UpdateSkillAvailability()
         SSkillRecord* pRecord = static_cast<CSkillData*>(pEntry->pRecord)->GetRecord();
         SMasteryRecord* pMastery = g_GlobalDataManager.GetMasteryRecord(pRecord->adwReqCommonMastery[0]);
         if ( !pRecord->dwReqLearnSP
-          && !BSAssertDialog(ASSERT_LINE_REQ_SP, s_szSourceFile, "pSkill->pSkillData->GetData()->m_nReq_Sp") )
+          && !BSAssertDialog(ASSERT_LINE_REQ_SP, s_szCIFSkillBoardSourceFile, "pSkill->pSkillData->GetData()->m_nReq_Sp") )
             __debugbreak();
         if ( (DWORD)pMastery->nTabID != pRecord->dwUISkillTab || (DWORD)pMastery->nID != pRecord->adwReqCommonMastery[0] )
             continue;
@@ -335,7 +325,7 @@ void CIFSkillBoard::SetMastery(DWORD dwMasteryId, int nMode)
 {
     ClearSkillGroups();
     CMasteryData* pMastery = g_GlobalDataManager.FindMasteryData(dwMasteryId);
-    if ( !pMastery && !BSAssertDialog(ASSERT_LINE_MASTERY_ID, s_szSourceFile, "InCorrect Mastery ID :%d", dwMasteryId) )
+    if ( !pMastery && !BSAssertDialog(ASSERT_LINE_MASTERY_ID, s_szCIFSkillBoardSourceFile, "InCorrect Mastery ID :%d", dwMasteryId) )
         __debugbreak();
     m_pMasteryData = pMastery;
     m_dwMasteryId = dwMasteryId;

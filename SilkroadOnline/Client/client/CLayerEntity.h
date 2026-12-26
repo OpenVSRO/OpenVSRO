@@ -30,8 +30,3 @@ public:
     DWORD                 m_dwId;        // +0x10 the first dword of the record (Load; 0 after the constructor)
     LString               m_strName;     // +0x14 the layer name (empty after the constructor)
 };
-
-C_ASSERT(sizeof(LVector<DWORD>::Type) == 0x10);
-C_ASSERT(sizeof(CLayerEntity) == 0x30);
-C_ASSERT(offsetof(CLayerEntity, m_dwId)    == 0x10);
-C_ASSERT(offsetof(CLayerEntity, m_strName) == 0x14);

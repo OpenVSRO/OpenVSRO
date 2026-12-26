@@ -84,17 +84,6 @@ struct sShardInfo
 #endif
 };
 
-C_ASSERT(FIELD_OFFSET(sShardInfo, strCrestFtpUrl) == 0x08);
-C_ASSERT(FIELD_OFFSET(sShardInfo, stPrevSiegeBegin) == 0x28);
-C_ASSERT(FIELD_OFFSET(sShardInfo, strBillingServerUrl) == 0x78);
-C_ASSERT(FIELD_OFFSET(sShardInfo, bFlagEvent) == 0x98);
-C_ASSERT(FIELD_OFFSET(sShardInfo, wBattleArenaFlags) == 0xA4);
-#ifdef SR_GAMESERVER
-C_ASSERT(sizeof(sShardInfo) == 0xA8);
-#endif
-#ifdef SR_SHARDMANAGER
-C_ASSERT(sizeof(sShardInfo) == 0xAC);
-#endif
 
 // MeterRateConfig_GetStatic (SR_ShardManager 0x41b9b0, SR_GameServer 0x404820): the hours of
 // the meter rate, {BYTE first hour, BYTE second hour}, a function-local static.

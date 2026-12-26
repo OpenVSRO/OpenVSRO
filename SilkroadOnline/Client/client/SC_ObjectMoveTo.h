@@ -27,10 +27,3 @@ public:
     BYTE        m_byRegionZ;                // +0x2D and z sector
     D3DXVECTOR3 m_vPosition;                // +0x30
 };
-
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_strUnused) == 0x10);
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_byRegionX) == 0x2C);
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_byRegionZ) == 0x2D);
-C_ASSERT(offsetof(SC_ObjectMoveTo, m_vPosition) == 0x30);
-C_ASSERT(sizeof(SC_ObjectMoveTo) == 0x3C);

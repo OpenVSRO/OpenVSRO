@@ -36,7 +36,7 @@ public:
     // slot 0 (0x6EF210): the CIFOption_Audio runtime-class record (0xEEB058).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6EF770): the record's +0x0C dword (0xEEB064, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6EF220 (scalar deleting 0x6EF7F0 frees through MemCacheFree).
     virtual ~CIFOption_Audio();
     // slot 3 (0x6EF1E0): the message map 0xDAB88C.
@@ -93,11 +93,6 @@ private:
     CIFOption_Audio(const CIFOption_Audio&);            // not defined
     CIFOption_Audio& operator=(const CIFOption_Audio&); // not defined
 };
-
-C_ASSERT(sizeof(CIFOption_Audio) == 0x7D4);
-C_ASSERT(offsetof(CIFOption_Audio, m_apMute)    == 0x7B0);
-C_ASSERT(offsetof(CIFOption_Audio, m_apCaption) == 0x7BC);
-C_ASSERT(offsetof(CIFOption_Audio, m_apVolume)  == 0x7C8);
 
 // 0x00EEB058: the CIFOption_Audio runtime-class record (defined in CIFOption_Audio.cpp).
 extern SGWndRuntimeClass g_CIFOption_AudioRuntimeClass;

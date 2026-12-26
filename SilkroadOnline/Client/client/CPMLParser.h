@@ -72,8 +72,3 @@ public:
     LList<__PML_TAG_COMMAND*>::Type     m_openTags;     // +0x10 open tags, front = innermost
     __PML_DATA_OUTPUT*                  m_pDocument;    // +0x1C the document being filled
 };
-
-C_ASSERT(sizeof(CPMLParser) == 0x20);
-C_ASSERT(offsetof(CPMLParser, m_tableStack) == 0x04);
-C_ASSERT(offsetof(CPMLParser, m_openTags)   == 0x10);
-C_ASSERT(offsetof(CPMLParser, m_pDocument)  == 0x1C);

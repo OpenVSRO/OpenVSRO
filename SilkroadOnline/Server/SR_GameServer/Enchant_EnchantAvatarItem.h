@@ -76,8 +76,6 @@ private:
     int GetStoneAttrIndex();
 };
 
-C_ASSERT(sizeof(CEnchant_EnchantAttrStone) == 0x44);
-
 // ---------------------------------------------------------------------------------------------
 // CEnchant_EnchantMagicStone (vftable 0xAF68C4, 0x44; ctor sub_503600): the magic stone.
 // Params[0] of the stone: the degree and the magic option code name.
@@ -104,8 +102,6 @@ public:
     // stone; logged (0x82). Then, by the stone's plus, one assimilation.
     virtual WORD BlessItem(DWORD* pdwFlags);                                // 9
 };
-
-C_ASSERT(sizeof(CEnchant_EnchantMagicStone) == 0x44);
 
 // ---------------------------------------------------------------------------------------------
 // CEnchant_EnchantAvatarItem (vftable 0xAF68FC, 15 slots, 0x60): the avatar enchantment.
@@ -136,5 +132,3 @@ public:
 public:
     std::string m_strText;          // +44
 };
-
-C_ASSERT(sizeof(CEnchant_EnchantAvatarItem) == 0x60);

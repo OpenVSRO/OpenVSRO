@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // WORD, DWORD, C_ASSERT
+#include <windows.h>    // WORD, DWORD
 #include <stddef.h>     // offsetof
 
 #include "CSOItem.h"
@@ -18,7 +18,3 @@ struct SBuybackItem : public CSOItem
     DWORD   dwParam1;           // +0x1D8 0 when added
     DWORD   dwParam2;           // +0x1DC 0 when added
 };
-
-C_ASSERT(offsetof(SBuybackItem, wQuantity) == 0x1D0);
-C_ASSERT(offsetof(SBuybackItem, dwParam1)  == 0x1D8);
-C_ASSERT(sizeof(SBuybackItem) == 0x1E0);

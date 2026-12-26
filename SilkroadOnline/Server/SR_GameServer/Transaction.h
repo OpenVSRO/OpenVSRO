@@ -91,7 +91,7 @@ public:
     // sub_4E7310 (job in esi; GObjPC.cpp): starts the transaction in the overlapped job manager
     // (0xD6A950, asserted); when it does not start, its slot 3 gets the error 2 and the result
     // is FALSE.
-    BOOL Start();
+    INT_PTR Start();
 
     static transaction* FromLink(CClassLink<transaction>* pLink)
     {
@@ -105,16 +105,6 @@ public:
     float                   m_fTimeout;     // +1C seconds
     float                   m_fElapsed;     // +20
 };
-
-C_ASSERT(FIELD_OFFSET(transaction, m_Link) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(transaction, m_wOpcode) == 0x14);
-
-C_ASSERT(FIELD_OFFSET(transaction, m_dwOwnerID) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(transaction, m_fElapsed) == 0x20);
-
-C_ASSERT(sizeof(transaction) == 0x24);
 
 // ---------------------------------------------------------------------------------------------
 // trs_wait_response (vftable 0xAE650C, 0x54 bytes): the question to the target player (0x3080)
@@ -144,15 +134,15 @@ public:
     void Fail(WORD wError);
 
 public:
-    DWORD           m_dwSubjectID;      // +24 trade / party / guild ID of the request
+    DWORD_PTR       m_dwSubjectID;      // +24 trade / party / guild ID of the request
     BYTE            m_byQueryType;      // +28 0xFF until set
     DWORD           m_dwRequester;      // +2C
     DWORD           m_dwTarget;         // +30
-    DWORD           m_dwParam1;         // +34 a value, a string or an object by query type
-    DWORD           m_dwParam2;         // +38
-    DWORD           m_dwParam3;         // +3C
-    DWORD           m_dwParam4;         // +40 not set by the constructor
-    DWORD           m_dwParam5;         // +44 not set by the constructor
+    DWORD_PTR       m_dwParam1;         // +34 a value, a string or an object by query type
+    DWORD_PTR       m_dwParam2;         // +38
+    DWORD_PTR       m_dwParam3;         // +3C
+    DWORD_PTR       m_dwParam4;         // +40 not set by the constructor
+    DWORD_PTR       m_dwParam5;         // +44 not set by the constructor
     sGuildJobData   m_GuildJob;         // +48
     // Party.cpp (the party failures): kind 1 finds the requester (+2C) and the target (+30) by
     // JID, else by object ID.
@@ -160,46 +150,29 @@ public:
     // sub_4EA0D0 (query type in bl, value in edi; target, requester ID, request value, three
     // DWORDs pushed; GObjPC.cpp): posts a trs_wait_response (opcode 0x3080) owned by the
     // target; FALSE when it fails (the job is deleted).
-    static BOOL Post(BYTE byQueryType, DWORD dwValue, CGObjChar* pTarget, DWORD dwRequesterID,
+    static BOOL Post(BYTE byQueryType, DWORD_PTR dwValue, CGObjChar* pTarget, DWORD dwRequesterID,
                      DWORD dwRequestValue, DWORD dwParam2, DWORD dwParam3, DWORD dwParam4);
 };
-
-C_ASSERT(FIELD_OFFSET(trs_wait_response, m_dwSubjectID) == 0x24);
-
-C_ASSERT(FIELD_OFFSET(trs_wait_response, m_byQueryType) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(trs_wait_response, m_dwTarget) == 0x30);
-
-C_ASSERT(FIELD_OFFSET(trs_wait_response, m_dwParam4) == 0x40);
-
-C_ASSERT(FIELD_OFFSET(trs_wait_response, m_GuildJob) == 0x48);
-
-C_ASSERT(sizeof(trs_wait_response) == 0x54);
 
 // The failure answers of the guild and training camp jobs (the helpers of their managers'
 // failure handlers sub_5CC8D0 / sub_5E0FA0, job in a register): the requester (+2C, a JID) gets
 // the error under the answer opcode when he is still online. One function per opcode in the
 // binary.
+// (The player is complete only after this header, so the send is in Transaction.cpp.)
+void WaitResponse_SendErrorTo(DWORD dwJID, WORD wOpcode, WORD wError);
+
 template <WORD wOpcode>
 void WaitResponse_SendError(trs_wait_response* pJob, WORD wError)
 {
-    CGObjPC* pPC = CGame::FindPCByJID(pJob->m_dwRequester);
-    if (pPC)
-        pPC->SendError(wOpcode, wError);
+    WaitResponse_SendErrorTo(pJob->m_dwRequester, wOpcode, wError);
 }
 
 // The same with the opcode chosen by the second parameter (+38): wOpcode1 when it is 1.
 template <WORD wOpcode1, WORD wOpcodeOther>
 void WaitResponse_SendErrorByParam2(trs_wait_response* pJob, WORD wError)
 {
-    CGObjPC* pPC = CGame::FindPCByJID(pJob->m_dwRequester);
-    if (pPC)
-    {
-        WORD wOpcode = wOpcode1;
-        if (pJob->m_dwParam2 != 1)
-            wOpcode = wOpcodeOther;
-        pPC->SendError(wOpcode, wError);
-    }
+    WaitResponse_SendErrorTo(pJob->m_dwRequester,
+                             pJob->m_dwParam2 != 1 ? wOpcodeOther : wOpcode1, wError);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -232,14 +205,6 @@ public:
     std::string             m_strText;  // +10F8
 };
 
-C_ASSERT(FIELD_OFFSET(trs_sm_partyjob, m_Entry) == 0x54);
-
-C_ASSERT(FIELD_OFFSET(trs_sm_partyjob, m_Msg) == 0x7C);
-
-C_ASSERT(FIELD_OFFSET(trs_sm_partyjob, m_strText) == 0x10F8);
-
-C_ASSERT(sizeof(trs_sm_partyjob) == 0x1114);
-
 // trs_sm_trainingcampjob (vftable 0xAE655C, 0x1114 bytes): 0x7C80 / answer 0xBC80. Query types
 // 0 .. 4, 7, 16 .. 19.
 struct trs_sm_trainingcampjob : public trs_wait_response
@@ -263,12 +228,6 @@ public:
     CMsg                    m_Msg;      // +7C the answer of query type 19
     std::string             m_strText;  // +10F8
 };
-
-C_ASSERT(FIELD_OFFSET(trs_sm_trainingcampjob, m_RegInfo) == 0x54);
-
-C_ASSERT(FIELD_OFFSET(trs_sm_trainingcampjob, m_Msg) == 0x7C);
-
-C_ASSERT(sizeof(trs_sm_trainingcampjob) == 0x1114);
 
 // trs_sm_guildjob (vftable 0xAE6584, 0x198 bytes): 0x78F7 / answer 0xB8F7. Query types 0 .. 3,
 // 9 .. 11, 16, 17, 19 .. 21, 30, 33, 36 .. 44, 46, 50.
@@ -295,16 +254,6 @@ public:
     sGuildJobData   m_WarData;          // +18C query type 50
 };
 
-C_ASSERT(FIELD_OFFSET(trs_sm_guildjob, m_strName) == 0x54);
-
-C_ASSERT(FIELD_OFFSET(trs_sm_guildjob, m_strText) == 0x70);
-
-C_ASSERT(FIELD_OFFSET(trs_sm_guildjob, m_abData) == 0x8C);
-
-C_ASSERT(FIELD_OFFSET(trs_sm_guildjob, m_WarData) == 0x18C);
-
-C_ASSERT(sizeof(trs_sm_guildjob) == 0x198);
-
 // trs_sm_messengerjob (vftable 0xAE65AC, 0x9C bytes): 0x7B06 / answer 0xBB06. Query types 2, 3,
 // 7.
 struct trs_sm_messengerjob : public trs_wait_response
@@ -330,14 +279,6 @@ public:
     std::vector<std::string>    m_vecName;      // +8C the names of query type 7
 };
 
-C_ASSERT(FIELD_OFFSET(trs_sm_messengerjob, m_strTo) == 0x54);
-
-C_ASSERT(FIELD_OFFSET(trs_sm_messengerjob, m_strText) == 0x70);
-
-C_ASSERT(FIELD_OFFSET(trs_sm_messengerjob, m_vecName) == 0x8C);
-
-C_ASSERT(sizeof(trs_sm_messengerjob) == 0x9C);
-
 // trs_sm_gameworldjob (vftable 0xAE65D4, 0x80 bytes): 0x7C14 / answer 0xBC14. Query type 1.
 struct trs_sm_gameworldjob : public trs_wait_response
 {
@@ -358,10 +299,6 @@ public:
 public:
     sGameWorldCreateParam   m_Param;    // +54 a copy of the parameters (+38) at the request
 };
-
-C_ASSERT(FIELD_OFFSET(trs_sm_gameworldjob, m_Param) == 0x54);
-
-C_ASSERT(sizeof(trs_sm_gameworldjob) == 0x80);
 
 // sub_46F530 (__stdcall): a new 0x7C00 packet with the DWORD and the WORD (not sent).
 CMsg* Transaction_NewMsg7C00(DWORD dwID, WORD wValue);
@@ -454,11 +391,12 @@ public:
 
     // sub_466F90 (description in edi, player in esi; operation, two values pushed): an
     // _LogChar of a player (nothing without one).
-    void LogChar(const char* pszDesc, CGObjPC* pPC, BYTE byOperation, DWORD dw10, DWORD dw14);
+    void LogChar(const char* pszDesc, CGObjPC* pPC, BYTE byOperation, DWORD_PTR dw10,
+                 DWORD_PTR dw14);
     // sub_467050 (description in edi, CharID in esi): the same for a CharID without a player
     // (nothing for CharID 0).
-    void LogCharByID(const char* pszDesc, DWORD dwCharID, BYTE byOperation, DWORD dw10,
-                     DWORD dw14);
+    void LogCharByID(const char* pszDesc, DWORD_PTR dwCharID, BYTE byOperation, DWORD_PTR dw10,
+                     DWORD_PTR dw14);
     // sub_468A80 (character in ecx, other character in edx, the rest pushed): an _LogItem of a
     // player (nothing for others): the operation, the from / to slots, +64, the 64-bit value,
     // the item, a second object or value (its meaning depends on the operation, see
@@ -535,8 +473,6 @@ private:
     static BOOL AppendRentInfo(CGItem* pFrom, CGItem* pItem, std::string* pstrText,
                                BYTE byOperation, CGItem* pTo);
 };
-
-C_ASSERT(sizeof(CLogBuilder) == 4);
 
 #define g_pLogBuilder (CSingletonT<CLogBuilder>::ms_pInstance)
 

@@ -34,6 +34,7 @@
     <ClCompile Include="..\SilkroadOnline\Client\Launcher\LauncherConfig.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\Launcher\MemDC.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\Launcher\MStream.cpp" />
+    <ClCompile Include="..\SilkroadOnline\Client\Launcher\Pch.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\Launcher\Progress.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\Launcher\TextParser.cpp" />
     <ClCompile Include="..\SilkroadOnline\Client\Launcher\TextStringManager.cpp" />
@@ -72,6 +73,7 @@
     <ClInclude Include="..\SilkroadOnline\Client\Launcher\LauncherConfig.h" />
     <ClInclude Include="..\SilkroadOnline\Client\Launcher\MemDC.h" />
     <ClInclude Include="..\SilkroadOnline\Client\Launcher\MStream.h" />
+    <ClInclude Include="..\SilkroadOnline\Client\Launcher\Pch.h" />
     <ClInclude Include="..\SilkroadOnline\Client\Launcher\Progress.h" />
     <ClInclude Include="..\SilkroadOnline\Client\Launcher\resource.h" />
     <ClInclude Include="..\SilkroadOnline\Client\Launcher\StdAfx.h" />

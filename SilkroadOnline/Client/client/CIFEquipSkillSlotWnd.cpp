@@ -18,7 +18,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifequipskillslotwnd.txt";
+    const char* const s_szCIFEquipSkillSlotWndLayout = "resinfo\\ifequipskillslotwnd.txt";
 }
 
 // 0x6AEBE0
@@ -59,9 +59,9 @@ void* CIFEquipSkillSlotWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6AED40): the dword at record+0x0C (0xEEA78C).
-int CIFEquipSkillSlotWnd::GetClassMetadataValue()
+INT_PTR CIFEquipSkillSlotWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFEquipSkillSlotWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFEquipSkillSlotWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x6AEBD0)
@@ -73,7 +73,7 @@ void* CIFEquipSkillSlotWnd::GetSharedDispatchMetadata()
 // slot 10 (0x6AEDE0)
 char CIFEquipSkillSlotWnd::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFEquipSkillSlotWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     for ( int i = 0; i < SKILL_SLOT_COUNT; ++i )
     {

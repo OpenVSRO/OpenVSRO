@@ -47,7 +47,7 @@ CSOItem CIFFortressMakeItemWnd::s_jobItem;
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\iffortressmakeitemwnd.txt";
+    const char* const s_szCIFFortressMakeItemWndLayout        = "resinfo\\iffortressmakeitemwnd.txt";
     const char* const s_szRowPicture    = "interface\\guild\\gil_bar02_deselect.ddj";
     const char* const s_szTabOff        = "interface\\ifcommon\\com_tab_off.ddj";
     const char* const s_szTabOn         = "interface\\ifcommon\\com_tab_on.ddj";
@@ -119,9 +119,9 @@ void* CIFFortressMakeItemWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x75A7C0): the dword at record+0x0C (0xEEBB94).
-int CIFFortressMakeItemWnd::GetClassMetadataValue()
+INT_PTR CIFFortressMakeItemWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFFortressMakeItemWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFFortressMakeItemWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x755860)
@@ -529,7 +529,7 @@ void CIFFortressMakeItemWnd::OnTimer(DWORD dwTimerId)
 char CIFFortressMakeItemWnd::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFFortressMakeItemWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     // The gauge's scale labels "0%" .. "100%".

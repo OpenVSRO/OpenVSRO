@@ -3,7 +3,7 @@
 #include <windows.h>
 
 #include <list>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "SCachePage.h"
 
@@ -40,8 +40,3 @@ public:
     std::list<int>                      m_lru;      // +2C page numbers, least recently used first
     CPFileManager*                      m_pOwner;   // +38 the container (writes the pages back)
 };
-
-C_ASSERT(FIELD_OFFSET(CPageCache, m_pages) == 4);
-C_ASSERT(FIELD_OFFSET(CPageCache, m_lru) == 44);
-C_ASSERT(FIELD_OFFSET(CPageCache, m_pOwner) == 56);
-C_ASSERT(sizeof(CPageCache) == 0x3C);

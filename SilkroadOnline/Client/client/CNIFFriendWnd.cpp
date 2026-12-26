@@ -93,9 +93,9 @@ void* CNIFFriendWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5A74A0): the dword at record+0x0C (0xEE865C).
-int CNIFFriendWnd::GetClassMetadataValue()
+INT_PTR CNIFFriendWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFFriendWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFFriendWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x5A62F0)
@@ -208,7 +208,7 @@ int CNIFFriendWnd::OnSimpleMsgBoxResult(DWORD wParam, int nResult)
     {
         if ( pBox->GetParam("type") == MSGBOX_KIND_DELETE_FRIEND && nResult == 1 )
         {
-            g_InterfaceNetSender.SendDeleteFriend(pBox->GetParam("del_friend_id"));
+            g_InterfaceNetSender.SendDeleteFriend((DWORD)pBox->GetParam("del_friend_id"));
             SelectFriend(0);
         }
         g_pCGInterface->CloseSimpleMsgBox((BYTE)wParam);

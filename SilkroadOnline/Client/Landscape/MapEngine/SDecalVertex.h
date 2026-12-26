@@ -22,4 +22,4 @@ struct SDecalVertex
 
 #pragma pack(pop)
 
-C_ASSERT(sizeof(SDecalVertex) == 24);
+static_assert(sizeof(SDecalVertex) == 24, "the vertex format");

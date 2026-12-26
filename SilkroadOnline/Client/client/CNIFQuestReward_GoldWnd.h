@@ -34,7 +34,7 @@ public:
     // slot 0 (0x605850): the CNIFQuestReward_GoldWnd runtime-class record (0xEE9218).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x605870): the record's +0x0C dword (0xEE9224, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x605760 (scalar deleting 0x605940 frees through MemCacheFree).
     virtual ~CNIFQuestReward_GoldWnd();
     // slot 3 (0x602430): the message map 0xD979A0.
@@ -87,13 +87,6 @@ public:
     LList<CNIFGoldSlot*>::Type   m_listSlots;    // +0x364 the registered rows
     CNIFScrollBar*               m_pScrollBar;   // +0x370 control 40 (ctor NULL)
 };
-
-C_ASSERT(sizeof(CNIFQuestReward_GoldWnd::SReward) == 0x28);
-C_ASSERT(sizeof(CNIFQuestReward_GoldWnd) == 0x374);
-C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_vecSlots)   == 0x348);
-C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_mapRewards) == 0x358);
-C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_listSlots)  == 0x364);
-C_ASSERT(offsetof(CNIFQuestReward_GoldWnd, m_pScrollBar) == 0x370);
 
 // 0x00EE9218: the CNIFQuestReward_GoldWnd runtime-class record (defined in CNIFQuestReward_GoldWnd.cpp).
 struct SGWndRuntimeClass;

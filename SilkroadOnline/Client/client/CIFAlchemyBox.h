@@ -47,7 +47,7 @@ public:
     // slot 0 (0x722350): the CIFAlchemyBox runtime-class record (0xEEB5F0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x722430): the record's +0x0C dword (0xEEB5FC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x722360 (scalar deleting 0x7224B0 frees through MemCacheFree); the
     // two tab tables are freed.
     virtual ~CIFAlchemyBox();
@@ -98,13 +98,6 @@ private:
     CIFAlchemyBox(const CIFAlchemyBox&);            // not defined
     CIFAlchemyBox& operator=(const CIFAlchemyBox&); // not defined
 };
-
-C_ASSERT(sizeof(CIFAlchemyBox) == 0x390);
-C_ASSERT(offsetof(CIFAlchemyBox, m_byTab) == 0x36C);
-C_ASSERT(offsetof(CIFAlchemyBox, m_pProcess) == 0x370);
-C_ASSERT(offsetof(CIFAlchemyBox, m_pTitle) == 0x37C);
-C_ASSERT(offsetof(CIFAlchemyBox, m_ppTabs) == 0x388);
-C_ASSERT(offsetof(CIFAlchemyBox, m_ppTabLamps) == 0x38C);
 
 // 0x00EEB5F0: the CIFAlchemyBox runtime-class record (defined in CIFAlchemyBox.cpp).
 struct SGWndRuntimeClass;

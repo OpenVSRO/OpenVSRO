@@ -1,9 +1,10 @@
 # Builds the server executables (the certification / billing server CertificationServer.exe
-# included), the launcher, the client and GFXFileManager.dll on every push to master (and on
-# demand) with the repository's portable VC++ 2005 SP1 toolchain (build.cmd: targets.py through
-# Ninja, toolchain/fetch_ninja.ps1), uploads them as workflow artifacts and publishes them as a
-# release (vX.Y.Z, the patch number of the highest existing version + 1; one asset per file, no
-# PDBs) when every build succeeded.
+# included, built with the servers through build.cmd), the launcher, the client and
+# GFXFileManager.dll on every push to master (and on demand) with Visual Studio 2026 (MSVC v145,
+# x64; the windows-2025 runner image's Visual Studio, found by toolchain/env.cmd) through build.cmd
+# (targets.py through Ninja, toolchain/fetch_ninja.ps1), uploads them as workflow artifacts and
+# publishes them as a release (vX.Y.Z, the patch number of the highest existing version + 1; one
+# asset per file, no PDBs) when every build succeeded.
 #
 # Crash reporting (not in the originals, JMX_Library/BSLib/CrashReport.h): the version job computes
 # vX.Y.Z before the builds, so every exe reports the release it is published as
@@ -20,11 +21,8 @@
 # (docs/INSTALL.md, step 7) and the pack file key of the launcher and the client is built in, so
 # these exes are the same for every setup.
 #
-# The client links the DirectX 9 libraries of the DirectX 9.0 SDK (December 2002), the SDK the
-# headers in ThirdParty/DirectX/DX90 come from (its static d3dx9.lib is the D3DX the original
-# client has built in). The SDK license does not allow the libraries in the repository, so the
-# dxsdk job downloads dx9sdk.exe from the Internet Archive (pinned by SHA-256, see
-# ThirdParty/DirectX/DX90/README.txt), extracts only the five libraries with 7-Zip and caches them.
+# The client links the last D3DX 9 of the NuGet package Microsoft.DXSDK.D3DX (pinned by SHA-256,
+# toolchain/fetch_d3dx.py) and the DirectX libraries of the Windows SDK.
 #
 # The client's and the launcher's resources are in the repository (res\*.res), so the release
 # exes carry the original dialogs, bitmaps and icons.
@@ -39,25 +37,11 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  DXSDK_URL: https://archive.org/download/dx9sdk/dx9sdk.exe
-  DXSDK_SHA256: 3825dec89efddf2501a66d50ccddc92030b5f9c9b207f9ade4c15ae16292a20a
-  DXSDK_CACHE: dx9sdk-dec2002-libs-v1
-
 jobs:
   toolchain:
-    runs-on: windows-2022
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v4
-      - id: cache
-        uses: actions/cache@v4
-        with:
-          path: toolchain/msvc8sp1
-          key: msvc8sp1-${{ hashFiles('toolchain/fetch_msvc8.ps1') }}
-      - name: Fetch the VC++ 2005 SP1 toolchain (pinned, cross-checked)
-        if: steps.cache.outputs.cache-hit != 'true'
-        shell: pwsh
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File toolchain/fetch_msvc8.ps1
       - id: ninja
         uses: actions/cache@v4
         with:
@@ -67,31 +51,6 @@ jobs:
         if: steps.ninja.outputs.cache-hit != 'true'
         shell: pwsh
         run: powershell -NoProfile -ExecutionPolicy Bypass -File toolchain/fetch_ninja.ps1
-
-  dxsdk:
-    runs-on: windows-2022
-    steps:
-      - id: cache
-        uses: actions/cache@v4
-        with:
-          path: dxsdk
-          key: ${{ env.DXSDK_CACHE }}
-      - name: Fetch the DirectX 9.0 SDK libraries (pinned)
-        if: steps.cache.outputs.cache-hit != 'true'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $ProgressPreference = 'SilentlyContinue'
-          & "$env:SystemRoot\System32\curl.exe" -sSL --retry 3 -o dx9sdk.exe $env:DXSDK_URL
-          if ($LASTEXITCODE) { throw "download failed: $env:DXSDK_URL" }
-          $hash = (Get-FileHash dx9sdk.exe -Algorithm SHA256).Hash.ToLower()
-          if ($hash -ne $env:DXSDK_SHA256) { throw "SHA-256 mismatch for dx9sdk.exe: $hash" }
-          & "C:\Program Files\7-Zip\7z.exe" e dx9sdk.exe -odxsdk -y `
-              'Lib\d3d9.lib' 'Lib\d3dx9.lib' 'Lib\dsound.lib' 'Lib\ddraw.lib' 'Lib\dxguid.lib'
-          if ($LASTEXITCODE) { throw '7-Zip could not extract the libraries' }
-          Get-ChildItem dxsdk | Format-Table Name, Length
-          if ((Get-ChildItem dxsdk -Filter *.lib).Count -ne 5) { throw 'not all five libraries found' }
-          Remove-Item dx9sdk.exe
 
   # The version this run publishes: the patch number of the highest existing vX.Y.Z + 1. Computed
   # before the builds, so that the exes carry it (crash reports name it as their release).
@@ -120,8 +79,8 @@ jobs:
           echo "This run publishes $next"
 
   build:
-    needs: [toolchain, dxsdk, version]
-    runs-on: windows-2022
+    needs: [toolchain, version]
+    runs-on: windows-2025
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -156,7 +115,7 @@ jobs:
             files: build/bin/Replacer.exe
           - target: client
             group: Client
-            dxsdk: true
+            d3dx: true
             files: build/bin/sro_client.exe
           - target: smc_all
             group: SMC
@@ -186,20 +145,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
         with:
-          path: toolchain/msvc8sp1
-          key: msvc8sp1-${{ hashFiles('toolchain/fetch_msvc8.ps1') }}
-          fail-on-cache-miss: true
-      - uses: actions/cache/restore@v4
-        with:
           path: toolchain/ninja
           key: ninja-${{ hashFiles('toolchain/fetch_ninja.ps1') }}
           fail-on-cache-miss: true
-      - if: matrix.dxsdk
-        uses: actions/cache/restore@v4
-        with:
-          path: dxsdk
-          key: ${{ env.DXSDK_CACHE }}
-          fail-on-cache-miss: true
+      - name: Fetch D3DX for the client (pinned)
+        if: matrix.d3dx
+        run: python -I toolchain\fetch_d3dx.py
       # The crash intake's minidump URL, compiled in as the default of every program
       # (targets.py CRASH_REPORT_URL, read by build.cmd from the environment): trimmed of stray
       # line breaks / spaces, masked, passed on through GITHUB_ENV; never echoed.
@@ -217,9 +168,7 @@ jobs:
           echo "CRASH_REPORT_URL=$url" >> "$GITHUB_ENV"
       - name: build.cmd ${{ matrix.target }}
         shell: cmd
-        run: |
-          if "${{ matrix.dxsdk }}"=="true" set "DXSDK_LIB=%GITHUB_WORKSPACE%\dxsdk"
-          build.cmd OPENVSRO_RELEASE=openvsro@${{ needs.version.outputs.tag }} ${{ matrix.target }}
+        run: build.cmd OPENVSRO_RELEASE=openvsro@${{ needs.version.outputs.tag }} ${{ matrix.target }}
       # Each exe / DLL with its PDB (next to it in build/bin) to the crash intake's symbol
       # endpoint. The PDBs are not part of the artifact or the release. Skipped without the
       # secrets (forks); a failed upload does not stop the release.
@@ -307,6 +256,11 @@ jobs:
             echo "One zip per part: Servers (CertificationServer.exe included), GameServer, Client"
             echo "(sro_client.exe, Silkroad.exe, Replacer.exe, GFXFileManager.dll) and SMC (smc.exe,"
             echo "CommonGuiControl.dll, VerData.dll, MailSender.dll, SMPlugins\\; start with \`smc.exe 1\`, see docs/INSTALL.md)."
+            echo
+            echo "Everything is 64-bit and needs a 64-bit Windows. The DLLs next to a program have to be"
+            echo "64-bit too: the original 32-bit XTrap4Server.dll and billing DLLs cannot be loaded, the"
+            echo "servers run without them. The client needs D3DX9_43.dll (64-bit), which the DirectX"
+            echo "End-User Runtimes of June 2010 install. See docs/MODERNIZE.md."
             echo
             echo "No key is compiled in. Before starting the servers, put the keys of your setup into"
             echo "Server.cfg: \`SilkDataHashKey\` in the \`SR_GameServer\` block and \`CertifyUserKey\` in the"

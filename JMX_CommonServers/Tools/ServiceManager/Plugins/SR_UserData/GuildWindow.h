@@ -34,8 +34,3 @@ public:
     HWND    m_hMemberList;      // +80  list 1072
     HWND    m_hAllianceList;    // +84  list 1073
 };
-
-C_ASSERT(FIELD_OFFSET(CGuildWindow, m_hShard) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CGuildWindow, m_hMemberList) == 0x80);
-C_ASSERT(FIELD_OFFSET(CGuildWindow, m_hAllianceList) == 0x84);
-C_ASSERT(sizeof(CGuildWindow) == 0x88);

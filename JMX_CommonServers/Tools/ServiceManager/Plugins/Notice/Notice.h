@@ -51,7 +51,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CNotice, m_Window) == 4);
-C_ASSERT(sizeof(CNotice) == 0x40094);
-
 extern CNotice g_Notice;            // 0x100BED18

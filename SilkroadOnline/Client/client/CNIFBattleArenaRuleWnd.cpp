@@ -34,7 +34,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\NIFBattleArenaRuleWnd.cpp";
+    const char* const s_szCNIFBattleArenaRuleWndSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\NIFBattleArenaRuleWnd.cpp";
 
     const char* const kBarSelected = "interface\\ifcommon\\com_bar01select_";
     const char* const kBarPlain    = "interface\\ifcommon\\com_bar01_";
@@ -106,9 +106,9 @@ void* CNIFBattleArenaRuleWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x583FB0): the dword at record+0x0C (0xEE811C).
-int CNIFBattleArenaRuleWnd::GetClassMetadataValue()
+INT_PTR CNIFBattleArenaRuleWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFBattleArenaRuleWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFBattleArenaRuleWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x583840)
@@ -120,7 +120,7 @@ void* CNIFBattleArenaRuleWnd::GetSharedDispatchMetadata()
 // slot 4 (0x583850)
 int CNIFBattleArenaRuleWnd::ReturnMinusOneForArgument(void* pId)
 {
-    return (unsigned int)((int)pId - CONTROL_SLOT_FIRST) > SLOT_COUNT - 1 ? -1 : CONTROL_SLOT_FIRST;
+    return (unsigned int)((int)(INT_PTR)pId - CONTROL_SLOT_FIRST) > SLOT_COUNT - 1 ? -1 : CONTROL_SLOT_FIRST;
 }
 
 // slot 43 (0x5839E0)
@@ -221,10 +221,10 @@ void CNIFBattleArenaRuleWnd::RefreshVisibleSlots()
 void CNIFBattleArenaRuleWnd::SetSlotData(int nControlId, SRule* pRule)
 {
     CNIFWnd* pRow = static_cast<CNIFWnd*>(FindChildById(nControlId));
-    if ( !pRow && !BSAssertDialog(371, s_szSourceFile, "SetSlotData - CNIFWnd == NULL") )
+    if ( !pRow && !BSAssertDialog(371, s_szCNIFBattleArenaRuleWndSourceFile, "SetSlotData - CNIFWnd == NULL") )
         __debugbreak();
     CNIFWnd* pName = static_cast<CNIFWnd*>(pRow->FindChildById(CONTROL_SLOT_NAME));
-    if ( !pName && !BSAssertDialog(375, s_szSourceFile, "SetSlotData - pStaName == NULL") )
+    if ( !pName && !BSAssertDialog(375, s_szCNIFBattleArenaRuleWndSourceFile, "SetSlotData - pStaName == NULL") )
         __debugbreak();
     pName->SetText(pRule ? pRule->strName.c_str() : L"");
 }
@@ -233,7 +233,7 @@ void CNIFBattleArenaRuleWnd::SetSlotData(int nControlId, SRule* pRule)
 void CNIFBattleArenaRuleWnd::SetDescription(const LWString& strText)
 {
     CNIFWnd* pBox = static_cast<CNIFWnd*>(FindChildById(CONTROL_DESCRIPTION));
-    if ( !pBox && !BSAssertDialog(256, s_szSourceFile, "SetDescription - CNIFTextBox == NULL") )
+    if ( !pBox && !BSAssertDialog(256, s_szCNIFBattleArenaRuleWndSourceFile, "SetDescription - CNIFTextBox == NULL") )
         __debugbreak();
     pBox->SetText(strText.c_str());
 }
@@ -242,10 +242,10 @@ void CNIFBattleArenaRuleWnd::SetDescription(const LWString& strText)
 void CNIFBattleArenaRuleWnd::SelectBarWnd(int nControlId, bool bSelected)
 {
     CNIFWnd* pRow = static_cast<CNIFWnd*>(FindChildById(nControlId));
-    if ( !pRow && !BSAssertDialog(284, s_szSourceFile, "SelectBarWnd - CNIFWnd == NULL") )
+    if ( !pRow && !BSAssertDialog(284, s_szCNIFBattleArenaRuleWndSourceFile, "SelectBarWnd - CNIFWnd == NULL") )
         __debugbreak();
     CNIFWnd* pBar = static_cast<CNIFWnd*>(pRow->FindChildById(CONTROL_SLOT_BAR));
-    if ( !pBar && !BSAssertDialog(288, s_szSourceFile, "SelectBarWnd - CNIFBarWnd == NULL") )
+    if ( !pBar && !BSAssertDialog(288, s_szCNIFBattleArenaRuleWndSourceFile, "SelectBarWnd - CNIFBarWnd == NULL") )
         __debugbreak();
     pBar->SetPrimaryTextureName(LString(bSelected ? kBarSelected : kBarPlain), 0, 0);
 }
@@ -262,7 +262,7 @@ void CNIFBattleArenaRuleWnd::OnSelectRuleSlotClick()
 {
     const int nControlId = CGWnd::GetMessageSenderControlId();
     const int nIndex = nControlId - CONTROL_SLOT_FIRST;
-    if ( nIndex < 0 && !BSAssertDialog(234, s_szSourceFile, "OnSelectRuleSlotClk - nIndex == MINUS") )
+    if ( nIndex < 0 && !BSAssertDialog(234, s_szCNIFBattleArenaRuleWndSourceFile, "OnSelectRuleSlotClk - nIndex == MINUS") )
         __debugbreak();
     if ( (int)m_listRules.size() <= nIndex )
         return;

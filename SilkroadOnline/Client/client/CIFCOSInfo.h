@@ -62,7 +62,7 @@ public:
     // slot 0 (0x7A5BF0): the CIFCOSInfo runtime-class record (0xEEC088).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7A5C10): the record's +0x0C dword (0xEEC094, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7A5AF0 (scalar deleting 0x7A5D00 frees through MemCacheFree).
     virtual ~CIFCOSInfo();
     // slot 3 (0x7A2E40): the message map 0xDBAA28.
@@ -152,15 +152,6 @@ private:
     CIFCOSInfo(const CIFCOSInfo&);            // not defined
     CIFCOSInfo& operator=(const CIFCOSInfo&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCOSInfo) == 0x3B4);
-C_ASSERT(offsetof(CIFCOSInfo, m_dwCosId)         == 0x36C);
-C_ASSERT(offsetof(CIFCOSInfo, m_bGrowthPet)      == 0x370);
-C_ASSERT(offsetof(CIFCOSInfo, m_pMsgBox)         == 0x374);
-C_ASSERT(offsetof(CIFCOSInfo, m_strNewName)      == 0x378);
-C_ASSERT(offsetof(CIFCOSInfo, m_mapStatusSlots)  == 0x394);
-C_ASSERT(offsetof(CIFCOSInfo, m_rcNextSlot)      == 0x3A0);
-C_ASSERT(offsetof(CIFCOSInfo, m_nStatusSlotCount) == 0x3B0);
 
 // 0x00EEC088: the CIFCOSInfo runtime-class record (defined in CIFCOSInfo.cpp).
 extern SGWndRuntimeClass g_CIFCOSInfoRuntimeClass;

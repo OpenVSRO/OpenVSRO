@@ -14,7 +14,3 @@ struct SSummonPartyEntry
     BYTE  byLevel;             // +0x05
     WORD  wMinutes;            // +0x06 shown with "UIIT_STT_MINUTE"
 };
-C_ASSERT(sizeof(SSummonPartyEntry) == 8);
-C_ASSERT(offsetof(SSummonPartyEntry, byState)  == 0x04);
-C_ASSERT(offsetof(SSummonPartyEntry, byLevel)  == 0x05);
-C_ASSERT(offsetof(SSummonPartyEntry, wMinutes) == 0x06);

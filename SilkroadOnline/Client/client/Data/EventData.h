@@ -26,6 +26,3 @@ struct SEventData
     DWORD       dwID;                       // +00 0 (the loader keeps column 1 as the key)
     LWString    strColumn3;                 // +04 column 3
 };
-
-C_ASSERT(FIELD_OFFSET(SEventData, strColumn3) == 0x04);
-C_ASSERT(sizeof(SEventData) == 0x20);

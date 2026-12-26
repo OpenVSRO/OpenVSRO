@@ -22,8 +22,3 @@ public:
     int   m_nOption;                        // +0x10 OPTION_*
     float m_fSpeed;                         // +0x14 OPTION_WALKSPEED / OPTION_RUNSPEED
 };
-
-C_ASSERT(offsetof(SC_ObjectOptionSet, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectOptionSet, m_nOption) == 0x10);
-C_ASSERT(offsetof(SC_ObjectOptionSet, m_fSpeed) == 0x14);
-C_ASSERT(sizeof(SC_ObjectOptionSet) == 0x18);

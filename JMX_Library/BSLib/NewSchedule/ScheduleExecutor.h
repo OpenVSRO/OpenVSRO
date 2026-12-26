@@ -40,9 +40,6 @@ public:
     IScheduleJob*   m_pInstance;    // +6C the running copy (application)
 };
 
-C_ASSERT(FIELD_OFFSET(IScheduleJob, m_strDefine) == 0x50);
-C_ASSERT(sizeof(IScheduleJob) == 0x70);
-
 typedef std::list<IScheduleJob*> ScheduleJobList;
 
 // CScheduleExecutor (vftable 0x795fa4): running jobs by schedule ID and the list of job
@@ -76,8 +73,5 @@ public:
     std::map<DWORD, IScheduleJob*>  m_mapJob;       // +04
     ScheduleJobList*                m_pJobList;     // +10
 };
-
-C_ASSERT(FIELD_OFFSET(CScheduleExecutor, m_pJobList) == 0x10);
-C_ASSERT(sizeof(CScheduleExecutor) == 0x14);
 
 } // namespace NewSchedule

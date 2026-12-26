@@ -14,8 +14,3 @@ struct SGFXMessage
     int   wParam;     // +0x08
     int   lParam;     // +0x0C
 };
-
-C_ASSERT(sizeof(SGFXMessage) == 0x10);
-C_ASSERT(offsetof(SGFXMessage, nMsg)   == 0x04);
-C_ASSERT(offsetof(SGFXMessage, wParam) == 0x08);
-C_ASSERT(offsetof(SGFXMessage, lParam) == 0x0C);

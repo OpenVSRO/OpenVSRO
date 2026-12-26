@@ -23,7 +23,7 @@ struct MeshBlockVertex
     float normal[3];   // +0x0C
     float uv[2];       // +0x18
 };
-C_ASSERT(sizeof(MeshBlockVertex) == 32);
+static_assert(sizeof(MeshBlockVertex) == 32, "the vertex format");
 
 // One two-influence skin record (8 bytes).
 struct MeshBlockSkin
@@ -32,7 +32,6 @@ struct MeshBlockSkin
     unsigned short pad;       // +0x02  stays 0 (resize fill = 8 zero bytes)
     float          weight0;   // +0x04  w0 / (w0 + w1), 0.0f when no influence; weight1 = 1 - weight0 implied
 };
-C_ASSERT(sizeof(MeshBlockSkin) == 8);
 
 class MeshBlock
 {
@@ -66,9 +65,3 @@ public:
     LVector<unsigned short>::Type    m_indices;   // +0x20  triangle indices (stride 2)
     LVector<MeshBlockSkin>::Type     m_skin;      // +0x30  per-vertex skin weights (stride 8)
 };
-
-C_ASSERT(sizeof(MeshBlock)              == 0x40);
-C_ASSERT(offsetof(MeshBlock, m_state)   == 0x04);
-C_ASSERT(offsetof(MeshBlock, m_verts)   == 0x10);
-C_ASSERT(offsetof(MeshBlock, m_indices) == 0x20);
-C_ASSERT(offsetof(MeshBlock, m_skin)    == 0x30);

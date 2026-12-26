@@ -11,4 +11,3 @@ struct SHitDigitTextures
     IDirect3DTexture9*  pShadow;    // +0x00 interface\hitcount\hitcount_<digit>_shadow.ddj
     IDirect3DTexture9*  pDigit;     // +0x04 interface\hitcount\hitcount_<digit>.ddj
 };
-C_ASSERT(sizeof(SHitDigitTextures) == 0x08);

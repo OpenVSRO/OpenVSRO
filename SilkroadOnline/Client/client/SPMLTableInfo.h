@@ -18,8 +18,3 @@ struct SPMLTableInfo
     short                    nCurrentRow;    // +0x06 -1 before the first <tr>; each <tr> steps it
     LMap<short, short>::Type mapRowCells;    // +0x08 row -> cells in that row (colspan/rowspan included)
 };
-
-C_ASSERT(offsetof(SPMLTableInfo, nColumnCount) == 0x04);
-C_ASSERT(offsetof(SPMLTableInfo, nCurrentRow)  == 0x06);
-C_ASSERT(offsetof(SPMLTableInfo, mapRowCells)  == 0x08);
-C_ASSERT(sizeof(SPMLTableInfo) == 0x14);

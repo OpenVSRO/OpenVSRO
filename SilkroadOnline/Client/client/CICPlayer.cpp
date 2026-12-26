@@ -250,9 +250,9 @@ void* CICPlayer::GetClassMetadataAddress()
 }
 
 // 0x9DA6C0
-int CICPlayer::GetClassMetadataValue()
+INT_PTR CICPlayer::GetClassMetadataValue()
 {
-    return (int)g_CICPlayerRuntimeClass.pParent;
+    return (INT_PTR)g_CICPlayerRuntimeClass.pParent;
 }
 
 // 0x9D8450 (slot 8)
@@ -788,7 +788,7 @@ void CICPlayer::OnRegionShift(const D3DXVECTOR3* pOffset)
 }
 
 // 0x9D49C0 (slot 15)
-void CICPlayer::OnTransformChanged(int nKind, int nParam)
+void CICPlayer::OnTransformChanged(int nKind, INT_PTR nParam)
 {
     if (nKind == TRANSFORM_ANGLE && g_pCGInterface)
         g_pCGInterface->RefreshCameraAndWorldMap(0, 1);

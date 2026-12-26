@@ -14,11 +14,9 @@ public:
     CTrigger() {}
     virtual ~CTrigger() {}                                      // 0
 
-    virtual int OnTrigger(DWORD dwParam1, DWORD dwParam2) = 0;  // 1
-    virtual int OnTrigger2(DWORD dwParam1, DWORD dwParam2) = 0; // 2
+    virtual int OnTrigger(DWORD_PTR dwParam1, DWORD_PTR dwParam2) = 0;  // 1
+    virtual int OnTrigger2(DWORD_PTR dwParam1, DWORD_PTR dwParam2) = 0; // 2
 };
-
-C_ASSERT(sizeof(CTrigger) == 4);
 
 // The member function pointers are as wide as T needs (4 bytes for single inheritance, 8 for
 // multiple inheritance); the constructors set the object and leave the pointers to the owner.
@@ -26,19 +24,19 @@ template <class T>
 class CClassTrigger : public CTrigger
 {
 public:
-    typedef int (T::*PFN_TRIGGER)(DWORD dwParam1, DWORD dwParam2);
+    typedef int (T::*PFN_TRIGGER)(DWORD_PTR dwParam1, DWORD_PTR dwParam2);
 
     explicit CClassTrigger(T* pObject)
     {
         m_pObject = pObject;
     }
 
-    virtual int OnTrigger(DWORD dwParam1, DWORD dwParam2)
+    virtual int OnTrigger(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
     {
         return (m_pObject->*m_pfnTrigger)(dwParam1, dwParam2);
     }
 
-    virtual int OnTrigger2(DWORD dwParam1, DWORD dwParam2)
+    virtual int OnTrigger2(DWORD_PTR dwParam1, DWORD_PTR dwParam2)
     {
         return (m_pObject->*m_pfnTrigger2)(dwParam1, dwParam2);
     }

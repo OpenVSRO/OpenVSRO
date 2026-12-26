@@ -56,16 +56,11 @@ CMoniterGraphData::~CMoniterGraphData()
 
 void CMoniterGraphData::Init(const char* pszName, COLORREF clr, MONITOR_COUNTER* pCounter)
 {
-#ifdef JMX_FRAMEWORK_2011
     // AgentServer 0x45dfb0: a long name asserts and is cut to the field.
     if (lstrlenA(pszName) >= 64)
         BSAssertFail();
     if (StringCchCopyA(m_szName, 64, pszName) != S_OK)
         BSAssertFail();
-#else
-    if (StringCchCopyA(m_szName, sizeof(m_szName), pszName) != S_OK)
-        BSAssertFail();
-#endif
     m_pCounter = pCounter;
     pCounter->dwSampleCount = 0;
     m_clrLine = clr;
@@ -137,18 +132,11 @@ CServerMoniterView::CServerMoniterView()
     m_clrText = 0xFFFFFF;
     m_nGridStep = 50;
     m_bShowLegend = true;
-#ifdef JMX_FRAMEWORK_2011
     // AgentServer 0x45e2a0
     if (StringCchCopyA(m_szValueLabel, 64, "value") != S_OK)
         BSAssertFail();
     if (StringCchCopyA(m_szTimeLabel, 64, "time") != S_OK)
         BSAssertFail();
-#else
-    if (StringCchCopyA(m_szValueLabel, sizeof(m_szValueLabel), "value") != S_OK)
-        BSAssertFail();
-    if (StringCchCopyA(m_szTimeLabel, sizeof(m_szTimeLabel), "time") != S_OK)
-        BSAssertFail();
-#endif
     m_hCursor = LoadCursorA(NULL, IDC_ARROW);
     m_dwScaleTick = 0;
     m_nNextColor = 0;
@@ -261,7 +249,6 @@ void CServerMoniterView::SampleAndLogGraphs()
         pGraph->AddSample();
         if ((double)nScale < pGraph->m_fMax)
             nScale = (int)(pGraph->m_fMax * 9.0 * 0.125);
-#ifndef JMX_FRAMEWORK_2007
         // FarmManager 0x454870 has no PERFMON log.
         if (g_ServerGlobals.bWritePerfLogToText)
         {
@@ -270,12 +257,9 @@ void CServerMoniterView::SampleAndLogGraphs()
                              pGraph->m_szName, (double)pGraph->m_fCurrent);
             StringCchCatA(szLog, sizeof(szLog), szEntry);
         }
-#endif
     }
-#ifndef JMX_FRAMEWORK_2007
     if (strlen(szLog))
         LogPrintf(0x3000000, "PERFMON >> %s", szLog);
-#endif
 
     float fScale = (float)nScale;
     const DWORD dwNow = GetTickCount();
@@ -373,12 +357,6 @@ BOOL CServerMoniterView::RenderGridBackground()
         y = ValueToY((float)nValue);
         if (nTop < 0)
         {
-#ifdef JMX_FRAMEWORK_2007
-            // FarmManager 0x454970
-            NetEngineLog(0x2000001,
-                         "CLAMP() ==> min(%d) exceeded max(%d) value), File: %s, Line: %d",
-                         0, nTop, ".\\ServerMoniterView.cpp", 421);
-#elif defined(JMX_FRAMEWORK_2011)
             // AgentServer 0x45eb00
             NetEngineLog(0x2000001,
                          "CLAMP() ==> min(%.3f) exceeded max(%.3f) value), File: %s, Line: %d",
@@ -386,14 +364,6 @@ BOOL CServerMoniterView::RenderGridBackground()
                          "D:\\WORK2005\\Source\\JMX_ServerFramework\\ServerFramework\\"
                          "ServerMoniterView.cpp",
                          439);
-#else
-            NetEngineLog(0x2000001,
-                         "CLAMP() ==> min(%.3f) exceeded max(%.3f) value), File: %s, Line: %d",
-                         0.0, (double)nTop,
-                         "D:\\WORK2005\\JMX_ServerFramework\\ServerFramework\\"
-                         "ServerMoniterView.cpp",
-                         434);
-#endif
             nTop = 0;
         }
     }

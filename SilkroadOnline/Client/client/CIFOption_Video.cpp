@@ -36,9 +36,9 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout          = "resinfo\\ifoption_video.txt";
-    const char* const s_szSectionCreate   = "Create";
-    const char* const s_szSourceFile      = "D:\\vss-od\\Silkroad\\Client\\client\\IFOption_Video.cpp";
+    const char* const s_szCIFOption_VideoLayout          = "resinfo\\ifoption_video.txt";
+    const char* const s_szCIFOption_VideoSectionCreate   = "Create";
+    const char* const s_szCIFOption_VideoSourceFile      = "D:\\vss-od\\Silkroad\\Client\\client\\IFOption_Video.cpp";
     const int         ASSERT_LINE_MODE    = 1027;
     const char* const s_szRowFrame        = "interface\\option\\opt_video_control_02.ddj";
     const char* const s_szTabPressed      = "interface\\option\\opt_video_tab_back_press.ddj";
@@ -58,11 +58,6 @@ namespace
     const int   SCROLL_INSERT_APPEND = 1;
     const int   SCROLLBAR_OFFSET_X  = 3;
     const RECT  kRowRect            = { 0, 0, 308, 28 };
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // The row labels (rows 1..15; row 14 is never made).
     struct SRowSetup
@@ -160,9 +155,9 @@ void* CIFOption_Video::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6F3060): the dword at record+0x0C (0xEEB104).
-int CIFOption_Video::GetClassMetadataValue()
+INT_PTR CIFOption_Video::GetClassMetadataValue()
 {
-    return (int)g_CIFOption_VideoRuntimeClass.pParent;
+    return (INT_PTR)g_CIFOption_VideoRuntimeClass.pParent;
 }
 
 // slot 3 (0x6F2CB0)
@@ -188,8 +183,8 @@ int CIFOption_Video::SetVisible(unsigned char bVisible)
 char CIFOption_Video::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFOption_VideoLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFOption_VideoSectionCreate), this);
     m_pResolutionCombo = static_cast<CIFComboBox*>(m_resource.FindValueByKey(CONTROL_RESOLUTION, true));
     m_pBrightnessCombo = static_cast<CIFComboBox*>(m_resource.FindValueByKey(CONTROL_BRIGHTNESS, true));
 
@@ -239,7 +234,7 @@ char CIFOption_Video::OnCreate(int nParam)
                 continue;
             ++nModeRows;
             m_pResolutionCombo->AppendItem(szText);
-            m_resolutionList.AddItem(-1, LWString(szText), reinterpret_cast<DWORD>(pMode), 0);
+            m_resolutionList.AddItem(-1, LWString(szText), reinterpret_cast<DWORD_PTR>(pMode), 0);
             if ( pMode->Width == DEFAULT_MODE_WIDTH && pMode->Height == DEFAULT_MODE_HEIGHT )
                 m_nDefaultResolution = m_resolutionList.GetContentExtent() - 1;
         }
@@ -384,7 +379,7 @@ void CIFOption_Video::ApplySettings()
     {
         // (The original walks m_listDisplayModes to the row first; a row past the list applies nothing.)
         m_nAppliedResolution = nModeRow;
-        DWORD dwModeData = 0;
+        DWORD_PTR dwModeData = 0;
         m_resolutionList.GetItemData(nModeRow, &dwModeData);
         D3DDISPLAYMODE* pMode = reinterpret_cast<D3DDISPLAYMODE*>(dwModeData);
         pMode->RefreshRate = 0;
@@ -412,9 +407,9 @@ void CIFOption_Video::SelectVideoProfile(BYTE byProfile)
     // The rows go into the shown profile first.
     if ( GetRowSelection(OPTION_ROW_PRESET) == SDisplayConfig::PRESET_CUSTOM )
         StoreRows(&ShownConfig().custom);
-    DWORD dwModeData = 0;
+    DWORD_PTR dwModeData = 0;
     if ( !m_resolutionList.GetItemData(m_pResolutionCombo->GetSelection(), &dwModeData)
-         && !BSAssertDialog(ASSERT_LINE_MODE, s_szSourceFile, "NULL") )
+         && !BSAssertDialog(ASSERT_LINE_MODE, s_szCIFOption_VideoSourceFile, "NULL") )
         __debugbreak();
     D3DDISPLAYMODE* pMode = reinterpret_cast<D3DDISPLAYMODE*>(dwModeData);
     pMode->RefreshRate = 0;
@@ -468,7 +463,7 @@ void CIFOption_Video::LoadSettings()
 
     // As in SelectVideoProfile (the original's first compare may read an uninitialised pointer when
     // there is no row).
-    DWORD dwModeData = 0;
+    DWORD_PTR dwModeData = 0;
     int nRow = 0;
     for ( LList<D3DDISPLAYMODE*>::Type::iterator it = m_listDisplayModes.begin(); it != m_listDisplayModes.end();
           ++it, ++nRow )

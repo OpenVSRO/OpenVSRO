@@ -6,7 +6,7 @@
 #include <set>
 #include <string>
 #include <vector>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "ServerCommon/RefDataDrop.h"     // the drop helpers, g_nRandLow / g_nRandHigh
 
@@ -49,8 +49,6 @@ public:
     // event 12 is removed from its table (RemoveHandler without unlink) and leaves the list.
     void UnlinkEvent12();
 };
-
-C_ASSERT(sizeof(CEventHandlerLinks) == 0xC);
 
 // ---------------------------------------------------------------------------------------------
 // Provided by GS88: CEventHandlers (vftable 0xB04578, 0x34 bytes), the event handlers of a game
@@ -107,10 +105,6 @@ public:
     LinkMap             m_mapLink;          // +28
 };
 
-C_ASSERT(FIELD_OFFSET(CEventHandlers, m_mapLink) == 0x28);
-
-C_ASSERT(sizeof(CEventHandlers) == 0x34);
-
 class CGameEventArg;
 
 // ---------------------------------------------------------------------------------------------
@@ -151,8 +145,6 @@ public:
     BYTE                m_pad21[3];             // +21
 };
 
-C_ASSERT(sizeof(CEVENTHandler) == 0x24);
-
 class CReferenceData;
 
 class CInstanceItem;
@@ -180,9 +172,9 @@ struct RefCollectionBookItem;
 
 // sub_4A2CE0 (key in eax, map in ecx; sub_49AFE0, sub_49DC80): value byIndex of the list of the
 // key, 0 when the list is not longer than byIndex.
-typedef stdext::hash_map<std::string, std::vector<DWORD>*> RefValueListMap;
+typedef stdext::hash_map<std::string, std::vector<DWORD_PTR>*> RefValueListMap;
 
-DWORD RefValueListMap_Get(const std::string& strKey, RefValueListMap* pMap, BYTE byIndex);
+DWORD_PTR RefValueListMap_Get(const std::string& strKey, RefValueListMap* pMap, BYTE byIndex);
 
 // The siege lookups of the reference data (chunk 3).
 

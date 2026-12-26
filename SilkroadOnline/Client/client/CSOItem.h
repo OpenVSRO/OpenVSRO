@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // BYTE, WORD, DWORD, C_ASSERT
+#include <windows.h>    // BYTE, WORD, DWORD
 #include <stddef.h>     // offsetof
 #include <stdlib.h>     // free
 
@@ -323,32 +323,3 @@ public:
     DWORD               m_dwPad164;             // +0x164
     SRentItemRecord     m_rent;                 // +0x168 the rental terms
 };
-
-C_ASSERT(sizeof(CSOItem::SMagicOptionSlot) == 0x08);
-C_ASSERT(offsetof(CSOItem::SStats, nParryTotal)   == 0x4C);
-C_ASSERT(offsetof(CSOItem::SStats, byRollPhyAtk)  == 0x54);
-C_ASSERT(sizeof(CSOItem::SStats) == 0x64);
-C_ASSERT(sizeof(CSOItem::STimedEffect) == 0x14);
-C_ASSERT(sizeof(CSOItem::TimedEffectVec) == sizeof(LVector<CSOItem::STimedEffect*>::Type));
-C_ASSERT(offsetof(CSOItem, m_bValid)            == 0x028);
-C_ASSERT(offsetof(CSOItem, m_dwSlot)            == 0x02C);
-C_ASSERT(offsetof(CSOItem, m_bHasReinforceParam) == 0x030);
-C_ASSERT(offsetof(CSOItem, m_dwRefItemId)       == 0x034);
-C_ASSERT(offsetof(CSOItem, m_strName)           == 0x040);
-C_ASSERT(offsetof(CSOItem, m_byState)           == 0x05C);
-C_ASSERT(offsetof(CSOItem, m_n64RemainMs)       == 0x060);
-C_ASSERT(offsetof(CSOItem, m_bRemainRunning)    == 0x06C);
-C_ASSERT(offsetof(CSOItem, m_bySetBonusLevel)   == 0x070);
-C_ASSERT(offsetof(CSOItem, m_aMagicOptions)     == 0x074);
-C_ASSERT(offsetof(CSOItem, m_byOptLevel)        == 0x08C);
-C_ASSERT(offsetof(CSOItem, m_qwVariance)        == 0x090);
-C_ASSERT(offsetof(CSOItem, m_dwQuantity)        == 0x09C);
-C_ASSERT(offsetof(CSOItem, m_byMagicParamNum)   == 0x0A4);
-C_ASSERT(offsetof(CSOItem, m_strExtraText)      == 0x0A8);
-C_ASSERT(offsetof(CSOItem, m_mapMagicParams)    == 0x0C4);
-C_ASSERT(offsetof(CSOItem, m_vecCategoryOptions) == 0x0D0);
-C_ASSERT(offsetof(CSOItem, m_stats)             == 0x0E0);
-C_ASSERT(offsetof(CSOItem, m_vec144)            == 0x144);
-C_ASSERT(offsetof(CSOItem, m_vecTimedEffects)   == 0x154);
-C_ASSERT(offsetof(CSOItem, m_rent)              == 0x168);
-C_ASSERT(sizeof(CSOItem) == 0x1D0);

@@ -105,28 +105,3 @@ struct SBlockCache
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SBlockCache, apLayer)       == 0xA0F);
-C_ASSERT(FIELD_OFFSET(SBlockCache, pVertexBuffer) == 0xA1F);
-C_ASSERT(FIELD_OFFSET(SBlockCache, byLayer)       == 0xA23);
-C_ASSERT(FIELD_OFFSET(SBlockCache, byPrevLayer)   == 0xA24);
-C_ASSERT(FIELD_OFFSET(SBlockCache, abEdgeLayer)   == 0xA25);
-C_ASSERT(FIELD_OFFSET(SBlockCache, abWaterDepth)  == 0xA29);
-C_ASSERT(FIELD_OFFSET(SBlockCache, abB4A)         == 0xB4A);
-C_ASSERT(FIELD_OFFSET(SBlockCache, vLocalMin)     == 0xB4E);
-C_ASSERT(FIELD_OFFSET(SBlockCache, vLocalMax)     == 0xB5A);
-C_ASSERT(FIELD_OFFSET(SBlockCache, vWorldMin)     == 0xB66);
-C_ASSERT(FIELD_OFFSET(SBlockCache, vWorldMax)     == 0xB72);
-C_ASSERT(FIELD_OFFSET(SBlockCache, dwKey)         == 0xB7E);
-C_ASSERT(FIELD_OFFSET(SBlockCache, dwCellKey)     == 0xB82);
-C_ASSERT(FIELD_OFFSET(SBlockCache, vPosition)     == 0xB86);
-C_ASSERT(FIELD_OFFSET(SBlockCache, heightPlane)   == 0xB92);
-C_ASSERT(FIELD_OFFSET(SBlockCache, bHorizonTested) == 0xBA2);
-C_ASSERT(FIELD_OFFSET(SBlockCache, bAlphaBuilt)   == 0xBA4);
-C_ASSERT(FIELD_OFFSET(SBlockCache, wRegionId)     == 0xBA5);
-C_ASSERT(FIELD_OFFSET(SBlockCache, pRegion)       == 0xBA7);
-C_ASSERT(FIELD_OFFSET(SBlockCache, vecDetail)     == 0xBAB);
-C_ASSERT(FIELD_OFFSET(SBlockCache, pCell)         == 0xBBB);
-C_ASSERT(FIELD_OFFSET(SBlockCache, pAlphaTexture) == 0xBBF);
-C_ASSERT(FIELD_OFFSET(SBlockCache, abWaterEdge)   == 0xBC3);
-C_ASSERT(sizeof(SBlockCache) == 3300);

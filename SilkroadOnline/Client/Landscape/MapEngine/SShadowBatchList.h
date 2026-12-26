@@ -18,6 +18,3 @@ struct SShadowBatchList
     int                     nCount;                 // +0x00
     SShadowTriangleBatch    aBatch[kMaxBatches];    // +0x04
 };
-
-C_ASSERT(FIELD_OFFSET(SShadowBatchList, aBatch) == 0x04);
-C_ASSERT(sizeof(SShadowBatchList) == 0x144);

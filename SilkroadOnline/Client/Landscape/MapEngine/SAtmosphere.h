@@ -110,36 +110,3 @@ struct SAtmosphere
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_dw000)                 == 0x000);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_dw004)                 == 0x004);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vCenter)               == 0x008);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vecSphereVertices)     == 0x014);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vecDomeVertices)       == 0x024);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vecDomeColors)         == 0x034);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vecHorizonVertices)    == 0x044);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vecStars)              == 0x054);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_pDomeVB)               == 0x064);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_pDomeColorVB)          == 0x068);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_pDomeIB)               == 0x06C);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_pHorizonVB)            == 0x070);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_pHorizonIB)            == 0x074);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_pCloudVB)              == 0x078);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_pCloudIB)              == 0x07C);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_pStarVB)               == 0x080);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_starTimer)             == 0x084);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_adwStarAlpha)          == 0x0E8);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_matCloudScroll)        == 0x110);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vecDomeTriangles)      == 0x150);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vecHorizonTriangles)   == 0x160);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_nSubdividedTriangles)  == 0x170);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vLastSunPosition)      == 0x174);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vLastSunColor)         == 0x180);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vLastSunGlowColor)     == 0x18C);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vLastHorizonColor)     == 0x198);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_vLastTopColor)         == 0x1A4);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_fGradientScale)        == 0x1B0);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_fStarIntensity)        == 0x1B4);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_fLastSunGlowSize)      == 0x1B8);
-C_ASSERT(FIELD_OFFSET(SAtmosphere, m_dwLastFogColor)        == 0x1BC);
-C_ASSERT(sizeof(SAtmosphere) == 0x1C0);

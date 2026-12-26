@@ -3,7 +3,7 @@
 #include <winsock2.h>
 #include <windows.h>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <vector>
@@ -49,7 +49,7 @@ struct sPartyMember
     // the cleared ID 0 keeps his party.
     void Clear();
 
-    DWORD               m_dw00;     // +00 the party (CParty*)
+    DWORD_PTR           m_dw00;     // +00 the party (CParty*)
     sPartyMemberInfo    m_Info;     // +04
 };
 
@@ -100,7 +100,7 @@ public:
     // emptied, the levels 0 (the shares stay).
     void ResetForPool();
     // sub_5BB340 (party in eax, ID in ecx, type in dl, master pushed): the three values; 1.
-    int Init(DWORD dwID, BYTE byType, DWORD dwMasterJID);
+    int Init(DWORD_PTR dwID, BYTE byType, DWORD dwMasterJID);
     // sub_5BB360 (__fastcall packet, party; ID pushed; CPartyManager::OnPartyCreated): the ID,
     // then master JID, type and the members (count BYTE, each a new member with its info,
     // AddMember). A refused member asserts, is deleted and gives 0; else 1.
@@ -263,20 +263,6 @@ public:
     DWORD GetMasterJID() const;                             // rewrite helper
     int GetMemberCount() const;                             // rewrite helper
 };
-
-C_ASSERT(FIELD_OFFSET(CParty, m_dwID) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CParty, m_byType) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CParty, m_listMember) == 0x14);
-
-C_ASSERT(FIELD_OFFSET(CParty, m_list20) == 0x20);
-
-C_ASSERT(FIELD_OFFSET(CParty, m_dwMaxLevel) == 0x2C);
-
-C_ASSERT(FIELD_OFFSET(CParty, m_mapShare) == 0x34);
-
-C_ASSERT(sizeof(CParty) == 0x40);
 
 typedef stdext::hash_map<DWORD, CParty*> PartyHashMap;      // party ID -> party
 
@@ -465,8 +451,6 @@ public:
     static int PostPartyJob(BYTE byKind, CGObjPC* pRequester, trs_wait_response* pQuestion,
                             CGObjPC* pTarget);
 };
-
-C_ASSERT(FIELD_OFFSET(CPartyManager, m_hashParty) == 0x04);
 
 // 0xCE2ECC: the static object (dynamic initializer sub_5BDE00).
 extern CPartyManager g_PartyManager;

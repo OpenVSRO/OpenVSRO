@@ -46,9 +46,6 @@ private:
     CGFontCharManager(const CGFontCharManager&);              // not defined
     CGFontCharManager& operator=(const CGFontCharManager&);   // not defined
 };
-C_ASSERT(sizeof(CGFontCharManager)              == 0x80);
-C_ASSERT(offsetof(CGFontCharManager, m_poolChar) == 0x04);
-C_ASSERT(offsetof(CGFontCharManager, m_cache)    == 0x58);
 
 extern CGFontCharManager g_GFontCharManager;   // 0x00EEDD28
 

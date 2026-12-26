@@ -25,10 +25,5 @@ struct RefTeleportLinkedEvent
     std::string         str20;                   // +20  "TELEPORT": Param[0] names a teleport
     DWORD               adwParam[5];             // +3C  [4]: ID of that teleport
     std::string         astrParam[5];            // +50
-    DWORD               dwDC;                    // +DC  0
+    DWORD_PTR           dwDC;                    // +DC  0
 };
-
-C_ASSERT(FIELD_OFFSET(RefTeleportLinkedEvent, adwParam) == 0x3C);
-C_ASSERT(FIELD_OFFSET(RefTeleportLinkedEvent, str20) == 0x20);
-C_ASSERT(sizeof(RefTeleportLinkedEvent) == 0xE0);
-

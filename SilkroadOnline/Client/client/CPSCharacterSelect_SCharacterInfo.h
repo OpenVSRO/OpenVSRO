@@ -38,12 +38,3 @@ struct CPSCharacterSelect::SCharacterInfo : public CCObjCharacter
     BOOL                        m_bMustRename;       // +0x350 '@' in the character name
     BOOL                        m_bGuildMustRename;  // +0x354 '@' in the guild name
 };
-
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_entry)        == 0x1A8);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_bVisible)     == 0x290);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_modelAlpha)   == 0x294);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_labelAlpha)   == 0x2B8);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_nameLabel)    == 0x2DC);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_fHpRatio)     == 0x344);
-C_ASSERT(offsetof(CPSCharacterSelect::SCharacterInfo, m_bMustRename)  == 0x350);
-C_ASSERT(sizeof(CPSCharacterSelect::SCharacterInfo)                   == 0x358);

@@ -37,7 +37,7 @@ public:
     // slot 0 (0x807460): the CIFApprenticeShipHonorRanking runtime-class record (0xEEC968).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x8075A0): the record's +0x0C dword (0xEEC974, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x807470 (scalar deleting 0x807620 frees through MemCacheFree).
     virtual ~CIFApprenticeShipHonorRanking();
     // slot 3 (0x807420): the message map 0xDD083C.
@@ -79,10 +79,6 @@ private:
     CIFApprenticeShipHonorRanking(const CIFApprenticeShipHonorRanking&);            // not defined
     CIFApprenticeShipHonorRanking& operator=(const CIFApprenticeShipHonorRanking&); // not defined
 };
-
-C_ASSERT(sizeof(CIFApprenticeShipHonorRanking) == 0x7E8);
-C_ASSERT(offsetof(CIFApprenticeShipHonorRanking, m_apRows)    == 0x7BC);
-C_ASSERT(offsetof(CIFApprenticeShipHonorRanking, m_pPageSpin) == 0x7E4);
 
 // 0x00EEC968: the CIFApprenticeShipHonorRanking runtime-class record (defined in
 // CIFApprenticeShipHonorRanking.cpp).

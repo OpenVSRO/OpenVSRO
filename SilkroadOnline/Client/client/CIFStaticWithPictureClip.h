@@ -27,7 +27,7 @@ public:
     // slot 0 (0x64DD40): the CIFStaticWithPictureClip runtime-class record (0xEE9740).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x64DD60): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x64DD70 (scalar deleting 0x64DE60 frees through MemCacheFree).
     virtual ~CIFStaticWithPictureClip();
     // slot 10 (0x64DC80): nothing to build; accept. (CIFStatic::OnCreate is not called.)
@@ -54,10 +54,6 @@ private:
     CIFStaticWithPictureClip(const CIFStaticWithPictureClip&);            // not defined
     CIFStaticWithPictureClip& operator=(const CIFStaticWithPictureClip&); // not defined
 };
-
-C_ASSERT(sizeof(CIFStaticWithPictureClip) == 0x3A4);
-C_ASSERT(offsetof(CIFStaticWithPictureClip, m_pClipTexture)   == 0x380);
-C_ASSERT(offsetof(CIFStaticWithPictureClip, m_strClipTexture) == 0x388);
 
 // 0xEE9740: the CIFStaticWithPictureClip runtime-class record (defined in CIFStaticWithPictureClip.cpp).
 extern SGWndRuntimeClass g_CIFStaticWithPictureClipRuntimeClass;

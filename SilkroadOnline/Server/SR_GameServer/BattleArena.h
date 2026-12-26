@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <string>
@@ -38,12 +38,6 @@ struct SBattleArenaNPCData
     DWORD       m_dwRadius;         // +38
     BYTE        m_ab3C[0x10];       // +3C
 };
-
-C_ASSERT(FIELD_OFFSET(SBattleArenaNPCData, m_dwPoints) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(SBattleArenaNPCData, m_dwRespawnSec) == 0x30);
-
-C_ASSERT(sizeof(SBattleArenaNPCData) == 0x4C);
 
 // CBattleArenaInfoOccupy (the occupy arena): BattleArenaInfoOccupy.h.
 

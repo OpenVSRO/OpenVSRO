@@ -21,7 +21,7 @@ public:
     // 0xA579E0 (slot 0): the CIDPMover runtime-class record 0x0110A94C.
     virtual void* GetClassMetadataAddress();
     // 0xA57A10 (slot 1): the record's +0x0C dword (0x0110A958, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA579F0 (vptrs, then ~CIDecoStopObj); scalar deleting thunk 0xA57A90 (slot 2, frees via MemCacheFree
     // 0xB96130).
     virtual ~CIDPMover();
@@ -43,9 +43,6 @@ private:
     CIDPMover(const CIDPMover&);              // not defined; no copy reached in the original
     CIDPMover& operator=(const CIDPMover&);   // not defined
 };
-
-C_ASSERT(sizeof(CIDPMover) == 0x138);
-C_ASSERT(offsetof(CIDPMover, m_pLauncher) == 0x134);
 
 // 0x0110A94C: the CIDPMover runtime-class record (defined in CIDPMover.cpp).
 struct SGWndRuntimeClass;

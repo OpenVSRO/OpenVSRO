@@ -43,12 +43,6 @@ public:
     int         m_nSizeLevel;       // +1C  HTML font size 1..7 (<font size>)
 };
 
-C_ASSERT(FIELD_OFFSET(CHTMLFont, m_dSize) == 0x08);
-C_ASSERT(FIELD_OFFSET(CHTMLFont, m_wCharSet) == 0x14);
-C_ASSERT(FIELD_OFFSET(CHTMLFont, m_crColor) == 0x18);
-C_ASSERT(FIELD_OFFSET(CHTMLFont, m_nSizeLevel) == 0x1C);
-C_ASSERT(sizeof(CHTMLFont) == 0x20);
-
 // One run of text (vftable 0x4959bc: CObject's GetRuntimeClass and Serialize; 0x50 bytes, the
 // size the layout allocates).
 class CHTMLAtom : public CObject
@@ -70,13 +64,6 @@ public:
     CString     m_strLink;          // +44  URL of a link atom
     bool        m_bHover;           // +48  link under the mouse
 };
-
-C_ASSERT(FIELD_OFFSET(CHTMLAtom, m_Font) == 0x08);
-C_ASSERT(FIELD_OFFSET(CHTMLAtom, m_rc) == 0x28);
-C_ASSERT(FIELD_OFFSET(CHTMLAtom, m_nLine) == 0x40);
-C_ASSERT(FIELD_OFFSET(CHTMLAtom, m_nAscent) == 0x38);
-C_ASSERT(FIELD_OFFSET(CHTMLAtom, m_bHover) == 0x48);
-C_ASSERT(sizeof(CHTMLAtom) == 0x50);
 
 // The renderer (vftable 0x4959cc, 0x3C bytes), a member of CArticleWindow.
 class CHTMLDrawer
@@ -154,7 +141,3 @@ public:
     CObArray    m_arrLines;         // +14  all atoms (owned)
     CObArray    m_arrLinks;         // +28  the link atoms
 };
-
-C_ASSERT(FIELD_OFFSET(CHTMLDrawer, m_arrLines) == 0x14);
-C_ASSERT(FIELD_OFFSET(CHTMLDrawer, m_arrLinks) == 0x28);
-C_ASSERT(sizeof(CHTMLDrawer) == 0x3C);

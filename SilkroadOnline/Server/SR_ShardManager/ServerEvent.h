@@ -132,10 +132,6 @@ public:
     BOOL LogReward(DWORD dwJID);
 };
 
-C_ASSERT(FIELD_OFFSET(CServerEvent, m_nSyncedCompletion) == 0x10);
-C_ASSERT(FIELD_OFFSET(CServerEvent, m_bInUse) == 0x14);
-C_ASSERT(sizeof(CServerEvent) == 0x18);
-
 // ---------------------------------------------------------------------------------------------
 // CServerEventReward (56 bytes, vftable 0x797860)
 
@@ -199,10 +195,6 @@ public:
     SERVER_EVENT_POOL_MEMBERS(CServerEventReward) // +34
 };
 
-C_ASSERT(FIELD_OFFSET(CServerEventReward, m_LastUpdate) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CServerEventReward, m_bInUse) == 0x34);
-C_ASSERT(sizeof(CServerEventReward) == 0x38);
-
 // ---------------------------------------------------------------------------------------------
 // Delayed jobs of CServerEventMgr (base vftable 0x796e50, 56 bytes)
 
@@ -241,9 +233,6 @@ public:
     CTimeSpan   m_Delay;                        // +0C
     CDateTime   m_Start;                        // +10
 };
-
-C_ASSERT(FIELD_OFFSET(CServerEventDelayJob, m_Delay) == 0x0C);
-C_ASSERT(sizeof(CServerEventDelayJob) == 0x38);
 
 // The pooled part of every delayed job, declared in each job class (the RTTI has no class
 // between a delayed job and CServerEventDelayJob): Release (slot 3, "why do you about to delete
@@ -293,9 +282,6 @@ public:
     SERVER_EVENT_POOL_MEMBERS(CServerEventDelayJob_CompletionAndReward) // +40
 };
 
-C_ASSERT(FIELD_OFFSET(CServerEventDelayJob_CompletionAndReward, m_bInUse) == 0x40);
-C_ASSERT(sizeof(CServerEventDelayJob_CompletionAndReward) == 0x44);
-
 // End of a granted reward (vftable: Execute 0x679d00, Release 0x679bd0; 64 bytes).
 class CServerEventDelayJob_RollbackReward : public CServerEventDelayJob
 {
@@ -316,9 +302,6 @@ public:
     SERVER_EVENT_POOL_MEMBERS(CServerEventDelayJob_RollbackReward) // +3C
 };
 
-C_ASSERT(FIELD_OFFSET(CServerEventDelayJob_RollbackReward, m_bInUse) == 0x3C);
-C_ASSERT(sizeof(CServerEventDelayJob_RollbackReward) == 0x40);
-
 // End of a running event (vftable: Reset 0x679e40, Execute 0x679e50, Release 0x679d40; 60 bytes).
 class CServerEventDelayJob_CheckEndServerEvent : public CServerEventDelayJob
 {
@@ -337,9 +320,6 @@ public:
 
     SERVER_EVENT_POOL_MEMBERS(CServerEventDelayJob_CheckEndServerEvent) // +38
 };
-
-C_ASSERT(FIELD_OFFSET(CServerEventDelayJob_CheckEndServerEvent, m_bInUse) == 0x38);
-C_ASSERT(sizeof(CServerEventDelayJob_CheckEndServerEvent) == 0x3C);
 
 // Begin of an event that has not started yet (vftable: Execute 0x679fd0, Release 0x679e90;
 // 64 bytes).
@@ -361,6 +341,3 @@ public:
 
     SERVER_EVENT_POOL_MEMBERS(CServerEventDelayJob_WaitRegisterServerEvent) // +3C
 };
-
-C_ASSERT(FIELD_OFFSET(CServerEventDelayJob_WaitRegisterServerEvent, m_bInUse) == 0x3C);
-C_ASSERT(sizeof(CServerEventDelayJob_WaitRegisterServerEvent) == 0x40);

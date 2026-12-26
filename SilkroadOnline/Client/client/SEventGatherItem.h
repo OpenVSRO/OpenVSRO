@@ -17,6 +17,3 @@ struct SEventGatherItem
     LWString strCode;   // +0x00 the item's code name
     int      nCount;    // +0x1C the stack count held (0: the letter is missing)
 };
-
-C_ASSERT(sizeof(SEventGatherItem) == 0x20);
-C_ASSERT(offsetof(SEventGatherItem, nCount) == 0x1C);

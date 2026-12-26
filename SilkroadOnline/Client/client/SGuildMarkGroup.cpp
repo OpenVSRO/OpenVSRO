@@ -8,7 +8,7 @@
 namespace
 {
     // NIFWorldMap.cpp (the group's functions sit in that object).
-    const char s_szSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFWorldMap.cpp";
+    const char s_szSGuildMarkGroupSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NIFWorldMap.cpp";
 
     const char* const s_apszFrameTextures[SGuildMarkGroup::MAX_ICONS] =
     {
@@ -81,7 +81,7 @@ void SGuildMarkGroup::AddGuildMark(IDirect3DTexture9* pEmblem)
     const int nCount = (int)vecIcons.size();
     if ( nCount >= MAX_ICONS )
     {
-        if ( !BSAssertDialog(5812, s_szSourceFile, "GuildMark Capacity Over") )
+        if ( !BSAssertDialog(5812, s_szSGuildMarkGroupSourceFile, "GuildMark Capacity Over") )
             __debugbreak();
         return;
     }

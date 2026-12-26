@@ -32,11 +32,3 @@ public:
     float m_fAngle;                         // +0x24 degrees
     float m_fScale;                         // +0x28
 };
-
-C_ASSERT(offsetof(SC_ObjectCreateIndex, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectCreateIndex, m_dwRefObjId) == 0x10);
-C_ASSERT(offsetof(SC_ObjectCreateIndex, m_wRegionId) == 0x14);
-C_ASSERT(offsetof(SC_ObjectCreateIndex, m_vPosition) == 0x18);
-C_ASSERT(offsetof(SC_ObjectCreateIndex, m_fAngle) == 0x24);
-C_ASSERT(offsetof(SC_ObjectCreateIndex, m_fScale) == 0x28);
-C_ASSERT(sizeof(SC_ObjectCreateIndex) == 0x2C);

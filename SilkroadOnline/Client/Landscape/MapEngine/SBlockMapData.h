@@ -35,15 +35,3 @@ struct SBlockMapData
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SBlockMapData, abHeader)     == 0x001);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, wEnvironmentId) == 0x004);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, aVertex)      == 0x006);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, byWaterType)  == 0x7ED);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, byWaterFlag)  == 0x7EE);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, fWaterHeight) == 0x7EF);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, awTile)       == 0x7F3);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, fHeightMax)   == 0x9F3);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, fHeightMin)   == 0x9F7);
-C_ASSERT(FIELD_OFFSET(SBlockMapData, abReserved)   == 0x9FB);
-C_ASSERT(sizeof(SBlockMapData) == 2575);

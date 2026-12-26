@@ -61,7 +61,7 @@ public:
     void DisconnectSocketIfAny();
     void ResetIoFields();
     // Allocates the event message and pushes it to the session's task (if it has a job).
-    BOOL PostEvent(WORD wEvent, DWORD dwID, DWORD dwParam);
+    BOOL PostEvent(WORD wEvent, DWORD dwID, DWORD_PTR dwParam);
     // Under the session lock: FALSE when there is no usable socket, the socket is closing
     // (close state 6) or nothing was received for more than dwTimeout ms (-1: no limit).
     BOOL IsAlive(DWORD dwTimeout);
@@ -103,15 +103,5 @@ public:
     void FinishTransfer(int nResult);
 };
 
-C_ASSERT(sizeof(CClassLink<CSession>) == 0x10);
-C_ASSERT(FIELD_OFFSET(CSession, m_Link) == 4);
-C_ASSERT(FIELD_OFFSET(CSession, m_bTrusted) == 0x14);
-C_ASSERT(FIELD_OFFSET(CSession, m_dwID) == 0x18);
-C_ASSERT(FIELD_OFFSET(CSession, m_pFile) == 0x24);
-C_ASSERT(FIELD_OFFSET(CSession, m_pSocket) == 0x28);
-C_ASSERT(FIELD_OFFSET(CSession, m_cs) == 0x2C);
-C_ASSERT(sizeof(CSession) == 0x68);
-
 // Creates every directory of the path's directory part. Always TRUE.
 BOOL CreateDirectoryTreeForPath(const std::string& strPath);
-

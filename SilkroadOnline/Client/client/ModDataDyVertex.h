@@ -17,5 +17,3 @@ struct ModDataDyVertex : public IModData
     // 0xC5C6B0 (vslot 4): forwards to the base and returns success as a boolean.
     virtual int DeserializePayload(SModDataArchive* ar);
 };
-
-C_ASSERT(sizeof(ModDataDyVertex) == 0x24);

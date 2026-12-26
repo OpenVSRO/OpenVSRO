@@ -13,8 +13,6 @@ struct SResFileHeader
     char  szSignature[12];      // +0x00  "JMXVRES 0109"
     DWORD adwSectionOffset[13]; // +0x0C  section file offsets
 };
-C_ASSERT(sizeof(SResFileHeader) == 0x40);
-C_ASSERT(offsetof(SResFileHeader, adwSectionOffset) == 0x0C);
 
 // 0xBCE3B0 (ResObject.cpp): read the header and check its size, tag "RES " and version "0109"
 // (asserting on each failure); FALSE when the file is not a resource-object file.

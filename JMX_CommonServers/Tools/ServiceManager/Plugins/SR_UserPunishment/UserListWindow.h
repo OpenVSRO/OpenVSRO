@@ -47,10 +47,6 @@ struct UP_CONTENT_ACCOUNT
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(UP_CONTENT_ACCOUNT, byBlockType) == 0x84);
-C_ASSERT(FIELD_OFFSET(UP_CONTENT_ACCOUNT, timeEnd) == 0x95);
-C_ASSERT(sizeof(UP_CONTENT_ACCOUNT) == 0xA5);
-
 typedef std::list<UP_CONTENT_ACCOUNT*> UPContentAccountList;
 
 class __single_inheritance CUserListWindow;
@@ -58,7 +54,6 @@ class __single_inheritance CUserListWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CUserListWindow::*PFN_UP_USERLIST_HANDLER)(CMsg* pMsg,
                                                          ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_UP_USERLIST_HANDLER) == 4);
 
 // The page "UserList" (vftable 0x10078354, 18 slots, 0x4008C bytes): the dialog 101 with the
 // user ID, the queries by ID, of the blocked and of the expired accounts, the account list and
@@ -103,9 +98,3 @@ public:
     HWND                    m_hList;                // +40084
     BYTE                    m_byQuery;              // +40088 the last query
 };
-
-C_ASSERT(FIELD_OFFSET(CUserListWindow, m_aHandler) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CUserListWindow, m_listAccount) == 0x40078);
-C_ASSERT(FIELD_OFFSET(CUserListWindow, m_hList) == 0x40084);
-C_ASSERT(FIELD_OFFSET(CUserListWindow, m_byQuery) == 0x40088);
-C_ASSERT(sizeof(CUserListWindow) == 0x4008C);

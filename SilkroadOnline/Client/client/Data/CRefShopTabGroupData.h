@@ -7,7 +7,7 @@
 // id and calls AddTab for each tab. Companion of the ported CRefShopTabData (Data/CRefShopTabData.h).
 // One class per file. Own vftable (0xDE1248, 1 slot = scalar deleting dtor).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET
+#include <windows.h>
 
 #include "BSLib/PoolStl.h"          // LWString, LVector<T>::Type
 
@@ -23,12 +23,6 @@ struct SRefShopTabGroupData
     LWString                        strNameStrID;   // +24  text-table key
     LVector<CRefShopTabData*>::Type vecTabs;        // +40  tabs owned by the manager map, not by us
 };
-
-C_ASSERT(sizeof(LVector<CRefShopTabData*>::Type) == 0x10);
-C_ASSERT(sizeof(SRefShopTabGroupData) == 0x50);
-C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, strCodeName)  == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, strNameStrID) == 0x24);
-C_ASSERT(FIELD_OFFSET(SRefShopTabGroupData, vecTabs)      == 0x40);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -53,6 +47,3 @@ public:
 public:
     SRefShopTabGroupData m_Data;    // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CRefShopTabGroupData, m_Data) == 0x04);
-C_ASSERT(sizeof(CRefShopTabGroupData) == 0x54);

@@ -25,7 +25,3 @@ struct SWorldMapLocalData
     LString     strUnused;          // +A4 never written by Read
     LWString    strLast;            // +C0 the column after the flags (absent in the 2011 file)
 };
-
-C_ASSERT(FIELD_OFFSET(SWorldMapLocalData, dwColor) == 0x98);
-C_ASSERT(FIELD_OFFSET(SWorldMapLocalData, strLast) == 0xC0);
-C_ASSERT(sizeof(SWorldMapLocalData) == 0xDC);

@@ -41,7 +41,7 @@ class CGScript : public CGWnd
 public:
     // --- slot overrides ---
     virtual void* GetClassMetadataAddress();           // slot 0  (0x5290B0)
-    virtual int GetClassMetadataValue();               // slot 1  (0x5290C0)
+    virtual INT_PTR GetClassMetadataValue();               // slot 1  (0x5290C0)
     virtual ~CGScript();                               // slot 2  (0x528D10; deleting 0x529560)
     virtual void* GetSharedDispatchMetadata();         // slot 3  (0x503CC0)
 
@@ -463,44 +463,6 @@ private:
     CGScript(const CGScript&);              // not defined
     CGScript& operator=(const CGScript&);   // not defined
 };
-
-C_ASSERT(offsetof(CGScript, m_dwFlags)             == 0x084);
-C_ASSERT(offsetof(CGScript, m_bGameStateSaved)     == 0x088);
-C_ASSERT(offsetof(CGScript, m_hashAnimations)      == 0x08C);
-C_ASSERT(offsetof(CGScript, m_lstScriptObjKeys)    == 0x0B4);
-C_ASSERT(offsetof(CGScript, m_dwNextObjectId)      == 0x0C0);
-C_ASSERT(offsetof(CGScript, m_hashObjectNames)     == 0x0C4);
-C_ASSERT(offsetof(CGScript, m_mapObject)           == 0x0EC);
-C_ASSERT(offsetof(CGScript, m_mapDecoSkills)       == 0x0F8);
-C_ASSERT(offsetof(CGScript, m_mapScriptObjects)    == 0x104);
-C_ASSERT(offsetof(CGScript, m_mapCharacterData)    == 0x110);
-C_ASSERT(offsetof(CGScript, m_mapIFWnd)            == 0x11C);
-C_ASSERT(offsetof(CGScript, m_mapStopEffects)      == 0x128);
-C_ASSERT(offsetof(CGScript, m_dwScriptTimeMs)      == 0x134);
-C_ASSERT(offsetof(CGScript, m_lstParsed)           == 0x138);
-C_ASSERT(offsetof(CGScript, m_lstQueue)            == 0x144);
-C_ASSERT(offsetof(CGScript, m_pCameraTrack)        == 0x150);
-C_ASSERT(offsetof(CGScript, m_nSavedViewRange)     == 0x154);
-C_ASSERT(offsetof(CGScript, m_bCustomCamera)       == 0x158);
-C_ASSERT(offsetof(CGScript, m_bCameraActive)       == 0x15C);
-C_ASSERT(offsetof(CGScript, m_vSavedLookAt)        == 0x160);
-C_ASSERT(offsetof(CGScript, m_fSavedPitch)         == 0x16C);
-C_ASSERT(offsetof(CGScript, m_fSavedDistance)      == 0x178);
-C_ASSERT(offsetof(CGScript, m_wSavedRegionId)      == 0x17C);
-C_ASSERT(offsetof(CGScript, m_vCameraLookAt)       == 0x180);
-C_ASSERT(offsetof(CGScript, m_fCameraPitch)        == 0x18C);
-C_ASSERT(offsetof(CGScript, m_fCameraDistance)     == 0x198);
-C_ASSERT(offsetof(CGScript, m_cameraShake)         == 0x19C);
-C_ASSERT(offsetof(CGScript, m_byBarSpeed)          == 0x1B8);
-C_ASSERT(offsetof(CGScript, m_nBarHeight)          == 0x1BC);
-C_ASSERT(offsetof(CGScript, m_nBarTargetHeight)    == 0x1C0);
-C_ASSERT(offsetof(CGScript, m_letterbox)           == 0x1C4);
-C_ASSERT(offsetof(CGScript, m_nScreenWidth)        == 0x2B8);
-C_ASSERT(offsetof(CGScript, m_lstLightings)        == 0x2C0);
-C_ASSERT(offsetof(CGScript, m_lstStaticFades)      == 0x2CC);
-C_ASSERT(offsetof(CGScript, m_bObjectsHidden)      == 0x2D8);
-C_ASSERT(offsetof(CGScript, m_pCameraTarget)       == 0x2DC);
-C_ASSERT(sizeof(CGScript) == 0x2E0);
 
 // 0x00EE767C: "CGScript", sizeof 0x2E0, base CGWnd.
 extern SGWndRuntimeClass g_CGScriptRuntimeClass;

@@ -5,7 +5,6 @@
 #include "BSLib/thread/SynchObject.h"
 
 class CBase;
-class CEventHandler;
 class CMsg;
 template <class T> class IQue;
 
@@ -35,7 +34,6 @@ struct CRuntimeClass
     CRuntimeClass*  m_pBaseClass;                       // +10
 };
 
-C_ASSERT(sizeof(CRuntimeClass) == 20);
 #endif
 
 // Declares the static record, GetRuntimeClass and (DYNCREATE) the factory / deleter pair.
@@ -81,8 +79,6 @@ public:
     BOOL IsKindOf(const CRuntimeClass* pClass) const;
 };
 
-C_ASSERT(sizeof(CBase) == 4);
-
 // The worker object a task's threads run (CThreadControl calls Run). Initialize is called once
 // by Proactor_Create with the owning CTask.
 class CServiceObject : public CBase
@@ -95,7 +91,7 @@ public:
 
     virtual BOOL Initialize(void* pOwner, void* pParam);    // 2
     // Worker loop; returns the thread's exit code. nIndex is the thread key minus one.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex) = 0;   // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex) = 0;   // 3
     // Makes the running loops return.
     virtual int SignalStop() = 0;                       // 4
     virtual void* GetOwner();                           // 5
@@ -106,27 +102,3 @@ public:
     void*               m_pParam;       // +C   not initialised by the constructor
     CCriticalSectionBS  m_cs;           // +10
 };
-
-C_ASSERT(FIELD_OFFSET(CServiceObject, m_nActive) == 4);
-C_ASSERT(FIELD_OFFSET(CServiceObject, m_cs) == 0x10);
-C_ASSERT(sizeof(CServiceObject) == 0x4C);
-
-// Base of the objects that dispatch socket I/O (proactors and peer processes).
-class CServiceObjectSock : public CServiceObject
-{
-    BS_DECLARE_RUNTIME_CLASS(CServiceObjectSock)        // 0
-
-public:
-    CServiceObjectSock();
-    virtual ~CServiceObjectSock();                      // 1
-
-    // Registers hHandle so that its completions reach pHandler.
-    virtual BOOL AssociateHandle(HANDLE hHandle, CEventHandler* pHandler) = 0;  // 6
-    // Called when a handler has to be closed. dwParam is a reason code (IOCP proactor) or the
-    // wait index of the handler's slot (event proactors).
-    virtual int CloseHandler(CEventHandler* pHandler, DWORD dwParam) = 0;      // 7
-    // Queue the datagram sockets put their outgoing messages in; NULL here.
-    virtual IQue<CMsg*>* GetSendQueue();                 // 8
-};
-
-C_ASSERT(sizeof(CServiceObjectSock) == 0x4C);

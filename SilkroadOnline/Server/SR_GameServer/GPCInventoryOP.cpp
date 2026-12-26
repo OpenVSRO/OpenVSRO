@@ -12,8 +12,6 @@
 #include "SR_GameServer/GParamKeeper.h"
 #include "SR_GameServer/ParamKeeper.h"
 
-C_ASSERT(FIELD_OFFSET(CGPCInventoryOP, m_bInUse) == 0x08);
-
 // sub_4BC8B0 / sub_4BC970 / sub_4BCA70 (the pool), CGPCInventoryOP::vf44 (0x4BAFF0).
 GSTORAGEOP_IMPLEMENT_POOL(CGPCInventoryOP)
 
@@ -165,14 +163,14 @@ BOOL CGPCInventoryOP::CheckEquipsetIntegrity(CGStorage* pStorage)
 }
 
 // CGPCInventoryOP::vf39 (0x4BB580)
-BOOL CGPCInventoryOP::AttachLinkedStorageToItem(CGStorage* pStorage, DWORD dwArg)
+BOOL CGPCInventoryOP::AttachLinkedStorageToItem(CGStorage* pStorage, DWORD_PTR dwArg)
 {
     return pStorage->AttachLinkedStorages((PCData*)dwArg, 13);
 }
 
 // CGPCInventoryOP::vf42 (0x4BB680): the equipped set items of the set get the OptLevel and
 // are applied to the owner again; stops at the first that fails.
-void CGPCInventoryOP::ApplySetItemOptLevel2ThisGroup(CGStorage* pStorage, DWORD dwArg1, 
+void CGPCInventoryOP::ApplySetItemOptLevel2ThisGroup(CGStorage* pStorage, DWORD_PTR dwArg1, 
                                                      DWORD dwArg2)
 {
     for (int i = 0; i < GSTORAGEOP_EQUIP_SLOTS; ++i)
@@ -184,8 +182,8 @@ void CGPCInventoryOP::ApplySetItemOptLevel2ThisGroup(CGStorage* pStorage, DWORD 
             static_cast<const RefObjItem*>(pItem->GetRecord()->m_pRefObj)->SetID)
             continue;
         ((CGItemEquip*)pItem)->UpdateStats((BYTE)dwArg2);
-        ((CParamKeeper*)((BYTE*)pStorage->GetOwner() + 0x1EC))
-            ->RemoveFromAllAndNotify((DWORD)pItem);
+        static_cast<CGObjChar*>(pStorage->GetOwner())->m_Param.RemoveFromAllAndNotify(
+            (DWORD_PTR)pItem);
         static_cast<CGObjChar*>(pStorage->GetOwner())->m_SkillBlock.RemoveItemResists(pItem);
         if (!RemoveParamKeeperItemEntry((CGItemEquip*)pItem,
                                         (CGObjPC*)pStorage->GetOwner()))

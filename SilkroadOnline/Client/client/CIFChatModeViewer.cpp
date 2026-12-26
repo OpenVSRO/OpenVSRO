@@ -24,7 +24,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifchatviewer.txt";
+    const char* const s_szCIFChatModeViewerLayout        = "resinfo\\ifchatviewer.txt";
     const int         LAYOUT_EXTRA      = 8;            // the frame around the lines
     const int         FRAME_TOP_OVERLAP = 4;
     const DWORD       HOVER_RECT_COLOR  = 0x66FFFFFF;
@@ -81,9 +81,9 @@ void* CIFChatModeViewer::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7A9E70): the dword at record+0x0C (0xEEC154).
-int CIFChatModeViewer::GetClassMetadataValue()
+INT_PTR CIFChatModeViewer::GetClassMetadataValue()
 {
-    return (int)g_CIFChatModeViewerRuntimeClass.pParent;
+    return (INT_PTR)g_CIFChatModeViewerRuntimeClass.pParent;
 }
 
 // slot 3 (0x7A97F0)
@@ -95,7 +95,7 @@ void* CIFChatModeViewer::GetSharedDispatchMetadata()
 // slot 10 (0x7AB850)
 char CIFChatModeViewer::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFChatModeViewerLayout);
     m_resource.CreateControlsFromLayout(LString("CreateChatMode"), this);
     m_pLines = static_cast<CIFTextBox*>(m_resource.FindValueByKey(CONTROL_LINES, true));
     m_pLines->SetRowHeight(LINE_HEIGHT);

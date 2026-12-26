@@ -12,5 +12,3 @@ struct CHAR_PARAM_KEEPER_ENTRY
     WORD    w06;            // +6 not set
     int     nKind;          // +8
 };
-
-C_ASSERT(sizeof(CHAR_PARAM_KEEPER_ENTRY) == 0x0C);

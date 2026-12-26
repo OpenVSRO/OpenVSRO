@@ -90,9 +90,9 @@ void* CISkillObj::GetClassMetadataAddress()
 }
 
 // 0x9DFA60 (slot 1)
-int CISkillObj::GetClassMetadataValue()
+INT_PTR CISkillObj::GetClassMetadataValue()
 {
-    return (int)g_CISkillObjRuntimeClass.pParent;
+    return (INT_PTR)g_CISkillObjRuntimeClass.pParent;
 }
 
 // --- slots ---------------------------------------------------------------------------------------------
@@ -173,7 +173,7 @@ void CISkillObj::OnRegionShift(const D3DXVECTOR3* pOffset)
 }
 
 // 0x9DFB00 (slot 15)
-void CISkillObj::OnTransformChanged(int nKind, int /*nParam*/)
+void CISkillObj::OnTransformChanged(int nKind, INT_PTR /*nParam*/)
 {
     if (nKind != TRANSFORM_POSITION || !m_pEffect)
         return;

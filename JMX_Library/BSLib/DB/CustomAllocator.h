@@ -26,16 +26,9 @@ public:
     // 0x5494a0 (MT) / 0x5495e0 (ST): the pool is named after pInfo's table, "Unknown DB Table"
     // without one.
     CCustomAllocator(CDBTable* pTable, CDBTableInfo* pInfo)
-#ifdef JMX_FRAMEWORK_2011
         : _record_allocator(pTable),
           m_Pool(NULL, 0, ITEMS_PER_BLOCK, pInfo ? pInfo->m_strTable.c_str() : "Unknown DB Table")
-#else
-        : _record_allocator(pTable), m_Pool(NULL, 0, ITEMS_PER_BLOCK)
-#endif
     {
-#ifndef JMX_FRAMEWORK_2011
-        (void)pInfo;
-#endif
     }
 
     // 0x565060 (MT) / 0x5650c0 (ST): the pool frees its blocks.

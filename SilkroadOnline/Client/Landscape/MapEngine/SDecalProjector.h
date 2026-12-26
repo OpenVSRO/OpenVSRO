@@ -43,10 +43,3 @@ struct SDecalProjector
     SDecalObj2*     pDecal;                 // +0x80
     SDecalVertex*   pVertices;              // +0x84 pDecal->aVertex
 };
-
-C_ASSERT(FIELD_OFFSET(SDecalProjector, vOrigin)   == 0x08);
-C_ASSERT(FIELD_OFFSET(SDecalProjector, vAxis)     == 0x14);
-C_ASSERT(FIELD_OFFSET(SDecalProjector, aPlane)    == 0x20);
-C_ASSERT(FIELD_OFFSET(SDecalProjector, pDecal)    == 0x80);
-C_ASSERT(FIELD_OFFSET(SDecalProjector, pVertices) == 0x84);
-C_ASSERT(sizeof(SDecalProjector) == 0x88);

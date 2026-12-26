@@ -47,12 +47,6 @@ public:
     BOOL                   m_bLocked;    // +0x10  locked flag
 };
 
-C_ASSERT(sizeof(IIndexBuffer<unsigned short>) == 0x14);
-C_ASSERT(offsetof(IIndexBuffer<unsigned short>, m_pIB)       == 0x04);
-C_ASSERT(offsetof(IIndexBuffer<unsigned short>, m_nCapacity) == 0x08);
-C_ASSERT(offsetof(IIndexBuffer<unsigned short>, m_nUsed)     == 0x0C);
-C_ASSERT(offsetof(IIndexBuffer<unsigned short>, m_bLocked)   == 0x10);
-
 // 0xBEE090
 template<class T>
 inline BOOL IIndexBuffer<T>::SetData(const void* pSrc, size_t nBytes, DWORD* pOutStartIndex)

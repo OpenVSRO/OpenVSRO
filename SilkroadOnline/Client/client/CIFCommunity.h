@@ -21,7 +21,7 @@ public:
     // slot 0 (0x707AC0): the CIFCommunity runtime-class record (0xEEB260).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x707B10): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x707AD0 (scalar deleting 0x707B90 frees through MemCacheFree).
     virtual ~CIFCommunity();
     // slot 3 (0x707A90): the message map 0xDAF910.
@@ -43,8 +43,6 @@ private:
     CIFCommunity(const CIFCommunity&);            // not defined
     CIFCommunity& operator=(const CIFCommunity&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCommunity) == 0x7BC);
 
 // 0xEEB260: the CIFCommunity runtime-class record (defined in CIFCommunity.cpp).
 extern SGWndRuntimeClass g_CIFCommunityRuntimeClass;

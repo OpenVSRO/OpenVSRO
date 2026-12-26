@@ -13,7 +13,7 @@ SGWndRuntimeClass g_CIFSkillWithdrawalRuntimeClass("CIFSkillWithdrawal", CIFSkil
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifskillwithdrawal.txt";
+    const char* const s_szCIFSkillWithdrawalLayout = "resinfo\\ifskillwithdrawal.txt";
 }
 
 // 0x7BCD80
@@ -54,16 +54,16 @@ void* CIFSkillWithdrawal::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7BCE90): the dword at record+0x0C.
-int CIFSkillWithdrawal::GetClassMetadataValue()
+INT_PTR CIFSkillWithdrawal::GetClassMetadataValue()
 {
-    return (int)g_CIFSkillWithdrawalRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSkillWithdrawalRuntimeClass.pParent;
 }
 
 // slot 10 (0x7BCF30)
 char CIFSkillWithdrawal::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSkillWithdrawalLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pSkill = static_cast<CIFSkill*>(m_resource.FindValueByKey(CONTROL_SKILL, true));
     return 1;

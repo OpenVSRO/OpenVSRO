@@ -66,15 +66,6 @@ struct ARCH_FIGURE
     std::string                 strName;        // +84
 };
 
-C_ASSERT(FIELD_OFFSET(ARCH_FIGURE, bExpanded) == 0x18);
-C_ASSERT(FIELD_OFFSET(ARCH_FIGURE, bAlarmEnabled) == 0x2C);
-C_ASSERT(FIELD_OFFSET(ARCH_FIGURE, listBody) == 0x40);
-C_ASSERT(FIELD_OFFSET(ARCH_FIGURE, listMachine) == 0x4C);
-C_ASSERT(FIELD_OFFSET(ARCH_FIGURE, bVisible) == 0x60);
-C_ASSERT(FIELD_OFFSET(ARCH_FIGURE, strTitle) == 0x68);
-C_ASSERT(FIELD_OFFSET(ARCH_FIGURE, strName) == 0x84);
-C_ASSERT(sizeof(ARCH_FIGURE) == 0xA0);
-
 typedef std::list<ARCH_FIGURE*> ArchFigureList;
 
 // A body that was sent a launch, shutdown or service command: no other command until the
@@ -91,7 +82,6 @@ typedef void (CArchitectureView::*PFN_DRAW_FIGURE)(ARCH_FIGURE* pFigure);
 typedef void (CArchitectureView::*PFN_BUILD_FIGURE_MENU)(
     ServerFramework::CWin32Control_PopupMenu* pMenu, ARCH_FIGURE* pFigure);
 typedef void (CArchitectureView::*PFN_FIGURE_COMMAND)(int nCommand, ARCH_FIGURE* pFigure);
-C_ASSERT(sizeof(PFN_DRAW_FIGURE) == 4);
 
 // The architecture view of the ServerControl tab (vftable 0x10051710, 0x1DC bytes): the
 // figures, drawn into a memory DC; drag a figure to move it, drag the background to scroll; a
@@ -207,17 +197,3 @@ public:
     std::map<WORD, ARCH_CONTROL_LOCK>       m_mapControlLock;       // +1C4
     std::set<std::string>                   m_setExceptedShard;     // +1D0
 };
-
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_mapPendingLaunch) == 0x70);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_hMemDC) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_ahStateIcon) == 0x8C);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_rcClient) == 0xAC);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_pSelected) == 0xC4);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_listFigure) == 0xCC);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_ptScroll) == 0xE4);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_AlarmWindow) == 0xF0);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_apfnDrawFigure) == 0x190);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_hCursor) == 0x1B4);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_mapControlLock) == 0x1C4);
-C_ASSERT(FIELD_OFFSET(CArchitectureView, m_setExceptedShard) == 0x1D0);
-C_ASSERT(sizeof(CArchitectureView) == 0x1DC);

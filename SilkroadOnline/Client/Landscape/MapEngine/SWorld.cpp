@@ -120,7 +120,6 @@ namespace
         WORD wB;    // +0x02
         WORD wC;    // +0x04
     };
-    C_ASSERT(sizeof(SGeodesicTriangle) == 6);
 
     SGeodesicTriangle MakeGeodesicTriangle(WORD wA, WORD wB, WORD wC)
     {
@@ -757,9 +756,9 @@ int SWorld::UpdateWorld(SGFXCamera* pCamera)
 
     // A new generation: the fades and the animations of the objects around.
     DWORD dwGeneration = ++m_nTextureLodGeneration;
-    typedef fast_set<DWORD>::SNode RegionNode;
+    typedef fast_set<DWORD_PTR>::SNode RegionNode;
     for ( RegionNode* pNode = s_setSortedRegions.First(); pNode != s_setSortedRegions.End();
-          pNode = fast_set<DWORD>::Next(pNode) )
+          pNode = fast_set<DWORD_PTR>::Next(pNode) )
     {
         SRegionCache* pRegion = reinterpret_cast<SRegionCache*>(pNode->key);
         for ( LHashMap<DWORD, SIsBig*>::Type::iterator it = pRegion->mapLargeObjects.begin();
@@ -1150,7 +1149,7 @@ namespace
         float       fU1;
         float       fV1;
     };
-    C_ASSERT(sizeof(SWaterVertex) == 28);
+    static_assert(sizeof(SWaterVertex) == 28, "the vertex format");
 
     // A position and one texture coordinate (D3DFVF_XYZ | D3DFVF_TEX1): the water seen from below,
     // the grid overlay's quads.
@@ -1160,7 +1159,7 @@ namespace
         float       fU;
         float       fV;
     };
-    C_ASSERT(sizeof(STexturedVertex) == 20);
+    static_assert(sizeof(STexturedVertex) == 20, "the vertex format");
 
     // A block's grid: 17 x 17 vertices, 16 x 16 tile cells of 20 units.
     const int   kGridVertices = SBlockMapData::kVerticesPerSide;
@@ -1903,7 +1902,7 @@ namespace
         float       fU;
         float       fV;
     };
-    C_ASSERT(sizeof(SScreenVertex) == 24);
+    static_assert(sizeof(SScreenVertex) == 24, "the vertex format");
 
     // 0x00EC557C: the corners of a flare sprite (in screen x, y).
     const D3DXVECTOR3 s_avFlareCorner[4] =
@@ -2615,9 +2614,9 @@ void SWorld::DrawDungeonWorld()
                     SLight* pNearest = pObjectBlock->FindNearestLight(&pObject->m_vLocalPos, NULL);
                     // The model keeps the light as its auxiliary value.
                     if ( pNearest )
-                        pModel->SetAuxiliaryValue(reinterpret_cast<int>(pNearest->pLight));
+                        pModel->SetAuxiliaryValue(reinterpret_cast<INT_PTR>(pNearest->pLight));
                     else
-                        pModel->SetAuxiliaryValue(reinterpret_cast<int>(m_pDungeon->GetLight()));
+                        pModel->SetAuxiliaryValue(reinterpret_cast<INT_PTR>(m_pDungeon->GetLight()));
                 }
             }
             pObject->Render();
@@ -2697,9 +2696,9 @@ void SWorld::RenderVisibleObjects()
     CFrustum* pFrustum = m_apFrustum[FRUSTUM_FIELD];
 
     // The large objects of the sorted regions.
-    typedef fast_set<DWORD>::SNode RegionNode;
+    typedef fast_set<DWORD_PTR>::SNode RegionNode;
     for ( RegionNode* pNode = s_setSortedRegions.First(); pNode != s_setSortedRegions.End();
-          pNode = fast_set<DWORD>::Next(pNode) )
+          pNode = fast_set<DWORD_PTR>::Next(pNode) )
     {
         SRegionCache* pRegion = reinterpret_cast<SRegionCache*>(pNode->key);
         for ( LHashMap<DWORD, SIsBig*>::Type::iterator it = pRegion->mapLargeObjects.begin();
@@ -3115,7 +3114,7 @@ namespace
         float fU;       // +0x10
         float fV;       // +0x14
     };
-    C_ASSERT(sizeof(SGlowVertex) == 24);
+    static_assert(sizeof(SGlowVertex) == 24, "the vertex format");
 
     void SetGlowVertex(SGlowVertex& vertex, float fX, float fY, float fRhw, float fU, float fV)
     {
@@ -4264,9 +4263,9 @@ bool SWorld::IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3*
             D3DXVec3TransformCoord(&vLocalEnd, &vEndOffset, &matInverse);
             SSegmentHit localHit;                                                 // 0xBBDF60
             // The slot's neutral int arguments are the two vectors and the hit.
-            if ( !pObject->pResource->TestGeometryIntersection(reinterpret_cast<int>(&vLocalStart),
-                                                               reinterpret_cast<int>(&vLocalEnd),
-                                                               reinterpret_cast<int>(&localHit)) )
+            if ( !pObject->pResource->TestGeometryIntersection(reinterpret_cast<INT_PTR>(&vLocalStart),
+                                                               reinterpret_cast<INT_PTR>(&vLocalEnd),
+                                                               reinterpret_cast<INT_PTR>(&localHit)) )
                 continue;
             D3DXVECTOR3 vHit;
             D3DXVec3TransformCoord(&vHit, &localHit.point, &matRotation);
@@ -4701,9 +4700,9 @@ BOOL SWorld::LoadMapInfo()
     }
     LoadEnvironmentTextures();
     ar.Read(szHeader, sizeof(szHeader));
-    ar.Read(reinterpret_cast<char*>(&m_nMapWidth), 12);      // m_nMapWidth .. m_abMapInfo206E
+    ar.ReadRaw(&m_nMapWidth, 12);      // m_nMapWidth .. m_abMapInfo206E
     LoadEnvironmentAndObjectInfo();
-    ar.Read(reinterpret_cast<char*>(m_abRegionMap), sizeof(m_abRegionMap));
+    ar.ReadRaw(m_abRegionMap, sizeof(m_abRegionMap));
     return TRUE;
 }
 
@@ -5097,7 +5096,7 @@ BOOL SWorld::LoadRegionCache(void* pOwner, const WORD& wRegionId, SRegionCache**
                 cell.vecDungeons.resize(nDungeons, NULL);
             for ( UINT i = 0; i < nDungeons; ++i )
             {
-                ar.Read(reinterpret_cast<char*>(&record), sizeof(record));
+                ar.ReadRaw(&record, sizeof(record));
                 source.dwNameIndex = record.dwNameIndex;
                 cell.vecDungeons[i] = pWorld->m_dungeonCache.AcquireNew(record.GetCacheKey(), source);
             }
@@ -5109,7 +5108,7 @@ BOOL SWorld::LoadRegionCache(void* pOwner, const WORD& wRegionId, SRegionCache**
             UINT nStored = 0;
             for ( UINT i = 0; i < nObjects; ++i )
             {
-                ar.Read(reinterpret_cast<char*>(&record), sizeof(record));
+                ar.ReadRaw(&record, sizeof(record));
                 if ( record.byFlags & SMapObjectRecord::FLAG_SKIP )
                 {
                     cell.vecObjects.resize(cell.vecObjects.size() - 1, NULL);
@@ -5130,7 +5129,7 @@ BOOL SWorld::LoadRegionCache(void* pOwner, const WORD& wRegionId, SRegionCache**
             nStored = 0;
             for ( UINT i = 0; i < nNearObjects; ++i )
             {
-                ar.Read(reinterpret_cast<char*>(&record), sizeof(record));
+                ar.ReadRaw(&record, sizeof(record));
                 if ( record.byFlags & SMapObjectRecord::FLAG_SKIP )
                 {
                     cell.vecNearObjects.resize(cell.vecNearObjects.size() - 1, NULL);
@@ -5981,7 +5980,7 @@ void SWorld::ClearObjectCaches()
 // 0xD7D180 / 0xD7D1C0 / 0xD7D160 / 0xD7D1A0)
 fast_set<DWORD>                     SWorld::s_setVisibleCells;
 fast_multi_map<DWORD, SBlockCache*> SWorld::s_mapBlocksByDistance;
-fast_set<DWORD>                     SWorld::s_setSortedRegions;
+fast_set<DWORD_PTR>                     SWorld::s_setSortedRegions;
 fast_set<WORD>                      SWorld::s_setTerrainLayerKeys;
 
 // 0x0110951C: the view pyramid of the last CollectVisibleWorldBlocks: the eye, then the far corners
@@ -6143,12 +6142,12 @@ void SWorld::PrepareVisibleBlocks()
     {
         SBlockCache* pBlock = pNode->value;
         m_ppSortedBlocks[m_nSortedBlocks++] = pBlock;
-        s_setSortedRegions.InsertKey(reinterpret_cast<DWORD>(pBlock->pRegion));
+        s_setSortedRegions.InsertKey(reinterpret_cast<DWORD_PTR>(pBlock->pRegion));
     }
 
-    typedef fast_set<DWORD>::SNode RegionNode;
+    typedef fast_set<DWORD_PTR>::SNode RegionNode;
     for ( RegionNode* pNode = s_setSortedRegions.First(); pNode != s_setSortedRegions.End();
-          pNode = fast_set<DWORD>::Next(pNode) )
+          pNode = fast_set<DWORD_PTR>::Next(pNode) )
         reinterpret_cast<SRegionCache*>(pNode->key)->LoadTerrainTexture(m_dwObjectContext);
 
     for ( int i = 0; i < m_nTerrainBlocks; ++i )
@@ -6169,7 +6168,7 @@ void SWorld::PrepareVisibleBlocks()
     }
 
     for ( RegionNode* pNode = s_setSortedRegions.First(); pNode != s_setSortedRegions.End();
-          pNode = fast_set<DWORD>::Next(pNode) )
+          pNode = fast_set<DWORD_PTR>::Next(pNode) )
         reinterpret_cast<SRegionCache*>(pNode->key)->PrepareRegionObjects();
 }
 

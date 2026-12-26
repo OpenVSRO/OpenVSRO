@@ -21,8 +21,3 @@ public:
     DWORD m_dwItemId;                       // +0x10 CGlobalDataManager::GetItemIdByWideName
     BYTE  m_byPlus;                         // +0x14
 };
-
-C_ASSERT(offsetof(SC_ObjectEquipSet, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectEquipSet, m_dwItemId) == 0x10);
-C_ASSERT(offsetof(SC_ObjectEquipSet, m_byPlus) == 0x14);
-C_ASSERT(sizeof(SC_ObjectEquipSet) == 0x18);

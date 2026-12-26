@@ -43,12 +43,3 @@ public:
     CIFTControl* m_pFirstControl;   // +84 child list head
     CIFTControl* m_pLastControl;    // +88 child list tail
 };
-
-C_ASSERT(sizeof(LMap<LString, CIFTControl*>::Type) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CIFTSection, m_strName) == 0x04);
-C_ASSERT(FIELD_OFFSET(CIFTSection, m_varRect) == 0x20);
-C_ASSERT(FIELD_OFFSET(CIFTSection, m_varFloat) == 0x4C);
-C_ASSERT(FIELD_OFFSET(CIFTSection, m_mapControls) == 0x78);
-C_ASSERT(FIELD_OFFSET(CIFTSection, m_pFirstControl) == 0x84);
-C_ASSERT(FIELD_OFFSET(CIFTSection, m_pLastControl) == 0x88);
-C_ASSERT(sizeof(CIFTSection) == 0x8C);

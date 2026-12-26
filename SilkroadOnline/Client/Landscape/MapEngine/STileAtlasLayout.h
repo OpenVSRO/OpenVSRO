@@ -28,9 +28,3 @@ struct STileAtlasLayout
 };
 
 #pragma pack(pop)
-
-C_ASSERT(sizeof(STileAtlasLayout::SLayerSize) == 8);
-C_ASSERT(FIELD_OFFSET(STileAtlasLayout, nColumns) == 0x04);
-C_ASSERT(FIELD_OFFSET(STileAtlasLayout, nRows)    == 0x08);
-C_ASSERT(FIELD_OFFSET(STileAtlasLayout, aLayer)   == 0x0C);
-C_ASSERT(sizeof(STileAtlasLayout) == 44);

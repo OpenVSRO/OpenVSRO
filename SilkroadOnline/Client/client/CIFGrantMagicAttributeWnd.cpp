@@ -38,7 +38,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifgrantmagicattributewnd.txt";
+    const char* const s_szCIFGrantMagicAttributeWndLayout     = "resinfo\\ifgrantmagicattributewnd.txt";
     const char* const s_szRowBar     = "interface\\guild\\gil_bar02_deselect.ddj";
 
     const int   CONTROL_ITEM_SLOT    = 8;      // CIFSlotWithHelp
@@ -64,10 +64,6 @@ namespace
     const BYTE  AVATAR_DRESS         = 2;
     const BYTE  AVATAR_ATTACHMENT    = 3;
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x80AC40
@@ -109,9 +105,9 @@ void* CIFGrantMagicAttributeWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x80AC30): the dword at record+0x0C (0xEEC9F4).
-int CIFGrantMagicAttributeWnd::GetClassMetadataValue()
+INT_PTR CIFGrantMagicAttributeWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFGrantMagicAttributeWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGrantMagicAttributeWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x808C50)
@@ -123,7 +119,7 @@ void* CIFGrantMagicAttributeWnd::GetSharedDispatchMetadata()
 // slot 4 (0x808C60)
 int CIFGrantMagicAttributeWnd::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int nSlot = 0; nSlot < ATTRIBUTE_SLOT_COUNT; ++nSlot )
     {
         if ( nId == CONTROL_ATTRIBUTE + nSlot )
@@ -192,7 +188,7 @@ void CIFGrantMagicAttributeWnd::ClearAttributeSlots()
 char CIFGrantMagicAttributeWnd::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGrantMagicAttributeWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("OptionList"), this);
 
@@ -219,7 +215,7 @@ char CIFGrantMagicAttributeWnd::OnCreate(int nParam)
 }
 
 // slot 28 (0x80A320)
-char CIFGrantMagicAttributeWnd::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CIFGrantMagicAttributeWnd::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     CIFSlotWithHelp* pSourceSlot = static_cast<CIFSlotWithHelp*>(pSource);
     CIFInventory* pInventory = g_pCGInterface->GetMainPopup()->GetInventory();

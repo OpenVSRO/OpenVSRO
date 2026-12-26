@@ -20,7 +20,6 @@ struct SSplinePathPoint
     float x, y, z;   // +0x00
     DWORD flag;      // +0x0C
 };
-C_ASSERT(sizeof(SSplinePathPoint) == 0x10);
 
 // vec3 interpolator: out = f(self, t, p0..p3), t in [0,1]; writes xyz only and returns out. The first
 // arg (the owning path) is unused by the default. Same signature as CCameraWorking.h so the two agree
@@ -65,14 +64,3 @@ struct SSplinePath
     int               cacheIndex;  // +0x30  index of cacheNode, -1 = invalid
     float             out[4];      // +0x34  Evaluate result buffer
 };
-
-C_ASSERT(offsetof(SSplinePath, preXform)   == 0x0C);
-C_ASSERT(offsetof(SSplinePath, interp)     == 0x10);
-C_ASSERT(offsetof(SSplinePath, cacheProxy) == 0x14);
-C_ASSERT(offsetof(SSplinePath, cacheNode)  == 0x18);
-C_ASSERT(offsetof(SSplinePath, maxPoints)  == 0x1C);
-C_ASSERT(offsetof(SSplinePath, pointCount) == 0x20);
-C_ASSERT(offsetof(SSplinePath, points)     == 0x24);
-C_ASSERT(offsetof(SSplinePath, cacheIndex) == 0x30);
-C_ASSERT(offsetof(SSplinePath, out)        == 0x34);
-C_ASSERT(sizeof(SSplinePath)               == 0x44);

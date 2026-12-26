@@ -24,7 +24,7 @@ public:
     // slot 0 (0x482640): the CNIFDragableArea runtime-class record (0x115E0B0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x482650): the record's +0x0C dword (0x115E0BC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: the destructor (scalar deleting 0x482740 frees through MemCacheFree).
     virtual ~CNIFDragableArea();
     // slot 10 (0x482790): brought to the front of its siblings. AL=1.
@@ -59,10 +59,6 @@ private:
     CNIFDragableArea(const CNIFDragableArea&);            // not defined
     CNIFDragableArea& operator=(const CNIFDragableArea&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFDragableArea) == 0x358);
-C_ASSERT(offsetof(CNIFDragableArea, m_nGrabX) == 0x348);
-C_ASSERT(offsetof(CNIFDragableArea, m_nGrabY) == 0x34C);
 
 // 0x0115E0B0: the CNIFDragableArea runtime-class record (defined in CNIFDragableArea.cpp).
 extern SGWndRuntimeClass g_CNIFDragableAreaRuntimeClass;

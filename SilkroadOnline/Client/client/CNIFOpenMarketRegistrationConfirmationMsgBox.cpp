@@ -1,4 +1,5 @@
 #include "CNIFOpenMarketRegistrationConfirmationMsgBox.h"
+#include "CNIFWnd.h"
 #include "CNIFOpenMarket.h"
 #include "CNIFOpenMarketRegistrationWnd.h"
 #include "CNIFStatic.h"
@@ -37,10 +38,6 @@ namespace
     const DWORD NIF_OPEN_MARKET_WND = 190;
     const int   VK_RETURN_KEY       = 13;
 
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
 }
 
 // 0x5DCD80
@@ -84,9 +81,9 @@ void* CNIFOpenMarketRegistrationConfirmationMsgBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5DDB50): the dword at record+0x0C (0xEE8E7C).
-int CNIFOpenMarketRegistrationConfirmationMsgBox::GetClassMetadataValue()
+INT_PTR CNIFOpenMarketRegistrationConfirmationMsgBox::GetClassMetadataValue()
 {
-    return (int)g_CNIFOpenMarketRegistrationConfirmationMsgBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFOpenMarketRegistrationConfirmationMsgBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x5DCD70)

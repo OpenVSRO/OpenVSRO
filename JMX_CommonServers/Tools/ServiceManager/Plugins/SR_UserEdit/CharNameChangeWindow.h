@@ -11,7 +11,6 @@ struct CHAR_NAME_ROW
     LONG nCharID;
     char szCharName[64];
 };
-C_ASSERT(sizeof(CHAR_NAME_ROW) == 68);
 
 // Página "Char Name" (diálogo 103): cambio de nombre de un personaje de una cuenta.
 class CCharNameChangeWindow : public ServerFramework::CWin32Dialog

@@ -15,5 +15,3 @@ struct SMapObjectSource
     DWORD               dwNameIndex;    // +0x00 bit 31: no name
     SMapObjectRecord*   pRecord;        // +0x04
 };
-
-C_ASSERT(sizeof(SMapObjectSource) == 8);

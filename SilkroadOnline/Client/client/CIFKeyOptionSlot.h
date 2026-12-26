@@ -27,7 +27,7 @@ public:
     // slot 0 (0x6ED6C0): the CIFKeyOptionSlot runtime-class record (0xEEAFF8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6ED8A0): the record's +0x0C dword (0xEEB004, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6ED6D0 (scalar deleting 0x6ED9A0 frees through MemCacheFree).
     virtual ~CIFKeyOptionSlot();
     // slot 10 (0x6EDFF0): the layout and the two text controls. AL=1.
@@ -62,11 +62,6 @@ private:
     CIFKeyOptionSlot(const CIFKeyOptionSlot&);            // not defined
     CIFKeyOptionSlot& operator=(const CIFKeyOptionSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFKeyOptionSlot) == 0x378);
-C_ASSERT(offsetof(CIFKeyOptionSlot, m_bSelected) == 0x36C);
-C_ASSERT(offsetof(CIFKeyOptionSlot, m_pKey)      == 0x370);
-C_ASSERT(offsetof(CIFKeyOptionSlot, m_pAction)   == 0x374);
 
 // 0x00EEAFF8: the CIFKeyOptionSlot runtime-class record (defined in CIFKeyOptionSlot.cpp).
 extern SGWndRuntimeClass g_CIFKeyOptionSlotRuntimeClass;

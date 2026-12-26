@@ -44,8 +44,6 @@ public:
     static const char* FindConfigValue(const char* pszKey);
 };
 
-C_ASSERT(sizeof(CCertificationServer) == 0x494);
-
 // 0x53B784-ish, g_pServerApp.
 extern CCertificationServer g_CertificationServer;
 

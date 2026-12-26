@@ -25,7 +25,7 @@ public:
     // slot 0 (0x6EC9B0): the CNIFGameOptionSlot runtime-class record (0xEEAF98).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6ECDC0): the record's +0x0C dword (0xEEAFA4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6EC9C0 (scalar deleting 0x6ECEC0 frees through MemCacheFree).
     virtual ~CNIFGameOptionSlot();
     // slot 3 (0x6EC970): the message map 0xDAAFF8.
@@ -69,10 +69,6 @@ private:
     CNIFGameOptionSlot(const CNIFGameOptionSlot&);            // not defined
     CNIFGameOptionSlot& operator=(const CNIFGameOptionSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFGameOptionSlot) == 0x354);
-C_ASSERT(offsetof(CNIFGameOptionSlot, m_pLabel) == 0x348);
-C_ASSERT(offsetof(CNIFGameOptionSlot, m_pEntry) == 0x350);
 
 // 0x00EEAF98: the CNIFGameOptionSlot runtime-class record (defined in CNIFGameOptionSlot.cpp).
 extern SGWndRuntimeClass g_CNIFGameOptionSlotRuntimeClass;

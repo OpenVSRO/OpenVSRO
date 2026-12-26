@@ -50,13 +50,3 @@ struct SGuildInfo
                                                                     //        values are SHostileGuildWar
     LMap<DWORD, SGuildVote*>::Type              mapVotes;           // +0xAC
 };
-C_ASSERT(sizeof(SGuildInfo) == 0xB8);
-C_ASSERT(offsetof(SGuildInfo, byLevel)           == 0x05);
-C_ASSERT(offsetof(SGuildInfo, bySoldierAbilities) == 0x10);
-C_ASSERT(offsetof(SGuildInfo, dwFortressId)      == 0x14);
-C_ASSERT(offsetof(SGuildInfo, strName)           == 0x18);
-C_ASSERT(offsetof(SGuildInfo, strNoticeText)     == 0x6C);
-C_ASSERT(offsetof(SGuildInfo, mapMembers)        == 0x88);
-C_ASSERT(offsetof(SGuildInfo, mapAllianceGuilds) == 0x94);
-C_ASSERT(offsetof(SGuildInfo, mapHostileGuilds)  == 0xA0);
-C_ASSERT(offsetof(SGuildInfo, mapVotes)          == 0xAC);

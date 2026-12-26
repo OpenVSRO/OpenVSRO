@@ -18,7 +18,6 @@ class __single_inheritance CMainWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CMainWindow::*PFN_NOTICE_MSG_HANDLER)(CMsg* pMsg,
                                                     ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_NOTICE_MSG_HANDLER) == 4);
 
 // Opcodes of the plugin's conversation with the division manager (GlobalManager). The requests
 // go to the division manager; the answers come back through the console (ISMPlugin::OnMsg).
@@ -59,11 +58,6 @@ struct NOTICE_ARTICLE
     std::string         strArticle;     // +24
     TIMESTAMP_STRUCT    EditDate;       // +40
 };
-
-C_ASSERT(FIELD_OFFSET(NOTICE_ARTICLE, strSubject) == 0x8);
-C_ASSERT(FIELD_OFFSET(NOTICE_ARTICLE, strArticle) == 0x24);
-C_ASSERT(FIELD_OFFSET(NOTICE_ARTICLE, EditDate) == 0x40);
-C_ASSERT(sizeof(NOTICE_ARTICLE) == 0x50);
 
 // The plugin's tab page (vftable 0x1006CBB4, 18 slots, 0x40090 bytes): the dialog 101 with the
 // content combo box, the article list and the subject and article edits, and the table of the
@@ -117,9 +111,3 @@ public:
     BYTE                    m_byContentID;          // +40088 content of the last query
     DWORD                   m_dwArticleID;          // +4008C article of the selected row
 };
-
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_aHandler) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_hContent) == 0x40078);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_byContentID) == 0x40088);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_dwArticleID) == 0x4008C);
-C_ASSERT(sizeof(CMainWindow) == 0x40090);

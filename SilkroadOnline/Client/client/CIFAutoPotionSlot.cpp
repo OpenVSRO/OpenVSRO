@@ -14,7 +14,7 @@ SGWndRuntimeClass g_CIFAutoPotionSlotRuntimeClass("CIFAutoPotionSlot", CIFAutoPo
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifautopotionslot.txt";
+    const char* const s_szCIFAutoPotionSlotLayout       = "resinfo\\ifautopotionslot.txt";
     const char* const s_szSliderThumb  = "interface\\ifcommon\\com_scroll_button.ddj";
     const char* const s_szSliderRight  = "interface\\ifcommon\\com_qst_rightarrow_button.ddj";
     const char* const s_szSliderLeft   = "interface\\ifcommon\\com_qst_lefttarrow_button.ddj";
@@ -71,9 +71,9 @@ void* CIFAutoPotionSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x741E20): the dword at record+0x0C (0xEEB998).
-int CIFAutoPotionSlot::GetClassMetadataValue()
+INT_PTR CIFAutoPotionSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFAutoPotionSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFAutoPotionSlotRuntimeClass.pParent;
 }
 
 // slot 45 (0x741EC0)
@@ -89,7 +89,7 @@ char CIFAutoPotionSlot::SetText(const wchar_t* pszText)
 // slot 10 (0x741F20)
 char CIFAutoPotionSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFAutoPotionSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pCaption      = m_resource.FindValueByKey(CONTROL_CAPTION, true);
     m_pSwitch       = static_cast<CIFCheckBox*>(m_resource.FindValueByKey(CONTROL_SWITCH, true));

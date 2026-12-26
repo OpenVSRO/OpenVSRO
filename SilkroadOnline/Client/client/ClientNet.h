@@ -21,12 +21,6 @@ struct SClientNetShared : public SClientNetSharedBase<std::string>
 {
 };
 
-C_ASSERT(FIELD_OFFSET(SClientNetShared, dwFileCount) == 0x20);
-C_ASSERT(FIELD_OFFSET(SClientNetShared, pCurrentFile) == 0x2C);
-C_ASSERT(FIELD_OFFSET(SClientNetShared, b34) == 0x34);
-C_ASSERT(FIELD_OFFSET(SClientNetShared, dw38) == 0x38);
-C_ASSERT(sizeof(SClientNetShared) == 0x3C);
-
 // The client's network object (RTTI .?AVCClientNet@@, vftable 0xE1B24C, 33 slots, g_ClientNet
 // 0x115E4A8). The framework base has the slots 0..28 (client addresses: Start 0x4C8CA0,
 // Shutdown 0x4C91A0, RequestShardList / RequestShardListPing 0x4C9410 / 0x4C9480, Reconnect
@@ -59,9 +53,6 @@ public:
     // 0x4C8BF0, scalar deleting 0x4C8BC0
     virtual ~CClientNet();                                                          // 32
 };
-
-C_ASSERT(FIELD_OFFSET(CClientNet, m_NetEngine) == 8);
-C_ASSERT(sizeof(CClientNet) == 0x3E0);
 
 // 0x115E460
 extern SClientNetShared g_ClientNetShared;

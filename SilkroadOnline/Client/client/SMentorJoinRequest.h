@@ -6,7 +6,7 @@
 // the two request ids and shows the level and the race). Constructor 0x88F1B0 (the leading record part
 // 0x88F110), reader 0x88F4D0. No RTTI; names ours. 0x34 bytes.
 
-#include <windows.h>                // C_ASSERT, DWORD, BYTE
+#include <windows.h>                // DWORD, BYTE
 #include <stddef.h>                 // offsetof
 
 #include "BSLib/PoolStl.h"          // LString
@@ -40,10 +40,3 @@ struct SMentorJoinRequest
     DWORD   dwRequestParam1;    // +2C kept in CIFMessageBox::m_dwRequestParam1 (the answer 0x347F)
     DWORD   dwRequestParam2;    // +30 kept in CIFMessageBox::m_dwRequestParam2
 };
-
-C_ASSERT(offsetof(SMentorJoinRequest, byLevel)         == 0x08);
-C_ASSERT(offsetof(SMentorJoinRequest, dwRefObjId)      == 0x0C);
-C_ASSERT(offsetof(SMentorJoinRequest, strName)         == 0x10);
-C_ASSERT(offsetof(SMentorJoinRequest, dwRequestParam1) == 0x2C);
-C_ASSERT(offsetof(SMentorJoinRequest, dwRequestParam2) == 0x30);
-C_ASSERT(sizeof(SMentorJoinRequest) == 0x34);

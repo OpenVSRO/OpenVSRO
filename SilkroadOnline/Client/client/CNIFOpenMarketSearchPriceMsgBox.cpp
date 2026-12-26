@@ -1,4 +1,5 @@
 #include "CNIFOpenMarketSearchPriceMsgBox.h"
+#include "CNIFWnd.h"
 #include "CNIFOpenMarket.h"
 #include "CNIFOpenMarketSearchWnd.h"
 #include "CNIFStatic.h"
@@ -41,10 +42,6 @@ namespace
     const DWORD STACKABLE_PARAM_FLAG = 2;               // SItemRecord::adwParamType[5] bit
     const __int64 MAX_PRICE          = 9999999999LL;
 
-    CNIFWnd* ChildWnd(CNIFWnd* pParent, int nControlId)
-    {
-        return static_cast<CNIFWnd*>(pParent->FindChildById(nControlId));
-    }
 }
 
 // 0x5E79B0
@@ -89,9 +86,9 @@ void* CNIFOpenMarketSearchPriceMsgBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5E88F0): the dword at record+0x0C (0xEE9124).
-int CNIFOpenMarketSearchPriceMsgBox::GetClassMetadataValue()
+INT_PTR CNIFOpenMarketSearchPriceMsgBox::GetClassMetadataValue()
 {
-    return (int)g_CNIFOpenMarketSearchPriceMsgBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFOpenMarketSearchPriceMsgBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x5E79A0)

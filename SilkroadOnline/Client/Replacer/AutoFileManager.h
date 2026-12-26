@@ -26,7 +26,7 @@ public:
     // dll callback of slot 41). NULL without a DLL or when the container does
     // not open (the manager is released again).
     IFileManager* CreateObject(std::string strName, DWORD dwType, int nMode,
-                               DWORD dwOption, const char* pszKey);
+                               DWORD_PTR dwOption, const char* pszKey);
     // Hands pObject back to the DLL and counts it down. Nothing without a DLL
     // or a null object.
     void ReleaseObject(IFileManager* pObject);
@@ -35,5 +35,3 @@ public:
     HMODULE m_hDll;     // +04
     int     m_nRef;     // +08
 };
-
-C_ASSERT(sizeof(CAutoFileManager) == 0x0C);

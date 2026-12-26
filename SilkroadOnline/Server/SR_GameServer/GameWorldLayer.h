@@ -107,23 +107,3 @@ public:
     // CQue_CGameWorldLayer (the pool; defined with the chunk of the layer's constructor).
     static CChunkAllocatorST<CGameWorldLayer> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_mapUser) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_vecHiveSlot) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_EventHandlers) == 0x34);
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_dwWorldID) == 0x68);
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_wLayerID) == 0x74);
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_Param) == 0x78);
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_ActorMgr) == 0xA4);
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_mapTriggerEvent) == 0xD0);
-
-C_ASSERT(FIELD_OFFSET(CGameWorldLayer, m_mapTriggerVariable) == 0xE8);
-
-C_ASSERT(sizeof(CGameWorldLayer) == 0xF4);

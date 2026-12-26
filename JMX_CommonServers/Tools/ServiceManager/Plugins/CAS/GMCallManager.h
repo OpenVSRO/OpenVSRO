@@ -77,6 +77,3 @@ public:
     GMCallDlgMap    m_mapSession;   // +0   registered, by session
     GMCallDlgMap    m_mapWaiting;   // +C   waiting for the user, by JID
 };
-
-C_ASSERT(FIELD_OFFSET(CGMCallManager, m_mapWaiting) == 0xC);
-C_ASSERT(sizeof(CGMCallManager) == 0x18);

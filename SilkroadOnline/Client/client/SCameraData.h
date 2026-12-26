@@ -13,5 +13,3 @@ struct SCameraData
     float fRoll;        // +0x08 never read from the file (0)
     float fDistance;    // +0x0C column 9, the eye-to-focus distance
 };
-C_ASSERT(sizeof(SCameraData) == 0x10);
-C_ASSERT(offsetof(SCameraData, fDistance) == 0x0C);

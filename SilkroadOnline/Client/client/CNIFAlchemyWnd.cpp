@@ -61,11 +61,6 @@ namespace
     const int   kConfirmBoxOffset = 50;
     const BYTE  kResultError      = 0x80;
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
     // The manager of page byPage (0x59E390 allocates them with MemCacheAlloc).
     template <class T>
     CAlchemyMgr* NewManager()
@@ -130,9 +125,9 @@ void* CNIFAlchemyWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x59D340): the dword at record+0x0C (0xEE8300).
-int CNIFAlchemyWnd::GetClassMetadataValue()
+INT_PTR CNIFAlchemyWnd::GetClassMetadataValue()
 {
-    return (int)g_CNIFAlchemyWndRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFAlchemyWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x591510)
@@ -446,7 +441,7 @@ void CNIFAlchemyWnd::ResetActiveSubwindow()
 }
 
 // slot 28 (0x59DCA0)
-char CNIFAlchemyWnd::DefaultReject(CGWnd* pSource, int /*arg2*/, int /*nDepth*/)
+char CNIFAlchemyWnd::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int /*nDepth*/)
 {
     if ( m_bBusy == 1 )
         return 0;

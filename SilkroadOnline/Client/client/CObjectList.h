@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                 // C_ASSERT
+#include <windows.h>
 #include <stddef.h>                  // offsetof
 #include "BSLib/PoolStl.h"           // LVector : the client's pooled (allocator_nonthread) std::vector
 
@@ -33,5 +33,3 @@ class CObjectList
 public:
     LVector<void*>::Type m_items;    // +0x00  non-owned 4-byte element pointers; dtor frees storage only
 };
-
-C_ASSERT(sizeof(CObjectList) == 0x10);

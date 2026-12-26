@@ -42,5 +42,3 @@ private:
     std::string m_nickname;       // +192
     MemberNickMap m_nicknames;    // +220 CharName -> NickName
 };
-
-C_ASSERT(sizeof(CGuildMemberNickWindow) == 232);

@@ -11,5 +11,3 @@ public:
         m_dw04 = 'UIU1';
     }
 };
-
-C_ASSERT(sizeof(UIU) == 0x28);

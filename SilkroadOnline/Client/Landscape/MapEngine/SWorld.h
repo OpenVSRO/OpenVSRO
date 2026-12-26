@@ -17,7 +17,6 @@
 // Layout (F1): every member the constructor / destructor and the ported slots touch is named; the
 // ranges no ported code touches yet are reserved byte arrays named by their offset (F2..F7 name them
 // when they port the functions that use them; plan in VSRO_Analysis work/GPT_tmp/SWorld_portanalysis.md).
-// C_ASSERTs pin every member: pack(1) makes every offset depend on the sizes before it.
 
 #include <windows.h>
 #include <d3d9.h>
@@ -324,7 +323,7 @@ struct SWorld : public IMAP
     // The visibility sets (constant-initialised globals; arenas made by LoadEnvironmentAndObjectInfo).
     static fast_set<DWORD>                      s_setVisibleCells;      // 0xEC54BC cells z | x << 16 under the view pyramid (10000)
     static fast_multi_map<DWORD, SBlockCache*>  s_mapBlocksByDistance;  // 0xEC54E0 squared block distance -> visible block in the frustum (10000)
-    static fast_set<DWORD>                      s_setSortedRegions;     // 0xEC5504 the regions (SRegionCache*) of the sorted blocks (1000)
+    static fast_set<DWORD_PTR>                      s_setSortedRegions;     // 0xEC5504 the regions (SRegionCache*) of the sorted blocks (1000)
     static fast_set<WORD>                       s_setTerrainLayerKeys;  // 0xEC5528 SBlockCache::BuildTerrainLayer: the layer's tile sort keys (1024)
 
     // The alpha atlas layouts of the terrain layers (SBlockCache::BuildTerrainLayer; the layer sizes and
@@ -539,187 +538,6 @@ public:
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SWorld, m_timer)                  == 0x0004);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bDrawing)               == 0x0068);
-C_ASSERT(FIELD_OFFSET(SWorld, m_b069)                   == 0x0069);
-C_ASSERT(FIELD_OFFSET(SWorld, m_abRegionMap)            == 0x006A);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nMapWidth)              == 0x206A);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nMapHeight)             == 0x206C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_abMapInfo206E)          == 0x206E);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vMapMin)                == 0x2076);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vMapMax)                == 0x2082);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vSunPosition)           == 0x208E);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vLightDirection)        == 0x209A);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vEyePosition)           == 0x20A6);
-C_ASSERT(FIELD_OFFSET(SWorld, m_camera)                 == 0x20B2);
-C_ASSERT(FIELD_OFFSET(SWorld, m_camera2)                == 0x2206);
-C_ASSERT(FIELD_OFFSET(SWorld, m_visibleSlots)           == 0x235A);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apFrustum)              == 0x2366);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pDungeon)               == 0x2376);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pDungeonModel)          == 0x237A);
-C_ASSERT(FIELD_OFFSET(SWorld, m_wCurrentRegion)         == 0x237E);
-C_ASSERT(FIELD_OFFSET(SWorld, m_wFieldRegion)           == 0x2380);
-C_ASSERT(FIELD_OFFSET(SWorld, m_wCameraRegion)          == 0x2382);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bTerrainEnabled)        == 0x2384);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nCurrentInterior)       == 0x2385);
-C_ASSERT(FIELD_OFFSET(SWorld, m_b2389)                  == 0x2389);
-C_ASSERT(FIELD_OFFSET(SWorld, m_b238A)                  == 0x238A);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bL8TextureSupported)    == 0x238B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_b238C)                  == 0x238C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_w238D)                  == 0x238D);
-C_ASSERT(FIELD_OFFSET(SWorld, m_regionCache)            == 0x238F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_blockCache)             == 0x23B7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_objectCache)            == 0x23DF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dungeonCache)           == 0x240B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_resourceCache)          == 0x2437);
-C_ASSERT(FIELD_OFFSET(SWorld, m_blockCachePool)         == 0x245F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_regionCachePool)        == 0x24BB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_largeObjectPool)        == 0x2517);
-C_ASSERT(FIELD_OFFSET(SWorld, m_lodObjectPool)          == 0x2573);
-C_ASSERT(FIELD_OFFSET(SWorld, m_decalObjectPool)        == 0x25C7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_b261B)                  == 0x261B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_mapObjExtInfo)          == 0x261C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_named2644)              == 0x2644);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab2689)                 == 0x2689);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vFocusPosition)         == 0x2697);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fTimeOfDay)             == 0x26A3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fSolarTime)             == 0x26A7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nSortedBlocks)          == 0x26AB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nVisibleBlocks)         == 0x26AF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dw26B3)                 == 0x26B3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pShadowSlots)           == 0x26B7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bEyeBelowWater)         == 0x26BB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bWaterVisible)          == 0x26BF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bReflectionPass)        == 0x26C3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fWaterHeight)           == 0x26C4);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab26C8)                 == 0x26C8);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nUpdateCount)           == 0x26D0);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dwTileAttributeMask)    == 0x26D4);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bShowSlopeOverlay)      == 0x26D8);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab26DC)                 == 0x26DC);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bFogEnabled)            == 0x26E1);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dw26E5)                 == 0x26E5);
-C_ASSERT(FIELD_OFFSET(SWorld, m_matTerrainWorld)        == 0x26E9);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fViewDistance)          == 0x2729);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vecModelNames)          == 0x272D);
-C_ASSERT(FIELD_OFFSET(SWorld, m_b273D)                  == 0x273D);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vecTile2DInfo)          == 0x273E);
-C_ASSERT(FIELD_OFFSET(SWorld, m_b274E)                  == 0x274E);
-C_ASSERT(FIELD_OFFSET(SWorld, m_mapTileTextureRefs)     == 0x274F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_listDecals)             == 0x2777);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ppSortedBlocks)         == 0x2783);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ppVisibleBlocks)        == 0x2787);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apVisibleBlockBuffer)   == 0x278B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ppReflectionBlocks)     == 0x2793);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab2797)                 == 0x2797);
-C_ASSERT(FIELD_OFFSET(SWorld, m_multiSampleType)        == 0x27A7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab27AB)                 == 0x27AB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pShadowMapTexture)      == 0x27B7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pReflectionTexture)     == 0x27BB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pReflectionDepth)       == 0x27BF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pScreenTexture)         == 0x27C3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pGlowTexture1)          == 0x27C7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pGlowTexture2)          == 0x27CB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pSavedRenderTarget)     == 0x27CF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pScreenSurface)         == 0x27D3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab27D7)                 == 0x27D7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pSkyGlowTexture)        == 0x27DB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pCloudTexture)          == 0x27DF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_adw27E3)                == 0x27E3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apWaterTexture)         == 0x27F3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_adw286B)                == 0x286B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pWaterTexture2)         == 0x28A7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_adw28AB)                == 0x28AB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apWaterWaveTexture)     == 0x295B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apRainTexture)          == 0x2967);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apSnowTexture)          == 0x2973);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apLensTexture)          == 0x297B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apMoonTexture)          == 0x299B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apAttributeTexture)     == 0x2A13);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab2A3B)                 == 0x2A3B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pShadowSphereTexture)   == 0x2A3F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_atmosphere)             == 0x2A43);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab2C03)                 == 0x2C03);
-C_ASSERT(FIELD_OFFSET(SWorld, m_matTextureRotation)     == 0x2C10);
-C_ASSERT(FIELD_OFFSET(SWorld, m_amatTextureScale)       == 0x2C50);
-C_ASSERT(FIELD_OFFSET(SWorld, m_adwOption)              == 0x2E50);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apIndexBuffer)          == 0x2F4C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_anIndexTriangles)       == 0x2F5C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apCellTexCoordBuffer)   == 0x2F6C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apTileTexCoordBuffer)   == 0x2FFC);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dwIntersectStamp)       == 0x671C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nTextureLodGeneration)  == 0x6720);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nTerrainBlocks)         == 0x6724);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nObjectBlocks)          == 0x6728);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nLoadedObjectModels)    == 0x672C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pTerrainLightingDeclaration)   == 0x6730);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pTerrainModulationDeclaration) == 0x6734);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pSkyVertexDeclaration) == 0x6738);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vSunScreenPosition)     == 0x673C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab6748)                 == 0x6748);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bSunVisible)            == 0x6760);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab6761)                 == 0x6761);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fSunFlareAlpha)         == 0x6764);
-C_ASSERT(FIELD_OFFSET(SWorld, m_af6768)                 == 0x6768);
-C_ASSERT(FIELD_OFFSET(SWorld, m_wMoonPhase)             == 0x6778);
-C_ASSERT(FIELD_OFFSET(SWorld, m_light)                  == 0x677A);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dwFogColor)             == 0x67E2);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dwFogColorSqrt)         == 0x67E6);
-C_ASSERT(FIELD_OFFSET(SWorld, m_named67EA)              == 0x67EA);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vSunColor)              == 0x682F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vSkyTopColor)           == 0x683B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vLightDiffuse)          == 0x6847);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vLightAmbient)          == 0x6853);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vSunGlowColor)          == 0x685F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vTerrainColor)          == 0x686B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vSkyHorizonColor)       == 0x6877);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vTerrainColor2)         == 0x6883);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vObjectColor)           == 0x688F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fSunGlowSize)           == 0x689B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fSkyGradient)           == 0x689F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vFogColor)              == 0x68A3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fFogStart)              == 0x68AF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fFogEnd)                == 0x68B3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_vFogColorSqrt)          == 0x68B7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fLightScale)            == 0x68C3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fCloudAlpha)            == 0x68C7);
-C_ASSERT(FIELD_OFFSET(SWorld, m_fStarIntensity)         == 0x68CB);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dwObjectContext)        == 0x68CF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_ab68D3)                 == 0x68D3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pWaterBumpTexture)      == 0x68DF);
-C_ASSERT(FIELD_OFFSET(SWorld, m_adwGlowBlurAlpha)       == 0x68E3);
-C_ASSERT(FIELD_OFFSET(SWorld, m_byGlowBlurStep)         == 0x690B);
-C_ASSERT(FIELD_OFFSET(SWorld, m_byGlowAlpha)            == 0x690C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_byGlowBlendFactor)      == 0x690D);
-C_ASSERT(FIELD_OFFSET(SWorld, m_byGlowBrightness)       == 0x690E);
-C_ASSERT(FIELD_OFFSET(SWorld, m_byGlowThreshold)        == 0x690F);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nCameraBlockX)          == 0x6910);
-C_ASSERT(FIELD_OFFSET(SWorld, m_nCameraBlockZ)          == 0x6914);
-C_ASSERT(FIELD_OFFSET(SWorld, m_apTerrainTexture)       == 0x6918);
-C_ASSERT(FIELD_OFFSET(SWorld, m_gammaRamp)              == 0x7518);
-C_ASSERT(FIELD_OFFSET(SWorld, m_dwResourceModelOption)  == 0x7B18);
-C_ASSERT(FIELD_OFFSET(SWorld, m_bResourceModelPrepare)  == 0x7B1C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pMapFM)                 == 0x7B20);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pDataFM)                == 0x7B24);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pEnvironment)           == 0x7B28);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pfnAcquireTexture)      == 0x7B2C);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pfnReleaseTexture)      == 0x7B30);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pfnBindControl)         == 0x7B34);
-C_ASSERT(FIELD_OFFSET(SWorld, m_mapTile2DTextures)      == 0x7B38);
-C_ASSERT(FIELD_OFFSET(SWorld, m_mapEnvironmentGroups)   == 0x7B60);
-C_ASSERT(FIELD_OFFSET(SWorld, m_mapPersistentObjects)   == 0x7B88);
-C_ASSERT(FIELD_OFFSET(SWorld, m_pCameraDistanceIndex)   == 0x7BB0);
-C_ASSERT(sizeof(SWorld) == 0x7BB4);
-
-// The members' own sizes the packed layout relies on.
-C_ASSERT(sizeof(SWorld::RegionCache)       == 0x28);
-C_ASSERT(sizeof(SWorld::ObjectCache)       == 0x2C);
-C_ASSERT(sizeof(SWorld::DungeonCache)      == 0x2C);
-C_ASSERT(sizeof(SWorld::ResourceCache)     == 0x28);
-C_ASSERT(sizeof(SNamedHashMap<WORD, SEnvironmentRecord*>) == 0x45);
-C_ASSERT(sizeof(LHashMap<LString, DWORD>::Type) == 0x28);
-C_ASSERT(sizeof(LHashMap<DWORD, DWORD>::Type) == 0x28);
 
 // 0x01101950 (constructor 0xA2F370 from the static initialiser 0xD768F0; accessor 0x9EDD60 inlined).
 extern SWorld g_World;

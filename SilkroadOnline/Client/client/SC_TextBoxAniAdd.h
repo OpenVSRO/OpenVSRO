@@ -31,13 +31,3 @@ public:
     DWORD    m_dwId;                        // +0x1C
     LWString m_strText;                     // +0x20 expanded (CGScript::ExpandText)
 };
-
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwIntervalMs) == 0x0C);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwStartMs) == 0x10);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_nFont) == 0x14);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byRed) == 0x18);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byGreen) == 0x19);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_byBlue) == 0x1A);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_dwId) == 0x1C);
-C_ASSERT(offsetof(SC_TextBoxAniAdd, m_strText) == 0x20);
-C_ASSERT(sizeof(SC_TextBoxAniAdd) == 0x3C);

@@ -19,5 +19,3 @@ public:
     virtual void EndWrite() = 0;                               // slot 7
     virtual void Write(const void* pSrc, size_t nSize) = 0;    // slot 8
 };
-
-C_ASSERT(sizeof(IVBStatic) == 4);

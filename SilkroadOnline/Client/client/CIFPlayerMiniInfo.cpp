@@ -60,9 +60,9 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout          = "resinfo\\ifplayerminiinfo.txt";
-    const char* const s_szSectionCreate   = "Create";
-    const char* const s_szSourceFile      = "D:\\vss-od\\Silkroad\\Client\\client\\IFPlayerMiniInfo.cpp";
+    const char* const s_szCIFPlayerMiniInfoLayout          = "resinfo\\ifplayerminiinfo.txt";
+    const char* const s_szCIFPlayerMiniInfoSectionCreate   = "Create";
+    const char* const s_szCIFPlayerMiniInfoSourceFile      = "D:\\vss-od\\Silkroad\\Client\\client\\IFPlayerMiniInfo.cpp";
     const int         ASSERT_LINE_RELEASE = 393;
     const char* const s_szFaceFrame       = "interface\\playerminiinfo\\pmi_face.ddj";
     const char* const s_szHpBar           = "interface\\playerminiinfo\\pmi_hp.ddj";
@@ -253,9 +253,9 @@ void* CIFPlayerMiniInfo::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7B54B0): the dword at record+0x0C (0xEEC254).
-int CIFPlayerMiniInfo::GetClassMetadataValue()
+INT_PTR CIFPlayerMiniInfo::GetClassMetadataValue()
 {
-    return (int)g_CIFPlayerMiniInfoRuntimeClass.pParent;
+    return (INT_PTR)g_CIFPlayerMiniInfoRuntimeClass.pParent;
 }
 
 // slot 3 (0x7B49F0)
@@ -287,8 +287,8 @@ int CIFPlayerMiniInfo::StubReturnZero30(int /*arg1*/, int /*arg2*/, int /*arg3*/
 // slot 10 (0x7B5600)
 char CIFPlayerMiniInfo::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFPlayerMiniInfoLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFPlayerMiniInfoSectionCreate), this);
 
     // The face: the frame picture as its selected texture, the render target as its picture.
     m_pFace = static_cast<CIFSelectableArea*>(m_resource.FindValueByKey(CONTROL_FACE, true));
@@ -907,7 +907,7 @@ int CIFPlayerMiniInfo::OnDeviceLost(int /*nParam1*/, int /*nParam2*/)
     if ( m_pFaceRender )
     {
         if ( !m_pFaceRender->ReleaseResources()
-             && !BSAssertDialog(ASSERT_LINE_RELEASE, s_szSourceFile, "m_pBufRender->Release()") )
+             && !BSAssertDialog(ASSERT_LINE_RELEASE, s_szCIFPlayerMiniInfoSourceFile, "m_pBufRender->Release()") )
             __debugbreak();
         m_resource.FindValueByKey(CONTROL_FACE, true)->ForgetPrimaryTexture();
     }

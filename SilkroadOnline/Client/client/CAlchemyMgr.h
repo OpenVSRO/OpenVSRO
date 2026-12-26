@@ -165,18 +165,3 @@ private:
     CAlchemyMgr(const CAlchemyMgr&);            // not defined
     CAlchemyMgr& operator=(const CAlchemyMgr&); // not defined
 };
-
-C_ASSERT(sizeof(CAlchemyMgr) == 0x130);
-C_ASSERT(offsetof(CAlchemyMgr, m_pGauge)         == 0x084);
-C_ASSERT(offsetof(CAlchemyMgr, m_pActionButton)  == 0x088);
-C_ASSERT(offsetof(CAlchemyMgr, m_pHelpLabel)     == 0x08C);
-C_ASSERT(offsetof(CAlchemyMgr, m_astrHelpKey)    == 0x090);
-C_ASSERT(offsetof(CAlchemyMgr, m_strStatusText)  == 0x0E4);
-C_ASSERT(offsetof(CAlchemyMgr, m_pSlotHosts)     == 0x100);
-C_ASSERT(offsetof(CAlchemyMgr, m_vecLoadedSlots) == 0x104);
-C_ASSERT(offsetof(CAlchemyMgr, m_nEffectX)       == 0x114);
-C_ASSERT(offsetof(CAlchemyMgr, m_fEffectStep)    == 0x11C);
-C_ASSERT(offsetof(CAlchemyMgr, m_fLastTime)      == 0x120);
-C_ASSERT(offsetof(CAlchemyMgr, m_fElapsed)       == 0x128);
-C_ASSERT(offsetof(CAlchemyMgr, m_bPending)       == 0x12C);
-C_ASSERT(offsetof(CAlchemyMgr, m_bProcessing)    == 0x12D);

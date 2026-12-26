@@ -65,9 +65,9 @@ void* CIFQuestSlotSub::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6E81B0): the dword at record+0x0C (0xEEAF44).
-int CIFQuestSlotSub::GetClassMetadataValue()
+INT_PTR CIFQuestSlotSub::GetClassMetadataValue()
 {
-    return (int)g_CIFQuestSlotSubRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuestSlotSubRuntimeClass.pParent;
 }
 
 // slot 10 (0x6E85D0)
@@ -93,9 +93,9 @@ void CIFQuestSlotSub::UpdateText(const __SQuestContents* pContents)
     // original before it copies the block onto the stack for vswprintf_s, helper 0x6E8180).
     wchar_t szText[kTextChars];
     SQuestEntryBuffer* pBuffer = pContents->m_buffer44;
-    pBuffer->reserved[0] = (DWORD)szText;
+    pBuffer->reserved[0] = (DWORD_PTR)szText;
     pBuffer->reserved[1] = kTextChars;
-    pBuffer->reserved[2] = (DWORD)pFormat->c_str();
+    pBuffer->reserved[2] = (DWORD_PTR)pFormat->c_str();
     vswprintf_s(szText, kTextChars, pFormat->c_str(), reinterpret_cast<va_list>(pBuffer->entries));
     m_pText->SetText(szText);
 }

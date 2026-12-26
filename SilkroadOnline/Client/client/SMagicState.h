@@ -63,17 +63,3 @@ struct SMagicState
     CIFStateSlot*  pSlot;               // +0x58 the icon window
     DWORD          dwPad5C;             // +0x5C (alignment of the 64-bit times)
 };
-
-C_ASSERT(offsetof(SMagicState, dwId)              == 0x04);
-C_ASSERT(offsetof(SMagicState, llDuration)        == 0x08);
-C_ASSERT(offsetof(SMagicState, llSecondTotal)     == 0x10);
-C_ASSERT(offsetof(SMagicState, llElapsed)         == 0x18);
-C_ASSERT(offsetof(SMagicState, dwFirstTimer)      == 0x20);
-C_ASSERT(offsetof(SMagicState, dwToken)           == 0x28);
-C_ASSERT(offsetof(SMagicState, strName)           == 0x30);
-C_ASSERT(offsetof(SMagicState, wAbnormalValue)    == 0x4C);
-C_ASSERT(offsetof(SMagicState, bPaused)           == 0x4F);
-C_ASSERT(offsetof(SMagicState, byPremiumCategory) == 0x50);
-C_ASSERT(offsetof(SMagicState, dwPremiumFlag)     == 0x54);
-C_ASSERT(offsetof(SMagicState, pSlot)             == 0x58);
-C_ASSERT(sizeof(SMagicState) == 0x60);

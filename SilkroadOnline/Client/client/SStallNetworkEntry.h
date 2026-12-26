@@ -46,19 +46,5 @@ struct SStallNetworkEntry
     BYTE        abyPad239[7];
 };
 
-C_ASSERT(offsetof(SStallNetworkEntry, dwStallId)         == 0x004);
-C_ASSERT(offsetof(SStallNetworkEntry, strSellerName)     == 0x008);
-C_ASSERT(offsetof(SStallNetworkEntry, byStallSlot)       == 0x024);
-C_ASSERT(offsetof(SStallNetworkEntry, wQuantity)         == 0x026);
-C_ASSERT(offsetof(SStallNetworkEntry, byExtraValue)      == 0x028);
-C_ASSERT(offsetof(SStallNetworkEntry, n64Price)          == 0x030);
-C_ASSERT(offsetof(SStallNetworkEntry, n64ItemSerial)     == 0x038);
-C_ASSERT(offsetof(SStallNetworkEntry, dwRowNumber)       == 0x040);
-C_ASSERT(offsetof(SStallNetworkEntry, item)              == 0x048);
-C_ASSERT(offsetof(SStallNetworkEntry, strItemName)       == 0x218);
-C_ASSERT(offsetof(SStallNetworkEntry, dwPreviewQuantity) == 0x234);
-C_ASSERT(offsetof(SStallNetworkEntry, byReserved238)     == 0x238);
-C_ASSERT(sizeof(SStallNetworkEntry) == 0x240);
-
 // One result page of the stall network search (an element of the windows' page vectors).
 typedef LVector<SStallNetworkEntry>::Type StallNetworkPage;

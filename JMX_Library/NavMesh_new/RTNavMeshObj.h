@@ -50,7 +50,7 @@ struct SNavBuildRecord3C
                             //     (CRTNavMeshObj::FindEdgeCross)
     Vector3* apVertex[2];   // +04 the two corners (the vertex array of the mesh)
     CRTNavCellTri* apCell[2]; // +0C the two cells (GetCell)
-    DWORD   dw14;           // +14
+    DWORD_PTR dw14;         // +14
     BYTE    by18;           // +18 the line is valid
     NavEdgeLine m_Line;     // +1C GetLine (the normal flag +34)
     BYTE    byUsed;         // +38 bits 6 / 7: an event kind, bits 0 .. 5 its index
@@ -60,7 +60,7 @@ struct SNavBuildRecord3C
     BOOL IsFree() const;
     // sub_9C0070 (record in eax; v0 in edx, dw14 in ecx; v1, cells and kind pushed; the builder
     // sub_9B36A0): the corners, cells, +14 and kind; the line flag by18 and byUsed cleared.
-    void Set(Vector3* pVertex0, DWORD dw14Value, Vector3* pVertex1, CRTNavCellTri* pCell0,
+    void Set(Vector3* pVertex0, DWORD_PTR dw14Value, Vector3* pVertex1, CRTNavCellTri* pCell0,
              CRTNavCellTri* pCell1, BYTE byKindValue);                      // 0x9C0070
     // sub_9C00A0 (record in eax, v1 in edx, v0 in ecx; the builder sub_9B6DE0): the corners;
     // the line flag by18 cleared.
@@ -73,10 +73,6 @@ struct SNavBuildRecord3C
                          const SNavBuildRecord3C* pRecord);
 };
 
-C_ASSERT(FIELD_OFFSET(SNavBuildRecord3C, m_Line) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SNavBuildRecord3C, byUsed) == 0x38);
-C_ASSERT(sizeof(SNavBuildRecord3C) == 0x3C);
-
 // An entry of a grid cell of CRTNavMeshObj (6 bytes; the search steps through the cell's
 // vector 6 bytes at a time): an edge of the mesh and a WORD (chunk 106).
 #pragma pack(push, 2)
@@ -86,8 +82,6 @@ struct SNavObjGridEdge
     WORD                w04;        // +04
 };
 #pragma pack(pop)
-
-C_ASSERT(sizeof(SNavObjGridEdge) == 6);
 
 // The edge grid of CRTNavMeshObj (+54, 0x20 bytes): 100-unit cells from the origin, each the
 // edges lying over it (FindEdgeCross).
@@ -109,8 +103,6 @@ struct SNavObjGrid
     std::vector<std::vector<SNavObjGridEdge> > vecCell; // +10 width * height cells
 };
 
-C_ASSERT(sizeof(SNavObjGrid) == 0x20);
-
 // A vertex of CRTNavMeshObj (the vector +14, 0x14 bytes): the corners of the cells and edges
 // point at vPos; afDir is a direction of the map loader's table (Save writes its index,
 // CMapLoader::FindDirection).
@@ -119,8 +111,6 @@ struct SNavObjVertex
     Vector3                     vPos;               // +00
     float                       afDir[2];           // +0C cos, -sin
 };
-
-C_ASSERT(sizeof(SNavObjVertex) == 0x14);
 
 // The 60-byte header of an object mesh file ("JMXVBMS 0110"; CRTNavMeshObj::SaveFile). Save
 // sets the flags.
@@ -138,9 +128,6 @@ struct SNavObjFileHeader
     DWORD                       dwFlags;            // +38
 };
 
-C_ASSERT(FIELD_OFFSET(SNavObjFileHeader, dwKeepSize) == 0x28);
-C_ASSERT(sizeof(SNavObjFileHeader) == 0x3C);
-
 // ---------------------------------------------------------------------------------------------
 // The working data of the edge collapse (CRTNavMeshObj::CollapseEdges, sub_9B6DE0; all of it
 // lives on that function's stack in the binary). The 140-byte builder record of the earlier
@@ -155,8 +142,6 @@ struct SNavVertexLinks
     std::vector<DWORD>          dwCellIDs;          // +20 the cells with it as a corner
 };
 
-C_ASSERT(sizeof(SNavVertexLinks) == 0x30);
-
 // An inner edge of the rebuild (EdgeIdDatas, 12 bytes; resized with a zeroed value): the new
 // indexes of its corners and its index in the rebuilt m_avecEdge[1] (-1: collapsed).
 struct SNavEdgeIdData
@@ -164,8 +149,6 @@ struct SNavEdgeIdData
     DWORD                       adwVertex[2];       // +00
     DWORD                       dwNewIndex;         // +08
 };
-
-C_ASSERT(sizeof(SNavEdgeIdData) == 0x0C);
 
 // A cell of the rebuild (32 bytes; resized with a zeroed value): the new indexes of its corners,
 // the new indexes of its inner edges (-1: collapsed or an outline edge), its index in the rebuilt
@@ -179,19 +162,17 @@ struct SNavCellIdData
     BYTE                        ab1D[0x03];         // +1D
 };
 
-C_ASSERT(sizeof(SNavCellIdData) == 0x20);
-
 // The maps of one collapse pass. The address keys are the DWORD values of vertex / cell / edge
-// pointers (all four maps are one std::map<DWORD, DWORD> instance in the binary: insert
+// pointers (all four maps are one std::map<DWORD_PTR, DWORD> instance in the binary: insert
 // sub_528020, destructor sub_9B9AB0).
 struct SNavCollapseState
 {
     std::map<DWORD, SNavVertexLinks> mapVLinks;     // vertex index -> its links
-    std::map<DWORD, DWORD>      mapVFindID;         // vertex address -> vertex index
-    std::map<DWORD, DWORD>      mapCellID;          // cell address -> cell index (never read)
-    std::map<DWORD, DWORD>      mapEdgeID;          // inner edge address -> edge index
+    std::map<DWORD_PTR, DWORD>      mapVFindID;         // vertex address -> vertex index
+    std::map<DWORD_PTR, DWORD>      mapCellID;          // cell address -> cell index (never read)
+    std::map<DWORD_PTR, DWORD>      mapEdgeID;          // inner edge address -> edge index
     // Vertex index -> the vertex it merges with (-1: none yet); only the vertices that may move.
-    std::map<DWORD, DWORD>      mapMerge;
+    std::map<DWORD_PTR, DWORD>      mapMerge;
     std::vector<DWORD>          VNewMapsV;          // old vertex index -> new vertex index
 };
 
@@ -420,14 +401,6 @@ public:
     BYTE                        m_ab95[0x03];       // +95
     DWORD                       m_dwFlags98;        // +98 bit 3: FindEdgeCross flag 0x100
 };
-
-C_ASSERT(FIELD_OFFSET(CRTNavMeshObj, m_avecEdge) == 0x24);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshObj, m_vecCell) == 0x44);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshObj, m_Grid) == 0x54);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshObj, m_vecEventName) == 0x74);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshObj, m_vecEvent) == 0x84);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshObj, m_dwFlags98) == 0x98);
-C_ASSERT(sizeof(CRTNavMeshObj) == 0x9C);
 
 // 0xD67E50 ("NVM002", 1000 items per block; static constructor 0x9AC5C0, MapLoader.cpp).
 extern CInstPool<0x4E564D3030320000ui64, CRTNavMeshObj, 1000, 1> g_poolNavMeshObj;

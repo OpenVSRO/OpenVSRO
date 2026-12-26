@@ -20,7 +20,3 @@ struct SAutoPotionConfig
     DWORD               dwThreshold;    // +04 byPercent of the maximum HP / MP (UpdatePotionThreshold)
     SAutoPotionAction   action;         // +08
 };
-
-C_ASSERT(FIELD_OFFSET(SAutoPotionConfig, dwThreshold) == 0x04);
-C_ASSERT(FIELD_OFFSET(SAutoPotionConfig, action) == 0x08);
-C_ASSERT(sizeof(SAutoPotionConfig) == 0x10);

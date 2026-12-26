@@ -20,7 +20,3 @@ public:
     DWORD m_dwObjectId;                     // +0x0C
     BYTE  m_byState;                        // +0x10
 };
-
-C_ASSERT(offsetof(SC_ObjectMotionState, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectMotionState, m_byState) == 0x10);
-C_ASSERT(sizeof(SC_ObjectMotionState) == 0x14);

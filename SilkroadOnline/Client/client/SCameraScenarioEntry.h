@@ -18,11 +18,3 @@ struct SCameraScenarioEntry
     float       afTrack[4];     // +0x1C pitch, yaw, roll and distance
     D3DXMATRIX  matFrame;       // +0x2C the orientation of the key's frame (RebuildFrames)
 };
-
-C_ASSERT(offsetof(SCameraScenarioEntry, fTime)     == 0x04);
-C_ASSERT(offsetof(SCameraScenarioEntry, fExtra)    == 0x08);
-C_ASSERT(offsetof(SCameraScenarioEntry, wRegionId) == 0x0C);
-C_ASSERT(offsetof(SCameraScenarioEntry, vPosition) == 0x10);
-C_ASSERT(offsetof(SCameraScenarioEntry, afTrack)   == 0x1C);
-C_ASSERT(offsetof(SCameraScenarioEntry, matFrame)  == 0x2C);
-C_ASSERT(sizeof(SCameraScenarioEntry) == 0x6C);

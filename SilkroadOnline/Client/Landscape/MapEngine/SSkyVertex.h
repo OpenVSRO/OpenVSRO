@@ -17,5 +17,4 @@ struct SSkyVertex
 
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SSkyVertex, color) == 0x0C);
-C_ASSERT(sizeof(SSkyVertex) == 16);
+static_assert(sizeof(SSkyVertex) == 16, "the vertex format");

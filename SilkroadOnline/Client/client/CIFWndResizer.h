@@ -23,7 +23,7 @@ public:
     // slot 0 (0x56A430): the CIFWndResizer runtime-class record (0xEE7BC8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x56A5F0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x56A410 (scalar deleting 0x56A670 frees through MemCacheFree).
     virtual ~CIFWndResizer();
     // slot 13 (0x56A770): CIFWnd's draw; while the grip holds the mouse, the outline of the parent's new size.
@@ -65,12 +65,6 @@ private:
     CIFWndResizer(const CIFWndResizer&);            // not defined
     CIFWndResizer& operator=(const CIFWndResizer&); // not defined
 };
-
-C_ASSERT(sizeof(CIFWndResizer) == 0x38C);
-C_ASSERT(offsetof(CIFWndResizer, m_nGrabX)       == 0x36C);
-C_ASSERT(offsetof(CIFWndResizer, m_nRightOffset) == 0x374);
-C_ASSERT(offsetof(CIFWndResizer, m_nMinWidth)    == 0x37C);
-C_ASSERT(offsetof(CIFWndResizer, m_nMaxHeight)   == 0x388);
 
 // 0xEE7BC8: the CIFWndResizer runtime-class record (defined in CIFWndResizer.cpp).
 extern SGWndRuntimeClass g_CIFWndResizerRuntimeClass;

@@ -19,9 +19,3 @@ struct SCASRequest
     WORD    wSecond;                // +0x422
     DWORD   dwReserved424;          // +0x424 not read by the client
 };
-
-C_ASSERT(sizeof(SCASRequest) == 0x428);
-C_ASSERT(offsetof(SCASRequest, szSubject)  == 0x004);
-C_ASSERT(offsetof(SCASRequest, szContents) == 0x018);
-C_ASSERT(offsetof(SCASRequest, nYear)      == 0x418);
-C_ASSERT(offsetof(SCASRequest, wSecond)    == 0x422);

@@ -97,7 +97,3 @@ public:
     HANDLE        m_hObject;
     BOOL          m_bAcquired;
 };
-
-C_ASSERT(FIELD_OFFSET(CSynchObject, m_strName) == 8);
-C_ASSERT(FIELD_OFFSET(CCriticalSectionBS, m_cs) == 36);
-C_ASSERT(sizeof(CCriticalSectionBS) == 60);

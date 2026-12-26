@@ -32,8 +32,8 @@ extern LWString* __cdecl FormatWString(LWString* pOut, const wchar_t* pszFormat,
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\iffortresswarapplywnd.txt";
-    const char* const s_szSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\IFFortressWarApplyWnd.cpp";
+    const char* const s_szCIFFortressWarApplyWndLayout       = "resinfo\\iffortresswarapplywnd.txt";
+    const char* const s_szCIFFortressWarApplyWndSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\IFFortressWarApplyWnd.cpp";
     const char* const s_szRowPicture   = "interface\\guild\\gil_bar02_deselect.ddj";
     const int         ROW_WIDTH        = 397;
     const int         ROW_HEIGHT       = 33;
@@ -43,10 +43,6 @@ namespace
     const BYTE        INFO_APPLIED       = 7;
     const BYTE        INFO_APPLY_CANCELLED = 8;
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x762730
@@ -104,9 +100,9 @@ void* CIFFortressWarApplyWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7626B0): the dword at record+0x0C (0xEEBE0C).
-int CIFFortressWarApplyWnd::GetClassMetadataValue()
+INT_PTR CIFFortressWarApplyWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFFortressWarApplyWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFFortressWarApplyWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x75EA90)
@@ -157,7 +153,7 @@ LWString CIFFortressWarApplyWnd::FormatApplicationTime(BYTE byPeriod)
 char CIFFortressWarApplyWnd::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFFortressWarApplyWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("FortressInfoSolt"), this);
 
@@ -297,7 +293,7 @@ void CIFFortressWarApplyWnd::RefreshApplications()
         // The fortresses of the selected NPC (its code name in the record's column 14).
         // (Without a selected object the original reads an uninitialized pointer; no rows here.)
         CIGIDObject* pObject = CIGIDObject::GetGidObjectChecked(g_pCGInterface->GetSelectedObjectId(),
-                                                                s_szSourceFile, 159);
+                                                                s_szCIFFortressWarApplyWndSourceFile, 159);
         SObjectDefinition* pNpcRecord =
             pObject ? static_cast<CICharactor*>(pObject)->GetEffectiveReferenceData() : NULL;
         for ( LMap<DWORD, SSiegeFortressRecord*>::Type::iterator it = pFortresses->begin();

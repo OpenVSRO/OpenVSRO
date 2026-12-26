@@ -13,7 +13,7 @@ SGWndRuntimeClass g_CIFSilkRecieveListSlotRuntimeClass("CIFSilkRecieveListSlot",
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifsilkrecievelistslot.txt";
+    const char* const s_szCIFSilkRecieveListSlotLayout     = "resinfo\\ifsilkrecievelistslot.txt";
     const int         ALIGN_CENTRE   = 1;      // text-board layout value: centred
     const int         YEAR_BASE      = 2000;   // the packed year counts from 2000
 }
@@ -56,16 +56,16 @@ void* CIFSilkRecieveListSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7D6A70): the dword at record+0x0C (0xEEC5D4).
-int CIFSilkRecieveListSlot::GetClassMetadataValue()
+INT_PTR CIFSilkRecieveListSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFSilkRecieveListSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSilkRecieveListSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x7D6C70)
 char CIFSilkRecieveListSlot::OnCreate(int nParam)
 {
     CIFBarWnd::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSilkRecieveListSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

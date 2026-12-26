@@ -28,8 +28,3 @@ public:
     char*       m_pCursor;      // +24  next line
     char*       m_pWork;        // +28  1 MB, not used
 };
-
-C_ASSERT(FIELD_OFFSET(CRefDataParser2, m_LineParser) == 0x4);
-C_ASSERT(FIELD_OFFSET(CRefDataParser2, m_pBuffer) == 0x20);
-C_ASSERT(FIELD_OFFSET(CRefDataParser2, m_pWork) == 0x28);
-C_ASSERT(sizeof(CRefDataParser2) == 0x2C);

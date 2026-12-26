@@ -4,6 +4,7 @@
 
 #include "BSLib/BSDebug.h"
 #include "BSLib/Util/StringCheck.h"
+#include "BSLib/Util/StringUtil.h"
 #include "BSLib/Util/TimeSpan.h"            // CDateTime, CTimeSpan (SetFromRentItem)
 #include "ServerCommon/InstanceRecords.h"
 #include "ServerCommon/ReferenceData.h"
@@ -86,7 +87,7 @@ int CShardDB::CheckSqlInjection(const std::string& str, std::string& strFound)
                 return 1;
             }
         }
-        psz = CharNextA(psz);
+        psz = BSCharNext(psz);
     }
 
     for (std::vector<std::string>::iterator it = m_vecSqlKeywords.begin();
@@ -153,32 +154,20 @@ void CShardDB::Disconnect()
 // Table registration
 //
 // The original has one CTableKeeper::RegisterTable_<T> per record class and calls them one after
-// the other; here the calls are tables of CTableKeeper::RegisterTable<T, slot> instances in the
-// original order (record class, slot, bMT, bDescribe; the comment is the original instance).
+// the other; here the calls are tables of CTableKeeper::RegisterTable arguments in the original
+// order (record class, slot, bMT, bDescribe; the comment is the original instance).
 // Propagate a failed registration before any caller can consume a partial table set.
-
-// CTableKeeper::RegisterTable takes the sample record by value, so the tables hold this
-// two-argument call of each instance. The sample is passed explicitly: VC8 binds the default
-// argument of a member template to its first instance, so with the default every caller built a
-// CRefClimate (0x30 bytes) while the callee popped its own record (ret 0x40 for
-// CRefRegionBindAssocServer) and returned the caller to address 0.
-typedef BOOL (*PFN_REGISTER_TABLE)(CTableKeeper& keeper, BOOL bMT, BOOL bDescribe);
-
-template <class T, unsigned int nIndex>
-static BOOL ShardDB_RegisterTable(CTableKeeper& keeper, BOOL bMT, BOOL bDescribe)
-{
-    return keeper.RegisterTable<T, nIndex>(bMT, bDescribe, T());
-}
-
 struct SHARD_TABLE_DEF
 {
-    PFN_REGISTER_TABLE  pfnRegister;
-    BOOL                bMT;
-    BOOL                bDescribe;
+    CDBTableInfo*                       pInfo;
+    CTableKeeper::PFN_CREATE_ALLOCATOR  pfnCreateAllocator;
+    unsigned int                        nIndex;
+    BOOL                                bMT;
+    BOOL                                bDescribe;
 };
 
 #define SHARD_TABLE(record_class, slot, mt, describe) \
-    { &ShardDB_RegisterTable<record_class, slot>, mt, describe }
+    { &record_class::s_TableInfo, &TableKeeper_CreateAllocator<record_class>, slot, mt, describe }
 
 // RegisterRefTables, always first.
 static const SHARD_TABLE_DEF s_aRefClimate[] =
@@ -439,8 +428,12 @@ template <int nCount>
 static BOOL ShardDB_RegisterTables(CTableKeeper& keeper, const SHARD_TABLE_DEF (&aTable)[nCount])
 {
     for (int i = 0; i < nCount; ++i)
-        if (!aTable[i].pfnRegister(keeper, aTable[i].bMT, aTable[i].bDescribe))
+    {
+        const SHARD_TABLE_DEF& def = aTable[i];
+        if (!keeper.RegisterTable(def.nIndex, def.pInfo, def.pfnCreateAllocator, def.bMT,
+                                  def.bDescribe))
             return FALSE;
+    }
     return TRUE;
 }
 

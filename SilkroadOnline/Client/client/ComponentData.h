@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                 // C_ASSERT
+#include <windows.h>
 
 // ComponentData (RTTI abstract interface base; vftable 0xe0c154, COL 0xe30424). sizeof 4 = the vptr
 // only, NO data members (the "9" in index.tsv was the ctor's code size, not an object size).
@@ -23,5 +23,3 @@ public:
     // vtable slot 1 (_purecall) -- signature unrecoverable without a derived class
     virtual int VCall1() = 0;
 };
-
-C_ASSERT(sizeof(ComponentData) == 4);

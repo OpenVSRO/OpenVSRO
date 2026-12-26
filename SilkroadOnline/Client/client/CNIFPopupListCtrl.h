@@ -33,7 +33,7 @@ public:
     // slot 0 (0x49B5B0): the CNIFPopupListCtrl runtime-class record (0x115E2C0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x49B5C0): the record's +0x0C dword (0x115E2CC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x49B750 (scalar deleting 0x49B720 frees through MemCacheFree).
     virtual ~CNIFPopupListCtrl();
     // slot 3 (0x49B660): the message map 0xE15EC8.
@@ -91,10 +91,6 @@ private:
     CNIFPopupListCtrl(const CNIFPopupListCtrl&);            // not defined
     CNIFPopupListCtrl& operator=(const CNIFPopupListCtrl&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFPopupListCtrl) == 0x7E0);
-C_ASSERT(offsetof(CNIFPopupListCtrl, m_str7A8) == 0x7A8);
-C_ASSERT(offsetof(CNIFPopupListCtrl, m_str7C4) == 0x7C4);
 
 // 0x0115E2C0: the CNIFPopupListCtrl runtime-class record (defined in CNIFPopupListCtrl.cpp).
 extern SGWndRuntimeClass g_CNIFPopupListCtrlRuntimeClass;

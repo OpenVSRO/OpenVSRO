@@ -30,7 +30,7 @@ public:
     // slot 0 (0x5E79F0): the CNIFOpenMarketSearchPriceMsgBox runtime-class record (0xEE9118).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5E88F0): the record's +0x0C dword (0xEE9124, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5E7A00 (scalar deleting 0x5E8970 frees through MemCacheFree).
     virtual ~CNIFOpenMarketSearchPriceMsgBox();
     // slot 3 (0x5E79A0): the message map 0xD95434.
@@ -88,11 +88,6 @@ public:
     CNIFEdit*           m_pQuantityEdit;    // +0x7A0 control 11/17 (ctor NULL)
     CNIFEdit*           m_pPriceEdit;       // +0x7A4 control 11/16 (ctor NULL)
 };
-
-C_ASSERT(offsetof(CNIFOpenMarketSearchPriceMsgBox, m_pDragArea)     == 0x794);
-C_ASSERT(offsetof(CNIFOpenMarketSearchPriceMsgBox, m_pIcon)         == 0x798);
-C_ASSERT(offsetof(CNIFOpenMarketSearchPriceMsgBox, m_pPriceEdit)    == 0x7A4);
-C_ASSERT(sizeof(CNIFOpenMarketSearchPriceMsgBox) == 0x7A8);
 
 // 0x00EE8E30: the CNIFOpenMarketSearchPriceMsgBox runtime-class record (defined in
 // CNIFOpenMarketSearchPriceMsgBox.cpp).

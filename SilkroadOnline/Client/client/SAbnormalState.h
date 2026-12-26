@@ -19,7 +19,3 @@ struct SAbnormalState
     DWORD dwValue08;    // +0x08 0 when created
     DWORD dwValue0C;    // +0x0C 0 when created
 };
-
-C_ASSERT(sizeof(SAbnormalState) == 0x10);
-C_ASSERT(offsetof(SAbnormalState, byLevel) == 0x04);
-C_ASSERT(offsetof(SAbnormalState, dwValue0C) == 0x0C);

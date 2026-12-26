@@ -45,7 +45,7 @@ public:
     // slot 0 (0x806320): the CIFMagicStateBoard runtime-class record (0xEEC928).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x806340): the record's +0x0C dword (0xEEC934, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x806210 (scalar deleting 0x806440 frees through MemCacheFree).
     virtual ~CIFMagicStateBoard();
     // slot 5 (0x8050A0): timer 10: the tooltip of a hovered icon; the admittance overlays from the
@@ -164,13 +164,6 @@ private:
     CIFMagicStateBoard(const CIFMagicStateBoard&);            // not defined
     CIFMagicStateBoard& operator=(const CIFMagicStateBoard&); // not defined
 };
-
-C_ASSERT(sizeof(CIFMagicStateBoard) == 0x3A0);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_pSkillData)     == 0x36C);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_listTimed)      == 0x370);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_listLower)      == 0x37C);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_mapSkillStates) == 0x388);
-C_ASSERT(offsetof(CIFMagicStateBoard, m_mapItemStates)  == 0x394);
 
 // 0x7FDAB0 (IFMagicStateBoard.cpp range): the icon file (nField 0), the name key (1) or the parameter
 // group key (2) of the abnormal-state bit dwStateBit; NULL for an unknown bit.

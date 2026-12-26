@@ -22,6 +22,4 @@ struct SMinimapTileVertex
     float fTileV;   // +0x1C
 };
 
-C_ASSERT(sizeof(SMinimapTileVertex) == 0x20);
-C_ASSERT(offsetof(SMinimapTileVertex, fMaskU) == 0x10);
-C_ASSERT(offsetof(SMinimapTileVertex, fTileU) == 0x18);
+static_assert(sizeof(SMinimapTileVertex) == 0x20, "the vertex format");

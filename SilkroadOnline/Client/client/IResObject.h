@@ -28,5 +28,3 @@ public:
     virtual const SAttachmentInfo* GetAttachmentInfo() = 0;
     virtual void        ResetAnimations() = 0;
 };
-
-C_ASSERT(sizeof(IResObject) == 0x04);

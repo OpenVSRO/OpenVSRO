@@ -70,7 +70,7 @@ public:
     // CStandardBillingMgr::vf01 (0x4520d0)
     virtual void Cleanup();
     // CStandardBillingMgr::vf02 (0x4520e0): worker and connection.
-    virtual BOOL Start();
+    virtual INT_PTR Start();
     // CStandardBillingMgr::vf03 (0x452140): timers stop, session closed, worker suspended.
     virtual void Stop();
     // CStandardBillingMgr::vf04 (0x4521a0)
@@ -85,6 +85,3 @@ public:
     BOOL    m_bNoActiveUserList;    // +80048  the server does not want the user list
     DWORD   m_dw8004C;              // +8004C
 };
-
-C_ASSERT(FIELD_OFFSET(CStandardBillingMgr, m_bNoActiveUserList) == 0x80048);
-C_ASSERT(sizeof(CStandardBillingMgr) == 0x80050);

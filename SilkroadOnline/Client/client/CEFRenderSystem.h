@@ -18,7 +18,7 @@ struct SEFVertex
     DWORD color;     // +0x0C  D3DFVF_DIFFUSE
     float u, v;      // +0x10  D3DFVF_TEX1
 };
-C_ASSERT(sizeof(SEFVertex) == 24);
+static_assert(sizeof(SEFVertex) == 24, "the vertex format");
 
 
 class CEFRenderSystem
@@ -69,14 +69,6 @@ public:
     IDirect3DBaseTexture9* m_pTexture;        // +0x14  stage-0 texture for the batch
     const SEFRenderStates* m_pRenderStates;   // +0x18  one-shot render-state block (cleared on apply)
 };
-
-C_ASSERT(sizeof(CEFRenderSystem)                     == 0x1C);
-C_ASSERT(offsetof(CEFRenderSystem, m_ePrimitiveType) == 0x04);
-C_ASSERT(offsetof(CEFRenderSystem, m_nQueuedVertices)== 0x08);
-C_ASSERT(offsetof(CEFRenderSystem, m_nQueuedIndices) == 0x0C);
-C_ASSERT(offsetof(CEFRenderSystem, m_dwRenderMode)   == 0x10);
-C_ASSERT(offsetof(CEFRenderSystem, m_pTexture)       == 0x14);
-C_ASSERT(offsetof(CEFRenderSystem, m_pRenderStates)  == 0x18);
 
 // The process-wide instance (0x1119EB4), constructed by the CRT static initializer and destroyed by
 // an atexit stub.

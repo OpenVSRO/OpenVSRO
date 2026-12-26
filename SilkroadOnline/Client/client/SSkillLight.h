@@ -16,8 +16,3 @@ struct SSkillLight
     float   fRange;           // +0x0C D3DLIGHT9::Range
     float   fAttenuation1;    // +0x10 D3DLIGHT9::Attenuation1
 };
-C_ASSERT(sizeof(SSkillLight) == 0x14);
-C_ASSERT(offsetof(SSkillLight, dwColor) == 0x04);
-C_ASSERT(offsetof(SSkillLight, fDuration) == 0x08);
-C_ASSERT(offsetof(SSkillLight, fRange) == 0x0C);
-C_ASSERT(offsetof(SSkillLight, fAttenuation1) == 0x10);

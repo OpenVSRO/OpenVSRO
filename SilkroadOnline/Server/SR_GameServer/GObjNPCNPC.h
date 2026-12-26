@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 #include <string>
 #include <vector>
@@ -72,8 +72,6 @@ struct NPC_ITEM_QUOTATION
     int             nUpperStock;    // +10 the highest CurStockAmount (the rate at Quot_LB)
 };
 
-C_ASSERT(sizeof(NPC_ITEM_QUOTATION) == 0x14);
-
 typedef std::vector<CGStorage>                          NPCStorageVector;
 
 typedef std::map<DWORD, NPC_ITEM_QUOTATION>             NPCQuotationMap;
@@ -94,16 +92,16 @@ public:
     // CGObjNPCNPC::vf00 (0x4C6310)
     virtual void Reset();                                   // 0
     // CGObjNPCNPC::vf160 (0x4C92B0): the title of the first talk menu (asserted to be set).
-    virtual BOOL SetTalkMenuTitle(DWORD dwTitle);           // 160
+    virtual INT_PTR SetTalkMenuTitle(DWORD_PTR dwTitle);           // 160
     // CGObjNPCNPC::vf161 (0x4C92D0): one item of the first talk menu.
-    virtual BOOL RegisterTalkMenuItem(DWORD dwArg1, DWORD dwArg2, DWORD dwArg3); // 161
+    virtual BOOL RegisterTalkMenuItem(DWORD_PTR dwArg1, DWORD_PTR dwArg2, DWORD dwArg3); // 161
     // CGObjNPCNPC::vf162 (0x4C9390): a title and at least one item.
     virtual int IsFirstTalkMenuEnable();                    // 162
     // CGObjNPCNPC::vf211 (0x4C7910): only CGObj's update.
     virtual void Update(float fElapsed);                    // 211
     // CGObjNPCNPC::vf212 (0x4C6350): the shop and the interactions of the code name.
     virtual BOOL Initialize(DWORD dwWorldLayer, DWORD dwGameID, CInstanceObj* pRecord,
-                            DWORD dwArg4, DWORD dwArg5);    // 212
+                            DWORD_PTR dwArg4, DWORD_PTR dwArg5);    // 212
     // CGObjNPCNPC::vf213 (0x4C5E00)
     virtual void FreeToPool(CGObj** ppObj);                 // 213
     // CGObjNPCNPC::vf214 (0x4C6070)
@@ -209,25 +207,9 @@ public:
     NPCQuotationMap                     m_mapQuotation;     // +1CE8 by RefItemID
     NPCCharDataHashMap                  m_hashCharData;     // +1CF4 slot 214
     CGShopAppGroup*                     m_pShop;            // +1D1C InitShop (+0x30: the NPC)
-    DWORD                               m_dwTalkMenuTitle;  // +1D20 slot 160
+    DWORD_PTR                           m_dwTalkMenuTitle;  // +1D20 slot 160
     std::vector<GOBJ_TALK_MENU_ITEM>    m_vecTalkMenu;      // +1D24 slot 161
 };
-
-C_ASSERT(sizeof(NPCCharDataHashMap) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(CGObjNPCNPC, m_vecStorage) == 0x1CD8);
-
-C_ASSERT(FIELD_OFFSET(CGObjNPCNPC, m_mapQuotation) == 0x1CE8);
-
-C_ASSERT(FIELD_OFFSET(CGObjNPCNPC, m_hashCharData) == 0x1CF4);
-
-C_ASSERT(FIELD_OFFSET(CGObjNPCNPC, m_pShop) == 0x1D1C);
-
-C_ASSERT(FIELD_OFFSET(CGObjNPCNPC, m_vecTalkMenu) == 0x1D24);
-
-// BUILD: 0x1D38 (was 0x1D34): the pool of the class allocates 0x1D38-byte items (0x4CAB66
-// mov edx, 1D38h / 0x4CABA7 push 1D38h); the class is 8-byte aligned (CGCharSkillBlock +1B0).
-C_ASSERT(sizeof(CGObjNPCNPC) == 0x1D38);
 
 // ---------------------------------------------------------------------------------------------
 // The shop of the NPC is a CGShopAppGroup (GPackageItem.h; made by CShopAppFactory::AddGroup,

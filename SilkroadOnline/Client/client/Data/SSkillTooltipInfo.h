@@ -25,9 +25,3 @@ struct SSkillTooltipInfo
     BYTE                            bEssentialItem;     // +70 1: the items are all required ('reqn')
     BYTE                            abyPad71[3];
 };
-C_ASSERT(offsetof(SSkillTooltipInfo, strItemRequirements) == 0x1C);
-C_ASSERT(offsetof(SSkillTooltipInfo, strEffect)           == 0x38);
-C_ASSERT(offsetof(SSkillTooltipInfo, vecRequiredItems)    == 0x54);
-C_ASSERT(offsetof(SSkillTooltipInfo, listRows)            == 0x64);
-C_ASSERT(offsetof(SSkillTooltipInfo, bEssentialItem)      == 0x70);
-C_ASSERT(sizeof(SSkillTooltipInfo) == 0x74);

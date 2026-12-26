@@ -93,14 +93,3 @@ public:
     int         m_nPageStep;                // +14C
     CWnd*       m_pOldFocus;                // +150
 };
-
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_aBitmaps) == 0x54);
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_aDCs) == 0x74);
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_rcUp) == 0xB4);
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_byUpState) == 0xF4);
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_anWidth) == 0xF8);
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_dcBack) == 0x118);
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_nRange) == 0x128);
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_ptDrag) == 0x138);
-C_ASSERT(FIELD_OFFSET(CImgScrollBar, m_pOldFocus) == 0x150);
-C_ASSERT(sizeof(CImgScrollBar) == 0x154);

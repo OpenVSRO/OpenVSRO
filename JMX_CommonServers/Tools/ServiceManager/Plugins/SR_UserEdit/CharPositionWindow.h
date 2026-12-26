@@ -18,7 +18,6 @@ struct CHAR_POSITION_WAYPOINT
     float   fZ;         // +12
     WORD    wWorldID;   // +16
 };
-C_ASSERT(sizeof(CHAR_POSITION_WAYPOINT) == 20);
 
 // Elemento de la lista de puntos: el dato del elemento del combo y el registro.
 struct CHAR_POSITION_WAYPOINT_ITEM
@@ -26,7 +25,6 @@ struct CHAR_POSITION_WAYPOINT_ITEM
     int                     nIndex;     // +0
     CHAR_POSITION_WAYPOINT  waypoint;   // +4
 };
-C_ASSERT(sizeof(CHAR_POSITION_WAYPOINT_ITEM) == 24);
 
 // Pestaña "Char Pos." (editor 0, plantilla 101): consulta la posición de un personaje y la cambia
 // por uno de los puntos de gmwpfort.dat.

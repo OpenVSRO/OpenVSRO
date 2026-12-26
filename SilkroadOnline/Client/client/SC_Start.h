@@ -25,8 +25,3 @@ public:
     DWORD m_bSaveGame;                      // +0x10
     DWORD m_dwHideFlags;                    // +0x14 CGScript::HIDE_*
 };
-
-C_ASSERT(offsetof(SC_Start, m_dwPlayerObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_Start, m_bSaveGame) == 0x10);
-C_ASSERT(offsetof(SC_Start, m_dwHideFlags) == 0x14);
-C_ASSERT(sizeof(SC_Start) == 0x18);

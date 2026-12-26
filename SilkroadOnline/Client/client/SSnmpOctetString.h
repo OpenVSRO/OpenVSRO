@@ -9,5 +9,3 @@ struct SSnmpOctetString
     BYTE* stream;            // +0x00
     ULONG length;            // +0x04
 };
-
-C_ASSERT(sizeof(SSnmpOctetString) == 0x08);

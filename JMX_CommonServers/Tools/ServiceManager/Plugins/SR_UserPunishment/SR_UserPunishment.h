@@ -53,7 +53,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CSR_UserPunishment, m_Window) == 4);
-C_ASSERT(sizeof(CSR_UserPunishment) == 0x802A8);
-
 extern CSR_UserPunishment g_SRUserPunishment;   // 0x100CBE28

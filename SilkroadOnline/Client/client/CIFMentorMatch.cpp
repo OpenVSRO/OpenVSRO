@@ -54,7 +54,7 @@ BYTE CIFMentorMatch::s_byPullDeleteKind = 0;
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifmentormatch.txt";
+    const char* const s_szCIFMentorMatchLayout      = "resinfo\\ifmentormatch.txt";
     // The "state" parameter of the registration box: the address of the literal (the original stores
     // the pointer in the DWORD parameter and compares the text it points to).
     const char* const s_szStateRegister = "register";
@@ -72,11 +72,6 @@ namespace
     const int   REGISTER_BOX_HEIGHT   = 215;
     const BYTE  GRADE_GUARDIAN        = 1;          // CCharacterDependentData::IsCategoryFull
     const BYTE  GRADE_STUDENT         = 2;
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     CMentorRegDataMgr& MentorReg()
     {
@@ -198,9 +193,9 @@ void* CIFMentorMatch::GetClassMetadataAddress()
 }
 
 // slot 1 (0x76E6B0): the dword at record+0x0C (0xEEBF30).
-int CIFMentorMatch::GetClassMetadataValue()
+INT_PTR CIFMentorMatch::GetClassMetadataValue()
 {
-    return (int)g_CIFMentorMatchRuntimeClass.pParent;
+    return (INT_PTR)g_CIFMentorMatchRuntimeClass.pParent;
 }
 
 // slot 3 (0x769360)
@@ -212,7 +207,7 @@ void* CIFMentorMatch::GetSharedDispatchMetadata()
 // slot 4 (0x769370)
 int CIFMentorMatch::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     if ( nId >= CONTROL_ROW && nId <= CONTROL_ROW_LAST )
         return CONTROL_ROW;
     if ( nId >= CONTROL_HEADER && nId <= CONTROL_HEADER_LAST )
@@ -239,7 +234,7 @@ void CIFMentorMatch::OnTimer(DWORD dwTimerId)
 char CIFMentorMatch::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFMentorMatchLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("SearchInfo"), this);
     m_resource.CreateControlsFromLayout(LString("SlotListButton"), this);
@@ -370,7 +365,7 @@ void CIFMentorMatch::ShowRegisterBox(const char* pszState)
         CGWnd::CreateWnd(this, &g_CIFMessageBoxRuntimeClass, &rc, CONTROL_REGISTER_BOX, 0));
     m_pRegisterBox->SwitchBoxType(CIFMessageBox::LAYOUT_MENTOR);
     g_pCGInterface->CenterWndOnScreen(m_pRegisterBox, 0);
-    m_pRegisterBox->SetParam("state", (DWORD)pszState);
+    m_pRegisterBox->SetParam("state", (DWORD_PTR)pszState);
     m_pRegisterBox->SetVisible(1);
 }
 
@@ -457,7 +452,7 @@ void CIFMentorMatch::ShowJoinProgress(char bShow, LString /*strRequester*/, LStr
         {
             m_resource.CreateControlsFromLayout(LString("JoinProgress"), this);
             CIFWnd* pProgress = m_resource.FindValueByKey(CONTROL_JOIN_PROGRESS, true);
-            g_pCGInterface->CenterWndOnScreen(pProgress, (int)this);
+            g_pCGInterface->CenterWndOnScreen(pProgress, (INT_PTR)this);
             const LWString strEmpty;
             static_cast<CIFPartyJoinProgress*>(pProgress)->SetJoinState(CIFPartyJoinProgress::STATE_MENTOR_MATCH,
                                                                         &strEmpty, &strEmpty);

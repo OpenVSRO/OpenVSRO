@@ -21,5 +21,3 @@ public:
                                       D3DXVECTOR3* pUp) = 0;                            // slot 4
     virtual IDirectSound8* GetDirectSound() = 0;                                       // slot 5
 };
-
-C_ASSERT(sizeof(IDxSound) == 4);

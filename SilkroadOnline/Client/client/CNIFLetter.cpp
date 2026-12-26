@@ -44,11 +44,6 @@ END_MSGMAP()
 
 namespace
 {
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
     const char* const kPlainBarTexture    = "interface\\ifcommon\\com_bar01_Left.ddj";
     const char* const kSelectedBarTexture = "interface\\ifcommon\\com_bar01select_Left.ddj";
 
@@ -100,9 +95,9 @@ void* CNIFLetter::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5C0B10): the dword at record+0x0C (0xEE883C).
-int CNIFLetter::GetClassMetadataValue()
+INT_PTR CNIFLetter::GetClassMetadataValue()
 {
-    return (int)g_CNIFLetterRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFLetterRuntimeClass.pParent;
 }
 
 // slot 3 (0x5BEB90)

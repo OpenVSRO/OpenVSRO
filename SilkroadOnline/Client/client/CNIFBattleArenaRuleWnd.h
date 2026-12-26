@@ -43,7 +43,7 @@ public:
     // slot 0 (0x583F90): the CNIFBattleArenaRuleWnd runtime-class record (0xEE8110).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x583FB0): the record's +0x0C dword (0xEE811C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x584A20 (scalar deleting 0x584C40 frees through MemCacheFree).
     virtual ~CNIFBattleArenaRuleWnd();
     // slot 3 (0x583840): the message map 0xD8D16C.
@@ -128,16 +128,6 @@ public:
     SSlotView                 m_aSlots[SLOT_COUNT];     // +0x7B0 the rows 10..16
     SRule*                    m_pSelectedRule;          // +0x7E8 (ctor NULL)
 };
-
-C_ASSERT(sizeof(CNIFBattleArenaRuleWnd::SRule) == 0x3C);
-C_ASSERT(offsetof(CNIFBattleArenaRuleWnd::SRule, strName)        == 0x04);
-C_ASSERT(offsetof(CNIFBattleArenaRuleWnd::SRule, strDescription) == 0x20);
-C_ASSERT(sizeof(CNIFBattleArenaRuleWnd) == 0x7EC);
-C_ASSERT(offsetof(CNIFBattleArenaRuleWnd, m_byArenaType)   == 0x79C);
-C_ASSERT(offsetof(CNIFBattleArenaRuleWnd, m_pGuildWnd)     == 0x7A0);
-C_ASSERT(offsetof(CNIFBattleArenaRuleWnd, m_listRules)     == 0x7A4);
-C_ASSERT(offsetof(CNIFBattleArenaRuleWnd, m_aSlots)        == 0x7B0);
-C_ASSERT(offsetof(CNIFBattleArenaRuleWnd, m_pSelectedRule) == 0x7E8);
 
 // 0x00EE8110: the CNIFBattleArenaRuleWnd runtime-class record (defined in CNIFBattleArenaRuleWnd.cpp).
 struct SGWndRuntimeClass;

@@ -49,9 +49,6 @@ struct NavEdgeLine
     bool        bNormal;    // +18
 };
 
-C_ASSERT(FIELD_OFFSET(NavEdgeLine, normal) == 0x10);
-C_ASSERT(sizeof(NavEdgeLine) == 0x1C);
-
 // NavEdge (vftable 0xB436A8, 4 slots, 0x20 bytes): the edge part of a CRTNavEdge (+0x10). The
 // edges of CRTNavEdgeGlobal hold a NavEdgeGlobal there (vftable 0xB436BC, the same layout; the
 // CRTNavEdgeGlobal constructors construct it in place). Slot names are ours. In the binary the
@@ -89,8 +86,6 @@ public:
     NavEdgeLine m_Line;     // +04
 };
 
-C_ASSERT(sizeof(NavEdge) == 0x20);
-
 // NavEdgeGlobal (vftable 0xB436BC): the edge part of CRTNavEdgeGlobal. Slots 0 and 1 swap the
 // answers of NavEdge.
 struct NavEdgeGlobal : public NavEdge
@@ -114,8 +109,6 @@ public:
     // refilled when fewer than 2 bytes are left). eax: the address the second WORD came from.
     virtual int Read(CJArchiveFm* pArchive);                                // 3
 };
-
-C_ASSERT(sizeof(NavEdgeGlobal) == 0x20);
 
 // ---------------------------------------------------------------------------------------------
 
@@ -162,12 +155,6 @@ public:
     WORD                m_wCellB;       // +36 the index of the second cell
 };
 
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_pMesh) == 0x04);
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_NavEdge) == 0x10);
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_byFlag30) == 0x30);
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_bySideB) == 0x32);
-C_ASSERT(FIELD_OFFSET(CRTNavEdge, m_wCellA) == 0x34);
-
 // The two edge classes add the scalar deleting destructor as slot 9 (the vectors of
 // CRTNavMeshTerrain destroy their elements through it, sub_9A2D30 / sub_9A2F30).
 class CRTNavEdgeInternal : public CRTNavEdge
@@ -191,8 +178,6 @@ public:
     virtual void LinkCells();                                               // 7 (0x9C0A40)
     virtual ~CRTNavEdgeInternal() {}                                        // 9 (0x9A78A0)
 };
-
-C_ASSERT(sizeof(CRTNavEdgeInternal) == 0x38);
 
 class CRTNavEdgeGlobal : public CRTNavEdge
 {
@@ -237,5 +222,3 @@ public:
     // the other region's mesh.
     WORD    m_awAssocRgn[2]; // +38 the own region and the other one (m_sData.AssocRgn)
 };
-
-C_ASSERT(sizeof(CRTNavEdgeGlobal) == 0x3C);

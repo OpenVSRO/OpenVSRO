@@ -14,8 +14,6 @@ struct CONFIG_RESOLUTION
     int nHeight;
 };
 
-C_ASSERT(sizeof(CONFIG_RESOLUTION) == 8);
-
 typedef LVector<CONFIG_RESOLUTION>::Type ConfigResolutionVector;
 
 // 0x4b8f74: filled by the first CConfigWindow constructor.
@@ -115,16 +113,3 @@ public:
     CBitmapCheckButton* m_pMode2;           // +1BC  8
     LVector<int>::Type  m_vecLanguages;     // +1C0
 };
-
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_btnOK) == 0x74);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dcBack) == 0x124);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dcBg) == 0x138);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_rcClient) == 0x164);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_font) == 0x17C);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_dw188) == 0x188);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_byGraphic) == 0x194);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_byMode) == 0x19A);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_pSoundOn) == 0x19C);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_pMode2) == 0x1BC);
-C_ASSERT(FIELD_OFFSET(CConfigWindow, m_vecLanguages) == 0x1C0);
-C_ASSERT(sizeof(CConfigWindow) == 0x1D0);

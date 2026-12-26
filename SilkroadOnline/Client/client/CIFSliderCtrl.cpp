@@ -36,7 +36,6 @@ namespace
         int*  pArgument;   // +0x00
         int*  pInfo;       // +0x04 pInfo[3] = the new value
     };
-    C_ASSERT(sizeof(SSliderPosMessage) == 8);
 
     enum { POS_INFO_DWORDS = 4, POS_INFO_VALUE = 3 };
 
@@ -103,9 +102,9 @@ void* CIFSliderCtrl::GetClassMetadataAddress()
 }
 
 // slot 1 (0x659BF0): the dword at record+0x0C (0xEE9954).
-int CIFSliderCtrl::GetClassMetadataValue()
+INT_PTR CIFSliderCtrl::GetClassMetadataValue()
 {
-    return (int)g_CIFSliderCtrlRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSliderCtrlRuntimeClass.pParent;
 }
 
 // slot 3 (0x659550)

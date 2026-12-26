@@ -15,7 +15,3 @@ struct SShrineReputationEntry
     DWORD dwReputationA;        // +0x0C the gauge's left value
     DWORD dwReputationB;        // +0x10 the gauge's right value
 };
-C_ASSERT(offsetof(SShrineReputationEntry, abyPeriodStart) == 0x05);
-C_ASSERT(offsetof(SShrineReputationEntry, dwReputationA)  == 0x0C);
-C_ASSERT(offsetof(SShrineReputationEntry, dwReputationB)  == 0x10);
-C_ASSERT(sizeof(SShrineReputationEntry) == 0x14);

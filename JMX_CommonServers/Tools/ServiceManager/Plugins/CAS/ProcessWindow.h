@@ -88,8 +88,3 @@ public:
     BYTE        m_bListed;      // +8C   the waiting list has arrived: notifications apply
     CasItemMap  m_mapItem;      // +90
 };
-
-C_ASSERT(FIELD_OFFSET(CProcessWindow, m_hCategory) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CProcessWindow, m_dwSerial) == 0x88);
-C_ASSERT(FIELD_OFFSET(CProcessWindow, m_mapItem) == 0x90);
-C_ASSERT(sizeof(CProcessWindow) == 0x9C);

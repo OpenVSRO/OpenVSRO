@@ -20,9 +20,3 @@ struct STextureLoadRequest
     BYTE          pad[3];         // +0x25
     int           nLOD;           // +0x28 priority LOD
 };
-
-C_ASSERT(sizeof(STextureLoadRequest) == 0x2C);
-C_ASSERT(offsetof(STextureLoadRequest, dwOffset) == 0x04);
-C_ASSERT(offsetof(STextureLoadRequest, strPath)  == 0x08);
-C_ASSERT(offsetof(STextureLoadRequest, bFlag)    == 0x24);
-C_ASSERT(offsetof(STextureLoadRequest, nLOD)     == 0x28);

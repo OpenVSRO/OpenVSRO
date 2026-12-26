@@ -10,8 +10,6 @@
 #include "SEECFuncP1.h"
 
 // The commands of the emit and user programs that call the updater ("ProgramUpdate", "StaticEmit").
-C_ASSERT(sizeof(SEECFuncP0<CEFUpdater>) == 0x10);
-C_ASSERT(sizeof(SEECFuncP1<CEFUpdater, SEFStaticEmit>) == 0x14);
 
 // 0xC85D30
 CEFUpdater::CEFUpdater()

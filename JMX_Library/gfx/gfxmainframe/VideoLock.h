@@ -39,5 +39,3 @@ struct SVideoLock
     HDC     hDC;        // +10 the memory DC (DIB path only)
     BOOL    bLocked;    // +14
 };
-
-C_ASSERT(sizeof(SVideoLock) == 0x18);

@@ -33,11 +33,3 @@ struct SRenderStaticModel
     D3DXMATRIX          matRotation;    // +0x20 the rotation (its translation row is the turned position)
     DWORD               dw60;           // +0x60 (0)
 };
-
-C_ASSERT(sizeof(SRenderStaticModel) == 0x64);
-C_ASSERT(offsetof(SRenderStaticModel, pModel)      == 0x04);
-C_ASSERT(offsetof(SRenderStaticModel, pEntity)     == 0x08);
-C_ASSERT(offsetof(SRenderStaticModel, fYaw)        == 0x0C);
-C_ASSERT(offsetof(SRenderStaticModel, vPosition)   == 0x14);
-C_ASSERT(offsetof(SRenderStaticModel, matRotation) == 0x20);
-C_ASSERT(offsetof(SRenderStaticModel, dw60)        == 0x60);

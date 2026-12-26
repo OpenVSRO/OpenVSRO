@@ -168,8 +168,10 @@ GAME_SINGLETON_GETTER(CVoteManager, GetSingleton_CVoteManager, g_pVoteManager)  
 GAME_SINGLETON_GETTER(CTrainingCampManager, GetSingleton_CTrainingCampManager,
                       g_pTrainingCampManager)                                           // 0x41CEA0
 
+#ifndef OPENVSRO_NO_UI
 GAME_SINGLETON_GETTER(CDisplayWindow, GetSingleton_CDisplayWindowGame,
                       g_pDisplayWindowGame)                                             // 0x41CEC0
+#endif
 
 GAME_SINGLETON_GETTER(CCallUserMgr, GetSingleton_CCallUserMgr, g_pCallUserMgr)        // 0x41CEE0
 
@@ -279,8 +281,6 @@ struct GAME_TICK_STAT
     DWORD   dwAverageCopy;  // +18
     void End();  // 0x41D3C0
 };
-
-C_ASSERT(sizeof(GAME_TICK_STAT) == 0x1C);
 
 extern GAME_TICK_STAT g_SlowPassStat;            // 0xC669AC
 

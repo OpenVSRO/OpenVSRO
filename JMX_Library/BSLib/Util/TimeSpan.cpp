@@ -149,7 +149,6 @@ CDateTime::CDateTime(__time32_t tTime)
 // DateTime_SetFromComponents (0x467560)
 CDateTime::CDateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int nSec, int nDST)
 {
-#ifdef JMX_FRAMEWORK_2011_08
     // SR_ShardManager 0x6c1e50: no range checks and no check of the result, so the NewSchedule
     // code can step over month and day ends (day 0, day 32, month 13) and let mktime normalise.
     struct tm atm;
@@ -161,25 +160,6 @@ CDateTime::CDateTime(int nYear, int nMonth, int nDay, int nHour, int nMin, int n
     atm.tm_year = nYear - 1900;
     atm.tm_isdst = nDST;
     m_time = _mktime32(&atm);
-#else
-    struct tm atm;
-    atm.tm_sec = nSec;
-    atm.tm_min = nMin;
-    atm.tm_hour = nHour;
-    if (nDay < 1 || nDay > 31)
-        BSAssertFail();
-    atm.tm_mday = nDay;
-    if (nMonth < 1 || nMonth > 12)
-        BSAssertFail();
-    atm.tm_mon = nMonth - 1;
-    if (nYear < 1900)
-        BSAssertFail();
-    atm.tm_year = nYear - 1900;
-    atm.tm_isdst = nDST;
-    m_time = _mktime32(&atm);
-    if (m_time == -1)
-        BSAssertFail();
-#endif
 }
 
 // DateTime_SetFromDosDateTime (0x4675f0)

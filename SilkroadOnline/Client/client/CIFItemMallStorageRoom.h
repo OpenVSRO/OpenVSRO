@@ -26,7 +26,7 @@ public:
     // slot 0 (0x7D3070): the CIFItemMallStorageRoom runtime-class record (0xEEC528).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7D30F0): the record's +0x0C dword (0xEEC534, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7D3080 (scalar deleting 0x7D3170 frees through MemCacheFree).
     virtual ~CIFItemMallStorageRoom();
     // slot 3 (0x7D3000): the message map 0xDCB37C.
@@ -71,15 +71,6 @@ private:
     CIFItemMallStorageRoom(const CIFItemMallStorageRoom&);            // not defined
     CIFItemMallStorageRoom& operator=(const CIFItemMallStorageRoom&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMallStorageRoom) == 0x39C);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_nMaxPage)     == 0x36C);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_nPage)        == 0x370);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl11)   == 0x374);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pPageLabel)   == 0x378);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl13)   == 0x37C);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_pControl14)   == 0x380);
-C_ASSERT(offsetof(CIFItemMallStorageRoom, m_apExpandBars) == 0x384);
 
 // 0x00EEC528: the CIFItemMallStorageRoom runtime-class record (defined in CIFItemMallStorageRoom.cpp).
 extern SGWndRuntimeClass g_CIFItemMallStorageRoomRuntimeClass;

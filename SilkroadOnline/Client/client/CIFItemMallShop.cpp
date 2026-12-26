@@ -37,7 +37,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifitemmallshop.txt";
+    const char* const s_szCIFItemMallShopLayout       = "resinfo\\ifitemmallshop.txt";
     const char* const s_szTabDisabled  = "interface\\ifcommon\\com_tab_disable.ddj";
     const char* const s_szTabOff       = "interface\\ifcommon\\com_tab_off.ddj";
     const char* const s_szTabOn        = "interface\\ifcommon\\com_tab_on.ddj";
@@ -108,9 +108,9 @@ void* CIFItemMallShop::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7CE1D0): the dword at record+0x0C (0xEEC474).
-int CIFItemMallShop::GetClassMetadataValue()
+INT_PTR CIFItemMallShop::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallShopRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallShopRuntimeClass.pParent;
 }
 
 // slot 3 (0x7CBD20)
@@ -122,7 +122,7 @@ void* CIFItemMallShop::GetSharedDispatchMetadata()
 // slot 4 (0x7CBD30)
 int CIFItemMallShop::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int i = 0; i < m_byTabCount; ++i )
     {
         if ( nId == CONTROL_TAB_FIRST + i )
@@ -134,7 +134,7 @@ int CIFItemMallShop::ReturnMinusOneForArgument(void* pId)
 // slot 10 (0x7CC790)
 char CIFItemMallShop::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFItemMallShopLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_dwShopGroupId = 0;
     m_byFirstTabWithItems = NO_TAB;
@@ -414,9 +414,9 @@ void CIFItemMallShop::LoadShopItems()
             pItem->SetMallValues(m_dwShopGroupId, pShopGroup->GetData()->wGroupID, (BYTE)nTab, (BYTE)nSlot, pGoods, 0);
             slots.insert(SlotItemMap::value_type(nSlot, pItem));
             ++nSlot;
-            g_pCGInterface->UpdateQueuedAction(pItem->GetPackageItem()->GetPackage()->GetData()->nID, (int)pItem);
+            g_pCGInterface->UpdateQueuedAction(pItem->GetPackageItem()->GetPackage()->GetData()->nID, (INT_PTR)pItem);
             if ( pPackage->GetData()->wSaleTag )
-                g_pCGInterface->AddPendingAction(pItem->GetPackageItem()->GetPackage()->GetData()->nID, (int)pItem);
+                g_pCGInterface->AddPendingAction(pItem->GetPackageItem()->GetPackage()->GetData()->nID, (INT_PTR)pItem);
             // The original reads the package's first scrap entry (checked) and drops it; the first item of
             // the goods is marked valid.
             pGoods->GetPackage()->GetItems()->at(0);

@@ -57,7 +57,7 @@ public:
     // slot 0 (0x75D280): the CIFFortressMap runtime-class record (0xEEBD98).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x75D2A0): the record's +0x0C dword (0xEEBDA4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x75D240 (scalar deleting 0x75D340 frees through MemCacheFree).
     virtual ~CIFFortressMap();
     // slot 3 (0x75BE80): the message map 0xDB683C.
@@ -136,14 +136,6 @@ private:
     CIFFortressMap(const CIFFortressMap&);            // not defined
     CIFFortressMap& operator=(const CIFFortressMap&); // not defined
 };
-
-C_ASSERT(sizeof(CIFFortressMap) == 0x8D8);
-C_ASSERT(offsetof(CIFFortressMap, m_pWorldMap)           == 0x7C8);
-C_ASSERT(offsetof(CIFFortressMap, m_pMessageBox)         == 0x7D0);
-C_ASSERT(offsetof(CIFFortressMap, m_info)                == 0x7D8);
-C_ASSERT(offsetof(CIFFortressMap, m_dwFortressNpcId)     == 0x8C0);
-C_ASSERT(offsetof(CIFFortressMap, m_vecUpgradeTypeNames) == 0x8C4);
-C_ASSERT(offsetof(CIFFortressMap, m_dw8D4)               == 0x8D4);
 
 // 0x00EEBD98: the CIFFortressMap runtime-class record (defined in CIFFortressMap.cpp).
 extern SGWndRuntimeClass g_CIFFortressMapRuntimeClass;

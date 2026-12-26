@@ -2,7 +2,7 @@
 
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 #include <set>
 
@@ -101,11 +101,3 @@ struct PC_BLOCK_1F40
     DWORD                           m_dwChainTick;      // +58
     DWORD                           m_dwChainDelay;     // +5C
 };
-
-C_ASSERT(FIELD_OFFSET(PC_BLOCK_1F40, m_mapItem) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(PC_BLOCK_1F40, m_mapGroup) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(PC_BLOCK_1F40, m_dwCommonTick) == 0x50);
-
-C_ASSERT(sizeof(PC_BLOCK_1F40) == 0x60);

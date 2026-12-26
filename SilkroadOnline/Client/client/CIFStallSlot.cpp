@@ -27,7 +27,7 @@ extern DWORD GetGoldAmountColor(__int64 n64Gold);
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifstallslot.txt";
+    const char* const s_szCIFStallSlotLayout      = "resinfo\\ifstallslot.txt";
     const char* const s_szFilledSlot  = "interface\\stall\\stl_slot_02.ddj";
     const char* const s_szEmptySlot   = "interface\\stall\\stl_slot_05.ddj";
 
@@ -35,10 +35,6 @@ namespace
     const DWORD COLOR_NAME            = 0xFFFFFFFF;
     const DWORD COLOR_NAME_BROKEN     = 0xFFFF4A4A;   // an item that cannot be repaired
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x6CB550: the controls and the row number are left as they are.
@@ -89,9 +85,9 @@ void* CIFStallSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6CB780): the dword at record+0x0C (0xEEAD5C).
-int CIFStallSlot::GetClassMetadataValue()
+INT_PTR CIFStallSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFStallSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFStallSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x6CB540)
@@ -101,15 +97,15 @@ void* CIFStallSlot::GetSharedDispatchMetadata()
 }
 
 // slot 28 (0x6CB5C0)
-char CIFStallSlot::DefaultReject(CGWnd* pSource, int /*arg2*/, int nDepth)
+char CIFStallSlot::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int nDepth)
 {
-    return GetParent()->DefaultReject(pSource, (int)this, nDepth + 1);
+    return GetParent()->DefaultReject(pSource, (INT_PTR)this, nDepth + 1);
 }
 
 // slot 10 (0x6CB9C0)
 char CIFStallSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFStallSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pPriceButton  = static_cast<CIFButton*>(m_resource.FindValueByKey(CONTROL_BUTTON, true));
     m_pItemSlot     = static_cast<CIFSlotWithHelp*>(m_resource.FindValueByKey(CONTROL_ITEM, true));

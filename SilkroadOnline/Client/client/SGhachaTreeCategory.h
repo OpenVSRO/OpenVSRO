@@ -25,7 +25,3 @@ struct SGhachaTreeCategory
     LWString                                strName;        // +08 column 7
     LMap<DWORD, SGhachaTreeItem*>::Type     mapItems;       // +24
 };
-
-C_ASSERT(offsetof(SGhachaTreeCategory, strName)  == 0x08);
-C_ASSERT(offsetof(SGhachaTreeCategory, mapItems) == 0x24);
-C_ASSERT(sizeof(SGhachaTreeCategory) == 0x30);

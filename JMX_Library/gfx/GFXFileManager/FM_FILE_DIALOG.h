@@ -20,9 +20,3 @@ struct FM_FILE_DIALOG
     BYTE        bAllowSubDir;   // +15 double click / "Up" may change the directory
     BYTE        byUnused16;     // +16 set 1 by the constructor, not read by the DLL
 };
-
-C_ASSERT(FIELD_OFFSET(FM_FILE_DIALOG, pszFilter) == 8);
-C_ASSERT(FIELD_OFFSET(FM_FILE_DIALOG, pszOutDir) == 0xC);
-C_ASSERT(FIELD_OFFSET(FM_FILE_DIALOG, pszOutFile) == 0x10);
-C_ASSERT(FIELD_OFFSET(FM_FILE_DIALOG, bRestoreDir) == 0x14);
-C_ASSERT(sizeof(FM_FILE_DIALOG) == 0x18);

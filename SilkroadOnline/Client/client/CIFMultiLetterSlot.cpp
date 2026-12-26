@@ -18,7 +18,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifmultiletterslot.txt";
+    const char* const s_szCIFMultiLetterSlotLayout = "resinfo\\ifmultiletterslot.txt";
     const BOOL KINDRED_ICON_OPTION = 1;
 }
 
@@ -60,9 +60,9 @@ void* CIFMultiLetterSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x712140): the dword at record+0x0C.
-int CIFMultiLetterSlot::GetClassMetadataValue()
+INT_PTR CIFMultiLetterSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFMultiLetterSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFMultiLetterSlotRuntimeClass.pParent;
 }
 
 // slot 3 (0x712030)
@@ -74,7 +74,7 @@ void* CIFMultiLetterSlot::GetSharedDispatchMetadata()
 // slot 10 (0x712280)
 char CIFMultiLetterSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFMultiLetterSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pCheckBox = static_cast<CIFCheckBox*>(m_resource.FindValueByKey(CONTROL_CHECK_BOX, true));
     m_pName     = m_resource.FindValueByKey(CONTROL_NAME, true);

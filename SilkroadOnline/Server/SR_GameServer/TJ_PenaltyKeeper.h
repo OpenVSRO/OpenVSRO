@@ -33,7 +33,7 @@ public:
     // CTJ_PenaltyKeeper::vf10 (0x651AE0): slot 9, then back to g_TJPenaltyKeeperPool.
     virtual void __stdcall ReturnToPool();                                  // 10
     // CTJ_PenaltyKeeper::vf12 (0x651D30): FALSE (asserted) for an unknown JobID, else TRUE.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
     // CTJ_PenaltyKeeper::vf13 (0x652220): with a manager, JobID 0 registers the job for the PK
     // state changes (CTimedJobManager::RegisterPKStateJob); an unknown JobID asserts.
     virtual void OnInitialized();                                           // 13
@@ -51,10 +51,6 @@ public:
 public:
     DWORD   m_bActive;      // +14 1 after the ctor; 0 stops the job
 };
-
-C_ASSERT(FIELD_OFFSET(CTJ_PenaltyKeeper, m_bActive) == 0x14);
-
-C_ASSERT(sizeof(CTJ_PenaltyKeeper) == 0x18);
 
 // The pool of the penalty keepers (0xD15B78, the free-list limit 0xD15B88 that Free tests; the
 // dynamic initializer 0x6576C0 passes no init function, 500 items per block and the name

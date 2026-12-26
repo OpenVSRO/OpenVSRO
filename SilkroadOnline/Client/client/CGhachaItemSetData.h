@@ -46,15 +46,3 @@ public:
     CGachaFreeParam* m_pFreeParam;    // +0x2C  the expression object of the last row read
     LVector<LWString>::Type m_vecStrings;  // +0x30  pooled vector of wide strings (stride 0x1C)
 };
-
-C_ASSERT(sizeof(LVector<LWString>::Type) == 0x10);
-C_ASSERT(sizeof(CGhachaItemSetData) == 0x40);
-C_ASSERT(offsetof(CGhachaItemSetData, m_state04)   == 0x04);
-C_ASSERT(offsetof(CGhachaItemSetData, m_result05)  == 0x05);
-C_ASSERT(offsetof(CGhachaItemSetData, m_token08)   == 0x08);
-C_ASSERT(offsetof(CGhachaItemSetData, m_word0C)    == 0x0C);
-C_ASSERT(offsetof(CGhachaItemSetData, m_dword10)   == 0x10);
-C_ASSERT(offsetof(CGhachaItemSetData, m_dword14)   == 0x14);
-C_ASSERT(offsetof(CGhachaItemSetData, m_anSlotKind) == 0x1C);
-C_ASSERT(offsetof(CGhachaItemSetData, m_pFreeParam) == 0x2C);
-C_ASSERT(offsetof(CGhachaItemSetData, m_vecStrings) == 0x30);

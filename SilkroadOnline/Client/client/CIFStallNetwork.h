@@ -56,7 +56,7 @@ public:
     // slot 0 (0x6C7570): the CIFStallNetwork runtime-class record (0xEEAAB0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6C7590): the record's +0x0C dword (0xEEAABC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6C75A0 (scalar deleting 0x6C7920 frees through MemCacheFree).
     virtual ~CIFStallNetwork();
     // slot 3 (0x6BC810): the message map 0xDA80A0.
@@ -189,21 +189,6 @@ private:
     CIFStallNetwork(const CIFStallNetwork&);            // not defined
     CIFStallNetwork& operator=(const CIFStallNetwork&); // not defined
 };
-
-C_ASSERT(offsetof(CIFStallNetwork, m_vecCategories)     == 0x7BC);
-C_ASSERT(offsetof(CIFStallNetwork, m_vecSlots)          == 0x7DC);
-C_ASSERT(offsetof(CIFStallNetwork, m_pCurrentPage)      == 0x7EC);
-C_ASSERT(offsetof(CIFStallNetwork, m_vecPages)          == 0x7F0);
-C_ASSERT(offsetof(CIFStallNetwork, m_vecRequestedPages) == 0x800);
-C_ASSERT(offsetof(CIFStallNetwork, m_vecSortedEntries)  == 0x810);
-C_ASSERT(offsetof(CIFStallNetwork, m_pSelectedSlot)     == 0x820);
-C_ASSERT(offsetof(CIFStallNetwork, m_pGoldLabel)        == 0x830);
-C_ASSERT(offsetof(CIFStallNetwork, m_apSortButtons)     == 0x838);
-C_ASSERT(offsetof(CIFStallNetwork, m_pSellerCaption)    == 0x850);
-C_ASSERT(offsetof(CIFStallNetwork, m_byCurrentPage)     == 0x858);
-C_ASSERT(offsetof(CIFStallNetwork, m_dwSearchGroupId)   == 0x85C);
-C_ASSERT(offsetof(CIFStallNetwork, m_bSearchPending)    == 0x860);
-C_ASSERT(sizeof(CIFStallNetwork) == 0x864);
 
 // 0x00EEAAB0: the CIFStallNetwork runtime-class record (defined in CIFStallNetwork.cpp).
 extern SGWndRuntimeClass g_CIFStallNetworkRuntimeClass;

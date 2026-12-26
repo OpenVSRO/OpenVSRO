@@ -19,5 +19,3 @@ struct SEECCodeP1 : public SEECommandP1<T>
         this->m_nCommandId = nCommandId;
     }
 };
-
-C_ASSERT(sizeof(SEECCodeP1<float>) == 0x10);

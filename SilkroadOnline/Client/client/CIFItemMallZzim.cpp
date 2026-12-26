@@ -67,11 +67,6 @@ namespace
         return static_cast<CIFItemMall*>(g_pCGInterface->m_windows.FindValueByKey(WND_ITEM_MALL, true));
     }
 
-    const LWString& Text(const wchar_t* pszKey)
-    {
-        return *g_TextStringManager.GetText(pszKey);
-    }
-
     // The mall goods record of a basket entry (its second value).
     CMallItemData* BasketItem(const SGInterfaceValuePair& entry)
     {
@@ -161,9 +156,9 @@ void* CIFItemMallZzim::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7CFDE0): the dword at record+0x0C (0xEEC4B4).
-int CIFItemMallZzim::GetClassMetadataValue()
+INT_PTR CIFItemMallZzim::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallZzimRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallZzimRuntimeClass.pParent;
 }
 
 // slot 3 (0x7CFD70)
@@ -203,13 +198,13 @@ char CIFItemMallZzim::OnCreate(int nParam)
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
         ppSlots[i] = static_cast<CIFItemMallShopSlot*>(m_resource.FindValueByKey(CONTROL_SLOT_FIRST + i, true));
-        ppSlots[i]->SetActionLabels(Text(L"UIIT_STT_SILKMALL_PUT_ON"), Text(L"UIIT_STT_SILKMALL_BUY"),
-                                    Text(L"UIIT_STT_SILKMALL_PRESENT"), Text(L"UIIT_STT_SILKMALL_DEL"),   // 0xD9B56C
-                                    Text(L"UIIT_STT_SILKMALL_BOOK_MARK"));
+        ppSlots[i]->SetActionLabels(TextRef(L"UIIT_STT_SILKMALL_PUT_ON"), TextRef(L"UIIT_STT_SILKMALL_BUY"),
+                                    TextRef(L"UIIT_STT_SILKMALL_PRESENT"), TextRef(L"UIIT_STT_SILKMALL_DEL"),   // 0xD9B56C
+                                    TextRef(L"UIIT_STT_SILKMALL_BOOK_MARK"));
         ppSlots[i]->SetDefaultActionStates(ACTION_STATES_ZZIM);
     }
 
-    CreateLabeledTabs(1, Text(L"UIIT_STT_SILKMALL_ZZIM").c_str());                                       // 0xD9B5D8
+    CreateLabeledTabs(1, TextRef(L"UIIT_STT_SILKMALL_ZZIM").c_str());                                       // 0xD9B5D8
     m_ppTabs[0]->SetStateTextures(LString(s_szTabOn), LString(s_szTabOff), LString(s_szTabDisabled));
     SPageState page = { 0, 0 };
     m_vecPages.push_back(page);
@@ -423,7 +418,7 @@ void CIFItemMallZzim::RebuildBookmarks()
 void CIFItemMallZzim::SelectTab(BYTE byTab)
 {
     if ( !byTab )
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_ZZIM_SUB_TITLE_ZZIM").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_ZZIM_SUB_TITLE_ZZIM").c_str());
     RebuildBookmarks();
     static_cast<CIFButton*>(m_pWishListButton)->SetEnabled(!g_pCGInterface->m_listQueuedActions.empty());
     CIFItemMallShop::SelectTab(byTab);

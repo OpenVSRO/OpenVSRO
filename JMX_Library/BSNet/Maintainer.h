@@ -41,8 +41,6 @@ struct MAINTAINER_CONFIG
     MAINTAINER_JOB  aJobs[3];       // +8
 };
 
-C_ASSERT(sizeof(MAINTAINER_CONFIG) == 0x20);
-
 class __single_inheritance CMaintainer;
 
 // The engine's housekeeping worker: session reaping and keep-alive reconnects on timers.
@@ -58,7 +56,7 @@ public:
     virtual BOOL Initialize(void* pOwner, void* pParam);    // 2
     // Waits on the stop event with the configured timeout and ticks the timers by the time
     // spent waiting; returns when the event is set or the stop flag is raised.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);   // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);   // 3
     virtual int SignalStop();                           // 4
 
     void ReapSessions();
@@ -69,11 +67,3 @@ public:
     MAINTAINER_CONFIG                   m_config;       // +50
     CScheduledCallbacker<CMaintainer, DWORD> m_Scheduler; // +70
 };
-
-typedef CScheduledCallbacker<CMaintainer, DWORD> MaintainerScheduler;
-C_ASSERT(sizeof(MaintainerScheduler::SCHEDULE) == 16);
-C_ASSERT(sizeof(MaintainerScheduler) == 0x14);
-C_ASSERT(FIELD_OFFSET(CMaintainer, m_hEvent) == 0x4C);
-C_ASSERT(FIELD_OFFSET(CMaintainer, m_config) == 0x50);
-C_ASSERT(FIELD_OFFSET(CMaintainer, m_Scheduler) == 0x70);
-C_ASSERT(sizeof(CMaintainer) == 0x84);

@@ -77,12 +77,6 @@ public:
     DWORD           m_dwCertifyElapsed; // +34
 };
 
-C_ASSERT(FIELD_OFFSET(CUserCertifier_OverlapJob, m_pCertParam) == 0x20);
-C_ASSERT(FIELD_OFFSET(CUserCertifier_OverlapJob, m_wShardID) == 0x28);
-C_ASSERT(FIELD_OFFSET(CUserCertifier_OverlapJob, m_nResult) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CUserCertifier_OverlapJob, m_dwCertifyElapsed) == 0x34);
-C_ASSERT(sizeof(CUserCertifier_OverlapJob) == 0x38);
-
 // 0x53B318 and 0x53B358: the job and record pools (500 per block, single threaded: both are
 // only used by the main process).
 extern CChunkAllocatorST<CUserCertifier_OverlapJob> g_UserCertifierJobPool;

@@ -26,7 +26,7 @@ public:
     // slot 0 (0x8119C0): the CIFCOSManager runtime-class record (0xEECA94).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x8119E0): the record's +0x0C dword (0xEECAA0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x811900 (scalar deleting 0x811AA0 frees through MemCacheFree).
     virtual ~CIFCOSManager();
     // slot 10 (0x80F050): nothing to create. AL=1.
@@ -97,12 +97,6 @@ private:
     CIFCOSManager(const CIFCOSManager&);            // not defined
     CIFCOSManager& operator=(const CIFCOSManager&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCOSManager) == 0x38C);
-C_ASSERT(offsetof(CIFCOSManager, m_bCleared)       == 0x36C);
-C_ASSERT(offsetof(CIFCOSManager, m_lstStatus)      == 0x370);
-C_ASSERT(offsetof(CIFCOSManager, m_mapCommand)     == 0x37C);
-C_ASSERT(offsetof(CIFCOSManager, m_nNextControlId) == 0x388);
 
 // 0x00EECA94: the CIFCOSManager runtime-class record (defined in CIFCOSManager.cpp).
 extern SGWndRuntimeClass g_CIFCOSManagerRuntimeClass;

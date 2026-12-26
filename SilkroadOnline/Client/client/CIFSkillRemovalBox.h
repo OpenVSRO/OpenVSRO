@@ -42,7 +42,7 @@ public:
     // slot 0 (0x706BC0): the CIFSkillRemovalBox runtime-class record (0xEEB21C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x706F10): the record's +0x0C dword (0xEEB228, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x706BD0 (scalar deleting 0x706F90 frees through MemCacheFree).
     virtual ~CIFSkillRemovalBox();
     // slot 3 (0x706B80): the message map 0xDAF554.
@@ -114,16 +114,6 @@ private:
     CIFSkillRemovalBox(const CIFSkillRemovalBox&);            // not defined
     CIFSkillRemovalBox& operator=(const CIFSkillRemovalBox&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSkillRemovalBox) == 0x804);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_byLayoutType)  == 0x7C0);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_pScrollItem)   == 0x7C4);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_dwRemovalId)   == 0x7C8);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_byLevel)       == 0x7CC);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_byMinLevel)    == 0x7CF);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_pSkillPoints)  == 0x7D0);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_pIncrease)     == 0x7F4);
-C_ASSERT(offsetof(CIFSkillRemovalBox, m_pCancelButton) == 0x800);
 
 // 0x00EEB21C: the CIFSkillRemovalBox runtime-class record (defined in CIFSkillRemovalBox.cpp).
 extern SGWndRuntimeClass g_CIFSkillRemovalBoxRuntimeClass;

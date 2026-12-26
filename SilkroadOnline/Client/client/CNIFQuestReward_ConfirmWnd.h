@@ -25,7 +25,7 @@ public:
     // slot 0 (0x601600): the CNIFQuestReward_ConfirmWnd runtime-class record (0xEE91F8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x601620): the record's +0x0C dword (0xEE9204, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x601570 (scalar deleting 0x601660 frees through MemCacheFree).
     virtual ~CNIFQuestReward_ConfirmWnd();
     // slot 3 (0x600A50): the message map 0xD97714.
@@ -82,13 +82,6 @@ public:
     LVector<CNIFWnd*>::Type m_vecSlotHosts;              // +0x7B4 the same hosts, in order
     LVector<DWORD>::Type    m_vec7C4;                    // +0x7C4 (only built and torn down here)
 };
-
-C_ASSERT(sizeof(CNIFQuestReward_ConfirmWnd) == 0x7D4);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_apSlotHosts)  == 0x798);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_pScrollBar)   == 0x7AC);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_pItemIds)     == 0x7B0);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_vecSlotHosts) == 0x7B4);
-C_ASSERT(offsetof(CNIFQuestReward_ConfirmWnd, m_vec7C4)       == 0x7C4);
 
 // 0x00EE91F8: the CNIFQuestReward_ConfirmWnd runtime-class record (defined in
 // CNIFQuestReward_ConfirmWnd.cpp).

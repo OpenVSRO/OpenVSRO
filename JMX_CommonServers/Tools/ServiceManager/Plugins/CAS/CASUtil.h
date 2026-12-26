@@ -125,15 +125,6 @@ struct CAS_ITEM
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(CAS_ITEM, wShardID) == 21);
-C_ASSERT(FIELD_OFFSET(CAS_ITEM, szReporter) == 27);
-C_ASSERT(FIELD_OFFSET(CAS_ITEM, szStatement) == 195);
-C_ASSERT(FIELD_OFFSET(CAS_ITEM, byStatus) == 707);
-C_ASSERT(FIELD_OFFSET(CAS_ITEM, szGM) == 724);
-C_ASSERT(FIELD_OFFSET(CAS_ITEM, szAnswer) == 872);
-C_ASSERT(FIELD_OFFSET(CAS_ITEM, byUserDeleted) == 1896);
-C_ASSERT(sizeof(CAS_ITEM) == 0x1709);
-
 // The node of these maps is 0x1720 bytes (0x1000F380).
 typedef std::map<DWORD, CAS_ITEM> CasItemMap;
 

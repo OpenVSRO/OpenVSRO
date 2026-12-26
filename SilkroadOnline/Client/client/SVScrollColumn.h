@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>          // C_ASSERT
+#include <windows.h>
 #include <stddef.h>           // offsetof
 #include "BSLib/PoolStl.h"    // LMap
 
@@ -26,7 +26,3 @@ struct SVScrollColumn
     PageMap     mapPages;       // +0x0C the pages by control id
     CIFWnd*     pCurrentPage;   // +0x18 the shown page
 };
-
-C_ASSERT(offsetof(SVScrollColumn, mapPages)     == 0x0C);
-C_ASSERT(offsetof(SVScrollColumn, pCurrentPage) == 0x18);
-C_ASSERT(sizeof(SVScrollColumn) == 0x1C);

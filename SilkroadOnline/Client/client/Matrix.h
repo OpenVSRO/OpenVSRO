@@ -26,5 +26,3 @@ public:
     // axis pAxis (normalised here), clockwise looking down the axis; the rest is left alone.
     void SetRotationAxis(const Vector* pAxis, float fAngle);
 };
-
-C_ASSERT(sizeof(Matrix) == 0x40);

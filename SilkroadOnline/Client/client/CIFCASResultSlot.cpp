@@ -12,7 +12,7 @@ SGWndRuntimeClass g_CIFCASResultSlotRuntimeClass("CIFCASResultSlot", CIFCASResul
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifcasresultslot.txt";
+    const char* const s_szCIFCASResultSlotLayout      = "resinfo\\ifcasresultslot.txt";
     const char* const s_szBarSelect   = "interface\\guild\\gil_bar02_select.ddj";
     const char* const s_szBarDeselect = "interface\\guild\\gil_bar02_deselect.ddj";
 }
@@ -55,15 +55,15 @@ void* CIFCASResultSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7F6420): the dword at record+0x0C (0xEEC854).
-int CIFCASResultSlot::GetClassMetadataValue()
+INT_PTR CIFCASResultSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFCASResultSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFCASResultSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x7F66A0)
 char CIFCASResultSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFCASResultSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pText = m_resource.FindValueByKey(CONTROL_TEXT, true);
     m_pDate = m_resource.FindValueByKey(CONTROL_DATE, true);

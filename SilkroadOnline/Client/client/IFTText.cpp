@@ -8,7 +8,7 @@
 
 #include <string.h>     // strncmp, strcmp
 
-static const char s_szSourceFile[] =
+static const char s_szIFTTextSourceFile[] =
     "D:\\vss-od\\Silkroad\\tools & plugins\\InterfaceTool\\InterfaceToolLib\\IFTVariable.cpp";
 
 // 0x110D62C
@@ -202,10 +202,10 @@ BOOL ReadPreprocessedLine(IFileManager* pFileManager, HANDLE hFile, char* pszLin
 
     case EN_ELSE:
     {
-        if (g_sDefState.empty() && !BSAssertDialog(223, s_szSourceFile, "g_sDefState.size()"))
+        if (g_sDefState.empty() && !BSAssertDialog(223, s_szIFTTextSourceFile, "g_sDefState.size()"))
             __debugbreak();
         SIFTDefState& s = g_sDefState[g_sDefState.size() - 1];
-        if (s.nDirective != EN_IFDEF && !BSAssertDialog(225, s_szSourceFile, "s.d == EN_IFDEF"))
+        if (s.nDirective != EN_IFDEF && !BSAssertDialog(225, s_szIFTTextSourceFile, "s.d == EN_IFDEF"))
             __debugbreak();
         s.nDirective = *pnDirective;
         s.bActive = !s.bActive;
@@ -214,7 +214,7 @@ BOOL ReadPreprocessedLine(IFileManager* pFileManager, HANDLE hFile, char* pszLin
     }
 
     case EN_ENDIF:
-        if (g_sDefState.empty() && !BSAssertDialog(233, s_szSourceFile, "g_sDefState.size()"))
+        if (g_sDefState.empty() && !BSAssertDialog(233, s_szIFTTextSourceFile, "g_sDefState.size()"))
             __debugbreak();
         if (!g_sDefState.empty())
             g_sDefState.pop_back();

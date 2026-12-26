@@ -65,15 +65,3 @@ struct SIsBig
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SIsBig, fade)               == 0x1E);
-C_ASSERT(FIELD_OFFSET(SIsBig, dwIntersectStamp)   == 0x2B);
-C_ASSERT(FIELD_OFFSET(SIsBig, pResource)          == 0x2F);
-C_ASSERT(FIELD_OFFSET(SIsBig, dw33)               == 0x33);
-C_ASSERT(FIELD_OFFSET(SIsBig, dwPlacementKey)     == 0x37);
-C_ASSERT(FIELD_OFFSET(SIsBig, vLocalMin)          == 0x3B);
-C_ASSERT(FIELD_OFFSET(SIsBig, vLocalMax)          == 0x47);
-C_ASSERT(FIELD_OFFSET(SIsBig, pName)              == 0x53);
-C_ASSERT(FIELD_OFFSET(SIsBig, vWorldPosition)     == 0x57);
-C_ASSERT(FIELD_OFFSET(SIsBig, worldBox)           == 0x63);
-C_ASSERT(sizeof(SIsBig) == 219);

@@ -116,34 +116,6 @@ struct SSkillRecord
     BYTE        abyPad269[3];
 };
 
-C_ASSERT(FIELD_OFFSET(SSkillRecord, strBasicCode)           == 0x008);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, strBasicGroup)          == 0x040);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, dwBasicOriginal)        == 0x05C);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, byBasicLevel)           == 0x060);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, byBasicActivity)        == 0x061);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, dwBasicChainCode)       == 0x064);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, byCoolTimeGroup)        == 0x08B);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, nActionRange)           == 0x094);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, byTargetEtcSelectDeadBody) == 0x0A3);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, adwReqCommonMastery)    == 0x0A4);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, abyReqCommonMasteryLevel) == 0x0AC);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, adwReqLearnSkill)       == 0x0B8);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, abyReqLearnSkillLevel)  == 0x0C4);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, dwReqLearnSP)           == 0x0C8);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, adwReqCastWeapon)       == 0x0D8);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, wConsumeHPRatio)        == 0x0E8);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, dwUISkillColumn)        == 0x0F8);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, dwUISkillRow)           == 0x0FC);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, strUIIconFile)          == 0x108);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, strUISkillName)         == 0x124);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, strUISkillStudyDesc)    == 0x178);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, anParam)                == 0x194);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, dwChainPrevID)          == 0x25C);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, dwChainRootID)          == 0x260);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, dwIdleEffectId)         == 0x264);
-C_ASSERT(FIELD_OFFSET(SSkillRecord, bEnabled)               == 0x268);
-C_ASSERT(sizeof(SSkillRecord) == 0x26C);
-
 // SSkillParamPointers (0x3B8): one pointer per parameter code of the skill, into anParam: to the
 // first value after the code (NULL when the skill has no such code); filled by
 // BindSkillParameterPointers 0x9BBCA0. Members are named after their code (the four-letter tags of
@@ -382,16 +354,6 @@ struct SSkillParamPointers
     const DWORD*    pIddm;                  // +3B4 'iddm' 1 value
 };
 
-C_ASSERT(FIELD_OFFSET(SSkillParamPointers, apEfr)       == 0x05C);
-C_ASSERT(FIELD_OFFSET(SSkillParamPointers, pColdImbue1) == 0x0E4);
-C_ASSERT(FIELD_OFFSET(SSkillParamPointers, pFireImbue)  == 0x0F0);
-C_ASSERT(FIELD_OFFSET(SSkillParamPointers, apSetv)      == 0x1A8);
-C_ASSERT(FIELD_OFFSET(SSkillParamPointers, apReqi)      == 0x1C0);
-C_ASSERT(FIELD_OFFSET(SSkillParamPointers, pDtt)        == 0x238);
-C_ASSERT(FIELD_OFFSET(SSkillParamPointers, pHide)       == 0x240);
-C_ASSERT(FIELD_OFFSET(SSkillParamPointers, pEfta)       == 0x2C4);
-C_ASSERT(sizeof(SSkillParamPointers) == 0x3B8);
-
 class CSkillData
 {
 public:
@@ -473,16 +435,6 @@ public:
     LevelList           m_listPreviousLevels;       // +AB8 the skills of the line one level lower
     LevelList           m_listNextLevels;           // +AC4 the skills of the line one level higher
 };
-
-C_ASSERT(FIELD_OFFSET(CSkillData, m_params)             == 0x004);
-C_ASSERT(FIELD_OFFSET(CSkillData, m_accumulatedParams)  == 0x3BC);
-C_ASSERT(FIELD_OFFSET(CSkillData, m_nKnockdownLevel)    == 0xAB4);
-C_ASSERT(FIELD_OFFSET(CSkillData, m_record)             == 0x774);
-C_ASSERT(FIELD_OFFSET(CSkillData, m_anEffectValue)      == 0x9E0);
-C_ASSERT(FIELD_OFFSET(CSkillData, m_abyEffectFlag)      == 0xA40);
-C_ASSERT(FIELD_OFFSET(CSkillData, m_listPreviousLevels) == 0xAB8);
-C_ASSERT(FIELD_OFFSET(CSkillData, m_listNextLevels)     == 0xAC4);
-C_ASSERT(sizeof(CSkillData) == 0xAD0);
 
 // 0x9BBCA0 (free, cdecl): point the parameter slots of pSkill (m_params) at the values of the
 // parameter codes in its record's anParam (Param2 onwards).

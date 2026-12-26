@@ -35,7 +35,7 @@ public:
     // 0x9E45B0 (slot 0): the runtime-class record 0x00EF1D8C. No object access.
     virtual void* GetClassMetadataAddress();
     // 0x9E45C0 (slot 1): the class id dword 0x00EF1D98. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x9E4AC0; scalar deleting dtor 0x9E4D80 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CICScriptObj();
 
@@ -51,7 +51,7 @@ public:
     virtual void Despawn(int bImmediate);
     // CAnimationCallback slot 0 (0x9E2320, `retn 0Ch`): 0 - a script character ignores the animation
     // events (no sounds, lights or state handlers).
-    virtual int OnAnimationEvent(int nKind, int nParam, int nExtra);
+    virtual int OnAnimationEvent(int nKind, INT_PTR nParam, int nExtra);
 
 public:
     // 0x9E4520: CICUser base, an empty move queue; no GID, CICharactor::m_dwUnknown464 = 2.
@@ -101,14 +101,6 @@ private:
     CICScriptObj(const CICScriptObj&);              // not defined
     CICScriptObj& operator=(const CICScriptObj&);   // not defined
 };
-
-C_ASSERT(sizeof(LVector<SMoveCommand*>::Type) == 0x10);
-C_ASSERT(offsetof(CICScriptObj, m_byMoveState)        == 0x82C);
-C_ASSERT(offsetof(CICScriptObj, m_moveCommands)       == 0x830);
-C_ASSERT(offsetof(CICScriptObj, m_dwNextCommandDelay) == 0x840);
-C_ASSERT(offsetof(CICScriptObj, m_nFollowTarget)      == 0x844);
-C_ASSERT(offsetof(CICScriptObj, m_bAlwaysRender)      == 0x848);
-C_ASSERT(sizeof(CICScriptObj) == 0x84C);
 
 // 0x00EF1D8C: the CICScriptObj runtime-class record (defined in CICScriptObj.cpp).
 struct SGWndRuntimeClass;

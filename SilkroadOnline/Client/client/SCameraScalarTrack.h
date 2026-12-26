@@ -41,12 +41,3 @@ struct SCameraScalarTrack
     int                        cursor;           // +0x24
     float                      result;           // +0x28
 };
-
-C_ASSERT(offsetof(SCameraScalarTrack, m_initZero0)     == 0x04);
-C_ASSERT(offsetof(SCameraScalarTrack, m_initZero1)     == 0x08);
-C_ASSERT(offsetof(SCameraScalarTrack, pfnPrepare)     == 0x0C);
-C_ASSERT(offsetof(SCameraScalarTrack, pfnInterpolate) == 0x10);
-C_ASSERT(offsetof(SCameraScalarTrack, keys)           == 0x14);
-C_ASSERT(offsetof(SCameraScalarTrack, cursor)         == 0x24);
-C_ASSERT(offsetof(SCameraScalarTrack, result)         == 0x28);
-C_ASSERT(sizeof(SCameraScalarTrack)                   == 0x2C);

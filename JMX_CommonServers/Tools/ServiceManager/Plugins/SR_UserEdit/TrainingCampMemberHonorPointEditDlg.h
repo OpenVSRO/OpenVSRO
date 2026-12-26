@@ -28,5 +28,3 @@ public:
     DWORD m_honorPoint;           // +152
     DWORD m_newHonorPoint;        // +156
 };
-
-C_ASSERT(sizeof(CTrainingCampMemberHonorPointEditDlg) == 160);

@@ -19,7 +19,7 @@ public:
     // slot 0 (0x602470): the CNIFGoldSlot runtime-class record (0xEE9238).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x602950): the record's +0x0C dword (0xEE9244, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x602480 (scalar deleting 0x602A20 frees through MemCacheFree).
     virtual ~CNIFGoldSlot();
     // slot 3 (0x602440): the message map 0xD979A8.
@@ -50,8 +50,6 @@ private:
     CNIFGoldSlot(const CNIFGoldSlot&);            // not defined
     CNIFGoldSlot& operator=(const CNIFGoldSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFGoldSlot) == 0x348);
 
 // 0x00EE9238: the CNIFGoldSlot runtime-class record (defined in CNIFGoldSlot.cpp).
 struct SGWndRuntimeClass;

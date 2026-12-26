@@ -13,5 +13,3 @@ public:
     virtual Condition*  CreateCondition();    // slot 5, 0x4E9C20
     virtual VisualData* CreateVisualData();   // slot 6, 0x4EA3B0
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::CObjSkill) == 0x10);

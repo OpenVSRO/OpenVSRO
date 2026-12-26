@@ -11,7 +11,7 @@ SGWndRuntimeClass g_CIFWhisperBlockingSlotRuntimeClass("CIFWhisperBlockingSlot",
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifwhisperblockingslot.txt";
+    const char* const s_szCIFWhisperBlockingSlotLayout      = "resinfo\\ifwhisperblockingslot.txt";
     const char* const s_szRowSelected = "interface\\guild\\gil_bar02_select.ddj";
     const char* const s_szRowNormal   = "interface\\guild\\gil_bar02_deselect.ddj";
     const char* const s_szContactIcon = "interface\\guild\\gil_contact_off.ddj";
@@ -55,15 +55,15 @@ void* CIFWhisperBlockingSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x721F70): the dword at record+0x0C (0xEEB5DC).
-int CIFWhisperBlockingSlot::GetClassMetadataValue()
+INT_PTR CIFWhisperBlockingSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFWhisperBlockingSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFWhisperBlockingSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x722070)
 char CIFWhisperBlockingSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFWhisperBlockingSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pIcon = m_resource.FindValueByKey(CONTROL_ICON, true);
     m_pName = m_resource.FindValueByKey(CONTROL_NAME, true);

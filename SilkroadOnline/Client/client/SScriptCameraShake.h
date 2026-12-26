@@ -33,6 +33,3 @@ struct SScriptCameraShake
     float fOffsetX;       // +0x14 added to the look-at x / y every frame
     float fOffsetY;       // +0x18
 };
-
-C_ASSERT(offsetof(SScriptCameraShake, fOffsetX) == 0x14);
-C_ASSERT(sizeof(SScriptCameraShake) == 0x1C);

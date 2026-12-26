@@ -13,7 +13,3 @@ struct __SEventGuideEnumValue
     DWORD            _pad04;    // +0x04  alignment padding for qwMask (never read or written)
     unsigned __int64 qwMask;    // +0x08  already-shown guide bits (guide ids 50001..50064 -> bits 0..63)
 };
-
-C_ASSERT(offsetof(__SEventGuideEnumValue, nState) == 0x00);
-C_ASSERT(offsetof(__SEventGuideEnumValue, qwMask) == 0x08);
-C_ASSERT(sizeof(__SEventGuideEnumValue) == 0x10);

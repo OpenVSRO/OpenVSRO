@@ -34,9 +34,6 @@ struct SQuestRewardParams
     DWORD dwParam3;   // +0C  4th
     DWORD dwParam4;   // +10  5th
 };
-C_ASSERT(sizeof(SQuestRewardParams) == 0x14);
-C_ASSERT(offsetof(SQuestRewardParams, dwParam0) == 0x04);
-C_ASSERT(offsetof(SQuestRewardParams, dwParam4) == 0x10);
 
 // 0x24. One text entry of the item list: a pooled wide string plus two DWORDs. Created by the quest
 // loader (sub_952890, operator new 0x24 + LWString ctor 0x8EC9A0) and owned by the vector below;
@@ -53,9 +50,6 @@ struct SQuestRewardText
     DWORD    dwValue0;   // +1C  loader writes it
     DWORD    dwValue1;   // +20  loader writes it
 };
-C_ASSERT(sizeof(SQuestRewardText) == 0x24);
-C_ASSERT(offsetof(SQuestRewardText, dwValue0) == 0x1C);
-C_ASSERT(offsetof(SQuestRewardText, dwValue1) == 0x20);
 
 // 0x18. Raw CRT heap object (operator new 0x18 / free). Five flag bytes around a pooled vector of
 // owned text entries. bFlag4 is never read from the text (zeroed here; the loader sets it).
@@ -74,10 +68,6 @@ struct SQuestRewardItemList
     BYTE                              bFlag4;      // +14  zeroed, never read from the text
     BYTE                              bFlag5;      // +15  read 1st of the five flags
 };
-C_ASSERT(sizeof(SQuestRewardItemList) == 0x18);
-C_ASSERT(offsetof(SQuestRewardItemList, vecTexts) == 0x04);
-C_ASSERT(offsetof(SQuestRewardItemList, bFlag4) == 0x14);
-C_ASSERT(offsetof(SQuestRewardItemList, bFlag5) == 0x15);
 
 // 0x10. Embedded at CQuestRewardData+4; GetRewardPayload() returns a pointer to it.
 struct SQuestRewardPayload
@@ -87,10 +77,6 @@ struct SQuestRewardPayload
     SQuestRewardParams*   pParams;      // +08  owned, NULL until read (CQuestRewardData this+0xC)
     SQuestRewardItemList* pItemList;    // +0C  owned, NULL until read (CQuestRewardData this+0x10)
 };
-C_ASSERT(sizeof(SQuestRewardPayload) == 0x10);
-C_ASSERT(offsetof(SQuestRewardPayload, bHasReward) == 0x04);
-C_ASSERT(offsetof(SQuestRewardPayload, pParams) == 0x08);
-C_ASSERT(offsetof(SQuestRewardPayload, pItemList) == 0x0C);
 
 class CQuestRewardData
 {
@@ -107,8 +93,3 @@ public:
 public:
     SQuestRewardPayload m_Payload;   // +04
 };
-
-C_ASSERT(sizeof(LWString) == 0x1C);
-C_ASSERT(sizeof(LVector<SQuestRewardText*>::Type) == 0x10);
-C_ASSERT(offsetof(CQuestRewardData, m_Payload) == 0x04);
-C_ASSERT(sizeof(CQuestRewardData) == 0x14);

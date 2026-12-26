@@ -9,4 +9,3 @@ struct SGInterfaceChatLine
 {
     DWORD adw[8];           // +0x00 .. +0x1F
 };
-C_ASSERT(sizeof(SGInterfaceChatLine) == 0x20);

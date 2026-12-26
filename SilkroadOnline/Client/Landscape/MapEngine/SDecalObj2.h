@@ -72,26 +72,3 @@ struct SDecalObj2
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SDecalObj2, pTexture)       == 0x0004);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nFadeIn)        == 0x0008);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nTimeLeft)      == 0x000C);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nLifeTime)      == 0x0010);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, vPosition)      == 0x0014);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fWidth)         == 0x0020);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fHeight)        == 0x0024);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fAngle)         == 0x0028);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, dwColor)        == 0x002C);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, dw0030)         == 0x0030);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, bUVTransform)   == 0x0034);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fUOffset)       == 0x0038);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fVOffset)       == 0x003C);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fUScale)        == 0x0040);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, fVScale)        == 0x0044);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, bFlipU)         == 0x0048);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, bLit)           == 0x004C);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, aVertex)        == 0x0050);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, awIndex)        == 0x1850);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nTriangleCount) == 0x1E50);
-C_ASSERT(FIELD_OFFSET(SDecalObj2, nVertexCount)   == 0x1E54);
-C_ASSERT(sizeof(SDecalObj2) == 7768);

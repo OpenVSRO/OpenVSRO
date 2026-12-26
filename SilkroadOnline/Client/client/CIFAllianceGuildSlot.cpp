@@ -13,7 +13,7 @@ SGWndRuntimeClass g_CIFAllianceGuildSlotRuntimeClass("CIFAllianceGuildSlot",
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifallianceguildslot.txt";
+    const char* const s_szCIFAllianceGuildSlotLayout = "resinfo\\ifallianceguildslot.txt";
     const int         CMD_CLICK  = 0;
 }
 
@@ -56,16 +56,16 @@ void* CIFAllianceGuildSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x70C9A0): the dword at record+0x0C (0xEEB3D4).
-int CIFAllianceGuildSlot::GetClassMetadataValue()
+INT_PTR CIFAllianceGuildSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFAllianceGuildSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFAllianceGuildSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x70CBE0)
 char CIFAllianceGuildSlot::OnCreate(int nParam)
 {
     CIFBarWnd::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFAllianceGuildSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pMark = m_resource.FindValueByKey(CONTROL_MARK, true);
     m_pName = m_resource.FindValueByKey(CONTROL_NAME, true);

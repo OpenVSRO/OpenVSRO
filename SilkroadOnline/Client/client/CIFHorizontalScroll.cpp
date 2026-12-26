@@ -16,7 +16,7 @@ SGWndRuntimeClass g_CIFHorizontalScrollRuntimeClass("CIFHorizontalScroll", CIFHo
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifhorizontalscroll.txt";
+    const char* const s_szCIFHorizontalScrollLayout       = "resinfo\\ifhorizontalscroll.txt";
     const char* const s_szLeftTexture  = "interface\\ifcommon\\HScrollup.ddj";
     const char* const s_szRightTexture = "interface\\ifcommon\\HScrolldown.ddj";
     const char* const s_szThumbTexture = "interface\\ifcommon\\HScrollthumb.ddj";
@@ -68,16 +68,16 @@ void* CIFHorizontalScroll::GetClassMetadataAddress()
 }
 
 // slot 1 (0x658BC0): the dword at record+0x0C (0xEE9914).
-int CIFHorizontalScroll::GetClassMetadataValue()
+INT_PTR CIFHorizontalScroll::GetClassMetadataValue()
 {
-    return (int)g_CIFHorizontalScrollRuntimeClass.pParent;
+    return (INT_PTR)g_CIFHorizontalScrollRuntimeClass.pParent;
 }
 
 // slot 10 (0x658C60)
 char CIFHorizontalScroll::OnCreate(int nParam)
 {
     CIFScrollBar::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFHorizontalScrollLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pLeftButton = static_cast<CIFButton*>(m_resource.FindValueByKey(CONTROL_LEFT, true));
     m_pRightButton = static_cast<CIFButton*>(m_resource.FindValueByKey(CONTROL_RIGHT, true));

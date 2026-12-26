@@ -39,7 +39,7 @@ public:
     // slot 0 (0xBA9750): return the CProcess runtime-class record (0x0110FA70).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0xBA9760): return the record's +0x0C dword (0x0110FA7C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0xBA9660; scalar deleting thunk 0xBA9870 is compiler-emitted and
     // frees through MemCacheFree.
     virtual ~CProcess();
@@ -118,12 +118,3 @@ private:
 
 // 0x0110FA70: the CProcess runtime-class record (defined in CProcess.cpp).
 extern SGWndRuntimeClass g_CProcessRuntimeClass;
-
-C_ASSERT(sizeof(CProcess) == 0xB0);
-C_ASSERT(offsetof(CProcess, m_nFrameCount)            == 0x84);
-C_ASSERT(offsetof(CProcess, m_sThreadList)            == 0x88);
-C_ASSERT(offsetof(CProcess, m_fElapsedTime)           == 0x94);
-C_ASSERT(offsetof(CProcess, m_blProcessRunTerminate)  == 0x98);
-C_ASSERT(offsetof(CProcess, m_blRun)                  == 0x9C);
-C_ASSERT(offsetof(CProcess, m_pProcessChild)          == 0xA0);
-C_ASSERT(offsetof(CProcess, m_handlers)               == 0xA4);

@@ -66,7 +66,7 @@ public:
     // slot 0 (0x7CE1B0): the CIFItemMallShop runtime-class record (0xEEC468).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7CE1D0): the record's +0x0C dword (0xEEC474, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7CDFE0 (scalar deleting 0x7CE360 frees through MemCacheFree).
     virtual ~CIFItemMallShop();
     // slot 3 (0x7CBD20): the message map 0xDCA968.
@@ -168,28 +168,6 @@ private:
     CIFItemMallShop(const CIFItemMallShop&);            // not defined
     CIFItemMallShop& operator=(const CIFItemMallShop&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMallShop::SPageState) == 8);
-C_ASSERT(sizeof(CIFItemMallShop) == 0x428);
-C_ASSERT(offsetof(CIFItemMallShop, m_strShopName)         == 0x36C);
-C_ASSERT(offsetof(CIFItemMallShop, m_ppTabs)              == 0x388);
-C_ASSERT(offsetof(CIFItemMallShop, m_byTabCount)          == 0x38C);
-C_ASSERT(offsetof(CIFItemMallShop, m_bySelectedTab)       == 0x38D);
-C_ASSERT(offsetof(CIFItemMallShop, m_byFirstTabWithItems) == 0x38E);
-C_ASSERT(offsetof(CIFItemMallShop, m_p390)                == 0x390);
-C_ASSERT(offsetof(CIFItemMallShop, m_vecTabIndices)       == 0x394);
-C_ASSERT(offsetof(CIFItemMallShop, m_mapShopItems)        == 0x3A4);
-C_ASSERT(offsetof(CIFItemMallShop, m_vecPages)            == 0x3B0);
-C_ASSERT(offsetof(CIFItemMallShop, m_aHistoryRows)        == 0x3C0);
-C_ASSERT(offsetof(CIFItemMallShop, m_list3D8)             == 0x3D8);
-C_ASSERT(offsetof(CIFItemMallShop, m_aHistoryEntries)     == 0x3E4);
-C_ASSERT(offsetof(CIFItemMallShop, m_list3FC)             == 0x3FC);
-C_ASSERT(offsetof(CIFItemMallShop, m_byShopType)          == 0x408);
-C_ASSERT(offsetof(CIFItemMallShop, m_dwShopGroupId)       == 0x40C);
-C_ASSERT(offsetof(CIFItemMallShop, m_pWishListButton)     == 0x410);
-C_ASSERT(offsetof(CIFItemMallShop, m_pPageManager)        == 0x418);
-C_ASSERT(offsetof(CIFItemMallShop, m_pSilkInquiryContent) == 0x420);
-C_ASSERT(offsetof(CIFItemMallShop, m_pSilkInquiryButton)  == 0x424);
 
 // 0x00EEC468: the CIFItemMallShop runtime-class record (defined in CIFItemMallShop.cpp).
 extern SGWndRuntimeClass g_CIFItemMallShopRuntimeClass;

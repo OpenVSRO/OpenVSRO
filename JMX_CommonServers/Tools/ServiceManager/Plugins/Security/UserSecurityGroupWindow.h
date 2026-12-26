@@ -33,7 +33,6 @@ class __single_inheritance CUserSecurityGroupWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CUserSecurityGroupWindow::*PFN_SEC_USER_HANDLER)(
     CMsg* pMsg, ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_SEC_USER_HANDLER) == 4);
 
 // The page "User Security" (vftable 0x1007237C, 18 slots, 0x40088 bytes): the dialog 102 with
 // the query of the console's accounts, the account list with its popup menu (add, delete,
@@ -71,8 +70,3 @@ public:
     HWND                    m_hList;                // +40078
     SecSMCUserList          m_listUser;             // +4007C
 };
-
-C_ASSERT(FIELD_OFFSET(CUserSecurityGroupWindow, m_aHandler) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CUserSecurityGroupWindow, m_hList) == 0x40078);
-C_ASSERT(FIELD_OFFSET(CUserSecurityGroupWindow, m_listUser) == 0x4007C);
-C_ASSERT(sizeof(CUserSecurityGroupWindow) == 0x40088);

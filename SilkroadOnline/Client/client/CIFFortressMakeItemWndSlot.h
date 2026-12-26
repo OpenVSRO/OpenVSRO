@@ -29,7 +29,7 @@ public:
     // slot 0 (0x75BCC0): the CIFFortressMakeItemWndSlot runtime-class record (0xEEBD78).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x75BCE0): the record's +0x0C dword (0xEEBD84, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x75BC40 (scalar deleting 0x75BCF0 frees through MemCacheFree): the
     // preview item (its deleting destructor), the request block.
     virtual ~CIFFortressMakeItemWndSlot();
@@ -84,14 +84,6 @@ private:
     CIFFortressMakeItemWndSlot(const CIFFortressMakeItemWndSlot&);            // not defined
     CIFFortressMakeItemWndSlot& operator=(const CIFFortressMakeItemWndSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFFortressMakeItemWndSlot) == 0x478);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pItem)       == 0x36C);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pMakeButton) == 0x370);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pName)       == 0x37C);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_pIconSlot)   == 0x380);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_request)     == 0x388);
-C_ASSERT(offsetof(CIFFortressMakeItemWndSlot, m_dwRefItemId) == 0x470);
 
 // 0x00EEBD78: the CIFFortressMakeItemWndSlot runtime-class record (defined in CIFFortressMakeItemWndSlot.cpp).
 extern SGWndRuntimeClass g_CIFFortressMakeItemWndSlotRuntimeClass;

@@ -3,7 +3,7 @@
 #include <winsock2.h>
 #include <windows.h>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <map>
 #include <string>
 #include <vector>
@@ -40,8 +40,6 @@ struct NavBox
     void Extend(const Vector3* pPoint);                                     // 0x9BFC40
 };
 
-C_ASSERT(sizeof(NavBox) == 0x18);
-
 // A circle of a block (0x10): the centre and the square of the radius (only x and z are
 // read).
 struct SDunCircle
@@ -49,8 +47,6 @@ struct SDunCircle
     Vector3 vCenter;        // +00
     float   fRadiusSq;      // +0C
 };
-
-C_ASSERT(sizeof(SDunCircle) == 0x10);
 
 // A block of an instance dungeon (_SDunBlock, 0x134 bytes, CMemPool<"NVM004", _SDunBlock, 1000, 1>
 // 0xD67F00 with 1000 items per pool block; constructor sub_99E080, destructor body sub_9975B0).
@@ -119,14 +115,6 @@ struct _SDunBlock
     std::vector<DWORD>          m_vecLinkedBlock;   // +124 the neighbour blocks (indices)
 };
 
-C_ASSERT(FIELD_OFFSET(_SDunBlock, m_dwFlags) == 0x3C);
-C_ASSERT(FIELD_OFFSET(_SDunBlock, m_Box) == 0x50);
-C_ASSERT(FIELD_OFFSET(_SDunBlock, m_matInvWorld) == 0xA8);
-C_ASSERT(FIELD_OFFSET(_SDunBlock, m_pNMO) == 0xF0);
-C_ASSERT(FIELD_OFFSET(_SDunBlock, m_vecCircle) == 0xF4);
-C_ASSERT(FIELD_OFFSET(_SDunBlock, m_vecLinkedBlock) == 0x124);
-C_ASSERT(sizeof(_SDunBlock) == 0x134);
-
 // 0xD67F00 (static constructor 0x9AC950)
 extern CMemPool<0x4E564D3030340000ui64, _SDunBlock, 1000, 1> g_poolDunBlock;
 
@@ -160,14 +148,9 @@ struct SNavDofHeader
     DWORD   adwValue[8];        // +0C
 };
 
-C_ASSERT(sizeof(SNavDofHeader) == 0x2C);
-
 // sub_99E950 (archive in eax, header in edi): the signature in one 12-byte read, then the
 // DWORDs one by one. Returns the archive.
 CJArchiveFm& operator>>(CJArchiveFm& ar, SNavDofHeader& header);
-
-C_ASSERT(FIELD_OFFSET(SNavDungeonGrid, m_mapCell) == 0x10);
-C_ASSERT(sizeof(SNavDungeonGrid) == 0x38);
 
 // ---------------------------------------------------------------------------------------------
 // The dungeon interface (vftable 0xB43554, 15 pure slots)
@@ -184,7 +167,7 @@ public:
     virtual std::vector<DWORD>* GetBlockList104(size_t nBlock) = 0;             // 3
     virtual std::vector<DWORD>* GetBlockList114(size_t nBlock) = 0;             // 4
     // The neighbours of a block / cell into *pOut.
-    virtual int GetNeighbors(size_t nCell, std::vector<DWORD>* pOut) = 0;       // 5
+    virtual INT_PTR GetNeighbors(size_t nCell, std::vector<DWORD>* pOut) = 0;       // 5
     virtual Vector3* GetBlockPos(size_t nBlock) = 0;                            // 6
     // The position of a block / the centre of a cell (returned through a hidden pointer).
     virtual Vector3 GetCellPos(size_t nCell) = 0;                               // 7
@@ -230,7 +213,7 @@ public:
     virtual int Activate() { return 1; }                                        // 4
     // sub_99A180 (__stdcall, this unused): the three DWORDs +08 of the move context into the
     // 12-byte buffer of nArg; 1.
-    virtual int QueryMove(SNavMoveContext* pCtx, int nArg);                     // 5
+    virtual int QueryMove(SNavMoveContext* pCtx, INT_PTR nArg);                     // 5
 
     // IDungeon slots (CRTNavMeshDungeon::vf00 .. vf14).
     virtual size_t GetBlockCount();                                             // 0x99A1B0
@@ -238,7 +221,7 @@ public:
     virtual std::vector<DWORD>* GetLinkedBlocks(size_t nBlock);                 // 0x99A1D0
     virtual std::vector<DWORD>* GetBlockList104(size_t nBlock);                 // 0x99A200
     virtual std::vector<DWORD>* GetBlockList114(size_t nBlock);                 // 0x99A230
-    virtual int GetNeighbors(size_t nCell, std::vector<DWORD>* pOut);           // 0x99A600
+    virtual INT_PTR GetNeighbors(size_t nCell, std::vector<DWORD>* pOut);           // 0x99A600
     virtual Vector3* GetBlockPos(size_t nBlock);                                // 0x99A260
     virtual Vector3 GetCellPos(size_t nCell);                                   // 0x99A290
     // ReturnConst_0_4 (0x537ED0, shared body): 0.
@@ -316,20 +299,3 @@ public:
     WORD                        m_w8E;              // +8E (client +62)
     NavBox                      m_Box;              // +90 also the grid origin (client +64)
 };
-
-#ifdef SRO_CLIENT
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_Grid) == 0x18);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_vecBlock) == 0x50);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_wDungeonID) == 0x60);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_Box) == 0x64);
-C_ASSERT(sizeof(CRTNavMeshDungeon) == 0x7C);
-#else
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_dwCellCount) == 0x18);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_vecCell) == 0x28);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_mapCell) == 0x38);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_Grid) == 0x44);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_vecBlock) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_wDungeonID) == 0x8C);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshDungeon, m_Box) == 0x90);
-C_ASSERT(sizeof(CRTNavMeshDungeon) == 0xA8);
-#endif

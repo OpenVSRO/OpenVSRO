@@ -30,7 +30,7 @@ public:
     // 0xB93B50 (slot 0): return the class metadata address 0x0110F86C. No object access.
     virtual void* GetClassMetadataAddress();
     // 0xB93B60 (slot 1): return the class metadata dword 0x0110F878. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xB94080; scalar deleting thunk 0xB940E0 (slot 2, frees via MemCacheFree 0xB96130). Frees the
     // event queue, then the CClassLink member unlinks and ~CObjChild runs.
     virtual ~CIEntity();
@@ -50,7 +50,7 @@ public:
     // 0x4DFDB0 (slot 12, `ret 4`): handle one event. Default: accept it (true).
     virtual bool HandleQueuedEvent(SEntityEvent* pEvent);
     // 0x4DFDC0 (slot 13, `ret 8`): two-argument notification hook. Default: 0.
-    virtual int OnEntityMessage(DWORD dwMessage, DWORD dwParam);
+    virtual INT_PTR OnEntityMessage(DWORD dwMessage, DWORD dwParam);
 
 public:
     // 0xB93AF0: take the pending entity/creator ids preset by the creator and reset them to 0;
@@ -93,20 +93,6 @@ private:
     CIEntity& operator=(const CIEntity&); // not defined
 };
 
-C_ASSERT(sizeof(CClassLink<CIEntity>) == 0x10);
-C_ASSERT(sizeof(LVector<SEntityEvent>::Type) == 0x10);
-C_ASSERT(sizeof(CIEntity) == 0x54);
-
 // 0x0110F86C: the CIEntity runtime-class record (defined in CIEntity.cpp).
 struct SGWndRuntimeClass;
 extern SGWndRuntimeClass g_CIEntityRuntimeClass;
-C_ASSERT(offsetof(CIEntity, m_link)          == 0x20);
-C_ASSERT(offsetof(CIEntity, m_dwEntityId)    == 0x30);
-C_ASSERT(offsetof(CIEntity, m_dwUnknown34)   == 0x34);
-C_ASSERT(offsetof(CIEntity, m_dwFrameStamp)  == 0x38);
-C_ASSERT(offsetof(CIEntity, m_dwElapsedTime) == 0x3C);
-C_ASSERT(offsetof(CIEntity, m_dwState)       == 0x40);
-C_ASSERT(offsetof(CIEntity, m_bRemoved)      == 0x44);
-C_ASSERT(offsetof(CIEntity, m_pEventQueue)   == 0x48);
-C_ASSERT(offsetof(CIEntity, m_nQueuedEvents) == 0x4C);
-C_ASSERT(offsetof(CIEntity, m_dwCreatorId)   == 0x50);

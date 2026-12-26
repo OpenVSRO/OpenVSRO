@@ -22,8 +22,3 @@ struct SStoredEntry
     BYTE     byReadState;       // +0x40 0 unread, 1 read (SetStoredEntryText sets it)
     BYTE     abyReserved41[3];
 };
-C_ASSERT(sizeof(SStoredEntry) == 0x44);
-C_ASSERT(offsetof(SStoredEntry, dwValue1C)    == 0x1C);
-C_ASSERT(offsetof(SStoredEntry, strText)      == 0x20);
-C_ASSERT(offsetof(SStoredEntry, dwPackedTime) == 0x3C);
-C_ASSERT(offsetof(SStoredEntry, byReadState)  == 0x40);

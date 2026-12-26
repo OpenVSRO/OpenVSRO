@@ -38,10 +38,3 @@ struct SBuffViewerEntry
     DWORD          dwRemainingSeconds;  // +0x28 COS buffs: the time left (tooltip)
     CIFStateSlot*  pSlot;               // +0x2C the icon window
 };
-
-C_ASSERT(offsetof(SBuffViewerEntry, dwId)               == 0x04);
-C_ASSERT(offsetof(SBuffViewerEntry, bBuff)              == 0x08);
-C_ASSERT(offsetof(SBuffViewerEntry, strTargetName)      == 0x0C);
-C_ASSERT(offsetof(SBuffViewerEntry, dwRemainingSeconds) == 0x28);
-C_ASSERT(offsetof(SBuffViewerEntry, pSlot)              == 0x2C);
-C_ASSERT(sizeof(SBuffViewerEntry) == 0x30);

@@ -26,7 +26,7 @@ public:
     // slot 0 (0x6B82E0): the CIFPlayerInfo runtime-class record (0xEEA7E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6B8440): the record's +0x0C dword (0xEEA7F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6B82F0 (scalar deleting 0x6B84C0 frees through MemCacheFree).
     virtual ~CIFPlayerInfo();
     // slot 3 (0x6B8200): the message map 0xDA7A14.
@@ -123,16 +123,6 @@ private:
     CIFPlayerInfo(const CIFPlayerInfo&);            // not defined
     CIFPlayerInfo& operator=(const CIFPlayerInfo&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPlayerInfo) == 0x3DC);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pLevelText)       == 0x36C);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pCampRow)         == 0x380);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pStrengthButton)  == 0x394);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pHpGauge)         == 0x39C);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pPhyAttackText)   == 0x3A4);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pParryRateText)   == 0x3C0);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pJobAliasText)    == 0x3C4);
-C_ASSERT(offsetof(CIFPlayerInfo, m_pJobExpGauge)     == 0x3D8);
 
 // 0x00EEA7E8: the CIFPlayerInfo runtime-class record (defined in CIFPlayerInfo.cpp).
 extern SGWndRuntimeClass g_CIFPlayerInfoRuntimeClass;

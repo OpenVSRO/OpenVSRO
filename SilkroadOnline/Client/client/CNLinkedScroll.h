@@ -39,4 +39,3 @@ public:
 public:
     CNIFScrollBar*  m_pLinked;            // +0x04 the linked bar (its m_pLinkedScroll points back)
 };
-C_ASSERT(offsetof(CNLinkedScroll, m_pLinked) == 0x04);

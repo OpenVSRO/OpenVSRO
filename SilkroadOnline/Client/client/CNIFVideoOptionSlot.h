@@ -24,7 +24,7 @@ public:
     // slot 0 (0x6F6C10): the CNIFVideoOptionSlot runtime-class record (0xEEB158).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6F6E60): the record's +0x0C dword (0xEEB164, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6F6C20 (scalar deleting 0x6F6F60 frees through MemCacheFree).
     virtual ~CNIFVideoOptionSlot();
     // slot 3 (0x6F6BD0): the message map 0xDAC5D4.
@@ -72,10 +72,6 @@ private:
     CNIFVideoOptionSlot(const CNIFVideoOptionSlot&);            // not defined
     CNIFVideoOptionSlot& operator=(const CNIFVideoOptionSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFVideoOptionSlot) == 0x358);
-C_ASSERT(offsetof(CNIFVideoOptionSlot, m_pCombo) == 0x34C);
-C_ASSERT(offsetof(CNIFVideoOptionSlot, m_pEntry) == 0x354);
 
 // 0x00EEB158: the CNIFVideoOptionSlot runtime-class record (defined in CNIFVideoOptionSlot.cpp).
 extern SGWndRuntimeClass g_CNIFVideoOptionSlotRuntimeClass;

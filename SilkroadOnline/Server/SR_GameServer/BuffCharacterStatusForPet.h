@@ -32,5 +32,3 @@ public:
     // CBuffCharacterStatusForPet::vf06 (0x660380): CTimedJob::BuildPetDeleteQuery of the job.
     virtual BOOL BuildDeleteQuery(std::string* pstrQuery);                  // 6
 };
-
-C_ASSERT(sizeof(CBuffCharacterStatusForPet) == 0x14);

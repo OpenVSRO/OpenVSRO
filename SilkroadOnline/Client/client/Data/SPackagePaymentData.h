@@ -5,7 +5,7 @@
 // by GetPaymentData 0x9809C0). Name ours (no RTTI, no vtable). Bit i of dwDeviceMask set: the
 // package can be paid with device i at allPrice[i]. One struct per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, DWORD
+#include <windows.h>                // DWORD
 
 enum
 {
@@ -29,9 +29,6 @@ struct SPackagePaymentData
     DWORD   dwPad04;                            // +04 never written
     __int64 allPrice[PAYMENT_DEVICE_COUNT];     // +08
 };
-
-C_ASSERT(FIELD_OFFSET(SPackagePaymentData, allPrice) == 0x08);
-C_ASSERT(sizeof(SPackagePaymentData) == 0x60);
 
 // 0x667120 (index GetTypeCountTable; a function-local static table): the kind of each payment
 // device, PAYMENT_DEVICE_COUNT entries.

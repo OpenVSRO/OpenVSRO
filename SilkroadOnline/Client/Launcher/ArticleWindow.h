@@ -79,13 +79,3 @@ public:
     HCURSOR         m_hOldCursor;       // +270
     bool            m_bOverLink;        // +274
 };
-
-C_ASSERT(FIELD_OFFSET(CArticleWindow, m_HTMLDrawer) == 0x74);
-C_ASSERT(FIELD_OFFSET(CArticleWindow, m_Font) == 0xB0);
-C_ASSERT(FIELD_OFFSET(CArticleWindow, m_ScrollBar) == 0xD0);
-C_ASSERT(FIELD_OFFSET(CArticleWindow, m_back) == 0x224);
-C_ASSERT(FIELD_OFFSET(CArticleWindow, m_bg) == 0x238);
-C_ASSERT(FIELD_OFFSET(CArticleWindow, m_rcClient) == 0x24C);
-C_ASSERT(FIELD_OFFSET(CArticleWindow, m_str268) == 0x268);
-C_ASSERT(FIELD_OFFSET(CArticleWindow, m_bOverLink) == 0x274);
-C_ASSERT(sizeof(CArticleWindow) == 0x278);

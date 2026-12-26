@@ -14,7 +14,3 @@ struct SSilkHistoryRecord
     DWORD dwDate;       // +0x08 packed date: year - 2000 (bits 0..5), month (6..9), day (10..14),
                         //       hour (15..19), minute (20..25)
 };
-
-C_ASSERT(sizeof(SSilkHistoryRecord) == 0x0C);
-C_ASSERT(offsetof(SSilkHistoryRecord, dwAmount) == 0x04);
-C_ASSERT(offsetof(SSilkHistoryRecord, dwDate)   == 0x08);

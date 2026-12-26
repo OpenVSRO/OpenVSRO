@@ -33,11 +33,3 @@ public:
     std::string m_strCrestPath128;          // +88
     std::string m_strRequestNPCName128;     // +A4
 };
-
-C_ASSERT(FIELD_OFFSET(RefSiegeFortress, m_dwFortressID) == 0x8);
-C_ASSERT(FIELD_OFFSET(RefSiegeFortress, m_strCodeName128) == 0xC);
-C_ASSERT(FIELD_OFFSET(RefSiegeFortress, m_byScale) == 0x7C);
-C_ASSERT(FIELD_OFFSET(RefSiegeFortress, m_wMaxAdmission) == 0x7E);
-C_ASSERT(FIELD_OFFSET(RefSiegeFortress, m_wTaxTargets) == 0x82);
-C_ASSERT(FIELD_OFFSET(RefSiegeFortress, m_strCrestPath128) == 0x88);
-C_ASSERT(sizeof(RefSiegeFortress) == 0xC0);

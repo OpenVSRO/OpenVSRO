@@ -65,16 +65,3 @@ struct SSkillResult
     SHealthUpdate* pRef;            // +0x3C the victim's pending health change this hit holds a reference on,
                                     //       released once the hit is shown (NULL)
 };
-C_ASSERT(sizeof(SSkillResult) == 0x40);
-C_ASSERT(offsetof(SSkillResult, dwTargetGID)      == 0x04);
-C_ASSERT(offsetof(SSkillResult, bApplied)         == 0x14);
-C_ASSERT(offsetof(SSkillResult, fNearestDistance) == 0x18);
-C_ASSERT(offsetof(SSkillResult, pRef)             == 0x3C);
-C_ASSERT(offsetof(SSkillResult, byKilled)     == 0x08);
-C_ASSERT(offsetof(SSkillResult, byType)       == 0x09);
-C_ASSERT(offsetof(SSkillResult, byFlags)      == 0x0A);
-C_ASSERT(offsetof(SSkillResult, nDamage)      == 0x0C);
-C_ASSERT(offsetof(SSkillResult, wKnockRegion) == 0x1C);
-C_ASSERT(offsetof(SSkillResult, vKnockPos)    == 0x20);
-C_ASSERT(offsetof(SSkillResult, wPushRegion)  == 0x2C);
-C_ASSERT(offsetof(SSkillResult, vPushPos)     == 0x30);

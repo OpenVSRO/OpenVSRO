@@ -37,7 +37,7 @@ public:
     // slot 0 (0x84B240): return the CPSMission runtime-class record (0x00EED874).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x84B250): return the record's +0x0C dword (0x00EED880, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0x84B190; the scalar deleting thunk 0x84B260 is compiler-emitted and
     // frees through MemCacheFree.
     virtual ~CPSMission();
@@ -157,23 +157,6 @@ extern CPSMission* g_pGameProcess;
 extern SObjectDefinition* g_pSubstituteMonsterRecord;
 // 0x0110A7D4: ++ by every loading screen (CIDecoSkill 0xA54180 compares it).
 extern int g_nRegionLoadCount;
-
-C_ASSERT(sizeof(CPSMission) == 0x13C);
-C_ASSERT(offsetof(CPSMission, m_nState)           == 0x0E0);
-C_ASSERT(offsetof(CPSMission, m_bLoading)         == 0x0E4);
-C_ASSERT(offsetof(CPSMission, m_bLoadReady)       == 0x0E5);
-C_ASSERT(offsetof(CPSMission, m_loadingLayout)    == 0x0E8);
-C_ASSERT(offsetof(CPSMission, m_bWaitMyCharData)  == 0x118);
-C_ASSERT(offsetof(CPSMission, m_pNetProcessIn)    == 0x11C);
-C_ASSERT(offsetof(CPSMission, m_pWeather)         == 0x120);
-C_ASSERT(offsetof(CPSMission, m_dwLocalRealTime)  == 0x124);
-C_ASSERT(offsetof(CPSMission, m_wLocalDay)        == 0x128);
-C_ASSERT(offsetof(CPSMission, m_byLocalMinute)    == 0x12B);
-C_ASSERT(offsetof(CPSMission, m_byWeatherType)    == 0x12D);
-C_ASSERT(offsetof(CPSMission, m_byWeatherIntensity) == 0x12E);
-C_ASSERT(offsetof(CPSMission, m_pEnvironments)    == 0x130);
-C_ASSERT(offsetof(CPSMission, m_pNetProcessSecond) == 0x134);
-C_ASSERT(offsetof(CPSMission, m_pNetProcessThird) == 0x138);
 
 // 0x84C700 (cdecl; defined in CPSMission.cpp): the world's render-phase hook CGame::InitializeGame installs
 // (phase 1: the weather + the interface render states; phase 2: the distance indexes to the world).

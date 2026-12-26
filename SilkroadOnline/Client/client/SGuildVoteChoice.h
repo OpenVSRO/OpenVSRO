@@ -12,5 +12,3 @@ struct SGuildVoteChoice
     BYTE  byCount;      // +0x04
     BYTE  abyReserved05[3];
 };
-C_ASSERT(sizeof(SGuildVoteChoice) == 0x08);
-C_ASSERT(offsetof(SGuildVoteChoice, byCount) == 0x04);

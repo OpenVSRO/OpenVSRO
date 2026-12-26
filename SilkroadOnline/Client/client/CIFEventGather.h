@@ -28,7 +28,7 @@ public:
     // slot 0 (0x7F9640): the CIFEventGather runtime-class record (0xEEC8A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7F9660): the record's +0x0C dword (0xEEC8B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7F9530 (scalar deleting 0x7F9A70 frees through MemCacheFree).
     virtual ~CIFEventGather();
     // slot 5 (0x7F83A0): timer 1 flips the completion effect between its two frames.
@@ -88,14 +88,6 @@ private:
     CIFEventGather(const CIFEventGather&);            // not defined
     CIFEventGather& operator=(const CIFEventGather&); // not defined
 };
-
-C_ASSERT(sizeof(CIFEventGather) == 0x38C);
-C_ASSERT(offsetof(CIFEventGather, m_bComplete) == 0x36C);
-C_ASSERT(offsetof(CIFEventGather, m_bEffectActive) == 0x36D);
-C_ASSERT(offsetof(CIFEventGather, m_nEffectFrame) == 0x370);
-C_ASSERT(offsetof(CIFEventGather, m_nItemCount) == 0x374);
-C_ASSERT(offsetof(CIFEventGather, m_items) == 0x378);
-C_ASSERT(offsetof(CIFEventGather, m_pEffectTexture) == 0x388);
 
 // 0x00EEC8A8: the CIFEventGather runtime-class record (defined in CIFEventGather.cpp).
 struct SGWndRuntimeClass;

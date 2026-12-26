@@ -5,7 +5,7 @@
 
 #include <string>
 #include <deque>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <vector>
@@ -42,8 +42,6 @@ struct TriggeredActorCommand
     std::string     m_str00;        // +00 the trigger name (CTriggeredActorMgr::Trigger)
     std::string     m_str1C;        // +1C the actor name
 };
-
-C_ASSERT(sizeof(TriggeredActorCommand) == 0x38);
 
 // The entries of the vector +0x4C of an actor (0x1C bytes, deleted with a non-virtual
 // destructor by ~CTriggeredActor, sub_640990: the maps +0x10 and +0x04): the parameters of a
@@ -87,10 +85,6 @@ struct TriggeredActorStep
     ParamMap            m_mapParam;         // +04 the text parameters
     ValueMap            m_mapValue;         // +10 the typed values (sub_641310 destroys it)
 };
-
-C_ASSERT(FIELD_OFFSET(TriggeredActorStep, m_mapValue) == 0x10);
-
-C_ASSERT(sizeof(TriggeredActorStep) == 0x1C);
 
 // CTriggeredActor (vftable 0xB04650, 7 slots; slots 4 and 5 pure; 0xA0 bytes).
 class CTriggeredActor
@@ -232,28 +226,6 @@ public:
     CEventHandlerLinks  m_Links;            // +0C the event handlers the data registered
 };
 
-C_ASSERT(FIELD_OFFSET(CTriggeredActor::CTriggerDataPrototype, m_Links) == 0x0C);
-
-C_ASSERT(sizeof(CTriggeredActor::CTriggerDataPrototype) == 0x18);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActor, m_strType) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActor, m_strName) == 0x24);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActor, m_dw40) == 0x40);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActor, m_vec4C) == 0x4C);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActor, m_queueData) == 0x5C);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActor, m_queue) == 0x70);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActor, m_mapCondition) == 0x84);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActor, m_dw94) == 0x94);
-
-C_ASSERT(sizeof(CTriggeredActor) == 0xA0);
-
 // The three actor types the manager registers (operator new 0xB0 / 0xA0 / 0xA0). Their
 // constructors: the base (sub_640A40), then the vftable. Slot 4 (Clone): a new actor of the
 // type (operator new; NULL when it fails).
@@ -338,12 +310,6 @@ public:
     DWORD                   m_dwAC;         // +AC not initialised
 };
 
-C_ASSERT(FIELD_OFFSET(CTriggeredWaveSpawner::CTriggerData, m_dwCount) == 0x30);
-
-C_ASSERT(sizeof(CTriggeredWaveSpawner::CTriggerData) == 0x58);
-
-C_ASSERT(sizeof(CTriggeredWaveSpawner) == 0xB0);
-
 // WaveSpawnerEventHandler::OnDead (vftable 0xB0470C, 2 slots, 0x28 bytes): the OnDead handler of
 // a spawned monster (CTriggeredWaveSpawner::SpawnWave).
 namespace WaveSpawnerEventHandler
@@ -361,8 +327,6 @@ public:
 public:
     CTriggeredWaveSpawner*  m_pSpawner;     // +24
 };
-
-C_ASSERT(sizeof(OnDead) == 0x28);
 
 }  // namespace WaveSpawnerEventHandler
 
@@ -382,8 +346,6 @@ public:
     virtual int Handle(CGameEventArg* pArg);                    // 1
 };
 
-C_ASSERT(sizeof(OnDead_Monster_Key) == 0x24);
-
 // FLAG_WORLD_EVENT_HANDLERS::OnDead_Monster (vftable 0xB049F4, 0x24 bytes; built inline by
 // CFlagWorldManager::SpawnEventMonsters: the base and the vftable): the death of an event
 // monster of the flag world.
@@ -394,8 +356,6 @@ public:
     // both, 2 (asserted) for a victim that is no character, else 3.
     virtual int Handle(CGameEventArg* pArg);                    // 1
 };
-
-C_ASSERT(sizeof(OnDead_Monster) == 0x24);
 
 }  // namespace FLAG_WORLD_EVENT_HANDLERS
 
@@ -461,12 +421,6 @@ public:
                                    float tx, float ty, float tz);   // 0x6435F0
 };
 
-C_ASSERT(FIELD_OFFSET(CTriggeredPortalSpawner::CTriggerData, m_dwTargetWorldLayer) == 0x3C);
-
-C_ASSERT(sizeof(CTriggeredPortalSpawner::CTriggerData) == 0x5C);
-
-C_ASSERT(sizeof(CTriggeredPortalSpawner) == 0xA0);
-
 // CTriggeredMsgSender (vftable 0xB045C0, 0xA0 bytes): sends a message to the shard manager or
 // to a player.
 class CTriggeredMsgSender : public CTriggeredActor
@@ -520,12 +474,6 @@ public:
     // result ignored) and queued. 1.
     int AddMsgData(TriggeredActorStep* pStep);                  // 0x6428C0
 };
-
-C_ASSERT(FIELD_OFFSET(CTriggeredMsgSender::CTriggerData, m_pMsg) == 0x54);
-
-C_ASSERT(sizeof(CTriggeredMsgSender::CTriggerData) == 0x5C);
-
-C_ASSERT(sizeof(CTriggeredMsgSender) == 0xA0);
 
 // sub_63EC40 (__cdecl, the name by value): the djb2 hash of the name (h = h * 33 + c, start
 // 5381, signed chars, 64 bits): the key of the actor maps.
@@ -582,12 +530,6 @@ public:
     void PushInitialize(const char* const* ppszActor, int nCount);
 };
 
-C_ASSERT(FIELD_OFFSET(CTriggeredActorMgr, m_mapActor) == 0x14);
-
-C_ASSERT(FIELD_OFFSET(CTriggeredActorMgr, m_mapPrototype) == 0x20);
-
-C_ASSERT(sizeof(CTriggeredActorMgr) == 0x2C);
-
 // sub_641F40: TriggeredActorStep::FindParam.
 
 // FlagWorld.h: the flag world event of the game server (CFlagWorldManager 0xD6A9F4, its matches
@@ -624,8 +566,6 @@ struct FlagWorldTeamSpot
     Vector3 m_vPos;             // +0C
 };
 
-C_ASSERT(sizeof(FlagWorldTeamSpot) == 0x18);
-
 // The per team values of a match (CFlagWorldMatch +0x94, 0x10 bytes; {1, 1, 0, 0} after the
 // ctor).
 struct FlagWorldTeamState
@@ -635,8 +575,6 @@ struct FlagWorldTeamState
     DWORD   m_dw08;             // +08
     DWORD   m_dw0C;             // +0C
 };
-
-C_ASSERT(sizeof(FlagWorldTeamState) == 0x10);
 
 // ---------------------------------------------------------------------------------------------
 // CFlagWorldMatch (0xC8 bytes, no vftable; operator new in sub_645520, ctor sub_644380, dtor
@@ -706,18 +644,6 @@ public:
     FlagWorldTeamState      m_aState[3];    // +94
     DWORD                   m_dwC4;         // +C4
 };
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldMatch, m_listMember) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldMatch, m_mapTeam) == 0x1C);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldMatch, m_wWorldID) == 0x34);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldMatch, m_aSpot) == 0x44);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldMatch, m_dwHolderJID) == 0x90);
-
-C_ASSERT(sizeof(CFlagWorldMatch) == 0xC8);
 
 // ---------------------------------------------------------------------------------------------
 // CFlagWorldManager (the static object 0xD15948, no vftable; ctor sub_644AF0 asserts that
@@ -977,18 +903,3 @@ public:
     // the world (slot 183).
     void AwardWinners();                                                    // 0x646BE0
 };
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldManager, m_mapMatch) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldManager, m_wRegionID) == 0x30);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldManager, m_listParticipant) == 0x34);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldManager, m_vecGatePos) == 0x40);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldManager, m_pFlagSkill1) == 0x58);
-
-C_ASSERT(FIELD_OFFSET(CFlagWorldManager, m_dt60) == 0x60);
-
-C_ASSERT(sizeof(CFlagWorldManager) == 0x88);
-

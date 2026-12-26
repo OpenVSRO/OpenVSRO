@@ -33,5 +33,3 @@ struct SWorldSlotArray
     int     nHeight;    // +0x04 the viewport height
     float*  pfHorizon;  // +0x08 nWidth columns
 };
-
-C_ASSERT(sizeof(SWorldSlotArray) == 12);

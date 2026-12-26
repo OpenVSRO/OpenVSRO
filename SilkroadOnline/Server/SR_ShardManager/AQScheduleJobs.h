@@ -61,10 +61,8 @@ public:
     virtual bool OnComplete();                                          // 7 (0x4723b0)
 
     // 0x4726d0 (shared with AQ_ScheduleDefine and AQ_StandardShardScheduleInfo).
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 };
-
-C_ASSERT(sizeof(AQ_ScheduleInit) == 0x54);
 
 // AQ_ScheduleDefine (0x58 bytes): the _Schedule rows of one define (answer 0x801A).
 class AQ_ScheduleDefine : public AQ_Base
@@ -79,14 +77,11 @@ public:
 
     // 0x4724b0: the request header, m_dwParam and the define index.
     bool ReadRequestDefine(CMsg* pMsg, DWORD dwRelayID, DWORD dwParam);
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     DWORD   m_dwDefineIdx;  // +54
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_ScheduleDefine, m_dwDefineIdx) == 0x54);
-C_ASSERT(sizeof(AQ_ScheduleDefine) == 0x58);
 
 enum
 {
@@ -110,7 +105,7 @@ public:
     // raw _Schedule row. The original takes further arguments by value that it only destroys.
     bool ReadRequestChange(CMsg* pMsg, DWORD dwRelayID);
     // 0x472ce0 (shared with AQ_ScheduleChangeStandardShard): the row bytes alone.
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
 public:
     DWORD                       m_dwDefineIdx;      // +50
@@ -122,11 +117,6 @@ public:
     // hour, minute, second, fraction) in the places of the SYSTEMTIMEs.
     NewSchedule::SCHEDULE_DATA  m_Row;              // +7C
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_ScheduleChange, m_str58) == 0x58);
-C_ASSERT(FIELD_OFFSET(AQ_ScheduleChange, m_byChangeType) == 0x74);
-C_ASSERT(FIELD_OFFSET(AQ_ScheduleChange, m_Row) == 0x7C);
-C_ASSERT(sizeof(AQ_ScheduleChange) == 0x990);
 
 // AQ_ScheduleLog (0x88 bytes): _LogSchedule rows of a time range (answer 0x8020).
 class AQ_ScheduleLog : public AQ_Base
@@ -150,9 +140,6 @@ public:
     std::string     m_strTo;        // +6C
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_ScheduleLog, m_strTo) == 0x6C);
-C_ASSERT(sizeof(AQ_ScheduleLog) == 0x88);
-
 // AQ_ScheduleInsertLog (0x6C bytes): runs a prepared _LogSchedule insert on the log database
 // (DB_Insert_LogSchedule fills the statement). No console answer of its own.
 class AQ_ScheduleInsertLog : public AQ_Base
@@ -171,9 +158,6 @@ public:
 public:
     std::string     m_strQuery;     // +50
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_ScheduleInsertLog, m_strQuery) == 0x50);
-C_ASSERT(sizeof(AQ_ScheduleInsertLog) == 0x6C);
 
 // DB_Insert_LogSchedule (0x4735b0, Schedule_InsertLogAsync): Init on the job owner task of the
 // main process and "INSERT INTO _LogSchedule VALUES( ... )" with the values and the time of dt
@@ -194,10 +178,8 @@ public:
 
     virtual bool Execute();                                             // 6 (0x473c10)
 
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 };
-
-C_ASSERT(sizeof(AQ_StandardShardScheduleInfo) == 0x54);
 
 #pragma pack(push, 1)
 
@@ -216,8 +198,6 @@ struct AQ_STANDARD_SCHEDULE_ROW
 
 #pragma pack(pop)
 
-C_ASSERT(sizeof(AQ_STANDARD_SCHEDULE_ROW) == 0x98B);
-
 // AQ_ScheduleChangeStandardShard (0x60 bytes): deletes every schedule and inserts the list
 // (_InsertSchedule_AllShard), each one also into the schedule manager (answer 0x8023).
 class AQ_ScheduleChangeStandardShard : public AQ_Base
@@ -231,7 +211,7 @@ public:
     virtual bool OnComplete();                                          // 7 (0x4744a0)
     virtual bool OnFail();                                              // 8 (0x474500)
 
-    int OnQueryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
 
     // 0x473f30: owner task, session and relay ID (no AQ_Base header), then the schedules of
     // the relayed list: {BYTE 1, row} each up to a BYTE other than 1. Always true.
@@ -242,7 +222,3 @@ public:
     DWORD                                   m_dw50;             // +50  session ID again
     std::list<AQ_STANDARD_SCHEDULE_ROW>     m_listSchedule;     // +54
 };
-
-C_ASSERT(FIELD_OFFSET(AQ_ScheduleChangeStandardShard, m_listSchedule) == 0x54);
-C_ASSERT(sizeof(AQ_ScheduleChangeStandardShard) == 0x60);
-

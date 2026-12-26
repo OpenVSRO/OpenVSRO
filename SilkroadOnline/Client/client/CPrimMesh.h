@@ -4,7 +4,7 @@
 #include <stddef.h>   // offsetof
 #include <d3dx9math.h> // D3DXVECTOR3 (the segment tests)
 #include "SSegmentHit.h" // the segment tests' result
-#include "CPrim.h"           // base: CPrim : public IPrim (sizeof 0x38, LString m_name, LVector<int> m_elements)
+#include "CPrim.h"           // base: CPrim : public IPrim (sizeof 0x38, LString m_name, LVector<INT_PTR> m_elements)
 #include "GeoSubBlock.h"     // GeoSubBlock (+0x13C), GeoVec3
 #include "MeshBlock.h"       // MeshBlock (+0x204), MeshBlockVertex / MeshBlockSkin
 #include "SkinedNavMesh.h"   // SkinedNavMesh (m_node254), MeshSkinWeights2 (m_vec6b element)
@@ -112,7 +112,7 @@ public:
 
     // vtable slot 1 (0xC1C170) overrides CPrim::OnQueryName: open the .bms named by the argument and
     // load the whole mesh (header, geometry, bones, bounds, navigation), then build the LOD / bounds.
-    virtual int OnQueryName(void* pNamePath, int nContext);
+    virtual int OnQueryName(void* pNamePath, INT_PTR nContext);
 
     // vtable slot 2 (0xC16940) overrides CPrim::ClearElements: release the base children, the resource
     // handle, the LOD / bounds vectors and the pooled nav node (own vectors/strings keep stale data).
@@ -204,43 +204,8 @@ public:
     LVector<unsigned short>::Type m_wideVec[5]; // +0x1A8 five 16-bit LOD index buffers (0x50 total)
     int         m_serializedFlag; // +0x1F8 ctor = 1; written by WriteToArchive, read by ReadFromArchive
     CPrim*      m_pTexture;       // +0x1FC ctor = 0: the texture primitive (cache kind 4) named by m_str3
-    int         m_field200;       // +0x200 ctor = 0 (bound skeleton CPrim*, set by BindSkeleton)
+    INT_PTR         m_field200;       // +0x200 ctor = 0 (bound skeleton CPrim*, set by BindSkeleton)
     MeshBlock   m_meshBlock;      // +0x204 runtime vertex/index/skin buffers
     LVector<Elem24>::Type m_vec24;  // +0x244 per-vertex bounds (stride 24)
     SkinedNavMesh* m_node254;     // +0x254 ctor = 0 (pooled nav sub-mesh)
 };
-
-C_ASSERT(sizeof(CPrimMesh)                      == 0x258);
-C_ASSERT(offsetof(CPrimMesh, m_nMaterialIndex)         == 0x38);
-C_ASSERT(offsetof(CPrimMesh, m_str1)            == 0x44);
-C_ASSERT(offsetof(CPrimMesh, m_str2)            == 0x60);
-C_ASSERT(offsetof(CPrimMesh, m_field7C)         == 0x7C);
-C_ASSERT(offsetof(CPrimMesh, m_vec44)           == 0x80);
-C_ASSERT(offsetof(CPrimMesh, m_vec52)           == 0x90);
-C_ASSERT(offsetof(CPrimMesh, m_vec80)           == 0xA0);
-C_ASSERT(offsetof(CPrimMesh, m_vec6a)           == 0xB0);
-C_ASSERT(offsetof(CPrimMesh, m_vec6b)           == 0xC0);
-C_ASSERT(offsetof(CPrimMesh, m_vec8)            == 0xD0);
-C_ASSERT(offsetof(CPrimMesh, m_vec12)           == 0xE0);
-C_ASSERT(offsetof(CPrimMesh, m_vec4)            == 0xF0);
-C_ASSERT(offsetof(CPrimMesh, m_bOwnWind)        == 0x100);
-C_ASSERT(offsetof(CPrimMesh, m_gravity)         == 0x110);
-C_ASSERT(offsetof(CPrimMesh, m_windChance)      == 0x120);
-C_ASSERT(offsetof(CPrimMesh, m_boundMinX)       == 0x124);
-C_ASSERT(offsetof(CPrimMesh, m_boundMaxX)       == 0x130);
-C_ASSERT(offsetof(CPrimMesh, m_geoSub)          == 0x13C);
-C_ASSERT(offsetof(CPrimMesh, m_vec28)           == 0x178);
-C_ASSERT(offsetof(CPrimMesh, m_str3)            == 0x188);
-C_ASSERT(offsetof(CPrimMesh, m_field1A4)        == 0x1A4);
-C_ASSERT(offsetof(CPrimMesh, m_wideVec)         == 0x1A8);
-C_ASSERT(offsetof(CPrimMesh, m_serializedFlag)  == 0x1F8);
-C_ASSERT(offsetof(CPrimMesh, m_pTexture)         == 0x1FC);
-C_ASSERT(offsetof(CPrimMesh, m_field200)        == 0x200);
-C_ASSERT(offsetof(CPrimMesh, m_meshBlock)       == 0x204);
-C_ASSERT(offsetof(CPrimMesh, m_vec24)           == 0x244);
-C_ASSERT(offsetof(CPrimMesh, m_node254)         == 0x254);
-C_ASSERT(sizeof(CPrimMesh::Elem44) == 44 && sizeof(CPrimMesh::Elem52) == 52);
-C_ASSERT(sizeof(CPrimMesh::Elem80) == 80 && sizeof(CPrimMesh::Elem6)  == 6);
-C_ASSERT(sizeof(CPrimMesh::Elem8)  == 8  && sizeof(CPrimMesh::Elem12) == 12);
-C_ASSERT(sizeof(CPrimMesh::Elem24) == 24);
-C_ASSERT(sizeof(CPrimMesh::PrimMeshHeader) == 0x3C);

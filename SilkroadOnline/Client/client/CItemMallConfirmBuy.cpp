@@ -48,8 +48,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifitemmallconfirmbuy.txt";
-    const char* const s_szSourceFile  = "D:\\vss-od\\Silkroad\\Client\\client\\ItemMallConfirmBuy.cpp";
+    const char* const s_szCItemMallConfirmBuyLayout      = "resinfo\\ifitemmallconfirmbuy.txt";
+    const char* const s_szCItemMallConfirmBuySourceFile  = "D:\\vss-od\\Silkroad\\Client\\client\\ItemMallConfirmBuy.cpp";
     const int         ASSERT_LINE_DEALING = 555;
     const wchar_t* const s_szQuantityFormat = L"%u";       // off_D9B348
     const wchar_t* const s_szStockFormat    = L"%d";       // off_E18B1C
@@ -149,9 +149,9 @@ void* CItemMallConfirmBuy::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7C60A0): the dword at record+0x0C (0xEEC354).
-int CItemMallConfirmBuy::GetClassMetadataValue()
+INT_PTR CItemMallConfirmBuy::GetClassMetadataValue()
 {
-    return (int)g_CItemMallConfirmBuyRuntimeClass.pParent;
+    return (INT_PTR)g_CItemMallConfirmBuyRuntimeClass.pParent;
 }
 
 // slot 3 (0x7C2A00)
@@ -164,7 +164,7 @@ void* CItemMallConfirmBuy::GetSharedDispatchMetadata()
 char CItemMallConfirmBuy::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCItemMallConfirmBuyLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     InitializePurchaseDetails();
     return 1;
@@ -409,7 +409,7 @@ void CItemMallConfirmBuy::OnBuy()
         ItemMall()->TryLockPendingId(wQuantity);
         if ( (int)ItemMall()->m_dwPendingPurchase <= 0 )
         {
-            if ( !BSAssertDialog(ASSERT_LINE_DEALING, s_szSourceFile, "ItemMallDealing[%d] <= 0",
+            if ( !BSAssertDialog(ASSERT_LINE_DEALING, s_szCItemMallConfirmBuySourceFile, "ItemMallDealing[%d] <= 0",
                                  ItemMall()->m_dwPendingPurchase) )
                 __debugbreak();
             return;

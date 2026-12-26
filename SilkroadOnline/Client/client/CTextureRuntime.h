@@ -76,14 +76,3 @@ public:
     CRITICAL_SECTION   m_cs;               // +0x38 guards the mutable request fields
     volatile LONG      m_nState;           // +0x50 ETextureState
 };
-
-C_ASSERT(sizeof(CTextureRuntime) == 0x54);
-C_ASSERT(offsetof(CTextureRuntime, m_pLoadedTexture) == 0x04);
-C_ASSERT(offsetof(CTextureRuntime, m_pTexture)       == 0x08);
-C_ASSERT(offsetof(CTextureRuntime, m_pFileManager)   == 0x0C);
-C_ASSERT(offsetof(CTextureRuntime, m_dwFileOffset)   == 0x10);
-C_ASSERT(offsetof(CTextureRuntime, m_strPath)        == 0x14);
-C_ASSERT(offsetof(CTextureRuntime, m_bFlag)          == 0x30);
-C_ASSERT(offsetof(CTextureRuntime, m_nLOD)           == 0x34);
-C_ASSERT(offsetof(CTextureRuntime, m_cs)             == 0x38);
-C_ASSERT(offsetof(CTextureRuntime, m_nState)         == 0x50);

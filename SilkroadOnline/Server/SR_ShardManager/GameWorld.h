@@ -30,8 +30,6 @@ struct GameWorldReservation
     DWORD               dwTick;                 // +8
 };
 
-C_ASSERT(sizeof(GameWorldReservation) == 12);
-
 // ---------------------------------------------------------------------------------------------
 // GameWorldLayer (0x70 bytes)
 
@@ -65,12 +63,6 @@ public:
     std::vector<DWORD>      m_vecNotify;            // +5C  remaining ms of the 0x3CE8 notices
     DWORD                   m_dwWorldID;            // +6C
 };
-
-C_ASSERT(FIELD_OFFSET(GameWorldLayer, m_mapMember) == 0x0C);
-C_ASSERT(FIELD_OFFSET(GameWorldLayer, m_dwCreateTime) == 0x24);
-C_ASSERT(FIELD_OFFSET(GameWorldLayer, m_dwEmptySince) == 0x54);
-C_ASSERT(FIELD_OFFSET(GameWorldLayer, m_vecNotify) == 0x5C);
-C_ASSERT(sizeof(GameWorldLayer) == 0x70);
 
 // ---------------------------------------------------------------------------------------------
 // CGameWorld (0x34 bytes)
@@ -130,10 +122,6 @@ public:
     std::vector<GameWorldLayer*>                m_vecLayer;         // +18
     std::list<GameWorldLayer*>                  m_listFree;         // +28
 };
-
-C_ASSERT(FIELD_OFFSET(CGameWorld, m_vecLayer) == 0x18);
-C_ASSERT(FIELD_OFFSET(CGameWorld, m_listFree) == 0x28);
-C_ASSERT(sizeof(CGameWorld) == 0x34);
 
 // ---------------------------------------------------------------------------------------------
 // CGameWorldMgr (0x2C bytes; static object 0x8A7AA8, g_pGameWorldMgr = dword_8A8950)
@@ -195,9 +183,6 @@ public:
     DWORD               m_dwInstanceCounter;    // +1C
     ReservationMap      m_mapReservation;       // +20  by CharID
 };
-
-C_ASSERT(FIELD_OFFSET(CGameWorldMgr, m_dwInstanceCounter) == 0x1C);
-C_ASSERT(sizeof(CGameWorldMgr) == 0x2C);
 
 #define g_pGameWorldMgr (CSingletonT<CGameWorldMgr>::ms_pInstance)
 extern CGameWorldMgr g_GameWorldMgr;

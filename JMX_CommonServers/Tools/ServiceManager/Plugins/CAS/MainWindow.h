@@ -30,7 +30,6 @@ class __single_inheritance CMainWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CMainWindow::*PFN_CAS_MSG_HANDLER)(CMsg* pMsg,
                                                  ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_CAS_MSG_HANDLER) == 4);
 
 // The plugin's tab page (vftable 0x1007F0A0, 2 slots, 0x403F4 bytes): a window "CAS" holding a
 // tab window with the pages "CAS Process", "Direct GM Call", "Search Previous", "GMCall Search"
@@ -80,13 +79,3 @@ public:
     CStatisticsWindow       m_Statistics;           // +402D4
     CGMCallSearchWindow     m_GMCallSearch;         // +4035C
 };
-
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_aHandler) == 0x70);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_strUserID) == 0x4006C);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_TabWindow) == 0x40088);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_Process) == 0x40118);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_Search) == 0x401B4);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_DirectGMCall) == 0x40250);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_Statistics) == 0x402D4);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_GMCallSearch) == 0x4035C);
-C_ASSERT(sizeof(CMainWindow) == 0x403F4);

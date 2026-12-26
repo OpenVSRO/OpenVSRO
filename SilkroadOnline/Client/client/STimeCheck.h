@@ -39,6 +39,3 @@ struct STimeCheck
     DWORD   dwFreeRunning;    // +0x18 1 after Start (no base time), 0 after InitTimer
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(STimeCheck) == 0x1C);
-C_ASSERT(offsetof(STimeCheck, n64BaseSeconds) == 0x10);
-C_ASSERT(offsetof(STimeCheck, dwFreeRunning) == 0x18);

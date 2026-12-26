@@ -6,7 +6,7 @@
 #include <string>
 #include <list>
 #include <map>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "GFXFileManager/FileManager.h"
 #include "CBlowFish.h"
@@ -286,29 +286,5 @@ public:
     PFN_WRITE_OBJ                                       m_pfnWriteObj;      // +5927
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_blowFish) == 4);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_hFile) == 4176);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_bWritable) == 4180);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_header) == 4182);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_bLocked) == 4438);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_openFiles) == 4439);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_nNextFileId) == 4479);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_lockCache) == 4483);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_freeMap) == 4523);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_cache) == 4535);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_qwCurDirPos) == 4595);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_qwIoPos) == 4603);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_qwFileSize) == 4611);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_pInfo) == 4619);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_bFreeMapDirty) == 4623);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_dwFreeMapTick) == 4627);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_abCopyBuf) == 4631);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_pfnCallback) == 5655);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_hWnd) == 5659);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_szRootDir) == 5663);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_pfnReadObj) == 5923);
-C_ASSERT(FIELD_OFFSET(CPFileManager, m_pfnWriteObj) == 5927);
-C_ASSERT(sizeof(CPFileManager) == 0x172B);
 
 #include "CAutoSavePath.h"

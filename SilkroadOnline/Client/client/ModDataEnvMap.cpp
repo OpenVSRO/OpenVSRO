@@ -1,8 +1,6 @@
 #include "ModDataEnvMap.h"
 #include "GFXFileManager/JArchiveFm.h"   // CJArchiveFm (the archive the SModDataArchive view aliases)
 
-static inline CJArchiveFm* AsArchive(SModDataArchive* ar) { return reinterpret_cast<CJArchiveFm*>(ar); }
-
 // 0xC03BD0: empty body - no members to free, the base vptr reset is compiler-emitted.
 ModDataEnvMap::~ModDataEnvMap()
 {

@@ -48,7 +48,7 @@ namespace
         float x, y, z;
         float u, v;
     };
-    C_ASSERT(sizeof(SCloudVertex) == 20);
+    static_assert(sizeof(SCloudVertex) == 20, "the vertex format");
 
     // The cloud plane: 5 x 5 vertices 2000000 apart at height 20000, texture coordinates -32 .. 32.
     const float kCloudSpacing   = 2000000.0f;

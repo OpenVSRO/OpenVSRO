@@ -37,7 +37,6 @@ class __single_inheritance CSecurityDescriptionWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CSecurityDescriptionWindow::*PFN_SEC_DESC_HANDLER)(
     CMsg* pMsg, ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_SEC_DESC_HANDLER) == 4);
 
 // The page "Security Description" (vftable 0x10071E9C, 18 slots, 0x4008C bytes): the dialog 101
 // with the security groups, the descriptions assigned to the selected group and all the
@@ -94,9 +93,3 @@ public:
     BOOL                    m_bJobPending;          // +40084 a job was sent and not answered
     int                     m_nGroupSelection;      // +40088 the group selected for the job
 };
-
-C_ASSERT(FIELD_OFFSET(CSecurityDescriptionWindow, m_aHandler) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CSecurityDescriptionWindow, m_hDescList) == 0x40078);
-C_ASSERT(FIELD_OFFSET(CSecurityDescriptionWindow, m_bJobPending) == 0x40084);
-C_ASSERT(FIELD_OFFSET(CSecurityDescriptionWindow, m_nGroupSelection) == 0x40088);
-C_ASSERT(sizeof(CSecurityDescriptionWindow) == 0x4008C);

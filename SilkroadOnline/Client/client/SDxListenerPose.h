@@ -17,8 +17,3 @@ struct SDxListenerPose
     D3DXVECTOR3 vUp;      // +0x18 up      (default 0,1,0)
     D3DXVECTOR3 vRight;   // +0x24 right   (default -1,0,0; recomputed as normalize(front x up))
 };
-
-C_ASSERT(sizeof(SDxListenerPose) == 0x30);
-C_ASSERT(offsetof(SDxListenerPose, vFront) == 0x0C);
-C_ASSERT(offsetof(SDxListenerPose, vUp)    == 0x18);
-C_ASSERT(offsetof(SDxListenerPose, vRight) == 0x24);

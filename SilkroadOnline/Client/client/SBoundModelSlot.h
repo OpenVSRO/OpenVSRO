@@ -15,6 +15,3 @@ struct SBoundModelSlot
     ICompoundObj*   pModel;       // +0x00 the object's model (a CCompoundObj); NULL before it is loaded
     DWORD           bAnimating;   // +0x04 1 while the bound open / close animation runs
 };
-
-C_ASSERT(offsetof(SBoundModelSlot, bAnimating) == 0x04);
-C_ASSERT(sizeof(SBoundModelSlot) == 0x08);

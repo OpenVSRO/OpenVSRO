@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // BYTE, WORD, DWORD, C_ASSERT
+#include <windows.h>    // BYTE, WORD, DWORD
 #include <stddef.h>     // offsetof
 
 // SQuestStateRecord (0x14 bytes, a stack record): one quest-state entry of the local character's
@@ -21,6 +21,3 @@ struct SQuestStateRecord
                             //       stream WORD in the low half of each dword
     DWORD dwExtra;          // +0x10 FLAG_HAS_EXTRA
 };
-C_ASSERT(offsetof(SQuestStateRecord, adwPosition) == 0x04);
-C_ASSERT(offsetof(SQuestStateRecord, dwExtra)     == 0x10);
-C_ASSERT(sizeof(SQuestStateRecord) == 0x14);

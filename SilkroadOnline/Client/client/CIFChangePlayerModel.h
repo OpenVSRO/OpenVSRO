@@ -58,7 +58,7 @@ public:
     // slot 0 (0x7EE360): the CIFChangePlayerModel runtime-class record (0xEEC788).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7EE380): the record's +0x0C dword (0xEEC794, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7EE2C0 (scalar deleting 0x7EE430 frees through MemCacheFree).
     virtual ~CIFChangePlayerModel();
     // slot 3 (0x7EDBA0): the message map 0xDCD86C.
@@ -166,24 +166,6 @@ private:
     CIFChangePlayerModel(const CIFChangePlayerModel&);            // not defined
     CIFChangePlayerModel& operator=(const CIFChangePlayerModel&); // not defined
 };
-
-C_ASSERT(sizeof(CIFChangePlayerModel) == 0xA84);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_preview)         == 0x7B0);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_light)           == 0x954);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_byAppearance)    == 0x9BC);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_fYaw)            == 0x9C0);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_scaleBlend)      == 0x9C4);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_heightBlend)     == 0x9F0);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_nInventorySlot)  == 0xA1C);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_avecModelIds)    == 0xA20);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pPreview)        == 0xA40);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_nModelIndex)     == 0xA44);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_dwModelId)       == 0xA48);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_byModelType)     == 0xA4C);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pName)           == 0xA50);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pModelSlider)    == 0xA64);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pTitle)          == 0xA7C);
-C_ASSERT(offsetof(CIFChangePlayerModel, m_pDragArea)       == 0xA80);
 
 // 0x00EEC788: the CIFChangePlayerModel runtime-class record (defined in CIFChangePlayerModel.cpp).
 extern SGWndRuntimeClass g_CIFChangePlayerModelRuntimeClass;

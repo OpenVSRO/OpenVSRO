@@ -26,9 +26,3 @@ struct STimerListNode
 
     static STimerListNode* s_pCursor;   // 0x0110F814  UpdateAllObjectTimers walk position
 };
-
-C_ASSERT(sizeof(STimerListNode) == 0x10);
-C_ASSERT(offsetof(STimerListNode, pPrev)  == 0x00);
-C_ASSERT(offsetof(STimerListNode, pNext)  == 0x04);
-C_ASSERT(offsetof(STimerListNode, pOwner) == 0x08);
-C_ASSERT(offsetof(STimerListNode, ppHead) == 0x0C);

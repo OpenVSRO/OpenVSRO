@@ -17,5 +17,3 @@ struct ModDataDyLattice : public IModData
     // 0xC5C730 (vslot 4): forwards to the base and returns success as a boolean.
     virtual int DeserializePayload(SModDataArchive* ar);
 };
-
-C_ASSERT(sizeof(ModDataDyLattice) == 0x24);

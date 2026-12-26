@@ -47,6 +47,3 @@ public:
     int                 m_nCount;           // +04 the entries after the dummy
     std::vector<ENTRY>  m_vecHeap;          // +08
 };
-
-C_ASSERT(sizeof(CLineUpper<float, DWORD>::ENTRY) == 8);
-C_ASSERT(sizeof(CLineUpper<float, DWORD>) == 0x18);

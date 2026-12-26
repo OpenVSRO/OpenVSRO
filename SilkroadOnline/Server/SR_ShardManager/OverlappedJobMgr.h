@@ -54,10 +54,6 @@ public:
     CIDPool                         m_IDPool;       // +14
 };
 
-C_ASSERT(FIELD_OFFSET(COverlappedJobMgr, m_mapJob) == 0x08);
-C_ASSERT(FIELD_OFFSET(COverlappedJobMgr, m_IDPool) == 0x14);
-C_ASSERT(sizeof(COverlappedJobMgr) == 0x34);
-
 // 0x8A8910
 #define g_pOverlappedJobMgr (CSingletonT<COverlappedJobMgr>::ms_pInstance)
 

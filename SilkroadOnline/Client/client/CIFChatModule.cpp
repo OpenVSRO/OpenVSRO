@@ -31,7 +31,7 @@ class CStringCheck;
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifchatmodule.txt";
+    const char* const s_szCIFChatModuleLayout = "resinfo\\ifchatmodule.txt";
 
     const UINT  CHAR_ENTER   = 13;
     const UINT  CHAR_ESCAPE  = 27;
@@ -47,7 +47,7 @@ namespace
     // The chat lines and the participants share the text-box set-up of OnCreate.
     void SetUpTextBox(CIFTextBox* pBox, CIFWnd* pOwner, int nMaxVisibleRows, BYTE bBottomAlign)
     {
-        pBox->m_dw1EC = reinterpret_cast<DWORD>(pOwner);   // the box's owner window
+        pBox->m_dw1EC = reinterpret_cast<DWORD_PTR>(pOwner);   // the box's owner window
         pBox->SetVisible(1);
         pBox->SetRowHeight(LIST_ROW_HEIGHT);
         pBox->m_nMaxItems = CHAT_MAX_LINES;
@@ -100,9 +100,9 @@ void* CIFChatModule::GetClassMetadataAddress()
 }
 
 // slot 1 (0x65AE10): the dword at record+0x0C (0xEE9994).
-int CIFChatModule::GetClassMetadataValue()
+INT_PTR CIFChatModule::GetClassMetadataValue()
 {
-    return (int)g_CIFChatModuleRuntimeClass.pParent;
+    return (INT_PTR)g_CIFChatModuleRuntimeClass.pParent;
 }
 
 // slot 3 (0x65AC40)
@@ -115,7 +115,7 @@ void* CIFChatModule::GetSharedDispatchMetadata()
 char CIFChatModule::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFChatModuleLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     CIFTextBox* pChat = static_cast<CIFTextBox*>(m_resource.FindValueByKey(CONTROL_CHAT, true));

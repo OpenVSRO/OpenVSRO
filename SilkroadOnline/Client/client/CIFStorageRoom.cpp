@@ -36,8 +36,8 @@ extern DWORD GetGoldAmountColor(__int64 n64Gold);
 
 namespace
 {
-    const char* const s_szLayout       = "resinfo\\ifstorageroom.txt";
-    const char* const s_szSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\IFStorageRoom.cpp";
+    const char* const s_szCIFStorageRoomLayout       = "resinfo\\ifstorageroom.txt";
+    const char* const s_szCIFStorageRoomSourceFile   = "D:\\vss-od\\Silkroad\\Client\\client\\IFStorageRoom.cpp";
     const char* const s_szBlockedSlot  = "interface\\pet\\pt_block.ddj";
 
     const DWORD COLOR_SYSTEM_MSG = 0xFFDBC99B;   // CGInterface::ShowSystemMessage
@@ -127,9 +127,9 @@ void* CIFStorageRoom::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6CC6B0): the dword at record+0x0C (0xEEAD7C).
-int CIFStorageRoom::GetClassMetadataValue()
+INT_PTR CIFStorageRoom::GetClassMetadataValue()
 {
-    return (int)g_CIFStorageRoomRuntimeClass.pParent;
+    return (INT_PTR)g_CIFStorageRoomRuntimeClass.pParent;
 }
 
 // slot 3 (0x6CC000)
@@ -142,7 +142,7 @@ void* CIFStorageRoom::GetSharedDispatchMetadata()
 char CIFStorageRoom::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFStorageRoomLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pTabSpin    = static_cast<CIFSpinButtonCtrl*>(m_resource.FindValueByKey(CONTROL_TAB_SPIN, true));
     m_pGoldText   = static_cast<CIFStatic*>(m_resource.FindValueByKey(CONTROL_GOLD_TEXT, true));
@@ -176,7 +176,7 @@ int CIFStorageRoom::DispatchEnabledPhases()
 }
 
 // slot 25 (0x6CC6E0)
-char CIFStorageRoom::OnDragBegin(int nParam)
+char CIFStorageRoom::OnDragBegin(INT_PTR nParam)
 {
     CIFSlotWithHelp* pSlot = reinterpret_cast<CIFSlotWithHelp*>(nParam);
     if ( !pSlot )
@@ -195,7 +195,7 @@ char CIFStorageRoom::OnDragBegin(int nParam)
 }
 
 // slot 28 (0x6CD350)
-char CIFStorageRoom::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
+char CIFStorageRoom::DefaultReject(CGWnd* pSource, INT_PTR arg2, int /*nDepth*/)
 {
     CIFSlotWithHelp* pTarget = reinterpret_cast<CIFSlotWithHelp*>(arg2);
     if ( !pTarget )
@@ -353,7 +353,7 @@ char CIFStorageRoom::SetSlotCount(BYTE bySlotCount)
         return 1;
     m_nSlotCount = nOldCount;
     if ( nOldCount > bySlotCount
-         && !BSAssertDialog(549, s_szSourceFile, "StorageRoomSlotNum Dec(before:%d, after:%d)!!", nOldCount,
+         && !BSAssertDialog(549, s_szCIFStorageRoomSourceFile, "StorageRoomSlotNum Dec(before:%d, after:%d)!!", nOldCount,
                             bySlotCount) )
         __debugbreak();
     OnDragBegin(0);   // the original calls its own slot 25 with no slot (it returns at once)

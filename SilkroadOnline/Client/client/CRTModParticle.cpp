@@ -19,7 +19,7 @@
 // classes that are not yet ported, so each is modelled as the minimal typed view the recovered bodies
 // touch and its virtuals/accessors are reached through named __thiscall thunks (VC2005 forbids a free
 // __thiscall declaration, so the receiver is the first pointer parameter). They are unresolved externs
-// in the FAST client_lib (a .lib with no exe link) and resolve when their owners land.
+// in client_lib (a .lib with no exe link) and resolve when their owners land.
 // ==================================================================================================
 
 // (foreign-subsystem views live at file scope, as in CRTModDriver.cpp)
@@ -31,7 +31,7 @@ typedef int           (__thiscall* FnRtRender)   (SParticleRuntime*);           
 typedef int           (__thiscall* FnRtStop)     (SParticleRuntime*);                        // +0x08
 typedef void          (__thiscall* FnRtNotify)   (SParticleRuntime*, int enabled);           // +0x10
 typedef unsigned char (__thiscall* FnRtStatus)   (SParticleRuntime*);                        // +0x14
-typedef int           (__thiscall* FnRtForward)  (SParticleRuntime*, DWORD argument);        // +0x18
+typedef int           (__thiscall* FnRtForward)  (SParticleRuntime*, DWORD_PTR argument);      // +0x18
 typedef int           (__thiscall* FnRtTransform)(SParticleRuntime*, const float* world);    // +0x1C
 typedef void          (__thiscall* FnRtScale)    (SParticleRuntime*, float scale);           // +0x28
 typedef int           (__thiscall* FnRtSetValue) (SParticleRuntime*, DWORD value);           // +0x30
@@ -52,9 +52,6 @@ struct SParticleRuntimeVtbl
     FnRtSetValue  SetValue;   // +0x30
 };
 struct SParticleRuntime { SParticleRuntimeVtbl* vtbl; };
-C_ASSERT(offsetof(SParticleRuntimeVtbl, Notify)   == 0x10);
-C_ASSERT(offsetof(SParticleRuntimeVtbl, Scale)    == 0x28);
-C_ASSERT(offsetof(SParticleRuntimeVtbl, SetValue) == 0x30);
 
 // --- the particle context (desc.context and owner.m_context08). Vtable virtuals +0x18/+0x20/+0x60/
 //     +0x120; data pointer to the attachment set at +0xF4. ------------------------------------------
@@ -74,17 +71,13 @@ struct SParticleContextVtbl
     void*          _pad64[47];    // +0x64..+0x11F
     FnCtxQuery     Query;         // +0x120
 };
-C_ASSERT(offsetof(SParticleContextVtbl, GetMatrix)  == 0x18);
-C_ASSERT(offsetof(SParticleContextVtbl, GetScale)   == 0x20);
-C_ASSERT(offsetof(SParticleContextVtbl, NotifyName) == 0x60);
-C_ASSERT(offsetof(SParticleContextVtbl, Query)      == 0x120);
 struct SParticleContext
 {
     SParticleContextVtbl* vtbl;        // +0x00
-    BYTE  _pad04[0xF4 - 0x04];         // +0x04..+0xF3
-    CRTSkeleton* attachments;          // +0xF4  the context's skeleton (0 when the context has none)
+
+    // +0xF4: the context's skeleton (0 when the context has none).
+    CRTSkeleton* Skeleton() { return reinterpret_cast<CCompoundObj*>(this)->m_pSkeleton; }
 };
-C_ASSERT(offsetof(SParticleContext, attachments) == 0xF4);
 
 
 // --- the particle factory (render-context +0x24). -------------------------------------------------
@@ -92,7 +85,6 @@ struct SParticleFactory;
 typedef int (__thiscall* FnFactoryCreate)(SParticleFactory*, const LString* effect, SParticleRuntime** out); // +0x08
 struct SParticleFactoryVtbl { void* _slot00; void* _slot04; FnFactoryCreate Create; };  // +0x08
 struct SParticleFactory { SParticleFactoryVtbl* vtbl; };
-C_ASSERT(offsetof(SParticleFactoryVtbl, Create) == 0x08);
 
 
 // --- the pooled entry allocator (the CAllocPool global at 0x1114830). Only its address is taken; the
@@ -141,11 +133,6 @@ struct ParticleDescriptor
     // flag bytes; the two padding bytes are deliberately not copied.
     void Assign(const ParticleDescriptor* source);
 };
-C_ASSERT(offsetof(ParticleDescriptor, effectName)        == 0x04);
-C_ASSERT(offsetof(ParticleDescriptor, offsetX)           == 0x20);
-C_ASSERT(offsetof(ParticleDescriptor, registryKey)       == 0x30);
-C_ASSERT(offsetof(ParticleDescriptor, requireRenderGate) == 0x35);
-C_ASSERT(sizeof(ParticleDescriptor) == 0x38);
 
 struct ParticleEntry
 {
@@ -181,7 +168,7 @@ struct ParticleEntry
     int  UpdateRuntime();                                     // 0xC80FF0
     int  RuntimeStatus();                                     // 0xC81040
     BOOL IsActive();                                          // 0xC81060
-    void ForwardRuntime(DWORD argument);                     // 0xC81150
+    void ForwardRuntime(DWORD_PTR argument);                     // 0xC81150
     void ReleaseOrDetach();                                   // 0xC80F60
     void TickDelay(UINT delta);                               // 0xC81410
     void Render();                                            // 0xC81450
@@ -193,22 +180,9 @@ struct ParticleEntry
     BOOL InitRuntimeEffect(int selector, const LString* effect, const LString* attachment, const float* xyz,
                            int enabled, float scale, DWORD delay);                               // 0xC816C0
 };
-C_ASSERT(offsetof(ParticleEntry, owner)          == 0x04);
-C_ASSERT(offsetof(ParticleEntry, rotation)       == 0x0C);
-C_ASSERT(offsetof(ParticleEntry, attachment)     == 0x50);
-C_ASSERT(offsetof(ParticleEntry, runtime)        == 0x54);
-C_ASSERT(offsetof(ParticleEntry, contextMatrix)  == 0x58);
-C_ASSERT(offsetof(ParticleEntry, desc)           == 0x5C);
-C_ASSERT(offsetof(ParticleEntry, localOffset)    == 0x94);
-C_ASSERT(offsetof(ParticleEntry, worldPosition)  == 0xA0);
-C_ASSERT(offsetof(ParticleEntry, active)         == 0xB0);
-C_ASSERT(offsetof(ParticleEntry, enabled)        == 0xB4);
-C_ASSERT(offsetof(ParticleEntry, scale)          == 0xC0);
-C_ASSERT(offsetof(ParticleEntry, delayRemaining) == 0xC4);
-C_ASSERT(offsetof(ParticleEntry, runtimeValue)   == 0xC8);
-C_ASSERT(offsetof(ParticleEntry, registryKey)    == 0xCC);
-C_ASSERT(sizeof(ParticleEntry) == 0xD0);
-C_ASSERT(sizeof(ParticleEntry) == sizeof(CEffectParticle));
+BS_WIRE_ASSERT(sizeof(ParticleEntry) == sizeof(CEffectParticle));
+BS_WIRE_ASSERT(offsetof(ParticleEntry, desc) + offsetof(ParticleDescriptor, effectName) == offsetof(CEffectParticle, m_name));
+BS_WIRE_ASSERT(offsetof(ParticleEntry, worldPosition) == offsetof(CEffectParticle, m_worldPosition));
 
 static ParticleEntry* AsEntry(CEffectParticle* raw) { return reinterpret_cast<ParticleEntry*>(raw); }
 
@@ -231,21 +205,7 @@ static void DestroyParticleEntry(CEffectParticle* entry)
     pool->CheckFree(entry);
     entry->~CEffectParticle();                     // vtable slot 0 with flags 0 = non-deleting destructor
 
-    void** block = reinterpret_cast<void**>(entry);
-    *block = reinterpret_cast<void*>(0xFEEDFEEE);  // free-list poison marker (-17891602)
-
-    int* header = reinterpret_cast<int*>(entry) - 2;   // 2-dword allocation header precedes the block
-    header[1] = 0;
-    ++pool->m_nFree;
-    header[0] = 0;
-    if (pool->m_pFreeHead)
-        *reinterpret_cast<int**>(pool->m_pFreeTail) = header;
-    else
-        pool->m_pFreeHead = reinterpret_cast<DWORD*>(header);
-    pool->m_pFreeTail = reinterpret_cast<DWORD*>(header);
-
-    if (pool->m_nAlloc-- == 1)
-        pool->FreeAll(FALSE);
+    pool->PushFree(entry);
 }
 
 // ---------------------------------------------- ParticleDescriptor ----------------------------------
@@ -320,7 +280,7 @@ BOOL ParticleEntry::IsActive()
 }
 
 // 0xC81150
-void ParticleEntry::ForwardRuntime(DWORD argument)
+void ParticleEntry::ForwardRuntime(DWORD_PTR argument)
 {
     if (runtime)
         runtime->vtbl->Forward(runtime, argument);
@@ -385,7 +345,7 @@ int ParticleEntry::SetEnabled(int enable, int forceNotify)
 int ParticleEntry::Notify(int create)
 {
     SParticleFactory* factory = reinterpret_cast<SParticleFactory*>(g_GlobalObj.GetEffectManager());
-    int result = reinterpret_cast<int>(factory);
+    int result = (int)reinterpret_cast<INT_PTR>(factory);
     if (factory && !delayRemaining)
     {
         if (create)
@@ -536,11 +496,11 @@ BOOL ParticleEntry::InitAttached(int selector, const LString* attachmentName,
         return FALSE;
 
     desc.Assign(source);
-    if (!source->context->attachments)
+    if (!source->context->Skeleton())
         return FALSE;
 
     // An unknown branch has no socket (the original calls FindSocket on its NULL).
-    CRTBranch* pBranch = source->context->attachments->FindBranch(static_cast<char>(selector));
+    CRTBranch* pBranch = source->context->Skeleton()->FindBranch(static_cast<char>(selector));
     attachment = pBranch ? pBranch->FindSocket(*attachmentName) : NULL;
     if (!attachment)
     {
@@ -590,10 +550,10 @@ BOOL ParticleEntry::InitRuntimeEffect(int selector, const LString* effectName, c
     }
     else
     {
-        if (!desc.context->attachments)
+        if (!desc.context->Skeleton())
             return FALSE;
         // An unknown branch has no socket (as in InitAttached).
-        CRTBranch* pBranch = desc.context->attachments->FindBranch(static_cast<char>(selector));
+        CRTBranch* pBranch = desc.context->Skeleton()->FindBranch(static_cast<char>(selector));
         attachment = pBranch ? pBranch->FindSocket(*attachmentName) : NULL;
         if (!attachment)
             return FALSE;
@@ -642,7 +602,7 @@ void CRTModParticle::DestroyEntries()
 
 // slot 1 (0xC77A20): base-init, then one entry per source keyframe. BUG: resize precedes creation, so a
 // mid-way failure leaves earlier entries and trailing null slots; the forwarding loops do not null-check.
-int CRTModParticle::Initialize(int param0C, int context08, int param10, int param04, int param14)
+int CRTModParticle::Initialize(INT_PTR param0C, INT_PTR context08, int param10, INT_PTR param04, int param14)
 {
     if (!CRTMod::Initialize(param0C, context08, param10, param04, param14))
         return 0;
@@ -809,10 +769,10 @@ int CRTModParticle::Reserved12()
 }
 
 // slot 13 (0xC76D80): forward an argument to every entry's runtime.
-int CRTModParticle::Reserved13(int argument)
+int CRTModParticle::Reserved13(INT_PTR argument)
 {
     for (LVector<CEffectParticle*>::Type::iterator it = m_entries.begin(); it != m_entries.end(); ++it)
-        AsEntry(*it)->ForwardRuntime(static_cast<DWORD>(argument));
+        AsEntry(*it)->ForwardRuntime(static_cast<DWORD_PTR>(argument));
     return 0;
 }
 

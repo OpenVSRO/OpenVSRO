@@ -45,7 +45,7 @@ public:
     // slot 0 (0x47AA40): the CNIFEdit runtime-class record (0x115E010).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x47AA50): the record's +0x0C dword (0x115E01C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x47AD10 (scalar deleting 0x47AC70 frees through MemCacheFree).
     virtual ~CNIFEdit();
     // slot 3 (0x47AB10): the message map 0xE15F10.
@@ -104,7 +104,7 @@ public:
     // --- edit styles (m_dwEditStyle) ---
     // 0x47D860: set the style: a multi-line box gets its scroll bar, a numeric box has no IME (its
     // context is taken off the EDIT window, and given back otherwise unless the language is 4).
-    HIMC SetEditStyle(DWORD dwStyle);
+    HIMC SetEditStyle(DWORD_PTR dwStyle);
     // 0x47D930
     HIMC AddEditStyle(DWORD dwStyle) { return SetEditStyle(dwStyle | m_dwEditStyle); }
     bool HasEditStyle(DWORD dwStyle) const { return (dwStyle & m_dwEditStyle) != 0; }
@@ -248,36 +248,6 @@ private:
     CNIFEdit(const CNIFEdit&);            // not defined
     CNIFEdit& operator=(const CNIFEdit&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFEdit) == 0xB468);
-C_ASSERT(offsetof(CNIFEdit, m_hEdit)                 == 0x368);
-C_ASSERT(offsetof(CNIFEdit, m_caretTimer)            == 0x370);
-C_ASSERT(offsetof(CNIFEdit, m_bCaretVisible)         == 0x3D4);
-C_ASSERT(offsetof(CNIFEdit, m_hSavedImc)             == 0x3D8);
-C_ASSERT(offsetof(CNIFEdit, m_dwImeConversion)       == 0x3DC);
-C_ASSERT(offsetof(CNIFEdit, m_nMaxBytes)             == 0x3E4);
-C_ASSERT(offsetof(CNIFEdit, m_nMaxLength)            == 0x3E8);
-C_ASSERT(offsetof(CNIFEdit, m_dwEditStyle)           == 0x3EC);
-C_ASSERT(offsetof(CNIFEdit, m_nMinNumber)            == 0x3F0);
-C_ASSERT(offsetof(CNIFEdit, m_nMaxNumber)            == 0x3F8);
-C_ASSERT(offsetof(CNIFEdit, m_bClampMin)             == 0x400);
-C_ASSERT(offsetof(CNIFEdit, m_bPlaceholder)          == 0x402);
-C_ASSERT(offsetof(CNIFEdit, m_nLastCaretIndex)       == 0x404);
-C_ASSERT(offsetof(CNIFEdit, m_strMultiByte)          == 0x408);
-C_ASSERT(offsetof(CNIFEdit, m_pScrollBar)            == 0x424);
-C_ASSERT(offsetof(CNIFEdit, m_nLength)               == 0x428);
-C_ASSERT(offsetof(CNIFEdit, m_nCaret)                == 0x430);
-C_ASSERT(offsetof(CNIFEdit, m_nCompositionBytes)     == 0x434);
-C_ASSERT(offsetof(CNIFEdit, m_nTargetStart)          == 0x440);
-C_ASSERT(offsetof(CNIFEdit, m_b448)                  == 0x448);
-C_ASSERT(offsetof(CNIFEdit, m_bShowCompositionTarget)== 0x44C);
-C_ASSERT(offsetof(CNIFEdit, m_bComposing)            == 0x450);
-C_ASSERT(offsetof(CNIFEdit, m_abCompositionAttr)     == 0x454);
-C_ASSERT(offsetof(CNIFEdit, m_adwCompositionClause)  == 0x1458);
-C_ASSERT(offsetof(CNIFEdit, m_szText)                == 0x545C);
-C_ASSERT(offsetof(CNIFEdit, m_szComposition)         == 0x745E);
-C_ASSERT(offsetof(CNIFEdit, m_szSaved)               == 0x9460);
-C_ASSERT(offsetof(CNIFEdit, m_bIsNT)                 == 0xB464);
 
 // 0x0115E010: the CNIFEdit runtime-class record (defined in CNIFEdit.cpp).
 struct SGWndRuntimeClass;

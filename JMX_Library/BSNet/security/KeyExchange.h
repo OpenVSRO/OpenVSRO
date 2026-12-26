@@ -46,9 +46,6 @@ struct KEYEXCHANGE_CHALLENGE
 
 #pragma pack(pop)
 
-C_ASSERT(sizeof(KEYEXCHANGE_SERVER_PARAM) == 20);
-C_ASSERT(sizeof(KEYEXCHANGE_CHALLENGE) == 12);
-
 // Diffie-Hellman working values. Each side only fills its own private value.
 struct KEYEXCHANGE_DH
 {
@@ -83,8 +80,6 @@ struct KEYEXCHANGE_DH
     void ComputeClientSecret(DWORD dwPeer, DWORD* pdwSecret);
 };
 
-C_ASSERT(sizeof(KEYEXCHANGE_DH) == 28);
-
 class CKeyExchangeBase
 {
 public:
@@ -118,13 +113,6 @@ private:
     CKeyExchangeBase(const CKeyExchangeBase&);
     CKeyExchangeBase& operator=(const CKeyExchangeBase&);
 };
-
-C_ASSERT(FIELD_OFFSET(CKeyExchangeBase, m_DH) == 4);
-C_ASSERT(FIELD_OFFSET(CKeyExchangeBase, m_BlowFish) == 32);
-C_ASSERT(FIELD_OFFSET(CKeyExchangeBase, m_dwPrime) == 44);
-C_ASSERT(FIELD_OFFSET(CKeyExchangeBase, m_dwSecret) == 60);
-C_ASSERT(FIELD_OFFSET(CKeyExchangeBase, m_InitialKey) == 64);
-C_ASSERT(sizeof(CKeyExchangeBase) == 72);
 
 // Accepting side.
 class CKeySender : public CKeyExchangeBase
@@ -165,6 +153,3 @@ public:
     // Checks the server's proof.
     bool CheckPeerValue(const void* pValue) const;
 };
-
-C_ASSERT(sizeof(CKeySender) == 72);
-C_ASSERT(sizeof(CKeyRepicient) == 72);

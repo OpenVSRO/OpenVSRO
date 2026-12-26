@@ -81,7 +81,7 @@
 
 namespace
 {
-    const char  kSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NetProcessInObject.cpp";
+    const char  kNetProcessInObjectSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NetProcessInObject.cpp";
 
     const DWORD REFOBJ_SKILL_OBJECT = 0xFFFFFFFF;   // SpawnObject: a skill object (type word follows)
     const DWORD REFOBJ_NONE         = 0xFFFFFFFE;   //              no object of its own (DWORD + type)
@@ -318,7 +318,7 @@ namespace
     {
         if ( !g_Game.m_settings.timeCheck.InitTimer(pMission->m_dwLocalRealTime, pMission->m_wLocalDay,
                                    pMission->m_byLocalHour, pMission->m_byLocalMinute, 0)
-             && !BSAssertDialog(nAssertLine, kSourceFile,
+             && !BSAssertDialog(nAssertLine, kNetProcessInObjectSourceFile,
                                 "Fun_GetCfgGame()->m_LocalTime.InitTimer(pM->dwRealTime,pM->m_wDay,pM->m_byHour,pM->m_byMin,0)") )
             __debugbreak();
     }
@@ -365,7 +365,7 @@ CMsgStreamBuffer* CNetProcessIn::FindObjList(WORD wServer)
 // 0x8ABFA0
 CMsgStreamBuffer* CNetProcessIn::CreateObjList(WORD wServer)
 {
-    if ( FindObjList(wServer) && !BSAssertDialog(1895, kSourceFile, "FindObjList(wSvr) == NULL (%d)", wServer) )
+    if ( FindObjList(wServer) && !BSAssertDialog(1895, kNetProcessInObjectSourceFile, "FindObjList(wSvr) == NULL (%d)", wServer) )
         __debugbreak();
     SNetObjectList list;
     list.wServer = wServer;
@@ -387,7 +387,7 @@ void CNetProcessIn::RemoveObjList(WORD wServer)
             return;
         }
     }
-    if ( !BSAssertDialog(1917, kSourceFile, "0") )
+    if ( !BSAssertDialog(1917, kNetProcessInObjectSourceFile, "0") )
         __debugbreak();
 }
 
@@ -427,7 +427,7 @@ void CNetProcessIn::ProcessObjectList(CMsgStreamBuffer* pList)
         break;
     }
     case 0:
-        if ( !BSAssertDialog(1116, kSourceFile, "byListSub") )
+        if ( !BSAssertDialog(1116, kNetProcessInObjectSourceFile, "byListSub") )
             __debugbreak();
         break;
     }
@@ -521,7 +521,7 @@ void CNetProcessIn::OnObjectDespawn(CMsgStreamBuffer* pMsg)
     *pMsg >> dwGID;
     if ( g_pLocalPlayer && g_pLocalPlayer->m_dwGID == dwGID )
         BSDebugOutput(kDespawnOwnPlayer);
-    CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 1087)->Despawn(0);
+    CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, 1087)->Despawn(0);
 }
 
 // 0x8A74F0
@@ -602,7 +602,7 @@ void CNetProcessIn::OnGroupSpawnBegin(CMsgStreamBuffer* pMsg)
     WORD wCount = 0;
     *pMsg >> byKind;
     *pMsg >> wCount;
-    if ( !byKind && !BSAssertDialog(1969, kSourceFile, "byListSub") )
+    if ( !byKind && !BSAssertDialog(1969, kNetProcessInObjectSourceFile, "byListSub") )
         __debugbreak();
     CMsgStreamBuffer* pList = CreateObjList(OBJECT_LIST_SERVER);
     pList->BeginWrite();
@@ -631,7 +631,7 @@ void CNetProcessIn::OnItemOwnerReleased(CMsgStreamBuffer* pMsg)
 {
     DWORD dwGID = 0;
     *pMsg >> dwGID;
-    CIItem* pItem = static_cast<CIItem*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 2649));
+    CIItem* pItem = static_cast<CIItem*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, 2649));
     pItem->m_dwOwnerId = 0;
     pItem->m_bHasOwner = 0;
     // The drop is listed again without an owner, with the decay time of its record.
@@ -654,7 +654,7 @@ void CNetProcessIn::OnHwanMode(CMsgStreamBuffer* pMsg)
     BYTE  byMode = 0;
     *pMsg >> dwGID;
     *pMsg >> byMode;
-    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 2685));
+    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, 2685));
     if ( pCharactor )
         pCharactor->SetHwanMode(byMode);
 }
@@ -806,7 +806,7 @@ void CNetProcessIn::OnObjectActionState(CMsgStreamBuffer* pMsg)
     BYTE  byParam = 0;
     *pMsg >> dwGID;
     *pMsg >> byParam;
-    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, 3058));
+    CICharactor* pCharactor = static_cast<CICharactor*>(CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, 3058));
     if ( pCharactor->IsKindOf(&g_CICUserRuntimeClass) )
     {
         pCharactor->TryEnterState(STATE_ACTION_USER, byParam);
@@ -1283,7 +1283,7 @@ void CNetProcessIn::OnPetStateUpdate(CMsgStreamBuffer* pMsg)
     if ( byKind == PET_STATE_CASH_PET )
     {
         if ( pCos->byType != COS_TYPE_CASH_PET                                    // inline 0x99DD80
-             && !BSAssertDialog(ASSERT_LINE_CASH_PET, kSourceFile, "pCOSInfo->IsCashPet()") )
+             && !BSAssertDialog(ASSERT_LINE_CASH_PET, kNetProcessInObjectSourceFile, "pCOSInfo->IsCashPet()") )
             __debugbreak();
         DWORD dwOldState = pCos->dwField163A8;
         if ( static_cast<char>(dwOldState) >= 0 && static_cast<char>(dwState) < 0 )
@@ -1304,7 +1304,7 @@ void CNetProcessIn::OnPetStateUpdate(CMsgStreamBuffer* pMsg)
     else if ( byKind == PET_STATE_GOLD_PET )
     {
         if ( pCos->byType != COS_TYPE_GOLD_PET                                    // inline 0x99DD70
-             && !BSAssertDialog(ASSERT_LINE_GOLD_PET, kSourceFile, "pCOSInfo->IsGoldPet()") )
+             && !BSAssertDialog(ASSERT_LINE_GOLD_PET, kNetProcessInObjectSourceFile, "pCOSInfo->IsGoldPet()") )
             __debugbreak();
         if ( pCos->dwField163A8 != dwState )
         {
@@ -1329,7 +1329,7 @@ void CNetProcessIn::OnItemEquipped(CMsgStreamBuffer* pMsg)
     if ( typeId.IsItem() && typeId.GetTID2() == 1 )   // equipment carries its plus value
         *pMsg >> byPlus;
     CICUser* pUser = static_cast<CICUser*>(
-        CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_ITEM_EQUIPPED));
+        CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, ASSERT_LINE_ITEM_EQUIPPED));
     int nEquipSlot = GetEquipSlotFromTypeId(pItem->wTypeBits);
     bool bAvatarItem = typeId.IsTypeId_3_1_13() || typeId.IsTypeId_3_1_14();
     if ( bAvatarItem )
@@ -1376,7 +1376,7 @@ void CNetProcessIn::OnItemUnequipped(CMsgStreamBuffer* pMsg)
     *pMsg >> bySlot;
     *pMsg >> dwItemId;
     CICUser* pUser = static_cast<CICUser*>(
-        CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_ITEM_UNEQUIPPED));
+        CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, ASSERT_LINE_ITEM_UNEQUIPPED));
     SObjectDefinition* pItem = g_GlobalDataManager.FindObjectRecordById(dwItemId);
     if ( pItem && IsAvatarItem(pItem) )
         pUser->RemoveItemVisuals(dwItemId);
@@ -1515,7 +1515,7 @@ void CNetProcessIn::OnCharacterStateRefresh(CMsgStreamBuffer* pMsg)
     case STATE_REFRESH_LIFE:
     {
         CICharactor* pCharactor = static_cast<CICharactor*>(
-            CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_STATE_LIFE));
+            CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, ASSERT_LINE_STATE_LIFE));
         pCharactor->lifeState = byValue;
         if ( byValue == LIFE_STATE_ALIVE )
         {
@@ -1545,7 +1545,7 @@ void CNetProcessIn::OnCharacterStateRefresh(CMsgStreamBuffer* pMsg)
     case STATE_REFRESH_MOTION:
     {
         CICharactor* pCharactor = static_cast<CICharactor*>(
-            CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_STATE_MOTION));
+            CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, ASSERT_LINE_STATE_MOTION));
         pCharactor->GetDisplayCharacter()->SetMotionMode(byValue);
         g_pCGInterface->GetMainPopup()->GetActionWnd()->SetActionIcon(byValue);
         static_cast<CNIFUnderMenuBar*>(g_NInterfaceResource.GetInterface(NIF_UNDER_MENU_BAR))
@@ -1555,7 +1555,7 @@ void CNetProcessIn::OnCharacterStateRefresh(CMsgStreamBuffer* pMsg)
     case STATE_REFRESH_VISIBILITY:
     {
         CICharactor* pCharactor = static_cast<CICharactor*>(
-            CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_STATE_VISIBILITY));
+            CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, ASSERT_LINE_STATE_VISIBILITY));
         if ( pCharactor )
         {
             BYTE byStealthKind = 0;
@@ -1575,7 +1575,7 @@ void CNetProcessIn::OnCharacterStateRefresh(CMsgStreamBuffer* pMsg)
     case STATE_REFRESH_PK:
     {
         CICharactor* pCharactor = static_cast<CICharactor*>(
-            CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_STATE_PK));
+            CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, ASSERT_LINE_STATE_PK));
         pCharactor->SetPkState(byValue);
         // 0x4E9530: the name the local player last attacked is this character's.
         if ( *g_charDependentData.GetLocalName() == pCharactor->m_strName && !byValue )
@@ -1585,14 +1585,14 @@ void CNetProcessIn::OnCharacterStateRefresh(CMsgStreamBuffer* pMsg)
     case STATE_REFRESH_COMBAT:
     {
         CICUser* pUser = static_cast<CICUser*>(
-            CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_STATE_COMBAT));
+            CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, ASSERT_LINE_STATE_COMBAT));
         pUser->SetInCombat(byValue);
         break;
     }
     case STATE_REFRESH_SCROLL:
     {
         CICUser* pUser = static_cast<CICUser*>(
-            CIGIDObject::GetGidObjectChecked(dwGID, kSourceFile, ASSERT_LINE_STATE_SCROLL));
+            CIGIDObject::GetGidObjectChecked(dwGID, kNetProcessInObjectSourceFile, ASSERT_LINE_STATE_SCROLL));
         pUser->SetScrollMode(byValue);
         if ( !bOwn )
             break;

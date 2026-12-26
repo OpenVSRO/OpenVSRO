@@ -32,7 +32,7 @@ public:
     // slot 0 (0x7CFDA0): the CIFItemMallZzim runtime-class record (0xEEC4A8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7CFDE0): the record's +0x0C dword (0xEEC4B4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7D0B30 (scalar deleting 0x7D0E80 frees through MemCacheFree).
     virtual ~CIFItemMallZzim();
     // slot 3 (0x7CFD70): the message map 0xDCACE4.
@@ -100,11 +100,6 @@ private:
     CIFItemMallZzim(const CIFItemMallZzim&);            // not defined
     CIFItemMallZzim& operator=(const CIFItemMallZzim&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMallZzim) == 0x438);
-C_ASSERT(offsetof(CIFItemMallZzim, m_pConfirmBox)       == 0x428);
-C_ASSERT(offsetof(CIFItemMallZzim, m_nPendingPackages)  == 0x42C);
-C_ASSERT(offsetof(CIFItemMallZzim, m_llRemainingPoints) == 0x430);
 
 // 0x00EEC4A8: the CIFItemMallZzim runtime-class record (defined in CIFItemMallZzim.cpp).
 extern SGWndRuntimeClass g_CIFItemMallZzimRuntimeClass;

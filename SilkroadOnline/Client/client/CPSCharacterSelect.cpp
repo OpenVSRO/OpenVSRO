@@ -130,7 +130,7 @@ const int CPSCharacterSelect::s_aRenameMarkerIds[CPSCharacterSelect::CHARACTERS_
 
 namespace
 {
-    const char* const kSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\PSCharacterSelect.cpp";
+    const char* const kCPSCharacterSelectSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\PSCharacterSelect.cpp";
 
     // Controls of resinfo\pscharacterselect.txt.
     enum
@@ -289,9 +289,9 @@ void* CPSCharacterSelect::GetClassMetadataAddress()
 }
 
 // slot 1 (0x860810): the dword at record+0x0C (0x00EED920).
-int CPSCharacterSelect::GetClassMetadataValue()
+INT_PTR CPSCharacterSelect::GetClassMetadataValue()
 {
-    return (int)g_CPSCharacterSelectRuntimeClass.pParent;
+    return (INT_PTR)g_CPSCharacterSelectRuntimeClass.pParent;
 }
 
 // slot 3 (0x854850)
@@ -301,7 +301,7 @@ void* CPSCharacterSelect::GetSharedDispatchMetadata()
 }
 
 // CAnimationCallback slot 0 (0x8548A0)
-int CPSCharacterSelect::OnAnimationEvent(int /*nParam1*/, int /*nParam2*/, int /*nParam3*/)
+int CPSCharacterSelect::OnAnimationEvent(int /*nParam1*/, INT_PTR /*nParam2*/, int /*nParam3*/)
 {
     return 0;
 }

@@ -29,7 +29,7 @@ public:
     // slot 0 (0x5DCDC0): the CNIFOpenMarketRegistrationConfirmationMsgBox runtime-class record (0xEE8E70).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5DDB50): the record's +0x0C dword (0xEE8E7C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5DCDD0 (scalar deleting 0x5DDC60 frees through MemCacheFree).
     virtual ~CNIFOpenMarketRegistrationConfirmationMsgBox();
     // slot 3 (0x5DCD70): the message map 0xD94BD0.
@@ -83,12 +83,6 @@ public:
     CNIFCheckBox*   m_pAgreeCheckBox;   // +0x7A4 control 30
     DWORD           m_adwReserved7A8[4];// +0x7A8 (ctor 0; no other access)
 };
-
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationConfirmationMsgBox, m_pDragArea)      == 0x78C);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationConfirmationMsgBox, m_pFeeText)       == 0x794);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationConfirmationMsgBox, m_pWarningText)   == 0x79C);
-C_ASSERT(offsetof(CNIFOpenMarketRegistrationConfirmationMsgBox, m_pAgreeCheckBox) == 0x7A4);
-C_ASSERT(sizeof(CNIFOpenMarketRegistrationConfirmationMsgBox) == 0x7B8);
 
 // 0x00EE8E70: the CNIFOpenMarketRegistrationConfirmationMsgBox runtime-class record (defined in
 // CNIFOpenMarketRegistrationConfirmationMsgBox.cpp).

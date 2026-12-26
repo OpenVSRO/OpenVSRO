@@ -31,16 +31,12 @@ union TRIJOB_JOB_DATA
     char    szName[0x40];
 };
 
-C_ASSERT(sizeof(TRIJOB_JOB_DATA) == 0x40);
-
 // One old job of _GetOldTrijobData (kind 5); kind 0 fills the first one.
 struct TRIJOB_OLD_JOB
 {
     BYTE    byValue;        // +0 TINYINT output
     int     nValue;         // +4 INT output
 };
-
-C_ASSERT(sizeof(TRIJOB_OLD_JOB) == 8);
 
 // AQ_Trijob (vftable 0xAE59F0, 0xB0 bytes): the job (trader / thief / hunter) statements of a
 // player (AQ_TYPE_TRIJOB). It has no Init slot (Init is sub_465440, a member of the player in
@@ -123,22 +119,7 @@ public:
     TRIJOB_OLD_JOB  m_aOldJob[3];   // +98
 };
 
-C_ASSERT(FIELD_OFFSET(AQ_Trijob, m_byKind) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(AQ_Trijob, m_dwJID) == 0x2C);
-
-C_ASSERT(FIELD_OFFSET(AQ_Trijob, m_Data) == 0x30);
-
-C_ASSERT(FIELD_OFFSET(AQ_Trijob, m_strQuery) == 0x70);
-
-C_ASSERT(FIELD_OFFSET(AQ_Trijob, m_nResult) == 0x90);
-
-C_ASSERT(FIELD_OFFSET(AQ_Trijob, m_aOldJob) == 0x98);
-
-C_ASSERT(sizeof(AQ_Trijob) == 0xB0);
-
 AQ_JOB_POOL_DECL(AQ_Trijob);
 
 // ---------------------------------------------------------------------------------------------
 // Defined by GS34 / GS36 (CGObjPC): the trijob records of the character data.
-

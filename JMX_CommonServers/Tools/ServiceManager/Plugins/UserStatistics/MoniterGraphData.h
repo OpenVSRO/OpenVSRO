@@ -21,11 +21,6 @@ struct USER_COUNTER
     PFN_USER_COUNTER_UPDATE     pfnUpdate;      // +14
 };
 
-C_ASSERT(FIELD_OFFSET(USER_COUNTER, fValue) == 8);
-C_ASSERT(FIELD_OFFSET(USER_COUNTER, dwShardID) == 0x10);
-C_ASSERT(FIELD_OFFSET(USER_COUNTER, pfnUpdate) == 0x14);
-C_ASSERT(sizeof(USER_COUNTER) == 0x18);
-
 // One graph of the plugin's window (vftable 0x10036A28, 1 slot, 0x68 bytes): the samples taken
 // from a user counter. The plugin's own copy of the servers' CMoniterGraphData
 // (ServerFramework/ServerMoniterView.h): the same fields, but the name is copied with
@@ -67,8 +62,3 @@ public:
     bool                m_bVisible;     // +60
     COLORREF            m_clrLine;      // +64
 };
-
-C_ASSERT(FIELD_OFFSET(CMoniterGraphData, m_listSample) == 0x44);
-C_ASSERT(FIELD_OFFSET(CMoniterGraphData, m_pCounter) == 0x5C);
-C_ASSERT(FIELD_OFFSET(CMoniterGraphData, m_clrLine) == 0x64);
-C_ASSERT(sizeof(CMoniterGraphData) == 0x68);

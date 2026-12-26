@@ -13,8 +13,8 @@ SGWndRuntimeClass g_CIFCosInfoSlotRuntimeClass("CIFCosInfoSlot", CIFCosInfoSlot:
 
 namespace
 {
-    const char* const    s_szLayout        = "resinfo\\ifcosinfoslot.txt";
-    const char* const    s_szSectionCreate = "Create";
+    const char* const    s_szCIFCosInfoSlotLayout        = "resinfo\\ifcosinfoslot.txt";
+    const char* const    s_szCIFCosInfoSlotSectionCreate = "Create";
     const wchar_t* const s_szSkill         = L"UIIT_STT_SKILL";         // off_D9674C
     const wchar_t* const s_szInventory     = L"UIIT_STT_INVENTORY";     // off_D9676C
     const wchar_t* const s_szDay           = L"PARAM_DAY";              // off_DA2A60
@@ -26,11 +26,6 @@ namespace
     const int SECONDS_PER_DAY    = 86400;
     const int SECONDS_PER_HOUR   = 3600;
     const int SECONDS_PER_MINUTE = 60;
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // The days / hours / minutes / seconds of nSeconds.
     struct SDuration
@@ -87,16 +82,16 @@ void* CIFCosInfoSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7A5E50): the dword at record+0x0C (0xEEC0B4).
-int CIFCosInfoSlot::GetClassMetadataValue()
+INT_PTR CIFCosInfoSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFCosInfoSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFCosInfoSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x7A66E0)
 char CIFCosInfoSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFCosInfoSlotLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFCosInfoSlotSectionCreate), this);
     return 1;
 }
 

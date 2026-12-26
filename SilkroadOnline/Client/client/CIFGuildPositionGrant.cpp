@@ -31,7 +31,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifguildpositiongrant.txt";
+    const char* const s_szCIFGuildPositionGrantLayout = "resinfo\\ifguildpositiongrant.txt";
 
     // The five positions in box order: the tooltip, the caption, the places a guild has.
     struct SPositionLine
@@ -115,9 +115,9 @@ void* CIFGuildPositionGrant::GetClassMetadataAddress()
 }
 
 // slot 1 (0x70C200): the dword at record+0x0C (0xEEB3B4).
-int CIFGuildPositionGrant::GetClassMetadataValue()
+INT_PTR CIFGuildPositionGrant::GetClassMetadataValue()
 {
-    return (int)g_CIFGuildPositionGrantRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGuildPositionGrantRuntimeClass.pParent;
 }
 
 // slot 3 (0x70C000)
@@ -137,7 +137,7 @@ char CIFGuildPositionGrant::CloseWindow()
 char CIFGuildPositionGrant::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGuildPositionGrantLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     for ( int i = 0; i < POSITION_COUNT; ++i )
     {

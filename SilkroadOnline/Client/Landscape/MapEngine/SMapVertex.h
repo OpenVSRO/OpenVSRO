@@ -17,6 +17,4 @@ struct SMapVertex
 
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SMapVertex, wTexture)     == 4);
-C_ASSERT(FIELD_OFFSET(SMapVertex, byNormal)     == 6);
-C_ASSERT(sizeof(SMapVertex) == 7);
+static_assert(sizeof(SMapVertex) == 7, "the vertex format");

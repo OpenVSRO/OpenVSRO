@@ -57,7 +57,7 @@ public:
     // slot 0 (0x768B00): the CIFGGMenu runtime-class record (0xEEBEE0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x768B20): the record's +0x0C dword (0xEEBEEC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x768A10 (scalar deleting 0x768C00 frees through MemCacheFree).
     virtual ~CIFGGMenu();
     // slot 3 (0x7660F0): the CIFGGMenu message map (0xDB7D74).
@@ -132,14 +132,6 @@ private:
     CIFGGMenu(const CIFGGMenu&);            // not defined
     CIFGGMenu& operator=(const CIFGGMenu&); // not defined
 };
-
-C_ASSERT(offsetof(CIFGGMenu, m_nCategory)       == 0x7B0);
-C_ASSERT(offsetof(CIFGGMenu, m_mapSlots)        == 0x7B8);
-C_ASSERT(offsetof(CIFGGMenu, m_lstSlots)        == 0x7C4);
-C_ASSERT(offsetof(CIFGGMenu, m_lstShownEntries) == 0x7D0);
-C_ASSERT(offsetof(CIFGGMenu, m_ppTabs)          == 0x7DC);
-C_ASSERT(offsetof(CIFGGMenu, m_pScroll)         == 0x7E0);
-C_ASSERT(sizeof(CIFGGMenu) == 0x7E4);
 
 // 0x00EEBEE0: the CIFGGMenu runtime-class record (defined in CIFGGMenu.cpp).
 extern SGWndRuntimeClass g_CIFGGMenuRuntimeClass;

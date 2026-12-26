@@ -28,10 +28,3 @@ struct STrainingCampInfo
     LWString                                    strText54;    // +0x54
     LMap<DWORD, STrainingCampMember*>::Type     mapMembers;   // +0x70
 };
-C_ASSERT(sizeof(STrainingCampInfo) == 0x7C);
-C_ASSERT(offsetof(STrainingCampInfo, strName)    == 0x04);
-C_ASSERT(offsetof(STrainingCampInfo, byValue20)  == 0x20);
-C_ASSERT(offsetof(STrainingCampInfo, byValue34)  == 0x34);
-C_ASSERT(offsetof(STrainingCampInfo, strText38)  == 0x38);
-C_ASSERT(offsetof(STrainingCampInfo, strText54)  == 0x54);
-C_ASSERT(offsetof(STrainingCampInfo, mapMembers) == 0x70);

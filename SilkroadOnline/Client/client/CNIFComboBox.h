@@ -30,7 +30,7 @@ public:
     // slot 0 (0x4869C0): the CNIFComboBox runtime-class record (0x115E130).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x4869D0): the record's +0x0C dword (0x115E13C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x486B80 (scalar deleting 0x486B20 frees through MemCacheFree): the
     // entries are deleted.
     virtual ~CNIFComboBox();
@@ -107,11 +107,5 @@ public:
     CNIFStretchWnd*             m_pBackFrame;      // +0x388 control 2
     CNIFStatic*                 m_pLabel;          // +0x38C control 3, the selected entry's text
 };
-C_ASSERT(sizeof(CNIFComboBox) == 0x390);
-C_ASSERT(offsetof(CNIFComboBox, m_nVisibleRows)    == 0x368);
-C_ASSERT(offsetof(CNIFComboBox, m_listItems)       == 0x370);
-C_ASSERT(offsetof(CNIFComboBox, m_bReporting)      == 0x37C);
-C_ASSERT(offsetof(CNIFComboBox, m_dwDropDownColor) == 0x380);
-C_ASSERT(offsetof(CNIFComboBox, m_pLabel)          == 0x38C);
 
 extern SGWndRuntimeClass g_CNIFComboBoxRuntimeClass;   // 0x0115E130

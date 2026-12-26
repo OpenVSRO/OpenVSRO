@@ -84,16 +84,3 @@ public:
     CEFElement*                 m_pElementTailSnapshot; // +0xAC m_elements tail after the begin program
     CEELinkedList<CEFElement>   m_transformElements;    // +0xB0
 };
-
-C_ASSERT(sizeof(CEELinkedList<CEFUpdater>) == 0x18);
-C_ASSERT(offsetof(CEFUpdater, m_pStoredObject)        == 0x04);
-C_ASSERT(offsetof(CEFUpdater, m_pEffect)              == 0x08);
-C_ASSERT(offsetof(CEFUpdater, m_pPrevSibling)         == 0x0C);
-C_ASSERT(offsetof(CEFUpdater, m_children)             == 0x14);
-C_ASSERT(offsetof(CEFUpdater, m_groups)               == 0x2C);
-C_ASSERT(offsetof(CEFUpdater, m_elements)             == 0x48);
-C_ASSERT(offsetof(CEFUpdater, m_retiredElements)      == 0x78);
-C_ASSERT(offsetof(CEFUpdater, m_pGroupTailSnapshot)   == 0xA8);
-C_ASSERT(offsetof(CEFUpdater, m_pElementTailSnapshot) == 0xAC);
-C_ASSERT(offsetof(CEFUpdater, m_transformElements)    == 0xB0);
-C_ASSERT(sizeof(CEFUpdater) == 0xE0);

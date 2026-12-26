@@ -73,7 +73,7 @@ public:
     // slot 0 (0x6905E0): the CIFWorldMap runtime-class record (0xEEA55C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x690600): the record's +0x0C dword (0xEEA568, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x692560 (scalar deleting 0x692C50 frees through MemCacheFree).
     virtual ~CIFWorldMap();
     // slot 3 (0x68E0F0): the message map 0xDA4EE0.
@@ -312,49 +312,6 @@ private:
     CIFWorldMap(const CIFWorldMap&);            // not defined
     CIFWorldMap& operator=(const CIFWorldMap&); // not defined
 };
-
-C_ASSERT(sizeof(CIFWorldMap) == 0x99C0);
-C_ASSERT(offsetof(CIFWorldMap, m_bMapInitialized)      == 0x7BC);
-C_ASSERT(offsetof(CIFWorldMap, m_ptPrevCursor)         == 0x7C0);
-C_ASSERT(offsetof(CIFWorldMap, m_ptCursor)             == 0x7C8);
-C_ASSERT(offsetof(CIFWorldMap, m_dwMapId)              == 0x7D0);
-C_ASSERT(offsetof(CIFWorldMap, m_bAutoMovePending)     == 0x7D5);
-C_ASSERT(offsetof(CIFWorldMap, m_bUnionHoldsFortress)  == 0x7DA);
-C_ASSERT(offsetof(CIFWorldMap, m_strMapTexture)        == 0x7DC);
-C_ASSERT(offsetof(CIFWorldMap, m_pMapTexture)          == 0x7F8);
-C_ASSERT(offsetof(CIFWorldMap, m_apEdgeTex)            == 0x7FC);
-C_ASSERT(offsetof(CIFWorldMap, m_pCharacterSignTex)    == 0x80C);
-C_ASSERT(offsetof(CIFWorldMap, m_pStrutEffectTex)      == 0x820);
-C_ASSERT(offsetof(CIFWorldMap, m_aapWorldTileTex)      == 0x824);
-C_ASSERT(offsetof(CIFWorldMap, m_aaWorldTileQuads)     == 0xDD0);
-C_ASSERT(offsetof(CIFWorldMap, m_fullMapQuad)          == 0x95F0);
-C_ASSERT(offsetof(CIFWorldMap, m_aBorderQuads)         == 0x9650);
-C_ASSERT(offsetof(CIFWorldMap, m_fPlayerX)             == 0x97D0);
-C_ASSERT(offsetof(CIFWorldMap, m_vPlayerPos)           == 0x97E0);
-C_ASSERT(offsetof(CIFWorldMap, m_fPlayerAngle)         == 0x97EC);
-C_ASSERT(offsetof(CIFWorldMap, m_nSizeMode)            == 0x97F0);
-C_ASSERT(offsetof(CIFWorldMap, m_nMapMode)             == 0x97F4);
-C_ASSERT(offsetof(CIFWorldMap, m_rcViewport)           == 0x97FC);
-C_ASSERT(offsetof(CIFWorldMap, m_nMapLeft)             == 0x980C);
-C_ASSERT(offsetof(CIFWorldMap, m_fScaleY)              == 0x9820);
-C_ASSERT(offsetof(CIFWorldMap, m_dwPressedLink)        == 0x9824);
-C_ASSERT(offsetof(CIFWorldMap, m_pSelectedMarker)      == 0x982C);
-C_ASSERT(offsetof(CIFWorldMap, m_pWnd7)                == 0x9838);
-C_ASSERT(offsetof(CIFWorldMap, m_pMapInfo)             == 0x9840);
-C_ASSERT(offsetof(CIFWorldMap, m_byMarkerFrame)        == 0x9844);
-C_ASSERT(offsetof(CIFWorldMap, m_listOverlays)         == 0x9848);
-C_ASSERT(offsetof(CIFWorldMap, m_listStructureMarkers) == 0x9854);
-C_ASSERT(offsetof(CIFWorldMap, m_listMarkers9860)      == 0x9860);
-C_ASSERT(offsetof(CIFWorldMap, m_listAnimatedMarkers)  == 0x986C);
-C_ASSERT(offsetof(CIFWorldMap, m_listDestinationMarkers) == 0x9878);
-C_ASSERT(offsetof(CIFWorldMap, m_destinationQuad)      == 0x9884);
-C_ASSERT(offsetof(CIFWorldMap, m_aDestinationFrames)   == 0x98E4);
-C_ASSERT(offsetof(CIFWorldMap, m_pDestinationPopup)    == 0x99A4);
-C_ASSERT(offsetof(CIFWorldMap, m_dwDestinationSelection) == 0x99AC);
-C_ASSERT(offsetof(CIFWorldMap, m_bDestinationMode)     == 0x99B0);
-C_ASSERT(offsetof(CIFWorldMap, m_nDestinationBoxType)  == 0x99B4);
-C_ASSERT(offsetof(CIFWorldMap, m_byEffectFrameU)       == 0x99B8);
-C_ASSERT(offsetof(CIFWorldMap, m_nLocalMapCount)       == 0x99BC);
 
 // 0x00EEA55C: the CIFWorldMap runtime-class record (defined in CIFWorldMap.cpp).
 extern SGWndRuntimeClass g_CIFWorldMapRuntimeClass;

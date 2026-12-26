@@ -23,12 +23,12 @@ BOOL CFarmManagerMainProcess::Initialize(void* pOwner, void* pParam)
 {
     {
         std::string strHost("");
-        m_UdpPing.Open(strHost);
+        m_UdpPing.Open(strHost, UDPPING_FARM_SERVER_PORT);
     }
     return CServerProcessBase::Initialize(pOwner, pParam);
 }
 
-DWORD CFarmManagerMainProcess::Run(volatile LONG* pbStop, int nIndex)
+DWORD CFarmManagerMainProcess::Run(volatile LONG* pbStop, INT_PTR nIndex)
 {
     if (m_UdpPing.Resume())
         LogPrintf(0, "UDP Ping Service was Started!");

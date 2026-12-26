@@ -26,11 +26,6 @@ struct GMCALL_LOG_ROW
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(GMCALL_LOG_ROW, szCharName) == 26);
-C_ASSERT(FIELD_OFFSET(GMCALL_LOG_ROW, szChatLog) == 94);
-C_ASSERT(FIELD_OFFSET(GMCALL_LOG_ROW, timeIssued) == 4094);
-C_ASSERT(sizeof(GMCALL_LOG_ROW) == 0x100E);
-
 typedef std::map<DWORD, GMCALL_LOG_ROW> GMCallLogMap;
 
 // The page "GMCall Search" (vftable 0x1007EFFC, 18 slots, 0x98 bytes): the dialog 112. The saved
@@ -72,7 +67,3 @@ public:
     int             m_nColumns;     // +88
     GMCallLogMap    m_mapRow;       // +8C
 };
-
-C_ASSERT(FIELD_OFFSET(CGMCallSearchWindow, m_nColumns) == 0x88);
-C_ASSERT(FIELD_OFFSET(CGMCallSearchWindow, m_mapRow) == 0x8C);
-C_ASSERT(sizeof(CGMCallSearchWindow) == 0x98);

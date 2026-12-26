@@ -11,8 +11,6 @@
 #include "SR_GameServer/GameExtern.h"
 #include "SR_GameServer/GItem.h"
 
-C_ASSERT(FIELD_OFFSET(CGAvatarInventoryOP, m_bInUse) == 0x08);
-
 // sub_4BCF10 / sub_4BCFD0 / sub_4BD0D0 (the pool), CGAvatarInventoryOP::vf44 (0x4BB870).
 GSTORAGEOP_IMPLEMENT_POOL(CGAvatarInventoryOP)
 

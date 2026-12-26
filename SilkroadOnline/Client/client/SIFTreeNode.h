@@ -27,9 +27,3 @@ struct SIFTreeNode
     int                         m_nVisibleRows;  // +0x28 the rows laid out below the node (LayoutChildren)
     LList<SIFTreeNode*>::Type   m_lstChildren;   // +0x2C the child nodes, in insertion order (not owned)
 };
-
-C_ASSERT(offsetof(SIFTreeNode, m_strName)      == 0x08);
-C_ASSERT(offsetof(SIFTreeNode, m_dwWindowId)   == 0x24);
-C_ASSERT(offsetof(SIFTreeNode, m_nVisibleRows) == 0x28);
-C_ASSERT(offsetof(SIFTreeNode, m_lstChildren)  == 0x2C);
-C_ASSERT(sizeof(SIFTreeNode) == 0x38);

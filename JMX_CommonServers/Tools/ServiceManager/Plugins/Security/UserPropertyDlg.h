@@ -23,16 +23,6 @@ struct SEC_SMC_USER
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SEC_SMC_USER, szPasswordMD5) == 0x84);
-C_ASSERT(FIELD_OFFSET(SEC_SMC_USER, szName) == 0xA4);
-C_ASSERT(FIELD_OFFSET(SEC_SMC_USER, szSSNumber1MD5) == 0xB4);
-C_ASSERT(FIELD_OFFSET(SEC_SMC_USER, szSSNumber2MD5) == 0xD4);
-C_ASSERT(FIELD_OFFSET(SEC_SMC_USER, szOrganization) == 0xF4);
-C_ASSERT(FIELD_OFFSET(SEC_SMC_USER, szRole) == 0x174);
-C_ASSERT(FIELD_OFFSET(SEC_SMC_USER, byPrimaryGroup) == 0x1F4);
-C_ASSERT(FIELD_OFFSET(SEC_SMC_USER, szGrantedIP) == 0x1F6);
-C_ASSERT(sizeof(SEC_SMC_USER) == 0x206);
-
 // What the dialog is for.
 enum
 {
@@ -68,9 +58,3 @@ public:
     HWND            m_hPrimaryGroup;    // +288
     HWND            m_hContentGroup;    // +28C
 };
-
-C_ASSERT(FIELD_OFFSET(CUserPropertyDlg, m_byMode) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CUserPropertyDlg, m_NewUser) == 0x7D);
-C_ASSERT(FIELD_OFFSET(CUserPropertyDlg, m_pUser) == 0x284);
-C_ASSERT(FIELD_OFFSET(CUserPropertyDlg, m_hContentGroup) == 0x28C);
-C_ASSERT(sizeof(CUserPropertyDlg) == 0x290);

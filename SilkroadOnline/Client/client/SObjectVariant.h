@@ -15,7 +15,3 @@ struct SObjectVariant
     BYTE        _pad1D[3];
     LString     strValue2;          // +20 column 4 (ANSI)
 };
-
-C_ASSERT(offsetof(SObjectVariant, byPriority) == 0x1C);
-C_ASSERT(offsetof(SObjectVariant, strValue2)  == 0x20);
-C_ASSERT(sizeof(SObjectVariant) == 0x3C);

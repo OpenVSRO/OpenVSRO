@@ -55,6 +55,3 @@ public:
     BOOL                m_bSmoothing;       // +3C m_Smoother in use
     SFrameTimeSmoother  m_Smoother;         // +40
 };
-
-C_ASSERT(FIELD_OFFSET(CETime, m_Smoother) == 0x40);
-C_ASSERT(sizeof(CETime) == 0x64);

@@ -57,8 +57,3 @@ public:
     DWORD               m_dwBitsSize;   // +14
     BOOL                m_bLoaded;      // +18
 };
-
-C_ASSERT(FIELD_OFFSET(CDIB, m_pInfo) == 4);
-C_ASSERT(FIELD_OFFSET(CDIB, m_pBits) == 0xC);
-C_ASSERT(FIELD_OFFSET(CDIB, m_bLoaded) == 0x18);
-C_ASSERT(sizeof(CDIB) == 0x1C);

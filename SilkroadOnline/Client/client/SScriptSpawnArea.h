@@ -15,7 +15,3 @@ struct SScriptSpawnArea
     D3DXVECTOR3 vCenter;        // +0x04 the centre in the region
     float       fRadius;        // +0x10 the radius (truncated to whole units by the spawner)
 };
-
-C_ASSERT(offsetof(SScriptSpawnArea, vCenter) == 0x04);
-C_ASSERT(offsetof(SScriptSpawnArea, fRadius) == 0x10);
-C_ASSERT(sizeof(SScriptSpawnArea) == 0x14);

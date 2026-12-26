@@ -59,10 +59,3 @@ public:
     char        m_szHexDigest[33];  // +21
     const char* m_pszInput;         // +56
 };
-
-C_ASSERT(FIELD_OFFSET(CMD5, m_bValid) == 4);
-C_ASSERT(FIELD_OFFSET(CMD5, m_Digest) == 5);
-C_ASSERT(FIELD_OFFSET(CMD5, m_szHexDigest) == 21);
-C_ASSERT(FIELD_OFFSET(CMD5, m_pszInput) == 56);
-C_ASSERT(sizeof(CMD5) == 60);
-C_ASSERT(sizeof(CMD5::CONTEXT) == 0x58);

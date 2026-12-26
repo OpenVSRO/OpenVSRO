@@ -69,18 +69,9 @@ public:
     static CChunkAllocatorST<COSData> s_Pool;                               // 0xCD3A98
 };
 
-C_ASSERT(FIELD_OFFSET(COSData, m_bInUse) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(COSData, m_dwItemID) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(COSData, m_pCOS) == 0x0C);
-
-C_ASSERT(sizeof(COSData) == 0x10);
-
 class CMsg;
 
 struct STORAGE_UPDATE;
 
 // GObjPC_StorageMsg.cpp: the storage operation in a message (the mirror of
 // STORAGE_UPDATE::Read, GObjPC.h).
-

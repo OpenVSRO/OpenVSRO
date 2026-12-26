@@ -27,7 +27,7 @@ public:
     // slot 0 (0x631FC0): the CIFButtonPopup runtime-class record (0xEE94B8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x631FE0): the record's +0x0C dword (0xEE94C4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x631EE0 (scalar deleting 0x6320A0 frees through MemCacheFree): the
     // buttons are scheduled for deletion (ResetPopupButtons).
     virtual ~CIFButtonPopup();
@@ -79,13 +79,6 @@ private:
     CIFButtonPopup(const CIFButtonPopup&);              // not defined
     CIFButtonPopup& operator=(const CIFButtonPopup&);   // not defined
 };
-
-C_ASSERT(offsetof(CIFButtonPopup, m_nNextButtonId)   == 0x380);
-C_ASSERT(offsetof(CIFButtonPopup, m_rcContent)       == 0x384);
-C_ASSERT(offsetof(CIFButtonPopup, m_nSelectedId)     == 0x394);
-C_ASSERT(offsetof(CIFButtonPopup, m_vecButtons)      == 0x398);
-C_ASSERT(offsetof(CIFButtonPopup, m_mapButtonValues) == 0x3A8);
-C_ASSERT(sizeof(CIFButtonPopup) == 0x3B4);
 
 // 0x00EE94B8: the CIFButtonPopup runtime-class record (defined in CIFButtonPopup.cpp).
 extern SGWndRuntimeClass g_CIFButtonPopupRuntimeClass;

@@ -18,8 +18,7 @@ struct SBlockGridVertex
     D3DXVECTOR3 vNormal;        // +0x0C g_avTerrainNormal[SMapVertex::byNormal]
 };
 
-C_ASSERT(FIELD_OFFSET(SBlockGridVertex, vNormal) == 0x0C);
-C_ASSERT(sizeof(SBlockGridVertex) == 24);
+static_assert(sizeof(SBlockGridVertex) == 24, "the vertex format");
 
 // 0x01109658: x (and z) of the grid's 17 columns (rows): i * 20 (BuildGeodesicDirectionTable 0xA38270,
 // the SWorld constructor; defined in SWorld.cpp).

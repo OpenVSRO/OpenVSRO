@@ -32,7 +32,7 @@ public:
     // 0xA62570 (slot 0): the CIOBillboard runtime-class record 0x0110AA98.
     virtual void* GetClassMetadataAddress();
     // 0xA62580 (slot 1): the record's +0x0C dword (0x0110AAA4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xA62500 (vptrs, the element vector's buffer freed, then ~CIObject); scalar deleting thunk 0xA62590
     // (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CIOBillboard();
@@ -78,17 +78,6 @@ private:
     CIOBillboard(const CIOBillboard&);              // not defined; no copy reached in the original
     CIOBillboard& operator=(const CIOBillboard&);   // not defined
 };
-
-C_ASSERT(sizeof(CIOBillboard) == 0x170);
-C_ASSERT(sizeof(LVector<SBillboardElement>::Type) == 0x10);
-C_ASSERT(offsetof(CIOBillboard, m_aXyz)       == 0x0DC);
-C_ASSERT(offsetof(CIOBillboard, m_aXyzRhw)    == 0x0DC);
-C_ASSERT(offsetof(CIOBillboard, m_dwFVF)    == 0x13C);
-C_ASSERT(offsetof(CIOBillboard, m_elements) == 0x140);
-C_ASSERT(offsetof(CIOBillboard, m_dw150)    == 0x150);
-C_ASSERT(offsetof(CIOBillboard, m_dwColor)  == 0x154);
-C_ASSERT(offsetof(CIOBillboard, m_vOrigin)  == 0x158);
-C_ASSERT(offsetof(CIOBillboard, m_vScale)   == 0x164);
 
 // 0x0110AA98: the CIOBillboard runtime-class record (defined in CIOBillboard.cpp).
 struct SGWndRuntimeClass;

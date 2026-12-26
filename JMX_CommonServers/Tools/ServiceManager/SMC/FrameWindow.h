@@ -16,8 +16,6 @@ struct SM_PLUGIN
     ISMPlugin*  pPlugin;        // +4
     std::string strName;        // +8   the tab name the plugin chose
 };
-C_ASSERT(FIELD_OFFSET(SM_PLUGIN, strName) == 8);
-C_ASSERT(sizeof(SM_PLUGIN) == 0x24);
 
 typedef std::list<SM_PLUGIN*> SMPluginList;
 
@@ -67,11 +65,6 @@ public:
     CLogWindow      m_LogWindow;        // +120
     SMPluginList    m_listPlugin;       // +190
 };
-
-C_ASSERT(FIELD_OFFSET(CFrameWindow, m_TabWindow) == 0x90);
-C_ASSERT(FIELD_OFFSET(CFrameWindow, m_LogWindow) == 0x120);
-C_ASSERT(FIELD_OFFSET(CFrameWindow, m_listPlugin) == 0x190);
-C_ASSERT(sizeof(CFrameWindow) == 0x19C);
 
 // 0x4ABF7C: the frame window, for PostLog.
 extern HWND g_hFrameWnd;

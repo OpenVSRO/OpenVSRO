@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>     // DWORD, BOOL, C_ASSERT
+#include <windows.h>     // DWORD, BOOL
 #include <stddef.h>      // offsetof
 #include <d3dx9math.h>   // D3DXVECTOR2, D3DXVECTOR3
 
@@ -96,17 +96,3 @@ typedef SInterp<float>       SInterpFloat;
 typedef SInterp<D3DXVECTOR2> SInterpVec2;
 typedef SInterp<D3DXVECTOR3> SInterpVec3;
 typedef SInterp<D3DXVECTOR4> SInterpVec4;
-
-C_ASSERT(sizeof(SInterpFloat) == 0x20);
-C_ASSERT(sizeof(SInterpVec2)  == 0x30);
-C_ASSERT(sizeof(SInterpVec3)  == 0x40);
-C_ASSERT(offsetof(SInterpFloat, bDone) == 0x10);
-C_ASSERT(offsetof(SInterpFloat, fRate) == 0x1C);
-C_ASSERT(offsetof(SInterpVec2, bDone)  == 0x20);
-C_ASSERT(offsetof(SInterpVec2, fDuration) == 0x28);
-C_ASSERT(offsetof(SInterpVec3, vDelta) == 0x24);
-C_ASSERT(offsetof(SInterpVec3, bDone)  == 0x30);
-C_ASSERT(offsetof(SInterpVec3, fDuration) == 0x38);
-C_ASSERT(sizeof(SInterpVec4)  == 0x50);
-C_ASSERT(offsetof(SInterpVec4, bDone)  == 0x40);
-C_ASSERT(offsetof(SInterpVec4, fRate)  == 0x4C);

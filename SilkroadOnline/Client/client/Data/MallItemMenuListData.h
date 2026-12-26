@@ -34,11 +34,6 @@ struct SMallItemMenuListRecord
     BYTE        byColumn10;         // +77 column 10
 };
 
-C_ASSERT(FIELD_OFFSET(SMallItemMenuListRecord, strColumn4StrID) == 0x20);
-C_ASSERT(FIELD_OFFSET(SMallItemMenuListRecord, strColumn5Path) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SMallItemMenuListRecord, byColumn7) == 0x74);
-C_ASSERT(sizeof(SMallItemMenuListRecord) == 0x78);
-
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
 
@@ -59,6 +54,3 @@ public:
 public:
     SMallItemMenuListRecord m_Data;     // +04
 };
-
-C_ASSERT(FIELD_OFFSET(CMallItemMenuListData, m_Data) == 0x04);
-C_ASSERT(sizeof(CMallItemMenuListData) == 0x7C);

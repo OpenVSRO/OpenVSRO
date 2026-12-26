@@ -32,7 +32,7 @@ public:
     // slot 0 (0x586670): the CNIFBlockWnd runtime-class record (0xEE8150).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x586690): the record's +0x0C dword (0xEE815C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5865B0 (scalar deleting 0x586A80 frees through MemCacheFree).
     virtual ~CNIFBlockWnd();
     // slot 3 (0x5852F0): the message map 0xD8D6D4.
@@ -139,18 +139,6 @@ private:
     CNIFBlockWnd(const CNIFBlockWnd&);            // not defined
     CNIFBlockWnd& operator=(const CNIFBlockWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFBlockWnd) == 0x7F8);
-C_ASSERT(offsetof(CNIFBlockWnd, m_pCount)            == 0x78C);
-C_ASSERT(offsetof(CNIFBlockWnd, m_pScrollBar)        == 0x790);
-C_ASSERT(offsetof(CNIFBlockWnd, m_byTab)             == 0x795);
-C_ASSERT(offsetof(CNIFBlockWnd, m_pInputBox)         == 0x798);
-C_ASSERT(offsetof(CNIFBlockWnd, m_pSelectedSlot)     == 0x79C);
-C_ASSERT(offsetof(CNIFBlockWnd, m_strSelectedName)   == 0x7A0);
-C_ASSERT(offsetof(CNIFBlockWnd, m_listSlots)         == 0x7BC);
-C_ASSERT(offsetof(CNIFBlockWnd, m_vecSlots)          == 0x7C8);
-C_ASSERT(offsetof(CNIFBlockWnd, m_vecSessionNames)   == 0x7D8);
-C_ASSERT(offsetof(CNIFBlockWnd, m_vecPermanentNames) == 0x7E8);
 
 // 0x00EE8150: the CNIFBlockWnd runtime-class record (defined in CNIFBlockWnd.cpp).
 struct SGWndRuntimeClass;

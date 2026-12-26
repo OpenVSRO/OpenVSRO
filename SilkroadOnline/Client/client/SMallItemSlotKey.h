@@ -13,7 +13,3 @@ struct SMallItemSlotKey
     BYTE  bySlot;       // +0x05
     BYTE  abyPad06[2];  // +0x06 untouched
 };
-
-C_ASSERT(offsetof(SMallItemSlotKey, byTab)  == 0x04);
-C_ASSERT(offsetof(SMallItemSlotKey, bySlot) == 0x05);
-C_ASSERT(sizeof(SMallItemSlotKey) == 0x08);

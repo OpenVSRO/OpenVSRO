@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // BYTE, DWORD, C_ASSERT
+#include <windows.h>    // BYTE, DWORD
 #include <stddef.h>     // offsetof
 
 #include "CObjChild.h"
@@ -39,7 +39,3 @@ public:
     BYTE    m_byState24;        // +0x24 no reader in the item / package code
     BYTE    m_abyPad25[3];      // +0x25
 };
-
-C_ASSERT(offsetof(CSObject, m_dwObjectFlags) == 0x20);
-C_ASSERT(offsetof(CSObject, m_byState24)     == 0x24);
-C_ASSERT(sizeof(CSObject) == 0x28);

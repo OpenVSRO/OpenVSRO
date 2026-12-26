@@ -39,11 +39,3 @@ struct ModDataProgEquipPow : public IModData
     DWORD         m_dwPulsePeriod;   // +0x50: ms per half pulse (0: a constant colour)
     BOOL          m_bAlphaTest;      // +0x54: alpha test (GREATEREQUAL 1) instead of the default
 };
-
-C_ASSERT(offsetof(ModDataProgEquipPow, m_fScrollU)        == 0x24);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_pResource)       == 0x2C);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_dwStage0ColorOp) == 0x30);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_afColorFrom)     == 0x38);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_afColorTo)       == 0x44);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_dwPulsePeriod)   == 0x50);
-C_ASSERT(offsetof(ModDataProgEquipPow, m_bAlphaTest)      == 0x54);

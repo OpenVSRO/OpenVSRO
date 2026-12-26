@@ -18,7 +18,7 @@ SGWndRuntimeClass g_CIFQuestInfoRuntimeClass("CIFQuestInfo", CIFQuestInfo::Creat
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifquestinfo.txt";
+    const char* const s_szCIFQuestInfoLayout        = "resinfo\\ifquestinfo.txt";
     const char* const s_szSeparatorTile = "interface\\ifcommon\\bg_tile\\com_bg_tile_a.ddj";
 
     const int   WINDOW_WIDTH    = 315;
@@ -78,9 +78,9 @@ void* CIFQuestInfo::GetClassMetadataAddress()
 }
 
 // slot 1 (0x730600): the dword at record+0x0C (0xEEB854).
-int CIFQuestInfo::GetClassMetadataValue()
+INT_PTR CIFQuestInfo::GetClassMetadataValue()
 {
-    return (int)g_CIFQuestInfoRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuestInfoRuntimeClass.pParent;
 }
 
 // slot 12 (0x72FF00)
@@ -93,7 +93,7 @@ void CIFQuestInfo::UpdateChildrenAndOrder()
 char CIFQuestInfo::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFQuestInfoLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     SetText(g_TextStringManager.GetText(L"UIIT_STT_QUEST_REPORT")->c_str());
     m_pList = static_cast<CIFScrollManager*>(m_resource.FindValueByKey(CONTROL_LIST, true));

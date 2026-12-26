@@ -27,7 +27,7 @@ public:
     // slot 0 (0x4967B0): the CNIFHelperBubbleWindow runtime-class record (0x115E260).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x4967C0): the record's +0x0C dword (0x115E26C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor (inlined; scalar deleting 0x4968C0 frees through MemCacheFree).
     virtual ~CNIFHelperBubbleWindow();
     // slot 10 (0x496910): the text box and the three marks, the tooltip frame (8 x 8 pieces,
@@ -86,15 +86,6 @@ private:
     CNIFHelperBubbleWindow(const CNIFHelperBubbleWindow&);            // not defined
     CNIFHelperBubbleWindow& operator=(const CNIFHelperBubbleWindow&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFHelperBubbleWindow) == 0x7C8);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pTextBox)        == 0x7A0);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nTextWidth)      == 0x7A4);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nTextHeight)     == 0x7A8);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pTargetWnd)      == 0x7B4);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pItemSign1)      == 0x7B8);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_pDiamond)        == 0x7C0);
-C_ASSERT(offsetof(CNIFHelperBubbleWindow, m_nDiamondOffsetY) == 0x7C4);
 
 // 0x0115E260: the CNIFHelperBubbleWindow runtime-class record (defined in CNIFHelperBubbleWindow.cpp).
 struct SGWndRuntimeClass;

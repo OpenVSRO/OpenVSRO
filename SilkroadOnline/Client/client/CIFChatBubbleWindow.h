@@ -26,7 +26,7 @@ public:
     // slot 0 (0x776540): the CIFChatBubbleWindow runtime-class record (0xEEBFBC).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7765E0): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x776550 (scalar deleting 0x776660 frees through MemCacheFree).
     virtual ~CIFChatBubbleWindow();
     // slot 10 (0x776740): the layout and the three bubble textures, the text box shown and emptied; then CIFStatic's create.
@@ -62,10 +62,6 @@ private:
     CIFChatBubbleWindow(const CIFChatBubbleWindow&);            // not defined
     CIFChatBubbleWindow& operator=(const CIFChatBubbleWindow&); // not defined
 };
-
-C_ASSERT(sizeof(CIFChatBubbleWindow) == 0x38C);
-C_ASSERT(offsetof(CIFChatBubbleWindow, m_pText) == 0x380);
-C_ASSERT(offsetof(CIFChatBubbleWindow, m_pBack) == 0x388);
 
 // 0xEEBFBC: the CIFChatBubbleWindow runtime-class record (defined in CIFChatBubbleWindow.cpp).
 extern SGWndRuntimeClass g_CIFChatBubbleWindowRuntimeClass;

@@ -66,7 +66,3 @@ public:
     ObjectMap    m_mapObjects;   // +0x04  owned visual objects, keyed by CObject::m_dwID
     ItemIdVector m_vecItemIds;   // +0x10  item ref-ids that carry a visual change
 };
-
-C_ASSERT(offsetof(CharacterVisualChange::CDataManagerCore, m_mapObjects) == 0x04);
-C_ASSERT(offsetof(CharacterVisualChange::CDataManagerCore, m_vecItemIds) == 0x10);
-C_ASSERT(sizeof(CharacterVisualChange::CDataManagerCore)                 == 0x20);

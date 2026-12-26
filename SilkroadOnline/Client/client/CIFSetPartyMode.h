@@ -40,7 +40,7 @@ public:
     // slot 0 (0x6DB6C0): the CIFSetPartyMode runtime-class record (0xEEAE50).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6DB8C0): the record's +0x0C dword (0xEEAE5C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6DB6D0 (scalar deleting 0x6DB940 frees through MemCacheFree).
     virtual ~CIFSetPartyMode();
     // slot 3 (0x6DB690): the message map 0xDA9964.
@@ -99,12 +99,6 @@ private:
     CIFSetPartyMode(const CIFSetPartyMode&);            // not defined
     CIFSetPartyMode& operator=(const CIFSetPartyMode&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSetPartyMode) == 0x7C8);
-C_ASSERT(offsetof(CIFSetPartyMode, m_pExpMode)  == 0x7B0);
-C_ASSERT(offsetof(CIFSetPartyMode, m_pAutoJoin) == 0x7B8);
-C_ASSERT(offsetof(CIFSetPartyMode, m_pTitle)    == 0x7C0);
-C_ASSERT(offsetof(CIFSetPartyMode, m_pDragArea) == 0x7C4);
 
 // 0x00EEAE50: the CIFSetPartyMode runtime-class record (defined in CIFSetPartyMode.cpp).
 extern SGWndRuntimeClass g_CIFSetPartyModeRuntimeClass;

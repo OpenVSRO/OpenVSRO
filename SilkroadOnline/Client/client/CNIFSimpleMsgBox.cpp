@@ -57,9 +57,9 @@ void* CNIFSimpleMsgBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x59E250): the dword at record+0x0C (0xEE8574).
-int CNIFSimpleMsgBox::GetClassMetadataValue()
+INT_PTR CNIFSimpleMsgBox::GetClassMetadataValue()
 {
-    return (int)g_CNIFSimpleMsgBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFSimpleMsgBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x5917B0)
@@ -78,11 +78,11 @@ int CNIFSimpleMsgBox::OnBindControls(const int* /*pInfo*/, const void* /*pArgume
 // 0x5917E0
 void CNIFSimpleMsgBox::OnYesClicked()
 {
-    GetParent()->SendCommandMessage(CMD_MSGBOX_RESULT, (int)this, 1);
+    GetParent()->SendCommandMessage(CMD_MSGBOX_RESULT, (INT_PTR)this, 1);
 }
 
 // 0x591800
 void CNIFSimpleMsgBox::OnNoClicked()
 {
-    GetParent()->SendCommandMessage(CMD_MSGBOX_RESULT, (int)this, 0);
+    GetParent()->SendCommandMessage(CMD_MSGBOX_RESULT, (INT_PTR)this, 0);
 }

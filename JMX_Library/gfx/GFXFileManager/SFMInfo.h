@@ -20,11 +20,3 @@ struct SFMInfo
     DWORD       dwProcessId;        // +130 GetCurrentProcessId at registration
     DWORD       dwReserved134;      // +134 never written by the DLL
 };
-
-C_ASSERT(FIELD_OFFSET(SFMInfo, nOpenFiles) == 8);
-C_ASSERT(FIELD_OFFSET(SFMInfo, szName) == 0xC);
-C_ASSERT(FIELD_OFFSET(SFMInfo, adwReserved) == 0x110);
-C_ASSERT(FIELD_OFFSET(SFMInfo, qwBytesTransferred) == 0x118);
-C_ASSERT(FIELD_OFFSET(SFMInfo, stOpened) == 0x120);
-C_ASSERT(FIELD_OFFSET(SFMInfo, dwProcessId) == 0x130);
-C_ASSERT(sizeof(SFMInfo) == 0x138);

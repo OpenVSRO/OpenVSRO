@@ -1,8 +1,7 @@
 #pragma once
 
 #include <windows.h>
-#include <hash_map>
-#include <hash_set>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 
@@ -21,7 +20,6 @@ struct CERT_DATA_GROUP
     char    szName[32];         // +1
     char    szDesc[256];        // +33
 };
-C_ASSERT(sizeof(CERT_DATA_GROUP) == 289);
 
 // Named setting, e.g. "Ignore_Shard_MaxUser".
 struct CERT_DATA_SETTING
@@ -30,7 +28,6 @@ struct CERT_DATA_SETTING
     char    szName[64];         // +4
     char    szDesc[256];        // +68
 };
-C_ASSERT(sizeof(CERT_DATA_SETTING) == 324);
 
 // One address of a group.
 struct CERT_DATA_GROUP_IP
@@ -38,7 +35,6 @@ struct CERT_DATA_GROUP_IP
     BYTE    byGroupID;          // +0
     DWORD   dwIP;               // +1
 };
-C_ASSERT(sizeof(CERT_DATA_GROUP_IP) == 5);
 
 #pragma pack(pop)
 

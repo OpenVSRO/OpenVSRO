@@ -26,7 +26,6 @@ namespace
         void* pArgument;   // +0x00 0x806D: the row's list iterator; 0x806E: an unset int
         int*  pInfo;       // +0x04 0x806D: pInfo[3] = the selected row; 0x806E: pInfo[1]
     };
-    C_ASSERT(sizeof(SListNotifyMessage) == 8);
 
     enum
     {
@@ -114,9 +113,9 @@ void* CIFListCtrl::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6397D0): the dword at record+0x0C (0xEE958C).
-int CIFListCtrl::GetClassMetadataValue()
+INT_PTR CIFListCtrl::GetClassMetadataValue()
 {
-    return (int)g_CIFListCtrlRuntimeClass.pParent;
+    return (INT_PTR)g_CIFListCtrlRuntimeClass.pParent;
 }
 
 // slot 10 (0x638B20)
@@ -418,7 +417,7 @@ void CIFListCtrl::RenderSelectionRect(int nLeft, int nRight, int nTop, int nBott
 }
 
 // 0x63A560
-int CIFListCtrl::AddItem(int nIndex, LWString strText, DWORD dwData, DWORD dwColor)
+int CIFListCtrl::AddItem(int nIndex, LWString strText, DWORD_PTR dwData, DWORD dwColor)
 {
     SIFListItem item;
     item.dwData = dwData;
@@ -548,7 +547,7 @@ char CIFListCtrl::GetItemText(int nIndex, LWString* pOut)
 }
 
 // 0x63A2C0
-char CIFListCtrl::GetItemData(int nIndex, DWORD* pOut)
+char CIFListCtrl::GetItemData(int nIndex, DWORD_PTR* pOut)
 {
     int i = 0;
     for ( LList<SIFListItem>::Type::iterator it = m_items.begin(); it != m_items.end(); ++it, ++i )

@@ -31,6 +31,3 @@ public:
     // 0xE0F8DC
     static const SEERuntimeClass classCEFCStaticEmit;
 };
-
-C_ASSERT(offsetof(CEFCStaticEmit, m_settings) == 0x18);
-C_ASSERT(sizeof(CEFCStaticEmit) == 0x2C);

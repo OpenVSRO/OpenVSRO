@@ -19,7 +19,6 @@
 #include "ServerFramework/ServerBody.h"
 #include "ServerFramework/ServerConfig.h"
 #include "ServerFramework/ServerDataExtern.h"
-#include "ServerFramework/ServerFrameWindow.h"
 #include "ServerFramework/ServerProcess.h"
 #include "ServerFramework/Trigger.h"
 
@@ -31,6 +30,9 @@ using namespace ServerFramework;
 #ifndef GLOBAL_ACCOUNT_DB_PASSWORD
 #define GLOBAL_ACCOUNT_DB_PASSWORD ""
 #endif
+
+// Connections per database (GlobalManager 0x4c8590).
+static const int GLOBAL_DB_SESSION_COUNT = 4;
 
 CGlobalManager g_GlobalManager;
 
@@ -178,10 +180,10 @@ bool CGlobalManager::RegisterMainProcessTask()
         && g_pBSNet->StartProactorWorkers(GM_TASK_SLAVE, 1, -1, 0, 0, NULL) != FALSE;
 }
 
-int CGlobalManager::OnSecurityDescriptionRow(DWORD dwQuery, DWORD)
+int CGlobalManager::OnSecurityDescriptionRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
     CDBQuery* pQuery = (CDBQuery*)dwQuery;
-    DWORD dwTable = pQuery->m_dwParam;
+    DWORD_PTR dwTable = pQuery->m_dwParam;
     if (!pQuery->m_bRowFetched)
     {
         switch (dwTable)
@@ -295,7 +297,7 @@ bool CGlobalManager::OnLocalDataInitialized()
         return false;
     }
     LogPrintf(0, "Successfully DB Initialized!");
-    g_pDefaultDBSession = CDatabase::CreateSession(NULL);
+    g_pDefaultDBSession = CDatabase::CreateSession(GLOBAL_DB_SESSION_COUNT, NULL);
     if (!g_pDefaultDBSession)
     {
         LogPrintf(0x2000000, "Can't connect to account DB");
@@ -334,7 +336,7 @@ bool CGlobalManager::OnLocalDataInitialized()
             strConnect.append(strPassword, 0, std::string::npos);
             strConnect.append(strTail, 0, std::string::npos);
         }
-        g_pAccountDBSession = CDatabase::CreateSession(strConnect.c_str());
+        g_pAccountDBSession = CDatabase::CreateSession(GLOBAL_DB_SESSION_COUNT, strConnect.c_str());
         if (!g_pAccountDBSession)
         {
             LogPrintf(0x2000000, "can't connect to global db");
@@ -350,7 +352,7 @@ bool CGlobalManager::OnLocalDataInitialized()
     pszConfig = ServerConfig_FindExtraValue("SilkDBConfig");
     if (pszConfig)
     {
-        g_pSilkDBSession = CDatabase::CreateSession(pszConfig);
+        g_pSilkDBSession = CDatabase::CreateSession(GLOBAL_DB_SESSION_COUNT, pszConfig);
         if (!g_pSilkDBSession)
         {
             LogPrintf(0x2000000, "Can't connect to Silk DB!!!");
@@ -380,8 +382,7 @@ bool CGlobalManager::OnLocalDataInitialized()
         LogPrintf(0x2000000, "User Validation History Mgr Initialize Failed!!!");
         return false;
     }
-    if (g_pServerFrameWindow)
-        g_pServerFrameWindow->m_dwDumpFlags |= SERVER_DUMP_MSG_USAGE;
+    g_dwServerDumpFlags |= SERVER_DUMP_MSG_USAGE;
     SetServerState(4);
     g_setNotifyBody.erase(g_pSelfBody->wParentID);
     MonitorGraph_AddCounterLocked(GM_COUNTER_CONTENT_USER, "ContentUser", NewCounter(0));

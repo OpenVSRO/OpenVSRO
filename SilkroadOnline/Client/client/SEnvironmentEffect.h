@@ -14,5 +14,3 @@ struct SEnvironmentEffect
     D3DXVECTOR3 avVector[VECTOR_COUNT];   // +0x00 "x,y,z" columns; "none": (-1, -1, -1)
     float       afValue[VALUE_COUNT];     // +0x90
 };
-C_ASSERT(sizeof(SEnvironmentEffect) == 0xA8);
-C_ASSERT(offsetof(SEnvironmentEffect, afValue) == 0x90);

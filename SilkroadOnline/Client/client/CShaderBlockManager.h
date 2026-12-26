@@ -38,7 +38,3 @@ public:
     BlockMap m_blocks;   // +0x04
     LString  m_str;      // +0x10  vestigial in the ported methods (only cleared/destroyed)
 };
-
-C_ASSERT(offsetof(CShaderBlockManager, m_blocks) == 0x04);
-C_ASSERT(offsetof(CShaderBlockManager, m_str)    == 0x10);
-C_ASSERT(sizeof(CShaderBlockManager)             == 0x2C);

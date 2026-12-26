@@ -42,8 +42,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const    s_szLayout          = "resinfo\\ifgngwcrank.txt";
-    const char* const    s_szSectionCreate   = "Create";
+    const char* const    s_szCIFGNGWCRankLayout          = "resinfo\\ifgngwcrank.txt";
+    const char* const    s_szCIFGNGWCRankSectionCreate   = "Create";
     const wchar_t* const s_szReturnTooltip   = L"UIIT_MSG_GNGWC_RANK_PARTYBUTTON_RETURN";
     const char* const    s_szDigitTexture    = "effect\\icon\\cool_time_%d.ddj";
     const wchar_t* const s_szPartyCall       = L"UIIT_STT_GNGWC_PARTY_CALL";
@@ -130,9 +130,9 @@ void* CIFGNGWCRank::GetClassMetadataAddress()
 }
 
 // slot 1 (0x55A610): the dword at record+0x0C (0xEE78E0).
-int CIFGNGWCRank::GetClassMetadataValue()
+INT_PTR CIFGNGWCRank::GetClassMetadataValue()
 {
-    return (int)g_CIFGNGWCRankRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGNGWCRankRuntimeClass.pParent;
 }
 
 // slot 3 (0x55A0C0)
@@ -288,8 +288,8 @@ CIFMessageBox* CIFGNGWCRank::OnPartyCallRequest()
 // slot 10 (0x55AF10)
 char CIFGNGWCRank::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFGNGWCRankLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFGNGWCRankSectionCreate), this);
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
         m_apSlots[i] = static_cast<CIFGNGWCRankSlot*>(m_resource.FindValueByKey(CONTROL_FIRST_SLOT + i, true));

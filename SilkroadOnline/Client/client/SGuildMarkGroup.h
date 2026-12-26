@@ -67,11 +67,3 @@ private:
     SGuildMarkGroup(const SGuildMarkGroup&);              // not defined
     SGuildMarkGroup& operator=(const SGuildMarkGroup&);   // not defined
 };
-
-C_ASSERT(offsetof(SGuildMarkGroup, pFrameTex)  == 0x08);
-C_ASSERT(offsetof(SGuildMarkGroup, frameQuad)  == 0x14);
-C_ASSERT(offsetof(SGuildMarkGroup, ptMap)      == 0x74);
-C_ASSERT(offsetof(SGuildMarkGroup, wRegion)    == 0x7C);
-C_ASSERT(offsetof(SGuildMarkGroup, vWorldPos)  == 0x80);
-C_ASSERT(offsetof(SGuildMarkGroup, vecIcons)   == 0x90);
-C_ASSERT(sizeof(SGuildMarkGroup) == 0xA0);

@@ -3,7 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File Tools\Release\release.ps1 [-Version v0.0.2] [-Clean] [-NoBuild]
 #                                        [-Obfuscator <exe>] [-ObfuscatorArgs '...'] [-NoAssets] [-DryRun]
 #
-# A release builds the servers (normal LTCG build) from the private HEAD and attaches the 8 exes built from it,
+# A release builds the servers (build.cmd) from the private HEAD and attaches the 8 exes built from it,
 # one asset each (no zip, no manifest, no config / data). PDBs are never attached (public repo gets no debug
 # symbols). GitHub adds the source archives.
 #

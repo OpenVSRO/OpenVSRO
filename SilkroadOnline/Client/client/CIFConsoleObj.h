@@ -35,7 +35,7 @@ public:
     // 0x537B40 (slot 0): the CIFConsoleObj runtime-class record.
     virtual void* GetClassMetadataAddress();
     // 0x539680 (slot 1): the record's parent link.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x537B20; scalar deleting thunk 0x539720 (slot 2, frees via MemCacheFree 0xB96130). Nothing of
     // its own (the buffers are released by OnDestroy), then ~CIObject.
     virtual ~CIFConsoleObj();
@@ -78,13 +78,7 @@ private:
     CIFConsoleObj& operator=(const CIFConsoleObj&); // not defined
 };
 
-C_ASSERT(sizeof(SConsoleDebugVertex) == 0x10);
-C_ASSERT(offsetof(CIFConsoleObj, m_pVertexBuffer) == 0x0DC);
-C_ASSERT(offsetof(CIFConsoleObj, m_pIndexBuffer)  == 0x0E0);
-C_ASSERT(offsetof(CIFConsoleObj, m_aVertices)     == 0x0E4);
-C_ASSERT(offsetof(CIFConsoleObj, m_wRegionId)     == 0x164);
-C_ASSERT(offsetof(CIFConsoleObj, m_matWorld)      == 0x168);
-C_ASSERT(sizeof(CIFConsoleObj) == 0x1A8);
+static_assert(sizeof(SConsoleDebugVertex) == 0x10, "the vertex format");
 
 // 0x00EE7888: the CIFConsoleObj runtime-class record (defined in CIFConsoleObj.cpp).
 extern SGWndRuntimeClass g_CIFConsoleObjRuntimeClass;

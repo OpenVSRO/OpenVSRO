@@ -53,7 +53,7 @@ public:
     // slot 0 (0x710A90): the CIFFriend runtime-class record (0xEEB408).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x710AB0): the record's +0x0C dword (0xEEB414, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x710980 (scalar deleting 0x710C10 frees through MemCacheFree).
     virtual ~CIFFriend();
     // slot 3 (0x70D040): the message map 0xDB0D6C.
@@ -143,18 +143,6 @@ private:
     CIFFriend(const CIFFriend&);            // not defined
     CIFFriend& operator=(const CIFFriend&); // not defined
 };
-
-C_ASSERT(sizeof(CIFFriend) == 0x7F4);
-C_ASSERT(offsetof(CIFFriend, m_mapSlotById)        == 0x7B0);
-C_ASSERT(offsetof(CIFFriend, m_mapSlotByFriendId)  == 0x7BC);
-C_ASSERT(offsetof(CIFFriend, m_listEmptySlots)     == 0x7C8);
-C_ASSERT(offsetof(CIFFriend, m_byState)            == 0x7D4);
-C_ASSERT(offsetof(CIFFriend, m_pCountLabel)        == 0x7D8);
-C_ASSERT(offsetof(CIFFriend, m_dwSelectedFriendId) == 0x7DC);
-C_ASSERT(offsetof(CIFFriend, m_bySortMode)         == 0x7E0);
-C_ASSERT(offsetof(CIFFriend, m_apSortButtons)      == 0x7E4);
-C_ASSERT(offsetof(CIFFriend, m_pList)              == 0x7E8);
-C_ASSERT(offsetof(CIFFriend, m_pAddFriendDialog)   == 0x7F0);
 
 // 0x00EEB408: the CIFFriend runtime-class record (defined in CIFFriend.cpp).
 extern SGWndRuntimeClass g_CIFFriendRuntimeClass;

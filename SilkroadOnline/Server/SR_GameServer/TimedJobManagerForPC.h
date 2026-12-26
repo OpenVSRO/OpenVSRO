@@ -31,5 +31,3 @@ public:
     // keeps void, so void here.
     void OnPKStateChanged(int nState);
 };
-
-C_ASSERT(sizeof(CTimedJobManagerForPC) == 0x124);

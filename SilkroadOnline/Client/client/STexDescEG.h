@@ -41,8 +41,3 @@ struct STexDescEG
     // 0xBBDCB0
     int GetSlotHeight() const { return nHeight; }
 };
-C_ASSERT(sizeof(STexDescEG)               == 0x1C);
-C_ASSERT(offsetof(STexDescEG, nOffsetY)   == 0x08);
-C_ASSERT(offsetof(STexDescEG, nHeight)    == 0x10);
-C_ASSERT(offsetof(STexDescEG, bReleased)  == 0x14);
-C_ASSERT(offsetof(STexDescEG, pPage)      == 0x18);

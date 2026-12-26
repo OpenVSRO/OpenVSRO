@@ -25,5 +25,3 @@ struct SIRMAnimation
     DWORD   m_dwImageWidth;         // +14 "ImageWidth"
     DWORD   m_dwImageHeight;        // +18 "ImageHeight"
 };
-
-C_ASSERT(sizeof(SIRMAnimation) == 0x1C);

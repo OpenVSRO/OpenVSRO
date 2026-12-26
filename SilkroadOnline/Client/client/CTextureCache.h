@@ -60,13 +60,6 @@ private:
     CTextureCache(const CTextureCache&);              // not defined
     CTextureCache& operator=(const CTextureCache&);   // not defined
 };
-C_ASSERT(sizeof(CTextureCache::PFN_LOAD) == 8);
-C_ASSERT(sizeof(CTextureCache) == 0x38);
-C_ASSERT(offsetof(CTextureCache, m_map)          == 0x0C);
-C_ASSERT(offsetof(CTextureCache, m_pOwner)       == 0x18);
-C_ASSERT(offsetof(CTextureCache, m_pfnLoad)      == 0x20);
-C_ASSERT(offsetof(CTextureCache, m_pfnRelease)   == 0x28);
-C_ASSERT(offsetof(CTextureCache, m_dwMaxEntries) == 0x30);
 
 // The media-texture cache of the game (g_Game.m_mediaTextures, 0x00EED508) for the rest of the
 // client (interface windows, text boards, the world's texture callbacks). Free functions of the

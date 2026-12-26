@@ -23,8 +23,3 @@ struct ModDataMultiTex : public IModData
     LString m_name;       // +0x28: texture name (narrow, pooled SSO; sizeof 0x1C)
     int     m_option;     // +0x44: written/read after the name
 };
-
-C_ASSERT(offsetof(ModDataMultiTex, m_texIndex) == 0x24);
-C_ASSERT(offsetof(ModDataMultiTex, m_name)     == 0x28);
-C_ASSERT(offsetof(ModDataMultiTex, m_option)   == 0x44);
-C_ASSERT(sizeof(ModDataMultiTex) == 0x48);

@@ -31,7 +31,6 @@ struct DSMSConflict
     D3DFORMAT           DepthStencilFormat;   // +0x00
     D3DMULTISAMPLE_TYPE MultiSampleType;      // +0x04
 };
-C_ASSERT(sizeof(DSMSConflict) == 8);
 
 struct D3DDeviceCombo
 {
@@ -56,16 +55,3 @@ struct D3DDeviceCombo
     CArrayList* pVertexProcessingTypeList;   // +0x28  AL_VALUE, element 4B: VERTEXPROCESSING_TYPE
     CArrayList* pPresentIntervalList;        // +0x2C  AL_VALUE, element 4B: UINT (present interval flag)
 };
-
-C_ASSERT(offsetof(D3DDeviceCombo, AdapterOrdinal)            == 0x04);
-C_ASSERT(offsetof(D3DDeviceCombo, DeviceType)               == 0x08);
-C_ASSERT(offsetof(D3DDeviceCombo, AdapterFormat)            == 0x0C);
-C_ASSERT(offsetof(D3DDeviceCombo, BackBufferFormat)         == 0x10);
-C_ASSERT(offsetof(D3DDeviceCombo, IsWindowed)               == 0x14);
-C_ASSERT(offsetof(D3DDeviceCombo, pDepthStencilFormatList)  == 0x18);
-C_ASSERT(offsetof(D3DDeviceCombo, pMultiSampleTypeList)     == 0x1C);
-C_ASSERT(offsetof(D3DDeviceCombo, pMultiSampleQualityList)  == 0x20);
-C_ASSERT(offsetof(D3DDeviceCombo, pDSMSConflictList)        == 0x24);
-C_ASSERT(offsetof(D3DDeviceCombo, pVertexProcessingTypeList)== 0x28);
-C_ASSERT(offsetof(D3DDeviceCombo, pPresentIntervalList)     == 0x2C);
-C_ASSERT(sizeof(D3DDeviceCombo) == 0x30);

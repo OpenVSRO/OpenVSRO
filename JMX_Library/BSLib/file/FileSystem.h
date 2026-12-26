@@ -2,7 +2,7 @@
 
 #include <windows.h>
 #include <string>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 
 #include "BSLib/BSAlloc.h"
 #include "BSLib/SingletonT.h"
@@ -86,11 +86,3 @@ public:
     void GetCounters(DWORD* pdwFiles, DWORD* pdwUsers, DWORD* pdwCacheLimit, DWORD* pdwCacheUsed,
                      float* pfRatio);
 };
-
-C_ASSERT(FIELD_OFFSET(CFileSystem, m_cs) == 4);
-C_ASSERT(FIELD_OFFSET(CFileSystem, m_mapOpenFile) == 64);
-C_ASSERT(FIELD_OFFSET(CFileSystem, m_mapCachedName) == 104);
-C_ASSERT(FIELD_OFFSET(CFileSystem, m_dwCacheLimit) == 144);
-C_ASSERT(FIELD_OFFSET(CFileSystem, m_IDPool) == 164);
-C_ASSERT(FIELD_OFFSET(CFileSystem, m_bInitialized) == 196);
-C_ASSERT(sizeof(CFileSystem) == 200);

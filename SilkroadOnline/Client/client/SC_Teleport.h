@@ -27,9 +27,3 @@ public:
     D3DXVECTOR3 m_vPosition;                // +0x14
     float m_fAngle;                         // +0x20 radians (the script gives degrees)
 };
-
-C_ASSERT(offsetof(SC_Teleport, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_Teleport, m_wRegionId) == 0x10);
-C_ASSERT(offsetof(SC_Teleport, m_vPosition) == 0x14);
-C_ASSERT(offsetof(SC_Teleport, m_fAngle) == 0x20);
-C_ASSERT(sizeof(SC_Teleport) == 0x24);

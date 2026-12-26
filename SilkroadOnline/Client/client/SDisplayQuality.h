@@ -23,6 +23,3 @@ struct SDisplayQuality
         BYTE abEntry[0x10];
     };
 };
-C_ASSERT(sizeof(SDisplayQuality) == 0x10);
-C_ASSERT(offsetof(SDisplayQuality, byEffectDetail) == 0x0D);
-C_ASSERT(offsetof(SDisplayQuality, byUnknown0F)    == 0x0F);

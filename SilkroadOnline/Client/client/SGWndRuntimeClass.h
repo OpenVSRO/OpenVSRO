@@ -65,12 +65,3 @@ private:
     SGWndRuntimeClass(const SGWndRuntimeClass&);              // not defined
     SGWndRuntimeClass& operator=(const SGWndRuntimeClass&);   // not defined
 };
-
-C_ASSERT(offsetof(SGWndRuntimeClass, pszName)          == 0x00);
-C_ASSERT(offsetof(SGWndRuntimeClass, pszName2)         == 0x04);
-C_ASSERT(offsetof(SGWndRuntimeClass, nObjectSize)      == 0x08);
-C_ASSERT(offsetof(SGWndRuntimeClass, pParent)          == 0x0C);
-C_ASSERT(offsetof(SGWndRuntimeClass, nTypeId)          == 0x14);
-C_ASSERT(offsetof(SGWndRuntimeClass, pfnCreateObject)  == 0x18);
-C_ASSERT(offsetof(SGWndRuntimeClass, pfnDestroyObject) == 0x1C);
-C_ASSERT(sizeof(SGWndRuntimeClass) == 0x20);

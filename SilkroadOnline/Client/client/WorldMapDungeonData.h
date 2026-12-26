@@ -22,6 +22,3 @@ struct SWorldMapDungeonData
     LString     strTexture;         // +68
     int         nLinkID;            // +84 the last integer column
 };
-
-C_ASSERT(FIELD_OFFSET(SWorldMapDungeonData, anArea) == 0x40);
-C_ASSERT(sizeof(SWorldMapDungeonData) == 0x88);

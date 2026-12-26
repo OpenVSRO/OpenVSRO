@@ -12,7 +12,7 @@ SGWndRuntimeClass g_CIFQuestInfoSlotRuntimeClass("CIFQuestInfoSlot", CIFQuestInf
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifquestinfoslot.txt";
+    const char* const s_szCIFQuestInfoSlotLayout = "resinfo\\ifquestinfoslot.txt";
 }
 
 // 0x731C00
@@ -53,15 +53,15 @@ void* CIFQuestInfoSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x731C60): the dword at record+0x0C (0xEEB894).
-int CIFQuestInfoSlot::GetClassMetadataValue()
+INT_PTR CIFQuestInfoSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFQuestInfoSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFQuestInfoSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x731DD0)
 char CIFQuestInfoSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFQuestInfoSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

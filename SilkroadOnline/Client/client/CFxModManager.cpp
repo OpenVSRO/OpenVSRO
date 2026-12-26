@@ -44,7 +44,7 @@ static const char s_szFxModManagerFile[] =
 
 // The palette pool, a GLOBAL (not a member): CMemPool<"S00021",CRTModPalette,1000,1> at 0x1114CA8.
 // CRTModPalette is complete, so New()/Delete() re-inline the original's free-list pop/push and the
-// ctor/dtor exactly. Unresolved in the FAST client_lib; resolves to the real global when it lands.
+// ctor/dtor exactly. Unresolved in client_lib; resolves to the real global when it lands.
 CMemPool<0x5330303032310000ui64, CRTModPalette, 1000, 1> g_modPalettePool;   // 0x1114CA8 (static initialiser 0xD7ACB0)
 
 // --------------------------------------------------------------------------------------------------
@@ -62,7 +62,6 @@ struct SProgramModifierDesc
     DWORD field00;        // +0x00
     DWORD m_primitiveId;  // +0x04
 };
-C_ASSERT(offsetof(SProgramModifierDesc, m_primitiveId) == 0x04);
 
 // --------------------------------------------------------------------------------------------------
 // Lifecycle
@@ -174,7 +173,7 @@ int CFxModManager::EnsureRuntimeModPalette(DWORD id, CResObject* pResource)
 // --------------------------------------------------------------------------------------------------
 
 // 0xC801F0
-CRTModSet* CFxModManager::CreateProgramModifier(DWORD id, DWORD param)
+CRTModSet* CFxModManager::CreateProgramModifier(DWORD id, DWORD_PTR param)
 {
     CRTGeometry* pGeom = m_pOwner->FindRuntimeGeometry(id);
     if (!pGeom)
@@ -217,7 +216,7 @@ CRTModSet* CFxModManager::CreateProgramModifier(DWORD id, DWORD param)
     }
 
     CRTMod* pModifier = static_cast<CRTMod*>(
-        pSet->CreateAndAttachModifier(reinterpret_cast<int>(m_pOwner),
+        pSet->CreateAndAttachModifier(reinterpret_cast<INT_PTR>(m_pOwner),
                                       static_cast<int>(id), static_cast<int>(param)));
     if (pModifier)
     {

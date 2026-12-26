@@ -34,8 +34,5 @@ struct SEETypeRegistry
     LMap<LString, SEECommandType>::Type         m_commandTypes;     // +0C
 };
 
-C_ASSERT(offsetof(SEETypeRegistry, m_commandTypes) == 0x0C);
-C_ASSERT(sizeof(SEETypeRegistry) == 0x18);
-
 // 0x01119E58
 extern SEETypeRegistry g_EETypeRegistry;

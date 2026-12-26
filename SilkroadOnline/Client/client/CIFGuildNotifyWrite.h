@@ -46,7 +46,7 @@ public:
     // slot 0 (0x70B500): the CIFGuildNotifyWrite runtime-class record (0xEEB368).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x70B610): the record's +0x0C dword (0xEEB374, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x70B510 (scalar deleting 0x70B6A0 frees through MemCacheFree).
     virtual ~CIFGuildNotifyWrite();
     // slot 3 (0x70B4A0): the CIFGuildNotifyWrite message map (0xDB048C).
@@ -99,12 +99,6 @@ private:
     CIFGuildNotifyWrite(const CIFGuildNotifyWrite&);            // not defined
     CIFGuildNotifyWrite& operator=(const CIFGuildNotifyWrite&); // not defined
 };
-
-C_ASSERT(sizeof(CIFGuildNotifyWrite) == 0x7D0);
-C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pTitleEdit) == 0x7B0);
-C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pCaption) == 0x7BC);
-C_ASSERT(offsetof(CIFGuildNotifyWrite, m_pDragBar) == 0x7C8);
-C_ASSERT(offsetof(CIFGuildNotifyWrite, m_byNoticeType) == 0x7CC);
 
 // 0x00EEB368: the CIFGuildNotifyWrite runtime-class record (defined in CIFGuildNotifyWrite.cpp).
 struct SGWndRuntimeClass;

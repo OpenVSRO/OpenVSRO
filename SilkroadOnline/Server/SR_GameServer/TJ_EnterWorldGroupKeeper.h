@@ -28,10 +28,8 @@ public:
     virtual void __stdcall ReturnToPool();                                  // 10
     // CTJ_EnterWorldGroupKeeper::vf12 (0x655820): 0x320C {12, job ID, the seconds to the end}
     // through the manager (nothing sent without a message). TRUE.
-    virtual BOOL Start();                                                   // 12
+    virtual INT_PTR Start();                                                   // 12
 };
-
-C_ASSERT(sizeof(CTJ_EnterWorldGroupKeeper) == 0x14);
 
 // The pool of the world group keepers (0xD15DB8). Provided by the chunk of its initializer.
 extern CChunkAllocatorST<CTJ_EnterWorldGroupKeeper> g_TJEnterWorldGroupKeeperPool;

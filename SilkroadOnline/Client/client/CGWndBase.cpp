@@ -108,9 +108,9 @@ void* CGWndBase::GetClassMetadataAddress()
 }
 
 // 0xB8FDA0 (slot 1): the dword at record+0x0C (0x0110F63C).
-int CGWndBase::GetClassMetadataValue()
+INT_PTR CGWndBase::GetClassMetadataValue()
 {
-    return (int)g_CGWndBaseRuntimeClass.pParent;
+    return (INT_PTR)g_CGWndBaseRuntimeClass.pParent;
 }
 
 // 0xB90A80 (slot 7)
@@ -239,16 +239,10 @@ int CGWndBase::DispatchEnabledPhases()
 }
 
 // 0xB8F240 (slot 14), raw body C3 - no-op, EAX untouched.
-__declspec(naked) int CGWndBase::OnPhaseMiddle()
-{
-    __asm { ret }
-}
+int CGWndBase::OnPhaseMiddle() { return 0; }
 
 // 0xB8F250 (slot 15), raw body C3 - no-op, EAX untouched.
-__declspec(naked) int CGWndBase::OnPhaseLast()
-{
-    __asm { ret }
-}
+int CGWndBase::OnPhaseLast() { return 0; }
 
 // 0xB8F260 (slot 16): tail jump to the base DispatchEnabledPhases body (static, not a virtual call).
 int CGWndBase::DispatchEnabledPhasesAlias()
@@ -263,10 +257,7 @@ char CGWndBase::RejectMessageArgument(const MSG* /*pMsg*/)
 }
 
 // 0xB8F3C0 (slot 19), raw body C2 04 00 - no-op with one argument, EAX untouched.
-__declspec(naked) void CGWndBase::OnWndMessage(const MSG* /*pMsg*/)
-{
-    __asm { ret 4 }
-}
+void CGWndBase::OnWndMessage(const MSG* /*pMsg*/) {}
 
 // 0xB90C00 (slot 20): byte-identical to RequestTailReorderAlternate (0xB90BD0).
 char CGWndBase::RequestTailReorder()

@@ -32,21 +32,12 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifskillpracticebox.txt";
+    const char* const s_szCIFSkillPracticeBoxLayout = "resinfo\\ifskillpracticebox.txt";
     const DWORD BACKGROUND_COLOR     = 0xFF0F0F0F;
     const int   DESCRIPTION_MARGIN   = 20;
     const DWORD DESCRIPTION_STYLE    = 0xC0;    // CIFEdit::AddEditStyle of the description
     const BYTE  MASTERY_LEVELS_ADDED = 1;
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
-    const wchar_t* Text(const LWString& strKey)
-    {
-        return g_TextStringManager.GetText(strKey)->c_str();
-    }
 }
 
 // 0x706170
@@ -89,9 +80,9 @@ void* CIFSkillPracticeBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7061F0): the dword at record+0x0C (0xEEB208).
-int CIFSkillPracticeBox::GetClassMetadataValue()
+INT_PTR CIFSkillPracticeBox::GetClassMetadataValue()
 {
-    return (int)g_CIFSkillPracticeBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSkillPracticeBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x706160)
@@ -104,7 +95,7 @@ void* CIFSkillPracticeBox::GetSharedDispatchMetadata()
 char CIFSkillPracticeBox::OnCreate(int nParam)
 {
     CIFPractice::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSkillPracticeBoxLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pSkillFrame   = m_resource.FindValueByKey(11, true);
     m_pSkillIcon    = static_cast<CIFSlotWithHelp*>(m_resource.FindValueByKey(12, true));

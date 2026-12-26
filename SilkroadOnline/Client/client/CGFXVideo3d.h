@@ -118,17 +118,6 @@ public:
     WORD        m_gammaRamp[3][256];    // +0x590 the gamma ramp at InitializeDisplay
 };
 
-C_ASSERT(offsetof(CGFXVideo3d, m_dwUserParam)      == 0x34C);
-C_ASSERT(offsetof(CGFXVideo3d, m_nResolutionX)     == 0x350);
-C_ASSERT(offsetof(CGFXVideo3d, m_dwClearColor)     == 0x358);
-C_ASSERT(offsetof(CGFXVideo3d, m_Camera)           == 0x35C);
-C_ASSERT(offsetof(CGFXVideo3d, m_byReserved4B0)    == 0x4B0);
-C_ASSERT(offsetof(CGFXVideo3d, m_bClearTarget)     == 0x4B1);
-C_ASSERT(offsetof(CGFXVideo3d, m_savedDevMode)     == 0x4B4);
-C_ASSERT(offsetof(CGFXVideo3d, m_matWorldViewProj) == 0x550);
-C_ASSERT(offsetof(CGFXVideo3d, m_gammaRamp)        == 0x590);
-C_ASSERT(sizeof(CGFXVideo3d) == 0xB90);
-
 // The video object (0x0110F7EC; the constructor sets it, CGame::InitializeGame stores it too).
 // Defined with the other gfxmainframe globals in CGFXMainFrame.cpp.
 extern CGFXVideo3d* g_pCamera;

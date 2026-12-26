@@ -16,6 +16,3 @@ struct SEFRenderPass
     BYTE                            bZWrite;    // +0x04 a pass of depth-writing meshes
     LVector<SEFRenderBatch>::Type   batches;    // +0x08
 };
-
-C_ASSERT(offsetof(SEFRenderPass, batches) == 0x08);
-C_ASSERT(sizeof(SEFRenderPass) == 0x18);

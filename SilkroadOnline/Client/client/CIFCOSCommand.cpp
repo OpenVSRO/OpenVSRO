@@ -40,8 +40,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifcoscommand.txt";
-    const char* const s_szSectionCreate = "Create";
+    const char* const s_szCIFCOSCommandLayout        = "resinfo\\ifcoscommand.txt";
+    const char* const s_szCIFCOSCommandSectionCreate = "Create";
     const char* const s_szFrameEnd      = "interface\\animal\\am_ctrl_window_end.ddj";
     const char* const s_szFrameMiddle   = "interface\\animal\\am_ctrl_window_middle.ddj";
     const char* const s_szToggleClose   = "interface\\animal\\am_ctrl_close.ddj";
@@ -182,9 +182,9 @@ void* CIFCOSCommand::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7A2CE0): the dword at record+0x0C (0xEEC074).
-int CIFCOSCommand::GetClassMetadataValue()
+INT_PTR CIFCOSCommand::GetClassMetadataValue()
 {
-    return (int)g_CIFCOSCommandRuntimeClass.pParent;
+    return (INT_PTR)g_CIFCOSCommandRuntimeClass.pParent;
 }
 
 // slot 3 (0x7A0110)
@@ -196,8 +196,8 @@ void* CIFCOSCommand::GetSharedDispatchMetadata()
 // slot 10 (0x7A2970)
 char CIFCOSCommand::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFCOSCommandLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFCOSCommandSectionCreate), this);
     SetCommandBarVisible(0);
     SetCommandsExpanded(0);
     return 1;

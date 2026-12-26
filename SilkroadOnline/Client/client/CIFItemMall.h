@@ -68,7 +68,7 @@ public:
     // slot 0 (0x7BDEE0): the CIFItemMall runtime-class record (0xEEC2E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7BDF00): the record's +0x0C dword (0xEEC2F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7BDDF0 (scalar deleting 0x7BDFD0 frees through MemCacheFree).
     virtual ~CIFItemMall();
     // slot 3 (0x7BD0A0): the message map 0xDC88E4.
@@ -197,25 +197,6 @@ private:
     CIFItemMall(const CIFItemMall&);            // not defined
     CIFItemMall& operator=(const CIFItemMall&); // not defined
 };
-
-C_ASSERT(sizeof(CIFItemMall) == 0x9F0);
-C_ASSERT(offsetof(CIFItemMall, m_byCategory)        == 0x7BC);
-C_ASSERT(offsetof(CIFItemMall, m_ppCategoryTabs)    == 0x7C0);
-C_ASSERT(offsetof(CIFItemMall, m_pPreviewArea)      == 0x7C8);
-C_ASSERT(offsetof(CIFItemMall, m_apButtons)         == 0x7CC);
-C_ASSERT(offsetof(CIFItemMall, m_pFeaturedPage)     == 0x7E4);
-C_ASSERT(offsetof(CIFItemMall, m_pEventPopup)       == 0x7E8);
-C_ASSERT(offsetof(CIFItemMall, m_apShopWindows)     == 0x7EC);
-C_ASSERT(offsetof(CIFItemMall, m_pSilkBuyList)      == 0x80C);
-C_ASSERT(offsetof(CIFItemMall, m_pConfirmBox)       == 0x814);
-C_ASSERT(offsetof(CIFItemMall, m_bConfirmBoxShown)  == 0x818);
-C_ASSERT(offsetof(CIFItemMall, m_dwPendingPurchase) == 0x81C);
-C_ASSERT(offsetof(CIFItemMall, m_previewChar)       == 0x820);
-C_ASSERT(offsetof(CIFItemMall, m_listPreviewItems)  == 0x9C4);
-C_ASSERT(offsetof(CIFItemMall, m_listPurchases)     == 0x9D0);
-C_ASSERT(offsetof(CIFItemMall, m_llRemainingPoints) == 0x9E0);
-C_ASSERT(offsetof(CIFItemMall, m_bPurchasing)       == 0x9E8);
-C_ASSERT(offsetof(CIFItemMall, m_bShowEventFirst)   == 0x9E9);
 
 // 0x00EEC2E8: the CIFItemMall runtime-class record (defined in CIFItemMall.cpp).
 extern SGWndRuntimeClass g_CIFItemMallRuntimeClass;

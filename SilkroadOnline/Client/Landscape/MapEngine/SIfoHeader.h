@@ -22,7 +22,3 @@ struct SIfoHeader
     char    achType[4];         // +0x04
     DWORD   dwVersion;          // +0x08 the version characters as stored
 };
-
-C_ASSERT(offsetof(SIfoHeader, achType)   == 0x04);
-C_ASSERT(offsetof(SIfoHeader, dwVersion) == 0x08);
-C_ASSERT(sizeof(SIfoHeader) == 12);

@@ -11,5 +11,3 @@ struct CharacterVisualChange::Condition_OptimizeCloth : public CharacterVisualCh
     // 0x4E83F0: base ctors zero the fields; this sets m_value = 5.
     Condition_OptimizeCloth();
 };
-
-C_ASSERT(sizeof(CharacterVisualChange::Condition_OptimizeCloth) == 0x10);

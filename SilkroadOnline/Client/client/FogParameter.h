@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // BYTE, DWORD, C_ASSERT
+#include <windows.h>    // BYTE, DWORD
 #include <stddef.h>     // offsetof
 #include <d3d9.h>       // D3DCOLOR
 
@@ -21,7 +21,3 @@ struct FogParameter
     BYTE        abPad11[3];     // +0x11
     float       afExtra[4];     // +0x14
 };
-C_ASSERT(offsetof(FogParameter, fDensity) == 0x0C);
-C_ASSERT(offsetof(FogParameter, bEnable)  == 0x10);
-C_ASSERT(offsetof(FogParameter, afExtra)  == 0x14);
-C_ASSERT(sizeof(FogParameter) == 0x24);

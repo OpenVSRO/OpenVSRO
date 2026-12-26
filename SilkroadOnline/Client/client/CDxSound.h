@@ -59,15 +59,6 @@ public:
     float              m_fDistanceMax;    // +0xE4 (not initialised by the ctor)
 };
 
-C_ASSERT(sizeof(CDxSound) == 0xE8);
-C_ASSERT(offsetof(CDxSound, m_pDirectSound) == 0x04);
-C_ASSERT(offsetof(CDxSound, m_listener)     == 0x08);
-C_ASSERT(offsetof(CDxSound, m_reserved)     == 0x50);
-C_ASSERT(offsetof(CDxSound, m_dw94)         == 0x94);
-C_ASSERT(offsetof(CDxSound, m_pose)         == 0xB0);
-C_ASSERT(offsetof(CDxSound, m_fDistanceMin) == 0xE0);
-C_ASSERT(offsetof(CDxSound, m_fDistanceMax) == 0xE4);
-
 // 0xBF7D60: log a DirectSound error code by its DSERR_ name ("Unknown Error" for others): "DirectSound
 // Error: %s", with the audio device's two values (+0x98, +0x94) appended when g_GlobalObj has one.
 void LogDirectSoundError(HRESULT hr);

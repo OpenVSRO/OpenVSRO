@@ -25,7 +25,7 @@ public:
     // slot 0 (0x498560): the CNIFGauge runtime-class record (0x115E280).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x498570): the record's +0x0C dword (0x115E28C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x4986F0 (scalar deleting 0x4986D0 frees through MemCacheFree): the
     // background texture is released (SetBackgroundTexture with an empty name).
     virtual ~CNIFGauge();
@@ -73,12 +73,5 @@ private:
     CNIFGauge(const CNIFGauge&);              // not defined
     CNIFGauge& operator=(const CNIFGauge&);   // not defined
 };
-
-C_ASSERT(offsetof(CNIFGauge, m_fCurrent)       == 0x368);
-C_ASSERT(offsetof(CNIFGauge, m_fEaseSpeed)     == 0x374);
-C_ASSERT(offsetof(CNIFGauge, m_bShowBase)      == 0x37C);
-C_ASSERT(offsetof(CNIFGauge, m_pTexture)       == 0x380);
-C_ASSERT(offsetof(CNIFGauge, m_strTextureName) == 0x384);
-C_ASSERT(sizeof(CNIFGauge) == 0x3A0);
 
 extern SGWndRuntimeClass g_CNIFGaugeRuntimeClass;

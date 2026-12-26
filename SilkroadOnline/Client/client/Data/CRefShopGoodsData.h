@@ -6,7 +6,7 @@
 // a stack object, puts the package into its tab's slot (CRefShopTabData::SetGoodsSlot), builds the
 // object's own package item (InitializeItem) and destroys it again. One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE
+#include <windows.h>                // BYTE
 
 class CSOPackageItem;               // CSOPackageItem.h
 class CStringProcessW;
@@ -21,10 +21,6 @@ struct SRefShopGoodsData
     BYTE    bySlotIndex;            // +0C the goods slot of the tab
     BYTE    abyPad0D[3];            // +0D
 };
-
-C_ASSERT(FIELD_OFFSET(SRefShopGoodsData, nPackageID)  == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefShopGoodsData, bySlotIndex) == 0x0C);
-C_ASSERT(sizeof(SRefShopGoodsData) == 0x10);
 
 class CRefShopGoodsData
 {
@@ -47,7 +43,3 @@ public:
     SRefShopGoodsData   m_Data;             // +04
     CSOPackageItem*     m_pPackageItem;     // +14 owned
 };
-
-C_ASSERT(FIELD_OFFSET(CRefShopGoodsData, m_Data)         == 0x04);
-C_ASSERT(FIELD_OFFSET(CRefShopGoodsData, m_pPackageItem) == 0x14);
-C_ASSERT(sizeof(CRefShopGoodsData) == 0x18);

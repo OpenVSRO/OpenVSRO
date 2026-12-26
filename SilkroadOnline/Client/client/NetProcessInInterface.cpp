@@ -135,7 +135,7 @@
 namespace
 {
     const DWORD kSystemMessageColor = 0xFFDBC99B;
-    const char  kSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NetProcessInInterface.cpp";
+    const char  kNetProcessInInterfaceSourceFile[] = "D:\\vss-od\\Silkroad\\Client\\client\\NetProcessInInterface.cpp";
     const int   ASSERT_LINE_EXCHANGE_PARTNER = 1549;   // OnExchangeStarted: GetGidObjectChecked
     const int   ASSERT_LINE_JOB_TYPE = 3092;           // OnJobExpUpdate
     const int   ASSERT_LINE_QUESTION_EXCHANGE = 1609;  // OnQuestionRequest: GetGidObjectChecked
@@ -857,7 +857,7 @@ void CNetProcessIn::OnExchangeStarted(CMsgStreamBuffer* pMsg)
         DWORD dwPartnerGID = 0;
         *pMsg >> dwPartnerGID;
         CICharactor* pPartner = static_cast<CICharactor*>(
-            CIGIDObject::GetGidObjectChecked(dwPartnerGID, kSourceFile, ASSERT_LINE_EXCHANGE_PARTNER));
+            CIGIDObject::GetGidObjectChecked(dwPartnerGID, kNetProcessInInterfaceSourceFile, ASSERT_LINE_EXCHANGE_PARTNER));
         if ( pPartner )
             GetExchangeWnd()->SetPartner(pPartner);
         GetExchangeWnd()->SetKeepWhileHidden(1);
@@ -895,7 +895,7 @@ void CNetProcessIn::OnQuestionRequest(CMsgStreamBuffer* pMsg)
             pBoxes->CreateMessageBox(g_pCGInterface, CIFMessageBox::MSGBOX_DEAL_ASK, 0, dwSenderGid,
                                      pSender->m_strName);
             CICharactor* pPartner = static_cast<CICharactor*>(
-                CIGIDObject::GetGidObjectChecked(dwSenderGid, kSourceFile, ASSERT_LINE_QUESTION_EXCHANGE));
+                CIGIDObject::GetGidObjectChecked(dwSenderGid, kNetProcessInInterfaceSourceFile, ASSERT_LINE_QUESTION_EXCHANGE));
             if ( pPartner )
                 GetExchangeWnd()->SetPartner(pPartner);
         }
@@ -913,7 +913,7 @@ void CNetProcessIn::OnQuestionRequest(CMsgStreamBuffer* pMsg)
                 g_InterfaceNetSender.SendPartyInviteRefuse();
             else if ( byKind == QUESTION_PARTY_INVITE2 )
                 g_InterfaceNetSender.SendPartyInvite2Refuse();
-            else if ( !BSAssertDialog(ASSERT_LINE_QUESTION_KIND, kSourceFile, "false") )
+            else if ( !BSAssertDialog(ASSERT_LINE_QUESTION_KIND, kNetProcessInInterfaceSourceFile, "false") )
                 __debugbreak();
             break;
         }
@@ -2510,7 +2510,7 @@ void CNetProcessIn::OnJobExpUpdate(CMsgStreamBuffer* pMsg)
     const BYTE  byOldLevel = g_pLocalPlayer->GetJobLevel();
     const DWORD dwOldExp   = g_pLocalPlayer->GetJobData0();
     if ( g_pLocalPlayer->GetJobType() != byJobType
-         && !BSAssertDialog(ASSERT_LINE_JOB_TYPE, kSourceFile, "g_pMyPlayerObj->GetJobType() == byJobType") )
+         && !BSAssertDialog(ASSERT_LINE_JOB_TYPE, kNetProcessInInterfaceSourceFile, "g_pMyPlayerObj->GetJobType() == byJobType") )
         __debugbreak();
     g_pLocalPlayer->UpdateJobLevel(byJobLevel, dwJobExp);
 
@@ -3080,7 +3080,7 @@ void CNetProcessIn::OnGuildVote(CMsgStreamBuffer* pMsg)
             g_pCGInterface->CreateSimpleMsgBox(g_pCGInterface, *g_TextStringManager.GetText(L"UIIT_MSG_MRELEASE_BROKEN"),   // 0xDDC590
                                                LWString(L"UIIT_STT_EVENTGUIDE"), 0, NULL);
         }
-        else if ( !BSAssertDialog(ASSERT_LINE_GUILD_VOTE_RESULT, kSourceFile,
+        else if ( !BSAssertDialog(ASSERT_LINE_GUILD_VOTE_RESULT, kNetProcessInInterfaceSourceFile,
                                   "\xc0\xdf\xb8\xf8\xb5\xc8 \xb0\xe1\xb0\xfa [%d]", byOutcome) )   // "wrong result [%d]" (EUC-KR)
         {
             __debugbreak();
@@ -3104,7 +3104,7 @@ void CNetProcessIn::OnGuildVote(CMsgStreamBuffer* pMsg)
         if ( !g_charDependentData.FindVote(dwVoteId)->byState )
             break;
         if ( g_charDependentData.ChangeVoteChoice(dwVoteId, byOldIndex, byNewIndex) != (char)byExpectedCount
-             && !BSAssertDialog(ASSERT_LINE_GUILD_VOTE_COUNT, kSourceFile,
+             && !BSAssertDialog(ASSERT_LINE_GUILD_VOTE_COUNT, kNetProcessInInterfaceSourceFile,
                                 "\xc5\xf5\xc7\xa5\xb0\xa1 \xc0\xcc\xbb\xf3\xc7\xd8.") )   // "the vote is strange." (EUC-KR)
         {
             __debugbreak();
@@ -3125,7 +3125,7 @@ void CNetProcessIn::OnGuildVote(CMsgStreamBuffer* pMsg)
         break;
     }
     default:
-        if ( !BSAssertDialog(ASSERT_LINE_GUILD_VOTE_ACTION, kSourceFile, "FALSE") )
+        if ( !BSAssertDialog(ASSERT_LINE_GUILD_VOTE_ACTION, kNetProcessInInterfaceSourceFile, "FALSE") )
             __debugbreak();
         break;
     }
@@ -3291,7 +3291,7 @@ void CNetProcessIn::OnMessengerNotice(CMsgStreamBuffer* pMsg)
         break;
     }
     default:
-        if ( !BSAssertDialog(ASSERT_LINE_MESSENGER_JOB, kSourceFile, "\xc0\xdf\xb8\xf8\xb5\xc8 MsgrJobNM (%d)", byJob) )   // "wrong MsgrJobNM (%d)" (EUC-KR)
+        if ( !BSAssertDialog(ASSERT_LINE_MESSENGER_JOB, kNetProcessInInterfaceSourceFile, "\xc0\xdf\xb8\xf8\xb5\xc8 MsgrJobNM (%d)", byJob) )   // "wrong MsgrJobNM (%d)" (EUC-KR)
             __debugbreak();
         break;
     }
@@ -3938,10 +3938,10 @@ void CNetProcessIn::OnNpcSelected(CMsgStreamBuffer* pMsg)
                 pChar->m_dwUnknown450 = dwHealth;   // inline setter 0x9C7870
                 pChar->SetHealth(dwHealth);
             }
-            if ( (byVitalMask & VITAL_INFO_MP) && !BSAssertDialog(ASSERT_LINE_VITAL_MP, kSourceFile, "!(byMask & VITAL_INFO_MP)") )
+            if ( (byVitalMask & VITAL_INFO_MP) && !BSAssertDialog(ASSERT_LINE_VITAL_MP, kNetProcessInInterfaceSourceFile, "!(byMask & VITAL_INFO_MP)") )
                 __debugbreak();
             if ( (byVitalMask & VITAL_INFO_ABNORMAL)
-                 && !BSAssertDialog(ASSERT_LINE_VITAL_ABNORMAL, kSourceFile, "!(byMask & VITAL_INFO_ABNORMAL)") )
+                 && !BSAssertDialog(ASSERT_LINE_VITAL_ABNORMAL, kNetProcessInInterfaceSourceFile, "!(byMask & VITAL_INFO_ABNORMAL)") )
                 __debugbreak();
         }
         BYTE byFunctionCount = 0;
@@ -3968,7 +3968,7 @@ void CNetProcessIn::OnNpcSelected(CMsgStreamBuffer* pMsg)
     }
     else if ( pObject->IsKindOf(&g_CITeleportGateRuntimeClass) )
     {
-        CIGIDObject* pGate = CIGIDObject::GetGidObjectChecked(dwObjectId, kSourceFile, ASSERT_LINE_NPC_GATE);
+        CIGIDObject* pGate = CIGIDObject::GetGidObjectChecked(dwObjectId, kNetProcessInInterfaceSourceFile, ASSERT_LINE_NPC_GATE);
         if ( CTeleportBuilding* pBuilding = g_GlobalDataManager.FindTeleportBuilding(pGate->m_dwRefObjId) )
         {
             if ( pBuilding->GetRecord()->strCodeName == L"STORE_TOMB_GATE_IN" )
@@ -4016,7 +4016,7 @@ void CNetProcessIn::OnNpcSelected(CMsgStreamBuffer* pMsg)
     WORD wArena = 0;
     if ( pObject->IsExactKindOf(&g_CICNPCRuntimeClass) && bHasArena == 1 )
         *pMsg >> wArena;
-    const DWORD dwRefObjId = CIGIDObject::GetGidObjectChecked(dwObjectId, kSourceFile, ASSERT_LINE_NPC_RECORD)->m_dwRefObjId;
+    const DWORD dwRefObjId = CIGIDObject::GetGidObjectChecked(dwObjectId, kNetProcessInInterfaceSourceFile, ASSERT_LINE_NPC_RECORD)->m_dwRefObjId;
     SObjectDefinition* pRecord = g_GlobalDataManager.FindObjectRecordById(dwRefObjId);
     g_GlobalDataManager.GetTIDFromObjectID(dwRefObjId);         // not used
     if ( pRecord->dwLinkID )
@@ -4081,7 +4081,7 @@ void CNetProcessIn::OnNpcSelected(CMsgStreamBuffer* pMsg)
         static_cast<CIF_NPCWindow*>(g_pCGInterface->GetNpcWindow())->SetWindowMode(1);
         pNpcWindow->SetNpcUniqueId(dwObjectId);
         const DWORD dwGateRefObjId =
-            CIGIDObject::GetGidObjectChecked(dwObjectId, kSourceFile, ASSERT_LINE_NPC_GATE_TIP)->m_dwRefObjId;
+            CIGIDObject::GetGidObjectChecked(dwObjectId, kNetProcessInInterfaceSourceFile, ASSERT_LINE_NPC_GATE_TIP)->m_dwRefObjId;
         LWString strTip(L"");
         if ( SNPCChatRecord* pChat = g_GlobalDataManager.GetMessageTipData(dwGateRefObjId) )
             strTip.assign(*g_TextStringManager.GetText(pChat->strMsg1StrID), 0, LWString::npos);
@@ -4273,7 +4273,7 @@ void CNetProcessIn::OnSkillLearned(CMsgStreamBuffer* pMsg)
         DWORD dwSkillId = 0;
         *pMsg >> dwSkillId;
         if ( g_pCGInterface->GetMainPopup()->GetSkillWnd()->m_skillLists.IsSkillOrHigherKnown(dwSkillId)
-             && !BSAssertDialog(ASSERT_LINE_SKILL_LEARNED, kSourceFile,
+             && !BSAssertDialog(ASSERT_LINE_SKILL_LEARNED, kNetProcessInInterfaceSourceFile,
                                 "!m_pGInterface->GetMainPopup()->GetSkillAddress()->GetLearnedSkill()->IsLearnedSkill(dwSkillID)") )
             __debugbreak();
         g_pCGInterface->GetMainPopup()->GetSkillWnd()->m_skillLists.LearnSkill(dwSkillId);
@@ -4300,7 +4300,7 @@ void CNetProcessIn::OnMasteryLevelUp(CMsgStreamBuffer* pMsg)
         *pMsg >> dwMasteryId;
         *pMsg >> byLevel;
         if ( !g_pCGInterface->GetMainPopup()->GetSkillWnd()->m_skillLists.HasMastery(dwMasteryId)
-             && !BSAssertDialog(ASSERT_LINE_MASTERY_LEVEL_UP, kSourceFile,
+             && !BSAssertDialog(ASSERT_LINE_MASTERY_LEVEL_UP, kNetProcessInInterfaceSourceFile,
                                 "m_pGInterface->GetMainPopup()->GetSkillAddress()->GetLearnedSkill()->IsLearnedMastery(dwMasteryID)") )
             __debugbreak();
         g_pCGInterface->GetMainPopup()->GetSkillWnd()->m_skillLists.FindMastery(dwMasteryId)->byLevel = byLevel;
@@ -4354,7 +4354,7 @@ void CNetProcessIn::OnMasteryWithdrawn(CMsgStreamBuffer* pMsg)
         *pMsg >> dwMasteryId;
         *pMsg >> byLevel;
         if ( !g_pCGInterface->GetMainPopup()->GetSkillWnd()->m_skillLists.HasMastery(dwMasteryId)
-             && !BSAssertDialog(ASSERT_LINE_MASTERY_WITHDRAWN, kSourceFile,
+             && !BSAssertDialog(ASSERT_LINE_MASTERY_WITHDRAWN, kNetProcessInInterfaceSourceFile,
                                 "m_pGInterface->GetMainPopup()->GetSkillAddress()->GetLearnedSkill()->IsLearnedMastery(dwMasteryID)") )
             __debugbreak();
         g_pCGInterface->GetMainPopup()->GetSkillWnd()->m_skillLists.FindMastery(dwMasteryId)->byLevel = byLevel;
@@ -4477,7 +4477,7 @@ void CNetProcessIn::OnDumpSentOpcodes(CMsgStreamBuffer* /*pMsg*/)
         const int nSeconds = it->wTime / 10;
         BSDebugOutput("SMSG[0x%04X] %02d:%02d:%02d", it->wOpcode, nSeconds / 60, nSeconds % 60, (it->wTime % 10) * 10);
     }
-    if ( !BSAssertDialog(ASSERT_LINE_DUMP_SENT_OPCODES, kSourceFile, "0") )
+    if ( !BSAssertDialog(ASSERT_LINE_DUMP_SENT_OPCODES, kNetProcessInInterfaceSourceFile, "0") )
         __debugbreak();
 }
 

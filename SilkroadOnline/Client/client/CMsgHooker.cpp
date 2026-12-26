@@ -54,17 +54,17 @@ CMsgHooker* g_pMsgHooker = &g_MsgHooker;    // 0xEECD4C (static-init pointer ass
 BOOL CMsgHooker::InstallHooks(HWND hWnd)
 {
     g_hMsgHook = SetWindowsHookExA(WH_KEYBOARD, MsgHookProc, NULL, GetCurrentThreadId());
-    g_pfnPrevWndProc = (WNDPROC)GetWindowLongA(hWnd, GWL_WNDPROC);
-    SetWindowLongA(hWnd, GWL_WNDPROC, (LONG)MsgHookWndProc);
+    g_pfnPrevWndProc = (WNDPROC)GetWindowLongPtrA(hWnd, GWLP_WNDPROC);
+    SetWindowLongPtrA(hWnd, GWLP_WNDPROC, (LONG_PTR)MsgHookWndProc);
     return TRUE;
 }
 
 // ---- constant stub slots (still virtual-called; port as real virtuals) ---------------------------
 BOOL CMsgHooker::Slot0()           { return TRUE; }
 BOOL CMsgHooker::Slot1()           { return TRUE; }
-BOOL CMsgHooker::Slot2(DWORD)      { return FALSE; }
+BOOL CMsgHooker::Slot2(DWORD_PTR)      { return FALSE; }
 BOOL CMsgHooker::Slot4()           { return TRUE; }
-BOOL CMsgHooker::Slot5(DWORD)      { return TRUE; }
+BOOL CMsgHooker::Slot5(DWORD_PTR)      { return TRUE; }
 BOOL CMsgHooker::Slot6()           { return TRUE; }
 BOOL CMsgHooker::Slot7()           { return TRUE; }
 

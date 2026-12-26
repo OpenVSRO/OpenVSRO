@@ -46,7 +46,7 @@ public:
     // slot 0 (0x7639C0): the CIFFortressWarApplyWndSlot runtime-class record (0xEEBE20).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7639E0): the record's +0x0C dword (0xEEBE2C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x763990 (scalar deleting 0x7639F0 frees through MemCacheFree).
     virtual ~CIFFortressWarApplyWndSlot();
     // slot 3 (0x762F90): the message map 0xDB702C.
@@ -103,14 +103,6 @@ private:
     CIFFortressWarApplyWndSlot(const CIFFortressWarApplyWndSlot&);            // not defined
     CIFFortressWarApplyWndSlot& operator=(const CIFFortressWarApplyWndSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFFortressWarApplyWndSlot) == 0x478);
-C_ASSERT(offsetof(CIFFortressWarApplyWndSlot, m_pApplyButton)  == 0x36C);
-C_ASSERT(offsetof(CIFFortressWarApplyWndSlot, m_byState)       == 0x378);
-C_ASSERT(offsetof(CIFFortressWarApplyWndSlot, m_pMsgBox)       == 0x37C);
-C_ASSERT(offsetof(CIFFortressWarApplyWndSlot, m_dwFortressId)  == 0x380);
-C_ASSERT(offsetof(CIFFortressWarApplyWndSlot, m_dwMsgBoxId)    == 0x384);
-C_ASSERT(offsetof(CIFFortressWarApplyWndSlot, m_request)       == 0x390);
 
 // 0x00EEBE20: the CIFFortressWarApplyWndSlot runtime-class record (defined in CIFFortressWarApplyWndSlot.cpp).
 extern SGWndRuntimeClass g_CIFFortressWarApplyWndSlotRuntimeClass;

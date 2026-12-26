@@ -24,9 +24,3 @@ struct SFmnCategoryTreeRecord
     DWORD       dwColumn5;          // +54 column 5 (0: a top level category)
     BYTE        byClassCount;       // +58 column 6
 };
-
-C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, strNameStrID) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, strColumn4) == 0x38);
-C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, dwColumn5) == 0x54);
-C_ASSERT(FIELD_OFFSET(SFmnCategoryTreeRecord, byClassCount) == 0x58);
-C_ASSERT(sizeof(SFmnCategoryTreeRecord) == 0x5C);

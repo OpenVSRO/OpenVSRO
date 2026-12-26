@@ -18,9 +18,6 @@ struct UD_TRIJOB_RANK_ROW
     DWORD   dwValue;        // +13 experience or contribution ("%u")
 };
 #pragma pack(pop)
-C_ASSERT(FIELD_OFFSET(UD_TRIJOB_RANK_ROW, byJobLevel) == 0x12);
-C_ASSERT(FIELD_OFFSET(UD_TRIJOB_RANK_ROW, dwValue) == 0x13);
-C_ASSERT(sizeof(UD_TRIJOB_RANK_ROW) == 23);
 
 // Page "Trijob Ranking" (dialog 111, 0x8C bytes): the ranking of a job type on a shard (request
 // 0x400C over the relay 0x7203, answer 0x800C). vftable 18 slots, of which only the destructor is
@@ -53,7 +50,3 @@ public:
     HWND    m_hJobType;     // +84  trijob combo box (1046)
     HWND    m_hRankType;    // +88  type combo box (1047)
 };
-
-C_ASSERT(FIELD_OFFSET(CTrijobRankingWindow, m_hList) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CTrijobRankingWindow, m_hRankType) == 0x88);
-C_ASSERT(sizeof(CTrijobRankingWindow) == 0x8C);

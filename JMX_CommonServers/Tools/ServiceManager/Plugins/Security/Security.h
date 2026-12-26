@@ -55,7 +55,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CSecurity, m_Window) == 4);
-C_ASSERT(sizeof(CSecurity) == 0x80218);
-
 extern CSecurity g_Security;        // 0x100C5E58

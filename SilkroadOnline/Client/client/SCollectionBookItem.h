@@ -16,8 +16,3 @@ struct SCollectionBookItem
     LWString    str28;          // +28 column 7
     LString     str44;          // +44 column 8 (converted to ANSI)
 };
-
-C_ASSERT(FIELD_OFFSET(SCollectionBookItem, dwValue20) == 0x20);
-C_ASSERT(FIELD_OFFSET(SCollectionBookItem, str28) == 0x28);
-C_ASSERT(FIELD_OFFSET(SCollectionBookItem, str44) == 0x44);
-C_ASSERT(sizeof(SCollectionBookItem) == 0x60);

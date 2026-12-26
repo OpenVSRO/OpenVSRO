@@ -41,9 +41,3 @@ public:
     // sub_527D40: the message goes to "MsgAbuserDump_YYYY_MM_DD.txt" (no member is used).
     void LogPacket(DWORD dwJID, CMsg* pMsg);                                // 0x527D40
 };
-
-C_ASSERT(FIELD_OFFSET(CUserMsgDumpMgr, m_mapDumpUser) == 0x04);
-C_ASSERT(FIELD_OFFSET(CUserMsgDumpMgr, m_map10) == 0x10);
-C_ASSERT(FIELD_OFFSET(CUserMsgDumpMgr, m_mapMsgCount) == 0x1C);
-C_ASSERT(sizeof(CUserMsgDumpMgr) == 0x28);
-

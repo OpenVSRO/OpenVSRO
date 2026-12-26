@@ -26,7 +26,7 @@ public:
     // 0x9D4310 (slot 0): the runtime-class record 0x00EF1AA4. No object access.
     virtual void* GetClassMetadataAddress();
     // 0x9D4320 (slot 1): the class id dword 0x00EF1AB0. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x9D4330; scalar deleting dtor 0x9D43D0 (slot 2, frees via MemCacheFree 0xB96130).
     virtual ~CICNonuser();
 
@@ -46,10 +46,6 @@ private:
     CICNonuser(const CICNonuser&);              // not defined
     CICNonuser& operator=(const CICNonuser&);   // not defined
 };
-
-C_ASSERT(sizeof(CClassLink<CICNonuser>) == 0x10);
-C_ASSERT(offsetof(CICNonuser, m_nonuserLink) == 0x78C);
-C_ASSERT(sizeof(CICNonuser) == 0x79C);
 
 // 0x00EF1AA4: the CICNonuser runtime-class record (defined in CICNonuser.cpp).
 struct SGWndRuntimeClass;

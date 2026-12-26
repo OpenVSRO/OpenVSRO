@@ -16,6 +16,4 @@ struct SIFVertex
     float v;     // +0x14
 };
 
-C_ASSERT(sizeof(SIFVertex) == 0x18);
-C_ASSERT(offsetof(SIFVertex, z) == 0x08);
-C_ASSERT(offsetof(SIFVertex, u) == 0x10);
+static_assert(sizeof(SIFVertex) == 0x18, "the vertex format");

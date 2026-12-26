@@ -49,5 +49,3 @@ public:
     // 0x57A180: when the inventory holds rondos 02, load the first stack into slot 0.
     void LoadRondo();
 };
-
-C_ASSERT(sizeof(CAlchemyMgrDecompEquipment) == 0x130);

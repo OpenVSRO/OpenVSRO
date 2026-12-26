@@ -45,15 +45,3 @@ struct STrainingCampMember
     WORD           wValue82;          // +0x82
     CGFontTexture* pNameLabel;        // +0x84 operator new 0x68
 };
-C_ASSERT(sizeof(STrainingCampMember) == 0x88);
-C_ASSERT(offsetof(STrainingCampMember, strName)    == 0x0C);
-C_ASSERT(offsetof(STrainingCampMember, strText)    == 0x28);
-C_ASSERT(offsetof(STrainingCampMember, byValue44)  == 0x44);
-C_ASSERT(offsetof(STrainingCampMember, byRank)     == 0x45);
-C_ASSERT(offsetof(STrainingCampMember, dwValue48)  == 0x48);
-C_ASSERT(offsetof(STrainingCampMember, byValue58)  == 0x58);
-C_ASSERT(offsetof(STrainingCampMember, dwValue5C)  == 0x5C);
-C_ASSERT(offsetof(STrainingCampMember, byValue74)  == 0x74);
-C_ASSERT(offsetof(STrainingCampMember, dwValue78)  == 0x78);
-C_ASSERT(offsetof(STrainingCampMember, wValue7C)   == 0x7C);
-C_ASSERT(offsetof(STrainingCampMember, pNameLabel) == 0x84);

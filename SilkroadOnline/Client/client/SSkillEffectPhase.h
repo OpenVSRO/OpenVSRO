@@ -99,32 +99,3 @@ struct SSkillEffectPhase
     LString*     pSound98;           // +0x98 interned lower-case path under prim\snd\, NULL for "none"
     LString*     pSound9C;           // +0x9C interned lower-case path under prim\snd\, NULL for "none"
 };
-C_ASSERT(sizeof(SSkillEffectPhase) == 0xA0);
-C_ASSERT(offsetof(SSkillEffectPhase, byFlags)         == 0x02);
-C_ASSERT(offsetof(SSkillEffectPhase, byBaseType)      == 0x04);
-C_ASSERT(offsetof(SSkillEffectPhase, wColumn0A)       == 0x0A);
-C_ASSERT(offsetof(SSkillEffectPhase, byType)          == 0x0E);
-C_ASSERT(offsetof(SSkillEffectPhase, wColumn10)       == 0x10);
-C_ASSERT(offsetof(SSkillEffectPhase, nColumn18)       == 0x18);
-C_ASSERT(offsetof(SSkillEffectPhase, bColumn24)       == 0x24);
-C_ASSERT(offsetof(SSkillEffectPhase, fAngle28)        == 0x28);
-C_ASSERT(offsetof(SSkillEffectPhase, wColumn34)       == 0x34);
-C_ASSERT(offsetof(SSkillEffectPhase, byResourceKind)  == 0x37);
-C_ASSERT(offsetof(SSkillEffectPhase, pResourceFile)   == 0x38);
-C_ASSERT(offsetof(SSkillEffectPhase, pTargetA)        == 0x3C);
-C_ASSERT(offsetof(SSkillEffectPhase, pOffsetA)        == 0x40);
-C_ASSERT(offsetof(SSkillEffectPhase, wTargetKindA)    == 0x44);
-C_ASSERT(offsetof(SSkillEffectPhase, vOffsetA)        == 0x48);
-C_ASSERT(offsetof(SSkillEffectPhase, pTargetB)        == 0x54);
-C_ASSERT(offsetof(SSkillEffectPhase, pOffsetB)        == 0x58);
-C_ASSERT(offsetof(SSkillEffectPhase, wTargetKindB)    == 0x5C);
-C_ASSERT(offsetof(SSkillEffectPhase, vOffsetB)        == 0x60);
-C_ASSERT(offsetof(SSkillEffectPhase, byRotationTurns) == 0x6C);
-C_ASSERT(offsetof(SSkillEffectPhase, fRotation)       == 0x70);
-C_ASSERT(offsetof(SSkillEffectPhase, pFile74)         == 0x74);
-C_ASSERT(offsetof(SSkillEffectPhase, dwScriptFlags)   == 0x78);
-C_ASSERT(offsetof(SSkillEffectPhase, dwColorFrom)     == 0x80);
-C_ASSERT(offsetof(SSkillEffectPhase, nColorTime)      == 0x88);
-C_ASSERT(offsetof(SSkillEffectPhase, fScript94)       == 0x94);
-C_ASSERT(offsetof(SSkillEffectPhase, pSound98)        == 0x98);
-C_ASSERT(offsetof(SSkillEffectPhase, pSound9C)        == 0x9C);

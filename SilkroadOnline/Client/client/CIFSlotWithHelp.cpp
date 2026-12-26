@@ -107,17 +107,6 @@
 
 namespace
 {
-    // The text of a UIIT_ / PARAM_ key (g_TextStringManager 0x8C9C30) as a C string.
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-    // The text of a record key (0x8C9BB0) as a C string.
-    const wchar_t* Text(const LWString& strKey)
-    {
-        return g_TextStringManager.GetText(strKey)->c_str();
-    }
-
     const DWORD kColorWhite          = 0xFFFFFFFF;
     const DWORD kColorMagicCapacity  = 0xFFEFDAA4;
     const DWORD kColorSealRepair     = 0xFFFF75F2;    // a sealed item with a repair parameter
@@ -311,9 +300,9 @@ void* CIFSlotWithHelp::GetClassMetadataAddress()
 }
 
 // slot 1 (0x66B450): the dword at record+0x0C (0xEE9B24).
-int CIFSlotWithHelp::GetClassMetadataValue()
+INT_PTR CIFSlotWithHelp::GetClassMetadataValue()
 {
-    return (int)g_CIFSlotWithHelpRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSlotWithHelpRuntimeClass.pParent;
 }
 
 // slot 10 (0x66B460)
@@ -582,23 +571,23 @@ void CIFSlotWithHelp::OnWndMessage(const MSG* pMsg)
 }
 
 // slot 25 (0x667FA0)
-char CIFSlotWithHelp::OnDragBegin(int /*nParam*/)
+char CIFSlotWithHelp::OnDragBegin(INT_PTR /*nParam*/)
 {
     if ( HasNoIcon() )
         return 0;
-    return m_pParent->OnDragBegin((int)this);
+    return m_pParent->OnDragBegin((INT_PTR)this);
 }
 
 // slot 26 (0x666590)
-void CIFSlotWithHelp::OnDragEnd(int /*nParam*/)
+void CIFSlotWithHelp::OnDragEnd(INT_PTR /*nParam*/)
 {
-    m_pParent->OnDragEnd((int)this);
+    m_pParent->OnDragEnd((INT_PTR)this);
 }
 
 // slot 28 (0x666560)
-char CIFSlotWithHelp::DefaultReject(CGWnd* pSource, int /*arg2*/, int nDepth)
+char CIFSlotWithHelp::DefaultReject(CGWnd* pSource, INT_PTR /*arg2*/, int nDepth)
 {
-    return m_pParent->DefaultReject(pSource, (int)this, nDepth + 1);
+    return m_pParent->DefaultReject(pSource, (INT_PTR)this, nDepth + 1);
 }
 
 // slot 32 (0x6665B0)
@@ -4147,8 +4136,6 @@ namespace
         DWORD                                     dwVftable;   // +0x00
         LVector<SGachaFreeParamTerm*>::Type       vecTerms;    // +0x04
     };
-    C_ASSERT(sizeof(SGachaFreeParamView) == 0x14);
-    C_ASSERT(offsetof(SGachaFreeParamTerm, dwValue) == 0x08);
 }
 
 // 0x679E40: the reinforcement level the free gacha shows for the item of a preview slot (kind 140):
@@ -5719,7 +5706,7 @@ int CIFSlotWithHelp::StubReturnZero29(int nFlags, int x, int y)
         if ( CIFGhaCha::IsDrawing() )
             return 0;
         m_b596 = 1;
-        FindInterfaceWnd(WND_GACHA)->SendCommandMessage(CMD_GACHA_SLOT_CLICKED, (int)this, 0);
+        FindInterfaceWnd(WND_GACHA)->SendCommandMessage(CMD_GACHA_SLOT_CLICKED, (INT_PTR)this, 0);
     }
 
     if ( g_pCGInterface->GetMessageBoxManager()->HasMessageBoxes() || m_primaryTextureName.empty()

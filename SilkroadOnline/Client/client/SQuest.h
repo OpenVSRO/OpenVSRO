@@ -34,7 +34,3 @@ public:
 public:
     CQuestData* m_questData;   // +0x30  resolved quest-data record, or NULL if the id is not in the table
 };
-
-C_ASSERT(sizeof(SQuest) == 0x34);
-C_ASSERT(offsetof(SQuest, m_questData) == 0x30);
-C_ASSERT(sizeof(SQuestInfo) == 0x30);

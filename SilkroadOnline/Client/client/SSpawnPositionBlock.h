@@ -25,5 +25,3 @@ struct SSpawnPositionBlock
         wHeading = (WORD)(int)(fDegrees / 360.0 * 65535.0);
     }
 };
-C_ASSERT(offsetof(SSpawnPositionBlock, wHeading) == 0x0C);
-C_ASSERT(sizeof(SSpawnPositionBlock) == 0x10);

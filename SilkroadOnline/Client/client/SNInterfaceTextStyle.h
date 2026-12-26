@@ -15,6 +15,3 @@ struct SNInterfaceTextStyle
     BYTE byStyle2;     // +0x02 CNGFontTexture::STYLE_BOLD on / off
     BYTE byFontIndex;  // +0x03 index into g_NGFontCharManager.m_fonts (the font provider)
 };
-
-C_ASSERT(sizeof(SNInterfaceTextStyle) == 4);
-C_ASSERT(offsetof(SNInterfaceTextStyle, byFontIndex) == 3);

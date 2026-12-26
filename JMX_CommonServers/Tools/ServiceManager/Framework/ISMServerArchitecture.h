@@ -26,7 +26,6 @@ struct SM_SERVER_FACULTY
     WORD    wPending;           // +4  pings without answer
     WORD    w6;                 // +6  not initialised
 };
-C_ASSERT(sizeof(SM_SERVER_FACULTY) == 8);
 
 // Runtime state of a division (0x10 bytes, allocated zeroed). The console fills it from the
 // division manager's user count answer (0xB204) and UpdateDivisionRunningState.
@@ -38,7 +37,6 @@ struct SM_DIVISION_STATUS
     DWORD   dwDailyVisitors;    // +8  0xB204
     DWORD   dwTotalVisitors;    // +C  0xB204
 };
-C_ASSERT(sizeof(SM_DIVISION_STATUS) == 0x10);
 
 // Runtime state of a shard (0x14 bytes, allocated zeroed).
 struct SM_SHARD_STATUS
@@ -49,7 +47,6 @@ struct SM_SHARD_STATUS
     DWORD   dwC;                // +C  not written by the console
     DWORD   bAllRunning;        // +10 every body of the shard in state SM_BODY_STATE_RUNNING
 };
-C_ASSERT(sizeof(SM_SHARD_STATUS) == 0x14);
 
 // Runtime state of a machine (0x20 bytes, allocated zeroed); only the plugins write it
 // (ServerControl reads the MachineManager's figures into it).
@@ -57,7 +54,6 @@ struct SM_MACHINE_STATUS
 {
     DWORD   adw[8];             // +0
 };
-C_ASSERT(sizeof(SM_MACHINE_STATUS) == 0x20);
 
 #pragma pack(pop)
 

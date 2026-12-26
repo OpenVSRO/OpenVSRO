@@ -64,11 +64,7 @@ public:
             return;
         for (size_t i = 0; i < m_vecSchedules.size(); ++i)
         {
-#ifdef JMX_FRAMEWORK_2011_08
             SCHEDULE& s = m_vecSchedules.at(i);
-#else
-            SCHEDULE& s = m_vecSchedules[i];
-#endif
             s.tElapsed += tElapsed;
             if (s.tElapsed >= s.tPeriod)
             {

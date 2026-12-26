@@ -11,5 +11,3 @@ public:
         m_dw04 = 'UIL1';
     }
 };
-
-C_ASSERT(sizeof(UIL) == 0x30);

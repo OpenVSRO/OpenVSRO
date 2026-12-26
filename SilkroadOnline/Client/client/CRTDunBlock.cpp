@@ -148,7 +148,7 @@ namespace
         pWorld->_43 = pObject->vPosition.z;
 
         PlayDefaultAnimation(pModel);
-        pModel->SetAuxiliaryValue(reinterpret_cast<int>(pBlock->GetLight(pObject->nLightIndex)));
+        pModel->SetAuxiliaryValue(reinterpret_cast<INT_PTR>(pBlock->GetLight(pObject->nLightIndex)));
         pObject->pObject = pModel;
         if (pObject->dwFlags & SDunBlockObject::FLAG_DYNAMIC)
         {
@@ -468,8 +468,8 @@ BOOL CRTDunBlock::IntersectSegment(const D3DXVECTOR3* pStart, const D3DXVECTOR3*
     const float* pBounds = static_cast<const float*>(m_pRuntimeObject->GetBounds());
     if (!reinterpret_cast<const SCompoundBounds*>(pBounds)->IntersectsSegment(&vLocalStart, &vLocalEnd))
         return FALSE;
-    if (!m_pRuntimeObject->IntersectGeometry(reinterpret_cast<DWORD>(&vLocalStart), reinterpret_cast<DWORD>(&vLocalEnd),
-                                             reinterpret_cast<DWORD>(pHit), 1))
+    if (!m_pRuntimeObject->IntersectGeometry(reinterpret_cast<DWORD_PTR>(&vLocalStart), reinterpret_cast<DWORD_PTR>(&vLocalEnd),
+                                             reinterpret_cast<DWORD_PTR>(pHit), 1))
         return FALSE;
 
     // The hit back into world space (0x854E30, in place).
@@ -672,7 +672,7 @@ int CRTDunBlock::Load(CJArchiveFm* pArchive)
     pArchive->ReadValue(vPosition);
     pArchive->ReadValue(m_fRotationY);
     pArchive->ReadValue(m_dwFlags);
-    pArchive->Read(reinterpret_cast<char*>(m_afBounds), sizeof(m_afBounds));
+    pArchive->ReadRaw(m_afBounds, sizeof(m_afBounds));
     pArchive->ReadValue(m_dwAmbientColor);
 
     pArchive->ReadValue(m_pFog->dwColor);
@@ -708,13 +708,13 @@ int CRTDunBlock::Load(CJArchiveFm* pArchive)
     if (nCount > 0)
     {
         m_aLayers[0].resize(nCount, 0);
-        pArchive->Read(reinterpret_cast<char*>(&m_aLayers[0].at(0)), 4 * nCount);
+        pArchive->ReadRaw(&m_aLayers[0].at(0), 4 * nCount);
     }
     pArchive->ReadValue(nCount);
     if (nCount > 0)
     {
         m_aLayers[1].resize(nCount, 0);
-        pArchive->Read(reinterpret_cast<char*>(&m_aLayers[1].at(0)), 4 * nCount);
+        pArchive->ReadRaw(&m_aLayers[1].at(0), 4 * nCount);
     }
 
     int nObjects = 0;

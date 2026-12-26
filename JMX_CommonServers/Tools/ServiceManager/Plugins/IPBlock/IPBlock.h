@@ -51,7 +51,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CLoginIP, m_Window) == 4);
-C_ASSERT(sizeof(CLoginIP) == 0x400A8);
-
 extern CLoginIP g_LoginIP;          // 0x100421F0

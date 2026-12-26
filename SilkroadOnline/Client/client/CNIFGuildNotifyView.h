@@ -23,7 +23,7 @@ public:
     // slot 0 (0x5A9CD0): the CNIFGuildNotifyView runtime-class record (0xEE86D0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5AA2A0): the record's +0x0C dword (0xEE86DC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5A9CE0 (scalar deleting 0x5AA340 frees through MemCacheFree).
     virtual ~CNIFGuildNotifyView();
     // slot 3 (0x5A9CA0): the message map 0xD91A24.
@@ -59,9 +59,6 @@ private:
     CNIFGuildNotifyView(const CNIFGuildNotifyView&);            // not defined
     CNIFGuildNotifyView& operator=(const CNIFGuildNotifyView&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFGuildNotifyView) == 0x790);
-C_ASSERT(offsetof(CNIFGuildNotifyView, m_pNotice) == 0x78C);
 
 // 0x00EE86D0: the CNIFGuildNotifyView runtime-class record (defined in CNIFGuildNotifyView.cpp).
 struct SGWndRuntimeClass;

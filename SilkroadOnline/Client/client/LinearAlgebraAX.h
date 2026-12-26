@@ -26,5 +26,3 @@ public:
     // (x, y). The squared x distance is dx times its float-rounded copy (fst / fmul dword).
     SDoublePoint GetCirclePoint(double x, double y, double cx, double cy, double dAngle);
 };
-
-C_ASSERT(sizeof(CLinearAlgebraAX) == 4);

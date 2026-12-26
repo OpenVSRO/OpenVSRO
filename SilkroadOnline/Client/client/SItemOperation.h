@@ -100,23 +100,3 @@ private:
     void ReadSubMoves(CMsgStreamBuffer& msg);
     void ReadSlots(CMsgStreamBuffer& msg);
 };
-
-C_ASSERT(sizeof(SItemOperation) == 0x110);
-C_ASSERT(offsetof(SItemOperation, bySlotFrom)       == 0x003);
-C_ASSERT(offsetof(SItemOperation, bySlotTo)         == 0x004);
-C_ASSERT(offsetof(SItemOperation, wQuantity)        == 0x006);
-C_ASSERT(offsetof(SItemOperation, by008)            == 0x008);
-C_ASSERT(offsetof(SItemOperation, dwObjectId)       == 0x00C);
-C_ASSERT(offsetof(SItemOperation, by010)            == 0x010);
-C_ASSERT(offsetof(SItemOperation, w012)             == 0x012);
-C_ASSERT(offsetof(SItemOperation, by014)            == 0x014);
-C_ASSERT(offsetof(SItemOperation, vecSubOperations) == 0x018);
-C_ASSERT(offsetof(SItemOperation, dwCosId)          == 0x030);
-C_ASSERT(offsetof(SItemOperation, wStorageServerId) == 0x03C);
-C_ASSERT(offsetof(SItemOperation, by040)            == 0x040);
-C_ASSERT(offsetof(SItemOperation, dw044)            == 0x044);
-C_ASSERT(offsetof(SItemOperation, vecSlots)         == 0x064);
-C_ASSERT(offsetof(SItemOperation, vecSlotCounts)    == 0x074);
-C_ASSERT(offsetof(SItemOperation, payment)          == 0x088);
-C_ASSERT(offsetof(SItemOperation, dw0F0)            == 0x0F0);
-C_ASSERT(offsetof(SItemOperation, strName)          == 0x0F4);

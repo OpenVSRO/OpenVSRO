@@ -1,11 +1,9 @@
 #include "MsgPool.h"
 
 #include <map>
-#ifdef JMX_FRAMEWORK_2011
 #include <stdio.h>
 #include <string.h>
 #include <strsafe.h>
-#endif
 
 #include "BSNet/NetEngineLog.h"
 
@@ -18,22 +16,216 @@ static WORD DumpOpcode(CMsg* pMsg)
     return wOpcode;
 }
 
-#ifdef JMX_FRAMEWORK_2011
+// AgentServer 0x46e1d0
+CMsgPool::CMsgPool()
+{
+    m_pfnDump = NULL;
+    m_nItemsPerBlock = 500;
+    for (int i = 0; i < LIST_COUNT; ++i)
+    {
+        m_aList[i].qwHead = NO_MSG;
+        m_aList[i].nUsed = 0;
+    }
+    m_nBlocks = 0;
+    m_nCapacity = 0;
+    SetName("NetEngine::MsgPool");
+}
+
+CMsgPool::~CMsgPool()
+{
+    for (DWORD i = 0; i < m_nBlocks; ++i)
+        delete[] m_aBlock[i].pMsgs;
+}
+
+void CMsgPool::SetName(const char* pszName)
+{
+    m_strName = pszName && *pszName ? pszName : "Unknown";
+}
+
+void CMsgPool::GetCounters(DWORD* pdwTotal, DWORD* pdwUsed, DWORD* pdwFree)
+{
+    LONG nUsed = 0;
+    for (int i = 0; i < LIST_COUNT; ++i)
+        nUsed += m_aList[i].nUsed;
+    *pdwTotal = m_nCapacity;
+    *pdwUsed = nUsed > 0 ? nUsed : 0;
+    *pdwFree = *pdwTotal > *pdwUsed ? *pdwTotal - *pdwUsed : 0;
+}
+
+// The list of the calling thread.
+DWORD CMsgPool::ThreadList()
+{
+    static std::atomic<DWORD> s_dwNext;
+    static thread_local DWORD t_dwList = s_dwNext++ % LIST_COUNT;
+    return t_dwList;
+}
+
+// The number of a message: its block in the high word, its place in the block in the low one.
+CMsg* CMsgPool::FromNumber(DWORD dwNumber) const
+{
+    return m_aBlock[dwNumber >> 16].pMsgs + (dwNumber & 0xFFFF);
+}
+
+void CMsgPool::PushFree(FREE_LIST& list, CMsg* pMsg)
+{
+    ULONGLONG qwHead = list.qwHead.load(std::memory_order_relaxed);
+    ULONGLONG qwNew;
+    do
+    {
+        pMsg->m_dwPoolNext.store((DWORD)qwHead, std::memory_order_relaxed);
+        qwNew = (((qwHead >> 32) + 1) << 32) | pMsg->m_dwPoolNumber;
+    } while (!list.qwHead.compare_exchange_weak(qwHead, qwNew, std::memory_order_release,
+                                                std::memory_order_relaxed));
+}
+
+CMsg* CMsgPool::PopFree(FREE_LIST& list)
+{
+    ULONGLONG qwHead = list.qwHead.load(std::memory_order_acquire);
+    for (;;)
+    {
+        if ((DWORD)qwHead == NO_MSG)
+            return NULL;
+        // Another thread may take the message meanwhile: its memory stays, and the exchange fails.
+        CMsg* pMsg = FromNumber((DWORD)qwHead);
+        const ULONGLONG qwNew = (((qwHead >> 32) + 1) << 32)
+                                | pMsg->m_dwPoolNext.load(std::memory_order_relaxed);
+        if (list.qwHead.compare_exchange_weak(qwHead, qwNew, std::memory_order_acquire,
+                                              std::memory_order_acquire))
+        {
+            return pMsg;
+        }
+    }
+}
+
+// A free message, first from list dwList, which it belongs to from now on.
+CMsg* CMsgPool::TakeFree(DWORD dwList)
+{
+    for (DWORD i = 0; i < LIST_COUNT;)
+    {
+        CMsg* pMsg = PopFree(m_aList[(dwList + i) % LIST_COUNT]);
+        if (!pMsg)
+        {
+            ++i;
+            continue;
+        }
+        if (pMsg->m_lInUse)
+        {
+            // AgentServer 0x46fcc0
+            NetEngineLog(0x2000001, "someone try to allocate msg which is already in use !!! [0x%x]",
+                         *pMsg->m_pOpcode);
+            continue;
+        }
+        pMsg->m_dwPoolList = dwList;
+        ++m_aList[dwList].nUsed;
+        return pMsg;
+    }
+    return NULL;
+}
+
+CMsg* CMsgPool::Alloc()
+{
+    const DWORD dwList = ThreadList();
+    CMsg* pMsg = TakeFree(dwList);
+    if (!pMsg)
+    {
+        CSingleLockBS lock(&m_cs, TRUE);
+        // Another thread may have added a block meanwhile, or take this one's.
+        while (!(pMsg = TakeFree(dwList)))
+        {
+            if (!AllocItemBlock(dwList))
+                return NULL;
+        }
+    }
+
+    if (pMsg->m_pExtBuf)
+    {
+        CSingleLockBS lock(&m_cs, TRUE);
+        pMsg->Reset(0);
+    }
+    else
+    {
+        pMsg->Reset(0);
+    }
+    InterlockedExchange(&pMsg->m_lInUse, 1);
+    return pMsg;
+}
+
+void CMsgPool::Free(CMsg* pMsg)
+{
+    if (!pMsg)
+        return;
+    if (!InterlockedExchange(&pMsg->m_lInUse, 0))
+    {
+        // AgentServer 0x46e2f0
+        NetEngineLog(0x2000001, "someone try to free msg already freed !!! [0x%x]",
+                     *pMsg->m_pOpcode);
+        return;
+    }
+    FREE_LIST& list = m_aList[pMsg->m_dwPoolList];
+    --list.nUsed;
+    PushFree(list, pMsg);
+}
+
+BOOL CMsgPool::AllocItemBlock(DWORD dwList)
+{
+    const int nCount = m_nItemsPerBlock;
+    const DWORD dwBlock = m_nBlocks;
+    if (nCount <= 0 || nCount > 0x10000 || dwBlock >= MAX_BLOCKS)
+    {
+        NetEngineLog(0x2000000, "CChunkAllocatorMT_For_CMsg::AllocItemBlock() Failed");
+        return FALSE;
+    }
+
+    CMsg* pMsgs;
+    try
+    {
+        pMsgs = new CMsg[nCount];
+    }
+    catch (...)
+    {
+        WriteAllocatorExceptionLog();
+        return FALSE;
+    }
+
+    m_aBlock[dwBlock].pMsgs = pMsgs;
+    m_aBlock[dwBlock].nCount = nCount;
+    m_nBlocks = dwBlock + 1;
+    m_nCapacity += nCount;
+    for (int i = nCount - 1; i >= 0; --i)
+    {
+        pMsgs[i].m_dwPoolNumber = dwBlock << 16 | i;
+        PushFree(m_aList[dwList], &pMsgs[i]);
+    }
+    return TRUE;
+}
+
+// Calls f for each handed-out message. Under m_cs.
+template <class F>
+void CMsgPool::ForEachUsed(F f)
+{
+    for (DWORD i = 0; i < m_nBlocks; ++i)
+    {
+        for (int k = 0; k < m_aBlock[i].nCount; ++k)
+        {
+            if (m_aBlock[i].pMsgs[k].m_lInUse)
+                f(&m_aBlock[i].pMsgs[k]);
+        }
+    }
+}
+
 void CMsgPool::DumpEntries(int nThreshold)
 {
     typedef std::map<DWORD, DWORD> CountMap;
     CountMap mapCount;
     FILE* pFile = NULL;
     DWORD nLines = 0;
-    PFN_DUMP pfnDump = (PFN_DUMP)(DWORD_PTR)m_dw4;
+    PFN_DUMP pfnDump = m_pfnDump;
     if (!pfnDump)
         return;
 
-    // The pool lock keeps the other threads' Alloc / Free out of the set while it is walked.
     CSingleLockBS lock(&m_cs, TRUE);
-    for (InUseSet::iterator it = m_setInUse.begin(); it != m_setInUse.end(); ++it)
+    ForEachUsed([&](CMsg* pMsg)
     {
-        CMsg* pMsg = *it;
         DWORD dwOpcode = DumpOpcode(pMsg);
         CountMap::iterator itCount = mapCount.find(dwOpcode);
         DWORD dwCount = 0;
@@ -55,10 +247,10 @@ void CMsgPool::DumpEntries(int nThreshold)
             const int nEnd = pMsg->m_wWritePos < pMsg->m_nCapacity
                                 ? pMsg->m_wWritePos : pMsg->m_nCapacity;
             if (nEnd < nText)
-                continue;
+                return;
             WORD wLen = *(WORD*)pMsg->PtrAt(nText - 2);
             if (wLen > nEnd - nText)
-                continue;
+                return;
             if (wLen > 500)
                 wLen = 500;
             if (wLen)
@@ -73,13 +265,13 @@ void CMsgPool::DumpEntries(int nThreshold)
                 StringCchPrintfA(szFile, MAX_PATH, "%02d-%02d-%02d-%02d_LogContent.txt",
                                  st.wMonth, st.wDay, st.wHour, st.wMinute);
                 if (fopen_s(&pFile, szFile, "a"))
-                    continue;
+                    return;
             }
             fprintf(pFile, "%04d-%02d-%02d\t%02d:%02d:%02d\t%s\n", st.wYear, st.wMonth, st.wDay,
                     st.wHour, st.wMinute, st.wSecond, szText);
             ++nLines;
         }
-    }
+    });
     if (pFile)
         fclose(pFile);
 
@@ -92,33 +284,6 @@ void CMsgPool::DumpEntries(int nThreshold)
     pfnDump(0xFFFF, dwTotal);
 }
 
-BOOL CMsgPool::AllocItemBlock()
-{
-    if (m_nItemsPerBlock <= 0 || m_FreeQue.GetSize())
-        return FALSE;
-
-    try
-    {
-        int n = m_nItemsPerBlock;
-        CMsg* pBlock = new CMsg[n];
-        if (!pBlock)
-        {
-            NetEngineLog(0x2000000, "CChunkAllocatorMT_For_CMsg::AllocItemBlock() Failed");
-            return FALSE;
-        }
-        m_Blocks.push_back(pBlock);
-        for (int i = 0; i < m_nItemsPerBlock; ++i)
-            m_FreeQue.Push(&pBlock[i]);
-        m_nCapacity = m_nItemsPerBlock * (DWORD)m_Blocks.size();
-        return TRUE;
-    }
-    catch (...)
-    {
-        WriteAllocatorExceptionLog();
-        return FALSE;
-    }
-}
-
 void CMsgPool::WriteAllocatorExceptionLog()
 {
     FILE* pFile = NULL;
@@ -127,15 +292,15 @@ void CMsgPool::WriteAllocatorExceptionLog()
 
     typedef std::map<DWORD, DWORD> CountMap;
     CountMap mapCount;
-    for (InUseSet::iterator it = m_setInUse.begin(); it != m_setInUse.end(); ++it)
+    ForEachUsed([&](CMsg* pMsg)
     {
-        DWORD dwOpcode = DumpOpcode(*it);
+        DWORD dwOpcode = DumpOpcode(pMsg);
         CountMap::iterator itCount = mapCount.find(dwOpcode);
         if (itCount == mapCount.end())
             mapCount.insert(CountMap::value_type(dwOpcode, 1));
         else
             ++itCount->second;
-    }
+    });
 
     DWORD dwTotal = 0;
     for (CountMap::iterator it = mapCount.begin(); it != mapCount.end(); ++it)
@@ -146,111 +311,4 @@ void CMsgPool::WriteAllocatorExceptionLog()
     }
     fprintf_s(pFile, "Total Count %d\r\n\r\n", dwTotal);
     fclose(pFile);
-}
-#else
-void CMsgPool::DumpEntries()
-{
-    typedef std::map<DWORD, DWORD> CountMap;
-    CountMap mapCount;
-    PFN_DUMP pfnDump = (PFN_DUMP)(DWORD_PTR)m_dw4;
-    if (!pfnDump)
-        return;
-
-    // The pool lock keeps the other threads' Alloc / Free out of the set while it is walked.
-    CSingleLockBS lock(&m_cs, TRUE);
-    for (InUseSet::iterator it = m_setInUse.begin(); it != m_setInUse.end(); ++it)
-    {
-        CMsg* pMsg = *it;
-        DWORD dwOpcode = DumpOpcode(pMsg);
-        CountMap::iterator itCount = mapCount.find(dwOpcode);
-        if (itCount == mapCount.end())
-            mapCount.insert(CountMap::value_type(dwOpcode, 1));
-        else
-            ++itCount->second;
-    }
-
-    DWORD dwTotal = 0;
-    for (CountMap::iterator it = mapCount.begin(); it != mapCount.end(); ++it)
-    {
-        pfnDump(it->first, it->second);
-        dwTotal += it->second;
-    }
-    pfnDump(0xFFFF, dwTotal);
-}
-#endif
-
-CMsg* CMsgPool::AllocFromFreeQueue()
-{
-    CMsg* pMsg;
-    m_FreeQue.Pop(pMsg);
-    if (!pMsg)
-        return NULL;
-
-    while (pMsg->m_lInUse)
-    {
-#ifdef JMX_FRAMEWORK_2011
-        // AgentServer 0x46fcc0
-        NetEngineLog(0x2000001, "someone try to allocate msg which is already in use !!! [0x%x]",
-                     *pMsg->m_pOpcode);
-#else
-        NetEngineLog(0x2000001, "someone about to allocate msg already in use !!! [0x%x]",
-                     *pMsg->m_pOpcode);
-#endif
-        m_FreeQue.Pop(pMsg);
-        if (!pMsg)
-            return NULL;
-    }
-
-    pMsg->Reset(0);
-    InterlockedExchange(&pMsg->m_lInUse, 1);
-#ifndef JMX_FRAMEWORK_2007
-    // FarmManager 0x4672b0 does not track the message.
-    m_setInUse.insert(pMsg);
-#endif
-    return pMsg;
-}
-
-CMsg* CMsgPool::Alloc()
-{
-    CSingleLockBS lock(&m_cs, TRUE);
-    CMsg* pMsg = AllocFromFreeQueue();
-    if (!pMsg)
-    {
-        AllocItemBlock();
-        pMsg = AllocFromFreeQueue();
-        if (!pMsg)
-            return NULL;
-    }
-    ++m_nInUse;
-    return pMsg;
-}
-
-void CMsgPool::Free(CMsg* pMsg)
-{
-    CSingleLockBS lock(&m_cs, TRUE);
-    if (!pMsg)
-        return;
-
-    if (!pMsg->m_lInUse)
-    {
-#ifdef JMX_FRAMEWORK_2011
-        // AgentServer 0x46e2f0
-        NetEngineLog(0x2000001, "someone try to free msg already freed !!! [0x%x]",
-                     *pMsg->m_pOpcode);
-#else
-        NetEngineLog(0x2000001, "someone about to free msg already freed !!! [0x%x]",
-                     *pMsg->m_pOpcode);
-#endif
-        return;
-    }
-
-    InterlockedExchange(&pMsg->m_lInUse, 0);
-    m_FreeQue.Push(pMsg);
-    --m_nInUse;
-#ifndef JMX_FRAMEWORK_2007
-    // FarmManager 0x466220 does not track the message.
-    InUseSet::iterator it = m_setInUse.find(pMsg);
-    if (it != m_setInUse.end())
-        m_setInUse.erase(it);
-#endif
 }

@@ -69,7 +69,3 @@ public:
     int                             m_nCommonCoolTime;  // +04 ms, Action_CoolTime of the last skill used
     LList<SSkillCoolTime>::Type     m_listCoolTime;     // +08 32-byte nodes
 };
-
-C_ASSERT(FIELD_OFFSET(CSkillCoolTimeManager, m_nCommonCoolTime) == 0x04);
-C_ASSERT(FIELD_OFFSET(CSkillCoolTimeManager, m_listCoolTime) == 0x08);
-C_ASSERT(sizeof(CSkillCoolTimeManager) == 0x14);

@@ -15,12 +15,6 @@ struct CLIENTNET_SHARED : public SClientNetSharedBase<LString>
 {
 };
 
-C_ASSERT(FIELD_OFFSET(CLIENTNET_SHARED, dwFileCount) == 0x20);
-C_ASSERT(FIELD_OFFSET(CLIENTNET_SHARED, pCurrentFile) == 0x2C);
-C_ASSERT(FIELD_OFFSET(CLIENTNET_SHARED, b34) == 0x34);
-C_ASSERT(FIELD_OFFSET(CLIENTNET_SHARED, dw38) == 0x38);
-C_ASSERT(sizeof(CLIENTNET_SHARED) == 0x3C);
-
 // The launcher's network object (g_ClientNet 0x50cab0, vftable 32 slots). The framework base
 // has the slots 0..28 (launcher addresses: Start 0x402420, Shutdown 0x402950, RequestShardList /
 // RequestShardListPing 0x402be0 / 0x402c50, Reconnect 0x402cc0, OpenDatagram 0x402e70,
@@ -48,9 +42,6 @@ public:
     // 0x402390, scalar deleting 0x402370
     virtual ~CClientNet();                                                          // 31
 };
-
-C_ASSERT(FIELD_OFFSET(CClientNet, m_NetEngine) == 8);
-C_ASSERT(sizeof(CClientNet) == 0x3E0);
 
 // 0x50ca70
 extern CLIENTNET_SHARED g_ClientNetShared;

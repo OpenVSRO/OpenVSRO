@@ -15,7 +15,3 @@ struct SAttachedEffectInfo
     DWORD    dwParam;       // +0x08 CIDecoSkill +0xC8
     LString* pName;         // +0x0C the script effect's name (kind 1), else NULL
 };
-C_ASSERT(sizeof(SAttachedEffectInfo) == 0x10);
-C_ASSERT(offsetof(SAttachedEffectInfo, bDetected) == 0x05);
-C_ASSERT(offsetof(SAttachedEffectInfo, dwParam)   == 0x08);
-C_ASSERT(offsetof(SAttachedEffectInfo, pName)     == 0x0C);

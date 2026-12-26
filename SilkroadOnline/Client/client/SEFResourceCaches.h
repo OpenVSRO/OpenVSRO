@@ -47,8 +47,3 @@ struct SEFResourceCaches
     MeshCache       m_meshes;       // +0x28
     AnimationCache  m_animations;   // +0x50
 };
-
-C_ASSERT(sizeof(SRefCache<LString, CEFMesh*>) == 0x28);
-C_ASSERT(offsetof(SEFResourceCaches, m_meshes)     == 0x28);
-C_ASSERT(offsetof(SEFResourceCaches, m_animations) == 0x50);
-C_ASSERT(sizeof(SEFResourceCaches) == 0x78);

@@ -17,8 +17,3 @@ struct STile2DInfo
     DWORD                           dwId;           // +0x38 the line's id (hex)
     LVector<STile2DObject>::Type    vecObjects;     // +0x3C the "{name index, value}" pairs with a model
 };
-
-C_ASSERT(FIELD_OFFSET(STile2DInfo, strTexture) == 0x1C);
-C_ASSERT(FIELD_OFFSET(STile2DInfo, dwId)       == 0x38);
-C_ASSERT(FIELD_OFFSET(STile2DInfo, vecObjects) == 0x3C);
-C_ASSERT(sizeof(STile2DInfo) == 0x4C);

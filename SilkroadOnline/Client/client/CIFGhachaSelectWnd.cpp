@@ -28,8 +28,8 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const    s_szLayout        = "resinfo\\ifghachaselectwnd.txt";
-    const char* const    s_szSectionCreate = "Create";
+    const char* const    s_szCIFGhachaSelectWndLayout        = "resinfo\\ifghachaselectwnd.txt";
+    const char* const    s_szCIFGhachaSelectWndSectionCreate = "Create";
     const wchar_t* const s_szSelect        = L"UIIT_CTL_WARENETWORK_SCAN_SELECT";   // off_D955D0
     const wchar_t* const s_szEnd           = L"UIIT_CTL_WARENETWORK_SCAN_END";      // off_D95568
     const wchar_t* const s_szClass         = L"UIIT_STT_CLASS";
@@ -37,11 +37,6 @@ namespace
     const int            LIST_ALIGN_CENTRE = 2;    // the lists' text-board layout value 1
     const int            LIST_VISIBLE_ROWS = 12;
     const int            WND_GHACHA        = 140;  // the gacha window (CIFGhaCha)
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // Inline 0x799660: the gacha window of the interface.
     CIFGhaCha* GetGhachaWnd()
@@ -100,9 +95,9 @@ void* CIFGhachaSelectWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x749E50): the dword at record+0x0C (0xEEB9E0).
-int CIFGhachaSelectWnd::GetClassMetadataValue()
+INT_PTR CIFGhachaSelectWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFGhachaSelectWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGhachaSelectWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x749D20)
@@ -267,8 +262,8 @@ void CIFGhachaSelectWnd::OnCategoryChanged(int /*nParam1*/, int /*nParam2*/)
 char CIFGhachaSelectWnd::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
-    m_resource.CreateControlsFromLayout(LString(s_szSectionCreate), this);
+    m_resource.SetResourceNameAndHash(s_szCIFGhachaSelectWndLayout);
+    m_resource.CreateControlsFromLayout(LString(s_szCIFGhachaSelectWndSectionCreate), this);
     m_pCategory    = static_cast<CIFComboBox*>(m_resource.FindValueByKey(CONTROL_CATEGORY, true));
     m_pSubcategory = static_cast<CIFComboBox*>(m_resource.FindValueByKey(CONTROL_SUBCATEGORY, true));
     m_pGrade       = static_cast<CIFComboBox*>(m_resource.FindValueByKey(CONTROL_GRADE, true));

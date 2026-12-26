@@ -44,7 +44,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout   = "resinfo\\ifcompositeitemwnd.txt";
+    const char* const s_szCIFCompositeItemWndLayout   = "resinfo\\ifcompositeitemwnd.txt";
     const char* const s_szButton   = "interface\\system\\sys_button.ddj";
 
     const int   CONTROL_MAGIC_STATE_BOARD = 22;     // CGInterface panel (0x799860)
@@ -176,9 +176,9 @@ void* CIFCompositeItemWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7B05F0): the dword at record+0x0C (0xEEC194).
-int CIFCompositeItemWnd::GetClassMetadataValue()
+INT_PTR CIFCompositeItemWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFCompositeItemWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFCompositeItemWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x7AF650)
@@ -192,7 +192,7 @@ char CIFCompositeItemWnd::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
     m_ppChoices = new CIFButton*[MagicStateBoard()->GetSkillStateMap()->size() + 1];
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFCompositeItemWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pFrame = m_resource.FindValueByKey(CONTROL_FRAME, true);
     m_pBody = m_resource.FindValueByKey(CONTROL_BODY, true);

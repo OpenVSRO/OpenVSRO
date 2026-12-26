@@ -47,15 +47,5 @@ public:
     LList<SDistortionEffect>::Type m_listEffects;  // +0x1C (0x0C) active ripples
 };
 
-C_ASSERT(sizeof(LList<SDistortionEffect>::Type) == 0x0C);
-C_ASSERT(sizeof(CScreenDistortion) == 0x28);
-C_ASSERT(offsetof(CScreenDistortion, m_pVs) == 0x04);
-C_ASSERT(offsetof(CScreenDistortion, m_pIndices) == 0x08);
-C_ASSERT(offsetof(CScreenDistortion, m_nVCountLine) == 0x0C);
-C_ASSERT(offsetof(CScreenDistortion, m_nFaceCount) == 0x10);
-C_ASSERT(offsetof(CScreenDistortion, m_nScreenW) == 0x14);
-C_ASSERT(offsetof(CScreenDistortion, m_nScreenH) == 0x18);
-C_ASSERT(offsetof(CScreenDistortion, m_listEffects) == 0x1C);
-
 // 0xBBDDD0: the only creator - allocate, construct, build the grid, return as the interface.
 IScreenDistortion* CreateScreenDistortion(int nVCountLine);

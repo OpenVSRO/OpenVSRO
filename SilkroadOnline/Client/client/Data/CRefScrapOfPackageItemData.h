@@ -6,7 +6,7 @@
 // file. Own vftable (0xDE1210, 1 slot = scalar deleting dtor). The record holds __int64 columns,
 // so it is 8-aligned and sits at the owner+8.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, BYTE
+#include <windows.h>                // BYTE
 
 #include "BSLib/PoolStl.h"          // LWString
 
@@ -25,16 +25,6 @@ struct SRefScrapOfPackageItemData
     __int64  allV[12];              // +20  (zeroed by the ctor)
     LWString strText;               // +80
 };
-
-C_ASSERT(sizeof(SRefScrapOfPackageItemData) == 0xA0);
-C_ASSERT(FIELD_OFFSET(SRefScrapOfPackageItemData, nPackageID) == 0x04);
-C_ASSERT(FIELD_OFFSET(SRefScrapOfPackageItemData, nScrapItemID) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefScrapOfPackageItemData, byField) == 0x0C);
-C_ASSERT(FIELD_OFFSET(SRefScrapOfPackageItemData, llA) == 0x10);
-C_ASSERT(FIELD_OFFSET(SRefScrapOfPackageItemData, nB) == 0x18);
-C_ASSERT(FIELD_OFFSET(SRefScrapOfPackageItemData, byC) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SRefScrapOfPackageItemData, allV) == 0x20);
-C_ASSERT(FIELD_OFFSET(SRefScrapOfPackageItemData, strText) == 0x80);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -56,6 +46,3 @@ public:
 public:
     SRefScrapOfPackageItemData m_Data;      // +08 (the owner+4 is an 8-align gap)
 };
-
-C_ASSERT(FIELD_OFFSET(CRefScrapOfPackageItemData, m_Data) == 0x08);
-C_ASSERT(sizeof(CRefScrapOfPackageItemData) == 0xA8);

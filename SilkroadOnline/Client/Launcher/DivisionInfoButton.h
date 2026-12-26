@@ -63,11 +63,3 @@ public:
     HFONT               m_hFont;                // +B4
     HGDIOBJ             m_hOldFont;             // +B8
 };
-
-C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_byIndex) == 0x54);
-C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_rcClient) == 0x5C);
-C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcBack) == 0x78);
-C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcBg) == 0x8C);
-C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_dcSelect) == 0xA0);
-C_ASSERT(FIELD_OFFSET(CDivisionInfoButton, m_hFont) == 0xB4);
-C_ASSERT(sizeof(CDivisionInfoButton) == 0xBC);

@@ -40,11 +40,6 @@ namespace
     const DWORD BOX_DELETE_REQUEST  = 300;
     const BYTE  LISTBUTTONS_YES_NO  = 1;
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
     // The rows of a sort, by their key (equal keys kept in list order).
     typedef LMultiMap<LWString, CIFCASResultSlot*>::Type SortedSlots;
 }
@@ -89,9 +84,9 @@ void* CIFCASRequestResult::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7F54A0): the dword at record+0x0C (0xEEC814).
-int CIFCASRequestResult::GetClassMetadataValue()
+INT_PTR CIFCASRequestResult::GetClassMetadataValue()
 {
-    return (int)g_CIFCASRequestResultRuntimeClass.pParent;
+    return (INT_PTR)g_CIFCASRequestResultRuntimeClass.pParent;
 }
 
 // slot 3 (0x7F0EC0)
@@ -103,7 +98,7 @@ void* CIFCASRequestResult::GetSharedDispatchMetadata()
 // slot 4 (0x7F1630)
 int CIFCASRequestResult::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( unsigned int i = 0; i <= m_listRequests.size(); ++i )
     {
         if ( nId == (int)i + CONTROL_FIRST_SLOT )

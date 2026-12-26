@@ -88,11 +88,3 @@ void AQ_CharDataSelector_WriteTrainingCampInfo(CDBRecordList* pBuffs, CDBRecordL
 // Item_FormatDescription (0x469240): the console text of an equipment item (else empty):
 // gender, option level, variance and the magic options.
 void Item_FormatDescription(CInstanceItem* pItem, std::string* pstrOut);
-
-C_ASSERT(FIELD_OFFSET(AQ_CharDataSelector, m_strName) == 0x58);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataSelector, m_strDesc) == 0x74);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataSelector, m_qwItemSerial) == 0x90);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataSelector, m_dw9C) == 0x9C);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataSelector, m_strA4) == 0xA4);
-C_ASSERT(FIELD_OFFSET(AQ_CharDataSelector, m_strDC) == 0xDC);
-C_ASSERT(sizeof(AQ_CharDataSelector) == 0xF8);

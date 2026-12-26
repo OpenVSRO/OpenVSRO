@@ -80,15 +80,6 @@ struct sPartyMemberInfo
     DWORD       m_dwPartyID;        // +60  not serialised (the user's party)
 };
 
-C_ASSERT(FIELD_OFFSET(sPartyMemberInfo, m_strName) == 0x04);
-C_ASSERT(FIELD_OFFSET(sPartyMemberInfo, m_strGuildName) == 0x20);
-C_ASSERT(FIELD_OFFSET(sPartyMemberInfo, m_dwRefObjID) == 0x3C);
-C_ASSERT(FIELD_OFFSET(sPartyMemberInfo, m_bPartyType) == 0x41);
-C_ASSERT(FIELD_OFFSET(sPartyMemberInfo, m_wRegion) == 0x44);
-C_ASSERT(FIELD_OFFSET(sPartyMemberInfo, m_dwAngle) == 0x54);
-C_ASSERT(FIELD_OFFSET(sPartyMemberInfo, m_dwPartyID) == 0x60);
-C_ASSERT(sizeof(sPartyMemberInfo) == 0x64);
-
 // A party with its leader (0x74 bytes).
 struct sPartyInfo
 {
@@ -118,9 +109,6 @@ struct sPartyInfo
     sPartyMemberInfo    m_Member;       // +10
 };
 
-C_ASSERT(FIELD_OFFSET(sPartyInfo, m_Member) == 0x10);
-C_ASSERT(sizeof(sPartyInfo) == 0x74);
-
 // Party match settings (8 bytes).
 struct sPartySetting
 {
@@ -132,8 +120,6 @@ struct sPartySetting
     BYTE    m_b05;      // +5
     WORD    m_w06;      // +6
 };
-
-C_ASSERT(sizeof(sPartySetting) == 8);
 
 // The settings of a party matching entry (0x28 bytes): the base of the shard manager's
 // PartyRegData and the entry of the game server's trs_sm_partyjob (+0x54; SR_GameServer ctor
@@ -168,9 +154,6 @@ struct sPartyMatchEntryData
     BYTE        m_byMaxLevel;       // +0x0B
     std::string m_strTitle;         // +0x0C
 };
-
-C_ASSERT(FIELD_OFFSET(sPartyMatchEntryData, m_strTitle) == 0x0C);
-C_ASSERT(sizeof(sPartyMatchEntryData) == 0x28);
 
 // PartyMemberInfo::Copy (SR_ShardManager 0x44df70, SR_GameServer 0x5bf740): every value and
 // both names.

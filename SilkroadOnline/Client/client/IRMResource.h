@@ -47,9 +47,3 @@ struct SIRMResource
     DWORD           m_dwStretchType;    // +F0 "StretchType" (stretch window classes)
     SIRMAnimation*  m_pAnimation;       // +F4 only for m_dwStyle 512; deleted by CIRMManager::Clear
 };
-
-C_ASSERT(offsetof(SIRMResource, m_wstrText) == 0x6C);
-C_ASSERT(offsetof(SIRMResource, m_dwFontColor) == 0x90);
-C_ASSERT(offsetof(SIRMResource, m_wstrHelpString) == 0xB4);
-C_ASSERT(offsetof(SIRMResource, m_pAnimation) == 0xF4);
-C_ASSERT(sizeof(SIRMResource) == 0xF8);

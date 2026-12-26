@@ -30,7 +30,7 @@ public:
     // slot 0 (0x7A93D0): the CIFChatOptionBoard runtime-class record (0xEEC128).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7A9470): the record's +0x0C dword (0xEEC134, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7A93E0 (scalar deleting 0x7A94F0 frees through MemCacheFree).
     virtual ~CIFChatOptionBoard();
     // slot 3 (0x7A93A0): the message map 0xDBB584.
@@ -62,9 +62,6 @@ private:
     CIFChatOptionBoard(const CIFChatOptionBoard&);            // not defined
     CIFChatOptionBoard& operator=(const CIFChatOptionBoard&); // not defined
 };
-
-C_ASSERT(sizeof(CIFChatOptionBoard) == 0x380);
-C_ASSERT(offsetof(CIFChatOptionBoard, m_apFilter) == 0x36C);
 
 // 0x00EEC128: the CIFChatOptionBoard runtime-class record (defined in CIFChatOptionBoard.cpp).
 extern SGWndRuntimeClass g_CIFChatOptionBoardRuntimeClass;

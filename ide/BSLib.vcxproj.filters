@@ -22,7 +22,9 @@
   <ItemGroup>
     <ClCompile Include="..\JMX_Library\BSLib\BSDebug.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\CrashReport.cpp" />
+    <ClCompile Include="..\JMX_Library\BSLib\Pch.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\PoolSpinLock.cpp" />
+    <ClCompile Include="..\JMX_Library\BSLib\WirePtr.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\DB\Database.cpp"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="..\JMX_Library\BSLib\DB\DBQuery.cpp"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="..\JMX_Library\BSLib\file\FileLegacy.cpp"><Filter>file</Filter></ClCompile>
@@ -48,20 +50,24 @@
     <ClCompile Include="..\JMX_Library\BSLib\Util\TimeSpan.cpp"><Filter>Util</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\JMX_Library\BSLib\allocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\allocator_nonthread.h" />
     <ClInclude Include="..\JMX_Library\BSLib\BSAlloc.h" />
     <ClInclude Include="..\JMX_Library\BSLib\BSDebug.h" />
     <ClInclude Include="..\JMX_Library\BSLib\ChunkAllocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\CrashReport.h" />
     <ClInclude Include="..\JMX_Library\BSLib\IDPool.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\LockFreeQueue.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\Pch.h" />
     <ClInclude Include="..\JMX_Library\BSLib\PoolAlloc.h" />
     <ClInclude Include="..\JMX_Library\BSLib\PoolAllocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\PoolSpinLock.h" />
     <ClInclude Include="..\JMX_Library\BSLib\PoolStl.h" />
     <ClInclude Include="..\JMX_Library\BSLib\Que.h" />
     <ClInclude Include="..\JMX_Library\BSLib\SingletonT.h" />
-    <ClInclude Include="..\JMX_Library\BSLib\Vc143Compat.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\StdextHash.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\Toolset.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\WireCheck.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\WirePtr.h" />
     <ClInclude Include="..\JMX_Library\BSLib\DB\CustomAllocator.h"><Filter>DB</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\DB\Database.h"><Filter>DB</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\DB\DBQuery.h"><Filter>DB</Filter></ClInclude>
@@ -73,7 +79,6 @@
     <ClInclude Include="..\JMX_Library\BSLib\NewSchedule\Schedule.h"><Filter>NewSchedule</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\NewSchedule\ScheduleExecutor.h"><Filter>NewSchedule</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\NewSchedule\ScheduleManager.h"><Filter>NewSchedule</Filter></ClInclude>
-    <ClInclude Include="..\JMX_Library\BSLib\thread\EventHandler.h"><Filter>thread</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\thread\ScriptState.h"><Filter>thread</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\thread\ServiceObject.h"><Filter>thread</Filter></ClInclude>
     <ClInclude Include="..\JMX_Library\BSLib\thread\SimpleThread.h"><Filter>thread</Filter></ClInclude>

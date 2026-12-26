@@ -12,7 +12,7 @@ SGWndRuntimeClass g_CIFItemMallTrunkRuntimeClass("CIFItemMallTrunk", CIFItemMall
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifitemmalltrunk.txt";
+    const char* const s_szCIFItemMallTrunkLayout = "resinfo\\ifitemmalltrunk.txt";
 }
 
 // 0x7D33F0
@@ -54,15 +54,15 @@ void* CIFItemMallTrunk::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7D3480): the dword at record+0x0C.
-int CIFItemMallTrunk::GetClassMetadataValue()
+INT_PTR CIFItemMallTrunk::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallTrunkRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallTrunkRuntimeClass.pParent;
 }
 
 // slot 10 (0x7D3520)
 char CIFItemMallTrunk::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFItemMallTrunkLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("Inventory"), this);
     m_resource.CreateControlsFromLayout(LString("StorageRoom"), this);

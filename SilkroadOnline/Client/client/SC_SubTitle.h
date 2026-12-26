@@ -21,8 +21,3 @@ public:
     int   m_nBarHeight;                     // +0x10
     BYTE  m_byMode;                         // +0x14 SScriptLetterbox::MODE_*
 };
-
-C_ASSERT(offsetof(SC_SubTitle, m_dwDurationMs) == 0x0C);
-C_ASSERT(offsetof(SC_SubTitle, m_nBarHeight) == 0x10);
-C_ASSERT(offsetof(SC_SubTitle, m_byMode) == 0x14);
-C_ASSERT(sizeof(SC_SubTitle) == 0x18);

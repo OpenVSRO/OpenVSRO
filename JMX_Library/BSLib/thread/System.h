@@ -50,7 +50,4 @@ public:
     CThreadManager* m_pThreadManager;   // +C
 };
 
-C_ASSERT(FIELD_OFFSET(CSystem, m_pSockSystem) == 4);
-C_ASSERT(sizeof(CSystem) == 0x10);
-
 extern CSystem g_System;

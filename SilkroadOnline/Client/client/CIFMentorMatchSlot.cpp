@@ -16,7 +16,7 @@ SGWndRuntimeClass g_CIFMentorMatchSlotRuntimeClass("CIFMentorMatchSlot", CIFMent
 
 namespace
 {
-    const char* const s_szLayout        = "resinfo\\ifmentormatchslot.txt";
+    const char* const s_szCIFMentorMatchSlotLayout        = "resinfo\\ifmentormatchslot.txt";
     const char* const s_szBarSelected   = "interface\\ifcommon\\com_bar01select_";
     const char* const s_szBar           = "interface\\ifcommon\\com_bar01_";
     const char* const s_szHonorIcon     = "interface\\ifcommon\\com_honor_level_%d.ddj";
@@ -27,10 +27,6 @@ namespace
     const int   MESSAGE_WIDTH           = 302;      // pixels of the text before it is cut
     const int   CAMP_MEMBERS_MAX        = 8;        // the master, two guardians, five students
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 }
 
 // 0x772FD0
@@ -75,15 +71,15 @@ void* CIFMentorMatchSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x772FC0): the dword at record+0x0C (0xEEBF50).
-int CIFMentorMatchSlot::GetClassMetadataValue()
+INT_PTR CIFMentorMatchSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFMentorMatchSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFMentorMatchSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x773840)
 char CIFMentorMatchSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFMentorMatchSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     SetSelected(0);
     SetEntry(NULL, 0);

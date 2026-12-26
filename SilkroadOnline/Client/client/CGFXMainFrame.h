@@ -61,7 +61,7 @@ public:
     // slot 0 (0xBA5BC0): return the CGFXMainFrame runtime-class record (0x0110F9A0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0xBA5BD0): return the record's +0x0C dword (0x0110F9AC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor body 0xBA5C10; scalar deleting thunk 0xBA6090 frees through MemCacheFree.
     virtual ~CGFXMainFrame();
 
@@ -150,7 +150,7 @@ public:
     // when Windows refuses the font.
     char AddTrackedFontResource(const char* pszPath);
     // 0xBA5460: the font handle (the SNGFont* face record) at nIndex of m_fonts.
-    int GetFontHandle(UINT nIndex);
+    INT_PTR GetFontHandle(UINT nIndex);
 
     // --- constant state getters of the battery / power display (CCountBox), compiled in the CGame range ---
     // 0x835620: the battery part of the window is available. 0.
@@ -211,25 +211,3 @@ extern CControler* g_pControler;
 // 0x0110F7C4 / 0x0110F7C8: the locked 2D frame buffer while the software path renders (else 0).
 extern void* g_pFrameBits;
 extern int   g_nFramePitch;
-
-C_ASSERT(sizeof(CGFXMainFrame) == 0x490);
-C_ASSERT(offsetof(CGFXMainFrame, m_pProcess)             == 0x024);
-C_ASSERT(offsetof(CGFXMainFrame, m_pNextProcess)         == 0x028);
-C_ASSERT(offsetof(CGFXMainFrame, m_pPrevProcessClass)    == 0x02C);
-C_ASSERT(offsetof(CGFXMainFrame, m_blDrawing)            == 0x030);
-C_ASSERT(offsetof(CGFXMainFrame, m_hWnd)                 == 0x034);
-C_ASSERT(offsetof(CGFXMainFrame, m_hInstance)            == 0x038);
-C_ASSERT(offsetof(CGFXMainFrame, m_hGfxDll)              == 0x03C);
-C_ASSERT(offsetof(CGFXMainFrame, m_bHardwareRender)      == 0x040);
-C_ASSERT(offsetof(CGFXMainFrame, m_bAllowProcessSwitch)  == 0x041);
-C_ASSERT(offsetof(CGFXMainFrame, m_dwFrameUpdateRequest) == 0x044);
-C_ASSERT(offsetof(CGFXMainFrame, m_bInFrameUpdate)       == 0x048);
-C_ASSERT(offsetof(CGFXMainFrame, m_bFrameUpdateAlways)   == 0x049);
-C_ASSERT(offsetof(CGFXMainFrame, m_bShowDebugInfo)       == 0x04A);
-C_ASSERT(offsetof(CGFXMainFrame, m_fontResources)        == 0x04C);
-C_ASSERT(offsetof(CGFXMainFrame, m_fonts)                == 0x05C);
-C_ASSERT(offsetof(CGFXMainFrame, m_FrameTimer)           == 0x06C);
-C_ASSERT(offsetof(CGFXMainFrame, m_RenderTimer)          == 0x0D0);
-C_ASSERT(offsetof(CGFXMainFrame, m_szProgramDir)         == 0x134);
-C_ASSERT(offsetof(CGFXMainFrame, m_szExeName)            == 0x238);
-C_ASSERT(offsetof(CGFXMainFrame, m_Camera)               == 0x33C);

@@ -11,14 +11,6 @@ SGWndRuntimeClass g_CIFItemMallAvataRuntimeClass("CIFItemMallAvata", CIFItemMall
                                                 CIFItemMallAvata::DestroyObject, &g_CIFItemMallShopRuntimeClass,
                                                 sizeof(CIFItemMallAvata), 0);
 
-namespace
-{
-    const LWString& Text(const wchar_t* pszKey)
-    {
-        return *g_TextStringManager.GetText(pszKey);
-    }
-}
-
 // 0x7C7730
 CIFItemMallAvata::CIFItemMallAvata()   // : CIFItemMallShop() (0x7CE1E0)
 {
@@ -58,9 +50,9 @@ void* CIFItemMallAvata::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7C7520): the dword at record+0x0C (0xEEC3B4).
-int CIFItemMallAvata::GetClassMetadataValue()
+INT_PTR CIFItemMallAvata::GetClassMetadataValue()
 {
-    return (int)g_CIFItemMallAvataRuntimeClass.pParent;
+    return (INT_PTR)g_CIFItemMallAvataRuntimeClass.pParent;
 }
 
 // slot 10 (0x7C7810)
@@ -79,9 +71,9 @@ char CIFItemMallAvata::OnCreate(int nParam)
     for ( int i = 0; i < SLOT_COUNT; ++i )
     {
         ppSlots[i] = static_cast<CIFItemMallShopSlot*>(m_resource.FindValueByKey(CONTROL_SLOT_FIRST + i, true));
-        ppSlots[i]->SetActionLabels(Text(L"UIIT_STT_SILKMALL_PUT_ON"), Text(L"UIIT_STT_SILKMALL_BUY"),
-                                    Text(L"UIIT_STT_SILKMALL_PRESENT"), Text(L"UIIT_STT_SILKMALL_ZZIM"),   // 0xD9B5D8
-                                    Text(L"UIIT_STT_SILKMALL_BOOK_MARK"));
+        ppSlots[i]->SetActionLabels(TextRef(L"UIIT_STT_SILKMALL_PUT_ON"), TextRef(L"UIIT_STT_SILKMALL_BUY"),
+                                    TextRef(L"UIIT_STT_SILKMALL_PRESENT"), TextRef(L"UIIT_STT_SILKMALL_ZZIM"),   // 0xD9B5D8
+                                    TextRef(L"UIIT_STT_SILKMALL_BOOK_MARK"));
         ppSlots[i]->SetDefaultActionStates(SHOP_TYPE);
     }
     LoadShopItems();
@@ -95,22 +87,22 @@ void CIFItemMallAvata::SelectTab(BYTE byTab)
     switch ( byTab )
     {
     case 0:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_FLEAMARKET").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_FLEAMARKET").c_str());
         for ( int i = 0; i < SLOT_COUNT; ++i )
             GetSlot(i)->SetActionStates(1, 2, 1, 2, 1);
         break;
     case 1:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_DRESS").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_DRESS").c_str());
         for ( int i = 0; i < SLOT_COUNT; ++i )
             GetSlot(i)->SetActionStates(2, 2, 1, 2, 1);
         break;
     case 2:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_HAT").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_HAT").c_str());
         for ( int i = 0; i < SLOT_COUNT; ++i )
             GetSlot(i)->SetActionStates(2, 2, 1, 2, 1);
         break;
     case 3:
-        m_pDescription->SetText(Text(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_ATTACH").c_str());
+        m_pDescription->SetText(TextRef(L"UIIT_STT_SILKMALL_MAIN_CONSUMPTION_SUBTITLE_ATTACH").c_str());
         for ( int i = 0; i < SLOT_COUNT; ++i )
             GetSlot(i)->SetActionStates(1, 2, 1, 2, 1);
         break;

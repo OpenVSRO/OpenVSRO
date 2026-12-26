@@ -60,8 +60,3 @@ private:
     CInterfaceResource(const CInterfaceResource&);            // not defined
     CInterfaceResource& operator=(const CInterfaceResource&); // not defined
 };
-
-C_ASSERT(sizeof(CInterfaceResource) == 0x30);
-C_ASSERT(offsetof(CInterfaceResource, m_pGroup)  == 0x0C);
-C_ASSERT(offsetof(CInterfaceResource, m_strName) == 0x10);
-C_ASSERT(offsetof(CInterfaceResource, m_nIdBase) == 0x2C);

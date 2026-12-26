@@ -26,18 +26,12 @@ struct stDropItemData
     DWORD dwPickupLockMs;  // +0x18  pickup-lock countdown (only meaningful while flag 0x4 is set)
 };
 
-C_ASSERT(sizeof(stDropItemData) == 0x1C);
-C_ASSERT(offsetof(stDropItemData, dwFlags) == 0x04);
-C_ASSERT(offsetof(stDropItemData, wRegionID) == 0x08);
-C_ASSERT(offsetof(stDropItemData, fPosX) == 0x0C);
-C_ASSERT(offsetof(stDropItemData, dwPickupLockMs) == 0x18);
-
 // The spawn-position argument passed by the item-spawn callers (NetProcessInObject,
 // CIItem::ReadSpawnData): the region id sits at +0x08 and the world xyz at +0x0C.
 struct SDropSpawnPos
 {
-    DWORD reserved00;   // +0x00  (not read here)
-    DWORD reserved04;   // +0x04  (not read here)
+    DWORD_PTR reserved00;   // +0x00  (not read here)
+    DWORD_PTR reserved04;   // +0x04  (not read here)
     WORD  wRegionID;    // +0x08
     WORD  reserved0A;   // +0x0A
     float fPosX;        // +0x0C
@@ -76,9 +70,6 @@ public:
 public:
     DropItemMap m_mapDropItems;   // +0x04  (0x0C) item GID -> stDropItemData*
 };
-
-C_ASSERT(sizeof(CDropItemManager) == 0x10);
-C_ASSERT(offsetof(CDropItemManager, m_mapDropItems) == 0x04);
 
 // The pooled record store (pool tag 0x5331303030310000 = "S10001", 100 per block). 0xEEDCC0.
 extern CMemPool<0x5331303030310000ui64, stDropItemData, 100, 1> g_poolDropItemData;

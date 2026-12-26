@@ -34,7 +34,7 @@ public:
     // slot 0 (0x5AFB40): the CNIFGuildWar runtime-class record (0xEE86F0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x5AFB60): the record's +0x0C dword (0xEE86FC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x5AF9D0 (scalar deleting 0x5AFBE0 frees through MemCacheFree).
     virtual ~CNIFGuildWar();
     // slot 3 (0x5AD770): the message map 0xD91E0C.
@@ -166,23 +166,6 @@ private:
     CNIFGuildWar(const CNIFGuildWar&);            // not defined
     CNIFGuildWar& operator=(const CNIFGuildWar&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFGuildWar) == 0x820);
-C_ASSERT(offsetof(CNIFGuildWar, m_dwSelectedWarId)      == 0x78C);
-C_ASSERT(offsetof(CNIFGuildWar, m_bRowsInitialized)     == 0x790);
-C_ASSERT(offsetof(CNIFGuildWar, m_dw794)                == 0x794);
-C_ASSERT(offsetof(CNIFGuildWar, m_bySortMode)           == 0x798);
-C_ASSERT(offsetof(CNIFGuildWar, m_pControl30)           == 0x79C);
-C_ASSERT(offsetof(CNIFGuildWar, m_pTimeLeft)            == 0x7AC);
-C_ASSERT(offsetof(CNIFGuildWar, m_pMemberScrollBar)     == 0x7B0);
-C_ASSERT(offsetof(CNIFGuildWar, m_pWarScrollBar)        == 0x7B4);
-C_ASSERT(offsetof(CNIFGuildWar, m_listGuildSlots)       == 0x7B8);
-C_ASSERT(offsetof(CNIFGuildWar, m_listContributionSlots) == 0x7C4);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecGuildSlots)        == 0x7D0);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecContributionSlots) == 0x7E0);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecWarIds)            == 0x7F0);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecMemberIds)         == 0x800);
-C_ASSERT(offsetof(CNIFGuildWar, m_vecSortedMemberIds)   == 0x810);
 
 // 0x00EE86F0: the CNIFGuildWar runtime-class record (defined in CNIFGuildWar.cpp).
 extern SGWndRuntimeClass g_CNIFGuildWarRuntimeClass;

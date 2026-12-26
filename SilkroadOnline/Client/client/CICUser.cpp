@@ -29,7 +29,8 @@
 #include "CGFXVideo3d.h"                // g_pCamera (the video object)
 #include "CGlobalObj.h"                        // g_GlobalObj (0x01112FB0): the render context
 #include "ISNGDynVB.h"                 // g_pFontDynVB_EECD74: the screen-space vertex ring
-#include "SEquipCooldownWndView.h"
+#include "CNIFFreeBattlePvp.h"
+#include "CNIFFreeBattlePvpSlot.h"
 #include "CNInterfaceResource.h"                // g_NInterfaceResource: the interface windows by id
 #include "CGInterface.h"
 #include "TypeID.h"                             // STypeID: the shield / job-suit predicates
@@ -303,9 +304,9 @@ void* CICUser::GetClassMetadataAddress()
 }
 
 // 0x9DC110 (slot 1)
-int CICUser::GetClassMetadataValue()
+INT_PTR CICUser::GetClassMetadataValue()
 {
-    return (int)g_CICUserRuntimeClass.pParent;
+    return (INT_PTR)g_CICUserRuntimeClass.pParent;
 }
 
 // 0x9DB550 (slot 7)
@@ -375,11 +376,11 @@ void CICUser::Render()
         m_byEquipCooldownSeconds = 0;
         s_fCooldownShrink  = 0.0f;
         s_byCooldownTenths = 0;
-        // The cooldown gauge of interface window 187 (the original looks the window up at every step).
-        SEquipCooldownWndView* pWnd = static_cast<SEquipCooldownWndView*>(
+        // The cape slot of the free-PVP window (the original looks the window up at every step).
+        CNIFFreeBattlePvp* pWnd = static_cast<CNIFFreeBattlePvp*>(
             g_NInterfaceResource.GetInterface(kInterfaceEquipCooldown));
-        if (pWnd && pWnd->pGauge)
-            pWnd->pGauge->dwValue = 0;
+        if (pWnd && pWnd->m_pCapeButtons)
+            pWnd->m_pCapeButtons->m_bCapeTakenOff = FALSE;
         return;
     }
 
@@ -416,7 +417,7 @@ void CICUser::Render()
 }
 
 // 0x9DEA30 (slot 15)
-void CICUser::OnTransformChanged(int nKind, int nParam)
+void CICUser::OnTransformChanged(int nKind, INT_PTR nParam)
 {
     if (nKind == TRANSFORM_STATUS)
     {
@@ -945,9 +946,9 @@ bool CICUser::CanAttack(int bForce)
 }
 
 // 0x9DB010 (slot 51)
-int CICUser::HandleEvent()
+INT_PTR CICUser::HandleEvent()
 {
-    return reinterpret_cast<int>(static_cast<CCObjCharacter*>(m_pAnimation)->GetEquippedItemData(kEquipSlotWeaponVisual));
+    return reinterpret_cast<INT_PTR>(static_cast<CCObjCharacter*>(m_pAnimation)->GetEquippedItemData(kEquipSlotWeaponVisual));
 }
 
 // 0x9DB160 (slot 52)
@@ -999,7 +1000,7 @@ void CICUser::OnPendingStateEntered(DWORD dwStateBit)
                 g_GlobalEffectManager.FindSkillEffectDef(ResolveNameToId(L"SKILL_CH_SWORD_CHAIN_A", NULL));
             if (pDef)
                 pModel->StartFirstAfterimage(nShieldKey, pDef->afterimage.byKey,
-                                             reinterpret_cast<DWORD>(pDef->afterimage.pTexture),
+                                             reinterpret_cast<DWORD_PTR>(pDef->afterimage.pTexture),
                                              pDef->afterimage.dwColor, pDef->afterimage.dwBlend, 0);
         }
         int nWeaponKey = pModel->FindResourceKeyByKind(PART_WEAPON);
@@ -1009,7 +1010,7 @@ void CICUser::OnPendingStateEntered(DWORD dwStateBit)
                 g_GlobalEffectManager.FindSkillEffectDef(ResolveNameToId(L"SKILL_CH_SWORD_CHAIN_A", NULL));
             if (pDef)
                 pModel->StartSecondAfterimage(nWeaponKey, pDef->afterimage.byKey,
-                                              reinterpret_cast<DWORD>(pDef->afterimage.pTexture),
+                                              reinterpret_cast<DWORD_PTR>(pDef->afterimage.pTexture),
                                               pDef->afterimage.dwColor, pDef->afterimage.dwBlend, 0);
         }
     }
@@ -1018,7 +1019,7 @@ void CICUser::OnPendingStateEntered(DWORD dwStateBit)
 // 0x9DB180 (slot 54)
 void CICUser::OnPendingStateLeft(DWORD dwStateBit)
 {
-    int nCurrentParam = m_pCurrentStateSlot ? m_pCurrentStateSlot->nParam : 0;
+    int nCurrentParam = m_pCurrentStateSlot ? (int)m_pCurrentStateSlot->nParam : 0;
     ApplyActionFlagRule(3, 2, 0, NULL, 0, (int)(WORD)dwStateBit, nCurrentParam);
     if (dwStateBit == STATE_BIT_WEAPON_AURA)
     {

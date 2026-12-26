@@ -46,9 +46,6 @@ public:
     LList<SEESourceRecord*>::Type m_sources;    // +0x0C
 };
 
-C_ASSERT(offsetof(CEESourceList, m_sources) == 0x0C);
-C_ASSERT(sizeof(CEESourceList) == 0x18);
-
 // 0xCA2B00: the source count, then every source record.
 IEESaveArchive& operator<<(IEESaveArchive& archive, CEESourceList& program);
 

@@ -59,7 +59,7 @@ public:
     // slot 0 (0x6C7410): the CNIFStallNetwork runtime-class record (0xEEA82C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6C7430): the record's +0x0C dword (0xEEA838, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6C7260 (scalar deleting 0x6C78A0 frees through MemCacheFree).
     virtual ~CNIFStallNetwork();
     // slot 3 (0x6BC590): the message map 0xDA8090.
@@ -235,23 +235,6 @@ private:
     CNIFStallNetwork(const CNIFStallNetwork&);            // not defined
     CNIFStallNetwork& operator=(const CNIFStallNetwork&); // not defined
 };
-
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecCategories)     == 0x798);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecSubcategories)  == 0x7A8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecSlots)          == 0x7B8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_listSlots)         == 0x7C8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_pCurrentPage)      == 0x7D4);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecPages)          == 0x7D8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecRequestedPages) == 0x7E8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_vecSortedEntries)  == 0x7F8);
-C_ASSERT(offsetof(CNIFStallNetwork, m_pSelectedSlot)     == 0x808);
-C_ASSERT(offsetof(CNIFStallNetwork, m_pGoldLabel)        == 0x818);
-C_ASSERT(offsetof(CNIFStallNetwork, m_apSortButtons)     == 0x824);
-C_ASSERT(offsetof(CNIFStallNetwork, m_pBuyBox)           == 0x840);
-C_ASSERT(offsetof(CNIFStallNetwork, m_byCurrentPage)     == 0x844);
-C_ASSERT(offsetof(CNIFStallNetwork, m_dwSearchGroupId)   == 0x848);
-C_ASSERT(offsetof(CNIFStallNetwork, m_bSearchPending)    == 0x84C);
-C_ASSERT(sizeof(CNIFStallNetwork) == 0x850);
 
 // 0x00EEA82C: the CNIFStallNetwork runtime-class record (defined in CNIFStallNetwork.cpp).
 extern SGWndRuntimeClass g_CNIFStallNetworkRuntimeClass;

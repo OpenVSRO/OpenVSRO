@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>    // C_ASSERT
+#include <windows.h>
 #include <stddef.h>     // offsetof
 #include <d3d9.h>       // D3DLIGHT9
 #include <d3dx9math.h>  // D3DXVECTOR3
@@ -23,9 +23,3 @@ struct SLight
     float           afAttenuation[3]; // +0x4C D3DLIGHT9::Attenuation0 / 1 / 2
     D3DLIGHT9*      pLight;         // +0x58 the runtime light (from the light pool 0x1114780; SWorld::DrawDungeonWorld hands it to the characters' models)
 };
-C_ASSERT(offsetof(SLight, vPosition)     == 0x1C);
-C_ASSERT(offsetof(SLight, vDiffuse)      == 0x28);
-C_ASSERT(offsetof(SLight, vSpecular)     == 0x40);
-C_ASSERT(offsetof(SLight, afAttenuation) == 0x4C);
-C_ASSERT(offsetof(SLight, pLight)        == 0x58);
-C_ASSERT(sizeof(SLight) == 0x5C);

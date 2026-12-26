@@ -1,7 +1,6 @@
 #pragma once
 
 #include <winsock2.h>
-#include <mswsock.h>
 #include <windows.h>
 
 // Owner of the Winsock start-up (8 bytes), created by CSystem.
@@ -33,26 +32,9 @@ public:
     // that exact version was granted, otherwise WSACleanup. TRUE right away when started.
     BOOL Startup(BYTE bLow, BYTE bHigh);
 
-    // NetIO_InitAndLoadAcceptEx: Startup, then Winsock_LoadAcceptExFuncs.
-    BOOL Initialize(BYTE bLow, BYTE bHigh);
-
 public:
     BOOL m_bStarted;    // +4
 };
-
-C_ASSERT(sizeof(CSockSystem) == 8);
-
-// Extension functions (0x53AD74 / 0x53AD78 / 0x53AD7C).
-extern LPFN_ACCEPTEX g_pfnAcceptEx;
-extern LPFN_GETACCEPTEXSOCKADDRS g_pfnGetAcceptExSockaddrs;
-extern LPFN_TRANSMITFILE g_pfnTransmitFile;
-
-// Looks the three functions up with SIO_GET_EXTENSION_FUNCTION_POINTER on a temporary TCP
-// socket, falling back to mswsock.dll exports. FALSE when one is missing.
-BOOL Winsock_LoadAcceptExFuncs();
-
-// 0 on Windows NT (completion ports), 1 on 9x, -1 when GetVersionEx fails.
-int OS_IsNotWinNT();
 
 // inet_addr, then gethostbyname (IPv4 only). 0 for an empty name, INADDR_NONE when the name
 // does not resolve.

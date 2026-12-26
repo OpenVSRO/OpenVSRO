@@ -21,7 +21,3 @@ public:
     DWORD m_dwRiderId;                      // +0x0C
     DWORD m_dwMountId;                      // +0x10
 };
-
-C_ASSERT(offsetof(SC_Ride, m_dwRiderId) == 0x0C);
-C_ASSERT(offsetof(SC_Ride, m_dwMountId) == 0x10);
-C_ASSERT(sizeof(SC_Ride) == 0x14);

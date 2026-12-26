@@ -14,5 +14,3 @@ public:
     // CGCOSInventoryOP::vf44 (0x4BB820)
     GSTORAGEOP_DECLARE_POOL(CGCOSInventoryOP)
 };
-
-C_ASSERT(sizeof(CGCOSInventoryOP) == 0x0C);

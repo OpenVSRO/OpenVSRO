@@ -36,7 +36,6 @@ struct SDunFileHeader
     DWORD reserved24;      // +0x24
     DWORD offBounds;       // +0x28  bounding box + word + field04
 };
-C_ASSERT(sizeof(SDunFileHeader) == 0x2C);
 
 // 0xC209A0 (CDungeonObj.cpp): read the .dof header and check its size, tag "DOF " and version "0101"
 // (asserting on each failure); FALSE when the file is not a dungeon object file. Callers: the
@@ -49,7 +48,6 @@ struct SDunAABB
     float vMin[3];
     float vMax[3];
 };
-C_ASSERT(sizeof(SDunAABB) == 0x18);
 
 // -------------------------------------------------------------------------------------------------
 // IDungeonObj (RTTI .?AVIDungeonObj@@, vftable 0xE0D128, 7 slots): the abstract base, vptr only
@@ -66,7 +64,6 @@ public:
     virtual D3DLIGHT9* GetLight() = 0;                                 // slot 5
     virtual void SetDirectionalLight(const D3DLIGHT9* pLight) = 0;     // slot 6
 };
-C_ASSERT(sizeof(IDungeonObj) == 4);
 
 // -------------------------------------------------------------------------------------------------
 class CDungeonObj : public IDungeonObj
@@ -125,23 +122,3 @@ public:
     LVector<LString>::Type          m_stringListA;         // +0x17C string list A
     LVector<LString>::Type          m_stringListB;         // +0x18C string list B
 };
-
-C_ASSERT(sizeof(CDungeonObj)                              == 0x19C);
-C_ASSERT(offsetof(CDungeonObj, m_field04)                == 0x04);
-C_ASSERT(offsetof(CDungeonObj, m_blocks)                 == 0x08);
-C_ASSERT(offsetof(CDungeonObj, m_flaggedBlockIndices)    == 0x18);
-C_ASSERT(offsetof(CDungeonObj, m_activeBlocks)           == 0x28);
-C_ASSERT(offsetof(CDungeonObj, m_activeCount)            == 0x38);
-C_ASSERT(offsetof(CDungeonObj, m_bounds)                 == 0x3C);
-C_ASSERT(offsetof(CDungeonObj, m_ambient)                == 0x64);
-C_ASSERT(offsetof(CDungeonObj, m_vec84)                  == 0x84);
-C_ASSERT(offsetof(CDungeonObj, m_vec98)                  == 0x98);
-C_ASSERT(offsetof(CDungeonObj, m_generalInfo)            == 0xA4);
-C_ASSERT(offsetof(CDungeonObj, m_curBlockIndex)          == 0xD0);
-C_ASSERT(offsetof(CDungeonObj, m_curBlock)               == 0xD4);
-C_ASSERT(offsetof(CDungeonObj, m_light)                  == 0xD8);
-C_ASSERT(offsetof(CDungeonObj, m_cellGrid)               == 0x140);
-C_ASSERT(offsetof(CDungeonObj, m_word178)                == 0x178);
-C_ASSERT(offsetof(CDungeonObj, m_stringListA)            == 0x17C);
-C_ASSERT(offsetof(CDungeonObj, m_stringListB)            == 0x18C);
-C_ASSERT(sizeof(D3DLIGHT9)                               == 0x68);

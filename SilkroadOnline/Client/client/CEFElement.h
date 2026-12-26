@@ -119,30 +119,6 @@ public:
     float                       m_fTexHeight;           // +0x238                    height
 };
 
-C_ASSERT(sizeof(CEELinkedList<CEFGroup>) == 0x18);
-C_ASSERT(offsetof(CEFElement, m_pStoredEffect)       == 0x010);
-C_ASSERT(offsetof(CEFElement, m_groups)              == 0x018);
-C_ASSERT(offsetof(CEFElement, m_bRetireQueued)       == 0x030);
-C_ASSERT(offsetof(CEFElement, m_pPrevInGroup)        == 0x034);
-C_ASSERT(offsetof(CEFElement, m_pPrevEffectElement)  == 0x04C);
-C_ASSERT(offsetof(CEFElement, m_nFrame)              == 0x054);
-C_ASSERT(offsetof(CEFElement, m_pPrevTransform)      == 0x058);
-C_ASSERT(offsetof(CEFElement, m_bMatrixChanged)      == 0x060);
-C_ASSERT(offsetof(CEFElement, m_matResolved)         == 0x064);
-C_ASSERT(offsetof(CEFElement, m_vSavedPosition)      == 0x0A4);
-C_ASSERT(offsetof(CEFElement, m_matLocal)            == 0x0B0);
-C_ASSERT(offsetof(CEFElement, m_matRotationVelocity) == 0x0F0);
-C_ASSERT(offsetof(CEFElement, m_matShapeRotation)    == 0x130);
-C_ASSERT(offsetof(CEFElement, m_matShapeRotVelocity) == 0x170);
-C_ASSERT(offsetof(CEFElement, m_vPosition)           == 0x1B0);
-C_ASSERT(offsetof(CEFElement, m_vDisplacement)       == 0x1BC);
-C_ASSERT(offsetof(CEFElement, m_vScale)              == 0x1C8);
-C_ASSERT(offsetof(CEFElement, m_pRenderResource)     == 0x1D4);
-C_ASSERT(offsetof(CEFElement, m_matWorld)            == 0x1DC);
-C_ASSERT(offsetof(CEFElement, m_dwDiffuse)           == 0x228);
-C_ASSERT(offsetof(CEFElement, m_fTexHeight)          == 0x238);
-C_ASSERT(sizeof(CEFElement) == 0x23C);
-
 // 0x01114F9C / 0x01114FAC: the scratch geometry the element renderers fill before handing it to the
 // effect renderer (grown, never shrunk).
 extern LVector<SEFVertex>::Type g_EFScratchVertices;

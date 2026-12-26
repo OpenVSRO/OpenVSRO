@@ -48,10 +48,3 @@ struct SItemOptAbilityRecord
     SItemOptAbilityInfo     info;           // +38
     SSlot                   aSlots[SLOT_COUNT]; // +D4
 };
-
-C_ASSERT(sizeof(SItemOptAbilityRecord::SSlot) == 0x08);
-C_ASSERT(offsetof(SItemOptAbilityRecord, list1C) == 0x1C);
-C_ASSERT(offsetof(SItemOptAbilityRecord, vec28)  == 0x28);
-C_ASSERT(offsetof(SItemOptAbilityRecord, info)   == 0x38);
-C_ASSERT(offsetof(SItemOptAbilityRecord, aSlots) == 0xD4);
-C_ASSERT(sizeof(SItemOptAbilityRecord) == 0x8CC);

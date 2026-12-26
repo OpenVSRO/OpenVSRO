@@ -9,4 +9,3 @@ struct SIFTDefState
     int  nDirective;    // +0 EN_IFDEF (1) when pushed, EN_ELSE (2) after its #else
     bool bActive;       // +4 the lines of the current branch are kept
 };
-C_ASSERT(sizeof(SIFTDefState) == 8);

@@ -3,47 +3,41 @@
      its own: the exes that use it compile it, so the project is not part of the
      solution build.
      Written by tools\gen_ide_projects.py; run it again after adding or removing files. -->
-<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-    <ProjectConfiguration Include="Release|Win32">
+    <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Debug|Win32">
-      <Configuration>Debug</Configuration>
-      <Platform>Win32</Platform>
+      <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
     <ProjectGuid>{A417763A-4107-511F-8B0A-47540AB54212}</ProjectGuid>
     <ProjectName>BSLib</ProjectName>
     <Keyword>MakeFileProj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
-    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="PropertySheets">
     <Import Project="OpenVSRO.props" />
   </ImportGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(RepoRoot)build\fast\bin\</OutDir>
-    <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes)</NMakeIncludeSearchPath>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="..\JMX_Library\BSLib\BSDebug.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\CrashReport.cpp" />
+    <ClCompile Include="..\JMX_Library\BSLib\Pch.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\PoolSpinLock.cpp" />
+    <ClCompile Include="..\JMX_Library\BSLib\WirePtr.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\DB\Database.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\DB\DBQuery.cpp" />
     <ClCompile Include="..\JMX_Library\BSLib\file\FileLegacy.cpp" />
@@ -69,20 +63,24 @@
     <ClCompile Include="..\JMX_Library\BSLib\Util\TimeSpan.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\JMX_Library\BSLib\allocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\allocator_nonthread.h" />
     <ClInclude Include="..\JMX_Library\BSLib\BSAlloc.h" />
     <ClInclude Include="..\JMX_Library\BSLib\BSDebug.h" />
     <ClInclude Include="..\JMX_Library\BSLib\ChunkAllocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\CrashReport.h" />
     <ClInclude Include="..\JMX_Library\BSLib\IDPool.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\LockFreeQueue.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\Pch.h" />
     <ClInclude Include="..\JMX_Library\BSLib\PoolAlloc.h" />
     <ClInclude Include="..\JMX_Library\BSLib\PoolAllocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\PoolSpinLock.h" />
     <ClInclude Include="..\JMX_Library\BSLib\PoolStl.h" />
     <ClInclude Include="..\JMX_Library\BSLib\Que.h" />
     <ClInclude Include="..\JMX_Library\BSLib\SingletonT.h" />
-    <ClInclude Include="..\JMX_Library\BSLib\Vc143Compat.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\StdextHash.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\Toolset.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\WireCheck.h" />
+    <ClInclude Include="..\JMX_Library\BSLib\WirePtr.h" />
     <ClInclude Include="..\JMX_Library\BSLib\DB\CustomAllocator.h" />
     <ClInclude Include="..\JMX_Library\BSLib\DB\Database.h" />
     <ClInclude Include="..\JMX_Library\BSLib\DB\DBQuery.h" />
@@ -94,7 +92,6 @@
     <ClInclude Include="..\JMX_Library\BSLib\NewSchedule\Schedule.h" />
     <ClInclude Include="..\JMX_Library\BSLib\NewSchedule\ScheduleExecutor.h" />
     <ClInclude Include="..\JMX_Library\BSLib\NewSchedule\ScheduleManager.h" />
-    <ClInclude Include="..\JMX_Library\BSLib\thread\EventHandler.h" />
     <ClInclude Include="..\JMX_Library\BSLib\thread\ScriptState.h" />
     <ClInclude Include="..\JMX_Library\BSLib\thread\ServiceObject.h" />
     <ClInclude Include="..\JMX_Library\BSLib\thread\SimpleThread.h" />

@@ -25,7 +25,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifguildpointup.txt";
+    const char* const s_szCIFGuildPointUpLayout = "resinfo\\ifguildpointup.txt";
     const int   HEADER_LEFT         = 10;
     const int   HEADER_RIGHT_MARGIN = 21;
     const int   DRAG_AREA_HEIGHT    = 34;
@@ -73,9 +73,9 @@ void* CIFGuildPointUp::GetClassMetadataAddress()
 }
 
 // slot 1 (0x70BD50): the dword at record+0x0C.
-int CIFGuildPointUp::GetClassMetadataValue()
+INT_PTR CIFGuildPointUp::GetClassMetadataValue()
 {
-    return (int)g_CIFGuildPointUpRuntimeClass.pParent;
+    return (INT_PTR)g_CIFGuildPointUpRuntimeClass.pParent;
 }
 
 // slot 3 (0x70BC70)
@@ -88,7 +88,7 @@ void* CIFGuildPointUp::GetSharedDispatchMetadata()
 char CIFGuildPointUp::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFGuildPointUpLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
 
     RECT rcWindow;   // {x, y, cx, cy}

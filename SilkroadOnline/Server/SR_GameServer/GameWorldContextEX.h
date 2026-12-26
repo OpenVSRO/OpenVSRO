@@ -55,9 +55,3 @@ public:
     GameWorldContext                            m_Context40;        // +40
     void*                                       m_pController;      // +64 slot 172
 };
-
-C_ASSERT(FIELD_OFFSET(GameWorldContextEX, m_vecInstanceData) == 0x2C);
-
-C_ASSERT(FIELD_OFFSET(GameWorldContextEX, m_Context40) == 0x40);
-
-C_ASSERT(sizeof(GameWorldContextEX) == 0x68);

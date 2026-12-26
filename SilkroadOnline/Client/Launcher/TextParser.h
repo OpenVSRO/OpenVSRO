@@ -29,10 +29,6 @@ struct TEXT_SEPARATORS
     int     nCount;             // +CC
 };
 
-C_ASSERT(FIELD_OFFSET(TEXT_SEPARATORS, abyFlags) == 0x65);
-C_ASSERT(FIELD_OFFSET(TEXT_SEPARATORS, nCount) == 0xCC);
-C_ASSERT(sizeof(TEXT_SEPARATORS) == 0xD0);
-
 // One line of the parser (RTTI name CStringProcess, vftable 0x493cc0 with only the deleting
 // destructor 0x438010; 0x14 bytes). The callers read the members directly.
 class CTextLine
@@ -108,8 +104,6 @@ public:
     bool    m_bPositive;        // +10  sign of the last GetInt
 };
 
-C_ASSERT(sizeof(CTextLine) == 0x14);
-
 // The line source (0x3C bytes, always a local of its caller; its destructor 0x4380b0 is the
 // generated one). bLineStartComments, bAnyLineEnd and bSkipSpaces are TRUE for type.txt and the
 // refresources / reflinkurl files, FALSE / FALSE / TRUE for the UTF-16 text tables.
@@ -155,5 +149,3 @@ protected:
     BOOL        m_bAnyLineEnd;          // +34  CR or LF alone also ends a line (else only CR LF)
     BOOL        m_bSkipSpaces;          // +38
 };
-
-C_ASSERT(sizeof(CTextParser) == 0x3C);

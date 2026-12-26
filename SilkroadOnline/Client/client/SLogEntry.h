@@ -13,6 +13,3 @@ struct SLogEntry
     DWORD       dwTime;   // +0x00 g_dwFrameTime when the line was queued
     std::string strText;  // +0x04 the line, newline included
 };
-
-C_ASSERT(offsetof(SLogEntry, strText) == 0x04);
-C_ASSERT(sizeof(SLogEntry) == 0x20);

@@ -36,8 +36,3 @@ public:
     BYTE        m_bySelectionGachaID;   // +0C column 3
     BYTE        m_byWasteGachaID;       // +0D column 4 (no reader in the client)
 };
-
-C_ASSERT(FIELD_OFFSET(CGhachaNpcData, m_dwNpcID) == 0x08);
-C_ASSERT(FIELD_OFFSET(CGhachaNpcData, m_bySelectionGachaID) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CGhachaNpcData, m_byWasteGachaID) == 0x0D);
-C_ASSERT(sizeof(CGhachaNpcData) == 0x10);

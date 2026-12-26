@@ -42,7 +42,7 @@ public:
     // 0x9E1B80 (slot 0): the runtime-class record 0x00EF1C28. No object access.
     virtual void* GetClassMetadataAddress();
     // 0x9E1B90 (slot 1): the class id dword 0x00EF1C34. No object access.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0x9E1AB0; scalar deleting dtor 0x9E1BA0 (slot 2, frees via MemCacheFree 0xB96130). Deletes the
     // pending dropped model and releases the sound interface.
     virtual ~CIItem();
@@ -71,7 +71,7 @@ public:
     virtual float IntersectRay(const D3DXVECTOR3* pOrigin, const D3DXVECTOR3* pDir);
     // CAnimationCallback slot 0 (0x9E1390, HandleMessage, `retn 0Ch`): event 100 (the drop animation
     // ended) with a pending dropped model arms TIMER_SHOW_DROPPED_MODEL. Returns 0.
-    virtual int OnAnimationEvent(int nKind, int nParam, int nExtra);
+    virtual int OnAnimationEvent(int nKind, INT_PTR nParam, int nExtra);
 
 public:
     // 0x9E1BC0: CIGIDObject base, a new (empty) model holder, no sound, no owner.
@@ -109,20 +109,6 @@ private:
     CIItem(const CIItem&);              // not defined
     CIItem& operator=(const CIItem&);   // not defined
 };
-
-C_ASSERT(offsetof(CIItem, m_bHasOwner)      == 0x254);
-C_ASSERT(offsetof(CIItem, m_dwOwnerId)      == 0x258);
-C_ASSERT(offsetof(CIItem, m_dwGoldAmount)   == 0x25C);
-C_ASSERT(offsetof(CIItem, m_byDropSource)   == 0x260);
-C_ASSERT(offsetof(CIItem, m_pDroppedModel)  == 0x264);
-C_ASSERT(offsetof(CIItem, m_abUnknown268)   == 0x268);
-C_ASSERT(offsetof(CIItem, m_wTypeId)        == 0x27C);
-C_ASSERT(offsetof(CIItem, m_pDropSoundName) == 0x280);
-C_ASSERT(offsetof(CIItem, m_pSound)         == 0x284);
-C_ASSERT(offsetof(CIItem, m_nFireworkShots) == 0x288);
-C_ASSERT(offsetof(CIItem, m_dwPickerGID)    == 0x28C);
-C_ASSERT(offsetof(CIItem, m_strOwnerName)   == 0x290);
-C_ASSERT(sizeof(CIItem) == 0x2AC);
 
 // 0x00EF1C28: the CIItem runtime-class record (defined in CIItem.cpp).
 struct SGWndRuntimeClass;

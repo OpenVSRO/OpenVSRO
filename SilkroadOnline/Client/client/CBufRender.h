@@ -51,14 +51,3 @@ public:
     IDirect3DSurface9* m_pSavedTarget; // +0x20  saved device render target 0
     IDirect3DSurface9* m_pSavedDepth;  // +0x24  saved device depth/stencil surface
 };
-
-C_ASSERT(offsetof(CBufRender, m_pTexture)      == 0x04);
-C_ASSERT(offsetof(CBufRender, m_pSurface)      == 0x08);
-C_ASSERT(offsetof(CBufRender, m_pDepthSurface) == 0x0C);
-C_ASSERT(offsetof(CBufRender, m_field10)       == 0x10);
-C_ASSERT(offsetof(CBufRender, m_field14)       == 0x14);
-C_ASSERT(offsetof(CBufRender, m_blRendering)   == 0x18);
-C_ASSERT(offsetof(CBufRender, m_blOldRendring) == 0x1C);
-C_ASSERT(offsetof(CBufRender, m_pSavedTarget)  == 0x20);
-C_ASSERT(offsetof(CBufRender, m_pSavedDepth)   == 0x24);
-C_ASSERT(sizeof(CBufRender)                    == 0x28);

@@ -23,7 +23,7 @@ CIFTimeDrivenWnd* CIFTimeDrivenWnd::s_pInstance = NULL;   // 0xEE75A0
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\iftimedrivenwnd.txt";
+    const char* const s_szCIFTimeDrivenWndLayout     = "resinfo\\iftimedrivenwnd.txt";
     const char* const s_szFramePath  = "interface\\frame\\mframe_wnd_";
 
     const wchar_t* const s_szSecondsFormat = L"%d%s%s";          // 0xD82504
@@ -75,9 +75,9 @@ void* CIFTimeDrivenWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x4F7860): the dword at record+0x0C (0xEE75B0).
-int CIFTimeDrivenWnd::GetClassMetadataValue()
+INT_PTR CIFTimeDrivenWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFTimeDrivenWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFTimeDrivenWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x4F6EB0)
@@ -107,7 +107,7 @@ char CIFTimeDrivenWnd::OnCreate(int nParam)
     if ( s_pInstance )
         s_pInstance->CloseWindow();
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFTimeDrivenWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.FindValueByKey(CONTROL_BUTTON_1, true)->SetVisible(0);
     m_resource.FindValueByKey(CONTROL_BUTTON_2, true)->SetVisible(0);

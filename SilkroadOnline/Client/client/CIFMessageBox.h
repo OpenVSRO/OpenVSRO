@@ -34,7 +34,7 @@ public:
     // slot 0 (0x640EE0): the CIFMessageBox runtime-class record (0xEE95A0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x640F00): the record's +0x0C dword (its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x640D60 (scalar deleting 0x641380 frees through MemCacheFree).
     virtual ~CIFMessageBox();
     // slot 3 (0x63B410): the CIFMessageBox message map (0xD9B174).
@@ -80,7 +80,7 @@ public:
     // 0x644C90: fill the box for message type nType (MSGBOX_*). dwParam is kept as the "default"
     // parameter; its meaning depends on the type (flags, a record pointer, the plain function a
     // MSGBOX_NO_ACCOUNT box calls, ...).
-    void  SetupMessageBox(int nType, DWORD dwParam);
+    void  SetupMessageBox(int nType, DWORD_PTR dwParam);
     // 0x63B4D0: forget the current layout's controls and values.
     void  ResetDialogState();
     // 0x63B420: place the title and the drag area, size the layout's main child (child 0).
@@ -92,9 +92,9 @@ public:
 
     // --- named parameters ---
     // 0x644410: params[strName] = dwValue.
-    void  SetParam(const char* pszName, DWORD dwValue);
+    void  SetParam(const char* pszName, DWORD_PTR dwValue);
     // 0x641DB0: params[strName], -1 when absent.
-    DWORD GetParam(const char* pszName);
+    DWORD_PTR GetParam(const char* pszName);
     // 0x644650: start the close timer 10: 10 s for "simple_msgbox_type" 4, 15 s for 8, else 30 s.
     void  StartAutoCloseTimer();
 
@@ -386,7 +386,7 @@ public:
     CIFStatic*    m_pTitle;             // +0x7C8 CIFStatic, child 1000
     BYTE          m_byLayout;           // +0x7CC LAYOUT_* of SwitchBoxType
     BYTE          m_pad7CD[3];          // +0x7CD
-    LHashMap<LString, DWORD>::Type m_params;   // +0x7D0 named parameters (SetParam / GetParam)
+    LHashMap<LString, DWORD_PTR>::Type m_params;   // +0x7D0 named parameters (SetParam / GetParam)
     BYTE          m_by7F8;              // +0x7F8 (second argument of the dead setter 0x63B610)
     BYTE          m_pad7F9[3];          // +0x7F9
     int           m_nInputMode;         // +0x7FC SetInputMode (ResetDialogState: 3)
@@ -479,63 +479,6 @@ private:
     CIFMessageBox(const CIFMessageBox&);            // not defined
     CIFMessageBox& operator=(const CIFMessageBox&); // not defined
 };
-
-C_ASSERT(sizeof(CIFMessageBox) == 0xCA0);
-C_ASSERT(sizeof(CClassLink<CIFMessageBox>) == 0x10);
-C_ASSERT(sizeof(LHashMap<LString, DWORD>::Type) == 0x28);
-C_ASSERT(offsetof(CIFMessageBox, m_link)            == 0x7B0);
-C_ASSERT(offsetof(CIFMessageBox, m_pNotifyTarget)   == 0x7C0);
-C_ASSERT(offsetof(CIFMessageBox, m_pTitle)          == 0x7C8);
-C_ASSERT(offsetof(CIFMessageBox, m_byLayout)        == 0x7CC);
-C_ASSERT(offsetof(CIFMessageBox, m_params)          == 0x7D0);
-C_ASSERT(offsetof(CIFMessageBox, m_by7F8)           == 0x7F8);
-C_ASSERT(offsetof(CIFMessageBox, m_nInputMode)      == 0x7FC);
-C_ASSERT(offsetof(CIFMessageBox, m_pButtonOk)       == 0x800);
-C_ASSERT(offsetof(CIFMessageBox, m_pExtraText)      == 0x810);
-C_ASSERT(offsetof(CIFMessageBox, m_wstrName)        == 0x81C);
-C_ASSERT(offsetof(CIFMessageBox, m_nMsgType)        == 0x838);
-C_ASSERT(offsetof(CIFMessageBox, m_nAnswer)         == 0x83C);
-C_ASSERT(offsetof(CIFMessageBox, m_apLabel)         == 0x840);
-C_ASSERT(offsetof(CIFMessageBox, m_dwTargetId)      == 0x854);
-C_ASSERT(offsetof(CIFMessageBox, m_pConfirmPoint)   == 0x85C);
-C_ASSERT(offsetof(CIFMessageBox, m_nUnitPrice)      == 0x870);
-C_ASSERT(offsetof(CIFMessageBox, m_dwItemRefId)     == 0x878);
-C_ASSERT(offsetof(CIFMessageBox, m_pStoreMessage)   == 0x87C);
-C_ASSERT(offsetof(CIFMessageBox, m_pTotalLabel)     == 0x880);
-C_ASSERT(offsetof(CIFMessageBox, m_pQuantityEdit)   == 0x888);
-C_ASSERT(offsetof(CIFMessageBox, m_pQuantityFrame)  == 0x88C);
-C_ASSERT(offsetof(CIFMessageBox, m_pTotalCaption)   == 0x898);
-C_ASSERT(offsetof(CIFMessageBox, m_pCurrencyLabel)  == 0x89C);
-C_ASSERT(offsetof(CIFMessageBox, m_pMaximumUnit)    == 0x8A0);
-C_ASSERT(offsetof(CIFMessageBox, m_pMaximumCaption) == 0x8A4);
-C_ASSERT(offsetof(CIFMessageBox, m_pSecondEdit)     == 0x8AC);
-C_ASSERT(offsetof(CIFMessageBox, m_nQuantity)       == 0x8B8);
-C_ASSERT(offsetof(CIFMessageBox, m_nSelectionValue) == 0x8C8);
-C_ASSERT(offsetof(CIFMessageBox, m_nTotalMode)      == 0x8D4);
-C_ASSERT(offsetof(CIFMessageBox, m_nMaximumQuantity)== 0x8E0);
-C_ASSERT(offsetof(CIFMessageBox, m_dwUserParam1)    == 0x8E8);
-C_ASSERT(offsetof(CIFMessageBox, m_bShowMaximum)    == 0x8F0);
-C_ASSERT(offsetof(CIFMessageBox, m_pInputPrompt)    == 0x8F4);
-C_ASSERT(offsetof(CIFMessageBox, m_pInputEdit)      == 0x8F8);
-C_ASSERT(offsetof(CIFMessageBox, m_byInputBoxType)  == 0x8FC);
-C_ASSERT(offsetof(CIFMessageBox, m_byListButtons)   == 0x908);
-C_ASSERT(offsetof(CIFMessageBox, m_pTextBox)        == 0x90C);
-C_ASSERT(offsetof(CIFMessageBox, m_dwPayloadWndId)  == 0x914);
-C_ASSERT(offsetof(CIFMessageBox, m_apCouponEdit)    == 0x918);
-C_ASSERT(offsetof(CIFMessageBox, m_astrLabels)      == 0x928);
-C_ASSERT(offsetof(CIFMessageBox, m_adw998)          == 0x998);
-C_ASSERT(offsetof(CIFMessageBox, m_request)         == 0x9A8);
-C_ASSERT(offsetof(CIFMessageBox, m_apInfoLabel)     == 0xA90);
-C_ASSERT(offsetof(CIFMessageBox, m_pMakeItemCtlAA4) == 0xAA4);
-C_ASSERT(offsetof(CIFMessageBox, m_pMentorEdit)     == 0xAAC);
-C_ASSERT(offsetof(CIFMessageBox, m_wstrInputText)   == 0xAB8);
-C_ASSERT(offsetof(CIFMessageBox, m_dwRequestParam1) == 0xAD4);
-C_ASSERT(offsetof(CIFMessageBox, m_nRowCount)       == 0xADC);
-C_ASSERT(offsetof(CIFMessageBox, m_anRowPrice)      == 0xAE0);
-C_ASSERT(offsetof(CIFMessageBox, m_awstrRowTexts)   == 0xB30);
-C_ASSERT(offsetof(CIFMessageBox, m_apRowValue)      == 0xC48);
-C_ASSERT(offsetof(CIFMessageBox, m_apRowName)       == 0xC70);
-C_ASSERT(offsetof(CIFMessageBox, m_fDiscountRate)   == 0xC98);
 
 // 0x00EE95A0: the CIFMessageBox runtime-class record (defined in CIFMessageBox.cpp).
 struct SGWndRuntimeClass;

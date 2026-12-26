@@ -70,8 +70,8 @@ class CStringCheck;
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifchatviewer.txt";
-    const char* const s_szSourceFile  = "D:\\vss-od\\Silkroad\\Client\\client\\IFChatViewer.cpp";
+    const char* const s_szCIFChatViewerLayout      = "resinfo\\ifchatviewer.txt";
+    const char* const s_szCIFChatViewerSourceFile  = "D:\\vss-od\\Silkroad\\Client\\client\\IFChatViewer.cpp";
     const int         ASSERT_LINE_NOT_WHISPER = 1627;
     const char* const s_szTabPicture  = "interface\\chattingwnd\\chat_long_tab.ddj";
 
@@ -96,11 +96,6 @@ namespace
     // Map tab index (0=All, 1=Party, 2=Guild, 3=Ally, 4=Academy) to m_apTabPages[] index
     // (controls 20, 22, 21, 23, 31: slots 1 and 2 are swapped relative to tab buttons).
     const int s_anPageOfTab[CIFChatViewer::TAB_COUNT] = { 0, 2, 1, 3, 4 };
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     // The next line id of a board (1 .. 251).
     BYTE NextLineSeq(BYTE& bySeq)
@@ -308,9 +303,9 @@ void* CIFChatViewer::GetClassMetadataAddress()
 }
 
 // slot 1 (0x7AA640): the dword at record+0x0C (0xEEC174).
-int CIFChatViewer::GetClassMetadataValue()
+INT_PTR CIFChatViewer::GetClassMetadataValue()
 {
-    return (int)g_CIFChatViewerRuntimeClass.pParent;
+    return (INT_PTR)g_CIFChatViewerRuntimeClass.pParent;
 }
 
 // slot 3 (0x7A9960)
@@ -322,7 +317,7 @@ void* CIFChatViewer::GetSharedDispatchMetadata()
 // slot 4 (0x7A9970)
 int CIFChatViewer::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         if ( nId == CONTROL_TAB_BUTTON_BASE + i )
@@ -356,7 +351,7 @@ void CIFChatViewer::OnTimer(DWORD dwTimerId)
 // slot 10 (0x7AB920)
 char CIFChatViewer::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFChatViewerLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pWhisperList = static_cast<CIFWhisperList*>(m_resource.FindValueByKey(51, true));
 
@@ -407,7 +402,7 @@ char CIFChatViewer::OnCreate(int /*nParam*/)
     for ( int i = 0; i < TAB_COUNT; ++i )
     {
         CIFTextBox* pBoard = m_apBoards[i];
-        pBoard->m_dw1EC = (DWORD)this;     // the owner the boards report to
+        pBoard->m_dw1EC = (DWORD_PTR)this;     // the owner the boards report to
         pBoard->SetVisible(i == 0 ? 1 : 0);
         pBoard->SetRowHeight(BOARD_ROW_HEIGHT);
         pBoard->m_nMaxItems = BOARD_MAX_ITEMS;
@@ -1296,7 +1291,7 @@ SWhisperLine CIFChatViewer::SeparateWhisperName(LWString strLine)
 {
     SWhisperLine line;
     if ( strLine[0] != L'$'
-      && !BSAssertDialog(ASSERT_LINE_NOT_WHISPER, s_szSourceFile, "It isn't Whisper, but tried to separate name") )
+      && !BSAssertDialog(ASSERT_LINE_NOT_WHISPER, s_szCIFChatViewerSourceFile, "It isn't Whisper, but tried to separate name") )
         __debugbreak();
     if ( strLine[1] == L' ' || strLine[1] == L'\0' )
         return line;

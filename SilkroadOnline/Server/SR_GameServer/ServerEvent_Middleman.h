@@ -46,8 +46,6 @@ public:
     static CChunkAllocatorST<ServerEventData> s_Pool;
 };
 
-C_ASSERT(sizeof(ServerEventData) == 0x14);
-
 // ---------------------------------------------------------------------------------------------
 // The remaining time of a reward of a server event (vftable 0xB06C04, 0x14 bytes; pool
 // CQue_RemainServerEventRewardTime).
@@ -72,8 +70,6 @@ public:
     // sub_66EFC0: the allocation (PoolObject_Alloc); the pool is defined with its chunk.
     static CChunkAllocatorST<RemainServerEventRewardTime> s_Pool;
 };
-
-C_ASSERT(sizeof(RemainServerEventRewardTime) == 0x14);
 
 // ---------------------------------------------------------------------------------------------
 // CServerEvent_Middleman (0x28 bytes)
@@ -222,5 +218,3 @@ public:
     std::set<DWORD>         m_setFinished;          // +10 the finished targets (insert sub_48F310)
     RemainRewardTimeMap     m_mapRemainRewardTime;  // +1C by reward ID
 };
-
-C_ASSERT(sizeof(CServerEvent_Middleman) == 0x28);

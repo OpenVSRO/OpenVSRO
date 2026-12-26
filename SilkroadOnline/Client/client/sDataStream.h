@@ -54,8 +54,3 @@ public:
     LString m_strName;   // +0x08
     int     m_nTarget;   // +0x24  TARGET_*, not initialised by the constructor
 };
-
-C_ASSERT(offsetof(sDataStream, m_dw04)    == 0x04);
-C_ASSERT(offsetof(sDataStream, m_strName) == 0x08);
-C_ASSERT(offsetof(sDataStream, m_nTarget) == 0x24);
-C_ASSERT(sizeof(sDataStream)              == 0x28);

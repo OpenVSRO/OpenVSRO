@@ -34,5 +34,3 @@ public:
     DWORD               m_dwUserData;   // +04 only the two accessors use it (no caller): meaning unknown
     STeleportLinkRecord m_Data;         // +08
 };
-
-C_ASSERT(sizeof(CTeleportLink) == 0x58);

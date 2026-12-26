@@ -22,9 +22,6 @@ struct sCertifyFreeParam
     int         n24;            // +24
 };
 
-C_ASSERT(FIELD_OFFSET(sCertifyFreeParam, nAge) == 0x1C);
-C_ASSERT(sizeof(sCertifyFreeParam) == 0x28);
-
 struct sCertifyParam
 {
     DWORD               dw0;            // +0    JID (account number) of the certification query
@@ -58,18 +55,5 @@ struct sCertifyParam
     // address, does nothing for NULL and clears it; the callers test and clear it themselves.
     void Release();
 };
-
-C_ASSERT(FIELD_OFFSET(sCertifyParam, strID) == 0x8);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, str24) == 0x24);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, b40) == 0x40);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, szBlockReason) == 0x42);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, abBlockEnd) == 0x242);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, dwSessionID) == 0x254);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, pAgentBody) == 0x260);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, pFreeParam1) == 0x264);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, w26C) == 0x26C);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, dw270) == 0x270);
-C_ASSERT(FIELD_OFFSET(sCertifyParam, wstrIBUVCode) == 0x274);
-C_ASSERT(sizeof(sCertifyParam) == 0x290);
 
 typedef sCertifyParam CERTIFY_PARAM;

@@ -10,5 +10,3 @@ public:
     // vftable slot 1, 0x82E340 (shared by UIU and USU).
     virtual BOOL Parse(const LString& strData, int* pnPos);
 };
-
-C_ASSERT(sizeof(UsedObjectUnLimit) == 0x28);

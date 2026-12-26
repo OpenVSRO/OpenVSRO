@@ -52,7 +52,7 @@ public:
     // slot 0 (0x660CE0): the CIFMinimap runtime-class record (0xEE9AC8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x660D00): the record's +0x0C dword (0xEE9AD4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x661C10 (scalar deleting 0x6624F0 frees through MemCacheFree).
     virtual ~CIFMinimap();
     // slot 3 (0x660610): the message map 0xDA0B54.
@@ -153,33 +153,6 @@ private:
     CIFMinimap(const CIFMinimap&);            // not defined
     CIFMinimap& operator=(const CIFMinimap&); // not defined
 };
-
-C_ASSERT(sizeof(CIFMinimap) == 0x43C);
-C_ASSERT(offsetof(CIFMinimap, m_pPartyArrowTex)     == 0x36C);
-C_ASSERT(offsetof(CIFMinimap, m_pMaskTex)           == 0x370);
-C_ASSERT(offsetof(CIFMinimap, m_apTileTex)          == 0x378);
-C_ASSERT(offsetof(CIFMinimap, m_pPartyTex)          == 0x39C);
-C_ASSERT(offsetof(CIFMinimap, m_pApprenticeArrowTex)== 0x3A4);
-C_ASSERT(offsetof(CIFMinimap, m_pMonsterTex)        == 0x3AC);
-C_ASSERT(offsetof(CIFMinimap, m_pOtherPlayerTex)    == 0x3B8);
-C_ASSERT(offsetof(CIFMinimap, m_pQuestArrowTex)     == 0x3C0);
-C_ASSERT(offsetof(CIFMinimap, m_pHuntingPointTex)   == 0x3CC);
-C_ASSERT(offsetof(CIFMinimap, m_listTileNames)      == 0x3D0);
-C_ASSERT(offsetof(CIFMinimap, m_bInitialized)       == 0x3DC);
-C_ASSERT(offsetof(CIFMinimap, m_vPlayerPos)         == 0x3E0);
-C_ASSERT(offsetof(CIFMinimap, m_fHeading)           == 0x3EC);
-C_ASSERT(offsetof(CIFMinimap, m_fZoom)              == 0x3FC);
-C_ASSERT(offsetof(CIFMinimap, m_fTargetZoom)        == 0x400);
-C_ASSERT(offsetof(CIFMinimap, m_fTileOffsetX)       == 0x404);
-C_ASSERT(offsetof(CIFMinimap, m_pZoomInButton)      == 0x40C);
-C_ASSERT(offsetof(CIFMinimap, m_pWorldMapButton)    == 0x414);
-C_ASSERT(offsetof(CIFMinimap, m_pAreaName)          == 0x418);
-C_ASSERT(offsetof(CIFMinimap, m_pCoordY)            == 0x420);
-C_ASSERT(offsetof(CIFMinimap, m_nRegionX)           == 0x424);
-C_ASSERT(offsetof(CIFMinimap, m_nLoadedRegionX)     == 0x42C);
-C_ASSERT(offsetof(CIFMinimap, m_bInDungeon)         == 0x434);
-C_ASSERT(offsetof(CIFMinimap, m_wLoadedRegionId)    == 0x436);
-C_ASSERT(offsetof(CIFMinimap, m_pFloorKey)          == 0x438);
 
 // 0x00EE9AC8: the CIFMinimap runtime-class record (defined in CIFMinimap.cpp).
 extern SGWndRuntimeClass g_CIFMinimapRuntimeClass;

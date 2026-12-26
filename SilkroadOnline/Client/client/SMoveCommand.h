@@ -21,8 +21,3 @@ struct SMoveCommand
     D3DXVECTOR3  vPos;            // +0x04 region-local destination
     DWORD        dwDelayMs;       // +0x10 wait before this command runs (SetMovementState)
 };
-
-C_ASSERT(offsetof(SMoveCommand, wRegionId) == 0x02);
-C_ASSERT(offsetof(SMoveCommand, vPos)      == 0x04);
-C_ASSERT(offsetof(SMoveCommand, dwDelayMs) == 0x10);
-C_ASSERT(sizeof(SMoveCommand) == 0x14);

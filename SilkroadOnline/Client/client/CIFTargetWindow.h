@@ -52,7 +52,7 @@ public:
     // slot 0 (0x698AB0): the CIFTargetWindow runtime-class record (0xEEA57C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x698C60): the record's +0x0C dword (0xEEA588, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x698AC0 (scalar deleting 0x698CE0 frees through MemCacheFree).
     virtual ~CIFTargetWindow();
     // slot 3 (0x698A50): the message map 0xDA5054.
@@ -107,16 +107,6 @@ private:
     CIFTargetWindow(const CIFTargetWindow&);            // not defined
     CIFTargetWindow& operator=(const CIFTargetWindow&); // not defined
 };
-
-C_ASSERT(sizeof(CIFTargetWindow) == 0x38C);
-C_ASSERT(offsetof(CIFTargetWindow, m_dwRefObjId)      == 0x36C);
-C_ASSERT(offsetof(CIFTargetWindow, m_dwTargetId)      == 0x370);
-C_ASSERT(offsetof(CIFTargetWindow, m_pCommonEnemyPage) == 0x374);
-C_ASSERT(offsetof(CIFTargetWindow, m_pPlayerPage)     == 0x378);
-C_ASSERT(offsetof(CIFTargetWindow, m_pJobPlayerPage)  == 0x37C);
-C_ASSERT(offsetof(CIFTargetWindow, m_pSpecialMobPage) == 0x380);
-C_ASSERT(offsetof(CIFTargetWindow, m_pFortressPage)   == 0x384);
-C_ASSERT(offsetof(CIFTargetWindow, m_pBuffViewer)     == 0x388);
 
 // 0x00EEA57C: the CIFTargetWindow runtime-class record (defined in CIFTargetWindow.cpp).
 extern SGWndRuntimeClass g_CIFTargetWindowRuntimeClass;

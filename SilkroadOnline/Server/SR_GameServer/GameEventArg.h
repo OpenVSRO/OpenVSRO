@@ -17,28 +17,40 @@ public:
         memset(m_abData, 0, sizeof(m_abData));
     }
 
+    // The place a value of nSize bytes takes. always a pointer's (its size in
+    // the original), so that a handler may skip an object with a DWORD it does not use; every value is
+    // read by one Read as it was written by one Write.
+    static DWORD SlotSize(size_t nSize)
+    {
+        return (DWORD)((nSize + sizeof(void*) - 1) & ~(sizeof(void*) - 1));
+    }
+
     void WriteDWORD(DWORD dwValue)
     {
-        if (m_dwPos + 4 > m_dwCapacity)
-            BSAssertFail();
-        if (m_bLocked == 1)
-            BSAssertFail();
-        m_bWritten = 1;
-        *(DWORD*)(m_abData + m_dwPos) = dwValue;
-        m_dwPos += 4;
-        m_dwSize += 4;
+        WriteValue(&dwValue, sizeof(dwValue));
+    }
+
+    // An object the handlers get (the original: its address as a DWORD).
+    void WritePtr(const void* pObject)
+    {
+        WriteValue(&pObject, sizeof(pObject));
     }
 
     void WriteBYTE(BYTE byValue)
     {
-        if (m_dwPos + 1 > m_dwCapacity)
+        WriteValue(&byValue, sizeof(byValue));
+    }
+
+    void WriteValue(const void* pValue, size_t nSize)
+    {
+        if (m_dwPos + SlotSize(nSize) > m_dwCapacity)
             BSAssertFail();
         if (m_bLocked == 1)
             BSAssertFail();
         m_bWritten = 1;
-        m_abData[m_dwPos] = byValue;
-        m_dwPos += 1;
-        m_dwSize += 1;
+        memcpy(m_abData + m_dwPos, pValue, nSize);
+        m_dwPos += SlotSize(nSize);
+        m_dwSize += SlotSize(nSize);
     }
 
     // sub_4C0D10 (size in edi, argument in esi; the event handlers): the next nSize bytes. The
@@ -66,7 +78,7 @@ public:
             BS_CRASH();
         }
         memcpy(pDst, m_abData + m_dwPos, nSize);
-        m_dwPos += nSize;
+        m_dwPos += SlotSize(nSize);
     }
 
     BYTE    m_bWritten;             // +04
@@ -76,9 +88,3 @@ public:
     DWORD   m_dwCapacity;           // +8C
     DWORD   m_dwSize;               // +90
 };
-
-C_ASSERT(FIELD_OFFSET(CGameEventArg, m_abData) == 0x06);
-
-C_ASSERT(FIELD_OFFSET(CGameEventArg, m_dwPos) == 0x88);
-
-C_ASSERT(sizeof(CGameEventArg) == 0x94);

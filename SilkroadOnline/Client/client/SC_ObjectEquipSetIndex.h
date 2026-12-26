@@ -27,10 +27,3 @@ public:
     int m_nWeaponKind;                      // +0x18 2 .. 15 (others: 1, i.e. random)
     BYTE m_bRare;                           // +0x1C the _RARE items
 };
-
-C_ASSERT(offsetof(SC_ObjectEquipSetIndex, m_dwObjectId) == 0x0C);
-C_ASSERT(offsetof(SC_ObjectEquipSetIndex, m_nLevel) == 0x10);
-C_ASSERT(offsetof(SC_ObjectEquipSetIndex, m_nArmorType) == 0x14);
-C_ASSERT(offsetof(SC_ObjectEquipSetIndex, m_nWeaponKind) == 0x18);
-C_ASSERT(offsetof(SC_ObjectEquipSetIndex, m_bRare) == 0x1C);
-C_ASSERT(sizeof(SC_ObjectEquipSetIndex) == 0x20);

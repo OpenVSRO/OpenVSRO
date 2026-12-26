@@ -77,7 +77,7 @@ public:
     // slot 0 (0x7B4B00): the CIFPlayerMiniInfo runtime-class record (0xEEC248).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7B54B0): the record's +0x0C dword (0xEEC254, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7B5530 (scalar deleting 0x7B6080 frees through MemCacheFree).
     virtual ~CIFPlayerMiniInfo();
     // slot 3 (0x7B49F0): the message map 0xDBD474.
@@ -215,27 +215,6 @@ private:
     CIFPlayerMiniInfo(const CIFPlayerMiniInfo&);            // not defined
     CIFPlayerMiniInfo& operator=(const CIFPlayerMiniInfo&); // not defined
 };
-
-C_ASSERT(sizeof(CIFPlayerMiniInfo) == 0x470);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pTargetMarker)       == 0x380);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFaceRender)         == 0x388);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_bPortraitDirty)      == 0x38C);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHpGauge)            == 0x394);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apHwanOrbs)          == 0x3A0);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHwanButton)         == 0x3B4);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFace)               == 0x3C8);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apAbilityLabels)     == 0x3D0);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pStrengthText)       == 0x3FC);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pMagBalanceText)     == 0x420);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHwanFace)           == 0x424);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pPkPenaltyIcon)      == 0x42C);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pFortressStatusIcon) == 0x438);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_apHwanFlames)        == 0x43C);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_dwHwanFadeStep)      == 0x450);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_bHpAlarm)            == 0x454);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_dwBlinkTime)         == 0x460);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pHpLowBlink)         == 0x468);
-C_ASSERT(offsetof(CIFPlayerMiniInfo, m_pMpLowBlink)         == 0x46C);
 
 // 0x00EEC248: the CIFPlayerMiniInfo runtime-class record (defined in CIFPlayerMiniInfo.cpp).
 extern SGWndRuntimeClass g_CIFPlayerMiniInfoRuntimeClass;

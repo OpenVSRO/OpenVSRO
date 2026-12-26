@@ -48,6 +48,22 @@ enum
     SERVER_STATE_STOPPED        = 8,
 };
 
+// Diagnostic dump flags (ServerDump_Write).
+enum
+{
+    SERVER_DUMP_ENGINE_VERSION  = 0x1,
+    SERVER_DUMP_MSG_USAGE       = 0x2,
+    SERVER_DUMP_CUSTOM          = 0x4,
+};
+
+// The dumps the module asks for (GlobalManager, SR_GameServer), written by the Dump menu item of
+// the server window together with the window's own flags (m_dwDumpFlags, where the originals keep
+// them).
+extern DWORD g_dwServerDumpFlags;
+// The dumps of the flags into the log: the Dump menu item of the window (IDM_FRAME_DUMP), the
+// "dump" command of the console.
+void ServerDump_Write(DWORD dwFlags);
+
 // Receiver of the log lines: the server window, the console or the event log.
 typedef int (__cdecl* PFN_SERVER_LOG)(DWORD dwFlags, const char* pszText);
 
@@ -103,28 +119,25 @@ public:
     virtual bool Shutdown();                                                // 14 0x43e9e0
     // Diagnostic dump menu of the server window (SERVER_DUMP_CUSTOM). Nothing here.
     virtual void CustomDump();                                              // 15 0x403660
-#ifdef JMX_FRAMEWORK_2011
     // AgentServer 0x401010: command 0x9C48 of the server window (CServerFrameWindow slot 17).
     // Nothing here.
     virtual void OnFrameCommand();                                          // 16
     // AgentServer 0x401020: the "Suspected User" items of the log list menu, dwCommand 0
     // register, 1 unregister, 2 show (dwReserved is 0). Nothing here.
     virtual void OnSuspectedUserCommand(DWORD dwReserved, DWORD dwCommand); // 17
-#endif
     // SERVER_CONTROL_* messages; releases the message (returns ReleaseMsg's result).
-    // (slots 18 / 19 with JMX_FRAMEWORK_2011)
-    virtual LONG OnControlMsg(CMsg* pMsg);                                  // 16 0x43eb20
+    virtual LONG OnControlMsg(CMsg* pMsg);                                  // 18 0x43eb20
     // State of this server's body (broadcast with 0x2005), kept in m_nPendingState until the
     // architecture is known.
-    virtual void SetServerState(int nState);                                // 17 0x43eca0
+    virtual void SetServerState(int nState);                                // 19 0x43eca0
 
 public:
     PFN_SERVER_LOG      m_pfnLog;           // +4
     std::string         m_strFileTransDir;  // +8   FileXfer_InitEngineAndName
     DWORD               m_dw24;             // +24
     BSNET_INIT_PARAM    m_EngineParam;      // +28
-    int                 m_nPendingState;    // +BC  1 (+13C with JMX_FRAMEWORK_2011)
-    CNetEngine          m_NetEngine;        // +C0    (+140 with JMX_FRAMEWORK_2011)
+    int                 m_nPendingState;    // +13C 1
+    CNetEngine          m_NetEngine;        // +140
 public:
     // Frees the architecture, all maps and the module version data.
     static void FreeCertArchData();
@@ -136,33 +149,20 @@ public:
     // RunWindowMode (0x453630): see CServerApp. 1 after the window closed, -1 when a
     // step failed (Shutdown was called).
     static int RunWindowMode();
-    // RunConsoleMode (0x4539c0, not referenced): the same with a console instead of the
-    // window; ends when the completion port gets an empty packet (Ctrl+C).
+    // RunConsoleMode (0x4539c0, not referenced in the originals): the same start without the
+    // window; ends when the completion port gets an empty packet (PostQuit: Ctrl+C, the command
+    // "quit", a stop request). ServerConsole.h describes the mode.
     static int RunConsoleMode();
-    // HandlerRoutine (0x4539a0): Ctrl+C / close of the console ends the console mode.
-    static BOOL WINAPI ConsoleCtrlHandler(DWORD dwCtrlType);
     // Startup (0x41d280): process start of a server module (WinMain). Fills
-    // g_ServerGlobals, checks for a second instance, loads ServerFrameworkRes.dll and Server.cfg,
-    // finds the public address, installs the crash dump filter and runs the window mode. Errors go
-    // to a message box and <module dir>\StartupError_<module>.txt. Returns 0, or -1 on errors.
+    // g_ServerGlobals, reads Server.cfg, chooses window or console mode, checks for a second
+    // instance, loads ServerFrameworkRes.dll (window mode only), finds the public address,
+    // installs the crash dump filter and runs the mode. Errors go to a message box (console mode:
+    // the log) and <module dir>\StartupError_<module>.txt. Returns 0, or -1 on errors.
     static int Startup(HINSTANCE hInstance, const char* pszCmdLine);
     // PostQuit (0x41d8b0): ends the message loop (completion port packet in IOCP mode,
     // WM_CLOSE to the server window otherwise).
     static BOOL PostQuit();
 };
-
-C_ASSERT(FIELD_OFFSET(CServerApp, m_strFileTransDir) == 8);
-C_ASSERT(FIELD_OFFSET(CServerApp, m_EngineParam) == 0x28);
-#ifdef JMX_FRAMEWORK_2011
-// AgentServer 0x430640 (instance 0x52ABE0): the engine parameters are 0x114 bytes.
-C_ASSERT(FIELD_OFFSET(CServerApp, m_nPendingState) == 0x13C);
-C_ASSERT(FIELD_OFFSET(CServerApp, m_NetEngine) == 0x140);
-C_ASSERT(sizeof(CServerApp) == 0x620);
-#else
-C_ASSERT(FIELD_OFFSET(CServerApp, m_nPendingState) == 0xBC);
-C_ASSERT(FIELD_OFFSET(CServerApp, m_NetEngine) == 0xC0);
-C_ASSERT(sizeof(CServerApp) == 0x494);
-#endif
 
 } // namespace ServerFramework
 
@@ -174,12 +174,8 @@ bool Net_GetPublicIPv4Address(char* pszIP, DWORD* pdwIP);
 
 // SingleInstance_CreateSemaphore (0x452f20): semaphore named after the module; NULL when it
 // exists already.
-#ifdef JMX_FRAMEWORK_2011
 // AgentServer 0x44f1e0: the name is passed ("Global\" + module name).
 HANDLE SingleInstance_CreateSemaphore(const char* pszName);
-#else
-HANDLE SingleInstance_CreateSemaphore();
-#endif
 // CloseHandle_wrap (0x452f60)
 void SingleInstance_Close(HANDLE* phSemaphore);
 // NamedSemaphore_Exists (MachineManager 0x42d400, not linked into GatewayServer): TRUE when a

@@ -1,9 +1,11 @@
 #pragma once
 
 #include <windows.h>
-#include <deque>
 
-#include "BSLib/BSAlloc.h"
+#include <chrono>
+#include <semaphore>
+
+#include "BSLib/LockFreeQueue.h"
 #include "BSLib/thread/SynchObject.h"
 
 // Thread message queues; T is the element type (RTTI IQue<class CMsg *>). Pop returns FALSE only when the queue was stopped; on a timeout it
@@ -25,19 +27,16 @@ public:
     virtual void Reserved() = 0;
 };
 
-// I/O completion port queue. T must start with an OVERLAPPED (CMsg does).
+// The message queue of a task: any number of pushing and popping threads. Not in the original (fix):
+// a lock-free queue and a semaphore instead of an I/O completion port with a critical section around
+// each call. A waiting thread needs the system only when the queue was empty.
 template <class T>
 class CQueMT : public IQue<T>
 {
 public:
     CQueMT()
+        : m_Ready(0), m_bActive(1)
     {
-        m_nConcurrency = 4;
-        m_nWaiters = 0;
-        m_nCount = 0;
-        m_hIOCP = NULL;
-        m_bActive = 1;
-        m_hIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 1, 4);
     }
 
     virtual ~CQueMT()
@@ -47,28 +46,17 @@ public:
 
     virtual BOOL Close()
     {
-        CSingleLockBS lock(&m_cs, TRUE);
-        Stop();
-        if (m_hIOCP)
-        {
-            CloseHandle(m_hIOCP);
-            m_hIOCP = NULL;
-        }
-        return TRUE;
+        return Stop();
     }
 
     virtual LONG GetSize()
     {
-        LONG n = 0;
-        InterlockedExchange(&n, m_nCount);
-        return n;
+        return m_Items.GetSize();
     }
 
     virtual BOOL IsEmpty()
     {
-        LONG n = 0;
-        InterlockedExchange(&n, m_nCount);
-        return n == 0;
+        return m_Items.GetSize() == 0;
     }
 
     virtual BOOL IsFull()
@@ -76,58 +64,64 @@ public:
         return FALSE;
     }
 
+    // FALSE when the queue is stopped.
     virtual BOOL Push(T p)
     {
-        CSingleLockBS lock(&m_cs, TRUE);
-        ULONG_PTR key = m_bActive;
-        if (key && PostQueuedCompletionStatus(m_hIOCP, 4, key, (LPOVERLAPPED)p))
-        {
-            ++m_nCount;
-            return TRUE;
-        }
-        return FALSE;
+        if (!m_bActive)
+            return FALSE;
+        m_Items.Push(p);
+        m_Ready.release();
+        return TRUE;
     }
 
     virtual BOOL Pop(T* pp, DWORD dwTimeout, BOOL bEvenIfStopped)
     {
+        *pp = NULL;
+        const DWORD dwStart = GetTickCount();
+        for (;;)
         {
-            CSingleLockBS lock(&m_cs, TRUE);
-            if (m_bActive)
-                ++m_nWaiters;
-            else if (!bEvenIfStopped)
+            if (!m_bActive && !bEvenIfStopped)
                 return FALSE;
-        }
 
-        DWORD dwBytes;
-        ULONG_PTR key;
-        BOOL bOk = GetQueuedCompletionStatus(m_hIOCP, &dwBytes, &key, (LPOVERLAPPED*)pp, dwTimeout);
+            if (dwTimeout == INFINITE)
+            {
+                m_Ready.acquire();
+            }
+            else
+            {
+                const DWORD dwPassed = GetTickCount() - dwStart;
+                const DWORD dwRest = dwPassed < dwTimeout ? dwTimeout - dwPassed : 0;
+                if (!(dwRest ? m_Ready.try_acquire_for(std::chrono::milliseconds(dwRest))
+                             : m_Ready.try_acquire()))
+                {
+                    return TRUE;
+                }
+            }
 
-        CSingleLockBS lock(&m_cs, TRUE);
-        if (m_nWaiters > 0)
-            --m_nWaiters;
-        if (bOk)
-        {
-            if (!key)
-                return FALSE;           // wake-up posted by Stop
-            --m_nCount;
-            if (!m_bActive)
+            const BOOL bActive = m_bActive;
+            if (bActive || bEvenIfStopped)
+            {
+                T p = NULL;
+                if (m_Items.Pop(p))
+                {
+                    *pp = p;
+                    return bActive;
+                }
+            }
+            if (!bActive)
+            {
+                m_Ready.release();      // the wake-up of Stop goes on to the next waiting thread
                 return FALSE;
+            }
+            // The wake-up of a Stop before Start: nothing to take.
         }
-        return TRUE;
     }
 
-    // Wakes every waiting thread with an empty completion (key 0).
+    // Wakes every waiting thread; their Pop returns FALSE.
     virtual BOOL Stop()
     {
-        CSingleLockBS lock(&m_cs, TRUE);
-        if (m_bActive)
-        {
-            m_bActive = 0;
-            // IOCP concurrency limits running threads, not the number blocked in Pop.
-            const int nWake = m_nWaiters > m_nConcurrency ? m_nWaiters : m_nConcurrency;
-            for (int i = 0; i < nWake; ++i)
-                PostQueuedCompletionStatus(m_hIOCP, 0, 0, NULL);
-        }
+        if (InterlockedExchange(&m_bActive, 0))
+            m_Ready.release();
         return TRUE;
     }
 
@@ -140,148 +134,8 @@ public:
     {
     }
 
-    // Replaces the port; m_nConcurrency (used by Stop) is left unchanged.
-    virtual BOOL RecreateCompletionPort(DWORD dwConcurrency)
-    {
-        if (m_hIOCP)
-            CloseHandle(m_hIOCP);
-        m_hIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 1, dwConcurrency);
-        return m_hIOCP != NULL;
-    }
-
-public:
-    CCriticalSectionBS m_cs;            // +4
-    int                m_nConcurrency;  // +64
-    int                m_nWaiters;      // +68
-    LONG               m_nCount;        // +72
-    volatile LONG      m_bActive;       // +76
-    HANDLE             m_hIOCP;         // +80
-};
-
-// Event + deque queue (Win9x has no completion ports).
-template <class T>
-class CQueMT9x : public IQue<T>
-{
-public:
-    CQueMT9x()
-    {
-        m_bActive = 1;
-        m_hEvent = NULL;
-        m_nMaxSize = -1;
-        Close();
-        m_hEvent = CreateEventA(NULL, TRUE, FALSE, NULL);
-    }
-
-    virtual ~CQueMT9x()
-    {
-        if (m_hEvent)
-        {
-            CloseHandle(m_hEvent);
-            m_hEvent = NULL;
-        }
-    }
-
-    virtual BOOL Close()
-    {
-        if (m_hEvent)
-        {
-            CloseHandle(m_hEvent);
-            m_hEvent = NULL;
-        }
-        return TRUE;
-    }
-
-    virtual LONG GetSize()
-    {
-        CSingleLockBS lock(&m_cs, TRUE);
-        return (LONG)m_Que.size();
-    }
-
-    virtual BOOL IsEmpty()
-    {
-        CSingleLockBS lock(&m_cs, TRUE);
-        return m_Que.size() == 0;
-    }
-
-    virtual BOOL IsFull()
-    {
-        CSingleLockBS lock(&m_cs, TRUE);
-        if (m_nMaxSize == -1)
-            return FALSE;
-        return m_Que.size() >= (unsigned)m_nMaxSize;
-    }
-
-    virtual BOOL Push(T p)
-    {
-        CSingleLockBS lock(&m_cs, TRUE);
-        if (m_nMaxSize == -1 || m_Que.size() < (unsigned)m_nMaxSize)
-        {
-            m_Que.push_back(p);
-            if (m_Que.size() == 1)
-                SetEvent(m_hEvent);
-            return TRUE;
-        }
-        return FALSE;
-    }
-
-    virtual BOOL Pop(T* pp, DWORD dwTimeout, BOOL bEvenIfStopped)
-    {
-        *pp = NULL;
-        if (WaitForSingleObject(m_hEvent, dwTimeout) != WAIT_OBJECT_0)
-            return TRUE;
-
-        CSingleLockBS lock(&m_cs, TRUE);
-        size_t n = m_Que.size();
-        if (m_bActive)
-        {
-            if (n)
-            {
-                if (n == 1)
-                    ResetEvent(m_hEvent);
-                *pp = m_Que.front();
-                m_Que.pop_front();
-            }
-            else
-            {
-                ResetEvent(m_hEvent);
-            }
-            return TRUE;
-        }
-
-        if (!bEvenIfStopped)
-            return FALSE;
-        if (n)
-        {
-            *pp = m_Que.front();
-            m_Que.pop_front();
-        }
-        return FALSE;
-    }
-
-    virtual BOOL Stop()
-    {
-        CSingleLockBS lock(&m_cs, TRUE);
-        m_bActive = 0;
-        if (m_hEvent)
-            SetEvent(m_hEvent);
-        return TRUE;
-    }
-
-    virtual LONG Start()
-    {
-        CSingleLockBS lock(&m_cs, TRUE);
-        m_bActive = 1;
-        return FALSE;
-    }
-
-    virtual void Reserved()
-    {
-    }
-
-public:
-    CCriticalSectionBS m_cs;            // +4
-    HANDLE             m_hEvent;        // +64 manual reset, set while not empty
-    std::deque<T, typename BSAlloc<T>::Type> m_Que;   // +68
-    LONG               m_nMaxSize;      // +88
-    LONG               m_bActive;       // +92
+private:
+    CLockFreeQueue<T>           m_Items;
+    std::counting_semaphore<>   m_Ready;    // at least one per object in m_Items
+    volatile LONG               m_bActive;
 };

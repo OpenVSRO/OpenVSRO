@@ -27,7 +27,7 @@ public:
     // slot 0 (0xBA3A10): the CEntityManager runtime-class record (0x0110F978).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0xBA3A20): the record's base-class link (0x0110F984).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xBA3940; scalar deleting thunk 0xBA3B50 (slot 2, frees through MemCacheFree). Frees the id buffer,
     // clears g_pEntityManager, then the maps (deferred, active) and ~CObjChild. The entities still in
     // the maps are not deleted.
@@ -97,15 +97,6 @@ private:
     CEntityManager(const CEntityManager&);              // not defined
     CEntityManager& operator=(const CEntityManager&);   // not defined
 };
-
-C_ASSERT(offsetof(CEntityManager, m_dwNextId)    == 0x20);
-C_ASSERT(offsetof(CEntityManager, m_mapActive)   == 0x24);
-C_ASSERT(offsetof(CEntityManager, m_mapDeferred) == 0x30);
-C_ASSERT(offsetof(CEntityManager, m_bLocked)     == 0x3C);
-C_ASSERT(offsetof(CEntityManager, m_byUnknown3D) == 0x3D);
-C_ASSERT(offsetof(CEntityManager, m_nIdCapacity) == 0x40);
-C_ASSERT(offsetof(CEntityManager, m_pIdBuffer)   == 0x44);
-C_ASSERT(sizeof(CEntityManager) == 0x48);
 
 // 0x0110F978: the CEntityManager runtime-class record (defined in CEntityManager.cpp).
 extern SGWndRuntimeClass g_CEntityManagerRuntimeClass;

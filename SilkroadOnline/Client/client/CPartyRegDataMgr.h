@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                // DWORD, BYTE, C_ASSERT, FIELD_OFFSET
+#include <windows.h>                // DWORD, BYTE
 #include <string>                   // std::string (the inbound packet's narrow name field)
 
 #include "BSLib/PoolStl.h"          // LMap<K,V>::Type
@@ -26,9 +26,6 @@ struct SPartyRegPacket
     BYTE        byte0B;      // +0B
     std::string strName;     // +0C  party title text (plain std::string, SSO cap 0x10; 0x1C bytes)
 };
-
-C_ASSERT(FIELD_OFFSET(SPartyRegPacket, strName) == 0x0C);
-C_ASSERT(sizeof(SPartyRegPacket) == 0x28);
 
 // CPartyRegDataMgr (vftable 0xDE1170, 1 vslot = the scalar deleting destructor), object extent 0x5C.
 // No base. The party-recruit registration manager: it keeps the local character's own registration
@@ -72,12 +69,6 @@ public:
     SPartyRegEntry  m_entry;             // +08  (0x48) the local character's own registration entry
     RegistrationMap m_mapRegistrations;  // +50  (0x0C) the registrations of each received list page
 };
-
-C_ASSERT(FIELD_OFFSET(CPartyRegDataMgr, m_byPage) == 0x04);
-C_ASSERT(FIELD_OFFSET(CPartyRegDataMgr, m_byPageCount) == 0x05);
-C_ASSERT(FIELD_OFFSET(CPartyRegDataMgr, m_entry) == 0x08);
-C_ASSERT(FIELD_OFFSET(CPartyRegDataMgr, m_mapRegistrations) == 0x50);
-C_ASSERT(sizeof(CPartyRegDataMgr) == 0x5C);
 
 // 0xEEEB80: the CPartyRegData pool (defined in CPartyRegDataMgr.cpp).
 extern CMemPool<0x5245474441540000ui64, CPartyRegData, 100, 1> g_poolPartyRegData;

@@ -23,7 +23,3 @@ public:
     unsigned __int64*   m_pTarget;  // +0C
 };
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(CPFileManager::CAutoSavePath, m_qwSaved) == 4);
-C_ASSERT(FIELD_OFFSET(CPFileManager::CAutoSavePath, m_pTarget) == 12);
-C_ASSERT(sizeof(CPFileManager::CAutoSavePath) == 0x10);

@@ -23,7 +23,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifregionview.txt";
+    const char* const s_szCIFRegionViewLayout = "resinfo\\ifregionview.txt";
     // The "none" sub-line text.
     const wchar_t* const s_szNoText = L"xxx";
 
@@ -95,9 +95,9 @@ void* CIFRegionView::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6658F0): the dword at record+0x0C (0xEE9AF4).
-int CIFRegionView::GetClassMetadataValue()
+INT_PTR CIFRegionView::GetClassMetadataValue()
 {
-    return (int)g_CIFRegionViewRuntimeClass.pParent;
+    return (INT_PTR)g_CIFRegionViewRuntimeClass.pParent;
 }
 
 // slot 3 (0x6656E0)
@@ -109,7 +109,7 @@ void* CIFRegionView::GetSharedDispatchMetadata()
 // slot 10 (0x665BE0)
 char CIFRegionView::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFRegionViewLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_bConsumeMouse = 0;
 

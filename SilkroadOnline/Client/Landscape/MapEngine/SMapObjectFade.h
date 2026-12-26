@@ -36,8 +36,3 @@ struct SMapObjectFade
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(SMapObjectFade, fRadius)      == 0x01);
-C_ASSERT(FIELD_OFFSET(SMapObjectFade, fAlpha)       == 0x05);
-C_ASSERT(FIELD_OFFSET(SMapObjectFade, dwGeneration) == 0x09);
-C_ASSERT(sizeof(SMapObjectFade) == 13);

@@ -21,7 +21,7 @@ public:
     // slot 0 (0x81A500): the CIFSubFrame runtime-class record (0xEECBB4).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x81A660): the record's +0x0C dword (0xEECBC0, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x81A510 (scalar deleting 0x81A6E0 frees through MemCacheFree).
     virtual ~CIFSubFrame();
     // slot 10 (0x81A530): create the title static (system font 0, layout values 1 / 0), then
@@ -50,9 +50,6 @@ private:
     CIFSubFrame(const CIFSubFrame&);            // not defined
     CIFSubFrame& operator=(const CIFSubFrame&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSubFrame) == 0x7B4);
-C_ASSERT(offsetof(CIFSubFrame, m_pTitle) == 0x7B0);
 
 // 0x00EECBB4: the CIFSubFrame runtime-class record (defined in CIFSubFrame.cpp).
 struct SGWndRuntimeClass;

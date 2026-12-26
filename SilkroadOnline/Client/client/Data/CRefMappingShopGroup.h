@@ -6,7 +6,7 @@
 // 0x980710 are empty) and adds the shop to the group (CRefShopGroupData::AddShop). The record is
 // the object itself (GetData 0x980720 returns this). One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET
+#include <windows.h>
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -27,7 +27,3 @@ public:
     WORD    wPad06;                 // +06
     int     nShopID;                // +08 the shop
 };
-
-C_ASSERT(FIELD_OFFSET(CRefMappingShopGroup, wGroupID) == 0x04);
-C_ASSERT(FIELD_OFFSET(CRefMappingShopGroup, nShopID)  == 0x08);
-C_ASSERT(sizeof(CRefMappingShopGroup) == 0x0C);

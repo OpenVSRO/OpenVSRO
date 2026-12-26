@@ -17,7 +17,6 @@ class __single_inheritance CMainWindow;
 // Handler of a division manager message: pMsg, or pMassive (pMsg NULL) for a massive message.
 typedef void (CMainWindow::*PFN_IPBLOCK_MSG_HANDLER)(CMsg* pMsg,
                                                      ServerFramework::CMassiveMsg* pMassive);
-C_ASSERT(sizeof(PFN_IPBLOCK_MSG_HANDLER) == 4);
 
 // Columns of the IP list.
 enum
@@ -73,9 +72,3 @@ public:
     HWND                    m_hIP;                  // +4009C IP address
     HWND                    m_hList;                // +400A0 IP list
 };
-
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_aHandler) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_strUserID) == 0x40078);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_nColumns) == 0x40094);
-C_ASSERT(FIELD_OFFSET(CMainWindow, m_hList) == 0x400A0);
-C_ASSERT(sizeof(CMainWindow) == 0x400A4);

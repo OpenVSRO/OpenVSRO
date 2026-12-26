@@ -33,7 +33,7 @@ public:
     // slot 0 (0x7ED860): the CNIFSilkRecieveList runtime-class record (0xEEC748).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7ED880): the record's +0x0C dword (0xEEC754, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7ED890 (scalar deleting 0x7EDAE0 frees through MemCacheFree).
     virtual ~CNIFSilkRecieveList();
     // slot 3 (0x7E9BC0): the message map 0xDCD4C4.
@@ -117,19 +117,6 @@ private:
     CNIFSilkRecieveList(const CNIFSilkRecieveList&);            // not defined
     CNIFSilkRecieveList& operator=(const CNIFSilkRecieveList&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFSilkRecieveList) == 0x7E4);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_byKind)       == 0x798);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_bBusy)        == 0x799);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_dwTotal)      == 0x79C);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pCaption)     == 0x7A0);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pStatus)      == 0x7A8);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pTotal)       == 0x7AC);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pPeriodCombo) == 0x7B4);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_pScrollBar)   == 0x7B8);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_mapRecords)   == 0x7BC);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_listSlots)    == 0x7C8);
-C_ASSERT(offsetof(CNIFSilkRecieveList, m_vecSlots)     == 0x7D4);
 
 // 0x00EEC748: the CNIFSilkRecieveList runtime-class record (defined in CNIFSilkRecieveList.cpp).
 struct SGWndRuntimeClass;

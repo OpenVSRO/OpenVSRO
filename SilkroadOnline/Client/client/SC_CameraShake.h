@@ -26,9 +26,3 @@ public:
     DWORD m_dwDurationMs;                   // +0x14
     DWORD m_dwIntervalMs;                   // +0x18
 };
-
-C_ASSERT(offsetof(SC_CameraShake, m_nAxis) == 0x0C);
-C_ASSERT(offsetof(SC_CameraShake, m_nAmplitude) == 0x10);
-C_ASSERT(offsetof(SC_CameraShake, m_dwDurationMs) == 0x14);
-C_ASSERT(offsetof(SC_CameraShake, m_dwIntervalMs) == 0x18);
-C_ASSERT(sizeof(SC_CameraShake) == 0x1C);

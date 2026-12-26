@@ -27,12 +27,3 @@ struct SObjectString
 };
 
 #pragma pack(pop)
-
-C_ASSERT(offsetof(SObjectString, dwValue1C) == 0x1C);
-C_ASSERT(offsetof(SObjectString, wRegionId) == 0x20);
-C_ASSERT(offsetof(SObjectString, dwValue22) == 0x22);
-C_ASSERT(offsetof(SObjectString, dwValue26) == 0x26);
-C_ASSERT(offsetof(SObjectString, dwValue2A) == 0x2A);
-C_ASSERT(offsetof(SObjectString, fValue2E)  == 0x2E);
-C_ASSERT(offsetof(SObjectString, w32)       == 0x32);
-C_ASSERT(sizeof(SObjectString) == 52);

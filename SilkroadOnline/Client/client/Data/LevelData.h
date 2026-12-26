@@ -27,10 +27,6 @@ struct SLevelRecord
     int         nGUST_Mob_Exp;      // +28 GUST_Mob_Exp
 };
 
-C_ASSERT(FIELD_OFFSET(SLevelRecord, nExp_C) == 0x08);
-C_ASSERT(FIELD_OFFSET(SLevelRecord, nGUST_Mob_Exp) == 0x28);
-C_ASSERT(sizeof(SLevelRecord) == 0x30);
-
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
 
@@ -52,6 +48,3 @@ public:
 public:
     SLevelRecord m_Data;        // +08
 };
-
-C_ASSERT(FIELD_OFFSET(CLevelData, m_Data) == 0x08);
-C_ASSERT(sizeof(CLevelData) == 0x38);

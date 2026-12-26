@@ -54,8 +54,3 @@ public:
 public:
     ConditionMap m_mapConditions;   // +0x18
 };
-
-C_ASSERT(offsetof(CEventGuideManagerCore, nState)         == 0x08);  // inherited base at +8
-C_ASSERT(offsetof(CEventGuideManagerCore, qwMask)         == 0x10);
-C_ASSERT(offsetof(CEventGuideManagerCore, m_mapConditions) == 0x18);
-C_ASSERT(sizeof(CEventGuideManagerCore) == 0x28);

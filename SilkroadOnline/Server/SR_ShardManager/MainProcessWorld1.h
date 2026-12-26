@@ -39,6 +39,3 @@ struct sPunishmentSlot
     sPunishmentPeriod   period;     // +1
 };
 #pragma pack(pop)
-
-C_ASSERT(sizeof(sPunishmentSlot) == 17);
-

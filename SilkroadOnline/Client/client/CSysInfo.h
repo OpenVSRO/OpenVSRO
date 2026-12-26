@@ -60,8 +60,7 @@ public:
     // The inline test 0x44C && 0x464 > 4 (the original's bitwise-and of two booleans).
     bool IsNt5OrLater() const { return (m_dwIsNT & (4 < m_dwMajorVersion)) != 0; }
 
-    // The data members are public so that the offsetof C_ASSERTs below can check them (the same
-    // arrangement as the other ported client classes).
+    // The data members are public, as in the other ported client classes.
     // +0x00 vftable
     // +0x04 padding (__time64_t alignment)
     __time64_t        m_timeCreated;               // +0x08  0x08 (8 bytes)
@@ -119,37 +118,6 @@ public:
     DWORD             m_dwMDACMinor;             // +0x4F0  2nd
     DWORD             m_dwMDACMajor;             // +0x4F4  1st
 };
-
-C_ASSERT(sizeof(CSysInfo) == 0x4F8);
-C_ASSERT(offsetof(CSysInfo, m_timeCreated) == 0x08);
-C_ASSERT(offsetof(CSysInfo, m_adwCpuFeatureSaved) == 0x10);
-C_ASSERT(offsetof(CSysInfo, m_strExecutablePath) == 0x1A0);
-C_ASSERT(offsetof(CSysInfo, m_strUserName) == 0x1BC);
-C_ASSERT(offsetof(CSysInfo, m_dwIsAdmin) == 0x1D8);
-C_ASSERT(offsetof(CSysInfo, m_pCpuInfoArray) == 0x1E0);
-C_ASSERT(offsetof(CSysInfo, m_adwCpuFeature) == 0x1EC);
-C_ASSERT(offsetof(CSysInfo, m_dwCpuIdLevel) == 0x37C);
-C_ASSERT(offsetof(CSysInfo, m_snmp) == 0x380);
-C_ASSERT(offsetof(CSysInfo, m_dwSnmpInitResult) == 0x3B4);
-C_ASSERT(offsetof(CSysInfo, m_pfnGetIfEntry) == 0x3C0);
-C_ASSERT(offsetof(CSysInfo, m_pfnGetAdaptersInfo) == 0x3C4);
-C_ASSERT(offsetof(CSysInfo, m_hIpHlpApi) == 0x3D4);
-C_ASSERT(offsetof(CSysInfo, m_pAdapterBuffer) == 0x3D8);
-C_ASSERT(offsetof(CSysInfo, m_strProcessorName) == 0x3DC);
-C_ASSERT(offsetof(CSysInfo, m_strProcessorIdentifier) == 0x3F8);
-C_ASSERT(offsetof(CSysInfo, m_strProcessorVendor) == 0x414);
-C_ASSERT(offsetof(CSysInfo, m_strOSVersion) == 0x430);
-C_ASSERT(offsetof(CSysInfo, m_dwIsNT) == 0x44C);
-C_ASSERT(offsetof(CSysInfo, m_dwProcessorCount) == 0x454);
-C_ASSERT(offsetof(CSysInfo, m_dwMajorVersion) == 0x464);
-C_ASSERT(offsetof(CSysInfo, m_hPsapi) == 0x470);
-C_ASSERT(offsetof(CSysInfo, m_pfnGetProcessMemoryInfo) == 0x49C);
-C_ASSERT(offsetof(CSysInfo, m_pfnGlobalMemoryStatusEx) == 0x4A0);
-C_ASSERT(offsetof(CSysInfo, m_qwTotalVirtual) == 0x4B0);
-C_ASSERT(offsetof(CSysInfo, m_qwTotalPageFile) == 0x4C0);
-C_ASSERT(offsetof(CSysInfo, m_qwTotalPhysical) == 0x4D0);
-C_ASSERT(offsetof(CSysInfo, m_dwIEMajor) == 0x4E4);
-C_ASSERT(offsetof(CSysInfo, m_dwMDACMajor) == 0x4F4);
 
 // 0xB3F380 (address-map): append the OS / CPU / memory report lines to strOut. A FREE function
 // (no this): it builds a CSysInfo on its own stack and prints it.

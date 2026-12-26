@@ -16,9 +16,7 @@
 extern "C" void* _ReturnAddress();
 #pragma intrinsic(_ReturnAddress)
 
-#ifdef JMX_FRAMEWORK_2011
 #include "BSLib/Util/StringUtil.h"
-#endif
 
 DWORD g_dwBSDebugFlags[2] = { 0x112, 0x12A };
 BOOL  g_bBSDebugAsserted = FALSE;
@@ -31,6 +29,9 @@ static bool  g_bDbgHelpLoaded;
 static bool  g_bDbgHelpFailed;
 static HMODULE g_hDbgHelp;
 
+// The functions that take addresses have another name for 64-bit ones; <dbghelp.h> maps the types.
+#define DBGHELP_NAME(name) name "64"
+
 typedef BOOL  (WINAPI* PFN_STACKWALK)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID,
                                       PREAD_PROCESS_MEMORY_ROUTINE,
                                       PFUNCTION_TABLE_ACCESS_ROUTINE,
@@ -39,9 +40,9 @@ typedef BOOL  (WINAPI* PFN_SYMINITIALIZE)(HANDLE, PCSTR, BOOL);
 typedef DWORD (WINAPI* PFN_SYMSETOPTIONS)(DWORD);
 typedef DWORD (WINAPI* PFN_SYMGETOPTIONS)();
 typedef DWORD (WINAPI* PFN_UNDECORATESYMBOLNAME)(PCSTR, PSTR, DWORD, DWORD);
-typedef BOOL  (WINAPI* PFN_SYMGETLINEFROMADDR)(HANDLE, DWORD, PDWORD, PIMAGEHLP_LINE);
-typedef BOOL  (WINAPI* PFN_SYMGETSYMFROMADDR)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL);
-typedef BOOL  (WINAPI* PFN_SYMGETMODULEINFO)(HANDLE, DWORD, PIMAGEHLP_MODULE);
+typedef BOOL  (WINAPI* PFN_SYMGETLINEFROMADDR)(HANDLE, DWORD_PTR, PDWORD, PIMAGEHLP_LINE);
+typedef BOOL  (WINAPI* PFN_SYMGETSYMFROMADDR)(HANDLE, DWORD_PTR, PDWORD_PTR, PIMAGEHLP_SYMBOL);
+typedef BOOL  (WINAPI* PFN_SYMGETMODULEINFO)(HANDLE, DWORD_PTR, PIMAGEHLP_MODULE);
 
 PFN_MINIDUMPWRITEDUMP                 g_pfnMiniDumpWriteDump;
 static PFN_STACKWALK                  g_pfnStackWalk;
@@ -54,9 +55,6 @@ static PFN_UNDECORATESYMBOLNAME       g_pfnUnDecorateSymbolName;
 static PFN_SYMGETLINEFROMADDR         g_pfnSymGetLineFromAddr;
 static PFN_SYMGETSYMFROMADDR          g_pfnSymGetSymFromAddr;
 static PFN_SYMGETMODULEINFO           g_pfnSymGetModuleInfo;
-
-C_ASSERT(sizeof(IMAGEHLP_MODULE) == 572);
-C_ASSERT(sizeof(STACKFRAME) == 0xA4);
 
 void BSDebugSetFlags(DWORD dwWithDebugger, DWORD dwWithoutDebugger)
 {
@@ -110,6 +108,23 @@ static void BuildSymbolSearchPath(char* pszPath)
     }
 }
 
+HMODULE BSLoadDbgHelp()
+{
+    HMODULE hModule = LoadLibraryA("dbghelp.dll");
+    // Next to the servers is the 32-bit one of the originals, which hides that of Windows.
+    if (!hModule)
+    {
+        char szPath[MAX_PATH + 16];
+        UINT nLength = GetSystemDirectoryA(szPath, MAX_PATH);
+        if (nLength && nLength < MAX_PATH)
+        {
+            StringCchCatA(szPath, sizeof(szPath), "\\dbghelp.dll");
+            hModule = LoadLibraryA(szPath);
+        }
+    }
+    return hModule;
+}
+
 bool BSDebugLoadDbgHelp()
 {
     char szSearchPath[260];
@@ -120,7 +135,7 @@ bool BSDebugLoadDbgHelp()
     if (g_bDbgHelpFailed)
         return false;
 
-    g_hDbgHelp = LoadLibraryA("dbghelp.dll");
+    g_hDbgHelp = BSLoadDbgHelp();
     if (!g_hDbgHelp)
     {
         StringCchCopyA(g_szBSDebugError, 4096, "cannot load dbghelp.dll");
@@ -129,16 +144,22 @@ bool BSDebugLoadDbgHelp()
     }
 
     if ((g_pfnMiniDumpWriteDump = (PFN_MINIDUMPWRITEDUMP)GetProcAddress(g_hDbgHelp, "MiniDumpWriteDump")) &&
-        (g_pfnStackWalk = (PFN_STACKWALK)GetProcAddress(g_hDbgHelp, "StackWalk")) &&
-        (g_pfnSymFunctionTableAccess = (PFUNCTION_TABLE_ACCESS_ROUTINE)GetProcAddress(g_hDbgHelp, "SymFunctionTableAccess")) &&
-        (g_pfnSymGetModuleBase = (PGET_MODULE_BASE_ROUTINE)GetProcAddress(g_hDbgHelp, "SymGetModuleBase")) &&
+        (g_pfnStackWalk = (PFN_STACKWALK)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("StackWalk"))) &&
+        (g_pfnSymFunctionTableAccess =
+         (PFUNCTION_TABLE_ACCESS_ROUTINE)GetProcAddress(g_hDbgHelp,
+                                                        DBGHELP_NAME("SymFunctionTableAccess"))) &&
+        (g_pfnSymGetModuleBase =
+         (PGET_MODULE_BASE_ROUTINE)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("SymGetModuleBase"))) &&
         (g_pfnSymInitialize = (PFN_SYMINITIALIZE)GetProcAddress(g_hDbgHelp, "SymInitialize")) &&
         (g_pfnSymSetOptions = (PFN_SYMSETOPTIONS)GetProcAddress(g_hDbgHelp, "SymSetOptions")) &&
         (g_pfnSymGetOptions = (PFN_SYMGETOPTIONS)GetProcAddress(g_hDbgHelp, "SymGetOptions")) &&
         (g_pfnUnDecorateSymbolName = (PFN_UNDECORATESYMBOLNAME)GetProcAddress(g_hDbgHelp, "UnDecorateSymbolName")) &&
-        (g_pfnSymGetLineFromAddr = (PFN_SYMGETLINEFROMADDR)GetProcAddress(g_hDbgHelp, "SymGetLineFromAddr")) &&
-        (g_pfnSymGetSymFromAddr = (PFN_SYMGETSYMFROMADDR)GetProcAddress(g_hDbgHelp, "SymGetSymFromAddr")) &&
-        (g_pfnSymGetModuleInfo = (PFN_SYMGETMODULEINFO)GetProcAddress(g_hDbgHelp, "SymGetModuleInfo")))
+        (g_pfnSymGetLineFromAddr =
+         (PFN_SYMGETLINEFROMADDR)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("SymGetLineFromAddr"))) &&
+        (g_pfnSymGetSymFromAddr =
+         (PFN_SYMGETSYMFROMADDR)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("SymGetSymFromAddr"))) &&
+        (g_pfnSymGetModuleInfo =
+         (PFN_SYMGETMODULEINFO)GetProcAddress(g_hDbgHelp, DBGHELP_NAME("SymGetModuleInfo"))))
     {
         g_pfnSymSetOptions((g_pfnSymGetOptions() & 0xFFFFFBE9) | 0x414);
         BuildSymbolSearchPath(szSearchPath);
@@ -286,7 +307,6 @@ LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
         return EXCEPTION_CONTINUE_SEARCH;
     _makepath_s(szDumpFile, 260, szDrive, szDir, szName, ".dmp");
 
-#ifdef JMX_FRAMEWORK_2011
     // AgentServer 0x462240: the handle is checked, and a failed MiniDumpWriteDump is reported in
     // very_fatal_log.txt of the current directory. The invalid handle is still closed.
     // Not in the original (fix): written by a helper process; in-process only when none can be started.
@@ -328,42 +348,17 @@ LONG BSDebugWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
         }
     }
     return EXCEPTION_EXECUTE_HANDLER;
-#else
-    // Not in the original (fix): written by a helper process; in-process only when none can be started.
-    DWORD dwExit;
-    if (WriteMiniDumpWithHelper(szModule, szDumpFile, pExceptionInfo, &dwExit))
-    {
-        if (dwExit == MINIDUMP_EXIT_NO_FILE)
-            StringCchPrintfA(g_szBSDebugError, 4096, "cannot create %s", szDumpFile);
-        return EXCEPTION_EXECUTE_HANDLER;
-    }
-    HANDLE hFile = CreateFileA(szDumpFile, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
-                               FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile == INVALID_HANDLE_VALUE)
-    {
-        StringCchPrintfA(g_szBSDebugError, 4096, "cannot create %s (LastError : %d)", szDumpFile,
-                         GetLastError());
-        return EXCEPTION_EXECUTE_HANDLER;
-    }
-    MINIDUMP_EXCEPTION_INFORMATION mei;
-    mei.ThreadId = GetCurrentThreadId();
-    mei.ExceptionPointers = pExceptionInfo;
-    mei.ClientPointers = FALSE;
-    g_pfnMiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hFile, MiniDumpNormal, &mei,
-                           NULL, NULL);
-    CloseHandle(hFile);
-    return EXCEPTION_EXECUTE_HANDLER;
-#endif
 }
 
 // "\tmodule: file.cpp (line)\n\t\tsymbol\n\n". Returns the length written.
-static int FormatStackFrame(char* pszOut, HANDLE hProcess, DWORD dwAddr)
+static int FormatStackFrame(char* pszOut, HANDLE hProcess, DWORD_PTR dwAddr)
 {
     BYTE symBuf[sizeof(IMAGEHLP_SYMBOL) + 520];
     IMAGEHLP_SYMBOL* pSym = (IMAGEHLP_SYMBOL*)symBuf;
     IMAGEHLP_MODULE mod;
     IMAGEHLP_LINE line;
-    DWORD dwDisp;
+    DWORD_PTR dwDisp;
+    DWORD dwLineDisp;
     char szFile[260];
     char szExt[260];
     char szUndecorated[260];
@@ -392,7 +387,7 @@ static int FormatStackFrame(char* pszOut, HANDLE hProcess, DWORD dwAddr)
         line.FileName = NULL;
         line.Address = 0;
         line.SizeOfStruct = sizeof(IMAGEHLP_LINE);
-        if (g_pfnSymGetLineFromAddr(hProcess, dwAddr, &dwDisp, &line))
+        if (g_pfnSymGetLineFromAddr(hProcess, dwAddr, &dwLineDisp, &line))
         {
             _splitpath_s(line.FileName, NULL, 0, NULL, 0, szFile, 260, szExt, 260);
             StringCchPrintfA(pszOut + nLen, 520 - nLen, "%s%s (%d)", szFile, szExt, line.LineNumber);
@@ -422,20 +417,24 @@ static void WalkStack(CONTEXT* pContext)
     if (!BSDebugLoadDbgHelp())
         return;
 
-    typedef std::vector<DWORD, BSAlloc<DWORD>::Type> FrameVector;
+    typedef std::vector<DWORD_PTR, BSAlloc<DWORD_PTR>::Type> FrameVector;
     FrameVector frames;
     STACKFRAME sf;
     memset(&sf, 0, sizeof(sf));
-    sf.AddrPC.Offset = pContext->Eip;
+    // The stack walk unwinds this context as it goes.
+    CONTEXT context = *pContext;
+    const DWORD dwMachine = IMAGE_FILE_MACHINE_AMD64;
+    sf.AddrPC.Offset = context.Rip;
+    sf.AddrFrame.Offset = context.Rbp;
+    sf.AddrStack.Offset = context.Rsp;
+    void* pWalkContext = &context;
     sf.AddrPC.Mode = AddrModeFlat;
-    sf.AddrFrame.Offset = pContext->Ebp;
     sf.AddrFrame.Mode = AddrModeFlat;
-    sf.AddrStack.Offset = pContext->Esp;
     sf.AddrStack.Mode = AddrModeFlat;
 
     for (unsigned i = 0; i < 64; ++i)
     {
-        if (!g_pfnStackWalk(IMAGE_FILE_MACHINE_I386, hProcess, hThread, &sf, NULL, NULL,
+        if (!g_pfnStackWalk(dwMachine, hProcess, hThread, &sf, pWalkContext, NULL,
                             g_pfnSymFunctionTableAccess, g_pfnSymGetModuleBase, NULL))
             break;
         if (i >= 3 && sf.AddrPC.Offset)
@@ -460,6 +459,56 @@ static LONG StackWalkFilter(EXCEPTION_POINTERS* pExceptionInfo)
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
+// Not in the original: without a window the failed assertions go to the log, whatever the debug
+// options of Server.cfg say about dialogs.
+
+// An assertion without a text: its place in the module, for the PDB. Every place once only, some
+// are hit for every object at a shutdown.
+static void LogAssertPlace(void* pAddress)
+{
+    if (!BSDebugIsHeadless())
+        return;
+    static PVOID volatile s_apKnown[256];
+    for (int i = 0; i < 256; ++i)
+    {
+        PVOID pOld = InterlockedCompareExchangePointer((PVOID*)&s_apKnown[i], pAddress, NULL);
+        if (pOld == pAddress)
+            return;
+        if (!pOld)
+            break;
+    }
+    char szModule[MAX_PATH];
+    MEMORY_BASIC_INFORMATION mbi;
+    if (!VirtualQuery(pAddress, &mbi, sizeof(mbi))
+        || !GetModuleFileNameA((HMODULE)mbi.AllocationBase, szModule, MAX_PATH))
+    {
+        return;
+    }
+    szModule[MAX_PATH - 1] = 0;
+    const char* pszName = strrchr(szModule, '\\');
+    char szText[MAX_PATH + 64];
+    StringCchPrintfA(szText, sizeof(szText), "assertion failed at %s+0x%X (reported once)",
+                     pszName ? pszName + 1 : szModule,
+                     (unsigned)((char*)pAddress - (char*)mbi.AllocationBase));
+    BSMessageBox(NULL, szText, "BSLib Debug Module", 0);
+}
+
+// The end of the process after an assertion that may not go on.
+static void ExitAfterAssert(int nLine, const char* pszFile, const char* pszExpr, bool bLog)
+{
+    if (!BSDebugIsHeadless())
+        ExitProcess(0);
+    if (bLog)
+    {
+        char szText[0x600];
+        StringCchPrintfA(szText, sizeof(szText), "Debug Assertion Failed: %s, line %d of %s",
+                         pszExpr, nLine, pszFile);
+        BSMessageBox(NULL, szText, "BSLib Debug Module", 0);
+    }
+    // Whoever started the server sees only this code (3 is that of abort()).
+    ExitProcess(3);
+}
+
 #ifndef BS_NO_ASSERT_FAIL
 BOOL BSAssertFail()
 {
@@ -477,6 +526,7 @@ BOOL BSAssertFail()
     // Not in the original: with a CrashReportURL the assert is reported (CrashReport.h; one
     // report per call site per 10 minutes, sent in the background). Nothing without it.
     CrashReport_ReportAssert(NULL, 0, NULL, _ReturnAddress(), false);
+    LogAssertPlace(_ReturnAddress());
     return noDebugger;
 }
 #endif
@@ -554,7 +604,7 @@ bool BSAssertDialog(int nLine, const char* pszFile, const char* pszFormat, ...)
 
     DWORD dwContinue = dwFlags & BSDBG_DIALOG_CONTINUE;
     if (!dwContinue && !(dwFlags & BSDBG_DIALOG_EXIT))
-        ExitProcess(0);
+        ExitAfterAssert(nLine, pszFile, szExpr, true);
 
     if (StringCchPrintfA(szText, sizeof(szText),
                          "Debug Assertion Failed.\n\nExpression : %s\nLine : %d\nFile : %s\n\n",
@@ -573,20 +623,26 @@ bool BSAssertDialog(int nLine, const char* pszFile, const char* pszFormat, ...)
 
     if (!dwContinue)
     {
-        if (StringCchCatA(szText, sizeof(szText), "(press \"ok\" to exit program)"))
+        if (!BSDebugIsHeadless()
+            && StringCchCatA(szText, sizeof(szText), "(press \"ok\" to exit program)"))
+        {
             return false;
-        MessageBoxA(NULL, szText, "BSLib Debug Module", MB_ICONHAND);
-        ExitProcess(0);
+        }
+        BSMessageBox(NULL, szText, "BSLib Debug Module", MB_ICONHAND);
+        ExitAfterAssert(nLine, pszFile, NULL, false);
     }
 
-    if (StringCchCatA(szText, sizeof(szText), "(press \"ok\" to advance, press \"cancel\" to exit)"))
+    if (!BSDebugIsHeadless()
+        && StringCchCatA(szText, sizeof(szText),
+                         "(press \"ok\" to advance, press \"cancel\" to exit)"))
+    {
         return false;
-    if (MessageBoxA(NULL, szText, "BSLib Debug Module", MB_OKCANCEL | MB_ICONHAND) != IDOK)
+    }
+    if (BSMessageBox(NULL, szText, "BSLib Debug Module", MB_OKCANCEL | MB_ICONHAND) != IDOK)
         ExitProcess(0);
     return (dwFlags & BSDBG_BREAK) == 0;
 }
 
-#ifdef JMX_FRAMEWORK_2011
 // AgentServer 0x462d10: the message part of the assert dialogs, from the callback on (the same
 // steps as the end of BSAssertDialog). The call stack is the buffer g_pszCallStack points to.
 static bool BSAssertDialog_ShowMessage(const char* pszFile, const char* pszExpr, int nLine,
@@ -602,7 +658,7 @@ static bool BSAssertDialog_ShowMessage(const char* pszFile, const char* pszExpr,
 
     DWORD dwContinue = dwFlags & BSDBG_DIALOG_CONTINUE;
     if (!dwContinue && !(dwFlags & BSDBG_DIALOG_EXIT))
-        ExitProcess(0);
+        ExitAfterAssert(nLine, pszFile, pszExpr, true);
 
     if (StringCchPrintfA(szText, sizeof(szText),
                          "Debug Assertion Failed.\n\nExpression : %s\nLine : %d\nFile : %s\n\n",
@@ -621,15 +677,22 @@ static bool BSAssertDialog_ShowMessage(const char* pszFile, const char* pszExpr,
 
     if (!dwContinue)
     {
-        if (StringCchCatA(szText, sizeof(szText), "(press \"ok\" to exit program)"))
+        if (!BSDebugIsHeadless()
+            && StringCchCatA(szText, sizeof(szText), "(press \"ok\" to exit program)"))
+        {
             return false;
-        MessageBoxA(NULL, szText, "BSLib Debug Module", MB_ICONHAND);
-        ExitProcess(0);
+        }
+        BSMessageBox(NULL, szText, "BSLib Debug Module", MB_ICONHAND);
+        ExitAfterAssert(nLine, pszFile, NULL, false);
     }
 
-    if (StringCchCatA(szText, sizeof(szText), "(press \"ok\" to advance, press \"cancel\" to exit)"))
+    if (!BSDebugIsHeadless()
+        && StringCchCatA(szText, sizeof(szText),
+                         "(press \"ok\" to advance, press \"cancel\" to exit)"))
+    {
         return false;
-    if (MessageBoxA(NULL, szText, "BSLib Debug Module", MB_OKCANCEL | MB_ICONHAND) != IDOK)
+    }
+    if (BSMessageBox(NULL, szText, "BSLib Debug Module", MB_OKCANCEL | MB_ICONHAND) != IDOK)
         ExitProcess(0);
     return (dwFlags & BSDBG_BREAK) == 0;
 }
@@ -704,7 +767,44 @@ void File_AppendString(const char* pszPath, const char* pszText)
         fclose(pFile);
     }
 }
+
+#ifdef OPENVSRO_NO_UI
+static bool                     s_bHeadless = true;
+#else
+static bool                     s_bHeadless = false;
 #endif
+static PFN_BSHEADLESS_OUTPUT    s_pfnHeadlessOutput = NULL;
+
+void BSDebugSetHeadless(PFN_BSHEADLESS_OUTPUT pfnOutput)
+{
+    s_pfnHeadlessOutput = pfnOutput;
+    s_bHeadless = true;
+}
+
+bool BSDebugIsHeadless()
+{
+    return s_bHeadless;
+}
+
+int BSMessageBox(HWND hWnd, const char* pszText, const char* pszCaption, UINT uType)
+{
+#ifndef OPENVSRO_NO_UI
+    if (!s_bHeadless)
+        return MessageBoxA(hWnd, pszText, pszCaption, uType);
+#else
+    (void)hWnd;
+#endif
+    if (!pszText)
+        pszText = "";
+    if (!pszCaption)
+        pszCaption = "Error";       // the caption MessageBoxA shows for NULL
+    if (s_pfnHeadlessOutput)
+        s_pfnHeadlessOutput(pszCaption, pszText);
+    else
+        fprintf(stderr, "[%s] %s\n", pszCaption, pszText);
+    UINT uButtons = uType & MB_TYPEMASK;
+    return uButtons == MB_YESNO || uButtons == MB_YESNOCANCEL ? IDYES : IDOK;
+}
 
 void BSDebugSetOutputCallback(PFN_BSDEBUG_OUTPUT pfn)
 {
@@ -737,5 +837,5 @@ int BSMessageBoxPrintf(const char* pszFormat, ...)
     va_start(args, pszFormat);
     StringCchVPrintfA(szText, 1024, pszFormat, args);
     va_end(args);
-    return MessageBoxA(NULL, szText, "BSObj Plugin", 0);
+    return BSMessageBox(NULL, szText, "BSObj Plugin", 0);
 }

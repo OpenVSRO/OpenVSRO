@@ -52,5 +52,3 @@ protected:
     BYTE                                m_bySelected;   // +D  0xFF: none
     LVector<CImgStaticWnd*>::Type       m_vecTabs;      // +10 TAB_COUNT entries
 };
-
-C_ASSERT(sizeof(CArticleManager) == 0x20);

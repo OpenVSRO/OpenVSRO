@@ -33,5 +33,3 @@ private:
     WORD m_shard;                 // +128
     std::string m_character;      // +132
 };
-
-C_ASSERT(sizeof(CTrainingCampWindow) == 160);

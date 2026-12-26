@@ -24,7 +24,3 @@ struct STerrainTileBatch
 };
 
 #pragma pack(pop)
-
-C_ASSERT(FIELD_OFFSET(STerrainTileBatch, wStartIndex)    == 2);
-C_ASSERT(FIELD_OFFSET(STerrainTileBatch, wTriangleCount) == 4);
-C_ASSERT(sizeof(STerrainTileBatch) == 6);

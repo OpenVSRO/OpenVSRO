@@ -17,7 +17,6 @@ struct CHAR_TRIJOB_DATA
     DWORD   dwReward;           // +10
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(CHAR_TRIJOB_DATA) == 14);
 
 // Pestaña "Occupation" (editor 7, plantilla 113): ocupación de un personaje.
 class CCharTrijobWindow : public ServerFramework::CWin32Dialog

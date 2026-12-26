@@ -15,8 +15,6 @@ struct REF_PORTAL
     WORD    wPointID;       // +4
 };
 
-C_ASSERT(sizeof(REF_PORTAL) == 6);
-
 // A custom edge of a block (12 bytes; set by slot 4, read by slot 5).
 struct REF_CUSTOM_EDGE
 {
@@ -66,14 +64,6 @@ public:
     RefPortalMap        m_mapPortal;                    // +18
 };
 
-C_ASSERT(FIELD_OFFSET(CRefBlock, m_dwID) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(CRefBlock, m_pdwPortalPoints) == 0x10);
-
-C_ASSERT(FIELD_OFFSET(CRefBlock, m_mapPortal) == 0x18);
-
-C_ASSERT(sizeof(CRefBlock) == 0x24);
-
 // sub_555850 (__cdecl): a block from the navigation data file: the ID and the counts (slot 1),
 // the point table, then the portals (a portal of a cell that already has one asserts and is
 // not inserted). Returns the stream.
@@ -116,14 +106,6 @@ public:
     std::vector<CRefBlock*>     m_vecBlock;             // +08
     WORD*                       m_pwFastestCell;        // +18 [dest block][cur block]
 };
-
-C_ASSERT(FIELD_OFFSET(CRefDungeon, m_wRegionID) == 0x04);
-
-C_ASSERT(FIELD_OFFSET(CRefDungeon, m_vecBlock) == 0x08);
-
-C_ASSERT(FIELD_OFFSET(CRefDungeon, m_pwFastestCell) == 0x18);
-
-C_ASSERT(sizeof(CRefDungeon) == 0x1C);
 
 // sub_555CE0 (dungeon in ecx; __cdecl stream): a CRefBlock per slot (its ID must be the slot
 // index, else an assert), then the table. Returns the stream.

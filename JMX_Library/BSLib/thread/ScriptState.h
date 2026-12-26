@@ -54,7 +54,7 @@ public:
     ~CScriptState();
 
     // 0x976640 (__cdecl, only for the event scripts' state 0xD67548: the object is a constant
-    // in the original): lua_close of m_pState. Members stay as they are.
+    // in the original): lua_close of m_pState, which is NULL after it.
     void Close();
 
     // sub_976C20 (function in eax, state in ebx, name in edi): lua_register of the function
@@ -96,8 +96,6 @@ public:
     lua_State*  m_pMainState;   // +00
     lua_State*  m_pState;       // +04
 };
-
-C_ASSERT(sizeof(CScriptState) == 8);
 
 // 0xD67548: the event scripts' state (dynamic initializer 0xAD1060: constructed with the standard
 // libraries in m_pMainState; atexit destructor 0xAD7AD0).

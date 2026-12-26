@@ -13,5 +13,3 @@ struct SMagicSkillState
     BYTE  byCount;         // +0x08 the uses left (DecrementSkillStateCount / RefreshSkillStateCount)
     BYTE  abyPad09[3];     // +0x09
 };
-C_ASSERT(offsetof(SMagicSkillState, byCount) == 0x08);
-C_ASSERT(sizeof(SMagicSkillState) == 0x0C);

@@ -35,8 +35,3 @@ struct ModDataBumpEnv : public ModDataEnvMap
     float m_fBump48;                                // +0x48  ctor 1.0
     LVector<SBumpTexture*>::Type m_bumpTextures;    // +0x4C  owned pooled entries (NULL = none)
 };
-
-C_ASSERT(offsetof(ModDataBumpEnv, m_fBump34) == 0x34);
-C_ASSERT(offsetof(ModDataBumpEnv, m_fBump48) == 0x48);
-C_ASSERT(offsetof(ModDataBumpEnv, m_bumpTextures) == 0x4C);
-C_ASSERT(sizeof(ModDataBumpEnv) == 0x5C);

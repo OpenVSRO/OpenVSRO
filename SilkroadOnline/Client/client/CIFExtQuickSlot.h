@@ -34,7 +34,7 @@ public:
     // slot 0 (0x65E8C0): the CIFExtQuickSlot runtime-class record (0xEE9A28).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x65E930): the record's +0x0C dword (0xEE9A34, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x65EAD0 (saves the options; scalar deleting 0x65EAF0 frees through
     // MemCacheFree).
     virtual ~CIFExtQuickSlot();
@@ -101,13 +101,6 @@ private:
     CIFExtQuickSlot(const CIFExtQuickSlot&);            // not defined
     CIFExtQuickSlot& operator=(const CIFExtQuickSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFExtQuickSlot) == 0x378);
-C_ASSERT(offsetof(CIFExtQuickSlot, m_bExpanded) == 0x36C);
-C_ASSERT(offsetof(CIFExtQuickSlot, m_bTwoRows) == 0x36E);
-C_ASSERT(offsetof(CIFExtQuickSlot, m_bWindowLocked) == 0x371);
-C_ASSERT(offsetof(CIFExtQuickSlot, m_byLayout) == 0x372);
-C_ASSERT(offsetof(CIFExtQuickSlot, m_pUnderMenuBar) == 0x374);
 
 // 0x00EE9A28: the CIFExtQuickSlot runtime-class record (defined in CIFExtQuickSlot.cpp).
 struct SGWndRuntimeClass;

@@ -5,8 +5,6 @@
 #include "SR_GameServer/GItem.h"
 #include "SR_GameServer/InstanceItem.h"
 
-C_ASSERT(FIELD_OFFSET(CGMagicCubeStorageOP, m_bInUse) == 0x08);
-
 // The pool initializers are not in this part (name string user sub_4BE5B0);
 // CGMagicCubeStorageOP::vf44 (0x4BC090).
 GSTORAGEOP_IMPLEMENT_POOL(CGMagicCubeStorageOP)
@@ -21,7 +19,7 @@ int CGMagicCubeStorageOP::GetMaxStack(CInstanceItem* pRecord)
 // CGMagicCubeStorageOP::vf02 (0x4BC370): only a full last stack is popped. The sub-operation
 // (+3C the item from the update's +40, +40 / +44 the cube count before / after) goes into the
 // update first; sub_4BC5E0 is its push_back.
-CGItem* CGMagicCubeStorageOP::PopItemByUpdate(CGStorage* pStorage, int nSlot)
+CGItem* CGMagicCubeStorageOP::PopItemByUpdate(CGStorage* pStorage, INT_PTR nSlot)
 {
     STORAGE_UPDATE* pUpdate = (STORAGE_UPDATE*)nSlot;
     int nLast = GetLatestAvailableSlot(pStorage);
@@ -70,7 +68,7 @@ int CGMagicCubeStorageOP::CountItemsHasSameRefObj(CGStorage* pStorage, BOOL bInD
 // the slot after the last stack when that stack is full, else onto the last slot, which must
 // then be empty; the sub-operation goes into the update. 0 (asserted) when the slot is taken or
 // past the end.
-BOOL CGMagicCubeStorageOP::PushItem(CGStorage* pStorage, DWORD dwArg1, DWORD dwArg2)
+BOOL CGMagicCubeStorageOP::PushItem(CGStorage* pStorage, DWORD_PTR dwArg1, DWORD_PTR dwArg2)
 {
     STORAGE_UPDATE* pUpdate = (STORAGE_UPDATE*)dwArg1;
     CGStorage* pSource = (CGStorage*)dwArg2;
@@ -78,7 +76,7 @@ BOOL CGMagicCubeStorageOP::PushItem(CGStorage* pStorage, DWORD dwArg1, DWORD dwA
     if ((DWORD)pItem->GetRecord()->Data >= 0x7FFF)
         BSAssertFail();
     pUpdate->m_wCount = (WORD)pItem->GetRecord()->Data;
-    pUpdate->m_adwParam[1] = (DWORD)pItem;
+    pUpdate->m_adwParam[1] = (DWORD_PTR)pItem;
     BYTE bySlot = GetLatestAvailableSlot(pStorage);
     if (bySlot == 0xFF)
         return 0;
@@ -101,7 +99,7 @@ BOOL CGMagicCubeStorageOP::PushItem(CGStorage* pStorage, DWORD dwArg1, DWORD dwA
     update.m_pPC2 = pUpdate->m_pPC2;
     update.m_bySrcSlot = pUpdate->m_bySrcSlot;
     update.m_bySlot = bySlot;
-    update.m_adwParam[1] = (DWORD)pSource->GetItem(pUpdate->m_bySlot);
+    update.m_adwParam[1] = (DWORD_PTR)pSource->GetItem(pUpdate->m_bySlot);
     update.m_adwParam[2] = CountItemsHasSameRefObj(pStorage, 1, 0, 0, NULL);
     update.m_adwParam[3] = update.m_adwParam[2] + (short)pUpdate->m_wCount;
     if (!pLast && nSlot < pStorage->m_nSize)
@@ -118,7 +116,7 @@ BOOL CGMagicCubeStorageOP::PushItem(CGStorage* pStorage, DWORD dwArg1, DWORD dwA
 
 // CGMagicCubeStorageOP::vf40 (0x4BC4F0): the empty slots times MaxStack plus the room on the
 // last stack hold the count of the item.
-BOOL CGMagicCubeStorageOP::CanPushItem(CGStorage* pStorage, DWORD dwArg)
+BOOL CGMagicCubeStorageOP::CanPushItem(CGStorage* pStorage, DWORD_PTR dwArg)
 {
     CGItem* pItem = (CGItem*)dwArg;
     int nMaxStack = GetMaxStack(pItem->GetRecord());

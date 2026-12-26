@@ -4,7 +4,7 @@
 #include <windows.h>
 
 #include <string.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <set>
@@ -45,8 +45,6 @@ struct SMapInfo
     DWORD   dw08;       // +08
 };
 
-C_ASSERT(sizeof(SMapInfo) == 0x0C);
-
 // The header of a resource file ("JMXVRES 0109", 0x40 bytes) as CMapLoader::LoadResourceMesh
 // reads it: the 12-byte signature, then 13 DWORDs (the offsets of the file's parts; the one at
 // +0x28, the offset of the mesh file name, must not be 0).
@@ -56,8 +54,6 @@ struct SNavResHeader
     DWORD   adwValue[13];       // +0C
 };
 
-C_ASSERT(sizeof(SNavResHeader) == 0x40);
-
 // The header of a compound object file ("JMXVCPD 0101", 0x28 bytes; CMapLoader::
 // LoadCompoundMesh): the signature, then 7 DWORDs (the one at +0x0C, the offset of the resource
 // name, must not be 0).
@@ -66,8 +62,6 @@ struct SNavCpdHeader
     char    szSignature[12];    // +00
     DWORD   adwValue[7];        // +0C
 };
-
-C_ASSERT(sizeof(SNavCpdHeader) == 0x28);
 
 // sub_9B27E0 / sub_9B29E0 (archive in eax, header in edi; chunk 61): the signature in one
 // 12-byte read, then the DWORDs one by one (each read refills the 4 KB buffer when fewer bytes
@@ -91,18 +85,12 @@ struct SNvmObjEntry
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SNvmObjEntry, fYaw) == 0x12);
-C_ASSERT(FIELD_OFFSET(SNvmObjEntry, wUID) == 0x16);
-C_ASSERT(sizeof(SNvmObjEntry) == 0x1E);
-
 // An object of "navmesh\object.ifo" (0x20 bytes; CMapLoader::m_vecObjInfo).
 struct SObjInfo
 {
     std::string strName;    // +00
     DWORD       dwID;       // +1C
 };
-
-C_ASSERT(sizeof(SObjInfo) == 0x20);
 
 // A tile of "navmesh\tile2d.ifo" (0x20 bytes; CMapLoader::m_vecTile2D). The name is
 // lower-cased.
@@ -112,8 +100,6 @@ struct SNavTile2DInfo
     DWORD       dwID;       // +1C
 };
 
-C_ASSERT(sizeof(SNavTile2DInfo) == 0x20);
-
 // The two names of an object of "navmesh\objext.ifo" (0x38 bytes; the implicit constructor
 // sub_9A8740 and copy constructor sub_9AE540 are the compiler's).
 struct SNavObjExtInfo
@@ -121,8 +107,6 @@ struct SNavObjExtInfo
     std::string strName1;   // +00
     std::string strName2;   // +1C
 };
-
-C_ASSERT(sizeof(SNavObjExtInfo) == 0x38);
 
 // An entrance of a dungeon (0x94 bytes; SDungeonInfo::m_sEnterPos): the region, the rotation
 // about Y, the position and the two matrices sub_9A8B10 (chunk 62) builds from them.
@@ -151,9 +135,6 @@ struct SDungeonEnterPos
     Matrix44    matInvWorld;    // +54 the inverse of matWorld
 };
 
-C_ASSERT(FIELD_OFFSET(SDungeonEnterPos, matWorld) == 0x14);
-C_ASSERT(sizeof(SDungeonEnterPos) == 0x94);
-
 // A dungeon of "dungeon\dungeoninfo.txt" (0x2C bytes, operator new in sub_9A8B10, chunk 62;
 // constructor sub_9A91D0): the region ID (bit 15 set), the lower-cased .dof name and the
 // entrances by name. The loader of chunk 62 fills it.
@@ -165,9 +146,6 @@ struct SDungeonInfo
     std::string     m_sDofName;     // +04
     EnterPosMap     m_sEnterPos;    // +20
 };
-
-C_ASSERT(FIELD_OFFSET(SDungeonInfo, m_sEnterPos) == 0x20);
-C_ASSERT(sizeof(SDungeonInfo) == 0x2C);
 
 // ---------------------------------------------------------------------------------------------
 // The object meshes by name (CMapLoader +0x209C, 0x28 bytes; constructor sub_9ABFD0 chunk 58,
@@ -216,10 +194,6 @@ public:
     PFN_MESH                        m_pfnUnload;    // +20 sub_9AA620
     size_t                          m_nMaxUnused;   // +24 1024
 };
-
-C_ASSERT(FIELD_OFFSET(CNavObjMeshCache, m_mapMesh) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CNavObjMeshCache, m_pOwner) == 0x18);
-C_ASSERT(sizeof(CNavObjMeshCache) == 0x28);
 
 class CRTNavMeshDungeon;    // NavMesh_new/RTNavMeshDungeon.h
 
@@ -392,19 +366,6 @@ public:
     // (CollectObjectMarkers).
     std::map<std::string, SEventObjMarker> m_mapObjectMarker; // +28D4
 };
-
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_vecTile2D) == 0x0004);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_AutoFileManager) == 0x001C);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_pFileManager) == 0x0028);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_abRegionBit) == 0x0038);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_vecObjInfo) == 0x2038);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_sObjExtInfo) == 0x2048);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_sDungeonInfo) == 0x2054);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_sDungeonInfoH) == 0x2060);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_ObjMeshCache) == 0x209C);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_afDir) == 0x20C4);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_list28C8) == 0x28C8);
-C_ASSERT(FIELD_OFFSET(CMapLoader, m_mapObjectMarker) == 0x28D4);
 
 extern CMapLoader g_MapLoader;      // 0xD67FF0
 

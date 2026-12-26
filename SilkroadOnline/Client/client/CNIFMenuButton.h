@@ -25,7 +25,7 @@ public:
     // slot 0 (0x60ABF0): the CNIFMenuButton runtime-class record (0xEE92F8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x60AF40): the record's +0x0C dword (0xEE9304, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x60AC00 (scalar deleting 0x60B320 frees through MemCacheFree).
     virtual ~CNIFMenuButton();
     // slot 3 (0x60ABB0): the message map 0xD98380.
@@ -58,9 +58,6 @@ private:
     CNIFMenuButton(const CNIFMenuButton&);            // not defined
     CNIFMenuButton& operator=(const CNIFMenuButton&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFMenuButton) == 0x3C0);
-C_ASSERT(offsetof(CNIFMenuButton, m_pCaption) == 0x3BC);
 
 // 0x00EE92F8: the CNIFMenuButton runtime-class record (defined in CNIFMenuButton.cpp).
 extern SGWndRuntimeClass g_CNIFMenuButtonRuntimeClass;

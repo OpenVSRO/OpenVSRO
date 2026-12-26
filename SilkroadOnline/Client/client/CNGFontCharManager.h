@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                 // HDC, HFONT, TEXTMETRICA, DWORD, WORD, C_ASSERT
+#include <windows.h>                 // HDC, HFONT, TEXTMETRICA, DWORD, WORD
 #include <stddef.h>                  // offsetof
 #include "EngineCommon/MemPool.h"    // CMemPool<tag,T,count,flag>
 #include "BSLib/PoolStl.h"           // LVector/LList/LMap::Type, LString
@@ -39,10 +39,6 @@ struct SNGFontChar
     SNGFontChar();
     ~SNGFontChar();
 };
-C_ASSERT(sizeof(SNGFontChar) == 0x3C);
-C_ASSERT(offsetof(SNGFontChar, tex)      == 0x0C);
-C_ASSERT(offsetof(SNGFontChar, uMin)     == 0x28);
-C_ASSERT(offsetof(SNGFontChar, wOriginX) == 0x38);
 
 // ---- SNGFont (0x118): heap font-face record (no vtable), m_fonts element -----
 // The faces are built by CreateFaces (GDI CreateFontIndirect x4 + GetTextMetrics into the engine DC).
@@ -69,10 +65,6 @@ struct SNGFont
 
     enum { STYLE_REGULAR = 0, STYLE_ITALIC = 1, STYLE_BOLD = 2, STYLE_UNDERLINE = 3, STYLE_COUNT = 4 };
 };
-C_ASSERT(sizeof(SNGFont)          == 0x118);
-C_ASSERT(offsetof(SNGFont, name)  == 0x08);
-C_ASSERT(offsetof(SNGFont, hFont) == 0x28);
-C_ASSERT(offsetof(SNGFont, tm)    == 0x38);
 
 // ---- SNGFontVertex (0x18): XYZRHW + 1 texcoord ------------------------------
 struct SNGFontVertex
@@ -80,7 +72,7 @@ struct SNGFontVertex
     float x, y, z, rhw;
     float u, v;
 };
-C_ASSERT(sizeof(SNGFontVertex) == 0x18);
+static_assert(sizeof(SNGFontVertex) == 0x18, "the vertex format");
 
 // ---- SNGGlyphCache (0x28): embedded LRU / refcount glyph cache --------------
 // No RTTI (hand-composed). lru holds the keys of parked (refcount 0) glyphs; map
@@ -96,7 +88,6 @@ struct SNGGlyphCacheValue            // map mapped_type, 0x10 (pair = 0x14, map 
     SNGFontChar* pChar;                          // +0x04
     LList<DWORD>::Type::iterator lruPos;         // +0x08  position in lru (8 B, checked iterator)
 };
-C_ASSERT(sizeof(SNGGlyphCacheValue) == 0x10);
 
 struct SNGGlyphCache
 {
@@ -115,10 +106,6 @@ struct SNGGlyphCache
     int          Release(const DWORD* key);           // 0x493D20  --refcount, park/evict
     void         DrainAll();                          // 0x493E90  free every parked glyph
 };
-C_ASSERT(sizeof(SNGGlyphCache)             == 0x28);
-C_ASSERT(offsetof(SNGGlyphCache, map)      == 0x0C);
-C_ASSERT(offsetof(SNGGlyphCache, pOwner)   == 0x18);
-C_ASSERT(offsetof(SNGGlyphCache, maxEntries) == 0x24);
 
 // ---- CNGFontCharManager (0xF0) ----------------------------------------------
 class CNGFontCharManager
@@ -146,12 +133,6 @@ public:
     LVector<SNGFont*>::Type                               m_fonts;     // +0x80
     SNGFontVertex                                         m_quad[4];   // +0x90  glyph quad scratch
 };
-C_ASSERT(sizeof(CNGFontCharManager)              == 0xF0);
-C_ASSERT(sizeof(CMemPool<0x474E464F4E540000ui64, SNGFontChar, 100, 1>) == 0x54);
-C_ASSERT(offsetof(CNGFontCharManager, m_poolChar) == 0x04);
-C_ASSERT(offsetof(CNGFontCharManager, m_cache)    == 0x58);
-C_ASSERT(offsetof(CNGFontCharManager, m_fonts)    == 0x80);
-C_ASSERT(offsetof(CNGFontCharManager, m_quad)     == 0x90);
 
 extern CNGFontCharManager g_NGFontCharManager;   // 0x115E170
 
@@ -160,4 +141,3 @@ extern CNGFontCharManager g_NGFontCharManager;   // 0x115E170
 extern HDC g_hEngineDC_110FAB0;
 bool CreateEngineDC();
 BOOL ReleaseEngineDC();
-

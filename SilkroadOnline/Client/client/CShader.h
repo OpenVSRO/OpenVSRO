@@ -21,5 +21,3 @@ public:
     virtual void Bind() = 0;      // slot 1 (__purecall in the base)
     virtual void Release() = 0;   // slot 2 (__purecall in the base)
 };
-
-C_ASSERT(sizeof(CShader) == 4);

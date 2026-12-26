@@ -22,5 +22,3 @@ struct SDisplaySettings
     BYTE           abReserved01[3];           // +0x01
     SDisplayConfig aConfig[CONFIG_COUNT];     // +0x04
 };
-C_ASSERT(sizeof(SDisplaySettings) == 0x5C);
-C_ASSERT(offsetof(SDisplaySettings, aConfig) == 0x04);

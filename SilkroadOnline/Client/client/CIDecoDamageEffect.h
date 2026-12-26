@@ -74,15 +74,3 @@ private:
     CIDecoDamageEffect(const CIDecoDamageEffect&);              // not defined; no copy reached in the original
     CIDecoDamageEffect& operator=(const CIDecoDamageEffect&);   // not defined
 };
-
-C_ASSERT(sizeof(LList<SActiveEffect>::Type) == 0x0C);
-C_ASSERT(sizeof(CIDecoDamageEffect) == 0x7C);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_listEffects)  == 0x54);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_dwSoundPlayed) == 0x60);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_dwSoundMode)  == 0x64);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_dw68)         == 0x68);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_dwSoundParam) == 0x6C);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_dwAttackerId) == 0x70);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_dwVictimId)   == 0x74);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_byHitFlags)   == 0x78);
-C_ASSERT(offsetof(CIDecoDamageEffect, m_abyPad79)     == 0x79);

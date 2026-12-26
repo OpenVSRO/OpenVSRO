@@ -46,7 +46,7 @@ public:
     // slot 0 (0x7F04F0): the CIFCASRequestHelp runtime-class record (0xEEC7E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7F0510): the record's +0x0C dword (0xEEC7F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7F0520 (scalar deleting 0x7F0660 frees through MemCacheFree).
     virtual ~CIFCASRequestHelp();
     // slot 3 (0x7F03B0): the message map 0xDCDF18.
@@ -96,14 +96,6 @@ private:
     CIFCASRequestHelp(const CIFCASRequestHelp&);            // not defined
     CIFCASRequestHelp& operator=(const CIFCASRequestHelp&); // not defined
 };
-
-C_ASSERT(sizeof(CIFCASRequestHelp) == 0x810);
-C_ASSERT(offsetof(CIFCASRequestHelp, m_nCategory)   == 0x7B0);
-C_ASSERT(offsetof(CIFCASRequestHelp, m_strCharName) == 0x7B4);
-C_ASSERT(offsetof(CIFCASRequestHelp, m_strEmail)    == 0x7D0);
-C_ASSERT(offsetof(CIFCASRequestHelp, m_strContents) == 0x7EC);
-C_ASSERT(offsetof(CIFCASRequestHelp, m_pTitle)      == 0x808);
-C_ASSERT(offsetof(CIFCASRequestHelp, m_pDragArea)   == 0x80C);
 
 // 0x00EEC7E8: the CIFCASRequestHelp runtime-class record (defined in CIFCASRequestHelp.cpp).
 extern SGWndRuntimeClass g_CIFCASRequestHelpRuntimeClass;

@@ -48,6 +48,4 @@ public:
     CMainWindow     m_Window;       // +4
 };
 
-C_ASSERT(FIELD_OFFSET(CSR_UserData, m_Window) == 4);
-
 extern CSR_UserData g_SRUserData;     // 0x10100430

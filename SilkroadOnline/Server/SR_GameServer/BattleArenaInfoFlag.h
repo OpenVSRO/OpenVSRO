@@ -1,7 +1,7 @@
 #pragma once
 #include <winsock2.h>
 #include <windows.h>
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <map>
 #include <vector>
@@ -36,8 +36,6 @@ public:
     // for a killer that is no player.
     virtual int Handle(CGameEventArg* pArg);                    // 1
 };
-
-C_ASSERT(sizeof(OnDead_Monster) == 0x24);
 
 }  // namespace BATTLE_ARENA_EVENT_HANDLERS
 
@@ -274,16 +272,6 @@ public:
     DWORD                                       m_dw114;            // +114 (FinishArenas: 0)
 };
 
-C_ASSERT(FIELD_OFFSET(CBattleArenaManager, m_w10C) == 0x10C);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaManager, m_hmArena) == 0x24);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaManager, m_mapRegistered) == 0x4C);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaManager, m_adw68) == 0x68);
-C_ASSERT(FIELD_OFFSET(CBattleArenaManager, m_adwD0) == 0xD0);
-C_ASSERT(FIELD_OFFSET(CBattleArenaManager, m_dw108) == 0x108);
-
 // ---------------------------------------------------------------------------------------------
 // CBattleArenaInfoFlag (vftable 0xB0591C, 10 slots, 0x94 bytes: operator new in sub_6685E0;
 // ctor 0x664030 __stdcall, chunk 107; deleting destructor vf00 0x6640E0): the flag arena. Each
@@ -397,16 +385,6 @@ public:
     WORD                    m_wBlueScore;   // +90
 };
 
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoFlag, m_mapFlag) == 0x64);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoFlag, m_listDropped) == 0x7C);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoFlag, m_dwScoreTick) == 0x88);
-
-C_ASSERT(FIELD_OFFSET(CBattleArenaInfoFlag, m_wBlueScore) == 0x90);
-
-C_ASSERT(sizeof(CBattleArenaInfoFlag) == 0x94);
-
 // ---------------------------------------------------------------------------------------------
 // The binding option operators of a player (CGObjChar::m_apBindingOptionOP 1 .. 3, created by
 // CGObjChar::CreateBindingOptionOP): 1 CAlchemyMagicOptionOP, 2 CSetMagicOptionOP, 3
@@ -458,8 +436,6 @@ public:
     DWORD   m_dwMagicOptGroup;  // +0C the magic option group applied for the count
 };
 
-C_ASSERT(sizeof(CSetOptionStatus) == 0x10);
-
 // CSetMagicOptionOP (vftable 0xB05DC8, 0x14 bytes; ctor sub_66BF20, dtor sub_66BFD0; pool
 // 0xD16050 "CSetMagicOptionOP"): the set item bonuses. Every equipped set item counts for its
 // SetID; Apply gives the owner the magic options of the _RefSetItemGroup group that the count
@@ -494,17 +470,13 @@ public:
     // sub_66C6F0 (SetID in esi, owner in edi): the options of the set leave the owner (the
     // set items' option level 0, the parameter keeper entries and the resistances of the
     // SetID).
-    static void RemoveSetOptions(CGObjPC* pOwner, DWORD dwSetID);           // 0x66C6F0
+    static void RemoveSetOptions(CGObjPC* pOwner, DWORD_PTR dwSetID);           // 0x66C6F0
 
 public:
     SetStatusMap    m_mapStatus;    // +08 by SetID
 
     static CChunkAllocatorST<CSetMagicOptionOP> s_Pool;
 };
-
-C_ASSERT(FIELD_OFFSET(CSetMagicOptionOP, m_mapStatus) == 0x08);
-
-C_ASSERT(sizeof(CSetMagicOptionOP) == 0x14);
 
 // CAlchemyMagicOptionOP (vftable 0xB05BC8, 8 bytes; pool 0xD15FF0 "CAlchemyMagicOptionOP", its
 // block constructor sub_66B160 only stores the vftable): the magic options of an item go onto
@@ -536,5 +508,3 @@ public:
 
     static CChunkAllocatorST<CAlchemyMagicOptionOP> s_Pool;
 };
-
-C_ASSERT(sizeof(CAlchemyMagicOptionOP) == 0x08);

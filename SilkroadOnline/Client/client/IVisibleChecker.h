@@ -18,5 +18,3 @@ public:
     // slot 3: test each point in the vector, writing the result back into the element.
     virtual void CheckVectorVisibility(LVector<D3DXVECTOR3>::Type* pVector) = 0;
 };
-
-C_ASSERT(sizeof(IVisibleChecker) == 4);

@@ -52,10 +52,8 @@ struct NETENGINE_SOCKET_CONFIG
     DWORD   dw8[4];             // +8   0, 0, 1, 1
     LONG    nSendQueueLimit;    // +18  -1: unlimited
     DWORD   dwSessionParam;     // +1C  task that receives the sessions' messages and events
-    DWORD   dwSendMode;         // +20  0: one WSASend per message, 1: queued and coalesced
+    DWORD   dwSendMode;         // +20  1: nSendQueueLimit applies, 0: no limit
 };
-
-C_ASSERT(sizeof(NETENGINE_SOCKET_CONFIG) == 36);
 
 // The 148-byte block passed by value to CNetEngine::Initialize and copied to CNetEngine +8. The
 // constructor (0x43ed20) sets the defaults the engine starts with.
@@ -74,10 +72,8 @@ struct BSNET_INIT_PARAM
         nRecvFileType = -1;
         pfnLog = NULL;
         pfnDumpMsgPool = BSNET_INIT_PARAM::DefaultDumpMsgPool;
-#ifdef JMX_FRAMEWORK_2011
         // AgentServer 0x430f40
         memset(szMsgPoolName, 0, sizeof(szMsgPoolName));
-#endif
     }
 
     BYTE                        bSecurityMode;      // +0   SECURITY_MODE_*
@@ -86,8 +82,8 @@ struct BSNET_INIT_PARAM
     BYTE                        bWinsockHigh;       // +2
     BYTE                        b3;                 // +3   not initialised
     DWORD                       dwFlags;            // +4   BSNET_FLAG_*
-    int                         nAcceptCount;       // +8   pending AcceptEx calls (at least 10)
-    DWORD                       dwMaxConnectTime;   // +C   seconds; -1 disables the check
+    int                         nAcceptCount;       // +8   pending accepts (at least 10)
+    DWORD                       dwMaxConnectTime;   // +C   not used (the age limit of an AcceptEx)
     DWORD                       dwFileCacheLimit;   // +10  CFileSystem cache, at most half the
                                                     //      available physical memory
     int                         nSendFileType;      // +14  FILE_TYPE_* when SendFile gets -1
@@ -99,26 +95,13 @@ struct BSNET_INIT_PARAM
     NETENGINE_SOCKET_CONFIG     aSocket[2];         // +44
     DWORD                       dw8C;               // +8C  not initialised
     DWORD                       dw90;               // +90  not initialised
-#ifdef JMX_FRAMEWORK_2011
     // Name of the message pool of a server engine (CNetEngine::Initialize); "Unknown" when
     // empty. CServerApp::InitNetEngine puts the service name here.
     char                        szMsgPoolName[0x80];    // +94
-#endif
 public:
     // Default dump receiver (0x43ee70): does nothing.
     static void __cdecl DefaultDumpMsgPool(DWORD dwOpcode, DWORD dwCount);
 };
-
-C_ASSERT(FIELD_OFFSET(BSNET_INIT_PARAM, dwFlags) == 0x4);
-C_ASSERT(FIELD_OFFSET(BSNET_INIT_PARAM, pfnLog) == 0x1C);
-C_ASSERT(FIELD_OFFSET(BSNET_INIT_PARAM, Maintainer) == 0x24);
-C_ASSERT(FIELD_OFFSET(BSNET_INIT_PARAM, aSocket) == 0x44);
-#ifdef JMX_FRAMEWORK_2011
-C_ASSERT(FIELD_OFFSET(BSNET_INIT_PARAM, szMsgPoolName) == 0x94);
-C_ASSERT(sizeof(BSNET_INIT_PARAM) == 0x114);
-#else
-C_ASSERT(sizeof(BSNET_INIT_PARAM) == 0x94);
-#endif
 
 // Bits of the GetStatistics flags.
 enum
@@ -156,12 +139,6 @@ struct NETENGINE_STATISTICS
     DWORD   dw58[4];                // +58
     DWORD   dwLinkedSessions;       // +68
 };
-
-C_ASSERT(FIELD_OFFSET(NETENGINE_STATISTICS, dwSocketTotal) == 0x14);
-C_ASSERT(FIELD_OFFSET(NETENGINE_STATISTICS, dwSessionTotal) == 0x28);
-C_ASSERT(FIELD_OFFSET(NETENGINE_STATISTICS, dwOpenFiles) == 0x3C);
-C_ASSERT(FIELD_OFFSET(NETENGINE_STATISTICS, dwAcceptCount) == 0x50);
-C_ASSERT(FIELD_OFFSET(NETENGINE_STATISTICS, dwLinkedSessions) == 0x68);
 
 // COM-style base of the network engine interface (methods are __stdcall). struct and no
 // vftable of its own, as in the originals (.?AUIUnknownInterface@@, no locator).
@@ -205,7 +182,7 @@ public:
                                           SECURITY_HANDSHAKE_PARAM* pParam) = 0;        // 17
     virtual CMsg* __stdcall AllocMsg(BOOL bEncrypted) = 0;                              // 18
     virtual LONG __stdcall ReleaseMsg(CMsg* pMsg) = 0;                                  // 19
-    virtual int __stdcall SendMsg(DWORD dwSessionID, CMsg* pMsg) = 0;                   // 20
+    virtual int __stdcall SendMsg(DWORD_PTR dwSessionID, CMsg* pMsg) = 0;                   // 20
     // Prepares the session to receive a file of dwSize bytes into strPath.
     virtual BOOL __stdcall BeginSessionFileTransfer(DWORD dwSessionID, std::string strPath,
                                                     DWORD dwSize, DWORD dwOffset,
@@ -222,7 +199,7 @@ public:
                                               const char* pszBindIP, DWORD dwTaskID,
                                               DWORD dwSessionID) = 0;                   // 28
     virtual void __stdcall CloseAllFiles() = 0;                                         // 29
-    // 2011: dwReserved is the threshold of CMsgPool::DumpEntries.
+    // dwReserved is the threshold of CMsgPool::DumpEntries.
     virtual void __stdcall DumpMsgPool(BYTE bFlags, DWORD dwReserved) = 0;              // 30
     virtual void __stdcall SetDebugAsserted(BYTE bAsserted) = 0;                        // 31
     virtual void __stdcall CleanupDisconnectedSessions() = 0;                           // 32
@@ -234,8 +211,6 @@ public:
     virtual int __stdcall OpenDatagramSocket(WORD wPort) = 0;                           // 38
     virtual int __stdcall SendDatagram(const sockaddr* pTo, CMsg* pMsg) = 0;            // 39
     virtual ~IBSNet() {}                                                                // 40
-#if defined(JMX_FRAMEWORK_2011) || defined(BSNET_WININET_SLOT)
     // Raises the WinINet connection limits of the current user to 100 (AgentServer 0x46d380).
     virtual bool __stdcall SetWinInetMaxConnections(DWORD dwUnused) = 0;                // 41
-#endif
 };

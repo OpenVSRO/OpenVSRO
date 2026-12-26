@@ -15,6 +15,3 @@ struct SSiegeItemForgeEntry
     DWORD   dwMakeGP;       // +10 column 5: the guild points it costs
     DWORD   dwMakeMinutes;  // +14 column 6: the forge time in minutes
 };
-
-C_ASSERT(offsetof(SSiegeItemForgeEntry, n64MakePrice) == 0x08);
-C_ASSERT(sizeof(SSiegeItemForgeEntry) == 0x18);

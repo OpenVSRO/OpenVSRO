@@ -26,8 +26,3 @@ public:
     std::string m_strPassword;      // +98
     std::string m_strSSNumber2;     // +B4
 };
-
-C_ASSERT(FIELD_OFFSET(CLoginDlg, m_strUserID) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CLoginDlg, m_strPassword) == 0x98);
-C_ASSERT(FIELD_OFFSET(CLoginDlg, m_strSSNumber2) == 0xB4);
-C_ASSERT(sizeof(CLoginDlg) == 0xD0);

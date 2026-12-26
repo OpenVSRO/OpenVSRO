@@ -30,7 +30,7 @@ public:
     // slot 0 (0x498D70): the CNIFStretchWnd runtime-class record (0x115E2A0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x498D80): the record's +0x0C dword (0x115E2AC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x498FD0 (scalar deleting 0x498FB0 frees through MemCacheFree).
     virtual ~CNIFStretchWnd();
     // slot 10 (0x49AEA0): AL=1, nothing else.
@@ -121,18 +121,6 @@ private:
     CNIFStretchWnd(const CNIFStretchWnd&);            // not defined
     CNIFStretchWnd& operator=(const CNIFStretchWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFStretchWnd) == 0x7A0);
-C_ASSERT(offsetof(CNIFStretchWnd, m_vLastScreenPos) == 0x348);
-C_ASSERT(offsetof(CNIFStretchWnd, m_stretchSize)    == 0x358);
-C_ASSERT(offsetof(CNIFStretchWnd, m_apCornerTex)    == 0x360);
-C_ASSERT(offsetof(CNIFStretchWnd, m_apEdgeTex)      == 0x370);
-C_ASSERT(offsetof(CNIFStretchWnd, m_astrCornerName) == 0x380);
-C_ASSERT(offsetof(CNIFStretchWnd, m_astrEdgeName)   == 0x3F0);
-C_ASSERT(offsetof(CNIFStretchWnd, m_aCornerQuad)    == 0x460);
-C_ASSERT(offsetof(CNIFStretchWnd, m_aEdgeQuad)      == 0x5E0);
-C_ASSERT(offsetof(CNIFStretchWnd, m_aCornerSize)    == 0x760);
-C_ASSERT(offsetof(CNIFStretchWnd, m_aEdgeSize)      == 0x780);
 
 // 0x0115E2A0: the CNIFStretchWnd runtime-class record (defined in CNIFStretchWnd.cpp).
 struct SGWndRuntimeClass;

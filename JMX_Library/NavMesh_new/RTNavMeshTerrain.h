@@ -38,8 +38,6 @@ struct SNavMeshInstLink
     WORD    aw[3];          // +0
 };
 
-C_ASSERT(sizeof(SNavMeshInstLink) == 6);
-
 // An object placed in a region (the map loader's instance, "pNMI" of the loader's assert;
 // RTTI CMemPool<"NVM003", SNavMeshInst, 1000, 1>, the pool g_poolNavMeshInst 0xD67EB0 of 1000
 // items per block).
@@ -95,17 +93,6 @@ struct SNavMeshInst
 };
 #pragma pack(pop)
 
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_vPos) == 0x06);
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_wIDLow) == 0x18);
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_wIDHigh) == 0x1E);
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_matWorld) == 0x20);
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_matInvWorld) == 0x60);
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_pTerrain) == 0xB0);
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_fYaw) == 0x14);
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_vecLink) == 0xA0);
-C_ASSERT(FIELD_OFFSET(SNavMeshInst, m_pMesh) == 0xB4);
-C_ASSERT(sizeof(SNavMeshInst) == 0xBC);
-
 // 0xD67EB0 ("NVM003", static ctor 0x9AC7A0)
 extern CMemPool<0x4E564D3030330000ui64, SNavMeshInst, 1000, 1> g_poolNavMeshInst;
 
@@ -115,10 +102,8 @@ extern CMemPool<0x4E564D3030330000ui64, SNavMeshInst, 1000, 1> g_poolNavMeshInst
 struct SNavEventArea
 {
     Vector3             vCenter;        // +00
-    std::set<DWORD>     setEdge;        // +0C SNavBuildRecord3C* of the object mesh
+    std::set<DWORD_PTR> setEdge;        // +0C SNavBuildRecord3C* of the object mesh
 };
-
-C_ASSERT(sizeof(SNavEventArea) == 0x18);
 
 // ---------------------------------------------------------------------------------------------
 // CRTNavMeshTerrain
@@ -260,17 +245,6 @@ public:
     float                               m_afBlockHeight[BLOCK_COUNT * BLOCK_COUNT]; // +1B384
     STileNormals*                       m_pTileNormals;     // +1B414 GetTerrainNormal; freed by the destructor
 };
-
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_vecObject) == 0x14);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_vecEdgeInternal) == 0x24);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_vecEdgeGlobal) == 0x34);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_vecCell) == 0x48);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_aTile) == 0x58);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_afHeight) == 0x1205C);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_abBlockFlag) == 0x1B360);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_afBlockHeight) == 0x1B384);
-C_ASSERT(FIELD_OFFSET(CRTNavMeshTerrain, m_pTileNormals) == 0x1B414);
-C_ASSERT(sizeof(CRTNavMeshTerrain) == 0x1B418);
 
 // 0xD67DF0 ("NVM001", 10 items per block; static constructor 0x9AC3F0, MapLoader.cpp).
 extern CInstPool<0x4E564D3030310000ui64, CRTNavMeshTerrain, 10, 1> g_poolNavMeshTerrain;

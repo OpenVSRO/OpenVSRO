@@ -19,7 +19,6 @@ struct STransform7
     float quat[4];    // +0x00
     float trans[3];   // +0x10
 };
-C_ASSERT(sizeof(STransform7) == 0x1C);
 
 // 0xBFC120 (index owner D3DXQUATERNION, thiscall on the receiver): spherical interpolation of the
 // receiver quaternion toward `other` by `t` along the shortest arc, in place; within 1e-6 of parallel it

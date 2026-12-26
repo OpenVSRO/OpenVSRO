@@ -15,8 +15,8 @@ SGWndRuntimeClass g_CIFSkillMasteryRuntimeClass("CIFSkillMastery", CIFSkillMaste
 
 namespace
 {
-    const char* const s_szLayout     = "resinfo\\ifskill_mastery.txt";
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFSkillMastery.cpp";
+    const char* const s_szCIFSkillMasteryLayout     = "resinfo\\ifskill_mastery.txt";
+    const char* const s_szCIFSkillMasterySourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFSkillMastery.cpp";
     const int         ASSERT_LINE_MASTERY_DATA = 57;
     const char* const s_szTabOn      = "interface\\skill\\skl_mastery_tab_on.ddj";
     const char* const s_szTabOff     = "interface\\skill\\skl_mastery_tab_off.ddj";
@@ -64,15 +64,15 @@ void* CIFSkillMastery::GetClassMetadataAddress()
 }
 
 // slot 1 (0x69F7C0): the dword at record+0x0C (0xEEA668).
-int CIFSkillMastery::GetClassMetadataValue()
+INT_PTR CIFSkillMastery::GetClassMetadataValue()
 {
-    return (int)g_CIFSkillMasteryRuntimeClass.pParent;
+    return (INT_PTR)g_CIFSkillMasteryRuntimeClass.pParent;
 }
 
 // slot 10 (0x69F8E0)
 char CIFSkillMastery::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFSkillMasteryLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pNameText = m_resource.FindValueByKey(0, true);
     return 1;
@@ -92,7 +92,7 @@ void CIFSkillMastery::SetMasteryId(DWORD dwMasteryId)
 {
     m_dwMasteryId = dwMasteryId;
     m_pMasteryRecord = g_GlobalDataManager.GetMasteryRecord(dwMasteryId);
-    if ( !m_pMasteryRecord && !BSAssertDialog(ASSERT_LINE_MASTERY_DATA, s_szSourceFile, "m_pMasteryData") )
+    if ( !m_pMasteryRecord && !BSAssertDialog(ASSERT_LINE_MASTERY_DATA, s_szCIFSkillMasterySourceFile, "m_pMasteryData") )
         __debugbreak();
     const SMasteryRecord* pRecord = g_GlobalDataManager.GetMasteryRecord(dwMasteryId);
     m_pNameText->SetText(g_TextStringManager.GetText(pRecord->strNameCode)->c_str());

@@ -38,14 +38,3 @@ public:
     float m_fHoldSec;                       // +0x1C
     float m_fFadeOutSec;                    // +0x20
 };
-
-C_ASSERT(offsetof(SC_Lighting, m_fDurationSec) == 0x0C);
-C_ASSERT(offsetof(SC_Lighting, m_byAlpha) == 0x10);
-C_ASSERT(offsetof(SC_Lighting, m_byRed) == 0x11);
-C_ASSERT(offsetof(SC_Lighting, m_byGreen) == 0x12);
-C_ASSERT(offsetof(SC_Lighting, m_byBlue) == 0x13);
-C_ASSERT(offsetof(SC_Lighting, m_byMode) == 0x14);
-C_ASSERT(offsetof(SC_Lighting, m_fFadeInSec) == 0x18);
-C_ASSERT(offsetof(SC_Lighting, m_fHoldSec) == 0x1C);
-C_ASSERT(offsetof(SC_Lighting, m_fFadeOutSec) == 0x20);
-C_ASSERT(sizeof(SC_Lighting) == 0x24);

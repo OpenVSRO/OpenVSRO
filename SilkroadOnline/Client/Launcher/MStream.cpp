@@ -62,6 +62,6 @@ void CMStream::Read(void* pBuffer, size_t cb)
         return;
     }
     memcpy(pBuffer, m_pCur, cb);
-    m_dwRead += cb;
+    m_dwRead += (DWORD)cb;
     m_pCur += cb;
 }

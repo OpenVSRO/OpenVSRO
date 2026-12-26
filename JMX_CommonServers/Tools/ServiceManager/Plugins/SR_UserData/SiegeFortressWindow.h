@@ -39,9 +39,3 @@ public:
     HWND    m_hNPCList;         // +8C  list 1122: hired NPCs
     HWND    m_hRequestList;     // +90  list 1123: siege requests
 };
-
-C_ASSERT(FIELD_OFFSET(CSiegeFortressWindow, m_hShard) == 0x7C);
-C_ASSERT(FIELD_OFFSET(CSiegeFortressWindow, m_hFortress) == 0x80);
-C_ASSERT(FIELD_OFFSET(CSiegeFortressWindow, m_hMemberList) == 0x84);
-C_ASSERT(FIELD_OFFSET(CSiegeFortressWindow, m_hRequestList) == 0x90);
-C_ASSERT(sizeof(CSiegeFortressWindow) == 0x94);

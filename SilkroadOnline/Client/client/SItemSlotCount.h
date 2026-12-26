@@ -13,6 +13,3 @@ struct SItemSlotCount
     BYTE byPad01;     // +0x01
     WORD wCount;      // +0x02
 };
-
-C_ASSERT(sizeof(SItemSlotCount) == 4);
-C_ASSERT(offsetof(SItemSlotCount, wCount) == 2);

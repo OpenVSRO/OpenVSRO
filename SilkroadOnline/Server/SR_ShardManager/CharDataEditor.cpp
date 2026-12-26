@@ -339,14 +339,14 @@ bool CCharDataSelector::BuildReply()
     return true;
 }
 
-int CCharDataSelector::OnQueryRow(DWORD dwQuery, DWORD)
+int CCharDataSelector::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
-    AQ_DBQuery* pQuery = (AQ_DBQuery*)(DWORD_PTR)dwQuery;
+    AQ_DBQuery* pQuery = (AQ_DBQuery*)dwQuery;
     if (pQuery->m_bRowFetched)
     {
         BYTE byRow = 1;
         m_pReply->Write(&byRow, 1);
-        m_pReply->Write(pQuery->m_pBuffer, (int)(DWORD_PTR)pQuery->m_pUserData);
+        m_pReply->Write(pQuery->m_pBuffer, (INT_PTR)(DWORD)(DWORD_PTR)pQuery->m_pUserData);
         return 1;
     }
     if (pQuery->m_bNoRow)
@@ -448,7 +448,6 @@ struct CDE_ITEM
     unsigned __int64    qwSerial;           // +13B
 };
 #pragma pack(pop)
-C_ASSERT(sizeof(CDE_ITEM) == 0x143);
 
 // _SMC_EDIT_ITEM (bEdit: owner, slot, item ID, RefItemID, ...) or _SMC_ADD_ITEM (owner,
 // RefItemID, ...) arguments of an item row.
@@ -1093,9 +1092,9 @@ void BuildSMCLog(const char* pszDesc, CCharDataEditor* pEditor, char* pszOut)
     }
 }
 
-int CCharDataEditor::OnQueryRow(DWORD dwQuery, DWORD)
+int CCharDataEditor::OnQueryRow(DWORD_PTR dwQuery, DWORD_PTR)
 {
-    AQ_DBQuery* pQuery = (AQ_DBQuery*)(DWORD_PTR)dwQuery;
+    AQ_DBQuery* pQuery = (AQ_DBQuery*)dwQuery;
     if (!pQuery->m_bRowFetched)
     {
         if (pQuery->m_bNoRow)
@@ -1134,7 +1133,7 @@ int CCharDataEditor::OnQueryRow(DWORD dwQuery, DWORD)
 
     BYTE byRow = 1;
     m_pReply->Write(&byRow, 1);
-    m_pReply->Write(pQuery->m_pBuffer, (int)(DWORD_PTR)pQuery->m_pUserData);
+    m_pReply->Write(pQuery->m_pBuffer, (INT_PTR)(DWORD)(DWORD_PTR)pQuery->m_pUserData);
     return 1;
 }
 

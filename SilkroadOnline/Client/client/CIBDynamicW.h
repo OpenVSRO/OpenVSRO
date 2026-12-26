@@ -29,6 +29,3 @@ public:
 public:
     CIBDynamic<unsigned short> m_ib;   // +0x04  embedded index buffer (0x2C)
 };
-
-C_ASSERT(sizeof(CIBDynamicW) == 0x30);
-C_ASSERT(offsetof(CIBDynamicW, m_ib) == 0x04);

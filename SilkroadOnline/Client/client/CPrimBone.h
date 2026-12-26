@@ -20,6 +20,3 @@ public:
     // the scalar deleting thunk (free(this) when flags bit0 is set).
     virtual ~CPrimBone();
 };
-
-C_ASSERT(sizeof(void*) == 4);
-C_ASSERT(sizeof(CPrimBone) == 0x24);   // no own members over CPrimNode

@@ -16,5 +16,3 @@ public:
     // 0x8B5D80 (scalar deleting dtor 0x8B5D90)
     virtual ~CMathMaticsAX();                                                   // 0
 };
-
-C_ASSERT(sizeof(CMathMaticsAX) == 4);

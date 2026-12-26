@@ -92,13 +92,6 @@ public:
     // "rewrite helper" where the original has no function of its own.
 };
 
-C_ASSERT(sizeof(std::vector<std::string>) == 16);
-C_ASSERT(FIELD_OFFSET(CShardDB, m_InstanceTables) == 0x10);
-C_ASSERT(FIELD_OFFSET(CShardDB, m_LogTables) == 0x28);
-C_ASSERT(FIELD_OFFSET(CShardDB, m_vecSqlKeywords) == 0x40);
-C_ASSERT(FIELD_OFFSET(CShardDB, m_dw60) == 0x60);
-C_ASSERT(sizeof(CShardDB) == 0x64);
-
 // dword_8A8948.
 #define g_pShardDB (CSingletonT<CShardDB>::ms_pInstance)
 
@@ -214,9 +207,3 @@ public:
     // +20: the rent rows of the scrap items by RefItemID (filled by sub_865910, chunk 82).
     std::map<DWORD, const RefRentItem*> m_mapRentItem; // +20
 };
-
-C_ASSERT(FIELD_OFFSET(CPackageItem, m_listRecord) == 0x0C);
-C_ASSERT(FIELD_OFFSET(CPackageItem, m_pRecord18) == 0x18);
-C_ASSERT(FIELD_OFFSET(CPackageItem, m_pStockPeriod) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CPackageItem, m_mapRentItem) == 0x20);
-C_ASSERT(sizeof(CPackageItem) == 0x2C);

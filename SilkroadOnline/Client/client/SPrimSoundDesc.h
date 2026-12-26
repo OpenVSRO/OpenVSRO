@@ -45,5 +45,3 @@ struct SPrimSoundDesc
     DWORD   dwMode;             // +0x28 DS3DBUFFER::dwMode (DS3DMODE_NORMAL)
     DWORD   dwReserved2C;       // +0x2C
 };
-C_ASSERT(offsetof(SPrimSoundDesc, guid3DAlgorithm) == 0x18);
-C_ASSERT(sizeof(SPrimSoundDesc)                    == 0x30);

@@ -32,7 +32,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\iftradeinfo.txt";
+    const char* const s_szCIFTradeInfoWndLayout = "resinfo\\iftradeinfo.txt";
 
     const int  HEADER_ALIGN_LEFT     = 0;
     const int  HEADER_ALIGN_CENTRE   = 1;
@@ -80,9 +80,9 @@ void* CIFTradeInfoWnd::GetClassMetadataAddress()
 }
 
 // slot 1 (0x569A90): the dword at record+0x0C (0xEE7B74).
-int CIFTradeInfoWnd::GetClassMetadataValue()
+INT_PTR CIFTradeInfoWnd::GetClassMetadataValue()
 {
-    return (int)g_CIFTradeInfoWndRuntimeClass.pParent;
+    return (INT_PTR)g_CIFTradeInfoWndRuntimeClass.pParent;
 }
 
 // slot 3 (0x566FB0)
@@ -94,7 +94,7 @@ void* CIFTradeInfoWnd::GetSharedDispatchMetadata()
 // slot 4 (0x566FC0)
 int CIFTradeInfoWnd::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     if ( nId < CONTROL_STORE_SLOT_FIRST || nId > CONTROL_STORE_SLOT_LAST )
         return -1;
     return CONTROL_STORE_SLOT_FIRST;
@@ -113,7 +113,7 @@ void CIFTradeInfoWnd::OnTimer(DWORD dwTimerId)
 char CIFTradeInfoWnd::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFTradeInfoWndLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("SlotList"), this);
 

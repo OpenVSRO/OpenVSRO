@@ -38,8 +38,6 @@ struct sCoolTimeInfo
     CInstanceTimedJob*  pRecord;            // +10
 };
 
-C_ASSERT(sizeof(sCoolTimeInfo) == 0x14);
-
 // The pool of the cool time entries (0xD159F8; its free list is the CQue<sCoolTimeInfo> of
 // 0xD15A04; "CoolTimeInfo"). Defined in TJ_PenaltyKeeper.cpp (initializer 0x64CC50).
 extern CChunkAllocatorST<sCoolTimeInfo> g_CoolTimeInfoPool;

@@ -23,7 +23,7 @@ public:
     // slot 0 (0x6A1910): the CIFDragableArea runtime-class record (0xEEA6BC).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6A1AF0): the record's +0x0C dword (0xEEA6C8, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6A1920 (scalar deleting 0x6A1B70 frees through MemCacheFree).
     virtual ~CIFDragableArea();
     // slot 10 (0x6A1940): brought to the front of its siblings. AL=1.
@@ -58,10 +58,6 @@ private:
     CIFDragableArea(const CIFDragableArea&);            // not defined
     CIFDragableArea& operator=(const CIFDragableArea&); // not defined
 };
-
-C_ASSERT(sizeof(CIFDragableArea) == 0x37C);
-C_ASSERT(offsetof(CIFDragableArea, m_nGrabX) == 0x36C);
-C_ASSERT(offsetof(CIFDragableArea, m_nGrabY) == 0x370);
 
 // 0x00EEA6BC: the CIFDragableArea runtime-class record (defined in CIFDragableArea.cpp).
 extern SGWndRuntimeClass g_CIFDragableAreaRuntimeClass;

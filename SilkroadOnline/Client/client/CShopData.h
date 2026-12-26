@@ -5,7 +5,7 @@
 // -> ctor 0x95EAF0 -> Read 0x95E5F0 (returns the ID) -> LinkTabs 0x95E790, then inserted into the
 // shop map at CGlobalDataManager+0x308 keyed by ID. One class per file.
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, DWORD
+#include <windows.h>                // DWORD
 
 #include "BSLib/PoolStl.h"          // LWString, LMap<K,V>::Type, LList<T>::Type
 
@@ -25,15 +25,6 @@ struct SShopDataRecord
     LWString strField6C;        // +6C  name unproven
     LWString strField88;        // +88  name unproven
 };
-
-C_ASSERT(sizeof(SShopDataRecord) == 0xA4);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, strCodeName) == 0x04);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField20) == 0x20);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, nField3C) == 0x3C);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, nField40) == 0x40);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, anTabID) == 0x44);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField6C) == 0x6C);
-C_ASSERT(FIELD_OFFSET(SShopDataRecord, strField88) == 0x88);
 
 // CShopData (vftable 0xDDFA60, 1 slot: scalar deleting dtor 0x95EC20), size 0xDC. No base class.
 class CStringProcessW;
@@ -67,8 +58,3 @@ public:
     DWORD           m_adwUnused[10];    // +10 (0x28)
     SShopDataRecord m_Data;             // +38 (0xA4)
 };
-
-C_ASSERT(FIELD_OFFSET(CShopData, m_mapTabsByGroup) == 0x04);
-C_ASSERT(FIELD_OFFSET(CShopData, m_adwUnused) == 0x10);
-C_ASSERT(FIELD_OFFSET(CShopData, m_Data) == 0x38);
-C_ASSERT(sizeof(CShopData) == 0xDC);

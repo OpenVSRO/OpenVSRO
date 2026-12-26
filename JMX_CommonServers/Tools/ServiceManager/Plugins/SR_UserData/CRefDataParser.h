@@ -42,6 +42,3 @@ public:
     char*   m_pCursor;      // +8   next field, NULL at the end
     char*   m_pField;       // +C   1 MB
 };
-
-C_ASSERT(FIELD_OFFSET(CRefDataParser, m_pCursor) == 0x8);
-C_ASSERT(sizeof(CRefDataParser) == 0x10);

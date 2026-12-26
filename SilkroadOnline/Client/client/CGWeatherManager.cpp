@@ -101,7 +101,7 @@ namespace
         float z;
         float rhw;
     };
-    C_ASSERT(sizeof(SOverlayVertex) == 16);
+    static_assert(sizeof(SOverlayVertex) == 16, "the vertex format");
 
     // The owner of the list entry pLink (the entry sits nLinkOffset bytes into the T object).
     template <class T>
@@ -181,9 +181,9 @@ void* CGWeatherManager::GetClassMetadataAddress()
 }
 
 // 0xA427B0 (slot 1)
-int CGWeatherManager::GetClassMetadataValue()
+INT_PTR CGWeatherManager::GetClassMetadataValue()
 {
-    return (int)g_CGWeatherManagerRuntimeClass.pParent;
+    return (INT_PTR)g_CGWeatherManagerRuntimeClass.pParent;
 }
 
 // 0xA42D20

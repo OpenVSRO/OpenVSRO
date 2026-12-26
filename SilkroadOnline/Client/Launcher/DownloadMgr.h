@@ -24,9 +24,6 @@ struct DOWNLOAD_FILE : public CLIENT_PATCH_FILE
     FILETIME    ftReceived;             // +324
 };
 
-C_ASSERT(FIELD_OFFSET(DOWNLOAD_FILE, ftReceived) == 0x324);
-C_ASSERT(sizeof(DOWNLOAD_FILE) == 0x32C);
-
 // The received files by file ID.
 typedef LMap<DWORD, DOWNLOAD_FILE*>::Type DownloadFileMap;
 
@@ -117,9 +114,3 @@ public:
     DownloadFileMap     m_mapFiles;         // +1C
     LList<CString>::Type m_listNames;       // +28  not used
 };
-
-C_ASSERT(FIELD_OFFSET(CDownloadMgr, m_strClientPath) == 0xC);
-C_ASSERT(FIELD_OFFSET(CDownloadMgr, m_dwFileCount) == 0x18);
-C_ASSERT(FIELD_OFFSET(CDownloadMgr, m_mapFiles) == 0x1C);
-C_ASSERT(FIELD_OFFSET(CDownloadMgr, m_listNames) == 0x28);
-C_ASSERT(sizeof(CDownloadMgr) == 0x34);

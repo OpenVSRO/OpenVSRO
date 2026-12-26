@@ -11,7 +11,7 @@ SGWndRuntimeClass g_CIFKeyOptionSlotRuntimeClass("CIFKeyOptionSlot", CIFKeyOptio
 
 namespace
 {
-    const char* const s_szLayout    = "resinfo\\ifkeyoptionslot.txt";
+    const char* const s_szCIFKeyOptionSlotLayout    = "resinfo\\ifkeyoptionslot.txt";
     const char* const s_szKeySelect = "interface\\option\\opt_key_select.ddj";
     const char* const s_szNoPicture = "";
 }
@@ -54,15 +54,15 @@ void* CIFKeyOptionSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x6ED8A0): the dword at record+0x0C (0xEEB004).
-int CIFKeyOptionSlot::GetClassMetadataValue()
+INT_PTR CIFKeyOptionSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFKeyOptionSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFKeyOptionSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x6EDFF0)
 char CIFKeyOptionSlot::OnCreate(int /*nParam*/)
 {
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFKeyOptionSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pKey = m_resource.FindValueByKey(CONTROL_KEY, true);
     m_pAction = m_resource.FindValueByKey(CONTROL_ACTION, true);

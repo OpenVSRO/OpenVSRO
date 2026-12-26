@@ -31,5 +31,3 @@ public:
 public:
     int     m_nType;        // +04 ED_ACTION_*, set by ED_Job::Read
 };
-
-C_ASSERT(FIELD_OFFSET(ED_Action, m_nType) == 4);

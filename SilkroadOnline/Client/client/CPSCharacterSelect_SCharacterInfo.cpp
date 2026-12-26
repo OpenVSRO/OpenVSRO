@@ -11,7 +11,7 @@
 
 namespace
 {
-    const char* const kSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\PSCharacterSelect.cpp";
+    const char* const kCPSCharacterSelect_SCharacterInfoSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\PSCharacterSelect.cpp";
 
     const int   NAME_LABEL_FONT       = 4;        // g_pMainFrame->GetFontHandle
     const int   ANIM_IDLE             = 0;
@@ -50,7 +50,7 @@ void CPSCharacterSelect::SCharacterInfo::InitializeDisplay(int /*nIndex*/)
         if ( !item.dwRefItemId )
             continue;
         SItemRecord* pItemDataExtra = g_GlobalDataManager.GetItemData(item.dwRefItemId);
-        if ( !pItemDataExtra && !BSAssertDialog(1639, kSourceFile, "pItemDataExtra") )
+        if ( !pItemDataExtra && !BSAssertDialog(1639, kCPSCharacterSelect_SCharacterInfoSourceFile, "pItemDataExtra") )
             __debugbreak();
         int nSlot = GetEquipSlotFromTypeId(pItemDataExtra->wTypeBits);
         if ( nSlot >= 0 )
@@ -61,7 +61,7 @@ void CPSCharacterSelect::SCharacterInfo::InitializeDisplay(int /*nIndex*/)
     {
         DWORD dwRefItemId = *it;
         SItemRecord* pItemData = g_GlobalDataManager.GetItemData(dwRefItemId);
-        if ( !pItemData && !BSAssertDialog(1653, kSourceFile, "pItemData") )
+        if ( !pItemData && !BSAssertDialog(1653, kCPSCharacterSelect_SCharacterInfoSourceFile, "pItemData") )
             __debugbreak();
         // An avatar: equipment (not bionic, TypeID 3 / 1) of TypeID3 13.
         if ( pItemData->IsEquipment() && pItemData->GetTID3() == 13 )

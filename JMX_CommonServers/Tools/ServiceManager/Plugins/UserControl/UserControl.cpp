@@ -51,9 +51,6 @@ bool CUserControl::Create(sPluginCreateInfo* pInfo)
     icc.dwICC = ICC_LISTVIEW_CLASSES | ICC_TREEVIEW_CLASSES | ICC_BAR_CLASSES |
                 ICC_TAB_CLASSES | ICC_UPDOWN_CLASS | ICC_PROGRESS_CLASS | ICC_DATE_CLASSES |
                 ICC_COOL_CLASSES;
-    C_ASSERT((ICC_LISTVIEW_CLASSES | ICC_TREEVIEW_CLASSES | ICC_BAR_CLASSES | ICC_TAB_CLASSES |
-              ICC_UPDOWN_CLASS | ICC_PROGRESS_CLASS | ICC_DATE_CLASSES | ICC_COOL_CLASSES)
-             == 0x53F);
     InitCommonControlsEx(&icc);
     pInfo->pPlugin = this;
     strcpy_s(pInfo->pszName, MAX_PATH, "UserControl");

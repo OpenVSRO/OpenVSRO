@@ -398,7 +398,7 @@ void Skill::sAbnormalStatus::SetIndex(BYTE byIndex)
 }
 
 // sub_5AA600
-void Skill::sSkillPreEngageData::Init(DWORD dwSkillID, DWORD dwTargetID, BYTE bTarget)
+void Skill::sSkillPreEngageData::Init(DWORD_PTR dwSkillID, DWORD dwTargetID, BYTE bTarget)
 {
     if (bTarget == 1 && dwTargetID)
     {
@@ -408,7 +408,7 @@ void Skill::sSkillPreEngageData::Init(DWORD dwSkillID, DWORD dwTargetID, BYTE bT
         target.by05 = 100;
         vecTargets.push_back(target);
     }
-    this->dwSkillID = dwSkillID;
+    this->dwSkillID = (DWORD)dwSkillID;
     byFlag = bTarget;
 }
 
@@ -774,6 +774,9 @@ void Skill::sSkillPreEngageData::Clear()
     fX = 0.0f;
     fY = 0.0f;
     fZ = 0.0f;
+    // The union is wider with a 64-bit pointer: the floats do not cover all of it.
+    pTrigger = NULL;
+    dwMschValue = 0;
 }
 
 // Skill::sSkillPreEngageData::vf00 (0x5AA0F0)

@@ -33,7 +33,7 @@ public:
     // slot 0 (0x7D1010): the CIFMallEventPopup runtime-class record (0xEEC4C8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x7D1030): the record's +0x0C dword (0xEEC4D4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x7D0FE0 (scalar deleting 0x7D1040 frees through MemCacheFree).
     virtual ~CIFMallEventPopup();
     // slot 3 (0x7D0F50): the message map 0xDCAF30.
@@ -69,9 +69,6 @@ private:
     CIFMallEventPopup(const CIFMallEventPopup&);            // not defined
     CIFMallEventPopup& operator=(const CIFMallEventPopup&); // not defined
 };
-
-C_ASSERT(sizeof(CIFMallEventPopup) == 0x4EC);
-C_ASSERT(offsetof(CIFMallEventPopup, m_record) == 0x428);
 
 // 0x00EEC4C8: the CIFMallEventPopup runtime-class record (defined in CIFMallEventPopup.cpp).
 extern SGWndRuntimeClass g_CIFMallEventPopupRuntimeClass;

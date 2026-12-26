@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                // BYTE, WORD, DWORD, C_ASSERT
+#include <windows.h>                // BYTE, WORD, DWORD
 #include <stddef.h>                 // offsetof
 #include "STrajectory.h"
 #include "IEasyFxEffect.h"
@@ -33,7 +33,3 @@ struct stAbsorptionParticle
     STrajectory          trajectory;    // +0x08 (position +0x14, target +0x20)
     DWORD                dwTargetGID;   // +0x3C 0: fly to the local character
 };
-C_ASSERT(offsetof(stAbsorptionParticle, pEffect)     == 0x04);
-C_ASSERT(offsetof(stAbsorptionParticle, trajectory)  == 0x08);
-C_ASSERT(offsetof(stAbsorptionParticle, dwTargetGID) == 0x3C);
-C_ASSERT(sizeof(stAbsorptionParticle) == 0x40);

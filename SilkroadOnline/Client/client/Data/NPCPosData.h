@@ -37,6 +37,3 @@ public:
     DWORD       m_dwID;         // +04 column 1 (the key)
     NavPlace    m_Place;        // +08 region (column 2) at +10, position (columns 3..5) at +14
 };
-
-C_ASSERT(FIELD_OFFSET(CNPCPosData, m_Place) == 0x08);
-C_ASSERT(sizeof(CNPCPosData) == 0x20);

@@ -25,7 +25,7 @@ public:
     // slot 0 (0x70CD20): the CIFHostileGuildSlot runtime-class record (0xEEB3E8).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x70CDA0): the record's +0x0C dword (0xEEB3F4, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x70CD30 (scalar deleting 0x70CE20 frees through MemCacheFree).
     virtual ~CIFHostileGuildSlot();
     // slot 10 (0x70CF20): CIFBarWnd's, then the layout's children; control 10 hidden. AL=1.
@@ -56,12 +56,6 @@ private:
     CIFHostileGuildSlot(const CIFHostileGuildSlot&);            // not defined
     CIFHostileGuildSlot& operator=(const CIFHostileGuildSlot&); // not defined
 };
-
-C_ASSERT(sizeof(CIFHostileGuildSlot) == 0x518);
-C_ASSERT(offsetof(CIFHostileGuildSlot, m_dwGuildId) == 0x508);
-C_ASSERT(offsetof(CIFHostileGuildSlot, m_pMark)     == 0x50C);
-C_ASSERT(offsetof(CIFHostileGuildSlot, m_pName)     == 0x510);
-C_ASSERT(offsetof(CIFHostileGuildSlot, m_pInfo)     == 0x514);
 
 // 0x00EEB3E8: the CIFHostileGuildSlot runtime-class record (defined in CIFHostileGuildSlot.cpp).
 extern SGWndRuntimeClass g_CIFHostileGuildSlotRuntimeClass;

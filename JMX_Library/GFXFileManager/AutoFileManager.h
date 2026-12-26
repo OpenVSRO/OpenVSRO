@@ -53,7 +53,7 @@ public:
     // Launcher 0x408670: creates a manager of dwType and opens the container strName with it
     // (the key pszKey and nMode go to OpenContainer). NULL without a DLL or when the container
     // does not open (the manager is released again).
-    IFileManager* CreateObject(AUTOFM_STRING strName, DWORD dwType, int nMode, DWORD dwOption,
+    IFileManager* CreateObject(AUTOFM_STRING strName, DWORD dwType, int nMode, DWORD_PTR dwOption,
                                   const char* pszKey);
     // Inline in its callers: hands pObject back to the DLL (when one is loaded) and counts it.
     void ReleaseObject(IFileManager* pObject);
@@ -69,7 +69,7 @@ public:
     // sub_9B2B40 (owner in ecx, dwOption in edx): a manager of dwType (SetCallback(dwOption)
     // unless it is 0) that opens the container strName with pszKey / nMode. NULL without a DLL
     // or when the container does not open (the manager is released again).
-    IFileManager* CreateObject(DWORD dwOption, AUTOFM_STRING strName, DWORD dwType, int nMode,
+    IFileManager* CreateObject(DWORD_PTR dwOption, AUTOFM_STRING strName, DWORD dwType, int nMode,
                                const char* pszKey);
 #ifdef SRO_CLIENT
     // sro_client (CPackFileManager::ReleaseAll 0x4C7810): the launcher's two helpers, used by the
@@ -83,5 +83,3 @@ public:
     HMODULE m_hDll;     // +04
     int     m_nRef;     // +08
 };
-
-C_ASSERT(sizeof(CAutoFileManager) == 0x0C);

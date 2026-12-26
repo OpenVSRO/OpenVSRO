@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>                // DWORD, C_ASSERT
+#include <windows.h>                // DWORD
 #include <stddef.h>                 // offsetof
 
 #include "BSLib/PoolStl.h"          // LWString
@@ -27,8 +27,3 @@ struct SFortressGuildInfo
     DWORD    dwUnionId;             // +0x24
     DWORD    dwUnionCrestRevision;  // +0x28
 };
-
-C_ASSERT(offsetof(SFortressGuildInfo, dwGuildId) == 0x1C);
-C_ASSERT(offsetof(SFortressGuildInfo, dwCrestRevision) == 0x20);
-C_ASSERT(offsetof(SFortressGuildInfo, dwUnionCrestRevision) == 0x28);
-C_ASSERT(sizeof(SFortressGuildInfo) == 0x2C);

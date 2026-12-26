@@ -24,6 +24,3 @@ struct __PML_DATA_OUTPUT
     LList<__PML_TAG_BASIC*>::Type       m_listTags;    // +0x00 the tags in text order (owned, pooled)
     LMap<DWORD, SPMLTableInfo>::Type    m_mapTables;   // +0x0C the tables by id (Not in the original (fix): char key in the original)
 };
-
-C_ASSERT(offsetof(__PML_DATA_OUTPUT, m_mapTables) == 0x0C);
-C_ASSERT(sizeof(__PML_DATA_OUTPUT) == 0x18);

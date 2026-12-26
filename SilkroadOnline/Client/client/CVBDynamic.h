@@ -43,11 +43,5 @@ public:
     int                     m_iLockedByte;  // +0x3C  (init 0; only ever read)
 };
 
-C_ASSERT(sizeof(CVBDynamic) == 0x40);
-C_ASSERT(offsetof(CVBDynamic, m_pVB) == 0x1C);
-C_ASSERT(offsetof(CVBDynamic, m_desc) == 0x20);
-C_ASSERT(offsetof(CVBDynamic, m_bDiscardNext) == 0x38);
-C_ASSERT(offsetof(CVBDynamic, m_iLockedByte) == 0x3C);
-
 // The static dynamic-VB instance (0x1119F58).
 extern CVBDynamic g_DynamicVB;

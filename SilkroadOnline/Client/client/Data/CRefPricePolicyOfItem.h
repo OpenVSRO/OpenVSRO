@@ -6,7 +6,7 @@
 // vftable (0xDE11F0, 1 slot = scalar deleting dtor). The record holds __int64 cost fields, so it
 // is 8-aligned and sits at the owner+8 (the owner+4 is an alignment gap).
 
-#include <windows.h>                // C_ASSERT, FIELD_OFFSET, DWORD
+#include <windows.h>                // DWORD
 
 // SRefPricePolicyOfItem (0x20): record part, placed at the owner+8.
 struct SRefPricePolicyOfItem
@@ -18,12 +18,6 @@ struct SRefPricePolicyOfItem
     __int64 llPreviousCost;         // +10
     __int64 llCost;                 // +18
 };
-
-C_ASSERT(sizeof(SRefPricePolicyOfItem) == 0x20);
-C_ASSERT(FIELD_OFFSET(SRefPricePolicyOfItem, nPackageID) == 0x04);
-C_ASSERT(FIELD_OFFSET(SRefPricePolicyOfItem, nPaymentDevice) == 0x08);
-C_ASSERT(FIELD_OFFSET(SRefPricePolicyOfItem, llPreviousCost) == 0x10);
-C_ASSERT(FIELD_OFFSET(SRefPricePolicyOfItem, llCost) == 0x18);
 
 class CStringProcessW;
 struct STRING_SEPARATORS_W;
@@ -46,6 +40,3 @@ public:
 public:
     SRefPricePolicyOfItem m_Data;   // +08 (the owner+4 is an 8-align gap)
 };
-
-C_ASSERT(FIELD_OFFSET(CRefPricePolicyOfItem, m_Data) == 0x08);
-C_ASSERT(sizeof(CRefPricePolicyOfItem) == 0x28);

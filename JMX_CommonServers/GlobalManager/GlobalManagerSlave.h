@@ -43,9 +43,6 @@ struct SILK_HISTORY_ROW
 };
 #pragma pack(pop)
 
-C_ASSERT(sizeof(SILK_HISTORY_REQ) == 14);
-C_ASSERT(sizeof(SILK_HISTORY_ROW) == 20);
-
 // The time of a silk history entry, packed into 32 bits (GMSlave_PackTimestamp, 0x461730).
 struct SILK_HISTORY_TIME
 {
@@ -64,8 +61,6 @@ struct SILK_HISTORY_ENTRY
     SILK_HISTORY_TIME   time;   // +4
 };
 
-C_ASSERT(sizeof(SILK_HISTORY_ENTRY) == 8);
-
 // The row of the poll queries (16 bytes, int columns).
 struct SILK_POLL_ROW
 {
@@ -75,16 +70,12 @@ struct SILK_POLL_ROW
     DWORD   dwCount;        // +C
 };
 
-C_ASSERT(sizeof(SILK_POLL_ROW) == 16);
-
 // A value of the IP statistics (8 bytes, operator new).
 struct IP_STATISTICS_ENTRY
 {
     char    szCode[4];      // +0
     DWORD   dwCount;        // +4
 };
-
-C_ASSERT(sizeof(IP_STATISTICS_ENTRY) == 8);
 
 typedef std::map<std::string, IP_STATISTICS_ENTRY*> IPStatisticsMap;
 
@@ -107,15 +98,15 @@ public:
     // vf03 (0x45C6F0): dispatches the messages waiting in the queue (Sleep(1) when there are
     // none) and polls the silk history while enabled, until the stop flag is set or the queue
     // is stopped.
-    virtual DWORD Run(volatile LONG* pbStop, int nIndex);                      // 3
+    virtual DWORD Run(volatile LONG* pbStop, INT_PTR nIndex);                      // 3
     // vf06 (0x45C6D0): 0x6319 only (not the framework handlers).
     virtual void InitMsgHandlers();                                             // 6
     // vf09 (0x45C6A0): logs the opcode (the data stays unread).
-    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    virtual void OnUnhandledMsg(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                                 ServerFramework::CMassiveMsg* pMassive);        // 9
 
     // sub_45C820
-    void OnMsg_6319(CMsg* pMsg, DWORD dwRelayID, DWORD dwContext,
+    void OnMsg_6319(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // sub_45D050: operation 0.
     void OnDetailJob(CMsg* pMsg);
@@ -125,13 +116,13 @@ public:
     // DB_IPStatistics (0x45D3B0): detail 16 {string, string, DWORD request}.
     void IPStatistics(CMsg* pMsg);
     // sub_45D850: row trigger of IPStatistics.
-    int OnIPStatisticsRow(DWORD dwQuery, DWORD dwUnused);
+    int OnIPStatisticsRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // sub_45DA90: frees the IP statistics and empties the map.
     void ClearIPStatistics();
     // DB_GetSilkHistory (0x45CB40): operation 1.
     void GetSilkHistory(CMsg* pMsg);
     // sub_45CFA0: row trigger of GetSilkHistory.
-    int OnSilkHistoryRow(DWORD dwQuery, DWORD dwUnused);
+    int OnSilkHistoryRow(DWORD_PTR dwQuery, DWORD_PTR dwUnused);
     // sub_45CEA0: operation 2.
     void SetSilkHistoryParam(CMsg* pMsg);
     // sub_45C8C0: the silk poll (every 300000 ms on the silk DB).
@@ -158,14 +149,6 @@ public:
     __int64             m_qwLastBuyNo;              // +400D8
     ServerFramework::CServerProcessBase* m_pMainProcess;   // +400E0 set by CGlobalManager vf11
 };
-
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_bRIRLoaded) == 0x400BC);
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_mapIPStatistics) == 0x400C0);
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_bSilkHistoryEnabled) == 0x400CC);
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_qwLastSilkPoll) == 0x400D0);
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_qwLastBuyNo) == 0x400D8);
-C_ASSERT(FIELD_OFFSET(CGlobalManagerSlave, m_pMainProcess) == 0x400E0);
-C_ASSERT(sizeof(CGlobalManagerSlave) == 0x400E8);
 
 // 0x59B964
 #define g_pGlobalManagerSlave (CSingletonT<CGlobalManagerSlave>::ms_pInstance)

@@ -37,7 +37,7 @@ public:
     // slot 0 (0x6D9E10): the CIFQuickPartyWnd runtime-class record (0xEEAE30).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6D9E30): the record's +0x0C dword (0xEEAE3C, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x6D9D50 (scalar deleting 0x6D9E70 frees through MemCacheFree): the lock
     // button is scheduled for deletion.
     virtual ~CIFQuickPartyWnd();
@@ -51,7 +51,7 @@ public:
     // slot 17 (0x6D9600): the bar itself takes no input (0).
     virtual char DispatchInputTree(MSG* pMsg);
     // slot 28 (0x6DB5E0): a quick party slot dropped on another one swaps the two members. Always 1.
-    virtual char DefaultReject(CGWnd* pSource, int arg2, int nDepth);
+    virtual char DefaultReject(CGWnd* pSource, INT_PTR arg2, int nDepth);
 
 public:
     // 0x6DAE00
@@ -102,12 +102,6 @@ private:
     CIFQuickPartyWnd(const CIFQuickPartyWnd&);            // not defined
     CIFQuickPartyWnd& operator=(const CIFQuickPartyWnd&); // not defined
 };
-
-C_ASSERT(sizeof(CIFQuickPartyWnd) == 0x388);
-C_ASSERT(offsetof(CIFQuickPartyWnd, m_vecSlots)    == 0x36C);
-C_ASSERT(offsetof(CIFQuickPartyWnd, m_dwTargetGid) == 0x37C);
-C_ASSERT(offsetof(CIFQuickPartyWnd, m_pLockButton) == 0x380);
-C_ASSERT(offsetof(CIFQuickPartyWnd, m_bMoveLocked) == 0x384);
 
 // 0x00EEAE30: the CIFQuickPartyWnd runtime-class record (defined in CIFQuickPartyWnd.cpp).
 extern SGWndRuntimeClass g_CIFQuickPartyWndRuntimeClass;

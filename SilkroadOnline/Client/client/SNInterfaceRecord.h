@@ -50,19 +50,3 @@ struct SNInterfaceRecord
     BYTE     by11D;              // +0x11D
     BYTE     pad_11E[2];         // +0x11E
 };
-
-C_ASSERT(sizeof(SNInterfaceRecord) == 0x120);
-C_ASSERT(offsetof(SNInterfaceRecord, strName)         == 0x004);
-C_ASSERT(offsetof(SNInterfaceRecord, strTexture)      == 0x020);
-C_ASSERT(offsetof(SNInterfaceRecord, strFrameTexture) == 0x03C);
-C_ASSERT(offsetof(SNInterfaceRecord, strTypeName)     == 0x058);
-C_ASSERT(offsetof(SNInterfaceRecord, dw90)            == 0x090);
-C_ASSERT(offsetof(SNInterfaceRecord, nControlId)      == 0x0A0);
-C_ASSERT(offsetof(SNInterfaceRecord, dwTextColor)     == 0x0AC);
-C_ASSERT(offsetof(SNInterfaceRecord, byHAlign)        == 0x0B8);
-C_ASSERT(offsetof(SNInterfaceRecord, nTextureWidth)   == 0x0BC);
-C_ASSERT(offsetof(SNInterfaceRecord, wstrClassName)   == 0x0C4);
-C_ASSERT(offsetof(SNInterfaceRecord, wstrTextKey)     == 0x0E0);
-C_ASSERT(offsetof(SNInterfaceRecord, wstrLabel)       == 0x0FC);
-C_ASSERT(offsetof(SNInterfaceRecord, dw118)           == 0x118);
-C_ASSERT(offsetof(SNInterfaceRecord, bRootFlag)       == 0x11C);

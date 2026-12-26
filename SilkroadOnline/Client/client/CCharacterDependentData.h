@@ -310,25 +310,6 @@ public:
 };
 
 
-C_ASSERT(sizeof(CCharacterDependentData) == 0x33C);
-C_ASSERT(offsetof(CCharacterDependentData, m_party)                   == 0x020);
-C_ASSERT(offsetof(CCharacterDependentData, m_partyReg)                == 0x080);
-C_ASSERT(offsetof(CCharacterDependentData, m_mentorReg)               == 0x0DC);
-C_ASSERT(offsetof(CCharacterDependentData, m_guild)                   == 0x148);
-C_ASSERT(offsetof(CCharacterDependentData, m_derivedStats)            == 0x200);
-C_ASSERT(offsetof(CCharacterDependentData, m_strLocalName)            == 0x224);
-C_ASSERT(offsetof(CCharacterDependentData, m_dwAllianceMasterGuildId) == 0x240);
-C_ASSERT(offsetof(CCharacterDependentData, m_mapFriends)              == 0x24C);
-C_ASSERT(offsetof(CCharacterDependentData, m_bStoredEntriesLoaded)    == 0x258);
-C_ASSERT(offsetof(CCharacterDependentData, m_listStoredEntries)       == 0x25C);
-C_ASSERT(offsetof(CCharacterDependentData, m_camp)                    == 0x268);
-C_ASSERT(offsetof(CCharacterDependentData, m_listInvitations)         == 0x2E4);
-C_ASSERT(offsetof(CCharacterDependentData, m_mapCampValues)           == 0x2F4);
-C_ASSERT(offsetof(CCharacterDependentData, m_setSiegeGuilds)          == 0x304);
-C_ASSERT(offsetof(CCharacterDependentData, m_mapGuildPositions)       == 0x314);
-C_ASSERT(offsetof(CCharacterDependentData, m_vecRankedPositions)      == 0x320);
-C_ASSERT(offsetof(CCharacterDependentData, m_mapReferenceFlags)       == 0x330);
-
 extern CCharacterDependentData g_charDependentData;   // 0x00EEEBD8
 
 // 0x00EEDC04: the ids of the guilds at war with the local guild (ReadHostileGuilds inserts the local

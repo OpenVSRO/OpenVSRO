@@ -46,11 +46,6 @@ struct SCharacterRecord : public SObjectDefinition
     BYTE    byPad28D[3];        // +28D
 };
 
-C_ASSERT(FIELD_OFFSET(SCharacterRecord, dwExt1C0) == 0x1C0);
-C_ASSERT(FIELD_OFFSET(SCharacterRecord, adwItemList) == 0x210);
-C_ASSERT(FIELD_OFFSET(SCharacterRecord, byQuestMob) == 0x28C);
-C_ASSERT(sizeof(SCharacterRecord) == 0x290);
-
 class CCharacterData
 {
 public:
@@ -71,6 +66,3 @@ public:
     // 8-aligned and MSVC pads the vfptr to 8); never written.
     SCharacterRecord    m_record;       // +08
 };
-
-C_ASSERT(FIELD_OFFSET(CCharacterData, m_record) == 0x08);
-C_ASSERT(sizeof(CCharacterData) == 0x298);

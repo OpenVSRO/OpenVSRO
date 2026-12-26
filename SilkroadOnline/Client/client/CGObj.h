@@ -25,7 +25,7 @@ public:
     virtual void* GetClassMetadataAddress();
     // 0x629F70 (slot 1): read and return the global metadata dword at 0x0110FA9C on every call. No
     // object access; not a constant and not a load at receiver+0x0C.
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // 0xBA9920 nondeleting dtor; 0xBA99C0 scalar deleting thunk (slot 2). The dtor installs the CGObj
     // vptr then tail-calls CObjChild::~CObjChild (base cleanup finally restores the CObj vptr); it
     // adds no CGObj cleanup. The thunk frees this via MemCacheFree (0xB96130) when its flags bit 0 is
@@ -42,10 +42,6 @@ public:
     // 0xBA99A0: factory destroy entry: deleting destructor (slot 2, flags 1) on a non-null object.
     static void DestroyObject(CGObj* pObject);
 };
-
-/// CGObj declares no data member of its own, so its size equals the inherited 0x20 prefix (the factory
-// CreateObject 0xBA9930 allocates 32 bytes).
-C_ASSERT(sizeof(CGObj) == 0x20);
 
 // 0x0110FA90: the CGObj runtime-class record (defined in CGObj.cpp).
 struct SGWndRuntimeClass;

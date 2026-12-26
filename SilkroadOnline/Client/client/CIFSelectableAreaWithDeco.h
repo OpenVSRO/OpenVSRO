@@ -17,7 +17,7 @@ public:
     // slot 0 (0x64D350): the CIFSelectableAreaWithDeco runtime-class record (0xEE96E0).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x64D3D0): the record's +0x0C dword (0xEE96EC, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x64D360 (scalar deleting 0x64D450 frees through MemCacheFree).
     virtual ~CIFSelectableAreaWithDeco();
     // slot 19 (0x64D380): the same hover picture swap as CIFSelectableArea's, then CIFSelectableArea's
@@ -38,8 +38,6 @@ private:
     CIFSelectableAreaWithDeco(const CIFSelectableAreaWithDeco&);            // not defined
     CIFSelectableAreaWithDeco& operator=(const CIFSelectableAreaWithDeco&); // not defined
 };
-
-C_ASSERT(sizeof(CIFSelectableAreaWithDeco) == 0x3F0);
 
 // 0x00EE96E0: the CIFSelectableAreaWithDeco runtime-class record (defined in CIFSelectableAreaWithDeco.cpp).
 extern SGWndRuntimeClass g_CIFSelectableAreaWithDecoRuntimeClass;

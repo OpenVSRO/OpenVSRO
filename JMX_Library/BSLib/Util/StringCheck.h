@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-#include <hash_map>
+#include "BSLib/StdextHash.h"
 #include <list>
 #include <string>
 
@@ -68,8 +68,6 @@ struct STRING_SEPARATORS
     BYTE    byInclude[100]; // +65 nonzero: the separator ends the token and belongs to it
     int     nCount;         // +CC
 };
-
-C_ASSERT(sizeof(STRING_SEPARATORS) == 0xD0);
 
 // A line of text with a read position (vftable 0x79ad94).
 class CStringProcess
@@ -175,8 +173,6 @@ public:
     bool    m_bPositive;    // +10 sign of the last ReadInt
 };
 
-C_ASSERT(sizeof(CStringProcess) == 0x14);
-
 // Splits a text buffer into lines in place (no vftable; the name is not known).
 class CStringLineReader
 {
@@ -213,10 +209,6 @@ public:
     BOOL            m_bSingleBreaks;    // +34 a lone CR or LF ends a line, CRLF / LFCR is a tab
     BOOL            m_bSkipBlanks;      // +38 NextNonEmptyLine ignores leading blanks
 };
-
-C_ASSERT(FIELD_OFFSET(CStringLineReader, m_Line) == 0x14);
-C_ASSERT(FIELD_OFFSET(CStringLineReader, m_bEnd) == 0x28);
-C_ASSERT(sizeof(CStringLineReader) == 0x3C);
 
 // Lower-cases A..Z of a multibyte string into *pstrOut, double-byte characters as they are.
 void String_ToLowerMbcs(const char* psz, std::string* pstrOut);                // 0x6df010
@@ -326,9 +318,3 @@ public:
     StringCheckList                     m_listForbiddenPart[4];     // +2018
     StringCheckWordMap                  m_mapForbiddenWord[4];      // +2048
 };
-
-C_ASSERT(sizeof(CStringCheck::CWordList) == 0x10);
-C_ASSERT(FIELD_OFFSET(CStringCheck, m_byCharTable) == 0x18);
-C_ASSERT(FIELD_OFFSET(CStringCheck, m_listForbiddenPart) == 0x2018);
-C_ASSERT(FIELD_OFFSET(CStringCheck, m_mapForbiddenWord) == 0x2048);
-C_ASSERT(sizeof(CStringCheck) == 0x20E8);

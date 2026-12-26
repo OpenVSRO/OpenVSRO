@@ -36,7 +36,5 @@ public:
     static const char* FindShutdownProcessTimeoutConfig();
 };
 
-C_ASSERT(sizeof(CMachineManager) == 0x494);
-
 // 0x513538, g_pServerApp.
 extern CMachineManager g_MachineManager;

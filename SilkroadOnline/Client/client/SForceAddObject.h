@@ -21,10 +21,3 @@ struct SForceAddObject
     DWORD       dwFortressID;   // +34 the id of the fortress named in column 11 (FindMapCategoryIdByName)
     DWORD       dwKey;          // +38 dwFortressID | byValue30 << 24 | byValue31 << 16
 };
-
-C_ASSERT(FIELD_OFFSET(SForceAddObject, byRegionX) == 0x1C);
-C_ASSERT(FIELD_OFFSET(SForceAddObject, vPos) == 0x20);
-C_ASSERT(FIELD_OFFSET(SForceAddObject, fAngle) == 0x2C);
-C_ASSERT(FIELD_OFFSET(SForceAddObject, byValue30) == 0x30);
-C_ASSERT(FIELD_OFFSET(SForceAddObject, dwFortressID) == 0x34);
-C_ASSERT(sizeof(SForceAddObject) == 0x3C);

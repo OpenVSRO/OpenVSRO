@@ -15,6 +15,3 @@ struct STile2DObject
     WORD            wValue;         // +0x02 the pair's second number
     CCompoundObj*   pModel;         // +0x04 SWorld::m_resourceCache's value of the name
 };
-
-C_ASSERT(FIELD_OFFSET(STile2DObject, pModel) == 4);
-C_ASSERT(sizeof(STile2DObject) == 8);

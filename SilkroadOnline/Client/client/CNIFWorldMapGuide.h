@@ -43,7 +43,7 @@ public:
     // slot 0 (0x629390): the CNIFWorldMapGuide runtime-class record (0xEE935C).
     virtual void* GetClassMetadataAddress();
     // slot 1 (0x6293B0): the record's +0x0C dword (0xEE9368, its base-class link).
-    virtual int GetClassMetadataValue();
+    virtual INT_PTR GetClassMetadataValue();
     // slot 2: real destructor 0x629230 (scalar deleting 0x629510 frees through MemCacheFree).
     virtual ~CNIFWorldMapGuide();
     // slot 3 (0x625CD0): the message map 0xD99DDC.
@@ -138,18 +138,6 @@ private:
     CNIFWorldMapGuide(const CNIFWorldMapGuide&);            // not defined
     CNIFWorldMapGuide& operator=(const CNIFWorldMapGuide&); // not defined
 };
-
-C_ASSERT(sizeof(CNIFWorldMapGuide) == 0xC08);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_pCurrentMainSlot)  == 0x78C);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_listEntries)       == 0x794);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapEntriesById)    == 0x7A0);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_listExpanded)      == 0x7AC);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapHunting)        == 0x7B8);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_mapLocations)      == 0x7C4);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_pExpandedSlot)     == 0x7D0);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_apCategoryButtons) == 0x7D8);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_rcSlot)            == 0x7E4);
-C_ASSERT(offsetof(CNIFWorldMapGuide, m_nSelectedCategory) == 0x7F4);
 
 // 0x00EE935C: the CNIFWorldMapGuide runtime-class record (defined in CNIFWorldMapGuide.cpp).
 extern SGWndRuntimeClass g_CNIFWorldMapGuideRuntimeClass;

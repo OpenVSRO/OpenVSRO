@@ -334,52 +334,5 @@ public:
     LList<CPMLLayer*>::Type               m_separateChildList;
 };
 
-C_ASSERT(sizeof(CPMLLayer::SPMLResource) == 8);
-C_ASSERT(sizeof(CPMLLayer::_PMLResText) == 0x0C);
-C_ASSERT(offsetof(CPMLLayer::_PMLResImage, pImage) == 0x0C);
-C_ASSERT(sizeof(CPMLLayer::_PMLResImage) == 0x10);
-C_ASSERT(sizeof(CPMLLayer::_PMLResLayer) == 0x0C);
-C_ASSERT(sizeof(CPMLLayer::_PMLResTable) == 0x0C);
-C_ASSERT(offsetof(CPMLLayer::_PMLResList, alignment) == 0x0C);
-C_ASSERT(offsetof(CPMLLayer::_PMLResList, resources) == 0x10);
-C_ASSERT(sizeof(CPMLLayer::_PMLResList) == 0x20);
-C_ASSERT(sizeof(CPMLLayer::__PML_TABLE::__CELL) == 0x14);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE::__CELL, pContent) == 0x10);
-C_ASSERT(sizeof(CPMLLayer::__PML_TABLE::__CELL_LIST) == 0x10);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE::__CELL_LIST, cells) == 0x04);
-C_ASSERT(sizeof(CPMLLayer::__PML_TABLE) == 0x20);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE, byCellPadding) == 0x0C);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE, dwBorderColor) == 0x10);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE, rows) == 0x14);
-C_ASSERT(sizeof(CPMLLayer::__PML_TABLE_DATA::__TD) == 0x18);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE_DATA::__TD, nColSpan) == 0x14);
-C_ASSERT(sizeof(CPMLLayer::__PML_TABLE_DATA::__TR) == 0x18);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE_DATA::__TR, byAlign) == 0x10);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE_DATA::__TR, dwBackColor) == 0x14);
-C_ASSERT(sizeof(CPMLLayer::__PML_TABLE_DATA) == 0x28);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE_DATA, byAlign) == 0x20);
-C_ASSERT(offsetof(CPMLLayer::__PML_TABLE_DATA, dwBackColor) == 0x24);
-
-C_ASSERT(offsetof(CPMLLayer, m_pOwner)            == 0x04);
-C_ASSERT(offsetof(CPMLLayer, m_dwStartTagId)      == 0x08);
-C_ASSERT(offsetof(CPMLLayer, m_layoutMode)        == 0x0C);
-C_ASSERT(offsetof(CPMLLayer, m_childFlowFlag)     == 0x0D);
-C_ASSERT(offsetof(CPMLLayer, m_originX)           == 0x10);
-C_ASSERT(offsetof(CPMLLayer, m_originY)           == 0x14);
-C_ASSERT(offsetof(CPMLLayer, m_widthLimit)        == 0x18);
-C_ASSERT(offsetof(CPMLLayer, m_finalHeight)       == 0x1C);
-C_ASSERT(offsetof(CPMLLayer, m_measuredWidth)     == 0x20);
-C_ASSERT(offsetof(CPMLLayer, m_measuredHeight)    == 0x24);
-C_ASSERT(offsetof(CPMLLayer, m_pDocument)         == 0x28);
-C_ASSERT(offsetof(CPMLLayer, m_fontStyles)        == 0x2C);
-C_ASSERT(offsetof(CPMLLayer, m_spacingStyles)     == 0x38);
-C_ASSERT(offsetof(CPMLLayer, m_buildingTable)     == 0x44);
-C_ASSERT(offsetof(CPMLLayer, m_pTableData)        == 0x48);
-C_ASSERT(offsetof(CPMLLayer, m_resourceLookup)    == 0x4C);
-C_ASSERT(offsetof(CPMLLayer, m_lineResourceList)  == 0x58);
-C_ASSERT(offsetof(CPMLLayer, m_keyedChildLayers)  == 0x64);
-C_ASSERT(offsetof(CPMLLayer, m_separateChildList) == 0x70);
-C_ASSERT(sizeof(CPMLLayer) == 0x7C);   // also the object size of its pool (0xEEEFB8)
-
 // 0x00EEEFB8 (static ctor 0xD75E00): the layer pool, "PML006" (defined in CPMLLayer.cpp).
 extern CMemPool<0x504D4C3030360000ui64, CPMLLayer, 100, 1> g_pmlLayerPool;

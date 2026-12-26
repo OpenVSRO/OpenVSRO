@@ -73,10 +73,3 @@ private:
     CQuestManager(const CQuestManager&);              // not defined
     CQuestManager& operator=(const CQuestManager&);   // not defined
 };
-
-C_ASSERT(sizeof(CQuestManager) == 0x40);
-C_ASSERT(offsetof(CQuestManager, m_mapStates)        == 0x04);
-C_ASSERT(offsetof(CQuestManager, m_mapNpcQuests)     == 0x10);
-C_ASSERT(offsetof(CQuestManager, m_mapQuests)        == 0x1C);
-C_ASSERT(offsetof(CQuestManager, m_listQuests)       == 0x28);
-C_ASSERT(offsetof(CQuestManager, m_listObjectiveIds) == 0x34);

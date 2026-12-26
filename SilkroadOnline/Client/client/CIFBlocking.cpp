@@ -19,7 +19,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szLayout    = "resinfo\\ifblocking.txt";
+    const char* const s_szCIFBlockingLayout    = "resinfo\\ifblocking.txt";
     const char* const s_szTabOff    = "interface\\guild\\gil_subj_tab_off.ddj";
     const char* const s_szTabOn     = "interface\\guild\\gil_subj_tab_on.ddj";
 
@@ -75,9 +75,9 @@ void* CIFBlocking::GetClassMetadataAddress()
 }
 
 // slot 1 (0x71CB30): the dword at record+0x0C.
-int CIFBlocking::GetClassMetadataValue()
+INT_PTR CIFBlocking::GetClassMetadataValue()
 {
-    return (int)g_CIFBlockingRuntimeClass.pParent;
+    return (INT_PTR)g_CIFBlockingRuntimeClass.pParent;
 }
 
 // slot 3 (0x71C9A0)
@@ -125,7 +125,7 @@ void CIFBlocking::OnTabClicked()
 char CIFBlocking::OnCreate(int nParam)
 {
     CIFFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFBlockingLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_pWhisperPage = m_resource.FindValueByKey(CONTROL_WHISPER_PAGE, true);
     m_pChatPage    = m_resource.FindValueByKey(CONTROL_CHAT_PAGE, true);

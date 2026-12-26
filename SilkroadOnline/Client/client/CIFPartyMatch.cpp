@@ -56,7 +56,7 @@ BYTE CIFPartyMatch::s_bDeleteForReRegister = 0;
 
 namespace
 {
-    const char* const s_szLayout      = "resinfo\\ifpartymatch.txt";
+    const char* const s_szCIFPartyMatchLayout      = "resinfo\\ifpartymatch.txt";
     const int   MESSAGE_TYPE_NOTICE   = 4;          // CGInterface::ShowSystemMessageByType
     const int   DEFAULT_MIN_LEVEL     = 1;
     const int   DEFAULT_MAX_LEVEL     = 110;
@@ -72,11 +72,6 @@ namespace
     const int   MSG_TYPE_DELETE       = 1;          // the "type" param of the delete confirmation
     const int   RESULT_OK             = 1;
     const BYTE  MODE_EXP_SHARED       = 0x01;       // SPartyRegEntry::byPartyMode
-
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
 
     CPartyRegDataMgr& PartyReg()
     {
@@ -209,9 +204,9 @@ void* CIFPartyMatch::GetClassMetadataAddress()
 }
 
 // slot 1 (0x737760): the dword at record+0x0C (0xEEB8D8).
-int CIFPartyMatch::GetClassMetadataValue()
+INT_PTR CIFPartyMatch::GetClassMetadataValue()
 {
-    return (int)g_CIFPartyMatchRuntimeClass.pParent;
+    return (INT_PTR)g_CIFPartyMatchRuntimeClass.pParent;
 }
 
 // slot 3 (0x7325A0)
@@ -223,7 +218,7 @@ void* CIFPartyMatch::GetSharedDispatchMetadata()
 // slot 4 (0x7325B0)
 int CIFPartyMatch::ReturnMinusOneForArgument(void* pId)
 {
-    const int nId = (int)pId;
+    const int nId = (int)(INT_PTR)pId;
     if ( nId >= CONTROL_ROW && nId <= CONTROL_ROW_LAST )
         return CONTROL_ROW;
     if ( nId >= CONTROL_HEADER && nId <= CONTROL_HEADER_LAST )
@@ -250,7 +245,7 @@ void CIFPartyMatch::OnTimer(DWORD dwTimerId)
 char CIFPartyMatch::OnCreate(int nParam)
 {
     CIFMainFrame::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFPartyMatchLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     m_resource.CreateControlsFromLayout(LString("SearchInfo"), this);
     m_resource.CreateControlsFromLayout(LString("SlotListButton"), this);
@@ -346,7 +341,7 @@ int CIFPartyMatch::OnMessageBoxResult(int nBoxId, int nResult)
 {
     CIFMessageBox* pBox = static_cast<CIFMessageBox*>(g_pCGInterface->GetSimpleMsgBox(nBoxId));
     if ( pBox->GetParam("type") == MSG_TYPE_DELETE && nResult == RESULT_OK )
-        g_InterfaceNetSender.SendPartyMatchDelete(pBox->GetParam("reg_id"));
+        g_InterfaceNetSender.SendPartyMatchDelete((DWORD)pBox->GetParam("reg_id"));
     g_pCGInterface->CloseSimpleMsgBox(nBoxId);
     return 1;
 }
@@ -485,7 +480,7 @@ void CIFPartyMatch::ShowJoinProgress(char bShow, LWString strRequester, LWString
         {
             m_resource.CreateControlsFromLayout(LString("JoinProgress"), this);
             pProgress = m_resource.FindValueByKey(CONTROL_JOIN_PROGRESS, true);
-            g_pCGInterface->CenterWndOnScreen(pProgress, (int)this);
+            g_pCGInterface->CenterWndOnScreen(pProgress, (INT_PTR)this);
             static_cast<CIFPartyJoinProgress*>(pProgress)->SetJoinState(CIFPartyJoinProgress::STATE_PARTY_MATCH,
                                                                         &strRequester, &strMaster);
             pProgress->AddToTopLevelList();
@@ -522,7 +517,7 @@ void CIFPartyMatch::ShowRegistrationDialog(char bShow, char bEdit)
             m_resource.CreateControlsFromLayout(LString("PartyRegister"), this);
             pRegister = m_resource.FindValueByKey(CONTROL_REGISTER_WND, true);
             static_cast<CIFPartyMatchRegister*>(pRegister)->m_bEditMode = bEdit;
-            g_pCGInterface->CenterWndOnScreen(pRegister, (int)this);
+            g_pCGInterface->CenterWndOnScreen(pRegister, (INT_PTR)this);
             pRegister->AddToTopLevelList();
         }
         bEnable = false;
@@ -549,7 +544,7 @@ void CIFPartyMatch::ShowAutoMatchDialog(char bShow)
         {
             m_resource.CreateControlsFromLayout(LString("AutoMatch"), this);
             pAutoMatch = m_resource.FindValueByKey(CONTROL_AUTO_MATCH_WND, true);
-            g_pCGInterface->CenterWndOnScreen(pAutoMatch, (int)this);
+            g_pCGInterface->CenterWndOnScreen(pAutoMatch, (INT_PTR)this);
             pAutoMatch->AddToTopLevelList();
         }
         EnableButton(m_resource.FindValueByKey(CONTROL_REGISTER, true), false);

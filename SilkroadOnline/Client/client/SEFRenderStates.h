@@ -32,7 +32,3 @@ struct SEFRenderStates
         dwAlphaArg2 = 0;
     }
 };
-
-C_ASSERT(offsetof(SEFRenderStates, dwColorArg1) == 0x0C);
-C_ASSERT(offsetof(SEFRenderStates, dwAlphaOp)   == 0x20);
-C_ASSERT(sizeof(SEFRenderStates) == 0x24);

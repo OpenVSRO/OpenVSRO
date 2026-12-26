@@ -113,7 +113,7 @@ WORD CollectRondo(CGObjPC* pPC, const char* pszCodeName)
         {
             PC_MAKESTUFF_ENTRY entry;
             entry.dwSlot = nSlot;
-            entry.dw4 = (DWORD)pItem;
+            entry.dw4 = (DWORD_PTR)pItem;
             entry.dw8 = pItem->GetStockCount();
             GetRondoStacks(pPC).push_back(entry);
         }
@@ -160,7 +160,7 @@ BOOL DeleteRondo(CGObjPC* pPC, DWORD dwNeeded)
             continue;
         if (dwNeeded < dwCount)
         {
-            pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwNeeded, (DWORD)&dwResult, 4, 0);
+            pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwNeeded, (DWORD_PTR)&dwResult, 4, 0);
             if ((WORD)dwResult == 1)
             {
                 it->dw8 -= dwNeeded;
@@ -169,7 +169,7 @@ BOOL DeleteRondo(CGObjPC* pPC, DWORD dwNeeded)
             BSAssertFail();
             return FALSE;
         }
-        pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwCount, (DWORD)&dwResult, 4, 0);
+        pPC->DelItem_EXT(0, (BYTE)it->dwSlot, dwCount, (DWORD_PTR)&dwResult, 4, 0);
         if ((WORD)dwResult != 1)
         {
             BSAssertFail();
@@ -195,22 +195,6 @@ static const char* const s_apszElementPart[] =
 
 // ---------------------------------------------------------------------------------------------
 // CMakeStuff_ResolveEquip
-
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, nMatA) == 0x20);
-
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, astrMatA) == 0x28);
-
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, abyMatA) == 0x60);
-
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, astrMatB) == 0x64);
-
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, abyMatB) == 0x9C);
-
-C_ASSERT(FIELD_OFFSET(ALCHEMY_RESOLVE_RESULT, strGradeItem) == 0xA0);
-
-C_ASSERT(sizeof(ALCHEMY_RESOLVE_RESULT) == 0xBC);
-
-C_ASSERT(sizeof(CMakeStuff_ResolveEquip) == 0x74);
 
 ALCHEMY_RESOLVE_RESULT::ALCHEMY_RESOLVE_RESULT()
 {
@@ -245,7 +229,7 @@ WORD CMakeStuff_ResolveEquip::AddItem(CGItem* pItem, BYTE bySlot)
     if (m_aEntry[0].dw4)
         return MAKESTUFF_ERR_ITEM_SET;
     m_aEntry[0].dwSlot = bySlot;
-    m_aEntry[0].dw4 = (DWORD)pItem;
+    m_aEntry[0].dw4 = (DWORD_PTR)pItem;
     m_aEntry[0].dw8 = 1;
     return 1;
 }
@@ -395,7 +379,7 @@ BOOL CMakeStuff_ResolveEquip::HasRoomForResult(ALCHEMY_RESOLVE_RESULT* pResult)
     if (pResult->strGradeItem.size() && !AddGradeItem(&byCount, 1, pResult->strGradeItem, 1))
         return FALSE;
     DWORD dwOut;
-    return m_pPC->FindEmptySlotNum(0, (DWORD)&dwOut) >= byCount;
+    return m_pPC->FindEmptySlotNum(0, (DWORD_PTR)&dwOut) >= byCount;
 }
 
 // The tables are indexed by the degree from 1 (the original's stack puts the magic parameter
@@ -544,7 +528,7 @@ BOOL CMakeStuff_ResolveEquip::ConsumeRondo(DWORD dwNeeded)
     DWORD dwResult = 0;
     if (m_aEntry[0].dw4)
     {
-        m_pPC->DelItem_EXT(0, (BYTE)m_aEntry[0].dwSlot, 1, (DWORD)&dwResult, 4, 0);
+        m_pPC->DelItem_EXT(0, (BYTE)m_aEntry[0].dwSlot, 1, (DWORD_PTR)&dwResult, 4, 0);
         if ((WORD)dwResult == 1)
             return TRUE;
     }

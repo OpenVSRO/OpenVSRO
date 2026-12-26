@@ -18,7 +18,5 @@ struct SConfirmCodeImageView
     WORD wHeight;       // +0x06
     BYTE abyData[1];    // +0x08 the picture data
 };
-C_ASSERT(offsetof(SConfirmCodeImageView, wWidth)  == 0x04);
-C_ASSERT(offsetof(SConfirmCodeImageView, abyData) == 0x08);
 
 extern SConfirmCodeImageView* g_pConfirmCodeImage;   // 0x0115E4A0

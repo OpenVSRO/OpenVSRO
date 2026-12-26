@@ -34,7 +34,7 @@ END_MSGMAP()
 
 namespace
 {
-    const char* const s_szSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFRenderStatic.cpp";
+    const char* const s_szCIFRenderStaticSourceFile = "D:\\vss-od\\Silkroad\\Client\\client\\IFRenderStatic.cpp";
     const float TWO_PI           = 6.283185482025146f;
     const float PI               = 3.141592741012573f;
     const float WHEEL_STEP       = 2.0f;
@@ -180,9 +180,9 @@ void* CIFRenderStatic::GetClassMetadataAddress()
 }
 
 // slot 1 (0x55F870): the dword at record+0x0C (0xEE7A84).
-int CIFRenderStatic::GetClassMetadataValue()
+INT_PTR CIFRenderStatic::GetClassMetadataValue()
 {
-    return (int)g_CIFRenderStaticRuntimeClass.pParent;
+    return (INT_PTR)g_CIFRenderStaticRuntimeClass.pParent;
 }
 
 // slot 3 (0x55E5A0)
@@ -497,7 +497,7 @@ int CIFRenderStatic::AddModelByObjectId(DWORD dwRefObjId)
         pClass = &g_CICUserRuntimeClass;
     else if ( type.IsCos() )
         pClass = &g_CICCosRuntimeClass;
-    else if ( !BSAssertDialog(758, s_szSourceFile, "false") )
+    else if ( !BSAssertDialog(758, s_szCIFRenderStaticSourceFile, "false") )
         __debugbreak();   // the original goes on with an unset class
 
     SCharacterRecord* pRecord = g_GlobalDataManager.GetCharacterData(dwRefObjId);

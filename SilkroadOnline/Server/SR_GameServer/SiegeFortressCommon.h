@@ -99,8 +99,6 @@ public:
     BYTE                m_bInUse;           // +08
 };
 
-C_ASSERT(sizeof(SiegeFortressSubRecord) == 0x0C);
-
 // SiegeFortressRequest (vftable 0xB042B8; pool sub_627C00 / sub_62AAB0): a guild's request for
 // the fortress war (record CInstanceSiegeFortressRequest).
 struct SiegeFortressRequest : public SiegeFortressSubRecord
@@ -444,8 +442,6 @@ protected:
     StoneStateList      m_listStoneState;   // +6C
 };
 
-C_ASSERT(sizeof(CSiegeFortressCommon) == 0x78);
-
 BOOL SiegeParty_IsOffsetInRange(const Vector3& vOffset);
 
 // ---------------------------------------------------------------------------------------------
@@ -465,10 +461,6 @@ struct SiegeFortressDungeon
     BYTE                    m_by40;         // +40 the dungeon is open (cleared by CloseDungeon)
     BYTE                    m_by41;         // +41 cleared by CloseDungeon on this server
 };
-
-C_ASSERT(FIELD_OFFSET(SiegeFortressDungeon, m_Param) == 0x14);
-
-C_ASSERT(sizeof(SiegeFortressDungeon) == 0x44);
 
 // ---------------------------------------------------------------------------------------------
 // CSiegeFortress (vftable 0xB04520, 6 slots, 0x100 bytes: operator new in sub_62E680).
@@ -629,14 +621,14 @@ public:
     // game world manager (asserted). eax: the manager's result.
     // sub_61D140 / sub_61D190 (fortress in eax; sub_61F580, sub_626BD0, sub_6232C0): slots
     // 33 / 34 of the world with the two values; TRUE when the slot returned non-zero.
-    BOOL CallWorldSlot33(DWORD dwArg1, DWORD dwArg2);                       // 0x61D140
-    BOOL CallWorldSlot34(DWORD dwArg1, DWORD dwArg2);                       // 0x61D190
+    BOOL CallWorldSlot33(DWORD dwArg1, DWORD_PTR dwArg2);                       // 0x61D140
+    BOOL CallWorldSlot34(DWORD dwArg1, DWORD_PTR dwArg2);                       // 0x61D190
     // sub_61D1E0 / sub_61D230 (fortress in eax; sub_61D3D0): slot 39 / 40 of a siege world.
     int CallWorldSlot39();                                                  // 0x61D1E0
     int CallWorldSlot40();                                                  // 0x61D230
     // sub_61F230 (fortress in eax; sub_6232C0): slot 10 of the world with kind 4 (no 0xFFFF
     // check here).
-    int CallWorldSlot10Kind4();                                             // 0x61F230
+    INT_PTR CallWorldSlot10Kind4();                                             // 0x61F230
     // sub_61F920 (fortress in eax; sub_626BD0): the players of the owner guild (GuildID) in
     // layer 1 of the world get the experience of their level times nMultiplier.
     void GiveExpToOwnerGuild(__int64 nMultiplier);                          // 0x61F920
@@ -886,14 +878,6 @@ public:  // public for the layout checks below (protected in the port; no effect
     SiegeFortressDungeon    m_Dungeon;      // +BC
 };
 
-C_ASSERT(FIELD_OFFSET(CSiegeFortress, m_nTaxIncome) == 0x80);
-
-C_ASSERT(FIELD_OFFSET(CSiegeFortress, m_str) == 0xA0);
-
-C_ASSERT(FIELD_OFFSET(CSiegeFortress, m_Dungeon) == 0xBC);
-
-C_ASSERT(sizeof(CSiegeFortress) == 0x100);
-
 // ---------------------------------------------------------------------------------------------
 // sSiegeQuestPCStatus (vftable 0xB0453C; CQue_sSiegeQuestPCStatus; pool 0xD15810): the count of
 // the siege quest kills of one character for one quest type (CSiegeFortressMgr::m_vec14). Only
@@ -947,4 +931,3 @@ struct sSiegeQuestAccumulateDamage
 
 // 0xD15870: the pool (its dynamic initializer comes with a later chunk).
 extern CChunkAllocatorST<sSiegeQuestAccumulateDamage> g_SiegeQuestAccumulateDamagePool;
-

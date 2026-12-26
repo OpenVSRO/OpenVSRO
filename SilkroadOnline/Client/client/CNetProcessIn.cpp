@@ -240,7 +240,7 @@ namespace
         { 0xB05E, &CNetProcessIn::OnFortressAnswer },
         { 0x3078, &CNetProcessIn::OnItemRemainTime },
     };
-    C_ASSERT(sizeof(kPacketHandlers) / sizeof(kPacketHandlers[0]) == 219);
+    static_assert(sizeof(kPacketHandlers) / sizeof(kPacketHandlers[0]) == 219, "entries of the original table");
 }
 
 // 0x871800

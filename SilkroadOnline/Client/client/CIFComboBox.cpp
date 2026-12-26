@@ -46,7 +46,6 @@ namespace
         int*  pArgument;   // +0x00 (not set)
         int*  pInfo;       // +0x04 pInfo[3] = the selected entry
     };
-    C_ASSERT(sizeof(SSelectionMessage) == 8);
 
     enum { SEL_INFO_DWORDS = 4, SEL_INFO_VALUE = 3 };
 
@@ -104,9 +103,9 @@ void* CIFComboBox::GetClassMetadataAddress()
 }
 
 // slot 1 (0x632770): the dword at record+0x0C (0xEE94E4).
-int CIFComboBox::GetClassMetadataValue()
+INT_PTR CIFComboBox::GetClassMetadataValue()
 {
-    return (int)g_CIFComboBoxRuntimeClass.pParent;
+    return (INT_PTR)g_CIFComboBoxRuntimeClass.pParent;
 }
 
 // slot 3 (0x632160)

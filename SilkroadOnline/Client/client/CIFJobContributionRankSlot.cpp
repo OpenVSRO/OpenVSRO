@@ -16,7 +16,7 @@ SGWndRuntimeClass g_CIFJobContributionRankSlotRuntimeClass("CIFJobContributionRa
 
 namespace
 {
-    const char* const s_szLayout = "resinfo\\ifjobcontributionrankslot.txt";
+    const char* const s_szCIFJobContributionRankSlotLayout = "resinfo\\ifjobcontributionrankslot.txt";
     const int         THOUSANDS  = 3;
 }
 
@@ -58,16 +58,16 @@ void* CIFJobContributionRankSlot::GetClassMetadataAddress()
 }
 
 // slot 1 (0x74C830): the dword at record+0x0C (0xEEBA40).
-int CIFJobContributionRankSlot::GetClassMetadataValue()
+INT_PTR CIFJobContributionRankSlot::GetClassMetadataValue()
 {
-    return (int)g_CIFJobContributionRankSlotRuntimeClass.pParent;
+    return (INT_PTR)g_CIFJobContributionRankSlotRuntimeClass.pParent;
 }
 
 // slot 10 (0x74CA40)
 char CIFJobContributionRankSlot::OnCreate(int nParam)
 {
     CIFBarWnd::OnCreate(nParam);
-    m_resource.SetResourceNameAndHash(s_szLayout);
+    m_resource.SetResourceNameAndHash(s_szCIFJobContributionRankSlotLayout);
     m_resource.CreateControlsFromLayout(LString("Create"), this);
     return 1;
 }

@@ -83,9 +83,9 @@ void PC_STATIC_AVATAR::Release()
     dwValue = 0;
 }
 
-BOOL PC_STATIC_AVATAR::Take(CDBRecordList* pList, DWORD dwNewValue)
+BOOL PC_STATIC_AVATAR::Take(CDBRecordList* pList, DWORD_PTR dwNewValue)
 {
-    dwValue = dwNewValue;
+    dwValue = (DWORD)dwNewValue;
     if (!pList->size())
         BSAssertFail();
     pRecord = (CInstanceStaticAvatar*)pList->front();
@@ -367,7 +367,12 @@ void CGCharAbnormalStatusMgr::CureStatus(const DWORD* pdwCostByIndex,
     if (pdwMaxCount)
     {
         if (vecStatus.begin() != vecStatus.end())
-            std::random_shuffle(vecStatus.begin(), vecStatus.end());
+        {
+            // std::random_shuffle of the original's library (C++17 removed it): the same swaps
+            // from the same rand() sequence; fewer than 0x7FFF entries need one call each.
+            for (size_t n = 1; n < vecStatus.size(); ++n)
+                std::swap(vecStatus[n], vecStatus[(rand() & 0x7FFF) % (n + 1)]);
+        }
         if (dwCount > *pdwMaxCount)
             dwCount = *pdwMaxCount;
     }
@@ -553,7 +558,7 @@ void CGCharAbnormalStatusMgr::OnStatus02(BYTE byEvent, sGCharAbnormalStatus* pSt
         pCaster = NULL;
     }
     int nDamage = (int)fDamage;
-    m_pOwner->TakeDamage((int)pCaster, nDamage, nDamage, 2, (int)pStatus);
+    m_pOwner->TakeDamage((INT_PTR)pCaster, nDamage, nDamage, 2, (INT_PTR)pStatus);
 }
 
 void CGCharAbnormalStatusMgr::OnStatus03(BYTE byEvent, sGCharAbnormalStatus* pStatus)
@@ -601,7 +606,7 @@ void CGCharAbnormalStatusMgr::OnStatus04(BYTE byEvent, sGCharAbnormalStatus* pSt
         pStatus->byCasterLost = 1;
         pCaster = NULL;
     }
-    m_pOwner->TakeDamage((int)pCaster, nDamage, nDamage, 2, (int)pStatus);
+    m_pOwner->TakeDamage((INT_PTR)pCaster, nDamage, nDamage, 2, (INT_PTR)pStatus);
 }
 
 void CGCharAbnormalStatusMgr::OnStatus06(BYTE byEvent, sGCharAbnormalStatus* pStatus)
@@ -716,7 +721,8 @@ void CGCharAbnormalStatusMgr::OnStatus11(BYTE byEvent, sGCharAbnormalStatus* pSt
         }
         if (bCompare && (DWORD)GObj_Cast(m_pOwner)->GetCurHP() > pStatus->dw38)
             pCaster = NULL;
-        m_pOwner->TakeDamage((int)pCaster, (int)pStatus->dw38, (int)pStatus->dw38, 2, (int)pStatus);
+        m_pOwner->TakeDamage((INT_PTR)pCaster, (int)pStatus->dw38, (int)pStatus->dw38, 2,
+                             (INT_PTR)pStatus);
     }
     else if (byEvent == EVENT_END)
     {

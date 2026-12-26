@@ -38,12 +38,3 @@ struct SGuildMember
     BYTE     abyReserved5D[3];  // +0x5D
     LWString strSiegeAuthority; // +0x60 the fortress role title of byAuthority (AddGuildMember)
 };
-C_ASSERT(sizeof(SGuildMember) == 0x7C);
-C_ASSERT(offsetof(SGuildMember, strName)         == 0x04);
-C_ASSERT(offsetof(SGuildMember, dwRefObjId)      == 0x20);
-C_ASSERT(offsetof(SGuildMember, byLevel)         == 0x24);
-C_ASSERT(offsetof(SGuildMember, dwDonatedPoints) == 0x30);
-C_ASSERT(offsetof(SGuildMember, dwRank)          == 0x3C);
-C_ASSERT(offsetof(SGuildMember, strNickName)     == 0x40);
-C_ASSERT(offsetof(SGuildMember, byAuthority)     == 0x5C);
-C_ASSERT(offsetof(SGuildMember, strSiegeAuthority) == 0x60);

@@ -3,12 +3,11 @@
 #include <string.h>
 
 #include "BSLib/file/IFile.h"
-#include "BSLib/thread/ServiceObject.h"
 #include "BSLib/thread/Task.h"
 #include "BSNet/Msg.h"
 #include "BSNet/NetEngine.h"
 #include "BSNet/NetEngineLog.h"
-#include "BSNet/SockSystem.h"
+#include "BSNet/SockListener.h"
 
 namespace
 {
@@ -44,11 +43,8 @@ inline void SignPacket(CMsg* pMsg, SECURITY_STATE* pSecurity)
 } // namespace
 
 CSockStream::CSockStream()
-    : m_ovSend(SOCK_IO_SEND)
-    , m_ovRecv(SOCK_IO_RECV)
-    , m_ovDisconnect(SOCK_IO_DISCONNECT)
 {
-    m_nPendingSends = 0;
+    m_pPool = NULL;
     // SocketHandle_Init: CRC seed 0, running value -1.
     m_Security.Crc.dwSeed = 0;
     m_Security.Crc.dwValue = 0xFFFFFFFF;
@@ -56,19 +52,11 @@ CSockStream::CSockStream()
     m_Security.bCountMul = 0;
     m_pSendMsg = NULL;
     m_pRecvMsg = NULL;
-    m_pSendQueue = NULL;
     m_pSession = NULL;
+    m_bSending = FALSE;
+    m_bReceiving = FALSE;
     ResetState();
-    m_dwCloseState = 0;
-    m_ovSend.pOwner = this;
-    m_ovRecv.pOwner = this;
-    m_ovDisconnect.pOwner = this;
-    m_ovRecv.AllocBuffer();
-    m_ovSend.AllocBuffer();
-    for (int i = 0; i < 10; ++i)
-        m_apfnIo[i] = NULL;
     m_pfnOnMsg = NULL;
-    m_pfnSend = NULL;
     m_nKind = SOCK_KIND_STREAM;
 }
 
@@ -85,26 +73,21 @@ DWORD CSockStream::GetCloseState()
 CSockStream::~CSockStream()
 {
     Close();
-    if (m_pSendQueue)
-    {
-        delete m_pSendQueue;
-        m_pSendQueue = NULL;
-    }
 }
 
 void CSockStream::ResetState()
 {
     CSingleLockBS lock(&m_cs, TRUE);
+    CSingleLockBS lockSend(&m_csSend, TRUE);
     m_nSendMsgOffset = 0;
     m_nRecvMsgOffset = 0;
-    m_ovSend.Reset();
-    m_ovRecv.Reset();
-    m_ovDisconnect.Reset();
+    m_SendBuf.Reset();
+    m_RecvBuf.Reset();
     m_pTask = NULL;
     m_pSession = NULL;
     m_dwLastRecvTick = 0;
-    m_nPendingSends = 0;
     m_dwCloseState = 0;
+    m_bDisconnecting = FALSE;
     m_bHandshaked = FALSE;
     m_bHandshakeState = 0;
     m_Security.bOptions = 0;
@@ -125,133 +108,67 @@ void CSockStream::ResetState()
     }
 }
 
-BYTE CSockStream::DisconnectReuse(DWORD dwReason)
+BYTE CSockStream::Disconnect(DWORD dwReason)
 {
     CSingleLockBS lock(&m_cs, TRUE);
     BYTE bResult = 0;
     if (!m_pSession)
         bResult = 3;
-    if (m_dwCloseState)
+    if (m_bDisconnecting)
         bResult = 2;
     if (bResult && dwReason == 2)
     {
-        CBaseSocket::Close();
+        m_Socket.Close(false);
         return bResult;
     }
 
-    // A disconnect already in progress keeps its reason (and no second TransmitFile).
+    // A disconnect already in progress keeps its reason.
     if (bResult == 2)
         return bResult;
+    if (!m_Socket.IsOpen())
+        return 0;
 
+    CSingleLockBS lockSend(&m_csSend, TRUE);
     m_dwCloseState = dwReason;
-    if (!g_pfnTransmitFile(m_hSocket, NULL, 0, 0, &m_ovDisconnect.ov, NULL,
-                           TF_DISCONNECT | TF_REUSE_SOCKET)
-        && WSAGetLastError() != WSA_IO_PENDING)
-    {
-        CBaseSocket::Close();
-        return 0; // No pending completion can finish the disconnect.
-    }
+    m_bDisconnecting = TRUE;
+    if (!m_bSending)
+        m_Socket.ShutdownSend();
+    // The receive sees the end of the connection. It is not under way when it asked for this.
+    if (!m_bReceiving)
+        PostRecv();
     return 1;
 }
 
 int CSockStream::Close()
 {
-    if (this == NULL)
-        return SOCK_ERR_NULL;
-
     CSingleLockBS lock(&m_cs, TRUE);
-    if (m_pSendQueue && g_pNetEngine)
+    CSingleLockBS lockSend(&m_csSend, TRUE);
+    CMsg* pMsg = NULL;
+    while (m_SendQueue.Pop(pMsg))
     {
-        CMsg* pMsg = NULL;
-        m_pSendQueue->Pop(&pMsg, 0, TRUE);
-        while (pMsg)
-        {
+        if (g_pNetEngine)
             g_pNetEngine->ReleaseMsg(pMsg);
-            pMsg = NULL;
-            m_pSendQueue->Pop(&pMsg, 0, TRUE);
-        }
     }
 
-    if (m_nRole == SOCK_ROLE_CONNECTED)
+    // The original keeps the handle of an accepted socket for the next AcceptEx.
+    if (m_nRole == SOCK_ROLE_CONNECTED && !m_bGraceful)
+        m_Socket.Close(true);
+    else
     {
-        if (m_hSocket != INVALID_SOCKET)
-        {
-            if (m_bGraceful)
-            {
-                Sock_Hook();
-                shutdown(m_hSocket, SD_SEND);
-                DWORD cbBytes;
-                WSAIoctl(m_hSocket, FIONREAD, NULL, 0, NULL, 4, &cbBytes, NULL, NULL);
-            }
-            else
-            {
-                linger lg;
-                lg.l_onoff = 1;
-                lg.l_linger = 0;
-                setsockopt(m_hSocket, SOL_SOCKET, SO_LINGER, (const char*)&lg, sizeof(lg));
-            }
-            closesocket(m_hSocket);
-            m_hSocket = INVALID_SOCKET;
-        }
-        m_nRole = SOCK_ROLE_NONE;
+        m_Socket.ShutdownSend();
+        m_Socket.Close(false);
     }
+    m_nRole = SOCK_ROLE_NONE;
 
     if (!g_bNetEngineShutdown)
         ResetState();
     return 0;
 }
 
-void CSockStream::SetupHandlersAndQueue()
+void CSockStream::SetupHandlers()
 {
-    int nIoModel = g_nNetIoModel;
-    DWORD dwMode = NetEngine_GetSocketConfig(g_pNetEngine, m_nRole)->dwSendMode;
-    if (nIoModel == 1)
-        dwMode = 1;
-
-    if (dwMode == 0)
-    {
-        m_pfnSend = &CSockStream::SendQueued;
-        m_apfnIo[2 * SOCK_IO_SEND] = &CSockStream::OnMsgSent;
-        m_apfnIo[2 * SOCK_IO_RECV] = &CSockStream::ProcessRecvData;
-    }
-    else if (dwMode == 1)
-    {
-        m_pfnSend = &CSockStream::SendQueuedWithLimit;
-        m_apfnIo[2 * SOCK_IO_SEND] = &CSockStream::FillSendBuffer;
-        m_apfnIo[2 * SOCK_IO_RECV] = &CSockStream::ProcessRecvData;
-    }
-    m_apfnIo[2 * SOCK_IO_SEND + 1] = &CSockStream::OnFileSent;
-    m_apfnIo[2 * SOCK_IO_RECV + 1] = &CSockStream::ProcessRecvData;
     m_pfnOnMsg = &CSockStream::OnMsgReceivedBeforeHandshake;
-
-    if (dwMode == 1 && !m_pSendQueue)
-    {
-        if (nIoModel)
-            m_pSendQueue = new CQueMT9x<CMsg*>;
-        else
-            m_pSendQueue = new CQueMT<CMsg*>;
-    }
-}
-
-// Socket_CreateEvents: the event proactor waits on the events of the send and receive blocks.
-BOOL CSockStream::CreateEvents()
-{
-    if (g_nNetIoModel == 1)
-    {
-        if (!m_ovRecv.ov.hEvent)
-        {
-            m_ovRecv.ov.hEvent = WSACreateEvent();
-            if (!m_ovRecv.ov.hEvent)
-                return FALSE;
-        }
-        if (!m_ovSend.ov.hEvent)
-        {
-            m_ovSend.ov.hEvent = WSACreateEvent();
-            if (!m_ovSend.ov.hEvent)
-                return FALSE;
-        }
-    }
-    return TRUE;
+    m_dwLastRecvTick = GetTickCount();
 }
 
 DWORD CSockStream::GetOwnerSessionID()
@@ -264,108 +181,44 @@ DWORD CSockStream::GetOwnerSessionID()
 
 BOOL CSockStream::Connect(const sockaddr* pBindAddr, const sockaddr* pAddr)
 {
-    NETENGINE_SOCKET_CONFIG* pConfig = NetEngine_GetSocketConfig(g_pNetEngine, 1);
-    if (!CreateSocket(SOCK_ROLE_CONNECTED))
+    CSingleLockBS lock(&m_cs, TRUE);
+    if (!m_Socket.Connect(NetEngine_Cast(g_pNetEngine)->m_IoContext, (const sockaddr_in*)pBindAddr,
+                          (const sockaddr_in*)pAddr))
+    {
         return FALSE;
-    if (pBindAddr && bind(m_hSocket, pBindAddr, sizeof(sockaddr_in)) == SOCKET_ERROR)
-        return FALSE;
-    if (connect(m_hSocket, pAddr, sizeof(sockaddr_in)) == SOCKET_ERROR)
-        return FALSE;
-    if (pConfig->dw4 == 1 && !Sock_Hook())
-        return FALSE;
-    if (!CreateEvents())
-        return FALSE;
-
-    SetupHandlersAndQueue();
-    m_dwLastRecvTick = GetTickCount();
+    }
+    m_nRole = SOCK_ROLE_CONNECTED;
+    SetupHandlers();
     m_PeerAddr = *(const sockaddr_in*)pAddr;
     return TRUE;
 }
 
-BOOL CSockStream::PrepareAccept(SOCKET hListen)
+BOOL CSockStream::StartAccept(CNetTcpListener& listener)
 {
-    if (!CreateSocket(SOCK_ROLE_ACCEPTED))
-        return FALSE;
-
-    if (g_nNetIoModel)
-    {
-        if (!CreateEvents())
-            return FALSE;
-    }
-    else
-    {
-        DWORD dwReceived = 0;
-        if (!g_pfnAcceptEx(hListen, m_hSocket, m_ovRecv.pBuffer, 0, 32, 32, &dwReceived,
-                           &m_ovRecv.ov)
-            && WSAGetLastError() != WSA_IO_PENDING)
-        {
-            CBaseSocket::Close();
-            return FALSE;
-        }
-    }
-
-    SetupHandlersAndQueue();
-    m_dwLastRecvTick = GetTickCount();
-    return TRUE;
+    m_nRole = SOCK_ROLE_ACCEPTED;
+    BeginIo();
+    if (listener.AsyncAccept(m_Socket, &m_PeerAddr, this))
+        return TRUE;
+    EndIo();
+    return FALSE;
 }
 
-int CSockStream::AcceptPeer(SOCKET hListen)
+BOOL CSockStream::StartReceive()
 {
-    if (hListen == INVALID_SOCKET)
-        return SOCK_ERR_FAILED;
-
-    if (g_nNetIoModel == 1)
-    {
-        CBaseSocket::Close();
-        m_hSocket = accept(hListen, NULL, NULL);
-        if (m_hSocket == INVALID_SOCKET)
-            return SOCK_ERR_FAILED;
-        int nLen = sizeof(m_PeerAddr);
-        if (getpeername(m_hSocket, (sockaddr*)&m_PeerAddr, &nLen) == SOCKET_ERROR)
-            return SOCK_ERR_ACCEPT;
-    }
-    else if (g_nNetIoModel == 0)
-    {
-        DWORD dwSeconds = 0;
-        if (!GetConnectTime(&dwSeconds))
-            return SOCK_ERR_ACCEPT;
-        DWORD dwMax = NetEngine_GetMaxConnectTime(g_pNetEngine);
-        if (dwMax != 0xFFFFFFFF && dwSeconds > dwMax)
-        {
-            m_bGraceful = FALSE;
-            return 1;
-        }
-
-        sockaddr* pLocal = NULL;
-        sockaddr* pRemote = NULL;
-        int nLocalLen = 0;
-        int nRemoteLen = 0;
-        g_pfnGetAcceptExSockaddrs(m_ovRecv.pBuffer, 0, 32, 32, &pLocal, &nLocalLen, &pRemote,
-                                  &nRemoteLen);
-        memcpy(&m_PeerAddr, pRemote, sizeof(m_PeerAddr));
-    }
-
-    if (NetEngine_GetSocketConfig(g_pNetEngine, 0)->dw4 == 1)
-        Sock_Hook();
-    return 0;
-}
-
-BOOL CSockStream::AttachToProactor(CServiceObjectSock* pProactor, HANDLE hHandle)
-{
-    if (!pProactor || !pProactor->AssociateHandle(hHandle, this))
-        return FALSE;
     return PostRecv() == 0;
 }
 
-BOOL CSockStream::GetConnectTime(DWORD* pdwSeconds)
+sockaddr_in* CSockStream::GetLocalAddr(sockaddr_in* pAddr)
 {
-    int nLen = 4;
-    return getsockopt(m_hSocket, SOL_SOCKET, SO_CONNECT_TIME, (char*)pdwSeconds, &nLen) == 0;
+    CSingleLockBS lock(&m_cs, TRUE);
+    m_Socket.GetLocalAddr(pAddr);
+    return pAddr;
 }
 
 BOOL CSockStream::SendHandshakeRequest(SECURITY_HANDSHAKE_PARAM* pParam)
 {
     CSingleLockBS lock(&m_cs, TRUE);
+    CSingleLockBS lockSend(&m_csSend, TRUE);
     if (m_nRole == SOCK_ROLE_CONNECTED)
         return TRUE;
 
@@ -395,7 +248,7 @@ BOOL CSockStream::SendHandshakeRequest(SECURITY_HANDSHAKE_PARAM* pParam)
         m_bHandshakeState |= SECURITY_HS_KEY_EXCHANGE;
     }
 
-    int nResult = (this->*m_pfnSend)(pMsg);
+    int nResult = QueueMsg(pMsg);
     ReleaseMsgToEngine(pMsg);
     if (nResult)
         return FALSE;
@@ -533,16 +386,14 @@ int CSockStream::DecodeRecvPacket(WORD* pwSize)
 
 int CSockStream::SendMsg(CMsg* pMsg)
 {
-    if (this == NULL)
-        return SOCK_ERR_NULL;
     if (m_Security.bOptions && m_bHandshaked)
-        return (this->*m_pfnSend)(pMsg);
+        return QueueMsg(pMsg);
     return SOCK_ERR_HANDSHAKE;
 }
 
 int CSockStream::PrepareOutgoingMsg(CMsg** ppMsg)
 {
-    if (m_dwCloseState == 6 || m_hSocket == INVALID_SOCKET)
+    if (m_bDisconnecting || !m_Socket.IsOpen())
         return SOCK_ERR_FAILED;
 
     int nEncoded = 0;
@@ -556,103 +407,78 @@ int CSockStream::PrepareOutgoingMsg(CMsg** ppMsg)
     return 0;
 }
 
-int CSockStream::SendQueued(CMsg* pMsg)
+int CSockStream::QueueMsg(CMsg* pMsg)
 {
-    CSingleLockBS lock(&m_cs, TRUE);
-    int nResult = PrepareOutgoingMsg(&pMsg);
-    if (!nResult)
-    {
-        nResult = PostWSASend((SOCK_OVERLAPPED*)pMsg);
-        if (nResult)
-            g_pNetEngine->ReleaseMsg(pMsg);
-    }
-    return nResult;
-}
-
-int CSockStream::SendQueuedWithLimit(CMsg* pMsg)
-{
-    CSingleLockBS lock(&m_cs, TRUE);
+    CSingleLockBS lock(&m_csSend, TRUE);
     int nResult = PrepareOutgoingMsg(&pMsg);
     if (nResult)
         return nResult;
 
     NETENGINE_SOCKET_CONFIG* pConfig = NetEngine_GetSocketConfig(g_pNetEngine, m_nRole);
-    if (pConfig->nSendQueueLimit != -1)
+    const LONG nLimit = pConfig->nSendQueueLimit;
+    if (pConfig->dwSendMode == 1 && nLimit != -1 && (DWORD)m_SendQueue.GetSize() > (DWORD)nLimit)
     {
-        LONG nLimit = pConfig->nSendQueueLimit;
-        if ((DWORD)m_pSendQueue->GetSize() > (DWORD)nLimit)
-        {
-            // The reference taken by PrepareOutgoingMsg (or the encrypted copy) is dropped.
-            g_pNetEngine->ReleaseMsg(pMsg);
-#ifdef JMX_FRAMEWORK_2011
-            // AgentServer 0x464ef0
-            NetEngineLog(0x2000001, "NERR_PEER_DOESNT_RESPONSE - %d:%d", m_nRole, nLimit);
-#else
-            NetEngineLog(0x1000000, "NERR_PEER_DOESNT_RESPONSE - %d:%d", m_nRole, nLimit);
-#endif
-            return SOCK_ERR_PEER_NOT_RESPONDING;
-        }
-    }
-
-    if (!m_pSendQueue->Push(pMsg))
-    {
+        // The reference taken by PrepareOutgoingMsg (or the encrypted copy) is dropped.
         g_pNetEngine->ReleaseMsg(pMsg);
+        // AgentServer 0x464ef0
+        NetEngineLog(0x2000001, "NERR_PEER_DOESNT_RESPONSE - %d:%d", m_nRole, nLimit);
         return SOCK_ERR_PEER_NOT_RESPONDING;
     }
-    if (m_ovSend.nUsed == m_ovSend.nRead)
-        nResult = (this->*m_apfnIo[2 * SOCK_IO_SEND])(&m_ovSend.ov, 0);
-    return nResult;
+
+    m_SendQueue.Push(pMsg);
+    return RequestSend();
 }
 
-// SockStream_PostWSASend: a pooled CMsg is sent as it is, the send block only when it holds
-// data.
-int CSockStream::PostWSASend(SOCK_OVERLAPPED* pOverlapped)
+// Lets a thread of the engine send the queue (NET_IO_POST). Under m_csSend.
+int CSockStream::RequestSend()
 {
-    switch (pOverlapped->dwNotPooled)
-    {
-    case 0:
-        pOverlapped->WsaBuf.len = ((CMsg*)pOverlapped)->m_wWritePos;
-        break;
-    case 1:
-        if (m_ovSend.nUsed == m_ovSend.nRead)
-            return SOCK_SEND_BUFFER_EMPTY;
-        m_ovSend.SetupWSABuf();
-        break;
-    }
+    if (m_bSending)
+        return 0;
+    BeginIo();
+    m_bSending = TRUE;
+    if (m_Socket.AsyncPost(this))
+        return 0;
+    m_bSending = FALSE;
+    EndIo();
+    return SOCK_ERR_FAILED;
+}
 
-    int nResult = 0;
-    InterlockedIncrement(&m_nPendingSends);
-    DWORD dwSent = 0;
-    if (WSASend(m_hSocket, &pOverlapped->WsaBuf, pOverlapped->dwBufferCount, &dwSent, 0,
-                &pOverlapped->ov, NULL) == SOCKET_ERROR)
+// Sends the next part of the queue; m_bSending is FALSE afterwards when there was none. Under m_cs.
+int CSockStream::SendNext()
+{
     {
-        int nError = WSAGetLastError();
-        if (nError == WSA_IO_PENDING)
-            return nResult;
-        if (nError != WSAEWOULDBLOCK && nError != ERROR_NOT_ENOUGH_MEMORY
-            && nError != WSAENOBUFS)
+        CSingleLockBS lock(&m_csSend, TRUE);
+        const int nResult = FillSendBuffer();
+        if (nResult || !m_SendBuf.nUsed)
         {
-            InterlockedDecrement(&m_nPendingSends);
-            return SOCK_ERR_FAILED;
+            m_bSending = FALSE;
+            return nResult;
         }
-        NetEngineLog(0, "WSASend() - NERR_TOO_MANY_OUTSTANDING: %d", nError);
-        nResult = SOCK_ERR_TOO_MANY;
-        InterlockedDecrement(&m_nPendingSends);
     }
-    return nResult;
+    BeginIo();
+    if (m_Socket.AsyncSend(m_SendBuf.aData, m_SendBuf.nUsed, this))
+        return 0;
+    StopSending();
+    EndIo();
+    return SOCK_ERR_FAILED;
+}
+
+void CSockStream::StopSending()
+{
+    CSingleLockBS lock(&m_csSend, TRUE);
+    m_bSending = FALSE;
 }
 
 int CSockStream::SendFile(IFile* pFile, BOOL bSeek)
 {
-    if (this == NULL)
-        return SOCK_ERR_NULL;
-
     CSingleLockBS lock(&m_cs, TRUE);
+    CSingleLockBS lockSend(&m_csSend, TRUE);
     if (pFile && pFile->IsOpen())
     {
         if (bSeek)
             pFile->Seek(GetOwnerSessionID());
-        return OnFileSent(NULL, 0);
+        int nResult = SendNextFileBlock(0);
+        return nResult ? nResult : RequestSend();
     }
 
     // "... is not a valid file!"
@@ -661,54 +487,87 @@ int CSockStream::SendFile(IFile* pFile, BOOL bSeek)
     return SOCK_ERR_INVALID_FILE;
 }
 
-int CSockStream::OnIOCompletion(DWORD dwBytes, LPOVERLAPPED pOverlapped)
+void CSockStream::OnNetIo(int nOp, void*, bool bOk, DWORD dwBytes)
 {
-    CSingleLockBS lock(&m_cs, TRUE);
-    if (m_dwCloseState)
-        return 0;
-    if (!dwBytes)
-        return SOCK_ERR_NO_DATA;
-    if (m_hSocket == INVALID_SOCKET)
-        return SOCK_ERR_CLOSED;
-
-    BS_OVERLAPPED* pIo = (BS_OVERLAPPED*)pOverlapped;
-    if (pIo->dwIoType == SOCK_IO_SEND)
+    if (nOp == NET_IO_ACCEPT)
     {
-        LONG nPending = 0;
-        InterlockedExchange(&nPending, m_nPendingSends);
-        if (!nPending)
-        {
-            lock.Unlock();
-            return SOCK_SEND_NOT_PENDING;
-        }
-        InterlockedDecrement(&m_nPendingSends);
+        SetupHandlers();
+        CSockListener* pListener = NetEngine_GetListener(g_pNetEngine);
+        if (pListener)
+            pListener->OnAccepted(this, bOk);
+        else
+            CloseAndRelease();
+        EndIo();
+        return;
     }
 
-    int nResult = (this->*m_apfnIo[2 * pIo->dwIoType + pIo->dw18])(pOverlapped, dwBytes);
-    lock.Unlock();
-    return nResult;
+    DWORD dwReason = 0;
+    {
+        CSingleLockBS lock(&m_cs, TRUE);
+        const BOOL bSend = nOp != NET_IO_RECV;      // NET_IO_POST: RequestSend
+        if (!bSend)
+            m_bReceiving = FALSE;
+        else
+            m_SendBuf.DropFront(dwBytes);
+
+        if (m_bDisconnecting)
+        {
+            // Disconnect: after the queued messages the peer sees the end, then the receive waits for
+            // the end from the peer. What still arrives is dropped.
+            if (bSend)
+            {
+                if (!bOk)
+                    StopSending();
+                if (!bOk || SendNext() || !m_bSending)
+                    m_Socket.ShutdownSend();
+            }
+            else if (!bOk || !dwBytes || PostRecv())
+            {
+                dwReason = 6;
+            }
+        }
+        else if (!m_pSession || !m_Socket.IsOpen())
+        {
+            // closed meanwhile
+            if (bSend)
+                StopSending();
+        }
+        else if (!bOk)
+        {
+            if (bSend)
+                StopSending();
+            dwReason = 3;
+        }
+        else
+        {
+            int nResult = SOCK_ERR_NO_DATA;
+            if (bSend)
+            {
+                nResult = SendNext();
+            }
+            else if (dwBytes)
+            {
+                nResult = ProcessRecvData(dwBytes);
+            }
+            if (nResult & 0x8000)
+                dwReason = (DWORD)(WORD)nResult << 16;
+        }
+    }
+    if (dwReason)
+        NetEngine_CloseSession(GetOwnerSessionID(), dwReason);
+    EndIo();
 }
 
 BOOL CSockStream::PeekSendQueue()
 {
     if (m_pSendMsg)
         return TRUE;
-    if (m_pSendQueue->Pop(&m_pSendMsg, 0, FALSE) && m_pSendMsg)
-        return TRUE;
-    return FALSE;
+    return m_SendQueue.Pop(m_pSendMsg) && m_pSendMsg;
 }
 
-int CSockStream::OnMsgSent(LPOVERLAPPED pOverlapped, DWORD)
+// Copies queued messages into the send buffer. Under m_cs and m_csSend.
+int CSockStream::FillSendBuffer()
 {
-    g_pNetEngine->ReleaseMsg((CMsg*)pOverlapped);
-    return 0;
-}
-
-int CSockStream::FillSendBuffer(LPOVERLAPPED, DWORD dwBytes)
-{
-    if (dwBytes)
-        m_ovSend.Consume(dwBytes);
-
     int nNeed = 0;
     while (PeekSendQueue())
     {
@@ -723,13 +582,13 @@ int CSockStream::FillSendBuffer(LPOVERLAPPED, DWORD dwBytes)
         int nCopy = nNeed;
         if (nNeed)
         {
-            int nOver = m_ovSend.nUsed + nNeed - SOCK_IO_BUFFER_SIZE;
+            int nOver = m_SendBuf.nUsed + nNeed - SOCK_IO_BUFFER_SIZE;
             if (nOver > 0)
                 nCopy = nNeed - nOver;
             if (nCopy > 0)
             {
-                memcpy(m_ovSend.pBuffer + m_ovSend.nUsed, pSrc, nCopy);
-                m_ovSend.nUsed += nCopy;
+                memcpy(m_SendBuf.aData + m_SendBuf.nUsed, pSrc, nCopy);
+                m_SendBuf.nUsed += nCopy;
             }
             else
             {
@@ -744,31 +603,19 @@ int CSockStream::FillSendBuffer(LPOVERLAPPED, DWORD dwBytes)
         m_pSendMsg = NULL;
         m_nSendMsgOffset = 0;
         g_pNetEngine->ReleaseMsg(pMsg);
-        if (fileBlock)
+        if (fileBlock && !m_bDisconnecting)
         {
-            int result = OnFileSent(NULL, WireSizePlain(wSizeField));
+            int result = SendNextFileBlock(WireSizePlain(wSizeField));
             if (result)
                 return result;
         }
     }
 
-    if (m_ovSend.nUsed == m_ovSend.nRead)
-        return 0;
-    return PostWSASend(&m_ovSend);
+    return 0;
 }
 
-// _OnFileSent: releases the sent block and sends the next block of the session's file.
-int CSockStream::OnFileSent(LPOVERLAPPED pOverlapped, DWORD dwBytes)
-{
-    // On error the IOCP dispatcher releases the completed pooled message.
-    if (pOverlapped && dwBytes != ((CMsg*)pOverlapped)->m_wWritePos)
-        return SOCK_ERR_BAD_SIZE;
-    int result = SendNextFileBlock(dwBytes);
-    if (!result && pOverlapped)
-        g_pNetEngine->ReleaseMsg((CMsg*)pOverlapped);
-    return result;
-}
-
+// _OnFileSent: a block of dwBytes (0: none yet) is on its way; queues the next one of the session's
+// file.
 int CSockStream::SendNextFileBlock(DWORD dwBytes)
 {
     CSession* pSession = m_pSession;
@@ -813,66 +660,36 @@ int CSockStream::SendNextFileBlock(DWORD dwBytes)
     pMsg->m_wReadPos = (WORD)(wRead + MSG_HEADER_SIZE);
     pMsg->m_wWritePos = pMsg->m_wReadPos;
 
-    if (m_pfnSend == &CSockStream::SendQueuedWithLimit)
-    {
-        if (!m_pSendQueue->Push(pMsg))
-        {
-            g_pNetEngine->ReleaseMsg(pMsg);
-            return SOCK_ERR_PEER_NOT_RESPONDING;
-        }
-        if (m_ovSend.nUsed != m_ovSend.nRead)
-            return 0;
-        return FillSendBuffer(&m_ovSend.ov, 0);
-    }
-    int result = PostWSASend((SOCK_OVERLAPPED*)pMsg);
-    if (result)
-        g_pNetEngine->ReleaseMsg(pMsg);
-    return result;
+    m_SendQueue.Push(pMsg);
+    return 0;
 }
 
 int CSockStream::PostRecv()
 {
-    SOCK_OVERLAPPED& o = m_ovRecv;
-    if (o.nUsed == o.nRead)
+    // Disconnect drops what arrives.
+    if (m_bDisconnecting)
+        m_RecvBuf.Reset();
+    m_RecvBuf.Compact();
+    BeginIo();
+    m_bReceiving = TRUE;
+    if (m_Socket.AsyncRecv(m_RecvBuf.aData + m_RecvBuf.nUsed, SOCK_IO_BUFFER_SIZE - m_RecvBuf.nUsed,
+                           this))
     {
-        o.nUsed = 0;
+        return 0;
     }
-    else
-    {
-        int nRest = o.GetUnread();
-        memmove(o.pBuffer, o.pBuffer + o.nRead, nRest);
-        o.nUsed = nRest;
-    }
-    o.nRead = 0;
-    o.SetupWSABuf();
-
-    DWORD dwFlags = 0;
-    DWORD dwReceived = 0;
-    if (WSARecv(m_hSocket, &o.WsaBuf, o.dwBufferCount, &dwReceived, &dwFlags, &o.ov, NULL)
-        == SOCKET_ERROR)
-    {
-        int nError = WSAGetLastError();
-        if (nError == WSA_IO_PENDING)
-            return 0;
-        if (nError == WSAEWOULDBLOCK || nError == ERROR_NOT_ENOUGH_MEMORY
-            || nError == WSAENOBUFS)
-        {
-            return SOCK_ERR_TOO_MANY;
-        }
-        return SOCK_ERR_FAILED;
-    }
-    return 0;
+    m_bReceiving = FALSE;
+    EndIo();
+    return SOCK_ERR_FAILED;
 }
 
-int CSockStream::ProcessRecvData(LPOVERLAPPED, DWORD dwBytes)
+int CSockStream::ProcessRecvData(DWORD dwBytes)
 {
     m_dwLastRecvTick = GetTickCount();
     if (!m_pTask)
         return SOCK_ERR_NO_TASK;
-    if (dwBytes)
-        m_ovRecv.Consume(dwBytes);
+    m_RecvBuf.nUsed += dwBytes;
 
-    SOCK_OVERLAPPED& o = m_ovRecv;
+    CSockIoBuffer& o = m_RecvBuf;
     int nResult;
     for (;;)
     {
@@ -906,7 +723,7 @@ int CSockStream::ProcessRecvData(LPOVERLAPPED, DWORD dwBytes)
                     int nAvail = o.GetUnread();
                     if (nNeed > nAvail)
                         nCopy = nAvail;
-                    memcpy(pDst, o.pBuffer + o.nRead, nCopy);
+                    memcpy(pDst, o.aData + o.nRead, nCopy);
                     o.nRead += nCopy;
                 }
             }
@@ -958,7 +775,7 @@ int CSockStream::ProcessRecvData(LPOVERLAPPED, DWORD dwBytes)
             int nAvail = o.GetUnread();
             if (nAvail < MSG_HEADER_SIZE)
                 nCopy = nAvail;
-            memcpy(pDst, o.pBuffer + o.nRead, nCopy);
+            memcpy(pDst, o.aData + o.nRead, nCopy);
             o.nRead += nCopy;
         }
         m_nRecvMsgOffset = nCopy;
@@ -984,6 +801,7 @@ failed:
 
 int CSockStream::OnMsgReceivedBeforeHandshake(CMsg* pMsg)
 {
+    CSingleLockBS lockSend(&m_csSend, TRUE);        // the keys
     int nResult = 0;
     BYTE bDone = 0;
 
@@ -1035,7 +853,7 @@ int CSockStream::OnMsgReceivedBeforeHandshake(CMsg* pMsg)
                 return SOCK_ERR_TOO_MANY;
             pAccept->SetOpcode(SOCK_OP_HANDSHAKE_ACCEPT);
             SignPacket(pAccept, &m_Security);
-            nResult = (this->*m_pfnSend)(pAccept);
+            nResult = QueueMsg(pAccept);
             ReleaseMsgToEngine(pAccept);
             bDone = 1;
         }
@@ -1056,7 +874,7 @@ int CSockStream::OnMsgReceivedBeforeHandshake(CMsg* pMsg)
                 pReply->SetOpcode(SOCK_OP_HANDSHAKE);
                 pReply->WriteBytes(&challenge, sizeof(challenge));
                 SignPacket(pReply, &m_Security);
-                nResult = (this->*m_pfnSend)(pReply);
+                nResult = QueueMsg(pReply);
                 ReleaseMsgToEngine(pReply);
             }
             else
@@ -1074,7 +892,7 @@ int CSockStream::OnMsgReceivedBeforeHandshake(CMsg* pMsg)
                     pAccept->SetCountByte(0);
                     pAccept->SetCrcByte(0);
                 }
-                nResult = (this->*m_pfnSend)(pAccept);
+                nResult = QueueMsg(pAccept);
                 ReleaseMsgToEngine(pAccept);
                 bDone = 1;
             }
@@ -1130,7 +948,7 @@ int CSockStream::OnMsgReceivedBeforeHandshake(CMsg* pMsg)
             BYTE proof[8];
             m_KeySender.MakeChallenge(proof);
             pReply->WriteBytes(proof, 8);
-            nResult = (this->*m_pfnSend)(pReply);
+            nResult = QueueMsg(pReply);
             ReleaseMsgToEngine(pReply);
 
             BYTE key[8];
@@ -1202,22 +1020,10 @@ void CSockStream::SetHandshaked()
     m_pSession->PostHandshakeEvent();
 }
 
-// SockStream_ClearField130Locked
-void CSockStream::ClearCloseStateLocked()
-{
-    CSingleLockBS lock(&m_cs, TRUE);
-    m_dwCloseState = 0;
-}
-
 // Session_SetProactorLocked
 void CSockStream::SetSession(CSession* pSession)
 {
     m_pSession = pSession;
-}
-
-LONG CSockStream::GetPendingSends()
-{
-    return m_nPendingSends;
 }
 
 void CSockStream::SetTask(CTask* pTask)

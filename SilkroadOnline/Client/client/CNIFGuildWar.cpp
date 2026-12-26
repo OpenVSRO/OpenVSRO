@@ -50,11 +50,6 @@ namespace
         return static_cast<CNIFGuildWnd*>(pGuildWnd)->GetHostileGuildWnd();
     }
 
-    const wchar_t* Text(const wchar_t* pszKey)
-    {
-        return g_TextStringManager.GetText(pszKey)->c_str();
-    }
-
     void FormatTimeLeft(wchar_t* pszBuffer, size_t nCount, DWORD dwSeconds)
     {
         swprintf_s(pszBuffer, nCount, kTimeFormat, dwSeconds / 3600, dwSeconds % 3600 / 60,
@@ -104,9 +99,9 @@ void* CNIFGuildWar::GetClassMetadataAddress()
 }
 
 // slot 1 (0x5AFB60): the dword at record+0x0C (0xEE86FC).
-int CNIFGuildWar::GetClassMetadataValue()
+INT_PTR CNIFGuildWar::GetClassMetadataValue()
 {
-    return (int)g_CNIFGuildWarRuntimeClass.pParent;
+    return (INT_PTR)g_CNIFGuildWarRuntimeClass.pParent;
 }
 
 // slot 3 (0x5AD770)
