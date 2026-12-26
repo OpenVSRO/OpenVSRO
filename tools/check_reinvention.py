@@ -80,8 +80,11 @@ def check(path, ported):
         # 6) re-externed CRT/compiler jump thunk (j_j__free, j_j__malloc, j___free, j_memcpy, ...): the
         #    decompiler's name for a plain CRT function reached through an import thunk. Do NOT extern the
         #    thunk -- include the header and call the real free/malloc/memcpy/etc.
-        if re.search(r'\bj_j?_{0,2}[A-Za-z_]\w*\b', s):
+        for m in re.finditer(r'\bj_j?_{0,2}[A-Za-z_]\w*\b', s):
+            if m.group(0) in ('j_common_ptr', 'j_compress_ptr', 'j_decompress_ptr'):
+                continue    # libjpeg C API types, not jump thunks
             findings.append((i, 'CRT-THUNK', 'j_ CRT/compiler thunk -> include the header and call the real function (free/malloc/memcpy/...)'))
+            break
     return findings
 
 def main():
