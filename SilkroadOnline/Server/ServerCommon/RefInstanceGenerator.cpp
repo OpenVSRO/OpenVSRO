@@ -116,16 +116,16 @@ RefObjCommonRow* CReferenceData::PickEventItem(int nKey, BYTE byKind)
     switch (byKind)
     {
     case 0:
-        pMap = &m_map9CC;
+        pMap = &m_mapEventItemPoolKind0;
         break;
     case 1:
-        pMap = &m_map9D8;
+        pMap = &m_mapEventItemPoolKind1;
         break;
     case 2:
-        pMap = &m_map9E4;
+        pMap = &m_mapEventItemPoolKind2;
         break;
     case 3:
-        pMap = &m_map9F0;
+        pMap = &m_mapEventItemPoolKind3;
         break;
     default:
         BSAssertFail();

@@ -542,7 +542,7 @@ void CRefInstanceGenerator::BuildEventItemList()
         int nClass = static_cast<const RefObjItem*>(pObj)->ItemClass - 1;
         if (RefObj_IsEquipOfCountry(pObj, 0))
         {
-            pData->m_map9CC[(DWORD)(nClass / 3)].push_back(pObj);
+            pData->m_mapEventItemPoolKind0[(DWORD)(nClass / 3)].push_back(pObj);
         }
         else if (RefObj_IsEquipOfCountry(pObj, 2))
         {
@@ -550,13 +550,13 @@ void CRefInstanceGenerator::BuildEventItemList()
             switch (nClass % 3)
             {
             case 0:
-                pMap = &pData->m_map9D8;
+                pMap = &pData->m_mapEventItemPoolKind1;
                 break;
             case 1:
-                pMap = &pData->m_map9E4;
+                pMap = &pData->m_mapEventItemPoolKind2;
                 break;
             case 2:
-                pMap = &pData->m_map9F0;
+                pMap = &pData->m_mapEventItemPoolKind3;
                 break;
             default:
                 // item class 0

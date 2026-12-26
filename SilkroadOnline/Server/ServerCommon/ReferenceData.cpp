@@ -2225,7 +2225,7 @@ CReferenceData::~CReferenceData()
     RefData_DeleteValues(m_mapPackageItemByCodeName);
     RefData_DeleteValues(m_mapShopTabByCodeName);
     RefData_DeleteValues(m_mapShopTabGroupByCodeName);
-    m_set22C.clear();
+    m_setSpecialtyShopItemIDs.clear();
     RefData_DeleteElements(m_vecSiegeFortress);
     RefData_DeleteValues(m_mmapSiegeFortressGuard);
     RefData_DeleteValues(m_mmapSiegeFortressItemForge);

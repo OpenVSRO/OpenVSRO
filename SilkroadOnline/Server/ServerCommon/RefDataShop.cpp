@@ -727,7 +727,7 @@ DWORD CRefRow::Read(RefShopGoods& r)
             pTab->CodeName128.find("MALL_", 0, 5) == std::string::npos)
             ::BSAssertFail();
         if (RefShop_IsSpecialty(pRefItem->TypeID))
-            RefShop_GetReferenceData()->m_set22C.insert((DWORD)pRefItem->ID);
+            RefShop_GetReferenceData()->m_setSpecialtyShopItemIDs.insert((DWORD)pRefItem->ID);
     }
     return dwTabID;
 }

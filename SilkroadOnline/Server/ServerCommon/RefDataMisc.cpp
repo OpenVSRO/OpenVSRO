@@ -61,8 +61,8 @@ int CRefRow::Read(RefDefaultQuestRow& r)
 
 DWORD CRefRow::Read(RefShopSlot36Row& r)
 {
-    *this >> r.dw00 >> r.str04;
-    return r.dw00;
+    *this >> r.ID >> r.str04;
+    return r.ID;
 }
 
 int CRefRow::Read(RefSetItemGroup& r)
