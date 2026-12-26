@@ -117,12 +117,12 @@ BOOL NavBuild_SegmentsCross(const Vector3* pA0, const Vector3* pA1, const Vector
     {
         // Project onto the nonconstant axis of A. Either segment can contain the other.
         const bool bVertical = ptA0.x == ptA1.x;
-        const float a0 = bVertical ? ptA0.z : ptA0.x;
-        const float a1 = bVertical ? ptA1.z : ptA1.x;
-        const float b0 = bVertical ? ptB0.z : ptB0.x;
-        const float b1 = bVertical ? ptB1.z : ptB1.x;
-        return (a0 < a1 ? a0 : a1) <= (b0 > b1 ? b0 : b1)
-            && (b0 < b1 ? b0 : b1) <= (a0 > a1 ? a0 : a1);
+        const float fA0 = bVertical ? ptA0.z : ptA0.x;
+        const float fA1 = bVertical ? ptA1.z : ptA1.x;
+        const float fB0 = bVertical ? ptB0.z : ptB0.x;
+        const float fB1 = bVertical ? ptB1.z : ptB1.x;
+        return (fA0 < fA1 ? fA0 : fA1) <= (fB0 > fB1 ? fB0 : fB1)
+            && (fB0 < fB1 ? fB0 : fB1) <= (fA0 > fA1 ? fA0 : fA1);
     }
     case 2:
         return TRUE;
@@ -1710,15 +1710,15 @@ BOOL CRTNavMeshObj::Validate()
         Vector3* pV0 = itCell->GetVertex(0);
         Vector3* pV1 = itCell->GetVertex(1);
         Vector3* pV2 = itCell->GetVertex(2);
-        Vector3 v0 = *pV0;
-        Vector3 v1 = *pV1;
-        Vector3 v2 = *pV2;
-        if (!IsGoodTriangle(&v2, &v1, &v0))
+        Vector3 vecV0 = *pV0;
+        Vector3 vecV1 = *pV1;
+        Vector3 vecV2 = *pV2;
+        if (!IsGoodTriangle(&vecV2, &vecV1, &vecV0))
             return FALSE;
         NavTriangle tri;
-        tri.v[0] = v0;
-        tri.v[1] = v1;
-        tri.v[2] = v2;
+        tri.v[0] = vecV0;
+        tri.v[1] = vecV1;
+        tri.v[2] = vecV2;
         tri.ComputePlane();
         for (int i = 0; i < nVertexCount; ++i)
         {

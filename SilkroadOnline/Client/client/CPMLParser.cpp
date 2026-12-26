@@ -486,9 +486,7 @@ void CPMLParser::ProcessTableTag(const __PML_TAG_COMMAND* pTag)
         m_tableStack.pop_front();
         return;
     }
-    // BUG(CL-2219): the table is looked up by its TAG id (always 10, <table>) but stored by its own id,
-    // so any table whose id truncates to the char 10 makes every later <table> be skipped.
-    if (m_pDocument->FindTable((char)pTag->m_dwTagId))
+    if (m_pDocument->FindTable((char)pTag->m_dwId))
         return;
 
     SPMLTableInfo info;

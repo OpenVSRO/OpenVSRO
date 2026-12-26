@@ -618,15 +618,12 @@ void CIFInventory::OpenStorageWithdrawDialog(CIFSlotWithHelp* pSlot, CIFSlotWith
     wchar_t szBuffer[256];
     swprintf_s(szBuffer, 256, L"%d", 0);
 
-    // BUG(CL-2131): a slot of neither storage reads the target slot as the storage window.
-    CIFStorageRoom* pStorage;
+    CIFStorageRoom* pStorage = NULL;
     if ( pSlot->GetSlotKind() == (DWORD)AREA_STORAGE )
         pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(WND_STORAGE));
     else if ( pSlot->GetSlotKind() == (DWORD)AREA_GUILD_STORAGE )
         pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(WND_GUILD_STORAGE));
-    else
-        pStorage = reinterpret_cast<CIFStorageRoom*>(pTarget);
-    m_pItemDialog->SetParam(s_szDraggedPage, pStorage->m_nDragTab);
+    m_pItemDialog->SetParam(s_szDraggedPage, pStorage ? pStorage->m_nDragTab : 0);
     m_pItemDialog->SetParam(s_szDraggedItemIndex, pSlot->GetSourceIndex());
     m_pItemDialog->SetParam(s_szDroppedItemIndex, pTarget->GetSourceIndex());
     // The price is set and at once replaced by 0 (no fee to take an item out).
@@ -1682,22 +1679,28 @@ int CIFInventory::OnItemDialogResult(CIFMessageBox* pBox, int nResult)
                 MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
             break;
         case CIFMessageBox::STOREMSG_DEPOSIT2:
-            // BUG(CL-2133): the single-unit count is worked out and dropped; the typed quantity is sent.
-            MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity);
             pInterface->SendItemMovePacket(AREA_INVENTORY, nDraggedIndex, AREA_GUILD_STORAGE,
-                nDroppedIndex + STORAGE_SLOTS_PER_PAGE * nStoragePage, (int)nQuantity, 0);
+                nDroppedIndex + STORAGE_SLOTS_PER_PAGE * nStoragePage,
+                MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
             break;
         case CIFMessageBox::STOREMSG_WITHDRAW:
-            // BUG(CL-2133): the single-unit test reads the inventory item at the storage index.
+        {
+            CIFStorageRoom* pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(WND_STORAGE));
+            CSOItem* pDragged = pStorage ? pStorage->GetItem(nDraggedPage, nDraggedIndex) : NULL;
             pInterface->SendItemMovePacket(AREA_STORAGE, nDraggedIndex + STORAGE_SLOTS_PER_PAGE * nDraggedPage,
                 AREA_INVENTORY, nDroppedIndex,
-                MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
+                (int)(pDragged ? MovedQuantity(pDragged, nQuantity) : nQuantity), 0);
             break;
+        }
         case CIFMessageBox::STOREMSG_WITHDRAW2:
+        {
+            CIFStorageRoom* pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(WND_GUILD_STORAGE));
+            CSOItem* pDragged = pStorage ? pStorage->GetItem(nDraggedPage, nDraggedIndex) : NULL;
             pInterface->SendItemMovePacket(AREA_GUILD_STORAGE, nDraggedIndex + STORAGE_SLOTS_PER_PAGE * nDraggedPage,
                 AREA_INVENTORY, nDroppedIndex,
-                MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
+                (int)(pDragged ? MovedQuantity(pDragged, nQuantity) : nQuantity), 0);
             break;
+        }
         case CIFMessageBox::STOREMSG_CONFIRM:
             pInterface->SendItemMovePacket(AREA_INVENTORY, nDraggedIndex, AREA_EXCHANGE, -1,
                 MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);

@@ -15,6 +15,7 @@
 #include "CNInterfaceResource.h"                // g_NInterfaceResource
 #include "CGInterface.h"                        // g_pCGInterface
 #include "CGlobalDataManager.h"                 // g_GlobalDataManager.GetItemData
+#include "FmnTidGroupMapRecord.h"               // SFmnTidGroupMapRecord
 #include "CTextStringManager.h"                 // g_TextStringManager
 #include "CGame.h"                              // BeginNetRequest / SendNetMessage
 #include "Data/CItemData.h"                     // SItemRecord
@@ -568,8 +569,8 @@ void CNIFOpenMarketRegistrationWnd::SendRegistrations()
             BYTE    byItemSlot  = (BYTE)(slotItem.GetSlot() + INVENTORY_SLOT_OFFSET);
             DWORD   dwQuantity  = pRow->GetQuantity();
             DWORD   dwRefItemId = pRow->GetWaitingItemRefId();
-            // BUG(CL-2035): the original sends the address of the type group record, not its id.
-            DWORD   dwTypeGroup = reinterpret_cast<DWORD>(g_GlobalDataManager.FindFmnTidGroup(slotItem.GetRefObjData()->wTypeBits));
+            SFmnTidGroupMapRecord* pGroup = g_GlobalDataManager.FindFmnTidGroup(slotItem.GetRefObjData()->wTypeBits);
+            DWORD   dwTypeGroup = pGroup ? (DWORD)pGroup->nTidGroupID : 0;
             __int64 n64Price    = pRow->GetPrice();
             msg.WriteBytes(&byItemSlot, 1);
             msg.WriteBytes(&dwQuantity, 4);

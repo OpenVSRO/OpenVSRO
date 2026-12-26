@@ -10,6 +10,7 @@
 #include "CICUser.h"                            // g_CICUserRuntimeClass
 #include "CICPlayer.h"                          // g_pLocalPlayer
 #include "CGlobalDataManager.h"                 // g_GlobalDataManager.GetCharacterData
+#include "FmnTidGroupMapRecord.h"               // SFmnTidGroupMapRecord
 #include "Data/CCharacterData.h"                // SCharacterRecord
 #include "TypeID.h"                             // STypeID
 #include "CNIFGuildWnd.h"                       // the community window's hostile-guild tab
@@ -1910,8 +1911,7 @@ void CInterfaceNetSender::SendStallUpdate(BYTE byType, BYTE bySlot, BYTE byInven
             g_pCGInterface->ShowSystemMessage(10, TEXT_STALL_ITEM_NOT_SELLABLE, SYSTEM_TEXT_COLOR, 0, 1);
             return;
         }
-        // BUG(CL-2035): the address of the type group record is sent, not its id.
-        dwTypeGroup = reinterpret_cast<DWORD>(pGroup);
+        dwTypeGroup = (DWORD)pGroup->nTidGroupID;
     }
     if ( !BeginNetRequest(OPCODE_STALL_UPDATE, FALSE) )
         return;
