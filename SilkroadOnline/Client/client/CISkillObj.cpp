@@ -141,6 +141,8 @@ void CISkillObj::Render()
         ApplyMaxToMaskedSlots(1, pStealth, adwStealth);
         if (!g_pLocalPlayer->GetDetectionLevels(adwDetect, adwRanges))
             return;
+        // Not in the original (fix): the object stays hidden as soon as one stealth kind it sets is not detected (the
+        // original let only the last kind decide).
         int nResult = STEALTH_NONE;
         for (int i = 0; i < kStealthKinds; ++i)
         {

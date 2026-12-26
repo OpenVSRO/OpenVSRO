@@ -41,6 +41,11 @@ struct PC_BLOCK_1F40
     // BYTE, then RefObjID / duration of every entry with a record), the same for the skill cool
     // times. Counts include only serialized records.
     void OnEnterWorld();
+    // Not in the original (fix; CLobby::OnPCLeftWorld): the running cool times without a record
+    // (below 5 minutes) and with 5 seconds or more left go into new JobID 100 / 200 rows of
+    // _TimedJob, five skills or two items each. The next login or teleport restores them like the
+    // long ones (RestoreFromRecord).
+    void SaveRunningCoolTimes();
     // sub_64CC40 (block in eax; sub_59A680 with the owner +0x1F40): the common and chain delays
     // (+0x50 .. +0x5C) cleared. Returns the block.
     PC_BLOCK_1F40* ResetDelays();
@@ -68,14 +73,14 @@ struct PC_BLOCK_1F40
     // sub_64B5F0 (remaining ms in eax; block, record, kind, RefObjID, elapsed seconds pushed;
     // RestoreFromRecord): an item cool time of the record restarts with the time left after
     // the elapsed seconds; FALSE for an unknown item, no time or 3 ms and less left. The entry
-    // (new from the pool) is set for the RefObjID and for every group byte of the item's
-    // CoolTimeID.
+    // (new from the pool when there is none) is set for the RefObjID and for every group byte
+    // of the item's CoolTimeID.
     BOOL RestoreItemCoolTime(DWORD dwRemain, CInstanceTimedJob* pRecord, DWORD dwKind,
                              DWORD dwRefObjID, int nElapsed);
     // sub_64B6E0 (elapsed seconds in eax, block in ecx; record, kind, skill ID pushed;
     // RestoreFromRecord): the same for a skill: its reuse delay (a chain start skill without
-    // its cast and action time) less the elapsed time; the entry is set for the skill and for
-    // its group byte (+0x8F).
+    // its cast and action time) less the elapsed time; the entry is set for the skill (its
+    // GetSkillKey key) and for its group byte (+0x8F).
     BOOL RestoreSkillCoolTime(int nElapsed, CInstanceTimedJob* pRecord, DWORD dwKind,
                               DWORD dwSkillID);
     // sub_64BC40 (__fastcall: block, record; CTJ_CoolTimeKeeper::Start): every used slot of a
@@ -89,7 +94,7 @@ struct PC_BLOCK_1F40
     CGObjPC*                        m_pOwner;           // +00
     std::set<CInstanceTimedJob*>    m_setRecord;        // +04 the JobID 100 records
     CoolTimeMap                     m_mapItem;          // +10 by RefObjID
-    CoolTimeMap                     m_mapSkill;         // +1C by skill ID
+    CoolTimeMap                     m_mapSkill;         // +1C by skill ID (GetSkillKey, CoolTime.cpp)
     GroupMap                        m_mapGroup;         // +28 by group byte
     DWORD                           m_dwCommonTick;     // +50
     DWORD                           m_dwCommonDelay;    // +54

@@ -34,6 +34,9 @@
 #include "CProcess.h"
 #include "CPSilkroad.h"                         // ShowQuitDialog (slot 40)
 #include "CPSMission.h"                         // UiRenderStateCallback (0x84C700): the world render-phase hook
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+#include "CPSCharacterSelect.h"                 // not in the original: the double click start
+#endif
 #include "CGWnd.h"
 #include "CGEffSoundBody.h"
 #include "CGFontTexture.h"
@@ -387,10 +390,10 @@ char CGame::Initialize(int /*nParam*/)
         g_GlobalObj.m_pAudioDevice = m_pAudioDevice;                              // 0xBBDB40
     m_pAudioDevice->SetDistanceRange(100.0f, 300.0f);
     CreateGlobalAudioStream(GetHWnd(), m_pAudioDevice->GetDirectSound(), m_pMusicFM, PostMusicFinishedMessage);
-    if ( m_audioOptions.abMute[SAudioOptions::CHANNEL_MUSIC] )
-        g_pSoundBody->SetMusicVolume(-10000);   // slot 18
-    else
-        g_pSoundBody->SetMusicVolume(ConvertVolumeToAttenuation(m_audioOptions.anVolume[SAudioOptions::CHANNEL_MUSIC]));
+    // Not in the original (fix): the original sets it through g_pSoundBody (slot 18), which keeps the volume
+    // LoadStartupOptions already gave it and so never reaches the new stream; the stream is set itself.
+    SetStreamingMusicVolume(m_audioOptions.abMute[SAudioOptions::CHANNEL_MUSIC]
+        ? DSBVOLUME_MIN : ConvertVolumeToAttenuation(m_audioOptions.anVolume[SAudioOptions::CHANNEL_MUSIC]));
 
     // The video object.
     g_pCamera = new CGFXVideo3d;
@@ -645,6 +648,15 @@ int CGame::OnInputEvent(MSG* pMsg)
         pMsg->message = 0;
         m_pSoundBody->AdvanceMusic((int)pMsg->lParam);   // slot 25
     }
+#ifdef CLIENT_CHARSELECT_DOUBLE_CLICK
+    // Not in the original: the character select screen is disabled while its camera moves, so its
+    // double click is passed on from here, where every message comes first.
+    else if ( pMsg->message == WM_LBUTTONDBLCLK && m_pProcess
+              && m_pProcess->IsExactKindOf(&g_CPSCharacterSelectRuntimeClass) )
+    {
+        static_cast<CPSCharacterSelect*>(m_pProcess)->OnLeftDoubleClick();
+    }
+#endif
     return 1;
 }
 

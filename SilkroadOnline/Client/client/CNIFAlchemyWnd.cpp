@@ -220,6 +220,8 @@ void CNIFAlchemyWnd::StartEffect()
     m_pEffect->MoveToAlias(x, y);
     AddTimer(TIMER_EFFECT, TIMER_TICK_MS);
     AddTimer(TIMER_PROGRESS, TIMER_TICK_MS);
+    // Not in the original (fix): the original (inlined in 0x59C680, call at 0x59C7F7) resets the
+    // progress of manager 1 whatever the page; the progress of the active page is reset.
     pManager->ResetProgress();
 }
 

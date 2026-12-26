@@ -23,8 +23,9 @@ void CSkillCoolTimeManager::ClearCooldowns()
     m_listCoolTime.clear();
 }
 
-// 0x9BB870. The elapsed time is read once. As in CItemReuseDelayManager::Update (BUG(CL-014)),
-// an entry with a total time of 0 and time left divides by zero (x87 default masks: +inf rate).
+// 0x9BB870. The elapsed time is read once. As in CItemReuseDelayManager::Update, the
+// original divides by zero for an entry with a total time of 0 and time left (x87 default masks:
+// +inf rate). Not in the original (fix): its rate is 0.
 void CSkillCoolTimeManager::UpdateCooldowns()
 {
     int nElapsed = (int)g_dwElapsedTime;
@@ -39,7 +40,7 @@ void CSkillCoolTimeManager::UpdateCooldowns()
         {
             int nRemain = it->nRemainTime - nElapsed;
             it->nRemainTime = (nRemain <= 0) ? 0 : nRemain;
-            float fRate = (float)it->nRemainTime / it->nTotalTime;
+            float fRate = it->nTotalTime ? (float)it->nRemainTime / it->nTotalTime : 0.0f;   // Not in the original (fix): no division by a total time of 0
             if (fRate <= 0.0f)
                 fRate = 0.0f;
             it->fRemainRate = fRate;
@@ -121,17 +122,22 @@ float CSkillCoolTimeManager::GetGroupCooldownTailRatio(BYTE byGroup)
     return (fRate <= 0.0f) ? 0.0f : fRate;
 }
 
-LList<SSkillCoolTime>::Type::iterator CSkillCoolTimeManager::FindSkillEntry(DWORD dwSkillId, BYTE byGroup)
+// Not in the original (fix): a skill without a cool-down group is also cooled by another level of
+// its line, as on the server; a level change made it ready. The other parts of a chain (not
+// learnable) keep their own cool down.
+LList<SSkillCoolTime>::Type::iterator CSkillCoolTimeManager::FindSkillEntry(const SSkillRecord* pSkill)
 {
+    BYTE byGroup = pSkill->byCoolTimeGroup;
     LList<SSkillCoolTime>::Type::iterator it = m_listCoolTime.begin();
     for ( ; it != m_listCoolTime.end(); ++it)
     {
-        if (it->dwSkillId == dwSkillId)
+        if (it->dwSkillId == pSkill->dwID)
             break;
-        if (byGroup && dwSkillId && it->dwSkillId)
+        if (it->dwSkillId && (byGroup || pSkill->dwReqLearnSP))
         {
             SSkillRecord* pOther = g_GlobalDataManager.GetSkillData(it->dwSkillId);
-            if (pOther && pOther->byCoolTimeGroup == byGroup)
+            if (pOther && pOther->byCoolTimeGroup == byGroup
+                && (byGroup || (pOther->dwReqLearnSP && pOther->dwGroupID == pSkill->dwGroupID)))
                 break;
         }
     }
@@ -144,7 +150,7 @@ float CSkillCoolTimeManager::GetSkillCooldownRatio(DWORD dwSkillId)
     SSkillRecord* pSkill = g_GlobalDataManager.GetSkillData(dwSkillId);
     BS_ASSERT_DIALOG(pSkill);
     BYTE byGroup = pSkill->byCoolTimeGroup;
-    LList<SSkillCoolTime>::Type::iterator it = FindSkillEntry(dwSkillId, byGroup);
+    LList<SSkillCoolTime>::Type::iterator it = FindSkillEntry(pSkill);
     if (it != m_listCoolTime.end())
         return it->fRemainRate;
     return GetGroupCooldownRatio(byGroup);
@@ -156,7 +162,7 @@ int CSkillCoolTimeManager::GetSkillRemainingTime(DWORD dwSkillId)
     SSkillRecord* pSkill = g_GlobalDataManager.GetSkillData(dwSkillId);
     BS_ASSERT_DIALOG(pSkill);
     BYTE byGroup = pSkill->byCoolTimeGroup;
-    LList<SSkillCoolTime>::Type::iterator it = FindSkillEntry(dwSkillId, byGroup);
+    LList<SSkillCoolTime>::Type::iterator it = FindSkillEntry(pSkill);
     if (it != m_listCoolTime.end())
         return it->nRemainTime;
     return GetGroupRemainingTime(byGroup);
@@ -168,7 +174,7 @@ float CSkillCoolTimeManager::GetSkillCooldownTailRatio(DWORD dwSkillId)
     SSkillRecord* pSkill = g_GlobalDataManager.GetSkillData(dwSkillId);
     BS_ASSERT_DIALOG(pSkill);
     BYTE byGroup = pSkill->byCoolTimeGroup;
-    LList<SSkillCoolTime>::Type::iterator it = FindSkillEntry(dwSkillId, byGroup);
+    LList<SSkillCoolTime>::Type::iterator it = FindSkillEntry(pSkill);
     if (it == m_listCoolTime.end())
         return GetGroupCooldownTailRatio(byGroup);
     float fRate = (float)it->nTailTime / (float)SKILL_COOLTIME_TAIL_TIME;

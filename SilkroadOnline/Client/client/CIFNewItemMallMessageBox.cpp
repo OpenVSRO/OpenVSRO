@@ -560,6 +560,8 @@ void CIFNewItemMallMessageBox::PurchaseNextBasketItem()
     __int64 llPointPrice;
     if ( m_llRemainingPoints <= llPrice )
     {
+        // Not in the original (fix): the points spent here are taken off (the original left them, so the next item
+        // spent them again).
         llPointPrice = m_llRemainingPoints;
         m_llRemainingPoints = 0;
     }

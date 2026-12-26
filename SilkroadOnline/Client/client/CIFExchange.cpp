@@ -210,6 +210,8 @@ bool CIFExchange::HasOffer()
         if ( m_aPartnerItems[i].IsValid() || m_aSelfItems[i].IsValid() )
             return true;
     }
+    // Not in the original (fix): the original (0x7B2480) compares the two amounts, so equal non-zero offers count as
+    // empty and cannot be confirmed; any gold on either side is an offer.
     return m_n64PartnerGold != 0 || m_n64SelfGold != 0;
 }
 
@@ -583,6 +585,7 @@ void CIFExchange::SetSlotItem(bool bPartner, int nIndex, const CSOItem* pSource)
     CIFSlotWithHelp** apSlots = bPartner ? m_apPartnerSlots : m_apSelfSlots;
     if ( nIndex == -1 )
     {
+        // Not in the original (fix): with every slot taken the original used the unresolved index.
         for ( int i = 0; i < SLOT_COUNT; ++i )
         {
             if ( !aItems[i].IsValid() )
@@ -591,9 +594,9 @@ void CIFExchange::SetSlotItem(bool bPartner, int nIndex, const CSOItem* pSource)
                 break;
             }
         }
-        if ( nIndex < 0 )
-            return;
     }
+    if ( nIndex < 0 || nIndex >= SLOT_COUNT )
+        return;
     CSOItem& item = aItems[nIndex];
     CIFSlotWithHelp* pSlot = apSlots[nIndex];
     item = *pSource;

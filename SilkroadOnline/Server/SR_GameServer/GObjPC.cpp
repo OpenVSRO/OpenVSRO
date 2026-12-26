@@ -3317,13 +3317,20 @@ BOOL CGObjPC::OnChestLoaded(PCData* pData)
 
 // sub_4E1AD0 (player in ebx, the data in edi): the guild chest (type 4, 210 slots, the guild's
 // size available, below 30 asserted) with its COS items and the guild chest gold, then
-// sub_4E1CB0. 0 (logged) when it exists already or when it is not set up, else 1. The name of
+// sub_4E1CB0. 0 (logged) when it exists already or when it is not set up, else 1 (also when the
+// player no longer holds the guild lock: nothing is opened). The name of
 // the declaration is kept (it loads the guild chest, not the avatar inventory).
 BOOL CGObjPC::OnAvatarInventoryLoaded(PCData* pData)
 {
     CGObjChar* pChar = this;
     CGObjPC* pPC = static_cast<CGObjPC*>(pChar);
-    int nSize = ((CGuild*)pPC->m_pGuildMember)->GetChestSize();
+    // Not in the original (fix): the guild or its lock can be gone since the request. The chest stays
+    // closed then; another member may have it open already.
+    CGuild* pGuild = (CGuild*)pPC->m_pGuildMember;
+    if (!pGuild || !pGuild->m_pLockMember ||
+        (__int64)pGuild->m_pLockMember->GetCharID() != pPC->GetID64())
+        return TRUE;
+    int nSize = pGuild->GetChestSize();
     if (nSize < 30)
         BSAssertFail();
     if (pPC->m_GuildChest.m_pOwner && pPC->m_GuildChest.m_nType != -1)

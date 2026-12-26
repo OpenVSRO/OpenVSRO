@@ -9,8 +9,9 @@
 
 // ---------------------------------------------------------------------------------------------
 // CTJ_CoolTimeKeeper (vftable 0xB05004, 16 slots, 0x14 bytes; ctor 0x650310, dtor sub_650370;
-// pool 0xD15C38, category 6): the long cool times of a player (5 minutes and more) kept in a
-// timed job record of job ID 100 (items) or 200 (skills); PC_BLOCK_1F40 owns the running
+// pool 0xD15C38, category 6): the long cool times of a player (5 minutes and more; the
+// shorter ones only from leaving the world on, SaveRunningCoolTimes) kept in a timed job
+// record of job ID 100 (items) or 200 (skills); PC_BLOCK_1F40 owns the running
 // entries. Start restores them from the record; the job lives while the record keeps a slot.
 
 class CTJ_CoolTimeKeeper : public CTimedJob

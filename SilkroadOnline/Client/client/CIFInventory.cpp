@@ -199,6 +199,18 @@ namespace
         return (int)nTyped;
     }
 
+    // Not in the original (fix): the original withdraw modes (0x6B4610) test the inventory item at the storage slot
+    // index for the single-unit count; the storage item of that kind, page and slot is used.
+    void WithdrawStorageItem(CGInterface* pInterface, int nStorage, int nPage, int nSlot,
+                             int nTargetSlot, __int64 nTyped)
+    {
+        // The window id of a storage is its slot kind (19 / 145). As in the original the move is sent
+        // with no range or validity test; only the item the single-unit count reads changes.
+        CIFStorageRoom* pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(nStorage));
+        pInterface->SendItemMovePacket(nStorage, nSlot + STORAGE_SLOTS_PER_PAGE * nPage, AREA_INVENTORY,
+                                       nTargetSlot, MovedQuantity(pStorage->GetItem(nPage, nSlot), nTyped), 0);
+    }
+
     // An empty slot picture (or pszTexture).
     void SetSlotTexture(CIFWnd* pWnd, const char* pszTexture)
     {
@@ -606,6 +618,14 @@ void CIFInventory::OpenStorageWithdrawDialog(CIFSlotWithHelp* pSlot, CIFSlotWith
 {
     if ( !g_pCGInterface->m_by7B6 )
         return;
+    // Not in the original (fix): for a slot of neither storage the original (0x6B15B0) reads the target slot as the
+    // storage window; only personal and guild storage slots open the dialog, from their own window.
+    const DWORD dwKind = pSlot->GetSlotKind();
+    if ( dwKind != (DWORD)AREA_STORAGE && dwKind != (DWORD)AREA_GUILD_STORAGE )
+        return;
+    const bool bGuild = dwKind == (DWORD)AREA_GUILD_STORAGE;
+    const CIFStorageRoom* pStorage = static_cast<CIFStorageRoom*>(
+        InterfaceWindow(bGuild ? WND_GUILD_STORAGE : WND_STORAGE));
     GetParent()->RequestTailReorder();
     g_pCGInterface->RaiseOverlayWindows();
     CSOItem* pItem = pSlot->GetSlotObject();
@@ -618,12 +638,7 @@ void CIFInventory::OpenStorageWithdrawDialog(CIFSlotWithHelp* pSlot, CIFSlotWith
     wchar_t szBuffer[256];
     swprintf_s(szBuffer, 256, L"%d", 0);
 
-    CIFStorageRoom* pStorage = NULL;
-    if ( pSlot->GetSlotKind() == (DWORD)AREA_STORAGE )
-        pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(WND_STORAGE));
-    else if ( pSlot->GetSlotKind() == (DWORD)AREA_GUILD_STORAGE )
-        pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(WND_GUILD_STORAGE));
-    m_pItemDialog->SetParam(s_szDraggedPage, pStorage ? pStorage->m_nDragTab : 0);
+    m_pItemDialog->SetParam(s_szDraggedPage, pStorage->m_nDragTab);
     m_pItemDialog->SetParam(s_szDraggedItemIndex, pSlot->GetSourceIndex());
     m_pItemDialog->SetParam(s_szDroppedItemIndex, pTarget->GetSourceIndex());
     // The price is set and at once replaced by 0 (no fee to take an item out).
@@ -1501,11 +1516,14 @@ char CIFInventory::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
     else if ( pSource->IsExactKindOf(&g_CIFDraggedStaticRuntimeClass) )
         nKind = static_cast<CIFDraggedStatic*>(pSource)->GetDragId();
 
-    // BUG(CL-2132): an equipment / avatar slot without an item (or an avatar item whose slot has no
-    // parent) leaves the source slot unset in the original (stack garbage); 0 here.
+    // Not in the original (fix): an equipment / avatar slot without an item (or an avatar item whose slot has no
+    // parent) has no source slot, so nothing is sent for it (the original sent the unset stack value as
+    // the source slot of 0x7034).
     int nSrcSlot = 0;
+    bool bSourceKnown = true;
     if ( nKind == AREA_EQUIPMENT || nKind == AREA_AVATAR )
     {
+        bSourceKnown = false;
         if ( CSOItem* pItem = pSlot->GetSlotObject() )
         {
             SItemRecord* pRecord = pItem->GetRefObjData();
@@ -1524,6 +1542,7 @@ char CIFInventory::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
             else
             {
                 nSrcSlot = g_pLocalPlayer->m_abyEquipSlotIndex[pSlot->m_nSourceIndex];
+                bSourceKnown = true;
                 if ( pSlot->m_nSourceIndex == 6 )
                     pSlot->GetSlotObject();    // read and dropped by the original
             }
@@ -1634,6 +1653,8 @@ char CIFInventory::DefaultReject(CGWnd* pSource, int arg2, int /*nDepth*/)
         break;
     }
 
+    if ( !bSourceKnown )   // Not in the original (fix): no source slot, nothing to move
+        return 1;
     g_pCGInterface->SendItemMovePacket(nKind, nSrcSlot, pTarget->GetSlotKind(), pTarget->m_nSourceIndex, 1, 0);
     return 1;
 }
@@ -1679,28 +1700,17 @@ int CIFInventory::OnItemDialogResult(CIFMessageBox* pBox, int nResult)
                 MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
             break;
         case CIFMessageBox::STOREMSG_DEPOSIT2:
+            // Not in the original (fix): the original works the single-unit count out and sends the typed quantity.
             pInterface->SendItemMovePacket(AREA_INVENTORY, nDraggedIndex, AREA_GUILD_STORAGE,
                 nDroppedIndex + STORAGE_SLOTS_PER_PAGE * nStoragePage,
                 MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
             break;
         case CIFMessageBox::STOREMSG_WITHDRAW:
-        {
-            CIFStorageRoom* pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(WND_STORAGE));
-            CSOItem* pDragged = pStorage ? pStorage->GetItem(nDraggedPage, nDraggedIndex) : NULL;
-            pInterface->SendItemMovePacket(AREA_STORAGE, nDraggedIndex + STORAGE_SLOTS_PER_PAGE * nDraggedPage,
-                AREA_INVENTORY, nDroppedIndex,
-                (int)(pDragged ? MovedQuantity(pDragged, nQuantity) : nQuantity), 0);
+            WithdrawStorageItem(pInterface, AREA_STORAGE, nDraggedPage, nDraggedIndex, nDroppedIndex, nQuantity);
             break;
-        }
         case CIFMessageBox::STOREMSG_WITHDRAW2:
-        {
-            CIFStorageRoom* pStorage = static_cast<CIFStorageRoom*>(InterfaceWindow(WND_GUILD_STORAGE));
-            CSOItem* pDragged = pStorage ? pStorage->GetItem(nDraggedPage, nDraggedIndex) : NULL;
-            pInterface->SendItemMovePacket(AREA_GUILD_STORAGE, nDraggedIndex + STORAGE_SLOTS_PER_PAGE * nDraggedPage,
-                AREA_INVENTORY, nDroppedIndex,
-                (int)(pDragged ? MovedQuantity(pDragged, nQuantity) : nQuantity), 0);
+            WithdrawStorageItem(pInterface, AREA_GUILD_STORAGE, nDraggedPage, nDraggedIndex, nDroppedIndex, nQuantity);
             break;
-        }
         case CIFMessageBox::STOREMSG_CONFIRM:
             pInterface->SendItemMovePacket(AREA_INVENTORY, nDraggedIndex, AREA_EXCHANGE, -1,
                 MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
@@ -1774,19 +1784,16 @@ int CIFInventory::OnItemDialogResult(CIFMessageBox* pBox, int nResult)
                 MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
             break;
         case CIFMessageBox::STOREMSG_DEPOSIT2:
+            // Not in the original (fix): the original works the single-unit count out and sends the typed quantity.
             pInterface->SendItemMovePacket(AREA_INVENTORY, nDraggedIndex, AREA_GUILD_STORAGE,
                 nDroppedIndex + STORAGE_SLOTS_PER_PAGE * nStoragePage,
                 MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
             break;
         case CIFMessageBox::STOREMSG_WITHDRAW:
-            pInterface->SendItemMovePacket(AREA_STORAGE, nDraggedIndex + STORAGE_SLOTS_PER_PAGE * nDraggedPage,
-                AREA_INVENTORY, nDroppedIndex,
-                MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
+            WithdrawStorageItem(pInterface, AREA_STORAGE, nDraggedPage, nDraggedIndex, nDroppedIndex, nQuantity);
             break;
         case CIFMessageBox::STOREMSG_WITHDRAW2:
-            pInterface->SendItemMovePacket(AREA_GUILD_STORAGE, nDraggedIndex + STORAGE_SLOTS_PER_PAGE * nDraggedPage,
-                AREA_INVENTORY, nDroppedIndex,
-                MovedQuantity(MainInventory()->GetItemAt(nDraggedIndex), nQuantity), 0);
+            WithdrawStorageItem(pInterface, AREA_GUILD_STORAGE, nDraggedPage, nDraggedIndex, nDroppedIndex, nQuantity);
             break;
         }
         break;

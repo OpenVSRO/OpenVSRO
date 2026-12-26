@@ -67,7 +67,7 @@ public:
     // 0x8AF7F0: pick the nearest eligible pickup item for the given mask/position; writes its GID.
     bool FindNearestPickupItem(BYTE byPickupMask, WORD wRegion, const float* pPos, DWORD* pdwOutGid);
     // 0x8AF960: apply a server pickup result for a COS to the drop it was picking up.
-    void HandlePickupResult(DWORD dwCosId, BYTE byResult, DWORD dwGID);
+    void HandlePickupResult(DWORD dwCosId, WORD wResult, DWORD dwGID);
     // 0x8AFB50: drive the pet auto-pickup state machine; may send the pickup-request packet (0x70C5).
     bool UpdatePetPickup(int nDtMs);
     // 0x8AFEC0: per-frame update = UpdateItemTimers then UpdatePetPickup.

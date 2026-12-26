@@ -55,8 +55,9 @@ public:
     // 0xBB7040: (re)start the worker thread (time-critical priority) and its notification event. TRUE
     // when the thread was created.
     BOOL StartWorker();
-    // 0xBB68D0: ask the thread to quit (state 5), spin until it reports 6 (500 polls, then
-    // TerminateThread), close the thread and the event.
+    // 0xBB68D0: ask the thread to quit (state 5), wait for it (the original spins until it reports 6,
+    // 500 polls, then TerminateThread), close the thread and the event.
+    enum { STOP_TIMEOUT_MS = 5000 };
     void StopWorker();
     // 0xBB6EB0: the worker thread (CreateThread, the player is the parameter).
     static DWORD WINAPI PlaybackThread(LPVOID pParameter);

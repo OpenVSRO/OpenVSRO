@@ -56,7 +56,8 @@ public:
     virtual bool OnComplete();                                              // 7
     // AQ_CharDataLoader::vf08 (0x43e510): always true.
     virtual bool OnFail();                                                  // 8
-    // AQ_CharDataLoader::vf09 (0x43d220): a chest load marks the player busy (slot 342 1).
+    // AQ_CharDataLoader::vf09 (0x43d220): a chest load marks the player busy (slot 342 1);
+    // the guild chest load too (not in the original).
     virtual void OnPost();                                                  // 9
     // AQ_CharDataLoader::vf10 (0x43d260)
     virtual void OnUnpost();                                                // 10

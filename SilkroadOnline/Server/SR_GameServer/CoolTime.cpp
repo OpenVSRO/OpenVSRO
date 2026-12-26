@@ -100,8 +100,57 @@ void CommitRecord(CInstanceTimedJob* pRecord, PC_BLOCK_1F40* pBlock, CInstanceTi
     }
 }
 
-// The entries of one cool time map in OnEnterWorld's packet.
-void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map)
+// sub_404CA0 (asserts) + sub_46C1F0 on the skill map +0x888 of the reference data: NULL for an
+// unknown ID.
+const RefSkill* FindRefSkill(DWORD dwSkillID)
+{
+    const CReferenceData::RefSkillMap& skills =
+        GetSingleton_CGameReferenceData()->m_mapSkill;
+    CReferenceData::RefSkillMap::const_iterator it = skills.find(dwSkillID);
+    return it == skills.end() ? NULL : it->second;
+}
+
+// The reuse delay a saved skill cool time starts from: a chain start skill without its cast and
+// action time.
+int GetSavedSkillDelay(const RefSkill* pSkill)
+{
+    int nDelay = (int)CoolSkill_GetReuseDelay(pSkill);
+    if (CoolSkill_GetActivity(pSkill) == 2)
+    {
+        int nAction = (int)CoolSkill_GetActionDuration(pSkill);
+        if (nAction)
+            nDelay -= nAction + (int)CoolSkill_GetCastingTime(pSkill);
+    }
+    return nDelay;
+}
+
+// Not in the original (fix): the key of a skill in m_mapSkill. Every level of a skill has its own
+// ID, so a cool time kept by the ID was gone after a level change. A learnable skill without a
+// cool time group uses the first level of its line. The other parts of a chain (not learnable)
+// keep their own ID.
+DWORD GetSkillKey(const RefSkill* pSkill)
+{
+    if (pSkill->ReqLearn_SP && !CoolSkill_GetCoolTimeGroup(pSkill))
+    {
+        while (pSkill->m_pPrevLevel)
+            pSkill = pSkill->m_pPrevLevel;
+    }
+    return CoolSkill_GetID(pSkill);
+}
+
+// The learned level of the line of a GetSkillKey key; the key itself when none is learned.
+DWORD GetLearnedSkillID(CGCharSkillBlock& skillBlock, DWORD dwKey)
+{
+    const RefSkill* pSkill = FindRefSkill(dwKey);
+    if (!pSkill->ReqLearn_SP)
+        return dwKey;
+    const RefSkill* pLearned = skillBlock.FindTopSkillOfGroup((DWORD)pSkill->GroupID);
+    return pLearned ? CoolSkill_GetID(pLearned) : dwKey;
+}
+
+// The entries of one cool time map in OnEnterWorld's packet; pSkillBlock: of the skill map, else
+// NULL.
+void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map, CGCharSkillBlock* pSkillBlock)
 {
     BYTE byCount = 0;
     for (PC_BLOCK_1F40::CoolTimeMap::iterator it = map.begin(); it != map.end() && byCount < 255; ++it)
@@ -117,20 +166,43 @@ void WriteCoolTimes(CMsg* pMsg, PC_BLOCK_1F40::CoolTimeMap& map)
         {
             --byCount;
             DWORD dwKey = it->first;
+            if (pSkillBlock && !pInfo->byGroup)
+                dwKey = GetLearnedSkillID(*pSkillBlock, dwKey);
             pMsg->WriteBytes(&dwKey, 4);
             pMsg->WriteBytes(&pInfo->dwDuration, 4);
         }
     }
 }
 
-// sub_404CA0 (asserts) + sub_46C1F0 on the skill map +0x888 of the reference data: NULL for an
-// unknown ID.
-const RefSkill* FindRefSkill(DWORD dwSkillID)
+// Shorter rests are not worth a statement.
+const DWORD COOLTIME_SAVE_MIN = 5000;
+
+// The time left (ms) of an entry SaveRunningCoolTimes has to write; 0: none (over, almost over or
+// already kept in a record).
+DWORD GetTimeToSave(const sCoolTimeInfo* pInfo)
 {
-    const CReferenceData::RefSkillMap& skills =
-        GetSingleton_CGameReferenceData()->m_mapSkill;
-    CReferenceData::RefSkillMap::const_iterator it = skills.find(dwSkillID);
-    return it == skills.end() ? NULL : it->second;
+    if (pInfo->pRecord)
+        return 0;
+    DWORD dwElapsed = GetTickCount() - pInfo->dwStartTick;
+    if (pInfo->dwDuration < dwElapsed + COOLTIME_SAVE_MIN)
+        return 0;
+    return pInfo->dwDuration - dwElapsed;
+}
+
+// A new category 6 row of _TimedJob (Data1 .. Data8 in anData). Posted without a return value, so
+// not the {?=CALL} form of CTimedJob::BuildInsertQuery.
+void PostCoolTimeRow(DWORD dwCharID, int nJobID, int nSlots, const int* anData, __int64 nSerial64)
+{
+    char szQuery[256];
+    if (StringCchPrintfA(szQuery, sizeof(szQuery),
+                         "exec _AddTimedJob %d,6,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%I64d,0", dwCharID,
+                         nJobID, nSlots, anData[0], anData[1], anData[2], anData[3], anData[4],
+                         anData[5], anData[6], anData[7], nSerial64))
+    {
+        BSAssertFail();
+        return;
+    }
+    AQ_BrutalQuery::Post(szQuery);
 }
 
 }  // namespace
@@ -217,14 +289,17 @@ BOOL PC_BLOCK_1F40::RestoreItemCoolTime(DWORD dwRemain, CInstanceTimedJob* pReco
     }
     if (dwLeft <= 3)
         return FALSE;
-    sCoolTimeInfo* pInfo = g_CoolTimeInfoPool.Alloc();                 // sub_64CDD0
+    // An entry of the item is used again (the original replaced it and never freed it).
+    sCoolTimeInfo*& pEntry = m_mapItem[dwRefObjID];
+    if (!pEntry)
+        pEntry = g_CoolTimeInfoPool.Alloc();                            // sub_64CDD0
+    sCoolTimeInfo* pInfo = pEntry;
     BYTE byGroup = (BYTE)pRef->CoolTimeID;
     pInfo->dwKind = dwKind;
     pInfo->dwDuration = dwLeft;
     pInfo->dwStartTick = GetTickCount();
     pInfo->byGroup = byGroup;
     pInfo->pRecord = pRecord;
-    m_mapItem[dwRefObjID] = pInfo;
     for (int nShift = 0; nShift < 32; nShift += 8)
     {
         BYTE byByte = (BYTE)((DWORD)pRef->CoolTimeID >> nShift);
@@ -241,13 +316,7 @@ BOOL PC_BLOCK_1F40::RestoreSkillCoolTime(int nElapsed, CInstanceTimedJob* pRecor
     const RefSkill* pSkill = FindRefSkill(dwSkillID);
     if (!pSkill)
         return FALSE;
-    int nDelay = (int)CoolSkill_GetReuseDelay(pSkill);
-    if (CoolSkill_GetActivity(pSkill) == 2)
-    {
-        int nAction = (int)CoolSkill_GetActionDuration(pSkill);
-        if (nAction)
-            nDelay -= nAction + (int)CoolSkill_GetCastingTime(pSkill);
-    }
+    int nDelay = GetSavedSkillDelay(pSkill);
     if (nDelay <= 0)
         return FALSE;
     DWORD dwLeft = (DWORD)nDelay;
@@ -261,13 +330,16 @@ BOOL PC_BLOCK_1F40::RestoreSkillCoolTime(int nElapsed, CInstanceTimedJob* pRecor
     if (dwLeft <= 3)
         return FALSE;
     BYTE byGroup = CoolSkill_GetCoolTimeGroup(pSkill);
-    sCoolTimeInfo* pInfo = g_CoolTimeInfoPool.Alloc();                 // sub_64CDD0
+    // As in RestoreItemCoolTime.
+    sCoolTimeInfo*& pEntry = m_mapSkill[GetSkillKey(pSkill)];
+    if (!pEntry)
+        pEntry = g_CoolTimeInfoPool.Alloc();                            // sub_64CDD0
+    sCoolTimeInfo* pInfo = pEntry;
     pInfo->dwKind = dwKind;
     pInfo->dwDuration = dwLeft;
     pInfo->dwStartTick = GetTickCount();
     pInfo->byGroup = byGroup;
     pInfo->pRecord = pRecord;
-    m_mapSkill[dwSkillID] = pInfo;
     if (byGroup)
         m_mapGroup[byGroup] = pInfo;
     return TRUE;
@@ -471,7 +543,7 @@ BOOL PC_BLOCK_1F40::IsSkillReady(const RefSkill* pSkill, int nFlag, BYTE bAnySki
         }
         return FALSE;
     }
-    CoolTimeMap::iterator it = m_mapSkill.find(CoolSkill_GetID(pSkill));
+    CoolTimeMap::iterator it = m_mapSkill.find(GetSkillKey(pSkill));
     if (it == m_mapSkill.end())
         return TRUE;
     sCoolTimeInfo* pInfo = it->second;
@@ -522,9 +594,70 @@ void PC_BLOCK_1F40::Clear()
 void PC_BLOCK_1F40::OnEnterWorld()
 {
     CMsg* pMsg = m_pOwner->AllocMsgForPeer(0x3077);
-    WriteCoolTimes(pMsg, m_mapItem);
-    WriteCoolTimes(pMsg, m_mapSkill);
+    WriteCoolTimes(pMsg, m_mapItem, NULL);
+    WriteCoolTimes(pMsg, m_mapSkill, &m_pOwner->m_SkillBlock);
     m_pOwner->SendMsgToPeer(pMsg);
+}
+
+// Not in the original (fix). The slots are filled as in StartItemCoolTime / StartSkillCoolTime.
+void PC_BLOCK_1F40::SaveRunningCoolTimes()
+{
+    __time32_t tNow;
+    _time32(&tNow);
+    DWORD dwCharID = m_pOwner->GetCharID();
+
+    // Items: two slots (Data1 .. Data3, Data6 .. Data8), the time left as the duration.
+    int anData[8] = { 0 };
+    int nCount = 0;
+    for (CoolTimeMap::iterator it = m_mapItem.begin(); it != m_mapItem.end(); ++it)
+    {
+        DWORD dwLeft = GetTimeToSave(it->second);
+        if (!dwLeft)
+            continue;
+        int* pnSlot = &anData[nCount * 5];
+        pnSlot[0] = (int)it->first;
+        pnSlot[1] = (int)tNow;
+        pnSlot[2] = (int)dwLeft;
+        if (++nCount == 2)
+        {
+            PostCoolTimeRow(dwCharID, 100, 3, anData, 0);
+            nCount = 0;
+        }
+    }
+    if (nCount)
+    {
+        memset(&anData[5], 0, 3 * sizeof(int));
+        PostCoolTimeRow(dwCharID, 100, 1, anData, 0);
+    }
+
+    // Skills: five slots, the last one in Serial64. RestoreSkillCoolTime counts from the reuse
+    // delay of the skill, so the start time is taken back from the time left.
+    memset(anData, 0, sizeof(anData));
+    nCount = 0;
+    for (CoolTimeMap::iterator it = m_mapSkill.begin(); it != m_mapSkill.end(); ++it)
+    {
+        DWORD dwLeft = GetTimeToSave(it->second);
+        if (!dwLeft)
+            continue;
+        // Learnable skills only: IsSkillReady does not wait for chain parts, and the skills of
+        // items and fortress blessings have 5 minutes or more, so a record keeps them.
+        const RefSkill* pSkill = FindRefSkill(it->first);
+        if (!pSkill->ReqLearn_SP)
+            continue;
+        int nStart = (int)tNow - (GetSavedSkillDelay(pSkill) - (int)dwLeft) / 1000;
+        if (nCount == 4)
+        {
+            PostCoolTimeRow(dwCharID, 200, 0x1F, anData, ((__int64)it->first << 32) | (DWORD)nStart);
+            memset(anData, 0, sizeof(anData));
+            nCount = 0;
+            continue;
+        }
+        anData[nCount * 2] = (int)it->first;
+        anData[nCount * 2 + 1] = nStart;
+        ++nCount;
+    }
+    if (nCount)
+        PostCoolTimeRow(dwCharID, 200, (1 << nCount) - 1, anData, 0);
 }
 
 // sub_64CC40
@@ -689,8 +822,9 @@ void PC_BLOCK_1F40::StartSkillCoolTime(const RefSkill* pSkill)
 
     BYTE byGroup = CoolSkill_GetCoolTimeGroup(pSkill);
     DWORD dwSkillID = CoolSkill_GetID(pSkill);
+    DWORD dwKey = GetSkillKey(pSkill);
     sCoolTimeInfo* pInfo = NULL;
-    CoolTimeMap::iterator itSkill = m_mapSkill.find(dwSkillID);
+    CoolTimeMap::iterator itSkill = m_mapSkill.find(dwKey);
     if (itSkill != m_mapSkill.end())
         pInfo = itSkill->second;
 
@@ -699,7 +833,7 @@ void PC_BLOCK_1F40::StartSkillCoolTime(const RefSkill* pSkill)
         if (!pInfo)
         {
             pInfo = g_CoolTimeInfoPool.Alloc();     // sub_64CDD0
-            m_mapSkill[dwSkillID] = pInfo;
+            m_mapSkill[dwKey] = pInfo;
         }
         pInfo->Set(0, dwDuration, byGroup, NULL);
         if (byGroup)
@@ -717,7 +851,7 @@ void PC_BLOCK_1F40::StartSkillCoolTime(const RefSkill* pSkill)
         if (!pInfo)
         {
             pInfo = g_CoolTimeInfoPool.Alloc();
-            m_mapSkill[dwSkillID] = pInfo;
+            m_mapSkill[dwKey] = pInfo;
         }
         __time32_t tNow;
         DWORD dwKind;

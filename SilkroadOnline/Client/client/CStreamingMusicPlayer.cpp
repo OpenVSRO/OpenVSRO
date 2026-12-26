@@ -79,27 +79,22 @@ BOOL CStreamingMusicPlayer::StartWorker()
     return TRUE;
 }
 
-// 0xBB68D0. The wait is a busy poll of the state without a pause.
+// 0xBB68D0. The original polls the state 500 times without a pause (a few microseconds, less than the
+// thread needs to wake up and release its DirectSound buffer) and then calls TerminateThread, which
+// kills the thread inside DirectSound or the C runtime with their locks held: a lock of msvcrt.dll
+// left so made the next thread to exit (a network thread stopped by ReleaseSubsystems) wait forever
+// in its DLL_THREAD_DETACH, and the client hung on exit with a white window. The thread is waited for
+// instead; it is terminated only if it has not finished after STOP_TIMEOUT_MS.
 void CStreamingMusicPlayer::StopWorker()
 {
     if ( m_hThread )
     {
         SetState(STATE_QUIT);
-        if ( GetState() != STATE_EXITED )
+        if ( WaitForSingleObject(m_hThread, STOP_TIMEOUT_MS) == WAIT_TIMEOUT )
         {
-            int nPolls = 500;
-            for ( ;; )
-            {
-                if ( --nPolls < 0 )
-                {
-                    DWORD dwExitCode = 0;
-                    GetExitCodeThread(m_hThread, &dwExitCode);
-                    TerminateThread(m_hThread, dwExitCode);
-                    break;
-                }
-                if ( GetState() == STATE_EXITED )
-                    break;
-            }
+            DWORD dwExitCode = 0;
+            GetExitCodeThread(m_hThread, &dwExitCode);
+            TerminateThread(m_hThread, dwExitCode);
         }
         CloseHandle(m_hThread);
         m_hThread = NULL;

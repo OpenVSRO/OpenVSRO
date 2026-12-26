@@ -460,9 +460,11 @@ bool AQ_CharDataLoader::OnFail()
     return true;
 }
 
+// Not in the original (fix): the guild chest load holds the player as the chest load does. Without it
+// the player went on during the load, and the data read before was taken over afterwards.
 void AQ_CharDataLoader::OnPost()
 {
-    if (m_nTarget != CHAR_DATA_LOAD_CHEST)
+    if (m_nTarget != CHAR_DATA_LOAD_CHEST && m_nTarget != CHAR_DATA_LOAD_GUILD_CHEST)
         return;
     if (!m_dwJID)
         BSAssertFail();
@@ -475,7 +477,7 @@ void AQ_CharDataLoader::OnPost()
 
 void AQ_CharDataLoader::OnUnpost()
 {
-    if (m_nTarget != CHAR_DATA_LOAD_CHEST)
+    if (m_nTarget != CHAR_DATA_LOAD_CHEST && m_nTarget != CHAR_DATA_LOAD_GUILD_CHEST)
         return;
     if (!m_dwJID)
         BSAssertFail();

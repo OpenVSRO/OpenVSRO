@@ -284,6 +284,12 @@ int CNIFOption::OnMouseWheel(int /*nKeys*/, int nDelta, int /*x*/, int /*y*/)
 // slot 43 (0x5F63B0)
 char CNIFOption::CloseWindow()
 {
+    // Not in the original (fix): the volume sliders and mute boxes play their values at once
+    // (UpdateChildrenAndOrder, OnMuteChanged) and the original never takes that preview back when the window closes
+    // without applying (Cancel 0x5F6490, Escape 0x5F6470, the close button). The applied options are
+    // played again and the controls show them; after OK / Apply they are the same values.
+    g_Game.ApplyAudioOptions(&g_Game.m_audioOptions);
+    LoadAudioSettings();
     SetVisible(0);
     static_cast<CIFSystemWnd*>(GetParent())->ToggleOptionWnd(0);
     g_pCGInterface->FindWindow98()->SetVisible(0);
@@ -567,14 +573,22 @@ void CNIFOption::AddGameOptionSlot(CNIFGameOptionSlot* pSlot)
 
 void CNIFOption::StoreQualityLevels(SDisplayQuality* pQuality) const
 {
-    for ( int i = 1; i <= 13; ++i )
-        pQuality->abEntry[i] = m_aVideoOption[i].bySelection;
+    // Not in the original (fix): 0x005FD5F0 omits the visible graphics option at index 15.
+    for ( int i = 1; i <= 15; ++i )
+    {
+        if ( i != 14 )
+            pQuality->abEntry[i] = m_aVideoOption[i].bySelection;
+    }
 }
 
 void CNIFOption::LoadQualityLevels(const SDisplayQuality& quality)
 {
-    for ( int i = 1; i <= 13; ++i )
-        m_aVideoOption[i].bySelection = quality.abEntry[i];
+    // Not in the original (fix): 0x005FE330 omits the visible graphics option at index 15.
+    for ( int i = 1; i <= 15; ++i )
+    {
+        if ( i != 14 )
+            m_aVideoOption[i].bySelection = quality.abEntry[i];
+    }
 }
 
 void CNIFOption::RefreshGraphicsRows()
@@ -881,6 +895,10 @@ void CNIFOption::SelectDisplayMode(BYTE byConfig)
     if ( !m_listCtrl.GetItemData(m_pResolutionCombo->GetSelection(), &dwModeData) )
         BSAssertDialog(0x3DF, kOptionSourceFile, "NULL");
     D3DDISPLAYMODE* pMode = reinterpret_cast<D3DDISPLAYMODE*>(dwModeData);
+    // Not in the original (fix): 0x5FD5F0 writes through the mode data even when its lookup failed
+    // (a NULL pointer); the selection is left unchanged then.
+    if ( !pMode )
+        return;
     pMode->RefreshRate = 0;
     for ( int i = 0; i < SDisplaySettings::CONFIG_COUNT; ++i )
     {
@@ -919,8 +937,12 @@ void CNIFOption::UpdateCustomGraphicsPreset()
 {
     SDisplayConfig& config = GetCurrentConfig();
     bool bChanged = false;
-    for ( int i = 1; i <= 13; ++i )
+    // Not in the original (fix): 0x5FB820 compares entries 1..13 only, so a change of the visible
+    // option 15 never switches the preset to custom; 15 is compared too (14 is not a row).
+    for ( int i = 1; i <= 15; ++i )
     {
+        if ( i == 14 )
+            continue;
         if ( config.current.abEntry[i] != m_aVideoOption[i].bySelection )
         {
             bChanged = true;
@@ -1261,12 +1283,15 @@ void CNIFOption::SaveOptions()
     record.nRequestedWidth = g_Game.m_nRequestedWidth;
     record.nRequestedHeight = g_Game.m_nRequestedHeight;
     memcpy(record.abOption, g_Game.m_abSilkCfgOption, sizeof(record.abOption));
-    HKEY hKey;
-    DWORD dwDisposition;
-    RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_Game.m_settings.strRegistryKey.c_str(), 0, "", 0, KEY_ALL_ACCESS, NULL,
-                    &hKey, &dwDisposition);
-    RegSetValueExA(hKey, "Option", 0, REG_BINARY, reinterpret_cast<const BYTE*>(&record), sizeof(record));
-    RegCloseKey(hKey);
+    // Not in the original (fix): 0x5F7CE0 writes and closes the registry key even when RegCreateKeyExA fails.
+    HKEY hKey = NULL;
+    DWORD dwDisposition = 0;
+    if ( RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_Game.m_settings.strRegistryKey.c_str(), 0, "", 0, KEY_ALL_ACCESS, NULL,
+                         &hKey, &dwDisposition) == ERROR_SUCCESS && hKey )
+    {
+        RegSetValueExA(hKey, "Option", 0, REG_BINARY, reinterpret_cast<const BYTE*>(&record), sizeof(record));
+        RegCloseKey(hKey);
+    }
 }
 
 // 0x5F6BE0

@@ -11,8 +11,8 @@ struct PC_BLOCK_1F40;
 // CoolTime.cpp: the cool times of a player (CGObjPC +0x1F40). The running cool times of the
 // item reference objects (by RefObjID), of the skills (by skill ID) and of the cool time groups
 // (the bytes of an item's CoolTimeID, a skill's byte +0x8F) are sCoolTimeInfo entries; the long
-// ones (5 minutes and more, sub_64C320) are kept in a CInstanceTimedJob record with JobID 100
-// whose TimeToKeep holds one bit per used slot (the Data columns).
+// ones (5 minutes and more, sub_64C320; shorter ones when the player leaves) are kept in a
+// CInstanceTimedJob record with JobID 100 whose TimeToKeep holds one bit per used slot (the Data columns).
 
 // sCoolTimeInfo (0x14 bytes; free list CQue<sCoolTimeInfo*>, vftable of the CQue 0xB04ADC).
 struct sCoolTimeInfo

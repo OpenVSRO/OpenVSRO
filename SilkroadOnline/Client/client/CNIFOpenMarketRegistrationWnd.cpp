@@ -15,7 +15,6 @@
 #include "CNInterfaceResource.h"                // g_NInterfaceResource
 #include "CGInterface.h"                        // g_pCGInterface
 #include "CGlobalDataManager.h"                 // g_GlobalDataManager.GetItemData
-#include "FmnTidGroupMapRecord.h"               // SFmnTidGroupMapRecord
 #include "CTextStringManager.h"                 // g_TextStringManager
 #include "CGame.h"                              // BeginNetRequest / SendNetMessage
 #include "Data/CItemData.h"                     // SItemRecord
@@ -49,6 +48,7 @@ END_MSGMAP()
 
 // --- unported callees ---
 #include "TextUtil.h"   // FormatInt / FormatInt64Grouped / WStringLessNoCase
+#include "FmnTidGroupMapRecord.h"               // SFmnTidGroupMapRecord
 
 namespace
 {
@@ -569,8 +569,10 @@ void CNIFOpenMarketRegistrationWnd::SendRegistrations()
             BYTE    byItemSlot  = (BYTE)(slotItem.GetSlot() + INVENTORY_SLOT_OFFSET);
             DWORD   dwQuantity  = pRow->GetQuantity();
             DWORD   dwRefItemId = pRow->GetWaitingItemRefId();
-            SFmnTidGroupMapRecord* pGroup = g_GlobalDataManager.FindFmnTidGroup(slotItem.GetRefObjData()->wTypeBits);
-            DWORD   dwTypeGroup = pGroup ? (DWORD)pGroup->nTidGroupID : 0;
+            // Not in the original (fix): the original (0x5E36A0) writes the address of the type group record as the
+            // 4-byte type group; the record's nTidGroupID is sent (0 without a mapping).
+            const SFmnTidGroupMapRecord* pGroup = g_GlobalDataManager.FindFmnTidGroup(slotItem.GetRefObjData()->wTypeBits);
+            DWORD   dwTypeGroup = pGroup ? static_cast<DWORD>(pGroup->nTidGroupID) : 0;
             __int64 n64Price    = pRow->GetPrice();
             msg.WriteBytes(&byItemSlot, 1);
             msg.WriteBytes(&dwQuantity, 4);

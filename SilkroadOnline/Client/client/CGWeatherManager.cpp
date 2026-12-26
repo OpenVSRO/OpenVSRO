@@ -487,11 +487,11 @@ void CGWeatherManager::Render()
         ListOwner(pLink, FIELD_OFFSET(CIDamageText, m_link))->Render();
 
     // The screen colour fade, while one is running.
-    // BUG(CL-2203): the green and blue arguments are passed swapped (the callee builds ARGB from
-    // alpha, red, green, blue); only visible for a fade colour whose green and blue differ.
+    // Not in the original (fix): green and blue are passed in the callee's order (alpha, red, green, blue); the original
+    // swapped them. No visible change for the game's own fades, whose green and blue are equal.
     if (!m_colorFade.bDone)
         DrawWeatherOverlay((BYTE)(int)m_colorFade.vCurrent.w, (BYTE)(int)m_colorFade.vCurrent.x,
-                           (BYTE)(int)m_colorFade.vCurrent.z, (BYTE)(int)m_colorFade.vCurrent.y);
+                           (BYTE)(int)m_colorFade.vCurrent.y, (BYTE)(int)m_colorFade.vCurrent.z);
 
     // Back to the 3D scene states.
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);

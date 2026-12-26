@@ -10,7 +10,6 @@
 #include "CICUser.h"                            // g_CICUserRuntimeClass
 #include "CICPlayer.h"                          // g_pLocalPlayer
 #include "CGlobalDataManager.h"                 // g_GlobalDataManager.GetCharacterData
-#include "FmnTidGroupMapRecord.h"               // SFmnTidGroupMapRecord
 #include "Data/CCharacterData.h"                // SCharacterRecord
 #include "TypeID.h"                             // STypeID
 #include "CNIFGuildWnd.h"                       // the community window's hostile-guild tab
@@ -49,6 +48,7 @@
 #include "Landscape/MapEngine/SWorld.h"         // g_World (accessor 0x9EDD60 inlined)
 #include <d3dx9math.h>                          // D3DXVec3Normalize
 #include "CCObjAnimation.h"              // ScreenToWorldRay (0xA5ADE0)
+#include "FmnTidGroupMapRecord.h"               // SFmnTidGroupMapRecord
 
 // 0x00EECBF4: the sender (constructed by the static initializer 0xD74300).
 CInterfaceNetSender g_InterfaceNetSender;
@@ -1814,8 +1814,8 @@ void CInterfaceNetSender::SendLetter(LWString* pAddressee, LWString* pText)
     const LWString strName = SanitizeQuotesAndSemicolon(*pAddressee);
     const LWString strText = SanitizeQuotesAndSemicolon(*pText);
     // A '*' name is a job suit's (the letter is refused).
-    // BUG(CL-2043): the test asks whether the TEXT is empty instead of the addressee.
-    if ( !strText.empty() && pAddressee->substr(0, 1) == L"*" )
+    // Not in the original (fix): the original tested whether the TEXT was empty instead of the addressee.
+    if ( !pAddressee->empty() && pAddressee->substr(0, 1) == L"*" )
     {
         g_pCGInterface->ShowSystemMessageByType(0, g_TextStringManager.GetText(L"UIIT_MSG_MEMO_NOTUSE_JOB")->c_str());
         return;
@@ -1911,7 +1911,8 @@ void CInterfaceNetSender::SendStallUpdate(BYTE byType, BYTE bySlot, BYTE byInven
             g_pCGInterface->ShowSystemMessage(10, TEXT_STALL_ITEM_NOT_SELLABLE, SYSTEM_TEXT_COLOR, 0, 1);
             return;
         }
-        dwTypeGroup = (DWORD)pGroup->nTidGroupID;
+        // Not in the original (fix): the original (0x81E3B0) sends the address of the type group record, not its id.
+        dwTypeGroup = static_cast<DWORD>(pGroup->nTidGroupID);
     }
     if ( !BeginNetRequest(OPCODE_STALL_UPDATE, FALSE) )
         return;
