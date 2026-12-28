@@ -38,6 +38,12 @@ extern LString g_strFtpUrl;
 // directory, converted to the cache file (WriteIndexedBmpWithTag) and loaded. The NULL request ends it.
 DWORD WINAPI AsyncTextureDownloadThread(LPVOID pParameter);
 
+// Not in the original: without an FTP host the server of the game is asked for the picture (0x7582, `{BYTE 1 guild or
+// 2 alliance, DWORD id, DWORD revision}`). This is its answer, `{BYTE 1, the same, 256 palette indices}`, or `{BYTE 2, the
+// same}` when it has none (asked for again a minute later). The picture goes into the same cache file as a downloaded one.
+class CMsgStreamBuffer;
+void OnCrestPicture(CMsgStreamBuffer* pMsg);
+
 // 0x4FFAA0 (cdecl, at shutdown): when the thread was started, empty the waiting set and the request list,
 // post the NULL message that ends the thread and delete its critical section.
 void ShutdownAsyncObjects();

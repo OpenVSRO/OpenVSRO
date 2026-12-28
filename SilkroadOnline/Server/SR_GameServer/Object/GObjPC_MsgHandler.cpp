@@ -2290,6 +2290,7 @@ struct PC_MSG_TABLE_INIT
         PC_MSG_HANDLER(0x74A9, OnBlessAvatarItemReq);                    // 0x5079C0
         PC_MSG_HANDLER(0x7158, OnClientConfigRequest);                   // 0x518C20
         PC_MSG_HANDLER(0x711A, RelayRequest711B);                        // 0x518CD0
+        PC_MSG_HANDLER(0x7582, OnCrestPictureReq);                       // not in the original
         PC_MSG_HANDLER(0x7506, OnOpenMarketGoodsDetailReq);              // 0x51B780
         PC_MSG_HANDLER(0x7507, OnOpenMarketSearchEndReq);                // 0x51B610
         PC_MSG_HANDLER(0x7508, OnOpenMarketPutonReq);                    // 0x51B6C0
@@ -5903,6 +5904,26 @@ void CGObjPC::RelayRequest711B(CMsg* pMsg)
     pRelay->WriteBytes(&dwGameID, 4);
     pRelay->WriteBytes(&abyValue[0], 1);
     pRelay->WriteBytes(&abyValue[1], 1);
+    CMainProcess::SendToShardManager(pRelay);
+}
+
+void CGObjPC::OnCrestPictureReq(CMsg* pMsg)
+{
+    BYTE byOf = 0;
+    DWORD dwID = 0;
+    DWORD dwRevision = 0;
+    *pMsg >> byOf;
+    *pMsg >> dwID;
+    *pMsg >> dwRevision;
+    CMsg* pRelay = g_pBSNet->AllocMsg(FALSE);
+    pRelay->SetOpcode(0x7582);
+    DWORD dwJID = GetJID();
+    DWORD dwGameID = m_dwGameID;
+    pRelay->WriteBytes(&dwJID, 4);
+    pRelay->WriteBytes(&dwGameID, 4);
+    pRelay->WriteBytes(&byOf, 1);
+    pRelay->WriteBytes(&dwID, 4);
+    pRelay->WriteBytes(&dwRevision, 4);
     CMainProcess::SendToShardManager(pRelay);
 }
 

@@ -306,6 +306,7 @@ static const MAIN_PROCESS_HANDLER g_aMainProcessHandler[] =
     MP_IGNORED(0xA313),
     MP_HANDLER(0x7450, OnMsg_7450),
     MP_HANDLER(0x711B, OnMsg_711B),
+    MP_HANDLER(0x7582, OnMsg_7582),         // not in the original
     MP_HANDLER(0xB11C, OnMsg_B11C),
     MP_HANDLER(0xA31A, OnMsg_A31A),
     MP_HANDLER(0x3167, OnMsg_3167),

@@ -133,6 +133,21 @@ bool CCrestUploader::SaveLocalCopy(const char* pszFileName, const void* pData)
     return true;
 }
 
+bool CCrestUploader::LoadLocalCopy(bool bGuild, DWORD dwID, DWORD dwRevision, CREST_DATA* pCrest)
+{
+    if (!g_pSelfBody)
+        BSAssertFail();
+    char szPath[MAX_PATH];
+    sprintf_s(szPath, MAX_PATH, ".\\Crest\\%c%u_%u_%u.crb", bGuild ? 'G' : 'A',
+              g_pSelfBody->wShardID, dwID, dwRevision);
+    FILE* pFile;
+    if (fopen_s(&pFile, szPath, "rb"))
+        return false;
+    bool bRead = fread(pCrest, CREST_SIZE, 1, pFile) == 1;
+    fclose(pFile);
+    return bRead;
+}
+
 void CCrestUploader::OnMsg_380E(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
 {
     if (!g_pMainProcess)

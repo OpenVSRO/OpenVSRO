@@ -7,6 +7,7 @@
 #include "MsgStreamBuffer.h"
 #include "CIGIDObject.h"
 #include "CICUser.h"
+#include "AsyncTextureList.h"
 #include "CICPlayer.h"                  // g_pLocalPlayer
 #include "CGInterface.h"                // g_pCGInterface
 #include "CIFCOS.h"
@@ -2310,6 +2311,12 @@ void CNetProcessIn::OnGuildWarCompensation(CMsgStreamBuffer* pMsg)
         else
             g_pCGInterface->ShowSystemMessage(16, wError, kSystemMessageColor, 0, 1);
     }
+}
+
+// Not in the original [0xB582]
+void CNetProcessIn::OnCrestPicture(CMsgStreamBuffer* pMsg)
+{
+    ::OnCrestPicture(pMsg);
 }
 
 // 0x8890B0 [0xB0E1]

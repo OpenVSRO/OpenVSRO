@@ -343,6 +343,7 @@ void GameMsg_7C00_AuthorizeReq(CMsg* pMsg);                     // 0x7C00
 void GameMsg_7C85_MentorExpBuff(CMsg* pMsg);                    // 0x7C85 (GS4)
 
 void GameMsg_B11B_RelayToClient(CMsg* pMsg);                    // 0xB11B (GS4)
+void GameMsg_B582_CrestPicture(CMsg* pMsg);                     // 0xB582, not in the original
 
 // 0xB4B0: CFlagWorldManager::OnParticipationResult (sub_645910; FlagWorld.h)
 // 0xB4D0: CBattleArenaManager::OnMsgB4D0 (sub_667B40; BattleArena.h)

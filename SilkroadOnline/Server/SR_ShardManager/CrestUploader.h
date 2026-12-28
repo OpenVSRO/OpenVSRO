@@ -59,6 +59,8 @@ public:
     // take no CCrestUploader.
     static bool UploadFtp(const char* pszFileName, const void* pData); // 0x40ADA0
     static bool SaveLocalCopy(const char* pszFileName, const void* pData); // 0x40AF20
+    // Not in the original: what SaveLocalCopy wrote, for the clients that ask for it (0x7582).
+    static bool LoadLocalCopy(bool bGuild, DWORD dwID, DWORD dwRevision, CREST_DATA* pCrest);
 };
 
 // 0x858850
