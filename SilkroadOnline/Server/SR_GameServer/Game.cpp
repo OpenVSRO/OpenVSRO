@@ -932,6 +932,9 @@ void CGame::OnUnhandledMsg(CMsg* pMsg)
         case 0xB11B:
             GameMsg_B11B_RelayToClient(pMsg);
             break;
+        case 0xB582:
+            GameMsg_B582_CrestPicture(pMsg);
+            break;
         case 0xB4B0:
             GetSingleton_CFlagWorldManager()->OnParticipationResult(pMsg);
             break;
@@ -2205,6 +2208,24 @@ void GameMsg_B11B_RelayToClient(CMsg* pMsg)
         return;
     }
     CMsg* pOut = pPC->AllocClientMsg(0xB11A);
+    pOut->CopyPayloadFrom(pMsg, 1);
+    pPC->SendClientMsg(pOut);
+}
+
+// Not in the original (0xB582): {DWORD JID, DWORD object ID, the answer to 0x7582} to the player.
+void GameMsg_B582_CrestPicture(CMsg* pMsg)
+{
+    DWORD dwJID = 0;
+    DWORD dwID = 0;
+    pMsg->Read(dwJID);
+    pMsg->Read(dwID);
+    CGObjPC* pPC = CGame::FindPCByJID(dwJID);
+    if (!pPC || dwID != pPC->m_dwGameID)
+    {
+        pMsg->SkipRemaining();      // it left meanwhile
+        return;
+    }
+    CMsg* pOut = pPC->AllocClientMsg(0xB582);
     pOut->CopyPayloadFrom(pMsg, 1);
     pPC->SendClientMsg(pOut);
 }

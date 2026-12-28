@@ -405,6 +405,8 @@ public:
     void OnDumpSentOpcodes(CMsgStreamBuffer* pMsg);
     // 0x8890B0 [0xB0E1]: result 1 the job type and level after joining a job guild, 2 an error (24).
     void OnJobGuildJoined(CMsgStreamBuffer* pMsg);
+    // Not in the original [0xB582]: the picture of a guild or union emblem (AsyncTextureList).
+    void OnCrestPicture(CMsgStreamBuffer* pMsg);
     // 0x889210 [0xB0E2]: result 1 the job guild was left (job cleared), 2 an error (24).
     void OnJobGuildLeft(CMsgStreamBuffer* pMsg);
     // 0x889680 [0xB103]: result 1 the guild was left (NPC guild menu, message box), 2 an error (16).

@@ -1376,6 +1376,9 @@ public:
     // sub_518CD0 (__thiscall player): two BYTEs of the request go to the shard manager as 0x711B
     // {JID, GameID, BYTE, BYTE}; no answer.
     void RelayRequest711B(CMsg* pMsg);                      // 0x518CD0
+    // Not in the original (0x7582 {BYTE 1 guild / 2 alliance, DWORD ID, DWORD revision}): the
+    // picture of an emblem. The shard manager has it and answers with 0xB582.
+    void OnCrestPictureReq(CMsg* pMsg);
     // sub_518DB0 (__thiscall player): the whisper block list (kind 1 add, 2 remove, a name; 0xB30D
     // {kind, result}; no answer when the block list posted the job).
     void OnWhisperBlockReq(CMsg* pMsg);                     // 0x518DB0

@@ -11,6 +11,7 @@
 #include "Common/Framework/MassiveMsg.h"
 #include "ServerFramework/ServerBody.h"
 #include "ServerFramework/ServerDataExtern.h"
+#include "SR_ShardManager/CrestUploader.h"
 #include "SR_ShardManager/Guild.h"
 #include "SR_ShardManager/TrainingCamp.h"
 #include "SR_ShardManager/ServerEventMgr.h"
@@ -784,6 +785,50 @@ void CMainProcess::OnMsg_711B(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
     WriteByte(pOut, (BYTE)(byOperation == 0xFF ? 0xFF : 0));
     pOut->WriteBytes(&req, sizeof(req));
     COneByOneProcessor::PostMsg(pOut);
+}
+
+// Not in the original: 0x7582 {DWORD JID, DWORD object ID, BYTE 1 guild / 2 alliance, DWORD ID,
+// DWORD revision} asks for the picture of an emblem, from the local copy that the crest uploader
+// keeps. 0xB582 {DWORD, DWORD, BYTE 1, the same three, 256 bytes}, or BYTE 2 and no picture.
+void CMainProcess::OnMsg_7582(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
+{
+    DWORD dwJID = 0;
+    DWORD dwObjectID = 0;
+    BYTE byOf = 0;
+    DWORD dwID = 0;
+    DWORD dwRevision = 0;
+    pMsg->Read(dwJID);
+    pMsg->Read(dwObjectID);
+    pMsg->Read(byOf);
+    pMsg->Read(dwID);
+    pMsg->Read(dwRevision);
+    int nCurrent = 0;
+    if (byOf == 1)
+    {
+        CGuild* pGuild = GetSingleton_CGuildManager()->FindGuildT(dwID);
+        if (pGuild && pGuild->m_pRecord)
+            nCurrent = pGuild->m_pRecord->CurCrestRev;
+    }
+    else if (byOf == 2)
+    {
+        CAlliance* pAlliance = GetSingleton_CGuildManager()->FindAlliance(dwID);
+        if (pAlliance && pAlliance->m_pRecord)
+            nCurrent = pAlliance->GetCurCrestRev();
+    }
+    CREST_DATA crest;
+    // Only the emblem of now is looked for on the disk.
+    bool bFound = nCurrent != 0 && (DWORD)nCurrent == dwRevision
+               && CCrestUploader::LoadLocalCopy(byOf == 1, dwID, dwRevision, &crest);
+    CMsg* pOut = AllocMsg(0xB582);
+    pOut->WriteBytes(&dwJID, 4);
+    pOut->WriteBytes(&dwObjectID, 4);
+    WriteByte(pOut, (BYTE)(bFound ? 1 : 2));
+    WriteByte(pOut, byOf);
+    pOut->WriteBytes(&dwID, 4);
+    pOut->WriteBytes(&dwRevision, 4);
+    if (bFound)
+        pOut->WriteBytes(&crest, CREST_SIZE);
+    SendAndRelease(pMsg->m_dwSessionID, pOut);
 }
 
 // 0xB11C {DWORD session, ...}: passed on as 0xB11B.

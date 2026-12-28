@@ -175,6 +175,7 @@ namespace
         { 0x3514, &CNetProcessIn::OnQuestRewardWindow },
         { 0x3CA2, &CNetProcessIn::OnQuestScript },
         { 0x30E6, &CNetProcessIn::OnJobExpUpdate },
+        { 0xB582, &CNetProcessIn::OnCrestPicture },      // not in the original
         { 0xB0E1, &CNetProcessIn::OnJobGuildJoined },
         { 0xB0E2, &CNetProcessIn::OnJobGuildLeft },
         { 0xB0E3, &CNetProcessIn::OnJobAliasResult },  // 0x889370
@@ -240,7 +241,7 @@ namespace
         { 0xB05E, &CNetProcessIn::OnFortressAnswer },
         { 0x3078, &CNetProcessIn::OnItemRemainTime },
     };
-    static_assert(sizeof(kPacketHandlers) / sizeof(kPacketHandlers[0]) == 219, "entries of the original table");
+    static_assert(sizeof(kPacketHandlers) / sizeof(kPacketHandlers[0]) == 220, "entries of the original table and 0xB582");
 }
 
 // 0x871800
