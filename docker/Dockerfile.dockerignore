@@ -1,0 +1,16 @@
+# Only what the image needs goes to Docker: the toolchain folders alone have gigabytes.
+*
+!Common
+!JMX_CommonServers
+!JMX_Library
+!JMX_ServerFramework
+!Platform
+!SilkroadOnline
+!ThirdParty
+!tests
+!tools
+!targets.py
+!docker/*.sh
+**/__pycache__
+**/*.obj
+**/*.pdb

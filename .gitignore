@@ -23,3 +23,6 @@ build/
 JMX_Library/BSNet/security/SecurityConstants.inl
 # Python bytecode cache of tools/
 __pycache__/
+# docker: the passwords, what the servers write
+docker/.env
+docker/run/

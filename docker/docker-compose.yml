@@ -1,0 +1,173 @@
+# The servers of OpenVSRO for Linux with an SQL Server that runs elsewhere. docs/DOCKER.md
+#
+#   cd docker && cp .env.example .env    # fill in
+#   docker compose up -d
+name: openvsro
+
+x-server: &server
+  image: openvsro-servers
+  init: true
+  restart: unless-stopped
+  # One network for all of them, as on one Windows machine.
+  network_mode: "service:net"
+  # SR_ShardManager writes its data for up to 45 seconds; SR_GameServer first ends its loading.
+  stop_grace_period: 5m
+  environment: &environment
+    PUBLIC_IP: ${PUBLIC_IP:?set PUBLIC_IP in docker/.env}
+    PRIVATE_IP: ${PRIVATE_IP:-}
+    OPENVSRO_CODEPAGE: ${CODEPAGE:-1252}
+    SILK_DATA_HASH_KEY: ${SILK_DATA_HASH_KEY:?set SILK_DATA_HASH_KEY in docker/.env}
+    TZ: ${TZ:-UTC}
+    SERVER_UID: ${SERVER_UID:-1000}
+    SERVER_GID: ${SERVER_GID:-1000}
+  volumes:
+    - ${SERVER_DIR:?set SERVER_DIR in docker/.env}:/srv/vsro:ro
+    - ${RUN_DIR:-./run}:/run/openvsro
+  logging: &logging
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  net: &net
+    image: openvsro-servers
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        SERVERS: ${SERVERS:-release}
+    init: true
+    restart: unless-stopped
+    entrypoint: ["/usr/local/bin/net.sh"]
+    cap_add: [NET_ADMIN]
+    environment:
+      PUBLIC_IP: ${PUBLIC_IP:?set PUBLIC_IP in docker/.env}
+      PRIVATE_IP: ${PRIVATE_IP:-}
+      DB_HOST: ${DB_HOST:-host.docker.internal}
+      DB_PORT: ${DB_PORT:-1433}
+      PEER_IP: ${PUBLIC_IP_2:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      # The name of the SQL Server in the connection strings.
+      - "${DB_NAME:-sqlserver}:127.0.0.1"
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${GATEWAY_PORT:-15779}:${GATEWAY_PORT:-15779}"
+      - "${BIND_IP:-0.0.0.0}:${DOWNLOAD_PORT:-15881}:${DOWNLOAD_PORT:-15881}"
+      - "${BIND_IP:-0.0.0.0}:${AGENT_PORT:-15884}:${AGENT_PORT:-15884}"
+      # The SMC: not for the internet.
+      - "${SMC_BIND_IP:-127.0.0.1}:${GLOBAL_PORT:-15880}:${GLOBAL_PORT:-15880}"
+    healthcheck:
+      test: ["CMD", "test", "-e", "/tmp/ready"]
+      interval: 5s
+      start_period: 20s
+      start_interval: 1s
+    logging: *logging
+
+  certification:
+    <<: *server
+    command: ["CertificationServer"]
+    environment:
+      <<: *environment
+      CERTIFICATION_PORT: ${CERTIFICATION_PORT:-32000}
+      CERTIFICATION_DB: ${CERTIFICATION_DB:?set CERTIFICATION_DB in docker/.env}
+      ACCOUNT_DB: ${ACCOUNT_DB:?set ACCOUNT_DB in docker/.env}
+      BILLING_PORT: ${BILLING_PORT:-15778}
+      BILLING_WHITELIST_IPS: ${BILLING_WHITELIST_IPS:-}
+    depends_on:
+      net: { condition: service_healthy, restart: true }
+    healthcheck: &listening
+      test: ["CMD-SHELL", "ss -Hltn sport = :${CERTIFICATION_PORT:-32000} | grep -q ."]
+      interval: 10s
+      start_period: 2m
+      start_interval: 2s
+
+  global:
+    <<: *server
+    command: ["GlobalManager"]
+    depends_on:
+      net: { condition: service_healthy, restart: true }
+      certification: { condition: service_healthy }
+    healthcheck:
+      <<: *listening
+      test: ["CMD-SHELL", "ss -Hltn sport = :${GLOBAL_PORT:-15880} | grep -q ."]
+
+  farm:
+    <<: *server
+    command: ["FarmManager"]
+    depends_on: &after-global
+      net: { condition: service_healthy, restart: true }
+      global: { condition: service_healthy }
+    healthcheck:
+      <<: *listening
+      test: ["CMD-SHELL", "ss -Hltn sport = :${FARM_PORT:-15882} | grep -q ."]
+
+  machine:
+    <<: *server
+    command: ["MachineManager"]
+    depends_on: *after-global
+
+  download:
+    <<: *server
+    command: ["DownloadServer"]
+    depends_on: *after-global
+
+  gateway:
+    <<: *server
+    command: ["GatewayServer"]
+    depends_on: *after-global
+
+  shard:
+    <<: *server
+    command: ["SR_ShardManager"]
+    depends_on: &after-farm
+      net: { condition: service_healthy, restart: true }
+      farm: { condition: service_healthy }
+
+  agent:
+    <<: *server
+    command: ["AgentServer"]
+    depends_on: *after-farm
+
+  game:
+    <<: *server
+    command: ["SR_GameServer"]
+    depends_on:
+      net: { condition: service_healthy, restart: true }
+      farm: { condition: service_healthy }
+      # A new shard manager needs a new game server.
+      shard: { condition: service_started, restart: true }
+
+  # A second machine of the certification database with its MachineManager and AgentServer: only with
+  # COMPOSE_PROFILES=agent2 in docker/.env. A server of a name runs once per network.
+  net2:
+    <<: *net
+    profiles: [agent2]
+    environment:
+      PUBLIC_IP: ${PUBLIC_IP_2:-}
+      DB_HOST: ${DB_HOST:-host.docker.internal}
+      DB_PORT: ${DB_PORT:-1433}
+      PEER_IP: ${PUBLIC_IP}
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${AGENT_PORT_2:-16884}:${AGENT_PORT_2:-16884}"
+
+  machine2:
+    <<: *server
+    profiles: [agent2]
+    network_mode: "service:net2"
+    command: ["MachineManager"]
+    environment: &environment2
+      <<: *environment
+      PUBLIC_IP: ${PUBLIC_IP_2:-}
+      PRIVATE_IP: ""
+      RUN_SUFFIX: "_2"
+    depends_on:
+      net2: { condition: service_healthy, restart: true }
+      global: { condition: service_healthy }
+
+  agent2:
+    <<: *server
+    profiles: [agent2]
+    network_mode: "service:net2"
+    command: ["AgentServer"]
+    environment: *environment2
+    depends_on:
+      net2: { condition: service_healthy, restart: true }
+      farm: { condition: service_healthy }

@@ -48,7 +48,7 @@ file for clangd / editors.
 `NO_UI=1` builds servers without any window code and `tests gamemath` the
 tests that need no database. Each combination has its own folder below `build`. The options and
 what was tested with each are in [docs/MODERNIZE.md](docs/MODERNIZE.md), the way to Linux in
-[docs/LINUX.md](docs/LINUX.md).
+[docs/LINUX.md](docs/LINUX.md), the servers in Docker in [docs/DOCKER.md](docs/DOCKER.md).
 
 Compiler and linker options follow the original binaries (PE headers, Rich headers, code
 patterns), without their link time code generation: `/O2 /EHa /GS /MT`, link
