@@ -27,6 +27,8 @@ not in them; the call stack of a crash has the names of the functions.
 
 ## Run
 
+[DOCKER.md](DOCKER.md) has a ready setup with `docker compose`.
+
 The configuration and the data are those of Windows: `Server.cfg`, `Data`, `Script` and the rest next
 to the program. Differences:
 
