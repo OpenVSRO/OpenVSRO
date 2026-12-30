@@ -10,13 +10,18 @@ This review used Ghidra 12.1.3 on `D:\VSRO\FORK\OriginalModules\SR_GameServer.ex
 
 ### Match the supplied reference's XTrap detection behavior
 
+> **Default build note:** `XTRAP_ENABLED` (`targets.py`, `Common\FeatureFlags.h`) defaults to `0`:
+> `XTrap.cpp` is not built and AgentServer neither loads `XTrap4Server.Dll` nor sends `0x2113`
+> challenges. This supersedes `AGENT_XTRAP_DETECTION_OFF=1` for disabling XTrap. The option below
+> remains for `XTRAP_ENABLED=1` builds, and it still silences `ReportSuspect` logging.
+
 Two test clients repeatedly disconnected while AgentServer and the GameServers remained running. The AgentServer fatal log recorded `[For Xtrap] Hack Detect!!` for each affected account in the same second that packet capture showed a server-initiated TCP FIN. These occurrences were traced to the XTrap detection branch; they did not establish a storage request defect.
 
 Ghidra read the supplied reference `AgentServer.exe` in place, SHA-256 `F20F725E62A5ECF9E3039794715FBDA5A0A26544C48DAA524171A5BC14CD538A`. In `XTrap_BroadcastStep1()` at `0x00404590`, the instruction at `0x004046E5` is an unconditional jump over detection logging and collection. The five bytes at `0x0040479B` are NOPs at the collected-user action site. The initially deployed rebuild instead retained the conditional result check and the collected-user disconnect call.
 
-The existing build option `AGENT_XTRAP_DETECTION_OFF=1` (targets.py) selects the supplied reference's behavior. It suppresses detection logging, collection, and the resulting disconnects, as well as the reference's disabled suspect-report logging calls. XTrap DLL initialization, session initialization, challenge transmission, and response processing remain present. This is a compile-time option; there is no runtime configuration switch for it.
+For an `XTRAP_ENABLED=1` build, the build option `AGENT_XTRAP_DETECTION_OFF=1` (targets.py) selects the supplied reference's behavior. It suppresses detection logging, collection, and the resulting disconnects, as well as the reference's disabled suspect-report logging calls. XTrap DLL initialization, session initialization, challenge transmission, and response processing remain present. This is a compile-time option; there is no runtime configuration switch for it.
 
-Build this variant with `build.cmd agent AGENT_XTRAP_DETECTION_OFF=1`; the changed define recompiles the AgentServer objects by itself. The repository's default build setting remains unchanged, so maintainers can choose the required variant explicitly.
+With `XTRAP_ENABLED=1`, build this variant with `build.cmd agent XTRAP_ENABLED=1 AGENT_XTRAP_DETECTION_OFF=1`; the changed define recompiles the AgentServer objects by itself. The repository default is `XTRAP_ENABLED=0` (no XTrap code in the build at all), which supersedes this option for disabling XTrap; `AGENT_XTRAP_DETECTION_OFF` is still read by `ReportSuspect` in any build.
 
 A clean Windows x86 build from source revision `35e6c2ad` produced AgentServer SHA-256 `B6497226B33F62BF281E128098D6F118698B68ADA57CC868481FC42CE05185BF`. The build log records `/DAGENT_XTRAP_DETECTION_OFF` on all AgentServer application sources. Ghidra identified the rebuilt challenge routine at `0x0040C880` and verified that challenge sending remains while the detection-result branch and collected-user disconnect loop are absent. The seven other released modules retained their verified hashes.
 

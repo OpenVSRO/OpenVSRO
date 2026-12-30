@@ -2,7 +2,10 @@
 
 #include "ArticleManager.h"
 #include "CertifierFwd.h"
+#include "Common/FeatureFlags.h"
+#if IBUV_ENABLED
 #include "IBUVProcess.h"
+#endif
 #include "GatewayServer.h"
 #include "ShardConditionManager.h"
 #include "BSLib/Util/StringUtil.h"
@@ -128,8 +131,10 @@ void CGatewayMainProcess::InitMsgHandlers()
     RegisterHandler(GATEWAY_MSG_PATCH_DONE_REQ, &CGatewayMainProcess::OnMsg_6308);
     RegisterHandler(GATEWAY_MSG_SHARD_SERVICE_REQ, &CGatewayMainProcess::OnMsg_6312);
     RegisterHandler(GATEWAY_MSG_FARM_MANAGER_REQ, &CGatewayMainProcess::OnMsg_6106);
+#if IBUV_ENABLED
     RegisterHandler(GATEWAY_MSG_IBUV_ACK, &CGatewayMainProcess::OnMsg_A321);
     RegisterHandler(GATEWAY_MSG_IBUV_ANSWER_REQ, &CGatewayMainProcess::OnMsg_6323);
+#endif
     RegisterHandler(GATEWAY_MSG_VALIDATION_FAIL_ACK, &CGatewayMainProcess::OnMsg_A111);
     RegisterHandler(GATEWAY_MSG_VALIDATION_OK_ACK, &CGatewayMainProcess::OnMsg_A112);
 }
@@ -146,7 +151,9 @@ bool CGatewayMainProcess::IsClientRequestAllowed(WORD wOpcode)
     case GATEWAY_MSG_LOGIN_REQ:         // 0x6102  login
     case GATEWAY_MSG_NOTICE_REQ:        // 0x6104  notices
     case GATEWAY_MSG_FARM_MANAGER_REQ:  // 0x6106  shard-list ping (CClientNetBase::RequestShardListPing)
+#if IBUV_ENABLED
     case GATEWAY_MSG_IBUV_ANSWER_REQ:   // 0x6323  image-code answer
+#endif
         return true;
     case 0x2001:                        // framework introduction: a peer identifies itself before
                                         // it becomes a cord. OnMsg_2001 authenticates it by module
@@ -229,11 +236,13 @@ void CGatewayMainProcess::OnSessionLost(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR d
 {
     CServerProcessMain::OnSessionLost(pMsg, dwRelayID, dwContext, pMassive);
     ++g_dwGatewaySessionLost;
+#if IBUV_ENABLED
     DWORD dwSessionID = pMsg->m_dwSessionID;
     CIBUVTemporalCertParamMgr* pMgr = CSingletonT<CIBUVTemporalCertParamMgr>::GetInstance();
     if (!pMgr)
         BSAssertFail();
     CSingletonT<CIBUVTemporalCertParamMgr>::GetInstance()->Remove(dwSessionID);
+#endif
 }
 
 void CGatewayMainProcess::OnServerBodyStateChanged(SERVER_BODY* pBody, int)
@@ -536,6 +545,7 @@ void CGatewayMainProcess::OnMsg_A111(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMa
             pParam->Release();
         }
     }
+#if IBUV_ENABLED
     else if (byKind == 1)
     {
         CMsg* pReply = g_pBSNet->AllocMsg(FALSE);
@@ -556,6 +566,7 @@ void CGatewayMainProcess::OnMsg_A111(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMa
             RequestIBUVImage(this, pParam);
         }
     }
+#endif
     else
     {
         BSAssertFail();

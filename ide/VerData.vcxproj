@@ -33,7 +33,7 @@
     <NMakeReBuildCommandLine>$(OpenVsroBuild) clean verdata</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\VerData.dll</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;XTRAP_ENABLED=0;IBUV_ENABLED=0;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemGroup>

@@ -3,6 +3,7 @@
 // GlobalManager, the captcha messages and the row triggers of the start-up queries.
 
 #include "GatewayMainProcess.h"
+#include "Common/FeatureFlags.h"
 
 #include <string.h>
 
@@ -13,7 +14,9 @@
 #include "ServerFramework/ServerBody.h"
 #include "ServerFramework/ServerDataExtern.h"
 #include "GatewayServer.h"
+#if IBUV_ENABLED
 #include "IBUVProcess.h"
+#endif
 #include "PrivilegedIPManager.h"
 #include "ShardConditionManager.h"
 #include "UserCertifier.h"
@@ -81,10 +84,15 @@ void CGatewayMainProcess::OnMsg_6102(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
     }
     else
     {
+#if IBUV_ENABLED
         CIBUVIPBlockMgr* pBlockMgr = CSingletonT<CIBUVIPBlockMgr>::GetInstance();
         if (!pBlockMgr)
             BSAssertFail();
-        if (pBlockMgr->IsBlocked(ulIP))
+        const bool bBlocked = pBlockMgr->IsBlocked(ulIP);
+#else
+        const bool bBlocked = false;
+#endif
+        if (bBlocked)
         {
             WriteByte(pReply, 2);
             WriteByte(pReply, 6);
@@ -164,7 +172,9 @@ void CGatewayMainProcess::OnMsg_A203(CMsg* pMsg, DWORD, DWORD_PTR dwContext, CMa
 // ---------------------------------------------------------------------------------------------
 // Captcha
 
+#if IBUV_ENABLED
 BOOL g_bIBUVEnabled = TRUE;
+#endif
 
 // 0x6112 {ID} to the GlobalManager, which answers with 0xA112.
 static void RelayValidationOk(CServerProcessBase* pProcess, sCertifyParam* pParam)
@@ -186,6 +196,7 @@ void RequestIBUVImage(CServerProcessBase* pSender, sCertifyParam* pParam)
 {
     if (!pParam)
         BSAssertFail();
+#if IBUV_ENABLED
     if (!g_bIBUVEnabled)
     {
         RelayValidationOk(pSender, pParam);
@@ -199,8 +210,12 @@ void RequestIBUVImage(CServerProcessBase* pSender, sCertifyParam* pParam)
         BSAssertFail();
     CTask* pTask = (CTask*)CSingletonT<CIBUVProcess>::GetInstance()->GetOwner();
     pTask->m_pQueue->Push(pMsg);
+#else
+    RelayValidationOk(pSender, pParam);
+#endif
 }
 
+#if IBUV_ENABLED
 // Image of the IBUV process {DWORD record, BYTE result, (1:) BYTE, wstring code, WORD size,
 // image}: the code waits for the answer and the client gets 0x2322 {BYTE, WORD size, image}.
 // Otherwise 0xA102 {2, 6}, the session is closed and the record released.
@@ -254,7 +269,9 @@ void CGatewayMainProcess::OnMsg_A321(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
     g_pBSNet->DisconnectSession(pParam->dwSessionID, 1);
     pParam->Release();
 }
+#endif
 
+#if IBUV_ENABLED
 // The client's captcha answer {string}: right, 0xA323 {1} and 0x6112 {ID} to the GlobalManager;
 // wrong, one more failure for the address and 0x6111 {ID, 1}. The GlobalManager answers with
 // 0xA112 / 0xA111. A failed relay gives 0xA102 {2, 6}.
@@ -320,6 +337,7 @@ void CGatewayMainProcess::OnMsg_6323(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
         }
     }
 }
+#endif
 
 // ---------------------------------------------------------------------------------------------
 // Row triggers of CGatewayServer::OnLocalDataInitialized

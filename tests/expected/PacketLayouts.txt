@@ -1,8 +1,6 @@
 AGENT_MAC_ADDRESS, 6 bytes
   0 u 4
   4 u 2
-AGENT_XTRAP_PACKET, 1025 bytes
-  0 u[1025] 1
 AQ_STANDARD_SCHEDULE_ROW, 2443 bytes
   0 i[120] 1
   120 u 4

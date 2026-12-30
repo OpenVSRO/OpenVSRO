@@ -29,8 +29,8 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl;$(RepoRoot)ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;XTRAP_ENABLED=0;IBUV_ENABLED=0;SR_GAMESERVER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="..\ThirdParty\jpeg-6b\jcapimin.c" />

@@ -14,9 +14,9 @@ reached through it, and the service manager console (SMC) controls the division 
   An AgentServer leaving state 5 loses all its users.
 - **Shard requests.** Character name checks (0x620B) and character create / delete / rename
   (0x620E..0x6210) run as overlap jobs on the account database; 0x6318 answers the active
-  punishments of an account; 0x6111 / 0x6112 count failed logins, image codes and OTPs per
-  account and punish automatically at the configured tolerance; 0x2327 forwards a message to every
-  shard manager.
+  punishments of an account; 0x6111 / 0x6112 count failed logins and OTPs per account and punish
+  automatically at the configured tolerance (image-code failures are counted only when
+  `IBUV_ENABLED=1`); 0x2327 forwards a message to every shard manager.
 - **Periodic work.** Once a second the shard user counts go to the GatewayServers; every 5 s the
   web silk changes are read and sent to the shards, every 10 s the shard states and every 5 min
   the user counts are written to the database; every 60 s punishments start and end; at
@@ -40,8 +40,9 @@ environment and default session (division connection string), `MaxUserForNonePCB
 `AccountDBConfig` (else the default DB), `SilkDBConfig` (else the account DB), the security
 descriptions, the franchise addresses, the punishments (and their 60 s timer), the slave's main
 process, the user validation history (Server.cfg `AutomatedPunisher`,
-`Login/IBUV/MOTPFailureTolerance`, `...FailureBlockTimeMin`, `...PunishmentGuide`,
-`...PunishmentDescription`; defaults 3 and 10 minutes), server state 4, the parent removed from
+`Login/MOTPFailureTolerance`, `...FailureBlockTimeMin`, `...PunishmentGuide`,
+`...PunishmentDescription`, plus the `IBUVFailure...` / `IBUVPunishment...` keys only when
+`IBUV_ENABLED=1`; defaults 3 and 10 minutes), server state 4, the parent removed from
 the notify set, the monitor graphs, 0x631C {division} to the parent and the time of the last play
 time reset. A failing step ends the start-up with false.
 

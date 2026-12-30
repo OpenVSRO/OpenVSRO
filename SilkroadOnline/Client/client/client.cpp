@@ -16,7 +16,10 @@
 #include "SLogEntry.h"
 #include "CGame.h"                              // g_Game (the main frame object, its settings)
 #include "CSysInfo.h"                           // AppendSystemInfo (0xB3F380) of the crash report
+#include "Common/FeatureFlags.h"
+#if XTRAP_ENABLED
 #include "XTrapClient.h"                         // XTrap_C_KeepAlive (0xB78EE0)
+#endif
 #include "CPSTitle.h"                            // the server list screen: WndProc hands it the server-status message
 #include "StringConvert.h"                      // WideToLString
 #include <stdio.h>                              // sprintf_s
@@ -160,7 +163,9 @@ static BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
     HWND hWnd = CreateWindowExA(0, s_szWindowClass, s_szTitle, WS_POPUP | WS_CLIPCHILDREN,
                                 (rcDesktop.right - 1024) / 2, (rcDesktop.bottom - 768) / 2, 1024, 768,
                                 GetDesktopWindow(), NULL, hInstance, NULL);
+#if XTRAP_ENABLED
     XTrap_C_KeepAlive();   // 0xB78EE0
+#endif
     if ( !hWnd )
         return FALSE;
 

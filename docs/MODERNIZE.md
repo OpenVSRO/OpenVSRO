@@ -26,6 +26,7 @@ build.cmd NO_UI=1 servers gameserver gfxfilemanager
 | `PCH=0` | without the precompiled headers | the same folder, see `OUT` |
 | `UNITY=0` | every source compiled on its own | the same folder, see `OUT` |
 | `OUT=<folder>` | another output folder, for example `OUT=build\nopch` | |
+| `XTRAP_ENABLED=1`, `IBUV_ENABLED=1` | build the optional XTrap and IBUV (image code) integrations; both are `0` by default and their sources (`XTrap.cpp`, `IBUVProcess.cpp`, `ImageTrans.dll`) are left out of the build (see [INSTALL.md](INSTALL.md)) | the same folder |
 
 At run time:
 
@@ -33,7 +34,7 @@ At run time:
 |---|---|
 | `Server.cfg`: `ServerUI "window"` or `"console"` | how the servers run; `window` when it is missing |
 | `-window`, `-console` | the same on the command line, it wins over `Server.cfg` |
-| `Server.cfg`, `GatewayServer`: `IBUVEnabled "0"` | login without the image code and without `ImageTrans.dll` |
+| `Server.cfg`, `GatewayServer`: `IBUVEnabled "0"` | login without the image code and without `ImageTrans.dll` in an `IBUV_ENABLED=1` build; the default `IBUV_ENABLED=0` build already has no image code |
 
 A console server writes its log to standard output and takes the commands `help`, `status`,
 `servers`, `dump`, `log`, `suspected`, `reload` and `quit`. It needs no `ServerFrameworkRes.dll`.
@@ -126,9 +127,11 @@ A loop over such a container visits the elements in another order than before. T
 - ODBC lengths are `SQLLEN`. Values bound by the column type keep the size of that type.
 - The compiled event scripts come from a 32-bit `luac`; Lua reads them in a 64-bit server too.
 - `ServerFrameworkRes.dll` is opened for its resources only, so the 32-bit one works.
-- A 32-bit DLL is refused with a line in the log. AgentServer then runs without XTrap and
-  GlobalManager without billing. GatewayServer does not start without `ImageTrans.dll` unless
-  `IBUVEnabled` is `"0"`.
+- A 32-bit DLL is refused with a line in the log. GlobalManager then runs without billing.
+  The default build has `XTRAP_ENABLED=0` and `IBUV_ENABLED=0`, so AgentServer needs no XTrap and
+  GatewayServer needs no `ImageTrans.dll`. In a build with `XTRAP_ENABLED=1`, AgentServer runs
+  without XTrap when the DLL is missing; in one with `IBUV_ENABLED=1`, GatewayServer does not
+  start without `ImageTrans.dll` unless `IBUVEnabled` is `"0"`.
 - The client: the originals keep pointers in 32-bit members in about 900 source lines (list box
   data, window parameters, animation events, the keys of the texture and geometry maps). They are
   `DWORD_PTR`/`INT_PTR` now. Members that are read from a file keep 4 bytes, for example the element
@@ -226,7 +229,8 @@ A patch with files outside the pk2 files was not tried.
 ## Open
 
 - **XTrap and billing.** There is no 64-bit `XTrap4Server.dll` or billing DLL. `ImageTrans.dll` builds
-  from the source here, its images were not looked at.
+  from the source here only with `IBUV_ENABLED=1` (the default `IBUV_ENABLED=0` and
+  `XTRAP_ENABLED=0` build omits XTrap, IBUV and `ImageTrans.dll`), its images were not looked at.
 - **Linux.** Nothing was compiled or run there. [LINUX.md](LINUX.md) lists what is missing.
 - **Service manager.** It builds. `tests\service_manager.py` talks to the servers in its place; the
   program itself was not clicked through.

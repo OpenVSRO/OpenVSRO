@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "Common/FeatureFlags.h"
 #include "BSNet/UdpPing.h"
 #include "ServerFramework/ServerProcessMain.h"
 
@@ -31,9 +32,11 @@ enum
     GATEWAY_MSG_PATCH_DONE_ACK      = 0xA309,
     GATEWAY_MSG_SHARD_SERVICE_REQ   = 0x6312,   // relayed, WORD shard (0: all)
     GATEWAY_MSG_SHARD_SERVICE_ACK   = 0xA312,
+#if IBUV_ENABLED
     GATEWAY_MSG_IBUV_ACK            = 0xA321,   // the certification part
     GATEWAY_MSG_IBUV_ANSWER_REQ     = 0x6323,   // the certification part
     GATEWAY_MSG_IBUV_ANSWER_ACK     = 0xA323,
+#endif
     GATEWAY_MSG_VALIDATION_FAIL_REQ = 0x6111,   // relayed to the GlobalManager
     GATEWAY_MSG_VALIDATION_OK_REQ   = 0x6112,
     GATEWAY_MSG_VALIDATION_FAIL_ACK = 0xA111,
@@ -115,12 +118,14 @@ public:
     // 0x6106 (0x405740)
     void OnMsg_6106(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
+#if IBUV_ENABLED
     // 0xA321 (0x406680, the certification part)
     void OnMsg_A321(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
     // 0x6323 (0x406910, the certification part)
     void OnMsg_6323(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
+#endif
     // 0xA111 (0x4070a0): context = CERTIFY_PARAM
     void OnMsg_A111(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);

@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "Common/FeatureFlags.h"
 #include "BSNet/Msg.h"
 #include "client/ClientProcess.h"
 #include "Common/Framework/ClientNetBase.inl"
@@ -56,6 +57,7 @@ void CClientNet::GetServerNotice(SServerNotice* pNotice)
     memcpy(pNotice, &g_ClientNetShared.b34, sizeof(SServerNotice));
 }
 
+#if IBUV_ENABLED
 int CClientNet::SendStringRequest(const ClientNetString* pstr)
 {
     CMsg* pMsg = g_pBSNet->AllocMsg(FALSE);
@@ -65,6 +67,7 @@ int CClientNet::SendStringRequest(const ClientNetString* pstr)
     g_pBSNet->ReleaseMsg(pMsg);
     return nResult;
 }
+#endif
 
 void CClientNet::SetShardListFormat(DWORD dwFormat)
 {

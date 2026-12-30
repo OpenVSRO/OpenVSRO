@@ -1,5 +1,6 @@
 #include "NavMesh_new/RegionManagerBody.h"   // (winsock2.h before windows.h, as the other window users)
 #include "CPSTitle.h"
+#include "Common/FeatureFlags.h"
 #include <new>                                  // placement new
 #include <d3d9.h>                               // D3DRS_ZENABLE
 #include "BSLib/BSDebug.h"                      // BSDebugOutput (0x49D640)
@@ -15,7 +16,9 @@
 #include "CIFScrollBar.h"                       // the unity-server scroll bar (control 71)
 #include "CIFSliderCtrl.h"                      // the server list's and the unity window's sliders
 #include "CIFButton.h"                          // the slider buttons, the "[Block Detail]" button
+#if IBUV_ENABLED
 #include "CIFConfirmbox.h"                      // the confirmation-code box (control 47)
+#endif
 #include "CInterfaceResource.h"                 // m_resource: the pstitle.txt layouts
 #include "gfx/gfxmainframe/FrameTime.h"         // g_fElapsedTime
 #include <stdio.h>                              // swprintf_s / sprintf_s / strcpy_s
@@ -46,7 +49,9 @@
 #include "CIFOListCtrl.h"                      // the server list (control 51)
 #include "CIFTextBox.h"                         // the log box, the unity-server text (control 72)
 #include "CIFMessageBox.h"                     // the "no account" box
+#if IBUV_ENABLED
 #include "SConfirmCodeImageView.h"              // the confirmation-code picture (0x1002)
+#endif
 #include "Data/RefShopLookups.h"                // g_GlobalDataManager: the unity-server names
 
 // 0x00EEDBC4 (registered at 0xD75880): "CPSTitle", sizeof 0x1C8, base CPSOuterInterface.
@@ -399,7 +404,9 @@ namespace
         ACCOUNT_NO_INFO             = 3,
         ACCOUNT_FREE_USER_BLOCKED   = 4,
 
+#if IBUV_ENABLED
         CONFIRM_CODE_WRONG          = 2,   // 0x1003 detail
+#endif
     };
 
     const wchar_t* GetUiText(const wchar_t* pszKey)
@@ -654,6 +661,7 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
         HandleDisconnect(pMsg);
         break;
 
+#if IBUV_ENABLED
     case MSG_CONFIRM_CODE:
         if ( g_pClientNet )
         {
@@ -682,6 +690,7 @@ int CPSTitle::ReturnZeroForArgument(void* pArg)
         m_bLoginPending = 0;
         FindControl(CONTROL_CONFIRM_CODE_BOX)->SetVisible(m_bLoginPending);
         break;
+#endif
 
     case MSG_PING_SERVER_LIST:
     {

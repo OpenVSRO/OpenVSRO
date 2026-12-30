@@ -29,7 +29,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <OutDir>$(RepoRoot)build\bin\</OutDir>
     <IntDir>$(RepoRoot)build\obj\ide\$(ProjectName)\$(Configuration)\</IntDir>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;SRO_CLIENT;DIRECTSOUND_VERSION=0x0900;CLIENT_UI_LANGUAGE_OVERRIDE=4;CLIENT_DEFAULT_LANGUAGE=4;BS_SHARED_STL;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;XTRAP_ENABLED=0;IBUV_ENABLED=0;SRO_CLIENT;DIRECTSOUND_VERSION=0x0900;CLIENT_UI_LANGUAGE_OVERRIDE=4;CLIENT_DEFAULT_LANGUAGE=4;BS_SHARED_STL;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl;$(RepoRoot)toolchain\d3dx\Include;$(RepoRoot)ThirdParty\libogg-1.1.3\include;$(RepoRoot)ThirdParty\libvorbis-1.2.0\include;$(RepoRoot)ThirdParty\jpeg-6b;$(RepoRoot)ThirdParty\zlib-1.1.4;$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemGroup>

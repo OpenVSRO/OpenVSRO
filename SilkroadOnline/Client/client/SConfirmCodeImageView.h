@@ -1,5 +1,9 @@
 #pragma once
 
+#include "Common/FeatureFlags.h"
+
+#if IBUV_ENABLED
+
 #include <windows.h>
 #include <stddef.h>   // offsetof
 
@@ -20,3 +24,5 @@ struct SConfirmCodeImageView
 };
 
 extern SConfirmCodeImageView* g_pConfirmCodeImage;   // 0x0115E4A0
+
+#endif // IBUV_ENABLED

@@ -4,9 +4,12 @@
 #include <windows.h>
 #include <string>
 
+#include "Common/FeatureFlags.h"
 #include "BSLib/ChunkAllocator.h"
 #include "BSLib/PointerMap.h"
+#if XTRAP_ENABLED
 #include "XTrap.h"
+#endif
 
 // The clients logged in to this AgentServer. A client session becomes a user when its 0x6103
 // login carries a valid token (Token.h); its packets are then forwarded to the game server of the
@@ -42,10 +45,12 @@ struct sUser
         dwRecvTick = GetTickCount();
     }
 
+#if XTRAP_ENABLED
     // sub_404820 (XTrap.cpp): TRUE (and dwXTrapTick restarted) when the last challenge is more
     // than XTRAP_STEP_INTERVAL ago. The original takes the user as a parameter and returns FALSE
     // for NULL; its caller (XTrap_BroadcastStep1) skips NULL users before.
     BOOL IsXTrapStepDue();
+#endif
 
     DWORD           dwSessionID;        // +4   client session
     DWORD           dwJID;              // +8   account (from the token)
@@ -63,8 +68,10 @@ struct sUser
     WORD            w3E;                // +3E
     DWORD           dwRecvCount;        // +40  traffic filter: packets since dwRecvTick
     DWORD           dwRecvTick;         // +44
+#if XTRAP_ENABLED
     BYTE            abXTrapSession[XTRAP_SESSION_SIZE];     // +48
     DWORD           dwXTrapTick;        // +188 last challenge (or the session start)
+#endif
     BYTE            bInUse;             // +18C set by UserPool_Alloc
 };
 

@@ -5,6 +5,7 @@
 #include <string>
 #include <strsafe.h>
 
+#include "Common/FeatureFlags.h"
 #include "ContentUser.h"
 #include "GlobalManagerDB.h"
 #include "GlobalManagerJobs.h"
@@ -104,10 +105,12 @@ bool CGlobalManager::InitValidationHistory()
     const char* pszLoginBlock = ServerConfig_FindExtraValue("LoginFailureBlockTimeMin");
     const char* pszLoginGuide = ServerConfig_FindExtraValue("LoginPunishmentGuide");
     const char* pszLoginDesc = ServerConfig_FindExtraValue("LoginPunishmentDescription");
+#if IBUV_ENABLED
     const char* pszIBUVTolerance = ServerConfig_FindExtraValue("IBUVFailureTolerance");
     const char* pszIBUVBlock = ServerConfig_FindExtraValue("IBUVFailureBlockTimeMin");
     const char* pszIBUVGuide = ServerConfig_FindExtraValue("IBUVPunishmentGuide");
     const char* pszIBUVDesc = ServerConfig_FindExtraValue("IBUVPunishmentDescription");
+#endif
     const char* pszMOTPTolerance = ServerConfig_FindExtraValue("MOTPFailureTolerance");
     const char* pszMOTPBlock = ServerConfig_FindExtraValue("MOTPFailureBlockTimeMin");
     const char* pszMOTPGuide = ServerConfig_FindExtraValue("MOTPPunishmentGuide");
@@ -127,6 +130,7 @@ bool CGlobalManager::InitValidationHistory()
         BSAssertFail();
     g_pUserValidationHistoryMgr->SetConfig(0, pszGuide, pszDesc, dwTolerance, dwBlock);
 
+#if IBUV_ENABLED
     pszDesc = pszIBUVDesc ? pszIBUVDesc : "IBUVPunishmentDescription";
     pszGuide = pszIBUVGuide ? pszIBUVGuide : "IBUVPunishmentGuide";
     dwBlock = pszIBUVBlock ? atol(pszIBUVBlock) : 10;
@@ -134,6 +138,7 @@ bool CGlobalManager::InitValidationHistory()
     if (!g_pUserValidationHistoryMgr)
         BSAssertFail();
     g_pUserValidationHistoryMgr->SetConfig(1, pszGuide, pszDesc, dwTolerance, dwBlock);
+#endif
 
     // The default description is spelled like this in the original.
     pszDesc = pszMOTPDesc ? pszMOTPDesc : "MOTPPunishmenDescription";

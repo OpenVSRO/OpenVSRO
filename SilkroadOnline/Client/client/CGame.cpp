@@ -1,5 +1,8 @@
 #include "NavMesh_new/RegionManagerBody.h"      // g_pRegionManager (winsock2.h before windows.h)
+#include "Common/FeatureFlags.h"
+#if XTRAP_ENABLED
 #include "XTrapClient.h"   // XTrap_CS_Step2 (0xB78FD0, the anti-cheat challenge)
+#endif
 #include "AnimationSetNames.h"            // g_aAnimationSetNames (0x00EC6280)
 #include "CGame.h"
 #include "NumberFormat.h"   // FormatUnsignedNumber (0xBAA2A0)
@@ -914,6 +917,7 @@ char CGame::PumpClientMessages()
             ReleaseMessageStream(pMsg);
             return 1;
 
+#if XTRAP_ENABLED
         case 0x2113:   // the anti-cheat challenge: answer it with the module's response
         {
             BYTE byKind = 0;
@@ -945,6 +949,11 @@ char CGame::PumpClientMessages()
             }
             break;
         }
+#else
+        case 0x2113:   // XTrap disabled: ignore a challenge from an old server
+            pMsg->m_nRead = pMsg->m_nWritten;
+            break;
+#endif
 
         case 0x2110:   // ignored
             pMsg->m_nRead = pMsg->m_nWritten;

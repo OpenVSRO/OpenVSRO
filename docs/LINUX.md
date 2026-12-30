@@ -51,7 +51,8 @@ to the program. Differences:
   `Platform/Linux/Odbc.cpp` gives the results of the Windows driver where FreeTDS answers in another
   way. One difference stays: a procedure whose first statement changes no row (without `SET NOCOUNT
   ON`) gives `SQL_NO_DATA` and no return value on Windows, and its return value here.
-- `IBUVEnabled "0"` in the GatewayServer block: there is no `ImageTrans` library yet.
+- `XTRAP_ENABLED` and `IBUV_ENABLED` default to `0` as on Windows: the default build has no
+  XTrap integration and no `ImageTrans` / image code, and the login needs no image code.
 - An uncaught fault writes `<module>_[time].txt` with the call stack next to the program, instead of a
   minidump. There is no crash report to a server.
 
@@ -122,6 +123,6 @@ that sets the clock of the machine is refused.
 | Run | the nine servers run as a farm; a client logs in, makes a character, walks, talks and uses items (`tests/world_client.py`, part of `tests/world_play.py`) |
 | ODBC | unixODBC 2.3.12 and FreeTDS 1.3.17 with the vSRO databases |
 | Game rules | `GameMath`: equal to Windows line by line |
-| `ImageTrans`, `XTrap4Server` | missing; the servers run without them |
+| `ImageTrans`, `XTrap4Server` | not built or needed with the default flags (`IBUV_ENABLED=0`, `XTRAP_ENABLED=0`) |
 
 Linux and Windows servers can work in one farm: the packets between them are the same.

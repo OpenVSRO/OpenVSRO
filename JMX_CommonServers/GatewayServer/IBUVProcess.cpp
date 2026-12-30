@@ -1,3 +1,7 @@
+#include "Common/FeatureFlags.h"
+
+#if IBUV_ENABLED
+
 #include "IBUVProcess.h"
 
 #include <stdlib.h>
@@ -449,3 +453,5 @@ void CIBUVTemporalCertParamMgr::Remove(DWORD dwSessionID)
     if (it != m_mapParam.end())
         m_mapParam.erase(it);
 }
+
+#endif // IBUV_ENABLED

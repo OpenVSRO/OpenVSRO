@@ -3,17 +3,20 @@
 #include <winsock2.h>
 #include <windows.h>
 
+#include "Common/FeatureFlags.h"
 #include "Common/Framework/ClientNetBase.h"
 #include "client/ClientNetData.h"
 #include "client/SServerNotice.h"
 
 typedef CClientNetDataBaseClient::GatewayAddrMap GatewayAddrMap;
 
+#if IBUV_ENABLED
 // The client's opcodes sent by CClientNet.
 enum
 {
     GATEWAY_MSG_STRING_REQ          = 0x6323,   // CClientNet::SendStringRequest
 };
+#endif
 
 // Shared status block next to the network object (0x115E460, 0x3C bytes); see
 // SClientNetSharedBase. Its 0x6902 data (+34..+3B) is the SServerNotice of GetServerNotice.
@@ -45,9 +48,11 @@ public:
     // 0x4C8B00: the 0x6902 data (+34..+3B), the server notice the client shows on a
     // disconnect.
     virtual void GetServerNotice(SServerNotice* pNotice);                           // 29
+#if IBUV_ENABLED
     // 0x4C96A0: 0x6323 with the string to the server session (answered by 0xA323). The
     // message is not released.
     virtual int SendStringRequest(const ClientNetString* pstr);                     // 30
+#endif
     // 0x4C76C0: the title screen selects format 1 (service mode 1) or 4.
     virtual void SetShardListFormat(DWORD dwFormat);                                // 31
     // 0x4C8BF0, scalar deleting 0x4C8BC0

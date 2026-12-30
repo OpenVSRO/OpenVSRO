@@ -75,6 +75,11 @@ OPTIONS = {
     'SECURITY_CONSTANTS': None,
     # The XTrap detection as in the user's patched AgentServer.exe (see AgentServer\README.md).
     'AGENT_XTRAP_DETECTION_OFF': None,
+    # Optional protection features, off by default. When 0 the guarded code is compiled out and
+    # its sources (XTrap.cpp, IBUVProcess.cpp, ImageTrans.dll) are not built. See
+    # Common\FeatureFlags.h for the defaults used by the sources themselves.
+    'XTRAP_ENABLED': '0',
+    'IBUV_ENABLED': '0',
     # Not in the original: the text language of the client UI (CGame::Startup), 4 = English by
     # default; CLIENT_UI_LANGUAGE= (empty) keeps the language of the client settings, like the
     # original. Only the text column changes, not the runtime / protocol language.
@@ -116,6 +121,14 @@ def describe(b, o):
     wire = o.WIRE_CHECK is not None
     noui = o.NO_UI is not None
     dev = o.OPTIMIZE in (None, '', '0') and not wire
+    xtrap_enabled = o.XTRAP_ENABLED not in (None, '', '0')
+    ibuv_enabled = o.IBUV_ENABLED not in (None, '', '0')
+    gateway_cert = list(GATEWAY_CERT)
+    if ibuv_enabled:
+        gateway_cert.insert(2, 'JMX_CommonServers\\GatewayServer\\IBUVProcess.cpp')
+    agent_sources = list(AGENT)
+    if xtrap_enabled:
+        agent_sources.append('JMX_CommonServers\\AgentServer\\XTrap.cpp')
 
     out = o.OUT
     if out is None:
@@ -158,6 +171,7 @@ def describe(b, o):
     # kind). Not in the packet check, whose marks are such functions.
     if not wire:
         CFLAGS.append('/Zc:inline')
+    CFLAGS += ['/DXTRAP_ENABLED=%d' % xtrap_enabled, '/DIBUV_ENABLED=%d' % ibuv_enabled]
     CFLAGS += ['/FIBSLib\\Toolset.h', '/IJMX_Library', '/IJMX_ServerFramework',
                '/IJMX_CommonServers', '/I.']
     if noui:
@@ -283,7 +297,7 @@ def describe(b, o):
                                       'comctl32.lib'])
     b.link(BIN + '\\GatewayServer.exe', LDFLAGS,
            cc(['JMX_CommonServers\\GatewayServer\\WinMain.cpp']) + cc(GATEWAY) +
-           cc(GATEWAY_CERT) + LIBS + GATEWAY_SYSLIBS, manifest=1)
+           cc(gateway_cert) + LIBS + GATEWAY_SYSLIBS, manifest=1)
     b.alias('gateway', BIN + '\\GatewayServer.exe')
 
     # ------------------------------------------------------------------ DownloadServer
@@ -339,26 +353,27 @@ def describe(b, o):
     # glyph font table and the registry / typelib resources are extracted from the original into
     # res\), and for the service manager VerData.dll (the ModulePatch version database) and
     # MailSender.dll (the punishment mailer, Outlook automation); those two are part of smc_all.
-    img_src = 'JMX_CommonServers\\GatewayServer\\ImageTrans'
-    img_obj = OBJ + '\\ImageTrans'
-    imgcc = b.compiler(CFLAGS + ['/IThirdParty\\zlib-1.1.4', '/IThirdParty\\jpeg-6b'], img_obj,
-                       {img_src: ''})
-    img_res = img_obj + '\\ImageTrans.res'
-    b.command(img_res, [img_src + '\\ImageTrans.rc', img_src + '\\res\\glyphs.bin',
-                        img_src + '\\res\\ImageTrans.tlb', img_src + '\\res\\ImageTrans_reg.txt'],
-              'rc /fo%s %s\\ImageTrans.rc' % (img_res, img_src), 'RC')
-    zlibcc = b.compiler(CFLAGS + ['/IThirdParty\\zlib-1.1.4', '/wd4131', '/wd4244', '/wd4996'],
-                        img_obj + '\\zlib')
-    jpegcc = b.compiler(CFLAGS + ['/IThirdParty\\jpeg-6b', '/wd4244', '/wd4267', '/wd4996'],
-                        img_obj + '\\jpeg')
-    img_def = img_src + '\\ImageTrans.def'
-    b.link(BIN + '\\ImageTrans.dll',
-           DLLFLAGS + ['/DLL', '/DEF:' + img_def],
-           imgcc([img_src + '\\ImageTrans.cpp']) + zlibcc(ZLIB) + jpegcc(CL_JPEG) +
-           [img_res, 'kernel32.lib', 'user32.lib', 'advapi32.lib', 'ole32.lib', 'oleaut32.lib',
-            'shell32.lib'],
-           manifest=2, deps=[img_def])
-    b.alias('imagetrans', BIN + '\\ImageTrans.dll')
+    if ibuv_enabled:
+        img_src = 'JMX_CommonServers\\GatewayServer\\ImageTrans'
+        img_obj = OBJ + '\\ImageTrans'
+        imgcc = b.compiler(CFLAGS + ['/IThirdParty\\zlib-1.1.4', '/IThirdParty\\jpeg-6b'], img_obj,
+                           {img_src: ''})
+        img_res = img_obj + '\\ImageTrans.res'
+        b.command(img_res, [img_src + '\\ImageTrans.rc', img_src + '\\res\\glyphs.bin',
+                            img_src + '\\res\\ImageTrans.tlb', img_src + '\\res\\ImageTrans_reg.txt'],
+                  'rc /fo%s %s\\ImageTrans.rc' % (img_res, img_src), 'RC')
+        zlibcc = b.compiler(CFLAGS + ['/IThirdParty\\zlib-1.1.4', '/wd4131', '/wd4244', '/wd4996'],
+                            img_obj + '\\zlib')
+        jpegcc = b.compiler(CFLAGS + ['/IThirdParty\\jpeg-6b', '/wd4244', '/wd4267', '/wd4996'],
+                            img_obj + '\\jpeg')
+        img_def = img_src + '\\ImageTrans.def'
+        b.link(BIN + '\\ImageTrans.dll',
+               DLLFLAGS + ['/DLL', '/DEF:' + img_def],
+               imgcc([img_src + '\\ImageTrans.cpp']) + zlibcc(ZLIB) + jpegcc(CL_JPEG) +
+               [img_res, 'kernel32.lib', 'user32.lib', 'advapi32.lib', 'ole32.lib', 'oleaut32.lib',
+                'shell32.lib'],
+               manifest=2, deps=[img_def])
+        b.alias('imagetrans', BIN + '\\ImageTrans.dll')
     vd_src = 'JMX_CommonServers\\Tools\\ServiceManager\\Plugins\\ModulePatch\\VerData'
     vdcc = b.compiler(CFLAGS, OBJ + '\\VerData', {vd_src: ''})
     vd_res = OBJ + '\\VerData\\VerData.res'
@@ -398,7 +413,7 @@ def describe(b, o):
     cc = b.compiler(SV_CFLAGS + agent_app, OBJ,
                     {'JMX_CommonServers\\AgentServer': 'AgentServer'}, pch=FW_PCH)
     b.link(BIN + '\\AgentServer.exe', LDFLAGS,
-           cc(['JMX_CommonServers\\AgentServer\\WinMain.cpp']) + cc(AGENT) +
+           cc(['JMX_CommonServers\\AgentServer\\WinMain.cpp']) + cc(agent_sources) +
            FW_OBJS + LIBS + DOWNLOAD_SYSLIBS, manifest=1)
     b.alias('agent', BIN + '\\AgentServer.exe')
 
@@ -462,8 +477,10 @@ def describe(b, o):
                 cc(['SilkroadOnline\\Server\\SR_ShardManager\\ShardScheduleJob.cpp'])
                 if name == 'sched' else []))
 
-    b.alias('servers', ['gateway', 'download', 'machine', 'cert', 'farm', 'agent', 'global', 'shard',
-                        'imagetrans'])
+    server_targets = ['gateway', 'download', 'machine', 'cert', 'farm', 'agent', 'global', 'shard']
+    if ibuv_enabled:
+        server_targets.append('imagetrans')
+    b.alias('servers', server_targets)
 
     # ------------------------------------------------------------------ SR_GameServer
     # SilkroadOnline\Server\SR_GameServer, the August 2011 game server (not part of "servers";
@@ -930,7 +947,6 @@ GATEWAY = files(r"""
 GATEWAY_CERT = files(r"""
     JMX_CommonServers\GatewayServer\UserCertifier.cpp
     JMX_CommonServers\GatewayServer\CertifyDB.cpp
-    JMX_CommonServers\GatewayServer\IBUVProcess.cpp
     JMX_CommonServers\GatewayServer\PrivilegedIPManager.cpp
     JMX_CommonServers\GatewayServer\GatewayMainProcessCert.cpp
 """)
@@ -963,7 +979,6 @@ AGENT = files(r"""
     JMX_CommonServers\AgentServer\AgentMainProcess.cpp
     JMX_CommonServers\AgentServer\Token.cpp
     JMX_CommonServers\AgentServer\User.cpp
-    JMX_CommonServers\AgentServer\XTrap.cpp
 """)
 
 GLOBAL_APP = files(r"""
