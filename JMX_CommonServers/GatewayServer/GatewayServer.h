@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 
+#include "Common/FeatureFlags.h"
 #include "BSLib/PointerMap.h"
 #include "BSLib/thread/SynchObject.h"
 #include "ServerFramework/MonitorGraph.h"
@@ -22,7 +23,9 @@ class CTask;
 // Task IDs of the GatewayServer processes (besides SERVER_TASK_MAIN / SERVER_TASK_OVERLAP).
 enum
 {
+#if IBUV_ENABLED
     GATEWAY_TASK_IBUV               = 0x01000009,   // captcha images (0x4F82D0)
+#endif
     GATEWAY_TASK_CERTIFIER_FIRST    = 0x0100000A,   // the 30 certifier processes (0x4F82D4)
 };
 

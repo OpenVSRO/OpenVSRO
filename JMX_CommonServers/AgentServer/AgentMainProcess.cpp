@@ -4,7 +4,10 @@
 
 #include "Token.h"
 #include "User.h"
+#include "Common/FeatureFlags.h"
+#if XTRAP_ENABLED
 #include "XTrap.h"
+#endif
 #include "BSLib/thread/Task.h"
 #include "ServerFramework/CertArch.h"
 #include "ServerFramework/ServerApp.h"
@@ -18,6 +21,7 @@ BS_IMPLEMENT_DYNCREATE(CAgentMainProcess, &CServerProcessMain::classCServerProce
 DWORD g_dwAgentMsgSentCount;
 DWORD g_dwAgentMsgSentBytes;
 
+#if XTRAP_ENABLED
 #pragma pack(push, 1)
 // The data of an XTrap answer (0x2113): BYTE step, then the step data.
 struct AGENT_XTRAP_PACKET
@@ -25,6 +29,7 @@ struct AGENT_XTRAP_PACKET
     BYTE    abData[1 + XTRAP_PACKET_SIZE];
 };
 #pragma pack(pop)
+#endif
 
 static void WriteByte(CMsg* pMsg, BYTE b)
 {
@@ -204,12 +209,14 @@ static void DispatchProtected(CAgentMainProcess* pProcess, CMsg* pMsg, INT_PTR n
 {
     try
     {
+#if XTRAP_ENABLED
         DWORD dwTick = GetTickCount();
         if (dwTick - g_dwXTrapLastBroadcastTick > XTRAP_BROADCAST_PERIOD)
         {
             g_dwXTrapLastBroadcastTick = dwTick;
             XTrap_BroadcastStep1();
         }
+#endif
         if (!nIndex)
             BSAssertFail();
         pMsg->m_pOwner = (void*)nIndex;
@@ -277,7 +284,9 @@ void CAgentMainProcess::InitMsgHandlers()
     RegisterHandler(AGENT_MSG_BAN_USER_REQ, &CAgentMainProcess::OnMsg_620D);
     RegisterHandler(AGENT_MSG_BILLING_NOTICE_REQ, &CAgentMainProcess::OnMsg_6902);
     RegisterHandler(AGENT_MSG_BILLING_BAN_REQ, &CAgentMainProcess::OnMsg_6905);
+#if XTRAP_ENABLED
     RegisterHandler(AGENT_MSG_XTRAP, &CAgentMainProcess::OnMsg_2113);
+#endif
 }
 
 bool CAgentMainProcess::IsClientMsgAllowed(CMsg* pMsg, CMassiveMsg* pMassive)
@@ -306,7 +315,9 @@ bool CAgentMainProcess::IsClientMsgAllowed(CMsg* pMsg, CMassiveMsg* pMassive)
     case 0x2001:
     case 0x2002:
     case 0x2110:
+#if XTRAP_ENABLED
     case 0x2113:
+#endif
     case 0x6103:
     case 0x6110:
     case 0x6314:
@@ -638,6 +649,7 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
         pUser->byLoginResult = 0;
         pUser->wMacHigh = mac.wHigh;
         pUser->ResetTrafficCounter();
+#if XTRAP_ENABLED
         if (!g_bXTrapLoaded ||
             !g_pfnXTrap_S_SessionInit(XTRAP_TIMEOUT, XTRAP_MAP_COUNT, g_abXTrapMap,
                                       pUser->abXTrapSession))
@@ -652,6 +664,7 @@ void CAgentMainProcess::OnMsg_6103(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
             LogPrintf(0x2000001, "[For Xtrap] SessionInit \xbd\xc7\xc6\xd0 \xc0\xaf\xc0\xfa : %s ",
                       pUser->strID.c_str());
         }
+#endif
         if (!g_UserManager.Register(pUser))
         {
             pUser->Release();
@@ -1088,6 +1101,7 @@ void CAgentMainProcess::OnMsg_220F(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
     }
 }
 
+#if XTRAP_ENABLED
 // ---------------------------------------------------------------------------------------------
 // XTrap
 
@@ -1114,3 +1128,4 @@ void CAgentMainProcess::OnMsg_2113(CMsg* pMsg, DWORD, DWORD_PTR, CMassiveMsg*)
     if (answer.abData[0] == 2 && g_bXTrapLoaded)
         g_pfnXTrap_CS_Step3(pUser->abXTrapSession, answer.abData + 1);
 }
+#endif

@@ -5,7 +5,10 @@
 
 #include "ArticleManager.h"
 #include "CertifierFwd.h"
+#include "Common/FeatureFlags.h"
+#if IBUV_ENABLED
 #include "IBUVProcess.h"
+#endif
 #include "BSLib/DB/DBQuery.h"
 #include "GatewayMainProcess.h"
 #include "ShardConditionManager.h"
@@ -37,6 +40,7 @@ CERTIFIER_PROCESS_POOL g_CertifierProcessPool;
 DOWNLOAD_SERVER_LIST g_DownloadServerList;
 std::list<FARM_MANAGER_ADDR> g_listFarmManagerAddr;
 
+#if IBUV_ENABLED
 // CSingletonT<CIBUVProcess>::GetInstance with a check (AssertFail_wrap 0x407970,
 // AssertFail_wrap_2 0x407990).
 template <class T>
@@ -47,6 +51,7 @@ static T* GetSingletonChecked()
         BSAssertFail();
     return p;
 }
+#endif
 
 // ---------------------------------------------------------------------------------------------
 // Helpers
@@ -206,12 +211,16 @@ void CGatewayServer::SetDefaultEngineConfig()
 bool CGatewayServer::RegisterMainProcessTask()
 {
     BSInstallSETranslator();
-    return g_pBSNet->RegisterProactor(SERVER_TASK_MAIN, NULL,
-                                      &CGatewayMainProcess::classCGatewayMainProcess, NULL)
+    bool bOk = g_pBSNet->RegisterProactor(SERVER_TASK_MAIN, NULL,
+                                          &CGatewayMainProcess::classCGatewayMainProcess, NULL)
         && g_pBSNet->StartProactorWorkers(SERVER_TASK_MAIN, 1, 0, 0, 0, NULL)
-        && UserCertifier_InitProcessOverlapPool()
+        && UserCertifier_InitProcessOverlapPool();
+#if IBUV_ENABLED
+    bOk = bOk
         && g_pBSNet->RegisterProactor(GATEWAY_TASK_IBUV, NULL, &CIBUVProcess::classCIBUVProcess, NULL)
         && g_pBSNet->StartProactorWorkers(GATEWAY_TASK_IBUV, 1, 0, 0, 0, NULL) != FALSE;
+#endif
+    return bOk;
 }
 
 // The failure paths after the module version lists were created log this and free the lists.
@@ -388,6 +397,7 @@ bool CGatewayServer::OnLocalDataInitialized()
     MonitorGraph_AddCounterLocked(GATEWAY_COUNTER_CERTIFY_TIME, "Certify Elapsed Time Avg",
                                   NewStatCounter(2));
 
+#if IBUV_ENABLED
     // IBUVEnabled "0": a login without the image code (not in the original).
     const char* pszValue = ServerConfig_FindExtraValue("IBUVEnabled");
     if (pszValue && !atol(pszValue))
@@ -458,6 +468,7 @@ bool CGatewayServer::OnLocalDataInitialized()
     long nExpiry = pszValue ? atol(pszValue) : 0;
     CIBUVIPBlockMgr::s_dwFailureExpirySeconds = nExpiry > 0 ? (DWORD)nExpiry : 0;
     LogPrintf(0, "IBUV Process Initialization Successfully Finished!");
+#endif
     SetServerState(4);
     return true;
 }

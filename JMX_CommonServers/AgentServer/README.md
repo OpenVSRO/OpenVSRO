@@ -35,7 +35,10 @@ Security mode 2. Monitor graphs: UserCount, TokenCount, MsgSentCount, MsgSentByt
 
 ## XTrap
 
-The server uses the XTrap anti-cheat server module `XTrap4Server.Dll`, loaded at run time from the
+`XTRAP_ENABLED` (`targets.py`, `Common\FeatureFlags.h`) is `0` by default: `XTrap.cpp` is not
+built, AgentServer does not load `XTrap4Server.Dll` or `map1.cs3` / `map2.cs3`, no session init
+runs, and no 0x2113 challenge is sent or handled (the client's XTrap calls are compiled out too).
+With `XTRAP_ENABLED=1` the server uses the XTrap anti-cheat server module `XTrap4Server.Dll`, loaded at run time from the
 working directory (`LoadServerDll` + `GetProcAddress` of 13 exports, never freed). At start
 (`OnLocalDataInitialized`) `map1.cs3` and `map2.cs3` (0x32C8 bytes each) are read into one block,
 `XTrap_S_Start(600, 2, maps, NULL)` and `XTrap_S_SetActiveCode(0x0FFFFFC3)` are called; any
@@ -48,6 +51,9 @@ every user whose last challenge is more than three minutes old a new one (0x2113
 
 ## The local patch (`AGENT_XTRAP_DETECTION_OFF`)
 
+This option is for `XTRAP_ENABLED=1` builds; the default `XTRAP_ENABLED=0` build excludes XTrap
+completely and needs no patch.
+
 The `AgentServer.exe` this port was made from (SHA-256 03103ae0...9a72) is patched:
 
 | Address | Original (Joymax) | Patched exe |
@@ -56,8 +62,11 @@ The `AgentServer.exe` this port was made from (SHA-256 03103ae0...9a72) is patch
 | 0x404590, at 0x40479b | a 5-byte call for each collected user | NOPs |
 | 0x401df0, at 0x401ea2, 0x401ed2, 0x401f00, 0x401f19 | four `LogPrintf(0x2000001, "WARNING!! A SUSPECT DETECTED!!! ...")` calls for refused and faulting client messages | NOPs (the argument pushes are left) |
 
-The default build is the original. `build.cmd agent AGENT_XTRAP_DETECTION_OFF=1` builds the patched behaviour
-(the changed define recompiles the AgentServer objects by itself).
+With `XTRAP_ENABLED=1`, the default detection build is the original.
+`build.cmd agent XTRAP_ENABLED=1 AGENT_XTRAP_DETECTION_OFF=1` builds the patched behaviour (the
+changed define recompiles the AgentServer objects by itself). The repository default is
+`XTRAP_ENABLED=0`, which excludes XTrap altogether; `AGENT_XTRAP_DETECTION_OFF` still controls
+`ReportSuspect` logging in any build.
 
 ### Reconstructed parts
 
@@ -87,7 +96,7 @@ marked `// RECONSTRUCTED:` in the code.
 | `AgentMainProcess.h/.cpp` | `CAgentMainProcess` and all packet handlers |
 | `Token.h/.cpp` | `CToken`, `CTokenManager`, the token ID pool |
 | `User.h/.cpp` | `sUser`, the user pool, `CUserManager` and the traffic filter |
-| `XTrap.h/.cpp` | XTrap4Server.dll loading, start, challenges |
+| `XTrap.h/.cpp` | XTrap4Server.dll loading, start, challenges (compiled only with `XTRAP_ENABLED=1`; excluded from the default build) |
 | `WinMain.cpp` | `WinMain` |
 
 Fixed bugs of the original: a session ID 0 no longer stops the 0x220A multi-session relay, and a login

@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "Common/FeatureFlags.h"
 #include "BSLib/PointerMap.h"
 #include "ServerFramework/ServerProcessMain.h"
 
@@ -14,7 +15,9 @@ enum
     AGENT_MSG_LOGIN_REQ             = 0x6103,   // DWORD token, string ID, string password,
                                                 // BYTE content, 6 bytes MAC
     AGENT_MSG_LOGIN_ACK             = 0xA103,   // {1} or {2, error}
+#if XTRAP_ENABLED
     AGENT_MSG_XTRAP                 = 0x2113,   // {BYTE 1, BYTE 1, 1024} / {BYTE 2, BYTE 2, 1024}
+#endif
     AGENT_MSG_BILLING_NOTICE        = 0x6902,   // to the client: BYTE, BYTE, DWORD
     // GatewayServer (relayed)
     AGENT_MSG_TOKEN_REQ             = 0x6203,
@@ -154,8 +157,10 @@ public:
                     ServerFramework::CMassiveMsg* pMassive);
     void OnMsg_6905(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
+#if XTRAP_ENABLED
     void OnMsg_2113(CMsg* pMsg, DWORD dwRelayID, DWORD_PTR dwContext,
                     ServerFramework::CMassiveMsg* pMassive);
+#endif
 
     // sub_401C20: the opcodes a client may send before it is a user (0x2001, 0x2002, 0x2110,
     // 0x2113, 0x6103, 0x6110, 0x6314, 0x6316); for 0x600D the inner opcode counts.

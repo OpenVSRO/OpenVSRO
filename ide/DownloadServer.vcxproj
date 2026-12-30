@@ -33,7 +33,7 @@
     <NMakeReBuildCommandLine>$(OpenVsroBuild) clean download</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\DownloadServer.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;BS_SHARED_STL;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;XTRAP_ENABLED=0;IBUV_ENABLED=0;BS_SHARED_STL;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\bin\DownloadServer.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>

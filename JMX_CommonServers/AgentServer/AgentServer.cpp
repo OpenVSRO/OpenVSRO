@@ -3,7 +3,10 @@
 #include "AgentMainProcess.h"
 #include "Token.h"
 #include "User.h"
+#include "Common/FeatureFlags.h"
+#if XTRAP_ENABLED
 #include "XTrap.h"
+#endif
 #include "ServerFramework/ServerConfig.h"
 #include "ServerFramework/ServerDataExtern.h"
 
@@ -98,6 +101,7 @@ bool CAgentServer::OnLocalDataInitialized()
     MonitorGraph_AddCounterLocked(AGENT_COUNTER_MSG_SENT_BYTES, "MsgSentBytes",
                                   NewCounter(CAgentServer::ReadMsgSentCounter, 1));
     g_UserManager.LoadTrafficFilterConfig();
+#if XTRAP_ENABLED
     if (XTrap_Initialize())
     {
         LogPrintf(0x2000000, "###   XTrap Initialized Deactivated   ###");
@@ -105,6 +109,7 @@ bool CAgentServer::OnLocalDataInitialized()
         return true;
     }
     LogPrintf(0x2000000, "###   XTrap Initialized Sucess   ###");
+#endif
     return true;
 }
 

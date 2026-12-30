@@ -169,7 +169,7 @@ IDE file lists.
 | Target | Builds |
 |---|---|
 | `all` (default) | the static libraries, base build and per-module builds |
-| `servers` | `gateway download machine cert farm agent global shard imagetrans` |
+| `servers` | `gateway download machine cert farm agent global shard` (also `imagetrans` when `IBUV_ENABLED=1`) |
 | `gameserver` | `SR_GameServer.exe` |
 | `client_lib` | the ported client files into `build\lib\sro_client.lib` |
 | `client` | `sro_client.exe` |
@@ -193,7 +193,7 @@ the folders on disk keep the original source tree.
 |---|---|
 | `10-Library` | `BSLib`, `BSNet`, `EngineCommon`, `GFXFileManager` (`gfxfilemanager`), `gfxmainframe`, `NavMesh_new`, `ThirdParty` |
 | `20-Framework` | `ClientNet` (`Common\Framework`), `ServerFramework` (`all`, the libraries) |
-| `30-Common Servers` | `AgentServer` (`agent`), `CertificationServer` (`cert`), `DownloadServer` (`download`), `FarmManager` (`farm`), `GatewayServer` (`gateway`), `ImageTrans` (`imagetrans`), `GlobalManager` (`global`), `MachineManager` (`machine`) |
+| `30-Common Servers` | `AgentServer` (`agent`), `CertificationServer` (`cert`), `DownloadServer` (`download`), `FarmManager` (`farm`), `GatewayServer` (`gateway`), `GlobalManager` (`global`), `MachineManager` (`machine`); `ImageTrans` (`imagetrans`) is not in the default solution (only built with `IBUV_ENABLED=1`) |
 | `40-ContentsServers` | `SR_GameServer` (`gameserver`), `SR_Quest` (`SR_GameServer\Quest`), `SR_ShardManager` (`shard`), `ServerCommon` |
 | `50-Tools` | `ServiceManager` (the SMC and its plugins) |
 | `60-Client` | `Client` (`client`), `Landscape`, `Launcher` (`launcher`), `Replacer` (`replacer`) |
@@ -395,16 +395,30 @@ it stops.
 
 ### DLLs next to the servers
 
-The servers are 64-bit programs, so are their DLLs: take `GFXFileManager.dll` and `ImageTrans.dll` from
-the same build. A 32-bit DLL is refused with a line in the log. XTrap and the billing DLLs exist as
-32-bit ones only: AgentServer runs without XTrap, GlobalManager without a billing DLL. The
-packets are those of the originals.
+The servers are 64-bit programs, so are their DLLs: take `GFXFileManager.dll` from the same build.
+A 32-bit DLL is refused with a line in the log. The billing DLLs exist as 32-bit ones only:
+GlobalManager runs without a billing DLL. The packets are those of the originals.
 
-### Login without the image code
+`ImageTrans.dll` is only built and needed when `IBUV_ENABLED=1`. `XTrap4Server.dll` is only loaded
+when `XTrap_ENABLED=1`; its known build is 32-bit, so the x64 server logs that and runs without it.
 
-Not in the originals. `IBUVEnabled "0"` in the `GatewayServer` block of `Server.cfg` switches the
-image code at the login off: `ImageTrans.dll` is not loaded and the client is let in without the
-question. The default is the original behaviour.
+### Optional protection features (`XTRAP_ENABLED`, `IBUV_ENABLED`)
+
+Not in the originals. XTrap and IBUV (the image code at the login) are build-time options with
+default `0`. Their defaults live in `Common\FeatureFlags.h`, and `targets.py` passes both to every
+translation unit and leaves the disabled sources out of the build.
+
+| Option | Default | When `0` | When `1` |
+|---|---|---|---|
+| `XTRAP_ENABLED` | `0` | `XTrap.cpp` is not built; AgentServer does not load `XTrap4Server.Dll` or `map1.cs3` / `map2.cs3`, sends no 0x2113 challenge and registers no 0x2113 handler; the client skips `XTrap_C_KeepAlive` and ignores 0x2113 | The original XTrap integration: DLL loading, session init, 0x2113 challenges and the client response handler |
+| `IBUV_ENABLED` | `0` | `IBUVProcess.cpp` and `ImageTrans.dll` are not built; GatewayServer registers no IBUV process or captcha handlers and logs the login in directly (0x6112 -> 0xA112); client captcha messaging is compiled out while `CIFConfirmbox` stays registered hidden for the `pstitle.txt` layout; GlobalManager reads no IBUV punishment keys | The original captcha flow: `IBUVProcess.cpp`, `ImageTrans.dll`, the 0xA321 / 0x6323 handlers, the `IBUVEnabled "0"` runtime switch and the IBUV punishment keys in GlobalManager |
+
+`build.cmd XTRAP_ENABLED=1 IBUV_ENABLED=1 servers client` builds with both features restored.
+`XTRAP_ENABLED=0` supersedes the old `AGENT_XTRAP_DETECTION_OFF=1` option for disabling XTrap; for
+an `XTRAP_ENABLED=1` build, `AGENT_XTRAP_DETECTION_OFF=1` still selects the supplied reference's
+detection-suppressed behavior (and it still silences `ReportSuspect` logging in any build).
+`IBUVEnabled "0"` in the `GatewayServer` block of `Server.cfg` is only read by an
+`IBUV_ENABLED=1` build; the default build ignores it because IBUV is already off.
 
 ### Certification server
 
@@ -565,7 +579,7 @@ interface).
 build\bin\
     GatewayServer.exe  DownloadServer.exe  MachineManager.exe  FarmManager.exe
     AgentServer.exe    GlobalManager.exe   SR_ShardManager.exe SR_GameServer.exe
-    ImageTrans.dll
+    ImageTrans.dll     (only with IBUV_ENABLED=1)
     GFXFileManager.dll Silkroad.exe        Replacer.exe       sro_client.exe
     smc.exe            CommonGuiControl.dll VerData.dll       MailSender.dll     SMPlugins\*.dll
 ```

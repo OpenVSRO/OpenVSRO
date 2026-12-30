@@ -1,5 +1,6 @@
 #include "client/ClientProcess.h"
 
+#include "Common/FeatureFlags.h"
 #include <mmsystem.h>
 #include <stdlib.h>
 
@@ -14,9 +15,11 @@ template class CClientProcessBase<CClientProcess, CClientNetData>;
 
 BS_IMPLEMENT_DYNCREATE(CClientProcess, &CServiceObject::classCServiceObject)
 
+#if IBUV_ENABLED
 BYTE g_byConfirmCodeType = 0;                       // 0x0115E49C
 WORD g_wConfirmCodeSize = 0;                        // 0x0115E49E
 SConfirmCodeImageView* g_pConfirmCodeImage = NULL;  // 0x0115E4A0
+#endif
 
 CClientProcess::CClientProcess()
 {
@@ -34,8 +37,10 @@ int CClientProcess::SignalStop()
 
 void CClientProcess::RegisterOwnHandlers()
 {
+#if IBUV_ENABLED
     m_aHandler[GATEWAY_MSG_CONFIRM_CODE]     = &CClientProcess::OnMsg_2322;
     m_aHandler[GATEWAY_MSG_CONFIRM_CODE_ACK] = &CClientProcess::OnMsg_A323;
+#endif
     m_aHandler[CLIENT_MSG_PEER_SETUP]        = &CClientProcess::OnMsg_2012;
     m_aHandler[CLIENT_MSG_PEER_JOINED]       = &CClientProcess::OnMsg_200E;
     m_aHandler[CLIENT_MSG_PEER_LEFT]         = &CClientProcess::OnMsg_200F;
@@ -54,6 +59,7 @@ WPARAM CClientProcess::ReadLoginError1(CMsg* pMsg)
     return MAKELONG(LOWORD(dwLow), LOWORD(dwHigh));
 }
 
+#if IBUV_ENABLED
 // The confirmation-code picture: the old one is dropped first.
 void CClientProcess::OnMsg_2322(CMsg* pMsg, CMassiveMsg*)
 {
@@ -81,6 +87,7 @@ void CClientProcess::OnMsg_A323(CMsg* pMsg, CMassiveMsg*)
     }
     Notify(CLIENT_WM_CONFIRM_CODE_RESULT, wParam, byResult);
 }
+#endif
 
 void CClientProcess::OnMsg_2012(CMsg* pMsg, CMassiveMsg*)
 {
@@ -149,6 +156,7 @@ void ReadShardList(CMsg* pMsg, DWORD dwFormat)
     }
 }
 
+#if IBUV_ENABLED
 void ReadConfirmCodeImage(CMsg* pMsg)
 {
     *pMsg >> g_byConfirmCodeType >> g_wConfirmCodeSize;
@@ -157,3 +165,4 @@ void ReadConfirmCodeImage(CMsg* pMsg)
     g_pConfirmCodeImage = static_cast<SConfirmCodeImageView*>(operator new(g_wConfirmCodeSize));
     pMsg->ReadBytes(g_pConfirmCodeImage, g_wConfirmCodeSize);
 }
+#endif

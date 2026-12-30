@@ -119,7 +119,6 @@ PROJECTS = [
     (COMMON, 'FarmManager', 'farm', ['JMX_CommonServers/FarmManager'], [], None),
     (COMMON, 'GatewayServer', 'gateway', ['JMX_CommonServers/GatewayServer'],
      ['JMX_CommonServers/GatewayServer/ImageTrans/'], None),
-    (COMMON, 'ImageTrans', 'imagetrans', ['JMX_CommonServers/GatewayServer/ImageTrans'], [], None),
     (COMMON, 'GlobalManager', 'global', ['JMX_CommonServers/GlobalManager'], [], None),
     (COMMON, 'MachineManager', 'machine', ['JMX_CommonServers/MachineManager'], [], None),
     (CONTENTS, 'SR_GameServer', 'gameserver', ['SilkroadOnline/Server/SR_GameServer'],

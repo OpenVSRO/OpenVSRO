@@ -1,3 +1,4 @@
+#include "Common/FeatureFlags.h"
 #include "client/ClientNet.h"                 // g_pClientNet (winsock2.h before windows.h)
 #include "CIFBltImage.h"                       // the image control (child 4)
 #include "CIFConfirmbox.h"
@@ -125,7 +126,11 @@ void CIFConfirmbox::SubmitInput()
     CTextBoard* pEditText = m_resource.FindValueByKey(CONTROL_EDIT, true);
     LString strNarrow = WideToLString(pEditText->m_textString.c_str());
     std::string strText(strNarrow.c_str());
+#if IBUV_ENABLED
     g_pClientNet->SendStringRequest(&strText);
+#else
+    (void)strText;
+#endif
     CGWnd::SetEnabled(0);
 }
 

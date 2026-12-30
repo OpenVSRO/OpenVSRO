@@ -2,6 +2,7 @@
 
 #include <windows.h>          // BYTE, DWORD, WORD, MSG
 #include <stddef.h>           // offsetof
+#include "Common/FeatureFlags.h"
 #include "BSLib/PoolStl.h"    // LMap / LList / LWString
 #include "CPSOuterInterface.h"
 #include "BSNet/UdpPing.h"     // CUdpPingClient (m_pingClient)
@@ -220,8 +221,10 @@ public:
         MSG_SHARD_LIST              = 0x0FF2,   // the shard list (0xA101) arrived
         MSG_LOGIN_RESULT            = 0x0FF3,   // login result (second dword), sub-result (first dword)
         MSG_SERVER_NOTICE           = 0x0FFC,   // a server notice (HandleDisconnect)
+#if IBUV_ENABLED
         MSG_CONFIRM_CODE            = 0x1002,   // the confirmation-code picture arrived
         MSG_CONFIRM_CODE_RESULT     = 0x1003,   // the confirmation-code answer was checked
+#endif
         MSG_PING_SERVER_LIST        = 0xA106,   // the gateway's ping server list (the packet itself)
 
         // Controls of the pstitle.txt layouts (m_resource ids).
@@ -244,7 +247,7 @@ public:
         CONTROL_SERVER_NAME         = 43,       // the chosen server name
         CONTROL_CHANNEL_TEXT        = 45,
         CONTROL_CHANNEL_BUTTON      = 46,
-        CONTROL_CONFIRM_CODE_BOX    = 47,       // CIFConfirmbox
+        CONTROL_CONFIRM_CODE_BOX    = 47,       // CIFConfirmbox (kept for the pstitle.txt layout)
         CONTROL_SERVER_LIST         = 51,       // CIFOListCtrl
         CONTROL_SERVER_SLIDER       = 54,       // CIFSliderCtrl (the "Slider" layout)
         CONTROL_SERVER_LIST_CANCEL  = 55,

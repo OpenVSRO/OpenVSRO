@@ -105,7 +105,6 @@ jobs:
               build/bin/AgentServer.exe
               build/bin/GlobalManager.exe
               build/bin/SR_ShardManager.exe
-              build/bin/ImageTrans.dll
           - target: gameserver
             group: GameServer
             files: build/bin/SR_GameServer.exe

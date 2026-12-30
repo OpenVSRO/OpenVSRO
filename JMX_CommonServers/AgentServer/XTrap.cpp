@@ -1,3 +1,7 @@
+#include "Common/FeatureFlags.h"
+
+#if XTRAP_ENABLED
+
 #include "XTrap.h"
 
 #include <stdio.h>
@@ -160,3 +164,5 @@ void XTrap_BroadcastStep1()
 #endif
     listDetected.clear();
 }
+
+#endif // XTRAP_ENABLED

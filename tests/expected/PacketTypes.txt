@@ -1,11 +1,8 @@
 AgentServer\AgentMainProcess.obj
   AGENT_MAC_ADDRESS, 6 bytes
-  AGENT_XTRAP_PACKET, 1025 bytes
   BYTE, 1 bytes
   DWORD, 4 bytes
   WORD, 2 bytes
-AgentServer\XTrap.obj
-  BYTE, 1 bytes
 BSLib\CrashReport.obj
   char, 1 bytes
 BSLib\StringCheck.obj
@@ -48,9 +45,6 @@ GatewayServer\GatewayMainProcess.obj
 GatewayServer\GatewayMainProcessCert.obj
   BYTE, 1 bytes
   DWORD, 4 bytes
-  WORD, 2 bytes
-GatewayServer\IBUVProcess.obj
-  BYTE, 1 bytes
   WORD, 2 bytes
 GatewayServer\ShardConditionManager.obj
   BYTE, 1 bytes

@@ -33,7 +33,7 @@
     <NMakeReBuildCommandLine>$(OpenVsroBuild) clean launcher</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\Silkroad.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;_WIN32_WINNT=0x0501;AUTOFILEMANAGER_LAUNCHER;BS_LINKS_MFC;BS_CONTAINER_ALLOCATOR_HEADER=&quot;BSLib/PoolAllocator.h&quot;;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;_WIN32_WINNT=0x0501;XTRAP_ENABLED=0;IBUV_ENABLED=0;AUTOFILEMANAGER_LAUNCHER;BS_LINKS_MFC;BS_CONTAINER_ALLOCATOR_HEADER=&quot;BSLib/PoolAllocator.h&quot;;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl;$(RepoRoot)SilkroadOnline\Client;$(RepoRoot)SilkroadOnline;$(RepoRoot)ThirdParty\zlib-1.1.4</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\bin\Silkroad.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>

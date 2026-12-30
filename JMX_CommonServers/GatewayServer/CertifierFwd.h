@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <string>
 
+#include "Common/FeatureFlags.h"
 #include "BSLib/SingletonT.h"
 #include "ServerFramework/ServerBody.h"
 
@@ -29,17 +30,21 @@ BOOL IsPrivilegedIP(DWORD dwIP);
 // RequestIBUVImage (0x407300): asks the IBUV process for a captcha image for the login (0x6321).
 // With g_bIBUVEnabled off the login goes on as after the right code (not in the original).
 void RequestIBUVImage(ServerFramework::CServerProcessBase* pSender, CERTIFY_PARAM* pParam);
+#if IBUV_ENABLED
 // FALSE with IBUVEnabled "0" in Server.cfg: no image code at the login, ImageTrans.dll is not
 // loaded.
 extern BOOL g_bIBUVEnabled;
+#endif
 // UserCertifier_InitProcessOverlapPool (0x40de10): the 30 certifier processes
 // (GATEWAY_TASK_CERTIFIER_FIRST ...) and the cursor of g_CertifierProcessPool.
 bool UserCertifier_InitProcessOverlapPool();
 
+#if IBUV_ENABLED
 // The captcha classes; singletons of BSLib's CSingletonT.
 class CIBUVProcess;                 // 0x53BAF4
 class CIBUVIPBlockMgr;              // 0x53BAF0
 class CIBUVTemporalCertParamMgr;    // 0x53BAF8
+#endif
 
 // The captcha classes are used through IBUVProcess.h: &CIBUVProcess::classCIBUVProcess
 // (0x4d8f04, the process of task GATEWAY_TASK_IBUV), CIBUVProcess::Initialize (0x4196b0),

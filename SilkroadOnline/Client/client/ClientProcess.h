@@ -3,14 +3,18 @@
 #include <winsock2.h>
 #include <windows.h>
 
+#include "Common/FeatureFlags.h"
 #include "Common/Framework/ClientProcessBase.h"
 #include "client/ClientNetData.h"
+#if IBUV_ENABLED
 #include "client/SConfirmCodeImageView.h"
+#endif
 
 class CMsg;
 
 class __single_inheritance CClientProcess;
 
+#if IBUV_ENABLED
 // The client's opcodes handled by CClientProcess.
 enum
 {
@@ -24,6 +28,7 @@ enum
     CLIENT_WM_CONFIRM_CODE          = 0x1402,   // the picture is in g_pConfirmCodeImage
     CLIENT_WM_CONFIRM_CODE_RESULT   = 0x1403,   // lParam the result, wParam (result 2) two words
 };
+#endif
 
 // The client's message handler (RTTI .?AVCClientProcess@@, runtime class 0xE15344, vftable
 // 0xE1B454, 32 slots). The framework base has the slots 2, 3 and 6..25 (client addresses:
@@ -47,11 +52,13 @@ public:
     // 0x4CE710: kills the timer.
     virtual int SignalStop();                                                   // 4
 
+#if IBUV_ENABLED
     // 0x4D01E0: the confirmation-code picture (ReadConfirmCodeImage), then
     // CLIENT_WM_CONFIRM_CODE.
     virtual void OnMsg_2322(CMsg* pMsg, ServerFramework::CMassiveMsg* pMassive);   // 26
     // 0x4D0230: {BYTE result; result 2: DWORD, DWORD} -> CLIENT_WM_CONFIRM_CODE_RESULT.
     virtual void OnMsg_A323(CMsg* pMsg, ServerFramework::CMassiveMsg* pMassive);   // 27
+#endif
     // 0x4D0310, 0x4D0590, 0x4D0770, 0x4D0830: peers.
     virtual void OnMsg_2012(CMsg* pMsg, ServerFramework::CMassiveMsg* pMassive);   // 28
     virtual void OnMsg_200E(CMsg* pMsg, ServerFramework::CMassiveMsg* pMassive);   // 29
@@ -69,6 +76,7 @@ public:
 // 0x4CDA30: the farms and shards of 0xA101. The shards carry their farm in the formats 1 and 4
 // (CClientNet::m_dwShardListFormat).
 void ReadShardList(CMsg* pMsg, DWORD dwFormat);
+#if IBUV_ENABLED
 // 0x4CD3C0: {BYTE type, WORD size, size bytes} of 0x2322 into the confirmation-code globals
 // (the old picture is freed first).
 void ReadConfirmCodeImage(CMsg* pMsg);
@@ -79,3 +87,4 @@ void ReadConfirmCodeImage(CMsg* pMsg);
 // client/SConfirmCodeImageView.h.
 extern BYTE g_byConfirmCodeType;                        // 0x0115E49C
 extern WORD g_wConfirmCodeSize;                         // 0x0115E49E
+#endif

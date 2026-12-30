@@ -33,7 +33,7 @@
     <NMakeReBuildCommandLine>$(OpenVsroBuild) clean shard</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>$(OpenVsroBuild) clean</NMakeCleanCommandLine>
     <NMakeOutput>$(RepoRoot)build\bin\SR_ShardManager.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;BS_SHARED_STL;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>$(OpenVsroDefines);_WIN64;_M_X64;_M_AMD64;XTRAP_ENABLED=0;IBUV_ENABLED=0;BS_SHARED_STL;SR_SHARDMANAGER;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(OpenVsroIncludes);$(RepoRoot)build\stl;$(RepoRoot)SilkroadOnline\Server</NMakeIncludeSearchPath>
     <LocalDebuggerCommand>$(RepoRoot)build\bin\SR_ShardManager.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(RepoRoot)build\bin</LocalDebuggerWorkingDirectory>

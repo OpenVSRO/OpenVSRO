@@ -4,6 +4,7 @@
 #include <string>
 #include <strsafe.h>
 
+#include "Common/FeatureFlags.h"
 #include "ContentUser.h"
 #include "GlobalManager.h"
 #include "GlobalManagerJobs.h"
@@ -642,7 +643,9 @@ void CGlobalManagerMainProcess::OnMsg_6111(CMsg* pMsg, DWORD dwRelayID, DWORD_PT
     switch (byCheck)
     {
     case 0:
+#if IBUV_ENABLED
     case 1:
+#endif
     case 2:
         if (!g_pUserValidationHistoryMgr)
             BSAssertFail();

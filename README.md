@@ -68,6 +68,16 @@ The original source paths survive in assert strings (`D:\WORK2005\JMX_Library\BS
 the repo follows that layout. Where a file name is not recorded (the network library is only known
 from the `IBSNet` interface), the name is a guess.
 
+### Optional protection features
+
+`XTRAP_ENABLED` and `IBUV_ENABLED` are build-time options with default `0` (`Common\FeatureFlags.h`
+and `targets.py`). The default build excludes `XTrap.cpp`, `IBUVProcess.cpp` and `ImageTrans.dll`,
+so AgentServer runs without XTrap and GatewayServer logs in without the image code. Build with
+`XTRAP_ENABLED=1` and/or `IBUV_ENABLED=1` to restore them. The old `AGENT_XTRAP_DETECTION_OFF=1`
+applies only to an `XTRAP_ENABLED=1` build (though it still silences suspect-report logging), and
+`IBUVEnabled "0"` applies only to an `IBUV_ENABLED=1` build. Details and the full behavior table
+are in [docs/INSTALL.md](docs/INSTALL.md).
+
 ### Client language
 
 The client's language comes from `type.txt` in `Media.pk2` (`Language = "..."`). The stock vSRO
