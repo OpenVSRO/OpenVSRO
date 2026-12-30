@@ -351,6 +351,11 @@ public:
     // sub_5BF900 (__stdcall job; query type 12): 0xB06B {1, subject ID} to the requester, his
     // party byte 0 (without a party) and his matching ID 0. Nothing without the requester.
     static void OnMatchingDeleted(trs_sm_partyjob* pJob);
+    // 0x386F {DWORD JID} of the shard manager: the player's matching entry was older than an hour
+    // and is gone. The original has no handler: the message went on to the player's own requests as
+    // an unknown one, which killed the character and closed the connection. Now: 0xB06B, as after
+    // a deletion.
+    static void OnMatchingExpired(CMsg* pMsg);
     // sub_5BF980 (job in eax; query type 13): 0xB06C {1, the unread part of the job's m_Msg}.
     static void OnMatchingListed(trs_sm_partyjob* pJob);
     // sub_5BDF50 (__cdecl kind): a new message 0x3864 with the kind BYTE (the shard manager's

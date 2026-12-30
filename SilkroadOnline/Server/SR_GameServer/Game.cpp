@@ -871,6 +871,9 @@ void CGame::OnUnhandledMsg(CMsg* pMsg)
         case 0x3864:
             GetSingleton_CPartyManager()->OnShardMsg(pMsg);
             break;
+        case 0x386F:                                        // not in the original
+            CPartyManager::OnMatchingExpired(pMsg);
+            break;
         case 0x38E9:
             GameMsg_38E9_SpecialGoodsSale(pMsg);
             break;
