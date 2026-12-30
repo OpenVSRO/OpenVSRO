@@ -508,7 +508,7 @@ void CModulePatchWindow::ScanPatchFiles(unsigned& directories)
                 const WORD fields[] = {time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond};
                 memcpy(file.ab533, fields, sizeof(fields));
             }
-            file.b532 = m_pack && !relative.empty() && m_checker.IsPackPath(file.szPath);
+            file.b532 = m_pack && !relative.empty() && m_checker.IsPackPath(relative.c_str());
             m_localFiles.push_back(file);
         } while (FindNextFileA(find, &data));
         FindClose(find);

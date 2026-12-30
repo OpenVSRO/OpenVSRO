@@ -101,8 +101,9 @@ bool CVersionCheck::IsPackPath(const char* directory) const
         name[_countof(name) - 1] = '\0';
         if (!name[0])
             return false;
-        _strlwr_s(name);
-        if (strstr(directory, name) == directory)
+        // The name of the archive is the first folder of the path, in any case.
+        const size_t length = strlen(name);
+        if (_strnicmp(directory, name, length) == 0 && (!directory[length] || directory[length] == '\\'))
             return true;
     }
 }
