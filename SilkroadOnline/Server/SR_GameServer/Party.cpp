@@ -2132,18 +2132,31 @@ void CPartyManager::OnMatchingChanged(trs_sm_partyjob* pJob)
     pPC->SendMsgToPeer(pMsg);
 }
 
-// sub_5BF900
-void CPartyManager::OnMatchingDeleted(trs_sm_partyjob* pJob)
+static void ForgetMatching(CGObjPC* pPC, DWORD dwEntryID)
 {
-    CGObjPC* pPC = CGame::FindPCByJID(pJob->m_dwRequester);
-    if (!pPC)
-        return;
     CMsg* pMsg = NewMatchingAnswer(pPC, 0xB06B);
-    pMsg->WriteDword(pJob->m_dwSubjectID);
+    pMsg->WriteDword(dwEntryID);
     pPC->SendMsgToPeer(pMsg);
     if (!pPC->m_pParty)
         GObj_Cast(pPC)->m_pLifeState[PC_STATE_PARTY] = 0;
     pPC->m_dwPartyMatchingID = 0;
+}
+
+// sub_5BF900
+void CPartyManager::OnMatchingDeleted(trs_sm_partyjob* pJob)
+{
+    CGObjPC* pPC = CGame::FindPCByJID(pJob->m_dwRequester);
+    if (pPC)
+        ForgetMatching(pPC, pJob->m_dwSubjectID);
+}
+
+void CPartyManager::OnMatchingExpired(CMsg* pMsg)
+{
+    DWORD dwJID;
+    *pMsg >> dwJID;
+    CGObjPC* pPC = CGame::FindPCByJID(dwJID);
+    if (pPC && pPC->m_dwPartyMatchingID)
+        ForgetMatching(pPC, pPC->m_dwPartyMatchingID);
 }
 
 // sub_5BF980
