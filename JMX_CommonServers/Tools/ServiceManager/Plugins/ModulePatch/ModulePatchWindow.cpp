@@ -767,8 +767,21 @@ bool CModulePatchWindow::OnMsg(CMsg* msg, CMassiveMsg* massive)
     case RequestFile:
         SendRequestedFile(*msg);
         return true;
-    case FileStarted:
     case FileCompleted:
+        {
+            if (msg->GetUnreadSize() < sizeof(DWORD) + sizeof(IFile*))
+                return true;
+            DWORD transfer;
+            IFile* file;            // the message comes from this process (CSession::PostEvent)
+            *msg >> transfer;
+            msg->ReadPointer(file);
+            if (transfer == m_activeFileSession)
+                m_activeFileSession = 0;
+            // Answers 0xA004 and closes the file, which stays locked otherwise.
+            m_fileTransfer.OnFileDone(file, transfer);
+        }
+        return true;
+    case FileStarted:
     case FileFailed:
         {
             if (msg->GetUnreadSize() < 2 * sizeof(DWORD))
@@ -777,14 +790,7 @@ bool CModulePatchWindow::OnMsg(CMsg* msg, CMassiveMsg* massive)
             *msg >> transfer >> context;
             if (!m_activeFileSession || transfer != m_activeFileSession || transfer != msg->m_dwSessionID)
                 return true;
-            if (msg->GetOpcode() == FileCompleted && context)
-            {
-                m_activeFileSession = 0;
-                CMsg* reply = m_net->AllocMsg(FileResponse);
-                *reply << static_cast<BYTE>(1);
-                m_net->SendMsg(reply);
-            }
-            else if (msg->GetOpcode() == FileFailed)
+            if (msg->GetOpcode() == FileFailed)
             {
                 m_activeFileSession = 0;
                 m_transfers.clear();
