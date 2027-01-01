@@ -401,8 +401,9 @@ CIFMessageBox* CIF_NPCTalk::CreateSimpleMsgBoxByType(BYTE byType)
             byType == BOX_EMPLOY_BATTLEAIDE ? Text(L"SN_FORTRESS_MANAGER_NPC_NAME_BATTLEAID")
           : byType == BOX_EMPLOY_SMITH      ? Text(L"SN_FORTRESS_MANAGER_NPC_NAME_SMITH")
           :                                   Text(L"SN_FORTRESS_MANAGER_NPC_NAME_TRAINER");
+        // The gold and the GP are constants in the original (0x6F8EC0).
         LWString strFormatted;
-        FormatWString(&strFormatted, Text(L"UIIT_MSG_FORT_MANAGER_EMPLOY_WINDOW"), pszNpcName);
+        FormatWString(&strFormatted, Text(L"UIIT_MSG_FORT_MANAGER_EMPLOY_WINDOW"), pszNpcName, 30000, 3000);
         strText.assign(strFormatted, 0, LWString::npos);
         m_pSimpleMsgBox = g_pCGInterface->CreateSimpleMsgBox(this, strText, strTitle, 1, NULL);
         m_pSimpleMsgBox->SetTextBoxLayout(0, 1);
@@ -1282,7 +1283,7 @@ void CIF_NPCTalk::AddFortressOptions(int* pIndex, int nOption, BYTE bySub)
             pEnter->bySub   = bySub;
             {
                 LWString strFormatted;
-                FormatWString(&strFormatted, Text(L"UIIT_STT_FORTRESS_DUNGEON_ENTER"), m_request.abyFieldC4[1]);
+                FormatWString(&strFormatted, Text(L"UIIT_STT_FORTRESS_DUNGEON_ENTER"), m_request.abyFieldC4[1], nMaxUsers);
                 strText.assign(strFormatted, 0, LWString::npos);
             }
             swprintf_s(szLine, 512, L"%d. %s", *pIndex, strText.c_str());

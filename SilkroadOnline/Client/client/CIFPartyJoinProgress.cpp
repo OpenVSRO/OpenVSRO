@@ -181,13 +181,14 @@ int CIFPartyJoinProgress::LayoutHeader()
 }
 
 // 0x732000
-void CIFPartyJoinProgress::SetJoinState(BYTE byState, const LWString* pRequester, const LWString* /*pMaster*/)
+void CIFPartyJoinProgress::SetJoinState(BYTE byState, const LWString* pRequester, const LWString* pMaster)
 {
     m_byJoinState = byState;
     if ( byState == STATE_PARTY_MATCH )
     {
         CIFWnd* pMessage = m_resource.FindValueByKey(CONTROL_MESSAGE, true);
-        pMessage->SetText(FormatToStaticWString(Text(L"UIIT_STT_PARTYMATCH_JOIN_PROGRESS"), pRequester->c_str()));
+        pMessage->SetText(FormatToStaticWString(Text(L"UIIT_STT_PARTYMATCH_JOIN_PROGRESS"),
+                                                 pRequester->c_str(), pMaster->c_str()));
     }
     else if ( byState == STATE_MENTOR_MATCH )
     {

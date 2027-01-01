@@ -60,8 +60,8 @@ public:
     // 0x731E20: deleting destructor (slot 2, flags 1) on a non-null object.
     static void DestroyObject(CIFPartyJoinProgress* pObject);
 
-    // 0x732000: the request state; state 1 shows "<pRequester> ..." (pMaster is not used), state 2 the
-    // duplicate-request error text.
+    // 0x732000: the request state; state 1 shows who asks (pRequester) and the leader of the party
+    // (pMaster), state 2 the duplicate-request error text.
     void SetJoinState(BYTE byState, const LWString* pRequester, const LWString* pMaster);
 
 private:
