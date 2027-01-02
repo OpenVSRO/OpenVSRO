@@ -330,7 +330,7 @@ int CIFEquipment::DispatchEnabledPhases()
          && g_fBackBufferHeight > (float)(rcPreview.top + rcPreview.bottom) )
     {
         SetClippedViewport(&rcPreview);
-        g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+        g_RStateMgr.Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
         g_RStateMgr.SetRenderState(D3DRS_ZENABLE, TRUE);
         g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
         g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
@@ -338,7 +338,7 @@ int CIFEquipment::DispatchEnabledPhases()
         g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_CURRENT);
         g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
         g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-        g_RStateMgr.m_pDevice->SetLight(0, &m_light);
+        g_RStateMgr.SetLight(0, &m_light);
 
         // A 30 degree camera 40 units in front of (0, 9, 0).
         SGFXCamera camera;

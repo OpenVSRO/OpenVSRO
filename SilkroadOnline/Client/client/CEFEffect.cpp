@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CEFEffect.h"
 
 #include <string.h>          // memcmp
@@ -31,7 +32,7 @@ enum
 static void SetWorldTransform(const D3DXMATRIX& matWorld)
 {
     g_RStateMgr.m_pTransformCache->matWorld = matWorld;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, &matWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &matWorld);
 }
 
 // The states every effect draw starts from (inline at the top of Render / RenderUnbatched).
@@ -447,7 +448,7 @@ void CEFEffect::RenderUnbatched()
 
     g_EFRenderSystem.BeginRender();
     CEFStoredObject* pLastStored = NULL;
-    IDirect3DTexture9* pTexture = NULL;
+    GfxTexture* pTexture = NULL;
     for (CEFElement* pElement = m_elements.GetTail(); pElement; pElement = m_elements.GetPrev(pElement))
     {
         CEFStoredObject* pStored = StoredObjectOf(pElement);

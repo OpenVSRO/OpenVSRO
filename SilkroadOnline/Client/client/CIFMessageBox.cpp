@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFMessageBox.h"
+#include "client/renderer/GfxTexture.h"
 #include "CIFTimeDrivenWnd.h"
 #include "CIFPML.h"
 #include "CIFDragableArea.h"                    // g_CIFDragableAreaRuntimeClass
@@ -1525,7 +1527,7 @@ void CIFMessageBox::SetupMessageBox(int nType, DWORD_PTR dwParam)
         SetImage(m_apLabel[2], s_szBlackBox);
         SetImage(m_apLabel[3], s_szBlackBox);
         D3DSURFACE_DESC desc;
-        static_cast<IDirect3DTexture9*>(m_apLabel[2]->m_currentPrimaryTexture)->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(static_cast<GfxTexture*>(m_apLabel[2]->m_currentPrimaryTexture), &desc);
         m_apLabel[2]->SetExtentAlias(desc.Width, desc.Height);
         m_apLabel[3]->SetExtentAlias(desc.Width, desc.Height);
         rcMargins.left = 3;  rcMargins.top = 7;  rcMargins.right = 3;  rcMargins.bottom = 6;

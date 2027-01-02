@@ -1,7 +1,8 @@
 #pragma once
 
 #include <windows.h>
-#include <d3d9.h>   // IDirect3DIndexBuffer9
+#include "client/renderer/GfxBuffer.h"
+#include <d3d9.h>   // GfxIndexBuffer
 
 // IIBStaticW (RTTI .?AVIIBStaticW@@, type descriptor 0xED8490, vftable 0xE0AB9C). Abstract index-buffer
 // wrapper interface, no base. The vftable has six slots, all __purecall (0xB436FD) in the binary. Their
@@ -18,7 +19,7 @@ public:
 
     // Slots 0..5: six pure virtual operations (every table entry is __purecall 0xB436FD). Roles recovered
     // from CIBStaticW's slot bodies.
-    virtual IDirect3DIndexBuffer9* GetIndexBuffer() = 0;                     // slot 0 (owner 0xC1C480)
+    virtual GfxIndexBuffer* GetIndexBuffer() = 0;                     // slot 0 (owner 0xC1C480)
     virtual UINT GetCapacity() = 0;                                         // slot 1 (owner 0xC1C400)
     virtual BOOL IsLocked() = 0;                                            // slot 2 (owner 0xC1C410)
     virtual BOOL Lock(UINT nCount) = 0;                                     // slot 3 (owner 0xC1C490)

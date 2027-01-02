@@ -3,7 +3,7 @@
 #include <stddef.h>           // offsetof
 #include "SMapQuad.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 
 // SGuildMarkIcon (0x64; constructor 0x610930): one guild emblem inside a fortress guild mark frame of
 // the world map (SGuildMarkGroup +0x90). No RTTI; name ours.
@@ -17,6 +17,6 @@ struct SGuildMarkIcon
         quad.SetTexRect(0.0f, 0.0f, 1.0f, 1.0f);
     }
 
-    IDirect3DTexture9*  pTexture;   // +0x00 the emblem (owned by the guild record)
+    GfxTexture*  pTexture;   // +0x00 the emblem (owned by the guild record)
     SMapQuad            quad;       // +0x04
 };

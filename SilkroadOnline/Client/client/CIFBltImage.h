@@ -5,7 +5,7 @@
 #include "CIFWnd.h"
 #include "SIFVertex.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 struct SGWndRuntimeClass;
 
 // CIFBltImage (RTTI .?AVCIFBltImage@@): an image control that shows a server-sent 1-bit bitmap (the
@@ -58,7 +58,7 @@ private:
     char UploadMonochromeBitmap(const BYTE* pBits, size_t nSize);
 
 public:
-    IDirect3DTexture9*  m_pTexture;         // +0x36C the bitmap texture (power-of-two extent)
+    GfxTexture*  m_pTexture;         // +0x36C the bitmap texture (power-of-two extent)
     SIFVertex           m_aQuad[4];         // +0x370 the bitmap quad (top left, top right, bottom right,
                                             //        bottom left), from the window's fill quad
     BYTE*               m_pBitmap;          // +0x3D0 the inflated bits (operator new; free)

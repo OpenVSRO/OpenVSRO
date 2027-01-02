@@ -427,7 +427,7 @@ void CGWeatherManager::Render()
     g_RStateMgr.SetFVF(D3DFVF_XYZ | D3DFVF_TEX1);
     g_RStateMgr.SetTexture(0, g_World.GetRainTexture(0));
     g_RStateMgr.m_pTransformCache->matWorld = g_matIdentity;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, &g_matIdentity);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &g_matIdentity);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
     g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
@@ -456,7 +456,7 @@ void CGWeatherManager::Render()
 
     // The snow flakes (both kinds, each with its own texture).
     g_RStateMgr.m_pTransformCache->matWorld = g_matIdentity;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, &g_matIdentity);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &g_matIdentity);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);

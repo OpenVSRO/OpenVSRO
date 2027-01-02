@@ -165,6 +165,12 @@ public:
     // 0xBCE1F0 (index name HasSkinFaces; called from foreign code 0xBE3FB0): per-vertex skin present.
     bool HasSkinWeights() const;
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    // True when BuildLodIndices/BuildSkinnedLodIndices leave a full-triangle-list LOD level empty
+    // instead of duplicating m_vec6a (level 0 always; coarser levels when no vertex can collapse).
+    bool LodLevelIsBaseTriangleList(int nVariant) const;
+#endif
+
 public:
     // ---- CPrimMesh-added members (CPrim occupies +0x00..+0x37) ------------------------------------
     int         m_nMaterialIndex; // +0x38  ctor = -1: the material of the owning resource's current

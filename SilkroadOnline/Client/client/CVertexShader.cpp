@@ -1,3 +1,4 @@
+#include "client/renderer/GfxShader.h"
 #include "client/CVertexShader.h"
 #include "client/Shader.h"   // AssembleShader (0xC81970)
 
@@ -30,7 +31,7 @@ void CVertexShader::Bind()
     g_RStateMgr.SetVertexShader(m_pVertexShader);
     // quirk: invalidate the cached FVF after setting the shader, forcing the next FVF set to re-apply.
     g_RStateMgr.m_dwFVF = CRStateMgr::kInvalidState;
-    g_RStateMgr.m_pDevice->SetVertexDeclaration(m_pVertexDeclaration);
+    g_RStateMgr.SetVertexDeclaration(m_pVertexDeclaration);
 }
 
 // 0xC5A730 (slot 2)
@@ -48,6 +49,20 @@ void CVertexShader::Release()
     }
 }
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+void CVertexShader::Create(int nTechnique, int nLight, int nTexCoord, int nFog,
+                           const D3DVERTEXELEMENT9* pDecl)
+{
+    Release();
+    gfx::CreateVertexDeclaration(g_RStateMgr.m_pDevice, pDecl, &m_pVertexDeclaration);
+    m_pVertexShader = CD3D11VertexShader::Create(g_RStateMgr.m_pDevice, nTechnique, nLight, nTexCoord, nFog);
+    if ((!m_pVertexDeclaration || !m_pVertexShader || !m_pVertexShader->Shader()) &&
+        !BSAssertDialog(76, s_szVertexShaderFile, "Failed to create vertex VertexShader"))
+    {
+        __debugbreak();
+    }
+}
+#else
 // 0xC5A930
 void CVertexShader::Create(const LString& shaderSource, const D3DVERTEXELEMENT9* pDecl)
 {
@@ -56,7 +71,7 @@ void CVertexShader::Create(const LString& shaderSource, const D3DVERTEXELEMENT9*
 
     ID3DXBuffer* pShaderBlob = NULL;
 
-    g_RStateMgr.m_pDevice->CreateVertexDeclaration(pDecl, &m_pVertexDeclaration);
+    gfx::CreateVertexDeclaration(g_RStateMgr.m_pDevice, pDecl, &m_pVertexDeclaration);
     if (!m_pVertexDeclaration &&
         !BSAssertDialog(70, s_szVertexShaderFile, "m_pVertexDeclaration"))
     {
@@ -77,3 +92,4 @@ void CVertexShader::Create(const LString& shaderSource, const D3DVERTEXELEMENT9*
         pShaderBlob->Release();
     }
 }
+#endif

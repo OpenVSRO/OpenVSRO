@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>          // offsetof
 #include <d3d9.h>            // IDirect3DTexture9
@@ -27,7 +28,7 @@ struct STexDescEG
     ~STexDescEG();
 
     // 0xBBDC10: the page texture (NULL without a page).
-    IDirect3DTexture9* GetTexture() const;
+    GfxTexture* GetTexture() const;
     // 0xBBDC60: the strip's left edge in the page (always 0).
     int GetSlotX() const { return 0; }
     // 0xBBDC70

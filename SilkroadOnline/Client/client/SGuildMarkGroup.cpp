@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "SGuildMarkGroup.h"
+#include "client/renderer/GfxTexture.h"
 #include "CTextureCache.h"                      // AcquireCachedTextureByName / ReleaseCachedTextureNow
 #include "CRStateMgr.h"                         // g_RStateMgr
 #include "BSLib/BSDebug.h"                      // BSAssertDialog
@@ -20,15 +22,15 @@ namespace
     const float kIconInset       = 6.0f;   // the emblems sit 6 pixels inside the frame
 
     // The size of the top level of pTexture.
-    void GetTextureSize(IDirect3DTexture9* pTexture, float* pWidth, float* pHeight)
+    void GetTextureSize(GfxTexture* pTexture, float* pWidth, float* pHeight)
     {
         D3DSURFACE_DESC desc;
-        pTexture->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(pTexture, &desc);
         *pWidth = (float)desc.Width;
         *pHeight = (float)desc.Height;
     }
 
-    void DrawQuad(IDirect3DTexture9* pTexture, const SMapQuad* pQuad)
+    void DrawQuad(GfxTexture* pTexture, const SMapQuad* pQuad)
     {
         g_RStateMgr.SetTexture(0, pTexture);
         g_RStateMgr.DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, pQuad->aVertices, sizeof(SIFVertex));
@@ -76,7 +78,7 @@ void SGuildMarkGroup::ReleaseTextures()
 }
 
 // 0x61EA60
-void SGuildMarkGroup::AddGuildMark(IDirect3DTexture9* pEmblem)
+void SGuildMarkGroup::AddGuildMark(GfxTexture* pEmblem)
 {
     const int nCount = (int)vecIcons.size();
     if ( nCount >= MAX_ICONS )

@@ -169,7 +169,7 @@ int CIFOListCtrl::DispatchEnabledPhases()
     viewport.Height = rcClient.bottom;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
-    g_RStateMgr.m_pDevice->SetViewport(&viewport);
+    g_RStateMgr.SetViewport(&viewport);
 
     g_RStateMgr.SetFVF(IFDraw::IF_FVF);
     ApplyTextureFactor(0);

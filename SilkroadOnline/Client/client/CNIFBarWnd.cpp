@@ -1,4 +1,6 @@
 #include "CNIFBarWnd.h"
+#include "client/renderer/GfxBuffer.h"
+#include "client/renderer/GfxTexture.h"
 #include "CNIFStatic.h"                         // the caption label
 #include "CTextureCache.h"                      // AcquireCachedTextureByName / ReleaseCachedTextureByName
 #include "CRStateMgr.h"                         // g_RStateMgr (0x01112428)
@@ -222,7 +224,7 @@ void CNIFBarWnd::LoadPartTextures(LString strLeft, LString strMid, LString strRi
         {
             m_astrPartTexture[nPart].assign(*apName[nPart], 0, LString::npos);
             D3DSURFACE_DESC desc;
-            m_apPartTexture[nPart]->GetLevelDesc(0, &desc);
+            gfx::GetTextureDesc(m_apPartTexture[nPart], &desc);
             m_aPartSize[nPart].cx = desc.Width;
             m_aPartSize[nPart].cy = desc.Height;
         }
@@ -235,8 +237,8 @@ void CNIFBarWnd::DrawQuad(const SIFVertex* pQuad)
     int nBaseVertex;
     if ( g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, pQuad, 4 * sizeof(SIFVertex), &nBaseVertex) )
     {
-        IDirect3DVertexBuffer9* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-        g_RStateMgr.m_pDevice->SetStreamSource(0, pBuffer, 0, sizeof(SIFVertex));
+        GfxVertexBuffer* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+        g_RStateMgr.SetStreamSource(0, pBuffer, 0, sizeof(SIFVertex));
         g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, nBaseVertex, 2);
     }
 }

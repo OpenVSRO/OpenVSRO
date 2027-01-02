@@ -1,4 +1,7 @@
+#include "client/renderer/GfxTypes.h"
 #include "Landscape/MapEngine/SBlockCache.h"
+#include "client/renderer/GfxBuffer.h"
+#include "client/renderer/GfxTexture.h"
 #include "Landscape/MapEngine/SWorld.h"         // g_World: the SLOD pool
 #include "Landscape/MapEngine/SRegionCell.h"
 #include "Landscape/MapEngine/SMapDungeon.h"
@@ -173,7 +176,7 @@ void SBlockCache::ReleaseTerrainLayer(int nLayer)
         }
         if ( --itRef->second == 0 )
         {
-            IDirect3DTexture9*& pTexture = g_World.m_apTerrainTexture[dwTile];
+            GfxTexture*& pTexture = g_World.m_apTerrainTexture[dwTile];
             if ( pTexture )
             {
                 pTexture->Release();
@@ -203,9 +206,9 @@ void SBlockCache::FitTerrainHeightPlanes()
     SHeightPlaneSums sums = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, (float)kGridVertexCount };
     pVertexBuffer = static_cast<IVBStatic*>(g_GlobalObj.GetResourceManager()->CreateStaticVertexBuffer(
                         SBlockGridVertex::FVF, sizeof(SBlockGridVertex), kGridVertexCount));
-    IDirect3DVertexBuffer9* pBuffer = pVertexBuffer->GetVertexBuffer();
+    GfxVertexBuffer* pBuffer = pVertexBuffer->GetVertexBuffer();
     SBlockGridVertex* pVertices;
-    pBuffer->Lock(0, 0, reinterpret_cast<void**>(&pVertices), D3DLOCK_NOSYSLOCK);
+    gfx::LockBuffer(pBuffer, 0, 0, reinterpret_cast<void**>(&pVertices), D3DLOCK_NOSYSLOCK);
 
     // The vertices (in the drawing order) and the sums of the plane fit.
     for ( int nRow = 0; nRow < kGridSide; ++nRow )
@@ -230,7 +233,7 @@ void SBlockCache::FitTerrainHeightPlanes()
             sums.fSumZY += fZ * fY;
         }
     }
-    pBuffer->Unlock();
+    gfx::UnlockBuffer(pBuffer);
 
     float fSlopeX, fSlopeZ, fMeanX, fMeanY, fMeanZ;
     SolveTerrainHeightCoefficients(sums, &fSlopeX, &fSlopeZ, &fMeanX, &fMeanY, &fMeanZ);
@@ -381,7 +384,7 @@ void SBlockCache::BuildTerrainLayer(int nLayer)
         mapRefs[dwTile] = 1;
         LString strPath("tile2d\\");
         strPath += g_World.m_vecTile2DInfo[dwTile]->strName;
-        IDirect3DTexture9* pTexture = LoadJmxDdjTextureFromFileSystem(g_pd3dDevice, g_World.m_pMapFM, strPath,
+        GfxTexture* pTexture = LoadJmxDdjTextureFromFileSystem(g_pd3dDevice, g_World.m_pMapFM, strPath,
                                                                       FALSE);
         g_World.m_apTerrainTexture[dwTile] = pTexture;
         if ( pTexture )
@@ -395,7 +398,7 @@ void SBlockCache::BuildTerrainLayer(int nLayer)
     D3DLOCKED_RECT lockedRect;
     // A texture that could not be created ends the layer like a failed lock (the original locks
     // through NULL).
-    if ( !pLayer->pAlphaAtlas || pLayer->pAlphaAtlas->LockRect(0, &lockedRect, NULL, 0) != D3D_OK )
+    if ( !pLayer->pAlphaAtlas || gfx::LockTexture(pLayer->pAlphaAtlas, &lockedRect, NULL, 0) != D3D_OK )
         return;
 
     const int nCells = kTileSide / nStep;       // tile cells along a side of the layer
@@ -504,7 +507,7 @@ void SBlockCache::BuildTerrainLayer(int nLayer)
         batch.wStartIndex = wStartIndex;
         batch.wTriangleCount = (WORD)((pwIndex - pwBatch) / 3);
     }
-    pLayer->pAlphaAtlas->UnlockRect(0);
+    gfx::UnlockTexture(pLayer->pAlphaAtlas);
 
     // The index buffer of every batch.
     CResourceMgr* pResourceMgr = g_GlobalObj.GetResourceManager();
@@ -571,14 +574,14 @@ void SBlockCache::BuildAlphaTexture()
 
     // The depths as alpha, the rows upside down (texture row 0 = vertex row 16): 8-bit alpha with at
     // most two simultaneous textures, else 4-bit.
-    IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
+    GfxDevice* pDevice = g_RStateMgr.m_pDevice;
     bool bA8R8G8B8 = g_d3dCaps.MaxSimultaneousTextures <= 2;
-    pDevice->CreateTexture(kGridSide, kGridSide, 1, 0, bA8R8G8B8 ? D3DFMT_A8R8G8B8 : D3DFMT_A4R4G4B4,
-                           D3DPOOL_MANAGED, &pAlphaTexture, NULL);
+    gfx::CreateTexture(pDevice, kGridSide, kGridSide, 1, bA8R8G8B8 ? D3DFMT_A8R8G8B8 : D3DFMT_A4R4G4B4,
+                           D3DPOOL_MANAGED, &pAlphaTexture);
     if ( pAlphaTexture )
     {
         D3DLOCKED_RECT lockedRect;
-        if ( pAlphaTexture->LockRect(0, &lockedRect, NULL, 0) != D3D_OK )
+        if ( gfx::LockTexture(pAlphaTexture, &lockedRect, NULL, 0) != D3D_OK )
             return;
         for ( int nRow = 0; nRow < kGridSide; ++nRow )
         {
@@ -592,7 +595,7 @@ void SBlockCache::BuildAlphaTexture()
                     reinterpret_cast<WORD*>(pbyTexels)[nColumn] = (WORD)(pbyDepth[nColumn] << 12);
             }
         }
-        pAlphaTexture->UnlockRect(0);
+        gfx::UnlockTexture(pAlphaTexture);
     }
     BuildWaterEdgeCodes();
 }

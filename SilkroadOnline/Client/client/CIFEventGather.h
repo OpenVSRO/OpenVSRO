@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
 #include "CIFWnd.h"
@@ -82,7 +83,7 @@ public:
     int                 m_nEffectFrame;     // +0x370 the effect frame (0/1)
     int                 m_nItemCount;       // +0x374 the letters (8, set by OnCreate)
     ItemVector          m_items;            // +0x378 the letters in display order (icon id = index + 1)
-    IDirect3DTexture9*  m_pEffectTexture;   // +0x388 the cached effect texture
+    GfxTexture*  m_pEffectTexture;   // +0x388 the cached effect texture
 
 private:
     CIFEventGather(const CIFEventGather&);            // not defined

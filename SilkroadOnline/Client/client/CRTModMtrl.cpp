@@ -343,8 +343,8 @@ int CRTModMtrl::Reserved04(int id, INT_PTR param2, int* pStateFlags)
         light[1] = m_colors[1] * g_RStateMgr.m_light1Diffuse.g;
         light[2] = m_colors[2] * g_RStateMgr.m_light1Diffuse.b;
         light[3] = 0.0f;   // the original leaves this slot indeterminate; the device ignores it
-        g_RStateMgr.m_pDevice->SetVertexShaderConstantF(11, ambient, 1);
-        g_RStateMgr.m_pDevice->SetVertexShaderConstantF(14, light, 1);
+        g_RStateMgr.SetVertexShaderConstantF(11, ambient, 1);
+        g_RStateMgr.SetVertexShaderConstantF(14, light, 1);
 
         MtrlMaterialOut* out = reinterpret_cast<MtrlMaterialOut*>(param2);
         out->diffuse[0] = m_colors[0];

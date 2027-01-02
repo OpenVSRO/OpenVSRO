@@ -1,3 +1,5 @@
+#include "client/renderer/GfxTexture.h"
+#include "client/renderer/GfxTypes.h"
 #include "AsyncTextureList.h"
 
 #include <d3dx9tex.h>               // D3DXCreateTextureFromFileA (0xAAB91D)
@@ -103,8 +105,8 @@ CFTPRuntimeTexture* RequestRemoteTexture(const char* pszFileName, DWORD dwRevisi
 
     if (FileTailEquals(strCachePath.c_str(), dwRevision))
     {
-        IDirect3DTexture9* pD3DTexture = NULL;
-        D3DXCreateTextureFromFileA(g_RStateMgr.m_pDevice, strCachePath.c_str(), &pD3DTexture);
+        GfxTexture* pD3DTexture = NULL;
+        gfx::CreateTextureFromBitmapFile(g_RStateMgr.m_pDevice, strCachePath.c_str(), &pD3DTexture);
         pTexture->ReplaceTexture(pD3DTexture, 0);
     }
     else
@@ -148,7 +150,7 @@ DWORD WINAPI AsyncTextureDownloadThread(LPVOID /*pParameter*/)
     BOOL bConnected = FALSE;
     // The texture handle D3DXCreateTextureFromFileA fills (one variable for the whole thread, as the
     // original's).
-    IDirect3DTexture9* pD3DTexture = NULL;
+    GfxTexture* pD3DTexture = NULL;
     for (;;)
     {
         // Nothing queued: drop the connection until the next request.
@@ -195,7 +197,7 @@ DWORD WINAPI AsyncTextureDownloadThread(LPVOID /*pParameter*/)
                         strCachePath.resize(strCachePath.rfind('_'));
                         strCachePath.append(".rd", 3);
                         WriteIndexedBmpWithTag(strLocalFile, strCachePath, dwRevision);
-                        if (D3DXCreateTextureFromFileA(g_RStateMgr.m_pDevice, strCachePath.c_str(), &pD3DTexture) == D3D_OK)
+                        if (gfx::CreateTextureFromBitmapFile(g_RStateMgr.m_pDevice, strCachePath.c_str(), &pD3DTexture) == D3D_OK)
                             pTexture->SetLoadedTexture(pD3DTexture);
                     }
                 }

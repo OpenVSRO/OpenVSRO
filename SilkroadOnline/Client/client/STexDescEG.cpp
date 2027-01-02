@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "STexDescEG.h"
 #include "STexData.h"
 #include "BSLib/BSDebug.h"   // BSAssertDialog (0x49E490)
@@ -22,7 +23,7 @@ STexDescEG::~STexDescEG()
 }
 
 // 0xBBDC10
-IDirect3DTexture9* STexDescEG::GetTexture() const
+GfxTexture* STexDescEG::GetTexture() const
 {
     return pPage ? pPage->pTexture : NULL;
 }

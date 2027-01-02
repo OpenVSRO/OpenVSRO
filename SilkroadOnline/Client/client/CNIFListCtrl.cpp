@@ -170,7 +170,7 @@ int CNIFListCtrl::DispatchEnabledPhases()
         viewport.Height = rcContent.bottom;
         viewport.MinZ = 0.0f;
         viewport.MaxZ = 1.0f;
-        g_RStateMgr.m_pDevice->SetViewport(&viewport);
+        g_RStateMgr.SetViewport(&viewport);
     }
 
     int nRowLeft = rcContent.left;
@@ -260,7 +260,7 @@ int CNIFListCtrl::DispatchEnabledPhases()
         viewport.Height = g_nBackBufferHeight;
         viewport.MinZ = 0.0f;
         viewport.MaxZ = 1.0f;
-        g_RStateMgr.m_pDevice->SetViewport(&viewport);
+        g_RStateMgr.SetViewport(&viewport);
     }
     return 0;
 }

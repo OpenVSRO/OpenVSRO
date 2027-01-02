@@ -15,6 +15,7 @@
 // CreateProjectedShadow). SWorld::RenderProjectedShadow (slot 22) reads the texture-coordinate transform
 // of the decal its caller passes.
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>
 #include "BSLib/PoolStl.h"   // LString
@@ -48,7 +49,7 @@ struct SDecalObj2
     }
 
     const LString*      pstrTexture;            // +0x0000 the texture name (SWorld::m_pfnReleaseTexture)
-    IDirect3DTexture9*  pTexture;               // +0x0004 the texture of the name
+    GfxTexture*  pTexture;               // +0x0004 the texture of the name
     DWORD               nFadeIn;                // +0x0008 ms: the alpha rises over the first nFadeIn of nLifeTime (0: none)
     int                 nTimeLeft;              // +0x000C ms; SWorld::UpdateWorld counts it down and frees the decal at 0
     int                 nLifeTime;              // +0x0010 ms: nTimeLeft at the start

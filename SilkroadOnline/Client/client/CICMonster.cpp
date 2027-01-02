@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CICMonster.h"
+#include "client/renderer/GfxBuffer.h"
 #include "AnimationSetNames.h"            // g_aAnimationSetNames (0x00EC6280)
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "CEntityManager.h"
@@ -229,13 +231,13 @@ void CICMonster::OnTransformChanged(int nKind, INT_PTR nParam)
         if (m_byMarker == MARKER_ICON)
         {
             // The texture is bound through the bind cache only (nothing is bound with the cache off).
-            IDirect3DBaseTexture9* pIcon = g_ppCommonIconTextures[kMarkerIconTexture];
+            GfxBaseTexture* pIcon = g_ppCommonIconTextures[kMarkerIconTexture];
             g_RStateMgr.SetTexture(0, pIcon);
             int nBaseVertex;
             if (g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, quad, kQuadBytes, &nBaseVertex))
             {
-                IDirect3DVertexBuffer9* pVB = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-                g_RStateMgr.m_pDevice->SetStreamSource(0, pVB, 0, sizeof(SNGFontVertex));
+                GfxVertexBuffer* pVB = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+                g_RStateMgr.SetStreamSource(0, pVB, 0, sizeof(SNGFontVertex));
                 g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, nBaseVertex, 2);
             }
             // The original then moves the quad another 20 pixels left; nothing reads it (only one

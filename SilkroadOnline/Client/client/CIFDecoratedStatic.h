@@ -6,7 +6,7 @@
 #include "CIFStatic.h"
 #include "SIFVertex.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 struct SGWndRuntimeClass;
 
 // CIFDecoratedStatic (RTTI .?AVCIFDecoratedStatic@@): a static label with a decoration picture drawn
@@ -113,7 +113,7 @@ public:
     BYTE                 m_by39D;                // +0x39D (ctor 0; no reader here)
     BYTE                 m_ab39E[2];             // +0x39E
     SIFVertex            m_aDecoVertices[4];     // +0x3A0 the decoration's quad (TL, TR, BR, BL)
-    IDirect3DTexture9*   m_pDecoTexture;         // +0x400 the decoration picture (texture cache)
+    GfxTexture*   m_pDecoTexture;         // +0x400 the decoration picture (texture cache)
     LString              m_strDecoTextureName;   // +0x404 its cache name
 
 private:

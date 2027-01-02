@@ -6,7 +6,7 @@
 #include "SMapQuad.h"
 #include "SGuildMarkIcon.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 
 // SGuildMarkGroup (0xA0; constructor 0x61A8E0, destructor 0x61E9E0): the guild mark of a fortress
 // on the world map (CNIFWorldMap +0x229DC, built by LoadGuildMarks 0x622750): a frame picture
@@ -31,7 +31,7 @@ struct SGuildMarkGroup
     void ReleaseTextures();
     // 0x61EA60: one more emblem pEmblem (at most MAX_ICONS, else an assertion): the frame picture of
     // the new count centred over ptScreen, the emblems in a row inside it.
-    void AddGuildMark(IDirect3DTexture9* pEmblem);
+    void AddGuildMark(GfxTexture* pEmblem);
     // 0x61ED00: the frame, then every emblem.
     void Draw();
     // 0x61ACC0: the frame and the emblems move by *pDelta.
@@ -53,8 +53,8 @@ struct SGuildMarkGroup
     }
 
     POINT                               ptScreen;       // +0x00 the top centre of the frame
-    IDirect3DTexture9*                  pFrameTex;      // +0x08 the frame drawn (apFrameTex[icon count - 1])
-    IDirect3DTexture9*                  apFrameTex[MAX_ICONS];   // +0x0C iconbox1 / iconbox2
+    GfxTexture*                  pFrameTex;      // +0x08 the frame drawn (apFrameTex[icon count - 1])
+    GfxTexture*                  apFrameTex[MAX_ICONS];   // +0x0C iconbox1 / iconbox2
     SMapQuad                            frameQuad;      // +0x14
     POINT                               ptMap;          // +0x74 the position on the map picture
     WORD                                wRegion;        // +0x7C the fortress region

@@ -1,10 +1,11 @@
 #pragma once
 
 #include <windows.h>
+#include "client/renderer/GfxBuffer.h"
 #include <stddef.h>
 #include <string.h>              // memset
 #include <stdio.h>               // _snprintf
-#include <d3d9.h>                // IDirect3DIndexBuffer9, D3DINDEXBUFFER_DESC, D3D constants
+#include <d3d9.h>                // GfxIndexBuffer, D3DINDEXBUFFER_DESC, D3D constants
 #include "IIndexBuffer.h"
 #include "BSLib/BSDebug.h"       // BSAssertDialog, BSDebugOutput
 #include "CRStateMgr.h"          // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
@@ -80,9 +81,9 @@ inline BOOL CIBDynamic<T>::Create(const UINT* pCount, int mode)
     if (mode == 1)
         m_desc.Usage |= D3DUSAGE_SOFTWAREPROCESSING;             // 0x218
 
-    HRESULT hr = g_RStateMgr.m_pDevice->CreateIndexBuffer((UINT)(sizeof(T) * this->m_nCapacity),
+    HRESULT hr = gfx::CreateIndexBuffer(g_RStateMgr.m_pDevice, (UINT)(sizeof(T) * this->m_nCapacity),
                                                          m_desc.Usage, D3DFMT_INDEX16, D3DPOOL_DEFAULT,
-                                                         &this->m_pIB, NULL);
+                                                         &this->m_pIB);
     if (this->m_pIB)
     {
         D3DINDEXBUFFER_DESC desc;   // quirk: the buffer's description is read and thrown away

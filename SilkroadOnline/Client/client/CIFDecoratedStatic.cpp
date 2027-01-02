@@ -1,4 +1,5 @@
 #include "CIFDecoratedStatic.h"
+#include "client/renderer/GfxTexture.h"
 #include "SGWndRuntimeClass.h"
 #include "CTextureCache.h"                      // Acquire / ReleaseCachedTextureByName
 #include "IFDrawHelpers.h"                      // the cached FVF / texture binds, the quad draw,
@@ -228,7 +229,7 @@ void CIFDecoratedStatic::UpdateDecorationUVs()
         if ( !m_pDecoTexture )
             return;
         D3DSURFACE_DESC desc;
-        m_pDecoTexture->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(m_pDecoTexture, &desc);
         const float fCount = (float)m_dwFrameCount;
         const int nFrame = (int)((float)((double)m_dwFrame / fCount * fCount));
         const int nColumns = (int)desc.Width / m_cellSize.cx;
@@ -253,7 +254,7 @@ void CIFDecoratedStatic::UpdateDecorationUVs()
         return;
     // The default sheet: frame index scaled over count - 1 frames, 16 x 16 cells 8 per row.
     D3DSURFACE_DESC desc;
-    m_pDecoTexture->GetLevelDesc(0, &desc);
+    gfx::GetTextureDesc(m_pDecoTexture, &desc);
     const int nFrame = (int)((double)m_dwFrame / (double)m_dwFrameCount * (double)(m_dwFrameCount - 1));
     const int nColumn = nFrame % SHEET_COLUMNS;
     const int nRow = nFrame / SHEET_COLUMNS;

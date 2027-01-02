@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3d9.h>
@@ -111,7 +112,7 @@ public:
     virtual void RenderUnlitObject(ICompoundObj* pModel);                                 // slot 24 0xBF1D90
     virtual void SetDirectionalLight(const D3DLIGHT9* pLight);                            // slot 25 0xBEECC0
     virtual void SetPointLight(const D3DLIGHT9* pLight);                                  // slot 26 0xBEEDE0
-    virtual void BeginOverlayPass(IDirect3DBaseTexture9* pTexture);                       // slot 33 0xBF3660
+    virtual void BeginOverlayPass(GfxBaseTexture* pTexture);                       // slot 33 0xBF3660
     virtual void EndOverlayPass();                                                        // slot 34 0xBF38E0
     virtual void RenderObjectEffects(ICompoundObj* pModel);                               // slot 35 0xBEE080
     virtual void ResetShaderConstants();                                                  // slot 36 0xBEEAA0

@@ -509,7 +509,7 @@ void CIFQuickPartySlot::RenderFace()
     light.Range = 1000.0f;
     g_RStateMgr.SetRenderState(D3DRS_FOGSTART, FloatBits(1000.0f));
     g_RStateMgr.SetRenderState(D3DRS_FOGEND, FloatBits(1000.0f));
-    g_RStateMgr.m_pDevice->SetLight(0, &light);
+    g_RStateMgr.SetLight(0, &light);
     g_RStateMgr.LightEnable(0, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);

@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "Landscape/MapEngine/SWorld.h"          // g_World (accessor 0x9EDD60 inlined), ComputeRegionPositionDelta (first: winsock2.h)
 #include "NavMesh_new/RegionManagerBody.h"      // g_pRegionManager, NavPlace
 #include "CIFMinimap.h"
@@ -286,7 +287,7 @@ char CIFMinimap::OnCreate(int /*nParam*/)
 
     // The mask picture is only a texture source.
     CIFWnd* pMask = m_resource.FindValueByKey(CONTROL_MASK, true);
-    m_pMaskTex = static_cast<IDirect3DTexture9*>(pMask->m_currentPrimaryTexture);
+    m_pMaskTex = static_cast<GfxTexture*>(pMask->m_currentPrimaryTexture);
     m_resource.FindValueByKey(CONTROL_MASK, true)->SetVisible(0);
 
     m_pWorldMapButton = m_resource.FindValueByKey(CONTROL_WORLD_MAP, true);
@@ -451,7 +452,7 @@ void CIFMinimap::UpdateMapRegion(bool bForce)
                 char szName[256];
                 sprintf_s(szName, sizeof(szName), "%s%dx%d.ddj", szPrefix, m_nRegionX + nColumn - 1,
                           m_nRegionY - nRow + 1);
-                IDirect3DTexture9*& pTile = m_apTileTex[nColumn * TILE_ROWS + nRow];
+                GfxTexture*& pTile = m_apTileTex[nColumn * TILE_ROWS + nRow];
                 pTile = AcquireCachedTextureByName(LString(szName, strlen(szName)));
                 if ( pTile )
                     listLoaded.push_back(LString(szName, strlen(szName)));
@@ -518,8 +519,8 @@ void CIFMinimap::DrawHuntingPoints()
 // 0x662BD0 (part): a sign at vDelta (relative to the player) around the view centre: pNearTex (half
 // size fNearHalf) inside the edge radius, else pArrowTex (half size fArrowHalf) at the edge, turned
 // to point at it.
-void CIFMinimap::DrawTrackedSign(const D3DXVECTOR3& vDelta, float fCenterX, float fCenterY, IDirect3DTexture9* pNearTex,
-                                 float fNearHalf, IDirect3DTexture9* pArrowTex, float fArrowHalf)
+void CIFMinimap::DrawTrackedSign(const D3DXVECTOR3& vDelta, float fCenterX, float fCenterY, GfxTexture* pNearTex,
+                                 float fNearHalf, GfxTexture* pArrowTex, float fArrowHalf)
 {
     const float fRelX = (float)(vDelta.x / kRegionSize * m_fZoom);
     const float fRelZ = (float)(vDelta.z / kRegionSize * m_fZoom);

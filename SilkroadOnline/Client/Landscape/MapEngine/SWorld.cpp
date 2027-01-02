@@ -1,4 +1,8 @@
+#include "client/renderer/GfxShader.h"
+#include "client/renderer/GfxTypes.h"
 #include "NavMesh_new/RegionManagerBody.h"      // g_pRegionManager / IDungeon (winsock2.h before windows.h)
+#include "client/renderer/GfxBuffer.h"
+#include "client/renderer/GfxTexture.h"
 #include "Landscape/MapEngine/SWorld.h"
 #include <float.h>                              // FLT_MAX
 #include <math.h>                               // pow
@@ -219,10 +223,10 @@ static void BuildGeodesicDirectionTable()
 // water: skybox\waterbump3.ddj of the map pack made into a D3DFMT_V8U8 texture of its size, each texel
 // half the difference of the left and right (u) and the upper and lower (v) neighbours' first byte, the
 // edges wrapping. NULL when the file cannot be loaded or the texture made.
-static IDirect3DTexture9* InitializeWaterBumpTexture(D3DFORMAT /*format*/)
+static GfxTexture* InitializeWaterBumpTexture(D3DFORMAT /*format*/)
 {
-    IDirect3DTexture9* pBumpTexture = NULL;
-    IDirect3DTexture9* pSource;
+    GfxTexture* pBumpTexture = NULL;
+    GfxTexture* pSource;
     {
         LString strPath("skybox\\waterbump3.ddj", 21);
         pSource = LoadJmxDdjTextureFromFileSystem(g_pd3dDevice, g_World.m_pMapFM, strPath, TRUE);
@@ -231,18 +235,18 @@ static IDirect3DTexture9* InitializeWaterBumpTexture(D3DFORMAT /*format*/)
         return NULL;
 
     D3DSURFACE_DESC desc;
-    pSource->GetLevelDesc(0, &desc);
-    if ( g_RStateMgr.m_pDevice->CreateTexture(desc.Width, desc.Height, 1, 0, D3DFMT_V8U8, D3DPOOL_MANAGED,
-                                              &pBumpTexture, NULL) < 0 )
+    gfx::GetTextureDesc(pSource, &desc);
+    if ( gfx::CreateTexture(g_RStateMgr.m_pDevice, desc.Width, desc.Height, 1, D3DFMT_V8U8, D3DPOOL_MANAGED,
+                                              &pBumpTexture) < 0 )
     {
         pSource->Release();
         return NULL;
     }
 
     D3DLOCKED_RECT sourceRect;
-    pSource->LockRect(0, &sourceRect, NULL, 0);
+    gfx::LockTexture(pSource, &sourceRect, NULL, 0);
     D3DLOCKED_RECT bumpRect;
-    pBumpTexture->LockRect(0, &bumpRect, NULL, 0);
+    gfx::LockTexture(pBumpTexture, &bumpRect, NULL, 0);
     const BYTE* pSourceBits = static_cast<const BYTE*>(sourceRect.pBits);
     BYTE* pBumpRow = static_cast<BYTE*>(bumpRect.pBits);
     const UINT nWidth = desc.Width;
@@ -264,8 +268,8 @@ static IDirect3DTexture9* InitializeWaterBumpTexture(D3DFORMAT /*format*/)
             *pBump++ = (BYTE)((nUp - nDown) / 2);        // dv
         }
     }
-    pBumpTexture->UnlockRect(0);
-    pSource->UnlockRect(0);
+    gfx::UnlockTexture(pBumpTexture);
+    gfx::UnlockTexture(pSource);
     pSource->Release();
     return pBumpTexture;
 }
@@ -1053,12 +1057,12 @@ void SWorld::UpdateEnvironment()
         HalveColorValue(&m_light.Ambient);
     }
     m_light.Direction = s_vDirection1944;
-    g_RStateMgr.m_pDevice->SetLight(0, &m_light);
+    g_RStateMgr.SetLight(0, &m_light);
     // The render-state cache's light enable, inlined: light 0 off.
     if ( g_RStateMgr.m_adwLightEnable[0] )
     {
         g_RStateMgr.m_adwLightEnable[0] = FALSE;
-        g_RStateMgr.m_pDevice->LightEnable(0, FALSE);
+        g_RStateMgr.SetDeviceLightEnable(0, FALSE);
     }
 
     D3DMATERIAL9 material;
@@ -1069,7 +1073,7 @@ void SWorld::UpdateEnvironment()
     material.Specular.g = 1.0f;
     material.Specular.b = 1.0f;
     material.Emissive = ToColorValue(m_vSkyTopColor, 1.0f);
-    g_RStateMgr.m_pDevice->SetMaterial(&material);
+    g_RStateMgr.SetMaterial(&material);
     m_atmosphere.SetStarIntensity(m_fStarIntensity);
 }
 
@@ -1092,7 +1096,7 @@ void SWorld::ApplyWorldLight()
     m_light.Ambient.g = m_vLightAmbient.y;
     m_light.Ambient.b = m_vLightAmbient.z;
     m_light.Direction = s_vDirection9510;
-    g_RStateMgr.m_pDevice->SetLight(0, &m_light);
+    g_RStateMgr.SetLight(0, &m_light);
     IObjRenderer* pRenderer = g_GlobalObj.GetRenderer();   // 0xBBDA90
     pRenderer->SetDirectionalLight(&m_light);
 }
@@ -1198,7 +1202,7 @@ void SWorld::BeginTerrainLighting()
     // The streams come from the vertex declaration: the FVF cache is cleared, then left unknown.
     g_RStateMgr.SetFVF(0);
     g_RStateMgr.m_dwFVF = CRStateMgr::kInvalidState;
-    g_RStateMgr.m_pDevice->SetVertexDeclaration(m_pTerrainLightingDeclaration);
+    g_RStateMgr.SetVertexDeclaration(m_pTerrainLightingDeclaration);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, TRUE);
 
     // The light 0: the terrain colour as the ambient, the fixed direction.
@@ -1206,7 +1210,7 @@ void SWorld::BeginTerrainLighting()
     m_light.Ambient.g = m_vTerrainColor.y;
     m_light.Ambient.b = m_vTerrainColor.z;
     m_light.Direction = s_vDirection1944;
-    g_RStateMgr.m_pDevice->SetLight(0, &m_light);
+    g_RStateMgr.SetLight(0, &m_light);
 }
 
 // 0xA18B20
@@ -1220,7 +1224,7 @@ void SWorld::EndTerrainLighting()
     g_RStateMgr.SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
     g_RStateMgr.SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
     g_RStateMgr.SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
-    g_RStateMgr.m_pDevice->SetStreamSource(1, NULL, 0, 0);
+    g_RStateMgr.SetStreamSource(1, NULL, 0, 0);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
     g_RStateMgr.SetSamplerState(0, D3DSAMP_MIPMAPLODBIAS, GetTerrainMipLodBias());
     g_RStateMgr.SetSamplerState(1, D3DSAMP_MIPMAPLODBIAS, FloatBits(0.0f));
@@ -1232,7 +1236,7 @@ void SWorld::EndTerrainLighting()
 void SWorld::BeginTerrainModulation()
 {
     g_RStateMgr.m_dwFVF = CRStateMgr::kInvalidState;
-    g_RStateMgr.m_pDevice->SetVertexDeclaration(m_pTerrainModulationDeclaration);
+    g_RStateMgr.SetVertexDeclaration(m_pTerrainModulationDeclaration);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ZERO);
     g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, D3DBLEND_SRCCOLOR);
@@ -1253,9 +1257,9 @@ void SWorld::EndTerrainModulation()
     g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
     g_RStateMgr.SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
     g_RStateMgr.SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
-    g_RStateMgr.m_pDevice->SetStreamSource(1, NULL, 0, 0);
-    g_RStateMgr.m_pDevice->SetIndices(NULL);
-    g_RStateMgr.m_pDevice->SetStreamSource(0, NULL, 0, 0);
+    g_RStateMgr.SetStreamSource(1, NULL, 0, 0);
+    g_RStateMgr.SetIndices(NULL);
+    g_RStateMgr.SetStreamSource(0, NULL, 0, 0);
     g_RStateMgr.SetTexture(0, NULL);
     g_RStateMgr.SetFVF(D3DFVF_XYZ);
 }
@@ -1266,7 +1270,7 @@ void SWorld::BeginTerrainColorPass()
     g_RStateMgr.SetTexture(0, NULL);
     g_RStateMgr.SetRenderState(D3DRS_FOGENABLE, FALSE);
     g_RStateMgr.SetFVF(SBlockGridVertex::FVF);
-    g_RStateMgr.m_pDevice->SetIndices(m_apIndexBuffer[3]->GetIndexBuffer());
+    g_RStateMgr.SetIndices(m_apIndexBuffer[3]->GetIndexBuffer());
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TFACTOR);
     g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, m_dwFogColor);
@@ -1276,9 +1280,49 @@ void SWorld::BeginTerrainColorPass()
 void SWorld::EndTerrainColorPass()
 {
     g_RStateMgr.SetRenderState(D3DRS_FOGENABLE, TRUE);
-    g_RStateMgr.m_pDevice->SetIndices(NULL);
-    g_RStateMgr.m_pDevice->SetStreamSource(0, NULL, 0, 0);
+    g_RStateMgr.SetIndices(NULL);
+    g_RStateMgr.SetStreamSource(0, NULL, 0, 0);
 }
+
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+namespace
+{
+    // Phase 2 (dx11): terrain layers are built under a per-frame time budget in PrepareVisibleBlocks
+    // instead of all in one frame. A block whose target layer is not built yet draws with any layer
+    // it still has; its stale finer layers are released once the target layer exists.
+    const double kTerrainLayerBudgetMs = 4.0;
+
+    double TerrainBudgetNowMs()
+    {
+        static LARGE_INTEGER liFreq = {};
+        if ( !liFreq.QuadPart )
+            QueryPerformanceFrequency(&liFreq);
+        LARGE_INTEGER liNow;
+        QueryPerformanceCounter(&liNow);
+        return (double)liNow.QuadPart * 1000.0 / (double)liFreq.QuadPart;
+    }
+
+    SLOD* ResolveTerrainDrawLayer(SBlockCache* pBlock, BYTE* pbyLayer)
+    {
+        SLOD* pLayer = pBlock->apLayer[pBlock->byLayer];
+        if ( pLayer && pLayer->pIndexBuffer )
+        {
+            *pbyLayer = pBlock->byLayer;
+            return pLayer;
+        }
+        for ( int nLayer = 0; nLayer < SBlockCache::kLayerCount; ++nLayer )
+        {
+            pLayer = pBlock->apLayer[nLayer];
+            if ( pLayer && pLayer->pIndexBuffer )
+            {
+                *pbyLayer = (BYTE)nLayer;
+                return pLayer;
+            }
+        }
+        return NULL;
+    }
+}
+#endif
 
 // 0xA1FDB0
 void SWorld::RenderTerrainPasses()
@@ -1293,39 +1337,44 @@ void SWorld::RenderTerrainPasses()
         // (stream 1).
         BeginTerrainLighting();
         g_RStateMgr.SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT2);
-        IDirect3DTexture9* pBoundTileTexture = NULL;
+        GfxTexture* pBoundTileTexture = NULL;
         int nBoundTextureScale = -1;
         for ( int i = 0; i < m_nTerrainBlocks; ++i )
         {
             SBlockCache* pBlock = m_ppSortedBlocks[i];
             if ( !pBlock->bHorizonTested || (pBlock->mapData.byFlags & SBlockMapData::FLAG_NO_TERRAIN) )
                 continue;
+            BYTE byLayer = pBlock->byLayer;
+            SLOD* pLayer = pBlock->apLayer[byLayer];
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+            pLayer = ResolveTerrainDrawLayer(pBlock, &byLayer);
+            if ( !pLayer )
+                continue;
+#endif
             m_matTerrainWorld._41 = pBlock->vPosition.x;
             m_matTerrainWorld._42 = pBlock->vPosition.y;
             m_matTerrainWorld._43 = pBlock->vPosition.z;
             g_pCamera->SetTransform(D3DTS_WORLD, &m_matTerrainWorld);
-            g_RStateMgr.m_pDevice->SetStreamSource(0, pBlock->pVertexBuffer->GetVertexBuffer(), 0,
+            g_RStateMgr.SetStreamSource(0, pBlock->pVertexBuffer->GetVertexBuffer(), 0,
                                                    sizeof(SBlockGridVertex));
-            BYTE byLayer = pBlock->byLayer;
-            SLOD* pLayer = pBlock->apLayer[byLayer];
-            g_RStateMgr.m_pDevice->SetIndices(pLayer->pIndexBuffer->GetIndexBuffer());
+            g_RStateMgr.SetIndices(pLayer->pIndexBuffer->GetIndexBuffer());
             g_RStateMgr.SetTexture(0, pLayer->pAlphaAtlas);
             for ( int nTile = 0; nTile < pLayer->nTiles; ++nTile )
             {
                 const STerrainTileBatch& batch = pLayer->aTile[nTile];
-                IDirect3DTexture9* pTileTexture = m_apTerrainTexture[batch.wTexture & STerrainTileBatch::TILE_MASK];
+                GfxTexture* pTileTexture = m_apTerrainTexture[batch.wTexture & STerrainTileBatch::TILE_MASK];
                 if ( pBoundTileTexture != pTileTexture )
                 {
                     pBoundTileTexture = pTileTexture;
                     g_RStateMgr.SetTexture(1, pTileTexture);
                 }
                 IVBStatic* pTexCoords = m_apTileTexCoordBuffer[byLayer][pLayer->byAtlasLayout][nTile];
-                g_RStateMgr.m_pDevice->SetStreamSource(1, pTexCoords->GetVertexBuffer(), 0, sizeof(STileTexCoordVertex));
+                g_RStateMgr.SetStreamSource(1, pTexCoords->GetVertexBuffer(), 0, sizeof(STileTexCoordVertex));
                 int nTextureScale = batch.wTexture >> STerrainTileBatch::TEXTURE_SCALE_SHIFT;
                 if ( nBoundTextureScale != nTextureScale )
                 {
                     nBoundTextureScale = nTextureScale;
-                    g_RStateMgr.m_pDevice->SetTransform(D3DTS_TEXTURE1, &m_amatTextureScale[nTextureScale]);
+                    g_RStateMgr.SetTransform(D3DTS_TEXTURE1, &m_amatTextureScale[nTextureScale]);
                 }
                 g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, kGridVertices * kGridVertices,
                                                  batch.wStartIndex, batch.wTriangleCount);
@@ -1344,13 +1393,17 @@ void SWorld::RenderTerrainPasses()
                 if ( !pBlock->bHorizonTested || (pBlock->mapData.byFlags & SBlockMapData::FLAG_NO_TERRAIN) )
                     continue;
                 BYTE byLayer = pBlock->byLayer;
-                g_RStateMgr.m_pDevice->SetIndices(m_apIndexBuffer[byLayer]->GetIndexBuffer());
-                g_RStateMgr.m_pDevice->SetStreamSource(0, pBlock->pVertexBuffer->GetVertexBuffer(), 0,
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+                if ( !ResolveTerrainDrawLayer(pBlock, &byLayer) )
+                    continue;
+#endif
+                g_RStateMgr.SetIndices(m_apIndexBuffer[byLayer]->GetIndexBuffer());
+                g_RStateMgr.SetStreamSource(0, pBlock->pVertexBuffer->GetVertexBuffer(), 0,
                                                        sizeof(SBlockGridVertex));
                 DWORD dwCellX = (pBlock->dwCellKey >> 8) & 0xFFF;
                 DWORD dwCellZ = pBlock->dwCellKey >> 20;
                 IVBStatic* pTexCoords = m_apCellTexCoordBuffer[dwCellZ][dwCellX];
-                g_RStateMgr.m_pDevice->SetStreamSource(1, pTexCoords->GetVertexBuffer(), 0, sizeof(SCellTexCoordVertex));
+                g_RStateMgr.SetStreamSource(1, pTexCoords->GetVertexBuffer(), 0, sizeof(SCellTexCoordVertex));
                 m_matTerrainWorld._41 = pBlock->vPosition.x;
                 m_matTerrainWorld._42 = pBlock->vPosition.y;
                 m_matTerrainWorld._43 = pBlock->vPosition.z;
@@ -1373,7 +1426,7 @@ void SWorld::RenderTerrainPasses()
             m_matTerrainWorld._42 = pBlock->vPosition.y;
             m_matTerrainWorld._43 = pBlock->vPosition.z;
             g_pCamera->SetTransform(D3DTS_WORLD, &m_matTerrainWorld);
-            g_RStateMgr.m_pDevice->SetStreamSource(0, pBlock->pVertexBuffer->GetVertexBuffer(), 0,
+            g_RStateMgr.SetStreamSource(0, pBlock->pVertexBuffer->GetVertexBuffer(), 0,
                                                    sizeof(SBlockGridVertex));
             g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, kGridVertices * kGridVertices, 0,
                                              m_anIndexTriangles[3]);
@@ -1517,7 +1570,7 @@ void SWorld::DrawWaterSurfaces()
             {
                 matProjection._22 = 0.8f;
                 matProjection._32 = -0.52f;
-                g_RStateMgr.m_pDevice->SetTransform(D3DTS_TEXTURE1, &matProjection);
+                g_RStateMgr.SetTransform(D3DTS_TEXTURE1, &matProjection);
                 g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, ScaledColor(0x8C, m_vObjectColor, 255.0));
                 g_RStateMgr.SetTextureStageState(2, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
                 g_RStateMgr.SetTextureStageState(2, D3DTSS_COLORARG1, D3DTA_CURRENT);
@@ -1602,7 +1655,7 @@ void SWorld::DrawWaterSurfaces()
                 // stay bound).
                 matProjection._22 = -0.8f;
                 matProjection._32 = 0.52f;
-                g_RStateMgr.m_pDevice->SetTransform(D3DTS_TEXTURE1, &matProjection);
+                g_RStateMgr.SetTransform(D3DTS_TEXTURE1, &matProjection);
                 g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, ScaledColor(0xC8, m_vObjectColor, 128.0));
                 g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
                 g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TFACTOR);
@@ -1851,7 +1904,7 @@ void SWorld::RenderTerrainGridOverlay(bool bGrid, bool bTileAttributes, const in
     // The world transform back to the identity (the render-state cache's copy too).
     D3DXMatrixIdentity(&matWorld);
     g_RStateMgr.m_pTransformCache->matWorld = matWorld;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, &matWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &matWorld);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, D3DZB_FALSE);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
@@ -2229,7 +2282,7 @@ namespace
         material.Ambient.g = 0.57999998f;
         material.Ambient.b = 0.57999998f;
         material.Power = 16.0f;
-        g_RStateMgr.m_pDevice->SetMaterial(&material);
+        g_RStateMgr.SetMaterial(&material);
     }
 
     // 0x9F6DE0 (91 bytes, free; index SubmitTerrainObjectToRenderer): a detail object of a block in its
@@ -2311,7 +2364,7 @@ void SWorld::DrawWorldScene()
     m_matTerrainWorld._42 = m_camera2.vLookAt.y;
     m_matTerrainWorld._43 = m_camera2.vLookAt.z;
     g_RStateMgr.m_pTransformCache->matWorld = m_matTerrainWorld;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, &m_matTerrainWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &m_matTerrainWorld);
     m_camera2.fFar = 5000000.0f;
     m_camera2.vLookAt = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
     m_camera2.UpdateMatrices(!m_bReflectionPass);
@@ -2340,7 +2393,7 @@ void SWorld::DrawWorldScene()
     material.Emissive.r = m_vTerrainColor.x;
     material.Emissive.g = m_vTerrainColor.y;
     material.Emissive.b = m_vTerrainColor.z;
-    g_RStateMgr.m_pDevice->SetMaterial(&material);
+    g_RStateMgr.SetMaterial(&material);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_CURRENT);
@@ -2353,14 +2406,14 @@ void SWorld::DrawWorldScene()
     if ( g_RStateMgr.m_adwLightEnable[0] != TRUE )
     {
         g_RStateMgr.m_adwLightEnable[0] = TRUE;
-        g_RStateMgr.m_pDevice->LightEnable(0, TRUE);
+        g_RStateMgr.SetDeviceLightEnable(0, TRUE);
     }
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, TRUE);
     m_matTerrainWorld._41 = 0.0f;
     m_matTerrainWorld._42 = 0.0f;
     m_matTerrainWorld._43 = 0.0f;
     g_RStateMgr.m_pTransformCache->matWorld = m_matTerrainWorld;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, &m_matTerrainWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &m_matTerrainWorld);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
     g_RStateMgr.SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
 
@@ -2433,11 +2486,11 @@ void SWorld::DrawWorldScene()
         g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
         SetEmissiveMaterialColor(1.0f, 1.0f, 1.0f);
         RenderTerrainGridOverlay(s_byDrawPass != 0, false, NULL, NULL);
-        g_RStateMgr.m_pDevice->SetMaterial(&material);
+        g_RStateMgr.SetMaterial(&material);
         g_RStateMgr.SetRenderState(D3DRS_LIGHTING, TRUE);
     }
 
-    g_RStateMgr.m_pDevice->SetLight(0, &m_light);
+    g_RStateMgr.SetLight(0, &m_light);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
     if ( !m_bReflectionPass && s_pfnRenderPhaseCallback )
         s_pfnRenderPhaseCallback(RENDER_PHASE_SCENE_END);
@@ -2514,7 +2567,7 @@ void SWorld::DrawOutdoorWorld()
     g_RStateMgr.SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
     g_RStateMgr.SetSamplerState(0, D3DSAMP_MIPMAPLODBIAS, dwLodBias);
     g_RStateMgr.SetSamplerState(1, D3DSAMP_MIPMAPLODBIAS, dwLodBias);
-    g_RStateMgr.m_pDevice->SetLight(0, &m_light);
+    g_RStateMgr.SetLight(0, &m_light);
     if ( (short)m_wCurrentRegion >= 0 && g_pEntityManager )
         g_pEntityManager->RenderEntities();
 
@@ -2989,15 +3042,15 @@ void SWorld::DrawPlainWaterSurfaces()
 // down. The field frustum is kept in frustum 3 meanwhile; particles are off.
 void SWorld::DrawReflectionTexture(float fWaterHeight)
 {
-    IDirect3DSurface9* pReflectionSurface;
-    m_pReflectionTexture->GetSurfaceLevel(0, &pReflectionSurface);
-    IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
-    IDirect3DSurface9* pOldTarget;
-    pDevice->GetRenderTarget(0, &pOldTarget);
-    IDirect3DSurface9* pOldDepth;
-    pDevice->GetDepthStencilSurface(&pOldDepth);
-    pDevice->SetRenderTarget(0, pReflectionSurface);
-    pDevice->SetDepthStencilSurface(m_pReflectionDepth);
+    GfxSurface* pReflectionSurface;
+    gfx::GetSurface(m_pReflectionTexture, &pReflectionSurface);
+    GfxDevice* pDevice = g_RStateMgr.m_pDevice;
+    GfxSurface* pOldTarget;
+    g_RStateMgr.GetRenderTarget(0, &pOldTarget);
+    GfxSurface* pOldDepth;
+    g_RStateMgr.GetDepthStencilSurface(&pOldDepth);
+    g_RStateMgr.SetRenderTarget(0, pReflectionSurface);
+    g_RStateMgr.SetDepthStencilSurface(m_pReflectionDepth);
     m_bReflectionPass = 1;
     m_adwOption[OPTION_REFLECTION_PASS] = 1;
     BOOL bParticles = g_GlobalObj.IsParticleRenderEnabled();   // 0xBBDF90
@@ -3006,7 +3059,7 @@ void SWorld::DrawReflectionTexture(float fWaterHeight)
     // Not in the original (fix): the colour is cleared too (the original clears the depth only). What the pass
     // does not draw again kept the earlier frames, repeated on the water and the ice as the camera
     // moved; without a depth surface the depth clear is no clear at all.
-    pDevice->Clear(0, NULL, m_pReflectionDepth ? D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER : D3DCLEAR_TARGET,
+    g_RStateMgr.Clear(0, NULL, m_pReflectionDepth ? D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER : D3DCLEAR_TARGET,
                    m_dwFogColor, 1.0f, 0);
 
     SGFXCamera savedCamera = m_camera2;     // 0x6D8000
@@ -3024,7 +3077,7 @@ void SWorld::DrawReflectionTexture(float fWaterHeight)
     {
         D3DXPlaneFromPoints(&plane, &vLeft, &vFront, &vRight);
     }
-    pDevice->SetClipPlane(0, plane);
+    g_RStateMgr.SetClipPlane(0, plane);
     g_RStateMgr.SetRenderState(D3DRS_CLIPPLANEENABLE, 1);
     m_camera2.UpdateMatrices(!m_bReflectionPass);
     g_pCamera->ApplyCameraTransforms(&m_camera2);
@@ -3046,8 +3099,8 @@ void SWorld::DrawReflectionTexture(float fWaterHeight)
     m_camera2 = savedCamera;                // 0x80BEB0
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, TRUE);
-    pDevice->SetRenderTarget(0, pOldTarget);
-    pDevice->SetDepthStencilSurface(pOldDepth);
+    g_RStateMgr.SetRenderTarget(0, pOldTarget);
+    g_RStateMgr.SetDepthStencilSurface(pOldDepth);
     m_camera2.UpdateMatrices(!m_bReflectionPass);
     g_pCamera->ApplyCameraTransforms(&m_camera2);
     m_bReflectionPass = 0;
@@ -3068,7 +3121,7 @@ int SWorld::Draw(BYTE byPass)
     g_RStateMgr.SetRenderState(D3DRS_ANTIALIASEDLINEENABLE, FALSE);
     if ( m_adwOption[OPTION_WIREFRAME] )
     {
-        g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
+        g_RStateMgr.Clear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
         g_RStateMgr.SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
     }
     else
@@ -3166,9 +3219,9 @@ void SWorld::BeginGlowCapture()
         return;
     if ( m_pScreenTexture )
     {
-        g_RStateMgr.m_pDevice->GetRenderTarget(0, &m_pSavedRenderTarget);
-        m_pScreenTexture->GetSurfaceLevel(0, &m_pScreenSurface);
-        g_RStateMgr.m_pDevice->SetRenderTarget(0, m_pScreenSurface);
+        g_RStateMgr.GetRenderTarget(0, &m_pSavedRenderTarget);
+        gfx::GetSurface(m_pScreenTexture, &m_pScreenSurface);
+        g_RStateMgr.SetRenderTarget(0, m_pScreenSurface);
     }
     else
     {
@@ -3189,15 +3242,15 @@ void SWorld::ApplyGlow()
     SetGlowVertex(aQuad[2], 511.5f, 511.5f, 0.1f, 1.0f, 1.0f);
     SetGlowVertex(aQuad[3], -0.5f, 511.5f, 0.1f, 0.0f, 1.0f);
 
-    IDirect3DSurface9* pSavedDepth;
-    g_RStateMgr.m_pDevice->GetDepthStencilSurface(&pSavedDepth);
-    g_RStateMgr.m_pDevice->SetDepthStencilSurface(NULL);
+    GfxSurface* pSavedDepth;
+    g_RStateMgr.GetDepthStencilSurface(&pSavedDepth);
+    g_RStateMgr.SetDepthStencilSurface(NULL);
     m_pScreenSurface->Release();
 
     // The frame into glow texture 1, modulated by the brightness grey.
-    IDirect3DSurface9* pSurface;
-    m_pGlowTexture1->GetSurfaceLevel(0, &pSurface);
-    g_RStateMgr.m_pDevice->SetRenderTarget(0, pSurface);
+    GfxSurface* pSurface;
+    gfx::GetSurface(m_pGlowTexture1, &pSurface);
+    g_RStateMgr.SetRenderTarget(0, pSurface);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, D3DZB_FALSE);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
@@ -3216,14 +3269,14 @@ void SWorld::ApplyGlow()
     pSurface->Release();
 
     // Glow texture 1 less the threshold, blurred across into glow texture 2 (added with the taps' alpha).
-    m_pGlowTexture2->GetSurfaceLevel(0, &pSurface);
-    g_RStateMgr.m_pDevice->SetRenderTarget(0, pSurface);
+    gfx::GetSurface(m_pGlowTexture2, &pSurface);
+    g_RStateMgr.SetRenderTarget(0, pSurface);
     g_RStateMgr.SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
     g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TFACTOR);
-    g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
+    g_RStateMgr.Clear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
     g_RStateMgr.SetTexture(0, m_pGlowTexture1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SUBTRACT);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -3235,9 +3288,9 @@ void SWorld::ApplyGlow()
     pSurface->Release();
 
     // Glow texture 2 blurred down into glow texture 1.
-    m_pGlowTexture1->GetSurfaceLevel(0, &pSurface);
-    g_RStateMgr.m_pDevice->SetRenderTarget(0, pSurface);
-    g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
+    gfx::GetSurface(m_pGlowTexture1, &pSurface);
+    g_RStateMgr.SetRenderTarget(0, pSurface);
+    g_RStateMgr.Clear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
     g_RStateMgr.SetTexture(0, m_pGlowTexture2);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -3248,8 +3301,8 @@ void SWorld::ApplyGlow()
     g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 
     // Back to the frame's render target and depth buffer.
-    g_RStateMgr.m_pDevice->SetRenderTarget(0, m_pSavedRenderTarget);
-    g_RStateMgr.m_pDevice->SetDepthStencilSurface(pSavedDepth);
+    g_RStateMgr.SetRenderTarget(0, m_pSavedRenderTarget);
+    g_RStateMgr.SetDepthStencilSurface(pSavedDepth);
     pSavedDepth->Release();
     pSurface->Release();
     m_pSavedRenderTarget->Release();
@@ -3423,7 +3476,7 @@ namespace
         D3DXMATRIX matWorld;
         D3DXMatrixTranslation(&matWorld, fX, fY, fZ);
         g_RStateMgr.m_pTransformCache->matWorld = matWorld;
-        g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, &matWorld);
+        g_RStateMgr.SetTransform(D3DTS_WORLD, &matWorld);
     }
 
     // A terrain block key of block (nBlockX, nBlockZ) (12 bits each).
@@ -3747,7 +3800,7 @@ void SWorld::GatherProjectedTriangles(float fX, float fY, float fZ, float fSize,
 // slot 22 (0x9F42D0; RenderObjectShadowDecals, the characters' and effects' shadows): pTexture on the
 // terrain under *pPosition (fSize square, turned by fAngle) in dwColor; with bOnWater the square also on
 // the plain water of the block (0.1 up); pTransform: the texture-coordinate transform of a decal.
-void SWorld::RenderProjectedShadow(IDirect3DTexture9* pTexture, const D3DXVECTOR3* pPosition, float fSize,
+void SWorld::RenderProjectedShadow(GfxTexture* pTexture, const D3DXVECTOR3* pPosition, float fSize,
                                    float fAngle, D3DCOLOR dwColor, BOOL bOnWater, const SDecalObj2* pTransform)
 {
     ++m_nTextureLodGeneration;
@@ -3809,7 +3862,7 @@ void SWorld::RenderProjectedShadow(IDirect3DTexture9* pTexture, const D3DXVECTOR
 // slot 23 (0x9F4BB0): like slot 22 with a second texture: stage 0 the colour of pTexture, stage 1
 // pTexture2's alpha times dwColor's (stage 1 reads the first coordinates). The last three arguments are
 // not read.
-void SWorld::RenderProjectedShadowWithTexture(IDirect3DTexture9* pTexture, IDirect3DTexture9* pTexture2,
+void SWorld::RenderProjectedShadowWithTexture(GfxTexture* pTexture, GfxTexture* pTexture2,
                                               const D3DXVECTOR3* pPosition, float fSize, float fAngle,
                                               D3DCOLOR dwColor, DWORD /*dwUnused6*/, DWORD /*dwUnused7*/,
                                               DWORD /*dwUnused8*/)
@@ -3980,10 +4033,10 @@ void SWorld::RenderObjectShadowTargets(const fast_multi_map<DWORD, DWORD>* pObje
     if ( m_adwOption[OPTION_SHADOW] != 2 )
         return;
 
-    IDirect3DSurface9* pSavedTarget;
-    g_RStateMgr.m_pDevice->GetRenderTarget(0, &pSavedTarget);
-    IDirect3DSurface9* pSavedDepth;
-    g_RStateMgr.m_pDevice->GetDepthStencilSurface(&pSavedDepth);
+    GfxSurface* pSavedTarget;
+    g_RStateMgr.GetRenderTarget(0, &pSavedTarget);
+    GfxSurface* pSavedDepth;
+    g_RStateMgr.GetDepthStencilSurface(&pSavedDepth);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
     D3DXVECTOR3 vLight(1.0f, 1.0f, 0.0f);
     D3DXVec3Normalize(&vLight, &vLight);                        // 0x410CD0
@@ -3996,8 +4049,8 @@ void SWorld::RenderObjectShadowTargets(const fast_multi_map<DWORD, DWORD>* pObje
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
     g_RStateMgr.SetTexture(0, NULL);
-    IDirect3DSurface9* pShadowSurface = NULL;
-    m_pShadowMapTexture->GetSurfaceLevel(0, &pShadowSurface);
+    GfxSurface* pShadowSurface = NULL;
+    gfx::GetSurface(m_pShadowMapTexture, &pShadowSurface);
     SetWorldTranslation(0.0f, 0.0f, 0.0f);
 
     // 0x01109638 (a function static, set on first use): the up of the light's view before its tilt.
@@ -4016,11 +4069,24 @@ void SWorld::RenderObjectShadowTargets(const fast_multi_map<DWORD, DWORD>* pObje
             continue;
 
         SShadowSlot& slot = m_pShadowSlots[s_nShadowSlotsUsed];
-        g_RStateMgr.m_pDevice->SetRenderTarget(0, pShadowSurface);
-        g_RStateMgr.m_pDevice->SetDepthStencilSurface(NULL);
-        if ( g_RStateMgr.m_pDevice->BeginScene() < 0 )
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        // Phase E (not in the original): render straight into the slot's 32x32 texture at the
+        // same 94x94-equivalent projection scaled to the slot, skipping the 96x96 shadow map
+        // and the per-object CopySurface. The decal reads the slot texture the same way.
+        {
+            GfxSurface* pSlotTarget = NULL;
+            gfx::GetSurface(slot.pTexture, &pSlotTarget);
+            g_RStateMgr.SetRenderTarget(0, pSlotTarget);
+            if (pSlotTarget)
+                pSlotTarget->Release();
+        }
+#else
+        g_RStateMgr.SetRenderTarget(0, pShadowSurface);
+#endif
+        g_RStateMgr.SetDepthStencilSurface(NULL);
+        if ( g_RStateMgr.BeginScene() < 0 )
             continue;
-        g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
+        g_RStateMgr.Clear(0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
         slot.dwObjectId = dwObjectId;
 
         // The light at the model's height along vLight (half the height higher), looking at a third of
@@ -4059,30 +4125,38 @@ void SWorld::RenderObjectShadowTargets(const fast_multi_map<DWORD, DWORD>* pObje
         }
 
         // The model alone into the inside of the shadow map, then into the slot's texture.
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        D3DVIEWPORT9 viewport = { 1, 1, 30, 30, 0.0f, 1.0f };   // Phase E: slot texture directly
+#else
         D3DVIEWPORT9 viewport = { 1, 1, 94, 94, 0.0f, 1.0f };
-        g_RStateMgr.m_pDevice->SetViewport(&viewport);
+#endif
+        g_RStateMgr.SetViewport(&viewport);
         g_RStateMgr.SetRenderState(D3DRS_ZENABLE, D3DZB_FALSE);
         IObjRenderer* pRenderer = g_GlobalObj.GetRenderer();
         pRenderer->ClearTexture();
         pRenderer = g_GlobalObj.GetRenderer();
         pRenderer->RenderObjectWithoutTranslation(pModel);
         g_RStateMgr.SetRenderState(D3DRS_ZENABLE, D3DZB_TRUE);
-        g_RStateMgr.m_pDevice->EndScene();
+        g_RStateMgr.EndScene();
 
-        IDirect3DSurface9* pMapSurface = NULL;
-        IDirect3DSurface9* pSlotSurface = NULL;
-        m_pShadowMapTexture->GetSurfaceLevel(0, &pMapSurface);
-        slot.pTexture->GetSurfaceLevel(0, &pSlotSurface);
-        D3DXLoadSurfaceFromSurface(pSlotSurface, NULL, &s_rcShadowTexture, pMapSurface, NULL, NULL,
-                                   D3DX_FILTER_TRIANGLE | D3DX_FILTER_MIRROR | D3DX_FILTER_DITHER, 0);
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        // Phase E: already rendered into the slot texture; no copy needed.
+        (void)s_rcShadowTexture;
+#else
+        GfxSurface* pMapSurface = NULL;
+        GfxSurface* pSlotSurface = NULL;
+        gfx::GetSurface(m_pShadowMapTexture, &pMapSurface);
+        gfx::GetSurface(slot.pTexture, &pSlotSurface);
+        gfx::CopySurface(pSlotSurface, &s_rcShadowTexture, pMapSurface, NULL, D3DX_FILTER_TRIANGLE | D3DX_FILTER_MIRROR | D3DX_FILTER_DITHER);
         ReleaseAndClear(pMapSurface);
         ReleaseAndClear(pSlotSurface);
+#endif
         ++s_nShadowSlotsUsed;
     }
 
     pShadowSurface->Release();
-    g_RStateMgr.m_pDevice->SetRenderTarget(0, pSavedTarget);
-    g_RStateMgr.m_pDevice->SetDepthStencilSurface(pSavedDepth);
+    g_RStateMgr.SetRenderTarget(0, pSavedTarget);
+    g_RStateMgr.SetDepthStencilSurface(pSavedDepth);
     pSavedTarget->Release();
     pSavedDepth->Release();
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
@@ -4122,19 +4196,19 @@ SDecalObj2* SWorld::CreateProjectedShadow(const LString* pstrTexture, int nLifeT
 }
 
 // slot 27 (0xA302C0)
-IDirect3DTexture9* SWorld::GetWaterWaveTexture(int nIndex)
+GfxTexture* SWorld::GetWaterWaveTexture(int nIndex)
 {
     return m_apWaterWaveTexture[nIndex];
 }
 
 // slot 28 (0xA302D0)
-IDirect3DTexture9* SWorld::GetRainTexture(int nIndex)
+GfxTexture* SWorld::GetRainTexture(int nIndex)
 {
     return m_apRainTexture[nIndex];
 }
 
 // slot 29 (0xA302E0)
-IDirect3DTexture9* SWorld::GetSnowTexture(int nIndex)
+GfxTexture* SWorld::GetSnowTexture(int nIndex)
 {
     return m_apSnowTexture[nIndex];
 }
@@ -4461,7 +4535,7 @@ int SWorld::OnDeviceCreated()
         { 1, 8,  D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 1 },
         D3DDECL_END()
     };
-    g_RStateMgr.m_pDevice->CreateVertexDeclaration(aLightingElements, &m_pTerrainLightingDeclaration);
+    gfx::CreateVertexDeclaration(g_RStateMgr.m_pDevice, aLightingElements, &m_pTerrainLightingDeclaration);
     // The modulation pass: the positions and the block's region-texture coordinates.
     const D3DVERTEXELEMENT9 aModulationElements[] =
     {
@@ -4469,7 +4543,7 @@ int SWorld::OnDeviceCreated()
         { 1, 0, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 },
         D3DDECL_END()
     };
-    g_RStateMgr.m_pDevice->CreateVertexDeclaration(aModulationElements, &m_pTerrainModulationDeclaration);
+    gfx::CreateVertexDeclaration(g_RStateMgr.m_pDevice, aModulationElements, &m_pTerrainModulationDeclaration);
     // The sky dome (SAtmosphere::RenderSky): the positions and the colours from a second stream.
     const D3DVERTEXELEMENT9 aSkyElements[] =
     {
@@ -4477,7 +4551,7 @@ int SWorld::OnDeviceCreated()
         { 1, 0, D3DDECLTYPE_D3DCOLOR, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_COLOR,    0 },
         D3DDECL_END()
     };
-    g_RStateMgr.m_pDevice->CreateVertexDeclaration(aSkyElements, &m_pSkyVertexDeclaration);
+    gfx::CreateVertexDeclaration(g_RStateMgr.m_pDevice, aSkyElements, &m_pSkyVertexDeclaration);
 
     m_atmosphere.CreateGfxBuffers();
 
@@ -4560,9 +4634,9 @@ int SWorld::OnDeviceCreated()
                                                 STileTexCoordVertex::FVF, sizeof(STileTexCoordVertex),
                                                 kBlockGridVertexCount));
                     m_apTileTexCoordBuffer[nLayer][nLayout][nTile] = pTexCoords;
-                    IDirect3DVertexBuffer9* pBuffer = pTexCoords->GetVertexBuffer();
+                    GfxVertexBuffer* pBuffer = pTexCoords->GetVertexBuffer();
                     STileTexCoordVertex* pVertices;
-                    pBuffer->Lock(0, 0, reinterpret_cast<void**>(&pVertices), D3DLOCK_NOSYSLOCK);
+                    gfx::LockBuffer(pBuffer, 0, 0, reinterpret_cast<void**>(&pVertices), D3DLOCK_NOSYSLOCK);
 
                     // The cell's corner in the atlas.
                     const float fCellU = fCellsWidth / size.nWidth * (float)nCellColumn / fColumns;
@@ -4578,7 +4652,7 @@ int SWorld::OnDeviceCreated()
                             vertex.fAtlasV = fCellV + ((float)nRow * fStepV + fHalfTexelV);
                         }
                     }
-                    pBuffer->Unlock();
+                    gfx::UnlockBuffer(pBuffer);
                 }
             }
         }
@@ -4593,9 +4667,9 @@ int SWorld::OnDeviceCreated()
             IVBStatic* pTexCoords = static_cast<IVBStatic*>(pResourceMgr->CreateStaticVertexBuffer(
                                         SCellTexCoordVertex::FVF, sizeof(SCellTexCoordVertex), kBlockGridVertexCount));
             m_apCellTexCoordBuffer[nCellZ][nCellX] = pTexCoords;
-            IDirect3DVertexBuffer9* pBuffer = pTexCoords->GetVertexBuffer();
+            GfxVertexBuffer* pBuffer = pTexCoords->GetVertexBuffer();
             SCellTexCoordVertex* pVertices;
-            pBuffer->Lock(0, 0, reinterpret_cast<void**>(&pVertices), D3DLOCK_NOSYSLOCK);
+            gfx::LockBuffer(pBuffer, 0, 0, reinterpret_cast<void**>(&pVertices), D3DLOCK_NOSYSLOCK);
             for ( int nRow = 0; nRow < 17; ++nRow )
             {
                 const float fV = (float)RegionTextureCoordinate(nCellZ * 16 + nRow);
@@ -4606,7 +4680,7 @@ int SWorld::OnDeviceCreated()
                     vertex.fV = fV;
                 }
             }
-            pBuffer->Unlock();
+            gfx::UnlockBuffer(pBuffer);
         }
     }
     return 0;
@@ -4654,7 +4728,7 @@ int SWorld::OnDeviceRestored()
     if ( g_d3dCaps.MaxSimultaneousTextures <= 2 )
         m_adwOption[OPTION_MULTITEXTURE] = 0;
 
-    IDirect3DTexture9* pProbe = CreateDirect3DTexture(g_pd3dDevice, 17, 17, 1, D3DFMT_L8, D3DPOOL_MANAGED);
+    GfxTexture* pProbe = CreateDirect3DTexture(g_pd3dDevice, 17, 17, 1, D3DFMT_L8, D3DPOOL_MANAGED);
     if ( pProbe )
     {
         m_bL8TextureSupported = 1;
@@ -4779,15 +4853,11 @@ int SWorld::SetOption(UINT nOption, int nValue)
             if ( nValue )
             {
                 if ( !m_pScreenTexture )
-                    g_RStateMgr.m_pDevice->CreateTexture((UINT)g_fBackBufferWidth, (UINT)g_fBackBufferHeight, 1,
-                                                         D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT,
-                                                         &m_pScreenTexture, NULL);
+                    gfx::CreateRenderTarget(g_RStateMgr.m_pDevice, (UINT)g_fBackBufferWidth, (UINT)g_fBackBufferHeight, D3DFMT_A8R8G8B8, &m_pScreenTexture);
                 if ( !m_pGlowTexture1 )
-                    g_RStateMgr.m_pDevice->CreateTexture(512, 512, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
-                                                         D3DPOOL_DEFAULT, &m_pGlowTexture1, NULL);
+                    gfx::CreateRenderTarget(g_RStateMgr.m_pDevice, 512, 512, D3DFMT_A8R8G8B8, &m_pGlowTexture1);
                 if ( !m_pGlowTexture2 )
-                    g_RStateMgr.m_pDevice->CreateTexture(512, 512, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
-                                                         D3DPOOL_DEFAULT, &m_pGlowTexture2, NULL);
+                    gfx::CreateRenderTarget(g_RStateMgr.m_pDevice, 512, 512, D3DFMT_A8R8G8B8, &m_pGlowTexture2);
             }
             else
             {
@@ -4804,22 +4874,21 @@ int SWorld::SetOption(UINT nOption, int nValue)
             if ( nValue == 2 )
             {
                 if ( !m_pShadowMapTexture )
-                    g_RStateMgr.m_pDevice->CreateTexture(96, 96, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
-                                                         D3DPOOL_DEFAULT, &m_pShadowMapTexture, NULL);
+                    gfx::CreateRenderTarget(g_RStateMgr.m_pDevice, 96, 96, D3DFMT_A8R8G8B8, &m_pShadowMapTexture);
                 // Every shadow slot gets a cleared 32x32 texture.
                 for ( int nSlot = 0; nSlot < kShadowSlotCount; ++nSlot )
                 {
                     SShadowSlot& slot = m_pShadowSlots[nSlot];
                     if ( !slot.pTexture )
-                        g_RStateMgr.m_pDevice->CreateTexture(32, 32, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED,
-                                                             &slot.pTexture, NULL);
+                        gfx::CreateTexture(g_RStateMgr.m_pDevice, 32, 32, 1, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED,
+                                                             &slot.pTexture);
                     D3DLOCKED_RECT lockedRect;
-                    if ( slot.pTexture && slot.pTexture->LockRect(0, &lockedRect, NULL, 0) == D3D_OK )
+                    if ( slot.pTexture && gfx::LockTexture(slot.pTexture, &lockedRect, NULL, 0) == D3D_OK )
                     {
                         BYTE* pRow = static_cast<BYTE*>(lockedRect.pBits);
                         for ( int nRow = 0; nRow < 32; ++nRow, pRow += lockedRect.Pitch )
                             memset(pRow, 0, 32 * sizeof(DWORD));
-                        slot.pTexture->UnlockRect(0);
+                        gfx::UnlockTexture(slot.pTexture);
                     }
                 }
             }
@@ -4866,15 +4935,14 @@ int SWorld::SetOption(UINT nOption, int nValue)
                 if ( !m_pWaterBumpTexture )
                     m_pWaterBumpTexture = InitializeWaterBumpTexture(D3DFMT_V8U8);
                 if ( !m_pReflectionTexture )
-                    g_RStateMgr.m_pDevice->CreateTexture(512, 512, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8,
-                                                         D3DPOOL_DEFAULT, &m_pReflectionTexture, NULL);
+                    gfx::CreateRenderTarget(g_RStateMgr.m_pDevice, 512, 512, D3DFMT_A8R8G8B8, &m_pReflectionTexture);
                 // Not in the original (fix): quality 0 and no multisampling, like the 512x512 target it is used with.
                 // The original asks quality 1 of the screen's multisample type: without antialiasing
                 // that is invalid and the surface was not made (the reflection had no depth).
                 if ( !m_pReflectionDepth )
                 {
-                    HRESULT hr = g_RStateMgr.m_pDevice->CreateDepthStencilSurface(
-                        512, 512, D3DFMT_D16, D3DMULTISAMPLE_NONE, 0, FALSE, &m_pReflectionDepth, NULL);
+                    HRESULT hr = gfx::CreateDepthSurface(g_RStateMgr.m_pDevice,
+                        512, 512, D3DFMT_D16, D3DMULTISAMPLE_NONE, 0, FALSE, &m_pReflectionDepth);
                     if ( FAILED(hr) )
                         BSDebugOutput("water reflection: no depth surface (0x%08X)\n", hr);
                 }
@@ -6150,12 +6218,47 @@ void SWorld::PrepareVisibleBlocks()
           pNode = fast_set<DWORD_PTR>::Next(pNode) )
         reinterpret_cast<SRegionCache*>(pNode->key)->LoadTerrainTexture(m_dwObjectContext);
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    const double tLayerBudgetStart = TerrainBudgetNowMs();
+    for ( int i = 0; i < m_nTerrainBlocks; ++i )
+    {
+        SBlockCache* pBlock = m_ppSortedBlocks[i];
+        if ( !pBlock->apLayer[pBlock->byLayer] )
+        {
+            pBlock->BuildTerrainLayer(pBlock->byLayer);
+            if ( TerrainBudgetNowMs() - tLayerBudgetStart >= kTerrainLayerBudgetMs )
+                break;
+        }
+    }
+    // The stale finer layers: released once the target layer exists (a block still waiting for its
+    // target layer keeps them to draw with); blocks beyond the terrain range release them at once.
+    // Also under the budget: a stale layer left for a frame stays as a fallback.
+    bool bReleased = false;
+    for ( int i = 0; i < m_nSortedBlocks; ++i )
+    {
+        SBlockCache* pBlock = m_ppSortedBlocks[i];
+        SLOD* pTarget = pBlock->apLayer[pBlock->byLayer];
+        if ( i < m_nTerrainBlocks && (!pTarget || !pTarget->pIndexBuffer) )
+            continue;
+        for ( int nLayer = 0; nLayer < pBlock->byLayer; ++nLayer )
+        {
+            if ( pBlock->apLayer[nLayer] )
+            {
+                pBlock->ReleaseTerrainLayer(nLayer);
+                bReleased = true;
+            }
+        }
+        if ( bReleased && TerrainBudgetNowMs() - tLayerBudgetStart >= kTerrainLayerBudgetMs )
+            break;
+    }
+#else
     for ( int i = 0; i < m_nTerrainBlocks; ++i )
     {
         SBlockCache* pBlock = m_ppSortedBlocks[i];
         if ( !pBlock->apLayer[pBlock->byLayer] )
             pBlock->BuildTerrainLayer(pBlock->byLayer);
     }
+#endif
     for ( int i = 0; i < 10 && i < m_nSortedBlocks; ++i )
         m_ppSortedBlocks[i]->PrepareNearObjects();
     for ( int i = 0; i < m_nObjectBlocks && i < m_nSortedBlocks; ++i )
@@ -6290,13 +6393,28 @@ void SWorld::CollectVisibleWorldBlocks(float fX, float fY, float fZ)
             pBlock->byLayer = (nDistance2 > 39) ? ((nDistance2 > 81) ? 3 : 2) : 1;
         else
             pBlock->byLayer = 0;
+#ifndef OPENVSRO_CLIENT_RENDERER_DX11
         for ( int nLayer = 0; nLayer < pBlock->byLayer; ++nLayer )
         {
             if ( pBlock->apLayer[nLayer] )
                 pBlock->ReleaseTerrainLayer(nLayer);
         }
+#endif
         if ( pFrustum->IntersectsAxisAlignedBox(pBlock->GetWorldAabb()) )
+        {
             s_mapBlocksByDistance.InsertKey((DWORD)nDistance2)->value = pBlock;
+        }
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        else
+        {
+            // Not drawn this frame: no need to keep its stale finer layers for a fallback.
+            for ( int nLayer = 0; nLayer < pBlock->byLayer; ++nLayer )
+            {
+                if ( pBlock->apLayer[nLayer] )
+                    pBlock->ReleaseTerrainLayer(nLayer);
+            }
+        }
+#endif
     }
 
     // Nearest first: the horizon quads, then the edges stitched to the neighbours' layers.
@@ -6379,11 +6497,11 @@ void SWorld::CollectVisibleWorldBlocks(float fX, float fY, float fZ)
         if ( !byStitchMask || !m_bTerrainEnabled )
             continue;
 
-        IDirect3DVertexBuffer9* pVertexBuffer = pBlock->pVertexBuffer->GetVertexBuffer();
+        GfxVertexBuffer* pVertexBuffer = pBlock->pVertexBuffer->GetVertexBuffer();
         SBlockGridVertex* pVertices;
         // The whole buffer is locked: the edges written reach the whole 289-vertex grid (the
         // original locks the first 1536 bytes, 64 vertices).
-        pVertexBuffer->Lock(0, 0, reinterpret_cast<void**>(&pVertices), D3DLOCK_NOSYSLOCK);
+        gfx::LockBuffer(pVertexBuffer, 0, 0, reinterpret_cast<void**>(&pVertices), D3DLOCK_NOSYSLOCK);
         int nStep = 1 << pBlock->byLayer;
         const SBlockMapData& mapData = pBlock->mapData;
         if ( byStitchMask & 1 )     // x - 1: column 0
@@ -6395,7 +6513,7 @@ void SWorld::CollectVisibleWorldBlocks(float fX, float fY, float fZ)
             StitchEdge(pVertices, mapData, kGridSide - 1, kGridSide, nStep, pBlock->abEdgeLayer[2] == pBlock->byLayer);
         if ( byStitchMask & 8 )     // z - 1: row 0
             StitchEdge(pVertices, mapData, 0, 1, nStep, pBlock->abEdgeLayer[3] == pBlock->byLayer);
-        pVertexBuffer->Unlock();
+        gfx::UnlockBuffer(pVertexBuffer);
     }
 
     PrepareVisibleBlocks();
@@ -6442,14 +6560,14 @@ void SWorld::CollectVisibleWorldBlocks(float fX, float fY, float fZ)
 namespace
 {
     // A DDJ texture of the map pack by its formatted path (NULL when it cannot be loaded).
-    IDirect3DTexture9* LoadMapPackTexture(IFileManager* pMapFM, LString& strPath, const char* pszPath)
+    GfxTexture* LoadMapPackTexture(IFileManager* pMapFM, LString& strPath, const char* pszPath)
     {
         strPath.assign(pszPath, strlen(pszPath));
         return LoadJmxDdjTextureFromFileSystem(g_pd3dDevice, pMapFM, strPath, TRUE);
     }
 
     template <int N>
-    void ReleaseTextures(IDirect3DTexture9* (&apTexture)[N])
+    void ReleaseTextures(GfxTexture* (&apTexture)[N])
     {
         for ( int i = 0; i < N; ++i )
             ReleaseAndClear(apTexture[i]);

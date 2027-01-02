@@ -7,6 +7,7 @@
 // then copied into the slot's 32x32 texture (made by SetOption 2). RenderObjectShadowDecals (slot 24,
 // 0xA182F0) projects the slots' textures onto the terrain (RenderShadowSlotDecal 0x9F35F0).
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>
 #include <d3dx9math.h>  // D3DXVECTOR3 / D3DXMATRIX
@@ -26,6 +27,6 @@ struct SShadowSlot
     D3DXMATRIX          matView;        // +0x10 the light looking at the object's centre
     D3DXMATRIX          matViewProj;    // +0x50 matView * the orthographic h x h projection (1 .. 10000)
     CFrustum*           pFrustum;       // +0x90 from the resource manager (OnDeviceCreated / OnDeviceDeleted)
-    IDirect3DTexture9*  pTexture;       // +0x94 the 32x32 shadow texture (SetOption 2)
+    GfxTexture*  pTexture;       // +0x94 the 32x32 shadow texture (SetOption 2)
     DWORD               dwObjectId;     // +0x98 the object the slot holds this frame
 };

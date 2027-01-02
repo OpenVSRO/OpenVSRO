@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
 #include "CIFWnd.h"
@@ -73,7 +74,7 @@ public:
     BYTE                m_bCompleted;       // +0x37C (ctor 0)
     BYTE                m_pad37D[3];        // +0x37D
     int                 m_nEffectFrame;     // +0x380 counts down from EFFECT_FRAMES (0: not drawn)
-    IDirect3DTexture9*  m_pEffectTexture;   // +0x384 e060607_worldcup_effect.ddj
+    GfxTexture*  m_pEffectTexture;   // +0x384 e060607_worldcup_effect.ddj
 
 private:
     CIFEvent2006WorldCup(const CIFEvent2006WorldCup&);            // not defined

@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFWnd.h"
 #include "CIFQuestInfo.h"                      // g_CIFQuestInfoRuntimeClass (0x00EEB848)
 #include "CIFWndResizer.h"                    // the resizer child, g_CIFWndResizerRuntimeClass
@@ -551,7 +552,7 @@ unsigned char CIFWnd::GetAlpha()
 void CIFWnd::DrawPrimaryTexture()
 {
     g_RStateMgr.SetFVF(IFDraw::IF_FVF);
-    g_RStateMgr.SetTexture(0, static_cast<IDirect3DBaseTexture9*>(m_currentPrimaryTexture));
+    g_RStateMgr.SetTexture(0, static_cast<GfxBaseTexture*>(m_currentPrimaryTexture));
     DrawQuadFan(&m_aVertices[0]);
 }
 
@@ -658,7 +659,7 @@ void CIFWnd::SetClippedViewport(const RECT* pRect)
     viewport.Height = (pRect->top < 0 ? pRect->top : 0) + pRect->bottom;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
-    g_RStateMgr.m_pDevice->SetViewport(&viewport);
+    g_RStateMgr.SetViewport(&viewport);
 }
 
 // 0x653220
@@ -671,7 +672,7 @@ void CIFWnd::RestoreFullViewport()
     viewport.Height = g_nBackBufferHeight;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
-    g_RStateMgr.m_pDevice->SetViewport(&viewport);
+    g_RStateMgr.SetViewport(&viewport);
 }
 
 // 0x652B00

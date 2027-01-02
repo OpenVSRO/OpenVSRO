@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CScreenDistortion.h"
 #include <stdlib.h>              // free (operator new maps to malloc in this CRT)
 #include <math.h>               // sqrtf
@@ -192,13 +193,13 @@ bool CScreenDistortion::RenderEffect(int dt, SDistortionEffect* pFx, const float
     g_RStateMgr.FlushRenderStates();
     g_RStateMgr.m_nPrimitiveCount += m_nFaceCount;
     ++g_RStateMgr.m_nDrawCallCount;
-    g_RStateMgr.m_pDevice->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, n * n, m_nFaceCount,
+    g_RStateMgr.DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, n * n, m_nFaceCount,
                                      m_pIndices, D3DFMT_INDEX16, m_pVs, sizeof(SDistortionVertex));
     return bExpired;
 }
 
 // ---- RenderDistortions (slot 1) ------------------------------------------------------------------
-void CScreenDistortion::RenderDistortions(int dt, IDirect3DTexture9* pSceneTex)
+void CScreenDistortion::RenderDistortions(int dt, GfxTexture* pSceneTex)
 {
     if (m_listEffects.empty())
         return;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3d9.h>            // IDirect3DDevice9, IDirect3DTexture9
@@ -29,8 +30,8 @@ public:
     ~CTextureLoadingManager();
 
     // 0xB87680 / 0xB87690: the render device (interlocked, not AddRef'd).
-    void              SetDevice(IDirect3DDevice9* pDev);
-    IDirect3DDevice9* GetDevice();
+    void              SetDevice(GfxDevice* pDev);
+    GfxDevice* GetDevice();
 
     // 0xB876B0 / 0xB87700: per-type resource file managers (index asserted 0..4).
     void          SetFileManagerByIndex(UINT nFMType, IFileManager* pFM);
@@ -56,16 +57,16 @@ private:
     // 0xB8AE70: copy a registered runtime's load request out (TRUE if still loading).
     BOOL  CopyRegisteredLoadRequest(CTextureRuntime* pRT, STextureLoadRequest* pOut);
     // 0xB88420: open the archive file and build the device texture for one request.
-    IDirect3DTexture9* OpenAndCreateRuntimeTexture(IDirect3DDevice9* pDev, STextureLoadRequest* pReq);
+    GfxTexture* OpenAndCreateRuntimeTexture(GfxDevice* pDev, STextureLoadRequest* pReq);
     // 0xB87F20: build a texture from an open DDJ stream (worker-thread version, uses the manager
     // scratch buffer).
-    IDirect3DTexture9* CreateTextureFromDDJStream(IDirect3DDevice9* pDev, IFileManager* pFM, HANDLE hFile, BOOL bFlag);
+    GfxTexture* CreateTextureFromDDJStream(GfxDevice* pDev, IFileManager* pFM, HANDLE hFile, BOOL bFlag);
     // 0xB8BB40: spin up the worker thread (event + CS + CreateThread).
     void  StartTextureLoadingWorker();
 
 public:
-    IDirect3DDevice9*                                  m_pDevice;                             // +0x00
-    std::map<CTextureRuntime*, IDirect3DTexture9*>   m_mapWork;                             // +0x04
+    GfxDevice*                                  m_pDevice;                             // +0x00
+    std::map<CTextureRuntime*, GfxTexture*>   m_mapWork;                             // +0x04
     std::set<CTextureRuntime*>                       m_setRegistry;                         // +0x10
     CRITICAL_SECTION                                   m_csWork;                              // +0x1C
     CRITICAL_SECTION                                   m_csRegistry;                          // +0x34

@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "EFGlobal.h"
 
 #include <string.h>                 // memset
@@ -18,7 +19,7 @@
 SEFResourceCaches g_EFResourceCaches;   // 0x01119ED0
 
 // The file names of the cached values (the reverse of the caches), for the save of the effect files.
-LMap<IDirect3DTexture9*, LString>::Type g_EFTextureNames;      // 0x01119FA8
+LMap<GfxTexture*, LString>::Type g_EFTextureNames;      // 0x01119FA8
 LMap<CEFMesh*, LString>::Type           g_EFMeshNames;         // 0x01119FB4
 LMap<CPrimAnimation*, LString>::Type    g_EFAnimationNames;    // 0x01119FC0
 
@@ -52,7 +53,7 @@ SEFResourceCaches::SEFResourceCaches()
 }
 
 // 0xCB0E90
-BOOL SEFResourceCaches::LoadTexture(void* /*pOwner*/, const LString& name, IDirect3DTexture9** ppTexture)
+BOOL SEFResourceCaches::LoadTexture(void* /*pOwner*/, const LString& name, GfxTexture** ppTexture)
 {
     *ppTexture = LoadJmxDdjTextureFromFileSystem(g_RStateMgr.m_pDevice, g_pEFFileManager, name, FALSE);
     return TRUE;
@@ -115,7 +116,7 @@ BOOL SEFResourceCaches::LoadAnimation(void* /*pOwner*/, const LString& name, CPr
 }
 
 // 0xCAFCD0
-void SEFResourceCaches::ReleaseTexture(void* /*pOwner*/, IDirect3DTexture9* pTexture)
+void SEFResourceCaches::ReleaseTexture(void* /*pOwner*/, GfxTexture* pTexture)
 {
     if (pTexture)
         pTexture->Release();
@@ -172,7 +173,7 @@ namespace
 }
 
 // 0xCB8770
-IDirect3DTexture9* AcquireEFTextureByName(const LString& name)
+GfxTexture* AcquireEFTextureByName(const LString& name)
 {
     return AcquireByName(g_EFResourceCaches.m_textures, g_EFTextureNames, name);
 }
@@ -190,7 +191,7 @@ CPrimAnimation* AcquireEFAnimationByName(const LString& name)
 }
 
 // 0xCB7180
-void ReleaseEFTexture(IDirect3DTexture9* pTexture)
+void ReleaseEFTexture(GfxTexture* pTexture)
 {
     ReleaseValue(g_EFResourceCaches.m_textures, g_EFTextureNames, pTexture);
 }
@@ -208,7 +209,7 @@ void ReleaseEFAnimation(CPrimAnimation* pAnimation)
 }
 
 // 0xCB39E0
-void GetEFTextureName(IDirect3DTexture9* pTexture, LString& name)
+void GetEFTextureName(GfxTexture* pTexture, LString& name)
 {
     GetName(g_EFTextureNames, pTexture, name);
 }

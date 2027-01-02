@@ -1,4 +1,5 @@
 #include "CGFontTexture.h"
+#include "client/renderer/GfxBuffer.h"
 #include "CGFontCharManager.h"     // g_GFontCharManager, SGFontChar, g_aGFontQuad_EEDDA8
 #include "CNGFontCharManager.h"   // SNGFont, STexDescEG, SNGFontVertex
 #include "CRStateMgr.h"           // g_RStateMgr (0x01112428): the render-state cache and the device
@@ -585,8 +586,8 @@ void CGFontTexture::DrawTextAt(int x, int y, BYTE byAlpha)
         if ( g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, g_aGFontQuad_EEDDA8,
                                                        sizeof(g_aGFontQuad_EEDDA8), &nBaseVertex) )
         {
-            IDirect3DVertexBuffer9* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-            g_RStateMgr.m_pDevice->SetStreamSource(0, pBuffer, 0, sizeof(SNGFontVertex));
+            GfxVertexBuffer* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+            g_RStateMgr.SetStreamSource(0, pBuffer, 0, sizeof(SNGFontVertex));
             g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, nBaseVertex, 2);
         }
     }

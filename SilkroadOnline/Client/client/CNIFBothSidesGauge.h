@@ -6,7 +6,7 @@
 #include "SIFVertex.h"
 #include "CNIFGauge.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 struct SGWndRuntimeClass;
 
 // CNIFBothSidesGauge (RTTI .?AVCNIFBothSidesGauge@@, sriflib): a two-sided ratio bar (the HP / MP
@@ -75,7 +75,7 @@ public:
     enum { BAR_VERTICES = 5 };
 
 public:
-    IDirect3DTexture9*  m_pRightTexture;            // +0x3A0 the second texture (OnCreate NULL)
+    GfxTexture*  m_pRightTexture;            // +0x3A0 the second texture (OnCreate NULL)
     LString             m_strRightTextureName;      // +0x3A4 its media-texture name; empty: not cached
     SIFVertex           m_aBarVertices[BAR_VERTICES]; // +0x3C0 the bar quad (top-left, top-right,
                                                     //        bottom-right, bottom-left; 4 = a copy of 3)

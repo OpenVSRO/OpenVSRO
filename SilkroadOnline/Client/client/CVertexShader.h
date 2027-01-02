@@ -5,6 +5,7 @@
 // abstract CShader (vptr-only, sizeof 4); adds the two D3D pointers for a total extent of 0x0C. Source
 // file (from asserts): objengine\VertexShader.cpp. One class per file.
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>              // offsetof
 #include <d3d9.h>               // IDirect3DVertexShader9, IDirect3DVertexDeclaration9, D3DVERTEXELEMENT9
@@ -31,8 +32,12 @@ public:
     // Releases any current objects, creates the vertex declaration from decl, assembles the source into
     // a shader blob (D3DXAssembleShader), and creates the vertex shader from that blob.
     void Create(const LString& shaderSource, const D3DVERTEXELEMENT9* pDecl);
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    // The dx11 build has its own HLSL permutations of the two source files (CD3D11VertexShader).
+    void Create(int nTechnique, int nLight, int nTexCoord, int nFog, const D3DVERTEXELEMENT9* pDecl);
+#endif
 
 public:
-    IDirect3DVertexShader9*      m_pVertexShader;       // +0x04
-    IDirect3DVertexDeclaration9* m_pVertexDeclaration;  // +0x08
+    GfxVertexShader*      m_pVertexShader;       // +0x04
+    GfxVertexDeclaration* m_pVertexDeclaration;  // +0x08
 };

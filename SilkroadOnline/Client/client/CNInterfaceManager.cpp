@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CNInterfaceManager.h"
+#include "client/renderer/GfxTexture.h"
 #include "CRuntimeClassRegistry.h"               // g_RuntimeClassRegistry.FindClass (0xB9B6A0)
 #include "CTextStringManager.h"                 // g_TextStringManager (0x00EEDE90): the UI text table
 #include "SNInterfaceRecord.h"
@@ -371,11 +373,11 @@ SNInterfaceRecord* CNInterfaceManager::CreateInterfaceWindow(CGWnd* pParent, int
         m_listSelected.push_back(pWnd);
 
         LString strTexture(pRec->strTexture.c_str());
-        IDirect3DTexture9* pTexture = AcquireCachedTextureByName(strTexture);
+        GfxTexture* pTexture = AcquireCachedTextureByName(strTexture);
         if ( pTexture )
         {
             D3DSURFACE_DESC desc;
-            pTexture->GetLevelDesc(0, &desc);
+            gfx::GetTextureDesc(pTexture, &desc);
             pRec->nTextureWidth = desc.Width;
             pRec->nTextureHeight = desc.Height;
         }

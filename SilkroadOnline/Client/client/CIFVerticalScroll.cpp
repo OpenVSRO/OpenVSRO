@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFVerticalScroll.h"
 #include "CIFButton.h"
 #include "CControler.h"                         // g_pControler: the cursor position
@@ -118,7 +119,7 @@ void CIFVerticalScroll::DrawPrimaryTexture()
     if ( !m_bDrawTrack )
         return;
     g_RStateMgr.SetFVF(IFDraw::IF_FVF);
-    g_RStateMgr.SetTexture(0, static_cast<IDirect3DBaseTexture9*>(m_currentPrimaryTexture));
+    g_RStateMgr.SetTexture(0, static_cast<GfxBaseTexture*>(m_currentPrimaryTexture));
     ApplyTextureFactor(0);
     m_aVertices[2].y += TRACK_SHIFT;
     m_aVertices[3].y += TRACK_SHIFT;

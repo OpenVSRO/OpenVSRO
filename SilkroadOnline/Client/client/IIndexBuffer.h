@@ -1,14 +1,15 @@
 #pragma once
 
 #include <windows.h>
+#include "client/renderer/GfxBuffer.h"
 #include <stddef.h>
 #include <string.h>               // memcpy
-#include <d3d9.h>                 // IDirect3DIndexBuffer9
+#include <d3d9.h>                 // GfxIndexBuffer
 #include "BSLib/BSDebug.h"        // BSAssertDialog
 
 // IIndexBuffer<T> (RTTI .?AU?$IIndexBuffer@G@@ for T=unsigned short; struct; vftable 0xE0B1E0). The
 // index-buffer interface, no base. Unlike the vertex side (where the D3D pointer is a derived member),
-// the index base OWNS the IDirect3DIndexBuffer9 pointer. Seven vtable slots: 0 GetIndexCapacity and
+// the index base OWNS the GfxIndexBuffer pointer. Seven vtable slots: 0 GetIndexCapacity and
 // 1 IsLocked are implemented in the base, 2 is the virtual destructor, 3 Release is a nullsub the
 // concrete CIBStatic overrides, and 4..6 (Create/Lock/Unlock) are pure. sizeof for T=WORD is 0x14.
 // Header-only template: the binary only instantiates T=unsigned short. Source objengine/IndexBuffer.h.
@@ -41,7 +42,7 @@ struct IIndexBuffer
     BOOL SetData(const void* pSrc, size_t nBytes, DWORD* pOutStartIndex);
 
 public:
-    IDirect3DIndexBuffer9* m_pIB;        // +0x04  the D3D index buffer (a BASE member on the index side)
+    GfxIndexBuffer* m_pIB;        // +0x04  the D3D index buffer (a BASE member on the index side)
     UINT                   m_nCapacity;  // +0x08  index capacity
     UINT                   m_nUsed;      // +0x0C  running used index count
     BOOL                   m_bLocked;    // +0x10  locked flag

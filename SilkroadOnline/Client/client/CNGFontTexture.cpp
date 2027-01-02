@@ -1,4 +1,5 @@
 #include "CNGFontTexture.h"
+#include "client/renderer/GfxBuffer.h"
 #include "CNGFontCharManager.h"   // g_NGFontCharManager (0x0115E170): the glyph cache, SNGFont, SNGFontChar
 #include "CRStateMgr.h"           // g_RStateMgr (0x01112428): the render-state cache and the device
 #include "ISNGDynVB.h"            // the dynamic vertex-buffer ring g_pFontDynVB_EECD74
@@ -525,8 +526,8 @@ void CNGFontTexture::DrawTextAt(int x, int y, BYTE byAlpha)
         if ( g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, aQuad, 4 * sizeof(SNGFontVertex),
                                                        &nBaseVertex) )
         {
-            IDirect3DVertexBuffer9* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-            g_RStateMgr.m_pDevice->SetStreamSource(0, pBuffer, 0, sizeof(SNGFontVertex));
+            GfxVertexBuffer* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+            g_RStateMgr.SetStreamSource(0, pBuffer, 0, sizeof(SNGFontVertex));
             g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, nBaseVertex, 2);
         }
     }

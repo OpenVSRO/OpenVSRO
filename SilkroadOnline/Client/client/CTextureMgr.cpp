@@ -1,4 +1,5 @@
 #include "CTextureMgr.h"
+#include "client/renderer/GfxTexture.h"
 #include "BSLib/BSDebug.h"   // BSAssertDialog (0x49E490)
 
 // 0x011131A0 (static initialiser 0xD79120, destroyed at exit 0xD7E600).
@@ -134,8 +135,8 @@ STexData* CTextureMgr::FindOrCreatePage(DWORD dwWidth, int nHeight)
         g_texDataPool.Delete(pTexData);
         return NULL;
     }
-    const HRESULT hr = m_pD3DDevice->CreateTexture(pTexData->nWidth, pTexData->nHeight, 1, 0, D3DFMT_A1R5G5B5,
-                                                   D3DPOOL_MANAGED, &pTexData->pTexture, NULL);
+    const HRESULT hr = gfx::CreateTexture(m_pD3DDevice, pTexData->nWidth, pTexData->nHeight, 1, D3DFMT_A1R5G5B5,
+                                                   D3DPOOL_MANAGED, &pTexData->pTexture);
     if ( FAILED(hr) )
     {
         if ( !BSAssertDialog(379, kCTextureMgrSourceFile, "%d x %d [%d]", pTexData->nWidth, pTexData->nHeight, hr) )

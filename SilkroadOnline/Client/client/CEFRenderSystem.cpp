@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CEFRenderSystem.h"
+#include "client/renderer/GfxBuffer.h"
 
 #include <string.h>              // memcpy
 #include "BSLib/PoolStl.h"       // LVector<T>::Type (the CPU staging buffers)
@@ -35,7 +37,7 @@ CEFRenderSystem::~CEFRenderSystem()
 }
 
 // ---- trivial setters -----------------------------------------------------------------------------
-void CEFRenderSystem::SetTexture(IDirect3DBaseTexture9* pTexture)
+void CEFRenderSystem::SetTexture(GfxBaseTexture* pTexture)
 {
     m_pTexture = pTexture;
 }
@@ -59,9 +61,9 @@ void CEFRenderSystem::BeginRender()
 
     g_RStateMgr.SetFVF(EF_FVF);
 
-    IDirect3DVertexBuffer9* pVB = g_DynamicVB.GetVertexBuffer();
-    g_RStateMgr.m_pDevice->SetStreamSource(0, pVB, 0, sizeof(SEFVertex));
-    g_RStateMgr.m_pDevice->SetIndices(g_EFDynamicIB.m_pIB);
+    GfxVertexBuffer* pVB = g_DynamicVB.GetVertexBuffer();
+    g_RStateMgr.SetStreamSource(0, pVB, 0, sizeof(SEFVertex));
+    g_RStateMgr.SetIndices(g_EFDynamicIB.m_pIB);
 }
 
 // ---- ApplyRenderStates (0xCAF900) ----------------------------------------------------------------

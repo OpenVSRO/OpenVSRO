@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3d9.h>
@@ -69,7 +70,7 @@ public:
     virtual void ResetQueue();                                                            // slot 6  0xC41100
     virtual void InvalidateDeviceObjects();                                               // slot 7  0xC41010
     virtual BOOL RestoreDeviceObjects();                                                  // slot 8  0xC41A40
-    virtual IDirect3DTexture9* GetEnvironmentTexture(int nIndex);                         // slot 9  0xC41090
+    virtual GfxTexture* GetEnvironmentTexture(int nIndex);                         // slot 9  0xC41090
     virtual void QueueRenderItem(ICompoundObj* pModel, const D3DXMATRIX* pWorldMatrix);   // slot 10 0xC43040
     virtual void ApplyTextureTransform(int nStage);                                       // slot 11 0xC413C0
     virtual D3DXMATRIX* GetMatrixE4();                                                    // slot 12 0xBF76D0

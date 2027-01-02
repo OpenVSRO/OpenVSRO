@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>                   // IDirect3DDevice9, IDirect3DTexture9
 #include "BSLib/PoolStl.h"          // LString
@@ -22,17 +23,18 @@ inline int   GetScratchBufferSize() { return g_nDDJScratchBufferSize; }
 
 // 0xB8BCF0 (index CreateDirect3DTexture): pDevice->CreateTexture(nWidth, nHeight, nLevels, 0, format,
 // pool); NULL on failure.
-IDirect3DTexture9* CreateDirect3DTexture(IDirect3DDevice9* pDevice, UINT nWidth, UINT nHeight, UINT nLevels,
+GfxTexture* CreateDirect3DTexture(GfxDevice* pDevice, UINT nWidth, UINT nHeight, UINT nLevels,
                                          D3DFORMAT format, D3DPOOL pool);
 // 0xB8C310 (index LoadTextureFromStream): the texture of the DDJ record (SDDJRecord) at hFile's
 // position, read into the texture scratch buffer: bFlag creates a plain texture with D3DX's defaults,
 // otherwise the image's size, mip levels and format in the managed pool; volume and cube images give
-// those textures. NULL on failure (a message box when D3DX cannot read the image).
-IDirect3DTexture9* CreateTextureFromDDJStream(IDirect3DDevice9* pDevice, IFileManager* pFM, HANDLE hFile,
+// those textures. NULL on failure (on dx9, a message box when D3DX cannot read the image; on dx11
+// the DDS is validated by CD3D11Texture).
+GfxTexture* CreateTextureFromDDJStream(GfxDevice* pDevice, IFileManager* pFM, HANDLE hFile,
                                               BOOL bFlag);
 // 0xB8C740 (index LoadJmxDdjTextureFromFileSystem; CGame's media / particle texture callbacks,
 // CTextureRuntime::LoadSync): open strPath of pFM, check the "JMXV" magic of the 12-byte header and
 // build the texture from the rest. NULL when the file cannot be opened, is not a JMXV file or cannot
 // be loaded.
-IDirect3DTexture9* LoadJmxDdjTextureFromFileSystem(IDirect3DDevice9* pDevice, IFileManager* pFM,
+GfxTexture* LoadJmxDdjTextureFromFileSystem(GfxDevice* pDevice, IFileManager* pFM,
                                                    const LString& strPath, BOOL bFlag);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>          // MSG
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
@@ -81,7 +82,7 @@ protected:
     void ReleaseTextures();
 
 public:
-    IDirect3DTexture9* m_apPartTex[PART_COUNT];      // +0x36C left cap, middle piece, right cap
+    GfxTexture* m_apPartTex[PART_COUNT];      // +0x36C left cap, middle piece, right cap
     LString            m_astrPartName[PART_COUNT];   // +0x378 their texture-cache names
     SIFVertex          m_aPartQuad[PART_COUNT][4];   // +0x3CC their quads (triangle fans)
     SIZE               m_aPartSize[PART_COUNT];      // +0x4EC their picture sizes (level 0)

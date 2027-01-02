@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CTextureCache.h"
 #include "CGame.h"   // the owner's member-function pointers are called here; g_Game
 #include <utility>   // std::make_pair
@@ -29,12 +30,12 @@ void CTextureCache::DrainParked()
 }
 
 // 0x500670
-IDirect3DTexture9* CTextureCache::Acquire(const LString& strName)
+GfxTexture* CTextureCache::Acquire(const LString& strName)
 {
     LMap<LString, STextureCacheEntry>::Type::iterator it = m_map.find(strName);
     if ( it == m_map.end() )
     {
-        IDirect3DTexture9* pTexture = NULL;
+        GfxTexture* pTexture = NULL;
         if ( !(m_pOwner->*m_pfnLoad)(strName, &pTexture) )
             return NULL;
         STextureCacheEntry entry;
@@ -98,7 +99,7 @@ int CTextureCache::ReleaseNow(const LString& strName)
 }
 
 // 0x5008F0
-IDirect3DTexture9* AcquireCachedTextureByName(const LString& strName)
+GfxTexture* AcquireCachedTextureByName(const LString& strName)
 {
     return g_Game.m_mediaTextures.Acquire(strName);
 }
@@ -122,7 +123,7 @@ int ReleaseParticleTextureNow(const LString& strName)
 }
 
 // 0x500900
-IDirect3DTexture9* AcquireParticleTexture(const LString& strName)
+GfxTexture* AcquireParticleTexture(const LString& strName)
 {
     return g_Game.m_particleTextures.Acquire(strName);
 }

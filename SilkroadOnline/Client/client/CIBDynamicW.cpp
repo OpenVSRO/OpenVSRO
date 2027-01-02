@@ -1,4 +1,5 @@
 #include "CIBDynamicW.h"
+#include "client/renderer/GfxBuffer.h"
 
 // 0xC1C880
 CIBDynamicW::CIBDynamicW()
@@ -17,7 +18,7 @@ CIBDynamicW::~CIBDynamicW()
 }
 
 // slot 0 (0xC1C460)
-IDirect3DIndexBuffer9* CIBDynamicW::GetIndexBuffer()
+GfxIndexBuffer* CIBDynamicW::GetIndexBuffer()
 {
     return m_ib.m_pIB;
 }

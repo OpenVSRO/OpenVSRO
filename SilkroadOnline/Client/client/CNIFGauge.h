@@ -5,7 +5,7 @@
 #include "BSLib/PoolStl.h"    // LString
 #include "CNIFStatic.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 
 // CNIFGauge (RTTI .?AVCNIFGauge@@, sriflib): the NIF twin of CIFGauge, a horizontal fill bar.
 // A CNIFStatic whose fill (m_fCurrent, 0..1) eases toward m_fTarget each update; the draw shows the
@@ -66,7 +66,7 @@ public:
     DWORD               m_dwReserved378;    // +0x378 0
     char                m_bShowBase;        // +0x37C SetDisplayMode (0)
     BYTE                abReserved37D[3];
-    IDirect3DTexture9*  m_pTexture;         // +0x380 background texture (NULL)
+    GfxTexture*  m_pTexture;         // +0x380 background texture (NULL)
     LString             m_strTextureName;   // +0x384 its media-texture name; empty: not cached
 
 private:

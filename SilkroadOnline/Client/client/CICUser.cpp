@@ -1,4 +1,5 @@
 #include "CICUser.h"
+#include "client/renderer/GfxBuffer.h"
 #include "CCObjCharacter.h"               // the character model (m_pAnimation)
 #include "AnimationSetNames.h"            // g_aAnimationSetNames (0x00EC6280)
 #include "ScreenPrimitives.h"                  // DrawScreenFilledRect (0x842230)
@@ -181,8 +182,8 @@ namespace
         int nBaseVertex;
         if (!g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, pQuad, kQuadBytes, &nBaseVertex))
             return;
-        IDirect3DVertexBuffer9* pVB = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-        g_RStateMgr.m_pDevice->SetStreamSource(0, pVB, 0, sizeof(SNGFontVertex));
+        GfxVertexBuffer* pVB = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+        g_RStateMgr.SetStreamSource(0, pVB, 0, sizeof(SNGFontVertex));
         g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, nBaseVertex, 2);
     }
 

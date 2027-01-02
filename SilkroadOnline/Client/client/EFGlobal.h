@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>                   // IDirect3DTexture9
 #include <d3dx9math.h>              // D3DXMATRIX
@@ -25,19 +26,19 @@ extern SEFResourceCaches g_EFResourceCaches;
 // 0xCB8770 / 0xCB87C0 / 0xCB8810: the cached resource of that file name with one more reference (NULL
 // for an empty name, or when it cannot be loaded); the name is remembered for the value
 // (GetEF*Name).
-IDirect3DTexture9* AcquireEFTextureByName(const LString& name);
+GfxTexture* AcquireEFTextureByName(const LString& name);
 CEFMesh*           AcquireEFMeshByName(const LString& name);
 CPrimAnimation*    AcquireEFAnimationByName(const LString& name);
 
 // 0xCB7180 / 0xCB7210 / 0xCB72A0: one reference of a value acquired above less (nothing for NULL or a
 // value of no cache); a value left without references is retired in its cache.
-void ReleaseEFTexture(IDirect3DTexture9* pTexture);
+void ReleaseEFTexture(GfxTexture* pTexture);
 void ReleaseEFMesh(CEFMesh* pMesh);
 void ReleaseEFAnimation(CPrimAnimation* pAnimation);
 
 // 0xCB39E0 / 0xCB3A50 / 0xCB3AC0: the file name of an acquired value into name (untouched for NULL or
 // an unknown value).
-void GetEFTextureName(IDirect3DTexture9* pTexture, LString& name);
+void GetEFTextureName(GfxTexture* pTexture, LString& name);
 void GetEFMeshName(CEFMesh* pMesh, LString& name);
 void GetEFAnimationName(CPrimAnimation* pAnimation, LString& name);
 

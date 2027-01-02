@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CRTModBumpEnv.h"
 #include "CPrimTexture.h"
 #include "SBumpTexture.h"
@@ -86,7 +87,7 @@ int CRTModBumpEnv::Reserved04(int id, INT_PTR param2, int* /*pStateFlags*/)
 
     BumpBindingObj* pBinding = reinterpret_cast<BumpBindingObj*>(&pTexture->m_runtime);
     INT_PTR bumpStage = pBinding->vtbl->ResolveBumpStage(pBinding, param2);
-    g_RStateMgr.SetTexture(m_stage0, reinterpret_cast<IDirect3DBaseTexture9*>(bumpStage));
+    g_RStateMgr.SetTexture(m_stage0, reinterpret_cast<GfxBaseTexture*>(bumpStage));
     g_RStateMgr.SetTextureStageState(m_stage0, D3DTSS_TEXCOORDINDEX, 0);
     if (g_GlobalObj.GetBumpMapFormat() == D3DFMT_V8U8)   // 0xBC10F0
         g_RStateMgr.SetTextureStageState(m_stage0, D3DTSS_COLOROP, 22);

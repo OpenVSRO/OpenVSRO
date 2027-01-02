@@ -5,7 +5,7 @@
 #include "CIFStatic.h"
 #include "BSLib/PoolStl.h"    // LString
 
-struct IDirect3DBaseTexture9;
+#include "client/renderer/GfxTypes.h"
 
 struct SGWndRuntimeClass;
 
@@ -46,7 +46,7 @@ public:
     static void DestroyObject(CIFStaticWithPictureClip* pObject);
 
 public:
-    IDirect3DBaseTexture9*  m_pClipTexture;     // +0x380 the stage-1 (alpha) texture (not set by the ctor)
+    GfxBaseTexture*  m_pClipTexture;     // +0x380 the stage-1 (alpha) texture (not set by the ctor)
     DWORD                   m_dwReserved384;    // +0x384 not used by the class
     LString                 m_strClipTexture;   // +0x388 (ctor empty; not read by the class)
 

@@ -79,6 +79,13 @@ OPTIONS = {
     # default; CLIENT_UI_LANGUAGE= (empty) keeps the language of the client settings, like the
     # original. Only the text column changes, not the runtime / protocol language.
     'CLIENT_UI_LANGUAGE': '4',
+    # Renderer backend to build. DX9 remains the default; dx11 builds the D3D11 backend
+    # (define OPENVSRO_CLIENT_RENDERER_DX11) while the game-facing draw calls are migrated.
+    'CLIENT_RENDERER': 'dx9',
+    # Not in the original (Phase C): loose files under each pack's root directory override the
+    # packed copies (CFileManagerOverride, bounded payload cache). Off by default;
+    # CLIENT_LOOSE_OVERRIDE=1 enables it.
+    'CLIENT_LOOSE_OVERRIDE': None,
     # Not in the original: the type.txt language (CGame::LoadStartupOptions) when type.txt names
     # none the client knows (the stock vSRO "Vietnam"), 4 = English by default: its word wrap and
     # login flags instead of the zero-initialised Korean ones. A known name still wins.
@@ -756,6 +763,13 @@ def describe(b, o):
     # interface version from _WIN32_WINNT).
     CL_DEFS = ['/wd4503', '/DSRO_CLIENT', '/DDIRECTSOUND_VERSION=0x0900',
                '/Itoolchain\\d3dx\\Include']
+    renderer = (o.CLIENT_RENDERER or 'dx9').lower()
+    if renderer not in ('dx9', 'dx11'):
+        raise ValueError('CLIENT_RENDERER must be dx9 or dx11')
+    if renderer == 'dx11':
+        CL_DEFS.append('/DOPENVSRO_CLIENT_RENDERER_DX11')
+    if o.CLIENT_LOOSE_OVERRIDE is not None:
+        CL_DEFS.append('/DOPENVSRO_CLIENT_LOOSE_OVERRIDE')
     if o.CLIENT_UI_LANGUAGE:
         CL_DEFS.append('/DCLIENT_UI_LANGUAGE_OVERRIDE=' + o.CLIENT_UI_LANGUAGE)
     if o.CLIENT_DEFAULT_LANGUAGE:
@@ -779,7 +793,19 @@ def describe(b, o):
                                  'ThirdParty\\libvorbis-1.2.0\\lib'})
     jpeg = b.compiler(CFLAGS + CL_JPEG_INC + ['/wd4244', '/wd4267', '/wd4996'], CL_OBJ,
                       {'ThirdParty\\jpeg-6b': 'ThirdParty\\jpeg-6b'})
-    CL_OBJS = cc(CLIENT) + ogg(CL_OGG) + vorbis(CL_VORBIS) + jpeg(CL_JPEG)
+    CL_RENDERER = (['SilkroadOnline\\Client\\client\\renderer\\CD3D11Backend.cpp',
+                    'SilkroadOnline\\Client\\client\\renderer\\CD3D11Texture.cpp',
+                    'SilkroadOnline\\Client\\client\\renderer\\CD3D11StateMgr.cpp',
+                    'SilkroadOnline\\Client\\client\\renderer\\CD3D11Buffer.cpp',
+                    'SilkroadOnline\\Client\\client\\renderer\\CD3D11Surface.cpp',
+                    'SilkroadOnline\\Client\\client\\renderer\\CD3D11VertexShader.cpp',
+                    'SilkroadOnline\\Client\\client\\renderer\\GfxDevice.cpp']
+                   if renderer == 'dx11' else [])
+    if renderer == 'dx11':
+        CL_RENDERER += ['SilkroadOnline\\Client\\client\\DDJPayloadCache.cpp']
+    if o.CLIENT_LOOSE_OVERRIDE is not None:
+        CL_RENDERER += ['SilkroadOnline\\Client\\client\\CFileManagerOverride.cpp']
+    CL_OBJS = cc(CLIENT) + cc(CL_RENDERER) + ogg(CL_OGG) + vorbis(CL_VORBIS) + jpeg(CL_JPEG)
     b.lib(LIBDIR + '\\sro_client.lib', CL_OBJS)
     b.alias('client_lib', LIBDIR + '\\sro_client.lib')
 
@@ -795,6 +821,8 @@ def describe(b, o):
         cl_res = 'SilkroadOnline\\Client\\client\\res\\sro_client.res'
     CL_DXLIBS = ['d3d9.lib', 'toolchain\\d3dx\\Lib\\x64\\d3dx9.lib', 'dsound.lib', 'dxguid.lib',
                  'ddraw.lib']
+    if renderer == 'dx11':
+        CL_DXLIBS += ['d3d11.lib', 'dxgi.lib', 'd3dcompiler.lib']
     CL_SYSLIBS = ['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'shell32.lib',
                   'ole32.lib', 'oleaut32.lib', 'winmm.lib', 'ws2_32.lib', 'wininet.lib',
                   'imm32.lib', 'version.lib', 'comctl32.lib', 'shlwapi.lib', 'iphlpapi.lib']

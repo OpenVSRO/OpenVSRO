@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3dx9math.h>       // D3DXMATRIX, D3DXVECTOR3
@@ -109,7 +110,7 @@ public:
     D3DXVECTOR3                 m_vDisplacement;        // +0x1BC added to m_vPosition every frame
     D3DXVECTOR3                 m_vScale;               // +0x1C8
     SEFRenderData::SResource*   m_pRenderResource;      // +0x1D4 shape / textures of the stored object
-    IDirect3DTexture9*          m_pTexture;             // +0x1D8 the resource's first texture
+    GfxTexture*          m_pTexture;             // +0x1D8 the resource's first texture
     D3DXMATRIX                  m_matWorld;             // +0x1DC the drawing transform (CEFEffect::Render)
     DWORD                       m_adwUnused21C[3];      // +0x21C never accessed
     DWORD                       m_dwDiffuse;            // +0x228 vertex colour

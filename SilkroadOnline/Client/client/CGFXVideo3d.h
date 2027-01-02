@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>          // offsetof
 #include <d3d9.h>
@@ -78,7 +79,7 @@ public:
     // vslot 28: 0x00BAD7B0 -- the colour of the next frame's target clear.
     virtual void    SetClearColor(D3DCOLOR dwColor);
     // vslot 29: 0x00BAD7D0
-    virtual IDirect3DDevice9* GetDevice();
+    virtual GfxDevice* GetDevice();
     // vslots 30 / 31: 0x00BAD7E0 / 0x00BAD7F0 -- the InitializeDisplay parameter (SetUserParam returns 1).
     virtual DWORD   GetUserParam();
     virtual bool    SetUserParam(DWORD dwUserParam);

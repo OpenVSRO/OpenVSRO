@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CNIFSliderCtrl.h"
+#include "client/renderer/GfxTexture.h"
 #include "CNIFButton.h"
 #include "CControler.h"                         // g_pControler: the cursor position
 #include "SGWndRuntimeClass.h"
@@ -49,7 +51,7 @@ namespace
     // FALSE when neither the picture nor the default loads (*pnWidth / *pnHeight are left alone).
     bool AcquireButtonPicture(LString& strName, const char* pszDefault, int* pnWidth, int* pnHeight)
     {
-        IDirect3DTexture9* pTexture = AcquireCachedTextureByName(strName);
+        GfxTexture* pTexture = AcquireCachedTextureByName(strName);
         if ( !pTexture )
         {
             strName.assign(pszDefault);
@@ -58,7 +60,7 @@ namespace
         if ( pTexture )
         {
             D3DSURFACE_DESC desc;
-            pTexture->GetLevelDesc(0, &desc);
+            gfx::GetTextureDesc(pTexture, &desc);
             *pnWidth = desc.Width;
             *pnHeight = desc.Height;
         }

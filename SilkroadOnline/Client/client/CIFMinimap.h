@@ -6,7 +6,7 @@
 #include <d3dx9math.h>        // D3DXVECTOR3
 
 struct SGWndRuntimeClass;
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 class CIFStatic;
 
 // CIFMinimap (RTTI .?AVCIFMinimap@@, IFMinimap.cpp): the round minimap at the top right of the
@@ -101,27 +101,27 @@ private:
     void DrawHuntingPoints();
     // 0x662BD0 (part): a training camp / party / quest NPC sign at vDelta (relative to the player);
     // at the edge (47 pixels) as an arrow pointing at it when farther.
-    void DrawTrackedSign(const D3DXVECTOR3& vDelta, float fCenterX, float fCenterY, IDirect3DTexture9* pNearTex,
-                         float fNearHalf, IDirect3DTexture9* pArrowTex, float fArrowHalf);
+    void DrawTrackedSign(const D3DXVECTOR3& vDelta, float fCenterX, float fCenterY, GfxTexture* pNearTex,
+                         float fNearHalf, GfxTexture* pArrowTex, float fArrowHalf);
 
 public:
-    IDirect3DTexture9*  m_pPartyArrowTex;          // +0x36C mm_sign_partyarrow.ddj
-    IDirect3DTexture9*  m_pMaskTex;                // +0x370 control 1's picture
-    IDirect3DTexture9*  m_pCharacterTex;           // +0x374 mm_sign_character.ddj
-    IDirect3DTexture9*  m_apTileTex[TILE_COLUMNS * TILE_ROWS];   // +0x378 [column * 3 + row], NULL when absent
-    IDirect3DTexture9*  m_pPartyTex;               // +0x39C mm_sign_party.ddj
-    IDirect3DTexture9*  m_pApprenticeTex;          // +0x3A0 mm_sign_apprenticeship.ddj
-    IDirect3DTexture9*  m_pApprenticeArrowTex;     // +0x3A4 mm_sign_apprenticeshiparrow.ddj
+    GfxTexture*  m_pPartyArrowTex;          // +0x36C mm_sign_partyarrow.ddj
+    GfxTexture*  m_pMaskTex;                // +0x370 control 1's picture
+    GfxTexture*  m_pCharacterTex;           // +0x374 mm_sign_character.ddj
+    GfxTexture*  m_apTileTex[TILE_COLUMNS * TILE_ROWS];   // +0x378 [column * 3 + row], NULL when absent
+    GfxTexture*  m_pPartyTex;               // +0x39C mm_sign_party.ddj
+    GfxTexture*  m_pApprenticeTex;          // +0x3A0 mm_sign_apprenticeship.ddj
+    GfxTexture*  m_pApprenticeArrowTex;     // +0x3A4 mm_sign_apprenticeshiparrow.ddj
     DWORD               m_dw3A8;                   // +0x3A8 (never accessed)
-    IDirect3DTexture9*  m_pMonsterTex;             // +0x3AC mm_sign_monster.ddj
-    IDirect3DTexture9*  m_pUniqueTex;              // +0x3B0 mm_sign_unique.ddj
-    IDirect3DTexture9*  m_pNpcTex;                 // +0x3B4 mm_sign_npc.ddj
-    IDirect3DTexture9*  m_pOtherPlayerTex;         // +0x3B8 mm_sign_otherplayer.ddj
+    GfxTexture*  m_pMonsterTex;             // +0x3AC mm_sign_monster.ddj
+    GfxTexture*  m_pUniqueTex;              // +0x3B0 mm_sign_unique.ddj
+    GfxTexture*  m_pNpcTex;                 // +0x3B4 mm_sign_npc.ddj
+    GfxTexture*  m_pOtherPlayerTex;         // +0x3B8 mm_sign_otherplayer.ddj
     DWORD               m_dw3BC;                   // +0x3BC (never accessed)
-    IDirect3DTexture9*  m_pQuestArrowTex;          // +0x3C0 mm_sign_questarrow.ddj
-    IDirect3DTexture9*  m_pQuestNpcTex;            // +0x3C4 mm_sign_questnpc.ddj
-    IDirect3DTexture9*  m_pAnimalTex;              // +0x3C8 mm_sign_animal.ddj
-    IDirect3DTexture9*  m_pHuntingPointTex;        // +0x3CC worldmap\wmap_sign_huntingpoint.ddj
+    GfxTexture*  m_pQuestArrowTex;          // +0x3C0 mm_sign_questarrow.ddj
+    GfxTexture*  m_pQuestNpcTex;            // +0x3C4 mm_sign_questnpc.ddj
+    GfxTexture*  m_pAnimalTex;              // +0x3C8 mm_sign_animal.ddj
+    GfxTexture*  m_pHuntingPointTex;        // +0x3CC worldmap\wmap_sign_huntingpoint.ddj
     LList<LString>::Type m_listTileNames;          // +0x3D0 the names of the loaded tiles (released by name)
     BYTE                m_bInitialized;            // +0x3DC the first region was taken (UpdateChildrenAndOrder)
     BYTE                m_pad3DD[3];               // +0x3DD

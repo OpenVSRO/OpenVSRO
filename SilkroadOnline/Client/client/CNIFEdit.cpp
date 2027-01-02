@@ -197,7 +197,7 @@ void SetNIFClippedViewport(const RECT* pRect)
     viewport.Height = (pRect->top < 0 ? pRect->top : 0) + pRect->bottom;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
-    g_RStateMgr.m_pDevice->SetViewport(&viewport);
+    g_RStateMgr.SetViewport(&viewport);
 }
 
 // 0x46D9A0
@@ -210,7 +210,7 @@ void ResetViewport()
     viewport.Height = g_nBackBufferHeight;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
-    g_RStateMgr.m_pDevice->SetViewport(&viewport);
+    g_RStateMgr.SetViewport(&viewport);
 }
 
 // 0x47AB20
@@ -1495,6 +1495,6 @@ int CNIFEdit::DispatchEnabledPhases()
     viewport.Height = g_nBackBufferHeight;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
-    g_RStateMgr.m_pDevice->SetViewport(&viewport);
+    g_RStateMgr.SetViewport(&viewport);
     return 0;
 }

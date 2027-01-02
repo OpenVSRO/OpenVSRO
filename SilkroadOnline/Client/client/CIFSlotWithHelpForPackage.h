@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
 #include "BSLib/PoolStl.h"    // LMultiMap / LString
@@ -113,7 +114,7 @@ private:
     // 0x68BAE0: the new / hot badge in the top left corner.
     void RenderItemBadges();
     // One badge of RenderItemBadges: frame nFrame (two pictures of a 32 x 32 atlas of 13 x 13 cells).
-    void RenderBadge(IDirect3DTexture9* pTexture, int nFrame, float fLeft, float fTop);
+    void RenderBadge(GfxTexture* pTexture, int nFrame, float fLeft, float fTop);
 
     // --- the package tooltip (BuildPackageTooltip 0x68BED0 and its parts) ---
     // 0x688A20: reads the payment devices of the package; adds nothing to the bubble.
@@ -148,9 +149,9 @@ public:
     CSOPackageItem*     m_pPackage;              // +0x378 SetPackage
     BYTE                m_byBadgeKind;           // +0x37C SetSlotFlags
     BYTE                abyReserved37D[3];
-    IDirect3DTexture9*  m_pNewTexture;           // +0x380 interface\mall\mall_new.ddj
-    IDirect3DTexture9*  m_pHotTexture;           // +0x384 interface\mall\mall_hot.ddj
-    IDirect3DTexture9*  m_pRareTexture;          // +0x388 icon\item\etc\icon_edge_rare.ddj
+    GfxTexture*  m_pNewTexture;           // +0x380 interface\mall\mall_new.ddj
+    GfxTexture*  m_pHotTexture;           // +0x384 interface\mall\mall_hot.ddj
+    GfxTexture*  m_pRareTexture;          // +0x388 icon\item\etc\icon_edge_rare.ddj
     int                 m_nNewBadgeFrame;        // +0x38C -1: not animated
     int                 m_nHotBadgeFrame;        // +0x390 -1: not animated
     int                 m_nSparkleFrame;         // +0x394 32 .. 1

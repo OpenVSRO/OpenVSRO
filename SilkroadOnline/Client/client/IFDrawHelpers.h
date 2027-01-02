@@ -1,6 +1,7 @@
 #pragma once
 
-#include <d3d9.h>          // IDirect3DVertexBuffer9, D3DFVF_*, D3DPT_TRIANGLEFAN
+#include <d3d9.h>          // GfxVertexBuffer, D3DFVF_*, D3DPT_TRIANGLEFAN
+#include "client/renderer/GfxBuffer.h"
 #include "ISNGDynVB.h"     // the dynamic vertex-buffer ring g_pFontDynVB_EECD74
 #include "SIFVertex.h"
 #include "CRStateMgr.h"    // g_RStateMgr (0x01112428): the render-state cache and the device
@@ -42,8 +43,8 @@ namespace IFDraw
         if ( g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, pVertices, 4 * sizeof(SIFVertex),
                                                      &nBaseVertex) )
         {
-            IDirect3DVertexBuffer9* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-            g_RStateMgr.m_pDevice->SetStreamSource(0, pBuffer, 0, sizeof(SIFVertex));
+            GfxVertexBuffer* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+            g_RStateMgr.SetStreamSource(0, pBuffer, 0, sizeof(SIFVertex));
             g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, nBaseVertex, 2);
         }
     }

@@ -7,7 +7,7 @@
 #include <d3dx9math.h>   // D3DXVECTOR3
 
 struct SGWndRuntimeClass;
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 class CNIFButton;
 class CNIFCheckBox;
 class CNIFVerticalSpinButtonCtrl;
@@ -387,15 +387,15 @@ public:
     BYTE                        m_bUnionHoldsFortress;      // +0x7B6 the player's guild or union occupies the area's fortress (ctor 0)
     BYTE                        m_b7B7;
     LString                     m_strMapTexture;            // +0x7B8 the picture of the current local map (SelectMap)
-    IDirect3DTexture9*          m_pMapTexture;              // +0x7D4 its cached texture (AcquireCachedTextureByName; ctor NULL)
-    IDirect3DTexture9*          m_apEdgeTex[BORDER_QUAD_COUNT];   // +0x7D8 wmap_window_edge_1 / 2 / 4 / 3 (ctor NULL)
-    IDirect3DTexture9*          m_pCharacterSignTex;        // +0x7E8 mm_sign_character
-    IDirect3DTexture9*          m_pPartySignTex;            // +0x7EC wmap_sign_party
-    IDirect3DTexture9*          m_pApprenticeSignTex;       // +0x7F0 wmap_sign_apprenticeship
-    IDirect3DTexture9*          m_pQuestNpcSignTex;         // +0x7F4 wmap_sign_questnpc
-    IDirect3DTexture9*          m_pHuntingPointSignTex;     // +0x7F8 wmap_sign_huntingpoint
-    IDirect3DTexture9*          m_pStrutEffectTex;          // +0x7FC icon\strut_effect
-    IDirect3DTexture9*          m_aapWorldTileTex[WORLD_TILE_COLUMNS][WORLD_TILE_ROWS];     // +0x800
+    GfxTexture*          m_pMapTexture;              // +0x7D4 its cached texture (AcquireCachedTextureByName; ctor NULL)
+    GfxTexture*          m_apEdgeTex[BORDER_QUAD_COUNT];   // +0x7D8 wmap_window_edge_1 / 2 / 4 / 3 (ctor NULL)
+    GfxTexture*          m_pCharacterSignTex;        // +0x7E8 mm_sign_character
+    GfxTexture*          m_pPartySignTex;            // +0x7EC wmap_sign_party
+    GfxTexture*          m_pApprenticeSignTex;       // +0x7F0 wmap_sign_apprenticeship
+    GfxTexture*          m_pQuestNpcSignTex;         // +0x7F4 wmap_sign_questnpc
+    GfxTexture*          m_pHuntingPointSignTex;     // +0x7F8 wmap_sign_huntingpoint
+    GfxTexture*          m_pStrutEffectTex;          // +0x7FC icon\strut_effect
+    GfxTexture*          m_aapWorldTileTex[WORLD_TILE_COLUMNS][WORLD_TILE_ROWS];     // +0x800
     SMapQuad                    m_aaWorldTileQuads[WORLD_TILE_COLUMNS][WORLD_TILE_ROWS];    // +0xDAC
     SMapQuad                    m_fullMapQuad;              // +0x95CC the single-picture map
     SMapQuad                    m_aBorderQuads[BORDER_QUAD_COUNT];   // +0x962C the window edge corners
@@ -444,7 +444,7 @@ public:
     BYTE                        m_b999B;
     CNIFVerticalSpinButtonCtrl* m_pFloorSelector;           // +0x999C control 4, shown for a dungeon of more than one floor (ctor NULL)
     CWorldMap_DungeonMapInfo*   m_pDungeonInfo;             // +0x99A0 the current dungeon map (ctor NULL)
-    IDirect3DTexture9*          m_aapDungeonTileTex[DUNGEON_TILE_COUNT][DUNGEON_TILE_COUNT];   // +0x99A4 (ctor zeroed)
+    GfxTexture*          m_aapDungeonTileTex[DUNGEON_TILE_COUNT][DUNGEON_TILE_COUNT];   // +0x99A4 (ctor zeroed)
     SMapQuad                    m_aaDungeonTileQuads[DUNGEON_TILE_COUNT][DUNGEON_TILE_COUNT];  // +0xA9A4 [column][row]
     CNIFWorldMapGuide*          m_pGuide;                   // +0x229A4 control 11, the guide panel
     CNIFCheckBox*               m_pMonsterAreaCheck;        // +0x229A8 control 31, shown in the large size (ctor NULL)

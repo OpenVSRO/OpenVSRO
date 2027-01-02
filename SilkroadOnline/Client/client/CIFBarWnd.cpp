@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFBarWnd.h"
+#include "client/renderer/GfxTexture.h"
 #include "CIFStatic.h"                          // the label (g_CIFStaticRuntimeClass)
 #include "CTextureCache.h"                      // AcquireCachedTextureByName / ReleaseCachedTextureByName
 #include "CGFXMainFrame.h"                      // g_pMainFrame->GetFontHandle
@@ -48,7 +50,7 @@ namespace
     }
 
     // Load one part: the picture of strName when the name is longer than its bare suffix.
-    IDirect3DTexture9* AcquirePart(const LString& strName, size_t nSuffixLength)
+    GfxTexture* AcquirePart(const LString& strName, size_t nSuffixLength)
     {
         if ( strName.size() > nSuffixLength )
             return AcquireCachedTextureByName(strName);
@@ -56,7 +58,7 @@ namespace
     }
 
     // Bind a picture to stage 0 and draw a quad.
-    void DrawPart(IDirect3DTexture9* pTexture, const SIFVertex* pQuad)
+    void DrawPart(GfxTexture* pTexture, const SIFVertex* pQuad)
     {
         g_RStateMgr.SetTexture(0, pTexture);
         IFDraw::DrawQuadFan(pQuad);
@@ -167,7 +169,7 @@ void CIFBarWnd::LoadTextures(LString strLeft, LString strMid, LString strRight)
             continue;
         m_astrPartName[nPart].assign(*apName[nPart], 0, LString::npos);
         D3DSURFACE_DESC desc;
-        m_apPartTex[nPart]->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(m_apPartTex[nPart], &desc);
         m_aPartSize[nPart].cx = desc.Width;
         m_aPartSize[nPart].cy = desc.Height;
     }

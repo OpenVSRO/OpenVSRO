@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CNIFWnd.h"
 #include "SGWndRuntimeClass.h"
 #include "CNIFHelperBubbleWindow.h"   // the tooltip bubble; g_CNIFHelperBubbleWindowRuntimeClass
@@ -492,7 +493,7 @@ unsigned char CNIFWnd::GetAlpha()
 void CNIFWnd::DrawPrimaryTexture()
 {
     g_RStateMgr.SetFVF(IFDraw::IF_FVF);
-    g_RStateMgr.SetTexture(0, static_cast<IDirect3DBaseTexture9*>(m_currentPrimaryTexture));
+    g_RStateMgr.SetTexture(0, static_cast<GfxBaseTexture*>(m_currentPrimaryTexture));
     DrawQuadFan(&m_aVertices[0]);
 }
 

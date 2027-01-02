@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <stddef.h>      // offsetof
 #include <d3d9.h>        // IDirect3DTexture9
 #include "CIObject.h"
@@ -70,7 +71,7 @@ public:
     void Show(BOOL bShown) { m_bShown = bShown; }
 
 public:
-    IDirect3DTexture9*  m_apTexture[TEXTURE_SLOT_COUNT];         // +0x0DC the cached texture of each slot
+    GfxTexture*  m_apTexture[TEXTURE_SLOT_COUNT];         // +0x0DC the cached texture of each slot
     float               m_fSize;                                 // +0x104 decal size (10.0)
     BOOL                m_bShown;                                // +0x108 Render draws only while set
     const char*         m_apszTextureName[TEXTURE_SLOT_COUNT];   // +0x10C the name of each slot (released

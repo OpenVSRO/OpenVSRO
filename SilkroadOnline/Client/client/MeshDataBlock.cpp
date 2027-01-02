@@ -5,6 +5,10 @@
 #include "CGlobalObj.h"           // g_GlobalObj.m_nMaxSkinBones / m_nMaxBoneInfluences
 #include "BSLib/BSDebug.h"        // BSAssertDialog (0x49E490)
 #include <intrin.h>               // __debugbreak
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+static_assert(sizeof(MeshDataBlock::MeshVertex) == offsetof(CPrimMesh::Elem44, field32),
+              "MeshVertex matches the leading fields of Elem44");
+#endif
 
 // 0x01113528 "S00062" (static initialiser 0xD793D0).
 CMemPool<0x5330303036320000ui64, MeshDataBlock, 1000, 1> g_poolMeshDataBlock;
@@ -44,6 +48,19 @@ namespace
             pOut->uv2[i] = src.uv2[i];
         }
     }
+
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    template <class T>
+    void ReserveForAppend(typename LVector<T>::Type& vertices, size_t nAppend)
+    {
+        const size_t nSize = vertices.size();
+        if (nAppend <= vertices.capacity() - nSize)
+            return;
+        const size_t nNeeded = nSize + nAppend;
+        const size_t nDoubled = vertices.capacity() * 2;
+        vertices.reserve(nNeeded > nDoubled ? nNeeded : nDoubled);
+    }
+#endif
 }
 
 // 0xBE0780: the vptr is installed by the compiler; the four vectors and the map default-construct empty
@@ -53,6 +70,9 @@ namespace
 MeshDataBlock::MeshDataBlock()
     : m_nKind(0)
     , m_nBaseVertex(0)
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    , m_nDirectVertexCount(0)
+#endif
 {
 }
 
@@ -71,6 +91,9 @@ void MeshDataBlock::Clear()
     m_vecMeshVertices.clear();
     m_vecLightmapVertices.clear();
     m_vecSkinnedVertices.clear();
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    m_nDirectVertexCount = 0;
+#endif
 }
 
 // 0xBD3350
@@ -159,8 +182,26 @@ int MeshDataBlock::BuildFaceDataAndLods(CRTBranch* pBranch, CPrimMesh* pMesh, Fa
 }
 
 // Shared body of 0xBE28D0 (skinned case) and 0xBE2F80.
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+void MeshDataBlock::PrepareSkinnedLookup(CRTBranch* pBranch, CPrimMesh* pMesh, SkinnedLookupCache& cache)
+{
+    const size_t nNames = pMesh->m_vec28.size();
+    cache.vecSocketByBoneName.resize(nNames);
+    for (size_t i = 0; i < nNames; ++i)
+    {
+        int nSocketIndex = -1;
+        pBranch->FindSocketByName(&pMesh->m_vec28[i], &nSocketIndex);
+        cache.vecSocketByBoneName[i] = nSocketIndex;
+    }
+    cache.vecPaletteSlotBySocket.assign(static_cast<size_t>(pBranch->m_sockets.size()), -1);
+}
+
+void MeshDataBlock::BuildSkinnedVertex(CRTBranch* pBranch, CPrimMesh* pMesh, int nVertex, int* pnSocketIndex,
+                                       int anBoneSlots[2], SkinnedLookupCache& cache, SkinnedVertex* pOut)
+#else
 void MeshDataBlock::BuildSkinnedVertex(CRTBranch* pBranch, CPrimMesh* pMesh, int nVertex, int* pnSocketIndex,
                                        int anBoneSlots[2], SkinnedVertex* pOut)
+#endif
 {
     const CPrimMesh::Elem44& src = pMesh->m_vec44[nVertex];
     for (int i = 0; i < 3; ++i)
@@ -188,14 +229,39 @@ void MeshDataBlock::BuildSkinnedVertex(CRTBranch* pBranch, CPrimMesh* pMesh, int
             continue;   // the slot stays 0 (the callers clear both per vertex)
         const float fWeight = UnpackWeight(influence.weight);
         const LString& strBone = pMesh->m_vec28[influence.nameIdx];
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        *pnSocketIndex = cache.vecSocketByBoneName[influence.nameIdx];
+#else
         *pnSocketIndex = -1;   // FindSocketByName writes the index only when it finds the bone
         pBranch->FindSocketByName(&strBone, pnSocketIndex);
+#endif
         if (*pnSocketIndex < 0)
         {
             anBoneSlots[k] = 0;
             continue;
         }
         fSum += fWeight;
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        int nSlot = -1;
+        const bool bCacheable = static_cast<size_t>(*pnSocketIndex) < cache.vecPaletteSlotBySocket.size();
+        if (bCacheable)
+            nSlot = cache.vecPaletteSlotBySocket[*pnSocketIndex];
+        if (nSlot == -1)
+        {
+            nSlot = FindBoneBySocket(*pnSocketIndex);
+            if (nSlot == -1 && static_cast<int>(m_vecBonePalette.size()) < g_GlobalObj.m_nMaxSkinBones)
+            {
+                // A new palette entry; a full palette leaves the influence unbound (slot 0).
+                BonePaletteEntry entry;
+                entry.nSocketIndex = *pnSocketIndex;
+                entry.strName.assign(strBone, 0, LString::npos);
+                nSlot = static_cast<int>(m_vecBonePalette.size());
+                m_vecBonePalette.push_back(entry);
+            }
+            if (bCacheable && nSlot != -1)
+                cache.vecPaletteSlotBySocket[*pnSocketIndex] = nSlot;
+        }
+#else
         int nSlot = FindBoneBySocket(*pnSocketIndex);
         if (nSlot == -1 && static_cast<int>(m_vecBonePalette.size()) < g_GlobalObj.m_nMaxSkinBones)
         {
@@ -206,6 +272,7 @@ void MeshDataBlock::BuildSkinnedVertex(CRTBranch* pBranch, CPrimMesh* pMesh, int
             nSlot = static_cast<int>(m_vecBonePalette.size());
             m_vecBonePalette.push_back(entry);
         }
+#endif
         anBoneSlots[k] = nSlot + 1;
     }
 
@@ -221,6 +288,25 @@ int MeshDataBlock::ConvertMeshVerticesAndPalette(CRTBranch* pBranch, CPrimMesh* 
     const int nBase = GetVertexCount();
     if (nKind == KIND_SKINNED)
     {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        LVector<SkinnedVertex>::Type& vertices = m_vecSkinnedVertices;
+        const size_t nAdd = pMesh->m_vec44.size();
+        ReserveForAppend<SkinnedVertex>(vertices, nAdd);
+        const size_t nOld = vertices.size();
+        if (nAdd)
+        {
+            SkinnedLookupCache cache;
+            PrepareSkinnedLookup(pBranch, pMesh, cache);
+            vertices.resize(nOld + nAdd);
+            SkinnedVertex* pOut = vertices.data() + nOld;
+            for (int nVertex = 0; nVertex < static_cast<int>(nAdd); ++nVertex, ++pOut)
+            {
+                int nSocketIndex = -1;
+                int anBoneSlots[2] = { 0, 0 };
+                BuildSkinnedVertex(pBranch, pMesh, nVertex, &nSocketIndex, anBoneSlots, cache, pOut);
+            }
+        }
+#else
         for (int nVertex = 0; nVertex < static_cast<int>(pMesh->m_vec44.size()); ++nVertex)
         {
             int nSocketIndex = -1;
@@ -229,9 +315,24 @@ int MeshDataBlock::ConvertMeshVerticesAndPalette(CRTBranch* pBranch, CPrimMesh* 
             BuildSkinnedVertex(pBranch, pMesh, nVertex, &nSocketIndex, anBoneSlots, &vertex);
             m_vecSkinnedVertices.push_back(vertex);
         }
+#endif
     }
     else if (nKind == KIND_LIGHTMAP)
     {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        LVector<LightmapVertex>::Type& vertices = m_vecLightmapVertices;
+        const size_t nAdd = pMesh->m_vec52.size();
+        ReserveForAppend<LightmapVertex>(vertices, nAdd);
+        const size_t nOld = vertices.size();
+        if (nAdd)
+        {
+            vertices.resize(nOld + nAdd);
+            LightmapVertex* pOut = vertices.data() + nOld;
+            for (LVector<CPrimMesh::Elem52>::Type::const_iterator it = pMesh->m_vec52.begin();
+                 it != pMesh->m_vec52.end(); ++it, ++pOut)
+                CopyLightmapVertex(*it, pOut);
+        }
+#else
         for (LVector<CPrimMesh::Elem52>::Type::const_iterator it = pMesh->m_vec52.begin();
              it != pMesh->m_vec52.end(); ++it)
         {
@@ -239,9 +340,14 @@ int MeshDataBlock::ConvertMeshVerticesAndPalette(CRTBranch* pBranch, CPrimMesh* 
             CopyLightmapVertex(*it, &vertex);
             m_vecLightmapVertices.push_back(vertex);
         }
+#endif
     }
     else if (nKind == KIND_MESH)
     {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        // Unskinned non-LOD vertices are copied straight from the source mesh to the vertex buffer.
+        m_nDirectVertexCount += static_cast<int>(pMesh->m_vec44.size());
+#else
         for (LVector<CPrimMesh::Elem44>::Type::const_iterator it = pMesh->m_vec44.begin();
              it != pMesh->m_vec44.end(); ++it)
         {
@@ -249,11 +355,29 @@ int MeshDataBlock::ConvertMeshVerticesAndPalette(CRTBranch* pBranch, CPrimMesh* 
             CopyMeshVertex(*it, &vertex);
             m_vecMeshVertices.push_back(vertex);
         }
+#endif
     }
 
     // Every triangle corner rebased onto the block.
     LVector<WORD>::Type& vecIndices = pFace->avecLodIndices[0];
     size_t nSlot = 0;
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    WORD* pIndices = vecIndices.data();
+    const CPrimMesh::Elem6* pTriangles = pMesh->m_vec6a.data();
+    const size_t nTriangles = pMesh->m_vec6a.size();
+    for (size_t i = 0; i < nTriangles; ++i)
+    {
+        const short anCorner[3] = { static_cast<short>(pTriangles[i].a), static_cast<short>(pTriangles[i].b),
+                                    static_cast<short>(pTriangles[i].c) };
+        for (int k = 0; k < 3; ++k)
+        {
+            const int nVertexId = nBase + anCorner[k];
+            if (nVertexId >= 0x10000 && !BSAssertDialog(2530, kResObjectCpp, "nVID < 65536"))
+                __debugbreak();
+            pIndices[nSlot++] = static_cast<WORD>(nVertexId);
+        }
+    }
+#else
     for (LVector<CPrimMesh::Elem6>::Type::const_iterator it = pMesh->m_vec6a.begin(); it != pMesh->m_vec6a.end(); ++it)
     {
         const short anCorner[3] = { static_cast<short>(it->a), static_cast<short>(it->b), static_cast<short>(it->c) };
@@ -265,6 +389,7 @@ int MeshDataBlock::ConvertMeshVerticesAndPalette(CRTBranch* pBranch, CPrimMesh* 
             vecIndices[nSlot++] = static_cast<WORD>(nVertexId);
         }
     }
+#endif
     return static_cast<int>(pMesh->m_vec6a.size());
 }
 
@@ -344,6 +469,10 @@ int MeshDataBlock::RemapAlternateMeshTriangles(CRTBranch* /*pBranch*/, CPrimMesh
 // index slot is the corner's own (triangle * 3 + corner).
 int MeshDataBlock::RemapWeightedMeshTriangles(CRTBranch* pBranch, CPrimMesh* pMesh, FaceDataBlock* pFace)
 {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    SkinnedLookupCache cache;
+    PrepareSkinnedLookup(pBranch, pMesh, cache);
+#endif
     const int nBase = GetVertexCount();
     int nTriangles = 0;
     for (LVector<CPrimMesh::Elem6>::Type::const_iterator it = pMesh->m_vec6a.begin(); it != pMesh->m_vec6a.end();
@@ -363,7 +492,11 @@ int MeshDataBlock::RemapWeightedMeshTriangles(CRTBranch* pBranch, CPrimMesh* pMe
                 int nSocketIndex = -1;
                 int anBoneSlots[2] = { 0, 0 };
                 SkinnedVertex vertex;
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+                BuildSkinnedVertex(pBranch, pMesh, nVertex, &nSocketIndex, anBoneSlots, cache, &vertex);
+#else
                 BuildSkinnedVertex(pBranch, pMesh, nVertex, &nSocketIndex, anBoneSlots, &vertex);
+#endif
                 nNew = static_cast<int>(m_vecSkinnedVertices.size());
                 m_vecSkinnedVertices.push_back(vertex);
                 m_mapVertexRemap[dwKey] = nNew;

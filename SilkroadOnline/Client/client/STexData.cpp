@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTexture.h"
 #include "STexData.h"
 #include "BSLib/BSDebug.h"   // BSAssertDialog (0x49E490)
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3d9.h>                 // IDirect3DDevice9, IDirect3DQuery9
@@ -51,7 +52,7 @@ private:
     bool TestPoint(const D3DXVECTOR3& point);
 
 public:
-    IDirect3DQuery9* m_pQuery;        // +0x04  D3DQUERYTYPE_OCCLUSION query
+    GfxQuery* m_pQuery;        // +0x04  D3DQUERYTYPE_OCCLUSION query
     SVisibleVertex   m_vertex;        // +0x08  the point drawn (16 bytes)
     D3DXMATRIX*      m_pWorldMatrix;  // +0x18  identity world matrix (transform-pool block, 64 bytes)
 };

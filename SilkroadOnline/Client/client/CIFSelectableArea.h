@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
 #include "BSLib/PoolStl.h"    // LString
@@ -61,9 +62,9 @@ public:
     BYTE IsDisabled() const { return m_bDisabled; }
 
 public:
-    IDirect3DTexture9* m_pSelectedTexture;      // +0x380
-    IDirect3DTexture9* m_pUnselectedTexture;    // +0x384
-    IDirect3DTexture9* m_pDisabledTexture;      // +0x388
+    GfxTexture* m_pSelectedTexture;      // +0x380
+    GfxTexture* m_pUnselectedTexture;    // +0x384
+    GfxTexture* m_pDisabledTexture;      // +0x388
     LString            m_strSelectedTexture;    // +0x38C
     LString            m_strUnselectedTexture;  // +0x3A8
     LString            m_strDisabledTexture;    // +0x3C4

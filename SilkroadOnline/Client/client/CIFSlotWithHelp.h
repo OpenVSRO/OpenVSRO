@@ -6,7 +6,7 @@
 #include "CIFWnd.h"
 #include "CSOItem.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 struct SGWndRuntimeClass;
 class CIFHelperBubbleWindow;
 class CItemReuseDelayManager;
@@ -435,9 +435,9 @@ public:
     int                  m_nShownNumber;         // +0x598 number over the icon, -1 none (ctor -1)
     BYTE                 m_bBroken;              // +0x59C a worn-out equipment item (RefreshQuantityState)
     BYTE                 m_ab59D[3];             // +0x59D
-    IDirect3DTexture9*   m_apNumberTex[NUMBER_TEXTURE_COUNT];     // +0x5A0 the digits 0 .. 9
-    IDirect3DTexture9*   m_apAlchemyTex[ALCHEMY_TEXTURE_COUNT];   // +0x5C8 the alchemy marks 1 .. 20
-    IDirect3DTexture9*   m_apOverlayTex[OVERLAY_COUNT];           // +0x618 OVERLAY_*
+    GfxTexture*   m_apNumberTex[NUMBER_TEXTURE_COUNT];     // +0x5A0 the digits 0 .. 9
+    GfxTexture*   m_apAlchemyTex[ALCHEMY_TEXTURE_COUNT];   // +0x5C8 the alchemy marks 1 .. 20
+    GfxTexture*   m_apOverlayTex[OVERLAY_COUNT];           // +0x618 OVERLAY_*
     BYTE                 m_bGachaAnimating;      // +0x64C the gacha question mark runs (timer 50)
     BYTE                 m_byGachaFrame;         // +0x64D its frame (0 .. 5)
     BYTE                 m_ab64E[2];             // +0x64E
@@ -456,8 +456,8 @@ public:
     BYTE                 m_bShowOverlapCount;    // +0x679 (ctor 1)
     BYTE                 m_bShowDegree;          // +0x67A the plus value is drawn (ctor 1)
     BYTE                 m_b67B;                 // +0x67B
-    IDirect3DTexture9*   m_apEffectTex[EFFECT_COUNT];             // +0x67C EFFECT_*
-    IDirect3DTexture9*   m_apCoolTimeTex[COOLTIME_TEXTURE_COUNT]; // +0x688 the cool-down sweep
+    GfxTexture*   m_apEffectTex[EFFECT_COUNT];             // +0x67C EFFECT_*
+    GfxTexture*   m_apCoolTimeTex[COOLTIME_TEXTURE_COUNT]; // +0x688 the cool-down sweep
     DWORD                m_dw6B0;                // +0x6B0 (ctor 0)
     float                m_fOverlayAlpha;        // +0x6B4 (ctor 0)
     CGWnd*               m_pEffectWnd;           // +0x6B8 the effect child (deleted with the slot)

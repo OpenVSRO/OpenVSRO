@@ -7,7 +7,7 @@
 #include <d3dx9math.h>        // D3DXVECTOR3
 
 struct SGWndRuntimeClass;
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 class CIFButtonPopup;
 class CIFMessageBox;
 class CIFHelperBubbleWindow;
@@ -252,15 +252,15 @@ public:
     BYTE                        m_bUnionHoldsFortress;      // +0x7DA the player's guild or union occupies the area's fortress (ctor 0)
     BYTE                        m_b7DB;
     LString                     m_strMapTexture;            // +0x7DC the picture of the current local map (SelectMap)
-    IDirect3DTexture9*          m_pMapTexture;              // +0x7F8 its cached texture (ctor NULL)
-    IDirect3DTexture9*          m_apEdgeTex[BORDER_QUAD_COUNT];   // +0x7FC wmap_window_edge_1 / 2 / 4 / 3 (ctor NULL)
-    IDirect3DTexture9*          m_pCharacterSignTex;        // +0x80C mm_sign_character
-    IDirect3DTexture9*          m_pPartySignTex;            // +0x810 wmap_sign_party
-    IDirect3DTexture9*          m_pApprenticeSignTex;       // +0x814 wmap_sign_apprenticeship
-    IDirect3DTexture9*          m_pQuestNpcSignTex;         // +0x818 wmap_sign_questnpc
-    IDirect3DTexture9*          m_pHuntingPointSignTex;     // +0x81C wmap_sign_huntingpoint
-    IDirect3DTexture9*          m_pStrutEffectTex;          // +0x820 icon\strut_effect
-    IDirect3DTexture9*          m_aapWorldTileTex[WORLD_TILE_COLUMNS][WORLD_TILE_ROWS];     // +0x824
+    GfxTexture*          m_pMapTexture;              // +0x7F8 its cached texture (ctor NULL)
+    GfxTexture*          m_apEdgeTex[BORDER_QUAD_COUNT];   // +0x7FC wmap_window_edge_1 / 2 / 4 / 3 (ctor NULL)
+    GfxTexture*          m_pCharacterSignTex;        // +0x80C mm_sign_character
+    GfxTexture*          m_pPartySignTex;            // +0x810 wmap_sign_party
+    GfxTexture*          m_pApprenticeSignTex;       // +0x814 wmap_sign_apprenticeship
+    GfxTexture*          m_pQuestNpcSignTex;         // +0x818 wmap_sign_questnpc
+    GfxTexture*          m_pHuntingPointSignTex;     // +0x81C wmap_sign_huntingpoint
+    GfxTexture*          m_pStrutEffectTex;          // +0x820 icon\strut_effect
+    GfxTexture*          m_aapWorldTileTex[WORLD_TILE_COLUMNS][WORLD_TILE_ROWS];     // +0x824
     SMapQuad                    m_aaWorldTileQuads[WORLD_TILE_COLUMNS][WORLD_TILE_ROWS];    // +0xDD0
     SMapQuad                    m_fullMapQuad;              // +0x95F0 the single-picture map
     SMapQuad                    m_aBorderQuads[BORDER_QUAD_COUNT];   // +0x9650 the window edge corners

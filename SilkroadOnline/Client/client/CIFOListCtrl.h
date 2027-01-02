@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>          // RECT
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
@@ -136,8 +137,8 @@ public:
     SIFVertex       m_aHoverQuad[QUAD_VERTICES];       // +0x424 hover bar
     LString         m_strSelectionTexture;  // +0x49C
     LString         m_strHoverTexture;      // +0x4B8
-    IDirect3DTexture9* m_pSelectionTexture; // +0x4D4 (texture cache, by name)
-    IDirect3DTexture9* m_pHoverTexture;     // +0x4D8
+    GfxTexture* m_pSelectionTexture; // +0x4D4 (texture cache, by name)
+    GfxTexture* m_pHoverTexture;     // +0x4D8
 
 private:
     // The position of a bar on row nRow: m_rcHighlight in that row of the window rect.

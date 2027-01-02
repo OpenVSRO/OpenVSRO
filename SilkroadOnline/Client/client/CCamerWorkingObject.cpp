@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CCamerWorkingObject.h"
+#include "client/renderer/GfxBuffer.h"
 #include "CCameraScenario.h"
 #include "CRStateMgr.h"                         // g_RStateMgr
 #include "STransformCache.h"
@@ -135,17 +137,17 @@ void CCamerWorkingObject::CreateDebugMesh(const D3DXVECTOR3* pvCenter, float fHa
     };
     memcpy(m_aVertices, aCorners, sizeof(m_aVertices));
 
-    IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
+    GfxDevice* pDevice = g_RStateMgr.m_pDevice;
     void* pData;
-    pDevice->CreateVertexBuffer(sizeof(m_aVertices), 0, kVertexFVF, D3DPOOL_DEFAULT, &m_pVertexBuffer, NULL);
-    m_pVertexBuffer->Lock(0, sizeof(m_aVertices), &pData, 0);
+    gfx::CreateVertexBuffer(pDevice, sizeof(m_aVertices), 0, kVertexFVF, D3DPOOL_DEFAULT, &m_pVertexBuffer);
+    gfx::LockBuffer(m_pVertexBuffer, 0, sizeof(m_aVertices), &pData, 0);
     memcpy(pData, m_aVertices, sizeof(m_aVertices));
-    m_pVertexBuffer->Unlock();
+    gfx::UnlockBuffer(m_pVertexBuffer);
 
-    pDevice->CreateIndexBuffer(sizeof(s_awGizmoIndices), 0, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_pIndexBuffer, NULL);
-    m_pIndexBuffer->Lock(0, sizeof(s_awGizmoIndices), &pData, 0);
+    gfx::CreateIndexBuffer(pDevice, sizeof(s_awGizmoIndices), 0, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_pIndexBuffer);
+    gfx::LockBuffer(m_pIndexBuffer, 0, sizeof(s_awGizmoIndices), &pData, 0);
     memcpy(pData, s_awGizmoIndices, sizeof(s_awGizmoIndices));
-    m_pIndexBuffer->Unlock();
+    gfx::UnlockBuffer(m_pIndexBuffer);
 }
 
 // 0x4E7770 (slot 10)
@@ -153,15 +155,15 @@ void CCamerWorkingObject::Render()
 {
     if (!m_bDrawPath || !m_pScenario->GetFrames())
         return;
-    IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
+    GfxDevice* pDevice = g_RStateMgr.m_pDevice;
 
     // The states touched below, saved (texture-stage states from the cache, else from the device).
     DWORD dwColorOp = g_RStateMgr.GetCachedTextureStageState(0, D3DTSS_COLOROP);
     if (dwColorOp == CRStateMgr::kInvalidState)
-        pDevice->GetTextureStageState(0, D3DTSS_COLOROP, &dwColorOp);
+        g_RStateMgr.GetTextureStageState(0, D3DTSS_COLOROP, &dwColorOp);
     DWORD dwColorArg1 = g_RStateMgr.GetCachedTextureStageState(0, D3DTSS_COLORARG1);
     if (dwColorArg1 == CRStateMgr::kInvalidState)
-        pDevice->GetTextureStageState(0, D3DTSS_COLORARG1, &dwColorArg1);
+        g_RStateMgr.GetTextureStageState(0, D3DTSS_COLORARG1, &dwColorArg1);
     DWORD dwLighting;
     g_RStateMgr.GetRenderState(D3DRS_LIGHTING, &dwLighting);
     const D3DMATRIX matSavedWorld = g_RStateMgr.m_pTransformCache->matWorld;
@@ -172,8 +174,8 @@ void CCamerWorkingObject::Render()
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
-    pDevice->SetStreamSource(0, m_pVertexBuffer, 0, sizeof(SConsoleDebugVertex));
-    pDevice->SetIndices(m_pIndexBuffer);
+    g_RStateMgr.SetStreamSource(0, m_pVertexBuffer, 0, sizeof(SConsoleDebugVertex));
+    g_RStateMgr.SetIndices(m_pIndexBuffer);
 
     // The gizmo at every preview frame.
     LList<SCameraScenarioFrame*>::Type* pFrames = m_pScenario->GetFrames();
@@ -181,7 +183,7 @@ void CCamerWorkingObject::Render()
     {
         const D3DXMATRIX& matFrame = (*it)->matRotation;
         g_RStateMgr.m_pTransformCache->matWorld = matFrame;
-        pDevice->SetTransform(D3DTS_WORLD, &matFrame);
+        g_RStateMgr.SetTransform(D3DTS_WORLD, &matFrame);
         g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, VERTEX_COUNT, 0, INDEX_COUNT / 3);
     }
 
@@ -191,7 +193,7 @@ void CCamerWorkingObject::Render()
     {
         g_RStateMgr.SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
         g_RStateMgr.m_pTransformCache->matWorld = *pmatCurrent;
-        pDevice->SetTransform(D3DTS_WORLD, pmatCurrent);
+        g_RStateMgr.SetTransform(D3DTS_WORLD, pmatCurrent);
         g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, VERTEX_COUNT, 0, INDEX_COUNT / 3);
         g_RStateMgr.SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
     }
@@ -215,7 +217,7 @@ void CCamerWorkingObject::Render()
         D3DXMATRIX matIdentity;
         D3DXMatrixIdentity(&matIdentity);
         g_RStateMgr.m_pTransformCache->matWorld = matIdentity;
-        pDevice->SetTransform(D3DTS_WORLD, &matIdentity);
+        g_RStateMgr.SetTransform(D3DTS_WORLD, &matIdentity);
         g_RStateMgr.SetFVF(kVertexFVF);
         for (UINT i = 0; i + 1 < nFrames; ++i)
             g_RStateMgr.DrawPrimitiveUP(D3DPT_LINELIST, 1, &pLine[i], sizeof(SConsoleDebugVertex));
@@ -224,7 +226,7 @@ void CCamerWorkingObject::Render()
 
     // Restore.
     g_RStateMgr.m_pTransformCache->matWorld = matSavedWorld;
-    pDevice->SetTransform(D3DTS_WORLD, &matSavedWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &matSavedWorld);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, dwColorOp);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, dwColorArg1);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, dwLighting);

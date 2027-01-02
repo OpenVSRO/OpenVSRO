@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>          // offsetof
 #include <d3d9.h>            // IDirect3DTexture9
@@ -10,6 +11,6 @@
 struct STextureCacheEntry
 {
     DWORD                                          dwRefCount;   // +0x00 0: parked in the LRU list
-    IDirect3DTexture9*                             pTexture;     // +0x04 the loaded texture
+    GfxTexture*                             pTexture;     // +0x04 the loaded texture
     LList<const LString*>::Type::iterator          itLru;        // +0x08 position in the LRU list (8 B, checked iterator)
 };

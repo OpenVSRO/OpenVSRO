@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>                 // offsetof
 #include <time.h>                   // struct tm, __time32_t
@@ -141,11 +142,11 @@ public:
 
     // Texture-cache callbacks (CTextureCache::m_pfnLoad / m_pfnRelease; the index lists them as free).
     // 0x8353E0 / 0x835430: load strName from the media / particle pack; true when it loaded.
-    bool LoadMediaTexture(const LString& strName, IDirect3DTexture9** ppTexture);
-    bool LoadParticleTexture(const LString& strName, IDirect3DTexture9** ppTexture);
+    bool LoadMediaTexture(const LString& strName, GfxTexture** ppTexture);
+    bool LoadParticleTexture(const LString& strName, GfxTexture** ppTexture);
     // 0x835410 / 0x835460: release a non-null texture.
-    void ReleaseMediaTexture(IDirect3DTexture9* pTexture);
-    void ReleaseParticleTexture(IDirect3DTexture9* pTexture);
+    void ReleaseMediaTexture(GfxTexture* pTexture);
+    void ReleaseParticleTexture(GfxTexture* pTexture);
 
     // 0x83A7A0 (index lib:crt): open Media / Map / Data / Music / Particles.pk2 of the program
     // directory (key "169841"; a failure ends the client with "Pack File Open Faile ..."), load the

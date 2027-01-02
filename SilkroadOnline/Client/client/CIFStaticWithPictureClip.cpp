@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFStaticWithPictureClip.h"
 #include "IFDrawHelpers.h"                      // g_RStateMgr
 #include "SIFDualTexVertex.h"
@@ -100,7 +101,7 @@ int CIFStaticWithPictureClip::DispatchEnabledPhases()
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
     g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(1, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-    g_RStateMgr.SetTexture(0, static_cast<IDirect3DBaseTexture9*>(m_currentPrimaryTexture));
+    g_RStateMgr.SetTexture(0, static_cast<GfxBaseTexture*>(m_currentPrimaryTexture));
     g_RStateMgr.DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, aQuad, sizeof(SIFDualTexVertex));
 
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);

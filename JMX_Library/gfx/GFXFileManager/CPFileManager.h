@@ -22,7 +22,8 @@ struct SCachePage;
 struct SFMInfo;
 
 // CPFileManager.h: CPFileManager (RTTI .?AVCPFileManager@@, vftable 0x10032B7C, 56 slots, 0x172B
-// bytes), the pack container implementation of IFileManager (GFXDllCreateObject type 1). The pack
+// bytes in the original; m_bFastRead is appended by this port), the pack container implementation
+// of IFileManager (GFXDllCreateObject type 1). The original pack
 // format: SPackHeader at 0, directory blocks of 20 SPackObj entries from PACK_ROOT_DIR_POS, file data
 // anywhere; all raw I/O through the 4 KB page cache m_cache.
 //
@@ -55,9 +56,10 @@ public:
     // CPFileManager.cpp
     // 0x10003B31: 1.
     virtual int GetType();                                                      // 0
-    // 0x10003FED: key 1 = m_cache.SetLimit(nValue); other keys 0.
+    // 0x10003FED: key 1 = m_cache.SetLimit(nValue); key 4 (not in the original) = m_bFastRead;
+    // other keys 0.
     virtual BOOL SetConfig(int nKey, int nValue);                               // 1
-    // 0x1000400D: key 1 = m_cache.m_nLimit.
+    // 0x1000400D: key 1 = m_cache.m_nLimit; key 4 (not in the original) = m_bFastRead.
     virtual BOOL GetConfig(int nKey, int* pnValue);                             // 2
     // 0x10005BD6: CloseContainer, CreateFileA(CREATE_ALWAYS), WriteNewHeader, RegisterFMInfo,
     // m_bWritable = 1.
@@ -189,6 +191,9 @@ private:
     void WriteCachePage(SCachePage* pPage);
     // 0x10003BC7: cb bytes at m_qwIoPos through the page cache; m_qwIoPos advances.
     BOOL ReadRaw(void* pBuffer, DWORD cb, DWORD* pcbRead);
+    // Not in the original: cached pages copied from m_cache, uncached runs read with one
+    // ReadFile straight into pBuffer (Read's opt-in SetConfig key 4 path); m_qwIoPos advances.
+    BOOL ReadCoalesced(void* pBuffer, DWORD cb, DWORD* pcbRead);
     // 0x10003D66: as ReadRaw; the pages become dirty; m_qwFileSize grows when written past it.
     BOOL WriteRaw(const void* pBuffer, DWORD cb, DWORD* pcbWritten);
     // 0x10003F12: m_qwIoPos = 0.
@@ -284,6 +289,7 @@ public:
     char                                                m_szRootDir[MAX_PATH]; // +5663
     PFN_READ_OBJ                                        m_pfnReadObj;       // +5923
     PFN_WRITE_OBJ                                       m_pfnWriteObj;      // +5927
+    BYTE                                                m_bFastRead;        // +5931 not in the original: SetConfig key 4
 };
 #pragma pack(pop)
 

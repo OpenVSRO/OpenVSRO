@@ -1,3 +1,5 @@
+#include "client/renderer/GfxTexture.h"
+#include "client/renderer/GfxTypes.h"
 #include "CTextureRuntime.h"
 #include "CTextureLoadingManager.h"
 #include "GFXFileManager/FileManager.h"   // IFileManager
@@ -29,7 +31,7 @@ CTextureRuntime::~CTextureRuntime()
 }
 
 // 0xB87EB0 (slot 1).
-void CTextureRuntime::ReplaceTexture(IDirect3DTexture9* pTex, int nLOD)
+void CTextureRuntime::ReplaceTexture(GfxTexture* pTex, int nLOD)
 {
     if (m_pTexture != pTex)
     {
@@ -49,7 +51,7 @@ void CTextureRuntime::ReplaceTexture(IDirect3DTexture9* pTex, int nLOD)
 }
 
 // 0xB875C0 (slot 2).
-IDirect3DTexture9* CTextureRuntime::GetTexture()
+GfxTexture* CTextureRuntime::GetTexture()
 {
     if (!m_pTexture)
         InterlockedExchangePointer((void* volatile*)&m_pTexture, m_pLoadedTexture);
@@ -85,7 +87,7 @@ int CTextureRuntime::GetLOD()
 }
 
 // 0xB87580 (loader-thread publish).
-void CTextureRuntime::SetLoadedTexture(IDirect3DTexture9* pTex)
+void CTextureRuntime::SetLoadedTexture(GfxTexture* pTex)
 {
     pTex->SetLOD((DWORD)GetLOD());
     InterlockedExchangePointer((void* volatile*)&m_pLoadedTexture, pTex);
@@ -143,7 +145,7 @@ int CTextureRuntime::LoadFromStreamSync(IFileManager* pFM, HANDLE hFile, BOOL bF
 {
     if (IsLoaded() || IsLoading())
         return 0;
-    IDirect3DTexture9* tex = CreateTextureFromDDJStream(g_pRTTextureLoadingManager->GetDevice(), pFM, hFile, bFlag);
+    GfxTexture* tex = CreateTextureFromDDJStream(g_pRTTextureLoadingManager->GetDevice(), pFM, hFile, bFlag);
     if (!tex)
         return 0;
     EnterCriticalSection(&m_cs);
@@ -163,7 +165,7 @@ int CTextureRuntime::LoadFromFileSync(IFileManager* pFM, const LString& path, BO
 {
     if (IsLoaded() || IsLoading())
         return 0;
-    IDirect3DTexture9* tex = LoadJmxDdjTextureFromFileSystem(g_pRTTextureLoadingManager->GetDevice(), pFM, path, bFlag);
+    GfxTexture* tex = LoadJmxDdjTextureFromFileSystem(g_pRTTextureLoadingManager->GetDevice(), pFM, path, bFlag);
     if (!tex)
         return 0;
     EnterCriticalSection(&m_cs);

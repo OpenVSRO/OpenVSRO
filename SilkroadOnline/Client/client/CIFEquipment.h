@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <d3d9.h>             // D3DLIGHT9
 #include <stddef.h>           // offsetof
 #include "CIFWnd.h"
@@ -193,9 +194,9 @@ public:
     D3DLIGHT9           m_light;                            // +0x510 the preview's directional light
     float               m_fPreviewYaw;                      // +0x578 the preview's yaw (the rotate buttons)
     DWORD               m_adw57C[6];                        // +0x57C (not touched by the class)
-    IDirect3DTexture9*  m_apEquipSlotTextures[EQUIP_SLOT_COUNT];    // +0x594 the slot backgrounds
+    GfxTexture*  m_apEquipSlotTextures[EQUIP_SLOT_COUNT];    // +0x594 the slot backgrounds
     DWORD               m_adw5C8[2];                        // +0x5C8 (not touched by the class)
-    IDirect3DTexture9*  m_apAvatarSlotTextures[AVATAR_SLOT_COUNT];  // +0x5D0
+    GfxTexture*  m_apAvatarSlotTextures[AVATAR_SLOT_COUNT];  // +0x5D0
     CIFSlotWithHelp*    m_apAvatarSlots[AVATAR_SLOT_COUNT]; // +0x5E4 controls 113..117
     CSOItem             m_aAvatarItems[AVATAR_SLOT_COUNT];  // +0x5F8
     BYTE                m_bAvatarMode;                      // +0xF08 the avatar view is shown

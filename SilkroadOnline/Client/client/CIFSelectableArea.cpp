@@ -1,3 +1,5 @@
+#include "client/renderer/GfxTexture.h"
+#include "client/renderer/GfxTypes.h"
 #include "CIFSelectableArea.h"
 #include "CGFontTexture.h"                      // the text board's state slots
 #include "CTextureCache.h"                      // AcquireCachedTextureByName / ReleaseCachedTextureByName
@@ -134,7 +136,7 @@ void CIFSelectableArea::SetDisabled(BYTE bDisabled)
 
 // The old picture of one state: a named one goes back to the texture cache, an unnamed one is released
 // directly.
-static void ReleaseStateTexture(IDirect3DTexture9* pTexture, const LString& strName)
+static void ReleaseStateTexture(GfxTexture* pTexture, const LString& strName)
 {
     if ( !strName.empty() )
     {
@@ -148,7 +150,7 @@ static void ReleaseStateTexture(IDirect3DTexture9* pTexture, const LString& strN
 }
 
 // The picture of a stored state name (none for an empty name).
-static IDirect3DTexture9* AcquireNamedTexture(const LString& strName)
+static GfxTexture* AcquireNamedTexture(const LString& strName)
 {
     if ( strName.empty() )
         return NULL;

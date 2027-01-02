@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>                 // D3DLIGHT9, IDirect3DTexture9, IDirect3DBaseTexture9
 #include <d3dx9math.h>            // D3DXMATRIX
@@ -33,7 +34,7 @@ public:
     virtual void ResetQueue() = 0;                                                        // slot 6
     virtual void InvalidateDeviceObjects() = 0;                                           // slot 7
     virtual BOOL RestoreDeviceObjects() = 0;                                              // slot 8
-    virtual IDirect3DTexture9* GetEnvironmentTexture(int nIndex) = 0;                     // slot 9
+    virtual GfxTexture* GetEnvironmentTexture(int nIndex) = 0;                     // slot 9
     virtual void QueueRenderItem(ICompoundObj* pModel, const D3DXMATRIX* pWorldMatrix) = 0;  // slot 10
     virtual void ApplyTextureTransform(int nStage) = 0;                                   // slot 11
     virtual D3DXMATRIX* GetMatrixE4() = 0;                                                // slot 12
@@ -57,7 +58,7 @@ public:
     virtual void SetRenderOption(DWORD dwOption) = 0;                                     // slot 30
     virtual LVector<SRenderItem>::Type* GetQueuedObjects() = 0;                           // slot 31
     virtual int  GetQueuedObjectCount() = 0;                                              // slot 32
-    virtual void BeginOverlayPass(IDirect3DBaseTexture9* pTexture) = 0;                   // slot 33
+    virtual void BeginOverlayPass(GfxBaseTexture* pTexture) = 0;                   // slot 33
     virtual void EndOverlayPass() = 0;                                                    // slot 34
     virtual void RenderObjectEffects(ICompoundObj* pModel) = 0;                           // slot 35
 };

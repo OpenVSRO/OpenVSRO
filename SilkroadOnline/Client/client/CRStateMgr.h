@@ -1,10 +1,16 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>                     // offsetof
 #include <d3d9.h>                       // IDirect3DDevice9, D3DRS_* / D3DTSS_* / D3DSAMP_*, D3DCOLORVALUE
+#include "client/renderer/GfxBuffer.h"
+#include "client/renderer/GfxTexture.h"
 #include "BSLib/PoolStl.h"              // LMap<K,V>::Type
 #include "STransformCache.h"
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+#include "client/renderer/GfxShader.h"   // g_gfxStates, GfxVertexDeclaration
+#endif
 
 // CRStateMgr (objengine RStateMgr.cpp, "TOOLS & PLUGINS\SimpleViewer\objengine"; no vftable, so no RTTI,
 // name after the source file): the render-state cache in front of the D3D9 device. The one instance is
@@ -36,6 +42,13 @@ public:
         kSoftwareVertexProcessingState = 255
     };
 
+    // Where the states and draws go: the Direct3D 9 device, or the D3D11 state manager.
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    CD3D11StateMgr* Device() const { return &g_gfxStates; }
+#else
+    GfxDevice* Device() const { return m_pDevice; }
+#endif
+
     // 0xBBEDB0: an empty pending map, the device NULL, texture binding on, every cache slot invalid; the
     // transform block from the pool and zeroed, the draw counters 0. Asserts (RStateMgr.cpp line 25)
     // that it is the only instance.
@@ -49,7 +62,7 @@ public:
     void ResetCachedStates();
 
     // 0xBBEA10 (inlined accessor): the device every state goes to.
-    void SetDevice(IDirect3DDevice9* pDevice) { m_pDevice = pDevice; }
+    void SetDevice(GfxDevice* pDevice) { m_pDevice = pDevice; }
 
     // 0x471360: record the render state for the next FlushRenderStates (a value equal to the cached one
     // cancels a pending change). The device is not called.
@@ -68,7 +81,7 @@ public:
         if ( dwCached == dwValue )
             return D3D_OK;
         dwCached = dwValue;
-        return m_pDevice->SetTextureStageState(dwStage, type, dwValue);
+        return Device()->SetTextureStageState(dwStage, type, dwValue);
     }
     // The cached value of a texture-stage state (kInvalidState while unknown).
     DWORD GetCachedTextureStageState(DWORD dwStage, D3DTEXTURESTAGESTATETYPE type) const
@@ -82,15 +95,15 @@ public:
         if ( dwCached == dwValue )
             return D3D_OK;
         dwCached = dwValue;
-        return m_pDevice->SetSamplerState(dwSampler, type, dwValue);
+        return Device()->SetSamplerState(dwSampler, type, dwValue);
     }
     // 0x4702D0: SetTexture through the cache; nothing at all while texture binding is off.
-    HRESULT SetTexture(DWORD dwStage, IDirect3DBaseTexture9* pTexture)
+    HRESULT SetTexture(DWORD dwStage, GfxBaseTexture* pTexture)
     {
         if ( m_apTexture[dwStage] == pTexture || !m_bTextureEnabled )
             return D3D_OK;
         m_apTexture[dwStage] = pTexture;
-        return m_pDevice->SetTexture(dwStage, pTexture);
+        return Device()->SetTexture(dwStage, pTexture);
     }
     // (Inlined by CObjRendererVS's light slots): LightEnable through m_adwLightEnable.
     HRESULT LightEnable(DWORD dwIndex, BOOL bEnable)
@@ -99,7 +112,7 @@ public:
         if ( dwCached == (DWORD)bEnable )
             return D3D_OK;
         dwCached = bEnable;
-        return m_pDevice->LightEnable(dwIndex, bEnable);
+        return Device()->LightEnable(dwIndex, bEnable);
     }
     // 0x470310: SetFVF through the cache; while a vertex shader is bound only the cache is updated.
     HRESULT SetFVF(DWORD dwFVF)
@@ -109,19 +122,96 @@ public:
         m_dwFVF = dwFVF;
         if ( m_pVertexShader )
             return D3D_OK;
-        return m_pDevice->SetFVF(dwFVF);
+        return Device()->SetFVF(dwFVF);
     }
     // 0xBEE910: SetVertexShader through the cache (a NULL shader is always set). Unbinding the shader
     // re-applies the cached FVF.
-    HRESULT SetVertexShader(IDirect3DVertexShader9* pShader)
+    HRESULT SetVertexShader(GfxVertexShader* pShader)
     {
         if ( pShader && m_pVertexShader == pShader )
             return D3D_OK;
         m_pVertexShader = pShader;
-        HRESULT hr = m_pDevice->SetVertexShader(pShader);
+        HRESULT hr = Device()->SetVertexShader(pShader);
         if ( !pShader && m_dwFVF != kInvalidState )
-            m_pDevice->SetFVF(m_dwFVF);
+            Device()->SetFVF(m_dwFVF);
         return hr;
+    }
+
+    // What the game did on the device itself, uncached: transforms, lights, material, viewport, frame.
+    HRESULT SetTransform(D3DTRANSFORMSTATETYPE state, const D3DMATRIX* pMatrix)
+    {
+        return Device()->SetTransform(state, pMatrix);
+    }
+    HRESULT SetLight(DWORD dwIndex, const D3DLIGHT9* pLight) { return Device()->SetLight(dwIndex, pLight); }
+    HRESULT SetMaterial(const D3DMATERIAL9* pMaterial) { return Device()->SetMaterial(pMaterial); }
+    HRESULT SetViewport(const D3DVIEWPORT9* pViewport) { return Device()->SetViewport(pViewport); }
+    HRESULT GetViewport(D3DVIEWPORT9* pViewport) { return Device()->GetViewport(pViewport); }
+    HRESULT Clear(DWORD dwCount, const D3DRECT* pRects, DWORD dwFlags, D3DCOLOR color, float fZ, DWORD dwStencil)
+    {
+        return Device()->Clear(dwCount, pRects, dwFlags, color, fZ, dwStencil);
+    }
+    HRESULT BeginScene() { return Device()->BeginScene(); }
+    HRESULT EndScene() { return Device()->EndScene(); }
+    HRESULT GetTextureStageState(DWORD dwStage, D3DTEXTURESTAGESTATETYPE type, DWORD* pdwValue)
+    {
+        return Device()->GetTextureStageState(dwStage, type, pdwValue);
+    }
+    // Past the cache (the original calls the device): the light switch and a render state at once.
+    HRESULT SetDeviceLightEnable(DWORD dwIndex, BOOL bEnable) { return Device()->LightEnable(dwIndex, bEnable); }
+    HRESULT SetDeviceRenderState(D3DRENDERSTATETYPE state, DWORD dwValue)
+    {
+        return Device()->SetRenderState(state, dwValue);
+    }
+    HRESULT SetSoftwareVertexProcessing(BOOL bSoftware)
+    {
+        return Device()->SetSoftwareVertexProcessing(bSoftware);
+    }
+
+    // Also not cached, for the same reason.
+    HRESULT SetClipPlane(DWORD nIndex, const float* pfPlane)
+    {
+        return Device()->SetClipPlane(nIndex, pfPlane);
+    }
+    HRESULT SetVertexDeclaration(GfxVertexDeclaration* pDeclaration)
+    {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        return Device()->SetVertexDeclaration(pDeclaration ? pDeclaration->elements : NULL);
+#else
+        return Device()->SetVertexDeclaration(pDeclaration);
+#endif
+    }
+    HRESULT SetVertexShaderConstantF(UINT nRegister, const float* pfData, UINT nCount)
+    {
+        return Device()->SetVertexShaderConstantF(nRegister, pfData, nCount);
+    }
+
+    // The streams and the index buffer, not cached (the original calls the device directly; here so
+    // that the D3D11 manager can take the same calls).
+    HRESULT SetStreamSource(UINT nStream, GfxVertexBuffer* pBuffer, UINT nOffset, UINT nStride)
+    {
+        return Device()->SetStreamSource(nStream, pBuffer, nOffset, nStride);
+    }
+    HRESULT SetIndices(GfxIndexBuffer* pBuffer)
+    {
+        return Device()->SetIndices(pBuffer);
+    }
+
+    // Render target and depth buffer, not cached; the Get* results are to be released.
+    HRESULT SetRenderTarget(DWORD nIndex, GfxSurface* pSurface)
+    {
+        return Device()->SetRenderTarget(nIndex, pSurface);
+    }
+    HRESULT GetRenderTarget(DWORD nIndex, GfxSurface** ppSurface)
+    {
+        return Device()->GetRenderTarget(nIndex, ppSurface);
+    }
+    HRESULT SetDepthStencilSurface(GfxSurface* pSurface)
+    {
+        return Device()->SetDepthStencilSurface(pSurface);
+    }
+    HRESULT GetDepthStencilSurface(GfxSurface** ppSurface)
+    {
+        return Device()->GetDepthStencilSurface(ppSurface);
     }
 
     // 0x470060: FlushRenderStates, the counters, then DrawPrimitive.
@@ -130,7 +220,7 @@ public:
         FlushRenderStates();
         m_nPrimitiveCount += nPrimitiveCount;
         ++m_nDrawCallCount;
-        return m_pDevice->DrawPrimitive(type, nStartVertex, nPrimitiveCount);
+        return Device()->DrawPrimitive(type, nStartVertex, nPrimitiveCount);
     }
     // 0x4E6370: FlushRenderStates, the counters, then DrawIndexedPrimitive.
     HRESULT DrawIndexedPrimitive(D3DPRIMITIVETYPE type, INT nBaseVertex, UINT nMinIndex, UINT nNumVertices,
@@ -139,7 +229,7 @@ public:
         FlushRenderStates();
         m_nPrimitiveCount += nPrimitiveCount;
         ++m_nDrawCallCount;
-        return m_pDevice->DrawIndexedPrimitive(type, nBaseVertex, nMinIndex, nNumVertices, nStartIndex,
+        return Device()->DrawIndexedPrimitive(type, nBaseVertex, nMinIndex, nNumVertices, nStartIndex,
                                                nPrimitiveCount);
     }
     // 0x478620: FlushRenderStates, the counters, then DrawPrimitiveUP.
@@ -148,7 +238,7 @@ public:
         FlushRenderStates();
         m_nPrimitiveCount += nPrimitiveCount;
         ++m_nDrawCallCount;
-        return m_pDevice->DrawPrimitiveUP(type, nPrimitiveCount, pVertices, nStride);
+        return Device()->DrawPrimitiveUP(type, nPrimitiveCount, pVertices, nStride);
     }
     // (Inlined only; SWorld::RenderTerrainPasses' decals): FlushRenderStates, the counters, then
     // DrawIndexedPrimitiveUP.
@@ -159,15 +249,15 @@ public:
         FlushRenderStates();
         m_nPrimitiveCount += nPrimitiveCount;
         ++m_nDrawCallCount;
-        return m_pDevice->DrawIndexedPrimitiveUP(type, nMinIndex, nNumVertices, nPrimitiveCount, pIndices,
+        return Device()->DrawIndexedPrimitiveUP(type, nMinIndex, nNumVertices, nPrimitiveCount, pIndices,
                                                  indexFormat, pVertices, nStride);
     }
 
 public:
-    IDirect3DDevice9*       m_pDevice;                                            // +0x000
+    GfxDevice*       m_pDevice;                                            // +0x000
     DWORD                   m_adwRenderState[kMaxRenderState];                    // +0x004 by D3DRS_*
     DWORD                   m_dwFVF;                                              // +0x404
-    IDirect3DBaseTexture9*  m_apTexture[kMaxTextureStage];                        // +0x408 (-1 = unknown)
+    GfxBaseTexture*  m_apTexture[kMaxTextureStage];                        // +0x408 (-1 = unknown)
     DWORD                   m_adwTextureStageState[kMaxTextureStage * kStageStateStride]; // +0x428 [32*stage+type]
     DWORD                   m_adwSamplerState[kMaxTextureStage * kSamplerStride]; // +0x828 [13*sampler+type]
     DWORD                   m_adwLightEnable[kMaxLight];                          // +0x9C8
@@ -179,7 +269,7 @@ public:
     STransformCache*        m_pTransformCache;                                    // +0xA24 g_transformPool192 block
     int                     m_nPrimitiveCount;                                    // +0xA28 frame statistics
     int                     m_nDrawCallCount;                                     // +0xA2C
-    IDirect3DVertexShader9* m_pVertexShader;                                      // +0xA30 bound shader (SetFVF only caches)
+    GfxVertexShader* m_pVertexShader;                                      // +0xA30 bound shader (SetFVF only caches)
     LMap<DWORD, DWORD>::Type m_mapPendingRenderState;                             // +0xA34 state -> value
 
     static int s_nRef;                                                            // 0x011123D0 instances

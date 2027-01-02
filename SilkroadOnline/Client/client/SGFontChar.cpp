@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "SGFontChar.h"
+#include "client/renderer/GfxBuffer.h"
 #include "CGFontCharManager.h"   // g_aGFontQuad_EEDDA8 (the shared screen quad of the older font draws)
 #include "CRStateMgr.h"          // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
 #include "ISNGDynVB.h"           // the dynamic vertex-buffer ring g_pFontDynVB_EECD74
@@ -30,8 +32,8 @@ namespace
         if ( g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, g_aGFontQuad_EEDDA8,
                                                        sizeof(SNGFontVertex) * 4, &nBaseVertex) )
         {
-            IDirect3DVertexBuffer9* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-            g_RStateMgr.m_pDevice->SetStreamSource(0, pBuffer, 0, sizeof(SNGFontVertex));
+            GfxVertexBuffer* pBuffer = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+            g_RStateMgr.SetStreamSource(0, pBuffer, 0, sizeof(SNGFontVertex));
             g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, nBaseVertex, 2);
         }
     }
@@ -57,7 +59,7 @@ void SGFontChar::Draw(float x, float y, DWORD dwColor, int bShadow, float fScale
         return;
 
     SetQuadUV(this);
-    g_RStateMgr.SetTexture(0, static_cast<IDirect3DBaseTexture9*>(tex.GetTexture()));
+    g_RStateMgr.SetTexture(0, static_cast<GfxBaseTexture*>(tex.GetTexture()));
     g_RStateMgr.SetFVF(kFontFVF);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);

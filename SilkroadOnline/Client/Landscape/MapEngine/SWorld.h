@@ -18,7 +18,9 @@
 // ranges no ported code touches yet are reserved byte arrays named by their offset (F2..F7 name them
 // when they port the functions that use them; plan in VSRO_Analysis work/GPT_tmp/SWorld_portanalysis.md).
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
+#include "client/renderer/GfxTexture.h"
 #include <d3d9.h>
 #include <d3dx9math.h>                          // D3DXVECTOR3 / D3DXMATRIX
 
@@ -126,11 +128,11 @@ struct SWorld : public IMAP
     virtual float GetTimeOfDay();                                                           // 19 0xA302A0
     virtual void  SetTimeOfDay(float fDayFraction, int nUnused);                            // 20 0x9F6FB0
     virtual void  SetMoonPhase(short nPhase);                                               // 21 0xA302B0
-    virtual void  RenderProjectedShadow(IDirect3DTexture9* pTexture, const D3DXVECTOR3* pPosition,
+    virtual void  RenderProjectedShadow(GfxTexture* pTexture, const D3DXVECTOR3* pPosition,
                                         float fSize, float fAngle, D3DCOLOR dwColor, BOOL bOnWater,
                                         const SDecalObj2* pTransform);                      // 22 0x9F42D0
-    virtual void  RenderProjectedShadowWithTexture(IDirect3DTexture9* pTexture,
-                                                   IDirect3DTexture9* pTexture2,
+    virtual void  RenderProjectedShadowWithTexture(GfxTexture* pTexture,
+                                                   GfxTexture* pTexture2,
                                                    const D3DXVECTOR3* pPosition, float fSize,
                                                    float fAngle, D3DCOLOR dwColor, DWORD dwUnused6,
                                                    DWORD dwUnused7, DWORD dwUnused8);       // 23 0x9F4BB0
@@ -140,9 +142,9 @@ struct SWorld : public IMAP
                                               const D3DXVECTOR3* pPosition, float fWidth,
                                               float fHeight, float fAngle, D3DCOLOR dwColor,
                                               DWORD dwParam);                               // 26 0x9F2C20
-    virtual IDirect3DTexture9* GetWaterWaveTexture(int nIndex);                             // 27 0xA302C0
-    virtual IDirect3DTexture9* GetRainTexture(int nIndex);                                  // 28 0xA302D0
-    virtual IDirect3DTexture9* GetSnowTexture(int nIndex);                                  // 29 0xA302E0
+    virtual GfxTexture* GetWaterWaveTexture(int nIndex);                             // 27 0xA302C0
+    virtual GfxTexture* GetRainTexture(int nIndex);                                  // 28 0xA302D0
+    virtual GfxTexture* GetSnowTexture(int nIndex);                                  // 29 0xA302E0
     virtual bool  IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd,
                                         D3DXVECTOR3* pHit, int nUnused);                    // 30 0xA142B0
     virtual float GetCachedWaterHeightOrDefault(const D3DXVECTOR3* pPosition, float fDefault); // 31 0xA23490
@@ -437,31 +439,31 @@ public:
     BYTE                    m_ab2797[0x10];             // +0x2797
     D3DMULTISAMPLE_TYPE     m_multiSampleType;          // +0x27A7 of the reflection depth-stencil surface
     BYTE                    m_ab27AB[0xC];              // +0x27AB
-    IDirect3DTexture9*      m_pShadowMapTexture;        // +0x27B7 96x96 (SetOption 2 = 2)
-    IDirect3DTexture9*      m_pReflectionTexture;       // +0x27BB 512x512 render target (SetOption 6)
-    IDirect3DSurface9*      m_pReflectionDepth;         // +0x27BF 512x512 depth-stencil (SetOption 6)
-    IDirect3DTexture9*      m_pScreenTexture;           // +0x27C3 back-buffer sized render target (SetOption 1)
-    IDirect3DTexture9*      m_pGlowTexture1;            // +0x27C7 512x512 render target (SetOption 1)
-    IDirect3DTexture9*      m_pGlowTexture2;            // +0x27CB 512x512 render target (SetOption 1)
-    IDirect3DSurface9*      m_pSavedRenderTarget;       // +0x27CF BeginGlowCapture: the frame's render target while the scene goes to m_pScreenTexture (ApplyGlow sets it back)
-    IDirect3DSurface9*      m_pScreenSurface;           // +0x27D3 BeginGlowCapture: level 0 of m_pScreenTexture (released by ApplyGlow)
+    GfxTexture*      m_pShadowMapTexture;        // +0x27B7 96x96 (SetOption 2 = 2)
+    GfxTexture*      m_pReflectionTexture;       // +0x27BB 512x512 render target (SetOption 6)
+    GfxSurface*      m_pReflectionDepth;         // +0x27BF 512x512 depth-stencil (SetOption 6)
+    GfxTexture*      m_pScreenTexture;           // +0x27C3 back-buffer sized render target (SetOption 1)
+    GfxTexture*      m_pGlowTexture1;            // +0x27C7 512x512 render target (SetOption 1)
+    GfxTexture*      m_pGlowTexture2;            // +0x27CB 512x512 render target (SetOption 1)
+    GfxSurface*      m_pSavedRenderTarget;       // +0x27CF BeginGlowCapture: the frame's render target while the scene goes to m_pScreenTexture (ApplyGlow sets it back)
+    GfxSurface*      m_pScreenSurface;           // +0x27D3 BeginGlowCapture: level 0 of m_pScreenTexture (released by ApplyGlow)
     BYTE                    m_ab27D7[4];                // +0x27D7
     // The environment textures of the map pack (LoadEnvironmentTextures / ReleaseEnvironmentTextures).
-    IDirect3DTexture9*      m_pSkyGlowTexture;          // +0x27DB skybox\glow.ddj
-    IDirect3DTexture9*      m_pCloudTexture;            // +0x27DF skybox\cloud1.ddj
+    GfxTexture*      m_pSkyGlowTexture;          // +0x27DB skybox\glow.ddj
+    GfxTexture*      m_pCloudTexture;            // +0x27DF skybox\cloud1.ddj
     DWORD                   m_adw27E3[4];               // +0x27E3 zeroed (constructor)
-    IDirect3DTexture9*      m_apWaterTexture[30];       // +0x27F3 water\water101 .. 130.ddj
+    GfxTexture*      m_apWaterTexture[30];       // +0x27F3 water\water101 .. 130.ddj
     DWORD                   m_adw286B[15];              // +0x286B zeroed (constructor)
-    IDirect3DTexture9*      m_pWaterTexture2;           // +0x28A7 water\water201.ddj
+    GfxTexture*      m_pWaterTexture2;           // +0x28A7 water\water201.ddj
     DWORD                   m_adw28AB[44];              // +0x28AB zeroed (constructor)
-    IDirect3DTexture9*      m_apWaterWaveTexture[3];    // +0x295B water\wave1 .. 3.ddj
-    IDirect3DTexture9*      m_apRainTexture[3];         // +0x2967 weather\rain1 .. 3.ddj
-    IDirect3DTexture9*      m_apSnowTexture[2];         // +0x2973 weather\snow1 .. 2.ddj
-    IDirect3DTexture9*      m_apLensTexture[8];         // +0x297B sun\lens1 .. 8.ddj
-    IDirect3DTexture9*      m_apMoonTexture[30];        // +0x299B sun\moon01 .. 30.ddj
-    IDirect3DTexture9*      m_apAttributeTexture[10];   // +0x2A13 weather\attrib01 .. 03.ddj (10 released): RenderTerrainGridOverlay's attribute / slope / selection quads
+    GfxTexture*      m_apWaterWaveTexture[3];    // +0x295B water\wave1 .. 3.ddj
+    GfxTexture*      m_apRainTexture[3];         // +0x2967 weather\rain1 .. 3.ddj
+    GfxTexture*      m_apSnowTexture[2];         // +0x2973 weather\snow1 .. 2.ddj
+    GfxTexture*      m_apLensTexture[8];         // +0x297B sun\lens1 .. 8.ddj
+    GfxTexture*      m_apMoonTexture[30];        // +0x299B sun\moon01 .. 30.ddj
+    GfxTexture*      m_apAttributeTexture[10];   // +0x2A13 weather\attrib01 .. 03.ddj (10 released): RenderTerrainGridOverlay's attribute / slope / selection quads
     BYTE                    m_ab2A3B[4];                // +0x2A3B
-    IDirect3DTexture9*      m_pShadowSphereTexture;     // +0x2A3F skybox\shadowsphere.ddj
+    GfxTexture*      m_pShadowSphereTexture;     // +0x2A3F skybox\shadowsphere.ddj
     SAtmosphere             m_atmosphere;               // +0x2A43 the sky (0x1C0)
     BYTE                    m_ab2C03[0xD];              // +0x2C03 (no reader found)
     D3DXMATRIX              m_matTextureRotation;       // +0x2C10 identity; UpdateWorld: _11 _12 / _21 _22 the rotation by 4.5 rad per second of the frame clock, scaled 0.04 (F4 / F5 read it)
@@ -476,9 +478,9 @@ public:
     int                     m_nTerrainBlocks;           // +0x6724 PrepareVisibleBlocks: the sorted blocks within m_fFogEnd + 1280 (their terrain layers built)
     int                     m_nObjectBlocks;            // +0x6728 PrepareVisibleBlocks: the sorted blocks within s_fObjectViewDistance + 320 (their objects prepared)
     int                     m_nLoadedObjectModels;      // +0x672C SIsBig models loaded (ReleaseMapObject counts down)
-    IDirect3DVertexDeclaration9* m_pTerrainLightingDeclaration;   // +0x6730 the lighting pass's streams (F6; released by OnDeviceDeleted)
-    IDirect3DVertexDeclaration9* m_pTerrainModulationDeclaration; // +0x6734 the modulation pass's streams
-    IDirect3DVertexDeclaration9* m_pSkyVertexDeclaration; // +0x6738 (made by F6; SAtmosphere::RenderSky reads it as the global 0x01108088)
+    GfxVertexDeclaration* m_pTerrainLightingDeclaration;   // +0x6730 the lighting pass's streams (F6; released by OnDeviceDeleted)
+    GfxVertexDeclaration* m_pTerrainModulationDeclaration; // +0x6734 the modulation pass's streams
+    GfxVertexDeclaration* m_pSkyVertexDeclaration; // +0x6738 (made by F6; SAtmosphere::RenderSky reads it as the global 0x01108088)
     D3DXVECTOR3             m_vSunScreenPosition;       // +0x673C DrawSun: the sun's screen position (x, y in pixels, z depth) when it is in view
     BYTE                    m_ab6748[0x18];             // +0x6748
     BYTE                    m_bSunVisible;              // +0x6760 DrawSun clears it when the sun is out of view (no writer of 1 found)
@@ -512,7 +514,7 @@ public:
     float                   m_fStarIntensity;           // +0x68CB -1; trackStarIntensity; SAtmosphere::SetStarIntensity (the stars show over 0)
     DWORD                   m_dwObjectContext;          // +0x68CF 1
     BYTE                    m_ab68D3[0xC];              // +0x68D3
-    IDirect3DTexture9*      m_pWaterBumpTexture;        // +0x68DF SetOption 6 (InitializeWaterBumpTexture)
+    GfxTexture*      m_pWaterBumpTexture;        // +0x68DF SetOption 6 (InitializeWaterBumpTexture)
     DWORD                   m_adwGlowBlurAlpha[2][5];   // +0x68E3 ApplyGlow's alpha (texture factor) of the [horizontal / vertical] blur taps: 0x50, 0x46, 0x32, 0x28, 0x14 << 24 (the centre and two side taps used)
     BYTE                    m_byGlowBlurStep;           // +0x690B 13: ApplyGlow's blur taps sit (n * it) / 5 texels apart
     BYTE                    m_byGlowAlpha;              // +0x690C 0xC6: the glow's alpha over the frame
@@ -521,7 +523,7 @@ public:
     BYTE                    m_byGlowThreshold;          // +0x690F 40: the grey subtracted before the blur (only the bright parts glow)
     int                     m_nCameraBlockX;            // +0x6910 the eye's block (CollectVisibleWorldBlocks)
     int                     m_nCameraBlockZ;            // +0x6914
-    IDirect3DTexture9*      m_apTerrainTexture[kTerrainTextureCount]; // +0x6918 (SetOption 5: their LOD)
+    GfxTexture*      m_apTerrainTexture[kTerrainTextureCount]; // +0x6918 (SetOption 5: their LOD)
     D3DGAMMARAMP            m_gammaRamp;                // +0x7518 SetOption 0
     DWORD                   m_dwResourceModelOption;    // +0x7B18 LoadObjectResource's dwOption (0)
     DWORD                   m_bResourceModelPrepare;    // +0x7B1C LoadObjectResource's bPrepare (1)

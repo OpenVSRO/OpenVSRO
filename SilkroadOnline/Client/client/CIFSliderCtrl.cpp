@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFSliderCtrl.h"
+#include "client/renderer/GfxTexture.h"
 #include "CIFButton.h"
 #include "CControler.h"                         // g_pControler: the cursor position
 #include "SGWndRuntimeClass.h"
@@ -44,9 +46,9 @@ namespace
     // A child button takes the size of its texture's top level.
     void SizeButtonToTexture(CIFButton* pButton)
     {
-        IDirect3DTexture9* pTexture = static_cast<IDirect3DTexture9*>(pButton->m_currentPrimaryTexture);
+        GfxTexture* pTexture = static_cast<GfxTexture*>(pButton->m_currentPrimaryTexture);
         D3DSURFACE_DESC desc;
-        pTexture->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(pTexture, &desc);
         pButton->SetExtentAlias(desc.Width, desc.Height);
     }
 

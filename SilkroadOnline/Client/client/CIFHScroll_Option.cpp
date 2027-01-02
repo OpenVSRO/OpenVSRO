@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFHScroll_Option.h"
 #include "CIFButton.h"
 #include "CControler.h"                         // g_pControler: the cursor position
@@ -171,7 +172,7 @@ int CIFHScroll_Option::DispatchEnabledPhases()
     m_aVertices[3].x = fLeft;   m_aVertices[3].y = fBottom;
 
     g_RStateMgr.SetFVF(IFDraw::IF_FVF);
-    g_RStateMgr.SetTexture(0, static_cast<IDirect3DBaseTexture9*>(m_currentPrimaryTexture));
+    g_RStateMgr.SetTexture(0, static_cast<GfxBaseTexture*>(m_currentPrimaryTexture));
     ApplyTextureFactor(0);
     IFDraw::DrawQuadFan(&m_aVertices[0]);
     RestoreTextureAlphaModes();

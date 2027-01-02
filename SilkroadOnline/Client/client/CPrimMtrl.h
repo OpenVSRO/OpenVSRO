@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>          // offsetof
 #include <d3d9.h>            // IDirect3DTexture9
@@ -38,7 +39,7 @@ public:
     virtual void Release();
 
     // 0xBF8280 (inline accessor): the texture's device texture, NULL without a texture.
-    IDirect3DTexture9* GetTexture();
+    GfxTexture* GetTexture();
 
     // 0xBF82A0: TRUE when there is no texture or its device texture has finished loading.
     BOOL IsTextureReady();

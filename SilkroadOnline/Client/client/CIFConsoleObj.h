@@ -1,7 +1,8 @@
 #pragma once
 
 #include <stddef.h>      // offsetof
-#include <d3d9.h>        // IDirect3DVertexBuffer9 / IDirect3DIndexBuffer9
+#include "client/renderer/GfxBuffer.h"
+#include <d3d9.h>        // GfxVertexBuffer / GfxIndexBuffer
 #include <d3dx9math.h>   // D3DXMATRIX, D3DXVECTOR3
 #include "CIObject.h"
 #include "SConsoleDebugVertex.h"
@@ -66,8 +67,8 @@ public:
     void BuildBox(const D3DXVECTOR3* pCenter, float fHalfSize);
 
 public:
-    IDirect3DVertexBuffer9* m_pVertexBuffer;              // +0x0DC 8 SConsoleDebugVertex (FVF XYZ|DIFFUSE)
-    IDirect3DIndexBuffer9*  m_pIndexBuffer;               // +0x0E0 36 WORD indices (24 used)
+    GfxVertexBuffer* m_pVertexBuffer;              // +0x0DC 8 SConsoleDebugVertex (FVF XYZ|DIFFUSE)
+    GfxIndexBuffer*  m_pIndexBuffer;               // +0x0E0 36 WORD indices (24 used)
     SConsoleDebugVertex     m_aVertices[VERTEX_COUNT];    // +0x0E4 the box corners (top 4, then bottom 4)
     WORD                    m_wRegionId;                  // +0x164 the region the box was built over
     WORD                    m_pad166;                     // +0x166

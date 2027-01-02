@@ -170,6 +170,10 @@ private:
     BOOL CreateSkinnedVertexBuffer(MeshBatchVector& vecBatches);
     // 0xBD37D0: m_pVertexBuffer from the batches' vertex blocks (XYZ|NORMAL|TEX1, 32 bytes).
     BOOL CreateMeshVertexBuffer(MeshBatchVector& vecBatches);
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    // Unskinned non-LOD mesh pass: copy the source meshes' vertices straight into m_pVertexBuffer.
+    BOOL CreateDirectMeshVertexBuffer(MeshBatchVector& vecBatches);
+#endif
     // 0xBD39D0: m_pLightmapVertexBuffer from the batches' lightmap blocks (XYZ|NORMAL|TEX2, 40 bytes).
     BOOL CreateLightmapVertexBuffer(MeshBatchVector& vecBatches);
     // 0xBE6710: the index buffers (one per level of detail when bLod, else one) and the batch slots

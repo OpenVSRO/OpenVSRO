@@ -1,8 +1,10 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
+#include "client/renderer/GfxTexture.h"
 #include <stddef.h>
-#include <d3d9.h>     // IDirect3DTexture9, IDirect3DSurface9
+#include <d3d9.h>     // IDirect3DTexture9, GfxSurface
 
 // CBufRender (RTTI .?AVCBufRender@@, vftable 0xDE4814, 1 slot). Root, no base. Renders into an
 // off-screen texture surface, saving/restoring the device's render target and depth/stencil. sizeof
@@ -41,13 +43,13 @@ public:
     int ReleaseResources();
 
 public:
-    IDirect3DTexture9* m_pTexture;     // +0x04  render source texture (persistent; owner unresolved)
-    IDirect3DSurface9* m_pSurface;     // +0x08  acquired level-0 surface of m_pTexture
-    IDirect3DSurface9* m_pDepthSurface; // +0x0C  depth/stencil target (persistent; owner unresolved)
+    GfxTexture* m_pTexture;     // +0x04  render source texture (persistent; owner unresolved)
+    GfxSurface* m_pSurface;     // +0x08  acquired level-0 surface of m_pTexture
+    GfxSurface* m_pDepthSurface; // +0x0C  depth/stencil target (persistent; owner unresolved)
     int                m_field10;      // +0x10  zeroed by ctor; meaning unresolved
     int                m_field14;      // +0x14  zeroed by ctor; meaning unresolved
     int                m_blRendering;  // +0x18  4-byte "rendering active" flag (assert spelling m_blRendering)
     int                m_blOldRendring; // +0x1C  4-byte "resume old scene" flag (assert spelling, incl. typo)
-    IDirect3DSurface9* m_pSavedTarget; // +0x20  saved device render target 0
-    IDirect3DSurface9* m_pSavedDepth;  // +0x24  saved device depth/stencil surface
+    GfxSurface* m_pSavedTarget; // +0x20  saved device render target 0
+    GfxSurface* m_pSavedDepth;  // +0x24  saved device depth/stencil surface
 };

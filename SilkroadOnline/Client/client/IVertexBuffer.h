@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+#include "client/renderer/GfxBuffer.h"
 #include <stddef.h>
 
 // IVertexBuffer (RTTI .?AVIVertexBuffer@@, vftable 0xE0C1DC). Vertex-buffer interface, no base. The
@@ -17,7 +18,7 @@ public:
     // only (no field cleanup, no free).
     virtual ~IVertexBuffer();
     // slot 1 (0xC020B0 nullsub in the base): release the GPU resource. The base body does nothing;
-    // concrete vertex buffers (CVBStatic/CVBDynamic) override it to free their IDirect3DVertexBuffer9.
+    // concrete vertex buffers (CVBStatic/CVBDynamic) override it to free their GfxVertexBuffer.
     virtual void Release();
     // slot 2 (0xC020C0): store a descriptor. Reads *pSource into m_field14, keeps strideOrKind in
     // m_field10, reads *pSecondary into m_field04; the fourth argument is accepted but unused. Returns 1.

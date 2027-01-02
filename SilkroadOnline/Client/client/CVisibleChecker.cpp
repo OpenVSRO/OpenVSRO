@@ -1,3 +1,4 @@
+#include "client/renderer/GfxShader.h"
 #include "CVisibleChecker.h"
 #include <string.h>                      // memcpy
 #include "CFrustum.h"                    // g_matrixPool64_1112F10 (the 64-byte matrix pool)
@@ -45,7 +46,7 @@ void CVisibleChecker::Release()
 
 bool CVisibleChecker::CreateQuery()
 {
-    HRESULT hr = g_RStateMgr.m_pDevice->CreateQuery(D3DQUERYTYPE_OCCLUSION, &m_pQuery);
+    HRESULT hr = gfx::CreateOcclusionQuery(g_RStateMgr.m_pDevice, &m_pQuery);
     if (hr == D3DERR_NOTAVAILABLE)
     {
         m_pQuery = 0;
@@ -58,7 +59,7 @@ bool CVisibleChecker::CreateQuery()
 void CVisibleChecker::BeginVisibilityPass()
 {
     g_RStateMgr.m_pTransformCache->matWorld = *m_pWorldMatrix;   // the transform cache copy (64 bytes)
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, m_pWorldMatrix);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, m_pWorldMatrix);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_COLORWRITEENABLE, 0);

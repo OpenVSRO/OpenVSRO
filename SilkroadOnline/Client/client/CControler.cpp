@@ -1,4 +1,7 @@
+#include "client/renderer/GfxTypes.h"
 #include "CControler.h"
+#include "client/CRStateMgr.h"
+#include "client/renderer/GfxTexture.h"
 #include "CIFEdit.h"                            // UpdateImeLayoutInfo (WM_INPUTLANGCHANGE)
 #include "BSLib/BSDebug.h"   // BSDebugOutput (0x49D640)
 #include "SGWndRuntimeClass.h"
@@ -212,8 +215,8 @@ namespace
         if ( !g_pd3dDevice )
             return;
 
-        IDirect3DSurface9* pRenderTarget = NULL;
-        if ( g_pd3dDevice->GetRenderTarget(0, &pRenderTarget) != D3D_OK )
+        GfxSurface* pRenderTarget = NULL;
+        if ( g_RStateMgr.GetRenderTarget(0, &pRenderTarget) != D3D_OK )
             return;
 
         D3DSURFACE_DESC desc;
@@ -221,17 +224,16 @@ namespace
         const int nWidth = desc.Width;
         const int nHeight = desc.Height;
 
-        IDirect3DTexture9* pTexture = NULL;
-        g_pd3dDevice->CreateTexture(nWidth, nHeight, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &pTexture, NULL);
+        GfxTexture* pTexture = NULL;
+        gfx::CreateTexture(g_pd3dDevice, nWidth, nHeight, 1, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &pTexture);
         if ( pTexture )
         {
-            IDirect3DSurface9* pSurface = NULL;
-            pTexture->GetSurfaceLevel(0, &pSurface);
-            D3DXLoadSurfaceFromSurface(pSurface, NULL, NULL, pRenderTarget, NULL, NULL,
-                                       D3DX_FILTER_POINT | D3DX_FILTER_MIRROR, 0);
+            GfxSurface* pSurface = NULL;
+            gfx::GetSurface(pTexture, &pSurface);
+            gfx::CopySurface(pSurface, NULL, pRenderTarget, NULL, D3DX_FILTER_POINT | D3DX_FILTER_MIRROR);
 
             D3DLOCKED_RECT locked;
-            if ( pTexture->LockRect(0, &locked, NULL, 0) == D3D_OK )
+            if ( gfx::LockTexture(pTexture, &locked, NULL, 0) == D3D_OK )
             {
                 // A8R8G8B8 (bytes B, G, R, A) -> packed R, G, B.
                 BYTE* pRgb = (BYTE*)operator new(3 * nWidth * nHeight);
@@ -248,7 +250,7 @@ namespace
                         pIn += 4;
                     }
                 }
-                pTexture->UnlockRect(0);
+                gfx::UnlockTexture(pTexture);
                 SaveJpegWithMetadata(szPath, pRgb, nWidth, nHeight, 1, g_nScreenShotJpegQuality, szComment);
                 free(pRgb);   // operator new is malloc in this CRT
             }

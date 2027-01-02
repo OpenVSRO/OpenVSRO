@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CPrimTexture.h"
+#include "client/renderer/GfxTexture.h"
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "GFXFileManager/FileManager.h"   // IFileManager (the packed resource file manager)
 #include "BSLib/PoolStl.h"                // LString (the name path is a pooled std::string)
@@ -83,12 +85,12 @@ int CPrimTexture::OnQueryName(void* pNamePath, INT_PTR nContext)
     // Query the loaded device texture.
     if (m_runtime.GetTexture())
     {
-        IDirect3DTexture9* tex = m_runtime.GetTexture();
+        GfxTexture* tex = m_runtime.GetTexture();
 
         // IDirect3DTexture9::GetLevelDesc (vtable slot 17) of the top level.
         D3DSURFACE_DESC desc;
         memset(&desc, 0, sizeof(desc));
-        tex->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(tex, &desc);
 
         int width  = (int)desc.Width;
         int height = (int)desc.Height;
@@ -113,9 +115,9 @@ int CPrimTexture::LoadFromParams(int width, int height, int format, int levels)
 {
     int fmt = (format == 20) ? 22 : format;   // adjust the one aliased format the original remaps
 
-    IDirect3DTexture9* pCreated = NULL;
-    if (FAILED(g_RStateMgr.m_pDevice->CreateTexture(width, height, levels, 0, static_cast<D3DFORMAT>(fmt),
-                                                   D3DPOOL_MANAGED, &pCreated, NULL)))
+    GfxTexture* pCreated = NULL;
+    if (FAILED(gfx::CreateTexture(g_RStateMgr.m_pDevice, width, height, levels, static_cast<D3DFORMAT>(fmt),
+                                                   D3DPOOL_MANAGED, &pCreated)))
         return 0;
 
     m_width     = width;
@@ -136,14 +138,14 @@ int CPrimTexture::LoadFromParams(int width, int height, int format, int levels)
 // 0xC1D1E0
 int CPrimTexture::BuildNormalMap()
 {
-    IDirect3DTexture9* tex = m_runtime.GetTexture();
+    GfxTexture* tex = m_runtime.GetTexture();
 
     // IDirect3DTexture9::GetLevelDesc (slot 17) and LockRect (slot 19) of the top level; a failed
     // lock ends the build.
     D3DSURFACE_DESC desc;
-    tex->GetLevelDesc(0, &desc);
+    gfx::GetTextureDesc(tex, &desc);
     D3DLOCKED_RECT locked = {0, NULL};
-    if (tex->LockRect(0, &locked, NULL, 0))
+    if (gfx::LockTexture(tex, &locked, NULL, 0))
         return 0;
 
     int   pitch = locked.Pitch;
@@ -174,7 +176,7 @@ int CPrimTexture::BuildNormalMap()
     }
 
     // IDirect3DTexture9::UnlockRect (slot 20).
-    tex->UnlockRect(0);
+    gfx::UnlockTexture(tex);
 
     m_state = 2;
     return 1;

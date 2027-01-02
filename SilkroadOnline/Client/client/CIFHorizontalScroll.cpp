@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFHorizontalScroll.h"
 #include "CIFButton.h"
 #include "SGWndRuntimeClass.h"
@@ -94,7 +95,7 @@ char CIFHorizontalScroll::OnCreate(int nParam)
 void CIFHorizontalScroll::DrawPrimaryTexture()
 {
     g_RStateMgr.SetFVF(IFDraw::IF_FVF);
-    g_RStateMgr.SetTexture(0, static_cast<IDirect3DBaseTexture9*>(m_currentPrimaryTexture));
+    g_RStateMgr.SetTexture(0, static_cast<GfxBaseTexture*>(m_currentPrimaryTexture));
     ApplyTextureFactor(0);
     IFDraw::DrawQuadFan(&m_aVertices[0]);
     RestoreTextureAlphaModes();

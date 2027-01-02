@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CInterfaceResource.h"
+#include "client/renderer/GfxTexture.h"
 #include "CIFWnd.h"
 #include "CIFStatic.h"                 // g_CIFStaticRuntimeClass
 #include "CIFTileWnd.h"                // g_CIFTileWndRuntimeClass
@@ -128,7 +130,7 @@ char CInterfaceResource::CreateControlsFromLayout(LString strSection, CGWnd* pPa
             if ( !pRes->m_strDDJ.empty() )
                 pTextBoard->SetPrimaryTextureName(LString(pRes->m_strDDJ.c_str()), 0, 0);
             // A window without a size takes the size of its texture.
-            IDirect3DTexture9* pTexture = static_cast<IDirect3DTexture9*>(pWnd->m_currentPrimaryTexture);
+            GfxTexture* pTexture = static_cast<GfxTexture*>(pWnd->m_currentPrimaryTexture);
             if ( pTexture )
             {
                 RECT rcWnd;   // {x, y, cx, cy}
@@ -136,7 +138,7 @@ char CInterfaceResource::CreateControlsFromLayout(LString strSection, CGWnd* pPa
                 if ( !rcWnd.right || !rcWnd.bottom )
                 {
                     D3DSURFACE_DESC desc;
-                    pTexture->GetLevelDesc(0, &desc);
+                    gfx::GetTextureDesc(pTexture, &desc);
                     pWnd->SetExtentAlias(desc.Width, desc.Height);
                 }
             }

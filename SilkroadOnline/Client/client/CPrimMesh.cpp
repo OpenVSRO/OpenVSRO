@@ -216,6 +216,48 @@ void CPrimMesh::ClearElements()
 // .bms load chain
 // ------------------------------------------------------------------------------------------------
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+namespace
+{
+    // A full vertex read overwrites the whole vector, so skip the resize(count, fill) prefill; on a
+    // short read restore exactly the bytes that prefill supplied (only elements appended by this
+    // call; existing elements kept their previous bytes).
+    template <class TVertex>
+    void FillShortVertexReadTail(typename LVector<TVertex>::Type& vec, size_t oldCount, UINT nRead)
+    {
+        if (vec.empty())
+            return;
+        const size_t nSize = sizeof(TVertex);
+        const size_t nBytes = nSize * vec.size();
+        if ((size_t)nRead >= nBytes)
+            return;
+
+        const size_t nOld = oldCount < vec.size() ? oldCount : vec.size();
+        size_t nStart = nRead;
+        if (nStart < nOld * nSize)
+            nStart = nOld * nSize;
+        if (nStart >= nBytes)
+            return;
+
+        TVertex fill;
+        memset(&fill, 0, sizeof(fill));
+        fill.collapseParent = -1;
+        fill.collapseTris = 0;
+
+        BYTE* pBase = (BYTE*)&vec[0];
+        size_t nElem = nStart / nSize;
+        const size_t nOffset = nStart % nSize;
+        if (nOffset)
+        {
+            memcpy(pBase + nStart, (const BYTE*)&fill + nOffset, nSize - nOffset);
+            ++nElem;
+        }
+        for (; nElem < vec.size(); ++nElem)
+            memcpy(pBase + nElem * nSize, &fill, nSize);
+    }
+}
+#endif
+
 // 0xC1BB20. Exact stream order; every read is the refill-aware CJArchiveFm::ReadValue / Read. The
 // original receives the geometry block S (this+0x3C) in ECX; the members are flat here.
 void CPrimMesh::ReadMeshData(CJArchiveFm& ar)
@@ -231,6 +273,15 @@ void CPrimMesh::ReadMeshData(CJArchiveFm& ar)
     // 7. vertices, by format.
     if (m_dwVertexFlags & 0x400)
     {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        const size_t oldSize = m_vec52.size();
+        m_vec52.reserve(vertexCount);
+        m_vec52.resize(vertexCount);
+        UINT nRead = 0;
+        if (vertexCount > 0)
+            nRead = ar.ReadRaw(&m_vec52[0], 52 * vertexCount);
+        FillShortVertexReadTail<Elem52>(m_vec52, oldSize, nRead);
+#else
         Elem52 fill;
         memset(&fill, 0, sizeof(fill));
         fill.collapseParent = -1;
@@ -239,6 +290,7 @@ void CPrimMesh::ReadMeshData(CJArchiveFm& ar)
         m_vec52.resize(vertexCount, fill);
         if (vertexCount > 0)
             ar.ReadRaw(&m_vec52[0], 52 * vertexCount);
+#endif
         ar.ReadString(m_str3);   // skinned vertex-buffer resource name
     }
     else if (m_dwVertexFlags & 0x800)
@@ -252,6 +304,15 @@ void CPrimMesh::ReadMeshData(CJArchiveFm& ar)
     }
     else
     {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        const size_t oldSize = m_vec44.size();
+        m_vec44.reserve(vertexCount);
+        m_vec44.resize(vertexCount);
+        UINT nRead = 0;
+        if (vertexCount > 0)
+            nRead = ar.ReadRaw(&m_vec44[0], 44 * vertexCount);
+        FillShortVertexReadTail<Elem44>(m_vec44, oldSize, nRead);
+#else
         Elem44 fill;
         memset(&fill, 0, sizeof(fill));
         fill.collapseParent = -1;
@@ -260,6 +321,7 @@ void CPrimMesh::ReadMeshData(CJArchiveFm& ar)
         m_vec44.resize(vertexCount, fill);
         if (vertexCount > 0)
             ar.ReadRaw(&m_vec44[0], 44 * vertexCount);
+#endif
     }
 
     // 8. bone names + per-vertex skin influences (present only when the file has bone names; the skin
@@ -401,6 +463,55 @@ int CPrimMesh::LoadNavigationMesh(CJArchiveFm& ar, const PrimMeshHeader& hdr)
     return 1;
 }
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+namespace
+{
+    static_assert(sizeof(CPrimMesh::Elem6) == 3 * sizeof(unsigned short),
+                  "Elem6 must be three packed 16-bit corners");
+    static_assert(offsetof(CPrimMesh::Elem6, a) == 0 && offsetof(CPrimMesh::Elem6, b) == 2 &&
+                      offsetof(CPrimMesh::Elem6, c) == 4,
+                  "Elem6 corner offsets");
+
+    // Builds one LOD index list. Cut is the first collapsed vertex index; when cut is at or
+    // past the end of the vertex list no corner can collapse and the level is the triangle list.
+    template <class TVertVec>
+    void BuildLodIndexLevel(LVector<unsigned short>::Type& out,
+                            const LVector<CPrimMesh::Elem6>::Type& tris,
+                            const TVertVec& verts, int triangleCount, int cut)
+    {
+        int remainingTris = triangleCount;
+        for (int v = (int)verts.size() - 1; v >= cut; --v)
+            remainingTris -= verts[v].collapseTris;
+
+        out.resize(3 * remainingTris);
+        if (remainingTris <= 0)
+            return;
+
+        const unsigned nStart = cut > 0 ? (unsigned)cut : 0u;
+        if ((size_t)nStart >= verts.size())
+        {
+            memcpy(&out[0], &tris[0], (size_t)remainingTris * sizeof(CPrimMesh::Elem6));
+            return;
+        }
+
+        unsigned short* pOut = &out[0];
+        const size_t nVertCount = verts.size();
+        for (int t = 0; t < remainingTris; ++t)
+        {
+            const CPrimMesh::Elem6& tri = tris[t];
+            const unsigned short aCorner[3] = { tri.a, tri.b, tri.c };
+            for (int c = 0; c < 3; ++c)
+            {
+                unsigned index = (unsigned)(short)aCorner[c];
+                while (index >= nStart && (size_t)index < nVertCount)
+                    index = (unsigned)verts[index].collapseParent;
+                pOut[3 * t + c] = (unsigned short)index;
+            }
+        }
+    }
+}
+#endif
+
 // 0xC1A4A0. Progressive-mesh LOD index tables over the non-skinned (vec44) vertex list.
 // Not in the original (fix): a 0x800-format mesh reaches here with an empty vec44, so the original's
 // m_vec44[index] was out of range (its checked iterator terminates). The collapse walk stops at
@@ -409,7 +520,26 @@ void CPrimMesh::BuildLodIndices()
 {
     int vertexCount   = VertexCount();
     int triangleCount = (int)m_vec6a.size();
-
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    // Full-triangle-list levels are left empty rather than allocating and duplicating m_vec6a:
+    // MeshDataBlock copies the previous remapped level for an empty level, and CRTGeometry asks
+    // LodLevelIsBaseTriangleList for its index count.
+    m_wideVec[0].clear();
+    if (LodLevelIsBaseTriangleList(1))
+    {
+        for (int lod = 1; lod < 5; ++lod)
+            m_wideVec[lod].clear();
+    }
+    else
+    {
+        for (int lod = 1; lod < 5; ++lod)
+        {
+            float f   = (4.0f - lod) * 0.25f;
+            int   cut = vertexCount - (int)((1.0 - f) * (double)m_field7C);
+            BuildLodIndexLevel(m_wideVec[lod], m_vec6a, m_vec44, triangleCount, cut);
+        }
+    }
+#else
     m_wideVec[0].resize(3 * triangleCount);
     for (int t = 0; t < triangleCount; ++t)
     {
@@ -442,6 +572,7 @@ void CPrimMesh::BuildLodIndices()
             }
         }
     }
+#endif
 }
 
 // 0xC1A7C0. Identical to BuildLodIndices but over the skinned (vec52) vertex list.
@@ -449,7 +580,23 @@ void CPrimMesh::BuildSkinnedLodIndices()
 {
     int vertexCount   = VertexCount();
     int triangleCount = (int)m_vec6a.size();
-
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    m_wideVec[0].clear();
+    if (LodLevelIsBaseTriangleList(1))
+    {
+        for (int lod = 1; lod < 5; ++lod)
+            m_wideVec[lod].clear();
+    }
+    else
+    {
+        for (int lod = 1; lod < 5; ++lod)
+        {
+            float f   = (4.0f - lod) * 0.25f;
+            int   cut = vertexCount - (int)((1.0 - f) * (double)m_field7C);
+            BuildLodIndexLevel(m_wideVec[lod], m_vec6a, m_vec52, triangleCount, cut);
+        }
+    }
+#else
     m_wideVec[0].resize(3 * triangleCount);
     for (int t = 0; t < triangleCount; ++t)
     {
@@ -482,7 +629,21 @@ void CPrimMesh::BuildSkinnedLodIndices()
             }
         }
     }
+#endif
 }
+
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+bool CPrimMesh::LodLevelIsBaseTriangleList(int nVariant) const
+{
+    if (nVariant == 0)
+        return true;
+    if (m_field7C != 0)
+        return false;
+    if (m_dwVertexFlags & 0x400)
+        return VertexCount() >= static_cast<int>(m_vec52.size());
+    return VertexCount() >= static_cast<int>(m_vec44.size());
+}
+#endif
 
 // 0xC1AF60. Per-vertex bounds: min == max == the vertex position (the original writes the position
 // into the max triple, then copies it into the min triple).

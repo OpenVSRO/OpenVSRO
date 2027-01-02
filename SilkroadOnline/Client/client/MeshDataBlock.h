@@ -35,6 +35,11 @@ public:
     // The block vertex formats (the vertex-buffer strides of CResObject's Create*VertexBuffer).
     struct MeshVertex                 // 32 bytes, from CPrimMesh::Elem44
     {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        // Every field is written from the source vertex after resize(); an empty default constructor
+        // keeps resize() from zero-filling the block first.
+        MeshVertex() {}
+#endif
         float pos[3];                 // +0x00
         float normal[3];              // +0x0C
         float uv[2];                  // +0x18
@@ -80,7 +85,12 @@ public:
     {
         switch (m_nKind)
         {
-        case KIND_MESH:     return static_cast<int>(m_vecMeshVertices.size());
+        case KIND_MESH:
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+            return static_cast<int>(m_vecMeshVertices.size()) + m_nDirectVertexCount;
+#else
+            return static_cast<int>(m_vecMeshVertices.size());
+#endif
         case KIND_SKINNED:  return static_cast<int>(m_vecSkinnedVertices.size());
         case KIND_LIGHTMAP: return static_cast<int>(m_vecLightmapVertices.size());
         }
@@ -113,8 +123,21 @@ private:
     // The skinned vertex of source vertex nVertex (shared by 0xBE28D0 and 0xBE2F80): position, normal and
     // uv from m_vec44 and the bone slots / weight from its two influences, adding unknown bones to the
     // palette. pnSocketIndex / anBoneSlots are the callers' per-vertex locals.
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    // Per-mesh lookup results: the mesh's bone names resolved once against the branch sockets, and the
+    // block palette slot cached per skeleton socket index.
+    struct SkinnedLookupCache
+    {
+        LVector<int>::Type vecSocketByBoneName;    // m_vec28 index -> socket index (-1: none)
+        LVector<int>::Type vecPaletteSlotBySocket; // socket index -> palette slot (-1: not cached)
+    };
+    void PrepareSkinnedLookup(CRTBranch* pBranch, CPrimMesh* pMesh, SkinnedLookupCache& cache);
+    void BuildSkinnedVertex(CRTBranch* pBranch, CPrimMesh* pMesh, int nVertex, int* pnSocketIndex,
+                            int anBoneSlots[2], SkinnedLookupCache& cache, SkinnedVertex* pOut);
+#else
     void BuildSkinnedVertex(CRTBranch* pBranch, CPrimMesh* pMesh, int nVertex, int* pnSocketIndex,
                             int anBoneSlots[2], SkinnedVertex* pOut);
+#endif
     // The LOD paths' remap lookup (inlined find 0xBD3DE0): the block vertex already made for dwKey, FALSE
     // when there is none or its value is -1.
     BOOL LookupRemappedVertex(unsigned int dwKey, int* pnVertex) const;
@@ -133,6 +156,10 @@ public:
     LVector<BonePaletteEntry>::Type  m_vecBonePalette;      // +0x44 the bones the block's vertices index
     int                              m_nBaseVertex;         // +0x54 ctor = 0: the block's first vertex in
                                                             //       the resource's vertex buffer
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    int                              m_nDirectVertexCount;  // unskinned non-LOD mesh vertices copied
+                                                            // straight from the source mesh to the VB
+#endif
 };
 
 static_assert(sizeof(MeshDataBlock::MeshVertex) == 32, "the vertex format");

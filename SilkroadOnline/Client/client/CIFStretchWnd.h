@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>          // SIZE
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
@@ -142,8 +143,8 @@ public:
     D3DXVECTOR3        m_vLastScreenPos;        // +0x36C the point of the last RenderAtPosition (not
                                                 //        initialised)
     DWORD              m_dw378;                 // +0x378 (no access)
-    IDirect3DTexture9* m_apCornerTex[4];        // +0x37C corner pieces (texture cache, by name)
-    IDirect3DTexture9* m_apEdgeTex[4];          // +0x38C edge pieces
+    GfxTexture* m_apCornerTex[4];        // +0x37C corner pieces (texture cache, by name)
+    GfxTexture* m_apEdgeTex[4];          // +0x38C edge pieces
     LString            m_astrCornerName[4];     // +0x39C cache names of the loaded corner pieces
     LString            m_astrEdgeName[4];       // +0x40C cache names of the loaded edge pieces
     SIFVertex          m_aCornerQuad[4][4];     // +0x47C corner quads (TL, TR, BR, BL vertex order)

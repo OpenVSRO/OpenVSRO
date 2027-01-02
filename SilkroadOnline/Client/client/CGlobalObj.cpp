@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CGlobalObj.h"
 #include "CRStateMgr.h"                         // g_RStateMgr: the device and the transform block
 #include "CPrimTexture.h"                       // the cached textures (SetTextureLOD)
@@ -86,7 +87,7 @@ CGlobalObj::~CGlobalObj()
 }
 
 // 0xBC1B30
-void CGlobalObj::InitDeviceCaps(IDirect3D9* pD3D, IDirect3DDevice9* pDevice, int nSkinning)
+void CGlobalObj::InitDeviceCaps(IDirect3D9* pD3D, GfxDevice* pDevice, int nSkinning)
 {
     m_pD3D = pD3D;
     m_pDevice = pDevice;
@@ -95,7 +96,11 @@ void CGlobalObj::InitDeviceCaps(IDirect3D9* pD3D, IDirect3DDevice9* pDevice, int
     if ( !pDevice || !pD3D )
         return;
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    pD3D->GetDeviceCaps(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &m_caps);    // the adapter's
+#else
     pDevice->GetDeviceCaps(&m_caps);
+#endif
     BOOL bSoftwareSkinning = TRUE;
     if ( nSkinning == SKINNING_AUTO || !nSkinning )
     {
@@ -238,9 +243,9 @@ int CGlobalObj::SetViewProjectionMatrices(const D3DXMATRIX* pView, const D3DXMAT
         m_pEffectManager->SetProjectionMatrix(pProjection);
     }
     g_RStateMgr.m_pTransformCache->matView = *pView;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_VIEW, pView);
+    g_RStateMgr.SetTransform(D3DTS_VIEW, pView);
     g_RStateMgr.m_pTransformCache->matProjection = *pProjection;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_PROJECTION, pProjection);
+    g_RStateMgr.SetTransform(D3DTS_PROJECTION, pProjection);
     *m_pView = *pView;
     D3DXMatrixMultiply(m_pViewProjection, pView, pProjection);   // through the thunk 0xAA37F1
     return 0;

@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFCheckBox.h"
+#include "client/renderer/GfxTexture.h"
 #include "SGWndRuntimeClass.h"
 #include "EngineCommon/MemPoolManager.h"        // MemCacheAlloc / MemCacheFree
 #include <new>                                  // placement new
@@ -116,6 +118,6 @@ void CIFCheckBox::SetCheckImage(LString strName)
     CIFWnd* pMark = m_resource.FindValueByKey(CONTROL_CHECK_MARK, true);
     pMark->SetPrimaryTextureName(strName, 0, 0);
     D3DSURFACE_DESC desc;
-    static_cast<IDirect3DTexture9*>(pMark->m_currentPrimaryTexture)->GetLevelDesc(0, &desc);
+    gfx::GetTextureDesc(static_cast<GfxTexture*>(pMark->m_currentPrimaryTexture), &desc);
     pMark->SetExtentAlias(desc.Width, desc.Height);
 }

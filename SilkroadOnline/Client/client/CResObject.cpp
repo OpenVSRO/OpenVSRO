@@ -953,6 +953,67 @@ BOOL CResObject::CreateMeshVertexBuffer(MeshBatchVector& vecBatches)
                                                    g_GlobalObj.IsSoftwareSkinning(), &MeshDataBlock::m_vecMeshVertices, 3636);
 }
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+// Unskinned non-LOD mesh pass: the blocks hold only their vertex counts, so pack the leading
+// MeshVertex fields of each source Elem44 straight into the locked vertex buffer in batch/face order.
+// Elem44 has a 44-byte stride, so the vertices cannot be copied as one contiguous MeshVertex array.
+BOOL CResObject::CreateDirectMeshVertexBuffer(MeshBatchVector& vecBatches)
+{
+    int nVertices = 0;
+    for (MeshBatchVector::iterator it = vecBatches.begin(); it != vecBatches.end(); ++it)
+        nVertices += (*it)->SumVertexCounts();
+    if (!nVertices)
+        return 0;
+
+    m_pVertexBuffer = g_poolVBStatic.New();
+    if (!m_pVertexBuffer->InitializeDescriptor(&kFvfMesh, sizeof(MeshDataBlock::MeshVertex), &nVertices,
+                                               g_GlobalObj.IsSoftwareSkinning()))
+    {
+        g_poolVBStatic.Delete(m_pVertexBuffer);
+        m_pVertexBuffer = NULL;
+        return 0;
+    }
+
+    int nBaseVertex = 0;
+    if (!m_pVertexBuffer->BeginWrite(nVertices) && !BSAssertDialog(3636, kResObjectCpp, "bOK"))
+        __debugbreak();
+    for (MeshBatchVector::iterator it = vecBatches.begin(); it != vecBatches.end(); ++it)
+    {
+        MtlMeshDataBatch* pBatch = *it;
+        pBatch->m_nBaseVertex = nBaseVertex;
+        int nBlock = 0;
+        for (MtlMeshDataBatch::BlockVector::iterator bit = pBatch->m_vecBlocks.begin();
+             bit != pBatch->m_vecBlocks.end(); ++bit, ++nBlock)
+        {
+            MeshDataBlock* pBlock = *bit;
+            pBlock->m_nBaseVertex = nBaseVertex;
+            for (MtlMeshDataBatch::FaceList::iterator fit = pBatch->m_listFaces.begin();
+                 fit != pBatch->m_listFaces.end(); ++fit)
+            {
+                const FaceDataBlock* pFace = *fit;
+                if (pFace->nBlockIndex != nBlock)
+                    continue;
+                const LVector<CPrimMesh::Elem44>::Type& vecVertices = pFace->pMesh->m_vec44;
+                const size_t nCount = vecVertices.size();
+                if (!nCount)
+                    continue;
+                MeshDataBlock::MeshVertex* pDst =
+                    static_cast<MeshDataBlock::MeshVertex*>(m_pVertexBuffer->m_pLockedBuf);
+                const CPrimMesh::Elem44* pSrc = vecVertices.data();
+                for (size_t i = 0; i < nCount; ++i)
+                    memcpy(pDst + i, pSrc + i, sizeof(MeshDataBlock::MeshVertex));
+                const size_t nBytes = sizeof(MeshDataBlock::MeshVertex) * nCount;
+                m_pVertexBuffer->m_iLockedByte -= static_cast<int>(nBytes);
+                m_pVertexBuffer->m_pLockedBuf = pDst + nCount;
+            }
+            nBaseVertex += pBlock->GetVertexCount();
+        }
+    }
+    m_pVertexBuffer->EndWrite();
+    return 1;
+}
+#endif
+
 // 0xBD39D0
 BOOL CResObject::CreateLightmapVertexBuffer(MeshBatchVector& vecBatches)
 {
@@ -968,7 +1029,11 @@ BOOL CResObject::BuildMeshBatches(CRTBranch* pBranch, MeshBatchVector& vecBatche
     PrimitiveVector& vecMeshes = m_avecPrimitives[PRIMLIST_MESH];
     for (int nMaterial = 0; nMaterial < nMaterials; ++nMaterial)
     {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        MtlMeshDataBatch* pBatch = new MtlMeshDataBatch;
+#else
         MtlMeshDataBatch* pBatch = g_poolMtlMeshDataBatch.New();
+#endif
         vecBatches[nMaterial] = pBatch;
 
         int nMesh = 0;
@@ -991,6 +1056,10 @@ BOOL CResObject::BuildMeshBatches(CRTBranch* pBranch, MeshBatchVector& vecBatche
         return CreateSkinnedVertexBuffer(vecBatches);
     }
     m_bSkinnedPass = 0;
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    if (!bLod)
+        return CreateDirectMeshVertexBuffer(vecBatches);
+#endif
     return CreateMeshVertexBuffer(vecBatches);
 }
 
@@ -1002,7 +1071,11 @@ BOOL CResObject::BuildLightmapBatches(MeshBatchVector& vecBatches, BOOL bLod)
     PrimitiveVector& vecMeshes = m_avecPrimitives[PRIMLIST_MESH];
     for (int nMaterial = 0; nMaterial < nMaterials; ++nMaterial)
     {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        MtlMeshDataBatch* pBatch = new MtlMeshDataBatch;
+#else
         MtlMeshDataBatch* pBatch = g_poolMtlMeshDataBatch.New();
+#endif
         vecBatches[nMaterial] = pBatch;
 
         int nMesh = 0;
@@ -1100,9 +1173,21 @@ BOOL CResObject::BuildRenderBuffers(CRTBranch* pBranch, BOOL bForce)
     }
 
     for (MeshBatchVector::iterator it = vecMeshBatches.begin(); it != vecMeshBatches.end(); ++it)
+    {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        delete *it;
+#else
         g_poolMtlMeshDataBatch.Delete(*it);
+#endif
+    }
     for (MeshBatchVector::iterator it = vecLightmapBatches.begin(); it != vecLightmapBatches.end(); ++it)
+    {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        delete *it;
+#else
         g_poolMtlMeshDataBatch.Delete(*it);
+#endif
+    }
     return bOk;
 }
 

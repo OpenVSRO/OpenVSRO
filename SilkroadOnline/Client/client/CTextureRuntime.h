@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3d9.h>            // IDirect3DTexture9
@@ -33,9 +34,9 @@ public:
     virtual ~CTextureRuntime();                                       // slot 0
 
     // 0xB87EB0 (slot 1): take ownership of pTex (no AddRef), release the old one, mark ready, SetLOD.
-    virtual void ReplaceTexture(IDirect3DTexture9* pTex, int nLOD);   // slot 1
+    virtual void ReplaceTexture(GfxTexture* pTex, int nLOD);   // slot 1
     // 0xB875C0 (slot 2): lazily promote m_pLoadedTexture into m_pTexture and return it (no AddRef).
-    virtual IDirect3DTexture9* GetTexture();                          // slot 2
+    virtual GfxTexture* GetTexture();                          // slot 2
 
     // 0xB875E0 / 0xB87610: interlocked state reads.
     BOOL IsLoaded();
@@ -46,7 +47,7 @@ public:
     int  GetLOD();
 
     // 0xB87580: loader-thread publish of a freshly created texture.
-    void SetLoadedTexture(IDirect3DTexture9* pTex);
+    void SetLoadedTexture(GfxTexture* pTex);
 
     // 0xB8B140: queue an async load of a packed texture (archive fm index, path, offset, flag).
     void RequestLoad(int nFMType, const char* pszPath, DWORD dwOffset, BOOL bFlag);
@@ -65,8 +66,8 @@ public:
     int LoadFromFileSync(IFileManager* pFM, const LString& path, BOOL bFlag);
 
 public:
-    IDirect3DTexture9* m_pLoadedTexture;   // +0x04 published by the loader thread (interlocked)
-    IDirect3DTexture9* m_pTexture;         // +0x08 consumer-side texture
+    GfxTexture* m_pLoadedTexture;   // +0x04 published by the loader thread (interlocked)
+    GfxTexture* m_pTexture;         // +0x08 consumer-side texture
     IFileManager*      m_pFileManager;     // +0x0C
     DWORD              m_dwFileOffset;      // +0x10
     LString            m_strPath;          // +0x14

@@ -164,7 +164,7 @@ int CIFListCtrl::DispatchEnabledPhases()
         viewport.Height = rcClient.bottom;
         viewport.MinZ = 0.0f;
         viewport.MaxZ = 1.0f;
-        g_RStateMgr.m_pDevice->SetViewport(&viewport);
+        g_RStateMgr.SetViewport(&viewport);
     }
 
     int nRowLeft = rcClient.left;

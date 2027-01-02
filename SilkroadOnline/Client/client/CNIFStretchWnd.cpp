@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CNIFStretchWnd.h"
+#include "client/renderer/GfxTexture.h"
 #include "SGWndRuntimeClass.h"
 #include "CTextureCache.h"                      // Acquire / ReleaseCachedTextureByName
 #include "IFDrawHelpers.h"                      // the cached FVF / texture binds and the quad draw
@@ -82,11 +84,11 @@ namespace
     }
 
     // Loaded piece: record its cache name and hand its texel size (level 0) to the size setter.
-    SIZE ReadPieceSize(IDirect3DTexture9* pTexture, LString& strSlotName, const LString& strName)
+    SIZE ReadPieceSize(GfxTexture* pTexture, LString& strSlotName, const LString& strName)
     {
         strSlotName.assign(strName, 0, LString::npos);
         D3DSURFACE_DESC desc;
-        pTexture->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(pTexture, &desc);
         SIZE size = { (LONG)desc.Width, (LONG)desc.Height };
         return size;
     }

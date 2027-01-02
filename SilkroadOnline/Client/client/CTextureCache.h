@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>          // offsetof
 #include <d3d9.h>            // IDirect3DTexture9
@@ -21,8 +22,8 @@ class __multiple_inheritance CGame;
 class CTextureCache
 {
 public:
-    typedef bool (CGame::*PFN_LOAD)(const LString& strName, IDirect3DTexture9** ppTexture);
-    typedef void (CGame::*PFN_RELEASE)(IDirect3DTexture9* pTexture);
+    typedef bool (CGame::*PFN_LOAD)(const LString& strName, GfxTexture** ppTexture);
+    typedef void (CGame::*PFN_RELEASE)(GfxTexture* pTexture);
 
     // 0x848AB0: empty list and map, no owner or callbacks, 256 parked entries at most.
     CTextureCache();
@@ -36,7 +37,7 @@ public:
     // 0x500670 (index AcquireCacheEntry): the texture of strName with one more reference. A cached
     // entry leaves the parked list when it had no reference; an unknown name is loaded through the
     // owner's load callback and cached with one reference. NULL when it cannot be loaded.
-    IDirect3DTexture9* Acquire(const LString& strName);
+    GfxTexture* Acquire(const LString& strName);
     // 0x5000D0 (index ReleaseCacheEntryLru): drop one reference of the cached strName (the name must
     // be cached). With a parking limit the entry that loses its last reference is parked (the oldest
     // parked ones are released while m_dwMaxEntries or more are parked); without one the texture is
@@ -65,7 +66,7 @@ private:
 // client (interface windows, text boards, the world's texture callbacks). Free functions of the
 // original (cdecl).
 // 0x5008F0: CTextureCache::Acquire.
-IDirect3DTexture9* AcquireCachedTextureByName(const LString& strName);
+GfxTexture* AcquireCachedTextureByName(const LString& strName);
 // 0x500460: CTextureCache::Release.
 int ReleaseCachedTextureByName(const LString& strName);
 // 0x500470: CTextureCache::ReleaseNow.
@@ -74,4 +75,4 @@ int ReleaseCachedTextureNow(const LString& strName);
 // CGlobalEffectManager::ClearSkillEffectTables).
 int ReleaseParticleTextureNow(const LString& strName);
 // 0x500900: CTextureCache::Acquire on the Particles.pk2 cache (the skill effect readers).
-IDirect3DTexture9* AcquireParticleTexture(const LString& strName);
+GfxTexture* AcquireParticleTexture(const LString& strName);

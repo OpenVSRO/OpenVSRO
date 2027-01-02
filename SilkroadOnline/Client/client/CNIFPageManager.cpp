@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CNIFPageManager.h"
+#include "client/renderer/GfxTexture.h"
 #include "CNIFButton.h"
 #include "CNIFStatic.h"
 #include "SGWndRuntimeClass.h"
@@ -149,14 +151,14 @@ char CNIFPageManager::OnCreate(int /*nParam*/)
     int cxPrev = 0, cyPrev = 0;
     if ( m_pPrevButton->m_currentPrimaryTexture )
     {
-        static_cast<IDirect3DTexture9*>(m_pPrevButton->m_currentPrimaryTexture)->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(static_cast<GfxTexture*>(m_pPrevButton->m_currentPrimaryTexture), &desc);
         cxPrev = desc.Width;
         cyPrev = desc.Height;
     }
     int cxNext = 0, cyNext = 0;
     if ( m_pPrevButton->m_currentPrimaryTexture )
     {
-        static_cast<IDirect3DTexture9*>(m_pPrevButton->m_currentPrimaryTexture)->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(static_cast<GfxTexture*>(m_pPrevButton->m_currentPrimaryTexture), &desc);
         cxNext = desc.Width;
         cyNext = desc.Height;
     }

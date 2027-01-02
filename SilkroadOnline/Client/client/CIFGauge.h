@@ -5,7 +5,7 @@
 #include "BSLib/PoolStl.h"    // LString
 #include "CIFStatic.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 
 // CIFGauge (RTTI .?AVCIFGauge@@): a horizontal fill bar (HP / MP / experience bars of the interface).
 // A CIFStatic whose fill (m_fCurrent, 0..1) eases toward m_fTarget each update; the draw shows the
@@ -67,7 +67,7 @@ public:
     DWORD               m_dwReserved390;    // +0x390 0
     char                m_bShowBase;        // +0x394 SetDisplayMode (0)
     BYTE                abReserved395[3];
-    IDirect3DTexture9*  m_pTexture;         // +0x398 background texture (NULL)
+    GfxTexture*  m_pTexture;         // +0x398 background texture (NULL)
     LString             m_strTextureName;   // +0x39C its media-texture name; empty: not cached
 
 private:

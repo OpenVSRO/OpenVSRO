@@ -1,8 +1,9 @@
 #pragma once
 
 #include <windows.h>
+#include "client/renderer/GfxBuffer.h"
 #include <stddef.h>
-#include <d3d9.h>                 // IDirect3DIndexBuffer9
+#include <d3d9.h>                 // GfxIndexBuffer
 #include "IIBDynamicW.h"
 #include "CIBDynamic.h"
 
@@ -18,7 +19,7 @@ public:
     CIBDynamicW();                                                                  // 0xC1C880
     ~CIBDynamicW();                                                                 // 0xC1C8C0 (non-virtual)
 
-    virtual IDirect3DIndexBuffer9* GetIndexBuffer();                                // slot 0 (0xC1C460)
+    virtual GfxIndexBuffer* GetIndexBuffer();                                // slot 0 (0xC1C460)
     virtual UINT GetCapacity();                                                     // slot 1 (0xC1C3D0)
     virtual BOOL IsLocked();                                                        // slot 2 (0xC1C3E0)
     virtual BOOL SetData(const void* pSrc, size_t nBytes, DWORD* pOutStartIndex);   // slot 3 (0xC1C470)

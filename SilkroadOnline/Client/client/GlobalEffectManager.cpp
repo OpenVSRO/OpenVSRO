@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "client/GlobalEffectManager.h"
 
 #include <stdio.h>      // sprintf_s, swprintf_s, swscanf_s
@@ -51,7 +52,7 @@ static int s_nSkillEffectLine;
 // has one (FindCharLodData); 0 = none. The first id RegisterCharacterEffect files.
 static DWORD s_dwDefaultCharLodId;
 // 0x0110AB38 / 0x0110AB3C / 0x0110AB40: LoadHitCountResources.
-IDirect3DBaseTexture9** g_ppCommonIconTextures;
+GfxBaseTexture** g_ppCommonIconTextures;
 SHitMarkTextures*       g_pHitMarkTextures;
 SHitDigitTextures*      g_paHitDigitTextures;
 // 0x0110AB44 / 0x0110AB6C: the interned file and name strings of the effect records (each text once;
@@ -85,7 +86,7 @@ static LMap<DWORD, ItemOptionVariantRecords*>::Type s_mapItemOptionVariant;
 static LMap<DWORD, ItemOptionVariantRecords*>::Type s_mapItemOptionVariantOwned;
 
 // 0x0110AF70
-LMap<DWORD, IDirect3DBaseTexture9*>::Type g_fortressIconTextures;
+LMap<DWORD, GfxBaseTexture*>::Type g_fortressIconTextures;
 
 // 0x00EC7550: the name of the effect being read (written by the readers; the assert message
 // shows it).
@@ -202,7 +203,7 @@ namespace
 // ---------------------------------------------------------------------------------------------
 
 // 0xA76DD0
-IDirect3DTexture9* CGlobalEffectManager::GetHitMarkTextures(BYTE byKind, IDirect3DTexture9** ppMark)
+GfxTexture* CGlobalEffectManager::GetHitMarkTextures(BYTE byKind, GfxTexture** ppMark)
 {
     // The block is four {shadow, mark} pairs indexed by the kind (pair 0 is never loaded).
     switch ( byKind )
@@ -223,7 +224,7 @@ IDirect3DTexture9* CGlobalEffectManager::GetHitMarkTextures(BYTE byKind, IDirect
 }
 
 // 0xA76E00
-IDirect3DTexture9* CGlobalEffectManager::GetHitDigitTextures(BYTE byDigit, IDirect3DTexture9** ppDigit)
+GfxTexture* CGlobalEffectManager::GetHitDigitTextures(BYTE byDigit, GfxTexture** ppDigit)
 {
     *ppDigit = g_paHitDigitTextures[byDigit].pDigit;
     return g_paHitDigitTextures[byDigit].pShadow;
@@ -380,7 +381,7 @@ static DWORD s_dwNextSkillEffectId = 0xC1000000;
 // 0xA92F70
 static void LoadHitCountResources()
 {
-    g_ppCommonIconTextures = new IDirect3DBaseTexture9*[kCommonIconCount];
+    g_ppCommonIconTextures = new GfxBaseTexture*[kCommonIconCount];
     g_pHitMarkTextures = new SHitMarkTextures;
     g_paHitDigitTextures = new SHitDigitTextures[kHitDigitCount];
 
@@ -394,7 +395,7 @@ static void LoadHitCountResources()
         if ( !pFortress )
             continue;
         // strText9C: the flag icon of the fortress.
-        g_fortressIconTextures.insert(LMap<DWORD, IDirect3DBaseTexture9*>::Type::value_type(
+        g_fortressIconTextures.insert(LMap<DWORD, GfxBaseTexture*>::Type::value_type(
             pFortress->dwID, AcquireCachedTextureByName(pFortress->strText9C)));
     }
 

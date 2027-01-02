@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3d9.h>                                   // IDirect3DTexture9
@@ -19,7 +20,7 @@ class CPrimAnimation;
 // (AcquireEF*ByName / ReleaseEF* / GetEF*Name) are the only users.
 struct SEFResourceCaches
 {
-    typedef SRefCache<LString, IDirect3DTexture9*>  TextureCache;
+    typedef SRefCache<LString, GfxTexture*>  TextureCache;
     typedef SRefCache<LString, CEFMesh*>            MeshCache;
     typedef SRefCache<LString, CPrimAnimation*>     AnimationCache;
 
@@ -31,7 +32,7 @@ struct SEFResourceCaches
 
     // 0xCB0E90: the texture of that name from the effect file manager (a DDJ file); always TRUE (a NULL
     // texture when it cannot be read).
-    static BOOL LoadTexture(void* pOwner, const LString& name, IDirect3DTexture9** ppTexture);
+    static BOOL LoadTexture(void* pOwner, const LString& name, GfxTexture** ppTexture);
     // 0xCB1D50: the shape of that .bms file (its positions and first texture coordinates in the effect
     // vertex format, white, and its triangles); always TRUE.
     static BOOL LoadMesh(void* pOwner, const LString& name, CEFMesh** ppMesh);
@@ -39,7 +40,7 @@ struct SEFResourceCaches
     static BOOL LoadAnimation(void* pOwner, const LString& name, CPrimAnimation** ppAnimation);
 
     // 0xCAFCD0 / 0xCAFCF0 / 0xCAFD10: release a value the caches drop.
-    static void ReleaseTexture(void* pOwner, IDirect3DTexture9* pTexture);
+    static void ReleaseTexture(void* pOwner, GfxTexture* pTexture);
     static void ReleaseMesh(void* pOwner, CEFMesh* pMesh);
     static void ReleaseAnimation(void* pOwner, CPrimAnimation* pAnimation);
 

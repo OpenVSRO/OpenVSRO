@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3d9.h>                       // IDirect3DTexture9
@@ -12,7 +13,7 @@
 // A mesh pass writes the depth buffer.
 struct SEFRenderPass
 {
-    IDirect3DTexture9*              pTexture;   // +0x00 CEFElement::m_pTexture of its elements
+    GfxTexture*              pTexture;   // +0x00 CEFElement::m_pTexture of its elements
     BYTE                            bZWrite;    // +0x04 a pass of depth-writing meshes
     LVector<SEFRenderBatch>::Type   batches;    // +0x08
 };

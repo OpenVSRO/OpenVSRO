@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "DXUtil.h"
 #include <mmsystem.h>        // timeGetTime
 #include <string.h>          // strcpy_s, strstr
@@ -143,13 +144,23 @@ HRESULT DXUtil_ConvertAnsiStringToGenericCch(TCHAR* tstrDestination, const CHAR*
     return S_OK;
 }
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
 // 0xBB3720 (index name SetDeviceCursor)
-HRESULT D3DUtil_SetDeviceCursor(IDirect3DDevice9* pd3dDevice, HCURSOR hCursor, BOOL bAddWatermark)
+HRESULT D3DUtil_SetDeviceCursor(GfxDevice* pd3dDevice, HCURSOR hCursor, BOOL bAddWatermark)
+{
+    // The Windows cursor is drawn over the D3D11 frame; there is no device cursor to fill.
+    (void)pd3dDevice, (void)bAddWatermark;
+    SetCursor(hCursor);
+    return S_OK;
+}
+#else
+// 0xBB3720 (index name SetDeviceCursor)
+HRESULT D3DUtil_SetDeviceCursor(GfxDevice* pd3dDevice, HCURSOR hCursor, BOOL bAddWatermark)
 {
     HRESULT             hr             = E_FAIL;
     ICONINFO            iconinfo;
     BOOL                bBWCursor;
-    IDirect3DSurface9*  pCursorSurface = NULL;
+    GfxSurface*  pCursorSurface = NULL;
     HDC                 hdcColor       = NULL;
     HDC                 hdcMask        = NULL;
     HDC                 hdcScreen      = NULL;
@@ -290,6 +301,7 @@ End:
         pCursorSurface->Release();
     return hr;
 }
+#endif
 
 // 0xBB4140 (lib:d3dutil)
 LPCTSTR D3DUtil_D3DFormatToString(D3DFORMAT format, bool bWithPrefix)

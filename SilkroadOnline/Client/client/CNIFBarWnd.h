@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>          // SIZE
 #include <d3d9.h>             // IDirect3DTexture9
 #include <stddef.h>           // offsetof
@@ -83,7 +84,7 @@ private:
     void DrawQuad(const SIFVertex* pQuad);
 
 public:
-    IDirect3DTexture9* m_apPartTexture[PART_COUNT];   // +0x348 left, middle, right picture
+    GfxTexture* m_apPartTexture[PART_COUNT];   // +0x348 left, middle, right picture
     LString            m_astrPartTexture[PART_COUNT]; // +0x354 their texture file names
     SIFVertex          m_aQuad[PART_COUNT][4];        // +0x3A8 their quads (fans: top-left, top-right,
                                                       //        bottom-right, bottom-left)

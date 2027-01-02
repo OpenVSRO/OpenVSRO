@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "Landscape/MapEngine/SAtmosphere.h"
+#include "client/renderer/GfxBuffer.h"
 #include <math.h>                               // sqrt, fabs, floor
 #include <stdio.h>                              // sprintf_s
 #include <stdlib.h>                             // rand
@@ -350,9 +352,9 @@ void SAtmosphere::CreateGfxBuffers()
 
     // The cloud plane: rows along z, columns along x.
     m_pCloudVB = CreateFilledVertexBuffer(D3DFVF_XYZ | D3DFVF_TEX1, sizeof(SCloudVertex), kCloudGridSide * kCloudGridSide);
-    IDirect3DVertexBuffer9* pCloudVertices = m_pCloudVB->GetVertexBuffer();
+    GfxVertexBuffer* pCloudVertices = m_pCloudVB->GetVertexBuffer();
     SCloudVertex* pVertex;
-    pCloudVertices->Lock(0, 0, reinterpret_cast<void**>(&pVertex), D3DLOCK_NOSYSLOCK);
+    gfx::LockBuffer(pCloudVertices, 0, 0, reinterpret_cast<void**>(&pVertex), D3DLOCK_NOSYSLOCK);
     for ( int nRow = 0; nRow < kCloudGridSide; ++nRow )
     {
         float fZ = (float)(nRow - kCloudGridSide / 2) * kCloudSpacing;
@@ -366,14 +368,14 @@ void SAtmosphere::CreateGfxBuffers()
             pVertex->v = fV;
         }
     }
-    pCloudVertices->Unlock();
+    gfx::UnlockBuffer(pCloudVertices);
 
     UINT nCloudIndexCount = kCloudIndexCount;
     m_pCloudIB = static_cast<IIBStaticW*>(
         g_GlobalObj.GetResourceManager()->CreateStaticIndexBuffer(&nCloudIndexCount));
-    IDirect3DIndexBuffer9* pCloudIndices = m_pCloudIB->GetIndexBuffer();
+    GfxIndexBuffer* pCloudIndices = m_pCloudIB->GetIndexBuffer();
     WORD* pwIndex;
-    pCloudIndices->Lock(0, 0, reinterpret_cast<void**>(&pwIndex), D3DLOCK_NOSYSLOCK);
+    gfx::LockBuffer(pCloudIndices, 0, 0, reinterpret_cast<void**>(&pwIndex), D3DLOCK_NOSYSLOCK);
     for ( int nRow = 0; nRow < kCloudGridSide - 1; ++nRow )
     {
         int nRowStart = kCloudGridSide * nRow;
@@ -388,7 +390,7 @@ void SAtmosphere::CreateGfxBuffers()
             *pwIndex++ = (WORD)(wCorner + kCloudGridSide);
         }
     }
-    pCloudIndices->Unlock();
+    gfx::UnlockBuffer(pCloudIndices);
 
     m_pStarVB = CreateFilledVertexBuffer(D3DFVF_XYZ, sizeof(SSkyVertex), (int)m_vecStars.size());
     WriteVertexBuffer(m_pStarVB, &m_vecStars[0], sizeof(SSkyVertex) * m_vecStars.size());
@@ -492,24 +494,24 @@ void SAtmosphere::SetStarIntensity(float fIntensity)
 // 0xA3F170
 void SAtmosphere::RenderSky()
 {
-    IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
+    GfxDevice* pDevice = g_RStateMgr.m_pDevice;
     // The dome: positions and colours from two streams through the sky vertex declaration (the FVF
     // cache cleared and forgotten).
     g_RStateMgr.SetFVF(0);
     g_RStateMgr.m_dwFVF = CRStateMgr::kInvalidState;
-    pDevice->SetVertexDeclaration(g_World.m_pSkyVertexDeclaration);
+    g_RStateMgr.SetVertexDeclaration(g_World.m_pSkyVertexDeclaration);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
-    pDevice->SetStreamSource(0, m_pDomeVB->GetVertexBuffer(), 0, sizeof(D3DXVECTOR3));
-    pDevice->SetStreamSource(1, m_pDomeColorVB->GetVertexBuffer(), 0, sizeof(D3DCOLOR));
-    pDevice->SetIndices(m_pDomeIB->GetIndexBuffer());
+    g_RStateMgr.SetStreamSource(0, m_pDomeVB->GetVertexBuffer(), 0, sizeof(D3DXVECTOR3));
+    g_RStateMgr.SetStreamSource(1, m_pDomeColorVB->GetVertexBuffer(), 0, sizeof(D3DCOLOR));
+    g_RStateMgr.SetIndices(m_pDomeIB->GetIndexBuffer());
     g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, (UINT)m_vecDomeVertices.size(), 0,
                                      (UINT)m_vecDomeTriangles.size());
 
     // The stars as points, their alpha from the texture factor.
     g_RStateMgr.SetFVF(D3DFVF_XYZ | D3DFVF_DIFFUSE);
-    pDevice->SetStreamSource(1, NULL, 0, 0);
-    pDevice->SetStreamSource(0, m_pStarVB->GetVertexBuffer(), 0, sizeof(SSkyVertex));
+    g_RStateMgr.SetStreamSource(1, NULL, 0, 0);
+    g_RStateMgr.SetStreamSource(0, m_pStarVB->GetVertexBuffer(), 0, sizeof(SSkyVertex));
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
@@ -538,7 +540,7 @@ void SAtmosphere::RenderSky()
 // 0xA3F570
 void SAtmosphere::RenderClouds(BYTE byAlpha)
 {
-    IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
+    GfxDevice* pDevice = g_RStateMgr.m_pDevice;
     // The cloud plane in fog (90000 .. 200000), the texture tinted by the sun glow colour at byAlpha.
     g_RStateMgr.SetRenderState(D3DRS_FOGENABLE, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_FOGSTART, FloatBits(90000.0f));
@@ -553,8 +555,8 @@ void SAtmosphere::RenderClouds(BYTE byAlpha)
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
-    pDevice->SetStreamSource(0, m_pCloudVB->GetVertexBuffer(), 0, sizeof(SCloudVertex));
-    pDevice->SetIndices(m_pCloudIB->GetIndexBuffer());
+    g_RStateMgr.SetStreamSource(0, m_pCloudVB->GetVertexBuffer(), 0, sizeof(SCloudVertex));
+    g_RStateMgr.SetIndices(m_pCloudIB->GetIndexBuffer());
 
     // The texture scrolls along u once every 500000 ms.
     s_fCloudScroll = (float)((double)GetTickCount() / 500000.0);
@@ -562,7 +564,7 @@ void SAtmosphere::RenderClouds(BYTE byAlpha)
     m_matCloudScroll._11 = 1.0f;
     m_matCloudScroll._22 = 1.0f;
     m_matCloudScroll._31 = s_fCloudScroll;
-    pDevice->SetTransform(D3DTS_TEXTURE0, &m_matCloudScroll);
+    g_RStateMgr.SetTransform(D3DTS_TEXTURE0, &m_matCloudScroll);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT2);
     UINT nTriangles = m_pCloudIB->GetCapacity() / 3;
     UINT nVertices = (UINT)m_pCloudVB->GetVertexCapacity();
@@ -576,8 +578,8 @@ void SAtmosphere::RenderClouds(BYTE byAlpha)
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TFACTOR);
     g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, m_dwLastFogColor);
-    pDevice->SetStreamSource(0, m_pHorizonVB->GetVertexBuffer(), 0, sizeof(SSkyVertex));
-    pDevice->SetIndices(m_pHorizonIB->GetIndexBuffer());
+    g_RStateMgr.SetStreamSource(0, m_pHorizonVB->GetVertexBuffer(), 0, sizeof(SSkyVertex));
+    g_RStateMgr.SetIndices(m_pHorizonIB->GetIndexBuffer());
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);

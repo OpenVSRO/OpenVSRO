@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "Landscape/MapEngine/SWorld.h"          // ComputeRegionPositionDelta (first: winsock2.h)
 #include "CIFTextBox.h"                         // the helper bubble's text box
 #include "IFTText.h"                            // IsPointInRect (0xB35290)
@@ -162,7 +163,7 @@ namespace
     }
 
     // pTexture on pQuad (the FVF is set by the caller).
-    void DrawQuad(IDirect3DTexture9* pTexture, const SMapQuad* pQuad)
+    void DrawQuad(GfxTexture* pTexture, const SMapQuad* pQuad)
     {
         g_RStateMgr.SetTexture(0, pTexture);
         g_RStateMgr.DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, pQuad->aVertices, sizeof(SIFVertex));

@@ -1,4 +1,5 @@
 #include "CIFBltImage.h"
+#include "client/renderer/GfxTexture.h"
 #include "IFDrawHelpers.h"                      // IFDraw::DrawQuadFan, g_RStateMgr
 #include "SGWndRuntimeClass.h"
 #include "EngineCommon/MemPoolManager.h"        // MemCacheAlloc / MemCacheFree
@@ -131,8 +132,8 @@ char CIFBltImage::LoadCompressedBitmap(int nWidth, int nHeight, int nPackedSize,
 
     const int nTextureWidth  = RoundUpToPowerOfTwo(nWidth);
     const int nTextureHeight = RoundUpToPowerOfTwo(nHeight);
-    if ( FAILED(g_RStateMgr.m_pDevice->CreateTexture(nTextureWidth, nTextureHeight, 1, 0, D3DFMT_A8R8G8B8,
-                                                    D3DPOOL_MANAGED, &m_pTexture, NULL)) )
+    if ( FAILED(gfx::CreateTexture(g_RStateMgr.m_pDevice, nTextureWidth, nTextureHeight, 1, D3DFMT_A8R8G8B8,
+                                                    D3DPOOL_MANAGED, &m_pTexture)) )
         return 0;
     m_nHeight = nHeight;
     m_nWidth  = nWidth;
@@ -172,7 +173,7 @@ char CIFBltImage::LoadCompressedBitmap(int nWidth, int nHeight, int nPackedSize,
 char CIFBltImage::UploadMonochromeBitmap(const BYTE* pBits, size_t /*nSize*/)
 {
     D3DLOCKED_RECT locked;
-    if ( FAILED(m_pTexture->LockRect(0, &locked, NULL, 0)) )
+    if ( FAILED(gfx::LockTexture(m_pTexture, &locked, NULL, 0)) )
         return 0;
     for ( int nRow = 0; nRow < m_nHeight; ++nRow )
     {
@@ -183,6 +184,6 @@ char CIFBltImage::UploadMonochromeBitmap(const BYTE* pBits, size_t /*nSize*/)
             pPixels[nColumn] = ( pBits[nBit / 8] & (1 << (nBit % 8)) ) ? PIXEL_SET : PIXEL_CLEAR;
         }
     }
-    m_pTexture->UnlockRect(0);
+    gfx::UnlockTexture(m_pTexture);
     return 1;
 }

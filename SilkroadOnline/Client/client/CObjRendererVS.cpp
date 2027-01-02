@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CObjRendererVS.h"
 #include <stdio.h>
 #include <string.h>              // strlen
@@ -71,7 +72,7 @@ namespace
 
     void SetShaderConstant(UINT nRegister, const float* pfData, UINT nCount)
     {
-        g_RStateMgr.m_pDevice->SetVertexShaderConstantF(nRegister, pfData, nCount);
+        g_RStateMgr.SetVertexShaderConstantF(nRegister, pfData, nCount);
     }
 
     // 0x410C30 (Vector3::TransformCoord): the point times the matrix, no perspective divide.
@@ -157,7 +158,7 @@ namespace
     {
         IVBStatic* pBuffer = pVertexBuffer;
         const UINT nStride = pBuffer->GetVertexStride();
-        g_RStateMgr.m_pDevice->SetStreamSource(0, pBuffer->GetVertexBuffer(), 0, nStride);
+        g_RStateMgr.SetStreamSource(0, pBuffer->GetVertexBuffer(), 0, nStride);
     }
 
     // The texture coordinates of the material flags (the static pass; the skinned and dynamic passes
@@ -189,7 +190,7 @@ namespace
     }
 
     // The material texture on stage 0, or on stage 1 with MTRL_TEXTURE_STAGE1.
-    void SetMaterialTexture(DWORD dwFlags, IDirect3DBaseTexture9* pTexture)
+    void SetMaterialTexture(DWORD dwFlags, GfxBaseTexture* pTexture)
     {
         g_RStateMgr.SetTexture((dwFlags & CObjRendererVS::MTRL_TEXTURE_STAGE1) ? 1 : 0, pTexture);
     }
@@ -206,7 +207,7 @@ namespace
     {
         g_RStateMgr.m_mapPendingRenderState.erase(state);
         g_RStateMgr.m_adwRenderState[state] = dwValue;
-        g_RStateMgr.m_pDevice->SetRenderState(state, dwValue);
+        g_RStateMgr.SetDeviceRenderState(state, dwValue);
     }
 
     // The end of the skinned passes: the fog start / end / colour reach the device again (zero first,
@@ -346,7 +347,11 @@ void CObjRendererVS::CreateVertexShaders()
                     }
 
                     CVertexShader* pShader = new CVertexShader;
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+                    pShader->Create(nTechnique, nLight, nTexCoord, nFog, s_apTechniqueDecl[nTechnique]);
+#else
                     pShader->Create(strSource, s_apTechniqueDecl[nTechnique]);
+#endif
                     const int nKey = 1000 * nTechnique + 100 * nLight + 10 * nTexCoord + nFog;
                     if (m_mapVertexShaders.find(nKey) != m_mapVertexShaders.end()
                         && !BSAssertDialog(1157, s_szObjRendererVSFile, "m_VShaders.find(dwShaderID) == m_VShaders.end()"))
@@ -465,7 +470,7 @@ void CObjRendererVS::SetDirectionalLight(const D3DLIGHT9* pLight)
 {
     if (!pLight && !BSAssertDialog(144, s_szObjRendererVSFile, "pLight"))
         __debugbreak();
-    g_RStateMgr.m_pDevice->SetLight(0, pLight);
+    g_RStateMgr.SetLight(0, pLight);
     g_RStateMgr.LightEnable(0, TRUE);
     g_RStateMgr.LightEnable(1, FALSE);
     m_bPointLight = FALSE;
@@ -484,7 +489,7 @@ void CObjRendererVS::SetPointLight(const D3DLIGHT9* pLight)
         return;
     }
     g_RStateMgr.LightEnable(1, TRUE);
-    g_RStateMgr.m_pDevice->SetLight(1, pLight);
+    g_RStateMgr.SetLight(1, pLight);
     m_bPointLight = TRUE;
     m_vPointLightPosition = D3DXVECTOR3(pLight->Position.x, pLight->Position.y, pLight->Position.z);
     const D3DXVECTOR4 vAttenuation(pLight->Attenuation0, pLight->Attenuation1, pLight->Attenuation2, 0.0f);
@@ -506,13 +511,13 @@ void CObjRendererVS::SetSoftwareVertexProcessing(BOOL bSoftware)
         if (dwCached != TRUE)
         {
             dwCached = TRUE;
-            g_RStateMgr.m_pDevice->SetSoftwareVertexProcessing(TRUE);
+            g_RStateMgr.SetSoftwareVertexProcessing(TRUE);
         }
     }
     else if (dwCached)
     {
         dwCached = FALSE;
-        g_RStateMgr.m_pDevice->SetSoftwareVertexProcessing(FALSE);
+        g_RStateMgr.SetSoftwareVertexProcessing(FALSE);
     }
 }
 
@@ -524,7 +529,7 @@ void CObjRendererVS::ClearTexture()
 
 // slot 33 (0xBF3660): the overlay texture on stage 1 over the model's texture, blended with the
 // texture factor, no lighting / fog / depth, two-sided.
-void CObjRendererVS::BeginOverlayPass(IDirect3DBaseTexture9* pTexture)
+void CObjRendererVS::BeginOverlayPass(GfxBaseTexture* pTexture)
 {
     g_RStateMgr.SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
@@ -640,7 +645,7 @@ void CObjRendererVS::RenderObject(ICompoundObj* pModel)
     g_RStateMgr.SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
     const D3DXMATRIX* pWorld = static_cast<const D3DXMATRIX*>(pModel->GetTransform());
     g_RStateMgr.m_pTransformCache->matWorld = *pWorld;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, pWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, pWorld);
     const D3DXVECTOR4 vWhite(1.0f, 1.0f, 1.0f, 1.0f);
     SetShaderConstant(VSC_MATERIAL_COLOR, vWhite, 1);
     SetShaderConstant(VSC_MATERIAL_COLOR2, vWhite, 1);
@@ -659,7 +664,7 @@ void CObjRendererVS::RenderObject(ICompoundObj* pModel)
         // The index buffer is set without BindIndexBuffer's check.
         m_pBoundIndexBuffer = SelectIndexBuffer(m_pCurrentGeometry);
         if (m_pBoundIndexBuffer)
-            g_RStateMgr.m_pDevice->SetIndices(m_pBoundIndexBuffer->m_pIB);
+            g_RStateMgr.SetIndices(m_pBoundIndexBuffer->m_pIB);
         if (m_pCurrentGeometry->m_resource->m_dwRenderPasses & CResObject::PASS_MESH)
             RenderSkinnedPass(pWorld, TRUE);
         if (m_pCurrentGeometry->m_resource->m_dwRenderPasses & CResObject::PASS_LIGHTMAP)
@@ -685,7 +690,7 @@ void CObjRendererVS::RenderObjectWithoutTranslation(ICompoundObj* pModel)
     pWorld->_42 = 0.0f;
     pWorld->_43 = 0.0f;
     g_RStateMgr.m_pTransformCache->matWorld = *pWorld;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, pWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, pWorld);
     const D3DXVECTOR4 vWhite(1.0f, 1.0f, 1.0f, 1.0f);
     SetShaderConstant(VSC_MATERIAL_COLOR, vWhite, 1);
     SetShaderConstant(VSC_MATERIAL_COLOR2, vWhite, 1);
@@ -910,7 +915,7 @@ void CObjRendererVS::RenderObjects(int nCount, const LVector<SRenderItem>::Type*
             SetShaderConstant(VSC_WORLD_VIEW, *D3DXMatrixTranspose(&transposed, &worldView), 4);
             SetShaderConstant(VSC_ENVIRONMENT_MATRIX, *m_pMatrixE4, 4);
             g_RStateMgr.m_pTransformCache->matWorld = *pWorld;
-            g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, pWorld);
+            g_RStateMgr.SetTransform(D3DTS_WORLD, pWorld);
             SetSoftwareVertexProcessing(TRUE);
 
             m_nCurrentShaderKey = NO_SHADER;
@@ -945,7 +950,7 @@ void CObjRendererVS::RenderObjects(int nCount, const LVector<SRenderItem>::Type*
             {
                 const D3DXMATRIX* pTransform = static_cast<const D3DXMATRIX*>(pObject->GetTransform());
                 g_RStateMgr.m_pTransformCache->matWorld = *pTransform;
-                g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, pTransform);
+                g_RStateMgr.SetTransform(D3DTS_WORLD, pTransform);
                 pObject->RenderOverlays();   // 0xC30FA0
             }
             if (pObject->m_flags & 2)
@@ -1096,7 +1101,7 @@ void CObjRendererVS::RenderLightmapPass(const D3DXMATRIX* pWorld, BOOL bSingleOb
     else
         ApplyMaterialFlags(MTRL_MODULATE2X);
     // quirk: set on the device past BindIndexBuffer, whose cache (m_pBoundIndexBuffer) goes stale.
-    g_RStateMgr.m_pDevice->SetIndices(m_pCurrentGeometry->GetLightmapIndexBuffer()->m_pIB);
+    g_RStateMgr.SetIndices(m_pCurrentGeometry->GetLightmapIndexBuffer()->m_pIB);
     SetVertexStream(m_pCurrentGeometry->m_resource->m_pLightmapVertexBuffer);
 
     const MaterialSlotVector& slots = GetLightmapMaterialSlots(m_pCurrentGeometry);
@@ -1113,7 +1118,7 @@ void CObjRendererVS::RenderLightmapPass(const D3DXMATRIX* pWorld, BOOL bSingleOb
             if (!(dwFlags & MTRL_KEEP_STATES))
             {
                 ApplyMaterialFlags(dwFlags & ~MTRL_MODULATE2X);
-                g_RStateMgr.m_pDevice->SetMaterial(AsD3DMaterial(pMaterial));
+                g_RStateMgr.SetMaterial(AsD3DMaterial(pMaterial));
             }
             if (!m_pCurrentGeometry->GetMaterialTexture(nMaterial))
                 SetUntexturedLightmapStages();
@@ -1203,7 +1208,7 @@ void CObjRendererVS::RenderDynamicMeshes()
     CCompoundObj* pObject = static_cast<CCompoundObj*>(m_pCurrentObject);
     int nBaseVertex = 0;
     DWORD dwStartIndex = 0;
-    g_RStateMgr.m_pDevice->SetStreamSource(0, m_pObjectVB->GetVertexBuffer(), 0, OBJECT_VB_STRIDE);
+    g_RStateMgr.SetStreamSource(0, m_pObjectVB->GetVertexBuffer(), 0, OBJECT_VB_STRIDE);
     BindIndexBuffer(m_pIndexBuffer);
     if (m_bPointLightDisabled)
         pObject->ApplyLightingTextureState(&m_dwModifierFlags);
@@ -1386,7 +1391,7 @@ void CObjRendererVS::RenderDynamicMeshPass(BOOL bSingleObject)
     CCompoundObj* pObject = static_cast<CCompoundObj*>(m_pCurrentObject);
     int nBaseVertex = 0;
     DWORD dwStartIndex = 0;
-    g_RStateMgr.m_pDevice->SetStreamSource(0, m_pObjectVB->GetVertexBuffer(), 0, OBJECT_VB_STRIDE);
+    g_RStateMgr.SetStreamSource(0, m_pObjectVB->GetVertexBuffer(), 0, OBJECT_VB_STRIDE);
     BindIndexBuffer(m_pIndexBuffer);
     SelectVertexShader(TECHNIQUE_STATIC, LIGHT_NONE, TEXCOORD_TEXTURE0);
 
@@ -1462,13 +1467,13 @@ void CObjRendererVS::RenderLightmappedMeshesFixedFunction()
             ApplyMaterialFlags(dwFlags & ~MTRL_MODULATE2X);
             if (bOwnMaterial)
             {
-                g_RStateMgr.m_pDevice->SetMaterial(AsD3DMaterial(&pObject->m_material));
+                g_RStateMgr.SetMaterial(AsD3DMaterial(&pObject->m_material));
                 g_RStateMgr.LightEnable(0, FALSE);
                 g_RStateMgr.SetRenderState(D3DRS_AMBIENT, 0xFFFFFFFF);
             }
             else
             {
-                g_RStateMgr.m_pDevice->SetMaterial(AsD3DMaterial(pMaterial));
+                g_RStateMgr.SetMaterial(AsD3DMaterial(pMaterial));
             }
         }
         if (!m_pCurrentGeometry->GetMaterialTexture(nMaterial))
@@ -1520,7 +1525,7 @@ void CObjRendererVS::RenderObjectDepthPass()
     D3DXMATRIX* pWorld = m_pObjectWorldMatrix;
     *pWorld = *static_cast<const D3DXMATRIX*>(pObject->GetTransform());
     g_RStateMgr.m_pTransformCache->matWorld = *pWorld;
-    g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, pWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, pWorld);
     const D3DXVECTOR4 vWhite(1.0f, 1.0f, 1.0f, 1.0f);
     SetShaderConstant(VSC_MATERIAL_COLOR, vWhite, 1);
     SetShaderConstant(VSC_MATERIAL_COLOR2, vWhite, 1);

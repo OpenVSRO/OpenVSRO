@@ -44,9 +44,11 @@ public:
     // 1 = pack file manager (CP 0x100052B0), 2 = plain file system (CW 0x10011780).
     virtual int GetType() = 0;                                                  // 0
     // Key 1 (pack): block cache size (at least 1, the cache shrinks to it); key 2 (plain): lower
-    // case path check flag. CP 0x100058F0 / CW 0x10011790.
+    // case path check flag; key 4 (pack, optional): nonzero enables coalesced bulk reads of a
+    // read-only pack in this port's DLL. CP 0x100058F0 / CW 0x10011790.
     virtual BOOL SetConfig(int nKey, int nValue) = 0;                           // 1
-    // Key 1 (pack): the cache size into *pnValue. CP 0x10005920 / CW 0x100117B0 (always 0).
+    // Key 1 (pack): the cache size into *pnValue; key 4 (pack, optional): the coalesced read flag.
+    // CP 0x10005920 / CW 0x100117B0 (always 0).
     virtual BOOL GetConfig(int nKey, int* pnValue) = 0;                         // 2
     // A new pack file (closes the open one first). CP 0x10007D80 / CW 0x100117C0.
     virtual BOOL CreateContainer(const char* pszName, const char* pszKey) = 0;  // 3

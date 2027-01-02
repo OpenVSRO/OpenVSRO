@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIODecal.h"
 #include "SGWndRuntimeClass.h"
 #include <new>                                  // placement new
@@ -108,7 +109,7 @@ void CIODecal::Render()
     if (!m_bShown)
         return;
 
-    IDirect3DTexture9* pTexture = m_apTexture[m_nTextureIndex];
+    GfxTexture* pTexture = m_apTexture[m_nTextureIndex];
     if (pTexture)
         g_World.RenderProjectedShadow(pTexture, &m_vWorldPos, m_fSize, m_fYaw, kDecalColor, TRUE, NULL);
 }

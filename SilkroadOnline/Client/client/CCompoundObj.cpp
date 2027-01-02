@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CCompoundObj.h"
 #include "CGlobalObj.h"   // g_GlobalObj (0x01112FB0): the render context
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the texture-stage cache of the render passes
@@ -696,16 +697,16 @@ void CCompoundObj::ApplyLightingTextureState(const DWORD* pModifierFlags)
                                m_moveCopy.z * g_RStateMgr.m_light0Ambient.b, 1.0f);
     const D3DXVECTOR4 vPointLight(g_RStateMgr.m_light1Diffuse.r * m_moveCurrent.x, m_moveCurrent.y * g_RStateMgr.m_light1Diffuse.g,
                                   m_moveCurrent.z * g_RStateMgr.m_light1Diffuse.b, 1.0f);
-    g_RStateMgr.m_pDevice->SetVertexShaderConstantF(11, vDiffuse, 1);     // CObjRendererVS::VSC_MATERIAL_COLOR2
-    g_RStateMgr.m_pDevice->SetVertexShaderConstantF(10, vAmbient, 1);     // VSC_MATERIAL_COLOR
-    g_RStateMgr.m_pDevice->SetVertexShaderConstantF(14, vPointLight, 1);
+    g_RStateMgr.SetVertexShaderConstantF(11, vDiffuse, 1);     // CObjRendererVS::VSC_MATERIAL_COLOR2
+    g_RStateMgr.SetVertexShaderConstantF(10, vAmbient, 1);     // VSC_MATERIAL_COLOR
+    g_RStateMgr.SetVertexShaderConstantF(14, vPointLight, 1);
     if (*pModifierFlags & MODFLAG_TEXTURE_ON_STAGE1)
     {
         // The stage-1 colour operation is saved from the cache (from the device while it is unknown).
         const DWORD dwCached = g_RStateMgr.GetCachedTextureStageState(1, D3DTSS_COLOROP);
         m_dwSavedStage1ColorOp = dwCached;
         if (dwCached == CRStateMgr::kInvalidState)
-            g_RStateMgr.m_pDevice->GetTextureStageState(1, D3DTSS_COLOROP, &m_dwSavedStage1ColorOp);
+            g_RStateMgr.GetTextureStageState(1, D3DTSS_COLOROP, &m_dwSavedStage1ColorOp);
         g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
         g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
@@ -1849,14 +1850,14 @@ void CCompoundObj::RenderProjectedOverlays()
 
         g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, trail->fieldA8);       // 0x471360
         g_RStateMgr.SetRenderState(D3DRS_TEXTUREFACTOR, trail->fieldA4);
-        g_RStateMgr.SetTexture(0, reinterpret_cast<IDirect3DBaseTexture9*>(trail->field10));   // the trail texture
+        g_RStateMgr.SetTexture(0, reinterpret_cast<GfxBaseTexture*>(trail->field10));   // the trail texture
 
         // World transform, then world * view-projection into the global scratch matrix.
         STrailVertex28* vertex = static_cast<STrailVertex28*>(trail->vertices);
         D3DXMATRIX* pWorldViewProjection = static_cast<D3DXMATRIX*>(g_GlobalObj.m_pBlock192);
         const D3DXMATRIX* pWorld = static_cast<const D3DXMATRIX*>(GetTransform());   // slot 6
         g_RStateMgr.m_pTransformCache->matWorld = *pWorld;
-        g_RStateMgr.m_pDevice->SetTransform(D3DTS_WORLD, pWorld);
+        g_RStateMgr.SetTransform(D3DTS_WORLD, pWorld);
         D3DXMatrixMultiply(pWorldViewProjection, static_cast<const D3DXMATRIX*>(GetTransform()),
                            g_GlobalObj.m_pViewProjection);   // 0xAA37F1
 
@@ -1899,7 +1900,7 @@ void CCompoundObj::RenderOverlays()
         g_RStateMgr.SetRenderState(D3DRS_ZENABLE, FALSE);
         g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
         g_RStateMgr.SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-        g_RStateMgr.SetTexture(0, reinterpret_cast<IDirect3DBaseTexture9*>(trail->field10));   // the trail texture
+        g_RStateMgr.SetTexture(0, reinterpret_cast<GfxBaseTexture*>(trail->field10));   // the trail texture
         g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
         g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
         g_RStateMgr.SetRenderState(D3DRS_DESTBLEND, trail->fieldA8);

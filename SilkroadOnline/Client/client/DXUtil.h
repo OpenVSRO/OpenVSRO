@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>            // IDirect3DDevice9, D3DFORMAT
 
@@ -29,7 +30,7 @@ FLOAT __stdcall DXUtil_Timer(TIMER_COMMAND command);
 HRESULT DXUtil_ConvertAnsiStringToGenericCch(TCHAR* tstrDestination, const CHAR* strSource, int cchDestChar);
 
 // 0x00BB3720 (index name SetDeviceCursor): builds the device cursor image from a Win32 cursor.
-HRESULT D3DUtil_SetDeviceCursor(IDirect3DDevice9* pd3dDevice, HCURSOR hCursor, BOOL bAddWatermark);
+HRESULT D3DUtil_SetDeviceCursor(GfxDevice* pd3dDevice, HCURSOR hCursor, BOOL bAddWatermark);
 
 // 0x00BB4140 (lib:d3dutil): the name of a D3DFORMAT ("D3DFMT_X8R8G8B8", or without the prefix).
 LPCTSTR D3DUtil_D3DFormatToString(D3DFORMAT format, bool bWithPrefix = true);

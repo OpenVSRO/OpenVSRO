@@ -5,7 +5,7 @@
 #include "BSLib/PoolStl.h"    // LString, LWString
 #include "SMapQuad.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 
 // SMapMarker (0xC4; constructor 0x612670, destructor 0x6127A0): a marker of the world map windows
 // (CNIFWorldMap +0x9834 / +0x9840 / +0x984C / +0x9858, CIFWorldMap and the fortress map): a named
@@ -25,9 +25,9 @@ struct SMapMarker
     WORD                wRegion;            // +0x20 the region of vPos
     WORD                wPad22;
     D3DXVECTOR3         vPos;               // +0x24 the position in that region
-    IDirect3DTexture9*  pTexture;           // +0x30 the texture drawn now (ctor NULL)
-    IDirect3DTexture9*  pTexNormal;         // +0x34 strTexture (ctor NULL)
-    IDirect3DTexture9*  apTexAlt[2];        // +0x38 "<name>_focus" / "<name>_press" (destinations) or
+    GfxTexture*  pTexture;           // +0x30 the texture drawn now (ctor NULL)
+    GfxTexture*  pTexNormal;         // +0x34 strTexture (ctor NULL)
+    GfxTexture*  apTexAlt[2];        // +0x38 "<name>_focus" / "<name>_press" (destinations) or
                                             //       "<name>_d" / "<name>_r" (the blink frames; ctor NULL)
     LString             strTexture;         // +0x40 the picture (".ddj")
     WORD                wWidth;             // +0x5C the size on the map

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>          // offsetof
 #include <d3d9.h>            // IDirect3DTexture9
@@ -26,7 +27,7 @@ struct STexData
     // 0xBC2DC0: nMaxEmpty = the longest free run.
     void UpdateMaxEmpty();
 
-    IDirect3DTexture9*             pTexture;    // +0x00
+    GfxTexture*             pTexture;    // +0x00
     int                            nUseCount;   // +0x04 the strips handed out
     int                            nMaxEmpty;   // +0x08 the longest free run (rows)
     LList<STexEmptyBlock>::Type    Empties;     // +0x0C the free runs, by row

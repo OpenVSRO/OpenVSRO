@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "Landscape/MapEngine/SWorld.h"          // g_World, ComputeRegionPositionDelta (first: winsock2.h)
+#include "client/renderer/GfxTexture.h"
 #include "NavMesh_new/RegionManagerBody.h"      // SNavCallBack (the event zones' objects)
 #include "CNIFWorldMap.h"
 #include "CNIFWorldMapGuide.h"
@@ -195,7 +197,7 @@ namespace
     }
 
     // pTexture on pQuad (the FVF is set by the caller).
-    void DrawQuad(IDirect3DTexture9* pTexture, const SMapQuad* pQuad)
+    void DrawQuad(GfxTexture* pTexture, const SMapQuad* pQuad)
     {
         g_RStateMgr.SetTexture(0, pTexture);
         g_RStateMgr.DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, pQuad->aVertices, sizeof(SIFVertex));
@@ -3051,12 +3053,12 @@ void CNIFWorldMap::LoadGuildMarks()
         pGroup->SetScreenPosition(&ptScreen);
         if ( pUnionEmblem )
         {
-            if ( IDirect3DTexture9* pTexture = pUnionEmblem->GetTexture() )
+            if ( GfxTexture* pTexture = pUnionEmblem->GetTexture() )
                 pGroup->AddGuildMark(pTexture);
         }
         if ( pGuildEmblem )
         {
-            if ( IDirect3DTexture9* pTexture = pGuildEmblem->GetTexture() )
+            if ( GfxTexture* pTexture = pGuildEmblem->GetTexture() )
                 pGroup->AddGuildMark(pTexture);
         }
         m_vecGuildMarks.push_back(pGroup);
@@ -3282,7 +3284,7 @@ void CNIFWorldMap::AddMonsterAreaOverlay(CWorldMapGuideData* pGuideData, BYTE bK
             char szPath[260];
             _snprintf_s(szPath, 0x100, _TRUNCATE, "interface\\worldmap\\monster\\%s_%dx%d.ddj",
                         WideToLString(strMapName).c_str(), nTileX, nTileY);
-            IDirect3DTexture9* pTexture = LoadJmxDdjTextureFromFileSystem(g_pd3dDevice, g_Game.m_pMediaFM,
+            GfxTexture* pTexture = LoadJmxDdjTextureFromFileSystem(g_pd3dDevice, g_Game.m_pMediaFM,
                                                                           LString(szPath), TRUE);
             if ( !pTexture )
                 continue;
@@ -3290,7 +3292,7 @@ void CNIFWorldMap::AddMonsterAreaOverlay(CWorldMapGuideData* pGuideData, BYTE bK
             // Tint the texels of the area's cells not tinted by an earlier area; every other cell
             // becomes 0xFFFFFF (transparent). A row whose first texel is 0 is left as it is.
             D3DLOCKED_RECT locked;
-            if ( pTexture->LockRect(0, &locked, NULL, 0) == D3D_OK )
+            if ( gfx::LockTexture(pTexture, &locked, NULL, 0) == D3D_OK )
             {
                 for ( int nRow = 0; nRow < nTileHeight; ++nRow )
                 {
@@ -3309,7 +3311,7 @@ void CNIFWorldMap::AddMonsterAreaOverlay(CWorldMapGuideData* pGuideData, BYTE bK
                     }
                 }
             }
-            pTexture->UnlockRect(0);
+            gfx::UnlockTexture(pTexture);
 
             SCustomMapTile* pTile = new SCustomMapTile;
             pTile->pTexture = pTexture;

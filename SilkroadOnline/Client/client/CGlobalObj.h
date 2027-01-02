@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>                 // offsetof
 #include <d3d9.h>                   // IDirect3D9, IDirect3DDevice9, D3DCAPS9, D3DFORMAT
@@ -46,7 +47,7 @@ public:
     // software device (D3DDEVTYPE_SW) or when nSkinning forces it (neither -1 nor 0) the software
     // skinning is used (20 bones, the detail level 0). Then the two matrix blocks, the object
     // renderer and the bump-map format.
-    void InitDeviceCaps(IDirect3D9* pD3D, IDirect3DDevice9* pDevice, int nSkinning);
+    void InitDeviceCaps(IDirect3D9* pD3D, GfxDevice* pDevice, int nSkinning);
     // 0xBC1E10 (index ReleaseRendererResources; CGame after GFXMSG 0x803, thunk 0xBBDB90, and the
     // destructor): destroy the object renderer, forget the device / audio device / file managers, give
     // the blocks back to their pools, free the scratch buffer and clear the resource manager.
@@ -134,7 +135,7 @@ public:
 
 public:
     IDirect3D9*          m_pD3D;                                  // +0x004
-    IDirect3DDevice9*    m_pDevice;                               // +0x008
+    GfxDevice*    m_pDevice;                               // +0x008
     IDxSound*            m_pAudioDevice;                          // +0x00C (CGame::Startup)
     IFileManager*        m_apFileManager[FILE_MANAGER_COUNT];     // +0x010
     CResourceMgr*        m_pResourceMgr;                          // +0x01C (owned)

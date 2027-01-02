@@ -1,8 +1,9 @@
 #pragma once
 
 #include <windows.h>
+#include "client/renderer/GfxBuffer.h"
 #include <stddef.h>      // offsetof
-#include <d3d9.h>        // IDirect3DVertexBuffer9 / IDirect3DIndexBuffer9
+#include <d3d9.h>        // GfxVertexBuffer / GfxIndexBuffer
 #include <d3dx9math.h>   // D3DXVECTOR3
 #include "CIObject.h"
 #include "SConsoleDebugVertex.h"
@@ -69,8 +70,8 @@ public:
     void CreateDebugMesh(const D3DXVECTOR3* pvCenter, float fHalfSize);
 
 public:
-    IDirect3DVertexBuffer9* m_pVertexBuffer;            // +0x0DC the gizmo (8 SConsoleDebugVertex)
-    IDirect3DIndexBuffer9*  m_pIndexBuffer;             // +0x0E0 36 WORD indices
+    GfxVertexBuffer* m_pVertexBuffer;            // +0x0DC the gizmo (8 SConsoleDebugVertex)
+    GfxIndexBuffer*  m_pIndexBuffer;             // +0x0E0 36 WORD indices
     SConsoleDebugVertex     m_aVertices[VERTEX_COUNT];  // +0x0E4
     BOOL                    m_bDrawPath;                // +0x164 Render draws the preview (CIFCameraDataMainWnd)
     CCameraScenario*        m_pScenario;                // +0x168 owned (OnCreate / OnDestroy)

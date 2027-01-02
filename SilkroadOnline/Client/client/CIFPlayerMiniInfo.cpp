@@ -870,7 +870,7 @@ void CIFPlayerMiniInfo::RenderPortrait()
         g_RStateMgr.SetRenderState(D3DRS_FOGSTART, FloatBits(PORTRAIT_FOG));
         g_RStateMgr.SetRenderState(D3DRS_FOGEND, FloatBits(PORTRAIT_FOG));
         g_GlobalObj.GetRenderer()->SetFog(PORTRAIT_FOG, PORTRAIT_FOG, 0.0f);
-        g_RStateMgr.m_pDevice->SetLight(0, &light);
+        g_RStateMgr.SetLight(0, &light);
         g_RStateMgr.LightEnable(0, TRUE);
         g_RStateMgr.SetRenderState(D3DRS_LIGHTING, TRUE);
         g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);

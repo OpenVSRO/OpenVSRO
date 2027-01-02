@@ -1,3 +1,6 @@
+#include "client/renderer/GfxApp.h"
+#include "client/renderer/GfxTypes.h"
+#include "CRStateMgr.h"
 #include "CGFXVideo3d.h"
 #include "BSLib/BSDebug.h"   // BSDebugOutput (0x49D640)
 #include "CMsgHandler.h"
@@ -88,9 +91,9 @@ void CGFXVideo3d::ReleaseDisplay()
     // Put the device back into a usable state (fullscreen exit) through the global video object.
     if (g_pCamera)
     {
-        IDirect3DDevice9* pDevice = g_pCamera->GetDevice();
+        GfxDevice* pDevice = g_pCamera->GetDevice();
         if (pDevice)
-            pDevice->Reset(&g_pCamera->m_d3dpp);
+            gfx::ResetAppDevice(pDevice, &g_pCamera->m_d3dpp);
     }
 
     if (m_bManageDisplayMode)
@@ -250,7 +253,7 @@ SIZE CGFXVideo3d::GetViewportSize()
     size.cy = m_nResolutionY;
     size.cx = m_nResolutionX;
     D3DVIEWPORT9 viewport;
-    if (m_pd3dDevice->GetViewport(&viewport) == D3D_OK)
+    if (g_RStateMgr.GetViewport(&viewport) == D3D_OK)
     {
         size.cx = viewport.Width;
         size.cy = viewport.Height;
@@ -267,7 +270,7 @@ SGFXCamera* CGFXVideo3d::GetCamera()
 // 0xBAD750
 bool CGFXVideo3d::EndScene()
 {
-    m_pd3dDevice->EndScene();
+    g_RStateMgr.EndScene();
     return true;
 }
 
@@ -276,7 +279,12 @@ bool CGFXVideo3d::Present(const RECT* pSourceRect, const RECT* pDestRect, HWND h
                           const RGNDATA* pDirtyRegion)
 {
     // Presents through the global device pointer (the same device as m_pd3dDevice).
+    #ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    (void)pSourceRect, (void)pDestRect, (void)hDestWindowOverride, (void)pDirtyRegion;
+    if (gfx::PresentFrame(g_pd3dDevice) != D3DERR_DEVICELOST)
+#else
     if (g_pd3dDevice->Present(pSourceRect, pDestRect, hDestWindowOverride, pDirtyRegion) != D3DERR_DEVICELOST)
+#endif
         return true;
     m_bDeviceLost = true;
     return false;
@@ -290,7 +298,7 @@ void CGFXVideo3d::SetClearColor(D3DCOLOR dwColor)
 }
 
 // 0xBAD7D0
-IDirect3DDevice9* CGFXVideo3d::GetDevice()
+GfxDevice* CGFXVideo3d::GetDevice()
 {
     return m_pd3dDevice;
 }
@@ -317,7 +325,7 @@ D3DXMATRIX* CGFXVideo3d::GetWorldViewProjectionMatrix()
 // 0xBAD810
 HRESULT CGFXVideo3d::SetTransform(D3DTRANSFORMSTATETYPE state, const D3DMATRIX* pMatrix)
 {
-    return m_pd3dDevice->SetTransform(state, pMatrix);
+    return g_RStateMgr.SetTransform(state, pMatrix);
 }
 
 // 0xBAD840
@@ -384,12 +392,12 @@ HRESULT CGFXVideo3d::ToggleFullscreen()
         ChangeDisplaySettingsWithLog(&devMode, CDS_FULLSCREEN);
         SetWindowPos(m_hWnd, HWND_NOTOPMOST, 0, 0, devMode.dmPelsWidth, devMode.dmPelsHeight,
                      SWP_NOSENDCHANGING);
-        m_pd3dDevice->SetDialogBoxMode(TRUE);
+        gfx::SetDialogBoxMode(m_pd3dDevice, TRUE);
     }
     else
     {
         // Fullscreen -> windowed: the desktop mode back, a captioned window centred on the screen.
-        m_pd3dDevice->SetDialogBoxMode(FALSE);
+        gfx::SetDialogBoxMode(m_pd3dDevice, FALSE);
         LONG nWidth = m_d3dpp.BackBufferWidth;
         LONG nHeight = m_d3dpp.BackBufferHeight;
         ChangeDisplaySettingsWithLog(&m_savedDevMode, CDS_RESET);
@@ -424,7 +432,7 @@ bool CGFXVideo3d::CheckDeviceState()
     if (!m_bDeviceLost)
         return true;
 
-    HRESULT hr = m_pd3dDevice->TestCooperativeLevel();
+    HRESULT hr = gfx::TestAppDevice(m_pd3dDevice);
     if (SUCCEEDED(hr))
     {
         m_bDeviceLost = false;
@@ -492,9 +500,9 @@ void CGFXVideo3d::ProjectVertices(bool bUseAux2View, D3DXVECTOR3* pScreenOut, D3
 void CGFXVideo3d::ApplyCameraTransforms(const SGFXCamera* pCamera)
 {
     m_Camera = *pCamera;   // the camera's copy assignment (0x80BEB0)
-    m_pd3dDevice->SetTransform(D3DTS_VIEW, &pCamera->matView);
-    m_pd3dDevice->SetTransform(D3DTS_PROJECTION, &pCamera->matProj);
-    m_pd3dDevice->SetTransform(D3DTS_WORLD, &g_matIdentity);
+    g_RStateMgr.SetTransform(D3DTS_VIEW, &pCamera->matView);
+    g_RStateMgr.SetTransform(D3DTS_PROJECTION, &pCamera->matProj);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &g_matIdentity);
 
     D3DXMATRIX matWorldView;
     D3DXMatrixMultiply(&matWorldView, &g_matIdentity, &pCamera->matView);
@@ -510,8 +518,8 @@ bool CGFXVideo3d::BeginScene()
         return false;
 
     DWORD dwClearFlags = m_bClearTarget ? (D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER) : D3DCLEAR_ZBUFFER;
-    m_pd3dDevice->Clear(0, NULL, dwClearFlags, m_dwClearColor, 1.0f, 0);
-    if (FAILED(m_pd3dDevice->BeginScene()))
+    g_RStateMgr.Clear(0, NULL, dwClearFlags, m_dwClearColor, 1.0f, 0);
+    if (FAILED(g_RStateMgr.BeginScene()))
         return false;
 
     m_bClearTarget = 0;

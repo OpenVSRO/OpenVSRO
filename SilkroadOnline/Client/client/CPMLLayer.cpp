@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CPMLLayer.h"
+#include "client/renderer/GfxTexture.h"
 
 #include <d3d9.h>                    // IDirect3DTexture9::GetLevelDesc (the image texture's size)
 #include <new>                       // placement new (inlined by CMemPool::New)
@@ -206,7 +208,7 @@ CIFStatic* CPMLLayer::CreateImageResource(int nId, const LString& strTexture, RE
     pImage->m_byPhaseGate = 0;                         // inline setter 0xB9DAD0
     pImage->SetPrimaryTextureName(strTexture, 0, 0);   // CTextBoard slot 13
 
-    IDirect3DTexture9* pTexture = static_cast<IDirect3DTexture9*>(pImage->m_currentPrimaryTexture);
+    GfxTexture* pTexture = static_cast<GfxTexture*>(pImage->m_currentPrimaryTexture);
     if (!pTexture)
     {
         CGWnd::ScheduleWindowDelete(pImage);
@@ -215,7 +217,7 @@ CIFStatic* CPMLLayer::CreateImageResource(int nId, const LString& strTexture, RE
 
     // A size left 0 by the tag is the texture's own.
     D3DSURFACE_DESC desc;
-    pTexture->GetLevelDesc(0, &desc);
+    gfx::GetTextureDesc(pTexture, &desc);
     if (!pRect->right)
         pRect->right = desc.Width;
     if (!pRect->bottom)

@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-struct IDirect3DBaseTexture9;
+#include "client/renderer/GfxTypes.h"
 
 // SMaterialTextureSource (no RTTI; name ours): the object behind a CRTGeometry material override (the payload
 // of m_materialOverrides, stored as a DWORD by SetMaterialPairOverride 0xC3F880 / CCompoundObj slot 65).
@@ -14,7 +14,7 @@ struct SMaterialTextureSource
         void* reserved_00;                                                              // slot 0
         void* reserved_01;                                                              // slot 1
         // slot 2 (+0x08): the texture to use for the material, NULL for none (the material's own).
-        IDirect3DBaseTexture9* (__thiscall* GetTexture)(SMaterialTextureSource* pSource);
+        GfxBaseTexture* (__thiscall* GetTexture)(SMaterialTextureSource* pSource);
     };
     const Vtbl* vfptr;   // +0x00
 

@@ -239,7 +239,7 @@ int CRTModTexAni::Reserved04(int id, INT_PTR /*param2*/, int* pStateFlags)
                        g_GlobalObj.GetView());   // 0x01113174 (g_GlobalObj + 0x1C4)
     D3DXMATRIX matTexT;
     const D3DXMATRIX* pTexT = D3DXMatrixTranspose(&matTexT, reinterpret_cast<const D3DXMATRIX*>(m_texMatrix));
-    g_RStateMgr.m_pDevice->SetVertexShaderConstantF(23, *pTexT, 3);
+    g_RStateMgr.SetVertexShaderConstantF(23, *pTexT, 3);
     return 0;
 }
 

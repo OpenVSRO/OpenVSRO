@@ -5,7 +5,7 @@
 #include "BSLib/PoolStl.h"    // LString
 #include "CNIFStatic.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 
 // CNIFTabButton (RTTI .?AVCNIFTabButton@@): a sriflib tab: a CNIFStatic drawn with one of three textures
 // ("<base>on.ddj" selected, "off.ddj", "disable.ddj"). A release selects it: the other tabs of its group
@@ -62,9 +62,9 @@ public:
 public:
     int                m_nGroupId;          // +0x368 the tab group (0)
     int                m_nPageId;           // +0x36C control id of the page the tab shows (-1)
-    IDirect3DTexture9* m_pTexOn;            // +0x370 the selected texture (texture cache)
-    IDirect3DTexture9* m_pTexOff;           // +0x374 the normal texture
-    IDirect3DTexture9* m_pTexDisable;       // +0x378 the disabled texture (not drawn here)
+    GfxTexture* m_pTexOn;            // +0x370 the selected texture (texture cache)
+    GfxTexture* m_pTexOff;           // +0x374 the normal texture
+    GfxTexture* m_pTexDisable;       // +0x378 the disabled texture (not drawn here)
     LString            m_strOnName;         // +0x37C cache names of the loaded textures
     LString            m_strOffName;        // +0x398
     LString            m_strDisableName;    // +0x3B4

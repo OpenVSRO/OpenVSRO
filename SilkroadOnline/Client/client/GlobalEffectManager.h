@@ -23,8 +23,7 @@
 #include "BSLib/PoolStl.h"          // LWString, std::allocator_nonthread
 
 class CStringProcessW;
-struct IDirect3DBaseTexture9;
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 struct SCharLodData;
 struct SHitDigitTextures;
 struct SHitMarkTextures;
@@ -62,10 +61,10 @@ public:
     SCharLodData* FindCharLodData(DWORD dwRefObjId, const SObjectDefinition* pFallback);
     // 0xA76DD0 (CIDamageText::InitFloatingNumber): the shadow texture of the hit mark byKind
     // (CIDamageText::KIND_*: 1 critical, 2 blocking, 3 resist; g_pHitMarkTextures) and in *ppMark the mark.
-    IDirect3DTexture9* GetHitMarkTextures(BYTE byKind, IDirect3DTexture9** ppMark);
+    GfxTexture* GetHitMarkTextures(BYTE byKind, GfxTexture** ppMark);
     // 0xA76E00 (CIDamageText::InitFloatingNumber): the shadow texture of the damage digit byDigit
     // (g_paHitDigitTextures) and in *ppDigit the digit.
-    IDirect3DTexture9* GetHitDigitTextures(BYTE byDigit, IDirect3DTexture9** ppDigit);
+    GfxTexture* GetHitDigitTextures(BYTE byDigit, GfxTexture** ppDigit);
     // 0xA93900 (CCObjCharacter): the itemtypenumber.txt row of dwItemId's option number with the
     // highest level (byColumn2) not above dwLevel; NULL when the item has no option or no such row.
     SItemTypeNumberRecord* FindItemTypeNumberRecord(DWORD dwItemId, DWORD dwLevel);
@@ -119,8 +118,8 @@ int RegisterSkillEffectName(const wchar_t* pszName, int* pbGroup);
 SSkillEffectDef* CreateSkillEffectRecord(const wchar_t* pszName);
 
 // The texture blocks of LoadHitCountResources (0xA92F70).
-extern IDirect3DBaseTexture9**  g_ppCommonIconTextures;     // 0x0110AB38 12 common icons (job, party, fortress marks)
+extern GfxBaseTexture**  g_ppCommonIconTextures;     // 0x0110AB38 12 common icons (job, party, fortress marks)
 extern SHitMarkTextures*        g_pHitMarkTextures;         // 0x0110AB3C
 extern SHitDigitTextures*       g_paHitDigitTextures;       // 0x0110AB40 ten digits
 // The flag icon of each siege fortress, by fortress id.
-extern LMap<DWORD, IDirect3DBaseTexture9*>::Type g_fortressIconTextures;   // 0x0110AF70
+extern LMap<DWORD, GfxBaseTexture*>::Type g_fortressIconTextures;   // 0x0110AF70

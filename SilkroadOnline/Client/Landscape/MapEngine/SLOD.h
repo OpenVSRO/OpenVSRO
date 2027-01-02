@@ -10,6 +10,7 @@
 // triangles in the layer's index buffer. Drawn by SWorld::RenderTerrainPasses (0xA1FDB0), released by
 // SBlockCache::ReleaseTerrainLayer (0xA232A0) and SBlockCache::ResetForPool (0xA033D0).
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>
 
@@ -25,7 +26,7 @@ struct SLOD
 
     BYTE                byAtlasLayout;      // +0x000 SWorld::s_aTileAtlasLayout index (by the tile count)
     BYTE                nTiles;             // +0x001 entries of aTile
-    IDirect3DTexture9*  pAlphaAtlas;        // +0x002 the tiles' coverage, one cell per tile (D3DPOOL_MANAGED)
+    GfxTexture*  pAlphaAtlas;        // +0x002 the tiles' coverage, one cell per tile (D3DPOOL_MANAGED)
     STerrainTileBatch   aTile[kMaxTiles];   // +0x006 in the order of the tiles' sort keys
     IIBStaticW*         pIndexBuffer;       // +0x12C every batch's triangles (resource manager)
 };

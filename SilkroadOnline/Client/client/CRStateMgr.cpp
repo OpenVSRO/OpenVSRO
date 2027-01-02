@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CRStateMgr.h"
 #include "BSLib/BSDebug.h"                      // BS_ASSERT_DIALOG
 #include "EngineCommon/AllocPoolAlign16.h"      // CAllocPoolAlign16
@@ -41,10 +42,15 @@ void CRStateMgr::ResetCachedStates()
     for ( int nState = 0; nState < kMaxRenderState; ++nState )
         m_adwRenderState[nState] = kInvalidState;
     m_dwFVF = kInvalidState;
+    // Not in the original (dx11): the D3D11 manager's ResetStates clears its bound shader, so the
+    // cache must not keep believing the old one is bound (SetFVF would only cache, never reach the
+    // manager, and skinned draws would silently use the fixed-function layout). Harmless on D3D9,
+    // whose reset also unbinds the shader the cache then has to re-set.
+    m_pVertexShader = NULL;
 
     for ( int nStage = 0; nStage < kMaxTextureStage; ++nStage )
     {
-        m_apTexture[nStage] = reinterpret_cast<IDirect3DBaseTexture9*>(-1);
+        m_apTexture[nStage] = reinterpret_cast<GfxBaseTexture*>(-1);
         for ( int nType = 0; nType < kStageStateStride; ++nType )
             m_adwTextureStageState[kStageStateStride * nStage + nType] = kInvalidState;
         for ( int nType = 0; nType < kSamplerStride; ++nType )
@@ -82,7 +88,7 @@ HRESULT CRStateMgr::GetRenderState(D3DRENDERSTATETYPE state, DWORD* pdwValue)
 {
     LMap<DWORD, DWORD>::Type::iterator it = m_mapPendingRenderState.find(state);
     if ( it == m_mapPendingRenderState.end() )
-        return m_pDevice->GetRenderState(state, pdwValue);
+        return Device()->GetRenderState(state, pdwValue);
     *pdwValue = it->second;
     return D3D_OK;
 }
@@ -94,7 +100,7 @@ void CRStateMgr::FlushRenderStates()
           it != m_mapPendingRenderState.end(); ++it )
     {
         m_adwRenderState[it->first] = it->second;
-        m_pDevice->SetRenderState(static_cast<D3DRENDERSTATETYPE>(it->first), it->second);
+        Device()->SetRenderState(static_cast<D3DRENDERSTATETYPE>(it->first), it->second);
     }
     m_mapPendingRenderState.clear();
 }

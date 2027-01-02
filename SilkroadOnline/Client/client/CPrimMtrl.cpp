@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "client/CPrimMtrl.h"
 #include "client/CGlobalObj.h"     // g_GlobalObj (0x01112FB0): the resource manager
 #include "client/CPrimMtrlSet.h"   // the owning material set (its directory)
@@ -111,7 +112,7 @@ void CPrimMtrl::Release()
 // ------------------------------------------------------------------------------------------------
 
 // 0xBF8280
-IDirect3DTexture9* CPrimMtrl::GetTexture()
+GfxTexture* CPrimMtrl::GetTexture()
 {
     if (!m_pTexture)
         return NULL;

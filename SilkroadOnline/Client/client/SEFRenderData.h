@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include <d3d9.h>                       // IDirect3DTexture9
@@ -32,7 +33,7 @@ struct SEFRenderData
         }
 
         CEFMesh*                                pMesh;      // +00 the shape (mesh cache)
-        LVector<IDirect3DTexture9*>::Type       textures;   // +04 (texture cache)
+        LVector<GfxTexture*>::Type       textures;   // +04 (texture cache)
 
         // 0xCBCC70: release the mesh and every texture and empty the list.
         void ReleaseHandles();

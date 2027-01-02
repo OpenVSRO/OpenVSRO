@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>
 #include "BSLib/PoolStl.h"       // LList<T>::Type
@@ -20,7 +21,7 @@ public:
     ~CScreenDistortion();
 
     virtual void CreateGrid(int nVCountLine);                                 // slot 0 (0xBC6D90)
-    virtual void RenderDistortions(int dt, IDirect3DTexture9* pSceneTex);     // slot 1 (0xBC79B0)
+    virtual void RenderDistortions(int dt, GfxTexture* pSceneTex);     // slot 1 (0xBC79B0)
     virtual bool IsActive();                                                  // slot 2 (0xBC6C30)
     virtual void SetScreenSize(int cx, int cy);                               // slot 3 (0xBC6AB0)
     virtual void AddWorldDistortion(DWORD dwDuration, const D3DXVECTOR3* pPos,

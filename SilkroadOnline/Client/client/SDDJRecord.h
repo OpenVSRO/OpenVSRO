@@ -14,5 +14,5 @@ struct SDDJRecord
     BYTE    abyImage[1];        // +0x08 the image file, nSize - 8 bytes
 
     enum { HEADER_SIZE = 8 };
-    UINT GetImageSize() const { return (UINT)(nSize - HEADER_SIZE); }
+    UINT GetImageSize() const { return nSize > HEADER_SIZE ? (UINT)(nSize - HEADER_SIZE) : 0; }
 };

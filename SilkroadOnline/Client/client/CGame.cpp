@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "NavMesh_new/RegionManagerBody.h"      // g_pRegionManager (winsock2.h before windows.h)
 #include "XTrapClient.h"   // XTrap_CS_Step2 (0xB78FD0, the anti-cheat challenge)
 #include "AnimationSetNames.h"            // g_aAnimationSetNames (0x00EC6280)
@@ -79,6 +80,12 @@
 #include "CIDecoMoveObj.h"                     // CClassLink<CIDecoMoveObj>::ms_nCount (the overlay's Ref count)
 #include <intrin.h>                             // __debugbreak
 #include <strsafe.h>                            // StringCchPrintfA (last: it deprecates the unsafe CRT names)
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+#include "client/renderer/GfxDevice.h"
+#define GFX_AVAILABLE_TEXTURE_MEMORY gfx::AvailableTextureMemory()
+#else
+#define GFX_AVAILABLE_TEXTURE_MEMORY g_pd3dDevice->GetAvailableTextureMem()
+#endif
 
 // --- the request / acknowledge opcode table (0x00EC2474) and its three maps -------------------------
 // Every request opcode the client may send only once until the server acknowledges it: the request
@@ -785,28 +792,28 @@ void CGame::ConsumeTimeCorrection()
 }
 
 // 0x8353E0. (The original reads the media pack of the static object, 0x00EED344.)
-bool CGame::LoadMediaTexture(const LString& strName, IDirect3DTexture9** ppTexture)
+bool CGame::LoadMediaTexture(const LString& strName, GfxTexture** ppTexture)
 {
     *ppTexture = LoadJmxDdjTextureFromFileSystem(g_pd3dDevice, m_pMediaFM, strName, FALSE);
     return *ppTexture != NULL;
 }
 
 // 0x835430. (The original reads the particle pack of the static object, 0x00EED358.)
-bool CGame::LoadParticleTexture(const LString& strName, IDirect3DTexture9** ppTexture)
+bool CGame::LoadParticleTexture(const LString& strName, GfxTexture** ppTexture)
 {
     *ppTexture = LoadJmxDdjTextureFromFileSystem(g_pd3dDevice, m_pParticlesFM, strName, FALSE);
     return *ppTexture != NULL;
 }
 
 // 0x835410
-void CGame::ReleaseMediaTexture(IDirect3DTexture9* pTexture)
+void CGame::ReleaseMediaTexture(GfxTexture* pTexture)
 {
     if ( pTexture )
         pTexture->Release();
 }
 
 // 0x835460
-void CGame::ReleaseParticleTexture(IDirect3DTexture9* pTexture)
+void CGame::ReleaseParticleTexture(GfxTexture* pTexture)
 {
     if ( pTexture )
         pTexture->Release();
@@ -857,6 +864,14 @@ void CGame::OpenPackFiles()
     m_pParticlesFM->SetConfig(2, 1);
     m_pMediaFM->SetConfig(2, 1);
     m_pMusicFM->SetConfig(2, 1);
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    // Round 25 (dx11 only): read-only packs opt into GFXFileManager's coalesced bulk read.
+    m_pMediaFM->SetConfig(4, 1);
+    m_pMapFM->SetConfig(4, 1);
+    m_pDataFM->SetConfig(4, 1);
+    m_pMusicFM->SetConfig(4, 1);
+    m_pParticlesFM->SetConfig(4, 1);
+#endif
 
     m_pMediaFM->SetRootDirectory((strProgramDir + "Media\\").c_str());
     m_pMapFM->SetRootDirectory((strProgramDir + "Map\\").c_str());
@@ -887,6 +902,9 @@ void CGame::OpenPackFiles()
             ExitOnPackFileError();
         pFileManager->SetConfig(1, 500);
         pFileManager->SetConfig(2, 1);
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        pFileManager->SetConfig(4, 1);
+#endif
         pFileManager->SetRootDirectory((strProgramDir + astrLoaderPack[i] + "\\").c_str());
         pFileManager->LockDirectory(2);
         m_textureLoading.SetFileManagerByIndex(i, pFileManager);
@@ -1014,7 +1032,7 @@ void CGame::RenderOverlay()
     material.Emissive.r = 1.0f;
     material.Emissive.g = 1.0f;
     material.Emissive.b = 1.0f;
-    g_RStateMgr.m_pDevice->SetMaterial(&material);
+    g_RStateMgr.SetMaterial(&material);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, FALSE);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
@@ -1031,7 +1049,7 @@ void CGame::RenderOverlay()
         char szStatistic[256];
         char szTextureMemory[256];
         FormatUnsignedNumber(0, szStatistic, 10, 20, 0, 1);
-        FormatUnsignedNumber(g_pd3dDevice->GetAvailableTextureMem(), szTextureMemory, 10, 20, 0, 1);
+        FormatUnsignedNumber(GFX_AVAILABLE_TEXTURE_MEMORY, szTextureMemory, 10, 20, 0, 1);
 
         int nEntities = g_pEntityManager ? (int)g_pEntityManager->m_mapActive.size() : 0;
         sprintf_s(g_szRenderStats, sizeof(g_szRenderStats), "USER:%d(%d),PRIM:%d,POLYS:%d", CICUser::s_nRenderCount,
@@ -2452,7 +2470,7 @@ void PrepareOverlayRenderState()
     material.Emissive.r = 1.0f;
     material.Emissive.g = 1.0f;
     material.Emissive.b = 1.0f;
-    g_RStateMgr.m_pDevice->SetMaterial(&material);
+    g_RStateMgr.SetMaterial(&material);
 }
 
 // 0xB3EB30
@@ -2672,10 +2690,10 @@ int RenderModelPreview(CIFWnd* pOwner, CGWnd* pFrame, ICompoundObj* pModel, cons
     light.Range     = 10000.0f;
 
     pOwner->SetClippedViewport(&rcPreview);
-    g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+    g_RStateMgr.Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
-    g_RStateMgr.m_pDevice->SetLight(0, &light);
+    g_RStateMgr.SetLight(0, &light);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_CURRENT);

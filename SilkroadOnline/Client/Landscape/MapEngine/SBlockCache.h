@@ -11,6 +11,7 @@
 // Constructor 0xA344C0, ResetForPool 0xA033D0; the terrain layers, the vertex buffer, the height plane
 // and the water alpha are F4's.
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>
 #include <d3dx9math.h>   // D3DXVECTOR3
@@ -100,7 +101,7 @@ struct SBlockCache
     SRegionCache*           pRegion;            // +0xBA7
     LVector<SBlockDetailEntry>::Type vecDetail; // +0xBAB (F4 / F5)
     SRegionCell*            pCell;              // +0xBBB pRegion's cell of the block
-    IDirect3DTexture9*      pAlphaTexture;      // +0xBBF BuildAlphaTexture: the water depths as alpha (17x17)
+    GfxTexture*      pAlphaTexture;      // +0xBBF BuildAlphaTexture: the water depths as alpha (17x17)
     BYTE                    abWaterEdge[17 * 17]; // +0xBC3 BuildWaterEdgeCodes: per tile cell (16 x 16 of a 17-wide grid)
 };
 

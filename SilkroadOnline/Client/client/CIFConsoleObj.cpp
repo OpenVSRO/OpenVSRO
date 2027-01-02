@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFConsoleObj.h"
+#include "client/renderer/GfxBuffer.h"
 #include "CICPlayer.h"                          // g_pLocalPlayer
 #include "CRStateMgr.h"                         // g_RStateMgr
 #include "STransformCache.h"
@@ -118,15 +120,15 @@ void CIFConsoleObj::Update()
 // 0x5523E0 (slot 10)
 void CIFConsoleObj::Render()
 {
-    IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
+    GfxDevice* pDevice = g_RStateMgr.m_pDevice;
 
     // The states touched below, saved (texture-stage states from the cache, else from the device).
     DWORD dwColorOp = g_RStateMgr.GetCachedTextureStageState(0, D3DTSS_COLOROP);
     if ( dwColorOp == CRStateMgr::kInvalidState )
-        pDevice->GetTextureStageState(0, D3DTSS_COLOROP, &dwColorOp);
+        g_RStateMgr.GetTextureStageState(0, D3DTSS_COLOROP, &dwColorOp);
     DWORD dwColorArg1 = g_RStateMgr.GetCachedTextureStageState(0, D3DTSS_COLORARG1);
     if ( dwColorArg1 == CRStateMgr::kInvalidState )
-        pDevice->GetTextureStageState(0, D3DTSS_COLORARG1, &dwColorArg1);
+        g_RStateMgr.GetTextureStageState(0, D3DTSS_COLORARG1, &dwColorArg1);
     DWORD dwLighting, dwCullMode, dwFillMode;
     g_RStateMgr.GetRenderState(D3DRS_LIGHTING, &dwLighting);
     g_RStateMgr.GetRenderState(D3DRS_CULLMODE, &dwCullMode);
@@ -139,16 +141,16 @@ void CIFConsoleObj::Render()
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, FALSE);
-    pDevice->SetStreamSource(0, m_pVertexBuffer, 0, sizeof(SConsoleDebugVertex));
-    pDevice->SetIndices(m_pIndexBuffer);
+    g_RStateMgr.SetStreamSource(0, m_pVertexBuffer, 0, sizeof(SConsoleDebugVertex));
+    g_RStateMgr.SetIndices(m_pIndexBuffer);
     g_RStateMgr.m_pTransformCache->matWorld = m_matWorld;
-    pDevice->SetTransform(D3DTS_WORLD, &m_matWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &m_matWorld);
     g_RStateMgr.SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
     g_RStateMgr.DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, VERTEX_COUNT, 0, INDEX_COUNT / 3);
 
     // Restore.
     g_RStateMgr.m_pTransformCache->matWorld = matSavedWorld;
-    pDevice->SetTransform(D3DTS_WORLD, &matSavedWorld);
+    g_RStateMgr.SetTransform(D3DTS_WORLD, &matSavedWorld);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, dwColorOp);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, dwColorArg1);
     g_RStateMgr.SetRenderState(D3DRS_LIGHTING, dwLighting);
@@ -177,17 +179,17 @@ void CIFConsoleObj::BuildBox(const D3DXVECTOR3* pCenter, float fHalfSize)
     };
     memcpy(m_aVertices, aCorners, sizeof(m_aVertices));
 
-    IDirect3DDevice9* pDevice = g_RStateMgr.m_pDevice;
+    GfxDevice* pDevice = g_RStateMgr.m_pDevice;
     if ( !m_pVertexBuffer )
-        pDevice->CreateVertexBuffer(sizeof(m_aVertices), 0, kVertexFVF, D3DPOOL_DEFAULT, &m_pVertexBuffer, NULL);
+        gfx::CreateVertexBuffer(pDevice, sizeof(m_aVertices), 0, kVertexFVF, D3DPOOL_DEFAULT, &m_pVertexBuffer);
     void* pData;
-    m_pVertexBuffer->Lock(0, sizeof(m_aVertices), &pData, 0);
+    gfx::LockBuffer(m_pVertexBuffer, 0, sizeof(m_aVertices), &pData, 0);
     memcpy(pData, m_aVertices, sizeof(m_aVertices));
-    m_pVertexBuffer->Unlock();
+    gfx::UnlockBuffer(m_pVertexBuffer);
 
     if ( !m_pIndexBuffer )
-        pDevice->CreateIndexBuffer(sizeof(s_awBoxIndices), 0, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_pIndexBuffer, NULL);
-    m_pIndexBuffer->Lock(0, sizeof(s_awBoxIndices), &pData, 0);
+        gfx::CreateIndexBuffer(pDevice, sizeof(s_awBoxIndices), 0, D3DFMT_INDEX16, D3DPOOL_DEFAULT, &m_pIndexBuffer);
+    gfx::LockBuffer(m_pIndexBuffer, 0, sizeof(s_awBoxIndices), &pData, 0);
     memcpy(pData, s_awBoxIndices, sizeof(s_awBoxIndices));
-    m_pIndexBuffer->Unlock();
+    gfx::UnlockBuffer(m_pIndexBuffer);
 }

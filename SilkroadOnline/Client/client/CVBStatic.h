@@ -1,8 +1,9 @@
 #pragma once
 
 #include <windows.h>
+#include "client/renderer/GfxBuffer.h"
 #include <stddef.h>
-#include <d3d9.h>                 // IDirect3DVertexBuffer9, D3DVERTEXBUFFER_DESC
+#include <d3d9.h>                 // GfxVertexBuffer, D3DVERTEXBUFFER_DESC
 #include "IVertexBuffer.h"
 #include "IVBStatic.h"
 
@@ -31,13 +32,13 @@ public:
     virtual int  GetVertexStride();                          // slot 2 (0xC023A0)
     virtual int  GetVertexFormat();                          // slot 3 (0xC023B0)
     virtual int  IsLocked();                                 // slot 4 (0xC023C0)
-    virtual IDirect3DVertexBuffer9* GetVertexBuffer();       // slot 5 (0xC025D0)
+    virtual GfxVertexBuffer* GetVertexBuffer();       // slot 5 (0xC025D0)
     virtual int  BeginWrite(int nVertexCount);               // slot 6 (0xC024B0)
     virtual void EndWrite();                                 // slot 7 (0xC02500)
     virtual void Write(const void* pSrc, size_t nSize);      // slot 8 (0xC02520)
 
 public:
-    IDirect3DVertexBuffer9* m_pVB;         // +0x1C
+    GfxVertexBuffer* m_pVB;         // +0x1C
     D3DVERTEXBUFFER_DESC    m_desc;        // +0x20 (0x18)
     void*                   m_pLockedBuf;  // +0x38  write cursor (BeginWrite)
     int                     m_iLockedByte; // +0x3C  remaining writable bytes

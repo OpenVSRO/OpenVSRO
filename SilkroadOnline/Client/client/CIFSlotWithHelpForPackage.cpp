@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIFSlotWithHelpForPackage.h"
 #include "CIFMainPopup.h"
 #include "CIFSlotWithHelp.h"
@@ -411,7 +412,7 @@ void CIFSlotWithHelpForPackage::RenderRarityAnimation()
     IFDraw::DrawQuadFan(quad);
 }
 
-void CIFSlotWithHelpForPackage::RenderBadge(IDirect3DTexture9* pTexture, int nFrame, float fLeft, float fTop)
+void CIFSlotWithHelpForPackage::RenderBadge(GfxTexture* pTexture, int nFrame, float fLeft, float fTop)
 {
     SIFVertex quad[4];
     for ( int i = 0; i < 4; ++i )

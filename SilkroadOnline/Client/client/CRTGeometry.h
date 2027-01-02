@@ -26,11 +26,10 @@ class CVBStatic;                        // CVBStatic.h: the resource's static ve
 // Pointer-target views whose full definition follows (or stays a borrowed foreign object).
 class CPrimMesh;                        // CPrimMesh.h: the mesh primitives of the resource
 class CPrimTexture;                     // CPrimTexture.h: a lightmap range's texture
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 struct SCRTGeometryCacheElem;
 struct SCRTGeometryBatchElem;
 class CPrimMtrl;                        // a resource material (CPrimMtrl.h)
-struct IDirect3DBaseTexture9;
 struct ModDataProgEquipPow;             // the equipment glow modifier data (ModDataProgEquipPow.h)
 class CResObject;
 struct SCompoundMatrix;                 // CCompoundObj.h: a 4x4 float matrix
@@ -59,7 +58,7 @@ struct SCRTGeometryRangeElem
     }
 
     // 0xBC7F60 (index owner MtlMeshDataBatch): the lightmap texture of a lightmap range (NULL without one).
-    IDirect3DTexture9* GetLightmapTexture() const;
+    GfxTexture* GetLightmapTexture() const;
 
     int    firstIndex;                                         // +0x00
     int    indexCount;                                         // +0x04
@@ -153,7 +152,7 @@ struct SCRTGeometryBatchElem
     float  specular[4];                                        // +0x54  source material +0x30..0x3C
     float  field64[4];                                         // +0x64  ctor 0,0,0,1
     float  power;                                              // +0x74  ctor 10, then source material +0x50
-    IDirect3DTexture9* pTexture;                               // +0x78  the material's texture (CPrimMtrl::GetTexture)
+    GfxTexture* pTexture;                               // +0x78  the material's texture (CPrimMtrl::GetTexture)
     DWORD  dwMaterialFlags;                                    // +0x7C  source material +0x70 (CObjRenderer MTRL_*)
 };
 
@@ -184,7 +183,7 @@ public:
     BOOL IntersectSegment(const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd, SSegmentHit* pHit, int nUnused);
     // 0xC39F70: the texture of material dwMaterialId: the m_materialOverrides object of (m_materialSet << 16 |
     // dwMaterialId) when it has one, else the resource material's (0xBF8280); NULL without a material.
-    IDirect3DBaseTexture9* GetMaterialTexture(DWORD dwMaterialId);
+    GfxBaseTexture* GetMaterialTexture(DWORD dwMaterialId);
     // 0xC35050 (index owner CRTGeometry): enable / disable mesh nIndex (out of range: nothing).
     void SetMeshState(int nIndex, int enabled);
     CRTMesh* FindMeshByPrimitive(CPrimMesh* primitive) const; // 0xC39300

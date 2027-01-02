@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>          // offsetof
 #include <d3d9.h>            // IDirect3DBaseTexture9
@@ -25,6 +26,6 @@ struct SBillboardElement
     D3DXVECTOR3            vPosition;       // +0x18 origin + the scaled offset (UpdateBillboardElements)
     float                  fScaledWidth;    // +0x24 fWidth * the x scale
     float                  fScaledHeight;   // +0x28 fHeight * the y scale
-    IDirect3DBaseTexture9* pTextureFirst;   // +0x2C first draw: modulated by the colour's alpha only
-    IDirect3DBaseTexture9* pTextureSecond;  // +0x30 second draw: modulated by the whole colour
+    GfxBaseTexture* pTextureFirst;   // +0x2C first draw: modulated by the colour's alpha only
+    GfxBaseTexture* pTextureSecond;  // +0x30 second draw: modulated by the whole colour
 };

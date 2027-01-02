@@ -159,7 +159,7 @@ int CIFCharacterWnd::DispatchEnabledPhases()
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
     if ( m_pAnim )
         g_GlobalObj.GetRenderer()->QueueRenderItem(m_pAnim, NULL);
-    g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+    g_RStateMgr.Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
     g_GlobalObj.GetRenderer()->ResetAlphaTestState();
     g_GlobalObj.GetRenderer()->RenderQueue();
     g_GlobalObj.GetRenderer()->ResetQueue();

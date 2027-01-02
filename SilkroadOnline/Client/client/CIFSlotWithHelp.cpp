@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "NavMesh_new/RegionManagerBody.h"      // SNavCallBack (winsock2.h before windows.h)
 #include "CIFCOSManager.h"
 #include "CIFCOSStatus.h"
@@ -1827,7 +1828,7 @@ namespace
     }
 
     // One textured quad through the interface FVF.
-    void DrawTexturedQuad(const SIFVertex* pQuad, IDirect3DTexture9* pTexture)
+    void DrawTexturedQuad(const SIFVertex* pQuad, GfxTexture* pTexture)
     {
         g_RStateMgr.SetFVF(IFDraw::IF_FVF);
         g_RStateMgr.SetTexture(0, pTexture);
@@ -2056,7 +2057,7 @@ void CIFSlotWithHelp::RenderCooldown(int nRemainMs)
 
     // The darkening picture over the icon, then the time left in hours / minutes / seconds.
     const int nSeconds = nRemainMs / 1000;
-    IDirect3DTexture9* pTexture = nSeconds > 3600 ? m_apEffectTex[EFFECT_INT] : m_apEffectTex[EFFECT_ICON];
+    GfxTexture* pTexture = nSeconds > 3600 ? m_apEffectTex[EFFECT_INT] : m_apEffectTex[EFFECT_ICON];
     quad[0].u = 0.0f;              quad[0].v = 0.0f;
     quad[1].u = 1.0f;              quad[1].v = 0.0f;
     quad[2].u = 1.0f;              quad[2].v = 1.0f;

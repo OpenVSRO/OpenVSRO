@@ -245,7 +245,7 @@ int CIFChangePlayerModel::OnPhaseLast()
         return 0;
 
     SetClippedViewport(&rcPreview);
-    g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+    g_RStateMgr.Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, 1);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
@@ -253,7 +253,7 @@ int CIFChangePlayerModel::OnPhaseLast()
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_CURRENT);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-    g_RStateMgr.m_pDevice->SetLight(0, &m_light);
+    g_RStateMgr.SetLight(0, &m_light);
 
     // The preview camera: looking at (0, 9, 0) from 40 units, a 30 degree field of view. (The
     // original also keeps a copy of the angles and "restores" the old field of view into the local

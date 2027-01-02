@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>          // SIZE
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
@@ -93,8 +94,8 @@ public:
 public:
     unsigned char      m_bTileFlag;             // +0x36C (ctor / CIFFrame::OnCreate clear it)
     unsigned char      m_pad36D[3];             // +0x36D
-    IDirect3DTexture9* m_apCornerTex[4];        // +0x370 corner pieces (texture cache, by name)
-    IDirect3DTexture9* m_apEdgeTex[4];          // +0x380 edge pieces
+    GfxTexture* m_apCornerTex[4];        // +0x370 corner pieces (texture cache, by name)
+    GfxTexture* m_apEdgeTex[4];          // +0x380 edge pieces
     LString            m_astrCornerName[4];     // +0x390 cache names of the loaded corner pieces
     LString            m_astrEdgeName[4];       // +0x400 cache names of the loaded edge pieces
     SIFVertex          m_aCornerQuad[4][4];     // +0x470 corner quads (TL, TR, BR, BL vertex order)

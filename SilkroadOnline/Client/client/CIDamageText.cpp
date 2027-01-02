@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CIDamageText.h"
 #include "SGWndRuntimeClass.h"
 #include "CGame.h"                              // GetCurrentDisplayConfig (0x4F9CD0)
@@ -242,7 +243,7 @@ void CIDamageText::InitFloatingNumber(CICharactor* pVictim, const SSkillResult* 
     {
         SBillboardElement& mark = m_elements[0];
         nQuad = 1;
-        IDirect3DTexture9* pMark = NULL;
+        GfxTexture* pMark = NULL;
         mark.pTextureFirst  = g_GlobalEffectManager.GetHitMarkTextures(m_byKind, &pMark);
         mark.pTextureSecond = pMark;
         mark.SetCenteredRect(s_avMarkSize[m_byKind]);
@@ -261,7 +262,7 @@ void CIDamageText::InitFloatingNumber(CICharactor* pVictim, const SSkillResult* 
         SBillboardElement& digit = m_elements[nQuad++];
         digit.SetCenteredRect(vDigitSize);
         digit.fOffsetX = (float)(digit.fOffsetX - ((double)nLast * 0.5 - nPlace) * vDigitSize.z);
-        IDirect3DTexture9* pDigit = NULL;
+        GfxTexture* pDigit = NULL;
         digit.pTextureFirst  = g_GlobalEffectManager.GetHitDigitTextures((BYTE)(nValue % 10), &pDigit);
         digit.pTextureSecond = pDigit;
         nValue /= 10;

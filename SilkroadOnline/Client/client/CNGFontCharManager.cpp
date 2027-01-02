@@ -1,4 +1,7 @@
+#include "client/renderer/GfxTypes.h"
 #include "CNGFontCharManager.h"
+#include "client/renderer/GfxBuffer.h"
+#include "client/renderer/GfxTexture.h"
 #include "CRStateMgr.h"   // g_RStateMgr (0x01112428): the render-state cache and the D3D9 device
 #include <d3d9.h>           // IDirect3DDevice9/Texture9/VertexBuffer9, D3DRS_*/D3DTSS_*/D3DFVF_*
 #include "ISNGDynVB.h"      // the dynamic vertex-buffer ring g_pFontDynVB_EECD74
@@ -409,14 +412,14 @@ int CNGFontCharManager::LoadGlyph(const DWORD* key, SNGFontChar** out)
         // GNFontChar.cpp:252 "GetTexture() == NULL" (non-fatal assert in release)
     }
 
-    IDirect3DTexture9* pTex = static_cast<IDirect3DTexture9*>(glyph->tex.GetTexture());
+    GfxTexture* pTex = static_cast<GfxTexture*>(glyph->tex.GetTexture());
     D3DLOCKED_RECT lr;
     RECT rect;
     rect.left = slotX;
     rect.top = slotY;
     rect.right = slotW;          // reproduced literally (slot origin is 0 for this allocator)
     rect.bottom = slotBottom;
-    if (pTex->LockRect(0, &lr, &rect, 0))   // nonzero HRESULT = failure
+    if (gfx::LockTexture(pTex, &lr, &rect, 0))   // nonzero HRESULT = failure
     {
         // GNFontChar.cpp:257 "LockRect"
         ReleaseTexDescRegion(&glyph->tex);
@@ -428,7 +431,7 @@ int CNGFontCharManager::LoadGlyph(const DWORD* key, SNGFontChar** out)
     for (int i = 0; i < destRows; ++i)
         memcpy(static_cast<BYTE*>(lr.pBits) + i * lr.Pitch, &scratch[i * 128], 2 * blackBoxX);
 
-    pTex->UnlockRect(0);
+    gfx::UnlockTexture(pTex);
 
     glyph->uMin = static_cast<float>(static_cast<double>(slotX)
                  / static_cast<double>(glyph->tex.GetTexWidth()));
@@ -467,7 +470,7 @@ void CNGFontCharManager::DrawGlyphQuad(SNGFontChar* glyph, float x, float y, flo
     m_quad[2].u = glyph->uMax; m_quad[2].v = glyph->vMax;
     m_quad[3].u = glyph->uMin; m_quad[3].v = glyph->vMax;
 
-    IDirect3DDevice9* dev = g_RStateMgr.m_pDevice;
+    GfxDevice* dev = g_RStateMgr.m_pDevice;
 
     g_RStateMgr.SetTexture(0, NULL);
     g_RStateMgr.SetFVF(FONT_FVF);
@@ -492,8 +495,8 @@ void CNGFontCharManager::DrawGlyphQuad(SNGFontChar* glyph, float x, float y, flo
     int baseVertex;
     if (g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, &m_quad[0].x, 96, &baseVertex))
     {
-        IDirect3DVertexBuffer9* vb = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-        dev->SetStreamSource(0, vb, 0, sizeof(SNGFontVertex));
+        GfxVertexBuffer* vb = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+        g_RStateMgr.SetStreamSource(0, vb, 0, sizeof(SNGFontVertex));
         g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, baseVertex, 2);
     }
 
@@ -518,10 +521,10 @@ void CNGFontCharManager::DrawScaledGlyph(DWORD color, SNGFontChar* glyph, float 
     m_quad[2].u = glyph->uMax; m_quad[2].v = glyph->vMax;
     m_quad[3].u = glyph->uMin; m_quad[3].v = glyph->vMax;
 
-    IDirect3DDevice9* dev = g_RStateMgr.m_pDevice;
+    GfxDevice* dev = g_RStateMgr.m_pDevice;
     void* pTex = glyph->tex.GetTexture();
 
-    g_RStateMgr.SetTexture(0, static_cast<IDirect3DBaseTexture9*>(pTex));
+    g_RStateMgr.SetTexture(0, static_cast<GfxBaseTexture*>(pTex));
     g_RStateMgr.SetFVF(FONT_FVF);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, 4);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, 2);
@@ -557,8 +560,8 @@ void CNGFontCharManager::DrawScaledGlyph(DWORD color, SNGFontChar* glyph, float 
         int baseVertex;
         if (g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, &m_quad[0].x, 96, &baseVertex))
         {
-            IDirect3DVertexBuffer9* vb = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-            dev->SetStreamSource(0, vb, 0, sizeof(SNGFontVertex));
+            GfxVertexBuffer* vb = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+            g_RStateMgr.SetStreamSource(0, vb, 0, sizeof(SNGFontVertex));
             g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, baseVertex, 2);
         }
     }
@@ -573,8 +576,8 @@ void CNGFontCharManager::DrawScaledGlyph(DWORD color, SNGFontChar* glyph, float 
     int baseVertex2;
     if (g_pFontDynVB_EECD74->vtbl->AppendVertices(g_pFontDynVB_EECD74, &m_quad[0].x, 96, &baseVertex2))
     {
-        IDirect3DVertexBuffer9* vb = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
-        dev->SetStreamSource(0, vb, 0, sizeof(SNGFontVertex));
+        GfxVertexBuffer* vb = g_pFontDynVB_EECD74->vtbl->GetVertexBuffer(g_pFontDynVB_EECD74);
+        g_RStateMgr.SetStreamSource(0, vb, 0, sizeof(SNGFontVertex));
         g_RStateMgr.DrawPrimitive(D3DPT_TRIANGLEFAN, baseVertex2, 2);
     }
 }

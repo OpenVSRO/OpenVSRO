@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
 #include "CIFWnd.h"
@@ -124,7 +125,7 @@ public:
     DWORD              m_dwCountdownMs;         // +0x390 the countdown left (ms)
     CIFGNGWCRankSlot*  m_apSlots[SLOT_COUNT];   // +0x394 controls 1..8
     CIFGNGWCRankSlot*  m_pMySlot;               // +0x3B4 control 9
-    IDirect3DTexture9* m_apDigitTextures[DIGIT_TEXTURE_COUNT];  // +0x3B8 effect\icon\cool_time_<n>.ddj
+    GfxTexture* m_apDigitTextures[DIGIT_TEXTURE_COUNT];  // +0x3B8 effect\icon\cool_time_<n>.ddj
 
 private:
     CIFGNGWCRank(const CIFGNGWCRank&);            // not defined

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>          // offsetof
 #include <d3d9.h>            // IDirect3D9, IDirect3DDevice9, D3DPRESENT_PARAMETERS, D3DCAPS9
@@ -148,7 +149,7 @@ public:
     HWND                  m_hWndFocus;                 // +0x0E8
     HMENU                 m_hMenu;                     // +0x0EC the window menu while fullscreen
     IDirect3D9*           m_pD3D;                      // +0x0F0
-    IDirect3DDevice9*     m_pd3dDevice;                // +0x0F4
+    GfxDevice*     m_pd3dDevice;                // +0x0F4
     D3DCAPS9              m_d3dCaps;                   // +0x0F8
     D3DSURFACE_DESC       m_d3dsdBackBuffer;           // +0x228
     DWORD                 m_dwCreateFlags;             // +0x248 behaviour flags of CreateDevice
@@ -175,7 +176,7 @@ public:
 // The Direct3D device of the application (0x0110F7CC; CD3DApplication::Initialize3DEnvironment sets
 // it) and a copy of its caps (0x0110F690). Defined with the other gfxmainframe globals in
 // CGFXMainFrame.cpp.
-extern IDirect3DDevice9* g_pd3dDevice;
+extern GfxDevice* g_pd3dDevice;
 extern D3DCAPS9          g_d3dCaps;
 
 // The back-buffer size (NotifyBackBufferResize; defined in CD3DApplication.cpp).

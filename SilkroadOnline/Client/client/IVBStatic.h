@@ -1,6 +1,7 @@
 #pragma once
 
-#include <d3d9.h>   // IDirect3DVertexBuffer9
+#include <d3d9.h>   // GfxVertexBuffer
+#include "client/renderer/GfxBuffer.h"
 
 // IVBStatic (RTTI .?AVIVBStatic@@, vtable 0xE0C324, 9 slots). The secondary interface of CVBStatic
 // (a managed, write-once-per-frame vertex buffer). No data members (sizeof 4, vptr only). Slot 0 is
@@ -14,7 +15,7 @@ public:
     virtual int  GetVertexStride() = 0;                        // slot 2
     virtual int  GetVertexFormat() = 0;                        // slot 3 (FVF)
     virtual int  IsLocked() = 0;                               // slot 4
-    virtual IDirect3DVertexBuffer9* GetVertexBuffer() = 0;     // slot 5
+    virtual GfxVertexBuffer* GetVertexBuffer() = 0;     // slot 5
     virtual int  BeginWrite(int nVertexCount) = 0;             // slot 6
     virtual void EndWrite() = 0;                               // slot 7
     virtual void Write(const void* pSrc, size_t nSize) = 0;    // slot 8

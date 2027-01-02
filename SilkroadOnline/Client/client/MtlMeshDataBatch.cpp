@@ -20,11 +20,23 @@ MtlMeshDataBatch::~MtlMeshDataBatch()
     m_vecMeshes.erase(m_vecMeshes.begin(), m_vecMeshes.end());
 
     for (BlockVector::iterator it = m_vecBlocks.begin(); it != m_vecBlocks.end(); ++it)
+    {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        delete *it;
+#else
         g_poolMeshDataBlock.Delete(*it);
+#endif
+    }
     m_vecBlocks.erase(m_vecBlocks.begin(), m_vecBlocks.end());
 
     for (FaceList::iterator it = m_listFaces.begin(); it != m_listFaces.end(); ++it)
+    {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        delete *it;
+#else
         g_poolFaceDataBlock.Delete(*it);
+#endif
+    }
     m_listFaces.clear();
 }
 
@@ -61,7 +73,11 @@ BOOL MtlMeshDataBatch::AddMesh(CRTBranch* pBranch, int nMeshIndex, CPrimMesh* pM
         nBlock = FindCompatibleBlock(pMesh);
         if (nBlock == -1)
         {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+            pBlock = new MeshDataBlock;
+#else
             pBlock = g_poolMeshDataBlock.New();
+#endif
             pBlock->m_nKind = nKind;
             nBlock = static_cast<int>(m_vecBlocks.size());
             m_vecBlocks.push_back(pBlock);
@@ -77,14 +93,22 @@ BOOL MtlMeshDataBatch::AddMesh(CRTBranch* pBranch, int nMeshIndex, CPrimMesh* pM
         nBlock = 0;
         if (m_vecBlocks.empty())
         {
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+            MeshDataBlock* pNew = new MeshDataBlock;
+#else
             MeshDataBlock* pNew = g_poolMeshDataBlock.New();
+#endif
             pNew->m_nKind = nKind;
             m_vecBlocks.push_back(pNew);
         }
         pBlock = m_vecBlocks[0];
     }
 
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+    FaceDataBlock* pFace = new FaceDataBlock;
+#else
     FaceDataBlock* pFace = g_poolFaceDataBlock.New();
+#endif
     pFace->nBlockIndex = nBlock;
     pFace->nMeshIndex  = nMeshIndex;
     pFace->pMesh       = pMesh;

@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "Landscape/MapEngine/SRegionCache.h"
 #include <stdio.h>                              // sprintf_s
 #include <string.h>                             // memcmp
@@ -19,7 +20,7 @@ namespace
     static_assert(sizeof(SRegionTextureHeader) == 12, "the file format");
 
     // The texture of a region without a (current) texture file: an empty 512x512 DXT1 texture.
-    IDirect3DTexture9* CreateEmptyRegionTexture()
+    GfxTexture* CreateEmptyRegionTexture()
     {
         return CreateDirect3DTexture(g_pd3dDevice, 512, 512, 1, D3DFMT_DXT1, D3DPOOL_MANAGED);
     }

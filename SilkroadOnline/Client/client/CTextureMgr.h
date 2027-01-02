@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <stddef.h>                  // offsetof
 #include <d3d9.h>                    // IDirect3DDevice9
@@ -23,7 +24,7 @@ public:
     ~CTextureMgr();
 
     // 0xBC2280: the device the page textures are made on (CGlobalObj::InitDeviceCaps).
-    void SetDevice(IDirect3DDevice9* pDevice) { m_pD3DDevice = pDevice; }
+    void SetDevice(GfxDevice* pDevice) { m_pD3DDevice = pDevice; }
 
     // 0xBC4890: (re)size the strip of pDesc to nWidth x nHeight: a released descriptor gets a new strip;
     // the same height within the page width only changes the width; otherwise the strip is given back
@@ -40,7 +41,7 @@ public:
     // 0xBC3580: free every page (texture and all) and empty the map (CGame's shut-down).
     void DestroyAllPages();
 
-    IDirect3DDevice9*                      m_pD3DDevice;   // +0x00
+    GfxDevice*                      m_pD3DDevice;   // +0x00
     LMultiMap<DWORD, STexData*>::Type      m_pages;        // +0x04 page width -> page
 
 private:

@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CNIFTileWnd.h"
+#include "client/renderer/GfxTexture.h"
 #include "SGWndRuntimeClass.h"
 #include "CTextureCache.h"                       // Acquire / ReleaseCachedTextureByName
 #include "EngineCommon/MemPoolManager.h"        // MemCacheAlloc / MemCacheFree
@@ -12,12 +14,12 @@ SGWndRuntimeClass g_CNIFTileWndRuntimeClass("CNIFTileWnd", CNIFTileWnd::CreateOb
 namespace
 {
     // Loaded piece: record its cache name and its texel size (level 0 of the texture).
-    void RecordPiece(IDirect3DTexture9* pTexture, LString& strSlotName, const LString& strName, SIZE& size)
+    void RecordPiece(GfxTexture* pTexture, LString& strSlotName, const LString& strName, SIZE& size)
     {
         // The original assigns the name before and again after reading the size.
         strSlotName.assign(strName, 0, LString::npos);
         D3DSURFACE_DESC desc;
-        pTexture->GetLevelDesc(0, &desc);
+        gfx::GetTextureDesc(pTexture, &desc);
         size.cx = (LONG)desc.Width;
         size.cy = (LONG)desc.Height;
     }

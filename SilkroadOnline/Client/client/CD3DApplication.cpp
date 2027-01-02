@@ -1,3 +1,5 @@
+#include "client/renderer/GfxApp.h"
+#include "client/renderer/GfxTypes.h"
 #include "CD3DApplication.h"
 #include "CD3DSettingsDialog.h"
 #include "CMsgHandler.h"
@@ -42,8 +44,8 @@ namespace
     // Initialize3DEnvironment and Reset3DEnvironment.
     void PublishBackBuffer(CD3DApplication* pApp)
     {
-        IDirect3DSurface9* pBackBuffer = NULL;
-        pApp->m_pd3dDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pBackBuffer);
+        GfxSurface* pBackBuffer = NULL;
+        gfx::GetBackBuffer(pApp->m_pd3dDevice, &pBackBuffer);
         pBackBuffer->GetDesc(&pApp->m_d3dsdBackBuffer);
         pBackBuffer->Release();
     }
@@ -56,7 +58,7 @@ namespace
         {
             HCURSOR hCursor = (HCURSOR)GetClassLongPtrA(pApp->m_hWnd, GCLP_HCURSOR);
             D3DUtil_SetDeviceCursor(pApp->m_pd3dDevice, hCursor, TRUE);
-            pApp->m_pd3dDevice->ShowCursor(TRUE);
+            gfx::ShowDeviceCursor(pApp->m_pd3dDevice, TRUE);
         }
         if (pApp->m_bClipCursorWhenFullscreen)
         {
@@ -182,7 +184,7 @@ HRESULT CD3DApplication::Reset3DEnvironment()
     // Unbind the textures (the original repeats SetTexture on stage 0 six times; the loop index is
     // not used).
     for (int i = 0; i < 6; ++i)
-        m_pd3dDevice->SetTexture(0, NULL);
+        gfx::UnbindTexture(m_pd3dDevice);
 
     // Release all vidmem objects
     if (m_bDeviceObjectsRestored)
@@ -192,7 +194,7 @@ HRESULT CD3DApplication::Reset3DEnvironment()
     }
 
     // Reset the device
-    HRESULT hr = m_pd3dDevice->Reset(&m_d3dpp);
+    HRESULT hr = gfx::ResetAppDevice(m_pd3dDevice, &m_d3dpp);
     if (FAILED(hr))
     {
         switch (hr)
@@ -312,7 +314,7 @@ void CD3DApplication::Cleanup3DEnvironment()
 
         // The remaining reference count went to a stubbed-out debug print
         // ("<<<<< A D3D object has a reference %d>>>>>").
-        m_pd3dDevice->Release();
+        gfx::ReleaseAppDevice(m_pd3dDevice);
         m_pd3dDevice = NULL;
     }
 }
@@ -695,7 +697,7 @@ HRESULT CD3DApplication::Render3DEnvironment()
     if (m_bDeviceLost)
     {
         // Test the cooperative level to see if it's okay to render
-        if (FAILED(hr = m_pd3dDevice->TestCooperativeLevel()))
+        if (FAILED(hr = gfx::TestAppDevice(m_pd3dDevice)))
         {
             // If the device was lost, do not render until we get it back
             if (D3DERR_DEVICELOST == hr)
@@ -746,7 +748,7 @@ HRESULT CD3DApplication::Render3DEnvironment()
     UpdateStats();
 
     // Show the frame on the primary surface.
-    hr = m_pd3dDevice->Present(NULL, NULL, NULL, NULL);
+    hr = gfx::PresentFrame(m_pd3dDevice);
     if (D3DERR_DEVICELOST == hr)
         m_bDeviceLost = true;
 
@@ -861,14 +863,15 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
     behaviorFlags |= D3DCREATE_MULTITHREADED;
 
     // Create the device
-    hr = m_pD3D->CreateDevice(m_d3dSettings.AdapterOrdinal(), pDeviceInfo->DeviceType, m_hWndFocus,
+    hr = gfx::CreateAppDevice(m_pD3D, m_d3dSettings.AdapterOrdinal(), pDeviceInfo->DeviceType, m_hWndFocus,
                               behaviorFlags, &m_d3dpp, &m_pd3dDevice);
     g_pd3dDevice = m_pd3dDevice;
 
     if (SUCCEEDED(hr))
     {
         // Store device Caps
-        m_pd3dDevice->GetDeviceCaps(&m_d3dCaps);
+        gfx::GetAppDeviceCaps(m_pD3D, m_pd3dDevice, m_d3dSettings.AdapterOrdinal(), pDeviceInfo->DeviceType,
+                              &m_d3dCaps);
         m_dwCreateFlags = behaviorFlags;
 
         // Store device description
@@ -926,7 +929,8 @@ HRESULT CD3DApplication::Initialize3DEnvironment()
         SetupCursor(this);
 
         // The client keeps a global copy of the caps.
-        m_pd3dDevice->GetDeviceCaps(&g_d3dCaps);
+        gfx::GetAppDeviceCaps(m_pD3D, m_pd3dDevice, m_d3dSettings.AdapterOrdinal(), pDeviceInfo->DeviceType,
+                              &g_d3dCaps);
 
         // Initialize the app's device-dependent objects
         m_pSink->HandleMessage(D3DAPPMSG_INIT_DEVICE_OBJECTS, 0, 0);
@@ -1229,7 +1233,7 @@ LRESULT CD3DApplication::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
         if (m_pd3dDevice && !m_bActive && m_bWindowed && m_bDeviceObjectsInited && m_bDeviceObjectsRestored)
         {
             Render();
-            m_pd3dDevice->Present(NULL, NULL, NULL, NULL);
+            gfx::PresentFrame(m_pd3dDevice);
         }
         break;
 
@@ -1294,11 +1298,15 @@ LRESULT CD3DApplication::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 
     case WM_SETCURSOR:
         // Turn off Windows cursor in fullscreen mode
+#ifdef OPENVSRO_CLIENT_RENDERER_DX11
+        if (false)       // the Windows cursor is the only one
+#else
         if (m_bActive && !m_bWindowed)
+#endif
         {
             SetCursor(NULL);
             if (m_bShowCursorWhenFullscreen)
-                m_pd3dDevice->ShowCursor(TRUE);
+                gfx::ShowDeviceCursor(m_pd3dDevice, TRUE);
             return TRUE;   // prevent Windows from setting cursor to window class cursor
         }
         break;
@@ -1310,7 +1318,7 @@ LRESULT CD3DApplication::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
             GetCursorPos(&ptCursor);
             if (!m_bWindowed)
                 ScreenToClient(m_hWnd, &ptCursor);
-            m_pd3dDevice->SetCursorPosition(ptCursor.x, ptCursor.y, 0);
+            gfx::SetDeviceCursorPosition(m_pd3dDevice, ptCursor.x, ptCursor.y);
         }
         break;
 

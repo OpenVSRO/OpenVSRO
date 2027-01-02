@@ -1,4 +1,6 @@
+#include "client/renderer/GfxTypes.h"
 #include "CGFontCharManager.h"
+#include "client/renderer/GfxTexture.h"
 #include "GFXFileManager/FileManager.h"  // IFileManager (the media pack reader)
 #include "CGame.h"                // g_Game: the media pack (m_pMediaFM) and the client settings
 #include "CGFXMainFrame.h"        // g_pMainFrame->GetFontHandle
@@ -216,9 +218,9 @@ bool CGFontCharManager::RenderGlyphToTexture(const DWORD* pKey, SGFontChar** ppG
          && !BSAssertDialog(235, kCGFontCharManagerSourceFile, "CGFontCharManager Error - GetTexture() == NULL : %d", wChar) )
         __debugbreak();
 
-    IDirect3DTexture9* pTexture = static_cast<IDirect3DTexture9*>(pGlyph->tex.GetTexture());
+    GfxTexture* pTexture = static_cast<GfxTexture*>(pGlyph->tex.GetTexture());
     D3DLOCKED_RECT locked;
-    if ( pTexture->LockRect(0, &locked, &rcSlot, 0) )
+    if ( gfx::LockTexture(pTexture, &locked, &rcSlot, 0) )
     {
         if ( !BSAssertDialog(241, kCGFontCharManagerSourceFile, "CGFontCharManager Error - LockRect : %d, (%d,%d)-(%d,%d)", wChar,
                              rcSlot.left, rcSlot.top, rcSlot.right, rcSlot.bottom) )
@@ -230,7 +232,7 @@ bool CGFontCharManager::RenderGlyphToTexture(const DWORD* pKey, SGFontChar** ppG
     }
     for ( int nRow = 0; nRow < nRows; ++nRow )
         memcpy(static_cast<BYTE*>(locked.pBits) + nRow * locked.Pitch, &awScratch[nRow * kScratchPitch], 2 * nWidth);
-    static_cast<IDirect3DTexture9*>(pGlyph->tex.GetTexture())->UnlockRect(0);
+    gfx::UnlockTexture(static_cast<GfxTexture*>(pGlyph->tex.GetTexture()));
 
     pGlyph->uMin = (float)((double)rcSlot.left / (double)pGlyph->tex.GetTexWidth());
     pGlyph->vMin = (float)((double)rcSlot.top / (double)pGlyph->tex.GetTexHeight());

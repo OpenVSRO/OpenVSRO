@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>                 // D3DPRIMITIVETYPE, IDirect3DBaseTexture9
 #include <stddef.h>
@@ -33,7 +34,7 @@ public:
     virtual ~CEFRenderSystem();
 
     // 0xCAF750: set the stage-0 texture used by the next batch.
-    void SetTexture(IDirect3DBaseTexture9* pTexture);
+    void SetTexture(GfxBaseTexture* pTexture);
 
     // 0xCAF760: set the one-shot render-state block applied on the next Flush (cleared after apply).
     void SetRenderStates(const SEFRenderStates* pStates);
@@ -66,7 +67,7 @@ public:
     DWORD                  m_nQueuedVertices; // +0x08  staged vertex count (low word = index base)
     DWORD                  m_nQueuedIndices;  // +0x0C  staged index count
     DWORD                  m_dwRenderMode;    // +0x10  render mode (written only)
-    IDirect3DBaseTexture9* m_pTexture;        // +0x14  stage-0 texture for the batch
+    GfxBaseTexture* m_pTexture;        // +0x14  stage-0 texture for the batch
     const SEFRenderStates* m_pRenderStates;   // +0x18  one-shot render-state block (cleared on apply)
 };
 

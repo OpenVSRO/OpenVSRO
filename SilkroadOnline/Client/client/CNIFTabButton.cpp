@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTexture.h"
 #include "CNIFTabButton.h"
 #include "CNGFontTexture.h"                     // the embedded text layout (state flags, glyph count)
 #include "CTextureCache.h"                      // Acquire / ReleaseCachedTextureByName

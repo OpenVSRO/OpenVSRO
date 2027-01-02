@@ -1,4 +1,5 @@
 #include "CVBStatic.h"
+#include "client/renderer/GfxBuffer.h"
 #include <string.h>              // memcpy, memset
 #include <stdio.h>              // _snprintf
 #include "BSLib/BSDebug.h"      // BSAssertDialog
@@ -51,8 +52,8 @@ int CVBStatic::InitializeDescriptor(const int* pFvf, int nStride, const int* pCo
     m_desc.Size = nStride * (*pCount);
     m_desc.FVF = (DWORD)*pFvf;
 
-    HRESULT hr = g_RStateMgr.m_pDevice->CreateVertexBuffer(m_field04 * nStride, dwUsage, (DWORD)*pFvf,
-                                              D3DPOOL_MANAGED, &m_pVB, NULL);
+    HRESULT hr = gfx::CreateVertexBuffer(g_RStateMgr.m_pDevice, m_field04 * nStride, dwUsage, (DWORD)*pFvf,
+                                              D3DPOOL_MANAGED, &m_pVB);
     if (hr != 0)
     {
         char detail[512];
@@ -78,7 +79,7 @@ void* CVBStatic::Lock(unsigned nCount, int* pOutStartVertex)
         return 0;   // quirk: silent null return
 
     void* pData = 0;
-    HRESULT hr = m_pVB->Lock(m_field08 * m_field10, nCount * m_field10, &pData, D3DLOCK_NOSYSLOCK);
+    HRESULT hr = gfx::LockBuffer(m_pVB, m_field08 * m_field10, nCount * m_field10, &pData, D3DLOCK_NOSYSLOCK);
     if (hr != 0)
     {
         BSDebugOutput("Static Vertex Buffer Lock Error.");
@@ -94,7 +95,7 @@ void CVBStatic::Unlock()
 {
     if (m_field0C && m_pVB)
     {
-        m_pVB->Unlock();
+        gfx::UnlockBuffer(m_pVB);
         m_field0C = 0;
     }
 }
@@ -104,7 +105,7 @@ int  CVBStatic::GetVertexCapacity() { return m_field04; }
 int  CVBStatic::GetVertexStride()   { return m_field10; }
 int  CVBStatic::GetVertexFormat()   { return m_field14; }
 int  CVBStatic::IsLocked()          { return m_field0C; }
-IDirect3DVertexBuffer9* CVBStatic::GetVertexBuffer() { return m_pVB; }
+GfxVertexBuffer* CVBStatic::GetVertexBuffer() { return m_pVB; }
 
 // ---- IVBStatic write cycle -----------------------------------------------------------------------
 int CVBStatic::BeginWrite(int nVertexCount)

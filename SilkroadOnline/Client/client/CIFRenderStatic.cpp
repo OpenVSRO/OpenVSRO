@@ -352,10 +352,10 @@ char CIFRenderStatic::BeginRender()
         return 0;
     SetClippedViewport(&rcWindow);
     m_camera.UpdateMatrices(TRUE);
-    g_RStateMgr.m_pDevice->Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
+    g_RStateMgr.Clear(0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
     g_RStateMgr.SetRenderState(D3DRS_ZENABLE, TRUE);
     g_RStateMgr.SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
-    g_RStateMgr.m_pDevice->SetLight(0, &m_light);
+    g_RStateMgr.SetLight(0, &m_light);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
     g_RStateMgr.SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_CURRENT);

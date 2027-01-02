@@ -1,7 +1,8 @@
 #pragma once
 
 #include <windows.h>
-#include <d3d9.h>   // IDirect3DIndexBuffer9
+#include "client/renderer/GfxBuffer.h"
+#include <d3d9.h>   // GfxIndexBuffer
 
 // IIBDynamicW (RTTI .?AVIIBDynamicW@@). Abstract root interface, no base, primary vftable 0x00E0AB88
 // with 4 __purecall slots. The object is a bare 4-byte vptr; no data fields proven. The constructor
@@ -16,7 +17,7 @@ public:
     ~IIBDynamicW();
 
     // Slots 0..3 are all __purecall in the original table (0x00E0AB88).
-    virtual IDirect3DIndexBuffer9* GetIndexBuffer() = 0;                                   // slot 0 (owner 0xC1C460)
+    virtual GfxIndexBuffer* GetIndexBuffer() = 0;                                   // slot 0 (owner 0xC1C460)
     virtual UINT GetCapacity() = 0;                                                       // slot 1 (owner 0xC1C3D0)
     virtual BOOL IsLocked() = 0;                                                          // slot 2 (owner 0xC1C3E0)
     // slot 3 (owner 0xC1C470): write nBytes of indices at the ring cursor; *pOutStartIndex = first index.

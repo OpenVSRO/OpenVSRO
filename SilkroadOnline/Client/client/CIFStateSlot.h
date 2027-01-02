@@ -1,5 +1,6 @@
 #pragma once
 
+#include "client/renderer/GfxTypes.h"
 #include <stddef.h>           // offsetof
 #include <d3d9.h>             // IDirect3DTexture9
 #include "BSLib/PoolStl.h"    // LString
@@ -97,8 +98,8 @@ public:
     BYTE                m_byPad387;         // +0x387
     CIFGauge*           m_pGauge;           // +0x388 control 2
     CIFGauge*           m_pSecondGauge;     // +0x38C control 3
-    IDirect3DTexture9*  m_pAdmittanceBack;  // +0x390 icon\stateodd\s_admittance_back.ddj
-    IDirect3DTexture9*  m_pAdmittanceIcon;  // +0x394 icon\stateodd\s_admittance_icon.ddj
+    GfxTexture*  m_pAdmittanceBack;  // +0x390 icon\stateodd\s_admittance_back.ddj
+    GfxTexture*  m_pAdmittanceIcon;  // +0x394 icon\stateodd\s_admittance_icon.ddj
 
 private:
     CIFStateSlot(const CIFStateSlot&);            // not defined

@@ -8,6 +8,7 @@
 // call the slot, else from the body. Argument lists of the slots not ported yet are the decompiler's
 // (the stack size of each body's ret); they are refined when the slot is ported (F2..F7).
 
+#include "client/renderer/GfxTypes.h"
 #include <windows.h>
 #include <d3d9.h>
 #include <d3dx9math.h>              // D3DXVECTOR3
@@ -30,7 +31,7 @@ public:
     // The texture cache entry points of the game (CTextureCache.h: AcquireCachedTextureByName 0x5008F0 /
     // ReleaseCachedTextureByName 0x500460), the control binder (BindControl 0x4FF8C0) and the render
     // phase hook (0x84C700).
-    typedef IDirect3DTexture9* (__cdecl* PFN_ACQUIRE_TEXTURE)(const LString& strName);
+    typedef GfxTexture* (__cdecl* PFN_ACQUIRE_TEXTURE)(const LString& strName);
     typedef int (__cdecl* PFN_RELEASE_TEXTURE)(const LString& strName);
     // The control binder: an object placed with a key (RegisterWorldObject) gets its model bound
     // (nMode 0, when the model is made) or unbound (1, when the object is released).
@@ -60,11 +61,11 @@ public:
     virtual float GetTimeOfDay() = 0;                                                           // 19
     virtual void  SetTimeOfDay(float fDayFraction, int nUnused) = 0;                            // 20
     virtual void  SetMoonPhase(short nPhase) = 0;                                               // 21
-    virtual void  RenderProjectedShadow(IDirect3DTexture9* pTexture, const D3DXVECTOR3* pPosition,
+    virtual void  RenderProjectedShadow(GfxTexture* pTexture, const D3DXVECTOR3* pPosition,
                                         float fSize, float fAngle, D3DCOLOR dwColor, BOOL bOnWater,
                                         const SDecalObj2* pTransform) = 0;                      // 22
-    virtual void  RenderProjectedShadowWithTexture(IDirect3DTexture9* pTexture,
-                                                   IDirect3DTexture9* pTexture2,
+    virtual void  RenderProjectedShadowWithTexture(GfxTexture* pTexture,
+                                                   GfxTexture* pTexture2,
                                                    const D3DXVECTOR3* pPosition, float fSize,
                                                    float fAngle, D3DCOLOR dwColor, DWORD dwUnused6,
                                                    DWORD dwUnused7, DWORD dwUnused8) = 0;       // 23
@@ -74,9 +75,9 @@ public:
                                               const D3DXVECTOR3* pPosition, float fWidth,
                                               float fHeight, float fAngle, D3DCOLOR dwColor,
                                               DWORD dwParam) = 0;                               // 26
-    virtual IDirect3DTexture9* GetWaterWaveTexture(int nIndex) = 0;                             // 27
-    virtual IDirect3DTexture9* GetRainTexture(int nIndex) = 0;                                  // 28
-    virtual IDirect3DTexture9* GetSnowTexture(int nIndex) = 0;                                  // 29
+    virtual GfxTexture* GetWaterWaveTexture(int nIndex) = 0;                             // 27
+    virtual GfxTexture* GetRainTexture(int nIndex) = 0;                                  // 28
+    virtual GfxTexture* GetSnowTexture(int nIndex) = 0;                                  // 29
     virtual bool  IntersectVisibleWorld(const D3DXVECTOR3* pStart, const D3DXVECTOR3* pEnd,
                                         D3DXVECTOR3* pHit, int nUnused) = 0;                // 30
     virtual float GetCachedWaterHeightOrDefault(const D3DXVECTOR3* pPosition, float fDefault) = 0; // 31

@@ -1,4 +1,5 @@
 #include "CVBDynamic.h"
+#include "client/renderer/GfxBuffer.h"
 #include <string.h>              // memcpy, memset
 #include <stdio.h>              // _snprintf
 #include "BSLib/BSDebug.h"      // BSAssertDialog
@@ -52,8 +53,8 @@ int CVBDynamic::InitializeDescriptor(const int* pFvf, int nStride, const int* pC
     m_desc.Size = nStride * (*pCount);
     m_desc.FVF = (DWORD)*pFvf;
 
-    HRESULT hr = g_RStateMgr.m_pDevice->CreateVertexBuffer(m_field04 * nStride, dwUsage, (DWORD)*pFvf,
-                                              D3DPOOL_DEFAULT, &m_pVB, NULL);
+    HRESULT hr = gfx::CreateVertexBuffer(g_RStateMgr.m_pDevice, m_field04 * nStride, dwUsage, (DWORD)*pFvf,
+                                              D3DPOOL_DEFAULT, &m_pVB);
     if (hr != 0)
     {
         char detail[512];
@@ -89,7 +90,7 @@ void* CVBDynamic::Lock(unsigned nCount, int* pOutStartVertex)
     }
 
     void* pData = 0;
-    HRESULT hr = m_pVB->Lock(m_field08 * m_field10, nCount * m_field10, &pData, dwFlags);
+    HRESULT hr = gfx::LockBuffer(m_pVB, m_field08 * m_field10, nCount * m_field10, &pData, dwFlags);
     if (hr != 0)
     {
         // quirk: the error logs the (null) data pointer, not hr.
@@ -106,7 +107,7 @@ void CVBDynamic::Unlock()
 {
     if (m_field0C && m_pVB)
     {
-        m_pVB->Unlock();
+        gfx::UnlockBuffer(m_pVB);
         m_field0C = 0;
     }
 }
@@ -116,7 +117,7 @@ int  CVBDynamic::GetVertexCapacity() { return m_field04; }
 int  CVBDynamic::GetVertexStride()   { return m_field10; }
 int  CVBDynamic::GetVertexFormat()   { return m_field14; }
 int  CVBDynamic::IsLocked()          { return m_field0C; }
-IDirect3DVertexBuffer9* CVBDynamic::GetVertexBuffer() { return m_pVB; }
+GfxVertexBuffer* CVBDynamic::GetVertexBuffer() { return m_pVB; }
 int  CVBDynamic::GetLockedByteCount() const { return m_iLockedByte; }
 
 // ---- IVBDynamic upload ---------------------------------------------------------------------------

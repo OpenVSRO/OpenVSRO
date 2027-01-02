@@ -5,7 +5,7 @@
 #include "CGFontTexture.h"
 #include "SMapQuad.h"
 
-struct IDirect3DTexture9;
+#include "client/renderer/GfxTypes.h"
 
 // SMapOverlay (0x160; constructor 0x6125E0, destructor 0x612800): an overlay of the world map
 // windows: a text label (a town or area name of worldmap_localinfo.txt) or an icon quad (a local
@@ -32,7 +32,7 @@ struct SMapOverlay
     DWORD               dw14;           // +0x14
     LWString            strName;        // +0x18 the text key (TYPE_TEXT) or the picture (TYPE_ICON)
     CGFontTexture       font;           // +0x34 the laid-out text (TYPE_TEXT)
-    IDirect3DTexture9*  pTexture;       // +0x9C the picture (TYPE_ICON)
+    GfxTexture*  pTexture;       // +0x9C the picture (TYPE_ICON)
     int                 nWidth;         // +0xA0
     int                 nHeight;        // +0xA4
     float               fTexScale;      // +0xA8 the texture coordinates run 0 .. fTexScale

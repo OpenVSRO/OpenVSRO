@@ -1,3 +1,4 @@
+#include "client/renderer/GfxTypes.h"
 #include "CObjRenderer.h"
 #include "CVBDynamic.h"
 #include "CPrimTexture.h"
@@ -229,7 +230,7 @@ void CObjRenderer::ReleaseEnvironmentTextures()
 }
 
 // slot 9 (0xC41090): NULL until the textures are loaded.
-IDirect3DTexture9* CObjRenderer::GetEnvironmentTexture(int nIndex)
+GfxTexture* CObjRenderer::GetEnvironmentTexture(int nIndex)
 {
     if (!m_bEnvTexturesLoaded)
         return NULL;
@@ -244,9 +245,9 @@ void CObjRenderer::ApplyTextureTransform(int nStage)
         return;
     switch (nStage)
     {
-    case 0: g_RStateMgr.m_pDevice->SetTransform(D3DTS_TEXTURE0, m_pEnvTextureMatrix); break;
-    case 1: g_RStateMgr.m_pDevice->SetTransform(D3DTS_TEXTURE1, m_pEnvTextureMatrix); break;
-    case 2: g_RStateMgr.m_pDevice->SetTransform(D3DTS_TEXTURE2, m_pEnvTextureMatrix); break;
+    case 0: g_RStateMgr.SetTransform(D3DTS_TEXTURE0, m_pEnvTextureMatrix); break;
+    case 1: g_RStateMgr.SetTransform(D3DTS_TEXTURE1, m_pEnvTextureMatrix); break;
+    case 2: g_RStateMgr.SetTransform(D3DTS_TEXTURE2, m_pEnvTextureMatrix); break;
     }
 }
 
@@ -313,7 +314,7 @@ void CObjRenderer::BindIndexBuffer(IIndexBuffer<unsigned short>* pIndexBuffer)
         return;
     m_pBoundIndexBuffer = pIndexBuffer;
     if (pIndexBuffer)
-        g_RStateMgr.m_pDevice->SetIndices(pIndexBuffer->m_pIB);
+        g_RStateMgr.SetIndices(pIndexBuffer->m_pIB);
 }
 
 // 0x011143BC: the stage-token counter of the CRTMod* passes (CRTModBumpEnv / CRTModMultiTex /
