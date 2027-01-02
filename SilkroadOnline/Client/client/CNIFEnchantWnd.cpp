@@ -181,7 +181,9 @@ void CNIFEnchantWnd::OnAlchemyTab()
 // --- ShowItemStatChangeMessages helpers (the original repeats these sequences inline) ---
 namespace
 {
-    typedef wchar_t MessageText[128];       // the 0x80-character swprintf_s buffers
+    // Not in the original (fix): 0x80 characters there. The change message of the Devil's Spirit
+    // magicstone (PARAM_NASRUN_UMDU) is 129 long in English: swprintf_s ended the client.
+    typedef wchar_t MessageText[512];
 
     // The text of the UIIT_ / PARAM_ key pszKey.
     const wchar_t* TextOf(const wchar_t* pszKey)
