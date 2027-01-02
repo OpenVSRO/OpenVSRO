@@ -1567,8 +1567,17 @@ char CIFInventory::DefaultReject(CGWnd* pSource, INT_PTR arg2, int /*nDepth*/)
 
     case AREA_STORAGE:
     case AREA_GUILD_STORAGE:
-        MainInventory()->OpenStorageWithdrawDialog(pSlot->m_pDragOrigin, pTarget);
+    {
+        // Not in the original (fix): the storage windows drag the drag picture, not a slot. In the 32-bit client
+        // its m_pDragSource lies at the offset of CIFSlotWithHelp::m_pDragOrigin (+0x384); in the x64 layout the
+        // cast read m_nDragId (19 / 145) as the slot pointer and crashed.
+        CIFSlotWithHelp* pOrigin = pSource->IsExactKindOf(&g_CIFDraggedStaticRuntimeClass)
+            ? static_cast<CIFSlotWithHelp*>(static_cast<CIFDraggedStatic*>(pSource)->m_pDragSource)
+            : pSlot->m_pDragOrigin;
+        if ( pOrigin )
+            MainInventory()->OpenStorageWithdrawDialog(pOrigin, pTarget);
         return 1;
+    }
 
     case AREA_EXCHANGE:
         g_pCGInterface->SendItemMovePacket(AREA_EXCHANGE, nSrcSlot, AREA_INVENTORY, -1, 1, 0);
